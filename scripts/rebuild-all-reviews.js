@@ -2479,14 +2479,14 @@ const crossShowFingerprints = new Map();
             // Current-run corroboration guard (care-west-end-2026 misparse
             // incident 2026-07-11): Theatre Record archiving this review under
             // an in-window month contradicts the early date — likely a
-            // misparsed publishDate. HOLD the auto-flag; route to human review.
+            // misparsed publishDate. HOLD the auto-flag: the review stays live (BRO-9550: no person reviews it).
             // rebuildPreWindowHold, not bare strength === 'strong': cv-affirms-
             // production alone holds only inside the 180-day line, same rule as
             // flag-wrong-production-by-date.js (BRO-4884). Without it a 2018
             // review 3084d early stayed unflagged every rebuild (BRO-5877).
             const { hold, corrob } = rebuildPreWindowHold({ review: d, show: showRecord });
             if (hold) {
-              console.log(`  [PRE-OPENING-HELD] ${sid}/${f}: date ${reviewDate.toISOString().split('T')[0]} pre-window but current-run corroboration [${corrob.signals.join(', ')}] — needs human review, NOT auto-flagged`);
+              console.log(`  [PRE-OPENING-HELD] ${sid}/${f}: date ${reviewDate.toISOString().split('T')[0]} pre-window but current-run corroboration [${corrob.signals.join(', ')}] — kept live (the date is treated as misparsed), NOT auto-flagged`);
               preOpenHeld++;
             } else {
               console.log(`  [PRE-OPENING] ${sid}/${f}: review ${reviewDate.toISOString().split('T')[0]} is ${preWindow.threshold}+ days before show ${showEarliest.toISOString().split('T')[0]}${corrob.strength === 'weak' ? ` (weak corroboration: ${corrob.signals.join(', ')} — verify live date if this outlet matters)` : ''}`);
@@ -2546,7 +2546,7 @@ const crossShowFingerprints = new Map();
     console.log(`Pre-opening guard: skipped ${awaitingRefetchSkipped} reviews awaiting URL-correction refetch (publishDate describes the old article)\n`);
   }
   if (preOpenHeld > 0) {
-    console.log(`Pre-opening guard: HELD ${preOpenHeld} reviews (current-run corroboration contradicts date — human review needed)\n`);
+    console.log(`Pre-opening guard: HELD ${preOpenHeld} reviews (current-run corroboration contradicts the date, so they stay live)\n`);
   }
   if (flagOutranksClearHealed > 0) {
     console.log(`Flag-outranks-clear: retracted a script clear on ${flagOutranksClearHealed} reviews a later plan flagged\n`);
@@ -7888,7 +7888,7 @@ if (stats.thumbValidatedLlm > 0) {
 }
 if (stats.borderlineRaves > 0) {
   console.log(`\nBorderline raves (score 78-82, high conf): ${stats.borderlineRaves}`);
-  console.log(`  Flagged for human review (2+ corroborating signals): ${stats.borderlineRavesFlagged || 0}`);
+  console.log(`  Queued for the daily model adjudicator (2+ corroborating signals): ${stats.borderlineRavesFlagged || 0}`);
 }
 if (stats.bwwScoreLlmConflicts > 0) {
   console.log(`  BWW score-LLM conflicts (>30pt divergence): ${stats.bwwScoreLlmConflicts}`);
@@ -7974,7 +7974,8 @@ if (stats.unscoredWithText.length > 0) {
   }
 }
 
-// Write human review queue (always write, even if empty, to clear stale data)
+// Write the review queue (needs-human-review.json; despite the name, adjudicate-review-queue.js settles it by model daily).
+// Always write, even if empty, to clear stale data.
 {
   const auditDir = path.join(__dirname, '../data/audit');
   if (!fs.existsSync(auditDir)) {

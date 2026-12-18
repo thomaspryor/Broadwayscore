@@ -101,8 +101,9 @@ for (let i = 0; i < critics.length; i++) {
       // Low confidence: distance 1 but no shared outlet — just flag
       flagged.push({ a, b, countA, countB });
     } else if (pick.skip) {
-      // High-confidence pair the picker refuses to decide (digit-only
-      // difference, conflicting alias-table entries) — a human resolves it.
+      // A pair the picker declines (a digit-only difference such as two dated
+      // filenames, or conflicting alias-table entries): not treated as a typo and
+      // left as is. Real one-person splits are settled by settle-critic-splits.js (BRO-9550).
       skipped.push({ a, b, countA, countB, reason: pick.reason, sharedOutlets });
     } else {
       // High confidence: distance 1 + shared outlet = auto-fix
@@ -119,7 +120,7 @@ for (let i = 0; i < critics.length; i++) {
 
 console.log(`\nAuto-fixable (dist=1 + shared outlet): ${autoFixes.length}`);
 console.log(`Flagged only (dist=1, no shared outlet): ${flagged.length}`);
-console.log(`Skipped by the picker (dist=1 + shared outlet, needs a human): ${skipped.length}`);
+console.log(`Not typos, left as is (dist=1 + shared outlet, the picker declined): ${skipped.length}`);
 for (const s of skipped) {
   console.log(`  ${s.a} (${s.countA}) ~ ${s.b} (${s.countB}) — ${s.reason} [outlets: ${s.sharedOutlets.join(', ')}]`);
 }

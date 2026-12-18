@@ -29,8 +29,8 @@
  *      recouped:true + date + source via the same commercial-apply-gate
  *      merge logic the Friday scraper uses, then clears the pending entry.
  *   3. UNVERIFIABLE — after MAX_VERIFY_ATTEMPTS (2) failed verification
- *      passes, stamp verifyAttempts and leave for human review. The manual
- *      queue then contains only genuinely unverifiable claims.
+ *      passes, stamp verifyAttempts; the pending sweep and verified pass then
+ *      archive what stays unverifiable (BRO-9550: no person reviews it).
  *
  * Also emits verified (recoupedDate, capitalization) pairs to
  * data/recoupment-calibration-anchors.json — free calibration data for the
@@ -247,7 +247,7 @@ async function main() {
   pending.shows = pending.shows || {};
   commercial.shows = commercial.shows || {};
 
-  let entries = Object.entries(pending.shows).filter(([, e]) => gate.hasRecoupedClaim(e) && !gate.isReviewHold(e) && !gate.requiresHumanReview(e)); // BRO-4990: backfill waits for a human
+  let entries = Object.entries(pending.shows).filter(([, e]) => gate.hasRecoupedClaim(e) && !gate.isReviewHold(e) && !gate.requiresHumanReview(e)); // BRO-4990 backfill rows: the verified pass releases them (BRO-9400)
   if (SINGLE_SHOW) {
     entries = entries.filter(([key, e]) => key === SINGLE_SHOW || resolveSlug(key, e) === SINGLE_SHOW);
   }
@@ -355,7 +355,7 @@ async function main() {
       // run, and this path writes commercial.json directly. Same fail-closed
       // rule as commercial-apply-gate.isAutoApplyableClaim (BRO-4623).
       if (!showsBySlug[slug]) {
-        log(`  🛑 no shows.json record for "${slug}" — the production check cannot run, leaving for human review.`);
+        log(`  🛑 no shows.json record for "${slug}" — the production check cannot run; not applied (the pending sweep archives a key no show resolves after 30 days).`);
         stillUnverifiable++;
         continue;
       }

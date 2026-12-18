@@ -322,7 +322,7 @@ async function main() {
     // bulk apply must not recreate the orphan after its approved cleanup.
     // Keep the row pending until it resolves, or an operator names it.
     if (!resolved && !SINGLE_SHOW && !RELEASE_HELD) { // an automatic release of an unresolved key would write an orphan
-      console.log(`  Skipping "${showId}": no show resolves in shows.json; left pending for manual review`);
+      console.log(`  Skipping "${showId}": no show resolves in shows.json; left pending (missing shows are added automatically; the pending sweep archives it after 30 days if none appears)`);
       noteBlocked(showId, 'no show in shows.json matches this entry');
       skipped++;
       continue;

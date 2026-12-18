@@ -1,10 +1,8 @@
 {
   "_doc": "Person-hold sites that existed when the guard landed (BRO-9400; the needs-a-human-text rule added BRO-9550 on 2026-12-18, widened the same day to 'for human review'/'review manually'/'requires manual review', with the log-text sites still to settle). Shrink it as holds are replaced by model votes; never grow it by hand.",
   "sites": {
-    "needs-a-human-text|scripts/apply-commercial-pending.js": 1,
     "needs-a-human-text|scripts/auto-fix-feedback-bug.js": 13,
     "needs-a-human-text|scripts/create-tour-entries.js": 1,
-    "needs-a-human-text|scripts/detect-critic-typos.js": 1,
     "needs-a-human-text|scripts/detect-regional-transfers.js": 2,
     "needs-a-human-text|scripts/express-retry-queue.js": 1,
     "needs-a-human-text|scripts/lib/content-request-routing.js": 1,
@@ -17,8 +15,6 @@
     "needs-a-human-text|scripts/lib/stale-closure-review-card.js": 1,
     "needs-a-human-text|scripts/outlet-listing-poller.js": 1,
     "needs-a-human-text|scripts/process-feedback.js": 2,
-    "needs-a-human-text|scripts/rebuild-all-reviews.js": 2,
-    "needs-a-human-text|scripts/reconcile-recoupment-claims.js": 1,
     "needs-a-human-text|scripts/scrape-bww-reviews.js": 1,
     "needs-a-human-text|scripts/scrape-london-box-office-roundups.js": 1,
     "needs-a-human-text|scripts/scrape-nyc-theatre-roundups.js": 1,
