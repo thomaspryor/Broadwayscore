@@ -1043,5 +1043,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-18T05:55:37.182Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9509-rebuild-caps",
+    "title": "Landing blocked: rebase red on land/bro-9509-rebuild-caps",
+    "description": "land.yml did not land land/bro-9509-rebuild-caps: the rebase gate went red at 81c31a6505. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9509-rebuild-caps @ 81c31a6505 (origin/land/bro-9509-rebuild-caps) → origin/main @ bf6a9e4e31 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ bf6a9e4e31: Rebasing (1/2) error: could not apply b3307b6bd6c... fix(ci): BRO-9509 give rebuild jobs room (15->35 min) and opt scrape-new-aggregators into cron-redispatch hint: Resolve all conflicts manually, mark them as  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50233242220",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9509-rebuild-caps"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "81c31a6505fe45f10e0297d2f5a94784aa1a7170"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50233242220"
+      }
+    ],
+    "queuedAt": "2026-12-18T06:04:49.126Z"
   }
 ]
