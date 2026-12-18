@@ -31,10 +31,11 @@ test("feed fixture yields the Sherlock's Last Tape review", () => {
   // the show-matcher files them (apostrophe + "Bennett" spelling differences included)
   const shows = [
     { id: 'sherlocks-last-tape-off-west-end-2026', title: "Sherlock's Last Tape" },
+    { id: 'miss-bennet-christmas-at-pemberley-off-west-end-2026', title: 'Miss Bennet: Christmas at Pemberley' },
     { id: 'jack-and-the-beanstalk-off-west-end-2026', title: 'Jack and The Beanstalk' },
   ];
   for (const sh of shows) {
-    const hit = items.filter((i) => poller.applyRssFilters([i], cfg).length && require('./lib/outlet-listing-helpers').findMatchingShows(i.headline, new URL(i.url).pathname, [sh], '').length);
+    const hit = items.filter((i) => poller.applyRssFilters([i], cfg).length && require('./lib/outlet-listing-helpers').findMatchingShows(...[i.headline, new URL(i.url).pathname].map((t) => cfg.headlineAliases.reduce((x, [re, to]) => x.replace(re, to), t)), [sh], '').length);
     assert.equal(hit.length, 1, sh.id);
   }
 });

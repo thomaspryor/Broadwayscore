@@ -404,7 +404,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // panto promo, listicle and event posts ("Cinderella: Buttons Undone!" read as a review via titleLedHeadline without it).
   // BRO-9541: musicaltheatremusings had no listing strategy (SERP-only); first pass missed Jack and the Beanstalk,
   // Miss Bennet, Sherlock's Last Tape. Reviews are titled "<Show> at <Venue>" (not title-led), the feed also has gift guides/essays, so filter on ' at ' and treat the rest as reviews.
-  musicaltheatremusings:     { strategy: 'rss', url: 'https://musicaltheatremusings.co.uk/feed/', titleOrUrlFilter: /\sat\s/i, reviewsOnly: true },
+  musicaltheatremusings:     { strategy: 'rss', url: 'https://musicaltheatremusings.co.uk/feed/', titleOrUrlFilter: /\sat\s/i, reviewsOnly: true, headlineAliases: [[/\bBennett\b/gi, 'Bennet']] },
   londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleOrUrlFilter: /\breview/i, titleLedReviews: true },
   // BRO-8611: Red Bus Londinium Life (WordPress) posts Off-West End press-night reviews days late and
   // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
@@ -1657,7 +1657,9 @@ async function main() {
       const fromFeed = !viaSerp && !itemViaSerp;
       // BRO-8640: an item naming one production's house belongs to that production only.
       // The shows it drops stay out of the page-confirm and venue-headline paths below too.
-      const titleMatched = preferNamedMarket(findMatchingShows(headline, urlSlug, showPool, description, { publishDate }), headline, urlSlug);
+      // BRO-9541: an outlet's recurring misspelling of a title ("Miss Bennett") is rewritten for matching only (headlineAliases).
+      const aliasFix = (t) => (outletCfg.headlineAliases || []).reduce((x, [re, to]) => x.replace(re, to), String(t || ''));
+      const titleMatched = preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug));
       // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
       const slugOtherHouse = (show) => {
         if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;
