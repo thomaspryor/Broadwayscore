@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T15:44:13.778Z",
+  "generatedAt": "2026-12-18T16:51:46.551Z",
   "staleDays": 45,
   "aliveDays": 30,
   "stale": [],
@@ -9,14 +9,14 @@
       "strategy": "rss",
       "url": "https://www.thereviewshub.com/feed/",
       "newestAny": "2026-12-18",
-      "oldestAny": "2026-12-04",
+      "oldestAny": "2026-12-05",
       "newestFiltered": "2026-12-18",
       "directBlocked": false,
       "filteredCount": 100,
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "all-that-dazzles-uk": {
       "strategy": "rss",
@@ -29,7 +29,7 @@
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "stageandcinema": {
       "strategy": "rss",
@@ -42,7 +42,7 @@
       "latestReviewDate": "2026-12-16",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "guardian": {
       "strategy": "rss",
@@ -52,10 +52,10 @@
       "newestFiltered": "2026-12-18",
       "directBlocked": false,
       "filteredCount": 93,
-      "latestReviewDate": "2026-12-17",
+      "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "theatreandtonic": {
       "strategy": "rss",
@@ -68,7 +68,7 @@
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "west-end-best-friend": {
       "strategy": "rss",
@@ -81,7 +81,7 @@
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "whatsonstage": {
       "strategy": "rss",
@@ -90,37 +90,24 @@
       "oldestAny": "2026-12-11",
       "newestFiltered": "2026-12-18",
       "directBlocked": false,
-      "filteredCount": 11,
+      "filteredCount": 10,
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "british-theatre": {
       "strategy": "rss",
       "url": "https://www.britishtheatreguide.info/reviews/",
-      "newestAny": "2026-12-18",
-      "oldestAny": "2026-12-11",
-      "newestFiltered": "2026-12-18",
-      "directBlocked": false,
-      "filteredCount": 20,
+      "newestAny": null,
+      "oldestAny": null,
+      "newestFiltered": null,
+      "directBlocked": true,
+      "error": "fetchPage returned an unexpected page for https://www.britishtheatreguide.info/reviews/",
       "latestReviewDate": "2026-12-18",
       "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "theater-scene": {
-      "strategy": "rss",
-      "url": "https://www.theaterscene.net/feed/",
-      "newestAny": "2026-12-18",
-      "oldestAny": "2026-10-16",
-      "newestFiltered": "2026-12-17",
-      "directBlocked": false,
-      "filteredCount": 24,
-      "latestReviewDate": "2026-12-17",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "failStreak": 1,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "london-box-office": {
       "strategy": "sitemap",
@@ -133,7 +120,20 @@
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "theater-scene": {
+      "strategy": "rss",
+      "url": "https://www.theaterscene.net/feed/",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-10-16",
+      "newestFiltered": "2026-12-17",
+      "directBlocked": false,
+      "filteredCount": 24,
+      "latestReviewDate": "2026-12-17",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "nytimes": {
       "strategy": "rss",
@@ -146,7 +146,7 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "front-row-center": {
       "strategy": "rss",
@@ -159,20 +159,7 @@
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "culturesauce": {
-      "strategy": "rss",
-      "url": "https://culturesauce.net/feed",
-      "newestAny": "2026-12-15",
-      "oldestAny": "2026-12-06",
-      "newestFiltered": "2026-12-14",
-      "directBlocked": false,
-      "filteredCount": 7,
-      "latestReviewDate": "2026-12-14",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "a-youngish-perspective": {
       "strategy": "rss",
@@ -185,20 +172,20 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
-    "lighting-and-sound-america": {
+    "culturesauce": {
       "strategy": "rss",
-      "url": "https://lightingandsoundamerica.com/news/rss.asp",
-      "newestAny": "2026-12-17",
-      "oldestAny": "2026-12-17",
-      "newestFiltered": "2026-12-17",
+      "url": "https://culturesauce.net/feed",
+      "newestAny": "2026-12-15",
+      "oldestAny": "2026-12-06",
+      "newestFiltered": "2026-12-14",
       "directBlocked": false,
-      "filteredCount": 1,
-      "latestReviewDate": "2026-12-16",
+      "filteredCount": 7,
+      "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "off-off-online": {
       "strategy": "rss",
@@ -211,7 +198,20 @@
       "latestReviewDate": "2026-12-16",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "lighting-and-sound-america": {
+      "strategy": "rss",
+      "url": "https://lightingandsoundamerica.com/news/rss.asp",
+      "newestAny": "2026-12-17",
+      "oldestAny": "2026-12-17",
+      "newestFiltered": "2026-12-17",
+      "directBlocked": false,
+      "filteredCount": 1,
+      "latestReviewDate": "2026-12-16",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "plays-international": {
       "strategy": "rss",
@@ -224,7 +224,7 @@
       "latestReviewDate": "2026-12-16",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "theater-pizzazz": {
       "strategy": "rss",
@@ -237,7 +237,7 @@
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "one-minute-critic": {
       "strategy": "rss",
@@ -250,7 +250,7 @@
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "vulture": {
       "strategy": "sitemap",
@@ -259,11 +259,11 @@
       "oldestAny": "2026-01-01",
       "newestFiltered": "2026-12-18",
       "directBlocked": false,
-      "filteredCount": 3935,
+      "filteredCount": 3937,
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "the-recs": {
       "strategy": "rss",
@@ -276,7 +276,7 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "liamodell": {
       "strategy": "rss",
@@ -289,7 +289,7 @@
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "exeunt-magazine": {
       "strategy": "rss",
@@ -302,7 +302,7 @@
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "financialtimes": {
       "strategy": "rss",
@@ -315,20 +315,7 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "north-west-end": {
-      "strategy": "rss",
-      "url": "https://northwestend.com/feed/",
-      "newestAny": "2026-12-18",
-      "oldestAny": "2026-12-14",
-      "newestFiltered": "2026-12-18",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-12-14",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "readaboutstuff": {
       "strategy": "rss",
@@ -341,20 +328,7 @@
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "firstnightmagazine": {
-      "strategy": "rss",
-      "url": "https://firstnightmagazine.com/feed/",
-      "newestAny": "2026-12-17",
-      "oldestAny": "2026-12-10",
-      "newestFiltered": "2026-12-17",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-12-17",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "plays-to-see": {
       "strategy": "rss",
@@ -367,7 +341,33 @@
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "firstnightmagazine": {
+      "strategy": "rss",
+      "url": "https://firstnightmagazine.com/feed/",
+      "newestAny": "2026-12-17",
+      "oldestAny": "2026-12-10",
+      "newestFiltered": "2026-12-17",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-17",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "north-west-end": {
+      "strategy": "rss",
+      "url": "https://northwestend.com/feed/",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-12-14",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-14",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "theupcoming": {
       "strategy": "rss",
@@ -380,7 +380,7 @@
       "latestReviewDate": "2026-12-11",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "london-unattached": {
       "strategy": "rss",
@@ -393,7 +393,7 @@
       "latestReviewDate": "2026-12-11",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "partially-obstructed-view": {
       "strategy": "rss",
@@ -406,7 +406,7 @@
       "latestReviewDate": "2026-12-15",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "londonlivinglarge": {
       "strategy": "rss",
@@ -419,20 +419,20 @@
       "latestReviewDate": "2026-12-16",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "theater-life": {
       "strategy": "rss",
       "url": "https://theaterlife.com/feed",
-      "newestAny": "2026-12-15",
-      "oldestAny": "2026-12-01",
-      "newestFiltered": "2026-12-15",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-12-02",
+      "newestFiltered": "2026-12-18",
       "directBlocked": true,
       "filteredCount": 10,
       "latestReviewDate": "2026-12-15",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "monstagigz": {
       "strategy": "rss",
@@ -445,7 +445,7 @@
       "latestReviewDate": "2026-12-06",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "this-week-in-new-york": {
       "strategy": "rss",
@@ -458,7 +458,7 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "south-london": {
       "strategy": "rss",
@@ -471,7 +471,7 @@
       "latestReviewDate": "2026-12-11",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "pages-on-stages": {
       "strategy": "rss",
@@ -484,7 +484,7 @@
       "latestReviewDate": "2026-12-05",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "theartsdispatch": {
       "strategy": "rss",
@@ -497,7 +497,7 @@
       "latestReviewDate": "2026-12-13",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "fringereview": {
       "strategy": "rss",
@@ -510,20 +510,7 @@
       "latestReviewDate": "2026-12-04",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "afridiziak-theatre-news": {
-      "strategy": "rss",
-      "url": "https://www.afridiziak.com/feed/",
-      "newestAny": "2026-12-11",
-      "oldestAny": "2026-07-21",
-      "newestFiltered": "2026-12-11",
-      "directBlocked": false,
-      "filteredCount": 49,
-      "latestReviewDate": "2026-12-11",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "londonpubtheatres": {
       "strategy": "rss",
@@ -536,7 +523,20 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "afridiziak-theatre-news": {
+      "strategy": "rss",
+      "url": "https://www.afridiziak.com/feed/",
+      "newestAny": "2026-12-11",
+      "oldestAny": "2026-07-21",
+      "newestFiltered": "2026-12-11",
+      "directBlocked": false,
+      "filteredCount": 49,
+      "latestReviewDate": "2026-12-11",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "musical-theatre-review": {
       "strategy": "rss",
@@ -549,7 +549,7 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "theatrely": {
       "strategy": "sitemap",
@@ -562,7 +562,7 @@
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "thewrap": {
       "strategy": "rss",
@@ -575,7 +575,7 @@
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "the-100-word-review": {
       "strategy": "sitemap",
@@ -588,7 +588,7 @@
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "pinkprincetheatre": {
       "strategy": "rss",
@@ -601,7 +601,7 @@
       "latestReviewDate": "2026-12-16",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "josh-at-the-movies": {
       "strategy": "rss",
@@ -614,7 +614,7 @@
       "latestReviewDate": "2026-12-08",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "rolandcat": {
       "strategy": "rss",
@@ -624,49 +624,10 @@
       "newestFiltered": "2026-12-18",
       "directBlocked": true,
       "filteredCount": 20,
-      "latestReviewDate": "2026-12-10",
+      "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "adriandimanlig": {
-      "strategy": "rss",
-      "url": "https://www.adriandimanlig.com/feed/",
-      "newestAny": "2026-12-17",
-      "oldestAny": "2026-12-08",
-      "newestFiltered": "2026-12-17",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-12-16",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "theatre-reviews-limited": {
-      "strategy": "rss",
-      "url": "https://www.theatrereviews.com/feed/",
-      "newestAny": "2026-12-16",
-      "oldestAny": "2026-11-02",
-      "newestFiltered": "2026-12-16",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-12-16",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "adventuresintheatreland": {
-      "strategy": "rss",
-      "url": "https://www.adventuresintheatreland.com/blog-feed.xml",
-      "newestAny": "2026-12-14",
-      "oldestAny": "2026-11-08",
-      "newestFiltered": "2026-12-14",
-      "directBlocked": false,
-      "filteredCount": 20,
-      "latestReviewDate": "2026-12-09",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "jackstage": {
       "strategy": "rss",
@@ -679,7 +640,46 @@
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "adriandimanlig": {
+      "strategy": "rss",
+      "url": "https://www.adriandimanlig.com/feed/",
+      "newestAny": "2026-12-17",
+      "oldestAny": "2026-12-08",
+      "newestFiltered": "2026-12-17",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-16",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "theatre-reviews-limited": {
+      "strategy": "rss",
+      "url": "https://www.theatrereviews.com/feed/",
+      "newestAny": "2026-12-16",
+      "oldestAny": "2026-11-02",
+      "newestFiltered": "2026-12-16",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-16",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "adventuresintheatreland": {
+      "strategy": "rss",
+      "url": "https://www.adventuresintheatreland.com/blog-feed.xml",
+      "newestAny": "2026-12-14",
+      "oldestAny": "2026-11-08",
+      "newestFiltered": "2026-12-14",
+      "directBlocked": false,
+      "filteredCount": 20,
+      "latestReviewDate": "2026-12-09",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "reviewsgate": {
       "strategy": "rss",
@@ -692,7 +692,7 @@
       "latestReviewDate": "2026-11-27",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "harry-theatre-life": {
       "strategy": "rss",
@@ -705,7 +705,7 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "the-interested-bystander": {
       "strategy": "rss",
@@ -718,7 +718,7 @@
       "latestReviewDate": "2026-11-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "stagebuddy": {
       "strategy": "rss",
@@ -731,46 +731,7 @@
       "latestReviewDate": "2026-12-15",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "fairypoweredproductions": {
-      "strategy": "rss",
-      "url": "https://fairypoweredproductions.com/feed/",
-      "newestAny": "2026-12-15",
-      "oldestAny": "2026-12-13",
-      "newestFiltered": "2026-12-15",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-12-08",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "revstanstheatreblog": {
-      "strategy": "rss",
-      "url": "https://revstanstheatreblog.co.uk/feed/",
-      "newestAny": "2026-12-16",
-      "oldestAny": "2026-10-25",
-      "newestFiltered": "2026-12-16",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-12-16",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "nypost": {
-      "strategy": "rss",
-      "url": "https://nypost.com/theater/feed/",
-      "newestAny": "2026-12-06",
-      "oldestAny": "2026-09-10",
-      "newestFiltered": "2026-12-06",
-      "directBlocked": false,
-      "filteredCount": 14,
-      "latestReviewDate": "2026-12-06",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "west-end-wilma": {
       "strategy": "rss",
@@ -783,20 +744,33 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
-    "redbuslondinium": {
+    "fairypoweredproductions": {
       "strategy": "rss",
-      "url": "https://redbuslondinium.uk/feed/",
-      "newestAny": "2026-12-14",
-      "oldestAny": "2026-12-04",
-      "newestFiltered": "2026-12-14",
+      "url": "https://fairypoweredproductions.com/feed/",
+      "newestAny": "2026-12-15",
+      "oldestAny": "2026-12-13",
+      "newestFiltered": "2026-12-15",
       "directBlocked": false,
-      "filteredCount": 5,
-      "latestReviewDate": "2026-12-06",
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-08",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "revstanstheatreblog": {
+      "strategy": "rss",
+      "url": "https://revstanstheatreblog.co.uk/feed/",
+      "newestAny": "2026-12-16",
+      "oldestAny": "2026-10-25",
+      "newestFiltered": "2026-12-16",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-16",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "bobs-theater-blog": {
       "strategy": "rss",
@@ -809,7 +783,33 @@
       "latestReviewDate": "2026-12-16",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "nypost": {
+      "strategy": "rss",
+      "url": "https://nypost.com/theater/feed/",
+      "newestAny": "2026-12-06",
+      "oldestAny": "2026-09-10",
+      "newestFiltered": "2026-12-06",
+      "directBlocked": false,
+      "filteredCount": 14,
+      "latestReviewDate": "2026-12-06",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "redbuslondinium": {
+      "strategy": "rss",
+      "url": "https://redbuslondinium.uk/feed/",
+      "newestAny": "2026-12-14",
+      "oldestAny": "2026-12-04",
+      "newestFiltered": "2026-12-14",
+      "directBlocked": false,
+      "filteredCount": 5,
+      "latestReviewDate": "2026-12-06",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "londonbornandbred": {
       "strategy": "rss",
@@ -822,7 +822,7 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "observer": {
       "strategy": "sitemap",
@@ -835,7 +835,7 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "frontmezzjunkies": {
       "strategy": "rss",
@@ -848,98 +848,33 @@
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "the-knockturnal": {
       "strategy": "rss",
       "url": "https://theknockturnal.com/feed/",
-      "newestAny": "2026-12-17",
+      "newestAny": "2026-12-18",
       "oldestAny": "2026-12-17",
-      "newestFiltered": "2026-12-17",
+      "newestFiltered": "2026-12-18",
       "directBlocked": false,
       "filteredCount": 10,
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "viewfromthegods": {
       "strategy": "rss",
       "url": "https://viewfromthegods.co.uk/feed/",
-      "newestAny": "2026-12-16",
-      "oldestAny": "2026-12-03",
-      "newestFiltered": "2026-12-16",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-12-04",
+      "newestFiltered": "2026-12-18",
       "directBlocked": false,
       "filteredCount": 10,
       "latestReviewDate": "2026-12-12",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "operawire": {
-      "strategy": "rss",
-      "url": "https://operawire.com/feed/",
-      "newestAny": "2026-12-18",
-      "oldestAny": "2026-12-17",
-      "newestFiltered": "2026-12-18",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-12-10",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "new-york-notebook": {
-      "strategy": "rss",
-      "url": "https://newyorknotebook.substack.com/feed",
-      "newestAny": "2026-12-15",
-      "oldestAny": "2026-11-05",
-      "newestFiltered": "2026-12-15",
-      "directBlocked": true,
-      "filteredCount": 20,
-      "latestReviewDate": "2026-12-14",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "artsfuse": {
-      "strategy": "rss",
-      "url": "https://artsfuse.org/feed/",
-      "newestAny": "2026-12-18",
-      "oldestAny": "2026-12-16",
-      "newestFiltered": "2026-12-18",
-      "directBlocked": false,
-      "filteredCount": 3,
-      "latestReviewDate": "2026-12-05",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "washington-square-news": {
-      "strategy": "rss",
-      "url": "https://nyunews.com/feed/",
-      "newestAny": "2026-12-15",
-      "oldestAny": "2026-12-14",
-      "newestFiltered": "2026-12-15",
-      "directBlocked": false,
-      "filteredCount": 12,
-      "latestReviewDate": "2026-12-08",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "theatrecat": {
-      "strategy": "rss",
-      "url": "https://theatrecat.com/feed/",
-      "newestAny": "2026-11-05",
-      "oldestAny": "2026-03-10",
-      "newestFiltered": "2026-11-05",
-      "directBlocked": false,
-      "filteredCount": 50,
-      "latestReviewDate": "2026-10-23",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "matineemouse": {
       "strategy": "rss",
@@ -952,7 +887,72 @@
       "latestReviewDate": "2026-12-16",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "operawire": {
+      "strategy": "rss",
+      "url": "https://operawire.com/feed/",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-12-17",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-10",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "new-york-notebook": {
+      "strategy": "rss",
+      "url": "https://newyorknotebook.substack.com/feed",
+      "newestAny": "2026-12-15",
+      "oldestAny": "2026-11-05",
+      "newestFiltered": "2026-12-15",
+      "directBlocked": true,
+      "filteredCount": 20,
+      "latestReviewDate": "2026-12-14",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "artsfuse": {
+      "strategy": "rss",
+      "url": "https://artsfuse.org/feed/",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-12-16",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 3,
+      "latestReviewDate": "2026-12-05",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "washington-square-news": {
+      "strategy": "rss",
+      "url": "https://nyunews.com/feed/",
+      "newestAny": "2026-12-15",
+      "oldestAny": "2026-12-14",
+      "newestFiltered": "2026-12-15",
+      "directBlocked": false,
+      "filteredCount": 12,
+      "latestReviewDate": "2026-12-08",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "theatrecat": {
+      "strategy": "rss",
+      "url": "https://theatrecat.com/feed/",
+      "newestAny": "2026-11-05",
+      "oldestAny": "2026-03-10",
+      "newestFiltered": "2026-11-05",
+      "directBlocked": false,
+      "filteredCount": 50,
+      "latestReviewDate": "2026-10-23",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "city-am": {
       "strategy": "rss",
@@ -965,7 +965,7 @@
       "latestReviewDate": "2026-12-02",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "new-york-classical-review": {
       "strategy": "rss",
@@ -978,7 +978,7 @@
       "latestReviewDate": "2026-12-07",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "onin": {
       "strategy": "rss",
@@ -990,8 +990,8 @@
       "error": "All scraping methods failed",
       "latestReviewDate": "2026-12-10",
       "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "failStreak": 1,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "rhombus-rota": {
       "strategy": "rss",
@@ -1004,7 +1004,7 @@
       "latestReviewDate": "2026-12-17",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "stagetopage": {
       "strategy": "rss",
@@ -1017,7 +1017,7 @@
       "latestReviewDate": "2026-12-04",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "slantmagazine": {
       "strategy": "rss",
@@ -1030,7 +1030,7 @@
       "latestReviewDate": "2026-12-06",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "onceaweektheatre": {
       "strategy": "rss",
@@ -1043,7 +1043,7 @@
       "latestReviewDate": "2026-12-04",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "amny": {
       "strategy": "rss",
@@ -1056,7 +1056,7 @@
       "latestReviewDate": "2026-12-14",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "unmissabletheatre": {
       "strategy": "rss",
@@ -1069,267 +1069,7 @@
       "latestReviewDate": "2026-11-28",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "variety": {
-      "strategy": "rss",
-      "url": "https://variety.com/v/theater/feed/",
-      "newestAny": "2026-12-15",
-      "oldestAny": "2026-11-12",
-      "newestFiltered": "2026-12-15",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-12-06",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-17T17:15:42.046Z"
-    },
-    "seeing-dance": {
-      "strategy": "rss",
-      "url": "https://www.seeingdance.com/feed/",
-      "newestAny": "2026-12-18",
-      "oldestAny": "2026-11-26",
-      "newestFiltered": "2026-12-18",
-      "directBlocked": false,
-      "filteredCount": 15,
-      "latestReviewDate": "2026-12-11",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "sierz-co-uk": {
-      "strategy": "rss",
-      "url": "https://sierz.co.uk/reviews/feed/",
-      "newestAny": "2026-11-28",
-      "oldestAny": "2026-10-27",
-      "newestFiltered": "2026-11-28",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-11-19",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "theatre-vibe": {
-      "strategy": "rss",
-      "url": "https://theatrevibe.co.uk/feed/",
-      "newestAny": "2026-11-29",
-      "oldestAny": "2026-06-15",
-      "newestFiltered": "2026-11-29",
-      "directBlocked": false,
-      "filteredCount": 30,
-      "latestReviewDate": "2026-11-24",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "la-voce-di-new-york": {
-      "strategy": "rss",
-      "url": "https://lavocedinewyork.com/feed/",
-      "newestAny": "2026-12-18",
-      "oldestAny": "2026-12-18",
-      "newestFiltered": "2026-12-18",
-      "directBlocked": false,
-      "filteredCount": 1,
-      "latestReviewDate": "2026-11-08",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "totaltheater1": {
-      "strategy": "rss",
-      "url": "https://totaltheater1.wordpress.com/feed/",
-      "newestAny": "2026-12-14",
-      "oldestAny": "2026-11-10",
-      "newestFiltered": "2026-12-14",
-      "directBlocked": false,
-      "filteredCount": 15,
-      "latestReviewDate": "2026-11-28",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "mashable": {
-      "strategy": "rss",
-      "url": "https://mashable.com/feeds/rss/entertainment",
-      "newestAny": "2026-12-18",
-      "oldestAny": "2026-12-12",
-      "newestFiltered": "2026-12-18",
-      "directBlocked": false,
-      "filteredCount": 100,
-      "latestReviewDate": "2026-11-05",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "cote-notices": {
-      "strategy": "rss",
-      "url": "https://davidcote1.substack.com/feed",
-      "newestAny": "2026-10-13",
-      "oldestAny": "2026-04-13",
-      "newestFiltered": "2026-10-13",
-      "directBlocked": false,
-      "filteredCount": 20,
-      "latestReviewDate": "2026-10-05",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T12:32:55.086Z"
-    },
-    "cherylmarkosky": {
-      "strategy": "rss",
-      "url": "https://cherylmarkosky.com/feed/",
-      "newestAny": "2026-12-17",
-      "oldestAny": "2026-11-22",
-      "newestFiltered": "2026-12-17",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-12-12",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "the-komisar-scoop": {
-      "strategy": "rss",
-      "url": "https://www.thekomisarscoop.com/feed/",
-      "newestAny": "2026-12-16",
-      "oldestAny": "2026-11-09",
-      "newestFiltered": "2026-12-16",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-11-09",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "theverdictnyc": {
-      "strategy": "rss",
-      "url": "https://theverdictnyc.wixsite.com/theverdict/blog-feed.xml",
-      "newestAny": "2026-12-06",
-      "oldestAny": "2026-01-06",
-      "newestFiltered": "2026-12-06",
-      "directBlocked": false,
-      "filteredCount": 20,
-      "latestReviewDate": "2026-12-06",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "tv-and-city": {
-      "strategy": "rss",
-      "url": "https://tvandcity.com/feed/",
-      "newestAny": "2026-12-15",
-      "oldestAny": "2026-10-23",
-      "newestFiltered": "2026-12-15",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-11-23",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-17T17:15:42.046Z"
-    },
-    "the-contending": {
-      "strategy": "rss",
-      "url": "https://thecontending.com/feed/",
-      "newestAny": "2026-12-16",
-      "oldestAny": "2026-12-15",
-      "newestFiltered": "2026-12-16",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-11-23",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-17T17:15:42.046Z"
-    },
-    "dailybeast": {
-      "strategy": "rss",
-      "url": "https://www.thedailybeast.com/arc/outboundfeeds/rss/articles/",
-      "newestAny": "2026-12-15",
-      "oldestAny": "2026-12-14",
-      "newestFiltered": "2026-12-15",
-      "directBlocked": false,
-      "filteredCount": 99,
-      "latestReviewDate": "2026-01-08",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-17T17:15:42.046Z"
-    },
-    "jks-theatre-scene": {
-      "strategy": "rss",
-      "url": "https://www.jkstheatrescene.com/feeds/posts/default?alt=rss",
-      "newestAny": "2026-12-18",
-      "oldestAny": "2026-10-28",
-      "newestFiltered": "2026-12-18",
-      "directBlocked": false,
-      "filteredCount": 25,
-      "latestReviewDate": "2026-11-17",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
-    },
-    "the-queer-review": {
-      "strategy": "rss",
-      "url": "https://thequeerreview.com/feed/",
-      "newestAny": "2026-12-16",
-      "oldestAny": "2026-11-06",
-      "newestFiltered": "2026-12-16",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-05-26",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-17T17:15:42.046Z"
-    },
-    "w42st": {
-      "strategy": "rss",
-      "url": "https://w42st.com/feed",
-      "newestAny": "2026-12-17",
-      "oldestAny": "2026-12-12",
-      "newestFiltered": "2026-12-17",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-04-23",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-17T17:15:42.046Z"
-    },
-    "forward": {
-      "strategy": "rss",
-      "url": "https://forward.com/culture/theater/feed/",
-      "newestAny": "2026-11-13",
-      "oldestAny": "2026-04-21",
-      "newestFiltered": "2026-11-13",
-      "directBlocked": false,
-      "filteredCount": 20,
-      "latestReviewDate": "2026-07-01",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-17T17:15:42.046Z"
-    },
-    "reclining-standards": {
-      "strategy": "rss",
-      "url": "https://recliningstandards.com/feed/",
-      "newestAny": "2026-12-15",
-      "oldestAny": "2026-07-11",
-      "newestFiltered": "2026-12-15",
-      "directBlocked": false,
-      "filteredCount": 10,
-      "latestReviewDate": "2026-10-25",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-17T17:15:42.046Z"
-    },
-    "showmosexualsguide": {
-      "strategy": "rss",
-      "url": "https://www.showmosexualsguide.com/feed",
-      "newestAny": "2026-12-17",
-      "oldestAny": "2026-07-28",
-      "newestFiltered": "2026-12-17",
-      "directBlocked": false,
-      "filteredCount": 20,
-      "latestReviewDate": "2026-12-02",
-      "stale": false,
-      "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     },
     "musicaltheatremusings": {
       "strategy": "rss",
@@ -1342,7 +1082,267 @@
       "latestReviewDate": "2026-12-18",
       "stale": false,
       "failStreak": 0,
-      "checkedAt": "2026-12-18T15:44:13.778Z"
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "variety": {
+      "strategy": "rss",
+      "url": "https://variety.com/v/theater/feed/",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-11-12",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-06",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "seeing-dance": {
+      "strategy": "rss",
+      "url": "https://www.seeingdance.com/feed/",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-11-26",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 15,
+      "latestReviewDate": "2026-12-11",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "sierz-co-uk": {
+      "strategy": "rss",
+      "url": "https://sierz.co.uk/reviews/feed/",
+      "newestAny": "2026-11-28",
+      "oldestAny": "2026-10-27",
+      "newestFiltered": "2026-11-28",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-11-19",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "theatre-vibe": {
+      "strategy": "rss",
+      "url": "https://theatrevibe.co.uk/feed/",
+      "newestAny": "2026-11-29",
+      "oldestAny": "2026-06-15",
+      "newestFiltered": "2026-11-29",
+      "directBlocked": false,
+      "filteredCount": 30,
+      "latestReviewDate": "2026-11-24",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "la-voce-di-new-york": {
+      "strategy": "rss",
+      "url": "https://lavocedinewyork.com/feed/",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-12-18",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 1,
+      "latestReviewDate": "2026-11-08",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "totaltheater1": {
+      "strategy": "rss",
+      "url": "https://totaltheater1.wordpress.com/feed/",
+      "newestAny": "2026-12-14",
+      "oldestAny": "2026-11-10",
+      "newestFiltered": "2026-12-14",
+      "directBlocked": false,
+      "filteredCount": 15,
+      "latestReviewDate": "2026-11-28",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "mashable": {
+      "strategy": "rss",
+      "url": "https://mashable.com/feeds/rss/entertainment",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-12-12",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 100,
+      "latestReviewDate": "2026-11-05",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "cote-notices": {
+      "strategy": "rss",
+      "url": "https://davidcote1.substack.com/feed",
+      "newestAny": "2026-10-13",
+      "oldestAny": "2026-04-13",
+      "newestFiltered": "2026-10-13",
+      "directBlocked": true,
+      "filteredCount": 20,
+      "latestReviewDate": "2026-10-05",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "cherylmarkosky": {
+      "strategy": "rss",
+      "url": "https://cherylmarkosky.com/feed/",
+      "newestAny": "2026-12-17",
+      "oldestAny": "2026-11-22",
+      "newestFiltered": "2026-12-17",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-12",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "the-komisar-scoop": {
+      "strategy": "rss",
+      "url": "https://www.thekomisarscoop.com/feed/",
+      "newestAny": "2026-12-16",
+      "oldestAny": "2026-11-09",
+      "newestFiltered": "2026-12-16",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-11-09",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "theverdictnyc": {
+      "strategy": "rss",
+      "url": "https://theverdictnyc.wixsite.com/theverdict/blog-feed.xml",
+      "newestAny": "2026-12-06",
+      "oldestAny": "2026-01-06",
+      "newestFiltered": "2026-12-06",
+      "directBlocked": false,
+      "filteredCount": 20,
+      "latestReviewDate": "2026-12-06",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "tv-and-city": {
+      "strategy": "rss",
+      "url": "https://tvandcity.com/feed/",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-11-19",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-11-23",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "the-contending": {
+      "strategy": "rss",
+      "url": "https://thecontending.com/feed/",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-12-16",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-11-23",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "dailybeast": {
+      "strategy": "rss",
+      "url": "https://www.thedailybeast.com/arc/outboundfeeds/rss/articles/",
+      "newestAny": "2026-12-15",
+      "oldestAny": "2026-12-14",
+      "newestFiltered": "2026-12-15",
+      "directBlocked": false,
+      "filteredCount": 99,
+      "latestReviewDate": "2026-01-08",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "jks-theatre-scene": {
+      "strategy": "rss",
+      "url": "https://www.jkstheatrescene.com/feeds/posts/default?alt=rss",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-10-28",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 25,
+      "latestReviewDate": "2026-11-17",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "the-queer-review": {
+      "strategy": "rss",
+      "url": "https://thequeerreview.com/feed/",
+      "newestAny": "2026-12-17",
+      "oldestAny": "2026-11-25",
+      "newestFiltered": "2026-12-17",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-05-26",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "w42st": {
+      "strategy": "rss",
+      "url": "https://w42st.com/feed",
+      "newestAny": "2026-12-18",
+      "oldestAny": "2026-12-14",
+      "newestFiltered": "2026-12-18",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-04-23",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "forward": {
+      "strategy": "rss",
+      "url": "https://forward.com/culture/theater/feed/",
+      "newestAny": "2026-11-13",
+      "oldestAny": "2026-04-21",
+      "newestFiltered": "2026-11-13",
+      "directBlocked": false,
+      "filteredCount": 20,
+      "latestReviewDate": "2026-07-01",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "reclining-standards": {
+      "strategy": "rss",
+      "url": "https://recliningstandards.com/feed/",
+      "newestAny": "2026-12-15",
+      "oldestAny": "2026-07-11",
+      "newestFiltered": "2026-12-15",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-10-25",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
+    },
+    "showmosexualsguide": {
+      "strategy": "rss",
+      "url": "https://www.showmosexualsguide.com/feed",
+      "newestAny": "2026-12-17",
+      "oldestAny": "2026-07-28",
+      "newestFiltered": "2026-12-17",
+      "directBlocked": false,
+      "filteredCount": 20,
+      "latestReviewDate": "2026-12-02",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-18T16:51:46.551Z"
     }
   }
 }
