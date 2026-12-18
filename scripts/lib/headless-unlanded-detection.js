@@ -178,6 +178,10 @@ function restoreRetiredJobWorktree(cwd) {
   const retired = retiredJobBranchCheckout(cwd);
   if (!retired) return null;
   try {
+    // BRO-9199: a worktree removed moments ago (or mid-removal) can leave its
+    // admin entry behind, and `worktree add` then refuses the path. Pruning
+    // drops only entries whose folder is already gone.
+    try { execFileSync('git', ['-C', retired.repo, 'worktree', 'prune'], { stdio: 'ignore', timeout: 20000 }); } catch { /* add below decides */ }
     execFileSync('git', ['-C', retired.repo, 'worktree', 'add', '-q', cwd, retired.branch], { stdio: ['ignore', 'ignore', 'pipe'] });
     return fs.existsSync(cwd) ? retired.branch : null;
   } catch { return null; }
