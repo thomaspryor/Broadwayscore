@@ -30,6 +30,7 @@
  * Pure: no fs, no process.
  */
 
+const EXCERPT_JUDGE = 'ensemble-scoreability-check';
 const VOID_BY = 'saved-error-page-verdict-void';
 
 // wrongShow reasons that come from reading the stored body.
@@ -62,7 +63,8 @@ function onSavedErrorPage(d) {
  * were hidden this way and no gap route looked at them.
  */
 function isExcerptOnlyRejection(d) {
-  return !!d && d.rejectionReason === 'not_a_review' && !!d.url && !d.textFetchedAt && !d.fetchMethod && d.contentTier !== 'complete'
+  // Positive provenance: only the model check that read the stored text (a url-pattern or hand verdict is not about the text).
+  return !!d && d.rejectionReason === 'not_a_review' && d.rejectedBy === EXCERPT_JUDGE && !!d.url && !d.textFetchedAt && !d.fetchMethod && d.contentTier !== 'complete'
     && (typeof d.fullText !== 'string' || d.fullText.length < 400) && !hasHumanOwner(d);
 }
 

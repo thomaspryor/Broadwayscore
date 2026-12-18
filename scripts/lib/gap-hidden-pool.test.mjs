@@ -67,6 +67,9 @@ test('not_a_review on fetched text, human-owned rows, and long text stay closed'
   assert.equal(classify(excerptRow({ _locked: true })).open, false);
   assert.equal(classify(excerptRow({ rejectedBy: 'manual-review' })).open, false);
   assert.equal(classify(excerptRow({ rejectedBy: ['human'] })).open, false);
+  assert.equal(classify(excerptRow({ rejectedBy: null })).open, false); // legacy/hand verdict: no positive provenance
+  assert.equal(classify(excerptRow({ rejectedBy: 'blocked-url-heuristic-check' })).open, false);
+  assert.equal(classify(excerptRow({ wrongFullText: true })).open, false); // routing agrees with what accept can clear
   assert.equal(classify(excerptRow({ fetchMethod: 'scrapingbee' })).open, false);
   assert.equal(classify(excerptRow({ fullText: 'x '.repeat(400) })).open, false);
 });

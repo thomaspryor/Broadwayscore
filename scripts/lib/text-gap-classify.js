@@ -245,7 +245,7 @@ function keepsOpenForText(rule, review) {
   if (!entry) return false;
   if (entry.kind === 'rejection') {
     // BRO-9536: a not_a_review verdict on a never-fetched excerpt judged the fragment; the article's text decides it.
-    return require('./clear-failure-flags').isTextFetchRejectionReason(review.rejectionReason) || require('./error-page-verdict').isExcerptOnlyRejection(review);
+    return require('./clear-failure-flags').isTextFetchRejectionReason(review.rejectionReason) || require('./error-page-verdict').isVoidableVerdictOnly(review); // routing must agree with what accept can clear (no wrongFullText etc. blocking)
   }
   return entry.kind === 'text';
 }
