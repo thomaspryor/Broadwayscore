@@ -29,12 +29,12 @@ permissions:
   actions: write   # dispatch llm-ensemble-score when new reviews land
 
 concurrency:
-  # per-run group intended: single daily cron + rare manual dispatch + a
-  # cron-redispatch run when the schedule is dropped (BRO-9507), at most one
-  # per 32h band. Ingestion dedups by existing file
-  # (see comment above), so an overlapping run is a self-deduping no-op, not
-  # a race (task #922 audit, 2026-08-03).
-  group: poll-loureviews-${{ github.run_id }}
+  # BRO-9507: one shared group. cron-redispatch, check-cron-health's self-heal and
+  # the freeze catch-up can each dispatch this alongside a late scheduled run;
+  # the old per-run group let two runs read the same review-texts snapshot,
+  # both pass the existing-file dedup and both ingest + dispatch scoring.
+  # Queued runs start after the first finishes and check out its pushed files.
+  group: poll-loureviews
   cancel-in-progress: false
 
 jobs:
