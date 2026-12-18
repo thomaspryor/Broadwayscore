@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T18:22:47.129Z",
+  "generatedAt": "2026-12-18T13:12:24.148Z",
   "shows": {
     "a-few-good-men": {
       "capitalization": null,
@@ -469,6 +469,82 @@
       "sources": [],
       "confidence": "low",
       "researchedAt": "2026-12-17T17:50:49.876Z"
+    },
+    "cat-on-a-hot-tin-roof": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Announced as a strictly limited Spring 2027 Broadway revival produced by Seaview and directed by Sam Gold. No verified capitalization, weekly running cost, production-specific Form D, or recoupment information was found.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://playbill.com/article/broadway-will-get-a-sam-gold-directed-cat-on-a-hot-tin-roof-in-2027",
+          "date": "2026-04-21"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/article/Sam-Gold-Will-Direct-CAT-ON-A-HOT-TIN-ROOF-Revival-on-Broadway-20260421",
+          "date": "2026-04-21"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        }
+      ],
+      "title": "Cat on a Hot Tin Roof",
+      "slug": "cat-on-a-hot-tin-roof",
+      "openingDate": null,
+      "status": "announced",
+      "researchedAt": "2026-12-18T13:09:51.157Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "dreamgirls": {
+      "capitalization": 4000000,
+      "capitalizationSource": "SEC Form D (Jan 22, 2026): “totalOfferingAmount 4000000” for Show Biz, Its Just Show Biz Ltd Liability Co; the official Dreamgirls Terms & Conditions identify Show Biz, It’s Just Show Biz LLC as the show website’s production entity. https://www.sec.gov/Archives/edgar/data/2106555/000210655526000001/primary_doc.xml ; https://dreamgirlsbway.com/terms-conditions/",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": "sec-filing",
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "The $4 million figure is the SEC offering amount for the production entity. No weekly cost is public, and the announced production does not begin previews until September 23, 2027; final capitalization could change before opening.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2106555/000210655526000001/primary_doc.xml",
+          "date": "2026-01-22"
+        },
+        {
+          "type": "manual",
+          "url": "https://dreamgirlsbway.com/terms-conditions/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://shubert.nyc/press/dreamgirls-broadway-revival-announces-theater-and-dates-for-fall-2027/",
+          "date": "2026-12-09"
+        }
+      ],
+      "title": "Dreamgirls",
+      "slug": "dreamgirls",
+      "openingDate": null,
+      "status": "announced",
+      "researchedAt": "2026-12-18T13:12:24.148Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
     }
   },
   "lastUpdated": "2026-12-17T18:27:15.500Z"
