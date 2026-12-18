@@ -23,6 +23,7 @@ const { cleanSearchTitle } = require('./title-normalization');
 const { loadShows, saveShows } = require('./shows-write-guard');
 
 const { hasHelpFlag } = require('./cli-help.js');
+const { isRejectedTodayTixId } = require('./todaytix-rejected-filter');
 
 const USAGE = `fix-todaytix-links.js: Automated TodayTix link fixer.
 
@@ -246,7 +247,10 @@ async function main(options = {}) {
       errors++;
       continue;
     }
-    if (apiResult) {
+    if (apiResult && isRejectedTodayTixId(show, apiResult.id)) {
+      // BRO-9540: the row's todaytixRejectedIds names this listing; never swap it in.
+      console.log(`  -> API match ${apiResult.id} is in todaytixRejectedIds, keeping link unchanged`);
+    } else if (apiResult) {
       const newUrl = buildTodayTixUrl(apiResult.id, apiResult.slug, ttConfig.city);
 
       // Verify the new URL actually works

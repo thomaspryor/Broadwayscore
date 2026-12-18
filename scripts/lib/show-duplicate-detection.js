@@ -25,6 +25,7 @@
 'use strict';
 
 const { foldDiacritics } = require('./title-match');
+const { isRejectedTodayTixId } = require('./todaytix-rejected-filter');
 
 function canonicalVenue(show) {
   return (show.venue || '')
@@ -463,12 +464,13 @@ function findSharedTicketIdentityDupes(shows) {
 function findTicketIdentityHolder(shows, show, ttId) {
   if (!Array.isArray(shows) || !show || ttId == null || String(ttId).trim() === '') return null;
   const key = `todaytix:${String(ttId).trim()}`;
-  if (ticketIdentityKeys(show).has(key)) return null;
   // BRO-8666: a listing a fix plan recorded as another production's. Answering "held" makes both writers
   // (enrich-todaytix-data, update-show-status) leave the row alone instead of re-pinning it by title match.
-  if (Array.isArray(show.todaytixRejectedIds) && show.todaytixRejectedIds.map(String).includes(String(ttId).trim())) {
+  if (isRejectedTodayTixId(show, String(ttId).trim())) {
     return { id: `${show.id} (TodayTix ${String(ttId).trim()} rejected for this row)` };
   }
+  // BRO-9540: the reject check runs BEFORE the already-holds early return, or a row that still holds a rejected id keeps it.
+  if (ticketIdentityKeys(show).has(key)) return null;
   const probe = { ...show, todaytixId: String(ttId).trim() };
   return shows.find((s) => s && s.id && s.id !== show.id && s.status !== 'closed'
     && ticketIdentityKeys(s).has(key)
