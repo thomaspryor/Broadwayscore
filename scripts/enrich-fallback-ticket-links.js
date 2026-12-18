@@ -594,7 +594,9 @@ function pageText(html) {
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
   const out = [];
-  for (const m of src.matchAll(/<(a|h[1-6]|title)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+  // Two passes, so a heading inside a card-wrapping <a> is still read on its own.
+  const els = [...src.matchAll(/<(h[1-6]|title)\b[^>]*>([\s\S]*?)<\/\1>/gi), ...src.matchAll(/<(a)\b[^>]*>([\s\S]*?)<\/a>/gi)];
+  for (const m of els) {
     const inner = decodeEntities(m[2].replace(/<[^>]+>/g, ' '));
     // "Frozen | The Company Theatre", "Frozen - Tickets": the title is the part
     // before a pipe or a spaced dash. Never a colon: "Madam Scrooge: A
@@ -608,10 +610,12 @@ function pageText(html) {
 }
 
 const NAMED_ENTITIES = { nbsp: ' ', amp: '&', quot: '"', apos: "'", rsquo: "'", lsquo: "'", ndash: '-', mdash: '-', hellip: '...' };
+// A malformed entity stays as written: a throw here would void the whole season page read.
+const codePoint = (n, all) => (Number.isInteger(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : all);
 function decodeEntities(s) {
   return String(s || '')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (all, n) => codePoint(Number(n), all))
+    .replace(/&#x([0-9a-f]+);/gi, (all, h) => codePoint(parseInt(h, 16), all))
     .replace(/&([a-z]+);/gi, (all, name) => {
       const k = name.toLowerCase();
       if (NAMED_ENTITIES[k] !== undefined) return NAMED_ENTITIES[k];
@@ -722,7 +726,7 @@ async function main() {
     // had run, so Mexodus, How to Write a Holiday and Lamb's Festival were
     // skipped on every daily run.
     if (!timeBudget.canStartItem(OFFICIAL_PHASE_SERP_RESERVE_MS + officialItemWorstMs(show))) {
-      console.log(`\n⏱ Official-page phase stopped at ${show.id}: the time budget is spent.`);
+      console.log(`\n⏱ Official-page phase skipped ${show.id}: its worst case no longer fits the time budget.`);
       continue;
     }
     let url = await discoverOfficialPage(show);

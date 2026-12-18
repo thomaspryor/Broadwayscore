@@ -452,3 +452,9 @@ test('BRO-7976 season page: "Title | Company" titles, entities and comments', ()
   assert.equal(seasonPageNamingShow([{ page, text: pageText('<a>Caf&eacute; Society</a>') }], { title: 'Café Society' }), page);
   assert.equal(seasonPageNamingShow([{ page, text: pageText('<a>Ebenezer&#8217;s Night</a>') }], { title: "Ebenezer's Night" }), page);
 });
+
+test('BRO-7976 season page: a heading inside a card link counts; a bad entity never throws', () => {
+  const page = 'https://x.org/shows/';
+  assert.equal(seasonPageNamingShow([{ page, text: pageText('<a href="/f"><h3>Frozen</h3><p>Nov 27 to Dec 20</p></a>') }], { title: 'Frozen' }), page);
+  assert.doesNotThrow(() => pageText('<a>&#99999999; Frozen &#x110000;</a>'));
+});
