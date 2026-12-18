@@ -10003,13 +10003,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 20 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 23 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-17T08:33:07.898Z",
-      "lastNotifiedAt": "2026-12-17T08:33:07.898Z",
+      "lastSeen": "2026-12-18T08:21:08.386Z",
+      "lastNotifiedAt": "2026-12-18T08:21:08.386Z",
       "lastSurfacedAt": "2026-12-17T08:33:07.898Z",
-      "notifyCount": 73,
+      "notifyCount": 74,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -17868,13 +17868,13 @@
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
       "incidentOpenedAt": "2026-12-16T13:41:56.080Z",
-      "lastSeen": "2026-12-17T08:35:36.141Z",
+      "lastSeen": "2026-12-18T08:24:17.803Z",
       "lastNotifiedAt": "2026-12-16T13:41:56.080Z",
       "lastSurfacedAt": "2026-12-16T13:41:56.080Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8305",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -18792,9 +18792,11 @@
       "lastSurfacedAt": "2026-12-13T16:03:31.502Z",
       "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": "BRO-9278",
+      "linearIdentifier": null,
       "resolvedAt": "2026-12-18T08:18:53.770Z",
-      "resolveReason": "health-check row passing"
+      "resolveReason": "health-check row passing",
+      "sweptTracker": "BRO-9278",
+      "notifyCountAtRelease": 8
     },
     "land:land/bro-5384-codex-first": {
       "status": "resolved",
@@ -40424,13 +40426,13 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 18 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 22 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-17T08:33:22.556Z",
-      "lastNotifiedAt": "2026-12-17T08:33:22.556Z",
+      "lastSeen": "2026-12-18T08:21:26.732Z",
+      "lastNotifiedAt": "2026-12-18T08:21:26.732Z",
       "lastSurfacedAt": null,
-      "notifyCount": 35,
+      "notifyCount": 36,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
@@ -49545,13 +49547,13 @@
     "step-timeout-headroom:near-cap": {
       "status": "open",
       "disposition": "auto",
-      "title": "Opening-night timeout headroom: 2 steps near their timeout cap",
+      "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
       "incidentOpenedAt": "2026-12-12T17:04:46.850Z",
-      "lastSeen": "2026-12-17T08:33:59.334Z",
-      "lastNotifiedAt": "2026-12-17T08:33:59.334Z",
+      "lastSeen": "2026-12-18T08:22:07.058Z",
+      "lastNotifiedAt": "2026-12-18T08:22:07.058Z",
       "lastSurfacedAt": null,
-      "notifyCount": 15,
+      "notifyCount": 16,
       "cardId": null,
       "linearIdentifier": "BRO-9251"
     },
@@ -61357,10 +61359,10 @@
       "title": "Gemini shutdown check could not read the deprecations page (input missing)",
       "firstSeen": "2026-12-15T19:57:50.216Z",
       "incidentOpenedAt": "2026-12-15T19:57:50.216Z",
-      "lastSeen": "2026-12-17T08:33:24.396Z",
-      "lastNotifiedAt": "2026-12-17T08:33:24.396Z",
+      "lastSeen": "2026-12-18T08:21:29.384Z",
+      "lastNotifiedAt": "2026-12-18T08:21:29.384Z",
       "lastSurfacedAt": null,
-      "notifyCount": 2,
+      "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-9426"
     },
@@ -61906,7 +61908,7 @@
       "silentRefires": 6
     },
     "land-preexisting:scripts/lib/cinderella-palladium-art.test.mjs::Palladium Cinderella row does not record the English #1e857fb8f4": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: Palladium Cinderella row does not record the English National Ballet art as its source [testCodeFailure]",
       "firstSeen": "2026-12-17T10:01:57.692Z",
@@ -61917,10 +61919,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 47
+      "silentRefires": 47,
+      "resolvedAt": "2026-12-18T08:22:46.077Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/lib/cinderella-palladium-art.test.mjs::Palladium Cinderella poster and thumbnail files are n#e6e94257b3": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: Palladium Cinderella poster and thumbnail files are not the English National Ballet art [testCodeFailure]",
       "firstSeen": "2026-12-17T10:01:57.731Z",
@@ -61931,7 +61935,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 47
+      "silentRefires": 47,
+      "resolvedAt": "2026-12-18T08:22:46.108Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/job/linear-BRO-9501-mxrey2nx": {
       "status": "resolved",

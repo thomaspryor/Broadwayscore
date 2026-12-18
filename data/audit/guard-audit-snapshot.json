@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-17T08:35:35.882Z",
+  "generatedAt": "2026-12-18T08:24:17.471Z",
   "window": {
-    "since": "2026-12-11",
-    "until": "2026-12-17"
+    "since": "2026-12-12",
+    "until": "2026-12-18"
   },
   "bannerText": "Spend guard audit (last 7 days): 0 defect(s), 1 cap drift(s).",
   "items": [
@@ -159,21 +159,17 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 283620,
+        "ceiling": 310145,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 108929,
+        "median14d": 105483,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-12-04": {
-      "partial": false,
-      "guards": {}
-    },
     "2026-12-05": {
       "partial": false,
       "guards": {}
@@ -223,14 +219,18 @@
       "guards": {}
     },
     "2026-12-17": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-18": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-12-11",
-      "untilDay": "2026-12-17",
+      "sinceDay": "2026-12-12",
+      "untilDay": "2026-12-18",
       "days": 7
     },
     "providers": {
