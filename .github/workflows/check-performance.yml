@@ -71,6 +71,8 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/audit/bundle-size-baseline.json data/audit/bundle-size-history.json
           git diff --cached --quiet || git commit -m "perf: Update bundle size baseline [skip ci]"
+          # BRO-9564: the build rewrites public/data/** and the slug redirects as byproducts; discard the unstaged copies so the autostash restore never has to merge them
+          git checkout -- public data/slug-redirects.json data/slug-redirects-compact.json 2>/dev/null || true
           bash scripts/lib/push-with-retry.sh
 
       - name: Commit size history
@@ -81,6 +83,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/audit/bundle-size-history.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "perf: Record bundle size snapshot [skip ci]"
+          git checkout -- public data/slug-redirects.json data/slug-redirects-compact.json 2>/dev/null || true # BRO-9564: build byproducts, never committed
           bash scripts/lib/push-with-retry.sh
 
       # BRO-7486: both workflows sat red on main ~2 weeks (Discord ping alone was
