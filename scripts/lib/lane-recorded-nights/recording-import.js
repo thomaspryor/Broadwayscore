@@ -21,7 +21,10 @@ const { decrypt, keyFromEnv, KEY_VERSION } = require('../opening-night-lane/fetc
 const { loadRecording, replayFetchFrom } = require('./recording-night');
 
 const MAX_NIGHT_BYTES = 24 * 1024 * 1024; // stored (gzipped) bytes per show/night/kind
-const MAX_TOTAL_BYTES = 150 * 1024 * 1024; // stored bytes under the whole root
+// BRO-8432: 150 MB held six ~24 MB nights while the lane records 20+ a month, so most nights were refused (job red every
+// day from Dec 13). 768 MB holds a full 30-day artifact window in a busy month. Git history grows by each distinct night
+// once either way (re-imports store identical page blobs), so the larger cap mostly ends the evict/re-import churn.
+const MAX_TOTAL_BYTES = 768 * 1024 * 1024; // stored bytes under the whole root
 const KEEP_NIGHTS = 8; // newest nights kept per show
 const KINDS = ['recording', 'shadow'];
 
@@ -157,14 +160,16 @@ function importRecording({ srcDir, root, show, night, kind, candidates, meta = {
 
 /**
  * Keep the newest `keep` nights per show, then drop the oldest nights across all shows until the archive fits
- * `maxTotalBytes`, so the total budget cannot go permanently red as shows pile up. Returns the removed `show/night` names.
+ * `maxTotalBytes`, so the total budget cannot go permanently red as shows pile up. `pinned` show/nights are never removed
+ * (they still count toward the total). Returns the removed `show/night` names.
  */
-function applyRetention(root, keep = KEEP_NIGHTS, maxTotalBytes = MAX_TOTAL_BYTES) {
+function applyRetention(root, keep = KEEP_NIGHTS, maxTotalBytes = MAX_TOTAL_BYTES, pinned = []) {
   const removed = [];
   if (!fs.existsSync(root)) return removed;
+  const pin = new Set(pinned); // 'show/night' nights a fixture replays: never removed (BRO-8432)
   const all = [];
   for (const show of fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('_'))) {
-    const nights = fs.readdirSync(path.join(root, show.name), { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.endsWith('.importing')).map((e) => e.name).sort();
+    const nights = fs.readdirSync(path.join(root, show.name), { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.endsWith('.importing')).map((e) => e.name).filter((n) => !pin.has(`${show.name}/${n}`)).sort();
     for (const n of nights.slice(0, Math.max(0, nights.length - keep))) {
       fs.rmSync(path.join(root, show.name, n), { recursive: true, force: true });
       removed.push(`${show.name}/${n}`);

@@ -442,7 +442,7 @@ function describeSkip(showId, url, { reason, detail }) {
   }
   if (reason === 'flagged-filename-collision') {
     return `${showId}: ${url} could not be filed — the canonical outlet--critic filename for this write already belongs to a flagged/rejected file (wrongProduction/duplicateOf/rejectionReason) with no confirmed critic match (BRO-3182). `
-      + `Inspect the existing file in data/review-texts/${showId}/: if it was wrongly rejected, clear the flag; if it's genuinely a different piece, the filename collision itself needs a human call.`;
+      + `Inspect the existing file in data/review-texts/${showId}/: if it was wrongly rejected, clear the flag; if it's genuinely a different piece, the collision retry (BRO-7821) or the aggregator gap audit files it under its critic's name.`;
   }
   if (reason === 'date_implausible') {
     return `${showId}: ${url} was quarantined to _pending/ — its publish date is implausible for this show's run window. Inspect the quarantined file: correct the date and re-ingest, or confirm this URL is actually a different production.`;

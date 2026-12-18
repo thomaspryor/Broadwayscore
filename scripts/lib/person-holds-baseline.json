@@ -2,20 +2,12 @@
   "_doc": "Person-hold sites that existed when the guard landed (BRO-9400). Shrink it as holds are replaced by model votes; never grow it by hand.",
   "sites": {
     "needs-a-human-text|scripts/auto-fix-feedback-bug.js": 13,
-    "needs-a-human-text|scripts/create-tour-entries.js": 1,
     "needs-a-human-text|scripts/detect-regional-transfers.js": 2,
     "needs-a-human-text|scripts/express-retry-queue.js": 1,
     "needs-a-human-text|scripts/lib/coverage-expectation-redecide-action.js": 3,
     "needs-a-human-text|scripts/lib/feedback-issue-body.js": 1,
     "needs-a-human-text|scripts/lib/feedback-multishow.js": 2,
-    "needs-a-human-text|scripts/lib/ingest-skip-classify.js": 1,
     "needs-a-human-text|scripts/lib/opening-night-checks/aggregator-count-drift.check.js": 1,
-    "needs-a-human-text|scripts/lib/stale-closure-review-card.js": 1,
-    "needs-a-human-text|scripts/outlet-listing-poller.js": 1,
-    "needs-a-human-text|scripts/scrape-bww-reviews.js": 1,
-    "needs-a-human-text|scripts/scrape-london-box-office-roundups.js": 1,
-    "needs-a-human-text|scripts/scrape-nyc-theatre-roundups.js": 1,
-    "needs-a-human-text|scripts/scrape-playbill-verdict.js": 1,
-    "needs-a-human-text|scripts/scrape-westendtheatre-roundups.js": 1
+    "needs-a-human-text|scripts/lib/stale-closure-review-card.js": 1
   }
 }
