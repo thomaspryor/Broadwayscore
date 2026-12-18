@@ -214,8 +214,15 @@ function getTargetOutlets(market, minTier, maxTier, registry, maxOutlets, onlyId
  * outlet regardless of file state.
  */
 function getExistingOutlets(showId, registry, options = {}) {
-  const { retryUrlless = false } = options;
-  const showDir = path.join(REVIEW_TEXTS_DIR, showId);
+  const { retryUrlless = false, notThisProductionFor = null, reviewTextsDir = REVIEW_TEXTS_DIR } = options;
+  // BRO-9139: in a targeted recovery run (notThisProductionFor = the show), a
+  // file already judged not this production's review (an interview, an
+  // announcement, an old run's review) must not stand in for the outlet's
+  // review: Other Bodies' TheaterMania interview blocked every search for 4
+  // weeks. Same predicate the recovery re-judges with, so the two agree.
+  const { fileNotThisProduction } = require('./lib/expected-critics-recovery');
+  const notThis = notThisProductionFor ? (data, fp) => fileNotThisProduction(data, notThisProductionFor, fp) : () => false;
+  const showDir = path.join(reviewTextsDir, showId);
   const existing = new Set();
   if (!fs.existsSync(showDir)) return existing;
 
@@ -228,6 +235,7 @@ function getExistingOutlets(showId, registry, options = {}) {
     try {
       const data = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8'));
       if (data.fabricatedEntry || data.wrongProduction) continue;
+      if (notThis(data, path.join(showDir, f))) continue;
       const oid = (data.outletId || data.outlet || '').toLowerCase();
       if (!oid) continue;
       const hasUrl = !!(data.url && typeof data.url === 'string' && data.url.length > 0);
@@ -558,7 +566,7 @@ async function main() {
       }
 
       const existingOutlets = opts.skipExisting
-        ? getExistingOutlets(show.id, registry, { retryUrlless: opts.retryUrlless })
+        ? getExistingOutlets(show.id, registry, { retryUrlless: opts.retryUrlless, notThisProductionFor: opts.outlets ? show : null })
         : new Set();
 
       // Find which target outlets are missing
@@ -752,7 +760,7 @@ async function main() {
 }
 
 // Export the write path for tests (CLAUDE.md §15 — test the real function).
-module.exports = { main, writeReviewFile, looksLikeReview, getTargetOutlets, publishWindowVerdict, MARKET_OUTLETS_FALLBACK };
+module.exports = { main, writeReviewFile, getExistingOutlets, looksLikeReview, getTargetOutlets, publishWindowVerdict, MARKET_OUTLETS_FALLBACK };
 
 if (require.main === module) {
   main().catch(e => {

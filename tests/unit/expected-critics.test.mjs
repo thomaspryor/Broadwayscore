@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// Never the live shows.json (a lib reached through review-guards reads it): a fixture holding the one synthetic show.
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([{ id: 's', title: 'Iphigenie', category: 'west-end', openingDate: '2026-11-06', venue: 'London Coliseum' }]));
 const {
   findExpectedCriticGaps, statusForCells, expectedMissingForShow, liveOutletsByShow, MIN_LIVE_OUTLETS,
 } = require('../../scripts/lib/expected-critics.js');
@@ -433,4 +435,81 @@ test('an untracked cell stays quiet while the recovery ran recently and surfaces
   assert.equal(R.ownerVisibility(gap, { cells: {} }, now).visible, true); // no run ever recorded
   // syncState stamps the run, so every recovery run (even one with nothing due) refreshes it
   assert.equal(R.syncState({ cells: {} }, [], now).lastSyncAt, new Date(now).toISOString());
+});
+
+// BRO-9139: two cells sat owner-visible for weeks. Other Bodies' TheaterMania
+// interview (ruled not a review) made the collector skip the search every time
+// ("existing_file"), and the cell went dead-end after 14 days; Iphigenie's Times
+// review was live as The Sunday Times (same thetimes.com masthead), so each
+// times-uk find aborted on merge and the cell went dead-end.
+test('BRO-9139: a ruled non-review on file never blocks the search, and a find live under the sister edition settles the cell', (t) => {
+  const OPEN = '2026-11-06';
+  const day = (n) => Date.parse(OPEN) + n * 86400000;
+  const show = { id: 's', title: 'Iphigenie', category: 'west-end', openingDate: OPEN, venue: 'London Coliseum' };
+  const URL = 'https://www.thetimes.com/culture/classical-opera/article/iphigenie-review';
+  const sister = { showId: 's', outletId: 'sunday-times', outlet: 'The Sunday Times', criticName: 'Richard Morrison', url: URL,
+    publishDate: '2026-11-08', contentTier: 'complete', assignedScore: 82, fullText: 'word '.repeat(400),
+    __file: 'sunday-times--richard-morrison.json', __path: '/x/s/sunday-times--richard-morrison.json' };
+  const interview = { showId: 's', outletId: 'theatermania', url: 'https://tm.example/interview', publishDate: '2026-10-30',
+    rejectionReason: 'not_a_review', isNonReview: true, __file: 'theatermania--david-gordon.json', __path: '/x/s/theatermania--david-gordon.json' };
+  const aborted = (n) => ({ at: new Date(day(n)).toISOString(), outcome: 'rejected', reason: 'onMerge-aborted', url: URL });
+  const existing = (n) => ({ at: new Date(day(n)).toISOString(), outcome: 'existing_file' });
+  const state = { cells: {
+    's::times-uk': { showId: 's', outletId: 'times-uk', openingDate: OPEN, attempts: [aborted(29), aborted(30), aborted(35)] },
+    's::theatermania': { showId: 's', outletId: 'theatermania', openingDate: OPEN, attempts: [existing(27), existing(30), existing(35)] },
+  } };
+  const now = day(42);
+  for (const k of Object.keys(state.cells)) assert.equal(R.cellPhase(state.cells[k], now).phase, 'dead-end', k);
+
+  const files = { s: [sister, interview] };
+  const { state: next } = R.reclassifyFileFinds(state, (id) => files[id] || null, now, { showById: (id) => (id === 's' ? show : null) });
+  assert.equal(R.cellPhase(next.cells['s::times-uk'], now).phase, 'acked');
+  assert.match(next.cells['s::times-uk'].autoAck.note, /live under the same masthead's other edition/);
+  const tm = R.cellPhase(next.cells['s::theatermania'], now);
+  assert.equal(tm.phase, 'recovering'); // searched again, not a dead end
+  assert.ok(tm.nextDueMs <= now);
+  assert.equal(next.cells['s::theatermania'].attempts[0].reason, 'existing-file-not-a-review-rejudge');
+
+  // A real review on file for the outlet keeps the old reading (that one is a rebuild problem).
+  const realTm = { ...interview, rejectionReason: undefined, isNonReview: undefined, contentTier: 'complete', assignedScore: 70, fullText: 'word '.repeat(400) };
+  const kept = R.reclassifyFileFinds(state, (id) => (id === 's' ? [sister, realTm] : null), now, { showById: () => show }).state;
+  assert.equal(R.cellPhase(kept.cells['s::theatermania'], now).phase, 'dead-end');
+  // The sister copy counts only while it is live: an excluded copy leaves the cell alone.
+  const flagged = { ...sister, wrongShow: true };
+  const k2 = R.reclassifyFileFinds(state, (id) => (id === 's' ? [flagged] : null), now, { showById: () => show }).state;
+  assert.equal(R.cellPhase(k2.cells['s::times-uk'], now).phase, 'dead-end');
+  // A different masthead holding the same URL is not a sister edition.
+  assert.equal(R.liveUnderSisterEdition({ ...sister, outletId: 'guardian', __file: 'guardian--x.json' }, { outletId: 'times-uk' }, show), false);
+
+  // The collector side: in a targeted run the ruled non-review no longer counts as the outlet's file.
+  const fs = require('fs'); const path = require('path');
+  const { getExistingOutlets } = require('../../scripts/collect-outlet-reviews.js');
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+  const dir = makeTmpDir(t, 'bro9139-');
+  fs.mkdirSync(path.join(dir, 's'));
+  const { __file, __path, ...rec } = interview;
+  fs.writeFileSync(path.join(dir, 's', __file), JSON.stringify(rec));
+  const registry = { outlets: { theatermania: { aliases: ['theatermania'] } } };
+  assert.equal(getExistingOutlets('s', registry, { reviewTextsDir: dir }).has('theatermania'), true); // ordinary runs: unchanged
+  assert.equal(getExistingOutlets('s', registry, { reviewTextsDir: dir, notThisProductionFor: show }).has('theatermania'), false);
+  // Same predicate as the re-judge: an old wrong-show copy (not "ruled") is skipped too, so the retry really searches.
+  fs.writeFileSync(path.join(dir, 's', __file), JSON.stringify({ outletId: 'theatermania', url: 'https://tm.example/old', wrongShow: true, publishDate: '2019-01-01' }));
+  assert.equal(R.fileNotThisProduction({ wrongShow: true, publishDate: '2019-01-01' }, show, '/x'), true);
+  assert.equal(getExistingOutlets('s', registry, { reviewTextsDir: dir, notThisProductionFor: show }).has('theatermania'), false);
+  // An outlet label alone (no outletId) is still this outlet's file for the re-judge.
+  assert.equal(R.reclassifyFileFinds(state, (id) => (id === 's' ? [{ ...interview, outletId: undefined, outlet: 'TheaterMania', __file: 'tm-x.json' }] : null), now, { showById: () => show })
+    .state.cells['s::theatermania'].attempts[0].reason, 'existing-file-not-a-review-rejudge');
+
+  // Re-judged skips never spend the search budget: 8 old skips still leave the cell searchable.
+  const many = { showId: 's', outletId: 'theatermania', openingDate: OPEN, attempts: [20, 22, 24, 26, 28, 30, 32, 34].map(existing) };
+  const m = R.reclassifyFileFinds({ cells: { k: many } }, (id) => files[id] || null, now, { showById: () => show }).state.cells.k;
+  assert.equal(R.cellPhase(m, now).phase, 'recovering');
+
+  // The sister-edition ack holds only while that copy is live: once it is excluded, the ack is withdrawn.
+  const revoked = R.reclassifyFileFinds(next, (id) => (id === 's' ? [{ ...sister, wrongShow: true }] : null), now, { showById: () => show }).state.cells['s::times-uk'];
+  assert.equal(revoked.autoAck, undefined);
+  assert.equal(R.cellPhase(revoked, now).phase, 'dead-end');
+  assert.equal(revoked.attempts[0].reason, 'onMerge-aborted');
+  const held = R.reclassifyFileFinds(next, (id) => files[id] || null, now, { showById: () => show }).state.cells['s::times-uk'];
+  assert.ok(held.autoAck);
 });
