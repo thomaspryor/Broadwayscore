@@ -86,5 +86,3 @@ test('acceptRecoveredText accepts real text over a never-fetched excerpt verdict
   const ok = acceptRecoveredText(excerptRow(), { rawText: body }, { showId: 'sample-show-2026' });
   assert.equal(ok.accept, true, JSON.stringify(ok));
 });
-  assert.equal(fetched.accept, false);
-});
