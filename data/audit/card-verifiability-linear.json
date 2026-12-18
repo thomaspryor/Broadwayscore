@@ -1,13 +1,22 @@
 {
-  "generatedAt": "2026-12-17T11:52:32.357Z",
+  "generatedAt": "2026-12-18T11:33:35.720Z",
   "total": 318,
-  "armedCount": 304,
-  "refusedCount": 14,
+  "armedCount": 303,
+  "refusedCount": 15,
   "byKind": {
-    "shape": 13,
+    "shape": 14,
     "no-command": 1
   },
   "refused": [
+    {
+      "id": "BRO-9523",
+      "name": "iOS app: register signed_in:false for signed-out users (analytics parity with site)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9523/ios-app-register-signed-infalse-for-signed-out-users-analytics-parity",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: cd \\~/BroadwayScorecard-app && node --experimental-strip-types --import ./tests/register-alias.mjs --test tests/unit/ana)",
+      "kind": "shape",
+      "createdAt": "2026-12-17T15:42:33.577Z"
+    },
     {
       "id": "BRO-9442",
       "name": "City hub audit san-francisco-ca 2026-W51: 2 new finding(s)",
@@ -112,7 +121,7 @@
       "name": "Landed changes without run proof",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9099/landed-changes-without-run-proof",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=1ae795472a,84d201bb99,4b887df7d3,0c03f39e61,5e0b256bfa,57ac22e)",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=a0bf92f899,8960f35aef,2bd8cd63ca,720c0aad1b,3bc84fa8b5,b5f57e8)",
       "kind": "shape",
       "createdAt": "2026-12-09T18:02:50.194Z"
     },
@@ -136,8 +145,8 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 143,
-    "checked": 143,
+    "total": 134,
+    "checked": 134,
     "complete": true,
     "cards": [
       {
@@ -157,6 +166,78 @@
     ]
   },
   "missingCheckPaths": [
+    {
+      "id": "BRO-9550",
+      "name": "Settle or reword 65 'needs a human' log messages the person-hold guard can't see",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9550/settle-or-reword-65-needs-a-human-log-messages-the-person-hold-guard",
+      "cmd": "node --test scripts/audit-person-holds.test.mjs",
+      "missingPaths": [
+        "scripts/audit-person-holds.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9548",
+      "name": "London opera rows from Official London Theatre are typed play (La Traviata at the Coliseum)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9548/london-opera-rows-from-official-london-theatre-are-typed-play-la",
+      "cmd": "node --test tests/unit/london-olt-opera-type.test.mjs",
+      "missingPaths": [
+        "tests/unit/london-olt-opera-type.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9540",
+      "name": "TodayTix reject list ignored by enrich-todaytix-data and todaytix-link-checker",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9540/todaytix-reject-list-ignored-by-enrich-todaytix-data-and-todaytix-link",
+      "cmd": "node --test scripts/lib/todaytix-link-checker.test.mjs",
+      "missingPaths": [
+        "scripts/lib/todaytix-link-checker.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9531",
+      "name": "Investigate: 132 workflows disabled Dec 17 18:03 UTC (press-night freeze)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9531/investigate-132-workflows-disabled-dec-17-1803-utc-press-night-freeze",
+      "cmd": "test -f memory/workflows-disabled-dec17-investigation.md",
+      "missingPaths": [
+        "memory/workflows-disabled-dec17-investigation.md"
+      ]
+    },
+    {
+      "id": "BRO-9529",
+      "name": "From the inbox: Needs-help flag not firing for shows 5–7 days old with zero reviews",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9529/from-the-inbox-needs-help-flag-not-firing-for-shows-5-7-days-old-with",
+      "cmd": "node --test scripts/inbox-review.test.mjs",
+      "missingPaths": [
+        "scripts/inbox-review.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9527",
+      "name": "Sentry error: ReferenceError: Can't find variable: ResizeObserver",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9527/sentry-error-referenceerror-cant-find-variable-resizeobserver",
+      "cmd": "npx tsx --test tests/unit/sentry-7903825811.test.mjs",
+      "missingPaths": [
+        "tests/unit/sentry-7903825811.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9518",
+      "name": "Count user star ratings and decide on Audience Grades",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9518/count-user-star-ratings-and-decide-on-audience-grades",
+      "cmd": "node --test scripts/count-user-ratings.test.mjs",
+      "missingPaths": [
+        "scripts/count-user-ratings.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9517",
+      "name": "Measure how well the Codex lane is running (Dec 10-17)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9517/measure-how-well-the-codex-lane-is-running-dec-10-17",
+      "cmd": "test -f memory/codex-lane-measure-dec10-17.md",
+      "missingPaths": [
+        "memory/codex-lane-measure-dec10-17.md"
+      ]
+    },
     {
       "id": "BRO-9483",
       "name": "From the inbox: Broadway opening automation failed: 1 of 1 shows needed manual help",
@@ -194,24 +275,6 @@
       ]
     },
     {
-      "id": "BRO-9454",
-      "name": "From the inbox: Sign-up running total contradicts itself: shows 129 then says 131",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9454/from-the-inbox-sign-up-running-total-contradicts-itself-shows-129-then",
-      "cmd": "node --test scripts/lib/money-signup-notify.test.mjs",
-      "missingPaths": [
-        "scripts/lib/money-signup-notify.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9453",
-      "name": "From the inbox: Sign-up entry page records malformed scheme 'biz_gate:/' instead of https URL",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9453/from-the-inbox-sign-up-entry-page-records-malformed-scheme-biz-gate",
-      "cmd": "node --test scripts/lib/money-signup-notify.test.mjs",
-      "missingPaths": [
-        "scripts/lib/money-signup-notify.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-9393",
       "name": "Owner emails: fix \"stale-or-wrong\" in Reddit opening-post draft",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9393/owner-emails-fix-stale-or-wrong-in-reddit-opening-post-draft",
@@ -227,15 +290,6 @@
       "cmd": "node --test scripts/send-owner-decision-emails.test.mjs",
       "missingPaths": [
         "scripts/send-owner-decision-emails.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9391",
-      "name": "Owner emails: fix \"jargon\" in Money sign-up notice",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9391/owner-emails-fix-jargon-in-money-sign-up-notice",
-      "cmd": "node --test scripts/lib/money-signup-notify.test.mjs",
-      "missingPaths": [
-        "scripts/lib/money-signup-notify.test.mjs"
       ]
     },
     {
@@ -263,15 +317,6 @@
       "cmd": "node --test tests/unit/show-page-cta-placement.test.mjs",
       "missingPaths": [
         "tests/unit/show-page-cta-placement.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9359",
-      "name": "Count real App Store downloads and match app analytics to the site",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9359/count-real-app-store-downloads-and-match-app-analytics-to-the-site",
-      "cmd": "node --test scripts/app-store-analytics.test.mjs",
-      "missingPaths": [
-        "scripts/app-store-analytics.test.mjs"
       ]
     },
     {
@@ -356,24 +401,6 @@
       ]
     },
     {
-      "id": "BRO-8769",
-      "name": "GitHub Actions free minutes 90% used by Dec 4: iOS E2E falling back to billed Macs because Mac Studio disk is 0.5-2 GiB short",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8769/github-actions-free-minutes-90percent-used-by-dec-4-ios-e2e-falling",
-      "cmd": "node --test scripts/e2e-gate.test.mjs",
-      "missingPaths": [
-        "scripts/e2e-gate.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8741",
-      "name": "Link search: Wayback regex scans over huge undated sections (wsj.com/articles/) 504 every time, so those outlets never count as searched",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8741/link-search-wayback-regex-scans-over-huge-undated-sections",
-      "cmd": "node --test scripts/lib/gap-url-find-heavy-scan.test.mjs",
-      "missingPaths": [
-        "scripts/lib/gap-url-find-heavy-scan.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-7464",
       "name": "Owner step from BRO-7276: Root cause: \"Stuck pipeline items\" keeps coming back (5 cards in 30 da",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7464/owner-step-from-bro-7276-root-cause-stuck-pipeline-items-keeps-coming",
@@ -428,57 +455,12 @@
       ]
     },
     {
-      "id": "BRO-6142",
-      "name": "Finish 24 October manual checklist and Post recovery",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6142/finish-24-october-manual-checklist-and-post-recovery",
-      "cmd": "test -f scripts/post-recovery-checklist.mjs",
-      "missingPaths": [
-        "scripts/post-recovery-checklist.mjs"
-      ]
-    },
-    {
       "id": "BRO-5893",
       "name": "AdSense launch plan (sprint-plan-adsense.md)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-5893/adsense-launch-plan-sprint-plan-adsensemd",
       "cmd": "test -f docs/sprint-plan-adsense.md",
       "missingPaths": [
         "docs/sprint-plan-adsense.md"
-      ]
-    },
-    {
-      "id": "BRO-5847",
-      "name": "Owner loose ends rescued from old sessions (spend cap, Mezzanine, key rotation, cost checks, decisions)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5847/owner-loose-ends-rescued-from-old-sessions-spend-cap-mezzanine-key",
-      "cmd": "node --test scripts/owner-loose-ends-rescue.test.mjs",
-      "missingPaths": [
-        "scripts/owner-loose-ends-rescue.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-5840",
-      "name": "Owner to-dos: SEO and domain-authority manual tasks (pitches, signups, Wikipedia, Bing key)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5840/owner-to-dos-seo-and-domain-authority-manual-tasks-pitches-signups",
-      "cmd": "test -f memory/seo-domain-authority-guide.md",
-      "missingPaths": [
-        "memory/seo-domain-authority-guide.md"
-      ]
-    },
-    {
-      "id": "BRO-5485",
-      "name": "Codex lane v2: run cards on OpenAI Codex Cloud (owner's ChatGPT plan) instead of codex exec in our cloud container",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5485/codex-lane-v2-run-cards-on-openai-codex-cloud-owners-chatgpt-plan",
-      "cmd": "node --test scripts/verify-bro-5384-codex-throughput.test.mjs",
-      "missingPaths": [
-        "scripts/verify-bro-5384-codex-throughput.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-5404",
-      "name": "Owner console checks: Apple Hide My Email relay sender registration + Google OAuth consent-screen brand verification (split from BRO-4903 c/d)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5404/owner-console-checks-apple-hide-my-email-relay-sender-registration",
-      "cmd": "node --test tests/unit/apple-relay-sender-registration.test.mjs",
-      "missingPaths": [
-        "tests/unit/apple-relay-sender-registration.test.mjs"
       ]
     },
     {
@@ -509,15 +491,6 @@
       ]
     },
     {
-      "id": "BRO-4053",
-      "name": "Daily Mail coverage gap: only 50/169 2026 West End shows have a scored Daily Mail review (Mail+ paywall)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-4053/daily-mail-coverage-gap-only-50169-2026-west-end-shows-have-a-scored",
-      "cmd": "node --test tests/unit/daily-mail-coverage-gap.test.mjs",
-      "missingPaths": [
-        "tests/unit/daily-mail-coverage-gap.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-2065",
       "name": "BRO-235: The Stage + pages-on-stages stub extraction",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-2065/bro-235-the-stage-pages-on-stages-stub-extraction",
@@ -527,39 +500,12 @@
       ]
     },
     {
-      "id": "BRO-771",
-      "name": "StubHub API access — full session context backup",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-771/stubhub-api-access-full-session-context-backup",
-      "cmd": "node --test tests/unit/stubhub-api-credentials.test.mjs",
-      "missingPaths": [
-        "tests/unit/stubhub-api-credentials.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-81",
-      "name": "iOS: HIGH-FIDELITY proposed designs (images, with options) for every key screen — baselines already captured",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-81/ios-high-fidelity-proposed-designs-images-with-options-for-every-key",
-      "cmd": "test -f scripts/design-sync-verify-project.sh",
-      "missingPaths": [
-        "scripts/design-sync-verify-project.sh"
-      ]
-    },
-    {
       "id": "BRO-9264",
       "name": "Move the iOS app's Apple Developer account under Broadway Scorecard LLC",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9264/move-the-ios-apps-apple-developer-account-under-broadway-scorecard-llc",
       "cmd": "node --test tests/unit/apple-developer-account-transfer.test.mjs",
       "missingPaths": [
         "tests/unit/apple-developer-account-transfer.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9116",
-      "name": "App: bring the website-only pages into the iOS app (critics, cast, Tonys, rankings, box office hub, guides, lists, map) without growing size or load time",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9116/app-bring-the-website-only-pages-into-the-ios-app-critics-cast-tonys",
-      "cmd": "node --test tests/unit/app-pages-plan-validation.test.mjs",
-      "missingPaths": [
-        "tests/unit/app-pages-plan-validation.test.mjs"
       ]
     }
   ],
