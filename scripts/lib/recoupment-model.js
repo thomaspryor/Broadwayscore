@@ -1760,7 +1760,6 @@ module.exports = {
   estimateWeeklyNut,
   isSoloShow,
   eraDeflator,
-  venueSizeFactor,
   SCENARIO_MULTIPLIERS,
   PREVIEW_DEFAULTS,
   COST_COMPONENTS,
@@ -1784,7 +1783,6 @@ module.exports = {
   getTheaterSeats,
   // Exported for tests (BRO-4623)
   KNOWN_SVOG,
-  KNOWN_STAR_DEALS,
   parseSvogFromNotes,
   parseTaxCreditFromNotes,
   NO_TAX_CREDIT_FROM_NOTES_WARNING,
