@@ -1,26 +1,27 @@
 {
-  "processed": [
-    "christmas-carol-goes-wrong-west-end-2026/theatermania--unknown.json",
-    "christmas-carol-goes-wrong-west-end-2026/times-uk--unknown.json"
+  "processed": [],
+  "failed": [
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "christmas-carol-goes-wrong-west-end-2026/theatermania--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
-    "archive": [
-      "christmas-carol-goes-wrong-west-end-2026/times-uk--unknown.json"
-    ]
+    "archiveToday": [
+      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
+      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+    ],
+    "archive": []
   },
-  "startTime": "2026-12-18T19:32:39.413Z",
-  "lastProcessed": "christmas-carol-goes-wrong-west-end-2026/times-uk--unknown.json",
+  "startTime": "2026-12-18T19:33:50.306Z",
+  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
   "log": []
 }
