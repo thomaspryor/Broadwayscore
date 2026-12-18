@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T11:31:09.275Z",
+  "generatedAt": "2026-12-18T12:58:15.510Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -22,6 +22,11 @@
       "id": "the-kings-ransom-off-west-end-2026",
       "title": "The King’s Ransom",
       "openingDate": "2026-12-16"
+    },
+    {
+      "id": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "openingDate": "2026-12-18"
     },
     {
       "id": "spring-awakening-off-broadway-2026",
@@ -87,10 +92,6 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -109,13 +110,9 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "the-knockturnal",
-      "error": "HTTP 403 for https://theknockturnal.com/feed/"
     }
   ],
-  "itemsScanned": 1397,
+  "itemsScanned": 1407,
   "matchedGaps": 4,
   "possibleGaps": 2,
   "gaps": [

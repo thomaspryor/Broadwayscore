@@ -1,34 +1,13 @@
 {
-  "generatedAt": "2026-12-18T11:30:47.207Z",
+  "generatedAt": "2026-12-18T12:57:56.190Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 395,
-  "clean": 394,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "openingDate": null,
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theatreandtonic"
-        }
-      ],
-      "missingFromProd": [
-        "theatreandtonic"
-      ],
-      "localCount": 2,
-      "deployedCount": 1,
-      "firstDefectAt": "2026-12-18T11:30:41.625Z"
-    }
-  ],
+  "clean": 395,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
