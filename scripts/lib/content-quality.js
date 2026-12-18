@@ -1646,7 +1646,7 @@ function isGarbageContent(text) {
   if (paywall.detected) {
     if (hasSubstantialReviewContent && _isPatternInTrailingJunk(text, paywall.match)) {
       // Paywall prompt is trailing junk — stripExemptedChrome() removes it on the collect-review-texts.js path
-    } else if (hasSubstantialReviewContent && _isPaywallPhraseInProse(text, paywall.match)) {
+    } else if (hasSubstantialReviewContent && _isPaywallPhraseInProse(text)) {
       // The phrase is ordinary prose in the review ("Members Only jacket"), not a wall.
     } else {
       return { isGarbage: true, reason: `Paywall/subscription prompt: "${paywall.match}"` };
@@ -1705,7 +1705,7 @@ function isGarbageContent(text) {
       // Newsletter form is trailing junk — stripExemptedChrome() removes it on the collect-review-texts.js path
     } else if (hasSubstantialReviewContent && _isPatternInLeadingJunk(text, newsletter.match)) {
       // Newsletter form is leading junk (e.g., TimeOut "Thanks for subscribing!" header) — stripExemptedChrome() removes it
-    } else if (hasSubstantialReviewContent && _isEmbeddedNewsletterBox(text, newsletter.match)) {
+    } else if (hasSubstantialReviewContent && _isEmbeddedNewsletterBox(text)) {
       // Inline sign-up box with review prose on both sides (Queerty Girlfriend).
     } else {
       return { isGarbage: true, reason: `Newsletter form: "${newsletter.match}"` };
@@ -1757,61 +1757,102 @@ function _countTheaterKeywords(text, cap = Infinity) {
 }
 
 const EMBEDDED_PROMO_SIDE_CHARS = 800;
-const PROMO_CONTROL_RE = /\b(?:subscribe|sign[ -]?in|log[ -]?in|register|already have an account|free articles?|create (?:a|an) (?:free )?account|unlock)\b/i;
-const AFTER_CHROME_RE = /\b(?:more from this author|related (?:articles|stories|reviews|posts)|you may also like|cookies?|privacy policy|leave a reply|comments?)\b/i;
+// Past this length a "review" is usually a whole-page dump (classifieds,
+// archive index), so neither exemption below applies.
+const EMBEDDED_PROMO_MAX_CHARS = 20000;
+const PROMO_CONTROL_RE = /\b(?:subscribe|sign[ -]?in|log[ -]?in|register|already have an account|free articles?|create (?:a|an) (?:free )?account|unlock|continue reading|to (?:read|access|view) (?:this|the|more|full))\b/i;
+const AFTER_CHROME_RE = /\b(?:more from this author|related (?:articles|stories|reviews|posts)|you may also like|cookies?|privacy policy|leave a reply|comments?|share this|advertisement|read more|follow us|tags:)/i;
+// Only these paywall patterns can also be ordinary words in a review. The
+// rest ("sign in to read", "subscribe to continue", "already a subscriber")
+// are wall text wherever they appear, so they are never exempted as prose.
+const PROSE_ELIGIBLE_PAYWALL = new Set([
+  String(/\bmembers?\s+only/i),
+  String(/premium\s+(content|article|access)/i),
+  String(/become\s+a\s+(member|subscriber)/i),
+  String(/free\s+trial/i),
+  String(/\bpaywall\b/i),
+  String(/with\s+a\s+\w+\s+subscription/i),
+]);
 
-function _allIndexes(text, matchStr) {
-  const hay = text.toLowerCase();
-  const needle = matchStr.toLowerCase();
-  const out = [];
-  for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + 1)) out.push(i);
-  return out;
+/** Every occurrence of every pattern: [{ pattern, index, match }]. */
+function _allPatternHits(text, patterns) {
+  const hits = [];
+  for (const pattern of patterns) {
+    const flags = pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g';
+    const re = new RegExp(pattern.source, flags);
+    for (const m of text.matchAll(re)) {
+      if (!m[0]) continue;
+      hits.push({ pattern, index: m.index, match: m[0] });
+    }
+  }
+  return hits;
+}
+
+function _isProseHit(text, hit) {
+  if (!PROSE_ELIGIBLE_PAYWALL.has(String(hit.pattern))) return false;
+  if (PROMO_CONTROL_RE.test(hit.match)) return false;
+  const before = text.slice(Math.max(0, hit.index - 150), hit.index);
+  const after = text.slice(hit.index + hit.match.length, hit.index + hit.match.length + 150);
+  const prevWord = (before.match(/([\p{L}']+)[\s,]*$/u) || [])[1] || '';
+  const nextWord = (after.match(/^[\s,]*([\p{L}']+)/u) || [])[1] || '';
+  if (!/^\p{Ll}/u.test(prevWord) || !/^\p{Ll}/u.test(nextWord)) return false;
+  return !PROMO_CONTROL_RE.test(before) && !PROMO_CONTROL_RE.test(after);
 }
 
 /**
- * A paywall phrase used as ordinary prose inside a review ("plaid pants,
- * lavender shirt and Members Only jacket", NYSR American Buffalo): EVERY
- * occurrence sits mid-sentence (a lowercase word right before and after it)
- * with no sign-in/subscribe control text within 150 chars. A wall ("create a
- * free account to read 5 free articles", "for paying subscribers only
- * Subscribe now") always has control text beside it, so it never qualifies.
- * Real reviews were held off the site as garbage for this (BRO-9516, Dec 2026).
+ * Paywall phrases used as ordinary prose inside a review ("plaid pants,
+ * lavender shirt and Members Only jacket", NYSR American Buffalo). EVERY hit of
+ * EVERY paywall pattern must be either trailing junk (past 60% of the text) or
+ * a prose-eligible phrase sitting mid-sentence (lowercase word right before and
+ * after) with no sign-in/subscribe control text within 150 chars. One real wall
+ * anywhere keeps the file garbage. Real reviews were held off the site as
+ * garbage for this (BRO-9516, Dec 2026).
  */
-function _isPaywallPhraseInProse(text, matchStr) {
-  if (!matchStr || typeof text !== 'string') return false;
-  const idxs = _allIndexes(text, matchStr);
-  if (!idxs.length) return false;
-  return idxs.every((i) => {
-    const before = text.slice(Math.max(0, i - 150), i);
-    const after = text.slice(i + matchStr.length, i + matchStr.length + 150);
-    const prevWord = (before.match(/([A-Za-z']+)[\s,]*$/) || [])[1] || '';
-    const nextWord = (after.match(/^[\s,]*([A-Za-z']+)/) || [])[1] || '';
-    if (!/^[a-z]/.test(prevWord) || !/^[a-z]/.test(nextWord)) return false;
-    return !PROMO_CONTROL_RE.test(before) && !PROMO_CONTROL_RE.test(after);
-  });
+function _isPaywallPhraseInProse(text) {
+  if (typeof text !== 'string' || text.length > EMBEDDED_PROMO_MAX_CHARS) return false;
+  const hits = _allPatternHits(text, PAYWALL_PATTERNS);
+  if (!hits.length) return false;
+  let sawProse = false;
+  for (const hit of hits) {
+    if (_isProseHit(text, hit)) { sawProse = true; continue; }
+    if (hit.index > text.length * 0.6) continue;
+    return false;
+  }
+  return sawProse;
 }
 
-/**
- * An inline newsletter sign-up box inside a review (Queerty Girlfriend): the
- * LAST occurrence has at least EMBEDDED_PROMO_SIDE_CHARS of review text before
- * it and review PROSE after it (sentences, not related-article links, a
- * comments box or a cookie banner). A box at the end is trailing junk and is
- * handled by _isPatternInTrailingJunk; this covers the middle.
- */
-function _isEmbeddedNewsletterBox(text, matchStr) {
-  if (!matchStr || typeof text !== 'string') return false;
-  const idxs = _allIndexes(text, matchStr);
-  if (!idxs.length) return false;
-  const i = idxs[idxs.length - 1];
-  const before = text.slice(0, i);
-  const after = text.slice(i + matchStr.length);
+function _isEmbeddedNewsletterHit(text, hit) {
+  const before = text.slice(0, hit.index);
+  const after = text.slice(hit.index + hit.match.length);
   if (before.trim().length < EMBEDDED_PROMO_SIDE_CHARS || after.trim().length < EMBEDDED_PROMO_SIDE_CHARS) return false;
   if (_countTheaterKeywords(before, SUBSTANTIAL_KEYWORD_MIN) < SUBSTANTIAL_KEYWORD_MIN) return false;
   if (_countTheaterKeywords(after, SUBSTANTIAL_KEYWORD_MIN) < SUBSTANTIAL_KEYWORD_MIN) return false;
+  // Skip the rest of the sign-up box itself (up to ~300 chars of form text)
+  // before asking whether review prose follows.
   const head = after.slice(0, 1500);
-  if (AFTER_CHROME_RE.test(head.slice(0, 600))) return false;
-  const sentences = (head.match(/[a-z][.!?]["”’]?\s+[A-Z“"]/g) || []).length;
+  if (AFTER_CHROME_RE.test(head)) return false;
+  const sentences = (head.match(/[\p{L}\d)][.!?]["”’]?\s+["“]?\p{Lu}\p{Ll}/gu) || []).length;
   return sentences >= 5;
+}
+
+/**
+ * Inline newsletter sign-up boxes inside a review (Queerty Girlfriend). EVERY
+ * hit of EVERY newsletter pattern must be leading junk (first 20%), trailing
+ * junk (past 60%), or a box with at least EMBEDDED_PROMO_SIDE_CHARS of review
+ * text before it and review PROSE after it (sentences, with no related-article
+ * links, share bar, comments box or cookie banner in the next 1500 chars).
+ */
+function _isEmbeddedNewsletterBox(text) {
+  if (typeof text !== 'string' || text.length > EMBEDDED_PROMO_MAX_CHARS) return false;
+  const hits = _allPatternHits(text, NEWSLETTER_PATTERNS);
+  if (!hits.length) return false;
+  let sawBox = false;
+  for (const hit of hits) {
+    if (hit.index < text.length * 0.2 || hit.index > text.length * 0.6) continue;
+    if (_isEmbeddedNewsletterHit(text, hit)) { sawBox = true; continue; }
+    return false;
+  }
+  return sawBox;
 }
 
 /**
