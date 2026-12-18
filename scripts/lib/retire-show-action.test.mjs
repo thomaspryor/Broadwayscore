@@ -490,3 +490,17 @@ test('duplicateOf + phantomReturnRun: an empty later "return" row of a one-run s
   assert.equal(go(kept(), ghost({ previewsStartDate: null })).ok, false, 'no start date is not provably a later return');
   assert.equal(go(kept(), ghost({ previewsStartDate: '2027-01-23' })).ok, false, 'starting the day the kept run closes is not after it');
 });
+
+test('duplicateOf + wrongHouse: a never-opened same-title row at the wrong house retires only with the flag and a listing (BRO-9476)', () => {
+  const ev = 'https://playbill.com/production/evita-broadway-winter-garden-theatre-2027';
+  const kept = () => twin('evita-2026', 'Evita', 'Winter Garden Theatre', { previewsStartDate: '2027-02-27', openingDate: '2027-03-25' });
+  const wrong = (extra = {}) => twin('evita-2027', 'EVITA', 'Gerald Schoenfeld Theatre', { previewsStartDate: '2027-03-21', openingDate: null, ...extra });
+  const go = (k, g, over = {}) => applyRetireShow([k, g], dupAction(g, k, { wrongHouse: true, evidenceUrl: ev, ...over }), { retire: scratch().retire, reviewCount: none });
+  assert.equal(go(kept(), wrong()).ok, true);
+  assert.equal(go(kept(), wrong(), { wrongHouse: undefined }).ok, false, 'a different house is a different run without the flag');
+  assert.equal(go(kept(), wrong(), { evidenceUrl: undefined }).ok, false);
+  assert.equal(go(kept(), wrong({ openingDate: '2027-03-30' })).ok, false, 'a dated press night is a real run');
+  assert.equal(go(kept(), wrong({ ticketLinks: [{ platform: 'TodayTix', url: 'https://x.example/2' }] })).ok, false);
+  assert.equal(go(kept(), wrong({ title: 'Evita Live' })).ok, false, 'titles must still match');
+  assert.equal(go(kept(), wrong({ status: 'open' })).ok, false);
+});

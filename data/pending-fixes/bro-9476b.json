@@ -1,0 +1,35 @@
+{
+  "issueNumber": "bro-9476b",
+  "planId": "2cd79dce-6adb-4469-838b-2bbbff7186c0",
+  "status": "pending",
+  "createdAt": "2026-12-18T21:40:13.632Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Retire duplicate 2027 Evita row evita-2027 (wrong house) into evita-2026 and drop its orphan commercial key",
+    "steps": [
+      "retire-show",
+      "drop-orphan-key"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retire-show",
+        "id": "evita-2027",
+        "expectTitle": "EVITA",
+        "duplicateOf": "evita-2026",
+        "wrongHouse": true,
+        "evidenceUrl": "https://playbill.com/production/evita-broadway-winter-garden-theatre-2027",
+        "reason": "Duplicate listing of the 2027 Evita revival, kept as evita-2026 (slug evita) at the Winter Garden Theatre. Playbill and IBDB both place the run at the Winter Garden, previews 2027-02-27, opening 2027-03-25; this row's Gerald Schoenfeld venue and 03-21 previews were wrong. Never opened, no ticket listing, zero reviews."
+      },
+      {
+        "type": "drop-orphan-key",
+        "file": "commercial.json",
+        "showId": "evita-2027",
+        "reason": "Orphan after retiring evita-2027; the same SEC Form D $16M capitalization is already on commercial.json key evita (kept row)."
+      }
+    ]
+  }
+}

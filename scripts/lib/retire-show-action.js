@@ -227,7 +227,20 @@ function phantomReturnRun(kept, row, evidenceUrl, flag) {
   return !!(rowStart && keptEnd && rowStart > keptEnd && (Date.parse(rowStart) - Date.parse(keptEnd)) / 86400000 <= 180);
 }
 
-function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, phantomFlag) {
+// BRO-9476: one announced run listed twice, once under a wrong house (Evita 2027: Winter Garden vs Gerald
+// Schoenfeld). Editing the wrong row's venue first is refused by the shows write guard (it would mint an exact
+// duplicate), so the plan names the wrong house instead: `wrongHouse: true` + the https listing that places the
+// run at the kept row's house. Only a never-opened row (upcoming/announced, no opening date, no ticket listing of
+// its own) qualifies; title, market, run dates and zero reviews are still checked by the caller.
+function wrongHouseDuplicate(row, evidenceUrl, flag) {
+  if (flag !== true) return false;
+  if (typeof evidenceUrl !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(evidenceUrl)) return false;
+  if (!NON_PRODUCTION_STATUSES.has(row.status) || isoOrNull(row.openingDate)) return false;
+  if (Array.isArray(row.ticketLinks) && row.ticketLinks.length) return false;
+  return !row.todaytixId;
+}
+
+function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, phantomFlag, wrongHouseFlag) {
   if (typeof duplicateOf !== 'string' || !ID_RE.test(duplicateOf) || duplicateOf === row.id) return 'duplicateOf must name another show id';
   const kept = shows.find(s => s && s.id === duplicateOf);
   if (!kept) return `duplicateOf "${duplicateOf}" is not in shows.json`;
@@ -237,7 +250,7 @@ function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, pha
   const evidenceDup = evidenceDuplicate(kept, row, evidenceUrl);
   // isSameRunLeadingTitle: "Honor" / "Honor, An Artist Lecture", same house, same dates (BRO-7156).
   if (normalizeTitle(kept.title) !== normalizeTitle(row.title) && !isStrictTitleSubset(kept, row) && !isSameRunLeadingTitle(kept, row) && !misspeltTitle(kept, row) && !articlePluralTitle(kept, row) && !ticketDup && !evidenceDup) return `title "${row.title}" does not match "${kept.title}"`;
-  if (!sameHouse(kept.venue, row.venue)) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
+  if (!sameHouse(kept.venue, row.venue) && !(wrongHouseDuplicate(row, evidenceUrl, wrongHouseFlag) && normalizeTitle(kept.title) === normalizeTitle(row.title))) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
   if ((kept.market || null) !== (row.market || null)) return `market ${row.market} differs from ${kept.market}`;
   if (!evidenceDup && !phantomReturnRun(kept, row, evidenceUrl, phantomFlag) && !sameRun(kept, row, ticketDup) && !finderDriftRun(kept, row)) return `run dates do not fall inside ${duplicateOf}'s run (a revival or return run is not a duplicate)`;
   if (typeof reviewCount !== 'function') return 'review count unavailable';
@@ -345,7 +358,7 @@ function applyRetireShow(shows, action, { retire, now, reviewCount, isRetired } 
     // same house) and has no reviews; it is retired id-only, never with a
     // title+venue block, since the kept row shares both.
     if (a.blockTitleVenue === true) return { ok: false, reason: `retire-show ${a.id}: a duplicate is retired id-only (blockTitleVenue would refuse the kept show's own listing)` };
-    const why = duplicateRefusal(row, a.duplicateOf, shows, reviewCount, a.evidenceUrl, a.phantomReturnRun);
+    const why = duplicateRefusal(row, a.duplicateOf, shows, reviewCount, a.evidenceUrl, a.phantomReturnRun, a.wrongHouse);
     if (why) return { ok: false, reason: `retire-show ${a.id}: ${why}` };
   } else if (row.provisional !== true) {
     return { ok: false, reason: `retire-show ${a.id}: only provisional (automated, uncorroborated) rows can be retired by a plan, a duplicate named with duplicateOf, or a non-production named with nonProduction + evidenceUrl, or a regional non-production named with regionalNonProduction + kind + evidenceUrl` };
