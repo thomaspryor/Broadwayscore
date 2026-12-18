@@ -201,8 +201,11 @@ const RUN_ON_MIN_PREFIX = 300;
 const normText = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 // A person's verdict on the file (lock, manual/override/human wrong-show or
 // wrong-production decision) is never lifted by a re-extraction.
-const hasHumanProductionVerdict = (d) => !!d && (d._locked === true
-  || Object.keys(d).some((k) => /^(wrongShow|wrongProduction)(Manual|Override|Human)/.test(k) || /^humanReviewed/.test(k)));
+// Another guard's production verdict (classify-wrong-production's note or
+// detectedBy, review-guards.js) is left alone too, as are human clears.
+const hasHumanProductionVerdict = (d) => !!d && (d._locked === true || !!d.manualReviewedBy || d.isCombinedReview === true
+  || !!d.wrongProductionNote || !!d.wrongProductionDetectedBy
+  || Object.keys(d).some((k) => /^(wrongShow|wrongProduction)(Manual|Override|Human|Cleared)/.test(k) || /^humanReviewed/.test(k)));
 const isTrTextRejection = (d) => !!d && d.rejectedBy === 'ensemble-scoreability-check'
   && (d.rejectionReason === 'wrong_show' || d.rejectionReason === 'wrong_production');
 function isRunOnTailCut(storedText, freshText) {

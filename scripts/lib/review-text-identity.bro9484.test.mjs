@@ -46,7 +46,8 @@ test('BRO-9484 leaves alone: longer/unchanged text, tiny cuts, different opening
   assert.equal(isRunOnTailCut(own + ' short tail of forty characters here.', own), false);
   assert.equal(isRunOnTailCut(own + tail, own.slice(0, 150)), false, 'too short to identify');
   assert.equal(isRunOnTailCut(own + tail, own.slice(0, 330)), false, 'shared lede is not enough');
-  for (const extra of [{ _locked: true }, { wrongProductionManualClear: false }, { wrongShowOverride: 'x' }, { humanReviewedWrongShow: true }]) {
+  for (const extra of [{ _locked: true }, { wrongProductionManualClear: false }, { wrongShowOverride: 'x' }, { humanReviewedWrongShow: true },
+    { wrongProductionNote: 'classifier' }, { wrongProductionDetectedBy: 'x' }, { wrongShowCleared: true }, { manualReviewedBy: 'owner' }, { isCombinedReview: true }]) {
     assert.equal(mergeTheatreRecordIntoExisting(rejected('wrong_show', extra), fresh(own)).rejectedBy, 'ensemble-scoreability-check', JSON.stringify(extra));
   }
   assert.equal(isRunOnTailCut(own + tail, 'Something else entirely. '.repeat(12)), false);
