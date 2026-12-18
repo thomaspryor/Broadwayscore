@@ -1,24 +1,22 @@
 {
-  "totalCandidates": 60,
-  "cdxFound": 8,
-  "cdxNotFound": 10,
-  "recovered": 2,
+  "totalCandidates": 24,
+  "cdxFound": 12,
+  "cdxNotFound": 0,
+  "recovered": 7,
   "recoveredByTier": {
-    "1": 2,
+    "1": 0,
     "2": 0,
-    "3": 0
+    "3": 7
   },
   "recoveredByDomain": {
-    "wsj.com": 2
+    "theaternewsonline.com": 7
   },
-  "tooShort": 0,
+  "tooShort": 6,
   "garbage": 0,
   "wrongShow": 0,
   "archiveTodayRecovered": 0,
-  "errors": 22,
-  "notInArchive": 10,
-  "domainSkipped": 20,
-  "circuitBrokenDomains": [
-    "usatoday.com"
-  ]
+  "errors": 12,
+  "notInArchive": 0,
+  "domainSkipped": 0,
+  "circuitBrokenDomains": []
 }
