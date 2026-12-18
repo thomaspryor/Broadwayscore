@@ -98,6 +98,7 @@ const { checkLanded } = require('./lib/landing-verify.js');
 const { isSafeCheckCommand, explainUnsafeCheckCommand } = require('./lib/autonomous-triage-core.js');
 const core = require('./lib/ack-landed-core.js');
 const { computeStrandedTie } = require('./lib/ack-landed-stranded-tie.js');
+const { computeSupersededEvidence } = require('./lib/ack-landed-superseded.js');
 
 // Canonical checkout, hardcoded for the same reason dispatch-ledger.js
 // hardcodes LEDGER_PATH: this is run from inside worktrees, and both the
@@ -151,6 +152,15 @@ Usage:
                      the card was re-dispatched. Must be a jobId already on
                      this ref's ledger rows, OR a correlationId on one of its
                      launch rows (legacy cmux attempts have no jobId at all).
+  --superseded-by <sha> (BRO-9537) the job-stranded tip can never land because a
+                     LATER origin/main commit rewrote the same lines. <sha> is that
+                     origin/main commit. Evidence is content-level: replaying the
+                     tip onto origin/main (merge-tree, base = tip's parent) must
+                     conflict, every non-conflicting tip file must already match
+                     origin/main, every other job commit must be on main, and <sha>
+                     must touch a conflicting file. Writes landed-acked with
+                     superseded:true. Cannot combine with --sha/--already-landed/
+                     --landed-elsewhere/--data-repo.
   --already-landed  assert the sha was authored BEFORE the ref's EARLIEST
                      dispatch launch (the opposite of the default tie) —
                      for a card whose work already existed before it was
@@ -182,10 +192,14 @@ function parseArgs(argv) {
       case '--no-linear': out.noLinear = true; break;
       case '--already-landed': out.alreadyLanded = true; break;
       case '--landed-elsewhere': out.landedElsewhere = true; break;
+      case '--superseded-by': out.supersededBy = val(); break;
       case '--data-repo': out.dataRepo = val(); break;
       default:
         return { error: `unknown argument: ${a}` };
     }
+  }
+  if (out.supersededBy !== undefined && (out.sha || out.alreadyLanded || out.landedElsewhere || out.dataRepo !== undefined)) {
+    return { error: '--superseded-by names the sha itself and cannot be combined with --sha, --already-landed, --landed-elsewhere or --data-repo' };
   }
   if (out.landedElsewhere && (out.alreadyLanded || out.jobId)) {
     return { error: '--landed-elsewhere cannot be combined with --already-landed or --job-id — it judges the sha against EVERY dispatch attempt on the card, not one' };
@@ -433,11 +447,14 @@ function main() {
   const jobId = args.jobId || null;
   const alreadyLanded = Boolean(args.alreadyLanded);
   const landedElsewhere = Boolean(args.landedElsewhere);
+  const supersededBy = args.supersededBy || null;
+  let supersededEvidence = null;
   // core.decideAck / core.decideAlreadyLanded, picked once up front — the
   // two share every step below except which decision function ultimately
   // runs (BRO-4069: decideAlreadyLanded asserts the OPPOSITE sha timing and
   // never accepts a jobId — see its header in ack-landed-core.js).
   const decide = (extra) => {
+    if (supersededBy) return core.decideSuperseded({ ref, rows, jobId, landing, checkout, evidence: supersededEvidence, reason: args.reason, ackedBy, ...extra });
     if (landedElsewhere) return core.decideLandedElsewhere({ ref, rows, landing, checkout, reason: args.reason, ackedBy, dataRepo: dataRepoName, ...extra });
     if (alreadyLanded) return core.decideAlreadyLanded({ ref, rows, landing, checkout, reason: args.reason, ackedBy, dataRepo: dataRepoName, ...extra });
     return core.decideAck({ ref, rows, jobId, landing, checkout, reason: args.reason, ackedBy, dataRepo: dataRepoName, ...extra });
@@ -489,6 +506,7 @@ function main() {
   //     refusal hint uses, AFTER the fetch so it sees current origin/main.
   //     The derived sha then runs every precondition below exactly as a
   //     typed one would — derivation only removes the guess, never a check.
+  if (supersededBy) args.sha = supersededBy;
   if (!args.sha) {
     const cands = candidatesFor(ref, hintCtx);
     const where = whereFor(ref, hintCtx);
@@ -527,7 +545,7 @@ function main() {
   // window + naming instead) rather than probing the clone for a foreign sha.
   // Elsewhere checks ownership of ANY dispatch work; default ack requires its tip.
   const noTie = { tiedToStranded: false, tiedToStrandedByPatch: false, tiedToStrandedByContent: false };
-  const tie = dataRepo ? noTie : computeStrandedTie(sha, pre.stranded && pre.stranded.sha, { cwd: REPO, landed: landing.verdict === 'LANDED', includeEarlierCommits: landedElsewhere });
+  const tie = (dataRepo || supersededBy) ? noTie : computeStrandedTie(sha, pre.stranded && pre.stranded.sha, { cwd: REPO, landed: landing.verdict === 'LANDED', includeEarlierCommits: landedElsewhere });
   landing.tiedToStranded = tie.tiedToStranded;
   landing.tiedToStrandedByPatch = tie.tiedToStrandedByPatch;
   landing.tiedToStrandedByContent = tie.tiedToStrandedByContent;
@@ -540,6 +558,12 @@ function main() {
       landing.tiedToStrandedByPatch = t.tiedToStrandedByPatch;
       landing.tiedToStrandedByContent = t.tiedToStrandedByContent;
     }
+  }
+  if (supersededBy) {
+    supersededEvidence = computeSupersededEvidence(pre.stranded && pre.stranded.sha, sha, { cwd: REPO });
+    console.error(supersededEvidence.ok
+      ? `→ superseded: stranded tip ${supersededEvidence.tip.slice(0, 11)} conflicts with origin/main on ${supersededEvidence.conflictFiles.join(', ')}; ${sha.slice(0, 11)} rewrote it`
+      : `→ superseded evidence refused: ${supersededEvidence.error}`);
   }
   console.error(`→ git: ${sha.slice(0, 11)} ${landing.verdict} on origin/main; authored ${landing.authorTs}, committed ${landing.commitTs}`);
   if (pre.launchVerifyCmd && pre.launchVerifyCmd !== args.verify.trim()) {
@@ -624,7 +648,7 @@ function main() {
   console.error(`→ ledger row appended: ${JSON.stringify(written)}`);
 
   if (!args.noLinear) {
-    const comment = `${decision.row.event} by ${ackedBy} (${written.ts}): ${sha} is on ${dataRepo ? `${dataRepo.name}'s ` : ''}origin/main; \`${verify.cmd}\` exit 0. Reason: ${decision.row.reason}. Prior ledger row: ${decision.row.priorEvent}.`;
+    const comment = `${decision.row.event} by ${ackedBy} (${written.ts}): ${sha} is on ${dataRepo ? `${dataRepo.name}'s ` : ''}origin/main; \`${verify.cmd}\` exit 0. Reason: ${decision.row.reason}. Prior ledger row: ${decision.row.priorEvent}.${decision.row.superseded ? ` SUPERSEDED: stranded tip ${decision.row.strandedSha} can never land (conflicts on ${decision.row.supersededFiles.join(', ')}); ${sha} rewrote it.` : ''}`;
     const lb = spawnSync('node', [path.join(MAIN, 'scripts', 'linear-brain.js'), 'update', ref, '--comment', comment], { cwd: MAIN, encoding: 'utf8', timeout: 60000 });
     console.error(lb.status === 0
       ? `→ Linear comment posted on ${ref}`
