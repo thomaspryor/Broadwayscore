@@ -452,6 +452,8 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   const prefs = `<a href="${esc(unsubscribeUrl)}" style="color:#9ca3af;text-decoration:none">${unsubscribeUrl.includes('RESEND_UNSUBSCRIBE_URL') ? `${FOOTER_PREFS_LABEL}, or unsubscribe` : 'Unsubscribe'}</a>`;
   // Frame, header and footer follow the Sunday newsletter (scripts/newsletter/generate.mjs): centered wordmark,
   // 560px column on the dark page, sections as rounded cards, centered footer.
+  // Owner (Dec 18): "Remove this. Get straight to the content. You could put the definitions towards the end".
+  const glossary = `<tr><td style="padding:24px 4px 0">${sectionCard(`<div style="padding:10px 0;color:${T.textMuted};font-size:13px;line-height:1.5"><span style="color:${T.text}">Capitalization</span>: money raised to open a show. <span style="color:${T.text}">Paid back</span>: share of it returned to investors; <span style="color:${T.text}">recouped</span> means all of it. <span style="color:${T.text}">Weekly cost</span>: what it costs to run a show each week. <span style="color:${T.text}">Break-even</span>: weekly gross needed to cover that plus royalties and the theater's share.</div>`)}</td></tr>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark only"><meta name="supported-color-schemes" content="dark only"><title></title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head>
 <body style="margin:0;padding:0;background:${T.surface};font-family:${FONT};color:#f3f4f6">
@@ -460,9 +462,9 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
 <tr><td align="center" style="padding:0 4px 14px">${wordmark({ size: 22, href: SITE })}</td></tr>
 <tr><td align="center" style="padding:0 4px 4px"><a href="${BIZ}" style="text-decoration:none;font-size:26px;font-weight:800;line-height:1.2;color:${T.brand}">Profitability Scorecard</a></td></tr>
 <tr><td align="center" style="padding:0 4px 16px"><div style="font-size:13px;color:#9ca3af">${esc(intro(issue))}</div></td></tr>
-<tr><td style="padding:0 4px 4px">${sectionCard(`<div style="padding:10px 0;color:${T.textMuted};font-size:13px;line-height:1.5"><span style="color:${T.text}">Capitalization</span>: money raised to open a show. <span style="color:${T.text}">Paid back</span>: share of it returned to investors; <span style="color:${T.text}">recouped</span> means all of it. <span style="color:${T.text}">Weekly cost</span>: what it costs to run a show each week. <span style="color:${T.text}">Break-even</span>: weekly gross needed to cover that plus royalties and the theater's share.</div>`)}</td></tr>
 <tr><td align="center" style="padding:16px 4px 4px">${button('Open the Profitability Scorecard', BIZ)}</td></tr>
 ${parts.join('\n')}
+${glossary}
 <tr><td align="center" style="padding:28px 4px 4px">${button('Open the Profitability Scorecard', BIZ)}</td></tr>
 <tr><td align="center" style="padding:32px 4px 8px"><div style="border-top:1px solid rgba(255,255,255,0.05);padding-top:24px">
 <div>${wordmark({ size: 18, href: SITE })}</div>

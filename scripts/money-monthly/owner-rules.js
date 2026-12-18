@@ -84,6 +84,9 @@ const RULES = [
       if (!/Each show counts in one row/.test(html) || /Still running</.test(html)) out.push('season table rows not one per show');
       return out;
     } },
+  // Owner (Dec 18): "Remove this. Get straight to the content."
+  { id: 'content-first', rule: 'Nothing but the masthead and the scorecard button sits above the first section; the term definitions go at the end.',
+    check: (html) => { const g = html.indexOf('money raised to open a show'); const first = html.search(/This season (?:vs last season|so far)|>Recouped<|>Closed</); return g >= 0 && first >= 0 && g < first ? ['definitions above the content'] : []; } },
   { id: 'running-not-recouped-bold', rule: 'The running list says "not recouped" in bold.', check: (html) => (/Every (?:other )?running show/.test(html) && !/<b[^>]*>not recouped<\/b>/.test(html) ? ['"not recouped" not bold'] : []) },
 ];
 
