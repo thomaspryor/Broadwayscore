@@ -1,47 +1,47 @@
 {
-  "generatedAt": "2026-12-17T08:38:41.161Z",
-  "bannerText": "135/148 Done(14d) verified on main · 3 FAILED · 0 vacuous · 11 stuck-but-done · 1 mis-armed, needs re-arming (BRO-9319)",
+  "generatedAt": "2026-12-18T08:27:20.338Z",
+  "bannerText": "117/126 Done(14d) verified on main · 0 FAILED · 0 vacuous · 10 stuck-but-done · 4 mis-armed, needs re-arming (BRO-9359, BRO-9319, BRO-8769, +1 more)",
   "items": [
     {
-      "title": "FAILED BRO-7277 — Root cause: \"Data quality: stale announced shows\" keeps coming back (4 cards in 30 days)",
-      "detail": "FAIL: last case 1d ago, needs 21",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7277/root-cause-data-quality-stale-announced-shows-keeps-coming-back-4"
-    },
-    {
-      "title": "FAILED BRO-3877 — Stage 2b: harden is_dispatch_command against grep/probe-cmux-launch false positives",
-      "detail": "bash: ~/.claude/hooks/tests/run-all.sh: No such file or directory",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-3877/stage-2b-harden-is-dispatch-command-against-grepprobe-cmux-launch"
-    },
-    {
-      "title": "FAILED BRO-9270 — Auto-fix: Opening Night Poller Failed",
-      "detail": "gh not authenticated and public API fallback failed: GET https://api.github.com/repos/thomaspryor/Broadwayscore/actions/workflows/opening-night-poller.yml/runs?per_page=12&status=…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9270/auto-fix-opening-night-poller-failed"
-    },
-    {
-      "title": "STUCK BRO-9487 — Older closed shows: short fixed retry gaps instead of 36h-doubling backoff (owner A 2026-12-16)",
+      "title": "STUCK BRO-9274 — Newsletter Critics' Take showed literal markdown asterisks (*Saigon*)",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9487/older-closed-shows-short-fixed-retry-gaps-instead-of-36h-doubling"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9274/newsletter-critics-take-showed-literal-markdown-asterisks-saigon"
     },
     {
-      "title": "STUCK BRO-9418 — Strip leaked image markup (srcset/data-*) from 283 stored review bodies across ~20 outlets",
+      "title": "STUCK BRO-9273 — BSC Daily: Quality: Show Score unmapped",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9418/strip-leaked-image-markup-srcsetdata-from-283-stored-review-bodies"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9273/bsc-daily-quality-show-score-unmapped"
     },
     {
-      "title": "STUCK BRO-9417 — main test.yml red: Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper) — \"foo returns the contracted value\"",
+      "title": "STUCK BRO-9142 — Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9417/main-testyml-red-unit-tests-run-scraper-cookie-wiring-tests-direct"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9142/default-critic-diversity-1-outlet-credit-blank-bylines-to-one-of"
     },
     {
-      "title": "STUCK BRO-9407 — main test.yml red: Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper) — \"on-screen copy in src/app, src/components, src/config and src/lib follows the voice rules\"",
+      "title": "STUCK BRO-9012 — One-time SEO and conversion audit against the open-source marketing skill checklists",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9407/main-testyml-red-unit-tests-run-scraper-cookie-wiring-tests-direct"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9012/one-time-seo-and-conversion-audit-against-the-open-source-marketing"
     },
     {
-      "title": "STUCK BRO-9385 — BSC Daily: Star-band detector: 1 review(s) flagged for anchored re-score",
+      "title": "STUCK BRO-8632 — P2: ~22 recovered review texts lost and reopened per night; find and fix what overwrites them",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9385/bsc-daily-star-band-detector-1-reviews-flagged-for-anchored-re-score"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8632/p2-22-recovered-review-texts-lost-and-reopened-per-night-find-and-fix"
+    },
+    {
+      "title": "STUCK BRO-4053 — Daily Mail reviews not found since November: fix discovery (0 of 14 big West End openings)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-4053/daily-mail-reviews-not-found-since-november-fix-discovery-0-of-14-big"
+    },
+    {
+      "title": "STUCK BRO-9539 — scrape-new-aggregators.yml: last 5 scheduled runs (12-13..12-17) cancelled at the job timeout",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9539/scrape-new-aggregatorsyml-last-5-scheduled-runs-12-1312-17-cancelled"
+    },
+    {
+      "title": "STUCK BRO-9503 — BSC Daily: Placeholder synopsis",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9503/bsc-daily-placeholder-synopsis"
     }
   ],
-  "moreCount": 6
+  "moreCount": 2
 }
