@@ -145,6 +145,7 @@ function outletForArticle(article, item) {
 // cookies and nothing else, so a dead sign-in never falls through to a paid scraper.
 const MAX_INDEX_PAGES = 25;
 const ARTICLE_GAP_MS = 3000;
+const BACKFILL_DAYS = 60;
 
 /**
  * Append index pages 2.. to `items` (page 1) while the oldest listed item is still on or
@@ -205,7 +206,12 @@ async function main() {
   // Never-read articles first: a column already partly filed is read again only with budget
   // left, so a long backfill is not spent re-reading the same columns every run.
   const inWindow = items.filter((i) => i.date && i.date >= since && (!filed.has(i.id) || isColumnItem(i)));
-  const fresh = [...inWindow.filter((i) => !filed.has(i.id)), ...inWindow.filter((i) => filed.has(i.id))].slice(0, maxArticles);
+  // A long backfill reads oldest first, so a caller can walk the archive forward by moving
+  // the window start past what the last run read (unmatched articles are never filed, and
+  // newest-first would read the same ones on every run).
+  const neverRead = inWindow.filter((i) => !filed.has(i.id));
+  if (lookbackDays > BACKFILL_DAYS) neverRead.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const fresh = [...neverRead, ...inWindow.filter((i) => filed.has(i.id))].slice(0, maxArticles);
   console.log(`Mail+ index: ${items.length} items, ${fresh.length} to read since ${since} (${filed.size} article ids already filed).`);
 
   const signedIn = !!hasCookiesForUrl(mp.THEATRE_INDEX_URL) || !!articleDir;

@@ -259,3 +259,21 @@ test('backfill pages back through the archive until the window is covered', asyn
   const recent = await addOlderIndexPages(first(), '2026-12-05', fetchPage);
   assert.equal(recent.length, 2); assert.deepEqual(asked, [], 'a normal 4-day run reads page 1 only');
 });
+
+test('a long backfill reads the oldest unread articles first; a normal run reads the newest', async (t) => {
+  const fs = require('fs'); const path = require('path');
+  const { spawnSync } = require('child_process');
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+  const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+  t.after(useShowsFixture(shows));
+  const tmp = makeTmpDir(t, 'mailplus-order-');
+  const art = path.join(tmp, 'art'); fs.mkdirSync(art); fs.mkdirSync(path.join(tmp, 'rt'));
+  const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  const items = [[900021, day(1)], [900022, day(30)], [900023, day(300)]];
+  fs.writeFileSync(path.join(tmp, 'index.html'), `<main>${items.map(([id, d]) => `<article><time datetime="${d}"></time><div class="article-preview-small" data-article-id="${id}" data-headline="h" data-kicker="Theatre"><a class="content" href="/edition/showbiz/theatre/${id}/h"></a></div></article>`).join('')}</main>`);
+  for (const [id] of items) fs.writeFileSync(path.join(art, `${id}.html`), `<html><div class="kiosk-authenticator" data-user-is-authorised="false"></div></html>`);
+  const run = (days) => spawnSync(process.execPath, ['scripts/discover-mailplus-reviews.js', '--dry-run', `--index-html=${path.join(tmp, 'index.html')}`, `--article-html-dir=${art}`, '--max-articles=1', `--lookback-days=${days}`],
+    { env: { ...process.env, REVIEW_TEXTS_DIR: path.join(tmp, 'rt') }, encoding: 'utf8' }).stdout;
+  assert.match(run(400), /900023: logged-out page/);
+  assert.match(run(400 - 360), /900021: logged-out page/);
+});
