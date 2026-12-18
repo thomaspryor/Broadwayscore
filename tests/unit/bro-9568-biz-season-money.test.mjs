@@ -65,3 +65,16 @@ test('/biz: the season table opens the page and the six explainer blocks stay cu
   assert.match(page, /<MixCard [^>]*notes=\{false\}/);
   assert.ok(!fs.readFileSync(path.join(ROOT, 'src/components/biz/MarketPulse.tsx'), 'utf8').includes('Ranked by the dollar change'));
 });
+
+test('season panel copes with sparse data: no grosses, no shows this season, or a profitability display that throws', () => {
+  const { buildSeasonPanel } = require(path.join(ROOT, 'scripts/money-monthly/season-panel.js'));
+  // Nothing on file at all: no table, no box office, no throw (the page shows its fallback line).
+  const empty = buildSeasonPanel({ commercial: {}, shows: [], grosses: null, grossesHistory: null, today: '2026-12-18' });
+  assert.equal(empty.season, '2026-27');
+  assert.equal(empty.box, null);
+  // A season with weeks on file but no shows, and a profitOf that throws for every show.
+  const weeks = { '2026-12-13': { shows: {} }, '2025-12-14': { shows: {} } };
+  const r = buildSeasonPanel({ commercial: { x: { designation: 'Windfall' } }, shows: [{ id: 'x', slug: 'x', title: 'X', openingDate: '2026-10-01', status: 'open' }], grosses: { shows: {} }, grossesHistory: { weeks }, today: '2026-12-18', profitOf: () => { throw new Error('boom'); } });
+  assert.equal(r.season, '2026-27');
+  if (r.scoreboard) assert.ok(Array.isArray(r.scoreboard.rows));
+});
