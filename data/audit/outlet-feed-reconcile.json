@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T19:50:26.883Z",
+  "generatedAt": "2026-12-18T21:23:37.357Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -97,10 +97,6 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -119,15 +115,11 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1374,
-  "matchedGaps": 5,
-  "possibleGaps": 2,
+  "itemsScanned": 1406,
+  "matchedGaps": 4,
+  "possibleGaps": 3,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -157,15 +149,6 @@
       "publishDate": "2026-12-10"
     },
     {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/the-kings-ransom-donmar-warehouse-london/",
-      "headline": "The King’s Ransom – Donmar Warehouse, London",
-      "publishDate": "2026-12-18"
-    },
-    {
       "showId": "tituba-regional-2026",
       "title": "Tituba",
       "level": "matched",
@@ -173,6 +156,15 @@
       "url": "https://stageandcinema.com/2026/12/15/tituba-court-theatre-review/",
       "headline": "Theater Review: TITUBA (Court Theatre / Rockefeller Memorial Chapel in Hyde Park / Chicago)",
       "publishDate": "2026-12-15"
+    },
+    {
+      "showId": "charles-dickens-a-christmas-carol-regional-2026",
+      "title": "Charles Dickens’ “A Christmas Carol”",
+      "level": "possible",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/scrooge-the-musical-at-sec-armadillo-glasgow-review",
+      "headline": "Scrooge The Musical at SEC Armadillo, Glasgow Review",
+      "publishDate": "2026-12-18"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-regional-2026",
