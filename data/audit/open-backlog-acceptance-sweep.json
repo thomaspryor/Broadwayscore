@@ -1,27 +1,20 @@
 {
-  "generatedAt": "2026-12-17T08:37:47.013Z",
+  "generatedAt": "2026-12-18T08:27:12.603Z",
   "shadow": true,
-  "checkoutSha": "0df1921748f4f240c414811994bd19dd8272a36f",
-  "totalCandidates": 319,
-  "eligibleCandidates": 172,
+  "checkoutSha": "a6a0633841369c1d092da621e9b827506ea5445b",
+  "totalCandidates": 316,
+  "eligibleCandidates": 178,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 8,
+    "pass": 9,
     "fail": 10,
-    "unverifiable": 12,
-    "generic": 1,
+    "unverifiable": 11,
+    "generic": 0,
     "prepassed": 4
   },
-  "genericVerify": [
-    {
-      "id": "BRO-9312",
-      "name": "New reviews keep arriving without a publish date (460 undated on 2026 shows)",
-      "verifyCmd": "node scripts/validate-data.js --strict",
-      "status": "pass"
-    }
-  ],
+  "genericVerify": [],
   "prepassed": [
     {
       "id": "BRO-9493",
@@ -29,14 +22,14 @@
       "verifyCmd": "node --test scripts/lib/gap-audit-sample.test.mjs"
     },
     {
-      "id": "BRO-9449",
-      "name": "Remove the remaining person-holds in scripts (phase 3 of BRO-9400)",
-      "verifyCmd": "node --test tests/unit/person-holds-guard.test.mjs"
+      "id": "BRO-9488",
+      "name": "Nightly gap digest: say when retry spacing, not capacity, holds the backlog",
+      "verifyCmd": "node --test scripts/lib/gap-throttle-line.test.mjs"
     },
     {
-      "id": "BRO-9408",
-      "name": "Reddit resend: owner-requested resend should not die when the redraft fails its fact check",
-      "verifyCmd": "node --test scripts/lib/reddit-opening-post.test.mjs"
+      "id": "BRO-9391",
+      "name": "Owner emails: fix \"jargon\" in Money sign-up notice",
+      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs"
     },
     {
       "id": "BRO-9388",
@@ -46,9 +39,27 @@
   ],
   "alreadyDone": [
     {
+      "id": "BRO-9500",
+      "name": "Gap nightly ARCHIVE route 100% rate_limited two nights running (130 tries, 0 yield) while the run is now time-budget-bound",
+      "verifyCmd": "node --test scripts/lib/gap-archive-run-breaker.test.mjs",
+      "detail": null
+    },
+    {
       "id": "BRO-9493",
       "name": "One-shot repeat of the 30-row stratified text-gap hand audit (after BRO-9489 end-marker fix)",
       "verifyCmd": "node --test scripts/lib/gap-audit-sample.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9488",
+      "name": "Nightly gap digest: say when retry spacing, not capacity, holds the backlog",
+      "verifyCmd": "node --test scripts/lib/gap-throttle-line.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9477",
+      "name": "scrape-new-aggregators rebuild job times out at 15 min every day since Dec 13",
+      "verifyCmd": "node --test scripts/rebuild-all-reviews.test.mjs",
       "detail": null
     },
     {
@@ -58,15 +69,9 @@
       "detail": null
     },
     {
-      "id": "BRO-9457",
-      "name": "From the inbox: Autofix report: closing-date fix listed twice, approval may apply change twice",
-      "verifyCmd": "node --test scripts/lib/owner-email-thread.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9449",
-      "name": "Remove the remaining person-holds in scripts (phase 3 of BRO-9400)",
-      "verifyCmd": "node --test tests/unit/person-holds-guard.test.mjs",
+      "id": "BRO-9453",
+      "name": "From the inbox: Sign-up entry page records malformed scheme 'biz_gate:/' instead of https URL",
+      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
       "detail": null
     },
     {
@@ -76,9 +81,9 @@
       "detail": null
     },
     {
-      "id": "BRO-9408",
-      "name": "Reddit resend: owner-requested resend should not die when the redraft fails its fact check",
-      "verifyCmd": "node --test scripts/lib/reddit-opening-post.test.mjs",
+      "id": "BRO-9391",
+      "name": "Owner emails: fix \"jargon\" in Money sign-up notice",
+      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
       "detail": null
     },
     {
@@ -86,94 +91,100 @@
       "name": "Owner emails: fix \"redundant\" in Opening-night newsletter drafts",
       "verifyCmd": "node --test scripts/send-opening-night-broadcast.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-9312",
-      "name": "New reviews keep arriving without a publish date (460 undated on 2026 shows)",
-      "verifyCmd": "node scripts/validate-data.js --strict",
-      "detail": null
     }
   ],
   "failing": [
     {
+      "id": "BRO-9528",
+      "name": "commercial-pending-a-few-good-men — recoupment claim needs review",
+      "verifyCmd": "node scripts/check-review-item-resolved.js --claim=a-few-good-men",
+      "detail": "OPEN: pending row a-few-good-men still waits\n"
+    },
+    {
+      "id": "BRO-9494",
+      "name": "Root cause: first pass keeps missing nytg reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-nytg --quiet",
+      "detail": "FAIL: last case 4d ago, needs 28\n"
+    },
+    {
       "id": "BRO-9466",
       "name": "Root cause: first pass keeps missing theatrely reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-theatrely --quiet",
-      "detail": "FAIL: last case 3d ago, needs 28\n"
+      "detail": "FAIL: last case 4d ago, needs 28\n"
     },
     {
       "id": "BRO-9465",
       "name": "Root cause: first pass keeps missing theupcoming reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-theupcoming --quiet",
-      "detail": "FAIL: last case 8d ago, needs 28\n"
+      "detail": "FAIL: last case 9d ago, needs 28\n"
     },
     {
       "id": "BRO-9430",
       "name": "Root cause: first pass keeps missing whatsonstage reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-whatsonstage --quiet",
-      "detail": "FAIL: last case 5d ago, needs 28\n"
+      "detail": "FAIL: last case 1d ago, needs 28\n"
     },
     {
       "id": "BRO-9429",
       "name": "Root cause: first pass keeps missing artsdesk reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-artsdesk --quiet",
-      "detail": "FAIL: last case 8d ago, needs 28\n"
+      "detail": "FAIL: last case 9d ago, needs 28\n"
     },
     {
       "id": "BRO-9421",
       "name": "Root cause: \"Star-band detector: review flagged for anchored re-score\" keeps coming back (4 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class review-flagged-anchored-score --quiet",
-      "detail": "FAIL: last case 1d ago, needs 21\n"
+      "detail": "FAIL: last case 2d ago, needs 21\n"
     },
     {
       "id": "BRO-9420",
       "name": "Root cause: first pass keeps missing nysr reviews (all markets, 4 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-nysr --quiet",
-      "detail": "FAIL: last case 3d ago, needs 28\n"
+      "detail": "FAIL: last case 4d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9419",
+      "name": "Root cause: first pass keeps missing guardian reviews (all markets, 4 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-guardian --quiet",
+      "detail": "FAIL: last case 4d ago, needs 28\n"
     },
     {
       "id": "BRO-9369",
       "name": "Missing show: Seven Guitars",
       "verifyCmd": "node scripts/validate-show-venue.js --show=seven-guitars --venue=broadway --year=1996",
       "detail": "Show not found: seven-guitars"
-    },
-    {
-      "id": "BRO-9323",
-      "name": "Root cause: \"included review whose url names another place have no fresh content verdict\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class included-review-whose-url-names-another-place-fresh --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9322",
-      "name": "Root cause: \"Autofix: persistent visitor rows with no open card\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class persistent-visitor-rows-open --quiet",
-      "detail": "FAIL: last case 2d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9297",
-      "name": "Opening-night audit 2026-12-14",
-      "verifyCmd": "node scripts/press-night-record.js --show=a-view-from-the-bridge-off-broadway-2026 --night=2026-12-14 --check",
-      "detail": "[press-night] no record: UNKNOWN\n  UNKNOWN record: no record for this show and night (probe did not run, or the file is not committed yet)\n"
     }
   ],
   "unverifiable": [
+    {
+      "id": "BRO-9486",
+      "name": "Cloud container node_modules is partial (next, cheerio, tsx chunk missing), so land preflight cannot run",
+      "verifyCmd": "node scripts/check-node-modules-completeness.js",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/check-node-modules-completeness.js"
+    },
+    {
+      "id": "BRO-9483",
+      "name": "From the inbox: Broadway opening automation failed: 1 of 1 shows needed manual help",
+      "verifyCmd": "node --test scripts/inbox-review.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/inbox-review.test.mjs"
+    },
+    {
+      "id": "BRO-9482",
+      "name": "From the inbox: Expo Free plan risks build queue delays and hitting 15-build monthly cap",
+      "verifyCmd": "node --test scripts/inbox-review.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/inbox-review.test.mjs"
+    },
+    {
+      "id": "BRO-9476",
+      "name": "Evita 2027 listed twice in shows.json (evita at Winter Garden, evita-2027 at Gerald Schoenfeld)",
+      "verifyCmd": "node --test scripts/shows-duplicates.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/shows-duplicates.test.mjs"
+    },
     {
       "id": "BRO-9464",
       "name": "Promote synopsis fact checks in validate-data.js from warn() to error() (BRO-4856 follow-up)",
       "verifyCmd": "node --test scripts/lib/synopsis-gate-armed.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/synopsis-gate-armed.test.mjs"
-    },
-    {
-      "id": "BRO-9454",
-      "name": "From the inbox: Sign-up running total contradicts itself: shows 129 then says 131",
-      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/money-signup-notify.test.mjs"
-    },
-    {
-      "id": "BRO-9453",
-      "name": "From the inbox: Sign-up entry page records malformed scheme 'biz_gate:/' instead of https URL",
-      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/money-signup-notify.test.mjs"
     },
     {
       "id": "BRO-9393",
@@ -186,12 +197,6 @@
       "name": "Owner emails: fix \"jargon\" in Decision emails",
       "verifyCmd": "node --test scripts/send-owner-decision-emails.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/send-owner-decision-emails.test.mjs"
-    },
-    {
-      "id": "BRO-9391",
-      "name": "Owner emails: fix \"jargon\" in Money sign-up notice",
-      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/money-signup-notify.test.mjs"
     },
     {
       "id": "BRO-9390",
@@ -216,21 +221,23 @@
       "name": "No mid-page ticket/promo placement for high-intent show pages",
       "verifyCmd": "node --test tests/unit/show-page-cta-placement.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/show-page-cta-placement.test.mjs"
-    },
-    {
-      "id": "BRO-9318",
-      "name": "Rebuild show follow emails as one weekly news digest (follows + Want to See)",
-      "verifyCmd": "node --test tests/unit/weekly-show-follow-digest.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/weekly-show-follow-digest.test.mjs"
-    },
-    {
-      "id": "BRO-9309",
-      "name": "Audit every reader-facing email (volume, deliverability, opens, design)",
-      "verifyCmd": "test -f docs/email-audit-report.md",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: docs/email-audit-report.md"
     }
   ],
   "landedButOpen": [
+    {
+      "id": "BRO-9500",
+      "name": "Gap nightly ARCHIVE route 100% rate_limited two nights running (130 tries, 0 yield) while the run is now time-budget-bound",
+      "branch": "land/job/linear-BRO-9500-mxrex0we",
+      "sha": "a87f5a80f8b7d6bf00534b47d7f797f78c5a1a74",
+      "landedAt": "2026-12-17T11:03:50.846Z"
+    },
+    {
+      "id": "BRO-9477",
+      "name": "scrape-new-aggregators rebuild job times out at 15 min every day since Dec 13",
+      "branch": "land/codex-bro-9477",
+      "sha": "6cf121d64730f16d8db508c93b8170387831b3fc",
+      "landedAt": "2026-12-18T08:21:28.946Z"
+    },
     {
       "id": "BRO-9467",
       "name": "Root cause: \"Feedback #: Galileo\" keeps coming back (3 cards in 30 days)",
@@ -239,11 +246,11 @@
       "landedAt": "2026-12-16T15:23:26.639Z"
     },
     {
-      "id": "BRO-9457",
-      "name": "From the inbox: Autofix report: closing-date fix listed twice, approval may apply change twice",
-      "branch": "land/codex-bro-9457",
-      "sha": "8a02b1406b3f427095f595b2a857a31eb3d7febf",
-      "landedAt": "2026-12-17T04:21:13.125Z"
+      "id": "BRO-9453",
+      "name": "From the inbox: Sign-up entry page records malformed scheme 'biz_gate:/' instead of https URL",
+      "branch": "land/codex-bro-9453",
+      "sha": "4b75df0e80f117d5d150e8a0cec03447c33a580e",
+      "landedAt": "2026-12-17T23:56:26.763Z"
     },
     {
       "id": "BRO-9427",
@@ -251,13 +258,6 @@
       "branch": "land/retro-row-bro-9427",
       "sha": "b7683d6cb648a27389221b82611389c8fde836e9",
       "landedAt": "2026-12-16T00:05:59.069Z"
-    },
-    {
-      "id": "BRO-9312",
-      "name": "New reviews keep arriving without a publish date (460 undated on 2026 shows)",
-      "branch": "land/retro-bro-9312",
-      "sha": "873d4331ad31520292724e42214024570f5b4b98",
-      "landedAt": "2026-12-15T11:59:23.656Z"
     }
   ]
 }
