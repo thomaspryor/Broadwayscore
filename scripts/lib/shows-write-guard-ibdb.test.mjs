@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { createShowsWriteGuard } = require('./shows-write-guard.js');
-const { holdNewlySharedIbdbUrls, ibdbUrlHeldElsewhere } = require('./fix-shared-ibdb-urls.js');
+const { holdNewlySharedIbdbUrls, ibdbUrlHeldElsewhere, syncIbdbUrlsFromCastFiles } = require('./fix-shared-ibdb-urls.js');
 
 const U = 'https://www.ibdb.com/broadway-production/three-days-of-rain-403589';
 const FILLER = Array.from({ length: 40 }, (_, i) => ({ id: `filler-${i}`, title: `Filler ${i}`, status: 'closed', type: 'play' }));
@@ -111,4 +111,37 @@ test('ibdbUrlHeldElsewhere names the other holder, ignores the row itself and em
   assert.equal(ibdbUrlHeldElsewhere(shows, 'three-days-of-rain-2026', U), 'three-days-of-rain-2006');
   assert.equal(ibdbUrlHeldElsewhere(shows, 'three-days-of-rain-2006', U), null);
   assert.equal(ibdbUrlHeldElsewhere(shows, 'x', null), null);
+});
+
+test('dry-run reports the hold it would make, and writes nothing', () => {
+  seed(rain());
+  const g = createShowsWriteGuard(file, { dryRun: true });
+  const data = g.loadShows();
+  data.shows.find((s) => s.id === 'three-days-of-rain-2026').ibdbUrl = U;
+  const r = g.saveShows(data);
+  assert.equal(r.wrote, false);
+  assert.deepEqual(r.ibdbUrlHolds.map((h) => [h.id, h.heldBy]), [['three-days-of-rain-2026', 'three-days-of-rain-2006']]);
+  assert.equal(data.shows.find((s) => s.id === 'three-days-of-rain-2026').ibdbUrl, U, "caller's data is not mutated");
+  assert.equal(onDisk('three-days-of-rain-2026').ibdbUrl, null);
+});
+
+test('backfill-cast sync: the real tombstone (2006 page in the 2026 cast file) is not copied; a free url is', () => {
+  const shows = rain();
+  shows.push({ id: 'other-2026', title: 'Other', ibdbUrl: null });
+  const cast = {
+    'three-days-of-rain-2026': { showId: 'three-days-of-rain-2026', ibdbUrl: U, openingNightCast: [] },
+    'other-2026': { showId: 'other-2026', ibdbUrl: 'https://www.ibdb.com/broadway-production/other-1', openingNightCast: [{ name: 'A' }] },
+  };
+  const r = syncIbdbUrlsFromCastFiles(shows, (id) => cast[id] || null);
+  assert.deepEqual(r.synced, ['other-2026']);
+  assert.deepEqual(r.skipped, [{ id: 'three-days-of-rain-2026', ibdbUrl: U, holder: 'three-days-of-rain-2006' }]);
+  assert.equal(shows[1].ibdbUrl, null);
+  assert.match(shows[2].ibdbUrl, /other-1$/);
+});
+
+test('backfill-cast.js routes its sync through syncIbdbUrlsFromCastFiles and guards the tombstone stamp', () => {
+  const src = fs.readFileSync(new URL('../backfill-cast.js', import.meta.url), 'utf8');
+  assert.match(src, /syncIbdbUrlsFromCastFiles\(showsData\.shows/);
+  assert.doesNotMatch(src, /show\.ibdbUrl = castData\.ibdbUrl/, 'no unguarded inline copy left');
+  assert.match(src, /ibdbUrlHeldElsewhere\(allShows, show\.id, u\)/);
 });

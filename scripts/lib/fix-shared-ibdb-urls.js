@@ -108,4 +108,27 @@ function ibdbUrlHeldElsewhere(shows, id, url) {
   return other ? other.id : null;
 }
 
-module.exports = { planSharedIbdbUrlFixes, productionEpoch, holdNewlySharedIbdbUrls, ibdbUrlHeldElsewhere };
+/**
+ * BRO-8228: backfill-cast.js's sync of each cast file's ibdbUrl onto its show.
+ * Skips a url another show holds (an empty-cast tombstone stamps the page it
+ * QUERIED, which can be an earlier production of the same title). Mutates `shows`.
+ *
+ * @param {Array<object>} shows
+ * @param {(id: string) => (object|null)} readCastFile - parsed cast file, or null when absent
+ * @returns {{synced: string[], skipped: Array<{id: string, ibdbUrl: string, holder: string}>}}
+ */
+function syncIbdbUrlsFromCastFiles(shows, readCastFile) {
+  const synced = [];
+  const skipped = [];
+  for (const show of shows || []) {
+    const cast = readCastFile(show.id);
+    if (!cast || !cast.ibdbUrl || cast.ibdbUrl === show.ibdbUrl) continue;
+    const holder = ibdbUrlHeldElsewhere(shows, show.id, cast.ibdbUrl);
+    if (holder) { skipped.push({ id: show.id, ibdbUrl: cast.ibdbUrl, holder }); continue; }
+    show.ibdbUrl = cast.ibdbUrl;
+    synced.push(show.id);
+  }
+  return { synced, skipped };
+}
+
+module.exports = { planSharedIbdbUrlFixes, productionEpoch, holdNewlySharedIbdbUrls, ibdbUrlHeldElsewhere, syncIbdbUrlsFromCastFiles };

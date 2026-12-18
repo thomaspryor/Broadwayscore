@@ -283,6 +283,11 @@ function createShowsWriteGuard(showsPath, options = {}) {
       const healedTitles = healChangedTitles(data.shows, () => readOnDiskShows(guard.filePath), { dryRun: true });
       if (healedTitles.length) entry.titleHeals = healedTitles.map((h) => ({ id: h.id, from: h.from, to: h.to, steps: h.steps }));
     }
+    // Same ibdbUrl hold as the real save (BRO-8228), reported on copies, never applied.
+    if (data && Array.isArray(data.shows)) {
+      const heldIbdb = holdNewlySharedIbdbUrls(data.shows.map((x) => (x && typeof x === 'object' ? { ...x } : x)), () => readOnDiskShows(guard.filePath));
+      if (heldIbdb.length) entry.ibdbUrlHolds = heldIbdb;
+    }
     if (!allowDup && process.env.SHOWS_DUP_GUARD_DISABLED !== 'true') {
       let onDisk;
       const readBefore = () => (onDisk === undefined ? (onDisk = readOnDiskShows(guard.filePath)) : onDisk);
