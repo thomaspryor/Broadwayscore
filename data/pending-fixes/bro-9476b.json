@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9476b",
   "planId": "2cd79dce-6adb-4469-838b-2bbbff7186c0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-18T21:40:13.632Z",
   "submitter": {
     "name": null,
@@ -31,5 +31,19 @@
         "reason": "Orphan after retiring evita-2027; the same SEC Form D $16M capitalization is already on commercial.json key evita (kept row)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-18T22:49:41.064Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired evita-2027 (\"EVITA\" @ Gerald Schoenfeld Theatre)"
+    },
+    {
+      "action": "drop-orphan-key",
+      "ok": true,
+      "msg": "commercial.json: dropped orphan key evita-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
