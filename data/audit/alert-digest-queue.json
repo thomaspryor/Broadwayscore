@@ -1017,20 +1017,6 @@
     "queuedAt": "2026-12-18T04:21:37.762Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-18.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-18T05:20:07.263Z"
-  },
-  {
     "conditionKey": "opening-night-lane-summary:jacob-mosley-one-night-off-broadway-2026:2026-12-17",
     "title": "Opening-night lane for jacob-mosley-one-night-off-broadway-2026: 0 unpublished, 0 failed, 27 errors",
     "description": "passes 118, admitted 0\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404\nerror: show-score: Direct fetch failed: 404",
@@ -1043,6 +1029,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-18T05:55:37.182Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-18.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-18T06:14:16.712Z"
   },
   {
     "conditionKey": "land:land/bro-9509-rebuild-caps",
