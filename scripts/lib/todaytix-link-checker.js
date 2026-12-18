@@ -248,8 +248,13 @@ async function main(options = {}) {
       continue;
     }
     if (apiResult && isRejectedTodayTixId(show, apiResult.id)) {
-      // BRO-9540: the row's todaytixRejectedIds names this listing; never swap it in.
-      console.log(`  -> API match ${apiResult.id} is in todaytixRejectedIds, keeping link unchanged`);
+      // BRO-9540: the row's todaytixRejectedIds names this listing; never swap it in. Same as no match: drop the dead link.
+      console.log(`  -> API match ${apiResult.id} is in todaytixRejectedIds, removing broken link`);
+      if (!dryRun) {
+        const ttIndex = show.ticketLinks.findIndex(l => l.platform === 'TodayTix');
+        if (ttIndex >= 0) show.ticketLinks.splice(ttIndex, 1);
+      }
+      removed++;
     } else if (apiResult) {
       const newUrl = buildTodayTixUrl(apiResult.id, apiResult.slug, ttConfig.city);
 

@@ -114,7 +114,7 @@ function buildTodayTixUrlFromShow(ttShow, location) {
 // because TodayTix only lists active shows — a match against a closed entry
 // means the ID was recycled for a different production.
 function directIdMatch(shows, ttId) {
-  return shows.find(s => s.todaytixId === ttId && s.status !== 'closed') || null;
+  return shows.find(s => s.todaytixId === ttId && s.status !== 'closed' && !isRejectedTodayTixId(s, ttId)) || null;
 }
 
 function matchShow(ttShow, shows, category) {
