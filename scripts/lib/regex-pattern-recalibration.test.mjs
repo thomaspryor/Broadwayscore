@@ -31,7 +31,8 @@ test('newsletter leading/trailing mitigation uses the real runtime guard', () =>
 });
 
 test('one unprotected mid-text newsletter hit refuses the whole pattern', () => {
-  const mid = prose.slice(0, 900) + ' subscribe to our newsletter ' + prose.slice(900);
+  // BRO-9516: a box followed by review prose is exempt; a share bar after it keeps this hit unprotected.
+  const mid = prose.slice(0, 900) + ' subscribe to our newsletter Share this ' + prose.slice(900);
   assert.equal(quality.isGarbageContent(mid).isGarbage, true);
   const plan = planRecalibration(scan('NEWSLETTER_PATTERNS', [`${prose} subscribe to our newsletter`, mid]));
   assert.equal(plan.updates.length, 0);
@@ -172,7 +173,7 @@ test('CLI auto-recalibration forces a full scan, dry-run makes no writes or API 
     const corpus = path.join(dir, 'data/review-texts/show');
     fs.mkdirSync(corpus, { recursive: true });
     for (let i = 0; i < 21; i++) {
-      const fullText = i === 20 ? prose.slice(0, 900) + ' subscribe to our newsletter ' + prose.slice(900)
+      const fullText = i === 20 ? prose.slice(0, 900) + ' subscribe to our newsletter Share this ' + prose.slice(900)
         : `${prose} subscribe to our newsletter`;
       fs.writeFileSync(path.join(corpus, `${String(i).padStart(2, '0')}.json`), JSON.stringify({ fullText, contentTier: 'complete', outlet: 'test outlet' }));
     }
