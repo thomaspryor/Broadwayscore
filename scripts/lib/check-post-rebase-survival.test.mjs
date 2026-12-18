@@ -153,5 +153,5 @@ test('BRO-8432: a commit adding ~13k long paths (over 1 MB of names) is checked,
   const r = spawnSync(process.execPath, [SCRIPT, `--before-sha=${sha}`], { cwd: dir, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /OK — all 13000 added files survived rebase/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
