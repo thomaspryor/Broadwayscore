@@ -95,7 +95,7 @@ function computeSupersededEvidence(tipSha, supSha, opts = {}) {
       if (mf.status === null || mf.status < 0 || mf.status > 127 || mf.error) return fail(`git merge-file failed for ${f}`);
       if (!Buffer.from(mf.stdout).equals(m.buf)) hunkLeft.push(`${f} (a non-conflicting hunk of the tip is not on ${base})`);
     }
-  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
   if (hunkLeft.length) return fail(`part of the tip is unlanded, not superseded: ${hunkLeft.join('; ')}`);
   if (stillMissing.length) return fail(`tip changes in ${stillMissing.join(', ')} would still apply cleanly to ${base} — that part is unlanded, not superseded`);
   if (run(['merge-base', '--is-ancestor', sup, base]).status !== 0) return fail(`--superseded-by ${sup.slice(0, 11)} is not an ancestor of ${base}`);

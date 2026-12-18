@@ -34,7 +34,7 @@ function makeRepo() {
   write('g.txt', lines(30));
   const base = commit('base');
   const publish = () => git('update-ref', 'refs/remotes/origin/main', git('rev-parse', 'main'));
-  return { dir, git, write, commit, base, publish, cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
+  return { dir, git, write, commit, base, publish, cleanup: () => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }) };
 }
 
 // Job tip rewrites line 1 of f.txt; main later rewrites line 1 differently.
