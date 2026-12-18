@@ -9,25 +9,33 @@ const shows = [
   { id: 'ragtime-2025', title: 'Ragtime', category: 'broadway', status: 'open', openingDate: '2025-10-16' },
 ];
 
-test('a same-title tie settles on the one production running when the reader asked (BRO-9550)', () => {
-  const entry = { key: 'k', title: 'Ragtime', market: 'broadway', requestedAt: '2026-11-01T00:00:00Z' };
-  assert.equal(resolveEntryShowId(entry, shows), 'ragtime-2025');
-  assert.equal(describeAmbiguity(entry, shows), null);
+const shows2 = [...shows, { id: 'ragtime-tour-2026', title: 'Ragtime', category: 'broadway', status: 'open' }];
+
+test('a missing-show tie settles on the one production added since the ask (BRO-9550)', () => {
+  const entry = { key: 'k', title: 'Ragtime', market: 'broadway', requestedAt: '2026-11-01T00:00:00Z', existingShowIdsAtRequest: ['ragtime-1998', 'ragtime-2025'] };
+  assert.equal(resolveEntryShowId(entry, shows2), 'ragtime-tour-2026');
+  assert.equal(describeAmbiguity(entry, shows2), null);
 });
 
-test('two productions running when asked stay unresolved, and the note no longer asks a person', () => {
-  const both = [...shows, { id: 'ragtime-tour-2026', title: 'Ragtime', category: 'broadway', status: 'open' }];
+test('a production that was already running when asked is never taken for the one asked about', () => {
+  // Codex finding: "the only running one" closed asks against an older production the reader did not mean.
+  const entry = { key: 'k', title: 'Ragtime', market: 'broadway', requestedAt: '2026-11-01T00:00:00Z', existingShowIdsAtRequest: ['ragtime-1998', 'ragtime-2025'] };
+  assert.equal(resolveEntryShowId(entry, shows), null, 'nothing added yet: stays open');
+});
+
+test('entries written before the record existed are not guessed, and the note no longer asks a person', () => {
   const entry = { key: 'k', title: 'Ragtime', market: 'broadway', requestedAt: '2026-11-01T00:00:00Z' };
-  assert.equal(resolveEntryShowId(entry, both), null);
-  const note = describeAmbiguity(entry, both);
+  assert.equal(resolveEntryShowId(entry, shows), null);
+  const note = describeAmbiguity(entry, shows);
   assert.match(note, /not matched automatically/);
   assert.doesNotMatch(note, /needs a human/);
 });
 
-test('a run that closed after the request still counts as running when asked', () => {
-  const closedLater = [shows[0], { ...shows[1], status: 'closed', closingDate: '2026-12-01' }];
-  const entry = { key: 'k', title: 'Ragtime', market: 'broadway', requestedAt: '2026-11-01T00:00:00Z' };
-  assert.equal(resolveEntryShowId(entry, closedLater), 'ragtime-2025');
+test('the ledger records same-title ids for missing-show asks only', () => {
+  const { buildEntry } = require('../../scripts/lib/feedback-request-ledger.js');
+  const e = buildEntry({ kind: 'missing-show', title: 'Ragtime', workflow: 'w' }, { submissionId: 's', existingShowIdsAtRequest: ['a'] });
+  assert.deepEqual(e.existingShowIdsAtRequest, ['a']);
+  assert.equal(buildEntry({ kind: 'missing-image', showId: 'x' }, { submissionId: 's' }).existingShowIdsAtRequest, null);
 });
 
 test('the router itself still never guesses between same-title productions (#1190 stays parked)', () => {
@@ -42,30 +50,53 @@ const { isAlreadyInCatalog } = require('../../scripts/lib/feedback-issue-body.js
 const { settleAmbiguousRequest, parsePick, buildPickPrompt } = require('../../scripts/lib/feedback-ambiguity-pick.js');
 
 function run(message, show, catalog, answer) {
-  const plan = (c) => planContentRequestActions({ message, show, shows: c });
-  let prompt = null;
-  return settleAmbiguousRequest({ actions: plan(catalog), message, show, shows: catalog, replan: plan,
-    ask: async (p) => { prompt = p; if (answer instanceof Error) throw answer; return answer; } }).then((r) => ({ ...r, prompt }));
+  const plan = (pickedShowIds) => planContentRequestActions({ message, show, shows: catalog, pickedShowIds });
+  const prompts = [];
+  const answers = Array.isArray(answer) ? [...answer] : null;
+  return settleAmbiguousRequest({ actions: plan([]), message, show, shows: catalog, replan: plan,
+    ask: async (p) => { prompts.push(p); const a = answers ? answers.shift() : answer; if (a instanceof Error) throw a; return a; } })
+    .then((r) => ({ ...r, prompt: prompts[0] || null, prompts }));
 }
 
-test('a confident model pick settles an ambiguous ask through the router', async () => {
+const TORONTO = '13-going-on-30-toronto-regional-2026';
+
+test('a confident pick backed by the reader\'s own words settles an ambiguous ask through the router', async () => {
   const c = CASES[1190];
-  const toronto = '13-going-on-30-toronto-regional-2026';
-  const r = await run('Please add 13 Going on 30', '13 Going on 30', c.shows, JSON.stringify({ pick: toronto, confidence: 'high' }));
-  assert.equal(r.outcome, 'picked');
-  assert.equal(isAlreadyInCatalog(r.actions), true, JSON.stringify(r.actions));
-  assert.ok(r.actions.every((a) => a.pickedBy === 'model'));
+  const msg = 'Please add 13 Going on 30, the new one opening up north this spring';
+  const r = await run(msg, '13 Going on 30', c.shows, JSON.stringify({ pick: TORONTO, confidence: 'high', evidence: 'opening up north' }));
+  assert.equal(r.outcome, 'picked', JSON.stringify(r));
+  assert.equal(r.actions.length, 1);
+  assert.equal(r.actions[0].showId, TORONTO, JSON.stringify(r.actions));
+  assert.equal(r.actions[0].pickedBy, 'model');
+  assert.equal(r.actions[0].candidateIds, undefined, 'no longer parked as ambiguous');
   assert.match(r.prompt, /13-going-on-30-toronto-regional-2026/);
+});
+
+test('a pick with no distinguishing words from the reader (#1190 bare ask) keeps the router result', async () => {
+  const c = CASES[1190];
+  for (const evidence of ['', '13 Going on 30', 'words the reader never wrote']) {
+    const r = await run('Please add 13 Going on 30', '13 Going on 30', c.shows, JSON.stringify({ pick: TORONTO, confidence: 'high', evidence }));
+    assert.equal(r.outcome, 'kept', evidence);
+    assert.equal(isAlreadyInCatalog(r.actions), false);
+  }
 });
 
 test('no pick, a low-confidence pick, an id not offered, or a failed call keeps the router result', async () => {
   const c = CASES[1190];
-  for (const answer of ['{"pick":null,"confidence":"high"}', '{"pick":"13-going-on-30-toronto-regional-2026","confidence":"medium"}', '{"pick":"hamilton","confidence":"high"}', 'not json', new Error('down')]) {
+  for (const answer of ['{"pick":null,"confidence":"high"}', `{"pick":"${TORONTO}","confidence":"medium","evidence":"Please add"}`, '{"pick":"hamilton","confidence":"high","evidence":"Please add"}', 'not json', new Error('down')]) {
     const r = await run('Please add 13 Going on 30', '13 Going on 30', c.shows, answer);
     assert.equal(r.outcome, 'kept', String(answer));
     assert.equal(isAlreadyInCatalog(r.actions), false);
     assert.equal(r.actions[0].candidateIds.length, 2);
   }
+});
+
+test('a pick keeps the full catalog, so a venue naming another production still wins', () => {
+  // Reviewer finding: narrowing the catalog hid the other production's venue from namesAnotherProduction.
+  const c = CASES[1190];
+  const plain = planContentRequestActions({ message: 'Please add 13 Going on 30', show: '13 Going on 30', shows: c.shows, pickedShowIds: [TORONTO] });
+  assert.equal(plain[0].pickedBy, 'model');
+  assert.equal(planContentRequestActions({ message: 'Please add 13 Going on 30', show: '13 Going on 30', shows: c.shows, pickedShowIds: ['not-a-candidate'] })[0].kind, 'unroutable');
 });
 
 test('an unambiguous ask never calls the model', async () => {
@@ -75,9 +106,9 @@ test('an unambiguous ask never calls the model', async () => {
   assert.equal(r.prompt, null);
 });
 
-test('the pick prompt never carries an email address field and parsePick rejects ids it was not offered', () => {
+test('the pick prompt never carries an email field, parsePick takes the last answer and rejects ids not offered', () => {
   const p = buildPickPrompt({ message: 'hi', show: 'X', candidates: [{ id: 'a', title: 'X' }, { id: 'b', title: 'X' }] });
   assert.doesNotMatch(p, /email/i);
   assert.equal(parsePick('{"pick":"c","confidence":"high"}', ['a', 'b']), null);
-  assert.deepEqual(parsePick('{"pick":"a","confidence":"high","reason":"r"}', ['a', 'b']), { pick: 'a', confidence: 'high', reason: 'r' });
+  assert.equal(parsePick('{"pick":"a","confidence":"high"} then {"pick":"b","confidence":"high","evidence":"e"}', ['a', 'b']).pick, 'b');
 });

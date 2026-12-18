@@ -69,6 +69,14 @@ const anthropic = new Anthropic({
  * "Re: your feedback" emails over ~17h, 2026-06-10/11). Keeping the fallbacks
  * for `_id`/`id`/`createdAt` is harmless future-proofing if the API changes.
  */
+/** Catalog ids with a missing-show ask's title and market, as the verifier matches them (BRO-9550). */
+function sameTitleIds(action, shows) {
+  const { resolveShowMatches } = require('./lib/resolve-show.js');
+  const title = action.showTitle || action.title;
+  if (!title || !Array.isArray(shows)) return [];
+  return resolveShowMatches(title, shows).filter((s) => s && (!action.market || s.category === action.market)).map((s) => s.id);
+}
+
 function submissionId(sub) {
   return sub._id || sub.id || sub.createdAt || sub._date;
 }
@@ -363,6 +371,7 @@ async function main() {
     // keeps two DIFFERENT users' reports about a popular show from being
     // wrongly collapsed. See scripts/lib/feedback-digest-correction-merge.js.
     const newSubmissions = mergeCorrectionSubmissions([...newFiltered.filter(s => !s._isSpam), ...spamSettled.rescued]);
+    const rescuedIds = new Set(spamSettled.rescued.map(submissionId));
     console.log(`${newSubmissions.length} new inbox submission(s) (${spamSettled.rescued.length} rescued from the spam filter), ${spamFlagged.length} spam, ${spamSettled.unsettled.length} spam-flagged left for the next run\n`);
 
     // Output for workflow to know if there are submissions (either kind)
@@ -525,14 +534,15 @@ async function main() {
         // plan always returns at least one action, so nothing goes silent.
         let contentActions = [];
         try {
-          const plan = (catalog) => planContentRequestActions({
+          const plan = (pickedShowIds) => planContentRequestActions({
             message: sub.message,
             show: sub.show,
-            shows: catalog,
+            shows,
             showIdsMissingImages,
             reviewCountsByShowId,
+            pickedShowIds,
           });
-          contentActions = plan(shows);
+          contentActions = plan([]);
           // BRO-9550: a title that matches several productions is settled by a model pick, not parked
           // for a person; a pick it cannot make confidently leaves the router's result as it was.
           const picked = await settleAmbiguousRequest({
@@ -542,8 +552,15 @@ async function main() {
               return reply.content && reply.content[0] ? reply.content[0].text : '';
             },
           });
-          if (picked.outcome !== 'none') console.log(`  ambiguous title: ${picked.outcome} (${picked.note})`);
+          if (picked.outcome !== 'none') console.log(`  ambiguous title: ${picked.outcome} (${picked.notes.join('; ')})`);
           contentActions = picked.actions;
+          // A message the spam filter flagged and a model rescued never spends credits on its own say-so:
+          // its text could be written to talk the model round. It goes to the automatic proposal run instead.
+          if (sub._rescuedFromSpam || (sub._mergedSubmissionIds || []).some((id) => rescuedIds.has(id))) {
+            contentActions = contentActions.map((a) => (a.workflow
+              ? { kind: 'unroutable', reason: `${a.kind} ask from a message the spam filter flagged; not auto-dispatched` }
+              : a));
+          }
         } catch (err) {
           // A planner crash must never eat the user's report.
           console.error(`  Routing failed, parking instead: ${err.message}`);
@@ -569,6 +586,7 @@ async function main() {
         // actually appear, or when a request has been stuck for days.
         for (const action of dispatchable) {
           newLedgerEntries.push(buildLedgerEntry(action, {
+            existingShowIdsAtRequest: action.kind === 'missing-show' ? sameTitleIds(action, shows) : undefined,
             submissionId: submissionId(sub),
             issueNumber: null, // set later by the workflow step, which creates it
             requestedAt: new Date().toISOString(),
