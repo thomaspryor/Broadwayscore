@@ -9,7 +9,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) { console.log('Usage: node scripts/resolve-cleared-preexisting-alerts.js [--apply]'); process.exit(0); }
-const { openKeysByFile } = require('./lib/preexisting-alert-resolve.js');
+const { openKeysByFile, needsTsx } = require('./lib/preexisting-alert-resolve.js');
 const ROOT = path.resolve(__dirname, '..');
 // The router writes its own per-machine ledger off CI; this sweep owns the tracked one.
 if (!process.env.ALERT_LEDGER_PATH) process.env.ALERT_LEDGER_PATH = path.join(ROOT, 'data/audit/alert-ledger.json');
@@ -25,7 +25,11 @@ let resolved = 0, failedWrite = 0, red = 0, gone = 0, late = 0;
 for (const [file, keys] of Object.entries(groups)) {
   if (!fs.existsSync(path.join(ROOT, file))) { gone++; console.log(`missing file, left open: ${file}`); continue; }
   if (Date.now() > DEADLINE) { late++; continue; }
-  const r = spawnSync('node', ['--test', '--test-timeout=120000', `./${file}`], { cwd: ROOT, encoding: 'utf8', timeout: 180000, killSignal: 'SIGKILL', env: testEnv });
+  const run = (pre) => spawnSync('node', [...pre, '--test', '--test-timeout=120000', `./${file}`], { cwd: ROOT, encoding: 'utf8', timeout: 180000, killSignal: 'SIGKILL', env: testEnv });
+  let r = run([]);
+  // BRO-9069 cousin: tests that import src/**/*.ts run under tsx in CI (unit-tests-tsx);
+  // under plain node they fail to load and were left open for good. Retry those under tsx.
+  if (r.status !== 0 && needsTsx(`${r.stdout}\n${r.stderr}`) && Date.now() < DEADLINE) r = run(['--import', 'tsx']);
   if (r.status !== 0) { red++; console.log(`still red or timed out (exit ${r.status}): ${file}`); continue; }
   // A file that exits 0 with skipped/todo tests proves nothing about those tests: leave open.
   const cnt = n => Number((String(r.stdout).match(new RegExp(`^# ${n} (\\d+)`, 'm')) || [0, 0])[1]);
