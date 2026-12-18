@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { normalizeTitle, areTitlesSimilar } = require('./deduplication');
+const { foldDiacritics } = require('./url-slug');
 
 /**
  * Stale-entry reconciliation for scripts/discover-new-shows.js (Gap C, card #1446).
@@ -54,6 +55,41 @@ function titlesResembleEachOther(a, b) {
   return areTitlesSimilar(na, nb);
 }
 
+/**
+ * The calendar day a source date names, as YYYY-MM-DD, or null (BRO-9549). A literal leading date is taken as written,
+ * with no UTC conversion ("2027-02-21T00:30:00+01:00" is the 21st). Official London Theatre sends full timestamps
+ * stamped with the fetch time; compared as raw strings they made every London show look changed, which tripped the
+ * breaker on every run from 2026-11-05 and applied nothing.
+ */
+function isoDay(value) {
+  if (!value) return null;
+  const m = String(value).match(/^(\d{4}-\d{2}-\d{2})/);
+  if (m) return m[1];
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+}
+
+/**
+ * A comparison key for two spellings of the same house (BRO-9549): "The Old Vic" = "Old Vic", case and accents, a
+ * "Powered by TodayTix" sponsor suffix, and only the room names that mean the main space ("(Main House)"). Any other
+ * parenthetical stays, so "Young Vic (Maria)" is not "Young Vic" (the BRO-243 hazard; normalizeVenueName in
+ * venue-classification.js strips every parenthetical, so it is not used here).
+ */
+const MAIN_ROOM_SUFFIX = /\s*\((main house|main stage|mainstage)\)$/;
+function venueKey(value) {
+  return foldDiacritics(String(value || '')).toLowerCase().trim()
+    .replace(/\s+powered by todaytix$/, '')
+    .replace(MAIN_ROOM_SUFFIX, '')
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** The candidate's date fields that carry a value no date can be read from (logged as a parser warning). */
+function unreadableCandidateDates(candidate) {
+  return ['openingDate', 'previewsStartDate'].filter((f) => candidate && candidate[f] && !isoDay(candidate[f]));
+}
+
 function computeShowReconciliation(existing, candidate) {
   if (!existing || !candidate) return null;
   if (existing.status !== 'announced' && existing.status !== 'upcoming') return null;
@@ -61,16 +97,17 @@ function computeShowReconciliation(existing, candidate) {
   if (!titlesResembleEachOther(existing.title, candidate.title)) return null;
 
   const patch = {};
-
-  if (candidate.openingDate && candidate.openingDateSource &&
-      candidate.openingDate !== existing.openingDate) {
-    patch.openingDate = candidate.openingDate;
+  // Dates are compared and written as calendar days; an unreadable candidate date proposes nothing.
+  const opening = isoDay(candidate.openingDate);
+  if (opening && candidate.openingDateSource && opening !== isoDay(existing.openingDate)) {
+    patch.openingDate = opening;
     patch.openingDateSource = candidate.openingDateSource;
   }
-  if (candidate.previewsStartDate && candidate.previewsStartDate !== existing.previewsStartDate) {
-    patch.previewsStartDate = candidate.previewsStartDate;
+  const previews = isoDay(candidate.previewsStartDate);
+  if (previews && previews !== isoDay(existing.previewsStartDate)) {
+    patch.previewsStartDate = previews;
   }
-  if (candidate.venue && candidate.venue !== existing.venue) {
+  if (candidate.venue && venueKey(candidate.venue) && venueKey(candidate.venue) !== venueKey(existing.venue)) {
     patch.venue = candidate.venue;
   }
 
@@ -217,8 +254,11 @@ const AUDIT_MAX_RUNS = 50;
 
 // auditPath is overridable (unit tests point it at a tmp file) so exercising
 // this never writes into the real, git-tracked data/audit/ directory.
+// meta.recordEmpty (BRO-9549): write the run even with no entries, so a clean run is on record and the breaker-streak
+// check (check-discovery-source-blind.js) sees the streak end.
 function appendReconciliationAudit(entries, meta = {}, auditPath = AUDIT_PATH) {
-  if (entries.length === 0) return;
+  const { recordEmpty, ...runMeta } = meta;
+  if (entries.length === 0 && !recordEmpty) return;
   let existing = { _meta: { schema: 'discovery-reconciliation-log v1' }, runs: [] };
   if (fs.existsSync(auditPath)) {
     try {
@@ -231,7 +271,7 @@ function appendReconciliationAudit(entries, meta = {}, auditPath = AUDIT_PATH) {
   existing.runs.push({
     runAt: new Date().toISOString(),
     script: 'discover-new-shows',
-    ...meta,
+    ...runMeta,
     entries,
   });
   if (existing.runs.length > AUDIT_MAX_RUNS) existing.runs = existing.runs.slice(-AUDIT_MAX_RUNS);
@@ -239,8 +279,62 @@ function appendReconciliationAudit(entries, meta = {}, auditPath = AUDIT_PATH) {
   fs.writeFileSync(auditPath, JSON.stringify(existing, null, 2));
 }
 
+/**
+ * What to do when the reconciliation breaker trips (BRO-9549). It used to hold every patch "for manual review" and no
+ * one ever did; now it settles itself:
+ *  - A systematic shift (8+ date changes, 70%+ of them moved by the same nonzero number of days) is a parser fault,
+ *    not news: hold all of them. check-discovery-source-blind.js turns the daily run red if the breaker keeps tripping.
+ *  - Otherwise release the safest patches first (smallest date move, then date fills, then venues) within a budget of
+ *    `cap` per rolling 24 hours, and hold the rest for the next run. A correlated bad batch can land at most `cap` rows
+ *    a day, and the streak check flags a breaker that keeps tripping.
+ * Pattern detection only runs on a trip; a uniform shift within the threshold is not looked at.
+ * @param {Array<{existing: object, patch: object}>} decisions  patches that passed the per-field safety gate
+ * @param {{cap: number, releasedLast24h: number}} opts
+ * @returns {{release: Array, hold: Array, reason: string}}
+ */
+function planBreakerRelease(decisions, { cap, releasedLast24h = 0 }) {
+  const shifts = [];
+  for (const d of decisions) {
+    for (const f of ['openingDate', 'previewsStartDate']) {
+      if (d.patch[f] && d.existing[f]) shifts.push(Math.round((Date.parse(isoDay(d.patch[f])) - Date.parse(isoDay(d.existing[f]))) / 86400000));
+    }
+  }
+  if (shifts.length >= 8) {
+    const counts = new Map();
+    for (const x of shifts) if (x !== 0 && Number.isFinite(x)) counts.set(x, (counts.get(x) || 0) + 1);
+    const [delta, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] || [0, 0];
+    if (n / shifts.length >= 0.7) {
+      return { release: [], hold: decisions, reason: `pattern (${n} of ${shifts.length} dates moved ${delta} day(s))` };
+    }
+  }
+  const risk = (d) => {
+    const f = d.patch.openingDate ? 'openingDate' : d.patch.previewsStartDate ? 'previewsStartDate' : null;
+    if (d.patch.venue) return 1e6;
+    if (!f) return 1e5;
+    if (!d.existing[f]) return 1e4;
+    return Math.abs(Date.parse(isoDay(d.patch[f])) - Date.parse(isoDay(d.existing[f]))) / 86400000;
+  };
+  const budget = Math.max(0, cap - releasedLast24h);
+  const ranked = [...decisions].sort((a, b) => risk(a) - risk(b));
+  return { release: ranked.slice(0, budget), hold: ranked.slice(budget), reason: `over cap, retried next run (${budget} of ${cap} left in 24h)` };
+}
+
+/** Patches the breaker released in logged runs within the last 24 hours (the rolling budget). */
+function releasedByBreakerLast24h(auditPath = AUDIT_PATH, now = Date.now()) {
+  let runs = [];
+  try { runs = JSON.parse(fs.readFileSync(auditPath, 'utf8')).runs || []; } catch { return 0; }
+  return runs
+    .filter((r) => r && !(r.mode && r.mode.dryRun) && now - Date.parse(r.runAt) < 24 * 3600 * 1000)
+    .reduce((n, r) => n + (r.entries || []).filter((e) => e.kind === 'applied' && e.releasedByBreaker).length, 0);
+}
+
 module.exports = {
   computeShowReconciliation,
+  isoDay,
+  venueKey,
+  unreadableCandidateDates,
+  planBreakerRelease,
+  releasedByBreakerLast24h,
   evaluateReconciliationSafety,
   resolveReconciliationFields,
   appendReconciliationAudit,

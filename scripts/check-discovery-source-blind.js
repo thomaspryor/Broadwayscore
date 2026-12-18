@@ -41,23 +41,25 @@ const USAGE = `check-discovery-source-blind.js — exit 1 when a Broadway / West
 discovery source is blind (read-only; the red-run step of update-show-status).
 
 Usage:
-  node scripts/check-discovery-source-blind.js [--coverage=<path>] [--state=<path>] [--ob-state=<path>] [--json]
+  node scripts/check-discovery-source-blind.js [--coverage=<path>] [--state=<path>] [--ob-state=<path>] [--reconcile-log=<path>] [--json]
 
 Options:
   --coverage=<path>   discovery-source-coverage.json (default data/audit/…)
   --state=<path>      broadway-source-coverage-state.json (default data/audit/…)
   --ob-state=<path>   off-broadway-source-coverage-state.json (default data/audit/…)
+  --reconcile-log=<path>  discovery-reconciliation-log.json (default data/audit/…)
   --json              machine-readable verdict
   --help, -h          this help
 
 Exit codes: 0 = every watched source is contributing; 1 = a watched source has
-zeroStreak >= ${ZERO_STREAK_ALERT_THRESHOLD}, the Broadway coverage guard is blind, or the coverage
-file cannot be read.`;
+zeroStreak >= ${ZERO_STREAK_ALERT_THRESHOLD}, the Broadway coverage guard is blind, the reconciliation
+breaker tripped on 4 runs in a row, or the coverage file cannot be read.`;
 
 const ROOT = path.join(__dirname, '..');
 const DEFAULT_COVERAGE_PATH = path.join(ROOT, 'data', 'audit', 'discovery-source-coverage.json');
 const DEFAULT_STATE_PATH = path.join(ROOT, 'data', 'audit', 'broadway-source-coverage-state.json');
 const DEFAULT_OB_STATE_PATH = path.join(ROOT, 'data', 'audit', 'off-broadway-source-coverage-state.json');
+const DEFAULT_RECONCILE_LOG_PATH = path.join(ROOT, 'data', 'audit', 'discovery-reconciliation-log.json');
 
 // The three sources S4-T3 names: Playbill's announced Broadway schedule, and
 // the two West End listing sources (Official London Theatre, TheatreMonkey).
@@ -80,7 +82,31 @@ const WATCHED_SOURCES = ['playbillBroadway', 'olt', 'theatremonkey', 'theaterman
  */
 const LONDON_GAP_PERSIST_HOURS = 36;
 
-function evaluateDiscoveryBlindness({ coverage, guardState, obGuardState = null }, opts = {}) {
+// BRO-9549: the reconciliation breaker in discover-new-shows.js tripped on every
+// run from 2026-11-05 to 2026-12-17 while every run stayed green, so nothing
+// was applied and nobody knew. A trip now settles itself (planBreakerRelease),
+// but one that keeps tripping means a source or the comparison is broken.
+const BREAKER_STREAK_RUNS = 4;
+const BREAKER_STREAK_FRESH_HOURS = 48;
+
+/** Did this logged run trip the breaker? Runs logged before BRO-9549 carry no `breaker` field: read their entries. */
+function runTrippedBreaker(run) {
+  if (run && run.breaker && typeof run.breaker.tripped === 'boolean') return run.breaker.tripped;
+  return ((run && run.entries) || []).some((e) => String((e && e.reason) || '').startsWith('circuit-breaker'));
+}
+
+/** PURE. A reason string when the breaker tripped on the last N live runs and the latest is recent, else null. */
+function evaluateBreakerStreak(log, { now = Date.now(), runs = BREAKER_STREAK_RUNS, freshHours = BREAKER_STREAK_FRESH_HOURS } = {}) {
+  const live = ((log && log.runs) || []).filter((r) => r && !(r.mode && r.mode.dryRun));
+  const last = live.slice(-runs);
+  if (last.length < runs || !last.every(runTrippedBreaker)) return null;
+  const latest = last[last.length - 1];
+  if (!(now - Date.parse(latest.runAt) <= freshHours * 3600 * 1000)) return null;
+  const why = (latest.breaker && latest.breaker.reason) || 'see data/audit/discovery-reconciliation-log.json';
+  return `Reconciliation breaker tripped on the last ${runs} discovery runs (latest ${latest.runAt}: ${why}): a source or the date/venue comparison is producing mass changes (BRO-9549)`;
+}
+
+function evaluateDiscoveryBlindness({ coverage, guardState, obGuardState = null, reconcileLog = null }, opts = {}) {
   const threshold = opts.threshold ?? ZERO_STREAK_ALERT_THRESHOLD;
   const watched = opts.watched ?? WATCHED_SOURCES;
   const reasons = [];
@@ -124,6 +150,9 @@ function evaluateDiscoveryBlindness({ coverage, guardState, obGuardState = null 
     }
   }
 
+  const streak = evaluateBreakerStreak(reconcileLog, { now: opts.now });
+  if (streak) reasons.push(streak);
+
   return { blind: reasons.length > 0, reasons };
 }
 
@@ -142,12 +171,14 @@ function main(argv = process.argv.slice(2)) {
   const coveragePath = argValue(argv, '--coverage') || DEFAULT_COVERAGE_PATH;
   const statePath = argValue(argv, '--state') || DEFAULT_STATE_PATH;
   const obStatePath = argValue(argv, '--ob-state') || DEFAULT_OB_STATE_PATH;
+  const reconcileLogPath = argValue(argv, '--reconcile-log') || DEFAULT_RECONCILE_LOG_PATH;
   const asJson = argv.includes('--json');
 
   const verdict = evaluateDiscoveryBlindness({
     coverage: readJsonOrNull(coveragePath),
     guardState: readJsonOrNull(statePath),
     obGuardState: readJsonOrNull(obStatePath),
+    reconcileLog: readJsonOrNull(reconcileLogPath),
   });
 
   if (asJson) {
@@ -165,4 +196,4 @@ function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) process.exit(main());
 
-module.exports = { evaluateDiscoveryBlindness, main, WATCHED_SOURCES, USAGE, LONDON_GAP_PERSIST_HOURS };
+module.exports = { evaluateDiscoveryBlindness, evaluateBreakerStreak, main, WATCHED_SOURCES, USAGE, LONDON_GAP_PERSIST_HOURS, BREAKER_STREAK_RUNS };

@@ -44,7 +44,7 @@ const { newRowDuplicate } = require('./lib/add-show-action');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { applyTmFill } = require('./lib/tm-ob-fill');
 const { slugify, checkForDuplicate, findSameTitleTwinIfNoOpeningDate } = require('./lib/deduplication');
-const { computeShowReconciliation, resolveReconciliationFields, appendReconciliationAudit } = require('./lib/discovery-reconcile');
+const { computeShowReconciliation, resolveReconciliationFields, appendReconciliationAudit, unreadableCandidateDates, planBreakerRelease, releasedByBreakerLast24h } = require('./lib/discovery-reconcile');
 const { validateChangeStability } = require('./lib/change-stability-guard');
 const { classifyTodayTixStartDate, unconfirmedStartFlags, productionIdYear } = require('./lib/todaytix-dates');
 const { batchLookupIBDBDates, checkIBDBForPriorProductions } = require('./lib/ibdb-dates');
@@ -2845,8 +2845,11 @@ async function discoverShows() {
     }
   }
 
+  let unreadableDateCount = 0;
   function reconcileMatchedShow(existing, candidate, reason) {
     if (reason && !HIGH_CONFIDENCE_REASON_PREFIXES.some(p => reason.startsWith(p))) return;
+    // A date no parser can read is a source fault worth seeing in the log (BRO-9549); it proposes nothing.
+    unreadableDateCount += unreadableCandidateDates(candidate).length;
     const patch = computeShowReconciliation(existing, candidate);
     if (!patch) return;
     let proposal = reconciliationProposals.get(existing.id);
@@ -2885,10 +2888,15 @@ async function discoverShows() {
   // by enrich-off-broadway-dates.js) sits in front of applying ANY patch
   // this run: 2+ sources suffering a correlated failure (shared upstream
   // outage/cache) could otherwise sail past the per-field agreement check
-  // above and rewrite every matched show's date/venue in one run. Tripping
-  // it holds every proposed patch for manual review instead of aborting the
-  // whole discovery run (reconciliation is one of several things this
-  // script does per run).
+  // above and rewrite every matched show's date/venue in one run.
+  // BRO-9549: it used to hold every patch "for manual review", and no one ever
+  // did (it tripped on every run from 2026-11-05 and applied nothing). A trip
+  // now settles itself through planBreakerRelease (scripts/lib/discovery-
+  // reconcile.js): a systematic date shift is held whole, anything else is
+  // released safest-first within a rolling 24h budget, and the rest waits for
+  // the next run. check-discovery-source-blind.js turns the daily run red when
+  // the breaker trips on several runs in a row.
+  const BREAKER_CAP = 15;
   function resolveReconciliationProposals() {
     const decisions = [];
     for (const { existing, fields } of reconciliationProposals.values()) {
@@ -2901,26 +2909,29 @@ async function discoverShows() {
       name: 'discover-new-shows-reconciliation',
       changes: toApply.map(d => ({ id: d.existing.id })),
       candidateCount: reconciliationProposals.size,
-      thresholds: { absoluteChanges: 15, changePercent: 0.5 },
+      thresholds: { absoluteChanges: BREAKER_CAP, changePercent: 0.5 },
     });
 
     const auditEntries = [];
+    let release = toApply;
+    let breaker = { tripped: false };
     if (!stability.ok) {
-      console.error(`::error::Reconciliation circuit breaker tripped (${stability.reason}) — holding all ${toApply.length} proposed patch(es) this run for manual review.`);
-      process.exitCode = 1;
-      for (const { existing, patch } of toApply) {
-        console.log(`  ⏸️  "${existing.title}" (${existing.id}): held ALL field(s) — circuit breaker (${stability.reason})`);
-        auditEntries.push({ kind: 'held', id: existing.id, title: existing.title, field: Object.keys(patch).join(','), value: patch, agreeingSourceCount: null, reason: `circuit-breaker: ${stability.reason}` });
+      const plan = planBreakerRelease(toApply, { cap: BREAKER_CAP, releasedLast24h: releasedByBreakerLast24h() });
+      breaker = { tripped: true, reason: `${stability.reason}; ${plan.reason}` };
+      release = plan.release;
+      console.log(`::warning::Reconciliation circuit breaker tripped (${stability.reason}): releasing ${plan.release.length}, holding ${plan.hold.length} for the next run (${plan.reason}).`);
+      for (const { existing, patch } of plan.hold) {
+        console.log(`  ⏸️  "${existing.title}" (${existing.id}): held ${Object.keys(patch).join(', ')} — circuit breaker, ${plan.reason}`);
+        auditEntries.push({ kind: 'held', id: existing.id, title: existing.title, field: Object.keys(patch).join(','), value: patch, agreeingSourceCount: null, reason: `circuit-breaker: ${plan.reason}` });
       }
-    } else {
-      for (const { existing, patch } of toApply) {
-        const before = {};
-        for (const field of Object.keys(patch)) before[field] = existing[field] ?? null;
-        reconciledShows.push({ id: existing.id, title: existing.title, patch });
-        console.log(`  🔄 "${existing.title}" (${existing.id}): refreshing stale field(s) from live source — ${Object.keys(patch).join(', ')}`);
-        if (!dryRun) Object.assign(existing, patch);
-        auditEntries.push({ kind: 'applied', id: existing.id, title: existing.title, before, after: patch });
-      }
+    }
+    for (const { existing, patch } of release) {
+      const before = {};
+      for (const field of Object.keys(patch)) before[field] = existing[field] ?? null;
+      reconciledShows.push({ id: existing.id, title: existing.title, patch });
+      console.log(`  🔄 "${existing.title}" (${existing.id}): refreshing stale field(s) from live source — ${Object.keys(patch).join(', ')}`);
+      if (!dryRun) Object.assign(existing, patch);
+      auditEntries.push({ kind: 'applied', id: existing.id, title: existing.title, before, after: patch, ...(breaker.tripped ? { releasedByBreaker: true } : {}) });
     }
 
     for (const { existing, heldFields } of decisions) {
@@ -2929,7 +2940,8 @@ async function discoverShows() {
         auditEntries.push({ kind: 'held', id: existing.id, title: existing.title, ...held });
       }
     }
-    appendReconciliationAudit(auditEntries, { mode: { dryRun } });
+    if (unreadableDateCount) console.log(`::warning::Reconciliation: ${unreadableDateCount} candidate date(s) could not be read as a date and proposed nothing (a source parser may have changed).`);
+    appendReconciliationAudit(auditEntries, { mode: { dryRun }, breaker, unreadableDateCount, recordEmpty: !dryRun });
   }
 
   // BRO-3863 — normalise every candidate title BEFORE anything reads it.

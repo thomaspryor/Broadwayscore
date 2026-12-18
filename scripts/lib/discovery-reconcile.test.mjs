@@ -11,6 +11,11 @@ const {
   resolveReconciliationFields,
   appendReconciliationAudit,
   RECONCILE_MAX_SHIFT_DAYS,
+  isoDay,
+  venueKey,
+  unreadableCandidateDates,
+  planBreakerRelease,
+  releasedByBreakerLast24h,
 } = require('./discovery-reconcile.js');
 
 test('computeShowReconciliation: patches stale opening/preview/venue on an eligible show', () => {
@@ -219,4 +224,77 @@ test('computeShowReconciliation: never patches title, even when the feed cases i
   assert.ok(patch, 'date drift should still be reconciled');
   assert.equal('title' in patch, false);
   assert.equal(existing.title, 'HOLE!');
+});
+
+// BRO-9549: raw-string comparison made every Official London Theatre row look changed (the source sends
+// "2027-02-21T18:43:21+00:00" for a stored "2027-02-21"), which tripped the breaker on every run for six weeks.
+const upcoming = (o) => ({ title: 'Jimmy', status: 'upcoming', openingDateSource: null, ...o });
+
+test('isoDay takes the written calendar day, with no UTC shift', () => {
+  assert.strictEqual(isoDay('2027-02-21T18:43:21+00:00'), '2027-02-21');
+  assert.strictEqual(isoDay('2027-02-21T00:30:00+01:00'), '2027-02-21');
+  assert.strictEqual(isoDay('2027-02-21'), '2027-02-21');
+  assert.strictEqual(isoDay('not a date'), null);
+  assert.strictEqual(isoDay(null), null);
+});
+
+test('computeShowReconciliation: a timestamp for the same day is no change; a real date change still patches, as a day', () => {
+  assert.strictEqual(computeShowReconciliation(upcoming({ previewsStartDate: '2027-01-14' }), { title: 'Jimmy', previewsStartDate: '2027-01-14T18:43:22+00:00' }), null);
+  assert.deepStrictEqual(computeShowReconciliation(upcoming({ previewsStartDate: '2027-01-14' }), { title: 'Jimmy', previewsStartDate: '2027-01-16T18:43:22+00:00' }), { previewsStartDate: '2027-01-16' });
+  assert.strictEqual(computeShowReconciliation(upcoming({ previewsStartDate: '2027-01-14' }), { title: 'Jimmy', previewsStartDate: 'TBC' }), null, 'an unreadable date proposes nothing');
+  assert.deepStrictEqual(unreadableCandidateDates({ previewsStartDate: 'TBC', openingDate: '2027-02-01' }), ['previewsStartDate']);
+});
+
+test('venueKey: spellings of one house match; a different room or house does not', () => {
+  assert.strictEqual(venueKey('The Old Vic'), venueKey('Old Vic'));
+  assert.strictEqual(venueKey('The Arts at Marble Arch powered by TodayTix'), venueKey('The Arts at Marble Arch Powered by TodayTix'));
+  assert.strictEqual(venueKey('Young Vic (Main House)'), venueKey('Young Vic'));
+  assert.notStrictEqual(venueKey('Young Vic (Maria)'), venueKey('Young Vic'));
+  assert.notStrictEqual(venueKey('Hampstead Theatre Downstairs'), venueKey('Hampstead Theatre'));
+  assert.strictEqual(computeShowReconciliation(upcoming({ venue: 'The Old Vic' }), { title: 'Jimmy', venue: 'Old Vic' }), null);
+  assert.deepStrictEqual(computeShowReconciliation(upcoming({ venue: 'Young Vic' }), { title: 'Jimmy', venue: 'Young Vic (Maria)' }), { venue: 'Young Vic (Maria)' });
+});
+
+const dec = (id, field, from, to) => ({ existing: { id, [field]: from }, patch: { [field]: to } });
+
+test('planBreakerRelease: releases the smallest changes first within the rolling 24h budget', () => {
+  const decisions = [
+    dec('venue', 'venue', 'A', 'B'),
+    dec('fill', 'previewsStartDate', null, '2027-03-01'),
+    dec('big', 'previewsStartDate', '2027-03-01', '2027-04-20'),
+    dec('nudge', 'previewsStartDate', '2027-03-01', '2027-03-02'),
+  ];
+  const p = planBreakerRelease(decisions, { cap: 2, releasedLast24h: 0 });
+  assert.deepStrictEqual(p.release.map((d) => d.existing.id), ['nudge', 'big']);
+  assert.deepStrictEqual(p.hold.map((d) => d.existing.id), ['fill', 'venue']);
+  assert.strictEqual(planBreakerRelease(decisions, { cap: 2, releasedLast24h: 2 }).release.length, 0, 'budget spent today: hold all');
+});
+
+test('planBreakerRelease: a uniform date shift across the batch is a parser fault and is held whole', () => {
+  const shifted = Array.from({ length: 10 }, (_, i) => dec(`s${i}`, 'previewsStartDate', `2027-03-${String(i + 1).padStart(2, '0')}`, `2027-03-${String(i + 2).padStart(2, '0')}`));
+  const p = planBreakerRelease(shifted, { cap: 15 });
+  assert.strictEqual(p.release.length, 0);
+  assert.match(p.reason, /pattern \(10 of 10 dates moved 1 day/);
+  const mixed = shifted.map((d, i) => (i % 2 ? dec(d.existing.id, 'previewsStartDate', '2027-03-01', '2027-03-05') : d));
+  assert.strictEqual(planBreakerRelease(mixed, { cap: 15 }).release.length, 10, 'mixed moves are not a pattern');
+});
+
+test('releasedByBreakerLast24h and appendReconciliationAudit recordEmpty: the budget counts only recent live releases; a clean run is logged', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bsc-recon-'));
+  const p = path.join(dir, 'log.json');
+  const now = Date.parse('2026-12-18T12:00:00Z');
+  fs.writeFileSync(p, JSON.stringify({ runs: [
+    { runAt: '2026-12-17T06:00:00Z', mode: { dryRun: false }, entries: [{ kind: 'applied', releasedByBreaker: true }] },
+    { runAt: '2026-12-18T06:00:00Z', mode: { dryRun: false }, entries: [{ kind: 'applied', releasedByBreaker: true }, { kind: 'applied', releasedByBreaker: true }, { kind: 'applied' }] },
+    { runAt: '2026-12-18T07:00:00Z', mode: { dryRun: true }, entries: [{ kind: 'applied', releasedByBreaker: true }] },
+  ] }));
+  assert.strictEqual(releasedByBreakerLast24h(p, now), 2);
+  appendReconciliationAudit([], { mode: { dryRun: false }, breaker: { tripped: false }, recordEmpty: true }, p);
+  const runs = JSON.parse(fs.readFileSync(p, 'utf8')).runs;
+  assert.strictEqual(runs.length, 4);
+  assert.deepStrictEqual(runs[3].breaker, { tripped: false });
+  assert.strictEqual('recordEmpty' in runs[3], false);
+  appendReconciliationAudit([], { mode: { dryRun: true } }, p);
+  assert.strictEqual(JSON.parse(fs.readFileSync(p, 'utf8')).runs.length, 4, 'an empty dry run is still not logged');
+  fs.rmSync(dir, { recursive: true, force: true });
 });
