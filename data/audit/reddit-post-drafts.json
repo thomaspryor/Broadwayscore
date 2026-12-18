@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "skipped",
-    "postedDetectionFailingSince": "2026-12-17T22:02:39.214Z",
+    "postedDetection": "ok",
+    "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-17T22:02:53.059Z"
+    "lastRun": "2026-12-18T01:56:13.065Z"
   },
   "drafts": {
     "school-pictures-off-broadway-2026": {
@@ -4271,27 +4271,81 @@
       "notability": 31,
       "createdAt": "2026-12-16T06:28:42.006Z",
       "status": "ready",
-      "source": "claude-sonnet-5-5",
+      "source": "gpt-5.6-luna",
       "lintProblems": [],
-      "title": "Reviews are in for Penelope at Classic Stage. 85/100 from 6 critics, and audiences are at an A+",
-      "body": "I found 6 reviews: 4 raves and 2 positive. Audiences are at an A+ (across Show Score and Theatr).\n\nhttps://broadwayscorecard.com/show/penelope-an-epic-new-musical-off-broadway\n\nAustin Fimmano at New York Theatre Guide wrote that Grace McLean tells Penelope's story with \"resonating power the armies in the Trojan War could only dream of.\" Helen Shaw at the NYT called Alex Bechtel's score a \"hauntingly gorgeous song cycle.\"\n\nI haven't seen this one yet, but a 75 minute musical with reviews like these sounds like an easy yes to me. Anyone caught it?",
-      "why": "Leads with the show, the 85, and an A+ audience grade, then lets two short critic quotes about Grace McLean carry it, ending on a real question for a sub that likely has people who've seen it.",
-      "expectedPushback": "Six reviews is a tiny sample, and a score off that few critics doesn't mean much.",
-      "suggestedReply": "Totally fair, six isn't a lot. I just wanted to share what's in so far, and I'm curious if it matches what people who've seen it think.",
+      "title": "Penelope: An Epic New Musical opens at 85/100 from 6 critics, with an A+ from audiences",
+      "body": "I found 6 reviews: 4 raves, 2 positive, zero mixed, and zero negative. Audiences are at an A+ across Show Score and Theatr.\n\nhttps://broadwayscorecard.com/show/penelope-an-epic-new-musical-off-broadway\n\nThe praise is very much for Grace McLean and the score. Austin Fimmano at New York Theatre Guide wrote that McLean \"weaves her story with a resonating power the armies in the Trojan War could only dream of.\" David Finkle at New York Stage Review called her \"off-Broadway’s musical’s leading lady.\" Kenji Fujishima at TheaterMania added that \"The songs are never less than gorgeous.\"\n\nA 75-minute chamber musical with an A+ audience grade is a pretty tempting combination. I haven't seen this one yet, but I'm definitely curious about it. Anyone here caught it at Classic Stage Company?",
+      "why": "The hook is the striking 85/100 from only six critics alongside an A+ audience grade, with the praise focused clearly on Grace McLean and the score.",
+      "expectedPushback": "Someone may point out that six reviews and 17 audience ratings are still a very small sample.",
+      "suggestedReply": "Fair point, the numbers can still move a lot at this stage. I’m mostly taking the early praise as a reason to keep it on my radar, not a final verdict.",
       "personalLines": [
-        "I haven't seen this one yet, but I'm already looking at my calendar for it.",
-        "Haven't seen it yet. A Penelope musical told through cabaret has me curious, so it's moving up my list.",
-        "I haven't seen it yet. Would you go in cold, or read up on the Odyssey first?"
+        "I haven't seen it yet, but a short, intimate Odyssey musical led by Grace McLean is sounding increasingly hard to ignore.",
+        "This is now firmly on my list, especially with critics and early audiences lining up behind McLean and the score.",
+        "I’m not there yet, but the combination of 75 minutes, an A+ audience grade, and all that praise has me very curious."
       ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+Penelope+at+Classic+Stage.+85%2F100+from+6+critics%2C+and+audiences+are+at+an+A%2B&text=I+found+6+reviews%3A+4+raves+and+2+positive.+Audiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AAustin+Fimmano+at+New+York+Theatre+Guide+wrote+that+Grace+McLean+tells+Penelope%27s+story+with+%22resonating+power+the+armies+in+the+Trojan+War+could+only+dream+of.%22+Helen+Shaw+at+the+NYT+called+Alex+Bechtel%27s+score+a+%22hauntingly+gorgeous+song+cycle.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+75+minute+musical+with+reviews+like+these+sounds+like+an+easy+yes+to+me.+Anyone+caught+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+Penelope+at+Classic+Stage.+85%2F100+from+6+critics%2C+and+audiences+are+at+an+A%2B&text=I+found+6+reviews%3A+4+raves+and+2+positive.+Audiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AAustin+Fimmano+at+New+York+Theatre+Guide+wrote+that+Grace+McLean+tells+Penelope%27s+story+with+%22resonating+power+the+armies+in+the+Trojan+War+could+only+dream+of.%22+Helen+Shaw+at+the+NYT+called+Alex+Bechtel%27s+score+a+%22hauntingly+gorgeous+song+cycle.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+75+minute+musical+with+reviews+like+these+sounds+like+an+easy+yes+to+me.+Anyone+caught+it%3F",
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Penelope%3A+An+Epic+New+Musical+opens+at+85%2F100+from+6+critics%2C+with+an+A%2B+from+audiences&text=I+found+6+reviews%3A+4+raves%2C+2+positive%2C+zero+mixed%2C+and+zero+negative.+Audiences+are+at+an+A%2B+across+Show+Score+and+Theatr.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AThe+praise+is+very+much+for+Grace+McLean+and+the+score.+Austin+Fimmano+at+New+York+Theatre+Guide+wrote+that+McLean+%22weaves+her+story+with+a+resonating+power+the+armies+in+the+Trojan+War+could+only+dream+of.%22+David+Finkle+at+New+York+Stage+Review+called+her+%22off-Broadway%E2%80%99s+musical%E2%80%99s+leading+lady.%22+Kenji+Fujishima+at+TheaterMania+added+that+%22The+songs+are+never+less+than+gorgeous.%22%0A%0AA+75-minute+chamber+musical+with+an+A%2B+audience+grade+is+a+pretty+tempting+combination.+I+haven%27t+seen+this+one+yet%2C+but+I%27m+definitely+curious+about+it.+Anyone+here+caught+it+at+Classic+Stage+Company%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Penelope%3A+An+Epic+New+Musical+opens+at+85%2F100+from+6+critics%2C+with+an+A%2B+from+audiences&text=I+found+6+reviews%3A+4+raves%2C+2+positive%2C+zero+mixed%2C+and+zero+negative.+Audiences+are+at+an+A%2B+across+Show+Score+and+Theatr.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AThe+praise+is+very+much+for+Grace+McLean+and+the+score.+Austin+Fimmano+at+New+York+Theatre+Guide+wrote+that+McLean+%22weaves+her+story+with+a+resonating+power+the+armies+in+the+Trojan+War+could+only+dream+of.%22+David+Finkle+at+New+York+Stage+Review+called+her+%22off-Broadway%E2%80%99s+musical%E2%80%99s+leading+lady.%22+Kenji+Fujishima+at+TheaterMania+added+that+%22The+songs+are+never+less+than+gorgeous.%22%0A%0AA+75-minute+chamber+musical+with+an+A%2B+audience+grade+is+a+pretty+tempting+combination.+I+haven%27t+seen+this+one+yet%2C+but+I%27m+definitely+curious+about+it.+Anyone+here+caught+it+at+Classic+Stage+Company%3F",
       "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Penelope+at+Classic+Stage.+85%2F100+from+6+critics%2C+and+audiences+are+at+an+A%2B&text=I+found+6+reviews%3A+4+raves+and+2+positive.+Audiences+are+at+an+A%2B+%28across+Show+Score+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AAustin+Fimmano+at+New+York+Theatre+Guide+wrote+that+Grace+McLean+tells+Penelope%27s+story+with+%22resonating+power+the+armies+in+the+Trojan+War+could+only+dream+of.%22+Helen+Shaw+at+the+NYT+called+Alex+Bechtel%27s+score+a+%22hauntingly+gorgeous+song+cycle.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+75+minute+musical+with+reviews+like+these+sounds+like+an+easy+yes+to+me.+Anyone+caught+it%3F",
-      "emailedAt": "2026-12-17T00:57:36.287Z",
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Penelope%3A+An+Epic+New+Musical+opens+at+85%2F100+from+6+critics%2C+with+an+A%2B+from+audiences&text=I+found+6+reviews%3A+4+raves%2C+2+positive%2C+zero+mixed%2C+and+zero+negative.+Audiences+are+at+an+A%2B+across+Show+Score+and+Theatr.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fpenelope-an-epic-new-musical-off-broadway%0A%0AThe+praise+is+very+much+for+Grace+McLean+and+the+score.+Austin+Fimmano+at+New+York+Theatre+Guide+wrote+that+McLean+%22weaves+her+story+with+a+resonating+power+the+armies+in+the+Trojan+War+could+only+dream+of.%22+David+Finkle+at+New+York+Stage+Review+called+her+%22off-Broadway%E2%80%99s+musical%E2%80%99s+leading+lady.%22+Kenji+Fujishima+at+TheaterMania+added+that+%22The+songs+are+never+less+than+gorgeous.%22%0A%0AA+75-minute+chamber+musical+with+an+A%2B+audience+grade+is+a+pretty+tempting+combination.+I+haven%27t+seen+this+one+yet%2C+but+I%27m+definitely+curious+about+it.+Anyone+here+caught+it+at+Classic+Stage+Company%3F",
+      "emailedAt": "2026-12-18T01:57:34.467Z",
+      "reminderAt": "2026-12-18T01:57:34.467Z",
       "emailedScore": 85,
       "emailedReviewCount": 6,
-      "reminderAt": "2026-12-17T00:57:36.287Z",
-      "updateCount": 1
+      "updateCount": 1,
+      "verification": {
+        "checkedAt": "2026-12-18T01:56:28.298Z",
+        "mode": "apply",
+        "score": 85,
+        "reviewCount": 6,
+        "durationMs": 53424,
+        "tools": [
+          {
+            "name": "replay-pending-bylines",
+            "ok": true,
+            "secs": 1
+          },
+          {
+            "name": "gap-ingest",
+            "ok": true,
+            "secs": 51
+          },
+          {
+            "name": "unknown-critics",
+            "ok": true,
+            "secs": 0
+          },
+          {
+            "name": "missing-dates",
+            "ok": true,
+            "secs": 1
+          },
+          {
+            "name": "judge",
+            "ok": true,
+            "secs": 0
+          }
+        ],
+        "judge": {
+          "asked": 0,
+          "applied": 0,
+          "rejected": 0
+        },
+        "status": "clean",
+        "filesChecked": 7,
+        "unnamedLeft": 0,
+        "undatedLeft": 0,
+        "pendingLeft": 3,
+        "added": [],
+        "named": [],
+        "dated": [],
+        "recovered": [],
+        "flagCleared": [],
+        "pendingResolved": 0,
+        "gaps": [],
+        "addedThisCheck": false,
+        "pendingScoring": false,
+        "pushFailed": false
+      }
     },
     "sherlocks-last-tape-off-west-end-2026": {
       "showId": "sherlocks-last-tape-off-west-end-2026",
