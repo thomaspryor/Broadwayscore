@@ -47,6 +47,9 @@ When Tom gives a new note, add it here and as a rule in `owner-rules.js` (with a
 - Closing Watch counts weeks under break-even in the last 8, not the latest run alone.
 - The season line says "the first N weeks of each season (late May to ...)".
 
+## Dec 18 personal note
+- The email ends with Tom's own note, signed "Tom": "Many of these numbers are estimates or guesstimates. If you know or think a number is wrong, let me know. Together we're making sense of making cents-on-the-dollar on Broadway," (`personal-note`).
+
 ## Before Tom sees a draft (by hand)
 - A fresh reviewer checks EVERY number against the data and every table's sums, on the full email, before Tom sees it.
 - Width check at 375 and 390px shows no overflow; screenshots of the WHOLE email at phone width, looked at.

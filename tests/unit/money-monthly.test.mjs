@@ -883,14 +883,16 @@ test('owner Dec 15: an announced closing moves a struggling show out of At Risk 
   assert.doesNotMatch(renderHtml(issue2), /how much is paid back/);
 });
 
-test('owner Dec 15: wordmark top and bottom, bold "not recouped", break-even explained once', () => {
+test('owner Dec 15/18: wordmark top and bottom, bold "not recouped", no definitions box, closing note', () => {
   const shows = [show({ slug: 'r', title: 'Running', openingDate: '2026-03-01' }), show({ slug: 'o', title: 'Other', openingDate: '2026-03-01' })];
   const issue = L.buildIssue({ commercial: { r: { designation: 'TBD' }, o: { designation: 'TBD' } }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }),
     watch: { atRisk: [], closingUnrecouped: [], closing: [{ slug: 'r', avgWeeklyGross: 700000, breakEven: 800000 }] } });
   const html = renderHtml(issue);
   assert.equal((html.match(/>Broadway<\/span><span[^>]*>Scorecard<\/span>/g) || []).length, 2);
   assert.match(html, /<b[^>]*>not recouped<\/b>/);
-  assert.equal((html.match(/Break-even<\/span>:/g) || []).length, 1);
+  // Owner (Dec 18): the definitions box was cut ("We can cut that"); his personal note takes its place.
+  assert.equal((html.match(/Break-even<\/span>:/g) || []).length, 0);
+  assert.match(html, /making sense of making cents-on-the-dollar on Broadway,<br>Tom</);
   assert.doesNotMatch(html, /Break-even is what a show must gross/);
 });
 

@@ -35,6 +35,9 @@ test('red: each note Tom gave is caught', () => {
   for (const [id, html] of cases) assert.ok(ids(html).has(id), `${id} should fire on: ${html}`);
   const twice = '<a href="https://broadwayscorecard.com/show/x?u=1" style="color:#f5e6d3;text-decoration:none;font-weight:600;font-size:16px">X</a>';
   assert.ok(ids(twice + twice).has('no-repeats'));
+  // Owner (Dec 18): "Should we add a personal note at the end?"
+  assert.ok(ids('<div>You signed up for the Profitability Scorecard.</div>').has('personal-note'));
+  assert.ok(!ids('let me know.<br><br>Together we&rsquo;re making sense of making cents-on-the-dollar on Broadway,<br>Tom</div><div>You signed up for the Profitability Scorecard.</div>').has('personal-note'));
   assert.ok(ids('<span style="text-transform:uppercase">Recouped</span>', { sections: { recoupments: [1, 2] } }).has('recouped-pills'));
 });
 

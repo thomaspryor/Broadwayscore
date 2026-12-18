@@ -102,6 +102,8 @@ const RULES = [
     check: (html) => (/This season (?:vs last season|so far)/.test(html) && !/Commercial shows opened/.test(html) ? ['season table does not say it counts commercial shows'] : []) },
   { id: 'group-labels-true', rule: 'The open-ended group is "New open-ended shows" (a show that later set a closing date stays in it).',
     check: (html) => (/New shows with no set closing date/.test(html) ? ['"New shows with no set closing date" lists shows that have one'] : []) },
+  { id: 'personal-note', rule: 'The email ends with Tom\'s personal note (numbers are estimates, tell me if one is wrong), signed "Tom" (Dec 18).',
+    check: (html) => (/You signed up for the Profitability Scorecard/.test(html) && !/let me know\.[\s\S]{0,200}making sense of making cents-on-the-dollar on Broadway,<br>Tom</.test(html) ? ['missing Tom\'s closing note'] : []) },
   { id: 'running-not-recouped-bold', rule: 'The running list says "not recouped" in bold.', check: (html) => (/Every (?:other )?running show/.test(html) && !/<b[^>]*>not recouped<\/b>/.test(html) ? ['"not recouped" not bold'] : []) },
 ];
 
