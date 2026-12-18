@@ -462,7 +462,6 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
 <tr><td align="center" style="padding:0 4px 14px">${wordmark({ size: 22, href: SITE })}</td></tr>
 <tr><td align="center" style="padding:0 4px 4px"><a href="${BIZ}" style="text-decoration:none;font-size:26px;font-weight:800;line-height:1.2;color:${T.brand}">Profitability Scorecard</a></td></tr>
 <tr><td align="center" style="padding:0 4px 16px"><div style="font-size:13px;color:#9ca3af">${esc(intro(issue))}</div></td></tr>
-<tr><td align="center" style="padding:16px 4px 4px">${button('Open the Profitability Scorecard', BIZ)}</td></tr>
 ${parts.join('\n')}
 ${glossary}
 <tr><td align="center" style="padding:28px 4px 4px">${button('Open the Profitability Scorecard', BIZ)}</td></tr>

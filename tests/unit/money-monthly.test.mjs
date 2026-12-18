@@ -903,10 +903,11 @@ test('owner notes Dec 15, kept as checks: links everywhere, centered buttons, ne
   for (const h of headings) assert.match(h, /<a href="https:\/\/broadwayscorecard\.com\//, `heading links to the page: ${h}`);
   // Every section card ends with the newsletter's "See ... →" link.
   assert.equal((html.match(/See the (Profitability|Box Office) Scorecard &rarr;/g) || []).length, headings.length);
-  // Both buttons sit in a centered cell.
+  // Owner (Dec 18): "Remove the button from the top". One button, at the end, in a centered cell.
   const buttons = html.split('>Open the Profitability Scorecard</a>').length - 1;
-  assert.equal(buttons, 2);
-  assert.equal((html.match(/<td align="center"[^>]*><a href="https:\/\/broadwayscorecard\.com\/biz[^"]*" style="display:inline-block/g) || []).length, 2);
+  assert.equal(buttons, 1);
+  assert.ok(html.indexOf('>Open the Profitability Scorecard</a>') > html.length * 0.5, 'the button is at the end');
+  assert.equal((html.match(/<td align="center"[^>]*><a href="https:\/\/broadwayscorecard\.com\/biz[^"]*" style="display:inline-block/g) || []).length, 1);
   // The title is big, gold and a link; no old gold uppercase section labels.
   assert.match(html, /<a href="https:\/\/broadwayscorecard\.com\/biz[^"]*" style="text-decoration:none;font-size:26px;font-weight:800[^"]*">Profitability Scorecard<\/a>/);
   assert.doesNotMatch(html, /text-transform:uppercase;color:#d4a574;padding-bottom:8px/);

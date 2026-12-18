@@ -57,7 +57,7 @@ const RULES = [
     check: (html) => { const seen = new Map(); for (const m of html.matchAll(TITLE_LINK)) seen.set(m[1], (seen.get(m[1]) || 0) + 1); return [...seen].filter(([, n]) => n > 1).map(([s, n]) => `${s} carded ${n} times`); } },
   { id: 'months-short', rule: 'Recoupment time reads "after 21 mos".', check: (html) => (/after \d+ months/.test(text(html)) ? ['"after N months" should be "after N mos"'] : []) },
   { id: 'brand', rule: 'Brand is "Profitability Scorecard" with the Broadway Scorecard wordmark at the top, and a button to the scorecard near the top.',
-    check: (html) => { const out = []; if (!/Profitability Scorecard/.test(html) || /Squad/.test(html)) out.push('brand name wrong'); if (!/>Broadway<\/span><span[^>]*>Scorecard</.test(html.slice(0, 6000))) out.push('wordmark missing at top'); if (!/Open the Profitability Scorecard/.test(html.slice(0, Math.floor(html.length * 0.3)))) out.push('no scorecard button near the top'); return out; } },
+    check: (html) => { const out = []; if (!/Profitability Scorecard/.test(html) || /Squad/.test(html)) out.push('brand name wrong'); if (!/>Broadway<\/span><span[^>]*>Scorecard</.test(html.slice(0, 6000))) out.push('wordmark missing at top'); if (/Open the Profitability Scorecard/.test(html.slice(0, Math.floor(html.length * 0.3)))) out.push('scorecard button at the top (owner Dec 18: remove it)'); return out; } },
   { id: 'why-by-show-group', rule: 'Why gross moved opens with up to four findings (a bold lead and one short sentence of numbers each, 40 words at most), then a comparison where every row is one kind of show against the same kind last season (long runners, second-season shows, new open-ended shows, new limited runs), each with its dollars and percent; never just new / closed / running in both.',
     // Owner (Dec 17): "a more thoughtful comparison"; "Why is there no comp for this?"; "You are a Broadway
     // analyst ... lacking any new real insight"; "Now you added a wall of text again".
@@ -85,7 +85,7 @@ const RULES = [
       return out;
     } },
   // Owner (Dec 18): "Remove this. Get straight to the content."
-  { id: 'content-first', rule: 'Nothing but the masthead and the scorecard button sits above the first section; the term definitions go at the end.',
+  { id: 'content-first', rule: 'Nothing but the masthead sits above the first section; the term definitions go at the end.',
     check: (html) => { const g = html.indexOf('money raised to open a show'); const first = html.search(/This season (?:vs last season|so far)|>Recouped<|>Closed</); return g >= 0 && first >= 0 && g < first ? ['definitions above the content'] : []; } },
   { id: 'running-not-recouped-bold', rule: 'The running list says "not recouped" in bold.', check: (html) => (/Every (?:other )?running show/.test(html) && !/<b[^>]*>not recouped<\/b>/.test(html) ? ['"not recouped" not bold'] : []) },
 ];
