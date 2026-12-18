@@ -418,3 +418,46 @@ test('BRO-8432: every pinned night names a fixture module that exists', () => {
     assert.ok(fs.existsSync(fileURLToPath(new URL(`../../scripts/lib/lane-recorded-nights/${show}.js`, import.meta.url))), `${show}.js fixture`);
   }
 });
+
+test('BRO-8432 review: a replacement artifact is not double counted, pins are kept over budget, and policy is newest-first', () => {
+  const { planArchive } = require('../../scripts/lib/lane-recording-headroom.js');
+  const base8 = { maxNightBytes: 10, keepPerShow: 8 };
+  // archived recording (10) + shadow (2) for x; a new recording artifact replaces the recording, the shadow stays: 12, not 22
+  const rep = planArchive({ ...base8, maxTotalBytes: 12, pinned: [], existing: [{ show: 'x', night: night('12-01'), kind: 'recording', bytes: 10 }, { show: 'x', night: night('12-01'), kind: 'shadow', bytes: 2 }], incoming: [{ name: 'x-rec', show: 'x', night: night('12-01'), kind: 'recording', bytes: 10 }] });
+  assert.deepEqual(rep.importNames, ['x-rec']);
+  assert.deepEqual(rep.evict, []);
+  assert.equal(rep.plannedBytes, 12);
+  // two pins over the budget are both kept (retention never removes a pin either)
+  const pins = planArchive({ ...base8, maxTotalBytes: 5, pinned: ['p/2026-10-01', 'q/2026-10-02'], existing: [{ show: 'p', night: '2026-10-01', bytes: 10 }, { show: 'q', night: '2026-10-02', bytes: 10 }] });
+  assert.deepEqual(pins.evict, []);
+  // newest-first: a big newer night that does not fit keeps every older night out too (retention drops oldest first)
+  const rec2 = planArchive({ ...base8, maxTotalBytes: 15, pinned: [], incoming: [{ name: 'n1', show: 'a', night: night('12-03'), bytes: 10 }, { name: 'n2', show: 'b', night: night('12-02'), bytes: 10 }, { name: 'n3', show: 'c', night: night('12-01'), bytes: 2 }] });
+  assert.deepEqual(rec2.importNames, ['n1']);
+  assert.deepEqual(rec2.skip.map((x) => x.name), ['n2', 'n3']);
+});
+
+test('BRO-8432 review: a failed download never costs an archived night; a full archive still imports a planned night', async () => {
+  const work = tmp();
+  const bin = path.join(work, 'bin');
+  fs.mkdirSync(bin);
+  const art = await makeArtifact({ nested: ['recording'] });
+  const zip = path.join(work, 'a.zip');
+  spawnSync('zip', ['-qr', zip, '.'], { cwd: art });
+  const now = new Date().toISOString();
+  const row = (id, name) => ({ id, name, expired: false, created_at: now, size_in_bytes: 1500, workflow_run: { id: 1, head_branch: 'main' } });
+  const runs = JSON.stringify({ workflow_runs: [{ id: 1, head_branch: 'main' }] });
+  const arts = JSON.stringify({ artifacts: [row(11, 'lane-recording-newer-2026-12-10'), row(12, 'lane-recording-broken-2026-12-09')] });
+  fs.writeFileSync(path.join(bin, 'gh'), `#!/bin/bash\ncase "$2" in\n *actions/workflows/*) echo '${runs}';;\n *actions/runs/1/artifacts*) echo '${arts}';;\n *artifacts/11/zip) cat '${zip}';;\n *) exit 1;;\nesac\n`, { mode: 0o755 });
+  const root = tmp();
+  for (const n of ['2026-11-01', '2026-11-02']) {
+    fs.mkdirSync(path.join(root, 'old', n, 'recording'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'old', n, 'recording', 'blob'), Buffer.alloc(1000, 1));
+  }
+  // budget: the two archived nights plus one ~1.5 KB night, so retention must drop exactly the oldest after importing
+  const r = spawnSync(process.execPath, ['scripts/lane-recording-import.js', `--archive=${root}`, '--discover'], { encoding: 'utf8', env: { ...ENV, PATH: `${bin}:${process.env.PATH}`, GITHUB_REPOSITORY: 'x/y', LANE_IMPORT_TEST_MAX_TOTAL_BYTES: '3500' } });
+  assert.equal(r.status, 1, 'the failed download is red: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /imported newer 2026-12-10 recording/, 'the archive was full, the planned night still imported');
+  assert.doesNotMatch(r.stdout, /over-budget/);
+  assert.ok(fs.existsSync(path.join(root, 'old', '2026-11-02')), 'the night that still fits is kept');
+  assert.ok(imp.dirBytes(root) <= 3500, 'retention trims to the cap after importing');
+});
