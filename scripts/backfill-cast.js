@@ -273,8 +273,9 @@ async function main() {
         writeCastFile(show.id, {
           showId: show.id,
           // stamp the queried page so the "new IBDB page" retry stays one-shot; never a page another
-          // show holds (BRO-8228: the 2006 Three Days of Rain page stamped onto the 2026 revival)
-          ibdbUrl: (() => { const u = result.ibdbUrl || show.ibdbUrl || null; return u && ibdbUrlHeldElsewhere(allShows, show.id, u) ? null : u; })(),
+          // show holds (BRO-8228: the 2006 Three Days of Rain page stamped onto the 2026 revival). A url
+          // the show itself stores is kept: nulling it would make cast-tombstone.js retry every run.
+          ibdbUrl: (() => { const u = result.ibdbUrl || show.ibdbUrl || null; return u && u !== show.ibdbUrl && ibdbUrlHeldElsewhere(allShows, show.id, u) ? null : u; })(),
           scrapedAt: new Date().toISOString(),
           openingNightCast: [],
           currentCast: null

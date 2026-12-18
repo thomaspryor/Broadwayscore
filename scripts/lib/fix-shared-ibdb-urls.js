@@ -89,11 +89,18 @@ function holdNewlySharedIbdbUrls(shows, onDiskRows, opts = {}) {
     for (const row of group) {
       const prev = before.has(row.id) ? before.get(row.id) : null;
       if (prev === row.ibdbUrl) continue; // unchanged by this save: never rewritten here
-      const other = group.find((o) => o !== row);
+      // Name the established holder when there is one (another changed row may be held too).
+      const other = group.find((o) => o !== row && before.get(o.id) === row.ibdbUrl) || group.find((o) => o !== row);
       held.push({ id: row.id, value: row.ibdbUrl, kept: prev, heldBy: other.id });
     }
   }
-  for (const h of held) shows.find((s) => s && s.id === h.id).ibdbUrl = h.kept;
+  const byId = new Map((shows || []).filter(Boolean).map((s) => [s.id, s]));
+  for (const h of held) byId.get(h.id).ibdbUrl = h.kept;
+  // A restored url can itself be taken by another row in this save (A: U->V while C: null->U):
+  // that row falls back to no url, which can never collide.
+  for (const h of held) {
+    if (h.kept && ibdbUrlHeldElsewhere(shows, h.id, h.kept)) { h.kept = null; byId.get(h.id).ibdbUrl = null; }
+  }
   return held;
 }
 
@@ -118,17 +125,22 @@ function ibdbUrlHeldElsewhere(shows, id, url) {
  * @returns {{synced: string[], skipped: Array<{id: string, ibdbUrl: string, holder: string}>}}
  */
 function syncIbdbUrlsFromCastFiles(shows, readCastFile) {
-  const synced = [];
-  const skipped = [];
+  const before = (shows || []).map((s) => ({ id: s.id, ibdbUrl: s.ibdbUrl || null }));
+  const changed = [];
   for (const show of shows || []) {
     const cast = readCastFile(show.id);
     if (!cast || !cast.ibdbUrl || cast.ibdbUrl === show.ibdbUrl) continue;
-    const holder = ibdbUrlHeldElsewhere(shows, show.id, cast.ibdbUrl);
-    if (holder) { skipped.push({ id: show.id, ibdbUrl: cast.ibdbUrl, holder }); continue; }
     show.ibdbUrl = cast.ibdbUrl;
-    synced.push(show.id);
+    changed.push(show.id);
   }
-  return { synced, skipped };
+  // Judge ownership on the whole proposed mapping, so a corrected swap (A: U->V, B: V->U) applies.
+  // Same rule (and kill switch) as the shows-write-guard save.
+  const held = holdNewlySharedIbdbUrls(shows, () => before);
+  const heldIds = new Set(held.map((h) => h.id));
+  return {
+    synced: changed.filter((id) => !heldIds.has(id)),
+    skipped: held.map((h) => ({ id: h.id, ibdbUrl: h.value, holder: h.heldBy })),
+  };
 }
 
 module.exports = { planSharedIbdbUrlFixes, productionEpoch, holdNewlySharedIbdbUrls, ibdbUrlHeldElsewhere, syncIbdbUrlsFromCastFiles };

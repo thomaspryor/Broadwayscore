@@ -143,5 +143,32 @@ test('backfill-cast.js routes its sync through syncIbdbUrlsFromCastFiles and gua
   const src = fs.readFileSync(new URL('../backfill-cast.js', import.meta.url), 'utf8');
   assert.match(src, /syncIbdbUrlsFromCastFiles\(showsData\.shows/);
   assert.doesNotMatch(src, /show\.ibdbUrl = castData\.ibdbUrl/, 'no unguarded inline copy left');
-  assert.match(src, /ibdbUrlHeldElsewhere\(allShows, show\.id, u\)/);
+  assert.match(src, /u !== show\.ibdbUrl && ibdbUrlHeldElsewhere\(allShows, show\.id, u\)/);
+});
+
+test('a restored url taken by another row in the same save falls back to null (no new collision)', () => {
+  const V = 'https://www.ibdb.com/broadway-production/v';
+  const before = [{ id: 'a', ibdbUrl: U }, { id: 'b', ibdbUrl: V }, { id: 'c', ibdbUrl: null }];
+  const shows = [{ id: 'a', ibdbUrl: V }, { id: 'b', ibdbUrl: V }, { id: 'c', ibdbUrl: U }];
+  const held = holdNewlySharedIbdbUrls(shows, () => before, { env: {} });
+  assert.deepEqual(held.map((h) => [h.id, h.heldBy, h.kept]), [['a', 'b', null]]);
+  const urls = shows.map((s) => s.ibdbUrl).filter(Boolean);
+  assert.equal(new Set(urls).size, urls.length, 'no url shared after the hold');
+  assert.equal(shows[2].ibdbUrl, U);
+});
+
+test('backfill-cast sync applies a corrected swap (A: U->V, B: V->U)', () => {
+  const V = 'https://www.ibdb.com/broadway-production/v';
+  const shows = [{ id: 'a', ibdbUrl: U }, { id: 'b', ibdbUrl: V }];
+  const cast = { a: { ibdbUrl: V }, b: { ibdbUrl: U } };
+  const r = syncIbdbUrlsFromCastFiles(shows, (id) => cast[id]);
+  assert.deepEqual(r.synced, ['a', 'b']);
+  assert.deepEqual(shows.map((s) => s.ibdbUrl), [V, U]);
+});
+
+test('backfill-cast sync honours the kill switch', () => {
+  process.env.SHOWS_IBDB_SHARE_GUARD_DISABLED = 'true';
+  const shows = rain();
+  const r = syncIbdbUrlsFromCastFiles(shows, (id) => (id === 'three-days-of-rain-2026' ? { ibdbUrl: U } : null));
+  assert.deepEqual(r.synced, ['three-days-of-rain-2026']);
 });
