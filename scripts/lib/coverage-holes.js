@@ -204,6 +204,8 @@ function teaserTwin(d, included) {
 
 /** Days a new hole is left to the automated retries before it counts as stalled (same window as T1 gaps, BRO-5825). */
 const IN_FLIGHT_DAYS = 7;
+/** A C row the scorer has queued gets longer (the scoring queue drains over days), but not forever. */
+const QUEUED_IN_FLIGHT_DAYS = 14;
 
 /**
  * BRO-5825: a hole the automation is still working on is not a stall. The daily
@@ -211,20 +213,23 @@ const IN_FLIGHT_DAYS = 7;
  * it appeared, while the empty-body retry and the scorer were still on it, so
  * the row could never clear and its card sat for two months. In flight:
  *   - A: first seen under IN_FLIGHT_DAYS ago (the text retries run daily);
- *   - C: the scorer has it queued, or the file arrived under IN_FLIGHT_DAYS ago.
+ *   - C: the file arrived under IN_FLIGHT_DAYS ago, or the scorer has it queued and it
+ *     arrived under QUEUED_IN_FLIGHT_DAYS ago.
  * Older rows stay unexplained: those are real stalls. A missing or unparseable
  * firstSeenAt is never in flight (fail visible).
  * @returns {{verdict:string, reason:string}|null}
  */
 function inFlight(cls, d, row, now = Date.now()) {
   const nowMs = typeof now === 'number' ? now : new Date(now).getTime();
-  if (cls === 'C' && row && row.scorer === 'queued') return { verdict: 'in-flight', reason: 'the scorer has it queued' };
   if (cls !== 'A' && cls !== 'C') return null;
   const first = Date.parse((d && d.firstSeenAt) || '');
   if (!Number.isFinite(first) || !Number.isFinite(nowMs)) return null;
   const days = (nowMs - first) / 86400000;
-  if (days < 0 || days >= IN_FLIGHT_DAYS) return null;
+  if (days < 0) return null;
+  // Queued is the scorer's eligibility, not progress (ship-check): a stopped scorer must surface, so it expires too.
+  if (cls === 'C' && row && row.scorer === 'queued' && days < QUEUED_IN_FLIGHT_DAYS) return { verdict: 'in-flight', reason: `the scorer has it queued (stalled after ${QUEUED_IN_FLIGHT_DAYS}d)` };
+  if (days >= IN_FLIGHT_DAYS) return null;
   return { verdict: 'in-flight', reason: `found ${Math.floor(days)}d ago; automated ${cls === 'A' ? 'text retries' : 'scoring'} still running (stalled after ${IN_FLIGHT_DAYS}d)` };
 }
 
-module.exports = { inFlight, IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };
+module.exports = { inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };

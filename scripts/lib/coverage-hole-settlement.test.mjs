@@ -168,6 +168,13 @@ test('coverage-holes alert never routes a read-and-decide step to a person', asy
   test('C: a row with stored text asks for a vote', () => {
     assert.equal(S2.planRow(C, text).needsVote, true);
   });
+  test('C: a page longer than the models saw is never excluded, only stamped for a recheck', () => {
+    const long = { url: 'https://example.com/x', fullText: 'Nav link. '.repeat(1500) };
+    const plan = S2.planRow(C, long, { tally: { outcome: 'decided', verdict: 'not_review', counts: { not_review: 3 } } });
+    assert.equal(plan.action, 'not-review-unconfirmed');
+    assert.equal(plan.edits, undefined);
+    assert.ok(plan.stamp.C.recheckAfter);
+  });
   test('C: models agreeing it is not a review exclude the file, bound by an approved fix', () => {
     const plan = S2.planRow(C, text, { tally: { outcome: 'decided', verdict: 'not_review', counts: { not_review: 3 } } });
     assert.equal(plan.action, 'exclude-not-review');
@@ -207,9 +214,11 @@ test('coverage-holes alert never routes a read-and-decide step to a person', asy
     assert.equal(H.inFlight('A', { firstSeenAt: new Date(now - 3 * day).toISOString() }, {}, now).verdict, 'in-flight');
     assert.equal(H.inFlight('A', { firstSeenAt: new Date(now - 8 * day).toISOString() }, {}, now), null);
   });
-  test('inFlight: a C row the scorer has queued is in flight at any age', () => {
-    assert.equal(H.inFlight('C', { firstSeenAt: '2026-01-01' }, { scorer: 'queued' }, now).verdict, 'in-flight');
-    assert.equal(H.inFlight('C', { firstSeenAt: '2026-01-01' }, { scorer: 'terminal_text_gate_block' }, now), null);
+  test('inFlight: a queued C row is in flight for QUEUED_IN_FLIGHT_DAYS, then a stall', () => {
+    assert.equal(H.inFlight('C', { firstSeenAt: new Date(now - 10 * day).toISOString() }, { scorer: 'queued' }, now).verdict, 'in-flight');
+    assert.equal(H.inFlight('C', { firstSeenAt: new Date(now - 10 * day).toISOString() }, { scorer: 'terminal_text_gate_block' }, now), null);
+    assert.equal(H.inFlight('C', { firstSeenAt: '2026-01-01' }, { scorer: 'queued' }, now), null);
+    assert.equal(H.inFlight('C', {}, { scorer: 'queued' }, now), null);
   });
   test('inFlight: a missing or future firstSeenAt, and other classes, are never in flight', () => {
     assert.equal(H.inFlight('A', {}, {}, now), null);

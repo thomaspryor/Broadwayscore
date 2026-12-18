@@ -11,7 +11,8 @@ const { makeTmpDir } = require('./tmpdir-for-tests.js');
 process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 
 const NOW = Date.parse('2026-12-03T00:00:00Z');
-const review = () => ({ outletId: 'x', url: 'https://example.com/a', fullText: 'text', isFullReview: true });
+// Scored, so the fixture show has no C (never scored) row: BRO-5825 made an undecided C row hold the condition open.
+const review = (extra = {}) => ({ outletId: 'x', url: 'https://example.com/a', fullText: 'text', isFullReview: true, humanReviewScore: 70, ...extra });
 
 function tree(t, { badFile = false, badReviewsJson = false } = {}) {
   const root = makeTmpDir(t, 'cov-holes-');
@@ -36,6 +37,14 @@ test('real sweep: fully read aged-out shows with no rows resolve', (t) => {
 test('real sweep: a show with an unreadable review file stays open, its sibling still resolves', (t) => {
   const out = sweep({ root: tree(t, { badFile: true }), now: NOW, recentDays: 14 });
   assert.ok(out.unreadable >= 1);
+  assert.deepEqual(agedOutResolvable(keys, out), ['coverage-holes:old-clean']);
+});
+
+test('real sweep: an aged-out show with an undecided never-scored (C) row stays open (BRO-5825)', (t) => {
+  const root = tree(t);
+  fs.writeFileSync(path.join(root, 'data', 'review-texts', 'old-bad', 'x--a.json'), JSON.stringify(review({ humanReviewScore: undefined })));
+  const out = sweep({ root, now: NOW, recentDays: 14 });
+  assert.ok(out.C.some((r) => r.show === 'old-bad' && !r.decision));
   assert.deepEqual(agedOutResolvable(keys, out), ['coverage-holes:old-clean']);
 });
 

@@ -239,6 +239,11 @@ function planNeverScored(row, d, { tally = null, now = Date.now() } = {}) {
   if (tally.verdict === 'review') {
     return { action: 'review-text-unscoreable', stamp: stampOf(d, 'C', { verdict: 'review-text-unscoreable', votes, reason: 'models agreed it is a review; the scorer cannot read the stored copy yet', recheckAfter: new Date(now + C_REVIEW_RECHECK_DAYS * 864e5).toISOString() }, now) };
   }
+  // The models saw only the first MAX_TEXT_CHARS (ship-check): a long page may hold the review past the cut, so an
+  // exclusion needs the whole text judged. Otherwise stamp and recheck; never exclude on a partial read.
+  if (String(d.fullText).length > MAX_TEXT_CHARS) {
+    return { action: 'not-review-unconfirmed', stamp: stampOf(d, 'C', { verdict: 'not-review-unconfirmed', votes, reason: `models judged only the first ${MAX_TEXT_CHARS} characters; not excluded`, recheckAfter: new Date(now + SPLIT_RECHECK_DAYS * 864e5).toISOString() }, now) };
+  }
   // isNonReview for both: the same field and write path the teaser exclusion has proven (an excluded file is off the
   // site either way); the reason names which way the models voted.
   const other = tally.verdict === 'other_production';

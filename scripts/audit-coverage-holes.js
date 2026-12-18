@@ -119,7 +119,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
         if (g) c.G = g;
       }
       if (c.D) c.D = { ...c.D, published: !!row };
-      if (c.C) c.C = { ...c.C, scorer: scorerVerdict(d, show, filePath) };
+      if (c.C) c.C = { ...c.C, scorer: scorerVerdict(d, show, filePath), hasText: !!String(d.fullText || '').trim() };
       for (const [k, v] of Object.entries(c)) {
         const file = `${show.id}/${f}`;
         // BRO-9070: a verdict the automatic settler stamped on the file (bound to its current text) explains the row
@@ -151,8 +151,9 @@ function unsettledRows(out, showId) {
     ...out.B.filter((r) => r.show === showId && !r.decision).map((r) => ({ cls: 'B', ...r })),
     ...out.F.filter((r) => r.show === showId && !r.queued && !r.decision).map((r) => ({ cls: 'F', ...r })),
     ...out.G.filter((r) => r.show === showId && !r.decision).map((r) => ({ cls: 'G', ...r })),
-    // BRO-5825: C rows the scorer refuses (not queued, not in flight) get the same model vote.
-    ...(out.C || []).filter((r) => r.show === showId && !r.decision && r.scorer !== 'queued').map((r) => ({ cls: 'C', ...r })),
+    // BRO-5825: C rows with text and no decision (in-flight rows carry one) get the same model vote. A row with no
+    // stored text has nothing to vote on; it stays visible on the health row instead of using up every run's limit.
+    ...(out.C || []).filter((r) => r.show === showId && !r.decision && r.hasText !== false).map((r) => ({ cls: 'C', ...r })),
   ];
 }
 
@@ -202,7 +203,9 @@ function countsReport(out, now = Date.now()) {
  */
 // Any B/F/G row at all, queued or covered by a decision included: those are temporary states, not a fix.
 function hasAnyRow(out, showId) {
-  return ['B', 'F', 'G'].some((c) => (out[c] || []).some((r) => r.show === showId));
+  // C rows the settler can still act on count too (BRO-5825 put them in unsettledRows, so they can raise the alert).
+  return ['B', 'F', 'G'].some((c) => (out[c] || []).some((r) => r.show === showId))
+    || (out.C || []).some((r) => r.show === showId && !r.decision);
 }
 
 function agedOutResolvable(openKeys, out) {

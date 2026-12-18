@@ -415,6 +415,8 @@ function confirmQuarantinedStates(prevStates, nextStates, prevResults, opts = {}
       confirmed.push(id);
       continue;
     }
+    // Recovered (not risky against its baseline): the normal write takes it; never spend a settle slot on it.
+    if (!isRiskyGapChange(out[id], next)) continue;
     if (!batchOk.ok || settled.length >= MAX_SETTLES_PER_RUN) continue;
     const why = settleReason(out[id], q, next, nowMs);
     if (why) {
@@ -489,6 +491,10 @@ function settleReason(prevState, q, next, nowMs) {
   const [nextLive, nextCand] = counts(next);
   if (![prevLive, prevCand, heldLive, heldCand, nextLive, nextCand].every(Number.isFinite)) return null;
   if ((prevCand > 0 || heldCand > 0) && nextCand === 0) return null;
+  // A hold taken on a census that collapsed to zero is no witness for any later state (ship-check, Gemini).
+  if (prevCand > 0 && heldCand === 0) return null;
+  // Half, not less (ship-check answer): the next run recomputes the census from scratch and a rise is never risky, so a
+  // wrongly accepted candidate drop clears itself on the next good run; a tighter bound left real churn held for weeks.
   if (prevCand - nextCand > Math.max(1, Math.floor(prevCand * 0.5))) return null;
   if (isRiskyGapChange(bare(q.nextState), bare(next))) return null;
   if (nextLive >= prevLive) return 'candidate churn agreed by a second run';

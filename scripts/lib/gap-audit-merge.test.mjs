@@ -397,8 +397,8 @@ test('confirmQuarantinedStates: a one-review live drop agreed by a second run se
   assert.match(settled[0].why, /25 -> 24/);
 });
 
-test('confirmQuarantinedStates: candidate churn agreed by a second run settles (0:4 -> 0:2 -> 0:3)', () => {
-  const { confirmed } = confirmQuarantinedStates(...batch('incomplete:0:4', 'incomplete:0:3'), heldAt('incomplete:0:2', 7), { now: NOW });
+test('confirmQuarantinedStates: candidate churn agreed by a second run settles (0:4 -> 0:3 -> 0:2)', () => {
+  const { confirmed } = confirmQuarantinedStates(...batch('incomplete:0:4', 'incomplete:0:2'), heldAt('incomplete:0:3', 7), { now: NOW });
   assert.deepStrictEqual(confirmed, ['x']);
 });
 
@@ -423,8 +423,8 @@ test('confirmQuarantinedStates: a census that vanished to zero keeps holding (3:
 });
 
 test('confirmQuarantinedStates: a hold with no heldSince falls back to since', () => {
-  const prevResults = [{ showId: 'x', quarantine: { nextState: 'incomplete:0:2', since: '2026-12-18T10:00:00Z' } }];
-  const { confirmed } = confirmQuarantinedStates(...batch('incomplete:0:4', 'incomplete:0:3'), prevResults, { now: NOW });
+  const prevResults = [{ showId: 'x', quarantine: { nextState: 'incomplete:0:3', since: '2026-12-18T10:00:00Z' } }];
+  const { confirmed } = confirmQuarantinedStates(...batch('incomplete:0:4', 'incomplete:0:2'), prevResults, { now: NOW });
   assert.deepStrictEqual(confirmed, ['x']);
 });
 
@@ -457,8 +457,8 @@ test('confirmQuarantinedStates: an old-schema baseline never settles', () => {
 test('confirmQuarantinedStates: at most 10 held shows settle in one run', () => {
   const prev = {}; const next = {}; const rows = [];
   for (let i = 0; i < 15; i++) {
-    prev[`h${i}`] = 'incomplete:0:4'; next[`h${i}`] = 'incomplete:0:3';
-    rows.push({ showId: `h${i}`, quarantine: { nextState: 'incomplete:0:2', heldSince: '2026-12-17T00:00:00Z' } });
+    prev[`h${i}`] = 'incomplete:0:4'; next[`h${i}`] = 'incomplete:0:2';
+    rows.push({ showId: `h${i}`, quarantine: { nextState: 'incomplete:0:3', heldSince: '2026-12-17T00:00:00Z' } });
   }
   for (let i = 0; i < 300; i++) { prev[`f${i}`] = 'complete:5:5'; next[`f${i}`] = 'complete:5:5'; }
   const { settled } = confirmQuarantinedStates(prev, next, rows, { now: NOW });
@@ -500,4 +500,19 @@ test('formatBlastStateDiff prints prev -> next for each flagged show (object or 
   assert.equal(formatBlastStateDiff(['a', 'b'], prev, next), 'a: incomplete:0:4 -> incomplete:0:0; b: incomplete:1:2 -> complete:1:1');
   assert.equal(formatBlastStateDiff(['z'], prev, {}), 'z: ? -> ?');
   assert.equal(formatBlastStateDiff([], prev, next), '');
+});
+
+test('confirmQuarantinedStates: a census that lost more than half keeps holding (10:20 -> 10:9 -> 10:8)', () => {
+  const { confirmed } = confirmQuarantinedStates(...batch('incomplete:10:20', 'incomplete:10:8'), heldAt('incomplete:10:9', 7), { now: NOW });
+  assert.deepStrictEqual(confirmed, []);
+});
+
+test('confirmQuarantinedStates: a hold taken on a zero census is no witness (10:20 -> 10:0 -> 10:18)', () => {
+  const { confirmed } = confirmQuarantinedStates(...batch('incomplete:10:20', 'incomplete:10:18'), heldAt('incomplete:10:0', 7), { now: NOW });
+  assert.deepStrictEqual(confirmed, []);
+});
+
+test('confirmQuarantinedStates: a held show back at its baseline uses no settle slot (24:28 -> 25:31)', () => {
+  const { settled } = confirmQuarantinedStates(...batch('incomplete:25:31', 'incomplete:25:31'), heldAt('incomplete:24:28', 7), { now: NOW });
+  assert.deepStrictEqual(settled, []);
 });

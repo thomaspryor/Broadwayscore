@@ -102,7 +102,13 @@ async function main() {
       if (still) action = `restore-review (still excluded by ${still})`;
     }
     const changed = JSON.stringify(next) !== JSON.stringify(d);
-    if (APPLY && changed) {
+    // Enrichment runs concurrently (ship-check): if the file changed while the models voted, the vote judged an old copy.
+    let moved = false;
+    if (APPLY && changed && votes) {
+      try { moved = S.binding(JSON.parse(fs.readFileSync(filePath, 'utf8'))) !== S.binding(d); } catch { moved = true; }
+      if (moved) { action += ' [skipped: file changed during the vote]'; }
+    }
+    if (APPLY && changed && !moved) {
       const w = safeWriteReview(filePath, next);
       if (!w || w.wrote === false) { action += ` [write refused: ${(w && w.skipped) || 'unknown'}]`; writeProblems++; }
       else {
