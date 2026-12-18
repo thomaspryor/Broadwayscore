@@ -1,19 +1,105 @@
 {
-  "updatedAt": "2026-12-18T11:06:55.171Z",
-  "processed": 0,
-  "failed": 3,
-  "successRate": "0%",
+  "updatedAt": "2026-12-18T11:25:37.370Z",
+  "processed": 135,
+  "failed": 85,
+  "successRate": "61.4%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 107,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 4,
+    "directCookies": 3,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 2,
-    "archive": 0
+    "brightdata": 6,
+    "archiveToday": 13,
+    "archive": 15
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 10,
+  "recentActivity": [
+    {
+      "t": "2026-12-18T10:32:08.356Z",
+      "event": "bb-session",
+      "session": "e42ea24a",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-18T10:37:41.126Z",
+      "event": "bb-session",
+      "session": "57a524ef",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
+    },
+    {
+      "t": "2026-12-18T10:37:41.253Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-18T10:39:38.044Z",
+      "event": "bb-session",
+      "session": "5ce98cef",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
+    },
+    {
+      "t": "2026-12-18T10:39:38.166Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-18T10:47:33.151Z",
+      "event": "bb-session",
+      "session": "598b87ed",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/481191/theatre"
+    },
+    {
+      "t": "2026-12-18T10:47:33.257Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-18T11:02:53.923Z",
+      "event": "bb-session",
+      "session": "a390f1bb",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/476858/theatre"
+    },
+    {
+      "t": "2026-12-18T11:02:54.036Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-18T11:19:15.391Z",
+      "event": "bb-session",
+      "session": "f66c5b44",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-18T11:19:15.481Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-18T11:21:17.841Z",
+      "event": "bb-session",
+      "session": "7a8008c2",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-18T11:21:52.861Z",
+      "event": "bb-session",
+      "session": "b5442efe",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-18T11:22:21.926Z",
+      "event": "bb-session",
+      "session": "3e327e43",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-18T11:25:13.005Z",
+      "event": "bb-session",
+      "session": "8d81f65d",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    }
+  ]
 }
