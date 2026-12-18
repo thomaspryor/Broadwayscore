@@ -53,6 +53,9 @@ const LITERAL_CRON_OK = {
   'collect-outlet-reviews.yml': 'landed 12 of 16 (2026-12-04..18), at the 0.75 floor; the weekly Monday sweep re-collects',
   'collect-we-ob-reviews.yml': 'landed 14 of 14 (2026-12-04..18); in CRITICAL_CRONS at 50h',
   'outlet-listing-poller.yml': 'landed 14 of 14 (2026-12-04..18); outlet-listing-poller-window.yml (redispatched, 1h) covers opening windows',
+  // Its last 5 runs (12-13..17) were cancelled at the job timeout, so a success-keyed CRITICAL_CRONS entry would
+  // page at once and a redispatch would time out the same way. Fix the timeout first, then opt it in.
+  'scrape-new-aggregators.yml': 'landed 9 of 14 (2026-12-04..18) but every run since 12-13 is cancelled at its timeout; redispatch would not help',
 };
 
 test('discovery workflows judged on their literal cron are redispatch-covered or explicitly excused', () => {
@@ -72,7 +75,7 @@ test('discovery workflows judged on their literal cron are redispatch-covered or
     if (acceptsRedispatch(yml)) assert.ok(entry, `${f} declares \`redispatched\` but has no CRITICAL_CRONS entry, so cron-redispatch never sees it`);
   }
   const unexcused = literal.filter((f) => !(f in LITERAL_CRON_OK));
-  assert.deepEqual(unexcused, [], `opt into cron-redispatch (a \`redispatched\` input with "# redispatch-after-hours: 26" and a check-cron-health.yml CRITICAL_CRONS entry, see poll-loureviews.yml) or add to LITERAL_CRON_OK with a reason: ${unexcused.join(', ')}`);
+  assert.deepEqual(unexcused, [], `opt into cron-redispatch (a \`redispatched\` input with "# redispatch-after-hours: 32" and a check-cron-health.yml CRITICAL_CRONS entry, see poll-loureviews.yml) or add to LITERAL_CRON_OK with a reason: ${unexcused.join(', ')}`);
   const stale = Object.keys(LITERAL_CRON_OK).filter((f) => !literal.includes(f));
   assert.deepEqual(stale, [], `no longer judged on the literal cron, drop from LITERAL_CRON_OK: ${stale.join(', ')}`);
 });
@@ -80,15 +83,16 @@ test('discovery workflows judged on their literal cron are redispatch-covered or
 test('BRO-9507/9508: the dropped daily discovery crons are redispatch-covered', () => {
   const { acceptsRedispatch, redispatchBandHours, parseCriticalCronEntries } = require('./re-dispatcher.js');
   const entries = parseCriticalCronEntries(fs.readFileSync(path.join(WF_DIR, 'check-cron-health.yml'), 'utf8'));
+  const { PRESS_NIGHT_FREEZABLE_CRITICAL } = require('./automation-freeze.js');
   for (const f of ['poll-loureviews.yml', 'promote-we-aggregator.yml', 'collect-talkinbroadway-index.yml',
-    'discover-tour-stop-reviews.yml', 'scrape-new-aggregators.yml', 'historical-backfill.yml']) {
+    'discover-tour-stop-reviews.yml', 'historical-backfill.yml']) {
     const yml = fs.readFileSync(path.join(WF_DIR, f), 'utf8');
     const entry = entries.find((e) => e.workflow === f);
     assert.ok(entry, `${f} missing from CRITICAL_CRONS`);
     assert.ok(acceptsRedispatch(yml), `${f} lacks the redispatched input`);
-    assert.equal(redispatchBandHours(yml, entry.maxHours), 26, `${f} should redispatch after 26h`);
+    // 32h: GitHub starts these daily crons up to ~30h apart without dropping one; 26h would duplicate late runs.
+    assert.equal(redispatchBandHours(yml, entry.maxHours), 32, `${f} should redispatch after 32h`);
+    // Every freeze paused these before they were critical; keep their spend off a press night.
+    assert.ok(PRESS_NIGHT_FREEZABLE_CRITICAL.has(f), `${f} must stay freezable (PRESS_NIGHT_FREEZABLE_CRITICAL)`);
   }
-  // Any workflow_dispatch turns on the paid per-show Google fallback; a redispatch replaces a DAILY run.
-  const sna = fs.readFileSync(path.join(WF_DIR, 'scrape-new-aggregators.yml'), 'utf8');
-  assert.match(sna, /if \[ "\$\{INPUT_CATCH_UP\}" = "true" \] \|\| \[ "\$\{INPUT_REDISPATCHED\}" = "true" \]; then\n\s+SKIP_FLAG="--skip-google-fallback"/);
 });

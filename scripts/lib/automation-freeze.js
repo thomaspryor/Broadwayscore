@@ -75,6 +75,14 @@ const PRESS_NIGHT_FREEZABLE_CRITICAL = new Set([
   'update-mezzanine.yml',
   'update-theatr.yml',
   'recover-explicit-ratings.yml',
+  // BRO-9507/9508: daily discovery crons that joined CRITICAL_CRONS for cron-redispatch. Before that every freeze
+  // paused them; keeping them freezable keeps their scraper spend and gather-reviews slots (historical-backfill
+  // dispatches a 10-shard slice) off a press night. Their 60h bands outlast a MAX_FREEZE_HOURS freeze.
+  'poll-loureviews.yml',
+  'promote-we-aggregator.yml',
+  'collect-talkinbroadway-index.yml',
+  'discover-tour-stop-reviews.yml',
+  'historical-backfill.yml',
 ]);
 
 // Anything named opening-night-* is part of the pipeline: never frozen, even when added later.

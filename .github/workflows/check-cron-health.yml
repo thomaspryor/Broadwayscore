@@ -108,15 +108,19 @@ jobs:
             "update-show-status.yml|36|Update Show Status"
             "rebuild-reviews.yml|36|Rebuild Reviews"
             "collect-review-texts.yml|36|Collect Review Texts"
-            # BRO-9507/9508: daily discovery crons GitHub kept dropping (9-10 of 14 scheduled runs, 2026-12-04..18).
-            # Each declares a `redispatched` input, so cron-redispatch replaces a dropped run after 26h.
-            # 36h = daily cadence + 12h cushion. Moved here from .cron-health-exempt.txt.
-            "poll-loureviews.yml|36|Poll LouReviews"
-            "promote-we-aggregator.yml|36|Promote West End Aggregator Candidates"
-            "collect-talkinbroadway-index.yml|36|Collect Talkin Broadway Index"
-            "discover-tour-stop-reviews.yml|36|Discover Tour Stop Reviews"
-            "scrape-new-aggregators.yml|36|Scrape New Aggregators"
-            "historical-backfill.yml|36|Historical Review Backfill"
+            # BRO-9507/9508: daily discovery crons whose schedules GitHub dropped (9-10 of 14 scheduled runs landed,
+            # 2026-12-04..18; historical-backfill 18 of 28). Each declares a `redispatched` input, so cron-redispatch
+            # replaces a dropped run after 32h (GitHub starts these daily crons up to ~30h apart without dropping one).
+            # 60h, not 36h: promote-we-aggregator failed 2 days running (12-13, 12-14), which notify-failure already
+            # reports; these were exempt until now, and the entry is for a schedule that stops, not one red run.
+            # poll-loureviews.js exits 0 by design and collect-talkinbroadway-index exits 0 on a refused session,
+            # so for those two this entry only catches a schedule that stops firing.
+            # Moved here from .cron-health-exempt.txt.
+            "poll-loureviews.yml|60|Poll LouReviews"
+            "promote-we-aggregator.yml|60|Promote West End Aggregator Candidates"
+            "collect-talkinbroadway-index.yml|60|Collect Talkin Broadway Index"
+            "discover-tour-stop-reviews.yml|60|Discover Tour Stop Reviews"
+            "historical-backfill.yml|60|Historical Review Backfill"
             "llm-ensemble-score.yml|48|LLM Ensemble Score"
             "test.yml|48|Test Suite"
             # Daily 02:15 UTC (BRO-4800; was 06:45). Card #364 (owner merge decision 2026-07-26) moved this

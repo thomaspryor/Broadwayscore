@@ -28,9 +28,10 @@ on:
         type: string
         default: ''
       redispatched:
-        # redispatch-after-hours: 26
+        # redispatch-after-hours: 32
         # BRO-9507: GitHub dropped 5 of this daily schedule's 14 runs (2026-12-04..18), so cron-redispatch.yml
-        # starts it when no run is on record for 26h. A redispatched run behaves like the scheduled one.
+        # starts it when no run is on record for 32h
+        # (GitHub starts this cron up to ~30h after the last one without dropping it). A redispatched run behaves like the scheduled one.
         description: 'Set by cron-redispatch.yml when the schedule was dropped (behaves like the scheduled run)'
         required: false
         type: string
