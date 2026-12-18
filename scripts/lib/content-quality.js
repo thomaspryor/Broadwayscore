@@ -1646,6 +1646,8 @@ function isGarbageContent(text) {
   if (paywall.detected) {
     if (hasSubstantialReviewContent && _isPatternInTrailingJunk(text, paywall.match)) {
       // Paywall prompt is trailing junk — stripExemptedChrome() removes it on the collect-review-texts.js path
+    } else if (hasSubstantialReviewContent && _isPaywallPhraseInProse(text, paywall.match)) {
+      // The phrase is ordinary prose in the review ("Members Only jacket"), not a wall.
     } else {
       return { isGarbage: true, reason: `Paywall/subscription prompt: "${paywall.match}"` };
     }
@@ -1703,6 +1705,8 @@ function isGarbageContent(text) {
       // Newsletter form is trailing junk — stripExemptedChrome() removes it on the collect-review-texts.js path
     } else if (hasSubstantialReviewContent && _isPatternInLeadingJunk(text, newsletter.match)) {
       // Newsletter form is leading junk (e.g., TimeOut "Thanks for subscribing!" header) — stripExemptedChrome() removes it
+    } else if (hasSubstantialReviewContent && _isEmbeddedNewsletterBox(text, newsletter.match)) {
+      // Inline sign-up box with review prose on both sides (Queerty Girlfriend).
     } else {
       return { isGarbage: true, reason: `Newsletter form: "${newsletter.match}"` };
     }
@@ -1750,6 +1754,64 @@ function _countTheaterKeywords(text, cap = Infinity) {
     if (lower.includes(kw) && ++n >= cap) break;
   }
   return n;
+}
+
+const EMBEDDED_PROMO_SIDE_CHARS = 800;
+const PROMO_CONTROL_RE = /\b(?:subscribe|sign[ -]?in|log[ -]?in|register|already have an account|free articles?|create (?:a|an) (?:free )?account|unlock)\b/i;
+const AFTER_CHROME_RE = /\b(?:more from this author|related (?:articles|stories|reviews|posts)|you may also like|cookies?|privacy policy|leave a reply|comments?)\b/i;
+
+function _allIndexes(text, matchStr) {
+  const hay = text.toLowerCase();
+  const needle = matchStr.toLowerCase();
+  const out = [];
+  for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + 1)) out.push(i);
+  return out;
+}
+
+/**
+ * A paywall phrase used as ordinary prose inside a review ("plaid pants,
+ * lavender shirt and Members Only jacket", NYSR American Buffalo): EVERY
+ * occurrence sits mid-sentence (a lowercase word right before and after it)
+ * with no sign-in/subscribe control text within 150 chars. A wall ("create a
+ * free account to read 5 free articles", "for paying subscribers only
+ * Subscribe now") always has control text beside it, so it never qualifies.
+ * Real reviews were held off the site as garbage for this (BRO-9516, Dec 2026).
+ */
+function _isPaywallPhraseInProse(text, matchStr) {
+  if (!matchStr || typeof text !== 'string') return false;
+  const idxs = _allIndexes(text, matchStr);
+  if (!idxs.length) return false;
+  return idxs.every((i) => {
+    const before = text.slice(Math.max(0, i - 150), i);
+    const after = text.slice(i + matchStr.length, i + matchStr.length + 150);
+    const prevWord = (before.match(/([A-Za-z']+)[\s,]*$/) || [])[1] || '';
+    const nextWord = (after.match(/^[\s,]*([A-Za-z']+)/) || [])[1] || '';
+    if (!/^[a-z]/.test(prevWord) || !/^[a-z]/.test(nextWord)) return false;
+    return !PROMO_CONTROL_RE.test(before) && !PROMO_CONTROL_RE.test(after);
+  });
+}
+
+/**
+ * An inline newsletter sign-up box inside a review (Queerty Girlfriend): the
+ * LAST occurrence has at least EMBEDDED_PROMO_SIDE_CHARS of review text before
+ * it and review PROSE after it (sentences, not related-article links, a
+ * comments box or a cookie banner). A box at the end is trailing junk and is
+ * handled by _isPatternInTrailingJunk; this covers the middle.
+ */
+function _isEmbeddedNewsletterBox(text, matchStr) {
+  if (!matchStr || typeof text !== 'string') return false;
+  const idxs = _allIndexes(text, matchStr);
+  if (!idxs.length) return false;
+  const i = idxs[idxs.length - 1];
+  const before = text.slice(0, i);
+  const after = text.slice(i + matchStr.length);
+  if (before.trim().length < EMBEDDED_PROMO_SIDE_CHARS || after.trim().length < EMBEDDED_PROMO_SIDE_CHARS) return false;
+  if (_countTheaterKeywords(before, SUBSTANTIAL_KEYWORD_MIN) < SUBSTANTIAL_KEYWORD_MIN) return false;
+  if (_countTheaterKeywords(after, SUBSTANTIAL_KEYWORD_MIN) < SUBSTANTIAL_KEYWORD_MIN) return false;
+  const head = after.slice(0, 1500);
+  if (AFTER_CHROME_RE.test(head.slice(0, 600))) return false;
+  const sentences = (head.match(/[a-z][.!?]["”’]?\s+[A-Z“"]/g) || []).length;
+  return sentences >= 5;
 }
 
 /**
