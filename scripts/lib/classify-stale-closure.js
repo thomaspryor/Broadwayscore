@@ -148,9 +148,11 @@ function classifyStaleClosure({ show, entry, pending, archive, now, thresholds }
   }
 
   // Enhancement deals (LCT etc.) — auto-Fizzle is sensitive because the
-  // nonprofit org's reputation is on the line. Escalate.
+  // nonprofit org's reputation is on the line. Never auto-labelled: a carve-out
+  // like tours, labelled only from a cited source (BRO-9550: it used to file a
+  // card asking a person to read the producer list, and nobody did).
   if (entry?.productionType === 'enhancement') {
-    return { action: 'human-review', reason: 'enhancement-deal closure needs producer-list review' };
+    return { action: 'skip-carve-out', reason: 'enhancement deal: no automatic loss label (nonprofit producer); only a cited source labels it' };
   }
 
   // Check for recent recoupment signal in pending/archive (in case a trade
@@ -162,10 +164,12 @@ function classifyStaleClosure({ show, entry, pending, archive, now, thresholds }
       if (sig <= recentSignalDays) recentSignalSources.push({ source: e.detectedBy, daysAgo: sig });
     }
   }
+  // BRO-9550: the recoupment reconciler settles the claim (trusted-outlet search, party-page vote, archive); this
+  // re-checks every run and labels or flags once the signal is settled or older than recentSignalDays.
   if (recentSignalSources.length > 0) {
     return {
-      action: 'human-review',
-      reason: `late-recoupment-signal: ${recentSignalSources.map(s => s.source).join(', ')}`,
+      action: 'wait',
+      reason: `late-recoupment-signal: ${recentSignalSources.map(s => s.source).join(', ')} (the recoupment reconciler settles it first)`,
     };
   }
 
@@ -186,9 +190,12 @@ function classifyStaleClosure({ show, entry, pending, archive, now, thresholds }
       // BRO-3490: not a judgment call. deep-research-commercial.js ranks
       // these right after the explicit queue (staleClosuresNeedingResearch), so
       // the classifier does not file a Linear card for them.
-      // Only for a TBD entry: that is what the research tier selects. A show
-      // with no entry stays a judgment card so it cannot fall between both.
-      needsResearch: tbdEntry,
+      // A TBD entry: the research tier selects it. No entry: the BRO-4990
+      // backfill researches closed shows with no record (opened since the
+      // research floor, long enough runs); a shorter or older run simply stays
+      // unlabelled, the same as no research. Never a card (BRO-9550).
+      needsResearch: true,
+      tbdEntry,
     };
   }
 

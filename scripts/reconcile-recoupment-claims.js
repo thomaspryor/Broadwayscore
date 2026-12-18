@@ -345,7 +345,7 @@ async function main() {
           stillUnverifiable++;
           continue;
         }
-        log(`  🛑 verifyAttempts=${entry.verifyAttempts || 0} — at cap (${MAX_VERIFY_ATTEMPTS}), leaving for human review.`);
+        log(`  🛑 verifyAttempts=${entry.verifyAttempts || 0} — at cap (${MAX_VERIFY_ATTEMPTS}), held (legacy confirmed-claim stamp; legacyVerifiedHoldRetry clears it next run).`);
         stillUnverifiable++;
         continue;
       }

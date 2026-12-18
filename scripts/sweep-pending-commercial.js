@@ -82,6 +82,7 @@ const REQUEUE_CAP = intOr('requeue-cap', 20);
 const ARCHIVE_CAP = intOr('archive-cap', 50);
 const REQUEUE_AGE_DAYS = intOr('requeue-age-days', 14);
 const ARCHIVE_AGE_DAYS = intOr('archive-age-days', 180);
+const ORPHAN_ARCHIVE_DAYS = intOr('orphan-archive-days', 30);
 const SHOW_OPENED_MIN_DAYS = intOr('show-opened-min-days', 30);
 const REQUEUE_COOLDOWN_DAYS = intOr('requeue-cooldown-days', 30);
 
@@ -106,6 +107,7 @@ function daysAgo(isoString) {
 const { hasRecoupedClaim, isReviewHold, requiresHumanReview, withoutRecoupmentClaim } = require('./lib/commercial-apply-gate');
 const { triageRecoupedClaim, recordRejection, writeArchiveRecord, designationOnlyClaim } = require('./lib/commercial-claim-triage');
 const { isCommercialScope, resolveScopeShow } = require('./lib/commercial-scope');
+const { awaitsReconciler } = require('./lib/recoupment-reconcile-gate');
 
 // ctx (optional): {commercialShows, showKeyIndex}, for recouped-claim triage.
 // Without it every claim is reported, the pre-triage behavior.
@@ -139,14 +141,14 @@ function classifyEntry(slug, entry, showsBySlug, ctx) {
     if (triage && triage.verdict === 'reviewed-duplicate') {
       return held ? { action: 'strip', reason: triage.reason } : { action: 'archive', reason: triage.reason };
     }
-    return { action: 'report', reason: 'recouped-claim — needs human review' };
+    return { action: 'report', reason: 'recouped-claim — the recoupment reconciler settles it (trusted-outlet search, then archive)' };
   }
 
   // BRO-4990: held backfill rows (and their noData attempt records) wait for
-  // a human. Archiving one would drop its attempt count and the Saturday
+  // the verified pass, which releases them a few a run (BRO-9400). Archiving one would drop its attempt count and the Saturday
   // sweep would re-research the show at full price every ~180 days.
   if (requiresHumanReview(entry)) {
-    return { action: 'keep', reason: 'held for human review (backfill)' };
+    return { action: 'keep', reason: 'backfill row: the verified pass releases it (BRO-9400)' };
   }
 
   const ageDays = daysAgo(entry.researchedAt);
@@ -165,13 +167,18 @@ function classifyEntry(slug, entry, showsBySlug, ctx) {
   }
   const showOpenedDays = daysAgo(opened);
 
-  // Orphan: no opening date anywhere → don't sweep blindly. Surface in keep.
+  // Orphan: no opening date anywhere (no show resolves). Missing shows are added automatically, so a key that
+  // still resolves to nothing after ORPHAN_ARCHIVE_DAYS is archived, not kept for a cleanup no one does (BRO-9550).
   if (showOpenedDays === Infinity) {
-    return { action: 'keep', reason: 'no openingDate — orphan slug, manual cleanup' };
+    const orphanDays = daysAgo(entry.researchedAt);
+    if (orphanDays !== Infinity && orphanDays > ORPHAN_ARCHIVE_DAYS) {
+      return { action: 'archive', reason: `orphan: no show resolves this key after ${Math.floor(orphanDays)}d (> ${ORPHAN_ARCHIVE_DAYS}d)` };
+    }
+    return { action: 'keep', reason: `no openingDate — orphan slug, archived after ${ORPHAN_ARCHIVE_DAYS}d unless a show resolves` };
   }
 
   // Skip non-low confidence — only low-conf gets swept. Medium/high are kept
-  // as-is and (if unapplied) surfaced by the Notion sweep separately.
+  // as-is: the daily verified pass applies what a fetched page confirms and archives the rest.
   if (entry.confidence !== 'low') {
     return { action: 'keep', reason: `confidence=${entry.confidence}` };
   }
@@ -298,12 +305,16 @@ function main() {
   pending.lastUpdated = now;
   writeJSON(PENDING_PATH, pending);
 
-  // Emit report for Notion sweep step
+  // Emit report for the Linear notifier. BRO-9550: a claim the recoupment reconciler still settles (trusted-outlet
+  // search, party-page vote, then archive) or that the verified pass releases (a held backfill row) gets no card:
+  // filing one asked a worker to judge what automation already decides (BRO-9528, a-few-good-men, Dec 17).
+  const cardClaims = buckets.report.filter(({ entry }) => claimNeedsCard(entry));
+  if (cardClaims.length < buckets.report.length) console.log(`  ${buckets.report.length - cardClaims.length} recouped claim(s) left to the reconciler / verified pass (no card)`);
   const report = {
     sweptAt: now,
     // Keyed by show SLUG so an ID-keyed row and its slug twin share one
     // Linear card; pendingKey is what --show / --reject take.
-    recoupedClaims: dedupeBySlug(buckets.report.map(({ slug, entry, reason }) => ({
+    recoupedClaims: dedupeBySlug(cardClaims.map(({ slug, entry, reason }) => ({
       slug: resolveCommercialSlug(slug, entry, showKeyIndex).slug,
       pendingKey: slug,
       reason,
@@ -324,8 +335,17 @@ function main() {
 
   console.log(`✓ archived ${archivedActions.length}, requeued ${requeuedActions.length}`);
   if (buckets.report.length > 0) {
-    console.log(`⚠ ${buckets.report.length} recouped-claim entries need human review (see Notion sweep step)`);
+    console.log(`ℹ ${buckets.report.length} recouped-claim entries; ${cardClaims.length} filed for a worker (review-held rows the reconciler skips), the rest settle automatically`);
   }
+}
+
+// BRO-9550: a recouped claim gets a worker card only when no automation settles it. The reconciler searches the
+// trusted outlets (then the party-page vote, then archives) for unheld rows; the verified pass releases held backfill
+// rows and hands their claim to the reconciler. The reconciler skips review-held rows (_reviewHold, noData), so those
+// keep their card.
+function claimNeedsCard(entry) {
+  if (requiresHumanReview(entry)) return false;
+  return isReviewHold(entry) || !awaitsReconciler(entry);
 }
 
 function dedupeBySlug(items) {
@@ -364,4 +384,4 @@ function rejectOne({ pending, archive, key, reason, showKeyIndex }) {
 
 if (require.main === module) main();
 
-module.exports = { classifyEntry };
+module.exports = { classifyEntry, claimNeedsCard };

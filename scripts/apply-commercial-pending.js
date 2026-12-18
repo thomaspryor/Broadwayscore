@@ -62,8 +62,8 @@ const MIN_CONFIDENCE = flags['min-confidence'] || 'all';
 // neither fetch pages every hour nor apply unverified figures as estimates ahead of the verified pass.
 const NO_SOURCE_VERIFY = flags['no-source-verify'] === true;
 // BRO-6336: apply any entry (whatever its confidence) whose figures a fetched trusted page confirms. An entry the
-// pages do not confirm moves to the archive with the reason; one a person must settle is stamped autoApplyBlocked
-// and stays pending for a worker (health-check "Commercial: rows held for a person"). Needs --all and page verification.
+// pages do not confirm moves to the archive with the reason; a blocked one is stamped autoApplyBlocked and stays
+// pending for the settlers named in its reason (health-check "Commercial: rows held"). Needs --all and page verification.
 const VERIFIED_ONLY = flags['verified-only'] === true;
 if (VERIFIED_ONLY && (!APPLY_ALL || NO_SOURCE_VERIFY || SINGLE_SHOW || RELEASE_HELD)) {
   console.log('❌ --verified-only needs --all and cannot be combined with --no-source-verify, --show or --release-held');
@@ -345,7 +345,7 @@ async function main() {
       continue;
     }
     if (hasRecoupedClaim(row) && !SINGLE_SHOW && !claimAutoApplyable) {
-      console.log(`  🛡️  "${showId}" — has recouped claim, requires manual review (${RELEASE_HELD ? 'settle it on the review page' : `use --show=${showId}`})`);
+      console.log(`  🛡️  "${showId}" — has recouped claim, held (legacy confirmed-claim stamp; the recoupment reconciler clears it next run)`);
       noteBlocked(showId, 'recoupment claim: a person must confirm it against the cited source');
       skipped++;
       continue;

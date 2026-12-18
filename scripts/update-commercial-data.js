@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// person-hold-ok-file needs-a-human-text: hand-run only (update-commercial.yml's schedule is off); flagged changes go to the run's issue for whoever ran it (BRO-9550)
 
 /**
  * Automated Commercial Data Updater for Broadway Scorecard

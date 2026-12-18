@@ -1145,7 +1145,7 @@ async function main() {
 
       if (isBackfill) {
         holdForBackfill(analysis, priorPending, { reset: FORCE });
-        console.log(`    Backfill: pending review only (attempt ${analysis.researchAttempts}), held for human review; commercial.json untouched`);
+        console.log(`    Backfill: pending review only (attempt ${analysis.researchAttempts}), held for the verified pass (apply-commercial-pending releases a few a run); commercial.json untouched`);
       }
 
       let row = analysis;

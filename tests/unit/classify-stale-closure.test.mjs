@@ -210,28 +210,28 @@ describe('classifyStaleClosure', () => {
     }
   });
 
-  it('escalates enhancement deals to human review', () => {
+  it('carves out enhancement deals (never auto-labelled, never a card)', () => {
     const r = classifyStaleClosure({
       show: { status: 'closed', closingDate: daysBefore(45) },
       entry: { designation: 'TBD', productionType: 'enhancement', nonprofitOrg: 'Lincoln Center Theater' },
       now: NOW,
     });
-    assert.equal(r.action, 'human-review');
+    assert.equal(r.action, 'skip-carve-out');
     assert.ok(r.reason.includes('enhancement'));
   });
 
-  it('escalates when a late recoupment signal landed in pending', () => {
+  it('waits for the reconciler when a late recoupment signal landed in pending', () => {
     const r = classifyStaleClosure({
       show: { status: 'closed', closingDate: daysBefore(45) },
       entry: { designation: 'TBD' },
       pending: { recouped: true, researchedAt: daysBefore(5), detectedBy: 'rss-poller' },
       archive: null, now: NOW,
     });
-    assert.equal(r.action, 'human-review');
+    assert.equal(r.action, 'wait');
     assert.ok(r.reason.includes('late-recoupment-signal'));
   });
 
-  it('escalates when archive has a recoupment signal in the last 30 days', () => {
+  it('waits when archive has a recoupment signal in the last 30 days', () => {
     const r = classifyStaleClosure({
       show: { status: 'closed', closingDate: daysBefore(45) },
       entry: { designation: 'TBD' },
@@ -239,7 +239,7 @@ describe('classifyStaleClosure', () => {
       archive: { _recoupedClaim: true, detectedAt: daysBefore(20), detectedBy: 'recoupment-announcement-scraper' },
       now: NOW,
     });
-    assert.equal(r.action, 'human-review');
+    assert.equal(r.action, 'wait');
   });
 
   it('does NOT escalate when the recoupment signal is older than recentSignalDays', () => {
@@ -277,6 +277,7 @@ describe('classifyStaleClosure', () => {
       entry: undefined, now: NOW,
     });
     assert.equal(r.action, 'human-review');
+    assert.equal(r.needsResearch, true, 'left to the backfill research, never a card (BRO-9550)');
   });
 
   it('respects custom thresholds and treats deepResearch.verifiedDate as research evidence', () => {

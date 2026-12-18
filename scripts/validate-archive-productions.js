@@ -102,7 +102,7 @@ if (results.mismatches.length > 0) {
 }
 
 if (results.warnings.length > 0) {
-  console.log('\n⚠️  WARNINGS (review manually):');
+  console.log('\n⚠️  WARNINGS (do not fail the check; for whoever edits the archive next):');
   results.warnings.forEach(w => {
     console.log(`  ${w.showId} (${w.source}): ${w.issue}`);
   });

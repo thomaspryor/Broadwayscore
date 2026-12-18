@@ -5401,7 +5401,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
 
     if (guard.action === 'flag-needs-review') {
       // Already-scored review whose lede doesn't mention the title.
-      // Don't destroy the score; flag for human review AND repair stale damage from prior runs.
+      // Keep the score; set flaggedForReview (informational, the review still counts) AND repair stale damage from prior runs.
       data.needsReview = true;
       data.needsReviewReason = `Heuristic: show not mentioned in text (${guard.reason}) but already scored — needs human verification`;
       console.log(`    ⚠ Heuristic: show not mentioned — but already scored, flagging for review instead of nulling`);
@@ -5723,7 +5723,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       if (contentMatch.verdict === 'confident_mismatch' && contentMatch.negativeSignalCount >= 2) {
         const alreadyScored = !!(data.assignedScore && data.assignedScore >= 1 && data.assignedScore <= 100);
         if (alreadyScored) {
-          // Don't destroy an already-scored review — flag for human review instead
+          // Keep an already-scored review; set flaggedForReview instead (informational, the review still counts)
           data.needsReview = true;
           data.needsReviewReason = `Heuristic: content mismatch (score ${contentMatch.score}: ${contentMatch.negativeSignals.join(', ')}) but already scored — needs human verification`;
           console.log(`    ⚠ Heuristic: content mismatch — but already scored, flagging for review instead of nulling`);
@@ -5791,7 +5791,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     // Bug #12 guard: never null fullText on a review that already has an assignedScore.
     // Text re-collection can fetch wrong content (paywalled, wrong page, wrong production) but
     // the LLM seeing garbage text is NOT a reason to destroy a review that was already scored.
-    // Instead: flag for human review so the bad text can be investigated without losing the score.
+    // Instead: set flaggedForReview (informational) and keep the score.
     //
     // Balusters postmortem CLASS 1: also guard if the ensemble scored this with confidence
     // (llmScore.score finite + confidence ∈ {high, medium}) even before rebuild has written
@@ -5825,7 +5825,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
         console.log(`    ⚠ LLM: "not a review" (${artType}, ${artConf}) judged on the head of a longer article — advisory, text kept`);
       } else if (artConf === 'high' && data.fullText && !laneHeld(data, 'nonReview')) {
         if (alreadyScored) {
-          // Don't destroy an already-scored review — flag for human review instead
+          // Keep an already-scored review; set flaggedForReview instead (informational, the review still counts)
           data.needsReview = true;
           data.needsReviewReason = `Collector LLM: not a review (${artType}, ${artConf} conf) but already scored — needs human verification`;
           console.log(`    ⚠ LLM: Not a review (${artType}, ${artConf} conf) — but already scored, flagging for review instead of nulling`);
@@ -5857,7 +5857,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       // (e.g. Cats article filed under Proof) must still set the top-level flag so the
       // poller re-discovers the correct review URL. Bug surfaced Proof opening night Apr 16 2026.
       if (alreadyScored) {
-        // Don't destroy an already-scored review — flag for human review instead
+        // Keep an already-scored review; set flaggedForReview instead (informational, the review still counts)
         data.needsReview = true;
         data.needsReviewReason = `Collector LLM: wrong production (${contentVerification.confidence} conf) but already scored — needs human verification`;
         console.log(`    ⚠ LLM: Wrong production (${contentVerification.confidence}) — but already scored, flagging for review instead of nulling`);
@@ -5884,7 +5884,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     // Auto-null fullText on high/medium confidence film/TV content
     if (contentVerification.isFilmTv && isHighConfidence && data.fullText && !ownShowEvidence && !laneHeld(data, 'wrongProduction')) {
       if (alreadyScored) {
-        // Don't destroy an already-scored review — flag for human review instead
+        // Keep an already-scored review; set flaggedForReview instead (informational, the review still counts)
         data.needsReview = true;
         data.needsReviewReason = `Collector LLM: film/TV content (${contentVerification.confidence} conf) but already scored — needs human verification`;
         console.log(`    ⚠ LLM: Film/TV content (${contentVerification.confidence}) — but already scored, flagging for review instead of nulling`);
@@ -5899,11 +5899,11 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       }
     }
 
-    // Flag low-confidence rejections for manual review instead of auto-acting
+    // A low-confidence rejection is not acted on: the review stays live, flaggedForReview records why (informational)
     if (!contentVerification.isValid && !isHighConfidence) {
       data.flaggedForReview = true;
       data.flagReason = `LLM verification: ${contentVerification.issues.join(', ')} (${contentVerification.confidence} confidence)`;
-      console.log(`    ⚠ LLM: Low confidence rejection — flagged for manual review`);
+      console.log(`    ⚠ LLM: Low confidence rejection, not acted on (kept live; flaggedForReview notes it)`);
     }
 
     if (contentVerification.truncated && data.fullText) {

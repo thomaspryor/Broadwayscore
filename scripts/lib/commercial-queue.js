@@ -300,8 +300,8 @@ function computeCoverageBySeason(shows, commercial, todayStr, opts = {}) {
 /**
  * BRO-3490: closed shows still TBD in commercial.json that deep research
  * never tried, closed within the classifier's age cap. These are exactly the
- * rows classifyStaleClosure escalates with needsResearch (it sets that flag
- * only for a TBD entry), so the classifier does not file Linear cards for
+ * TBD rows classifyStaleClosure escalates with needsResearch (no-entry rows go to the BRO-4990 backfill;
+ * neither gets a card, BRO-9550), so the classifier does not file Linear cards for
  * them and deep-research ranks them right after its queue instead of in the
  * shuffled tail behind the max-shows cap. No grace period here: researching
  * a fresh closure early is fine. Same budget; ordering only.

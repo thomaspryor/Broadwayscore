@@ -551,7 +551,7 @@ function applyPending() {
       continue;
     }
     if (require('./lib/commercial-apply-gate').requiresHumanReview(entry)) {
-      console.log(`  👀 "${showId}" — backfill research, needs human review (apply-commercial-pending.js --show=${showId})`);
+      console.log(`  👀 "${showId}" — backfill research row; apply-commercial-pending.js --verified-only releases it (a few a run)`);
       skipped++;
       continue;
     }
@@ -770,7 +770,7 @@ async function main() {
       });
       if (backfillIds.has(show.id) || backfillIds.has(show.slug)) {
         holdForBackfill(pending.shows[show.id], prior);
-        console.log(`  👀 ${show.title}: backfill (no commercial record), held for human review`);
+        console.log(`  👀 ${show.title}: backfill (no commercial record), held for the verified pass`);
       }
       succeeded++;
 

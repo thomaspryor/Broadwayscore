@@ -194,7 +194,7 @@ function main() {
   // Human-review cases reach Linear through --report-json +
   // notify-pending-commercial-linear.js (BRO-3490); the workflow runs both.
   if (buckets['human-review'].length > 0) {
-    console.log(`\n⚠ ${buckets['human-review'].length} shows need human review:`);
+    console.log(`\nℹ ${buckets['human-review'].length} shows wait for deep research (its priority tier, or the backfill for shows with no record):`);
     for (const it of buckets['human-review']) {
       console.log(`  - ${it.show.slug}: ${it.result.reason}`);
     }
