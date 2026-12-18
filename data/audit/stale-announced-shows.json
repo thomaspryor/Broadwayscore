@@ -1,14 +1,95 @@
 {
-  "generatedAt": "2026-12-17T08:48:55.216Z",
+  "generatedAt": "2026-12-18T08:37:55.584Z",
   "staleDaysThreshold": 30,
   "reviewTextsAvailable": true,
-  "flaggedCount": 0,
-  "flagged": [],
-  "firstFlaggedHistory": {
-    "we-are-happy-to-serve-you-off-broadway-2026": {
-      "firstFlaggedAt": "2026-12-05T11:41:28.124Z",
-      "lastSeenAt": "2026-12-10T17:21:32.804Z"
+  "flaggedCount": 6,
+  "flagged": [
+    {
+      "id": "the-animals-come-to-the-table-globe-off-west-end-2026",
+      "title": "The Animals Come to the Table",
+      "venue": "Sam Wanamaker Playhouse",
+      "category": "off-west-end",
+      "status": "previews",
+      "previewsStartDate": "2026-12-11",
+      "openingDate": null,
+      "todaytixId": 47381,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z"
     },
+    {
+      "id": "mother-russia-off-west-end-2026",
+      "title": "Mother Russia",
+      "venue": "Hampstead Theatre",
+      "category": "off-west-end",
+      "status": "previews",
+      "previewsStartDate": "2026-12-11",
+      "openingDate": null,
+      "todaytixId": 47727,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z"
+    },
+    {
+      "id": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "venue": "Southwark Playhouse",
+      "category": "off-west-end",
+      "status": "previews",
+      "previewsStartDate": "2026-12-14",
+      "openingDate": null,
+      "todaytixId": 48840,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z"
+    },
+    {
+      "id": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "venue": "London Coliseum",
+      "category": "west-end",
+      "status": "previews",
+      "previewsStartDate": "2026-12-17",
+      "openingDate": null,
+      "todaytixId": null,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z"
+    },
+    {
+      "id": "tim-and-scrooge-off-broadway-2026",
+      "title": "Tim and Scrooge",
+      "venue": "59E59 Theaters",
+      "category": "off-broadway",
+      "status": "previews",
+      "previewsStartDate": "2026-12-16",
+      "openingDate": null,
+      "todaytixId": 48628,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z"
+    },
+    {
+      "id": "the-wind-in-the-willows-off-west-end-2026",
+      "title": "The Wind In The Willows",
+      "venue": "Rose Theatre",
+      "category": "off-west-end",
+      "status": "previews",
+      "previewsStartDate": "2026-11-25",
+      "openingDate": null,
+      "todaytixId": null,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z"
+    }
+  ],
+  "firstFlaggedHistory": {
     "room-on-the-broom-live-on-stage-west-end-2026": {
       "firstFlaggedAt": "2026-12-09T14:48:37.789Z",
       "lastSeenAt": "2026-12-14T17:48:24.266Z"
@@ -22,7 +103,7 @@
   "postponed": [],
   "orphanAckCount": 0,
   "orphanAcks": [],
-  "silencedByContaminationCount": 11,
+  "silencedByContaminationCount": 8,
   "silencedByContamination": [
     {
       "id": "private-lives-2025",
@@ -35,18 +116,6 @@
       "title": "Trouble, Struggle, Bubble and Squeak",
       "reviewFiles": 3,
       "excludedFiles": 3
-    },
-    {
-      "id": "brink-off-west-end-2026",
-      "title": "Brink",
-      "reviewFiles": 1,
-      "excludedFiles": 1
-    },
-    {
-      "id": "michael-off-west-end-2026",
-      "title": "Michael",
-      "reviewFiles": 1,
-      "excludedFiles": 1
     },
     {
       "id": "448-psychosis-off-west-end-2026",
@@ -77,12 +146,6 @@
       "title": "The Railway Children",
       "reviewFiles": 2,
       "excludedFiles": 2
-    },
-    {
-      "id": "death-of-a-salesman-west-end-2026",
-      "title": "Death of a Salesman",
-      "reviewFiles": 1,
-      "excludedFiles": 1
     },
     {
       "id": "carmilla-off-west-end-2026",
