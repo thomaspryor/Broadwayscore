@@ -300,7 +300,9 @@ test('replay: remediation-exhausted-empty-cast answers from the real check', () 
     const argv = alertAbsentCheckCmd(key).split(' ').slice(2);
     return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath }, encoding: 'utf8' });
   };
-  assert.equal(run([]).status, 1, 'cast still empty: firing');
+  const firing = run([]);
+  assert.equal(firing.status, 1, 'cast still empty: firing');
+  assert.match(firing.stderr + firing.stdout, /re-ran the empty-cast check/, 'answered by the replay, not the stale ledger row');
   const ok = run([{ name: 'A Person', role: 'Sherlock' }]);
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   assert.match(ok.stdout, /re-ran the empty-cast check/);
