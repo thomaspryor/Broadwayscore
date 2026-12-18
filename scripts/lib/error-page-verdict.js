@@ -46,12 +46,24 @@ const FAMILIES = {
   wrongShow: ['wrongShow', 'wrongShowReason', 'wrongShowAt'],
   // BRO-7575: the detector trail dies with the flag, or the voided file is an
   // orphan (provenance, null flag, no recorded clear) the corpus audit reports.
+  // BRO-9536: a not_a_review verdict read a bare excerpt (never fetched), not the article.
+  rejection: ['rejectionReason', 'rejectedAt', 'rejectedBy', 'rejectionReasoning'],
   wrongProduction: ['wrongProduction', 'wrongProductionReason', 'wrongProductionNote', ...require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS],
 };
 
 function onSavedErrorPage(d) {
   if (!d || typeof d.fullText !== 'string' || !d.fullText) return false;
   return require('./soft-404-body').isSoft404Body(d.fullText);
+}
+
+/**
+ * BRO-9536: a never-fetched stub (a 20-30 word aggregator excerpt under a real url). A model that
+ * judged it "not_a_review" judged the fragment, not the article: 76 web-search NYT/WSJ/Variety rows
+ * were hidden this way and no gap route looked at them.
+ */
+function isExcerptOnlyRejection(d) {
+  return !!d && d.rejectionReason === 'not_a_review' && !!d.url && !d.textFetchedAt && d.contentTier !== 'complete'
+    && (typeof d.fullText !== 'string' || d.fullText.length < 400) && !hasHumanOwner(d);
 }
 
 function hasHumanOwner(d) {
@@ -75,7 +87,8 @@ function errorPageVerdictBasis(d) {
   const out = { onErrorPage: onSavedErrorPage(d), voidable: [], blocking: [] };
   if (!d || typeof d !== 'object') return out;
   const human = hasHumanOwner(d);
-  const put = (kind, bodyBased) => (bodyBased && !human ? out.voidable : out.blocking).push(kind);
+  // Only the excerpt verdict is voidable off an error page's absence; the older families need the saved error page.
+  const put = (kind, bodyBased) => (bodyBased && !human && (out.onErrorPage || kind === 'rejection') ? out.voidable : out.blocking).push(kind);
   if (d.duplicateOf) out.blocking.push('duplicateOf');
   if (d.isRoundupArticle) out.blocking.push('isRoundupArticle');
   // Verdicts about the slot or attribution, not the stored body: a new body
@@ -85,6 +98,7 @@ function errorPageVerdictBasis(d) {
   }
   // A classifier verdict (model-stamped, or reasonless) read the body; a typed
   // reason with no classifier came from a hand fix or a url sweep.
+  if (isExcerptOnlyRejection(d)) put('rejection', true);
   if (d.isNonReview === true) put('isNonReview', !d.isNonReviewReason || !!d.nonReviewClassifiedBy);
   if (d.nonReviewFlag === true) put('nonReviewFlag', true);
   if (d.wrongShow === true && !(d.wrongShowManualClear === true || d.wrongShowOverride === true)) {
@@ -99,7 +113,7 @@ function errorPageVerdictBasis(d) {
 /** The body is a saved error page and every live exclusion was judged on it. */
 function isErrorPageVerdictOnly(d) {
   const b = errorPageVerdictBasis(d);
-  return b.onErrorPage && b.voidable.length > 0 && b.blocking.length === 0;
+  return b.voidable.length > 0 && b.blocking.length === 0;
 }
 
 /**
@@ -148,6 +162,7 @@ module.exports = {
   VOIDABLE_FIELDS,
   errorPageVerdictBasis,
   isErrorPageVerdictOnly,
+  isExcerptOnlyRejection,
   voidErrorPageVerdicts,
   isErrorPageVoidedField,
 };
