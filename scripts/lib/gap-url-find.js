@@ -399,12 +399,16 @@ function defaultDeps() {
       // BRO-9244: inside the nightly (ARCHIVE_URL_FIND_QUEUE_CAP_MS set) this pool's Wayback reads hold back while the shared
       // queue is deeper than the cap instead of stacking it 180-290s deep, so the ARCHIVE strategy's snapshot reads (90s
       // queue limit) are still admitted. Wayback only; Common Crawl hosts keep their own queues.
-      const maxQueueMs = RL.governedHost(url) === RL.WAYBACK ? RL.urlFindQueueCapMs() : null;
+      // High priority only: the Wayback prefix lane ('low'/'normal') never takes the cap even if it inherits the env.
+      const maxQueueMs = RL.governedHost(url) === RL.WAYBACK && priority === 'high' ? RL.urlFindQueueCapMs() : null;
       try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, maxQueueMs, onWait, timeoutMs, priority }); } catch (e) {
         if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return viaFiles(e); }
         if (cc && (e.rateLimited || isIndexOutage(e))) return viaFiles(e);
         // BRO-8826 (2026-12-10): web.archive.org refusing this network is not fixed by waiting; a high-priority Wayback
         // index query the limiter refused is asked once through the capped proxy lane. Any proxy miss keeps the direct error.
+        // BRO-9244: a capped read refused for queue depth is our own pacing, not the host refusing us: no proxy credit;
+        // it ends as out of time in fetchIndexWithRetry (waitTooLong -> timeBudget).
+        if (e.rateLimited && e.queueCapped) throw e;
         if (e.rateLimited && RL.proxyLaneApplies(url, { priority })) {
           let body;
           // proxyTried: fetchIndexWithRetry does not retry it (a retry would pay the proxy again for the same miss).

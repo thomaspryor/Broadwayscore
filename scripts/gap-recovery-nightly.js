@@ -282,7 +282,8 @@ function main() {
     const laneMin = Math.max(1, Number(process.env.WAYBACK_LANE_MIN || 120));
     log(`wayback prefix lane (nightly): ${laneMin} min`); // start line: the forecast measures each run's real duration (BRO-9462)
     const wl = spawnSync(process.execPath, [path.join(__dirname, 'wayback-prefix-lane.js'), `--budget-min=${laneMin}`], {
-      cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8', timeout: (laneMin + 3) * 60000, killSignal: 'SIGTERM',
+      // BRO-9244: the URL_FIND depth cap is for the driver's pool only, never the prefix lane.
+      cwd: ROOT, env: require('./lib/archive-rate-limiter').withoutUrlFindQueueCap({ ...process.env, ...env }), encoding: 'utf8', timeout: (laneMin + 3) * 60000, killSignal: 'SIGTERM',
     });
     log(`wayback prefix lane: exit ${wl.status === null ? 'killed' : wl.status}; ${String(wl.stdout || '').trim().split('\n').join(' | ').slice(0, 500)}${wl.status ? ` ${String(wl.stderr || '').slice(-300)}` : ''}`);
   }
