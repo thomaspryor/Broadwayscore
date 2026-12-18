@@ -402,6 +402,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // (Fly You Fools, Dick Whittington And His Cat, Stick Man all arrived via audit-aggregator-gap).
   // blog-feed.xml lists the latest 20 posts; reviews slug as /review-of-... or /<show>-the-review, so urlFilter /review/ drops
   // panto promo, listicle and event posts ("Cinderella: Buttons Undone!" read as a review via titleLedHeadline without it).
+  // BRO-9541: musicaltheatremusings had no listing strategy (SERP-only); first pass missed Jack and the Beanstalk,
+  // Miss Bennet, Sherlock's Last Tape. Reviews are titled "<Show> at <Venue>" (not title-led), the feed also has gift guides/essays, so filter on ' at ' and treat the rest as reviews.
+  musicaltheatremusings:     { strategy: 'rss', url: 'https://musicaltheatremusings.co.uk/feed/', titleOrUrlFilter: /\sat\s/i, reviewsOnly: true },
   londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleOrUrlFilter: /\breview/i, titleLedReviews: true },
   // BRO-8611: Red Bus Londinium Life (WordPress) posts Off-West End press-night reviews days late and
   // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
