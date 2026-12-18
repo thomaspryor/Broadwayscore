@@ -1,14 +1,14 @@
 // BRO-9564: autostash restore's registry merge fallback.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { mergeFiles } = require('./autostash-registry-merge.js');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'asrm-'));
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
+const dir = makeTmpDir(after, 'asrm-');
 const w = (n, v) => { const f = path.join(dir, n); fs.writeFileSync(f, v === '' ? '' : JSON.stringify(v, null, 2) + '\n'); return f; };
 const row = (k, t) => ({ conditionKey: k, queuedAt: `2026-12-18T00:00:0${t}Z` });
 
