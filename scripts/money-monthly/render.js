@@ -104,8 +104,17 @@ const tiles = (items) => {
 };
 
 // Owner (Dec 15): this season so far beside the whole of last season, one row per outcome.
+// Owner (Dec 18): "Is this table MECE?", "if 12 opened, and 0 are in the closed rows, how are only 10
+// still running?", "Where does Closing without Recouping sit here?". Every show sits in exactly one row
+// (a recouped show still running counts as recouped), running shows split by whether a closing date is
+// set, and the outcome rows must add up to Opened.
 function seasonTiles(b) {
-  return [[b.total, 'Opened'], [b.recouped.length, 'Recouped'], [b.lost.length, 'Closed, not recouped'], [b.closedPending, 'Closed, result not in yet'], [b.running, 'Still running']];
+  const closing = b.runningClosing || 0;
+  const rows = [[b.recouped.length, 'Recouped'], [b.lost.length, 'Closed, not recouped'], [b.closedPending, 'Closed, result not in yet'],
+    [closing, 'Running, closing date set'], [b.running - closing, 'Running, no closing date']];
+  const sum = rows.reduce((t, [v]) => t + v, 0);
+  if (sum !== b.total) throw new Error(`season table rows add to ${sum}, not the ${b.total} shows opened`);
+  return [[b.total, 'Opened'], ...rows];
 }
 const cell = (v, opts = {}) => `<td align="${opts.left ? 'left' : 'right'}" style="padding:${opts.left ? '7px 0' : '7px 0 7px 8px'};border-bottom:1px solid ${T.borderSubtle};color:${opts.muted ? T.textMuted : T.text};font-size:${opts.small ? 12 : 14}px;${opts.bold ? 'font-weight:700;' : ''}white-space:${opts.left ? 'normal' : 'nowrap'}">${v}</td>`;
 // Owner (Dec 16): money in and money back per season. Shown only when every column has a figure for
@@ -140,6 +149,7 @@ function scoreboardSection(b, prev, same, pr = null) {
   const body = a.map(([v, l], i) => `<tr>${cell(esc(l), { left: true, muted: true })}${cell(v, { bold: true })}${q ? cell(q[i][0], { bold: true }) : ''}${p ? cell(p[i][0], { bold: true, muted: true }) : ''}</tr>`).join('')
     + capitalRows(b, same, prev);
   const rows = [];
+  rows.push(`<div style="color:${T.textMuted};font-size:12px;line-height:1.5;margin-top:6px">Each show counts in one row, so the rows add up to the shows opened. A show that has recouped counts as recouped even if it is still open, so the running rows are shows that have not recouped yet.</div>`);
   return section(prev ? 'This season vs last season' : 'This season so far', `<table width="100%" cellpadding="0" cellspacing="0">${head}${body}</table>` + rows.join('') + projectionTiles(pr, b, prev));
 }
 
@@ -410,10 +420,12 @@ function closingWatchRow(x) {
 function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', campaign } = {}) {
   const s = issue.sections;
   const parts = [];
+  // Owner (Dec 18): "Why isn't the table at the top or the bottom?" The season table opens the email,
+  // before the lists of shows that recouped and closed.
+  if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard, issue.projection));
   if (s.recoupments.length) {
     parts.push(section('Recouped', s.recoupments.map((r) => showRow(r, [...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], pillCell('Recouped', T.open, `${esc(monthShort(r.date))}${r.opened ? `<br>${monthsShort(r.opened, r.date)}` : ''}`))).join(''), BIZ));
   }
-  if (issue.scoreboard) parts.push(scoreboardSection(issue.scoreboard, issue.prevScoreboard, issue.sameScoreboard, issue.projection));
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));
   if (s.figures.length) parts.push(section('New filings and reported figures', s.figures.map(figureRow).join('')));
   if (issue.closingWatch && issue.closingWatch.length) {

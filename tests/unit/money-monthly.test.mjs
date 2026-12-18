@@ -735,8 +735,10 @@ test('reviewer notes (Dec 14): long subjects fall back to counts; season table h
   assert.equal(subject, 'Profitability Scorecard, November: 1 closing and new figures for 1 show');
   const { seasonTiles } = require('../../scripts/money-monthly/render.js');
   // Owner (Dec 15): this season beside last season, so every outcome is a row in both columns.
-  const rows = seasonTiles({ total: 12, recouped: [{}], lost: [], running: 11, closedPending: 0 });
-  assert.deepEqual(rows, [[12, 'Opened'], [1, 'Recouped'], [0, 'Closed, not recouped'], [0, 'Closed, result not in yet'], [11, 'Still running']]);
+  const rows = seasonTiles({ total: 12, recouped: [{}, {}], lost: [], running: 10, runningClosing: 9, closedPending: 0 });
+  assert.deepEqual(rows, [[12, 'Opened'], [2, 'Recouped'], [0, 'Closed, not recouped'], [0, 'Closed, result not in yet'], [9, 'Running, closing date set'], [1, 'Running, no closing date']]);
+  // Owner (Dec 18): "The numbers don't add up for this season". Rows that miss a show refuse to render.
+  assert.throws(() => seasonTiles({ total: 12, recouped: [{}], lost: [], running: 10, closedPending: 0 }), /add to 11, not the 12/);
 });
 
 test('BRO-9171 box office review fixes: a break is not a closing, missing attendance never inflates the price', () => {
