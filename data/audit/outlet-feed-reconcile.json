@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T09:26:12.381Z",
+  "generatedAt": "2026-12-18T11:31:09.275Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -109,11 +109,15 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "the-knockturnal",
+      "error": "HTTP 403 for https://theknockturnal.com/feed/"
     }
   ],
-  "itemsScanned": 1409,
-  "matchedGaps": 3,
-  "possibleGaps": 1,
+  "itemsScanned": 1397,
+  "matchedGaps": 4,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -123,6 +127,15 @@
       "url": "https://musicaltheatremusings.co.uk/cinderella-orchard-theatre-2/",
       "headline": "Cinderella at The Orchard Theatre",
       "publishDate": "2026-12-17"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/cinderella-at-orchard-theatre-dartford-review",
+      "headline": "Cinderella at Orchard Theatre, Dartford Review",
+      "publishDate": "2026-12-18"
     },
     {
       "showId": "spring-awakening-off-broadway-2026",
@@ -141,6 +154,15 @@
       "url": "https://stageandcinema.com/2026/12/15/tituba-court-theatre-review/",
       "headline": "Theater Review: TITUBA (Court Theatre / Rockefeller Memorial Chapel in Hyde Park / Chicago)",
       "publishDate": "2026-12-15"
+    },
+    {
+      "showId": "charles-dickens-a-christmas-carol-regional-2026",
+      "title": "Charles Dickens’ “A Christmas Carol”",
+      "level": "possible",
+      "outletId": "whatsonstage",
+      "url": "https://www.whatsonstage.com/news/scrooge-the-musical-review-marti-pellow-at-the-sec-armadillo_1740203/",
+      "headline": "Scrooge the Musical review – Marti Pellow at the SEC Armadillo",
+      "publishDate": "2026-12-18"
     },
     {
       "showId": "cinderella-west-end-2026",
