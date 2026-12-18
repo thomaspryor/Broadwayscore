@@ -113,3 +113,11 @@ test('BRO-9350: compressImage applies EXIF orientation before resizing', async (
   assert.ok(isRed(await pixel(out, m.width - 5, 5)), 'red block is top-right');
   assert.ok(!isRed(await pixel(out, 5, 5)), 'top-left is not red');
 });
+
+test('BRO-9350: an EXIF-rotated image that is in band as displayed is baked upright, so check-image-aspect (stored pixels) agrees', async () => {
+  // Stored 640x427 tagged orientation 6 displays 427x640 (h/w 1.50, in band).
+  const b = await sharp({ create: { width: 640, height: 427, channels: 3, background: '#c33' } }).jpeg().withMetadata({ orientation: 6 }).toBuffer();
+  const m = await sharp(await ensureThumbnailAspect(b)).metadata();
+  assert.deepEqual([m.width, m.height], [427, 640]);
+  assert.ok((m.orientation || 1) === 1);
+});

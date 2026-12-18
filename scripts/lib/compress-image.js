@@ -95,9 +95,17 @@ async function compressImage(buffer, type = 'thumbnail') {
 async function ensureThumbnailAspect(buffer) {
   if (!sharp || !buffer || buffer.length === 0) return buffer;
   try {
-    const { width, height } = displaySize(await sharp(buffer).metadata());
+    const meta = await sharp(buffer).metadata();
+    const { width, height } = displaySize(meta);
     const ratio = height / width;
-    if (!width || !height || (ratio >= 0.85 && ratio <= 1.7)) return buffer;
+    const rotated = (meta.orientation || 1) > 1;
+    if (!width || !height) return buffer;
+    if (ratio >= 0.85 && ratio <= 1.7) {
+      // In band as displayed, but check-image-aspect.js and compressImage's
+      // early return read stored pixels: bake the rotation in so both agree.
+      if (!rotated) return buffer;
+      return await sharp(buffer).rotate().flatten({ background: '#ffffff' }).jpeg({ quality: 85 }).toBuffer();
+    }
     const region = ratio < 0.85
       ? { left: Math.floor((width - height) / 2), top: 0, width: height, height }
       : { left: 0, top: Math.floor((height - width * 1.7) / 2), width, height: Math.floor(width * 1.7) };
