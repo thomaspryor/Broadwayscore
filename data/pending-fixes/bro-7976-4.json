@@ -1,0 +1,48 @@
+{
+  "issueNumber": "bro-7976-4",
+  "planId": "065948d2-107e-471a-b41b-0df84fc8b7e0",
+  "status": "pending",
+  "createdAt": "2026-12-18T19:05:43.751Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Lamb's Players: Fargo North of Normal ended Dec 6 per the theater's homepage (was listed open to Dec 27); Festival of Christmas gets the theater's site as its official link",
+    "steps": [
+      "shows.json: fargo-north-of-normal-regional-2026.closingDate",
+      "shows.json: fargo-north-of-normal-regional-2026.status",
+      "shows.json: lambs-festival-of-christmas-regional-2026.officialUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fargo-north-of-normal-regional-2026",
+        "field": "closingDate",
+        "oldValue": "2026-12-27",
+        "newValue": "2026-12-06",
+        "description": "shows.json: fargo-north-of-normal-regional-2026.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fargo-north-of-normal-regional-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "shows.json: fargo-north-of-normal-regional-2026.status"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "lambs-festival-of-christmas-regional-2026",
+        "field": "officialUrl",
+        "oldValue": null,
+        "newValue": "https://www.lambsplayers.org/",
+        "description": "shows.json: lambs-festival-of-christmas-regional-2026.officialUrl"
+      }
+    ]
+  }
+}
