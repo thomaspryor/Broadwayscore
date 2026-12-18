@@ -29,15 +29,24 @@ test('refusal order and unknown allowance', () => {
   const all = { disabled: true, briefText: ' ', weeklyPct: 60, maxWeeklyPct: 60, dirty: true, allowDirty: false };
   assert.match(D.refusal(all), /turned off/);
   assert.match(D.refusal({ ...all, disabled: false }), /empty/);
+  assert.equal(D.refusal({ ...all, disabled: false, briefText: 'x'.repeat(60001) }), 'brief is over 60,000 characters; shorten it or split the task');
+  assert.equal(D.refusal({ ...all, disabled: false, briefText: 'x'.repeat(60000), weeklyPct: null, allowDirty: true }), null);
   assert.match(D.refusal({ ...all, disabled: false, briefText: 'task' }), /allowance/);
   assert.match(D.refusal({ ...all, disabled: false, briefText: 'task', weeklyPct: null }), /commit or stash/);
   assert.equal(D.refusal({ ...all, disabled: false, briefText: 'task', weeklyPct: null, allowDirty: true }), null);
+});
+
+test('countLines handles empty and trailing newlines', () => {
+  assert.equal(D.countLines(''), 0);
+  assert.equal(D.countLines('one'), 1);
+  assert.equal(D.countLines('one\ntwo\n'), 2);
 });
 
 test('summaries cover changes, binary files and outcomes', () => {
   const base = { porcelain: ' M a\n?? b\n', numstat: '12\t3\ta\n-\t-\tb\n', startedMs: 0, endedMs: 744000, weeklyPct: 22, exitCode: 0, timedOut: false };
   assert.deepEqual(D.summarize(base), { files: 2, added: 12, removed: 3, untracked: 1, minutes: 12.4, weeklyPct: 22, outcome: 'changed' });
   assert.equal(D.summarize({ ...base, porcelain: '?? b\n', numstat: '' }).outcome, 'changed');
+  assert.equal(D.summarize({ ...base, porcelain: '?? b\n', numstat: '', untrackedAdded: 2 }).added, 2);
   assert.equal(D.summarize({ ...base, porcelain: '', numstat: '' }).outcome, 'no-change');
   assert.equal(D.summarize({ ...base, exitCode: 1 }).outcome, 'error');
   assert.equal(D.summarize({ ...base, exitCode: 1, timedOut: true }).outcome, 'timed-out');

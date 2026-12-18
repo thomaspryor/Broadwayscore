@@ -1,6 +1,16 @@
 #!/usr/bin/env node
 'use strict';
 
+// Claude: you plan and review; Codex writes code on the owner's ChatGPT plan,
+// so the typing costs no Claude tokens.
+// Use for a code change of roughly 40+ lines described as files, behaviour and a test.
+// Don't use for visual/UI work the owner must see, workflow files, urgent fixes,
+// or anything needing live keys.
+// Write a brief file, commit or stash first, then run with --card BRO-N.
+// Read the whole diff yourself and run the tests; you remain accountable for what lands.
+// Exit codes: 0 changed, 2 no change, 3 refused/setup error, 4 run error/timeout.
+// CODEX_DELEGATE_DISABLED=1 turns this off; CODEX_DELEGATE_MAX_WEEKLY_PCT sets the cap.
+
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -61,12 +71,30 @@ function main() {
   console.log(`CODEX-DELEGATE: log: ${log}`);
   if (fs.existsSync(last)) console.log(fs.readFileSync(last, 'utf8'));
   const after = git('status', '--porcelain', '--untracked-files=all');
+  const afterPaths = git('status', '--porcelain', '-z', '--untracked-files=all');
   const stat = git('diff', '--stat');
   const numstat = git('diff', '--numstat');
+  let untrackedAdded = 0;
+  const entries = (afterPaths.stdout || '').split('\0');
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (entry.startsWith('?? ')) {
+      try {
+        const file = path.resolve(args.cwd, entry.slice(3));
+        const info = fs.statSync(file);
+        if (!info.isFile() || info.size > 1_000_000) continue;
+        const contents = fs.readFileSync(file);
+        if (contents.length <= 1_000_000 && !contents.includes(0)) untrackedAdded += D.countLines(contents.toString('utf8'));
+      } catch (err) {
+        console.error(`CODEX-DELEGATE: warning: cannot count untracked file: ${err.message}`);
+      }
+    } else if (/[RC]/.test(entry.slice(0, 2))) i++;
+  }
   process.stdout.write(after.stdout || '');
   process.stdout.write(stat.stdout || '');
-  const exitCode = result.status == null || after.status !== 0 || stat.status !== 0 || numstat.status !== 0 ? 1 : result.status;
-  const summary = D.summarize({ porcelain: after.stdout || '', numstat: numstat.stdout || '', startedMs, endedMs, weeklyPct, exitCode, timedOut: result.error && result.error.code === 'ETIMEDOUT' });
+  const exitCode = result.status == null || after.status !== 0 || afterPaths.status !== 0 || stat.status !== 0 || numstat.status !== 0 ? 1 : result.status;
+  const afterWeeklyPct = weeklyPctFromSessions(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'));
+  const summary = D.summarize({ porcelain: after.stdout || '', numstat: numstat.stdout || '', untrackedAdded, startedMs, endedMs, weeklyPct: afterWeeklyPct ?? weeklyPct, exitCode, timedOut: result.error && result.error.code === 'ETIMEDOUT' });
   console.log(`CODEX-DELEGATE: ${JSON.stringify(summary)}`);
   if (args.card && process.env.LINEAR_API_KEY) {
     const posted = run(process.execPath, [path.join(ROOT, 'scripts/linear-brain.js'), 'update', args.card, '--comment', D.noteLine(summary)], { cwd: ROOT, timeout: 300_000 });

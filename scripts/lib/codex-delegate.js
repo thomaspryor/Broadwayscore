@@ -41,16 +41,23 @@ function delegatePrompt(briefText) {
 function refusal({ disabled, weeklyPct, maxWeeklyPct, dirty, allowDirty, briefText }) {
   if (disabled) return 'turned off by CODEX_DELEGATE_DISABLED';
   if (!briefText || !briefText.trim()) return 'brief is empty';
+  if (briefText.length > 60_000) return 'brief is over 60,000 characters; shorten it or split the task';
   if (weeklyPct != null && weeklyPct >= maxWeeklyPct) return `weekly allowance ${weeklyPct}% is at or over the ${maxWeeklyPct}% cap`;
   if (dirty && !allowDirty) return "commit or stash first so the diff afterwards is only Codex's";
   return null;
 }
 
+/** Lines in a new file's text, the way git counts them: a last line without a newline still counts. */
+function countLines(text) {
+  if (!text) return 0;
+  return (text.match(/\n/g) || []).length + (text.endsWith('\n') ? 0 : 1);
+}
+
 /** Summarize the resulting work without depending on Git or the clock. */
-function summarize({ porcelain, numstat, startedMs, endedMs, weeklyPct, exitCode, timedOut }) {
+function summarize({ porcelain, numstat, untrackedAdded = 0, startedMs, endedMs, weeklyPct, exitCode, timedOut }) {
   const rows = porcelain.split('\n').filter(Boolean);
   const untracked = rows.filter((row) => row.startsWith('?? ')).length;
-  let added = 0;
+  let added = untrackedAdded;
   let removed = 0;
   for (const row of numstat.split('\n')) {
     const match = /^(\d+|-)\t(\d+|-)\t/.exec(row);
@@ -67,4 +74,4 @@ function noteLine(summary) {
   return `Codex delegate: ${summary.outcome}, ${summary.files} files (+${summary.added}/-${summary.removed}) in ${summary.minutes} min; ${allowance}.`;
 }
 
-module.exports = { parseArgs, delegatePrompt, refusal, summarize, noteLine };
+module.exports = { parseArgs, delegatePrompt, refusal, countLines, summarize, noteLine };
