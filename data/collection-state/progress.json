@@ -1,26 +1,74 @@
 {
   "processed": [
-    "the-choir-of-man-marble-arch-off-west-end-2026/theatre-news--unknown.json"
+    "the-choir-of-man-marble-arch-off-west-end-2026/theatre-news--unknown.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
   ],
   "failed": [
-    "the-choir-of-man-marble-arch-off-west-end-2026/south-london--unknown.json"
+    "penelope-an-epic-new-musical-off-broadway-2026/talkinbroadway--unknown.json",
+    "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json"
   ],
-  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "the-choir-of-man-marble-arch-off-west-end-2026/theatre-news--unknown.json"
+      "the-choir-of-man-marble-arch-off-west-end-2026/theatre-news--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--unknown.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
-    "archive": []
+    "archiveToday": [
+      "data/review-texts/penelope-an-epic-new-musical-off-broadway-2026/talkinbroadway--unknown.json"
+    ],
+    "archive": [
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
+    ]
   },
   "startTime": "2026-12-18T18:00:51.280Z",
-  "lastProcessed": "the-choir-of-man-marble-arch-off-west-end-2026/south-london--unknown.json",
-  "log": []
+  "lastProcessed": "miss-julie-off-broadway-2026/theater-life--isa-goldberg.json",
+  "log": [
+    {
+      "t": "2026-12-18T18:55:00.386Z",
+      "event": "bb-session",
+      "session": "1bfb824a",
+      "url": "https://www.talkinbroadway.com/page/regional/stl/stl955"
+    },
+    {
+      "t": "2026-12-18T18:55:01.403Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-18T18:55:46.115Z",
+      "event": "bb-session",
+      "session": "adba770e",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
