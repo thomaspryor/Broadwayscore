@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-18T06:15:29.447Z",
+  "generatedAt": "2026-12-18T07:38:01.339Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 389,
-  "clean": 389,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 388,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "wicked-west-end-2021",
+      "title": "Wicked",
+      "openingDate": "2006-09-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 67.23 vs local 67.17 (Δ0.06)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 17,
+      "deployedCount": 18,
+      "firstDefectAt": "2026-12-18T07:37:55.664Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
