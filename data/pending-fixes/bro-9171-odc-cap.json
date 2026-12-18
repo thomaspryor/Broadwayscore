@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9171-odc-cap",
   "planId": "2acf9d4a-b3af-49f6-9274-e00ec375f3f4",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-18T17:31:19.181Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "commercial.json: other-desert-cities.capitalization"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-18T19:18:36.555Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalization updated for other-desert-cities"
+    }
+  ],
+  "executedIn": "ci"
 }
