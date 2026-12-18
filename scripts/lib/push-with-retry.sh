@@ -44,6 +44,8 @@ source "$SCRIPT_DIR/disk-floor-check.sh"
 source "$SCRIPT_DIR/heal-phantom-shallow.sh"
 # shellcheck source=scripts/lib/modify-delete-conflict.sh
 source "$SCRIPT_DIR/modify-delete-conflict.sh"   # is_modify_delete (BRO-5494)
+# shellcheck source=scripts/lib/push-api-retry-budget.sh
+source "$SCRIPT_DIR/push-api-retry-budget.sh"    # api_fallback_max_retries (BRO-4688)
 ensure_disk_floor   # task #968: self-heal low-disk before the push that needs the space
 
 # BRO-5551: the merge=ours driver for this script's own rebase, rebase
@@ -3437,18 +3439,15 @@ if [ "$_api_fallback_ok" = "true" ]; then
   # backoff (defaults 5s/15s, so ≤~15s per gap, skipped entirely on the
   # last attempt) before its next retry — kept small relative to this
   # comment's ~3 * GIT_NET_TIMEOUT_SEC per-attempt cost model rather than
-  # invalidating it. Worst case is at the DEFAULT _api_max_retries_default=6
-  # below (5 gaps, ~5-19s each): roughly a minute added on top, not
-  # "well under" one — that lighter framing only holds for the scaled-down
-  # 2/4-retry paths a tight remaining deadline actually grants.
+  # invalidating it. Since BRO-4688 a roomy budget gets more attempts
+  # (api_fallback_max_retries: one per op-timeout left, 6-20), but the
+  # fallback stops at the PUSH_API_DEADLINE_SEC handed to it below, so the
+  # extra attempts only run inside time the caller already granted.
   _api_remaining_sec=$(( PUSH_DEADLINE_SEC - SECONDS ))
   [ "$_api_remaining_sec" -lt 0 ] && _api_remaining_sec=0
-  _api_max_retries_default=6
-  if [ "$_api_remaining_sec" -lt $(( GIT_NET_TIMEOUT_SEC * 3 )) ]; then
-    _api_max_retries_default=2
-  elif [ "$_api_remaining_sec" -lt $(( GIT_NET_TIMEOUT_SEC * 9 )) ]; then
-    _api_max_retries_default=4
-  fi
+  # BRO-4688: a roomy budget scales past the old flat 6 (lost ref races on a
+  # busy main used to end the fallback with most of the deadline unspent).
+  _api_max_retries_default=$(api_fallback_max_retries "$_api_remaining_sec" "$GIT_NET_TIMEOUT_SEC")
   # Command substitution only captures stdout — push-via-git-api.sh writes
   # ONLY the new commit sha there on success, so API_NEW_SHA is clean.
   # Its progress/diagnostic lines go to stderr, which flows through here
