@@ -38,7 +38,17 @@ When Tom gives a new note, add it here and as a rule in `owner-rules.js` (with a
 - This season vs last season, including the same point last season, capital raised and paid back (our estimates fill undisclosed caps, no footnote about it).
 - Cap and weekly cost numbers in bold. Laid out like the website (tiles, cards), visuals over prose, context for numbers.
 
+## Dec 18 full audit (Tom: "Every time I look there's an error")
+- A weekly cost from Tom's industry documents shows only as a range, even if the record still holds the figure (`privateCostRange`).
+- One show's swing says what its average ticket did AND how many tickets it sold (`swing-why`).
+- The $200+ finding leads with a show that left (or joined) the group, and names the 1 to 3 on the small side.
+- Season table's first row is "Commercial shows opened" (`season-table-commercial`); the open-ended group is "New open-ended shows" (`group-labels-true`).
+- A show in previews reads "In previews, opens ...", never a paid-back figure.
+- Closing Watch counts weeks under break-even in the last 8, not the latest run alone.
+- The season line says "the first N weeks of each season (late May to ...)".
+
 ## Before Tom sees a draft (by hand)
+- A fresh reviewer checks EVERY number against the data and every table's sums, on the full email, before Tom sees it.
 - Width check at 375 and 390px shows no overflow; screenshots of the WHOLE email at phone width, looked at.
 - An independent reviewer looked at the screenshots.
 - Show Tom images, never descriptions, with a decision card in the same turn.

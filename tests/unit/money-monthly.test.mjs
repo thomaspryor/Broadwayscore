@@ -639,7 +639,7 @@ test('analyst findings: past seasons for the same weeks, musicals against plays,
   assert.match(html, /<b>Same crowds, cheaper tickets\.<\/b> <span[^>]*>The same number of tickets sold\. The average ticket fell from/, 'tickets flat (15 both seasons), average ticket down');
   // Owner (Dec 17): "I don't understand this sentence": one fact per sentence.
   // The season's standing is one plain line under the heading, never a bullet.
-  assert.match(html, /<div[^>]*>In the first week of the season to May 31, last season grossed \$1K, more than any season since records began in 2022\. This season grossed \$1K over the same stretch: 5% less, but \d+% more than 2024-25\.<\/div>/);
+  assert.match(html, /<div[^>]*>In the first week of each season, last season grossed \$1K, more than any season since records began in 2022\. This season grossed \$1K over the same stretch: 5% less, but \d+% more than 2024-25\.<\/div>/);
   assert.doesNotMatch(html, /these weeks|<b>Last season was a record/);
 });
 
@@ -670,7 +670,7 @@ test('the $200+ shows lead, with what the rest of Broadway did without them (own
   const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
   const first = html.match(/&bull;<\/td><td[^>]*><b>([^<]*)<\/b> <span[^>]*>([^<]*)</);
   assert.equal(first[1], 'Fewer shows charging $200+.', 'the $200+ count is the first finding');
-  assert.match(first[2], /^Last season 1 show averaged \$200\+ a ticket, led by Star at \$250\. They grossed \$5M\. This season none do\. Without them, the rest of Broadway is up \$1M\.$/);
+  assert.match(first[2], /^Last season 1 show averaged \$200\+ a ticket, led by Star \(\$5M at \$250\)\. They grossed \$5M\. This season none do\. The rest of Broadway is up \$1M\.$/);
 });
 
 test('roundToTotal: rounded rows add up to the rounded total', () => {
@@ -708,7 +708,7 @@ test('BRO-9171 box office: explains the move (tickets, price, shows in both year
   assert.match(html, />Shows in their second season<div[^>]*><b[^>]*>[^<]*<\/b> This season: 1 show that opened in 2025-26 \(<a[^>]*>Fresh<\/a>\)\. Last season: 1 show that opened in 2024-25 \(<a[^>]*>Gone<\/a>\)\./);
   // Owner (Dec 17): "You are a Broadway analyst ... BE BETTER": findings with numbers above the rows.
   assert.match(html, /<b>Bigger crowds, cheaper tickets\.<\/b> <span[^>]*>Tickets sold \+6\.7%\. The average ticket fell from \$100 to \$88\.<\/span>/);
-  assert.match(html, /<b>Stay alone fell \$[^<]*\.<\/b> <span[^>]*>That is more than the whole drop\. It played every week of both seasons, so the change is price: its average ticket fell from \$100 to \$\d+\.<\/span>/);
+  assert.match(html, /<b>Stay alone fell \$[^<]*\.<\/b> <span[^>]*>That is more than the whole drop\. It played every week of both seasons\. Its average ticket fell from \$100 to \$\d+, and it sold (?:about as many|\d+% (?:fewer|more)) tickets\.<\/span>/);
   assert.doesNotMatch(html, /still running|Mostly /);
   assert.doesNotMatch(html, />New shows<|>Shows that closed<|Shows running in both/);
   assert.doesNotMatch(html, /opened since then added|Where the change came from/);
@@ -738,7 +738,7 @@ test('reviewer notes (Dec 14): long subjects fall back to counts; season table h
   const { seasonTiles } = require('../../scripts/money-monthly/render.js');
   // Owner (Dec 15): this season beside last season, so every outcome is a row in both columns.
   const rows = seasonTiles({ total: 12, recouped: [{}, {}], lost: [], running: 10, runningClosing: 9, closedPending: 0 });
-  assert.deepEqual(rows, [[12, 'Opened'], [2, 'Recouped'], [0, 'Closed, not recouped'], [0, 'Closed, result not in yet'], [9, 'Running, closing date set'], [1, 'Running, no closing date']]);
+  assert.deepEqual(rows, [[12, 'Commercial shows opened'], [2, 'Recouped'], [0, 'Closed, not recouped'], [0, 'Closed, result not in yet'], [9, 'Running, closing date set'], [1, 'Running, no closing date']]);
   // Owner (Dec 18): "The numbers don't add up for this season". Rows that miss a show refuse to render.
   assert.throws(() => seasonTiles({ total: 12, recouped: [{}], lost: [], running: 10, closedPending: 0 }), /add to 11, not the 12/);
 });
@@ -1068,4 +1068,46 @@ test('gross vs break-even: the % matches the figures as shown (Stranger Things, 
   assert.equal(grossVsBreakEven({ avgWeeklyGross: 983000, breakEven: 1135000 }), 'Averaging $983K a week, 86% of its estimated $1.14M weekly break-even');
   assert.equal(grossVsBreakEven({ avgWeeklyGross: 825000, breakEven: 1000000 }), 'Averaging $825K a week, 83% of its estimated $1M weekly break-even');
   assert.equal(grossVsBreakEven({ avgWeeklyGross: 647000, breakEven: 855000 }), 'Averaging $647K a week, 76% of its estimated $855K weekly break-even');
+});
+
+// BRO-9171 Dec 18 full audit (Tom: "Every time I look there's an error"): one red case per class found.
+test('Dec 18 audit: a private industry-source weekly cost shows as a range even while the record holds the figure', () => {
+  const profitOf = () => ({ st: [{ l: 'Weekly Cost', v: '$699K' }, { l: 'Capitalization', v: 'undisclosed' }], nt: ['Recoupment estimate: Too early to estimate'] });
+  const rec = { weeklyRunningCost: 698551, weeklyRunningCostSource: 'Industry source: weekly operating budget' };
+  assert.equal(L.siteView(profitOf, { slug: 'x' }, rec).weekly, '$660K–$730K');
+  assert.equal(L.siteView(profitOf, { slug: 'x' }, { weeklyRunningCost: 698551, weeklyRunningCostSource: 'Variety, Oct 2026' }).weekly, '$699K', 'a published cost keeps its figure');
+  assert.deepEqual(L.privateCostRange({ weeklyRunningCost: null, weeklyRunningCostRange: { low: 510000, high: 570000 } }), { low: 510000, high: 570000 });
+  const shows = [show({ slug: 'w', title: 'Wonderful', openingDate: '2026-11-20', closingDate: '2027-01-03' })];
+  const html = renderHtml(L.buildIssue({ commercial: { w: { designation: 'TBD', ...rec } }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), profitOf }));
+  assert.match(html, /\$660K–\$730K/);
+  assert.doesNotMatch(html, /\$699K|698,551/);
+});
+
+test('Dec 18 audit: the $200+ finding leads with a show that left the group and names the few that remain', () => {
+  const wk = (gross, attendance) => ({ gross, attendance, seatsOffered: attendance + 100, performances: 8 });
+  const weeks = { '2025-10-05': { star: wk(5e6, 2e4), keep: wk(9e6, 3e4), m: wk(10e6, 1e5) }, '2026-10-04': { keep: wk(9e6, 3e4), m: wk(11e6, 1.1e5) } };
+  const shows = [show({ slug: 'star', title: 'Star', type: 'play', status: 'closed', openingDate: '2015-01-01', closingDate: '2026-01-01' }), show({ slug: 'keep', title: 'Keep', openingDate: '2012-01-01' }), show({ slug: 'm', title: 'M', openingDate: '2010-01-01' })];
+  const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
+  const first = html.match(/&bull;<\/td><td[^>]*><b>([^<]*)<\/b> <span[^>]*>([^<]*)</);
+  assert.match(first[2], /^Last season 2 shows averaged \$200\+ a ticket, led by Star \(\$5M at \$250\)\. They grossed \$14M\. This season 1 does \(Keep\), grossing \$9M\./);
+});
+
+test('Dec 18 audit: a show in previews reads "In previews", never "~0%" paid back', () => {
+  const profitOf = () => ({ eb: { v: '~0%', w: 0 }, st: [{ l: 'Capitalization', v: '$30M' }] });
+  const shows = [show({ slug: 'd', title: 'Dolly', status: 'previews', openingDate: '2027-01-19' })];
+  const html = renderHtml(L.buildIssue({ commercial: { d: { designation: 'TBD', capitalization: 30e6 } }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), profitOf }));
+  assert.match(html, /In previews<br>opens Jan 19, 2027/);
+  assert.doesNotMatch(html, />~0%</);
+});
+
+test('Dec 18 audit: Closing Watch counts weeks under break-even in the last 8, not only the latest run', () => {
+  const weeks = {};
+  const days = ['2026-10-18', '2026-10-25', '2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29', '2026-12-06'];
+  days.forEach((d, i) => { weeks[d] = { r: { gross: i === 5 ? 900000 : 700000, attendance: 5000, seatsOffered: 6000, performances: 8 } }; });
+  const shows = [show({ slug: 'r', title: 'Running', openingDate: '2026-03-01' })];
+  const issue = L.buildIssue({ commercial: { r: { designation: 'TBD' } }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), grossesWeeks: weeks,
+    watch: { atRisk: [], closingUnrecouped: [], closing: [{ slug: 'r', avgWeeklyGross: 700000, breakEven: 800000, weeksBelowBreakEven: 2 }] } });
+  const html = renderHtml(issue);
+  assert.match(html, /Under break-even in 7 of the last 8 weeks/);
+  assert.doesNotMatch(html, /under break-even so/);
 });

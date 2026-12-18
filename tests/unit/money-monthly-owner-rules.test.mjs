@@ -24,6 +24,10 @@ test('red: each note Tom gave is caught', () => {
     ['running-not-recouped-bold', 'Every other running show ... Still running and not recouped.'],
     ['content-first', '<div>Capitalization: money raised to open a show.</div><div>This season vs last season</div>'],
     ['season-table-first', '<div>Recouped</div>x<div>This season vs last season</div><td>Still running</td>'],
+    // Dec 18 full audit: each class the audit found.
+    ['swing-why', '<b>Wicked alone fell $29M.</b> <span>It played every week of both seasons, so the change is price: its average ticket fell from $149 to $98.</span>'],
+    ['season-table-commercial', '<div>This season vs last season</div><td>Opened</td><td>12</td>'],
+    ['group-labels-true', '<td>New shows with no set closing date</td>'],
     ['why-by-show-group', '<div>Why gross is down $63M from last season</div><td>Shows running in both seasons</td><td>New shows</td><td>Shows that closed</td>'],
     // Owner (Dec 17): "Now you added a wall of text again".
     ['why-by-show-group', '<div>Why gross is down $63M from last season</div><table><tr><td>&bull;</td><td><b>Crowds held.</b> ' + 'Long runners took in $77M less than last season because Wicked fell and several shows closed early this year. '.repeat(3) + '</td></tr></table><div>By how long shows have been running</div><td>Long runners (third season or later)</td>'],

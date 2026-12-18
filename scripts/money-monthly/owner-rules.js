@@ -66,7 +66,7 @@ const RULES = [
       if (!/Why gross is (?:down|up|level)/.test(t)) return [];
       const out = [];
       if (/Shows running in both|New shows \d|Shows that closed|Shows with a partial run|still running/.test(t)) out.push('old breakdown (new / closed / both, or a row with no comparison)');
-      if (!/By how long shows have been running/.test(t) || !/Long runners \((?:third|fourth) season|Shows in their second season|New shows with no set closing date|New limited runs/.test(t)) out.push('no rows by kind of show');
+      if (!/By how long shows have been running/.test(t) || !/Long runners \((?:third|fourth) season|Shows in their second season|New open-ended shows|New limited runs/.test(t)) out.push('no rows by kind of show');
       const finds = [...html.matchAll(/&bull;<\/td><td[^>]*>([\s\S]*?)<\/td><\/tr>/g)].map((m) => text(m[1]).trim());
       if (/Why gross is (?:down|up)/.test(t) && !finds.length) out.push('no findings above the rows');
       if (finds.length > 4) out.push(`${finds.length} findings (4 at most)`);
@@ -87,6 +87,21 @@ const RULES = [
   // Owner (Dec 18): "Remove this. Get straight to the content."
   { id: 'content-first', rule: 'Nothing but the masthead sits above the first section; the term definitions go at the end.',
     check: (html) => { const g = html.indexOf('money raised to open a show'); const first = html.search(/This season (?:vs last season|so far)|>Recouped<|>Closed</); return g >= 0 && first >= 0 && g < first ? ['definitions above the content'] : []; } },
+  // Dec 18 full audit (Tom: "Every time I look there's an error"). Each is a class the audit found.
+  { id: 'swing-why', rule: 'A finding that one show moved gross says what its average ticket did and what its number of tickets did; never "the change is price" alone.',
+    check: (html) => {
+      const t = text(html);
+      const m = /alone (?:fell|rose) [^.]*\.(.{0,400})/.exec(t);
+      if (!m) return [];
+      const out = [];
+      if (/so the change is price/.test(t)) out.push('"so the change is price" without the ticket count');
+      if (!/sold (?:about as many|\d+% (?:fewer|more)) tickets/.test(m[1])) out.push('one-show swing does not say how many tickets it sold');
+      return out;
+    } },
+  { id: 'season-table-commercial', rule: 'The season table counts commercial shows and says so in its first row ("Commercial shows opened").',
+    check: (html) => (/This season (?:vs last season|so far)/.test(html) && !/Commercial shows opened/.test(html) ? ['season table does not say it counts commercial shows'] : []) },
+  { id: 'group-labels-true', rule: 'The open-ended group is "New open-ended shows" (a show that later set a closing date stays in it).',
+    check: (html) => (/New shows with no set closing date/.test(html) ? ['"New shows with no set closing date" lists shows that have one'] : []) },
   { id: 'running-not-recouped-bold', rule: 'The running list says "not recouped" in bold.', check: (html) => (/Every (?:other )?running show/.test(html) && !/<b[^>]*>not recouped<\/b>/.test(html) ? ['"not recouped" not bold'] : []) },
 ];
 

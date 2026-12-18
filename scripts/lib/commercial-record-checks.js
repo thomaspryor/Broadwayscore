@@ -446,6 +446,21 @@ const { saysRecoupmentUnannounced, saysRecoupmentDateIsEstimate, publicSourceTex
  */
 function commercialRecordWarnings(showId, show, ctx = {}) {
   const out = [];
+  // BRO-9171 (Dec 18): a cost quoted from the owner's private industry documents is stored only as
+  // weeklyRunningCostRange bounds. A single figure with such a source reached the email and the site
+  // (It's A Wonderful Life $698,551, Dirty Dancing $822,500). Advisory first (CLAUDE.md 19); the
+  // bro-9171-private-cost-ranges plan moves both to ranges.
+  if (show.weeklyRunningCost != null && /\bindustry source\b/i.test(String(show.weeklyRunningCostSource || ''))) {
+    out.push(`commercial.json: "${showId}" has a weeklyRunningCost figure from a private industry source; store only weeklyRunningCostRange bounds (costRange) and set weeklyRunningCost to null`);
+  }
+  // BRO-9171 (Dec 18): a Form D source that gives both figures ("offering up to $6,500,000, $6,200,000
+  // sold") with basis "sold" must store the sold amount. Other Desert Cities stored the ceiling, so the
+  // email and its paid-back total used $6.5M. Advisory first (CLAUDE.md 19).
+  const upSold = /offering up to \$([\d,]+)[^$]{0,20}\$([\d,]+) sold/i.exec(String(show.capitalizationSource || ''));
+  if (upSold && show.capitalizationBasis === 'sold') {
+    const ceiling = Number(upSold[1].replace(/,/g, '')); const sold = Number(upSold[2].replace(/,/g, ''));
+    if (sold !== ceiling && show.capitalization === ceiling) out.push(`commercial.json: "${showId}" capitalization is the Form D ceiling ${ceiling} but its basis is "sold"; store the sold amount ${sold}`);
+  }
   // A loss designation is a final outcome ("closed without recouping"). On a
   // show that is still running it is a guess shown as a result (two-strangers
   // was a "Flop" while open, BRO-4623). Skipped without the shows.json record.

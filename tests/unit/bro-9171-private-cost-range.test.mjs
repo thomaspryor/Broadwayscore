@@ -78,3 +78,13 @@ test('a fix plan may set a well-formed range and nothing else', () => {
   assert.match(planOnlyValueProblem('weeklyRunningCostRange', undefined, { low: 541000, high: 570000 }), /multiples/);
   assert.match(planOnlyValueProblem('weeklyRunningCostRange', undefined, 540000), /low, high/);
 });
+
+test('Dec 18 audit: advisory warnings for a private-source single figure and a Form D ceiling stored as sold', () => {
+  const { commercialRecordWarnings } = require('../../scripts/lib/commercial-record-checks.js');
+  const priv = commercialRecordWarnings('w', { designation: 'TBD', weeklyRunningCost: 698551, weeklyRunningCostSource: 'Industry source: weekly operating budget' });
+  assert.ok(priv.some((m) => /private industry source/.test(m)));
+  assert.ok(!priv.some((m) => /698/.test(m)), 'the warning never repeats the figure');
+  const odc = commercialRecordWarnings('o', { designation: 'TBD', capitalization: 6500000, capitalizationBasis: 'sold', capitalizationSource: 'SEC Form D: offering up to $6,500,000, $6,200,000 sold to 113 investors.' });
+  assert.ok(odc.some((m) => /ceiling 6500000/.test(m) && /6200000/.test(m)));
+  assert.equal(commercialRecordWarnings('o', { designation: 'TBD', capitalization: 6200000, capitalizationBasis: 'sold', capitalizationSource: 'SEC Form D: offering up to $6,500,000, $6,200,000 sold.' }).filter((m) => /ceiling/.test(m)).length, 0);
+});

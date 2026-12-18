@@ -4,7 +4,7 @@
 
 const { isLossDesignation, isRecoupedDesignation, hasNoInvestorsToRepay, ownReturnedEstimatePct, modelMiddleReturnedPct, lossDesignationFor } = require('../lib/commercial-designations');
 const { weekTotal, priorYearWeekKey } = require('../lib/grosses-aggregate');
-const { rangeOf } = require('../lib/cost-range');
+const { rangeOf, costRange, costRangeText } = require('../lib/cost-range');
 const { foldDiacritics } = require('../lib/title-match');
 const isFinalDesignation = (d) => isLossDesignation(d) || isRecoupedDesignation(d);
 
@@ -531,10 +531,23 @@ function seasonOf(end) {
 // own profitability display (scripts/lib/mobile-show-commercial.ts buildMobileProfitability: the
 // rounded "~0–30%" range, its bar width, and the Capitalization / Weekly Cost tiles), so the email
 // never prints a sharper number than the site. Tests pass a stub; without it rows carry no range.
-function siteView(profitOf, show) {
+// A weekly cost quoted from the owner's private industry documents shows only as a ±5% range
+// (owner, Dec 14), even when the record still holds the single figure (BRO-9171, Dec 18 audit:
+// It's A Wonderful Life printed "$699K").
+function privateCostRange(rec) {
+  if (!rec) return null;
+  const stored = rangeOf(rec);
+  if (stored) return stored;
+  return Number.isFinite(rec.weeklyRunningCost) && /\bindustry source\b/i.test(String(rec.weeklyRunningCostSource || '')) ? costRange(rec.weeklyRunningCost) : null;
+}
+function siteView(profitOf, show, rec = null) {
   const p = profitOf ? profitOf(show) : null;
   if (!p) return null;
-  const tile = (label) => { const t = (p.st || []).find((x) => x.l === label); return t ? t.v : null; };
+  const priv = privateCostRange(rec);
+  const tile = (label) => {
+    if (label === 'Weekly Cost' && priv) return costRangeText(priv);
+    const t = (p.st || []).find((x) => x.l === label); return t ? t.v : null;
+  };
   const likely = (p.ln || []).map((x) => x.t).find((t) => /^Likely: /.test(t));
   return {
     range: p.eb && p.eb.v ? p.eb.v : null,
@@ -642,17 +655,17 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     // (month before) path; a recoupment dated inside the window is news whenever its record was made.
     const recoupInWindow = /^\d{4}-\d{2}$/.test(e.recoupedDate || '') && e.recoupedDate >= w.start.slice(0, 7) && e.recoupedDate <= w.end.slice(0, 7);
     if (isRecoupmentNews(e, w) && (recoupInWindow || !bulk.has(String(e.firstAdded || '').slice(0, 10)))) {
-      recoupments.push({ slug, title: show.title, date: e.recoupedDate, designation: e.designation, cap: capOf(e), opened: show.openingDate || null, source: /^https?:\/\//.test(e.recoupedSource || '') ? e.recoupedSource : null, sourceOutlet: outletOf(e.recoupedSource), site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
+      recoupments.push({ slug, title: show.title, date: e.recoupedDate, designation: e.designation, cap: capOf(e), opened: show.openingDate || null, source: /^https?:\/\//.test(e.recoupedSource || '') ? e.recoupedSource : null, sourceOutlet: outletOf(e.recoupedSource), site: siteView(profitOf, show, commercial[slug]), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
     // Closings: a final label, or (BRO-9015) a commercial run that ended with no recoupment
     // announced. A recouped:true run still labeled TBD is a data gap, not a loss story: skipped.
     const final = isFinalDesignation(e.designation);
     if (show.status === 'closed' && inWin(show.closingDate) && isBroadway(show) && !e.nonprofitOrg && (final || !e.recouped)) {
-      closings.push({ slug, title: show.title, closed: show.closingDate, opened: show.openingDate || null, final, designation: final ? e.designation : null, cap: capOf(e), returned: investorReturn(e), site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
+      closings.push({ slug, title: show.title, closed: show.closingDate, opened: show.openingDate || null, final, designation: final ? e.designation : null, cap: capOf(e), returned: investorReturn(e), site: siteView(profitOf, show, commercial[slug]), thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
     // A newly reported weekly running cost (dated citation in the window).
     const costPub = REPORTED_COST_METHODS.has(e.costMethodology) ? capitalizationPublishedDate(e.weeklyRunningCostSource, w.end) : null;
-    const range = rangeOf(e);
+    const range = privateCostRange(e);
     const costLive = !e.nonprofitOrg && (show.status !== 'closed' || inWin(show.closingDate));
     if (costPub && inWin(costPub) && range && costLive) {
       // BRO-9171: a private-source cost: its range only, no outlet, no "was".
@@ -713,7 +726,7 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   }
   // One row per show for newly reported figures: capitalization, running cost, and the estimate move they caused.
   const figuresBySlug = new Map();
-  const fig = (slug, title) => { if (!figuresBySlug.has(slug)) figuresBySlug.set(slug, { slug, title, cap: null, nut: null, move: null, outlets: [], site: siteView(profitOf, bySlug.get(slug)), thumb: thumbOf(bySlug.get(slug)), poster: posterRef(bySlug.get(slug)), url: link(slug) }); return figuresBySlug.get(slug); };
+  const fig = (slug, title) => { if (!figuresBySlug.has(slug)) figuresBySlug.set(slug, { slug, title, cap: null, nut: null, move: null, outlets: [], site: siteView(profitOf, bySlug.get(slug), commercial[slug]), thumb: thumbOf(bySlug.get(slug)), poster: posterRef(bySlug.get(slug)), url: link(slug) }); return figuresBySlug.get(slug); };
   // Owner (Dec 15): only the figure we know now, never what it "was".
   for (const c of capitalization) { const f = fig(c.slug, c.title); f.cap = { value: c.value, upTo: c.upTo, revised: c.was != null }; if (c.outlet) f.outlets.push(c.outlet); }
   for (const c of costs) { const f = fig(c.slug, c.title); f.nut = { value: c.nut, was: c.was, range: c.range || null }; if (c.outlet && !f.outlets.includes(c.outlet)) f.outlets.push(c.outlet); }
@@ -813,9 +826,9 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     // Owner (Dec 15): every running commercial show, not a top five. Each reads the way its page does:
     // our range, a fresh reported figure, or the page's reason for showing no estimate.
     if ((show.status === 'open' || show.status === 'previews') && e.recouped !== true && !isFinalDesignation(e.designation)) {
-      const site = siteView(profitOf, show);
+      const site = siteView(profitOf, show, commercial[slug]);
       const pct = midOf(e.modelRecoupmentPct);
-      running.push({ slug, title: show.title, closes: upcomingClose(show, w.end), pct: pct == null ? null : Math.round(pct), cap: capOf(e), site, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
+      running.push({ slug, title: show.title, closes: upcomingClose(show, w.end), pct: pct == null ? null : Math.round(pct), cap: capOf(e), site, previewsUntil: show.status === 'previews' ? (show.openingDate || 'TBA') : null, thumb: thumbOf(show), poster: posterRef(show), url: link(slug) });
     }
   }
   // A twin of a show already opened is skipped; of two scheduled twins, the one with a dated opening wins.
@@ -849,9 +862,16 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
     projection = { shows: [shows, shows + late], capital: [capital, capital + late * typical], scheduled: sched.total, estimatedScheduled: sched.capital.estimated };
   }
   // At Risk and Closing Watch, as /biz lists them (getShowsAtRisk / getClosingWatch, passed in by generate.mjs).
-  const watchRow = (x) => { const show = bySlug.get(x.slug); return show ? { ...x, title: show.title, closes: upcomingClose(show, w.end), site: siteView(profitOf, show), thumb: thumbOf(show), poster: posterRef(show), url: link(x.slug) } : null; };
+  const watchRow = (x) => { const show = bySlug.get(x.slug); return show ? { ...x, title: show.title, closes: upcomingClose(show, w.end), site: siteView(profitOf, show, commercial[x.slug]), thumb: thumbOf(show), poster: posterRef(show), url: link(x.slug) } : null; };
   const atRisk = watch && Array.isArray(watch.atRisk) ? watch.atRisk.map(watchRow).filter(Boolean) : [];
-  const closingWatch = watch && Array.isArray(watch.closing) ? watch.closing.map(watchRow).filter(Boolean) : [];
+  // Dec 18 audit: "2 weeks under break-even so far" (the run of weeks in a row) hid that Maybe Happy
+  // Ending was under in 7 of its last 8. Count the last 8 reported weeks instead.
+  const recentUnder = (slug, be) => {
+    if (!grossesWeeks || !Number.isFinite(be) || be <= 0) return null;
+    const ks = Object.keys(grossesWeeks).filter((k) => k <= w.end && grossesWeeks[k] && grossesWeeks[k][slug] && Number.isFinite(grossesWeeks[k][slug].gross)).sort().slice(-8);
+    return ks.length ? { under: ks.filter((k) => grossesWeeks[k][slug].gross < be).length, of: ks.length } : null;
+  };
+  const closingWatch = watch && Array.isArray(watch.closing) ? watch.closing.map(watchRow).filter(Boolean).map((x) => ({ ...x, recentUnder: recentUnder(x.slug, x.breakEven) })) : [];
   const closingUnrecouped = watch && Array.isArray(watch.closingUnrecouped) ? watch.closingUnrecouped.map(watchRow).filter(Boolean) : [];
   const latest = latestWeek(grossesWeeks, w);
   const yoy = box && box.yoyPct != null ? { total: box.total, pct: box.yoyPct, weeks: box.weeks, firstWeek: box.firstWeek, lastWeek: box.lastWeek } : null;
@@ -939,4 +959,4 @@ function makeCapitalOf(sp, estimator) {
   };
 }
 
-module.exports = { seasonsAgo, isLimitedRun, roundToTotal, groupBreakdown, grossInsights, PREMIUM_PRICE, LIMITED_RUN_DAYS, makeCapitalOf, lateArrivals, expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
+module.exports = { privateCostRange, seasonsAgo, isLimitedRun, roundToTotal, groupBreakdown, grossInsights, PREMIUM_PRICE, LIMITED_RUN_DAYS, makeCapitalOf, lateArrivals, expectedOutcome, closesSoon, seasonOf, memorialDay, grossesSeasonStart, seasonToDate, upcomingClose, extendedTwice, watchFromSections, nextLivesOf, recoupedAsOf, SUBJECT_MAX, boxOfficeWhy, latestWeek, thumbOf, trackRecord, siteView, capitalizationPublishedDate, resolveWindow, nyMidnightUtc, isRecoupmentNews, bulkDays, snapshotOf, buildIssue, buildSubject, boxOffice, hasCitedCapitalization, outletOf, usd, fmtDay, midOf, BULK_DAY_THRESHOLD, RECORD_MIN_YEARS, isFinalDesignation };
