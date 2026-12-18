@@ -1,0 +1,28 @@
+{
+  "issueNumber": "bro-9503",
+  "planId": "68be1107-30ca-4974-a928-f4b5272b031e",
+  "status": "pending",
+  "createdAt": "2026-12-18T02:59:12.546Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Expand the synopsis using https://southwarkplayhouse.co.uk/productions/sherlocks-last-tape/",
+    "steps": [
+      "shows.json: sherlocks-last-tape-off-west-end-2026.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sherlocks-last-tape-off-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "At a police academy lecture, a mysterious speaker uses old recordings to explore cybercrime and a disturbing mystery surrounding a device found at Arthur Conan Doyle’s former home.",
+        "newValue": "At a London Police Academy lecture, a mysterious speaker uses police tapes and VHS footage to explore cybercrime and internet hoaxes. At the heart of the cases is a recording device found at Arthur Conan Doyle’s former home, whose contents were uploaded online by two boys who then disappeared.",
+        "description": "shows.json: sherlocks-last-tape-off-west-end-2026.synopsis"
+      }
+    ]
+  }
+}
