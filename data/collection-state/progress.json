@@ -1,23 +1,26 @@
 {
-  "processed": [
-    "a-christmas-carol-the-musical-off-broadway-2026/rhombus-rota--unknown.json"
+  "processed": [],
+  "failed": [
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
   ],
-  "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "a-christmas-carol-the-musical-off-broadway-2026/rhombus-rota--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
+      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-18T22:17:31.988Z",
-  "lastProcessed": "a-christmas-carol-the-musical-off-broadway-2026/rhombus-rota--unknown.json",
+  "startTime": "2026-12-18T22:17:53.321Z",
+  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
   "log": []
 }
