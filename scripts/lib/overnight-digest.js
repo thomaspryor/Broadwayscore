@@ -252,6 +252,21 @@ function gatherDigest({ repo, hours = 24, skipFetch = false, skipCmux = false } 
   try {
     const wtRoot = path.join(repo, '.claude', 'worktrees');
     const entries = [];
+    // BRO-7365: the worktree GC and the job continuation both call a branch
+    // landed with branchLandedDespiteRebase (STATE.md-only and append-only
+    // ledger commits ignored, card-subject and content matches). Patch ids
+    // alone kept landed work alarming here (2026-12-18: 4 of the 6 flagged
+    // worktrees held only STATE.md, ledger rows or a landed card's subject).
+    // Loaded lazily, tips read once per scan; any failure keeps the old verdict.
+    let hud = null;
+    let landingTips = null;
+    const landedDespiteRebase = (branch) => {
+      try {
+        hud = hud || require('./headless-unlanded-detection.js');
+        if (landingTips === null) landingTips = hud.recentLandingTips(repo);
+        return hud.branchLandedDespiteRebase({ repo, branch, tips: landingTips }).landed === true;
+      } catch { return false; }
+    };
     for (const name of fs.existsSync(wtRoot) ? fs.readdirSync(wtRoot) : []) {
       const wt = path.join(wtRoot, name);
       try {
@@ -264,6 +279,7 @@ function gatherDigest({ repo, hours = 24, skipFetch = false, skipCmux = false } 
         // Neither a matching subject/card ID nor age proves work landed.
         const classification = classifyJobBranch(branch, wt);
         if (['landed', 'genuinely-empty'].includes(classification.status)) continue;
+        if (landedDespiteRebase(branch)) continue;
         if (classification.status === 'unlanded-with-commits') ahead = classification.unlandedCommits.length;
         else digest.errors.push(`couldn't verify worktree ${name}: ${classification.reason}`);
         let lastCommitDays = null;
