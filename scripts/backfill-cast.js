@@ -31,6 +31,7 @@ const { isBroadwayCategory } = require('./lib/venue-classification');
 const { cleanup } = require('./lib/scraper');
 const showsWriteGuard = require('./lib/shows-write-guard');
 const { castDisjointFromBilling } = require('./lib/cast-billing-overlap');
+const { ibdbUrlHeldElsewhere } = require('./lib/fix-shared-ibdb-urls');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -370,6 +371,13 @@ async function main() {
         if (!fs.existsSync(castPath)) continue;
         const castData = JSON.parse(fs.readFileSync(castPath, 'utf8'));
         if (castData.ibdbUrl && castData.ibdbUrl !== show.ibdbUrl) {
+          // BRO-8228: an empty-cast tombstone stamps the page it QUERIED, which can be an
+          // earlier production of the same title. Never copy a url another show holds.
+          const holder = ibdbUrlHeldElsewhere(showsData.shows, show.id, castData.ibdbUrl);
+          if (holder) {
+            console.log(`  ⏭️  Not syncing ibdbUrl onto ${show.id}: ${castData.ibdbUrl} belongs to ${holder}`);
+            continue;
+          }
           show.ibdbUrl = castData.ibdbUrl;
           synced++;
         }

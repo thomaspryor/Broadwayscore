@@ -57,4 +57,43 @@ function planSharedIbdbUrlFixes(shows) {
   return fixes;
 }
 
-module.exports = { planSharedIbdbUrlFixes, productionEpoch };
+/**
+ * BRO-8228: the shared-ibdbUrl fixes a save would CREATE. A url counts as newly
+ * shared when at least one row holding it differs from the file being replaced
+ * (`beforeRows`): a new row, or a row whose ibdbUrl changed. Pairs already on
+ * disk are left for fix-shared-ibdb-urls.js, so an unrelated writer's save
+ * never rewrites rows it did not touch. Same remedy as the sweep: the earliest
+ * production keeps the url.
+ *
+ * Why it exists: backfill-cast.js copied an empty-cast tombstone's queried url
+ * (the 2006 Three Days of Rain page) onto the 2026 revival on every run; the
+ * sweep nulled it and the next run put it back, failing test.yml's "Run data
+ * validation" step each time (5 of 14 sampled incidents, 2026-11-09..12-16).
+ *
+ * @param {Array<object>} shows - rows about to be written
+ * @param {Array<object>} beforeRows - rows of the file being replaced
+ * @returns {Array<{id: string, ibdbUrl: string, keptOn: string}>}
+ */
+function newlySharedIbdbUrlFixes(shows, beforeRows) {
+  const before = new Map();
+  for (const s of beforeRows || []) if (s && s.id) before.set(s.id, s.ibdbUrl || null);
+  const changedUrls = new Set();
+  for (const s of shows || []) {
+    if (s && s.ibdbUrl && (!before.has(s.id) || before.get(s.id) !== s.ibdbUrl)) changedUrls.add(s.ibdbUrl);
+  }
+  if (changedUrls.size === 0) return [];
+  return planSharedIbdbUrlFixes(shows).filter((f) => changedUrls.has(f.ibdbUrl));
+}
+
+/**
+ * BRO-8228: may `url` be copied onto show `id`? No when another show already
+ * holds it: an IBDB production page belongs to one show (validate-data.js
+ * "Shared ibdbUrl"). Returns the other holder's id, or null when the url is free.
+ */
+function ibdbUrlHeldElsewhere(shows, id, url) {
+  if (!url) return null;
+  const other = (shows || []).find((s) => s && s.id !== id && s.ibdbUrl === url);
+  return other ? other.id : null;
+}
+
+module.exports = { planSharedIbdbUrlFixes, productionEpoch, newlySharedIbdbUrlFixes, ibdbUrlHeldElsewhere };
