@@ -1264,7 +1264,7 @@ const CLEAR_BREADCRUMBS = {
   wrongShowOverride: _clearBreadcrumbRetracted('wrongShowOverride'),
   wrongShowOverrideReason: _clearBreadcrumbRetracted('wrongShowOverrideReason'),
   wrongShowOverrideAt: _clearBreadcrumbRetracted('wrongShowOverrideAt'),
-  wrongProduction: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c),
+  wrongProduction: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c) || _trWrongProductionTextReplaced(d, c),
   wrongProductionNote: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c),
   wrongProductionReason: _wrongProductionCleared,
   // BRO-3225: OR'd with _freshWrongShowAutoClear so shouldAutoClearWrongShowUkUrl's
