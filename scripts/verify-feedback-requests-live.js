@@ -134,6 +134,9 @@ function resolveEntryShowId(entry, shows) {
     );
     return null;
   }
+  // A missing-show ask for another production of a title we already had (BRO-8804 "Lear at the Yard"):
+  // the one match is the production that existed when it was asked, not the one asked for. Wait for it.
+  if (Array.isArray(entry.existingShowIdsAtRequest) && addedSinceRequest(entry, matches).length === 0) return null;
   return matches[0].id;
 }
 

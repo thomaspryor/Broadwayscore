@@ -23,6 +23,15 @@ test('a production that was already running when asked is never taken for the on
   assert.equal(resolveEntryShowId(entry, shows), null, 'nothing added yet: stays open');
 });
 
+test('a single match that already existed at request time is the old production, not the one asked for', () => {
+  const lear = [{ id: 'lear-pitlochry-2023', title: 'Lear', category: 'off-west-end', status: 'closed' }];
+  const entry = { key: 'k', title: 'Lear', market: 'off-west-end', requestedAt: '2026-11-01T00:00:00Z', existingShowIdsAtRequest: ['lear-pitlochry-2023'] };
+  assert.equal(resolveEntryShowId(entry, lear), null);
+  const added = [...lear, { id: 'lear-yard-2026', title: 'Lear', category: 'off-west-end', status: 'open' }];
+  assert.equal(resolveEntryShowId(entry, added), 'lear-yard-2026');
+  assert.equal(resolveEntryShowId({ ...entry, existingShowIdsAtRequest: undefined }, lear), 'lear-pitlochry-2023', 'old entries keep the old rule');
+});
+
 test('entries written before the record existed are not guessed, and the note no longer asks a person', () => {
   const entry = { key: 'k', title: 'Ragtime', market: 'broadway', requestedAt: '2026-11-01T00:00:00Z' };
   assert.equal(resolveEntryShowId(entry, shows), null);
