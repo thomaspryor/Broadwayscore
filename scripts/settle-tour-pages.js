@@ -38,7 +38,9 @@ const APPLY = process.argv.includes('--apply');
 const BACKTEST_MODE = process.argv.includes('--backtest');
 const LIMIT = num(arg('limit'), 3);
 const MAX_USD = num(arg('max-usd'), BACKTEST_MODE ? 1 : 0.3);
-const BUDGET_MS = num(arg('time-budget-min'), BACKTEST_MODE ? 30 : 4) * 60000;
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+// One budget for the backtest and the votes together (run-budget.js: stop cleanly before the step timeout).
+const budget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)) || (BACKTEST_MODE ? 30 : 4));
 
 const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw e; } };
 
@@ -83,8 +85,9 @@ async function voteOn(voters, facts, title, slug, shows) {
 }
 
 let usedScraper = false;
-const START = Date.now(); // one budget for the backtest and the votes together
-const overBudget = (totalUsd) => Date.now() - START > BUDGET_MS || totalUsd() >= MAX_USD;
+// A page read can take ~2.5 min (fetchPage's paid tiers, then Playwright), so none starts with less left.
+const ITEM_WORST_MS = 150000;
+const overBudget = (totalUsd) => !budget.canStartItem(ITEM_WORST_MS) || totalUsd() >= MAX_USD;
 
 /**
  * Replays the vote over the entries a person wrote in data/tour-page-classes.json (entries the vote wrote are never
