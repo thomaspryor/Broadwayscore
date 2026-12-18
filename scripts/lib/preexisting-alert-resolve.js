@@ -23,4 +23,12 @@ function openKeysByFile(conditions) {
   return out;
 }
 
-module.exports = { PREFIX, testFileOfKey, openKeysByFile };
+/** True when a plain-node test run failed only because it loads TypeScript (needs tsx). */
+function needsTsx(output) {
+  const o = String(output || '');
+  return /ERR_UNKNOWN_FILE_EXTENSION[^\n]*\.tsx?\b/.test(o)
+    || /ERR_MODULE_NOT_FOUND[^\n]*Cannot find module '[^']*\/src\/[^']*'/.test(o)
+    || /Cannot find module '[^']+\.ts'/.test(o);
+}
+
+module.exports = { PREFIX, testFileOfKey, openKeysByFile, needsTsx };

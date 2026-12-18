@@ -150,16 +150,22 @@ test('real data: every running Broadway show has breakEvenSource and quality onc
 // wrong input fed every other show's calibration; without it Two Strangers'
 // first forecast falls just outside its window. The data got more correct, so
 // the floor follows it. Lower it again only for a correction like that.
-test('backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms)', { skip: !haveData && 'private data not on disk' }, () => {
+// Re-based to 52/77 on 2026-12-18 (BRO-9069): approved fixes on 2026-12-17
+// (shows.json limitedRun backfill, BRO-9171) marked The Last Five Years (2025),
+// Sunset Boulevard (2024) and Titanique (2026) as limited runs, which drops
+// them from the box-office-driven set, and corrected Hell's Kitchen to open-ended
+// (its first forecast lands outside its window). Bisected on the data repo:
+// 55/79 before commit 38be82ca, 52/77 after 66699b33.
+test('backtest: no regression from the reconstructed baseline (52/77 in window, 3 false alarms)', { skip: !haveData && 'private data not on disk' }, () => {
   const r = runClosingWatchBacktest(loadBacktestInputs(DATA));
   assert.ok(r.forecasts >= 70, `forecasts ${r.forecasts}`);
-  assert.ok(r.share >= 54 / 79 - 1e-9, `in-window share ${(r.share * 100).toFixed(2)}% fell below the 68.35% baseline`);
+  assert.ok(r.share >= 52 / 77 - 1e-9, `in-window share ${(r.share * 100).toFixed(2)}% fell below the 67.53% baseline`);
   assert.ok(r.falseAlarms < 12, `${r.falseAlarms} shows ran ${FALSE_ALARM_WEEKS}+ weeks after their first forecast`);
 });
 
 // Card target. Not met: no sourced break-even change reaches it (see
 // docs/audits/bro-7254-break-even-baseline.md); kept visible as a TODO.
-test('backtest: card target of 72% in window', { skip: !haveData && 'private data not on disk', todo: 'BRO-7254 target not reached: 68.35% (54/79); break-even changes alone cannot reach it' }, () => {
+test('backtest: card target of 72% in window', { skip: !haveData && 'private data not on disk', todo: 'BRO-7254 target not reached: 67.53% (52/77); break-even changes alone cannot reach it' }, () => {
   const r = runClosingWatchBacktest(loadBacktestInputs(DATA));
   assert.ok(r.share >= 0.72, `${(r.share * 100).toFixed(2)}%`);
 });

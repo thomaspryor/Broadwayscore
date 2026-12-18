@@ -64,6 +64,8 @@ const EXTRA_VENUES = [
   { name: 'Gracepoint', url: 'https://gracepointuk.com/' },
   { name: 'Underbelly Boulevard', url: 'https://underbellyboulevard.com/tickets/' },
   { name: 'The Yard Theatre', url: 'https://www.theyardtheatre.co.uk/' },
+  // Tristan and Yseult (2027) is listed at the Alexandra Palace Theatre; the closed Malory Towers run says just "Alexandra Palace" (BRO-9069).
+  { name: 'Alexandra Palace Theatre', coversVenues: ['Alexandra Palace'], url: 'https://www.alexandrapalace.com/whats-on/' },
 ];
 
 function isLondonShow(show) {
