@@ -238,6 +238,10 @@ test('isoDay takes the written calendar day, with no UTC shift', () => {
   assert.strictEqual(isoDay('not a date'), null);
   assert.strictEqual(isoDay('2027-99-99'), null, 'an impossible ISO-looking date is unreadable');
   assert.strictEqual(isoDay('2027-02-30'), null);
+  assert.strictEqual(isoDay(' 2027-02-21'), '2027-02-21');
+  assert.strictEqual(isoDay('2027'), null, 'a year is not a day');
+  assert.strictEqual(isoDay('2027-03'), null, 'a month is not a day');
+  assert.strictEqual(isoDay('Sun, 21 Feb 2027 00:00:00 GMT'), '2027-02-21');
   assert.strictEqual(isoDay(null), null);
 });
 

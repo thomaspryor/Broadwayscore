@@ -63,18 +63,24 @@ function titlesResembleEachOther(a, b) {
  */
 function isoDay(value) {
   if (!value) return null;
-  const m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const v = String(value).trim();
+  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (m) {
     // A real calendar day only: "2027-99-99" is unreadable, never a date (review, BRO-9549).
     const day = `${m[1]}-${m[2]}-${m[3]}`;
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString().slice(0, 10) === day ? day : null;
   }
-  // A non-ISO string ("Feb 21, 2027") parses as local midnight; read the local calendar day back, so the
-  // result never shifts a day with the machine's time zone.
-  const d = new Date(value);
+  // A year or a month is not a day: never invent the 1st.
+  if (/^\d{4}(-\d{2})?$/.test(v)) return null;
+  const d = new Date(v);
   if (Number.isNaN(d.getTime())) return null;
+  // A string with its own zone ("... GMT", "Z", "+01:00") is read in that zone's day via UTC; a plain one
+  // ("Feb 21, 2027") parses as local midnight, so read the local day back. Either way no machine time zone shifts it.
+  const zoned = /(GMT|UTC|Z|[+-]\d{2}:?\d{2})$/i.test(v);
   const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return zoned
+    ? `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`
+    : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /** Signed whole days from one date to another, by calendar day; null when either is unreadable. */
