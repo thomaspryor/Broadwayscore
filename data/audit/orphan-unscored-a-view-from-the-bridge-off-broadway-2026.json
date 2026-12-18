@@ -2,13 +2,30 @@
   "version": 1,
   "showId": "a-view-from-the-bridge-off-broadway-2026",
   "openingDate": "2026-12-13",
-  "detectedAt": "2026-12-18T17:50:59.297Z",
+  "detectedAt": "2026-12-18T18:13:15.417Z",
   "windowDays": 7,
   "orphans": [
     {
-      "file": "theater-life--unknown.json",
+      "file": "stageandcinema--carol-rocamora.json",
+      "outletId": "stageandcinema",
+      "criticName": "Carol Rocamora",
+      "url": "https://stageandcinema.com/2026/12/17/a-view-from-the-bridge-la-mama-review/",
+      "fullTextLen": 11494,
+      "dispatchActionable": true,
+      "skipReason": null,
+      "rescoreBlockedReason": null,
+      "humanReviewScore": null,
+      "adjudicatedScore": null,
+      "originalScore": null,
+      "originalScoreNormalized": null,
+      "llmScore": null,
+      "contentTier": "complete",
+      "eligibilityReason": null
+    },
+    {
+      "file": "theater-life--samuel-l-leiter.json",
       "outletId": "theater-life",
-      "criticName": "Unknown",
+      "criticName": "Samuel L. Leiter",
       "url": "https://theaterlife.com/a-view-from-the-bridge/",
       "fullTextLen": 8455,
       "dispatchActionable": true,
@@ -21,12 +38,29 @@
       "llmScore": null,
       "contentTier": "complete",
       "eligibilityReason": null
+    },
+    {
+      "file": "washpost--thomas-floyd.json",
+      "outletId": "washpost",
+      "criticName": "Thomas Floyd",
+      "url": "https://www.washingtonpost.com/entertainment/theater/2026/12/16/sam-rockwell-stars-sensational-view-bridge-off-broadway/",
+      "fullTextLen": 312,
+      "dispatchActionable": true,
+      "skipReason": null,
+      "rescoreBlockedReason": null,
+      "humanReviewScore": null,
+      "adjudicatedScore": null,
+      "originalScore": null,
+      "originalScoreNormalized": null,
+      "llmScore": null,
+      "contentTier": "truncated",
+      "eligibilityReason": null
     }
   ],
-  "orphanCount": 1,
-  "dispatchableOrphanCount": 1,
+  "orphanCount": 3,
+  "dispatchableOrphanCount": 3,
   "blockedOrphanCount": 0,
   "blockBroadcast": true,
-  "lastDispatch": "ok",
-  "lastDispatchAt": "2026-12-18T17:50:59.297Z"
+  "lastDispatch": "suppressed-cooldown",
+  "lastDispatchAt": null
 }
