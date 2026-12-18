@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T01:28:28.892Z",
+  "generatedAt": "2026-12-18T02:05:04.236Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -105,9 +105,13 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1413,
+  "itemsScanned": 1422,
   "matchedGaps": 2,
   "possibleGaps": 1,
   "gaps": [
