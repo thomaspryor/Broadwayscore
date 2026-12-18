@@ -1,23 +1,27 @@
 {
-  "processed": [
-    "mother-russia-off-west-end-2026/artsdesk--unknown.json"
+  "processed": [],
+  "failed": [
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "mother-russia-off-west-end-2026/artsdesk--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
+      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-18T12:38:08.491Z",
-  "lastProcessed": "mother-russia-off-west-end-2026/artsdesk--unknown.json",
+  "startTime": "2026-12-18T12:39:41.534Z",
+  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
   "log": []
 }
