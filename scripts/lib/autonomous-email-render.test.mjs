@@ -1282,7 +1282,9 @@ test('handled problems are listed by name and age; old ones are marked; the watc
   ] });
   assert.match(html, /A scheduled job has failed on every run <span[^>]*>\(since Dec 13\)/);
   assert.match(html, /\(since Nov 9, taking a while\)/);
-  assert.doesNotMatch(html, /New today <span/);
+  assert.match(html, /New today <span[^>]*>\(since today\)/);
+  assert.match(m.renderHandledList({ visitorHandledItems: [{ plain: 'Week old', since: 'Dec 11', sinceDays: 7 }] }), /\(since Dec 11, taking a while\)/);
+  assert.doesNotMatch(m.renderHandledList({ visitorHandledItems: [{ plain: 'Six days', since: 'Dec 12', sinceDays: 6 }] }), /taking a while/);
   assert.equal(m.renderHandledList({ visitorHandledItems: [] }), '');
   const many = m.renderHandledList({ visitorHandledItems: Array.from({ length: 7 }, (_, k) => ({ plain: `P${k}`, since: 'Dec 1', sinceDays: k })) });
   assert.match(many, /\+2 more in the attached report/);
@@ -1290,4 +1292,18 @@ test('handled problems are listed by name and age; old ones are marked; the watc
   assert.doesNotMatch(many, />• P0</);
   assert.match(m.settlingLine(4), /^4 possible problems showed up in the last day or two\. They are not listed yet because most clear on their own; any still there after 3 days gets a fix started automatically\.$/);
   assert.doesNotMatch(m.settlingLine(1) + m.settlingLine(3), /—/);
+});
+
+test('job and critic rows name the job, critic and show in plain words (BRO-9530)', () => {
+  const m = require('./autonomous-email-render.js');
+  const line = m.plainHealthLine;
+  assert.equal(line('Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed'), 'The automated "Rebuild Reviews Data" job keeps failing');
+  assert.equal(line('Cron failed: Rebuild Reviews Data'), line('Workflow repeat-failure: Rebuild Reviews Data / rebuild / Step'), 'both families collapse to one line');
+  assert.equal(line('Cron: failing every scheduled run', '1 of 140 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): lane-recording-import.yml (5+ in a row, last 2026-12-17). 2 disabled on purpose, skipped: audit-provisional-venues.yml, check-corpus-drift.yml.'), 'The scheduled "lane recording import" job has failed on every run');
+  const critics = '2 usual-critic review(s) the automatic search could not settle (11 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic searches could not settle it. TheaterMania on Other Bodies: no review on the site, and we have a copy on file, but it never made it onto the site.';
+  assert.equal(line('Quality: expected critics missing', critics), 'No review yet from The Times (UK) on Iphigenie en Tauride - English National Opera, or TheaterMania on Other Bodies');
+  assert.equal(line('Quality: expected critics missing', critics.replace(/^2/, '5')), 'No review yet from The Times (UK) on Iphigenie en Tauride - English National Opera, or TheaterMania on Other Bodies (and 3 more like it)');
+  assert.equal(line('Data freshness: shows missing poster/synopsis/tickets', '44 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.'), '44 open shows are missing a poster, synopsis, or ticket link');
+  assert.equal(line('Data quality: cv-wrongproduction lifetime sweep', '2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 24h ago)'), '2 reviews across 2 shows may belong to a different production');
+  assert.equal(line('Quality: expected critics missing', 'garbled'), 'A critic who reviews nearly every opening has no review of a new show yet');
 });

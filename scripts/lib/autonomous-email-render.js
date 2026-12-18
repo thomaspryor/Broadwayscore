@@ -229,8 +229,9 @@ const PLAIN_HEALTH = [
   // (BRO-232 S4) — sharing this translation makes renderAutofixBlock's own
   // seen-Map dedup (below) collapse them into one line instead of two, since
   // its key is this function's output.
-  [/^Cron failed: (.+)/, (m) => `The automated "${m[1]}" job keeps failing`],
-  [/^Workflow repeat-failure: (.+)/, (m) => `The automated "${m[1].replace(/\.json\b/g, " data")}" job keeps failing`],
+  // BRO-9530: only the workflow name ("Rebuild Reviews Data"), never its " / job / step" tail.
+  [/^Cron failed: (.+)/, (m) => `The automated "${workflowOnly(m[1])}" job keeps failing`],
+  [/^Workflow repeat-failure: (.+)/, (m) => `The automated "${workflowOnly(m[1])}" job keeps failing`],
   [/^Production page parity/, () => 'Some live show pages do not match their latest critic data'],
   [/^Audience coverage/, () => 'Some shows have audience ratings that never linked up'],
   [/^Sync: baseline drift/, () => 'The site is showing fewer shows/reviews than yesterday'],
@@ -337,6 +338,8 @@ const PLAIN_HEALTH = [
   [/^Pipeline: (.+)/, (m) => `The ${humanizeCheckTarget(m[1])} update did not finish cleanly`],
 ];
 
+function workflowOnly(raw) { return String(raw).split(' / ')[0].replace(/\.json\b/g, ' data').trim(); }
+
 function capFirst(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
 // "audit/same-title-confusion.json" -> "same title confusion data"; "weekly-grosses" -> "weekly grosses".
@@ -356,6 +359,31 @@ function prettyShowSlug(id) {
 // Returns null to fall back to the static line.
 function plainHealthFromMessage(name, message) {
   const msg = String(message || '');
+  // BRO-9530: name the critic and show, and the failing job, so a fix that stalls is recognisable.
+  if (/^Quality: expected critics missing/.test(name)) {
+    // "...automatically): The Times (UK) on Show A: why. TheaterMania on Show B: why."
+    const body = msg.slice(msg.indexOf('): ') + 3);
+    const pairs = msg.includes('): ') ? [...body.matchAll(/(?:^|\.\s+)([A-Z][^:.;]*?) on ([^:;]+?):/g)].map((x) => `${x[1].trim()} on ${x[2].trim()}`) : [];
+    if (!pairs.length) return null;
+    const n = Number((msg.match(/^(\d+) usual-critic/) || [])[1]) || pairs.length;
+    const named = pairs.slice(0, 2);
+    const more = n - named.length;
+    return `No review yet from ${named.join(', or ')}${more > 0 ? ` (and ${more} more like it)` : ''}`;
+  }
+  if (/^Data freshness: shows missing poster/.test(name)) {
+    const n = Number((msg.match(/^(\d+) open show/) || [])[1]);
+    return n > 1 ? `${n} open shows are missing a poster, synopsis, or ticket link` : null;
+  }
+  if (/^Data quality: cv-wrongproduction lifetime sweep/.test(name)) {
+    const m = msg.match(/^(\d+) NEW .*?across (\d+) show/);
+    return m && Number(m[1]) > 1 ? `${m[1]} reviews across ${m[2]} show${m[2] === '1' ? '' : 's'} may belong to a different production` : null;
+  }
+  if (/^Cron: failing every scheduled run/.test(name)) {
+    const failing = msg.split(/\.\s+\d+ disabled on purpose/)[0];
+    const jobs = [...failing.matchAll(/([a-z0-9-]+)\.ya?ml\b/g)].map((x) => x[1].replace(/-/g, ' '));
+    if (!jobs.length) return null;
+    return jobs.length === 1 ? `The scheduled "${jobs[0]}" job has failed on every run` : `${jobs.length} scheduled jobs have failed on every run, including "${jobs[0]}"`;
+  }
   if (/^Quality: Show Score gap/.test(name)) {
     const m = msg.match(/^(\d+) opened show\(s\).*\(([^)]*)\)/);
     if (!m) return null;
@@ -909,15 +937,16 @@ function settlingLine(n) {
 }
 
 // BRO-9530: the problems that already have a fix ticket, one line each with how long they have
-// been there, so a fix that is not moving shows (an item there 3+ weeks is marked). PURE.
+// been there, so a fix that is not moving shows (an item there a week or more is marked "taking a while"). PURE.
 function renderHandledList(view) {
   const all = view.visitorHandledItems || [];
   if (!all.length) return '';
-  const old = (i) => i.sinceDays != null && i.sinceDays >= 21;
+  const old = (i) => i.sinceDays != null && i.sinceDays >= 7;
   // Oldest first: the ones taking longest are the ones worth seeing.
   const items = all.slice().sort((a, b) => (b.sinceDays ?? -1) - (a.sinceDays ?? -1)).slice(0, OWNER_TOP_MAX_ROWS);
   const rest = all.length - items.length;
-  return `<div style="margin:0 0 12px;">${items.map((i) => `<div style="font-size:12px;color:#555;margin:0 0 3px;">• ${esc(i.plain)}${i.since && i.sinceDays >= 1 ? ` <span style="color:${old(i) ? '#92400e' : '#777'};">(since ${esc(i.since)}${old(i) ? ', taking a while' : ''})</span>` : ''}</div>`).join('')}${rest > 0 ? `<div style="font-size:11px;color:#777;">+${rest} more in the attached report</div>` : ''}</div>`;
+  const when = (i) => (i.since && i.sinceDays >= 1 ? `since ${i.since}` : 'since today');
+  return `<div style="margin:0 0 12px;">${items.map((i) => `<div style="font-size:13px;color:#333;margin:0 0 4px;">• ${esc(i.plain)} <span style="color:${old(i) ? '#92400e' : '#555'};">(${esc(when(i))}${old(i) ? ', taking a while' : ''})</span></div>`).join('')}${rest > 0 ? `<div style="font-size:12px;color:#555;">+${rest} more in the attached report</div>` : ''}</div>`;
 }
 
 function renderVisitorItems(view) {
@@ -996,7 +1025,7 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     parts.push(`<p style="font-size:13px;color:#15803d;margin:0 0 6px;"><b>Cleared since yesterday:</b> ${esc(view.cleared.slice(0, 4).join('; '))}${view.cleared.length > 4 ? ` (+${view.cleared.length - 4} more)` : ''}.</p>`);
   }
   if (view.settling > 0) {
-    parts.push(`<p style="font-size:11px;color:#888;margin:0 0 12px;">${esc(settlingLine(view.settling))}</p>`);
+    parts.push(`<p style="font-size:12px;color:#555;margin:0 0 12px;">${esc(settlingLine(view.settling))}</p>`);
   }
 
   if (lastNightHtml) parts.push(lastNightHtml);
