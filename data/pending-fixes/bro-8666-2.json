@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8666-2",
   "planId": "792571ac-0a02-4747-8f49-0146b31ccbea",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-18T01:49:02.269Z",
   "submitter": {
     "name": null,
@@ -31,5 +31,14 @@
         "description": "shows.json: cinderella-west-end-2026.todaytixRejectedIds"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-18T02:58:58.763Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixRejectedIds updated for cinderella-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
