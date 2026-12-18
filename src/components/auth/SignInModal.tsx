@@ -7,7 +7,7 @@ import { prepareAppleSignIn } from '@/lib/apple-auth';
 import ProviderButtons from './ProviderButtons';
 import EmailCodeForm, { type EmailAuthResult } from './EmailCodeForm';
 
-type SignInContext = 'rating' | 'watchlist' | 'watchlist_local' | 'generic' | 'critic' | 'prediction';
+type SignInContext = 'rating' | 'watchlist' | 'watchlist_local' | 'generic' | 'critic' | 'prediction' | 'popup';
 
 interface SignInModalProps {
   isOpen: boolean;
@@ -33,6 +33,9 @@ const CONTEXT_HEADLINES: Record<SignInContext, string> = {
   // Critics claiming their page (owner 2026-11-04): speak to them, not to theatergoers.
   critic: 'Sign in to claim your page',
   prediction: 'Save your prediction',
+  // Unprompted pop-up (BRO-9366 A/B): lead with the opening-night payoff the
+  // email pop-up sells, since the visitor has not asked for anything yet.
+  popup: 'Never miss an opening night',
 };
 
 /**
@@ -53,6 +56,7 @@ const SHOW_BENEFITS: Record<SignInContext, boolean> = {
   generic: true,
   critic: false,
   prediction: true,
+  popup: true,
 };
 
 const CONTEXT_SUBTEXT: Record<SignInContext, string> = {
@@ -62,6 +66,7 @@ const CONTEXT_SUBTEXT: Record<SignInContext, string> = {
   generic: 'Create a free account or sign in to:',
   critic: 'A free account lets you add a photo, bio and links to your critic page.',
   prediction: "Create a free account or sign in. We'll save your prediction, then show you our forecast if we have one.",
+  popup: 'Get every new CriticScore by email. A free account also lets you:',
 };
 
 export default function SignInModal({ isOpen, onClose, onSignIn, onSendEmailCode, onVerifyEmailCode, context = 'generic', loading = false, error = null }: SignInModalProps) {
@@ -103,7 +108,7 @@ export default function SignInModal({ isOpen, onClose, onSignIn, onSendEmailCode
           {CONTEXT_HEADLINES[context]}
         </h2>
         <p className={`text-sm text-gray-400 text-center ${SHOW_BENEFITS[context] && !emailMode ? 'mb-4' : 'mb-6'}`}>
-          {emailMode && context === 'generic' ? 'Create a free account or sign in with your email.' : CONTEXT_SUBTEXT[context]}
+          {emailMode && (context === 'generic' || context === 'popup') ? 'Create a free account or sign in with your email.' : CONTEXT_SUBTEXT[context]}
         </p>
 
         {SHOW_BENEFITS[context] && !emailMode && (

@@ -28,11 +28,14 @@ import {
   isPassiveTrigger,
   dismissStartsCooldown,
   MOBILE_GATE_FLAG,
+  POPUP_ACCOUNT_FLAG,
+  passiveAskVariant,
   COPY_VERSION,
 } from '@/lib/gate-logic';
 import { isFormspreeSubscribed } from '@/hooks/useFormspreeSubscribed';
 import { useCurrentMarket } from '@/hooks/useCurrentMarket';
 import { useAuth } from '@/contexts/AuthContext';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
 
 const EmailCaptureModal = dynamic(() => import('@/components/EmailCaptureModal'), { ssr: false });
@@ -106,7 +109,10 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
   // devices where localStorage has no subscribed flag yet (owner, 2026-07-13).
   // Safe when the userAccounts flag is off — useAuth falls back to
   // isAuthenticated:false defaults outside an AuthProvider.
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, showSignIn } = useAuth();
+  // Pop-up A/B (BRO-9366): account box vs email form at the passive moments.
+  // Unresolved or missing flag = email, so this is off until the flag exists.
+  const popupAskFlag = usePostHogFlag(POPUP_ACCOUNT_FLAG, market === 'broadway');
 
   // Initialize hasEmail synchronously from the CURRENT market's subscription, so an
   // already-subscribed user is never transiently treated as hasEmail=false on the
@@ -259,16 +265,42 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
         )) return false;
       } catch { /* localStorage unavailable — fail open, show the modal */ }
     }
-    setGateFireMeta({
+    const askVariant = passiveAskVariant({
+      flagValue: popupAskFlag,
+      isWestEnd: market === 'west-end',
+      signInAvailable: isSupabaseConfigured(),
+      trigger,
+    });
+    const fireMeta = {
       ...meta,
       pageViewCount: sessionPageViewsRef.current,
       minPageViewsForPassiveGate: emailCaptureConfig.minPageViewsForPassiveGate,
-    });
+      // Which arm the visitor is in; 'unresolved' = flag never loaded (exclude).
+      ask_variant: popupAskFlag === undefined ? 'unresolved' : askVariant,
+    };
+    if (askVariant === 'account') {
+      // Same moments, same 14-day pause; the sign-in box replaces the form.
+      // gate_modal_shown/dismissed keep firing so both arms share one funnel;
+      // a completed sign-in is counted from sign_in_completed (source popup_*).
+      captureEvent('gate_modal_shown', { trigger, copyVersion: COPY_VERSION, ...fireMeta });
+      gaEvent('gate_modal_shown', { trigger, copyVersion: COPY_VERSION, ...fireMeta });
+      showSignIn('popup', `popup_${trigger}`, {
+        onDismiss: () => {
+          try {
+            localStorage.setItem(GATE_DISMISSED_KEY, String(Date.now()));
+          } catch { /* localStorage unavailable — cooldown just won't persist */ }
+          captureEvent('gate_modal_dismissed', { trigger, copyVersion: COPY_VERSION, ...fireMeta });
+          gaEvent('gate_modal_dismissed', { trigger, copyVersion: COPY_VERSION, ...fireMeta });
+        },
+      });
+      return true;
+    }
+    setGateFireMeta(fireMeta);
     setModalTrigger(trigger);
     setModalBlocking(blocking);
     setModalOpen(true);
     return true;
-  }, [isAuthenticated, hasEmail, modalOpen]);
+  }, [isAuthenticated, hasEmail, modalOpen, popupAskFlag, market, showSignIn]);
 
   const handleModalClose = useCallback(() => {
     if (modalBlocking) return; // Can't close blocking modals

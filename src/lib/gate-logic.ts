@@ -32,6 +32,33 @@ import { emailCaptureConfig } from '@/config/email-capture';
 
 export const MOBILE_GATE_FLAG = 'mobile-gate-timing';
 
+/**
+ * Pop-up A/B (BRO-9366): PostHog multivariate flag. 'account' shows the
+ * free-account sign-in box at the passive pop-up moments instead of the email
+ * form; 'control' (or the flag missing/unresolved) keeps the email form. The
+ * flag does not exist until the owner says yes, so this ships switched off.
+ */
+export const POPUP_ACCOUNT_FLAG = 'popup-account-offer';
+
+export type PassiveAskVariant = 'email' | 'account';
+
+/**
+ * Which ask a passive pop-up shows. Account only when the flag says so, on a
+ * Broadway-family page (West End accounts are not offered), in a build that
+ * can sign people in, for a passive trigger. Everything else keeps email.
+ */
+export function passiveAskVariant(opts: {
+  flagValue: string | undefined | null;
+  isWestEnd: boolean;
+  signInAvailable: boolean;
+  trigger: GateTrigger;
+}): PassiveAskVariant {
+  if (opts.flagValue !== 'account') return 'email';
+  if (opts.isWestEnd || !opts.signInAvailable) return 'email';
+  if (!isPassiveTrigger(opts.trigger)) return 'email';
+  return 'account';
+}
+
 export type MobileGateTiming = 'control' | 'end-of-content' | 'fallback';
 
 export interface MobileGateParams {

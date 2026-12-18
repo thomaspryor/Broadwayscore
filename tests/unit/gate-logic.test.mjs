@@ -19,6 +19,7 @@ const {
   getMobileGateParams, buildGateAbVariant, MOBILE_GATE_FLAG,
   BLOCKING_TRIGGERS, isBlockingTrigger, isUserInitiatedTrigger, isPassiveTrigger,
   dismissStartsCooldown, getTriggerCopy, getSubmitLabel,
+  passiveAskVariant, POPUP_ACCOUNT_FLAG,
 } = await import('../../src/lib/gate-logic.ts');
 const { emailCaptureConfig } = await import('../../src/config/email-capture.ts');
 
@@ -211,4 +212,31 @@ test('wiring: ProGateContext uses the gate-logic trigger kinds, not a local bloc
   assert.doesNotMatch(ctx, /const BLOCKING_TRIGGERS\b/, 'the local BLOCKING_TRIGGERS list must not come back');
   const modal = readFileSync(join(SRC_DIR, 'components/EmailCaptureModal.tsx'), 'utf8');
   assert.ok(modal.includes('getSubmitLabel(trigger)'), 'EmailCaptureModal must take its submit label from getSubmitLabel');
+});
+
+// BRO-9366: pop-up A/B, account box vs email form. Ships off: only the
+// 'account' flag value on a Broadway page in a sign-in build switches it.
+test('pop-up A/B: account only for the account arm, Broadway, sign-in build, passive trigger', () => {
+  const base = { flagValue: 'account', isWestEnd: false, signInAvailable: true, trigger: 'scroll_depth' };
+  assert.equal(POPUP_ACCOUNT_FLAG, 'popup-account-offer');
+  assert.equal(passiveAskVariant(base), 'account');
+  assert.equal(passiveAskVariant({ ...base, trigger: 'exit_intent' }), 'account');
+  assert.equal(passiveAskVariant({ ...base, trigger: 'return_visitor' }), 'account');
+  for (const flagValue of [undefined, null, 'control', 'Account', '']) {
+    assert.equal(passiveAskVariant({ ...base, flagValue }), 'email', `flag ${String(flagValue)} → email`);
+  }
+  assert.equal(passiveAskVariant({ ...base, isWestEnd: true }), 'email', 'West End keeps email');
+  assert.equal(passiveAskVariant({ ...base, signInAvailable: false }), 'email', 'no sign-in build keeps email');
+  for (const trigger of ['page_view_limit', 'csv_download', 'json_download', 'recapture']) {
+    assert.equal(passiveAskVariant({ ...base, trigger }), 'email', `${trigger} keeps email`);
+  }
+});
+
+test('wiring: account arm reuses the shared cooldown key and the sign-in box popup context', () => {
+  const ctx = readFileSync(join(SRC_DIR, 'contexts/ProGateContext.tsx'), 'utf8');
+  assert.match(ctx, /passiveAskVariant\(/);
+  assert.match(ctx, /showSignIn\('popup'/);
+  assert.match(ctx, /onDismiss:[\s\S]{0,200}GATE_DISMISSED_KEY/, 'closing the account box must start the same 14-day pause');
+  const modal = readFileSync(join(SRC_DIR, 'components/auth/SignInModal.tsx'), 'utf8');
+  assert.match(modal, /popup: 'Never miss an opening night'/);
 });
