@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-70-p2-f",
   "planId": "a768ec01-8a22-4b09-be30-d5cc9b28fd27",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-18T05:31:47.781Z",
   "submitter": {
     "name": null,
@@ -239,5 +239,134 @@
         "description": "BRO-70 free-tier backfill (html-plain)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-18T06:42:37.226Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oh-mary-tour-2026/stagescenela--unknown.json publishDate: null -> \"2026-11-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oh-mary-west-end-2025/jonathan-baz--unknown.json publishDate: null -> \"2025-12-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ohio-state-murders-2022/exeunt-magazine--loren-noveck.json publishDate: null -> \"2022-12-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ohio-state-murders-2022/theatrely--kobi-kassal.json publishDate: null -> \"2022-12-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oklahoma-2019/pop-culturalist--taraneh.json publishDate: null -> \"2019-04-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oklahoma-2019/theatre-reviews-limited--david-roberts.json publishDate: null -> \"2019-04-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oklahoma-west-end-2023/jonathan-baz--unknown.json publishDate: null -> \"2023-03-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "old-times-2015/theater-life--unknown.json publishDate: null -> \"2015-10-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "old-times-west-end-2013/british-theatre--philip-fisher.json publishDate: null -> \"2013-04-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oliver-west-end-2024/city-am--adam-bloodworth.json publishDate: null -> \"2025-01-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oliver-west-end-2024/theatreandtonic--franco-milazzo.json publishDate: null -> \"2025-01-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-golden-pond-2005/talkinbroadway--matthew-murray.json publishDate: null -> \"2005-04-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-golden-pond-2005/variety--david-rooney.json publishDate: null -> \"2005-04-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-sugarland-off-broadway-2022/nytg--naveen-kumar.json publishDate: null -> \"2022-03-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-sugarland-off-broadway-2022/theatermania--hayley-levitt.json publishDate: null -> \"2022-03-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-sugarland-off-broadway-2022/thewrap--robert-hofler.json publishDate: null -> \"2022-03-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-sugarland-off-broadway-2022/vulture--helen-shaw.json publishDate: null -> \"2022-03-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-the-town-2014/the-komisar-scoop--lucy-komisar.json publishDate: null -> \"2014-12-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-your-feet-2015/billboard--david-rooney.json publishDate: null -> \"2015-11-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-your-feet-2015/nytg--tulis-mccall.json publishDate: null -> \"2017-09-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-your-feet-2015/stagezine--scott-harrah.json publishDate: null -> \"2015-11-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-your-feet-2015/theatre-reviews-limited--david-roberts.json publishDate: null -> \"2016-06-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "once-on-this-island-2017/newsday--barbara-schuler.json publishDate: null -> \"2017-12-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "once-west-end-2013/london-box-office--daniel-perks.json publishDate: null -> \"2014-10-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "opening-night-west-end-2024/britishtheatrecom--paul-t-davies.json publishDate: null -> \"2024-03-27\""
+    }
+  ],
+  "executedIn": "ci"
 }
