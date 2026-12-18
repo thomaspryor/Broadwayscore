@@ -184,6 +184,8 @@ jobs:
         # days, 3 counted tries then both pages stay. It also re-adds any alias a push conflict
         # dropped, so the alias file can change with no vote. Rules: scripts/lib/critic-split-settlement.js.
         # Kill switch: CRITIC_SPLIT_SETTLER_DISABLED=true. Non-blocking like the heal above.
+        # Daily cron or by hand only, not on every rebuild-triggered run.
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

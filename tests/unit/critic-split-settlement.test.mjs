@@ -9,21 +9,28 @@ const { sharedShows } = require('../../scripts/settle-critic-splits.js');
 const v = (...verdicts) => verdicts.map((verdict, i) => ({ model: `m${i}`, verdict }));
 const pair = (canonical, variant, spellings = [variant]) => ({ key: [canonical, variant].sort().join('|'), canonical: { slug: canonical, name: canonical, count: 10 }, variant: { slug: variant, name: variant, count: 1, spellings } });
 
-test('decide: merge only when all three answer same; distinct when 2+ answer and all say different/joint', () => {
+test('decide: merge or permanent distinct only when all three answer and agree', () => {
   assert.equal(S.decide(v('same', 'same', 'same')).action, 'merge');
   const two = S.decide(v('same', 'same', null));
   assert.equal(two.action, 'retry', 'two agreeing models are not enough to merge');
   assert.equal(two.counted, false, 'waiting for a full panel does not use up an attempt');
   assert.equal(S.decide(v('same', 'different', 'same')).action, 'retry');
-  assert.equal(S.decide(v('different', 'joint')).action, 'distinct');
+  assert.equal(S.decide(v('different', 'joint', 'different')).action, 'distinct');
+  const twoDiff = S.decide(v('different', 'joint', null));
+  assert.equal(twoDiff.action, 'retry', 'two answers are not enough for a permanent distinct entry');
+  assert.equal(twoDiff.counted, false);
+  const unsure = S.decide(v('different', 'unsure', 'different'));
+  assert.equal(unsure.action, 'retry', 'unsure keeps the pair retryable');
+  assert.equal(unsure.counted, true);
   const one = S.decide(v('same', null, null));
   assert.equal(one.action, 'retry');
   assert.equal(one.counted, false, 'an outage does not count toward the attempt limit');
 });
 
-test('parseReply reads only the three verdicts', () => {
+test('parseReply reads only the four verdicts', () => {
   assert.equal(S.parseReply('{"verdict":"Same","why":"typo"}'), 'same');
   assert.equal(S.parseReply('sure: {"verdict":"joint"}'), 'joint');
+  assert.equal(S.parseReply('{"verdict":"Unsure"}'), 'unsure');
   assert.equal(S.parseReply('{"verdict":"maybe"}'), null);
   assert.equal(S.parseReply('no json'), null);
 });
@@ -67,7 +74,7 @@ test('state: merged, distinct, blocked and unsettled are final; an uncounted che
   const wait = S.nextState(null, S.decide(v('same', 'same')), { at });
   assert.equal(S.isDue(wait, Date.parse(at) + 86400000), false, 'waiting for a full panel does not re-spend daily');
   assert.equal(S.isDue(wait, Date.parse(at) + S.WAIT_RETRY_DAYS * 86400000), true, 'it retries after a week');
-  assert.equal(S.nextState(wait, S.decide(v('different', 'different')), { at }).waiting, undefined, 'a counted check clears the wait');
+  assert.equal(S.nextState(wait, S.decide(v('different', 'different', 'different')), { at }).waiting, undefined, 'a counted check clears the wait');
   for (const result of ['merged', 'distinct', 'blocked', 'unsettled']) assert.equal(S.isDue({ result, lastAt: at }), false);
   assert.equal(S.isDue({ result: 'retry', lastAt: at }, Date.parse(at) + 29 * 86400000), false);
   assert.equal(S.isDue({ result: 'retry', lastAt: at }, Date.parse(at) + 31 * 86400000), true);
@@ -114,4 +121,23 @@ test('lostMerges finds recorded merges whose alias a push conflict dropped', () 
   assert.deepEqual(lost.map((p) => p.variant.slug), ['cy-d']);
   assert.deepEqual(lost[0].variant.spellings, ['Cy D']);
   assert.equal(lost[0].variant.name, 'cy d');
+});
+
+test('mergeBlock: a joint credit is never the canonical either', () => {
+  const p = { canonical: { slug: 'ann-bee-and-cy-dee', name: 'Ann Bee and Cy Dee', spellings: ['Ann Bee and Cy Dee'] }, variant: { slug: 'ann-bee', name: 'Ann Bee', spellings: ['Ann Bee'] } };
+  assert.match(S.mergeBlock(p, { isJointName: (n) => / and /.test(n) }), /canonical reads as a list of people/);
+});
+
+test('sharedShows finds a clash on any page-A review of the show, not only the first', () => {
+  const a = { shows: [{ showId: 's1', title: 'S1', outlet: 'A', url: 'u1' }, { showId: 's1', title: 'S1', outlet: 'B', url: 'u2' }] };
+  const b = { shows: [{ showId: 's1', title: 'S1', outlet: 'B', url: 'u3' }] };
+  const r = sharedShows(a, b);
+  assert.equal(r.clash, 1);
+  assert.equal(r.shared.length, 1);
+});
+
+test('lostMerges never re-adds a merge since listed as distinct (the undo path)', () => {
+  const merges = [{ canonical: 'cy-dee', variant: 'cy-d', spellings: ['Cy D'] }];
+  assert.equal(S.lostMerges(merges, {}, new Set(['cy-d|cy-dee'])).length, 0);
+  assert.equal(S.lostMerges(merges, {}, new Set()).length, 1);
 });

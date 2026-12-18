@@ -34,7 +34,7 @@ const RULES = [
   // (BRO-9449: 104 of 104 old sites were that machinery, which the owner-escalation gate keeps to real owner calls).
   { kind: 'decision-needed', re: /[`'"](?:\*\*)?DECISION NEEDED(?:\*\*)?:/ },
   // Inside a string on the same line (BRO-9550). Say what settles the case instead, or settle it.
-  { kind: 'needs-a-human-text', re: /[`'"][^`'"]*\b(?:needs? a human|for manual review|held for (?:a )?(?:person|human)|human call|link manually|needs? human review|manual review needed)/i },
+  { kind: 'needs-a-human-text', re: /[`'"][^`'"]*\b(?:needs? a human|for manual review|held for (?:a )?(?:person|human)|human call|link manually|needs? human review|manual review needed|for human review|reviews? manually|requires? manual review)/i },
 ];
 const ANNOTATION = /person-hold-ok:\s*\S.{9,}/;
 // For a site inside a prompt or usage text, where a comment line would change the text (BRO-9449):

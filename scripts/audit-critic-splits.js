@@ -174,7 +174,7 @@ function findSplitPairs(pages, opts = {}) {
     }
   }
   // A critic whose name is also an outlet (Carole Di Tosti's own blog) cannot be an alias
-  // key: critic-alias-picker.test.mjs forbids outlet-named keys. A human routes those.
+  // key: critic-alias-picker.test.mjs forbids outlet-named keys. Both pages stay (settle-critic-splits.js blocks it).
   for (const o of out) {
     if (o.verdict === 'merge' && outletSlugs.has(o.canonical.slug)) {
       o.verdict = 'review';
@@ -272,4 +272,4 @@ function loadDistinct() {
   return new Set((readJson(DISTINCT, { pairs: [] }).pairs) || []);
 }
 
-module.exports = { jointParts, isJointOf, isPersonShaped, buildPages, findSplitPairs, applyMerges, recordMergeAliases, loadDistinct, loadBaseline, newSplitPairs };
+module.exports = { jointParts, rawJointParts, isJointOf, isPersonShaped, buildPages, findSplitPairs, applyMerges, recordMergeAliases, loadDistinct, loadBaseline, newSplitPairs };
