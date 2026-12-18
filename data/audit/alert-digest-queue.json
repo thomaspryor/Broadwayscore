@@ -831,5 +831,36 @@
       }
     ],
     "queuedAt": "2026-12-18T17:51:44.655Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9516-wayback-invalid",
+    "title": "Landing blocked: rebase red on land/bro-9516-wayback-invalid",
+    "description": "land.yml did not land land/bro-9516-wayback-invalid: the rebase gate went red at 4e1b45f731. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50353177725",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9516-wayback-invalid"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "4e1b45f731f49b37529d0749e7cceea27e981b76"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50353177725"
+      }
+    ],
+    "queuedAt": "2026-12-18T17:55:15.049Z"
   }
 ]
