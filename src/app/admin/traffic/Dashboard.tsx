@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { observeResize } from '@/lib/observe-resize';
 
 // Shape written by scripts/lib/traffic-metrics.js buildDashboardData (BRO-4136).
 interface Tile { label: string; value: string; lines: string[] }
@@ -86,10 +87,9 @@ function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    ro.observe(el);
+    const stopObserving = observeResize([el], () => setW(el.clientWidth));
     setW(el.clientWidth);
-    return () => ro.disconnect();
+    return stopObserving;
   }, []);
   return [ref, w];
 }

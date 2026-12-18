@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { scrollArrowState, SCROLL_ARROW_GRACE_MS } from '@/lib/scroll-row-arrow';
+import { observeResize } from '@/lib/observe-resize';
 
 /**
  * Horizontal poster row with prev/next arrows for mouse users.
@@ -72,12 +73,10 @@ export default function ScrollRow({
     el.addEventListener('scroll', update, { passive: true });
     // Observe the track (viewport changes) and each child (a filtered or
     // lazily sized row changes scrollWidth without resizing the track).
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    Array.from(el.children).forEach((c) => ro.observe(c));
+    const stopObserving = observeResize([el, ...Array.from(el.children)], update);
     return () => {
       el.removeEventListener('scroll', update);
-      ro.disconnect();
+      stopObserving();
     };
   }, [update, children]);
 
