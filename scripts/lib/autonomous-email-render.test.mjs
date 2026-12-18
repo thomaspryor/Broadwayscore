@@ -1283,6 +1283,7 @@ test('handled problems are listed by name and age; old ones are marked; the watc
   assert.match(html, /A scheduled job has failed on every run <span[^>]*>\(since Dec 13\)/);
   assert.match(html, /\(since Nov 9, taking a while\)/);
   assert.match(html, /New today <span[^>]*>\(since today\)/);
+  assert.match(m.renderHandledList({ visitorHandledItems: [{ plain: 'Unknown age', since: null, sinceDays: null }] }), /• Unknown age<\/div>/);
   assert.match(m.renderHandledList({ visitorHandledItems: [{ plain: 'Week old', since: 'Dec 11', sinceDays: 7 }] }), /\(since Dec 11, taking a while\)/);
   assert.doesNotMatch(m.renderHandledList({ visitorHandledItems: [{ plain: 'Six days', since: 'Dec 12', sinceDays: 6 }] }), /taking a while/);
   assert.equal(m.renderHandledList({ visitorHandledItems: [] }), '');
@@ -1292,6 +1293,15 @@ test('handled problems are listed by name and age; old ones are marked; the watc
   assert.doesNotMatch(many, />• P0</);
   assert.match(m.settlingLine(4), /^4 possible problems showed up in the last day or two\. They are not listed yet because most clear on their own; any still there after 3 days gets a fix started automatically\.$/);
   assert.doesNotMatch(m.settlingLine(1) + m.settlingLine(3), /—/);
+});
+
+test('a job still failing in one step is not listed as cleared because another step recovered (BRO-9530)', () => {
+  const m = require('./autonomous-email-render.js');
+  const nowMs = Date.parse('2026-12-18T12:45:00Z');
+  const health = { errors: [{ name: 'Workflow repeat-failure: Rebuild Reviews Data / rebuild / Step B', message: 'x', firstSeen: '2026-12-10T00:00:00Z' }], warns: [],
+    cleared: { 'Workflow repeat-failure: Rebuild Reviews Data / rebuild / Step A': { at: '2026-12-18T06:00:00Z', firstSeen: '2026-12-01T00:00:00Z', status: 'error' } } };
+  const v = m.buildOwnerView({ health, autofixRows: [], nowMs });
+  assert.deepEqual(v.cleared, []);
 });
 
 test('job and critic rows name the job, critic and show in plain words (BRO-9530)', () => {
@@ -1305,5 +1315,7 @@ test('job and critic rows name the job, critic and show in plain words (BRO-9530
   assert.equal(line('Quality: expected critics missing', critics.replace(/^2/, '5')), 'No review yet from The Times (UK) on Iphigenie en Tauride - English National Opera, or TheaterMania on Other Bodies (and 3 more like it)');
   assert.equal(line('Data freshness: shows missing poster/synopsis/tickets', '44 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.'), '44 open shows are missing a poster, synopsis, or ticket link');
   assert.equal(line('Data quality: cv-wrongproduction lifetime sweep', '2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 24h ago)'), '2 reviews across 2 shows may belong to a different production');
+  assert.equal(line('Data quality: cv-wrongproduction lifetime sweep', '1 NEW unhandled CV.wrongProduction review(s) since last run (6 total across 4 show(s), 24h ago)'), '6 reviews across 4 shows may belong to a different production');
+  assert.equal(line('Quality: expected critics missing', '1 usual-critic review(s) the automatic search could not settle: N.Y. Post on Cats: The Jellicle Ball: no review on the site.'), 'No review yet from N.Y. Post on Cats: The Jellicle Ball');
   assert.equal(line('Quality: expected critics missing', 'garbled'), 'A critic who reviews nearly every opening has no review of a new show yet');
 });

@@ -362,8 +362,9 @@ function plainHealthFromMessage(name, message) {
   // BRO-9530: name the critic and show, and the failing job, so a fix that stalls is recognisable.
   if (/^Quality: expected critics missing/.test(name)) {
     // "...automatically): The Times (UK) on Show A: why. TheaterMania on Show B: why."
-    const body = msg.slice(msg.indexOf('): ') + 3);
-    const pairs = msg.includes('): ') ? [...body.matchAll(/(?:^|\.\s+)([A-Z][^:.;]*?) on ([^:;]+?):/g)].map((x) => `${x[1].trim()} on ${x[2].trim()}`) : [];
+    const cut = msg.includes('): ') ? msg.indexOf('): ') + 3 : msg.includes(': ') ? msg.indexOf(': ') + 2 : -1;
+    const body = cut < 0 ? '' : msg.slice(cut);
+    const pairs = body ? [...body.matchAll(/(?:^|\.\s+)([A-Z][^:;]*?) on ([^;]+?):\s+(?=[a-z])/g)].map((x) => `${x[1].trim()} on ${x[2].trim()}`) : [];
     if (!pairs.length) return null;
     const n = Number((msg.match(/^(\d+) usual-critic/) || [])[1]) || pairs.length;
     const named = pairs.slice(0, 2);
@@ -375,7 +376,8 @@ function plainHealthFromMessage(name, message) {
     return n > 1 ? `${n} open shows are missing a poster, synopsis, or ticket link` : null;
   }
   if (/^Data quality: cv-wrongproduction lifetime sweep/.test(name)) {
-    const m = msg.match(/^(\d+) NEW .*?across (\d+) show/);
+    // Both numbers from the same "(N total across M shows)" scope.
+    const m = msg.match(/(\d+) total across (\d+) show/);
     return m && Number(m[1]) > 1 ? `${m[1]} reviews across ${m[2]} show${m[2] === '1' ? '' : 's'} may belong to a different production` : null;
   }
   if (/^Cron: failing every scheduled run/.test(name)) {
@@ -827,8 +829,12 @@ function buildOwnerView({
   // BRO-7040: a WARNING stays out of the email until it has lasted
   // SETTLE_HOURS (errors never wait; a row with no first-seen date is shown).
   let settling = 0;
+  // BRO-9530: every still-open row by its message-free line, so a row whose open text is built from
+  // its message (critic names, counts) still blocks a same-name sibling from "cleared".
+  const openStatic = new Set();
   for (const [severity, list] of [['error', split.visitors.errors], ['warn', split.visitors.warns]]) {
     for (const r of list) {
+      openStatic.add(plainHealthLine(r.name));
       if (isSettling(r, severity, nowMs)) { settling++; continue; }
       const plain = plainHealthLine(r.name, r.message);
       // BRO-5669: an expired login can only be fixed by the owner, so no
@@ -863,9 +869,9 @@ function buildOwnerView({
   const clearedNames = [];
   for (const c of reportableCleared(health && health.cleared, nowMs)) {
     if (classifyHealthCheck({ name: c.name }) !== 'visitors') continue; // machinery rows are not for the owner
-    const plain = plainHealthLine(c.name);
+    const plain = plainHealthLine(c.name, c.message);
     // Two rows can share one plain line; if the sibling is still open it is not "cleared".
-    if (byPlain.has(plain) || clearedNames.includes(plain)) continue;
+    if (byPlain.has(plain) || openStatic.has(plainHealthLine(c.name)) || clearedNames.includes(plain)) continue;
     clearedNames.push(plain);
   }
   return {
@@ -945,8 +951,9 @@ function renderHandledList(view) {
   // Oldest first: the ones taking longest are the ones worth seeing.
   const items = all.slice().sort((a, b) => (b.sinceDays ?? -1) - (a.sinceDays ?? -1)).slice(0, OWNER_TOP_MAX_ROWS);
   const rest = all.length - items.length;
-  const when = (i) => (i.since && i.sinceDays >= 1 ? `since ${i.since}` : 'since today');
-  return `<div style="margin:0 0 12px;">${items.map((i) => `<div style="font-size:13px;color:#333;margin:0 0 4px;">• ${esc(i.plain)} <span style="color:${old(i) ? '#92400e' : '#555'};">(${esc(when(i))}${old(i) ? ', taking a while' : ''})</span></div>`).join('')}${rest > 0 ? `<div style="font-size:12px;color:#555;">+${rest} more in the attached report</div>` : ''}</div>`;
+  // No first-seen date means the age is unknown: say nothing rather than "today".
+  const when = (i) => (!i.since || i.sinceDays == null ? '' : i.sinceDays >= 1 ? `since ${i.since}` : 'since today');
+  return `<div style="margin:0 0 12px;">${items.map((i) => `<div style="font-size:13px;color:#333;margin:0 0 4px;">• ${esc(i.plain)}${when(i) ? ` <span style="color:${old(i) ? '#92400e' : '#555'};">(${esc(when(i))}${old(i) ? ', taking a while' : ''})</span>` : ''}</div>`).join('')}${rest > 0 ? `<div style="font-size:12px;color:#555;">+${rest} more in the attached report</div>` : ''}</div>`;
 }
 
 function renderVisitorItems(view) {
