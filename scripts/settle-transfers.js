@@ -23,7 +23,7 @@
  */
 require('./lib/llm-usage-install'); // LLM spend meter before any client is built (BRO-5043)
 const { hasHelpFlag } = require('./lib/cli-help.js');
-if (hasHelpFlag(process.argv.slice(2))) {
+if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
   console.log('Usage:\n  node scripts/settle-transfers.js [--apply] [--limit=3] [--max-usd=0.3] [--time-budget-min=5]\n  node scripts/settle-transfers.js --backtest [--max-usd=1]');
   process.exit(0);
 }
@@ -168,7 +168,10 @@ function backtestCases(shows, state) {
       // The subject is the later (London) or the regional row; skip pairs the prompt cannot express.
       if (s.category === 'regional' && isBroadwayCategory(o)) add('regional', s, o, 'none', 'distinctFrom');
       else if (isLondonMarket(s.category) && isLondonMarket(o.category)) {
-        const [later, earlier] = (Date.parse(s.openingDate || s.previewsStartDate || 0) >= Date.parse(o.openingDate || o.previewsStartDate || 0)) ? [s, o] : [o, s];
+        // A row with no date cannot be ordered (Date.parse(0) reads as 2000): skip it.
+        const a = Date.parse(s.openingDate || s.previewsStartDate || ''); const b = Date.parse(o.openingDate || o.previewsStartDate || '');
+        if (Number.isNaN(a) || Number.isNaN(b)) continue;
+        const [later, earlier] = a >= b ? [s, o] : [o, s];
         add('london', later, earlier, 'none', 'distinctFrom');
       }
     }
@@ -252,7 +255,15 @@ async function main() {
 
   const questions = openQuestions(shows);
   console.log(`${questions.length} open transfer question(s)`);
-  const todo = questions.filter((q) => V.shouldVote(state[V.stateKey(q.kind, q.subjectId, q.candidateIds)]));
+  // A pair waiting out a split is still settled by the director rule once credits arrive (it costs nothing).
+  const todo = questions.filter((q) => {
+    const e = state[V.stateKey(q.kind, q.subjectId, q.candidateIds)];
+    if (V.shouldVote(e)) return true;
+    if (!e || !String(e.outcome || '').startsWith('split')) return false;
+    const subject = byId.get(q.subjectId);
+    const candidates = q.candidateIds.map((id) => byId.get(id)).filter(Boolean);
+    return Boolean(subject && candidates.length === q.candidateIds.length && byDirector(subject, candidates).pick);
+  });
 
   // Director rule first: free, and allowed to write without a backtest.
   const today = new Date();

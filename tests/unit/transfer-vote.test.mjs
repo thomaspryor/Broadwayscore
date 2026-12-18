@@ -173,3 +173,14 @@ test('backtest gate: version, completeness, size, different-production cases, no
   assert.equal(V.backtestAllowsWrites({ ...ok, agree: 9, missed: 1 }).ok, true);
   assert.equal(V.backtestAllowsWrites({ ...ok, agree: 8, missed: 2 }).ok, false);
 });
+
+test('backtest labels: a distinctFrom London pair with an undated row is skipped, a dated one is ordered later-first', () => {
+  const shows = [
+    { id: 'old', title: 'F', category: 'west-end', openingDate: '1998-01-01' },
+    { id: 'nodate', title: 'F', category: 'west-end', distinctFrom: ['old'] },
+    { id: 'g1', title: 'G', category: 'west-end', openingDate: '1999-01-01' },
+    { id: 'g2', title: 'G', category: 'west-end', openingDate: '2024-01-01', distinctFrom: ['g1'] },
+  ];
+  const keys = backtestCases(shows, {}).map((c) => `${c.key}:${c.truth}`);
+  assert.deepEqual(keys, ['g2|g1:none']);
+});
