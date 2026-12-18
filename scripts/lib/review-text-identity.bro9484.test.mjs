@@ -47,7 +47,8 @@ test('BRO-9484 leaves alone: longer/unchanged text, tiny cuts, different opening
   assert.equal(isRunOnTailCut(own + tail, own.slice(0, 150)), false, 'too short to identify');
   assert.equal(isRunOnTailCut(own + tail, own.slice(0, 330)), false, 'shared lede is not enough');
   for (const extra of [{ _locked: true }, { wrongProductionManualClear: false }, { wrongShowOverride: 'x' }, { humanReviewedWrongShow: true },
-    { wrongProductionNote: 'classifier' }, { wrongProductionDetectedBy: 'x' }, { wrongShowCleared: true }, { manualReviewedBy: 'owner' }, { isCombinedReview: true }]) {
+    { wrongProductionNote: 'classifier' }, { wrongProductionDetectedBy: 'x' }, { wrongShowCleared: true }, { manualReviewedBy: 'owner' }, { isCombinedReview: true },
+    { wrongProductionProvenance: 'manual' }, { wrongShowNote: 'n' }, { humanReviewScore: 60 }]) {
     assert.equal(mergeTheatreRecordIntoExisting(rejected('wrong_show', extra), fresh(own)).rejectedBy, 'ensemble-scoreability-check', JSON.stringify(extra));
   }
   assert.equal(isRunOnTailCut(own + tail, 'Something else entirely. '.repeat(12)), false);
@@ -56,4 +57,21 @@ test('BRO-9484 leaves alone: longer/unchanged text, tiny cuts, different opening
   assert.equal(mergeTheatreRecordIntoExisting({ ...r, source: 'outlet' }, fresh(own)).rejectedBy, 'ensemble-scoreability-check');
   const ok = { source: 'theatre-record', fullText: own + tail, contentTier: 'complete' };
   assert.equal(mergeTheatreRecordIntoExisting(ok, fresh(own)).fullText, ok.fullText);
+});
+
+test('BRO-9484 a score computed from the run-on text is parked until the rescore', () => {
+  const out = mergeTheatreRecordIntoExisting(rejected('wrong_show', { assignedScore: 88, scoreSource: 'sentiment-strong-positive' }), fresh(own));
+  assert.equal(out.assignedScore, null);
+  assert.equal(out.runOnLiftParkedScore.assignedScore, 88);
+  assert.equal(out.staleTextVerdictScoreParked, true);
+  const star = mergeTheatreRecordIntoExisting(rejected('wrong_show', { assignedScore: 80, scoreSource: 'explicit-stars' }), fresh(own));
+  assert.equal(star.assignedScore, 80, 'a published star is not text-derived');
+});
+
+test('BRO-9484 push restore keeps a wrongProduction another guard set on the committed copy', () => {
+  const out = mergeTheatreRecordIntoExisting(rejected('wrong_production'), fresh(own));
+  assert.equal(isIntentionalClear('wrongProduction', out, rejected('wrong_production')), true);
+  for (const extra of [{ wrongProductionNote: 'classifier' }, { wrongProductionReason: 'temporal' }, { wrongProductionProvenance: 'manual' }]) {
+    assert.equal(isIntentionalClear('wrongProduction', out, rejected('wrong_production', extra)), false, JSON.stringify(extra));
+  }
 });

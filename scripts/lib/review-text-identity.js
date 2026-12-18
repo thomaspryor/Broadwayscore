@@ -204,7 +204,8 @@ const normText = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 // Another guard's production verdict (classify-wrong-production's note or
 // detectedBy, review-guards.js) is left alone too, as are human clears.
 const hasHumanProductionVerdict = (d) => !!d && (d._locked === true || !!d.manualReviewedBy || d.isCombinedReview === true
-  || !!d.wrongProductionNote || !!d.wrongProductionDetectedBy
+  || require('./contradicted-flag-basis').hasHumanAssertedFlag(d)
+  || !!d.wrongProductionNote || !!d.wrongProductionDetectedBy || !!d.wrongShowNote
   || Object.keys(d).some((k) => /^(wrongShow|wrongProduction)(Manual|Override|Human|Cleared)/.test(k) || /^humanReviewed/.test(k)));
 const isTrTextRejection = (d) => !!d && d.rejectedBy === 'ensemble-scoreability-check'
   && (d.rejectionReason === 'wrong_show' || d.rejectionReason === 'wrong_production');
@@ -273,6 +274,9 @@ function mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic = fal
       merged.contentTier = reviewData.contentTier;
       merged.contentTierReason = reviewData.contentTierReason;
     }
+    // A score computed from the run-on text must not publish before the rescore.
+    const parked = require('./stale-automated-text-verdict').parkTextDerivedScore(merged, merged.fullTextTrimmed.at);
+    if (parked) merged.runOnLiftParkedScore = parked;
     markRescoreNeeded(merged, 'theatre-record: run-on text cut to own section (BRO-9484)', undefined, { requeue: true });
   }
   // BRO-6356: merged files skip the extractor's NO-RECORD sweep. If a TR

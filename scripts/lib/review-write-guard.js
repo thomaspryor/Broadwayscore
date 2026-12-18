@@ -1114,6 +1114,12 @@ function _trWrongProductionTextReplaced(d, committed) {
   return !Number.isFinite(priorAt) || at > priorAt;
 }
 
+function _wpFlagHasNonEnsembleBasis(c) {
+  if (!c) return false;
+  return !!(c.wrongProductionNote || c.wrongProductionReason || c.wrongProductionDetectedBy || c.humanReviewedWrongProduction === true
+    || c.wrongProductionProvenance === 'manual');
+}
+
 // BRO-6716: the rebuild's ensemble category-quibble heal moves the rejection into
 // rejectionSelfHealed and deletes it. Honour that delete only for the exact
 // rejection on disk (same reason and rejectedAt), so a newer rejection is kept.
@@ -1265,7 +1271,10 @@ const CLEAR_BREADCRUMBS = {
   wrongShowOverride: _clearBreadcrumbRetracted('wrongShowOverride'),
   wrongShowOverrideReason: _clearBreadcrumbRetracted('wrongShowOverrideReason'),
   wrongShowOverrideAt: _clearBreadcrumbRetracted('wrongShowOverrideAt'),
-  wrongProduction: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c) || _trWrongProductionTextReplaced(d, c),
+  // BRO-9484: the TR lift clears only the ensemble's wrongProduction; a flag on
+  // the committed copy carrying another guard's or a person's evidence stands.
+  wrongProduction: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c)
+    || (_trWrongProductionTextReplaced(d, c) && !_wpFlagHasNonEnsembleBasis(c)),
   wrongProductionNote: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c),
   wrongProductionReason: _wrongProductionCleared,
   // BRO-3225: OR'd with _freshWrongShowAutoClear so shouldAutoClearWrongShowUkUrl's
