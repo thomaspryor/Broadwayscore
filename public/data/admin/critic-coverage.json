@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T09:32:16.124Z",
+  "generatedAt": "2026-12-18T09:46:41.624Z",
   "current": {
     "totalCritics": 187,
     "totalGaps": 82,
@@ -15,29 +15,6 @@
     }
   },
   "history": [
-    {
-      "date": "2026-10-26",
-      "timestamp": "2026-10-26T15:47:35.025Z",
-      "totalCritics": 143,
-      "totalGaps": 104,
-      "gapsByBucket": {
-        "A": 3,
-        "B": 4,
-        "C": 91,
-        "D": 1,
-        "E": 0
-      },
-      "gapsBySource": {
-        "muckrack": 104
-      },
-      "perCritic": {
-        "Elysa Gardner": 84,
-        "Sara Holdren": 7,
-        "Helen Shaw": 5,
-        "Jackson McHenry": 4,
-        "Laura Collins Hughes": 4
-      }
-    },
     {
       "date": "2026-11-02",
       "timestamp": "2026-11-02T19:07:45.215Z",
@@ -289,6 +266,28 @@
         "Jackson McHenry": 4,
         "Sara Holdren": 2
       }
+    },
+    {
+      "date": "2026-12-18",
+      "timestamp": "2026-12-18T09:21:33.012Z",
+      "totalCritics": 187,
+      "totalGaps": 82,
+      "gapsByBucket": {
+        "A": 0,
+        "B": 2,
+        "C": 79,
+        "D": 1,
+        "E": 0
+      },
+      "gapsBySource": {
+        "muckrack": 82
+      },
+      "perCritic": {
+        "Elysa Gardner": 72,
+        "Helen Shaw": 4,
+        "Jackson McHenry": 4,
+        "Sara Holdren": 2
+      }
     }
   ],
   "topCriticsByGap": [
@@ -335,18 +334,18 @@
       "lastDate": "2026-12-15"
     },
     {
-      "name": "Jonathan Mandell",
-      "outlet": "nyt-theater",
-      "tier": 2,
-      "missingCount": 0,
-      "lastDate": "2026-12-13"
-    },
-    {
       "name": "Chris Jones",
       "outlet": "chicagotribune",
       "tier": 2,
       "missingCount": 0,
       "lastDate": "2026-12-11"
+    },
+    {
+      "name": "Jonathan Mandell",
+      "outlet": "nyt-theater",
+      "tier": 2,
+      "missingCount": 0,
+      "lastDate": "2026-12-13"
     },
     {
       "name": "Matt Windman",
@@ -356,11 +355,11 @@
       "lastDate": "2026-12-14"
     },
     {
-      "name": "Robert Hofler",
-      "outlet": "thewrap",
+      "name": "Joe Dziemianowicz",
+      "outlet": "nydailynews",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-14"
+      "lastDate": "2026-12-01"
     }
   ]
 }
