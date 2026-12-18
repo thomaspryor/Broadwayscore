@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { clipRect, cleanCut, pageFileName, pickFitWidth, FIT_WIDTHS, OUT_WIDTH, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, MAX_ASPECT, VIEWPORT, HIDE_ALWAYS, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
+const { clipRect, cleanCut, pageFileName, balanceLastPage, pickFitWidth, FIT_WIDTHS, OUT_WIDTH, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, MAX_ASPECT, VIEWPORT, HIDE_ALWAYS, captureShowImages, SHOTS } = require('./reddit-post-screenshots.js');
 
 test('a short card is padded and kept whole', () => {
   const c = clipRect({ x: 16, y: 100, width: 398, height: 300 }, 430);
@@ -367,4 +367,12 @@ test('a failed shot still puts the page back to the standard width', async () =>
   assert.deepEqual(out.map(o => o.name), ['reviews.png', 'audience.png']);
   // Every shot ends on the standard width, the failed first one included.
   assert.equal(sizes.filter(w => w === VIEWPORT.width).length >= 3, true);
+});
+
+test('balanceLastPage: no lonely last row behind a full page', () => {
+  assert.deepEqual(balanceLastPage([[0, 1, 2], [3, 4, 5], [6]]), [[0, 1, 2], [3, 4], [5, 6]]);
+  assert.deepEqual(balanceLastPage([[0, 1, 2], [3, 4]]), [[0, 1, 2], [3, 4]], 'off by one is left alone');
+  assert.deepEqual(balanceLastPage([[0, 1, 2, 3], [4]]), [[0, 1, 2], [3, 4]]);
+  assert.deepEqual(balanceLastPage([[0, 1]]), [[0, 1]]);
+  assert.deepEqual(balanceLastPage([[0, 1, 2], [3, 4], [5]]).flat(), [0, 1, 2, 3, 4, 5], 'every row kept, in order');
 });

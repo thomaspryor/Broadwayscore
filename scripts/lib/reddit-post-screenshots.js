@@ -206,7 +206,7 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
         let pages = [null];
         if (shot.pageRows) {
           const planned = await el.evaluate(planRowPages, { rows: shot.pageRows, pad: PAD, maxAspect: MAX_ASPECT, pageWidth: VIEWPORT.width });
-          if (Array.isArray(planned) && planned.length) pages = planned;
+          if (Array.isArray(planned) && planned.length) pages = balanceLastPage(planned);
         }
         const room = Math.max(1, MAX_GALLERY - (SHOTS.length - 1));
         if (pages.length > room) {
@@ -239,6 +239,20 @@ async function captureShowImages(url, outDir, { chromium = null, executablePath 
   } finally {
     if (browser) await browser.close().catch(() => {});
   }
+}
+
+/**
+ * A last page holding one row behind a full one is mostly empty frame
+ * (Hamilton: 3 rows, 3 rows... then 1). Move rows back from the page before
+ * until the two differ by at most one; each still holds no more rows than
+ * the page before did, and fitViewport widens a page that came out tall.
+ */
+function balanceLastPage(pages) {
+  if (pages.length < 2) return pages;
+  const out = pages.map(p => p.slice());
+  const last = out[out.length - 1], prev = out[out.length - 2];
+  while (prev.length - last.length > 1) last.unshift(prev.pop());
+  return out;
 }
 
 // reviews.png, page 2 -> reviews-2.png
@@ -461,4 +475,4 @@ async function padFileToAspect(file, { background = null, sharpLib = null, width
   fs.renameSync(tmp, file);
 }
 
-module.exports = { clipRect, cleanCut, pageFileName, pickFitWidth, FIT_WIDTHS, OUT_WIDTH, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, captureShowImages, SHOTS, HIDE_ALWAYS, VIEWPORT, SCALE, MAX_ASPECT };
+module.exports = { clipRect, cleanCut, pageFileName, balanceLastPage, pickFitWidth, FIT_WIDTHS, OUT_WIDTH, MAX_GALLERY, padToAspect, padFileToAspect, parseRgb, captureShowImages, SHOTS, HIDE_ALWAYS, VIEWPORT, SCALE, MAX_ASPECT };
