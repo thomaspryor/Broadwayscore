@@ -28,4 +28,24 @@ function isJunkBodyInvalidRecord(data) {
   return isGarbageContent(data.fullText).isGarbage === true;
 }
 
-module.exports = { isJunkBodyInvalidRecord };
+/**
+ * A model's "not a review" verdict made on the junk body ("stored body is a
+ * domain-for-sale page") is stale once a real body replaces it: clear it, keep
+ * a breadcrumb, and let the scorer re-judge. A person's call stands.
+ */
+function clearJunkBodyNonReview(data) {
+  if (!data || data.isNonReview !== true) return false;
+  if (data.manualNonReviewSet === true || data.manualNonReviewBy || data.manualReviewedBy) return false;
+  data.nonReviewBeforeJunkRepair = {
+    isNonReview: true,
+    nonReviewType: data.nonReviewType ?? null,
+    nonReviewClassifiedBy: data.nonReviewClassifiedBy ?? null,
+    isNonReviewReason: data.isNonReviewReason ?? null,
+  };
+  data.isNonReview = false;
+  // A reason written as a manual note is kept as text (the review write guard keeps it anyway).
+  if (data.isNonReviewReason != null && !/^manual\b/i.test(String(data.isNonReviewReason))) data.isNonReviewReason = null;
+  return true;
+}
+
+module.exports = { isJunkBodyInvalidRecord, clearJunkBodyNonReview };

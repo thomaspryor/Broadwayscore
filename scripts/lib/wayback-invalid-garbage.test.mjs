@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { isJunkBodyInvalidRecord } = require('./wayback-invalid-garbage.js');
+const { isJunkBodyInvalidRecord, clearJunkBodyNonReview } = require('./wayback-invalid-garbage.js');
 
 const DEAD = 'Page not found. Sorry, the page you are looking for does not exist.';
 const REAL = 'The production at the theatre is brisk and the cast give the play real warmth on stage. '.repeat(20);
@@ -40,4 +40,20 @@ test('a wrong-show or human rejection keeps it out; an automated text-quality on
   assert.equal(isJunkBodyInvalidRecord({ ...base, rejectionReason: 'wrong_show', rejectedBy: ['ensemble-scoreability-check'] }), false);
   assert.equal(isJunkBodyInvalidRecord({ ...base, rejectionReason: 'garbage_text', rejectedBy: 'manual' }), false);
   assert.equal(isJunkBodyInvalidRecord({ ...base, rejectionReason: 'garbage_text', rejectedBy: 'ensemble-scoreability-check' }), true);
+});
+
+test('a model "not a review" call on the junk body is cleared with a breadcrumb', () => {
+  const d = { isNonReview: true, nonReviewType: 'news', nonReviewClassifiedBy: 'gemini', isNonReviewReason: 'stored body is a domain-for-sale page' };
+  assert.equal(clearJunkBodyNonReview(d), true);
+  assert.equal(d.isNonReview, false);
+  assert.equal(d.isNonReviewReason, null);
+  assert.equal(d.nonReviewBeforeJunkRepair.nonReviewClassifiedBy, 'gemini');
+});
+
+test("a person's not-a-review call stands", () => {
+  for (const extra of [{ manualNonReviewSet: true }, { manualNonReviewBy: 'tom' }, { manualReviewedBy: 'tom' }]) {
+    const d = { isNonReview: true, ...extra };
+    assert.equal(clearJunkBodyNonReview(d), false);
+    assert.equal(d.isNonReview, true);
+  }
 });

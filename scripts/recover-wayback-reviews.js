@@ -37,7 +37,7 @@ const { pushWithRetry } = require('./lib/push-with-retry.js');
 const { markReviewTextsPushed } = require('./lib/review-texts-pushed-marker.js'); // BRO-5308
 const { startPressNightScoring } = require('./lib/press-night-scoring-trigger'); // BRO-6886
 const { checkpointReviewTexts: checkpointRtWrites, retryPendingPushes, createWriteTracker } = require('./lib/review-texts-checkpoint'); // BRO-7171
-const { isJunkBodyInvalidRecord } = require('./lib/wayback-invalid-garbage'); // BRO-9516
+const { isJunkBodyInvalidRecord, clearJunkBodyNonReview } = require('./lib/wayback-invalid-garbage'); // BRO-9516
 const WL = require('./lib/wayback-ledger'); // BRO-7944: attempts + landings go in the gap-recovery ledger
 const { cleanText, stripTrailingJunk } = require('./lib/text-cleaning');
 const { extractExplicitScore } = require('./lib/llm-score-extractor');
@@ -1425,7 +1425,9 @@ async function processRecoveredText(candidate, text, html, archiveData) {
       return false;
     }
     // An automated rejection or score made from the junk body is stale now.
-    require('./lib/stale-automated-text-verdict').voidRejectionOnBodyReplacement(data, undefined, 'wayback-junk-body-repair');
+    require('./lib/stale-automated-text-verdict').voidRejectionOnBodyReplacement(data, undefined, 'wayback-junk-body-repair', { allowCvNonReview: true });
+    // A model's "not a review" call on the junk body is stale too (a person's call stands).
+    clearJunkBodyNonReview(data);
     // Refetch requests and content checks made on the junk body are stale too: kept as a
     // breadcrumb, cleared so the downgrade guard and verdict checks judge the new body.
     if (data.needsRefetch === true) data.needsRefetch = false;
