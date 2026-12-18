@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-12-14T22:11:14.668Z",
-    "showId": "peter-pan-off-west-end-2026",
-    "newFile": "whatsonstage--unknown.json",
-    "ok": false,
-    "file": "whatsonstage--diane-parkes.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": "https://www.whatsonstage.com/news/peter-pan-at-birmingham-rep-review_1738229/",
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": "2026-11-25",
-      "incomingUrl": "https://www.whatsonstage.com/news/peter-pan-pantomime-at-birmingham-hippodrome-review_1658543/",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-12-14T22:11:14.866Z",
     "showId": "peter-pan-off-west-end-2026",
     "newFile": "whatsonstage--unknown.json",
@@ -9496,6 +9477,25 @@
       },
       "existingPublishDate": "2026-12-07",
       "incomingUrl": "https://www.thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-18T15:23:48.119Z",
+    "showId": "a-christmas-carol-the-musical-off-broadway-2026",
+    "newFile": "daily-mail--unknown.json",
+    "ok": false,
+    "file": "daily-mail--christopher-stevens.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.dailymail.com/tvshowbiz/article-16372267/CHRISTOPHER-STEVENS-reviews-Inside-Christmas-Factory.html",
+      "existingFlags": {
+        "wrongProduction": false,
+        "wrongShow": true,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-12-15",
+      "incomingUrl": "https://www.dailymail.com/tvshowbiz/article-16375553/CHRISTOPHER-STEVENS-reviews-Great-British-Sewing-Bee.html",
       "incomingPublishDate": null
     }
   }
