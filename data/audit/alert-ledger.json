@@ -62454,13 +62454,13 @@
       "title": "Auto-remediation gave up on cinderella-west-end-2026",
       "firstSeen": "2026-12-18T09:47:00.747Z",
       "incidentOpenedAt": "2026-12-18T09:47:00.747Z",
-      "lastSeen": "2026-12-18T19:26:33.059Z",
+      "lastSeen": "2026-12-18T21:14:15.115Z",
       "lastNotifiedAt": "2026-12-18T09:47:00.747Z",
       "lastSurfacedAt": "2026-12-18T09:47:00.747Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms)": {
       "status": "open",
@@ -62680,6 +62680,19 @@
       "lastSeen": "2026-12-18T20:14:40.512Z",
       "lastNotifiedAt": "2026-12-18T20:14:40.512Z",
       "lastSurfacedAt": "2026-12-18T20:14:40.512Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "opening-night-remediation-exhausted-empty-cast:private-jones-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Auto-remediation gave up on private-jones-off-west-end-2026",
+      "firstSeen": "2026-12-18T21:14:15.144Z",
+      "incidentOpenedAt": "2026-12-18T21:14:15.144Z",
+      "lastSeen": "2026-12-18T21:14:15.144Z",
+      "lastNotifiedAt": "2026-12-18T21:14:15.144Z",
+      "lastSurfacedAt": "2026-12-18T21:14:15.144Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
