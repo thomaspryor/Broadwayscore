@@ -7,6 +7,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
+// Never read the real data/audit/job-leases (live-data-lane, BRO-8124): every
+// gatherDigest call here uses an empty fixture lease root.
+process.env.BSC_JOB_LEASE_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'stuck-pipeline-leases-'));
 const digest = require('./overnight-digest.js');
 const { rowAbsentCheckCmd, rowRequiresLive } = require('./health-row-check-cmd.js');
 const { isIssueMissingOnRead } = require('./linear-client.js');
@@ -116,6 +119,36 @@ test('BRO-7365: a worktree whose only unlanded commit is STATE.md, after its car
     git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     const result = digest.gatherDigest({ repo: root, skipFetch: true, skipCmux: true });
     assert.deepEqual(result.stuck.worktrees.map(x => x.split(':')[0]), ['BRO-9490-real']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});
+
+test('BRO-7365: a worktree a running job holds is not stuck', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stuck-pipeline-live-'));
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  try {
+    git(root, 'init', '-q', '-b', 'main');
+    git(root, 'config', 'user.name', 'Test');
+    git(root, 'config', 'user.email', 'test@example.invalid');
+    fs.writeFileSync(path.join(root, 'base'), 'base\n');
+    git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
+    const base = git(root, 'rev-parse', 'HEAD');
+    const mk = (name) => {
+      const wt = path.join(root, '.claude', 'worktrees', name);
+      git(root, 'worktree', 'add', '-qb', name, wt, base);
+      fs.writeFileSync(path.join(wt, `${name}.js`), 'work\n');
+      git(wt, 'add', '.'); git(wt, 'commit', '-qm', `feat: ${name}`);
+      return wt;
+    };
+    const running = mk('job-running');
+    mk('job-idle');
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    const result = digest.gatherDigest({ repo: root, skipFetch: true, skipCmux: true, isJobRunning: (wt) => wt === running });
+    assert.deepEqual(result.stuck.worktrees.map(x => x.split(':')[0]), ['job-idle']);
+    // default probe with the empty fixture lease root reports nothing running
+    const plain = digest.gatherDigest({ repo: root, skipFetch: true, skipCmux: true });
+    assert.deepEqual(plain.stuck.worktrees.map(x => x.split(':')[0]).sort(), ['job-idle', 'job-running']);
   } finally {
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
