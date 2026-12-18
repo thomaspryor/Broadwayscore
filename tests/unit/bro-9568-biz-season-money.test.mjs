@@ -32,7 +32,9 @@ test('the Next build can find every data file the season panel reads (no bare __
   // last season's "paid back by this date" showed n/a on /biz until cost-for-week.js used bundledDataPath.
   const files = requireGraph(path.join(ROOT, 'scripts/money-monthly/season-panel.js'));
   assert.ok(files.length > 10, `walked only ${files.length} files`);
-  const bad = files.filter((f) => /path\.join\(\s*__dirname\s*,\s*['"]\.\.['"]\s*,\s*['"]\.\.['"]\s*,\s*['"]data['"]/.test(fs.readFileSync(f, 'utf8')) && !f.endsWith('bundled-data-path.js'));
+  // Any __dirname-relative path into data/: path.join/resolve(__dirname, '..', '..', 'data'...), '../../data/x', or string concatenation.
+  const BARE = /path\.(?:join|resolve)\(\s*__dirname\s*,[^)]*['"](?:\.\.\/)*data\b|__dirname\s*\+\s*['"][^'"]*\/data\//;
+  const bad = files.filter((f) => BARE.test(fs.readFileSync(f, 'utf8')) && !f.endsWith('bundled-data-path.js'));
   assert.deepEqual(bad.map((f) => path.relative(ROOT, f)), []);
 });
 

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { sitePath, type MoneyRun } from '@/lib/biz-season-money';
+import { sitePath, type MoneyRun } from '@/lib/biz-season-money-types';
 
 /** Text from the money email's builder: plain, bold, or a show link (BRO-9568). */
 export default function MoneyRuns({ runs }: { runs: MoneyRun[] }) {
