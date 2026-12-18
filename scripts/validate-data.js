@@ -388,6 +388,16 @@ function validateNoDuplicates(shows) {
     ok('No duplicate IDs');
   }
 
+  // BRO-9553: every show id must be writable by the show-refresh store (a 128-char
+  // id once failed its ID_RE and broke every Publish Show Refresh run).
+  const { ID_RE: SHOW_REFRESH_ID_RE } = require('./lib/show-refresh/store.js');
+  const badStoreIds = ids.filter(id => !SHOW_REFRESH_ID_RE.test(String(id)));
+  if (badStoreIds.length > 0) {
+    error(`Show IDs rejected by the show-refresh store (lowercase a-z0-9-, max 128 chars): ${badStoreIds.join(', ')}`);
+  } else {
+    ok('All show IDs valid for show-refresh store');
+  }
+
   // Check duplicate slugs
   const slugs = shows.map(s => s.slug);
   const dupSlugs = slugs.filter((slug, i) => slugs.indexOf(slug) !== i);
