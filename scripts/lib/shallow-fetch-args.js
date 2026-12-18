@@ -123,8 +123,9 @@ function shallowFetchArgs(opts = {}) {
  * @returns {string[]} args to splice into `git fetch <args> origin <ref>`
  */
 function repoDepthArgs({ repoRoot, timeoutMs = 10000 }) {
+  // maxBuffer (BRO-8432): rev-list of a deepened shallow clone can pass the 1 MB default; a throw here means no bound
   const git = (args) =>
-    gitGuard.runGitOrThrow(args, { cwd: repoRoot, encoding: 'utf8', timeout: timeoutMs }).trim();
+    gitGuard.runGitOrThrow(args, { cwd: repoRoot, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 256 * 1024 * 1024 }).trim();
   try {
     const isShallow = git(['rev-parse', '--is-shallow-repository']) === 'true';
     let oldestCommitEpoch = 0;

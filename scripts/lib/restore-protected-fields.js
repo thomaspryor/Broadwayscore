@@ -619,7 +619,7 @@ if (require.main === module) {
     // Get JSON files that differ between remote and HEAD
     const diffOutput = execSync(
       `git diff --name-only ${remoteRef}..HEAD -- '*.json'`,
-      { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }
+      { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 } // BRO-8432: a bulk push lists >1 MB of paths
     ).trim();
 
     if (!diffOutput) {
@@ -646,6 +646,8 @@ if (require.main === module) {
         // Read remote version: this file's own history (BRO-5356: a file renamed
         // onto this path is compared with its source path, not the old occupant).
         const { committedHistoryFor } = require(path.join(__dirname, 'rename-identity.js'));
+        // git-buffer-ok: the 1 MB default skips core files over 1 MB (shows.json, reviews.json) here, as it always has;
+        // reconciling those is a behaviour change with its own card (BRO-8432 follow-up), not a buffer fix.
         const readAt = (ref) => (p) => JSON.parse(execSync(`git show ${ref}:${p}`, {
           encoding: 'utf8',
           stdio: ['pipe', 'pipe', 'pipe'],

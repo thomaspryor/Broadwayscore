@@ -442,6 +442,9 @@ module.exports = {
 // same convention as check-post-rebase-survival.js).
 if (require.main === module) {
   const { execFileSync } = require('child_process');
+  // BRO-8432: the 1 MB spawnSync default threw ENOBUFS on a >1 MB file list or blob, and every catch here fails OPEN
+  // (SKIP / null content), so the largest pushes and largest JSON files got no survival check.
+  const GIT_MAX_BUFFER = 256 * 1024 * 1024;
 
   const arg = (name) => {
     const a = process.argv.slice(2).find((x) => x.startsWith(`--${name}=`));
@@ -450,7 +453,7 @@ if (require.main === module) {
   const gitTry = (args) => {
     try {
       // git-net-timeout-ok: local diff/rev-parse only; copied alone by merge-worktree-to-main tests, so it cannot require git-proc-guard (BRO-7458)
-      return execFileSync('git', args, { encoding: 'utf8', timeout: 30_000 }).trim();
+      return execFileSync('git', args, { encoding: 'utf8', timeout: 30_000, maxBuffer: GIT_MAX_BUFFER }).trim();
     } catch {
       return null;
     }
@@ -482,7 +485,7 @@ if (require.main === module) {
     const diffArgs = ['diff', '--no-renames', '--name-only', `--diff-filter=${diffFilter}`, `${baseSha}..${beforeSha}`];
     if (pathPrefix) diffArgs.push('--', pathPrefix);
     // git-net-timeout-ok: local git diff only (see above) (BRO-7458)
-    modifiedFiles = execFileSync('git', diffArgs, { encoding: 'utf8', timeout: 30_000 })
+    modifiedFiles = execFileSync('git', diffArgs, { encoding: 'utf8', timeout: 30_000, maxBuffer: GIT_MAX_BUFFER })
       .split('\n')
       .map((s) => s.trim())
       .filter(Boolean);
