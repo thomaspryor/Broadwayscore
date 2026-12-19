@@ -120,3 +120,19 @@ test('BWW London is a late publisher: The Lives of Others (West End, press night
   const r = windowOutlets(lives, now);
   assert.ok(r.outlets.includes('broadwayworld'), `window outlets: ${r.outlets.join(',')}`);
 });
+
+// Reviewer finding (BRO-8126): the matching loop's safeguards must be wired in, not just exist as helpers.
+test('titleLeadVetoes drops the Nutcracker/LAMDA item for BWW only, through the function the poller calls', () => {
+  const { titleLeadVetoes } = require('../../scripts/lib/outlet-listing-helpers.js');
+  const nutcracker = { id: 'nutcracker-west-end-2026', title: 'Nutcracker', venue: 'London Coliseum', category: 'west-end' };
+  const lamda = 'Review: NEW ENGLISH BALLET THEATRE THE NUTCRACKER, LAMDA';
+  assert.equal(titleLeadVetoes(cfg(), nutcracker, lamda), true);
+  assert.equal(titleLeadVetoes({}, nutcracker, lamda), false, 'outlets that do not opt in are never vetoed');
+  assert.equal(titleLeadVetoes(cfg(), { title: 'Nine Night' }, 'Review: NINE NIGHT, Kiln Theatre'), false);
+});
+
+test('the poller loop wires in the London pool scoping and the title-lead veto', () => {
+  const src = require('node:fs').readFileSync(require.resolve('../../scripts/outlet-listing-poller.js'), 'utf8');
+  assert.match(src, /const showPool = scopeToOutletMarkets\(viaCensus \? censusShows/, 'per-item pool must be market-scoped');
+  assert.match(src, /if \(titleLeadVetoes\(outletCfg, show, headline\)\)/, 'matched shows must pass the title-lead veto');
+});

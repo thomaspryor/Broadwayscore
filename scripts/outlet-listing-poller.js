@@ -107,7 +107,7 @@ const {
   isFeedStale,
   bulkTouchedLastmod, undateItems, feedMatchCandidates, // BRO-7470
   slugNamesOtherHouse, // BRO-9179
-  headlineLeadsWithTitle, // BRO-8126
+  titleLeadVetoes, // BRO-8126
 } = require('./lib/outlet-listing-helpers');
 
 // ---------------------------------------------------------------------------
@@ -1692,7 +1692,7 @@ async function main() {
       // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
       const slugOtherHouse = (show) => {
         // BRO-8126: a title-first headline (BWW London) whose first title word is not this show's names another production.
-        if (outletCfg.headlineLeadsWithTitle && !headlineLeadsWithTitle(show, headline)) {
+        if (titleLeadVetoes(outletCfg, show, headline)) {
           console.log(`  [title-lead-veto] ${show.id}: headline leads with another title, item dropped: ${String(headline).slice(0, 100)}`);
           return true;
         }

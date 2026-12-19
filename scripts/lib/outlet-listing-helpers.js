@@ -506,6 +506,14 @@ function withinOneEdit(a, b) {
   }
   return edits + (a.length - i) + (b.length - j) <= 1;
 }
+/**
+ * BRO-8126: true when an outlet that opts in (headlineLeadsWithTitle) has a title-first headline whose first
+ * title word is not this show's: the item names another production. The poller calls this per matched show.
+ */
+function titleLeadVetoes(outletCfg, show, headline) {
+  return !!(outletCfg && outletCfg.headlineLeadsWithTitle) && !headlineLeadsWithTitle(show, headline);
+}
+
 function headlineLeadsWithTitle(show, headline, leadRe = /\bReview:\s*(.+)$/i) {
   const m = leadRe.exec(decodeEntities(String(headline || '')));
   if (!m || !show) return true;
@@ -1663,7 +1671,7 @@ module.exports = {
   FEED_BYLINE_SOURCES,
   feedItemCritic,
   collisionBylineRetry, itemNamesShowHouse, // BRO-7821
-  headlineLeadsWithTitle, // BRO-8126
+  headlineLeadsWithTitle, titleLeadVetoes, // BRO-8126
   headlineOnlyInCompound,
   publishedInRunWindow,
   titleOnlyAtOpening, titleOnlyHookFor, // BRO-8189
