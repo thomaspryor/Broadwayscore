@@ -609,8 +609,9 @@ if (!show) {
   let lsaListingDate = null;
   if ((!publishDate || resolvedDate.from === 'venue') && !viaArchiveSnapshot && !archiveSnapshotArg && /lightingandsoundamerica\.com/i.test(url)) {
     lsaListingDate = await require('./lib/lsa-listing-date').lsaListingDate(url, {
-      fetchHtml: async (u) => { const r = await fetchPage(u, { source: 'process-review-submission' }); return (r && r.content) || ''; },
-    }).catch(() => null);
+      fetchHtml: async (u) => { const r = await fetchPage(u, { source: 'process-review-submission' }); return (r && r.format !== 'markdown' && r.content) || ''; },
+    }).catch((e) => { console.log(`  → LSA listing date lookup failed (${e.message}); keeping the opening-night date`); return null; });
+    if (!lsaListingDate) console.log('  → LSA listing date not found; keeping the opening-night date');
     if (lsaListingDate) { publishDate = lsaListingDate; console.log(`  → Dated from LSA's own Theatre in Review listing: ${publishDate}`); }
   }
   // BRO-8710: a WordPress page that prints no date anywhere (Around the Town Chicago) is dated
@@ -781,6 +782,7 @@ if (!show) {
   });
   if (viaArchiveSnapshot) fields.archiveSnapshot = viaArchiveSnapshot;
   if (fallbackDateSource) fields.dateSource = fallbackDateSource;
+  else if (lsaListingDate) fields.dateSource = 'lsa-listing'; // trusted: the site's own listing date, not the venue guess
   else if (resolvedDate.dateSource) fields.dateSource = resolvedDate.dateSource;
   else if (viaArchiveSnapshot && resolvedDate.from === 'page') fields.dateSource = 'html-archive'; // not trusted over a live page date
   // Which pipeline asked for this ingest (BRO-6588). The source stays

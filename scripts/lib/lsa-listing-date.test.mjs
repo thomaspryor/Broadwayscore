@@ -11,9 +11,9 @@ const html = fs.readFileSync(fileURLToPath(new URL('./__fixtures__/lsa-listing-s
 test('parses id and date for every entry', () => {
   const m = parseLsaListing(html);
   assert.equal(m.size, 3);
-  assert.equal(m.get('TI4ATU'), '2026-07-09');
-  assert.equal(m.get('CJ0R4I'), '2026-07-07');
-  assert.equal(m.get('8LP3R9'), '2026-07-06');
+  assert.equal(m.get('TI4ATU'), '2026-07-10');
+  assert.equal(m.get('CJ0R4I'), '2026-07-09');
+  assert.equal(m.get('8LP3R9'), '2026-07-07');
 });
 
 test('story id from url, including a leading dash', () => {
@@ -24,8 +24,8 @@ test('story id from url, including a leading dash', () => {
 test('walks pages until the story is found, and gives up on an empty page', async () => {
   const pages = { 1: '<html></html>x', 2: html };
   const seen = [];
-  const fetchHtml = async (u) => { const pg = Number((/pg=(\d+)/.exec(u) || [0, 1])[1]); seen.push(pg); return pg === 1 ? '<a href="story.asp?ID=AAAAAA"><b>Theatre in Review: x</b></a>(1/2/2026)' : pages[pg] || ''; };
-  assert.equal(await lsaListingDate('http://www.lightingandsoundamerica.com/news/story.asp?ID=CJ0R4I', { fetchHtml }), '2026-07-07');
+  const fetchHtml = async (u) => { const pg = Number((/pg=(\d+)/.exec(u) || [0, 1])[1]); seen.push(pg); return pg === 1 ? '(1/2/2026)<a href="story.asp?ID=AAAAAA"><b>Theatre in Review: x</b></a>' : pages[pg] || ''; };
+  assert.equal(await lsaListingDate('http://www.lightingandsoundamerica.com/news/story.asp?ID=CJ0R4I', { fetchHtml }), '2026-07-09');
   assert.deepEqual(seen, [1, 2]);
   assert.equal(await lsaListingDate('http://www.lightingandsoundamerica.com/news/story.asp?ID=NOPE', { fetchHtml }), null);
 });
