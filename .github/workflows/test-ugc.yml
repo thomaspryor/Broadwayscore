@@ -67,6 +67,11 @@ jobs:
         env:
           NEXT_PUBLIC_FEATURES: "criticPages,castPages,westEnd,offBroadway,tonyPeople,tonyPredictions,userAccounts"
           SKIP_HEAVY_PREBUILD: "true"
+          # BRO-9572: the userAccounts build hit package.json's 6144MB heap cap
+          # (OOM, deterministic on rerun) after a small src addition. The
+          # public-repo runner has 16GB; a later --max-old-space-size wins over
+          # the one `npm run build` prepends.
+          NODE_OPTIONS: "--max-old-space-size=10240"
           NEXT_PUBLIC_SANITY_DATASET: "production"
           NEXT_PUBLIC_SANITY_PROJECT_ID: "fp1ft8k8"
 
