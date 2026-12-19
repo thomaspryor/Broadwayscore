@@ -201,6 +201,16 @@ function parseVerdict(text) {
 }
 
 /**
+ * Shares of the weekly ChatGPT Codex allowance each caller may use. The reading is the 7-day
+ * usage window Codex itself reports (used_percent of the owner's ChatGPT plan), so the same
+ * percentage is more work on a bigger plan. Owner raised the card runner from 60 on 2026-12-19
+ * after moving to the top ChatGPT plan (BRO-9517). The order is the point: the shadow
+ * cross-check yields first, then the card runner, then thread hand-overs, and the last 5%
+ * stays free for the Codex review every landing runs.
+ */
+const WEEKLY_CAP_PCT = Object.freeze({ crossCheck: 75, runner: 85, delegate: 95 });
+
+/**
  * Newest weekly allowance reading in the Codex rollouts under <codexHome>/sessions, or null.
  * Shared by the daily runner and the Claude cross-check (scripts/codex/check-claude.js), so
  * neither has to require the other. The newest rollout can be one that has not logged a
@@ -2319,6 +2329,7 @@ module.exports = {
   runnerLockBody,
   orphanStopDetails,
   weeklyPctFromSessions,
+  WEEKLY_CAP_PCT,
   emptyBatchVerdict,
   parseCheckOutput,
   lockMessage,

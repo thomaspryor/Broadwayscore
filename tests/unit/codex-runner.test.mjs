@@ -179,6 +179,18 @@ test('fillPrompt fills every placeholder, repeatedly, and never expands one insi
   }
 });
 
+test('weekly allowance caps: one shared setting, cross-check yields before the runner, the runner before hand-overs (BRO-9517)', () => {
+  const caps = r.WEEKLY_CAP_PCT;
+  assert.ok(caps.crossCheck < caps.runner && caps.runner < caps.delegate && caps.delegate < 100, 'order keeps room for landing reviews');
+  assert.equal(caps.runner, 85, 'owner raised the runner cap after the plan upgrade (2026-12-19)');
+  assert.equal(r.stopReason({ startedMs: 0, nowMs: 1, maxMinutes: 300, weeklyPct: caps.runner - 1, maxWeeklyPct: caps.runner, rejectStreak: 0, doneRefusals: 0 }), null);
+  const root = new URL('../../', import.meta.url);
+  for (const [file, key] of [['scripts/codex/daily-runner.js', 'runner'], ['scripts/codex/delegate.js', 'delegate'], ['scripts/codex/check-claude.js', 'crossCheck']]) {
+    const src = fs.readFileSync(new URL(file, root), 'utf8');
+    assert.match(src, new RegExp(`WEEKLY_CAP_PCT\\.${key}\\b`), `${file} reads its cap from the shared setting`);
+  }
+});
+
 test('stopReason: time, weekly cap, reject streak, Done refusal', () => {
   const base = { startedMs: 0, nowMs: 60_000, maxMinutes: 300, weeklyPct: 10, maxWeeklyPct: 60, rejectStreak: 0, doneRefusals: 0 };
   assert.equal(r.stopReason(base), null);

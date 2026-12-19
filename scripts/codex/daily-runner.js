@@ -7,7 +7,7 @@
  * hand); no Claude session supervises the work itself.
  *
  *   node scripts/codex/daily-runner.js [--limit 10] [--ids BRO-1,BRO-2]
- *        [--max-minutes 105] [--max-weekly-pct 60] [--no-land] [--dry-run]
+ *        [--max-minutes 105] [--max-weekly-pct 85] [--no-land] [--dry-run]
  *        [--check-max-usd 4] [--check-budget-usd 10] [--card-max-minutes 120]
  *        [--hard-stop-minutes 112] [--slots 3] [--lane cloud|gha]
  *   node scripts/codex/daily-runner.js --lock-status [--lane cloud|gha|all]   (exit 0 free, 3 a live run holds it, 4 unreadable)
@@ -147,7 +147,7 @@ const OPTS = {
   limit: Number(arg('limit', 10)),
   ids: arg('ids', '') ? String(arg('ids')).split(',').map((s) => s.trim()).filter(Boolean) : null,
   maxMinutes: timeLimits.maxMinutes,
-  maxWeeklyPct: Number(arg('max-weekly-pct', 60)),
+  maxWeeklyPct: Number(arg('max-weekly-pct', R.WEEKLY_CAP_PCT.runner)),
   land: !process.argv.includes('--no-land'),
   dryRun: process.argv.includes('--dry-run'),
   // The Claude check bills per review when run outside a subscription session (Actions):
