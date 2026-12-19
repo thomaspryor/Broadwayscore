@@ -54,7 +54,9 @@ const MKDTEMP_RE = /[-_.]([A-Za-z0-9]{6})$/;
 const KEEP_NAME_RE = /^(?:\.|claude|com\.apple|launch|tmux-|ssh-|powerlog|KSOutOfProcessFetcher|MozillaUpdateLock|boost_interprocess)/i;
 // Bounded walk. Hitting the cap means "unknown": the entry is kept unless it
 // is itself a git checkout with no local work (tracked content is on a remote).
-const WALK_LIMIT = 50000;
+// Must stay well above one review-texts export (~125k files): at 50k, eight
+// `git archive | tar -x` copies in /tmp (20GB) were kept forever (BRO-9627).
+const WALK_LIMIT = 1000000;
 const PRUNE_DIRS = new Set(['node_modules', 'objects']);
 // No index refresh write (would reset the idle clock); drop inherited repo
 // pointers so `git -C` always inspects the checkout it is given.

@@ -274,6 +274,26 @@ test('BRO-8179 stale tmp: walk limit = unknown, never idle', () => {
   assert.equal(S.walkAge(d, Date.now() - DAY_MS), 'idle');
 });
 
+test('BRO-9627 stale tmp: an idle plain export bigger than 50k files is reaped, a recent edit inside it still keeps it', () => {
+  const root = fs.realpathSync(__bro8124Mk(path.join(__bro8124Tmp(), 'big-export-')));
+  try {
+    const d = path.join(root, 'rt9129');
+    for (let i = 0; i < 51; i++) {
+      const sub = path.join(d, `show-${i}`);
+      fs.mkdirSync(sub, { recursive: true });
+      for (let j = 0; j < 1000; j++) fs.writeFileSync(path.join(sub, `${j}.json`), '');
+    }
+    // Judge it as of 2 days from now instead of backdating 51k files.
+    const now = Date.now() + 2 * DAY_MS;
+    const opts = { now, maxAgeH: 24, openNames: new Set() };
+    const idle = S.decideEntry(root, 'rt9129', opts);
+    assert.equal(idle.reap, true, idle.reason);
+    const edited = path.join(d, 'show-50', '999.json');
+    fs.utimesSync(edited, new Date(now), new Date(now));
+    assert.equal(S.decideEntry(root, 'rt9129', opts).reap, false, 'recent edit deep inside keeps it');
+  } finally { __bro8124Rm(root, { recursive: true, force: true }); }
+});
+
 test('BRO-8179 stale tmp: unreadable git status gets 7d grace (not forever); an edit inside an untracked dir protects a clone', () => {
   const r = root();
   const fake = (name, ageMs) => { const d = path.join(r, name); fs.mkdirSync(path.join(d, '.git'), { recursive: true }); fs.writeFileSync(path.join(d, 'f'), 'x'); ageTree(d, ageMs); return d; };
