@@ -64,15 +64,18 @@ _t('outlet census reads LSA through its listing, not as unreadable', () => {
 const _lsa = _require('./lsa-listing-date.js');
 const _census = _require('./outlet-census.js');
 const _page = (id, d, title = 'x') => `<p>(${d})</p><a href="story.asp?ID=${id}"><b>Theatre in Review: ${title}</b></a>`;
-_t('walkLsaListing: a block page, undated entry and page cap are all incomplete; normal end is complete', async () => {
+_t('walkLsaListing: a block page, a failed page and the page cap are incomplete; normal end is complete', async () => {
   const run = (fetchHtml, opts) => _lsa.walkLsaListing(fetchHtml, { since: '2026-05-01', ...opts });
   const incomplete = (r) => _census.isIncompleteEnumeration(r.notes);
   // 200 block page on page 1
   _assert.ok(incomplete(await run(async () => ({ status: 200, body: '<html>captcha</html>' }))));
   // HTTP failure mid-walk
   _assert.ok(incomplete(await run(async (u) => (/pg=2/.test(u) ? { status: 503, body: '' } : { status: 200, body: _page('AAAA11', '7/1/2026') }))));
-  // undated entry
-  _assert.ok(incomplete(await run(async () => ({ status: 200, body: '<a href="story.asp?ID=BBBB22"><b>Theatre in Review: y</b></a>' }))));
+  // an undated (brand new) entry is kept as undated, not dropped, and does not make the walk incomplete
+  const und = await run(async () => ({ status: 200, body: '<a href="story.asp?ID=BBBB22"><b>Theatre in Review: y</b></a>' }));
+  _assert.equal(und.items.length, 1);
+  _assert.equal(und.items[0].publishDate, '');
+  _assert.ok(!incomplete(und));
   // page cap hit while still inside the window
   const endless = async (u) => { const pg = Number((/pg=(\d+)/.exec(u) || [0, 1])[1]); return { status: 200, body: _page(`C${pg}`, '7/1/2026') }; };
   _assert.ok(incomplete(await run(endless, { maxPages: 3 })));

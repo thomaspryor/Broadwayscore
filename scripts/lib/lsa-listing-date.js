@@ -71,7 +71,7 @@ async function lsaListingDate(url, { fetchHtml, maxPages = 14 } = {}) {
 /**
  * Walk the listing newest-first and return the entries dated since..until, with notes that mark an enumeration
  * INCOMPLETE (the census reads "page N: ..." / "page cap" as incomplete): a failed or empty-parse page, the page cap,
- * or an undated entry. Stops when every dated entry on a page is older than `since`, or a page adds nothing new.
+ * Stops when every dated entry on a page is older than `since`, or a page adds nothing new.
  * fetchHtml(url) -> { status, body }; thrown errors count as a failed page.
  */
 async function walkLsaListing(fetchHtml, { since, until = '9999-12-31', maxPages = 80 } = {}) {
@@ -97,7 +97,8 @@ async function walkLsaListing(fetchHtml, { since, until = '9999-12-31', maxPages
     if (!fresh.length) { stopped = true; break; } // the site repeated a page past its end
     for (const e of fresh) {
       seen.add(e.id);
-      if (!e.date) { notes.push(`page ${page}: undated entry ${e.id}`); continue; }
+      // The newest story can sit on the listing with no date yet: keep it undated (the census counts those) rather than drop it.
+      if (!e.date) { items.push({ url: e.url, headline: e.headline, description: '', publishDate: '' }); continue; }
       if (e.date >= since && e.date <= until) items.push({ url: e.url, headline: e.headline, description: '', publishDate: e.date });
     }
     const dated = entries.filter((e) => e.date);

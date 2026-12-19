@@ -1,32 +1,35 @@
 {
   "outletId": "lighting-and-sound-america",
   "market": "nyc",
-  "generatedAt": "2026-12-19T03:41:22.037Z",
+  "generatedAt": "2026-12-19T03:44:58.642Z",
   "since": "2026-05-01",
   "source": {
     "kind": "lsa-listing",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 109,
-    "inWindow": 109,
-    "undated": 0,
+    "enumerated": 110,
+    "inWindow": 110,
+    "undated": 1,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "held": 92,
       "misfile": 10,
-      "held": 91,
       "held-unmatched": 8
     },
     "viaTitleVariant": {
       "held": 8
     },
-    "recall": 0.901,
-    "recallWithCatalog": 0.901
+    "recall": 0.902,
+    "recallWithCatalog": 0.902
   },
   "seasons": {
+    "undated": {
+      "held": 1
+    },
     "2026-27": {
       "misfile": 3,
       "held": 59,

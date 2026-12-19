@@ -779,7 +779,7 @@ function isIncompleteEnumeration(notes) {
   // BRO-7816: the Guardian API's "2021-06-01 p1: <error>" and the CDX "<prefix>/ 2019: <error>" are written only on
   // failure, so their shape (not the error text: a timeout reads "The operation was aborted") marks the run. They were
   // not matched, so a run where every month answered 401 was filed as complete.
-  return (notes || []).some((n) => /budget \d+ reached|(?:^|: )no SERP provider|(?:^|: )child |page cap|(?:^|: )undated entry|(?:^|: )page \d+: (?:HTTP|fetch failed)|(?:^|: )dated sitemaps: \d+ failed|(?:^|: )\d{4}-\d{2}-\d{2} p\d+: |[^\s:]+ \d{4}: |no URLs in any year|api key refused/.test(String(n)));
+  return (notes || []).some((n) => /budget \d+ reached|(?:^|: )no SERP provider|(?:^|: )child |page cap|(?:^|: )page \d+: (?:HTTP|fetch failed)|(?:^|: )dated sitemaps: \d+ failed|(?:^|: )\d{4}-\d{2}-\d{2} p\d+: |[^\s:]+ \d{4}: |no URLs in any year|api key refused/.test(String(n)));
 }
 
 /** PURE. A report's enumeration status: 'unreadable', 'incomplete' or 'complete' (BRO-6488). */
