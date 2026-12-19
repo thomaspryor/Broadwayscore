@@ -1054,5 +1054,36 @@
       }
     ],
     "queuedAt": "2026-12-18T23:59:08.927Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9568-biz-season",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9568-biz-season",
+    "description": "land.yml did not land land/bro-9568-biz-season: the scripts-lib-tests gate went red at a4f7d848ec. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50417217430",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9568-biz-season"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "a4f7d848ec4f5bd64dd83ef3ed76311f94d74fcd"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50417217430"
+      }
+    ],
+    "queuedAt": "2026-12-19T00:45:11.936Z"
   }
 ]
