@@ -28,7 +28,7 @@ function scrubJargon(input) {
   // "card BRO-12", "cards BRO-1 and BRO-2", "the BRO-12 card", "(BRO-12)", then any id left over.
   t = t.replace(/\b(?:see |per )?(?:the )?cards?\s+BRO-\d+(?:\s*(?:,|and|&)\s*BRO-\d+)*/gi, '');
   t = t.replace(/\s*\(\s*BRO-\d+(?:\s*[,;/]\s*BRO-\d+)*\s*\)/gi, '');
-  t = t.replace(/\bBRO-\d+\b/gi, '');
+  t = t.replace(/(?:\s+(?:for|per|see))?\s*\bBRO-\d+\b/gi, '');
   // File paths (must contain a slash, not part of a URL), and code-looking names (backticked, or
   // with a - _ in the stem, or .test.): never product names like Next.js or domains like site.com/x.js.
   t = t.replace(new RegExp('(?<![\\w:/.])`?(?:[\\w@-]+/)+[\\w@.-]+\\.' + JARGON_FILE_EXT + '\\b`?', 'gi'), 'the file');
