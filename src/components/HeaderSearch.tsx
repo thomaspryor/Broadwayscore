@@ -149,7 +149,7 @@ export default function HeaderSearch() {
   );
   const visibleShows = composed.visibleShows as Show[];
   const matchedPeople = composed.matchedPeople as { critics: [string, string, string, number][]; outlets: [string, string, number][] };
-  const { hasPeople, peopleFirst, peopleCount } = composed;
+  const { hasPeople, peopleFirst, peopleCount, outletsFirst } = composed;
   const showOffset = peopleFirst ? peopleCount : 0;
   const navItems = composed.navItems as NavItem[];
   // A highlight index points at a row; when the rows change (critics arrive,
@@ -196,7 +196,7 @@ export default function HeaderSearch() {
     if (!isOpen || navItems.length === 0) {
       if (e.key === 'Enter' && query.length > 0 && query === deferredQuery) {
         if (navItems.length > 0) {
-          router.push(navItems[defaultEnterIndex(navItems, confident)].href);
+          router.push(navItems[defaultEnterIndex(navItems)].href);
           setIsOpen(false);
           setQuery('');
         }
@@ -224,7 +224,7 @@ export default function HeaderSearch() {
           setQuery('');
           setSelectedIndex(-1);
         } else if (navItems.length > 0) {
-          router.push(navItems[defaultEnterIndex(navItems, confident)].href);
+          router.push(navItems[defaultEnterIndex(navItems)].href);
           setIsOpen(false);
           setQuery('');
         }
@@ -234,7 +234,7 @@ export default function HeaderSearch() {
         setSelectedIndex(-1);
         break;
     }
-  }, [isOpen, navItems, selectedIndex, router, query, deferredQuery, confident]);
+  }, [isOpen, navItems, selectedIndex, router, query, deferredQuery]);
 
   // selectedIndex is reset inline in onChange handlers to avoid a second render per keystroke
 
@@ -326,7 +326,7 @@ export default function HeaderSearch() {
             className="absolute top-full right-0 mt-2 w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl overflow-hidden z-[80]"
           >
             {peopleFirst && (
-              <PeopleResults people={matchedPeople} offset={0} selectedIndex={selectedIndex} onSelect={handleResultClick} />
+              <PeopleResults outletsFirst={outletsFirst} people={matchedPeople} offset={0} selectedIndex={selectedIndex} onSelect={handleResultClick} />
             )}
             {hasPeople && visibleShows.length > 0 && <ResultHeading>Shows</ResultHeading>}
             {visibleShows.map((show, showIdx) => {
@@ -387,6 +387,7 @@ export default function HeaderSearch() {
             })}
             {!peopleFirst && (
               <PeopleResults
+                outletsFirst={outletsFirst}
                 people={matchedPeople}
                 offset={visibleShows.length}
                 selectedIndex={selectedIndex}
@@ -464,7 +465,7 @@ export default function HeaderSearch() {
               {navItems.length > 0 ? (
                 <div className="divide-y divide-white/5">
                   {peopleFirst && (
-                    <PeopleResults people={matchedPeople} offset={0} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
+                    <PeopleResults outletsFirst={outletsFirst} people={matchedPeople} offset={0} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
                   )}
                   {hasPeople && visibleShows.length > 0 && <ResultHeading large>Shows</ResultHeading>}
                   {visibleShows.map((show) => (
@@ -513,7 +514,7 @@ export default function HeaderSearch() {
                     </button>
                   ))}
                   {!peopleFirst && (
-                    <PeopleResults people={matchedPeople} offset={visibleShows.length} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
+                    <PeopleResults outletsFirst={outletsFirst} people={matchedPeople} offset={visibleShows.length} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
                   )}
                 </div>
               ) : deferredQuery.length >= 1 ? (
@@ -546,11 +547,12 @@ function ResultHeading({ children, large = false }: { children: React.ReactNode;
 }
 
 /** Critic and publication rows: one text line each, no poster, so the list stays short. */
-function PeopleResults({ people, offset, selectedIndex, onSelect, large = false }: {
+function PeopleResults({ people, offset, selectedIndex, onSelect, outletsFirst = false, large = false }: {
   people: { critics: [string, string, string, number][]; outlets: [string, string, number][] };
   offset: number;
   selectedIndex: number;
   onSelect: (slug: string, kind: NavItem['kind']) => void;
+  outletsFirst?: boolean;
   large?: boolean;
 }) {
   const reviews = (n: number) => `${n} review${n === 1 ? '' : 's'}`;
@@ -567,15 +569,22 @@ function PeopleResults({ people, offset, selectedIndex, onSelect, large = false 
       <span className={`${large ? 'text-sm' : 'text-xs'} text-gray-400 truncate min-w-0`}>{sub}</span>
     </button>
   );
-  let i = offset;
-  return (
+  // Row indexes follow render order: the group that renders first starts at `offset`.
+  const criticStart = outletsFirst ? offset + people.outlets.length : offset;
+  const outletStart = outletsFirst ? offset : offset + people.critics.length;
+  const criticRows = people.critics.length > 0 && (
     <>
-      {people.critics.length > 0 && <ResultHeading large={large}>Critics</ResultHeading>}
-      {people.critics.map(c => row(i++, 'critic', c[1], c[0], c[2]))}
-      {people.outlets.length > 0 && <ResultHeading large={large}>Publications</ResultHeading>}
-      {people.outlets.map(o => row(i++, 'outlet', o[1], o[0], reviews(o[2])))}
+      <ResultHeading large={large}>Critics</ResultHeading>
+      {people.critics.map((c, n) => row(criticStart + n, 'critic', c[1], c[0], c[2]))}
     </>
   );
+  const outletRows = people.outlets.length > 0 && (
+    <>
+      <ResultHeading large={large}>Publications</ResultHeading>
+      {people.outlets.map((o, n) => row(outletStart + n, 'outlet', o[1], o[0], reviews(o[2])))}
+    </>
+  );
+  return outletsFirst ? <>{outletRows}{criticRows}</> : <>{criticRows}{outletRows}</>;
 }
 
 /** Zero-result state: a way forward instead of a dead end (BRO-3628). */

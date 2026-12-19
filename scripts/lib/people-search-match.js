@@ -76,4 +76,4 @@ function hasStrongPeopleMatch(people, query) {
     || (people.outlets || []).some(r => rank(r[0], query) <= 2);
 }
 
-module.exports = { matchPeople, hasStrongPeopleMatch, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };
+module.exports = { matchPeople, hasStrongPeopleMatch, rank, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };

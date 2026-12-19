@@ -13,6 +13,22 @@ export interface PeopleIndex {
  * failed fetch is retried on the next load() call instead of lasting the session.
  * `settled` flips true once the index has loaded.
  */
+// One copy per page: the header search and the browse-page strip share it.
+let cached: PeopleIndex | null = null;
+let inflight: Promise<PeopleIndex | null> | null = null;
+
+function fetchPeople(): Promise<PeopleIndex | null> {
+  if (cached) return Promise.resolve(cached);
+  if (!inflight) {
+    inflight = fetch('/data/header-search-people.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => { if (j && Array.isArray(j.critics) && Array.isArray(j.outlets)) { cached = j; return cached; } return null; })
+      .catch(() => null)
+      .finally(() => { inflight = null; });
+  }
+  return inflight;
+}
+
 export function usePeopleIndex() {
   const [people, setPeople] = useState<PeopleIndex | null>(null);
   const [settled, setSettled] = useState(false);
@@ -21,16 +37,13 @@ export function usePeopleIndex() {
   const load = useCallback(async () => {
     if (stateRef.current !== 'idle') return;
     stateRef.current = 'loading';
-    try {
-      const r = await fetch('/data/header-search-people.json');
-      const j = r.ok ? await r.json() : null;
-      if (j && Array.isArray(j.critics) && Array.isArray(j.outlets)) {
-        setPeople(j);
-        stateRef.current = 'done';
-        setSettled(true);
-        return;
-      }
-    } catch { /* fall through to retry */ }
+    const j = await fetchPeople();
+    if (j) {
+      setPeople(j);
+      stateRef.current = 'done';
+      setSettled(true);
+      return;
+    }
     stateRef.current = 'idle';
   }, []);
 

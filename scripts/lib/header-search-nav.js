@@ -27,30 +27,25 @@ function peopleLead(confident, strongPeople) {
  * Render order = keyboard order: shows, then critics, then publications; or
  * critics, publications, then shows when peopleFirst.
  */
-function buildNavItems(visibleShows, people, peopleFirst = false) {
+function buildNavItems(visibleShows, people, peopleFirst = false, outletsFirst = false) {
   const shows = visibleShows.map(s => ({ key: `s:${s.id}`, href: `/show/${s.slug}`, kind: 'show', slug: s.slug }));
-  const ppl = [
-    ...people.critics.map(c => ({ key: `c:${c[1]}`, href: `/critics/${c[1]}`, kind: 'critic', slug: c[1] })),
-    ...people.outlets.map(o => ({ key: `o:${o[1]}`, href: `/critics/outlets/${o[1]}`, kind: 'outlet', slug: o[1] })),
-  ];
+  const critics = people.critics.map(c => ({ key: `c:${c[1]}`, href: `/critics/${c[1]}`, kind: 'critic', slug: c[1] }));
+  const outlets = people.outlets.map(o => ({ key: `o:${o[1]}`, href: `/critics/outlets/${o[1]}`, kind: 'outlet', slug: o[1] }));
+  const ppl = outletsFirst ? [...outlets, ...critics] : [...critics, ...outlets];
   return peopleFirst ? [...ppl, ...shows] : [...shows, ...ppl];
 }
 
 /**
- * Where Enter goes when nothing is highlighted. Normally the first row. When
- * the shows are only fuzzy guesses and a critic or publication matched, the
- * query named the person, so Enter goes to the best person hit instead.
+ * Where Enter goes when nothing is highlighted: the first rendered row. The
+ * order already puts the group the query names first (see composeResults), so
+ * Enter and the top of the list always agree.
  */
-function defaultEnterIndex(navItems, confident) {
-  if (navItems.length === 0) return -1;
-  if (!confident) {
-    const i = navItems.findIndex(n => n.kind !== 'show');
-    if (i >= 0) return i;
-  }
-  return 0;
+function defaultEnterIndex(navItems) {
+  return navItems.length === 0 ? -1 : 0;
 }
 
-const { matchPeople, hasStrongPeopleMatch } = require('./people-search-match');
+const { matchPeople, hasStrongPeopleMatch, rank } = require('./people-search-match');
+const { normalizeSearchText } = require('./show-search-match');
 
 /**
  * Everything the header search renders, from one place so the component and
@@ -66,14 +61,28 @@ function composeResults(filteredShows, confident, people, query) {
   const peopleCount = matched.critics.length + matched.outlets.length;
   const hasPeople = peopleCount > 0;
   const visibleShows = visibleShowsFor(filteredShows, confident, hasPeople);
-  const peopleFirst = hasPeople && peopleLead(confident, !!people && hasStrongPeopleMatch(people, query));
+  const best = rows => rows.reduce((m, r) => Math.min(m, rank(r[0], query)), Infinity);
+  const criticBest = best(matched.critics);
+  const outletBest = best(matched.outlets);
+  // The better-matching type leads inside the group: an exact publication
+  // "Vulture" goes above a critic "Anna Vulture".
+  const outletsFirst = outletBest < criticBest;
+  // A critic or publication named exactly leads even over confident show hits
+  // ("Times" substring titles), unless a show is titled exactly that.
+  const q = normalizeSearchText(query);
+  const exactPeople = criticBest === 0 || outletBest === 0;
+  const exactShow = filteredShows.some(s => normalizeSearchText(s.title) === q);
+  const peopleFirst = hasPeople && (
+    peopleLead(confident, !!people && hasStrongPeopleMatch(people, query)) || (exactPeople && !exactShow)
+  );
   return {
+    outletsFirst,
     matchedPeople: matched,
     hasPeople,
     peopleFirst,
     peopleCount,
     visibleShows,
-    navItems: buildNavItems(visibleShows, matched, peopleFirst),
+    navItems: buildNavItems(visibleShows, matched, peopleFirst, outletsFirst),
   };
 }
 
