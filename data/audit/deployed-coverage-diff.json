@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-19T02:12:03.275Z",
+  "generatedAt": "2026-12-19T02:57:08.632Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 395,
-  "clean": 387,
-  "defective": 8,
+  "clean": 384,
+  "defective": 11,
   "byType": {
-    "score-drift": 7,
-    "missing-from-prod": 6
+    "score-drift": 9,
+    "missing-from-prod": 8
   },
   "shows": [
     {
@@ -56,6 +56,28 @@
       "firstDefectAt": "2026-12-19T02:11:59.715Z"
     },
     {
+      "showId": "one-day-the-musical-west-end-2026",
+      "title": "One Day – The Musical",
+      "openingDate": "2026-12-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: ratedreviewed"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 64.51 vs local 64.92 (Δ0.41)"
+        }
+      ],
+      "missingFromProd": [
+        "ratedreviewed"
+      ],
+      "localCount": 38,
+      "deployedCount": 37,
+      "firstDefectAt": "2026-12-19T02:57:06.809Z"
+    },
+    {
       "showId": "rent-san-regional-2026",
       "title": "Rent",
       "openingDate": "2026-12-11",
@@ -97,6 +119,24 @@
       "firstDefectAt": "2026-12-19T02:11:59.715Z"
     },
     {
+      "showId": "much-ado-about-nothing-2026",
+      "title": "Much Ado About Nothing",
+      "openingDate": "2026-11-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: amny"
+        }
+      ],
+      "missingFromProd": [
+        "amny"
+      ],
+      "localCount": 37,
+      "deployedCount": 36,
+      "firstDefectAt": "2026-12-19T02:57:06.809Z"
+    },
+    {
       "showId": "twelfth-night-crucible-regional-2026",
       "title": "Twelfth Night",
       "openingDate": "2026-10-17",
@@ -130,7 +170,7 @@
         },
         {
           "type": "score-drift",
-          "detail": "deployed cs 83.05 vs local 84.43 (Δ1.38)"
+          "detail": "deployed cs 83.05 vs local 85.71 (Δ2.66)"
         }
       ],
       "missingFromProd": [
@@ -139,7 +179,7 @@
         "london-unattached",
         "seeing-dance"
       ],
-      "localCount": 10,
+      "localCount": 9,
       "deployedCount": 6,
       "firstDefectAt": "2026-12-19T02:11:59.715Z"
     },
@@ -174,6 +214,22 @@
       "localCount": 16,
       "deployedCount": 16,
       "firstDefectAt": "2026-12-19T02:11:59.715Z"
+    },
+    {
+      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-11-21",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 73.69 vs local 72.74 (Δ0.95)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-19T02:57:06.809Z"
     }
   ],
   "persistentDefective": 0,
