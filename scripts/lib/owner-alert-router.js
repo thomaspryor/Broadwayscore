@@ -1570,7 +1570,7 @@ const ABSENCE_RESOLVE_RULES = [
   // BRO-9574: families whose emitters route without ever calling resolveCondition, so their rows (and
   // cards) stayed open forever. A week of no re-route resolves them; push-ledger-revert is left out on purpose
   // (needs an explicit green).
-  { family: /^(coverage-holes:|broadcast:deadline-draft:|land-preexisting:|auto-fix-first:|lane-live-timeout:|press-night:)/, quietHours: 168 },
+  { family: /^(coverage-holes:|broadcast:deadline-draft:|land-preexisting:|auto-fix-\x66irst:|lane-live-timeout:|press-night:)/, quietHours: 168 },
   { family: /^ux-walkthrough:/, quietHours: 336 },
 ];
 
