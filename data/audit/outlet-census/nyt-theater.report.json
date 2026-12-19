@@ -1,64 +1,64 @@
 {
   "outletId": "nyt-theater",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:10:18.667Z",
+  "generatedAt": "2026-12-19T05:29:51.684Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 671,
-    "inWindow": 671,
+    "enumerated": 676,
+    "inWindow": 676,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 346,
+      "held": 352,
       "not-review": 160,
       "held-unmatched": 25,
+      "gap": 8,
       "catalog-gap": 52,
-      "out-of-window": 77,
+      "out-of-window": 75,
       "held-alt-url": 2,
       "held-other-market": 1,
-      "gap": 7,
       "ambiguous": 1
     },
     "viaTitleVariant": {
       "held": 19,
-      "gap": 1
+      "gap": 2
     },
-    "recall": 0.98,
+    "recall": 0.978,
     "recallWithCatalog": 0.855
   },
   "seasons": {
     "2026-27": {
-      "held": 34,
+      "held": 38,
       "not-review": 3,
       "held-unmatched": 2,
+      "gap": 1,
       "catalog-gap": 1,
       "out-of-window": 2,
       "held-alt-url": 1,
       "held-other-market": 1
     },
     "2025-26": {
-      "out-of-window": 7,
+      "out-of-window": 6,
       "not-review": 21,
       "catalog-gap": 4,
-      "gap": 4,
+      "gap": 5,
       "held": 89,
       "held-unmatched": 4
     },
     "2024-25": {
-      "out-of-window": 13,
+      "out-of-window": 12,
       "catalog-gap": 8,
       "not-review": 24,
-      "held": 57,
+      "held": 59,
       "held-alt-url": 1,
-      "held-unmatched": 6,
-      "gap": 1
+      "held-unmatched": 6
     },
     "2023-24": {
       "not-review": 35,
@@ -90,9 +90,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 569,
+    "rowsInWindow": 574,
     "heldExcludedRows": 0,
-    "notEnumerated": 18,
+    "notEnumerated": 19,
     "noUrl": 3,
     "samples": [
       {
@@ -117,6 +117,12 @@
         "showId": "giulia-the-poison-queen-of-palermo-off-broadway-2026",
         "url": "https://newyorktheater.me/2026/07/25/giulia-the-poison-queen-of-palermo/",
         "publishDate": "2026-07-25",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "guac-off-broadway-2026",
+        "url": "https://newyorktheater.me/2026/10/14/guac-at-the-peoples-theater-an-inspired-pairing/",
+        "publishDate": "2026-10-14",
         "why": "not-enumerated"
       },
       {
@@ -225,6 +231,17 @@
   },
   "gaps": [
     {
+      "url": "https://newyorktheater.me/2026/10/25/the-dog-show-review/",
+      "headline": "The Dog Show Review",
+      "publishDate": "2026-10-25",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "the-dog-show-come-sit-stay-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://newyorktheater.me/2026/08/25/paranormal-activity-broadway-reviews/",
       "headline": "Paranormal Activity Broadway Reviews",
       "publishDate": "2026-08-25",
@@ -255,6 +272,19 @@
       ]
     },
     {
+      "url": "https://newyorktheater.me/2026/01/23/edward-review-27-objects-that-tell-a-life/",
+      "headline": "Edward Review. 27 Objects That Tell A Life",
+      "publishDate": "2026-01-23",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "edward-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "a-life-1980"
+      ]
+    },
+    {
       "url": "https://newyorktheater.me/2025/10/08/art-broadway-review/",
       "headline": "Art Broadway Review",
       "publishDate": "2025-10-08",
@@ -273,17 +303,6 @@
       "held": [],
       "matched": [
         "art-2025"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://newyorktheater.me/2024/09/29/the-hills-of-california-broadway-review/",
-      "headline": "The Hills of California Broadway Review",
-      "publishDate": "2024-09-29",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-hills-of-california-2024"
       ],
       "outOfWindow": []
     },
@@ -1193,17 +1212,6 @@
       ]
     },
     {
-      "url": "https://newyorktheater.me/2026/01/23/edward-review-27-objects-that-tell-a-life/",
-      "headline": "Edward Review. 27 Objects That Tell A Life",
-      "publishDate": "2026-01-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-life-1980"
-      ]
-    },
-    {
       "url": "https://newyorktheater.me/2025/12/10/oklahoma-samovar-review-jews-on-the-american-frontier/",
       "headline": "Oklahoma Samovar Review. Jews on the American frontier",
       "publishDate": "2025-12-10",
@@ -1259,7 +1267,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1332,17 +1341,6 @@
         "othello-bedlam-off-broadway-2026",
         "othello-off-broadway-2026",
         "othello-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://newyorktheater.me/2025/02/06/still-review-love-vs-politics/",
-      "headline": "Still Review. Love vs. Politics",
-      "publishDate": "2025-02-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "still-off-broadway-2024"
       ]
     },
     {

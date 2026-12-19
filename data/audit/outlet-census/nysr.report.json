@@ -1,43 +1,42 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:09:55.698Z",
+  "generatedAt": "2026-12-19T05:29:26.941Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1306,
-    "inWindow": 1306,
+    "enumerated": 1321,
+    "inWindow": 1321,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 796,
-      "ambiguous": 1,
+      "held": 813,
+      "not-review": 250,
       "held-other-market": 9,
       "catalog-gap": 44,
       "held-unmatched": 28,
-      "out-of-window": 166,
-      "held-alt-url": 10,
-      "not-review": 250,
+      "out-of-window": 163,
+      "held-alt-url": 12,
       "gap": 2
     },
     "viaTitleVariant": {
+      "held": 60,
       "held-other-market": 1,
-      "held": 59,
       "held-alt-url": 4
     },
     "recall": 0.998,
-    "recallWithCatalog": 0.946
+    "recallWithCatalog": 0.947
   },
   "seasons": {
     "2026-27": {
-      "held": 74,
-      "ambiguous": 1,
+      "held": 89,
+      "not-review": 1,
       "held-other-market": 1,
       "catalog-gap": 1,
       "held-unmatched": 6,
@@ -53,14 +52,14 @@
       "not-review": 21
     },
     "2024-25": {
-      "out-of-window": 32,
+      "out-of-window": 28,
       "catalog-gap": 11,
-      "held": 169,
+      "held": 171,
       "gap": 1,
       "held-unmatched": 7,
       "not-review": 41,
       "held-other-market": 2,
-      "held-alt-url": 1
+      "held-alt-url": 3
     },
     "2023-24": {
       "held": 139,
@@ -87,13 +86,13 @@
       "held-alt-url": 1
     },
     "2020-21": {
-      "not-review": 10,
+      "not-review": 9,
       "held": 2,
-      "out-of-window": 3
+      "out-of-window": 4
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1024,
+    "rowsInWindow": 1041,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 2,
@@ -175,6 +174,28 @@
       "heldUrls": [
         "https://nystagereview.com/2025/04/26/just-in-time-a-bio-musical-blast/",
         "https://nystagereview.com/2025/04/26/just-in-time-hello-bobby-darin-gets-a-splashy-broadway-tribute/"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2025/05/01/wonderful-town-bernstein-comden-green-musical-in-not-so-wonderful-revival/",
+      "headline": "Wonderful Town: Bernstein-Comden-Green Musical in Not So Wonderful Revival",
+      "publishDate": "2025-05-01",
+      "matched": [
+        "wonderful-town-off-broadway-2025"
+      ],
+      "heldUrls": [
+        "https://nystagereview.com/2025/05/01/wonderful-town-not-as-good-as-it-sounds/"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2025/02/06/urinetown-the-once-startling-musical-handily-revived/",
+      "headline": "Urinetown: The Once-Startling Musical Handily Revived",
+      "publishDate": "2025-02-06",
+      "matched": [
+        "urinetown-off-broadway-2025"
+      ],
+      "heldUrls": [
+        "https://nystagereview.com/2025/02/06/urinetown-encores-musical-minds-its-pees-cues/"
       ]
     },
     {
@@ -613,26 +634,7 @@
       ]
     }
   ],
-  "ambiguous": [
-    {
-      "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
-      "headline": "A Christmas Carol: Not Entirely Faithful But Festive Entertainment for Family Audiences",
-      "publishDate": "2026-12-03",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "a-christmas-carol-off-broadway-2026",
-        "a-christmas-carol-the-musical-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "a-christmas-carol-2022",
-        "a-christmas-carol-2019",
-        "a-christmas-carol-2001",
-        "a-christmas-carol-1994",
-        "a-christmas-carol-1991"
-      ]
-    }
-  ],
+  "ambiguous": [],
   "catalogGaps": [
     {
       "url": "https://nystagereview.com/2026/11/16/the-2026-christmas-spectacular-ringing-in-the-holidays-with-the-rockettes/",
@@ -1163,7 +1165,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1176,7 +1179,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1258,28 +1262,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2025/05/01/wonderful-town-not-as-good-as-it-sounds/",
-      "headline": "Wonderful Town: Not As Good As it Sounds",
-      "publishDate": "2025-05-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wonderful-town-2003"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/05/01/wonderful-town-bernstein-comden-green-musical-in-not-so-wonderful-revival/",
-      "headline": "Wonderful Town: Bernstein-Comden-Green Musical in Not So Wonderful Revival",
-      "publishDate": "2025-05-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wonderful-town-2003"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2025/04/09/take-the-lead-new-musical-dances-its-heart-out/",
       "headline": "Take The Lead: New Musical Dances Its Heart Out",
       "publishDate": "2025-04-09",
@@ -1287,7 +1269,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -1325,28 +1308,6 @@
       "outOfWindow": [
         "touch-off-broadway-2026",
         "venus-off-broadway-2017"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/02/06/urinetown-encores-musical-minds-its-pees-cues/",
-      "headline": "Urinetown: Encores Musical Minds Its Pees (& Cues)",
-      "publishDate": "2025-02-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/02/06/urinetown-the-once-startling-musical-handily-revived/",
-      "headline": "Urinetown: The Once-Startling Musical Handily Revived",
-      "publishDate": "2025-02-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001"
       ]
     },
     {
@@ -1949,7 +1910,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -1991,7 +1953,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2177,7 +2140,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -2336,7 +2300,8 @@
       "outOfWindow": [
         "a-delicate-balance-2014",
         "a-delicate-balance-1996",
-        "play-on-1997"
+        "play-on-1997",
+        "edward-off-broadway-2026"
       ]
     },
     {
@@ -2824,7 +2789,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -2928,7 +2894,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -2974,6 +2941,17 @@
       "matched": [],
       "outOfWindow": [
         "the-tempest-1995"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2021/07/23/feingold-on-old-movies-for-theater-lovers-edward-f-clines-million-dollar-legs/",
+      "headline": "Feingold on Old Movies for Theater Lovers: Edward F. Cline’s ‘Million Dollar Legs’",
+      "publishDate": "2021-07-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "edward-off-broadway-2026"
       ]
     },
     {

@@ -1,51 +1,51 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:08:04.033Z",
+  "generatedAt": "2026-12-19T05:26:53.099Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2169,
-    "inWindow": 2169,
+    "enumerated": 2212,
+    "inWindow": 2212,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 961,
-      "held": 133,
-      "held-other-market": 255,
-      "out-of-window": 717,
-      "catalog-gap": 86,
-      "gap": 11,
+      "held": 140,
+      "catalog-gap": 89,
+      "held-other-market": 265,
+      "not-review": 975,
+      "out-of-window": 720,
+      "gap": 17,
       "held-unmatched": 3,
       "held-alt-url": 3
     },
     "viaTitleVariant": {
-      "not-review": 76,
-      "held-other-market": 66,
-      "held": 8
+      "held-other-market": 69,
+      "not-review": 75,
+      "held": 9
     },
-    "recall": 0.925,
-    "recallWithCatalog": 0.584
+    "recall": 0.894,
+    "recallWithCatalog": 0.574
   },
   "seasons": {
     "2026-27": {
-      "not-review": 70,
-      "held": 34,
-      "held-other-market": 76,
-      "out-of-window": 38,
-      "catalog-gap": 6,
+      "held": 39,
+      "catalog-gap": 7,
+      "held-other-market": 85,
+      "not-review": 79,
+      "out-of-window": 39,
       "gap": 1,
       "held-unmatched": 2
     },
     "2025-26": {
-      "not-review": 295,
-      "held-other-market": 126,
+      "not-review": 294,
+      "held-other-market": 127,
       "held": 81,
       "catalog-gap": 34,
       "held-alt-url": 3,
@@ -55,29 +55,29 @@
     },
     "2024-25": {
       "held-other-market": 33,
-      "out-of-window": 211,
-      "not-review": 262,
-      "catalog-gap": 26,
-      "held": 14,
-      "gap": 4
+      "out-of-window": 213,
+      "not-review": 261,
+      "catalog-gap": 28,
+      "held": 16,
+      "gap": 9
     },
     "2023-24": {
-      "not-review": 156,
+      "not-review": 158,
       "out-of-window": 159,
       "held-other-market": 10,
       "catalog-gap": 10,
       "held": 2,
-      "gap": 1
+      "gap": 2
     },
     "2022-23": {
       "out-of-window": 80,
-      "not-review": 99,
+      "not-review": 102,
       "catalog-gap": 5,
       "held": 1,
       "gap": 1
     },
     "2021-22": {
-      "not-review": 72,
+      "not-review": 73,
       "out-of-window": 53,
       "catalog-gap": 5,
       "held": 1,
@@ -85,13 +85,13 @@
       "gap": 2
     },
     "2020-21": {
-      "not-review": 7
+      "not-review": 8
     }
   },
   "corpusSide": {
-    "rowsInWindow": 200,
+    "rowsInWindow": 205,
     "heldExcludedRows": 0,
-    "notEnumerated": 37,
+    "notEnumerated": 35,
     "noUrl": 0,
     "samples": [
       {
@@ -173,12 +173,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "grangeville-off-broadway-2026",
-        "url": "https://stageandcinema.com/2025/03/17/grangeville-signature/",
-        "publishDate": "2025-03-17",
-        "why": "not-enumerated"
-      },
-      {
         "showId": "grief-camp-off-broadway-2025",
         "url": "https://stageandcinema.com/2025/04/22/grief-camp-atlantic/",
         "publishDate": "2025-04-22",
@@ -218,12 +212,6 @@
         "showId": "just-another-day-off-broadway-2024",
         "url": "https://stageandcinema.com/2024/05/12/just-another-day-theater-555/",
         "publishDate": "2024-05-12",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "just-in-time-2025",
-        "url": "https://stageandcinema.com/2025/05/04/just-in-time-circle-in-the-square/",
-        "publishDate": "2025-05-04",
         "why": "not-enumerated"
       },
       {
@@ -353,6 +341,61 @@
       "outOfWindow": []
     },
     {
+      "url": "https://stageandcinema.com/2025/05/18/bowl-ep-vineyard-theatre/",
+      "headline": "Off-Broadway Review: BOWL EP (Vineyard Theatre)",
+      "publishDate": "2025-05-18",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "bowl-ep-off-broadway-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://stageandcinema.com/2025/05/13/last-bimbo-of-the-apocalypse-new-group/",
+      "headline": "Off-Broadway Review: THE LAST BIMBO OF THE APOCALYPSE (The New Group)",
+      "publishDate": "2025-05-13",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-last-bimbo-of-the-apocalypse-off-broadway-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://stageandcinema.com/2025/05/04/pirates-the-penzance-musical/",
+      "headline": "Broadway Review: PIRATES! THE PENZANCE MUSICAL (Roundabout at Todd Haimes Theatre)",
+      "publishDate": "2025-05-04",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "pirates-the-penzance-musical-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://stageandcinema.com/2025/05/03/real-women-have-curves-the-musical/",
+      "headline": "Broadway Review: REAL WOMEN HAVE CURVES: THE MUSICAL (James Earl Jones Theatre)",
+      "publishDate": "2025-05-03",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "real-women-have-curves-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://stageandcinema.com/2025/05/02/ceremonies-in-dark-old-men/",
+      "headline": "Off-Broadway Review: CEREMONIES IN DARK OLD MEN (The Peccadillo Theater Company and Negro Ensemble Company at Theatre at St. Clement’s)",
+      "publishDate": "2025-05-02",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "ceremonies-in-dark-old-men-off-broadway-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://stageandcinema.com/2025/04/22/little-shop-of-horrors-nocturne/",
       "headline": "Theater Review: LITTLE SHOP OF HORRORS (Nocturne Theatre)",
       "publishDate": "2025-04-22",
@@ -399,6 +442,20 @@
         "good-bones-off-broadway-2024"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://stageandcinema.com/2023/10/16/bway-review-merrily-we-roll-along/",
+      "headline": "Broadway Review: MERRILY WE ROLL ALONG (Hudson Theater)",
+      "publishDate": "2023-10-16",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "merrily-we-roll-along-2023"
+      ],
+      "outOfWindow": [
+        "merrily-we-roll-along-1981",
+        "merrily-we-roll-along-off-broadway-2022"
+      ]
     },
     {
       "url": "https://stageandcinema.com/2023/09/12/half_god-of-rainfall-a-r-t/",
@@ -526,6 +583,15 @@
   ],
   "ambiguous": [],
   "catalogGaps": [
+    {
+      "url": "https://stageandcinema.com/2026/12/17/christmas-eve-in-dikanka-theatre-now-review/",
+      "headline": "Off-Off-Broadway Review: CHRISTMAS EVE IN DIKANKA (Theatre Now New York / Theatre 154)",
+      "publishDate": "2026-12-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://stageandcinema.com/2026/12/01/peter-panto-parkside-lounge-review/",
       "headline": "Off-Off-Broadway Review: PETER PANTO (NYC Panto / Parkside Lounge)",
@@ -1031,6 +1097,24 @@
       "outOfWindow": []
     },
     {
+      "url": "https://stageandcinema.com/2025/05/20/cracked-open-theatre-row/",
+      "headline": "Off-Broadway Review: CRACKED OPEN (Dream Big World Theatre / Theatre Row)",
+      "publishDate": "2025-05-20",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://stageandcinema.com/2025/05/08/the-end-of-all-flesh-magnet/",
+      "headline": "Off-Broadway Review: THE END OF ALL FLESH (Monday Night Musicals / Magnet Theater)",
+      "publishDate": "2025-05-08",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://stageandcinema.com/2025/05/08/best-dad-never/",
       "headline": "Theater Review: BEST DAD. NEVER. (Hudson Theatre Backstage, Hollywood Fringe Festival)",
       "publishDate": "2025-05-08",
@@ -1304,6 +1388,28 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
+      "url": "https://stageandcinema.com/2026/12/14/real-women-have-curves-casa-0101/",
+      "headline": "Theater Review: REAL WOMEN HAVE CURVES (CASA 0101 Theater / Los Angeles)",
+      "publishDate": "2026-12-14",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "real-women-have-curves-2025"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2026/12/11/the-spongebob-musical-marriott-theatre-review/",
+      "headline": "Theater Review: THE SPONGEBOB MUSICAL (Marriott Theatre / Lincolnshire)",
+      "publishDate": "2026-12-11",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-spongebob-musical-off-broadway-2027"
+      ]
+    },
+    {
       "url": "https://stageandcinema.com/2026/12/01/the-seafarer-backyard-renaissance-review/",
       "headline": "Theater Review: THE SEAFARER (Backyard Renaissance / San Diego)",
       "publishDate": "2026-12-01",
@@ -1312,17 +1418,6 @@
       "matched": [],
       "outOfWindow": [
         "the-seafarer-2007"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/12/01/a-christmas-for-the-birds-gold-dust-orphans-review/",
-      "headline": "Theater Review: A CHRISTMAS FOR THE BIRDS (The Gold Dust Orphans / Boston)",
-      "publishDate": "2026-12-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "orphans-2013"
       ]
     },
     {
@@ -1400,7 +1495,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "urinetown-2001"
+        "urinetown-2001",
+        "urinetown-off-broadway-2025"
       ]
     },
     {
@@ -1813,7 +1909,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "urinetown-2001"
+        "urinetown-2001",
+        "urinetown-off-broadway-2025"
       ]
     },
     {
@@ -1871,7 +1968,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -2297,7 +2395,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2363,17 +2462,6 @@
         "jesus-christ-superstar-1977",
         "jesus-christ-superstar-2000",
         "jesus-christ-superstar-1971"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/03/26/ivanov-west-end-theater-review/",
-      "headline": "Off-Broadway Review: IVANOV (New American Ensemble at West End Theater)",
-      "publishDate": "2026-03-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "ivanov-1997"
       ]
     },
     {
@@ -3031,7 +3119,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -3329,6 +3418,17 @@
         "hello-dolly-1995",
         "hello-dolly-1978",
         "hello-dolly-1975"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/10/28/evil-dead-the-musical-revolution-stage/",
+      "headline": "Theater Review: EVIL DEAD THE MUSICAL (Revolution Stage Company in Palm Springs)",
+      "publishDate": "2025-10-28",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "evil-dead-the-musical-off-broadway-2006"
       ]
     },
     {
@@ -3797,7 +3897,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -3859,7 +3960,7 @@
     },
     {
       "url": "https://stageandcinema.com/2025/08/14/the-wiz-north-american-tour/",
-      "headline": "Theater Review: THE WIZ (North American Tour at Boston’s Emerson Colonial Theatre)",
+      "headline": "Theater Review: THE WIZ (2025/26 North American Tour / Boston’s Emerson Colonial Theatre)",
       "publishDate": "2025-08-14",
       "via": null,
       "held": [],
@@ -4243,7 +4344,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -4255,7 +4357,8 @@
       "matched": [],
       "outOfWindow": [
         "the-pirates-of-penzance-1981",
-        "the-pirates-of-penzance-1976"
+        "the-pirates-of-penzance-1976",
+        "the-pirates-of-penzance-off-broadway-2027"
       ]
     },
     {
@@ -4291,6 +4394,18 @@
       "matched": [],
       "outOfWindow": [
         "two-strangers-bway-2025"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2025/05/26/blood-sweat-and-queers/",
+      "headline": "Off-Broadway Review: BLOOD, SWEAT, AND QUEERS (Untitled Theater Company No. 61 / Bohemian National Hall)",
+      "publishDate": "2025-05-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "sweat-2017",
+        "sweat-off-broadway-2016"
       ]
     },
     {
@@ -4822,28 +4937,6 @@
       "outOfWindow": [
         "curtains-2007",
         "curtains-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/18/victor-victoria-palm-canyon-theatre/",
-      "headline": "Theater Review: VICTOR/VICTORIA (Palm Canyon Theatre)",
-      "publishDate": "2025-03-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "victor-victoria-1995"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/17/art-shotgun-players/",
-      "headline": "Theater Review: ART (Shotgun Players, Ashby Stage in Berkeley)",
-      "publishDate": "2025-03-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "players-1978"
       ]
     }
   ],

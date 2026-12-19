@@ -1,7 +1,7 @@
 {
   "outletId": "pages-on-stages",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:12:39.373Z",
+  "generatedAt": "2026-12-19T05:31:50.068Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,19 +16,19 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 153,
+      "held": 155,
       "gap": 9,
       "not-review": 79,
       "catalog-gap": 23,
       "held-unmatched": 24,
-      "out-of-window": 37,
+      "out-of-window": 35,
       "held-alt-url": 47
     },
     "viaTitleVariant": {
       "held-alt-url": 1
     },
     "recall": 0.957,
-    "recallWithCatalog": 0.862
+    "recallWithCatalog": 0.863
   },
   "seasons": {
     "2026-27": {
@@ -49,9 +49,9 @@
       "catalog-gap": 3
     },
     "2024-25": {
-      "out-of-window": 20,
+      "out-of-window": 18,
       "held-unmatched": 12,
-      "held": 51,
+      "held": 53,
       "catalog-gap": 7,
       "not-review": 44,
       "gap": 3,
@@ -77,9 +77,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 233,
+    "rowsInWindow": 236,
     "heldExcludedRows": 0,
-    "notEnumerated": 56,
+    "notEnumerated": 57,
     "noUrl": 0,
     "samples": [
       {
@@ -227,6 +227,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024",
+        "url": "https://pagesonstages.wordpress.com/2024/10/26/prussian-library/",
+        "publishDate": "2024-10-26",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "new-york-new-york-2023",
         "url": "https://pagesonstages.wordpress.com/2023/05/07/new-york-new-york/",
         "publishDate": "2023-05-07",
@@ -314,12 +320,6 @@
         "showId": "the-beacon-off-broadway-2024",
         "url": "https://pagesonstages.wordpress.com/2024/10/21/the-beacon/",
         "publishDate": "2024-10-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-connector-off-broadway-2024",
-        "url": "https://pagesonstages.wordpress.com/2024/01/13/the-connector/",
-        "publishDate": "2024-01-13",
         "why": "not-enumerated"
       }
     ]
@@ -1458,7 +1458,8 @@
       "matched": [],
       "outOfWindow": [
         "the-pirates-of-penzance-1981",
-        "the-pirates-of-penzance-1976"
+        "the-pirates-of-penzance-1976",
+        "the-pirates-of-penzance-off-broadway-2027"
       ]
     },
     {
@@ -1568,7 +1569,8 @@
         "twelfth-night-2013",
         "play-on-1997",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1659,28 +1661,6 @@
       "matched": [],
       "outOfWindow": [
         "potus-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2025/02/14/urinetown/",
-      "headline": "Run Theater, Run!",
-      "publishDate": "2025-02-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2025/02/06/still/",
-      "headline": "Sparkling",
-      "publishDate": "2025-02-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "still-off-broadway-2024"
       ]
     },
     {

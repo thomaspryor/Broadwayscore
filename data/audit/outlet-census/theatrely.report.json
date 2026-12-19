@@ -1,36 +1,36 @@
 {
   "outletId": "theatrely",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:21:19.065Z",
+  "generatedAt": "2026-12-19T05:37:02.922Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2528,
-    "inWindow": 2528,
+    "enumerated": 2547,
+    "inWindow": 2547,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2157,
-      "held": 273,
-      "held-unmatched": 17,
-      "out-of-window": 62,
-      "gap": 6,
+      "not-review": 2166,
+      "held": 282,
+      "held-unmatched": 18,
+      "out-of-window": 61,
+      "gap": 7,
       "held-other-market": 3,
       "catalog-gap": 7,
       "ambiguous": 3
     },
     "viaTitleVariant": {
-      "held": 21,
+      "held": 22,
       "not-review": 1
     },
-    "recall": 0.978,
-    "recallWithCatalog": 0.955
+    "recall": 0.976,
+    "recallWithCatalog": 0.953
   },
   "seasons": {
     "2022-23": {
@@ -76,86 +76,46 @@
       "not-review": 287,
       "held-unmatched": 2,
       "held": 66,
-      "out-of-window": 7,
+      "out-of-window": 6,
+      "gap": 2,
       "catalog-gap": 2,
-      "ambiguous": 1,
-      "gap": 1
+      "ambiguous": 1
     },
     "2026-27": {
-      "held": 8,
-      "held-unmatched": 2,
-      "not-review": 17
+      "held": 17,
+      "held-unmatched": 3,
+      "not-review": 26
     }
   },
   "corpusSide": {
     "rowsInWindow": 305,
     "heldExcludedRows": 0,
-    "notEnumerated": 9,
+    "notEnumerated": 0,
     "noUrl": 1,
     "samples": [
-      {
-        "showId": "a-few-good-men-2026",
-        "url": "https://www.theatrely.com/post/a-few-good-men-brings-sorkin-back-to-broadway-review",
-        "publishDate": "2026-10-29",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "clifford-odets-waiting-for-lefty-off-broadway-2026",
-        "url": "https://www.theatrely.com/post/the-executrix-waiting-for-lefty-review-roundup",
-        "publishDate": "2026-11-02",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "downstate-2026",
-        "url": "https://www.theatrely.com/post/an-excellent-downstate-has-moved-to-broadway-review",
-        "publishDate": "2026-11-15",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "galileo-2026",
-        "url": "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
-        "publishDate": "2026-12-06",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "here-there-are-blueberries-2026",
-        "url": "https://www.theatrely.com/post/an-incredibly-strong-ensemble-with-here-there-are-blueberries-review",
-        "publishDate": "2026-11-09",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "inter-alia-2026",
-        "url": "https://www.theatrely.com/post/a-searing-broadway-debut-for-rosamund-pike-in-inter-alia-review",
-        "publishDate": "2026-12-02",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "much-ado-about-nothing-2026",
-        "url": "https://www.theatrely.com/post/pink-is-the-word-much-ado-about-nothing-on-broadway-review",
-        "publishDate": "2026-11-19",
-        "why": "not-enumerated"
-      },
       {
         "showId": "once-upon-a-mattress-1996",
         "url": null,
         "publishDate": null,
         "why": "no-url"
-      },
-      {
-        "showId": "the-heart-off-broadway-2026",
-        "url": "https://www.theatrely.com/post/the-heart-an-icy-musical-dnr-review",
-        "publishDate": "2026-10-30",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "wanted-2022",
-        "url": "https://www.theatrely.com/post/the-clarke-sisters-get-their-broadway-debut-in-wanted-review",
-        "publishDate": "2026-11-08",
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
+    {
+      "url": "https://www.theatrely.com/post/a-too-wonky-wonderful-town-review",
+      "headline": "a too wonky wonderful town review",
+      "publishDate": "2025-05-05",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "wonderful-town-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "wonderful-town-2003"
+      ]
+    },
     {
       "url": "https://www.theatrely.com/post/alicia-keys-charts-broadway-beginnings-in-hells-kitchen-review",
       "headline": "alicia keys charts broadway beginnings in hells kitchen review",
@@ -421,6 +381,18 @@
       "via": null,
       "held": [
         "six-2021"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatrely.com/post/the-executrix-waiting-for-lefty-review-roundup",
+      "headline": "the executrix waiting for lefty review roundup",
+      "publishDate": "2026-12-14",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "clifford-odets-waiting-for-lefty-off-broadway-2026"
       ],
       "matched": [],
       "outOfWindow": []
@@ -704,18 +676,6 @@
       ]
     },
     {
-      "url": "https://www.theatrely.com/post/a-too-wonky-wonderful-town-review",
-      "headline": "a too wonky wonderful town review",
-      "publishDate": "2025-05-05",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wonderful-town-2003"
-      ]
-    },
-    {
       "url": "https://www.theatrely.com/post/a-wild-big-feelings-brings-us-back-to-first-grade-review",
       "headline": "a wild big feelings brings us back to first grade review",
       "publishDate": "2026-07-02",
@@ -774,7 +734,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "machinal-2014"
+        "machinal-2014",
+        "machinal-off-broadway-2026"
       ]
     },
     {
@@ -845,7 +806,8 @@
       "matched": [],
       "outOfWindow": [
         "match-2004",
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -1212,7 +1174,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -1288,7 +1251,8 @@
       "outOfWindow": [
         "the-sign-in-sidney-brusteins-window-2023",
         "the-sign-in-sidney-brusteins-window-1972",
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {

@@ -1,22 +1,22 @@
 {
   "outletId": "deadline",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:05:52.577Z",
+  "generatedAt": "2026-12-19T05:25:31.141Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1898,
-    "inWindow": 1898,
+    "enumerated": 1915,
+    "inWindow": 1915,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1786,
+      "not-review": 1803,
       "held": 99,
       "ambiguous": 1,
       "out-of-window": 2,
@@ -34,7 +34,7 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 151,
+      "not-review": 168,
       "held": 12
     },
     "2025-26": {
@@ -75,9 +75,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 385,
+    "rowsInWindow": 383,
     "heldExcludedRows": 0,
-    "notEnumerated": 63,
+    "notEnumerated": 61,
     "noUrl": 3,
     "samples": [
       {
@@ -273,12 +273,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "motown-the-musical-2013",
-        "url": "https://www.deadlinedetroit.com/articles/4500/motown",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "mr-saturday-night-2022",
         "url": "https://deadline.com/2022/04/mr-saturday-night-billy-crystal-broadway-review-1235009759/",
         "publishDate": "2022-04-27",
@@ -318,6 +312,12 @@
         "showId": "paradise-square-2022",
         "url": "https://deadline.com/2022/04/paradise-square-broadway-review-garth-drabinsky-1234993076/",
         "publishDate": "2022-04-03",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "peter-pan-goes-wrong-2023",
+        "url": "https://deadline.com/2023/04/peter-pan-goes-wrong-broadway-review-deadline-neil-patrick-harris-1235330328/",
+        "publishDate": "2023-04-19",
         "why": "not-enumerated"
       }
     ]

@@ -1,53 +1,59 @@
 {
   "outletId": "timeout",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:12:31.197Z",
+  "generatedAt": "2026-12-19T05:31:41.312Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1103,
-    "inWindow": 1020,
+    "enumerated": 1096,
+    "inWindow": 1013,
     "undated": 0,
     "meta": {
-      "fetched": 1103,
+      "fetched": 1096,
       "failed": 0
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "catalog-gap": 123,
-      "gap": 4,
-      "not-review": 690,
+      "not-review": 689,
+      "catalog-gap": 122,
+      "held": 152,
       "ambiguous": 1,
-      "held": 156,
       "held-unmatched": 9,
       "held-alt-url": 7,
-      "out-of-window": 30
+      "out-of-window": 30,
+      "gap": 3
     },
     "viaTitleVariant": {
       "held-alt-url": 2,
       "held": 10
     },
-    "recall": 0.976,
-    "recallWithCatalog": 0.562
+    "recall": 0.981,
+    "recallWithCatalog": 0.56
   },
   "seasons": {
     "2026-27": {
+      "not-review": 91,
       "catalog-gap": 3,
-      "gap": 1,
-      "not-review": 76,
+      "held": 21,
       "ambiguous": 1,
-      "held": 20,
       "held-unmatched": 2,
       "held-alt-url": 3,
       "out-of-window": 2
     },
+    "2023-24": {
+      "catalog-gap": 6,
+      "not-review": 34,
+      "held": 12,
+      "held-alt-url": 1,
+      "out-of-window": 1
+    },
     "2025-26": {
-      "not-review": 165,
+      "not-review": 161,
       "held": 61,
       "catalog-gap": 7,
       "gap": 2,
@@ -56,10 +62,10 @@
       "held-alt-url": 1
     },
     "2024-25": {
-      "not-review": 340,
+      "not-review": 329,
       "held-alt-url": 2,
-      "held": 48,
-      "catalog-gap": 16,
+      "held": 45,
+      "catalog-gap": 15,
       "out-of-window": 5
     },
     "2021-22": {
@@ -80,19 +86,12 @@
       "catalog-gap": 37,
       "out-of-window": 5,
       "held-unmatched": 1
-    },
-    "2023-24": {
-      "catalog-gap": 6,
-      "not-review": 35,
-      "held": 14,
-      "held-alt-url": 1,
-      "out-of-window": 1
     }
   },
   "corpusSide": {
-    "rowsInWindow": 678,
+    "rowsInWindow": 682,
     "heldExcludedRows": 0,
-    "notEnumerated": 141,
+    "notEnumerated": 140,
     "noUrl": 2,
     "samples": [
       {
@@ -339,17 +338,6 @@
   },
   "gaps": [
     {
-      "url": "https://www.timeout.com/newyork/theater/the-conversation",
-      "headline": "Theater review: The Conversation is musical therapy",
-      "publishDate": "2026-12-07",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-conversation-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.timeout.com/newyork/news/theater-review-well-ill-let-you-go-is-a-mourning-glory-061026",
       "headline": "Theater review:  Well, I'll Let You Go (★★★★★) is a mourning glory",
       "publishDate": "2026-06-11",
@@ -431,14 +419,14 @@
       ]
     },
     {
-      "url": "https://www.timeout.com/newyork/theater/giant-broadway-play-review-john-lithgow-roald-dahl",
+      "url": "https://www.timeout.com/newyork/news/review-john-lithgow-wrestles-with-roald-dahls-demons-in-giant-032426",
       "headline": "John Lithgow wrestles with Roald Dahl's demons in Giant  (★★★★)",
-      "publishDate": "2026-03-23",
+      "publishDate": "2026-03-24",
       "matched": [
         "giant-2026"
       ],
       "heldUrls": [
-        "https://www.timeout.com/newyork/news/review-john-lithgow-wrestles-with-roald-dahls-demons-in-giant-032426"
+        "https://www.timeout.com/newyork/theater/giant-broadway-play-review-john-lithgow-roald-dahl"
       ]
     },
     {
@@ -601,6 +589,15 @@
       "url": "https://www.timeout.com/newyork/theater/off-broadway-shows-new-york-theater-reviews-tickets-and-listings",
       "headline": "Off Broadway shows you can see in New York City",
       "publishDate": "2026-10-06",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.timeout.com/newyork/theater/monday-night-magic",
+      "headline": "Monday Night Magic: Close-Up & In-Person | Monte’s Restaurant | Theater in New York",
+      "publishDate": "2023-09-19",
       "via": null,
       "held": [],
       "matched": [],
@@ -814,15 +811,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.timeout.com/newyork/theater/deliadelia-the-flat-chested-witch",
-      "headline": "DeliaDelia! The Flat-Chested Witch! | Theater in New York",
-      "publishDate": "2024-11-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.timeout.com/newyork/theater/christmas-spectacular-starring-the-radio-city-rockettes",
       "headline": "The Christmas Spectacular Starring the Radio City Rockettes | Theater in New York",
       "publishDate": "2023-09-19",
@@ -862,15 +850,6 @@
       "url": "https://www.timeout.com/newyork/news/restaurant-review-chama-mama-in-brooklyn-heights-100623",
       "headline": "Restaurant Review: Chama Mama in Brooklyn Heights (★★★)",
       "publishDate": "2023-10-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.timeout.com/newyork/theater/monday-night-magic",
-      "headline": "Monday Night Magic: Close-Up & In-Person | Theater in New York",
-      "publishDate": "2023-09-19",
       "via": null,
       "held": [],
       "matched": [],
@@ -1772,7 +1751,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1865,7 +1845,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -2003,7 +1984,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {

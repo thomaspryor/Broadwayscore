@@ -1,22 +1,22 @@
 {
   "outletId": "broadway-and-me",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:39:27.635Z",
+  "generatedAt": "2026-12-19T05:37:05.950Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 154,
-    "inWindow": 154,
+    "enumerated": 155,
+    "inWindow": 155,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "gap": 1,
+      "gap": 2,
       "not-review": 81,
       "held": 38,
       "held-unmatched": 18,
@@ -27,12 +27,12 @@
     "viaTitleVariant": {
       "held": 6
     },
-    "recall": 0.95,
-    "recallWithCatalog": 0.884
+    "recall": 0.927,
+    "recallWithCatalog": 0.864
   },
   "seasons": {
     "2026-27": {
-      "gap": 1,
+      "gap": 2,
       "not-review": 6,
       "held": 1
     },
@@ -94,6 +94,18 @@
     ]
   },
   "gaps": [
+    {
+      "url": "https://broadwayandme.blogspot.com/2026/12/this-imitation-of-life-needs-more-soul.html",
+      "headline": "this imitation of life needs more soul",
+      "publishDate": "2026-12-12",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "imitation-of-life-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
     {
       "url": "https://broadwayandme.blogspot.com/2026/11/the-extra-burdens-of-midnight-wanted.html",
       "headline": "the extra burdens of midnight wanted",
@@ -418,7 +430,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {

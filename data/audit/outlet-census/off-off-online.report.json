@@ -1,46 +1,46 @@
 {
   "outletId": "off-off-online",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:13:45.672Z",
+  "generatedAt": "2026-12-19T05:32:43.498Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 801,
-    "inWindow": 784,
+    "enumerated": 809,
+    "inWindow": 809,
     "undated": 0,
     "meta": {
-      "fetched": 801,
-      "failed": 366
+      "fetched": 809,
+      "failed": 510
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "gap": 8,
-      "held": 313,
-      "held-unmatched": 27,
-      "not-review": 305,
-      "misfile": 1,
+      "held": 317,
+      "not-review": 336,
+      "held-unmatched": 31,
+      "misfile": 2,
       "held-alt-url": 6,
-      "out-of-window": 89,
-      "catalog-gap": 35
+      "out-of-window": 85,
+      "gap": 14,
+      "catalog-gap": 18
     },
     "viaTitleVariant": {
       "held": 15,
+      "gap": 1,
       "held-alt-url": 1
     },
-    "recall": 0.973,
-    "recallWithCatalog": 0.879
+    "recall": 0.953,
+    "recallWithCatalog": 0.905
   },
   "seasons": {
     "2026-27": {
-      "gap": 1,
-      "held": 45,
-      "held-unmatched": 1,
+      "held": 54,
       "not-review": 5,
+      "held-unmatched": 1,
       "misfile": 1,
       "held-alt-url": 1,
       "out-of-window": 1,
@@ -51,22 +51,23 @@
       "held-unmatched": 5,
       "not-review": 33,
       "held-alt-url": 2,
-      "gap": 2,
-      "catalog-gap": 7,
-      "out-of-window": 11
+      "gap": 4,
+      "catalog-gap": 6,
+      "out-of-window": 10,
+      "misfile": 1
     },
     "2024-25": {
-      "out-of-window": 15,
-      "held": 63,
-      "not-review": 59,
-      "held-unmatched": 2,
-      "catalog-gap": 18,
+      "out-of-window": 12,
+      "held": 58,
+      "not-review": 68,
+      "held-unmatched": 6,
+      "catalog-gap": 7,
       "held-alt-url": 1,
-      "gap": 3
+      "gap": 8
     },
     "2023-24": {
       "held": 47,
-      "not-review": 68,
+      "not-review": 70,
       "out-of-window": 23,
       "held-unmatched": 16,
       "gap": 1,
@@ -74,26 +75,26 @@
     },
     "2022-23": {
       "held": 34,
-      "not-review": 68,
-      "out-of-window": 20,
+      "not-review": 69,
+      "out-of-window": 19,
       "gap": 1,
       "held-alt-url": 1,
       "held-unmatched": 1
     },
     "2021-22": {
-      "out-of-window": 18,
-      "not-review": 71,
+      "out-of-window": 19,
+      "not-review": 89,
       "held": 6,
-      "catalog-gap": 9,
-      "held-unmatched": 2
+      "held-unmatched": 2,
+      "catalog-gap": 4
     },
     "2020-21": {
       "out-of-window": 1,
-      "not-review": 1
+      "not-review": 2
     }
   },
   "corpusSide": {
-    "rowsInWindow": 371,
+    "rowsInWindow": 380,
     "heldExcludedRows": 0,
     "notEnumerated": 3,
     "noUrl": 0,
@@ -120,17 +121,6 @@
   },
   "gaps": [
     {
-      "url": "https://www.offoffonline.com/offoffonline/2026/12/1/a-kidman-carol",
-      "headline": "A Kidman Carol",
-      "publishDate": "2026-12-07",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "a-kidman-carol-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.offoffonline.com/offoffonline/2026/5/5/the-receptionist",
       "headline": "The Receptionist",
       "publishDate": "2026-05-08",
@@ -153,6 +143,30 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.offoffonline.com/offoffonline/2026/3/15/ivanov",
+      "headline": "Ivanov",
+      "publishDate": "2026-03-23",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "ivanov-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "ivanov-1997"
+      ]
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2026/1/15/edward",
+      "headline": "Edward",
+      "publishDate": "2026-01-26",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "edward-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.offoffonline.com/offoffonline/2025/4/12/im-assuming-you-know-david-greenspan",
       "headline": "I’m Assuming You Know David Greenspan",
       "publishDate": "2025-04-29",
@@ -165,8 +179,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2025/3/6/a-streetcar-named-desire",
-      "headline": "A Streetcar Named Desire",
+      "headline": "a streetcar named desire",
       "publishDate": "2025-03-17",
+      "dateSoft": true,
       "via": "poller-matcher",
       "held": [],
       "matched": [
@@ -181,9 +196,80 @@
       ]
     },
     {
+      "url": "https://www.offoffonline.com/offoffonline/2025/3/12/sumo",
+      "headline": "sumo",
+      "publishDate": "2025-04-16",
+      "dateSoft": true,
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "sumo-off-broadway-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2025/2/20/curse-of-the-starving-class",
+      "headline": "curse of the starving class",
+      "publishDate": "2025-03-08",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "curse-of-the-starving-class-off-broadway-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2025/2/4/still",
+      "headline": "still",
+      "publishDate": "2025-04-04",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "still-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "still-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2024/9/26/mrs-stern-wanders-the-prussian-state-library-U3VvT",
+      "headline": "mrs stern wanders the prussian state library U3VvT",
+      "publishDate": "2025-01-23",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://www.offoffonline.com/offoffonline/2024/10/14/medea-a-musical-comedy",
-      "headline": "Medea: A Musical Comedy",
+      "headline": "medea a musical comedy",
       "publishDate": "2024-10-22",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "medea-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "medea-2002",
+        "medea-1994",
+        "medea-1973",
+        "medea-1982",
+        "medea-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2024/9/5/medea-re-versed",
+      "headline": "medea re versed",
+      "publishDate": "2024-10-07",
+      "dateSoft": true,
       "via": "poller-matcher",
       "held": [],
       "matched": [
@@ -312,6 +398,22 @@
         "king-lear-2019",
         "king-lear-2004"
       ]
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2024/11/17/burnout-paradise",
+      "headline": "burnout paradise",
+      "publishDate": "2026-03-20",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [
+        "burnout-paradise-off-broadway-2024"
+      ],
+      "matched": [
+        "burnout-paradise-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "burnout-paradise-off-broadway-2024"
+      ]
     }
   ],
   "heldUnmatched": [
@@ -404,6 +506,62 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.offoffonline.com/offoffonline/2025/1/26/a-knock-on-the-roof",
+      "headline": "a knock on the roof",
+      "publishDate": "2025-04-19",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "a-knock-on-the-roof-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "a-knock-on-the-roof-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2024/11/19/the-blood-quilt",
+      "headline": "the blood quilt",
+      "publishDate": "2025-05-25",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-blood-quilt-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-blood-quilt-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2024/10/9/people-of-the-book",
+      "headline": "people of the book",
+      "publishDate": "2025-01-03",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "people-of-the-book-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "people-of-the-book-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2024/10/6/the-counter",
+      "headline": "the counter",
+      "publishDate": "2025-04-08",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-counter-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-counter-off-broadway-2024"
+      ]
+    },
+    {
       "url": "https://www.offoffonline.com/offoffonline/2024/7/23/from-here",
       "headline": "from here",
       "publishDate": "2025-08-18",
@@ -468,7 +626,8 @@
       ],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -708,15 +867,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.offoffonline.com/offoffonline/2026/1/15/edward",
-      "headline": "Edward",
-      "publishDate": "2026-01-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.offoffonline.com/offoffonline/2025/11/26/the-surgeon-and-her-daughters-29pw7",
       "headline": "The Surgeon and Her Daughters",
       "publishDate": "2025-12-03",
@@ -825,162 +975,10 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.offoffonline.com/offoffonline/2025/2/27/dakar-2000",
-      "headline": "Dakar 2000",
-      "publishDate": "2025-03-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2025/2/27/the-audit-and-the-american-dream",
-      "headline": "‘The Audit’ and ‘The American Dream’",
-      "publishDate": "2025-03-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2025/2/4/btchcraft",
-      "headline": "B*tchcraft",
-      "publishDate": "2025-02-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2025/2/3/gil-scott-herons-bluesology",
-      "headline": "Gil Scott-Heron’s Bluesology",
-      "publishDate": "2025-02-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2025/1/21/dear-jack-dear-louise",
-      "headline": "Dear Jack, Dear Louise",
-      "publishDate": "2025-01-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2025/1/9/radio-downtown-radical-70s-artists-live-on-air",
-      "headline": "Radio Downtown: Radical ’70s Artists Live on Air",
-      "publishDate": "2025-01-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2024/9/26/racecar-racecar-racecar",
-      "headline": "Racecar Racecar Racecar",
-      "publishDate": "2024-12-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2024/11/10/the-z-team",
-      "headline": "The Z Team",
-      "publishDate": "2024-11-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2024/9/29/distant-thunder",
-      "headline": "Distant Thunder",
-      "publishDate": "2024-10-10",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2024/10/9/woof",
-      "headline": "Woof!",
-      "publishDate": "2024-10-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2024/9/24/merrily-we-stole-a-song",
-      "headline": "Merrily We Stole a Song",
-      "publishDate": "2024-09-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2022/5/8/which-way-to-the-stage",
-      "headline": "Which Way to the Stage",
-      "publishDate": "2022-05-11",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2022/3/15/what-you-are-now",
-      "headline": "What You Are Now",
-      "publishDate": "2022-03-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2022/3/7/jane-anger",
-      "headline": "Jane Anger",
-      "publishDate": "2022-03-11",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2022/1/19/whisper-house",
-      "headline": "Whisper House",
-      "publishDate": "2022-01-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2021/12/2/cheek-to-cheek-irving-berlin-in-hollywood",
-      "headline": "Cheek to Cheek: Irving Berlin in Hollywood",
-      "publishDate": "2021-12-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2021/11/6/iig5ibnnikzqhbl5ycs0d7g4i86f8m",
-      "headline": "Morning Sun",
-      "publishDate": "2021-11-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2021/9/9/what-happened-the-michaels-abroad",
-      "headline": "What Happened?: The Michaels Abroad",
-      "publishDate": "2021-09-13",
+      "url": "https://www.offoffonline.com/offoffonline/2019/10/19/forbidden-broadway-the-next-generation",
+      "headline": "forbidden broadway the next generation",
+      "publishDate": "2022-04-27",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1015,6 +1013,16 @@
       "held": [],
       "matched": [],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2017/3/20/broadway-cares-benefit-saturday",
+      "headline": "broadway cares benefit saturday",
+      "publishDate": "2022-04-27",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
     }
   ],
   "otherMarketReviews": [],
@@ -1028,17 +1036,6 @@
       "matched": [],
       "outOfWindow": [
         "don-juan-1972"
-      ]
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2026/3/15/ivanov",
-      "headline": "Ivanov",
-      "publishDate": "2026-03-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "ivanov-1997"
       ]
     },
     {
@@ -1161,7 +1158,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1222,8 +1220,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2025/4/3/the-cherry-orchard",
-      "headline": "The Cherry Orchard",
-      "publishDate": "2025-04-05",
+      "headline": "the cherry orchard",
+      "publishDate": "2025-04-06",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1235,20 +1234,10 @@
       ]
     },
     {
-      "url": "https://www.offoffonline.com/offoffonline/2025/2/4/still",
-      "headline": "Still",
-      "publishDate": "2025-02-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "still-off-broadway-2024"
-      ]
-    },
-    {
       "url": "https://www.offoffonline.com/offoffonline/2025/2/15/after-endgame",
-      "headline": "After Endgame",
-      "publishDate": "2025-02-16",
+      "headline": "after endgame",
+      "publishDate": "2025-02-21",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1258,8 +1247,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2025/1/9/cymbeline",
-      "headline": "Cymbeline",
-      "publishDate": "2025-01-29",
+      "headline": "cymbeline",
+      "publishDate": "2025-01-30",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1268,20 +1258,10 @@
       ]
     },
     {
-      "url": "https://www.offoffonline.com/offoffonline/2024/9/26/mrs-stern-wanders-the-prussian-state-library-U3VvT",
-      "headline": "Mrs. Stern Wanders the Prussian State Library",
-      "publishDate": "2025-01-05",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.offoffonline.com/offoffonline/2024/12/3/the-merchant-of-venice",
-      "headline": "The Merchant of Venice",
-      "publishDate": "2024-12-11",
+      "headline": "the merchant of venice",
+      "publishDate": "2025-02-13",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1293,8 +1273,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2024/11/22/king-lear",
-      "headline": "King Lear",
+      "headline": "king lear",
       "publishDate": "2024-12-06",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1306,8 +1287,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2024/10/3/women-of-will",
-      "headline": "Women of Will",
+      "headline": "women of will",
       "publishDate": "2024-10-11",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1318,28 +1300,14 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2024/10/5/sumpn-like-wings",
-      "headline": "Sump’n Like Wings",
+      "headline": "sumpn like wings",
       "publishDate": "2024-10-11",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
         "wings-1979"
-      ]
-    },
-    {
-      "url": "https://www.offoffonline.com/offoffonline/2024/9/5/medea-re-versed",
-      "headline": "Medea Re-Versed",
-      "publishDate": "2024-09-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "medea-2002",
-        "medea-1994",
-        "medea-1973",
-        "medea-1982",
-        "medea-off-broadway-2026"
       ]
     },
     {
@@ -1406,7 +1374,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1700,8 +1669,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2023/1/14/asi-winds-inner-circle",
-      "headline": "Asi Wind’s Inner Circle",
+      "headline": "asi winds inner circle",
       "publishDate": "2023-01-20",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1799,19 +1769,6 @@
       ]
     },
     {
-      "url": "https://www.offoffonline.com/offoffonline/2022/10/17/our-townbut-wilder",
-      "headline": "Our Town . . . but Wilder",
-      "publishDate": "2022-10-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "our-town-2024",
-        "our-town-2002",
-        "our-town-1988"
-      ]
-    },
-    {
       "url": "https://www.offoffonline.com/offoffonline/2022/9/29/as-you-like-it",
       "headline": "as you like it",
       "publishDate": "2022-10-10",
@@ -1855,8 +1812,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2022/7/8/richard-iii",
-      "headline": "Richard III",
+      "headline": "richard iii",
       "publishDate": "2022-07-11",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1866,8 +1824,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2022/6/30/hamlet",
-      "headline": "Hamlet",
-      "publishDate": "2022-07-06",
+      "headline": "hamlet",
+      "publishDate": "2022-07-20",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1896,8 +1855,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2022/5/16/three-sisters",
-      "headline": "Three Sisters",
+      "headline": "three sisters",
       "publishDate": "2022-05-21",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1908,8 +1868,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2022/4/20/cyrano-de-bergerac",
-      "headline": "Cyrano de Bergerac",
-      "publishDate": "2022-04-24",
+      "headline": "cyrano de bergerac",
+      "publishDate": "2022-05-15",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -1997,8 +1958,9 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2021/10/27/brecht-on-brecht-a-celebration-of-a-life-lived-in-defiance",
-      "headline": "Brecht on Brecht",
+      "headline": "brecht on brecht a celebration of a life lived in defiance",
       "publishDate": "2021-10-31",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
@@ -2033,13 +1995,13 @@
     },
     {
       "url": "https://www.offoffonline.com/offoffonline/2021/6/30/fruma-sarah-waiting-in-the-wings",
-      "headline": "Fruma-Sarah (Waiting in the Wings)",
-      "publishDate": "2021-07-09",
+      "headline": "fruma sarah waiting in the wings",
+      "publishDate": "2021-08-04",
+      "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "wings-1979",
         "waiting-in-the-wings-1999"
       ]
     },
@@ -2065,6 +2027,18 @@
       "matched": [],
       "outOfWindow": [
         "dr-rides-american-beach-house-off-broadway-2019"
+      ]
+    },
+    {
+      "url": "https://www.offoffonline.com/offoffonline/2019/7/13/dog-man-the-musical",
+      "headline": "dog man the musical",
+      "publishDate": "2022-04-27",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "dog-man-the-musical-off-broadway-2023"
       ]
     },
     {

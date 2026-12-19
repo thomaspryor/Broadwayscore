@@ -1,57 +1,58 @@
 {
   "outletId": "culturesauce",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:02:35.753Z",
+  "generatedAt": "2026-12-19T05:22:07.686Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 541,
-    "inWindow": 541,
+    "enumerated": 549,
+    "inWindow": 549,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 176,
-      "not-review": 24,
+      "not-review": 25,
+      "held": 182,
+      "held-alt-url": 205,
       "held-unmatched": 5,
-      "held-alt-url": 202,
-      "catalog-gap": 76,
-      "out-of-window": 43,
-      "gap": 13,
+      "gap": 15,
+      "catalog-gap": 75,
+      "out-of-window": 40,
       "ambiguous": 2
     },
     "viaTitleVariant": {
-      "held": 12,
-      "held-alt-url": 14,
-      "gap": 3
+      "held": 13,
+      "gap": 4,
+      "held-alt-url": 14
     },
-    "recall": 0.967,
-    "recallWithCatalog": 0.809
+    "recall": 0.963,
+    "recallWithCatalog": 0.811
   },
   "seasons": {
     "2026-27": {
-      "held": 49,
-      "not-review": 1,
-      "held-unmatched": 3,
-      "held-alt-url": 2
+      "not-review": 2,
+      "held": 55,
+      "held-alt-url": 3,
+      "held-unmatched": 3
     },
     "2025-26": {
-      "catalog-gap": 11,
+      "gap": 1,
       "held": 41,
       "not-review": 9,
       "held-alt-url": 82,
       "held-unmatched": 2,
+      "catalog-gap": 10,
       "out-of-window": 3
     },
     "2024-25": {
-      "out-of-window": 13,
+      "out-of-window": 11,
       "catalog-gap": 23,
-      "held-alt-url": 66,
+      "held-alt-url": 68,
       "gap": 1,
       "held": 22,
       "not-review": 7,
@@ -67,11 +68,11 @@
       "not-review": 2
     },
     "2022-23": {
-      "out-of-window": 8,
+      "out-of-window": 7,
       "held-alt-url": 1,
       "held": 37,
       "catalog-gap": 17,
-      "gap": 8,
+      "gap": 9,
       "not-review": 3
     },
     "2021-22": {
@@ -86,9 +87,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 406,
+    "rowsInWindow": 415,
     "heldExcludedRows": 0,
-    "notEnumerated": 214,
+    "notEnumerated": 215,
     "noUrl": 0,
     "samples": [
       {
@@ -335,6 +336,17 @@
   },
   "gaps": [
     {
+      "url": "https://culturesauce.com/the-circuit-dumbo-off-broadway-review/",
+      "headline": "‘The Circuit’ takes a sexy dance party to the streets of Dumbo (Off Broadway review)",
+      "publishDate": "2026-08-31",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "the-circuit-an-immersive-silent-disco-ballet-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://culturesauce.com/well-ill-let-you-go-quincy-tyler-bernstine-off-broadway-review/",
       "headline": "‘Well, I’ll Let You Go’ is a tour de force for Quincy Tyler Bernstine (Off Broadway review)",
       "publishDate": "2025-08-07",
@@ -359,6 +371,17 @@
       "outOfWindow": [
         "oh-mary-off-broadway-2024"
       ]
+    },
+    {
+      "url": "https://culturesauce.com/bob-fosse-dancin-broadway-review/",
+      "headline": "‘Dancin” offers sharp angles, jazz hands and Fosse lite (Broadway review)",
+      "publishDate": "2023-03-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "bob-fosses-dancin-2023"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://culturesauce.com/parade-broadway-review-ben-platt-michael-arden/",
@@ -496,6 +519,17 @@
     }
   ],
   "heldAltUrl": [
+    {
+      "url": "https://culturesauce.com/john-legend-imitation-of-life-musical-off-broadway-review/",
+      "headline": "John Legend’s ‘Imitation of Life’ musical stumbles despite Adrienne Warren’s fierce star turn (Off Broadway review)",
+      "publishDate": "2026-12-09",
+      "matched": [
+        "imitation-of-life-off-broadway-2026"
+      ],
+      "heldUrls": [
+        "https://culturesauce.com/john-legend-imititation-of-life-musical-off-broadway-review/"
+      ]
+    },
     {
       "url": "https://culturesauce.com/other-desert-cities-julia-louis-dreyfus-broadway-review/",
       "headline": "Julia Louis-Dreyfus crackles as a brittle Hollywood matriarch in ‘Other Desert Cities’ (Broadway review)",
@@ -1144,17 +1178,6 @@
       "heldUrls": [
         "https://culturesauce.com/2025/11/13/seat-of-our-pants-thornton-wilder-ethan-lipton-off-broadway-review/"
       ]
-    },
-    {
-      "url": "https://culturesauce.com/archduke-off-broadway-review/",
-      "headline": "‘Archduke’ offers a drunk history lesson on recruiting young terrorists (Off Broadway review)",
-      "publishDate": "2025-11-12",
-      "matched": [
-        "archduke-off-broadway-2025"
-      ],
-      "heldUrls": [
-        "https://culturesauce.com/2025/11/12/archduke-off-broadway-review/"
-      ]
     }
   ],
   "misfiles": [],
@@ -1245,15 +1268,6 @@
     }
   ],
   "catalogGaps": [
-    {
-      "url": "https://culturesauce.com/the-circuit-dumbo-off-broadway-review/",
-      "headline": "‘The Circuit’ takes a sexy dance party to the streets of Dumbo (Off Broadway review)",
-      "publishDate": "2026-08-31",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
     {
       "url": "https://culturesauce.com/jamie-allan-amaze-off-broadway-review/",
       "headline": "Jamie Allan is a magical storyteller in ‘Amaze’ (Off Broadway review)",
@@ -1984,7 +1998,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -2021,17 +2036,6 @@
       ]
     },
     {
-      "url": "https://culturesauce.com/wonderful-town-encores-2025-off-broadway-review/",
-      "headline": "‘Wonderful Town’ is a rare Encores! disappointment (Off Broadway review)",
-      "publishDate": "2025-05-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wonderful-town-2003"
-      ]
-    },
-    {
       "url": "https://culturesauce.com/death-of-rasputin-off-broadway-review/",
       "headline": "‘The Death of Rasputin’: Don’t go Russian to the new immersive show on Governors Island (Off Broadway review)",
       "publishDate": "2025-04-29",
@@ -2059,17 +2063,6 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/urinetown-encores-off-broadway-review/",
-      "headline": "‘Urinetown’ minds its pees and queues up melodic meta humor (Off Broadway review)",
-      "publishDate": "2025-02-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001"
       ]
     },
     {
@@ -2288,17 +2281,6 @@
       "matched": [],
       "outOfWindow": [
         "joseph-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/bob-fosse-dancin-broadway-review/",
-      "headline": "‘Dancin” offers sharp angles, jazz hands and Fosse lite (Broadway review)",
-      "publishDate": "2023-03-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "dancin-1978"
       ]
     },
     {

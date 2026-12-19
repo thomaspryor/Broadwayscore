@@ -1,22 +1,22 @@
 {
   "outletId": "usatoday",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:22:46.626Z",
+  "generatedAt": "2026-12-19T05:37:59.442Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 315,
-    "inWindow": 315,
+    "enumerated": 316,
+    "inWindow": 316,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 288,
+      "not-review": 289,
       "held": 21,
       "held-unmatched": 4,
       "out-of-window": 2
@@ -27,7 +27,7 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 20,
+      "not-review": 21,
       "held": 5
     },
     "2025-26": {
@@ -40,18 +40,18 @@
       "not-review": 47,
       "held-unmatched": 1
     },
-    "2021-22": {
-      "not-review": 67,
-      "out-of-window": 1
+    "2022-23": {
+      "not-review": 34,
+      "held": 2
     },
     "2023-24": {
       "not-review": 42,
       "held": 3,
       "held-unmatched": 1
     },
-    "2022-23": {
-      "not-review": 34,
-      "held": 2
+    "2021-22": {
+      "not-review": 67,
+      "out-of-window": 1
     },
     "2020-21": {
       "not-review": 8,
@@ -155,18 +155,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.usatoday.com/story/entertainment/music/2025/09/28/keanu-reeves-waiting-godot-broadway-review/86341455007/",
-      "headline": "86341455007",
-      "publishDate": "2025-09-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "waiting-for-godot-2025"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.usatoday.com/story/entertainment/music/2025/03/27/picture-dorian-gray-review-broadway/82633789007/",
       "headline": "82633789007",
       "publishDate": "2025-03-01",
@@ -174,6 +162,18 @@
       "via": null,
       "held": [
         "the-picture-of-dorian-gray-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.usatoday.com/story/entertainment/music/2025/09/28/keanu-reeves-waiting-godot-broadway-review/86341455007/",
+      "headline": "86341455007",
+      "publishDate": "2025-09-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "waiting-for-godot-2025"
       ],
       "matched": [],
       "outOfWindow": []

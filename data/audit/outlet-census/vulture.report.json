@@ -1,29 +1,29 @@
 {
   "outletId": "vulture",
   "market": "nyc",
-  "generatedAt": "2026-12-08T00:53:55.395Z",
+  "generatedAt": "2026-12-19T05:15:27.879Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap-years",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 3212,
-    "inWindow": 2943,
+    "enumerated": 3232,
+    "inWindow": 2963,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2373,
-      "held": 323,
+      "not-review": 2387,
+      "held": 329,
       "catalog-gap": 27,
-      "held-unmatched": 37,
-      "out-of-window": 162,
-      "gap": 3,
-      "held-alt-url": 15,
-      "misfile": 2,
+      "held-unmatched": 35,
+      "out-of-window": 160,
+      "gap": 5,
+      "held-alt-url": 16,
+      "misfile": 3,
       "ambiguous": 1
     },
     "viaTitleVariant": {
@@ -32,8 +32,8 @@
       "held-alt-url": 2,
       "misfile": 1
     },
-    "recall": 0.985,
-    "recallWithCatalog": 0.914
+    "recall": 0.977,
+    "recallWithCatalog": 0.908
   },
   "seasons": {
     "2021-22": {
@@ -52,8 +52,8 @@
     },
     "2022-23": {
       "not-review": 384,
-      "held-unmatched": 6,
-      "held": 51,
+      "held-unmatched": 5,
+      "held": 52,
       "gap": 1,
       "out-of-window": 15,
       "catalog-gap": 6,
@@ -61,19 +61,19 @@
     },
     "2023-24": {
       "not-review": 424,
-      "out-of-window": 32,
+      "out-of-window": 33,
       "held": 70,
       "catalog-gap": 3,
-      "held-unmatched": 5,
+      "held-unmatched": 4,
       "gap": 1,
       "held-alt-url": 3,
       "misfile": 1
     },
     "2024-25": {
       "not-review": 465,
-      "held": 62,
-      "out-of-window": 52,
-      "gap": 1,
+      "held": 64,
+      "out-of-window": 49,
+      "gap": 2,
       "held-unmatched": 10,
       "held-alt-url": 3,
       "catalog-gap": 4,
@@ -81,26 +81,28 @@
       "ambiguous": 1
     },
     "2025-26": {
-      "not-review": 348,
+      "not-review": 347,
       "out-of-window": 19,
-      "held": 71,
-      "held-alt-url": 6,
+      "held": 70,
+      "held-alt-url": 7,
       "catalog-gap": 2,
-      "held-unmatched": 2
+      "held-unmatched": 2,
+      "gap": 1
     },
     "2026-27": {
-      "not-review": 122,
-      "held": 25,
-      "out-of-window": 9,
+      "not-review": 137,
       "held-unmatched": 8,
+      "held": 29,
+      "out-of-window": 9,
+      "misfile": 1,
       "catalog-gap": 1,
       "held-alt-url": 1
     }
   },
   "corpusSide": {
-    "rowsInWindow": 761,
+    "rowsInWindow": 767,
     "heldExcludedRows": 0,
-    "notEnumerated": 38,
+    "notEnumerated": 36,
     "noUrl": 4,
     "samples": [
       {
@@ -130,7 +132,7 @@
       {
         "showId": "cat-cohen-broad-strokes-off-broadway-2026",
         "url": "https://www.vulture.com/article/cat-cohen-broad-strokes-lucille-lortel.html",
-        "publishDate": null,
+        "publishDate": "2026-07-27",
         "why": "not-enumerated"
       },
       {
@@ -182,12 +184,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "jagged-little-pill-2019",
-        "url": "https://www.vulture.com/2019/12/review-jagged-little-pill-is-missing-the-essence-of-alanis.html",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "jersey-boys-2005",
         "url": "https://www.newyorkmetro.com/nymetro/arts/theater/reviews/15040/index.html",
         "publishDate": null,
@@ -215,6 +211,12 @@
         "showId": "morgan-bassichis-can-i-be-frank-off-broadway-2026",
         "url": "https://www.vulture.com/article/morgan-bassichis-can-i-be-frank.html",
         "publishDate": "2026-05-21",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "my-joy-is-heavy-off-broadway-2025",
+        "url": "https://www.vulture.com/article/review-bengsons-my-joy-is-heavy-nytw",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -263,12 +265,6 @@
         "showId": "the-cherry-orchard-park-avenue-armory-off-broadway-2026",
         "url": "https://www.vulture.com/article/chekhov-cherry-orchard-armory-stone-korean.html",
         "publishDate": "2026-09-17",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-gin-game-2015",
-        "url": "https://nymag.com/intelligencer/2015/10/theater-reviews-the-gin-game.html",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -332,15 +328,21 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "vanya-and-sonia-and-masha-and-spike-2013",
-        "url": "https://www.vulture.com/2013/03/theater-review-vanya-and-sonia-and.html",
+        "showId": "waiting-for-godot-2025",
+        "url": "https://www.vulture.com/article/godot-keanu-reeves-alex-winter-jamie-lloyd-beckett.html",
+        "publishDate": "2025-09-28",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "whos-afraid-of-virginia-woolf-2012",
+        "url": "https://www.vulture.com/2012/10/theater-review-whos-afraid-of-virginia-woolf.html",
         "publishDate": null,
         "why": "not-enumerated"
       },
       {
-        "showId": "waiting-for-godot-2025",
-        "url": "https://www.vulture.com/article/godot-keanu-reeves-alex-winter-jamie-lloyd-beckett.html",
-        "publishDate": "2025-09-28",
+        "showId": "you-cant-take-it-with-you-2014",
+        "url": "http://www.vulture.com/2014/09/theater-review-you-cant-take-it-with-you.html",
+        "publishDate": null,
         "why": "not-enumerated"
       }
     ]
@@ -379,6 +381,32 @@
       ],
       "outOfWindow": [
         "once-upon-a-mattress-1996"
+      ]
+    },
+    {
+      "url": "https://www.vulture.com/article/review-fernanda-torres-is-a-subtle-marvel-in-im-still-here.html",
+      "headline": "review fernanda torres is a subtle marvel in im still here",
+      "publishDate": "2025-01-17",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "still-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "still-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://www.vulture.com/article/theater-review-chekhov-ivanov-defilippis-new-american-ensemble.html",
+      "headline": "theater review chekhov ivanov defilippis new american ensemble",
+      "publishDate": "2026-03-23",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "ivanov-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "ivanov-1997"
       ]
     }
   ],
@@ -538,6 +566,17 @@
       ]
     },
     {
+      "url": "https://www.vulture.com/article/review-bengsons-my-joy-is-heavy-nytw.html",
+      "headline": "review bengsons my joy is heavy nytw",
+      "publishDate": "2026-03-17",
+      "matched": [
+        "my-joy-is-heavy-off-broadway-2025"
+      ],
+      "heldUrls": [
+        "https://www.vulture.com/article/review-bengsons-my-joy-is-heavy-nytw"
+      ]
+    },
+    {
       "url": "https://www.vulture.com/article/aya-ogawa-meat-suit-theater-review.html",
       "headline": "aya ogawa meat suit theater review",
       "publishDate": "2026-02-25",
@@ -575,6 +614,19 @@
       ],
       "matched": [
         "morgan-bassichis-can-i-be-frank-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.vulture.com/article/theater-reviews-waiting-for-lefty-odets-specky-clark-doherty.html",
+      "headline": "theater reviews waiting for lefty odets specky clark doherty",
+      "publishDate": "2026-11-02",
+      "via": "poller-matcher",
+      "held": [
+        "clifford-odets-waiting-for-lefty-off-broadway-2026"
+      ],
+      "matched": [
+        "specky-clark-off-broadway-2026"
       ],
       "outOfWindow": []
     }
@@ -698,19 +750,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.vulture.com/2023/03/theater-review-bob-fosse-dancin-revival.html",
-      "headline": "theater review bob fosse dancin revival",
-      "publishDate": "2023-03-19",
-      "via": null,
-      "held": [
-        "bob-fosses-dancin-2023"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "dancin-1978"
-      ]
-    },
-    {
       "url": "https://www.vulture.com/2023/03/theater-review-dolls-house-ibsen-herzog-chastain-broadway.html",
       "headline": "theater review dolls house ibsen herzog chastain broadway",
       "publishDate": "2023-03-09",
@@ -777,19 +816,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-review-encores-titanic-musical.html",
-      "headline": "theater review encores titanic musical",
-      "publishDate": "2024-06-12",
-      "via": null,
-      "held": [
-        "titanic-1997"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "titanic-1997"
-      ]
     },
     {
       "url": "https://www.vulture.com/article/theater-review-the-who-tommy-broadway-revival.html",
@@ -917,6 +943,19 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.vulture.com/article/review-wild-rose-theater-nicole-taylor.html",
+      "headline": "review wild rose theater nicole taylor",
+      "publishDate": "2026-12-14",
+      "via": null,
+      "held": [
+        "wild-rose-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "wild-rose-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
       "headline": "its a wonderful life on broadway god help us every one",
       "publishDate": "2026-11-23",
@@ -945,17 +984,6 @@
       "via": null,
       "held": [
         "tristan-and-yseult-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-reviews-waiting-for-lefty-odets-specky-clark-doherty.html",
-      "headline": "theater reviews waiting for lefty odets specky clark doherty",
-      "publishDate": "2026-11-02",
-      "via": null,
-      "held": [
-        "clifford-odets-waiting-for-lefty-off-broadway-2026"
       ],
       "matched": [],
       "outOfWindow": []
@@ -1377,7 +1405,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2363,6 +2392,17 @@
       ]
     },
     {
+      "url": "https://www.vulture.com/article/theater-review-encores-titanic-musical.html",
+      "headline": "theater review encores titanic musical",
+      "publishDate": "2024-06-12",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "titanic-1997"
+      ]
+    },
+    {
       "url": "https://www.vulture.com/article/review-the-first-omen-is-actually-a-good-omen-movie.html",
       "headline": "review the first omen is actually a good omen movie",
       "publishDate": "2024-05-30",
@@ -2403,7 +2443,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2494,7 +2535,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -2574,7 +2616,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -2596,7 +2639,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2641,17 +2685,6 @@
       "matched": [],
       "outOfWindow": [
         "midnight-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-review-encores-visits-a-muted-wonderful-town.html",
-      "headline": "theater review encores visits a muted wonderful town",
-      "publishDate": "2025-05-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wonderful-town-2003"
       ]
     },
     {
@@ -2748,18 +2781,6 @@
       ]
     },
     {
-      "url": "https://www.vulture.com/article/theater-review-at-encores-urinetown-is-still-potable.html",
-      "headline": "theater review at encores urinetown is still potable",
-      "publishDate": "2025-02-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001",
-        "still-off-broadway-2024"
-      ]
-    },
-    {
       "url": "https://www.vulture.com/article/review-heart-eyes-and-why-horror-comedy-is-the-genre-of-our-moment.html",
       "headline": "review heart eyes and why horror comedy is the genre of our moment",
       "publishDate": "2025-02-07",
@@ -2767,7 +2788,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2802,17 +2824,6 @@
       "matched": [],
       "outOfWindow": [
         "flight-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/review-fernanda-torres-is-a-subtle-marvel-in-im-still-here.html",
-      "headline": "review fernanda torres is a subtle marvel in im still here",
-      "publishDate": "2025-01-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "still-off-broadway-2024"
       ]
     },
     {
@@ -2909,7 +2920,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -2971,6 +2983,17 @@
       ]
     },
     {
+      "url": "https://www.vulture.com/article/review-evil-dead-burn-is-a-grueling-hell-to-watch.html",
+      "headline": "review evil dead burn is a grueling hell to watch",
+      "publishDate": "2026-07-10",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "evil-dead-the-musical-off-broadway-2006"
+      ]
+    },
+    {
       "url": "https://www.vulture.com/article/review-ariana-grande-hate-that-i-made-you-love-me.html",
       "headline": "review ariana grande hate that i made you love me",
       "publishDate": "2026-05-29",
@@ -3012,7 +3035,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -3023,7 +3047,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -3035,17 +3060,6 @@
       "matched": [],
       "outOfWindow": [
         "the-last-five-years-2025"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-review-chekhov-ivanov-defilippis-new-american-ensemble.html",
-      "headline": "theater review chekhov ivanov defilippis new american ensemble",
-      "publishDate": "2026-03-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "ivanov-1997"
       ]
     },
     {
