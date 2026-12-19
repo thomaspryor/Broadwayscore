@@ -792,7 +792,6 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
       </div>
 
       {/* Active panel-filter chips */}
-      <PeopleSearchStrip query={searchQuery} />
       <div className="mb-2 sm:mb-4">
         <ActiveFilterChips
           chips={withPanelSortChip(panel.chips, sort)}
@@ -922,6 +921,8 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
         />
       </div>
 
+      {/* Critics and publications the search names, as the first results (BRO-9577) */}
+      <PeopleSearchStrip query={searchQuery} />
       {/* Show List */}
       <h2 className="sr-only">Broadway Shows</h2>
       <ShowCardList shows={panel.filteredShows} hideStatus={shouldHideStatus} scoreMode={scoreMode} />

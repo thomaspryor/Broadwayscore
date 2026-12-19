@@ -613,7 +613,6 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
         </div>
       </div>
 
-      <PeopleSearchStrip query={searchQuery} />
       <div className="mb-2 sm:mb-4">
         <ActiveFilterChips
           chips={withPanelSortChip(panel.chips, sort)}
@@ -717,6 +716,8 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
         />
       </div>
 
+      {/* Critics and publications the search names, as the first results (BRO-9577) */}
+      <PeopleSearchStrip query={searchQuery} />
       {/* Show List */}
       <h2 className="sr-only">Off-Broadway Shows</h2>
       <WindowedShowCardList shows={panel.filteredShows} hideStatus={shouldHideStatus} scoreMode={scoreMode} ariaLabel="Off-Broadway shows" />
