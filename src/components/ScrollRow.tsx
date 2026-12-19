@@ -72,12 +72,15 @@ export default function ScrollRow({
     el.addEventListener('scroll', update, { passive: true });
     // Observe the track (viewport changes) and each child (a filtered or
     // lazily sized row changes scrollWidth without resizing the track).
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    Array.from(el.children).forEach((c) => ro.observe(c));
+    // Old iOS Safari has no ResizeObserver (Sentry BRO-9527): scroll-only then.
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    if (ro) {
+      ro.observe(el);
+      Array.from(el.children).forEach((c) => ro.observe(c));
+    }
     return () => {
       el.removeEventListener('scroll', update);
-      ro.disconnect();
+      ro?.disconnect();
     };
   }, [update, children]);
 
