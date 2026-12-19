@@ -22,7 +22,7 @@ const decision = { identifier: 'BRO-9999', title: 'Cut everyday GitHub Actions v
 
 // What the owner reads: tags and link addresses removed.
 const visible = (html) => html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&');
-const JARGON = [/\bBRO-\d+/i, /\b[\w-]+\.(?:js|mjs|ts|yml|json|md)\b/i, /\bscripts\//i, /\bCodex\b/, /\blanes?\b/i, /GitHub Actions/i, /\bCI\b/, /\bPRs?\b/, /`/, /\bnode --/];
+const JARGON = [/\bBRO-\d+/i, /\b[\w-]+\.(?:js|mjs|ts|yml|json|md)\b/i, /\bscripts\//i, /\bCodex\b/, /GitHub Actions/i, /`/, /\bnode --/];
 const clean = (label, text) => { for (const re of JARGON) assert.doesNotMatch(text, re, `${label} shows jargon ${re}: ${text.match(re)}`); };
 
 test('decision email body shows no card ids, paths, script names or system names', () => {
@@ -50,7 +50,8 @@ test('scrubJargon keeps the plain sentence readable', () => {
 });
 
 test('scrubJargon leaves product names, domains and ordinary sentences alone', () => {
-  for (const t of ['Use node 20 or later for the show', 'Next.js or Node.js?', 'See broadwayscorecard.com/shows.json', 'Lanes Hotel is booked']) assert.equal(scrubJargon(t), t);
+  for (const t of ['Use node 20 or later for the show', 'Next.js or Node.js?', 'See broadwayscorecard.com/shows.json', 'Lanes Hotel is booked', 'Hire a PR firm; is the CI green? Pick the lane. Turn it on.']) assert.equal(scrubJargon(t), t);
   assert.equal(scrubJargon('BRO-5'), 'A related item', 'a text that was only an id keeps a stand-in');
-  assert.equal(scrubJargon('the Codex lane (see BRO-12) runs `node scripts/x.js --a`'), 'the queue runs');
+  assert.equal(scrubJargon('the Codex runner (see BRO-12) runs `node scripts/x.js --a`'), 'the automated helper runner runs');
+  assert.equal(scrubJargon('Open scripts/fake-widget-sync.js and remove it'), 'Open the file and remove it');
 });
