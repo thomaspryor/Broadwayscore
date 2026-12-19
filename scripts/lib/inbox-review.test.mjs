@@ -366,3 +366,22 @@ test('things Tom does himself are never problems (Dec 16 live run false alarms)'
   assert.match(p, /does not mention/);
   assert.match(R.buildVerifyPrompt({ issue: 'x' }), /reader reply draft waiting for Tom to send/);
 });
+
+test('inbox cards have a runnable resolution check only for named valid keys', () => {
+  const { evaluateVerifiability } = require('./verify-gate.js');
+  const found = { issue: 'A problem', title: 'A problem', key: R.issueKey('a problem'), email: { at: now, subject: 'Report' } };
+  assert.equal(evaluateVerifiability(R.issueCardFor(found).notes, []).cmd, 'node scripts/lib/inbox-review-resolution.js --key=a-problem');
+  assert.ok(!evaluateVerifiability(R.issueCardFor({ ...found, key: R.issueKey('') }).notes, []).cmd);
+});
+test('only unstarted and started cards hold an inbox slot', () => {
+  for (const state of ['unstarted', 'started']) assert.equal(R.holdsSlot({ state: { type: state } }), true);
+  for (const state of ['backlog', 'completed', 'canceled', undefined]) assert.equal(R.holdsSlot({ state: { type: state } }), false);
+  assert.equal(R.holdsSlot({}), false);
+});
+
+test('BRO-9642: a six-long-word key still gets an armed VERIFY line', async () => {
+  const { evaluateVerifiability } = require('./verify-gate.js');
+  const key = R.issueKey('extraordinarily overcomplicated recoupment reconciliation discrepancies everywhere');
+  const card = R.issueCardFor({ issue: 'x', title: 't', key, email: { at: Date.UTC(2026, 11, 19), subject: 's' } });
+  assert.equal(evaluateVerifiability(card.notes, []).cmd, `node scripts/lib/inbox-review-resolution.js --key=${key.slice(R.ISSUE_PREFIX.length)}`);
+});

@@ -23,7 +23,6 @@
 const fs = require('fs');
 const R = require('./lib/inbox-review');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { isTerminalStateType } = require('./lib/linear-state-types');
 const { castVote } = require('./lib/model-vote');
 const stats = { panelShort: 0, verifyShort: 0, candidates: 0, capped: [] }; // reports/problems the models could not judge; lists cut at their read cap
 
@@ -245,7 +244,7 @@ async function fileCards(problems, prior, { workKnown = true } = {}) {
   // Only this reviewer's problem cards count (the Dec 14 wording cards do not).
   const mine = prior.filter(R.isIssueCard);
   // Never more than MAX_CARDS of these open at once: workers have other work.
-  let open = mine.filter((i) => !isTerminalStateType(i.state && i.state.type)).length;
+  let open = mine.filter(R.holdsSlot).length;
   let failed = 0;
   for (const p of problems) {
     if (p.handledBy) { p.status = 'handled'; continue; }

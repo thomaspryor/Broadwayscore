@@ -713,7 +713,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   // BRO-9530 (Tom, Dec 17): the daily inbox check is a section here, not its own email.
   // sections.inboxCheck undefined = not fetched (tests, kill switch): nothing renders.
   try {
-    head.push(require('./lib/inbox-check-handoff.js').renderInboxCheckBlock(sections.inboxCheck, { esc, now, readFailed: !!sections.inboxCheckReadFailed }));
+    head.push(require('./lib/inbox-check-handoff.js').renderInboxCheckBlock(sections.inboxCheck, { esc, now, readFailed: !!sections.inboxCheckReadFailed, cardStates: sections.inboxCardStates }));
   } catch (err) {
     console.error(`[digest] WARN inbox check block failed: ${String(err.message).slice(0, 120)}`);
   }
@@ -1150,6 +1150,23 @@ function saveBoardTableSnapshot(report, snapshotPath = BOARD_TABLE_SNAPSHOT) {
   } catch (err) {
     console.error(`[digest] WARN could not write board-report-snapshot.json (non-fatal): ${err.message}`);
   }
+}
+
+// Fetch each identifier separately: Linear's issues filter accepts internal IDs, not BRO identifiers.
+async function fetchInboxCardStates(data, graphql) {
+  const ids = [...new Set([...(data.problems || []), ...(data.earlier?.problems || [])]
+    .map(p => p.card).filter(id => /^BRO-\d+$/.test(id || '')))].slice(0, 12);
+  // allSettled: one failed read must not drop every other card's state.
+  const results = await Promise.allSettled(ids.map(id => graphql(`query($id: String!) {
+    issue(id: $id) { identifier state { type } }
+  }`, { id })));
+  const failed = results.filter(r => r.status === 'rejected').length;
+  // Every read failing is a Linear outage: throw so the caller logs it rather than rendering silently.
+  if (ids.length && failed === ids.length) throw results[0].reason;
+  if (failed) console.error(`[digest] WARN ${failed} of ${ids.length} inbox card state reads failed`);
+  return Object.fromEntries(results.filter(r => r.status === 'fulfilled').map(r => r.value)
+    .filter(r => r && r.issue?.identifier && r.issue.state?.type)
+    .map(r => [r.issue.identifier, r.issue.state.type]));
 }
 
 async function main() {
@@ -2014,6 +2031,15 @@ async function main() {
     sections.inboxCheckReadFailed = true;
     console.error(`[digest] WARN inbox check read failed: ${String(err.message).slice(0, 120)}`);
   }
+  if (sections.inboxCheck) {
+    try {
+      sections.inboxCardStates = await withTimeout(
+        fetchInboxCardStates(sections.inboxCheck, require('./lib/linear-client.js').graphql),
+        30_000, { message: 'timed out after 30000ms' });
+    } catch (err) {
+      console.error(`[digest] WARN inbox card state read failed: ${String(err.message).slice(0, 120)}`);
+    }
+  }
   // BRO-8964: the shared health summary, fail-soft (a failed read drops the block, never the digest).
   let boardHealth = null;
   if (boardTable.report) {
@@ -2204,4 +2230,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(`[digest] fatal: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { routeInvariantViolations, stripAttachmentClaims, decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };
+module.exports = { fetchInboxCardStates, routeInvariantViolations, stripAttachmentClaims, decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };

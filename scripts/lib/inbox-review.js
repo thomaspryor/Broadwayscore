@@ -712,12 +712,20 @@ function isIssueCard(issue) {
   return new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test((issue && issue.description) || '');
 }
 
+/** BRO-9642: a card holds one of the open-card slots only while unstarted or started; a Paused (backlog) card is not being worked. PURE. */
+function holdsSlot(issue) {
+  return ['unstarted', 'started'].includes(issue?.state?.type);
+}
+
 /** Title and notes for the card that fixes one reported problem. found: {issue, quote, area, title, key, email}. PURE. */
 function issueCardFor(found, { cameBack = null } = {}) {
   const gen = generatorFor(found.email);
   const date = new Date(found.email.at || 0).toISOString().slice(0, 10);
   const noQuote = NO_QUOTE_GENERATORS.has(gen.key);
   const title = `From the inbox: ${scrubForModels(redact(found.title || found.issue))}`.slice(0, 120);
+  const slug = String(found.key || '').startsWith(ISSUE_PREFIX) ? found.key.slice(ISSUE_PREFIX.length) : '';
+  const validSlug = /^[a-z0-9][a-z0-9-]{0,159}$/.test(slug) && slug !== 'unnamed';
+  const command = `node scripts/lib/inbox-review-resolution.js --key=${slug}`;
   const notes = [
     `${KEY_PREFIX}-key: ${found.key}`,
     '',
@@ -734,6 +742,7 @@ function issueCardFor(found, { cameBack = null } = {}) {
     '- The cause is named in the Outcome comment, with the numbers that show it.',
     '- The underlying problem is fixed, or the report is fixed so it no longer shows it falsely.',
     '- The daily inbox reviewer reads the next reports; if the problem shows up again after this card is Done it files a new card naming this one.',
+    ...(validSlug ? [`- \`${command}\` passes: the close comment has an \`INBOX-RESOLUTION:\` line naming the cause and the fix (or why the report was a false alarm).`, '', `VERIFY: ${command}`] : []),
   ].join('\n');
   return { title, notes };
 }
@@ -797,7 +806,7 @@ module.exports = {
   knownTopics,
   htmlToLines,
   ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
-  issueKey, isIssueCard, issueCardFor, problemLine, reportNote,
+  issueKey, isIssueCard, issueCardFor, holdsSlot, problemLine, reportNote,
   KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
   OWN_NOTE, cardsForKey, filingDecision,
   generatorFor, isAutomated, visibleText, ownWords, scrubForModels, deterministicChecks,

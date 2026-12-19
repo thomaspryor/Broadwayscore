@@ -29,10 +29,11 @@ function stripOwnSection(html) {
 
 // What is being done about each problem, in Tom's words. Keys are inbox-review.js statuses.
 const DOING = {
-  filed: 'Fix started today.',
-  'came-back': 'This came back after an earlier fix, so a new fix started today.',
-  handled: 'Already being fixed.',
-  open: 'Already being fixed.',
+  filed: 'Filed today; waiting for a worker to pick it up.',
+  'came-back': 'This came back after an earlier fix, so a new card was filed today; waiting for a worker.',
+  // BRO-9642: an open card can be Paused or unclaimed, so say only what is known.
+  handled: 'A card for this is already open.',
+  open: 'A card for this is already open.',
   cooling: 'A fix finished in the last few days; checking that it holds before starting another.',
   held: 'Queued: the fix starts when one of the inbox fixes already running finishes (6 run at once).',
   unchecked: "Couldn't reach the card board, so the fix starts on the next run.",
@@ -171,9 +172,9 @@ async function readHandoff({ graphql }) {
  * The digest's "Inbox check" section. data: readHandoff()'s result; undefined = not fetched
  * (renders nothing), null = nothing on record or the read failed (one plain line). PURE.
  */
-function renderInboxCheckBlock(data, { esc, now = new Date(), readFailed = false } = {}) {
+function renderInboxCheckBlock(data, { esc, now = new Date(), readFailed = false, cardStates } = {}) {
   if (data === undefined) return '';
-  return `${START}\n${renderInner(data, { esc, now, readFailed })}\n${END}`;
+  return `${START}\n${renderInner(data, { esc, now, readFailed, cardStates })}\n${END}`;
 }
 
 const etDay = (d) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -218,6 +219,15 @@ function doingText(status, { ranToday, day }) {
   return ranToday ? t : t.replace(/\btoday\b/, `on ${day}`);
 }
 
+function statusText(p, { ranToday, day, cardStates } = {}) {
+  const state = cardStates?.[p.card];
+  if (state === 'started') return 'A worker is fixing it now.';
+  if (state === 'completed') return 'Its card has been closed as done.';
+  if (state === 'canceled') return 'Its card was closed without a fix.';
+  if (state === 'backlog') return 'Its card is paused for now.';
+  return doingText(p.status, { ranToday, day });
+}
+
 // BRO-9530 (Dec 19 digest): two findings in near-identical words (the same recoupment mismatch
 // worded twice) are one problem. Word-set overlap, so reworded duplicates collapse. PURE.
 const STOP = new Set('a an and are as at be but by for from has have in into is it its of on or so that the their them there these they this those to was were which while with also both each one two'.split(' '));
@@ -247,7 +257,7 @@ function dedupeProblems(list) {
 // Findings saved before a rule existed (Dec 18 run said "Tom needs to decide") still render clean.
 const showText = (p) => dropOwnerAsks(String(p.text || '')).replace(/\s+/g, ' ').trim();
 
-function renderInner(data, { esc, now, readFailed }) {
+function renderInner(data, { esc, now, readFailed, cardStates }) {
   const H = '<p style="font-size:16px;font-weight:700;margin:18px 0 6px;">Inbox check</p>';
   const P = (t, style = '') => `<p style="font-size:14px;margin:0 0 8px;${style}">${t}</p>`;
   // The section always ends with a "Inbox check ran ..." line: stripOwnText cuts up to it when
@@ -285,14 +295,14 @@ function renderInner(data, { esc, now, readFailed }) {
       // Backstop only: the prompts ask for names; when a line still names nothing, show the report's words.
       // Backstop: when a line still names nothing, say so plainly instead of pasting report figures.
       const said = isVague(p.text) ? ' (The report it came from does not name them.)' : '';
-      const doing = esc(doingText(p.status, { ranToday, day }));
+      const doing = esc(statusText(p, { ranToday, day, cardStates }));
       const link = p.card ? ` <a href="${esc(LINEAR_ISSUE_URL + p.card)}" style="color:#1d4ed8;">Details</a>` : '';
       return li(`${esc(p.text)}${esc(said)}<br><span style="color:#444;">${doing}</span>${link}`);
     })));
   } else if (!needs.length) {
     out.push(P(esc('Your automated reports showed nothing new that needs fixing.')));
   }
-  if (inHand.length) out.push(P(esc(`${inHand.length} ${shown.length ? 'other ' : ''}problem${inHand.length === 1 ? '' : 's'} in those reports already had a fix under way.`), 'color:#444;'));
+  if (inHand.length) out.push(P(esc(`${inHand.length} ${shown.length ? 'other ' : ''}problem${inHand.length === 1 ? '' : 's'} in those reports already had a card open.`), 'color:#444;'));
   if (data.fixed.length) out.push(P('<b>Fixed since the check before</b>'), ul(data.fixed.map((t) => li(esc(t)))));
   const gaps = [];
   if (data.unjudged) gaps.push(`${data.unjudged} report${data.unjudged === 1 ? '' : 's'} couldn't be read, so ${data.unjudged === 1 ? 'it was' : 'they were'} not checked.`);
@@ -307,7 +317,7 @@ function renderInner(data, { esc, now, readFailed }) {
       .filter((p) => ![...shown, ...inHand].some((q) => sameProblem(q.text, p.text)));
     if (rows.length || e.fixed.length) {
       out.push(P(`<b>From the check on ${esc(etWhen(new Date(e.at)))} ET</b>, which no digest had shown yet`));
-      out.push(ul([...rows.map((p) => li(`${esc(p.text)}<br><span style="color:#444;">${esc(doingText(p.status, { ranToday: false, day: eDay }))}</span>${p.card ? ` <a href="${esc(LINEAR_ISSUE_URL + p.card)}" style="color:#1d4ed8;">Details</a>` : ''}`)),
+      out.push(ul([...rows.map((p) => li(`${esc(p.text)}<br><span style="color:#444;">${esc(statusText(p, { ranToday: false, day: eDay, cardStates }))}</span>${p.card ? ` <a href="${esc(LINEAR_ISSUE_URL + p.card)}" style="color:#1d4ed8;">Details</a>` : ''}`)),
         ...e.fixed.map((t) => li(`Fixed: ${esc(t)}`))]));
     }
   }
@@ -325,4 +335,4 @@ function stripOwnText(text) {
   return String(text || '').replace(/(^|\n)Inbox check\n((?:[^\n]*\n){0,60}?)Inbox check ran[: ][^\n]*/g, '$1');
 }
 
-module.exports = { sameProblem, dedupeProblems, dropOwnerAsks, validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, tooEarly, etMidnight, doingText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
+module.exports = { sameProblem, dedupeProblems, dropOwnerAsks, validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, tooEarly, etMidnight, doingText, statusText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
