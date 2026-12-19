@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-9516-price-nonreview",
+  "planId": "c2509725-68fa-49ac-acd4-218d2c68a419",
+  "status": "pending",
+  "createdAt": "2026-12-19T00:56:13.970Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Clear the 'not a review' flag set on the junk domain-for-sale body of the Theater News Online review of The Price, now restored from an archive copy; the scorer re-judges it",
+    "steps": [
+      "the-price-2017/theater-news-online--brian-scott-lipton.json: isNonReview"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-price-2017/theater-news-online--brian-scott-lipton.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-price-2017/theater-news-online--brian-scott-lipton.json: isNonReview"
+      }
+    ]
+  }
+}
