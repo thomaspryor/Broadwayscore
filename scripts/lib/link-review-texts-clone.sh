@@ -97,7 +97,11 @@ _link_review_texts_archive() {
   local data_dir="$1" clone="$2"
   [ -d "$clone/aggregator-archive" ] || return 0
   mkdir -p "$data_dir/aggregator-archive"
-  if ! cp -a "$clone/aggregator-archive/." "$data_dir/aggregator-archive/"; then
+  # BRO-9627: -c clones blocks on APFS, so a worktree's copy takes no space until a
+  # file changes (a plain copy was 1.3GB each). Where cp has no -c or the disk
+  # cannot clone, the plain copy below does the whole job.
+  if ! cp -ac "$clone/aggregator-archive/." "$data_dir/aggregator-archive/" 2>/dev/null \
+    && ! cp -a "$clone/aggregator-archive/." "$data_dir/aggregator-archive/"; then
     echo "FATAL: cp of aggregator-archive failed." >&2
     return 1
   fi
