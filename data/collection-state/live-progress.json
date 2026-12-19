@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-19T23:04:45.622Z",
-  "processed": 156,
-  "failed": 82,
-  "successRate": "65.5%",
+  "updatedAt": "2026-12-19T23:08:18.588Z",
+  "processed": 186,
+  "failed": 115,
+  "successRate": "61.8%",
   "tierBreakdown": {
-    "playwright": 102,
+    "playwright": 114,
     "amp": 0,
     "browserbase": 6,
     "directCookies": 2,
-    "scrapingdog": 8,
+    "scrapingdog": 16,
     "scrapingbee": 0,
-    "brightdata": 10,
-    "archiveToday": 13,
-    "archive": 34
+    "brightdata": 12,
+    "archiveToday": 14,
+    "archive": 43
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
       "t": "2026-12-19T21:45:07.925Z",
@@ -73,6 +73,23 @@
       "event": "bb-session",
       "session": "c9c650d1",
       "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-19T22:44:23.933Z",
+      "event": "bb-session",
+      "session": "4bafa629",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-19T22:44:24.052Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-19T22:51:08.519Z",
+      "event": "bb-session",
+      "session": "1eca5c51",
+      "url": "https://www.uktw.co.uk/news/The-Silence-and-the-Noise-review/7634.html"
     }
   ]
 }
