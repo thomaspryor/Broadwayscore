@@ -1,0 +1,194 @@
+{
+  "generatedAt": "2026-12-19T14:54:59.741Z",
+  "summary": {
+    "reviewsJsonLastUpdated": "2026-12-19T14:29:38.999Z",
+    "reviewsJsonAgeHours": 0.4,
+    "freshnessBreach": false,
+    "showsScanned": 15,
+    "allShowsScanned": 5257,
+    "filesScanned": 90702,
+    "showsOverThreshold": 0,
+    "newOffenders": 1,
+    "blindShows": 35,
+    "orphanReviews": 2
+  },
+  "thresholds": {
+    "suppressedPerShow": 3,
+    "windowDays": 7,
+    "maxAgeHours": 30
+  },
+  "showsOverThreshold": [],
+  "newOffenders": [
+    {
+      "showDir": "julius-caesar-globe-off-west-end-2026",
+      "suppressed": 4,
+      "actual": 24,
+      "files": [
+        "daily-mail--patrick-marmion-and-georgina-brown.json",
+        "daily-mail--unknown.json",
+        "standard--nick-curtis.json",
+        "times-uk--kate-maltby.json"
+      ],
+      "newFiles": [
+        "daily-mail--patrick-marmion-and-georgina-brown.json",
+        "daily-mail--unknown.json",
+        "standard--nick-curtis.json",
+        "times-uk--kate-maltby.json"
+      ]
+    }
+  ],
+  "staleBaseline": [
+    {
+      "showDir": "china-doll-2015",
+      "gone": [
+        "journal-inquirer--lauren-yarger.json",
+        "latimes--charles-mcnulty.json",
+        "stagezine--david-nounou.json",
+        "theatermania--david-gordon.json"
+      ]
+    },
+    {
+      "showDir": "into-the-woods-1997",
+      "gone": [
+        "washpost--peter-marks.json"
+      ]
+    }
+  ],
+  "orphanReviews": [
+    {
+      "showId": "the-apple-boys-regional-2025",
+      "count": 4
+    },
+    {
+      "showId": "gun-and-powder-signature-regional-2020",
+      "count": 6
+    }
+  ],
+  "perShow": [
+    {
+      "showDir": "a-view-from-the-bridge-off-broadway-2026",
+      "actual": 22,
+      "scanned": 32,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "bill-bailey-vaudevillean-off-west-end-2026",
+      "actual": 3,
+      "scanned": 8,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "cinderella-west-end-2026",
+      "actual": 5,
+      "scanned": 67,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "julius-caesar-globe-off-west-end-2026",
+      "actual": 24,
+      "scanned": 57,
+      "suppressedCount": 4,
+      "suppressed": [
+        {
+          "file": "daily-mail--patrick-marmion-and-georgina-brown.json",
+          "outletId": "daily-mail",
+          "criticName": "Patrick Marmion & Georgina Brown",
+          "publishDate": "2026-11-27",
+          "url": null
+        },
+        {
+          "file": "daily-mail--unknown.json",
+          "outletId": "daily-mail",
+          "criticName": "Unknown",
+          "publishDate": "2026-11-13",
+          "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/479472/theatre"
+        },
+        {
+          "file": "standard--nick-curtis.json",
+          "outletId": "standard",
+          "criticName": "Nick Curtis",
+          "publishDate": "2026-11-19",
+          "url": null
+        },
+        {
+          "file": "times-uk--kate-maltby.json",
+          "outletId": "times-uk",
+          "criticName": "Kate Maltby",
+          "publishDate": "2026-11-12",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/julius-caesar-review-harriet-walker-phyllida-lloyd-qrbstxwc0"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
+      "showDir": "private-jones-off-west-end-2026",
+      "actual": 16,
+      "scanned": 26,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "sherlocks-last-tape-off-west-end-2026",
+      "actual": 23,
+      "scanned": 26,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "spring-awakening-off-broadway-2026",
+      "actual": 15,
+      "scanned": 20,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "taylor-mac-holiday-sauce-off-west-end-2026",
+      "actual": 4,
+      "scanned": 5,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "the-kings-ransom-off-west-end-2026",
+      "actual": 15,
+      "scanned": 20,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "the-santa-switch-regional-2026",
+      "actual": 1,
+      "scanned": 1,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "tituba-regional-2026",
+      "actual": 7,
+      "scanned": 11,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "wild-rose-off-broadway-2026",
+      "actual": 16,
+      "scanned": 19,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    }
+  ]
+}

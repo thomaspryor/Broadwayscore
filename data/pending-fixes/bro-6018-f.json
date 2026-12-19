@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-6018-f",
+  "planId": "64e51f35-e6d9-453c-9ae4-64d7518eb9b3",
+  "status": "applied",
+  "createdAt": "2026-12-08T16:03:21.545Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-6018: The Stage on & Juliet is 5 stars (page star graphic + WestEndTheatre roundup), not the stored 4/5",
+    "steps": [
+      "and-juliet-west-end-2019/thestage--tim-bano.json: originalScore"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "and-juliet-west-end-2019/thestage--tim-bano.json",
+        "field": "originalScore",
+        "oldValue": "4/5 stars",
+        "newValue": "5/5 stars",
+        "description": "and-juliet-west-end-2019/thestage--tim-bano.json: originalScore"
+      }
+    ]
+  },
+  "executedAt": "2026-12-08T17:27:14.985Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "and-juliet-west-end-2019/thestage--tim-bano.json originalScore: \"4/5 stars\" -> \"5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource, starRating)"
+    }
+  ],
+  "executedIn": "ci"
+}

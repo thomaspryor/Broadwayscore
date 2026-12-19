@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-8320",
+  "planId": "514068e1-8104-418a-a624-964066ef85e8",
+  "status": "applied",
+  "createdAt": "2026-12-02T03:00:10.325Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Star ratings mis-extracted: Hex Express review is 3/5 in its own text (stored 5/5); Sunday Times roundup item for When We Have Sufficiently Tortured Each Other shows a single star (stored 4/5 from the neighbouring Leave to Remain item)",
+    "steps": [
+      "hex-west-end-2022/express-uk--neil-norman.json: originalScore",
+      "when-we-have-sufficiently-tortured-each-other-west-end-2019/sunday-times--patricia-nicol.json: originalScore"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hex-west-end-2022/express-uk--neil-norman.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": "3/5 stars",
+        "description": "hex-west-end-2022/express-uk--neil-norman.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "when-we-have-sufficiently-tortured-each-other-west-end-2019/sunday-times--patricia-nicol.json",
+        "field": "originalScore",
+        "oldValue": "4/5 stars",
+        "newValue": "1/5 stars",
+        "description": "when-we-have-sufficiently-tortured-each-other-west-end-2019/sunday-times--patricia-nicol.json: originalScore"
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T03:10:17.166Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hex-west-end-2022/express-uk--neil-norman.json originalScore: \"5/5 stars\" -> \"3/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-have-sufficiently-tortured-each-other-west-end-2019/sunday-times--patricia-nicol.json originalScore: \"4/5 stars\" -> \"1/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    }
+  ],
+  "executedIn": "ci"
+}

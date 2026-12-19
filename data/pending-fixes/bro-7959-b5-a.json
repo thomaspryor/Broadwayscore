@@ -1,0 +1,150 @@
+{
+  "issueNumber": "bro-7959-b5-a",
+  "planId": "b0e5b8ca-937d-4c63-93b6-0c54fdb6b523",
+  "status": "partial",
+  "createdAt": "2026-12-07T16:55:50.806Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7959 batch 5: add the Bloomsbury Theatre Dec 2025 run of Stick Man (3 reviews off the later 2026 provisional entry) and rehome them; wrongProduction cleared per review",
+    "steps": [
+      "BRO-7959: add the Bloomsbury Theatre Dec 2025 run of Stick Man (2025-12-04..2026-01-04; sources: https://www.londonpubtheatres.com/review-stick-man-at-bloomsbury-theatre-4-dec-2025-4-jan-2026 , https://www.atgtickets.com/shows/stick-man/bloomsbury-theatre/); its reviews sit flagged wrongProduction on stick-man-off-west-end-2026.",
+      "BRO-7959: checked, this is a review of the Bloomsbury Theatre production it now sits under; the wrongProduction flag only described the old host stick-man-off-west-end-2026; the next action moves it to stick-man-off-west-end-2025.",
+      "BRO-7959: review dated 2025-12-07 of the Bloomsbury Theatre run (url https://www.londonpubtheatres.com/review-stick-man-at-bloomsbury-theatre-4-dec-2025-4-jan-2026); falls inside stick-man-off-west-end-2025 (2025-12-04..2026-01-04), not stick-man-off-west-end-2026.",
+      "BRO-7959: checked, this is a review of the Bloomsbury Theatre production it now sits under; the wrongProduction flag only described the old host stick-man-off-west-end-2026; the next action moves it to stick-man-off-west-end-2025.",
+      "BRO-7959: review dated 2025-12-07 of the Bloomsbury Theatre run (url https://musicaltheatremusings.co.uk/stick-man-bloomsbury-theatre/); falls inside stick-man-off-west-end-2025 (2025-12-04..2026-01-04), not stick-man-off-west-end-2026.",
+      "BRO-7959: checked, this is a review of the Bloomsbury Theatre production it now sits under; the wrongProduction flag only described the old host stick-man-off-west-end-2026; the next action moves it to stick-man-off-west-end-2025.",
+      "BRO-7959: review dated 2025-12-08 of the Bloomsbury Theatre run (url https://playstosee.com/reviews/stick-man-children-theatre/); falls inside stick-man-off-west-end-2025 (2025-12-04..2026-01-04), not stick-man-off-west-end-2026."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-7959: add the Bloomsbury Theatre Dec 2025 run of Stick Man (2025-12-04..2026-01-04; sources: https://www.londonpubtheatres.com/review-stick-man-at-bloomsbury-theatre-4-dec-2025-4-jan-2026 , https://www.atgtickets.com/shows/stick-man/bloomsbury-theatre/); its reviews sit flagged wrongProduction on stick-man-off-west-end-2026.",
+        "show": {
+          "id": "stick-man-off-west-end-2025",
+          "title": "Stick Man",
+          "slug": "stick-man-off-west-end",
+          "venue": "Bloomsbury Theatre",
+          "openingDate": "2025-12-04",
+          "closingDate": "2026-01-04",
+          "previewsStartDate": "2025-12-04",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "season": "2025-2026",
+          "tags": [
+            "revival"
+          ],
+          "images": {
+            "thumbnail": null,
+            "poster": null,
+            "hero": null
+          },
+          "synopsis": "Julia Donaldson and Axel Scheffler's children's story staged at the Bloomsbury Theatre for the Christmas season.",
+          "openingDateSource": "venue-listing",
+          "discoverySource": "orphan-cluster-bro-7929",
+          "evidenceUrls": [
+            "https://www.londonpubtheatres.com/review-stick-man-at-bloomsbury-theatre-4-dec-2025-4-jan-2026",
+            "https://www.atgtickets.com/shows/stick-man/bloomsbury-theatre/"
+          ],
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "cast": [],
+          "creativeTeam": []
+        }
+      },
+      {
+        "type": "review-field-edit",
+        "file": "stick-man-off-west-end-2026/londonpubtheatres--paula-david.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7959: checked, this is a review of the Bloomsbury Theatre production it now sits under; the wrongProduction flag only described the old host stick-man-off-west-end-2026; the next action moves it to stick-man-off-west-end-2025."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "stick-man-off-west-end-2026/londonpubtheatres--paula-david.json",
+        "destPath": "stick-man-off-west-end-2025/londonpubtheatres--paula-david.json",
+        "description": "BRO-7959: review dated 2025-12-07 of the Bloomsbury Theatre run (url https://www.londonpubtheatres.com/review-stick-man-at-bloomsbury-theatre-4-dec-2025-4-jan-2026); falls inside stick-man-off-west-end-2025 (2025-12-04..2026-01-04), not stick-man-off-west-end-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "stick-man-off-west-end-2026/musicaltheatremusings--sarah-mcpartlan.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7959: checked, this is a review of the Bloomsbury Theatre production it now sits under; the wrongProduction flag only described the old host stick-man-off-west-end-2026; the next action moves it to stick-man-off-west-end-2025."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "stick-man-off-west-end-2026/musicaltheatremusings--sarah-mcpartlan.json",
+        "destPath": "stick-man-off-west-end-2025/musicaltheatremusings--sarah-mcpartlan.json",
+        "description": "BRO-7959: review dated 2025-12-07 of the Bloomsbury Theatre run (url https://musicaltheatremusings.co.uk/stick-man-bloomsbury-theatre/); falls inside stick-man-off-west-end-2025 (2025-12-04..2026-01-04), not stick-man-off-west-end-2026."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "stick-man-off-west-end-2026/plays-to-see--rivka-jacobson.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-7959: checked, this is a review of the Bloomsbury Theatre production it now sits under; the wrongProduction flag only described the old host stick-man-off-west-end-2026; the next action moves it to stick-man-off-west-end-2025."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "stick-man-off-west-end-2026/plays-to-see--rivka-jacobson.json",
+        "destPath": "stick-man-off-west-end-2025/plays-to-see--rivka-jacobson.json",
+        "description": "BRO-7959: review dated 2025-12-08 of the Bloomsbury Theatre run (url https://playstosee.com/reviews/stick-man-children-theatre/); falls inside stick-man-off-west-end-2025 (2025-12-04..2026-01-04), not stick-man-off-west-end-2026."
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T18:34:37.537Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "reason": "add-show: slug \"stick-man-off-west-end\" already exists"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stick-man-off-west-end-2026/londonpubtheatres--paula-david.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved stick-man-off-west-end-2026/londonpubtheatres--paula-david.json → stick-man-off-west-end-2025/londonpubtheatres--paula-david.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stick-man-off-west-end-2026/musicaltheatremusings--sarah-mcpartlan.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved stick-man-off-west-end-2026/musicaltheatremusings--sarah-mcpartlan.json → stick-man-off-west-end-2025/musicaltheatremusings--sarah-mcpartlan.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stick-man-off-west-end-2026/plays-to-see--rivka-jacobson.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved stick-man-off-west-end-2026/plays-to-see--rivka-jacobson.json → stick-man-off-west-end-2025/plays-to-see--rivka-jacobson.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

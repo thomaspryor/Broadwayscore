@@ -1,0 +1,15 @@
+{
+  "system": "deploy",
+  "status": "pass",
+  "lastChecked": "2026-12-19T08:00:05.317Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "resolved",
+  "details": [
+    {
+      "name": "Deploy: production freshness",
+      "status": "pass",
+      "message": "Latest READY production deploy: 49e63c2e55, age 0.9h"
+    }
+  ]
+}

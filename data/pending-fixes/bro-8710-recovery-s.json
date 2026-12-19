@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-s",
+  "planId": "5e85df21-38d1-4091-ad9f-ffb861940a51",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 19 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 46382, date 2025-09-27T20:48:13; matching link https://aroundthetownchicago.com/theatre-reviews/the-blood-countess-reviewed-by-markreinecke/",
+      "BRO-8710: WordPress post 44092, date 2025-04-07T03:35:42; matching link https://aroundthetownchicago.com/theatre-reviews/the-book-of-grace/",
+      "BRO-8710: WordPress post 46325, date 2025-09-21T20:24:16; matching link https://aroundthetownchicago.com/theatre-reviews/the-book-of-will-reviewed-by-mark-reinecke/",
+      "BRO-8710: WordPress post 48624, date 2026-03-04T01:19:11; matching link https://aroundthetownchicago.com/theatre-reviews/the-brief-wonderous-life-of-oscar-wao-reviewed-by-paul-lisnek-curtain-call-chicago/",
+      "BRO-8710: WordPress post 43445, date 2025-02-13T14:13:26; matching link https://aroundthetownchicago.com/theatre-reviews/the-cave-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 35533, date 2023-04-11T04:38:49; matching link https://aroundthetownchicago.com/theatre-reviews/the-cherry-orchard/",
+      "BRO-8710: WordPress post 34867, date 2023-02-11T18:33:22; matching link https://aroundthetownchicago.com/theatre-reviews/the-christians-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 45201, date 2025-07-02T12:31:32; matching link https://aroundthetownchicago.com/theatre-reviews/the-color-purple-the-musical-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 39535, date 2024-03-30T04:19:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-curious-incident-of-the-dog-in-the-night-time-2/",
+      "BRO-8710: WordPress post 44235, date 2025-04-18T04:29:10; matching link https://aroundthetownchicago.com/theatre-reviews/the-da-vinci-code/",
+      "BRO-8710: WordPress post 48193, date 2026-02-08T15:32:59; matching link https://aroundthetownchicago.com/theatre-reviews/the-dance-of-death-2/",
+      "BRO-8710: WordPress post 43952, date 2025-03-29T04:10:29; matching link https://aroundthetownchicago.com/theatre-reviews/the-distrikt-of-lake-michigun/",
+      "BRO-8710: WordPress post 48819, date 2026-03-16T02:59:43; matching link https://aroundthetownchicago.com/theatre-reviews/the-drowsy-chaperone-3/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5287-combat-centered-babes-with-blades-theatre-nails-it-in-duchess-of-malfi.html",
+      "BRO-8710: WordPress post 46096, date 2025-09-12T03:22:15; matching link https://aroundthetownchicago.com/theatre-reviews/first-lady-of-television/",
+      "BRO-8710: WordPress post 41556, date 2024-09-15T12:15:09; matching link https://aroundthetownchicago.com/theatre-reviews/the-flying-lovers-of-vitebsk-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 51417, date 2026-09-19T03:47:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-front-page-2/",
+      "BRO-8710: WordPress post 41307, date 2024-08-31T06:03:53; matching link https://aroundthetownchicago.com/theatre-reviews/the-full-monty-3/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/08/big-ass-rock/",
+      "BRO-8710: WordPress post 39555, date 2024-03-31T12:44:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-good-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 36055, date 2023-05-23T04:27:31; matching link https://aroundthetownchicago.com/theatre-reviews/the-gospel-at-colonus-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 49414, date 2026-04-23T04:57:15; matching link https://aroundthetownchicago.com/theatre-reviews/the-great-gatsby/",
+      "BRO-8710: WordPress post 34520, date 2023-01-23T20:34:04; matching link https://aroundthetownchicago.com/theatre-reviews/the-great-khan-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 43239, date 2025-01-31T05:52:34; matching link https://aroundthetownchicago.com/theatre-reviews/the-heart-sellers/",
+      "BRO-8710: WordPress post 41409, date 2024-09-05T20:01:27; matching link https://aroundthetownchicago.com/theatre-reviews/the-house-of-ideas-reviewed-by-julia-w-rath/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-blood-countess-regional-2025/around-the-town-chicago--mark-reinecke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-27",
+        "description": "BRO-8710: WordPress post 46382, date 2025-09-27T20:48:13; matching link https://aroundthetownchicago.com/theatre-reviews/the-blood-countess-reviewed-by-markreinecke/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-book-of-grace-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-07",
+        "description": "BRO-8710: WordPress post 44092, date 2025-04-07T03:35:42; matching link https://aroundthetownchicago.com/theatre-reviews/the-book-of-grace/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-book-of-will-regional-2025/around-the-town-chicago--mark-reinecke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-21",
+        "description": "BRO-8710: WordPress post 46325, date 2025-09-21T20:24:16; matching link https://aroundthetownchicago.com/theatre-reviews/the-book-of-will-reviewed-by-mark-reinecke/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-brief-wondrous-life-of-oscar-wao-regional-2026/around-the-town-chicago--paul-lisnek.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-04",
+        "description": "BRO-8710: WordPress post 48624, date 2026-03-04T01:19:11; matching link https://aroundthetownchicago.com/theatre-reviews/the-brief-wonderous-life-of-oscar-wao-reviewed-by-paul-lisnek-curtain-call-chicago/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cave-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-13",
+        "description": "BRO-8710: WordPress post 43445, date 2025-02-13T14:13:26; matching link https://aroundthetownchicago.com/theatre-reviews/the-cave-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cherry-orchard-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-04-11",
+        "description": "BRO-8710: WordPress post 35533, date 2023-04-11T04:38:49; matching link https://aroundthetownchicago.com/theatre-reviews/the-cherry-orchard/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-christians-regional-2023/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-02-11",
+        "description": "BRO-8710: WordPress post 34867, date 2023-02-11T18:33:22; matching link https://aroundthetownchicago.com/theatre-reviews/the-christians-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-color-purple-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-02",
+        "description": "BRO-8710: WordPress post 45201, date 2025-07-02T12:31:32; matching link https://aroundthetownchicago.com/theatre-reviews/the-color-purple-the-musical-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-curious-incident-of-the-dog-in-the-night-time-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-30",
+        "description": "BRO-8710: WordPress post 39535, date 2024-03-30T04:19:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-curious-incident-of-the-dog-in-the-night-time-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-da-vinci-code-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-18",
+        "description": "BRO-8710: WordPress post 44235, date 2025-04-18T04:29:10; matching link https://aroundthetownchicago.com/theatre-reviews/the-da-vinci-code/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-dance-of-death-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-08",
+        "description": "BRO-8710: WordPress post 48193, date 2026-02-08T15:32:59; matching link https://aroundthetownchicago.com/theatre-reviews/the-dance-of-death-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-distrikt-of-lake-michigun-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-03-29",
+        "description": "BRO-8710: WordPress post 43952, date 2025-03-29T04:10:29; matching link https://aroundthetownchicago.com/theatre-reviews/the-distrikt-of-lake-michigun/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-drowsy-chaperone-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-16",
+        "description": "BRO-8710: WordPress post 48819, date 2026-03-16T02:59:43; matching link https://aroundthetownchicago.com/theatre-reviews/the-drowsy-chaperone-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-duchess-of-malfi-regional-2023/buzznews--sarz-maxwell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-25",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5287-combat-centered-babes-with-blades-theatre-nails-it-in-duchess-of-malfi.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-first-lady-of-television-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-12",
+        "description": "BRO-8710: WordPress post 46096, date 2025-09-12T03:22:15; matching link https://aroundthetownchicago.com/theatre-reviews/first-lady-of-television/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-flying-lovers-of-vitebsk-regional-2024/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-15",
+        "description": "BRO-8710: WordPress post 41556, date 2024-09-15T12:15:09; matching link https://aroundthetownchicago.com/theatre-reviews/the-flying-lovers-of-vitebsk-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-front-page-regional-2026/around-the-town-chicago--mark-reinecke.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-19",
+        "description": "BRO-8710: WordPress post 51417, date 2026-09-19T03:47:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-front-page-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-full-monty-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-31",
+        "description": "BRO-8710: WordPress post 41307, date 2024-08-31T06:03:53; matching link https://aroundthetownchicago.com/theatre-reviews/the-full-monty-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-full-monty-regional-2024/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-01",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2024/08/big-ass-rock/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-good-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-31",
+        "description": "BRO-8710: WordPress post 39555, date 2024-03-31T12:44:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-good-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-gospel-at-colonus-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-23",
+        "description": "BRO-8710: WordPress post 36055, date 2023-05-23T04:27:31; matching link https://aroundthetownchicago.com/theatre-reviews/the-gospel-at-colonus-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-gatsby-tour-2026/around-the-town-chicago--paul-lisnek.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-23",
+        "description": "BRO-8710: WordPress post 49414, date 2026-04-23T04:57:15; matching link https://aroundthetownchicago.com/theatre-reviews/the-great-gatsby/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-khan-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-01-23",
+        "description": "BRO-8710: WordPress post 34520, date 2023-01-23T20:34:04; matching link https://aroundthetownchicago.com/theatre-reviews/the-great-khan-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-heart-sellers-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-01-31",
+        "description": "BRO-8710: WordPress post 43239, date 2025-01-31T05:52:34; matching link https://aroundthetownchicago.com/theatre-reviews/the-heart-sellers/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-house-of-ideas-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-05",
+        "description": "BRO-8710: WordPress post 41409, date 2024-09-05T20:01:27; matching link https://aroundthetownchicago.com/theatre-reviews/the-house-of-ideas-reviewed-by-julia-w-rath/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T07:56:41.741Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-blood-countess-regional-2025/around-the-town-chicago--mark-reinecke.json publishDate: null -> \"2025-09-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-book-of-grace-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-04-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-book-of-will-regional-2025/around-the-town-chicago--mark-reinecke.json publishDate: null -> \"2025-09-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-brief-wondrous-life-of-oscar-wao-regional-2026/around-the-town-chicago--paul-lisnek.json publishDate: null -> \"2026-03-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cave-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-02-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cherry-orchard-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-04-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-christians-regional-2023/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2023-02-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-color-purple-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-07-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-curious-incident-of-the-dog-in-the-night-time-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-03-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-da-vinci-code-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-04-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dance-of-death-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-02-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-distrikt-of-lake-michigun-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-03-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-drowsy-chaperone-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-03-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-duchess-of-malfi-regional-2023/buzznews--sarz-maxwell.json publishDate: null -> \"2023-09-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-first-lady-of-television-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-09-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-flying-lovers-of-vitebsk-regional-2024/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2024-09-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-front-page-regional-2026/around-the-town-chicago--mark-reinecke.json publishDate: null -> \"2026-09-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-full-monty-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-08-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-full-monty-regional-2024/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2024-09-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-good-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-03-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-gospel-at-colonus-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-05-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-great-gatsby-tour-2026/around-the-town-chicago--paul-lisnek.json publishDate: null -> \"2026-04-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-great-khan-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-01-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-heart-sellers-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-01-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-house-of-ideas-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-09-05\""
+    }
+  ],
+  "executedIn": "ci"
+}

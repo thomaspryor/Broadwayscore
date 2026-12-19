@@ -1,0 +1,52 @@
+{
+  "issueNumber": "bro-8764",
+  "planId": "8f371782-29ba-4669-9983-4cbda65940a7",
+  "status": "applied",
+  "createdAt": "2026-12-04T12:10:58.467Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "To The Playground: officialUrl was a Nashville play space; set La MaMa's page and the Dec 20 closing date",
+    "steps": [
+      "shows.json: to-the-playground-off-broadway-2026.officialUrl",
+      "shows.json: to-the-playground-off-broadway-2026.closingDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "to-the-playground-off-broadway-2026",
+        "field": "officialUrl",
+        "oldValue": "https://playplayground.com/nashville/about/",
+        "newValue": "https://lamama.org/to-the-playground/",
+        "description": "shows.json: to-the-playground-off-broadway-2026.officialUrl"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "to-the-playground-off-broadway-2026",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2026-12-20",
+        "description": "shows.json: to-the-playground-off-broadway-2026.closingDate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-04T12:47:00.307Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for to-the-playground-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for to-the-playground-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

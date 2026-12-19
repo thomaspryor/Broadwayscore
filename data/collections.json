@@ -1,0 +1,836 @@
+{
+  "_meta": {
+    "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
+    "lastUpdated": "2026-12-17"
+  },
+  "collections": {
+    "best-of-2026": {
+      "title": "Best Theater of 2026",
+      "kicker": "According to the critics",
+      "kind": "critic-lists",
+      "year": 2026,
+      "description": "Every New York critic's year-end best-of list we could find, tallied. Shows earn points for every list that names them, more for a higher place.",
+      "published": "2026-12-11",
+      "autoDiscover": {
+        "activeFrom": "2026-11-20",
+        "activeUntil": "2027-01-31",
+        "roundupUrls": [
+          "https://www.broadwayworld.com/article/The-Best-Theater-of-2026-Shows-that-Ruled-the-Year-20261212",
+          "https://forum.broadwayworld.com/thread/2026--The-Best--Worst-Lists"
+        ],
+        "searchQueries": [
+          "best theater of 2026 critic",
+          "best Broadway shows of 2026",
+          "best plays and musicals of 2026",
+          "Slate best theater of 2026",
+          "The New Yorker best theater of 2026",
+          "Time Out New York best theater of 2026",
+          "Variety best theater of 2026",
+          "The Guardian best theater of 2026",
+          "Washington Post best theater of 2026",
+          "Hollywood Reporter best theater of 2026",
+          "New York Post best theater of 2026",
+          "Associated Press best theater of 2026",
+          "TheaterMania best theater of 2026",
+          "New York Theatre Guide best theater of 2026",
+          "Time magazine best theater of 2026",
+          "New York Theater Jonathan Mandell best theater of 2026",
+          "Time Out New York best of the city 2026 theater",
+          "AP best theater of 2026 Mark Kennedy",
+          "best Off-Broadway shows of 2026 critic"
+        ]
+      },
+      "lists": [
+        {
+          "id": "nyt-helen-shaw",
+          "outlet": "The New York Times",
+          "outletShort": "NYT",
+          "critic": "Helen Shaw",
+          "url": "https://www.nytimes.com/2026/12/09/theater/best-theater-of-2026.html",
+          "publishedDate": "2026-12-09",
+          "ranked": false,
+          "source": "broadwayworld-roundup",
+          "addedAt": "2026-12-11",
+          "entries": [
+            {
+              "title": "What We Did Before Our Moth Days",
+              "showId": "what-we-did-before-our-moth-days-off-broadway-2026"
+            },
+            {
+              "title": "Cats: The Jellicle Ball",
+              "showId": "cats-the-jellicle-ball-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "Joe Turner's Come and Gone",
+              "showId": "joe-turners-come-and-gone-2026"
+            },
+            {
+              "title": "Othello",
+              "showId": "othello-off-broadway-2026",
+              "matchNote": "Matched by hand: Helen Shaw lists her picks in date order, and this one sits between July openings, which fits the Delacorte production (opened July 5)."
+            },
+            {
+              "title": "Degenerates",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "Kramer/Fauci",
+              "showId": "kramerfauci-st-anns-off-broadway-2026",
+              "matchNote": "Matched by hand: placed among October openings in Helen Shaw’s date-ordered list, which fits the St. Ann’s production (opened Oct. 4)."
+            },
+            {
+              "title": "I Became We",
+              "showId": "i-became-we-off-broadway-2026"
+            },
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "Much Ado About Nothing",
+              "showId": "much-ado-about-nothing-2026"
+            }
+          ],
+          "rankingNote": "Unnumbered; the article lists its picks chronologically."
+        },
+        {
+          "id": "wsj-charles-isherwood",
+          "outlet": "The Wall Street Journal",
+          "outletShort": "WSJ",
+          "critic": "Charles Isherwood",
+          "url": "https://www.wsj.com/articles/the-best-theater-of-2026-classics-conflicts-and-controversy-8942bd2c",
+          "publishedDate": null,
+          "ranked": false,
+          "source": "broadwayworld-roundup",
+          "addedAt": "2026-12-11",
+          "entries": [
+            {
+              "title": "Birthright",
+              "showId": "birthright-off-broadway-2026"
+            },
+            {
+              "title": "Giant",
+              "showId": "giant-2026"
+            },
+            {
+              "title": "The Saviors",
+              "showId": "the-saviors-off-broadway-2026"
+            },
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "Fallen Angels",
+              "showId": "fallen-angels-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "The Curious Case of Benjamin Button",
+              "showId": "the-curious-case-of-benjamin-button-off-broadway-2026"
+            },
+            {
+              "title": "I Became We",
+              "showId": "i-became-we-off-broadway-2026"
+            },
+            {
+              "title": "Much Ado About Nothing",
+              "showId": "much-ado-about-nothing-2026"
+            }
+          ],
+          "rankingNote": "Unnumbered list."
+        },
+        {
+          "id": "vulture-sara-holdren",
+          "outlet": "Vulture",
+          "outletShort": "VULT",
+          "critic": "Sara Holdren",
+          "url": "https://www.vulture.com/article/best-plays-musicals-theater-2026.html",
+          "publishedDate": null,
+          "ranked": true,
+          "source": "broadwayworld-roundup",
+          "addedAt": "2026-12-11",
+          "entries": [
+            {
+              "title": "What We Did Before Our Moth Days",
+              "showId": "what-we-did-before-our-moth-days-off-broadway-2026"
+            },
+            {
+              "title": "Camping",
+              "showId": "camping-off-broadway-2026"
+            },
+            {
+              "title": "Degenerates",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "Ivanov",
+              "showId": "ivanov-off-broadway-2026"
+            },
+            {
+              "title": "Specky Clark",
+              "showId": "specky-clark-off-broadway-2026"
+            },
+            {
+              "title": "Tom at the Farm",
+              "showId": "tom-at-the-farm-off-broadway-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "Derangements",
+              "showId": "derangements-off-broadway-2026",
+              "image": "/images/collections/best-of-2026/derangements.jpg",
+              "imageSource": "https://www.tdf.org/shows/23245/derangements/"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "Mother Russia",
+              "showId": "mother-russia-off-broadway-2026"
+            }
+          ],
+          "rankingNote": "Numbered 1 to 10."
+        },
+        {
+          "id": "vulture-jackson-mchenry",
+          "outlet": "Vulture",
+          "outletShort": "VULT",
+          "critic": "Jackson McHenry",
+          "url": "https://www.vulture.com/article/best-plays-musicals-theater-2026.html",
+          "publishedDate": null,
+          "ranked": true,
+          "source": "broadwayworld-roundup",
+          "addedAt": "2026-12-11",
+          "entries": [
+            {
+              "title": "Time Passes (for Ellen Brody)",
+              "showId": "time-passes-for-ellen-brody-off-broadway-2026"
+            },
+            {
+              "title": "Degenerates",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "What We Did Before Our Moth Days",
+              "showId": "what-we-did-before-our-moth-days-off-broadway-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "The Invention of Love",
+              "showId": "the-invention-of-love-off-broadway-2026"
+            },
+            {
+              "title": "The Family Dog",
+              "showId": "the-family-dog-off-broadway-2026"
+            },
+            {
+              "title": "Mother Russia",
+              "showId": "mother-russia-off-broadway-2026"
+            },
+            {
+              "title": "What Happened Was …",
+              "showId": "what-happened-was-off-broadway-2026"
+            },
+            {
+              "title": "Rheology",
+              "showId": "rheology-off-broadway-2026"
+            },
+            {
+              "title": "The Wild Party",
+              "showId": "encores-the-wild-party-off-broadway-2026"
+            }
+          ],
+          "rankingNote": "Numbered 1 to 10."
+        },
+        {
+          "id": "ew-dalton-ross",
+          "outlet": "Entertainment Weekly",
+          "outletShort": "EW",
+          "critic": "Dalton Ross",
+          "url": "https://ew.com/the-10-best-broadway-shows-of-2026-12280060",
+          "publishedDate": null,
+          "ranked": true,
+          "source": "broadwayworld-roundup",
+          "addedAt": "2026-12-11",
+          "entries": [
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "Cats: The Jellicle Ball",
+              "showId": "cats-the-jellicle-ball-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "Schmigadoon!",
+              "showId": "schmigadoon-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "The Lost Boys",
+              "showId": "the-lost-boys-2026"
+            },
+            {
+              "title": "Every Brilliant Thing",
+              "showId": "every-brilliant-thing-2026"
+            },
+            {
+              "title": "School Girls; Or, the African Mean Girls Play",
+              "showId": "school-girls-or-the-african-mean-girls-play-2026"
+            },
+            {
+              "title": "The Rocky Horror Show",
+              "showId": "the-rocky-horror-show-2026"
+            },
+            {
+              "title": "860",
+              "showId": "billy-crystal-860-2026",
+              "matchNote": "Matched by hand: EW names Billy Crystal’s solo show 860, which we list under its full title."
+            }
+          ],
+          "rankingNote": "Numbered, counting down from 10 to 1; stored here as No. 1 first."
+        },
+        {
+          "id": "newyorktheater-jonathan-mandell",
+          "outlet": "New York Theater",
+          "outletShort": "NYTHR",
+          "critic": "Jonathan Mandell",
+          "url": "https://newyorktheater.me/2026/11/25/top-10-new-york-theater-for-which-im-grateful-in-2026/",
+          "publishedDate": "2026-11-25",
+          "ranked": false,
+          "source": "manual",
+          "addedAt": "2026-12-11",
+          "entries": [
+            {
+              "title": "The Balusters",
+              "showId": "the-balusters-2026"
+            },
+            {
+              "title": "Edward",
+              "showId": "edward-off-broadway-2026"
+            },
+            {
+              "title": "Guac",
+              "showId": "guac-off-broadway-2026"
+            },
+            {
+              "title": "Heated Rivalry: The Unauthorized Musical Parody",
+              "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026"
+            },
+            {
+              "title": "Here There Are Blueberries",
+              "showId": "here-there-are-blueberries-2026"
+            },
+            {
+              "title": "maedeup: Weaving Shin Yun-bok",
+              "showId": "maedeup-weaving-shin-yun-bok-off-broadway-2026"
+            },
+            {
+              "title": "The Potluck",
+              "showId": "the-potluck-off-broadway-2026"
+            },
+            {
+              "title": "Return of the Buffalo: Tatanka Owe Akupi"
+            },
+            {
+              "title": "Schmigadoon!",
+              "showId": "schmigadoon-2026"
+            },
+            {
+              "title": "Touch",
+              "showId": "touch-off-broadway-2026"
+            }
+          ],
+          "rankingNote": "Unnumbered list."
+        },
+        {
+          "id": "slant-dan-rubins",
+          "outlet": "Slant Magazine",
+          "outletShort": "SLANT",
+          "critic": "Dan Rubins",
+          "url": "https://www.slantmagazine.com/features/the-best-theater-of-2026/",
+          "publishedDate": "2026-12-10",
+          "ranked": false,
+          "source": "manual",
+          "addedAt": "2026-12-11",
+          "entries": [
+            {
+              "title": "Cold War Choir Practice",
+              "showId": "cold-war-choir-practice-off-broadway-2026"
+            },
+            {
+              "title": "I Became We",
+              "showId": "i-became-we-off-broadway-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "Titus Andronicus",
+              "showId": "titus-andronicus-off-broadway-2026"
+            },
+            {
+              "title": "Hildegard",
+              "showId": "hildegard-off-broadway-2026"
+            },
+            {
+              "title": "what to wear",
+              "showId": "what-to-wear-off-broadway-2026"
+            },
+            {
+              "title": "The Saviors",
+              "showId": "the-saviors-off-broadway-2026"
+            },
+            {
+              "title": "Inter Alia",
+              "showId": "inter-alia-2026"
+            },
+            {
+              "title": "The Reservoir",
+              "showId": "the-reservoir-off-broadway-2026"
+            },
+            {
+              "title": "Hole!",
+              "showId": "hole-off-broadway-2026"
+            },
+            {
+              "title": "Voyage Into Infinity",
+              "showId": "voyage-into-infinity-off-broadway-2026"
+            },
+            {
+              "title": "Celebrity Autobiography",
+              "showId": "celebrity-autobiography-2026"
+            }
+          ],
+          "rankingNote": "Unnumbered: picks grouped under themed headings."
+        },
+        {
+          "id": "ut-patrick-ryan-moises-mendez-ii-morgan-evans",
+          "outlet": "USA TODAY",
+          "outletShort": "UT",
+          "critic": "Patrick Ryan, Moises Mendez II, Morgan Evans",
+          "url": "https://www.usatoday.com/story/entertainment/music/2026/12/12/best-broadway-musicals-plays-2026/93135307007/",
+          "publishedDate": "2026-12-12",
+          "ranked": true,
+          "rankingNote": "Read automatically as numbered; check before trusting.",
+          "source": "original",
+          "addedAt": "2026-12-13",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Cats: The Jellicle Ball",
+              "showId": "cats-the-jellicle-ball-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "The Fantasticks",
+              "showId": "the-fantasticks-2026"
+            },
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "School Girls; Or, The African Mean Girls Play",
+              "showId": "school-girls-or-the-african-mean-girls-play-2026"
+            },
+            {
+              "title": "Bug",
+              "showId": "bug-2026"
+            },
+            {
+              "title": "A Few Good Men",
+              "showId": "a-few-good-men-2026"
+            },
+            {
+              "title": "Every Brilliant Thing",
+              "showId": "every-brilliant-thing-2026"
+            },
+            {
+              "title": "Inter Alia",
+              "showId": "inter-alia-2026"
+            },
+            {
+              "title": "Much Ado About Nothing",
+              "showId": "much-ado-about-nothing-2026"
+            }
+          ]
+        },
+        {
+          "id": "sauce-thom-geier",
+          "outlet": "Culture Sauce",
+          "outletShort": "SAUCE",
+          "critic": "Thom Geier",
+          "url": "https://culturesauce.com/best-theater-2026-broadway-off-broadway",
+          "publishedDate": "2026-12-11",
+          "ranked": true,
+          "rankingNote": "Read automatically as numbered; check before trusting.",
+          "source": "original",
+          "addedAt": "2026-12-13",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "BIRTHRIGHT",
+              "showId": "birthright-off-broadway-2026"
+            },
+            {
+              "title": "DOWNSTATE",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "DEGENERATES",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "I BECAME WE",
+              "showId": "i-became-we-off-broadway-2026"
+            },
+            {
+              "title": "PRE-EXISTING CONDITION",
+              "showId": "pre-existing-condition-off-broadway-2026"
+            },
+            {
+              "title": "THE CHERRY ORCHARD",
+              "showId": "the-cherry-orchard-park-avenue-armory-off-broadway-2026"
+            },
+            {
+              "title": "EVERY BRILLIANT THING",
+              "showId": "every-brilliant-thing-2026"
+            },
+            {
+              "title": "JESA",
+              "showId": "jesa-off-broadway-2026"
+            },
+            {
+              "title": "SEVEN GUITARS",
+              "showId": "seven-guitars-off-broadway-2026"
+            },
+            {
+              "title": "GOOD TIME CHARLIE",
+              "showId": "good-time-charlie-off-broadway-2026"
+            }
+          ]
+        },
+        {
+          "id": "to-adam-feldman",
+          "outlet": "Time Out New York",
+          "outletShort": "TO",
+          "critic": "Adam Feldman",
+          "url": "https://www.timeout.com/newyork/things-to-do/best-of-the-city-the-20-best-things-time-out-new-york-editors-saw-ate-and-visited-in-2026",
+          "publishedDate": null,
+          "ranked": false,
+          "rankingNote": "Three category picks (best new play, best new musical, best revival), not a top 10.",
+          "source": "original",
+          "addedAt": "2026-12-14",
+          "entries": [
+            {
+              "title": "Degenerates",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "Slam Frank",
+              "showId": "slam-frank-off-broadway-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            }
+          ]
+        },
+        {
+          "id": "nyer-emily-nussbaum",
+          "outlet": "The New Yorker",
+          "outletShort": "NYER",
+          "critic": "Emily Nussbaum",
+          "url": "https://www.newyorker.com/culture/2026-in-review/the-best-theatre-of-2026",
+          "publishedDate": null,
+          "ranked": false,
+          "rankingNote": "Read automatically as unnumbered.",
+          "source": "https://www.broadwayworld.com/article/The-Best-Theater-of-2026-Shows-that-Ruled-the-Year-20261212",
+          "addedAt": "2026-12-16",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Degenerates",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "Delirium",
+              "showId": "delirium-off-broadway-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "What We Did Before Our Moth Days",
+              "showId": "what-we-did-before-our-moth-days-off-broadway-2026"
+            },
+            {
+              "title": "Heated Rivalry: The Unauthorized Musical Parody",
+              "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026"
+            },
+            {
+              "title": "Seven Guitars",
+              "showId": "seven-guitars-off-broadway-2026"
+            },
+            {
+              "title": "Well, I'll Let You Go",
+              "showId": "well-ill-let-you-go-off-broadway-2026"
+            },
+            {
+              "title": "I Became We",
+              "showId": "i-became-we-off-broadway-2026"
+            },
+            {
+              "title": "Mother Russia",
+              "showId": "mother-russia-off-broadway-2026"
+            },
+            {
+              "title": "Much Ado About Nothing",
+              "showId": "much-ado-about-nothing-2026"
+            },
+            {
+              "title": "Othello",
+              "showId": null
+            },
+            {
+              "title": "Paranormal Activity",
+              "showId": "paranormal-activity-2026"
+            }
+          ]
+        },
+        {
+          "id": "thea-david-gordon",
+          "outlet": "Theatremania",
+          "outletShort": "THEA",
+          "critic": "David Gordon",
+          "url": "https://www.theatermania.com/news/the-5-best-broadway-shows-of-2026_1861455/",
+          "publishedDate": null,
+          "ranked": false,
+          "rankingNote": "Read automatically as unnumbered.",
+          "source": "https://www.broadwayworld.com/article/The-Best-Theater-of-2026-Shows-that-Ruled-the-Year-20261212",
+          "addedAt": "2026-12-16",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Paranormal Activity",
+              "showId": "paranormal-activity-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "Cats: The Jellicle Ball",
+              "showId": "cats-the-jellicle-ball-2026"
+            },
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            }
+          ]
+        },
+        {
+          "id": "cont-frank-j-avella",
+          "outlet": "The Contending",
+          "outletShort": "CONT",
+          "critic": "Frank J. Avella",
+          "url": "https://thecontending.com/2026s-13-best-nyc-shows-birthright-becky-shaw-the-balusters-here-there-are-blueberries-inter-alia/",
+          "publishedDate": null,
+          "ranked": true,
+          "rankingNote": "Read automatically as numbered; check before trusting.",
+          "source": "https://newyorktheater.me/2026/12/15/top-10-lists-of-top-10-nyc-theater-in-2026/",
+          "addedAt": "2026-12-16",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Birthright",
+              "showId": "birthright-off-broadway-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "The Balusters",
+              "showId": "the-balusters-2026"
+            },
+            {
+              "title": "Here There Are Blueberries",
+              "showId": "here-there-are-blueberries-2026"
+            },
+            {
+              "title": "Inter Alia",
+              "showId": "inter-alia-2026"
+            },
+            {
+              "title": "The Saviors",
+              "showId": "the-saviors-off-broadway-2026"
+            },
+            {
+              "title": "The Rocky Horror Show",
+              "showId": "the-rocky-horror-show-2026"
+            },
+            {
+              "title": "Jue Turner Come and Gone",
+              "showId": null
+            },
+            {
+              "title": "Giant",
+              "showId": "giant-2026"
+            },
+            {
+              "title": "School Girls, or, The African Mean Girls Play",
+              "showId": "school-girls-or-the-african-mean-girls-play-2026"
+            },
+            {
+              "title": "Fallen Angels",
+              "showId": "fallen-angels-2026"
+            },
+            {
+              "title": "Heated Rivalry: The Unauthorized Musical Parody",
+              "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026"
+            },
+            {
+              "title": "The Fantasticks",
+              "showId": "the-fantasticks-2026"
+            }
+          ]
+        },
+        {
+          "id": "ac-drew-gillis",
+          "outlet": "The A.V. Club",
+          "outletShort": "AC",
+          "critic": "Drew Gillis",
+          "url": "https://www.avclub.com/favorite-live-shows-theater-concerts-2026",
+          "publishedDate": "2026-12-13",
+          "ranked": false,
+          "rankingNote": "Read automatically as unnumbered.",
+          "source": "original",
+          "addedAt": "2026-12-16",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "The Unbelievers",
+              "showId": "the-unbelievers-off-broadway-2026"
+            },
+            {
+              "title": "School Pictures",
+              "showId": "school-pictures-off-broadway-2026"
+            },
+            {
+              "title": "The Imaginary Invalid",
+              "showId": "the-imaginary-invalid-2026"
+            },
+            {
+              "title": "In The Heights",
+              "showId": "in-the-heights-off-broadway-2026"
+            },
+            {
+              "title": "The Wild Party",
+              "showId": "encores-the-wild-party-off-broadway-2026"
+            },
+            {
+              "title": "Kramer/Fauci",
+              "showId": null
+            },
+            {
+              "title": "Dad Don't Read This",
+              "showId": "dad-dont-read-this-off-broadway-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "The Balusters",
+              "showId": "the-balusters-2026"
+            },
+            {
+              "title": "Can I Be Frank?",
+              "showId": null
+            }
+          ]
+        },
+        {
+          "id": "tman-pete-hempstead",
+          "outlet": "TheaterMania",
+          "outletShort": "TMAN",
+          "critic": "Pete Hempstead",
+          "url": "https://www.theatermania.com/news/the-5-best-off-broadway-shows-of-2026_1862306/",
+          "publishedDate": "2026-12-17",
+          "ranked": true,
+          "rankingNote": "Read automatically as numbered; check before trusting.",
+          "source": "original",
+          "addedAt": "2026-12-17",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "The Curious Case of Benjamin Button",
+              "showId": "the-curious-case-of-benjamin-button-off-broadway-2026"
+            },
+            {
+              "title": "Degenerates",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "The Heart",
+              "showId": "the-heart-off-broadway-2026"
+            },
+            {
+              "title": "Seven Guitars",
+              "showId": "seven-guitars-off-broadway-2026"
+            },
+            {
+              "title": "The Hairy Ape",
+              "showId": "the-hairy-ape-irish-repertory-theatre-off-broadway-2026"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
