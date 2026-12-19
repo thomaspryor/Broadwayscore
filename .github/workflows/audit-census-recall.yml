@@ -273,16 +273,18 @@ jobs:
           PUSH_RECONCILE_MERGED_JSON: '1'
         run: |
           # Reports only (the stale-report guard reads reports); manifests are large and need no weekly commit.
-          bash scripts/lib/git-add-existing.sh data/audit/outlet-census/*.report.json data/audit/outlet-census/_catalog-gap-weekly.json data/audit/scraper-spend-ledger.jsonl
+          bash scripts/lib/git-add-existing.sh data/audit/outlet-census/*.report.json data/audit/scraper-spend-ledger.jsonl
           if git diff --cached --quiet; then
             echo "No census report changed"
             # A nonzero exit with nothing written means a total outage (network, proxy), not a quiet week.
+            # Checked BEFORE the gap file is staged: that file is restamped every run and would hide it (BRO-9644).
             if [ -s /tmp/outlet-census.log ] && grep -q 'EXIT-NONZERO' /tmp/outlet-census.rc 2>/dev/null; then
               echo "::error::census exited nonzero and no report changed (total outage?)"
               exit 1
             fi
-            exit 0
           fi
+          bash scripts/lib/git-add-existing.sh data/audit/outlet-census/_catalog-gap-weekly.json
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m "audit: outlet census reports [skip ci]"
           bash scripts/lib/push-with-retry.sh 5 main
 

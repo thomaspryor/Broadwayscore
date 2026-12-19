@@ -35,10 +35,6 @@ const STOP = new Set(('the a an and of in on at to for with by from as is are be
 const NON_PRODUCTION_RE = /\b(?:in concert|concert|recital|symphony|orchestra|philharmonic|chorale|oratorio|quintet|sextet|quartet|trio|jazz|ballet|dance company|awards?|gala|benefit|festival|reading|cabaret|podcast|interview|obituary|tribute|masterclass|lecture|exhibit(?:ion)?|film|movie|album|book review|tour(?:ing)?|diary)\b/i;
 const PLACE_PHRASES = new Set(['carnegie hall', 'lincoln center', 'west end', 'west end theatre', 'park avenue', 'lucille lortel', 'classic stage', 'stage company', 'under the radar', 'at the 92nd street y', 'new york city']);
 
-function slugText(url) {
-  try { return decodeURIComponent(new URL(url).pathname).replace(/[-_/.]+/g, ' '); } catch { return ''; }
-}
-
 // Outlet decoration that is not the title: "Off-Broadway Review:", "Theatre in Review:", a trailing "(The Flea Theater)".
 const HEADLINE_PREFIX_RE = /^(?:(?:off[- ]off[- ]broadway|off[- ]broadway|broadway|bww|nyc|theat(?:re|er) in)\s+)?(?:review|reviews|critic'?s notes?)\s*[|:\u2013\u2014-]\s*/i;
 function cleanHeadline(h) {
@@ -47,11 +43,10 @@ function cleanHeadline(h) {
   return t.replace(/\s*\([^)]*\)\s*$/, '').trim();
 }
 
-/** The token runs an item offers: its cleaned headline and its URL slug (some outlets title posts from the slug, some slugs are ids). */
+/** The token run an item offers: its cleaned headline only. A URL is never read for a title (CLAUDE.md section 3, REVIEW.md check 4). */
 function itemTokens(g) {
   const h = norm(cleanHeadline(g.headline)).split(' ').filter(Boolean);
-  const s = norm(slugText(g.url)).split(' ').filter(Boolean);
-  return [h, s].filter((t) => t.length);
+  return h.length ? [h] : [];
 }
 
 function longestCommonRun(a, b) {
@@ -115,7 +110,7 @@ function alreadyHeld(phrase, firstReview, held) {
     for (const r of held.byWord.get(w) || []) {
       if (seen.has(r)) continue;
       seen.add(r);
-      const subset = sig.every((x) => r.sig.has(x)) || [...r.sig].every((x) => sig.includes(x));
+      const subset = sig.every((x) => r.sig.has(x)) || (r.sig.size >= 2 && [...r.sig].every((x) => sig.includes(x)));
       if (!subset) continue;
       // A one-word overlap alone is too loose: both sides need 2+ significant words, or the same single word.
       if (sig.length < 2 && r.sig.size !== sig.length) continue;
@@ -145,7 +140,7 @@ function proposeCatalogGapShows(reports, shows, options = {}) {
     for (const g of o.buckets.flatMap((b) => r[b] || [])) {
       if (!g || !g.url || !g.publishDate) continue;
       if (o.sinceDate && g.publishDate < o.sinceDate) continue;
-      if (NON_PRODUCTION_RE.test(`${g.headline || ''} ${slugText(g.url)}`)) continue;
+      if (NON_PRODUCTION_RE.test(`${g.headline || ''}`)) continue;
       items.push({ outletId: r.outletId, url: g.url, headline: g.headline || '', publishDate: g.publishDate, tokens: itemTokens(g) });
     }
   }
@@ -156,7 +151,8 @@ function proposeCatalogGapShows(reports, shows, options = {}) {
     for (let j = i + 1; j < items.length; j++) {
       const a = items[i]; const b = items[j];
       if (a.outletId === b.outletId) continue;
-      if (Math.abs(Date.parse(a.publishDate) - Date.parse(b.publishDate)) > o.windowDays * DAY) continue;
+      const gap = Math.abs(Date.parse(a.publishDate) - Date.parse(b.publishDate));
+      if (!Number.isFinite(gap) || gap > o.windowDays * DAY) continue;
       let run = [];
       for (const ta of a.tokens) {
         for (const tb of b.tokens) {

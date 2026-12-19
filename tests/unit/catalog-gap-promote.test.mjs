@@ -4,9 +4,9 @@
  *
  * The past-input numbers pinned here are the measured hit rate on the 14 shows added by hand under BRO-9589:
  *   - fed the census catalogue gaps that existed BEFORE they were added: 1 of 14 (The Bald Soprano; 2 outlets).
- *   - fed the two review links each show had by 2026-12-19: 10 of 14. The 4 misses have a review whose URL and
- *     headline carry no title (a date-only Talkin' Broadway URL, a single ELJ page, a Parterre slug) or whose only
- *     shared word is one word of a longer title ("Livia").
+ *   - the two review links each show had by 2026-12-19 mostly carry no census headline (24 of 28), and a URL is
+ *     never read for a title (REVIEW.md check 4), so that second fixture can only prove "no headline, no link".
+ *     An earlier slug-reading version reached 10 of 14; it was dropped to follow the rule.
  * So the gap is mostly upstream of this function: the census puts most reviews of unknown small shows in other
  * buckets (not-review, out-of-window, held-unmatched), so they never reach the catalogue-gap list.
  */
@@ -25,6 +25,10 @@ const FIX = path.join(path.dirname(new URL(import.meta.url).pathname), 'fixtures
 const before = JSON.parse(fs.readFileSync(path.join(FIX, 'census-catalog-gaps-before-bro-9589.json'), 'utf8'));
 const second = JSON.parse(fs.readFileSync(path.join(FIX, 'bro-9589-second-reviews.json'), 'utf8')).shows;
 
+const MG = [
+  { outletId: 'a', url: 'https://a.example/x1', headline: 'Mountain Girl', publishDate: '2026-11-10' },
+  { outletId: 'b', url: 'https://b.example/x2', headline: 'Off-Broadway Review: Mountain Girl', publishDate: '2026-11-16' },
+];
 const KNOWN_14 = Object.keys(second);
 const key = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const hits = (cands, titles) => titles.filter((t) => cands.some((c) => key(t).includes(c.phrase) || c.phrase.includes(key(t))));
@@ -48,14 +52,13 @@ test('past input: the 2026-12-01 census gaps yield none of the 14 (the second Ba
   assert.deepEqual(hits(r.candidates, KNOWN_14), []);
 });
 
-test('with both reviews visible, 10 of the 14 become candidates; the 4 misses have a title-less review', () => {
-  const found = [];
-  for (const [title, items] of Object.entries(second)) {
-    const r = proposeCatalogGapShows(asReports(items), [], {});
-    if (hits(r.candidates, [title]).length) found.push(title);
+test('items with no headline never link, whatever their URL says (a URL is not read for a title)', () => {
+  let linked = 0;
+  for (const items of Object.values(second)) {
+    const bare = items.map((x) => ({ ...x, headline: '' }));
+    linked += proposeCatalogGapShows(asReports(bare), [], {}).candidates.length;
   }
-  assert.equal(found.length, 10);
-  assert.deepEqual(KNOWN_14.filter((t) => !found.includes(t)).sort(), ['Constance: A Confession', 'Creation Story', 'Livia: A Roman Tragedy', 'Two Women Two Lifetimes One Evening']);
+  assert.equal(linked, 0);
 });
 
 test('Option A bar: one outlet is never a candidate, however many posts it has', () => {
@@ -112,7 +115,7 @@ test('the weekly cap keeps the most-reviewed titles and reports the rest as capp
 });
 
 test('a disposition recorded by a person suppresses the title next week', () => {
-  const r = proposeCatalogGapShows(asReports(second['Mountain Girl']), [], { dispositions: { 'mountain girl': { decision: 'not-a-show' } } });
+  const r = proposeCatalogGapShows(asReports(MG), [], { dispositions: { 'mountain girl': { decision: 'not-a-show' } } });
   assert.equal(r.candidates.length, 0);
   assert.match(r.skipped[0].reason, /already decided/);
 });
@@ -136,7 +139,7 @@ test('weekly CLI plan: reads census reports, caps, hints from the diary, fails h
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cgap-'));
   const reportsDir = path.join(dir, 'outlet-census');
   fs.mkdirSync(reportsDir);
-  for (const r of asReports(second['Mountain Girl'])) {
+  for (const r of asReports(MG)) {
     fs.writeFileSync(path.join(reportsDir, `${r.outletId}.report.json`), JSON.stringify({ ...r, generatedAt: '2026-12-19T05:00:00Z' }));
   }
   fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ title: 'Hamilton', openingDate: '2015-08-06' }]));
@@ -188,4 +191,43 @@ test('--verify: a title is handled once shows.json holds it or a disposition exi
   assert.deepEqual(weekly.verifyHandled(weekly.parseArgs(args)), { ok: false, open: ['Shelter Inn Place'] });
   fs.writeFileSync(path.join(dir, 'disp.json'), JSON.stringify({ titles: { 'shelter inn place': { decision: 'unvalidated' } } }));
   assert.equal(weekly.verifyHandled(weekly.parseArgs(args)).ok, true);
+});
+
+test('a one-word held title does not hide a longer new title containing that word', () => {
+  const items = [
+    { outletId: 'a', url: 'https://a.example/1', headline: 'Sweat Shop Musical', publishDate: '2026-05-10' },
+    { outletId: 'b', url: 'https://b.example/2', headline: 'Sweat Shop Musical', publishDate: '2026-05-12' },
+  ];
+  const held = [{ title: 'Sweat', openingDate: '2026-04-01', closingDate: '2026-09-01' }];
+  assert.equal(proposeCatalogGapShows(asReports(items), held, {}).candidates.length, 1);
+});
+
+test('an invalid publishDate never links two items', () => {
+  const items = [
+    { outletId: 'a', url: 'https://a.example/1', headline: 'Harbor Lights', publishDate: 'sometime' },
+    { outletId: 'b', url: 'https://b.example/2', headline: 'Harbor Lights', publishDate: '2026-05-12' },
+  ];
+  assert.equal(proposeCatalogGapShows(asReports(items), [], {}).candidates.length, 0);
+});
+
+test('a same-week rerun replaces that week in the history instead of adding a sample', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cgap-hist-'));
+  const reportsDir = path.join(dir, 'outlet-census'); fs.mkdirSync(reportsDir);
+  for (const r of asReports(MG)) fs.writeFileSync(path.join(reportsDir, `${r.outletId}.report.json`), JSON.stringify({ ...r, generatedAt: '2026-12-19T05:00:00Z' }));
+  fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ title: 'Hamilton', openingDate: '2015-08-06' }]));
+  const out = path.join(dir, 'weekly.json');
+  fs.writeFileSync(out, JSON.stringify({ week: '2026-W52', history: [1, 2, 3] }));
+  const args = [`--reports-dir=${reportsDir}`, `--shows=${path.join(dir, 'shows.json')}`, `--out=${out}`, `--dispositions=${path.join(dir, 'n.json')}`];
+  assert.deepEqual(weekly.buildPlan(weekly.parseArgs([...args, '--now=2026-12-21T11:40:00Z'])).history, [1, 2, 1]);
+  assert.deepEqual(weekly.buildPlan(weekly.parseArgs([...args, '--now=2026-12-28T11:40:00Z'])).history, [1, 2, 3, 1]);
+});
+
+test('report age is only checked when asked: a quiet week with unchanged reports is healthy', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cgap-age-'));
+  const reportsDir = path.join(dir, 'outlet-census'); fs.mkdirSync(reportsDir);
+  fs.writeFileSync(path.join(reportsDir, 'a.report.json'), JSON.stringify({ outletId: 'a', catalogGaps: [], generatedAt: '2026-11-01T05:00:00Z' }));
+  fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ title: 'Hamilton' }]));
+  const base = [`--reports-dir=${reportsDir}`, `--shows=${path.join(dir, 'shows.json')}`, '--now=2026-12-21T11:40:00Z'];
+  assert.equal(weekly.buildPlan(weekly.parseArgs(base)).health.ok, true);
+  assert.equal(weekly.buildPlan(weekly.parseArgs([...base, '--max-age-days=9'])).health.ok, false);
 });

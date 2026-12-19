@@ -46,6 +46,7 @@ function parseArgs(argv) {
     else if (k === 'out') o.out = path.resolve(v);
     else if (k === 'now') o.now = new Date(v).toISOString();
     else if (k === 'lookback-days') o.lookbackDays = Number(v) || 365;
+    else if (k === 'max-age-days') o.maxAgeDays = Number(v) || null;
     else throw new Error(`unknown option --${k}\n${USAGE}`);
   }
   if (!o.out) o.out = path.join(o.reportsDir, '_catalog-gap-weekly.json');
@@ -96,11 +97,15 @@ function buildPlan(o) {
   const result = proposeCatalogGapShows(reports, shows, { maxNew: o.maxNew, sinceDate: since, dispositions });
   diaryHints(result.candidates, diary);
   const prev = readJson(o.out, {});
-  const history = (prev.history || []).slice(-11);
+  // A same-week rerun replaces that week's entry instead of adding a second sample.
+  const history = [...(prev.history || [])];
+  if (prev.week === isoWeek(o.now) && history.length) history.pop();
+  history.splice(0, Math.max(0, history.length - 11));
   const newest = reports.map((r) => Date.parse(r.generatedAt)).filter(Number.isFinite).sort((a, b) => b - a)[0];
   const health = gapHealthVerdict({
     reportsRead: reports.length, reportsExpected: expected,
-    newestReportAgeDays: newest ? (Date.parse(o.now) - newest) / 86400000 : null,
+    // Report generatedAt only moves when a report's content changes (census skips stamp-only rewrites), so age is opt-in.
+    newestReportAgeDays: o.maxAgeDays && newest ? (Date.parse(o.now) - newest) / 86400000 : null, maxAgeDays: o.maxAgeDays || 9,
     candidateCount: result.stats.candidates, history,
   });
   if (!shows.length) { health.ok = false; health.problems.push('shows.json unreadable or empty'); }
@@ -170,7 +175,7 @@ function verifyHandled(o) {
 }
 
 function heldNow(c, shows) {
-  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const words = (s) => norm(s).split(' ').filter((w) => w.length >= 3);
   const pw = words(c.phrase);
   return shows.some((sh) => {
