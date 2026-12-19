@@ -23,7 +23,7 @@ import { shortCity, stopKey } from '@/lib/tour-schedule';
 import { stopDateRange } from '@/lib/tour-cities';
 import { ukHubForCity, ukHubFilterOptions } from '@/lib/uk-hubs';
 import { calendarDay } from '@/lib/upcoming-day-headings';
-import { isUpcomingListSlug } from '@/lib/upcoming-date-tile';
+import { isUpcomingListSlug, compareUpcoming } from '@/lib/upcoming-date-tile';
 
 // "How This Works" default per market. The Broadway outlets (NYT, Vulture,
 // Variety) also review Off-Broadway; London and regional runs are reviewed by
@@ -145,7 +145,19 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
     notFound();
   }
 
-  const { config, shows } = browseList;
+  const { config } = browseList;
+
+  // Upcoming pages get day/month headings (BRO-9579); the day rolls over in the
+  // market's own time zone.
+  const upcomingZone = !isUpcomingListSlug(config.slug) ? undefined
+    : /west-end/.test(config.slug) ? 'Europe/London' : 'America/New_York';
+  const upcomingToday = upcomingZone ? calendarDay(new Date(), upcomingZone) : null;
+  // Upcoming lists are ordered by the date on each card's tile, running shows
+  // first (BRO-9611). Sorted here too, with the same rule the list uses on
+  // screen, so the server HTML and the ItemList schema give the same order.
+  const shows = upcomingToday
+    ? [...browseList.shows].sort((a, b) => compareUpcoming(a, b, upcomingToday, 'asc'))
+    : browseList.shows;
 
   // Cross-link to guide page if one exists for this browse slug
   const matchingGuide = GUIDE_PAGES[params.slug];
@@ -306,12 +318,6 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
         })),
     }))
     .sort((a, b) => a.city.localeCompare(b.city));
-
-  // Upcoming pages get day/month headings (BRO-9579); the day rolls over in the
-  // market's own time zone.
-  const upcomingZone = !isUpcomingListSlug(config.slug) ? undefined
-    : /west-end/.test(config.slug) ? 'Europe/London' : 'America/New_York';
-  const upcomingToday = upcomingZone ? calendarDay(new Date(), upcomingZone) : null;
 
   // Compute section group labels (server-side, since sectionGroup uses ComputedShow)
   const sectionLabels = !isTourHub && config.sectionGroup

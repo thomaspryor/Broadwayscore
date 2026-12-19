@@ -35,8 +35,9 @@ function utcNoon(day) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day || '');
   if (!m) return null;
   const t = Date.UTC(+m[1], +m[2] - 1, +m[3], 12);
-  // Reject 2027-02-31 and the like instead of rolling into March.
-  return new Date(t).getUTCDate() === +m[3] ? t : null;
+  // Reject 2027-02-31, 2027-13-01 and the like instead of rolling into another day.
+  const d = new Date(t);
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t : null;
 }
 
 function fmt(t, options) {
@@ -110,4 +111,4 @@ function dayHeadingShown(head, prevHead, sectionStart) {
   return !prevHead || head.key !== prevHead.key;
 }
 
-module.exports = { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay, NEAR_DAYS };
+module.exports = { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay, utcNoon, fmt, DAY_MS, NEAR_DAYS };

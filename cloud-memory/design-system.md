@@ -77,7 +77,7 @@ Import: `import { ComponentName } from '@/components/show-cards'`
 | Component | Use for |
 |-----------|---------|
 | `ScoreBadge` | Score display badge with tier colors and crown. Sizes: `xs` (fixed 40px at every breakpoint, for dense list rows such as the Stats drill-down; crown uses the `mini` size), `sm` (44px, 68px at lg), `md` (56px, 68px at lg), `lg` (64/80px). Never hand-roll a `.score-badge` chip; use `xs` |
-| `DateTile` | Calendar tile for an upcoming show (BRO-9611): label ("Opens"/"Previews"), month, big day number, weekday; "TBA" with no date. Goes in `ShowListCard`'s `scoreSlot` on upcoming lists, where nothing has a score. Same `w-20 sm:w-24` column as the score badge. Rule: `src/lib/upcoming-date-tile.js` (`showsDateTile`, `isUpcomingListSlug`). Never show "TBD" score placeholders or the Critics/Audience switch on a list of unscored shows. |
+| `DateTile` | Calendar tile for an upcoming show (BRO-9611): label ("Opens"/"Starts", past tense once the day has gone), month, big day number, weekday (the year when over 300 days away); "TBA" with no date; an early audience grade chip under it when one exists. Goes in `ShowListCard`'s `scoreSlot` on upcoming lists, where nothing has a score. Same `w-20 sm:w-24` column as the score badge. Rule: `src/lib/upcoming-date-tile.js` (`showsDateTile`, `isUpcomingListSlug`). Never show "TBD" score placeholders or the Critics/Audience switch on a list of unscored shows. |
 | `ScoreBreakdownBar` | Horizontal bar showing rave/positive/mixed/negative distribution |
 | `AudienceGradeTile` | Compact square audience letter-grade tile (`small` = 40px); A+ uses `audience-top-grade`. Used on Best of year pages |
 | `ShowListCard` | Primary card for show listings (image + score + metadata) |
