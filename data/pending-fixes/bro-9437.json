@@ -1,0 +1,38 @@
+{
+  "issueNumber": "bro-9437",
+  "planId": "63fbf5cd-09bc-48f4-a998-46a91515165b",
+  "status": "pending",
+  "createdAt": "2026-12-19T23:19:36.964Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Little Shop of Horrors (Porchlight, Biograph): theatre page porchlightmusictheatre.org/little-shop-of-horrors/ says 'Show closes December 20' (extended; stageandcinema review text agrees). Reopen until 12-20. BRO-9437.",
+    "steps": [
+      "shows.json: little-shop-of-horrors-biograph-regional-2026.status",
+      "shows.json: little-shop-of-horrors-biograph-regional-2026.closingDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "little-shop-of-horrors-biograph-regional-2026",
+        "field": "status",
+        "oldValue": "closed",
+        "newValue": "open",
+        "description": "shows.json: little-shop-of-horrors-biograph-regional-2026.status"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "little-shop-of-horrors-biograph-regional-2026",
+        "field": "closingDate",
+        "oldValue": "2026-12-13",
+        "newValue": "2026-12-20",
+        "description": "shows.json: little-shop-of-horrors-biograph-regional-2026.closingDate"
+      }
+    ]
+  }
+}
