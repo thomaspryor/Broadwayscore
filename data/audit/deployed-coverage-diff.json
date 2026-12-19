@@ -1,13 +1,181 @@
 {
-  "generatedAt": "2026-12-19T01:07:46.003Z",
+  "generatedAt": "2026-12-19T02:12:03.275Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 395,
-  "clean": 395,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 387,
+  "defective": 8,
+  "byType": {
+    "score-drift": 7,
+    "missing-from-prod": 6
+  },
+  "shows": [
+    {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: north-west-end"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 53.94 vs local 55.02 (Δ1.08)"
+        }
+      ],
+      "missingFromProd": [
+        "north-west-end"
+      ],
+      "localCount": 20,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-19T02:11:59.715Z"
+    },
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "openingDate": "2026-12-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: lighting-and-sound-america"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 61.45 vs local 60.26 (Δ1.19)"
+        }
+      ],
+      "missingFromProd": [
+        "lighting-and-sound-america"
+      ],
+      "localCount": 15,
+      "deployedCount": 14,
+      "firstDefectAt": "2026-12-19T02:11:59.715Z"
+    },
+    {
+      "showId": "rent-san-regional-2026",
+      "title": "Rent",
+      "openingDate": "2026-12-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: oazis"
+        }
+      ],
+      "missingFromProd": [
+        "oazis"
+      ],
+      "localCount": 2,
+      "deployedCount": 1,
+      "firstDefectAt": "2026-12-19T02:11:59.715Z"
+    },
+    {
+      "showId": "tituba-regional-2026-court-theatre",
+      "title": "Tituba",
+      "openingDate": "2026-12-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: newsbreak, peopleandplaces"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.4 vs local 81.54 (Δ3.86)"
+        }
+      ],
+      "missingFromProd": [
+        "newsbreak",
+        "peopleandplaces"
+      ],
+      "localCount": 7,
+      "deployedCount": 5,
+      "firstDefectAt": "2026-12-19T02:11:59.715Z"
+    },
+    {
+      "showId": "twelfth-night-crucible-regional-2026",
+      "title": "Twelfth Night",
+      "openingDate": "2026-10-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theater-pizzazz"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 81.19 vs local 81.58 (Δ0.39)"
+        }
+      ],
+      "missingFromProd": [
+        "theater-pizzazz"
+      ],
+      "localCount": 20,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-19T02:11:59.715Z"
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "openingDate": null,
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "4 scored outlet(s) absent from the deployed payload: british-theatre, firstnightmagazine, london-unattached, seeing-dance"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.05 vs local 84.43 (Δ1.38)"
+        }
+      ],
+      "missingFromProd": [
+        "british-theatre",
+        "firstnightmagazine",
+        "london-unattached",
+        "seeing-dance"
+      ],
+      "localCount": 10,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-19T02:11:59.715Z"
+    },
+    {
+      "showId": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "openingDate": "2026-12-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 77.4 vs local 77.07 (Δ0.33)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 14,
+      "deployedCount": 14,
+      "firstDefectAt": "2026-12-19T02:11:59.715Z"
+    },
+    {
+      "showId": "the-snowman-off-west-end-2026",
+      "title": "The Snowman",
+      "openingDate": "2026-11-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 81.65 vs local 81.92 (Δ0.27)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 16,
+      "deployedCount": 16,
+      "firstDefectAt": "2026-12-19T02:11:59.715Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
