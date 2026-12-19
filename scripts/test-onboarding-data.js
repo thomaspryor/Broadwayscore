@@ -53,7 +53,12 @@ for (const city of Object.keys(hits)) {
     assert(nycOnly.length === 0, `${city}: no New York production in the Seen list (${nycOnly.map(r => r.showId).join(', ')})`);
     continue;
   }
-  assert(rows.every((r, i) => i === 0 || rows[i - 1].days >= r.days), `${city}: sorted by days played`);
+  if (rows.some(r => r.attendance != null)) {
+    // BRO-9583: New York ranks by Broadway tickets sold over the window.
+    assert(rows.every((r, i) => i === 0 || (rows[i - 1].attendance ?? 0) >= (r.attendance ?? 0)), `${city}: sorted by tickets sold`);
+  } else {
+    assert(rows.every((r, i) => i === 0 || rows[i - 1].days >= r.days), `${city}: sorted by days played`);
+  }
   if (!home) assert(rows.every(r => r.productions.every(p => p.closed)), `${city}: regional runs all have a closing date (no stale open rows counted to today)`);
 }
 for (const [city, rows] of Object.entries(want)) {
