@@ -18,14 +18,17 @@ import { test, expect } from './helpers/test';
 const PAGES = ['upcoming-off-broadway-shows', 'upcoming-broadway-shows', 'best-off-broadway-shows'];
 // Hub pages put a poster shelf above the controls (and add a city or status
 // row), so there the first screen must show a whole shelf poster. beyond-london
-// is behind the regional flag: a flag-off build 404s it, and that run is skipped.
+// is behind the regional flag: a local build without the flag 404s it and is skipped.
 const HUB_PAGES = ['broadway-national-tours', 'beyond-london'];
 
 for (const slug of HUB_PAGES) {
-  test(`a show is on the first phone screen @mobile: ${slug}`, async ({ page }) => {
+  test(`a show is on the first phone screen @mobile: ${slug}`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 390, height: 700 });
     const res = await page.goto(`/browse/${slug}`, { waitUntil: 'domcontentloaded' });
-    test.skip(res?.status() === 404 && slug === 'beyond-london', 'regional flag is off in this build');
+    // The live site has the regional flag on, so a 404 there is a real failure;
+    // only a local or CI build without the flag may skip.
+    const live = /broadwayscorecard\.com/.test(baseURL || '');
+    test.skip(!live && res?.status() === 404 && slug === 'beyond-london', 'regional flag is off in this build');
     expect(res?.status(), `${slug} must load`).toBe(200);
     await page.waitForTimeout(800);
 
@@ -37,7 +40,7 @@ for (const slug of HUB_PAGES) {
       const sort = document.querySelector('[aria-label="Sort shows"]');
       return {
         shows: shows.length,
-        wholeOnFirstScreen: shows.filter(r => r.top >= 0 && r.bottom + window.scrollY <= 700 && r.left >= 0 && r.left < window.innerWidth).length,
+        wholeOnFirstScreen: shows.filter(r => r.top >= 0 && r.bottom + window.scrollY <= 700 && r.left >= 0 && r.right <= window.innerWidth).length,
         sortRows: sort
           ? new Set([...sort.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().top))).size
           : 0,
