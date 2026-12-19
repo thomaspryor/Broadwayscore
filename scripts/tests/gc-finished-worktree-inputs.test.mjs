@@ -218,7 +218,7 @@ test('shallow core clone: the check only queues, GitHub answers later, a failure
   commit(core, 'shows.json', 'new\n', 'n');
   git(core, 'push', '-q', '-u', 'origin', 'main');
   const shallow = path.join(t, 'shallow');
-  git(t, 'clone', '-q', '--depth', '1', `file://${path.join(t, 'core.git')}`, shallow);
+  git(t, 'clone', '-q', '-b', 'main', '--depth', '1', `file://${path.join(t, 'core.git')}`, shallow);
   for (const f of ['old', 'edited']) write(t, f, `${f}\n`);
   const check = (f, rel = 'shows.json') => committedUpstream(path.join(t, f), `data/${rel}`, shallow, 15000);
   const file = path.join(shallow, '.git/gc-upstream-answers.json');
@@ -269,7 +269,7 @@ test('one failing question does not hold up the others, and one run queues them 
   for (const f of ['a', 'b', 'c']) commit(core, `${f}.json`, `${f}2\n`, f);
   git(core, 'push', '-q', '-u', 'origin', 'main');
   const shallow = path.join(t, 'shallow');
-  git(t, 'clone', '-q', '--depth', '1', `file://${path.join(t, 'core.git')}`, shallow);
+  git(t, 'clone', '-q', '-b', 'main', '--depth', '1', `file://${path.join(t, 'core.git')}`, shallow);
   const items = ['a', 'b', 'c'].map((f) => { write(t, `data/${f}.json`, `${f}\n`); return { entry: `data/${f}.json`, facts: {} }; });
   resolveExpensiveFacts(t, items, { coreDataDir: shallow });
   assert.ok(items.every((i) => i.facts.committedUpstream === false));
