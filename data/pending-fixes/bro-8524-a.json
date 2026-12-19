@@ -1,0 +1,162 @@
+{
+  "issueNumber": "bro-8524-a",
+  "planId": "7d1f8432-ddc6-4f26-b4a3-472e3c0c8c86",
+  "status": "applied",
+  "createdAt": "2026-11-30T01:57:55.538Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8524: Dracula West End (verify Barekat, retire Vincentelli duplicate, clear Hollywood Reporter flags) and Grace Pervades (clear roundup and non-review flags on the Standard review).",
+    "steps": [
+      "dracula-west-end-2025/nytimes--houman-barekat.json: crossOutletVerifiedNote",
+      "dracula-west-end-2025/nytimes--houman-barekat.json: wrongAttribution",
+      "dracula-west-end-2025/nytimes--houman-barekat.json: crossOutletVerified",
+      "dracula-west-end-2025/nytimes--elisabeth-vincentelli.json: wrongAttribution",
+      "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json: wrongProductionManualClear",
+      "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json: wrongProduction",
+      "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json: allowCrossMarket",
+      "grace-pervades-west-end-2026/standard--nick-curtis.json: nonReviewManualClear",
+      "grace-pervades-west-end-2026/standard--nick-curtis.json: isNonReview",
+      "grace-pervades-west-end-2026/standard--nick-curtis.json: isRoundupArticle"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "dracula-west-end-2025/nytimes--houman-barekat.json",
+        "field": "crossOutletVerifiedNote",
+        "oldValue": null,
+        "newValue": "BRO-8524: Playbill Verdict names Houman Barekat as the NYT critic for this London Dracula review",
+        "description": "dracula-west-end-2025/nytimes--houman-barekat.json: crossOutletVerifiedNote"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-west-end-2025/nytimes--houman-barekat.json",
+        "field": "wrongAttribution",
+        "oldValue": true,
+        "newValue": false,
+        "description": "dracula-west-end-2025/nytimes--houman-barekat.json: wrongAttribution"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-west-end-2025/nytimes--houman-barekat.json",
+        "field": "crossOutletVerified",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dracula-west-end-2025/nytimes--houman-barekat.json: crossOutletVerified"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-west-end-2025/nytimes--elisabeth-vincentelli.json",
+        "field": "wrongAttribution",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dracula-west-end-2025/nytimes--elisabeth-vincentelli.json: wrongAttribution"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json",
+        "field": "allowCrossMarket",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json: allowCrossMarket"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "grace-pervades-west-end-2026/standard--nick-curtis.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "grace-pervades-west-end-2026/standard--nick-curtis.json: nonReviewManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "grace-pervades-west-end-2026/standard--nick-curtis.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "grace-pervades-west-end-2026/standard--nick-curtis.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "grace-pervades-west-end-2026/standard--nick-curtis.json",
+        "field": "isRoundupArticle",
+        "oldValue": true,
+        "newValue": false,
+        "description": "grace-pervades-west-end-2026/standard--nick-curtis.json: isRoundupArticle"
+      }
+    ]
+  },
+  "executedAt": "2026-11-30T03:55:34.988Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-west-end-2025/nytimes--houman-barekat.json crossOutletVerifiedNote: null -> \"BRO-8524: Playbill Verdict names Houman Barekat as the NYT critic for this London Dracula review\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-west-end-2025/nytimes--houman-barekat.json wrongAttribution: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-west-end-2025/nytimes--houman-barekat.json crossOutletVerified: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-west-end-2025/nytimes--elisabeth-vincentelli.json wrongAttribution: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-west-end-2025/hollywood-reporter--demetrios-matheou.json allowCrossMarket: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "grace-pervades-west-end-2026/standard--nick-curtis.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "grace-pervades-west-end-2026/standard--nick-curtis.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "grace-pervades-west-end-2026/standard--nick-curtis.json isRoundupArticle: true -> false"
+    }
+  ],
+  "executedIn": "ci"
+}

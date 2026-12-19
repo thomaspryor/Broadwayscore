@@ -1,0 +1,198 @@
+{"id":"BRO-8962","category":"cooling-off","action":"close","reason":"Duplicate of BRO-8963: same Sentry replaceState SecurityError regression, one card is enough.","duplicateOf":"BRO-8963"}
+{"id":"BRO-8893","category":"cooling-off","action":"close","reason":"Resolved: health row \"Pre-opening publishDate on A Christmas for the Birds\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-8405","category":"cooling-off","action":"close","reason":"Resolved: health row \"Star-band detector: 4 review(s) flagged\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-8344","category":"cooling-off","action":"close","reason":"Resolved: alert condition for the real detect-route graph test no longer fires (scripts/check-alert-condition-absent.js PASS on 2026-12-08)."}
+{"id":"BRO-8317","category":"cooling-off","action":"close","reason":"Resolved: health row \"Live-data test failing: last 10 Broadway openings\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-2469","category":"cooling-off","action":"close","reason":"Low value: P4 speculative refactor untouched 30+ days, no failing case behind it."}
+{"id":"BRO-2445","category":"cooling-off","action":"close","reason":"Obsolete: Codex CLI reliability root cause was fixed 2026-09-14 (card comments); nothing left to investigate."}
+{"id":"BRO-8573","category":"ready","action":"routed","reason":"Kept as the single missing-show card; absorbed BRO-8940, 8939, 8938 and 8805 as duplicates with their candidates listed.","lane":"cloud worker"}
+{"id":"BRO-8442","category":"needs-safe-check","action":"routed","reason":"Next step: check-corpus-drift.yml is still red (runs on 12-07 failing). Fix gen-batch, then replace the broken VERIFY (node --test scripts/research-prompts/ errors) with a real test file.","lane":"Codex-eligible"}
+{"id":"BRO-8082","category":"needs-safe-check","action":"close","reason":"Done: the cloud verification of the BRO-8079 gate fixes ran 2026-11-23 (card comment)."}
+{"id":"BRO-6602","category":"needs-safe-check","action":"close","reason":"Fixed: both named tests pass now (scripts/lib/show-venue.test.mjs 2/2, scripts/lib/show-matching.test.mjs 28/28 on 2026-12-08)."}
+{"id":"BRO-3215","category":"needs-safe-check","action":"close","reason":"Low value: P4 Mac-local concurrent test flake untouched 30+ days; CI runs the files fine."}
+{"id":"BRO-8940","category":"parked-other","action":"close","reason":"Duplicate of BRO-8573: one missing-show card tracks all missing-show candidates; this candidate is listed there.","duplicateOf":"BRO-8573"}
+{"id":"BRO-8939","category":"parked-other","action":"close","reason":"Duplicate of BRO-8573: one missing-show card tracks all missing-show candidates; this candidate is listed there.","duplicateOf":"BRO-8573"}
+{"id":"BRO-8938","category":"parked-other","action":"close","reason":"Duplicate of BRO-8573: one missing-show card tracks all missing-show candidates; this candidate is listed there.","duplicateOf":"BRO-8573"}
+{"id":"BRO-8895","category":"paused","action":"close","reason":"Resolved: health row \"Unverified revival on Galileo\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-8891","category":"paused","action":"close","reason":"Resolved: health row \"no unreviewed cross-outlet attribution suspects remain\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-8877","category":"paused","action":"close","reason":"Done on main: 6da9e629a landed the DTLI header fix; tests/unit/lane-dtli-excerpt-header.test.mjs passes 5/5 on 2026-12-08."}
+{"id":"BRO-8805","category":"paused","action":"close","reason":"Duplicate of BRO-8573: one missing-show card tracks all missing-show candidates; this candidate is listed there.","duplicateOf":"BRO-8573"}
+{"id":"BRO-8501","category":"paused","action":"close","reason":"Done: all four listed no-check cards were processed (see card comments); the close-out batch has nothing left."}
+{"id":"BRO-8466","category":"paused","action":"close","reason":"Obsolete: the indecent-2017 commercial pending row was archived 2026-11-30 (card comment), so no recoupment claim remains."}
+{"id":"BRO-8022","category":"paused","action":"close","reason":"Done: the Hamilton ratings cleanup fix landed on the app repo main as 135776ee (card comment)."}
+{"id":"BRO-8791","category":"parked-automatic","action":"close","reason":"Obsolete: stale 2026-12-05 canary; each day files a fresh canary, so this old one proves nothing now."}
+{"id":"BRO-8790","category":"parked-automatic","action":"close","reason":"Resolved: health row \"kevin-off-broadway-2026 stuck in _pending\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-8729","category":"parked-automatic","action":"close","reason":"Resolved: health row \"Placeholder synopsis on To The Playground\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-8724","category":"parked-automatic","action":"close","reason":"Resolved: alert condition for the off-West End current/upcoming test no longer fires (scripts/check-alert-condition-absent.js PASS on 2026-12-08)."}
+{"id":"BRO-8662","category":"parked-automatic","action":"close","reason":"Obsolete: Dependabot PR #1210 is closed (gh api pulls/1210 state=closed); later bumps ride PR #1219 on BRO-8848."}
+{"id":"BRO-8608","category":"parked-automatic","action":"close","reason":"Resolved: alert condition for the hub closingDate test no longer fires (scripts/check-alert-condition-absent.js PASS on 2026-12-08)."}
+{"id":"BRO-8552","category":"parked-automatic","action":"close","reason":"Resolved: alert condition for the star-band drift no longer fires (scripts/check-alert-condition-absent.js PASS on 2026-12-08)."}
+{"id":"BRO-8522","category":"parked-automatic","action":"close","reason":"Resolved: alert condition for the tour candidate condition (root cause fixed in BRO-8751, 3e02c3f668) no longer fires (scripts/check-alert-condition-absent.js PASS on 2026-12-08)."}
+{"id":"BRO-8358","category":"parked-automatic","action":"close","reason":"Resolved: health row \"Landing blocked: lint-workflows red\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-8316","category":"parked-automatic","action":"close","reason":"Resolved: health row \"Content mismatch on Attention\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-8313","category":"parked-automatic","action":"close","reason":"Resolved: health row \"Test red\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-6527","category":"parked-automatic","action":"close","reason":"Resolved: health row \"Landing blocked: scripts-lib-tests red\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-5752","category":"parked-automatic","action":"close","reason":"Resolved: health row \"Landing blocked: unit-tests-node red\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-5751","category":"parked-automatic","action":"close","reason":"Resolved: health row \"Reviews need a decision\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-5173","category":"mac-lane","action":"close","reason":"Duplicate of BRO-7700: Mac auto-fix dispatch dead is the same problem, tracked there.","duplicateOf":"BRO-7700"}
+{"id":"BRO-4766","category":"mac-lane","action":"close","reason":"Fixed: the StarRating crash was fixed in 662cc2a; remaining note is P4 polish untouched 30+ days."}
+{"id":"BRO-2640","category":"mac-lane","action":"close","reason":"Low value: P4 regex-unification refactor untouched 30+ days with no bug behind it."}
+{"id":"BRO-2198","category":"mac-lane","action":"close","reason":"Duplicate of BRO-8113: Mac disk filling from job worktrees is the same problem, tracked there.","duplicateOf":"BRO-8113"}
+{"id":"BRO-8523","category":"dated-past","action":"close","reason":"Done on main: resolveShowFormatForShow in scripts/lib/show-format.js:102; tests/unit/show-format-coverage.test.mjs passes 16/16."}
+{"id":"BRO-7595","category":"dated-past","action":"close","reason":"VERIFY already green: the six recheck/board-summary test files pass 58/0 on 2026-12-08; flood sources since handled by BRO-8915/8964."}
+{"id":"BRO-8649","category":"parked-no-reason","action":"close","reason":"Superseded: this one nightly iOS E2E failure is old; current nightly failures are tracked on BRO-8616."}
+{"id":"BRO-7946","category":"parked-no-reason","action":"routed","reason":"Next step: add one shared VoiceOver card-action helper in the iOS app and swap the per-card copies to it; check with the app unit tests.","lane":"cloud worker"}
+{"id":"BRO-7152","category":"parked-no-reason","action":"routed","reason":"Next step: move opening-night repeat passes out of the live-watch loop into their own scheduled step; prove with the opening-night poller tests.","lane":"cloud worker"}
+{"id":"BRO-7151","category":"parked-no-reason","action":"routed","reason":"Next step: refresh the six annual awards scheduled tasks (dates and prompts) before March; list each with its next run time as proof.","lane":"cloud worker"}
+{"id":"BRO-8440","category":"dated-past-failed","action":"close","reason":"Done: the one-off Nov 22-28 opening audit ran; remaining coverage gaps belong to the BRO-6716 backfill pipeline."}
+{"id":"BRO-8320","category":"dated-past-failed","action":"close","reason":"Resolved: health row \"Quality: star-vs-score mismatch\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-5489","category":"dated-past-failed","action":"close","reason":"Resolved: health row \"Review gaps (cited reviews not yet collected)\" is absent from the 2026-12-08T00:55Z health snapshot (scripts/check-health-row-absent.js PASS)."}
+{"id":"BRO-5907","category":"other","action":"close","reason":"Done on main: scripts/lib/duplicate-cycle.js exists and is wired into rebuild/audit duplicate-cycle detection."}
+{"id":"BRO-8963","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8961","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8959","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8958","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8941","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8898","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8801","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8710","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8415","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8388","category":"cooling-off","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-7959","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7926","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7877","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7866","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7654","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7565","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7244","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7236","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7049","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-6843","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-6751","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-6716","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-6250","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-5869","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5825","category":"cooling-off","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-5823","category":"cooling-off","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-5813","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5614","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5123","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-4856","category":"cooling-off","action":"untouched","reason":"Left as-is (cooling-off): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-4315","category":"cooling-off","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8956","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8931","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8636","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7940","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7735","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7269","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-6480","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-6374","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-6268","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-6018","category":"ready","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-5401","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5095","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-4919","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-3569","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-3541","category":"ready","action":"untouched","reason":"Left as-is (ready): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8951","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8937","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8936","category":"needs-safe-check","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8927","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8926","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8872","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8835","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8812","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8678","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8616","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8113","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7905","category":"needs-safe-check","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7720","category":"needs-safe-check","action":"untouched","reason":"Left as-is: the Done gate re-runs the full unit suite, which times out in this cloud worker; no forced close without a passing check."}
+{"id":"BRO-7477","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7463","category":"needs-safe-check","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-6724","category":"needs-safe-check","action":"untouched","reason":"Left as-is (needs-safe-check): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-4939","category":"parked-other","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-4799","category":"parked-other","action":"untouched","reason":"Codex runner storage card marked do-not-close; left exactly as it is."}
+{"id":"BRO-4745","category":"parked-other","action":"untouched","reason":"Codex trial tracker card; left as it is."}
+{"id":"BRO-8923","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8769","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8372","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7700","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: condition needs Mac-local evidence this cloud worker cannot read."}
+{"id":"BRO-6142","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-2255","category":"parked-owner-wording","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8915","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8704","category":"paused","action":"untouched","reason":"Left as-is (paused): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8391","category":"paused","action":"untouched","reason":"Left as-is (paused): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7922","category":"paused","action":"untouched","reason":"Left as-is (paused): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7842","category":"paused","action":"untouched","reason":"Left as-is (paused): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7696","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7676","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-6396","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-4795","category":"paused","action":"untouched","reason":"Left as-is (paused): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-3483","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-2487","category":"paused","action":"untouched","reason":"Left as-is (paused): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-2453","category":"paused","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8911","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-8888","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-8884","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-8871","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-8848","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-8807","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-8777","category":"parked-automatic","action":"untouched","reason":"Left as-is (parked-automatic): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8776","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-8752","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-8554","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-7756","category":"parked-automatic","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-7285","category":"parked-automatic","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-6463","category":"parked-automatic","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8870","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8721","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8632","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7464","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5996","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5362","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5108","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-4846","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-4160","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-4142","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-4117","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-4081","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-4057","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-3877","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-3681","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-3495","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-3467","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-3235","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-3217","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-3095","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-3094","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-2885","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-2857","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-2781","category":"mac-lane","action":"untouched","reason":"Left as-is (mac-lane): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-81","category":"mac-lane","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8741","category":"codex-bounced","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7281","category":"codex-bounced","action":"untouched","reason":"Left as-is (codex-bounced): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5650","category":"codex-bounced","action":"untouched","reason":"Left as-is (codex-bounced): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8690","category":"dated-past","action":"untouched","reason":"Left as-is (dated-past): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8526","category":"dated-past","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-8337","category":"dated-past","action":"untouched","reason":"Left as-is (dated-past): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8011","category":"dated-past","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7599","category":"dated-past","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7495","category":"dated-past","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-7365","category":"dated-past","action":"untouched","reason":"Left as-is: condition needs Mac-local evidence this cloud worker cannot read."}
+{"id":"BRO-7075","category":"dated-past","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-5317","category":"dated-past","action":"untouched","reason":"Left as-is (dated-past): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5018","category":"dated-past","action":"untouched","reason":"Left as-is (dated-past): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-8432","category":"dated-past-failed","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-7207","category":"dated-past-failed","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-6836","category":"dated-past-failed","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-6453","category":"dated-past-failed","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-6134","category":"dated-past-failed","action":"untouched","reason":"Left as-is (dated-past-failed): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5992","category":"dated-past-failed","action":"untouched","reason":"Left as-is (dated-past-failed): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-5613","category":"dated-past-failed","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-5457","category":"dated-past-failed","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-4688","category":"dated-past-failed","action":"untouched","reason":"Left as-is: its alert or health condition still fires on 2026-12-08, so closing would just re-file it."}
+{"id":"BRO-8122","category":"other","action":"untouched","reason":"Left as-is (other): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7302","category":"other","action":"untouched","reason":"Left as-is (other): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-6626","category":"other","action":"untouched","reason":"Left as-is (other): live work item with a current next step; no evidence on main that it is done or obsolete."}
+{"id":"BRO-7330","category":"owner-gated-no-question","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}
+{"id":"BRO-6807","category":"parked-prose-wait","action":"untouched","reason":"Left as-is: open owner question or money/accounts/email/public-post card (triage rule 1).","cls":"owner-or-money"}

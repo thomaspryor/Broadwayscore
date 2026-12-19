@@ -1,0 +1,38 @@
+{
+  "issueNumber": "bro-9123",
+  "planId": "970760e5-5ed6-4c2c-9a5d-24671e882881",
+  "status": "partial",
+  "createdAt": "2026-12-10T23:03:15.000Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9123: ingest the MickeyJoTheatre review of Lear (off-west-end-2026, Ian McKellen at the Yard Theatre) cited by bestoftheatre; page read and confirmed: 5-star review episode of this run dated 2026-12-05",
+    "steps": [
+      "BRO-9123: ingest the MickeyJoTheatre review (Mickey-Jo Boucher, 2026-12-05, 5 stars) of Lear at the Yard Theatre, cited by the bestoftheatre roundup; outlet registered in the same change"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "BRO-9123: ingest the MickeyJoTheatre review (Mickey-Jo Boucher, 2026-12-05, 5 stars) of Lear at the Yard Theatre, cited by the bestoftheatre roundup; outlet registered in the same change",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=lear-off-west-end-2026 --url=https://mickeyjotheatre.substack.com/p/lear-starring-sir-ian-mckellen-the-5447444d --outlet=mickeyjotheatre --critic=\"Mickey-Jo Boucher\" --publish-date=2026-12-05"
+      }
+    ]
+  },
+  "executedAt": "2026-12-10T23:58:14.248Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully; review is on file but held out of the site by suspectedMisattribution",
+      "heldOut": {
+        "showId": "lear-off-west-end-2026",
+        "filepath": "/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/lear-off-west-end-2026/mickeyjotheatre--mickey-jo-boucher.json"
+      }
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,7 @@
+{
+  "card": "BRO-9066",
+  "reason": "Orphan-cluster applier minted a West End suffix for an Off West End row (category off-west-end needs -off-west-end-YYYY); show-id-market-suffix live test fails the land gauntlet. Old id stays as an alias and 301s.",
+  "renames": [
+    { "oldId": "wendy-and-peter-pan-west-end-2025", "newId": "wendy-and-peter-pan-off-west-end-2025", "expectTitle": "Wendy & Peter Pan" }
+  ]
+}

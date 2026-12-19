@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-b",
+  "planId": "0ebc2b47-0c69-4064-9722-5b627319cb85",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 2 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 47640, date 2025-12-19T15:55:33; matching link https://aroundthetownchicago.com/theatre-reviews/annie-6/",
+      "BRO-8710: WordPress post 52238, date 2026-11-13T15:43:30; matching link https://aroundthetownchicago.com/theatre-reviews/annie-7/",
+      "BRO-8710: WordPress post 32199, date 2022-06-28T17:21:09; matching link https://aroundthetownchicago.com/theatre-reviews/antigone-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 38833, date 2024-02-12T15:32:11; matching link https://aroundthetownchicago.com/theatre-reviews/antigone-reviewed-by-julia-w-rath-2/",
+      "BRO-8710: WordPress post 50022, date 2026-06-04T04:08:24; matching link https://aroundthetownchicago.com/theatre-reviews/antigone/",
+      "BRO-8710: WordPress post 38520, date 2024-01-19T06:12:41; matching link https://aroundthetownchicago.com/theatre-reviews/anything-goes-3/",
+      "BRO-8710: WordPress post 29363, date 2021-10-16T04:33:42; matching link https://aroundthetownchicago.com/theatre-reviews/as-you-like-it-2/",
+      "BRO-8710: WordPress post 46223, date 2025-09-16T04:43:13; matching link https://aroundthetownchicago.com/theatre-reviews/ashland-avenue/",
+      "BRO-8710: WordPress post 37625, date 2023-11-07T05:06:56; matching link https://aroundthetownchicago.com/theatre-reviews/assassins-3/",
+      "BRO-8710: WordPress post 44409, date 2025-05-01T13:10:38; matching link https://aroundthetownchicago.com/theatre-reviews/at-the-wake-of-a-dead-drag-queen-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 31595, date 2022-05-14T03:41:10; matching link https://aroundthetownchicago.com/theatre-reviews/athena/",
+      "BRO-8710: WordPress post 32302, date 2022-07-10T03:55:24; matching link https://aroundthetownchicago.com/theatre-reviews/avenue-q-the-musical/",
+      "BRO-8710: WordPress post 35219, date 2023-03-11T05:42:38; matching link https://aroundthetownchicago.com/theatre-reviews/avenue-q-5/",
+      "BRO-8710: WordPress post 35954, date 2023-05-15T21:58:04; matching link https://aroundthetownchicago.com/theatre-reviews/aztec-human-sacrifice-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 35426, date 2023-03-30T13:40:02; matching link https://aroundthetownchicago.com/theatre-reviews/babel-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 39842, date 2024-04-21T04:45:19; matching link https://aroundthetownchicago.com/theatre-reviews/baby-the-musical/",
+      "BRO-8710: WordPress post 30205, date 2022-01-20T04:35:33; matching link https://aroundthetownchicago.com/theatre-reviews/bachelor-the-unauthorized-parody-musical/",
+      "BRO-8710: WordPress post 37050, date 2023-09-11T03:10:41; matching link https://aroundthetownchicago.com/theatre-reviews/baked-the-musical/",
+      "BRO-8710: WordPress post 34157, date 2022-12-13T22:17:44; matching link https://aroundthetownchicago.com/theatre-reviews/bald-sisters-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 37764, date 2023-11-09T06:32:10; matching link https://aroundthetownchicago.com/theatre-reviews/beautiful-the-carol-king-musical/",
+      "BRO-8710: WordPress post 40011, date 2024-05-04T06:09:49; matching link https://aroundthetownchicago.com/theatre-reviews/beautiful-the-carole-king-musical-3/",
+      "BRO-8710: WordPress post 43316, date 2025-02-07T05:17:34; matching link https://aroundthetownchicago.com/theatre-reviews/beautiful-the-carol-king-musical-2/",
+      "BRO-8710: WordPress post 40722, date 2024-06-27T04:30:32; matching link https://aroundthetownchicago.com/theatre-reviews/beehive-the-60s-musical-2/",
+      "BRO-8710: WordPress post 44481, date 2025-05-06T12:26:52; matching link https://aroundthetownchicago.com/theatre-reviews/berlin-reviewed-by-jeffrey-leibham/",
+      "BRO-8710: WordPress post 48424, date 2026-02-20T05:35:13; matching link https://aroundthetownchicago.com/theatre-reviews/bernadette-the-musical/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "annie-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-12-19",
+        "description": "BRO-8710: WordPress post 47640, date 2025-12-19T15:55:33; matching link https://aroundthetownchicago.com/theatre-reviews/annie-6/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-regional-2026-drury-lane-oakbrook/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-13",
+        "description": "BRO-8710: WordPress post 52238, date 2026-11-13T15:43:30; matching link https://aroundthetownchicago.com/theatre-reviews/annie-7/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "antigone-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-06-28",
+        "description": "BRO-8710: WordPress post 32199, date 2022-06-28T17:21:09; matching link https://aroundthetownchicago.com/theatre-reviews/antigone-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "antigone-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-12",
+        "description": "BRO-8710: WordPress post 38833, date 2024-02-12T15:32:11; matching link https://aroundthetownchicago.com/theatre-reviews/antigone-reviewed-by-julia-w-rath-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "antigone-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-06-04",
+        "description": "BRO-8710: WordPress post 50022, date 2026-06-04T04:08:24; matching link https://aroundthetownchicago.com/theatre-reviews/antigone/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anything-goes-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-01-19",
+        "description": "BRO-8710: WordPress post 38520, date 2024-01-19T06:12:41; matching link https://aroundthetownchicago.com/theatre-reviews/anything-goes-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "as-you-like-it-regional-2021/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-16",
+        "description": "BRO-8710: WordPress post 29363, date 2021-10-16T04:33:42; matching link https://aroundthetownchicago.com/theatre-reviews/as-you-like-it-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ashland-avenue-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-16",
+        "description": "BRO-8710: WordPress post 46223, date 2025-09-16T04:43:13; matching link https://aroundthetownchicago.com/theatre-reviews/ashland-avenue/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "assassins-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-07",
+        "description": "BRO-8710: WordPress post 37625, date 2023-11-07T05:06:56; matching link https://aroundthetownchicago.com/theatre-reviews/assassins-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "at-the-wake-of-a-dead-drag-queen-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-01",
+        "description": "BRO-8710: WordPress post 44409, date 2025-05-01T13:10:38; matching link https://aroundthetownchicago.com/theatre-reviews/at-the-wake-of-a-dead-drag-queen-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "athena-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-14",
+        "description": "BRO-8710: WordPress post 31595, date 2022-05-14T03:41:10; matching link https://aroundthetownchicago.com/theatre-reviews/athena/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "avenue-q-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-07-10",
+        "description": "BRO-8710: WordPress post 32302, date 2022-07-10T03:55:24; matching link https://aroundthetownchicago.com/theatre-reviews/avenue-q-the-musical/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "avenue-q-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-11",
+        "description": "BRO-8710: WordPress post 35219, date 2023-03-11T05:42:38; matching link https://aroundthetownchicago.com/theatre-reviews/avenue-q-5/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aztec-human-sacrifice-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-15",
+        "description": "BRO-8710: WordPress post 35954, date 2023-05-15T21:58:04; matching link https://aroundthetownchicago.com/theatre-reviews/aztec-human-sacrifice-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "babel-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-30",
+        "description": "BRO-8710: WordPress post 35426, date 2023-03-30T13:40:02; matching link https://aroundthetownchicago.com/theatre-reviews/babel-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "baby-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-21",
+        "description": "BRO-8710: WordPress post 39842, date 2024-04-21T04:45:19; matching link https://aroundthetownchicago.com/theatre-reviews/baby-the-musical/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bachelor-the-unauthorized-musical-parody-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-01-20",
+        "description": "BRO-8710: WordPress post 30205, date 2022-01-20T04:35:33; matching link https://aroundthetownchicago.com/theatre-reviews/bachelor-the-unauthorized-parody-musical/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "baked-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-11",
+        "description": "BRO-8710: WordPress post 37050, date 2023-09-11T03:10:41; matching link https://aroundthetownchicago.com/theatre-reviews/baked-the-musical/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bald-sisters-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-12-13",
+        "description": "BRO-8710: WordPress post 34157, date 2022-12-13T22:17:44; matching link https://aroundthetownchicago.com/theatre-reviews/bald-sisters-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beautiful-the-carole-king-musical-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-09",
+        "description": "BRO-8710: WordPress post 37764, date 2023-11-09T06:32:10; matching link https://aroundthetownchicago.com/theatre-reviews/beautiful-the-carol-king-musical/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beautiful-the-carole-king-musical-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-04",
+        "description": "BRO-8710: WordPress post 40011, date 2024-05-04T06:09:49; matching link https://aroundthetownchicago.com/theatre-reviews/beautiful-the-carole-king-musical-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beautiful-the-carole-king-musical-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-07",
+        "description": "BRO-8710: WordPress post 43316, date 2025-02-07T05:17:34; matching link https://aroundthetownchicago.com/theatre-reviews/beautiful-the-carol-king-musical-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beehive-the-60s-musical-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-27",
+        "description": "BRO-8710: WordPress post 40722, date 2024-06-27T04:30:32; matching link https://aroundthetownchicago.com/theatre-reviews/beehive-the-60s-musical-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "berlin-regional-2025/around-the-town-chicago--jeffrey-leibham.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-06",
+        "description": "BRO-8710: WordPress post 44481, date 2025-05-06T12:26:52; matching link https://aroundthetownchicago.com/theatre-reviews/berlin-reviewed-by-jeffrey-leibham/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bernadette-the-musical-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-20",
+        "description": "BRO-8710: WordPress post 48424, date 2026-02-20T05:35:13; matching link https://aroundthetownchicago.com/theatre-reviews/bernadette-the-musical/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T06:24:11.209Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-12-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-regional-2026-drury-lane-oakbrook/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-11-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "antigone-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-06-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "antigone-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-02-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "antigone-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-06-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anything-goes-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-01-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "as-you-like-it-regional-2021/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2021-10-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ashland-avenue-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-09-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "assassins-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-11-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "at-the-wake-of-a-dead-drag-queen-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-05-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "athena-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-05-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-07-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-03-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aztec-human-sacrifice-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-05-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "babel-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-03-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "baby-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-04-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bachelor-the-unauthorized-musical-parody-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-01-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "baked-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-09-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bald-sisters-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-12-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beautiful-the-carole-king-musical-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-11-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beautiful-the-carole-king-musical-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-05-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beautiful-the-carole-king-musical-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-02-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beehive-the-60s-musical-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-06-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "berlin-regional-2025/around-the-town-chicago--jeffrey-leibham.json publishDate: null -> \"2025-05-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bernadette-the-musical-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-02-20\""
+    }
+  ],
+  "executedIn": "ci"
+}

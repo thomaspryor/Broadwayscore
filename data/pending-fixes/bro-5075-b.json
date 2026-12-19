@@ -1,0 +1,125 @@
+{
+  "issueNumber": "bro-5075-b",
+  "planId": "484d9470-14f1-4b16-8232-2f60b200c40a",
+  "status": "applied",
+  "createdAt": "2026-11-02T14:24:38.938Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Url repairs only (owner chose Option B, BRO-5075). BRO-5075: repair or remove the 127 review files whose url is not an absolute http(s) url. 37 repaired in place to the same article (BroadwayWorld relative paths given their host, scheme typos, schemeless hosts; score and flags kept, needs the url-change-invariant repair rule landed with this plan). 90 deleted, none live today: 67 /people/ critic-profile paths and 4 text-fragment urls with no fullText (the rebuild excludes them as skippedInvalidUrl), plus 19 duplicates whose article a sibling or another show already holds with a valid url. (part 2 of 6)",
+    "steps": [
+      "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept.",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept.",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept.",
+      "BRO-5075: url field holds a text fragment, not a url; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: Misspelled-critic duplicate of broadwayworld--charles-shubow.json, which holds the same article with an absolute url.",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept.",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: Duplicate: abc-news--mark-kennedy.json holds the same AP wire page with a valid url.",
+      "BRO-5075: Duplicate: broadwayworld--aliya-al-hassan.json holds the same BWW article with an absolute url.",
+      "BRO-5075: Duplicate: broadwayworld--unknown.json holds the same BWW article with an absolute url and is the live row.",
+      "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept.",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl).",
+      "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept.",
+      "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "death-becomes-her-2024/broadwayworld--misha-davenport.json",
+        "field": "url",
+        "oldValue": "/chicago/article/Review-DEATH-BECOMES-HER-at-Cadillac-Palace-20240520",
+        "newValue": "https://www.broadwayworld.com/chicago/article/Review-DEATH-BECOMES-HER-at-Cadillac-Palace-20240520",
+        "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "faith-healer-1979/broadwayworld--eleni-cashell.json",
+        "field": "url",
+        "oldValue": "/westend/article/BWW-Review-FAITH-HEALER-Old-Vic-In-Camera-20200919",
+        "newValue": "https://www.broadwayworld.com/westend/article/BWW-Review-FAITH-HEALER-Old-Vic-In-Camera-20200919",
+        "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-west-end-2021/broadwayworld--marianka-swain.json",
+        "field": "url",
+        "oldValue": "/article/BWW-Review-HAMILTON-Victoria-Palace-Theatre-20171221",
+        "newValue": "https://www.broadwayworld.com/article/BWW-Review-HAMILTON-Victoria-Palace-Theatre-20171221",
+        "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "heisenberg-2016/ap--mark-kennedy.json",
+        "field": "url",
+        "oldValue": "hhttp://abcnews.go.com/Entertainment/wireStory/review-broadways-bare-play-heisenberg-sumptuous-42793495",
+        "newValue": "http://abcnews.go.com/Entertainment/wireStory/review-broadways-bare-play-heisenberg-sumptuous-42793495",
+        "description": "BRO-5075: 'hhttp' scheme typo repaired to the same AP wire page; only scored copy, kept (independent review finding)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "into-the-woods-2022/broadwayworld--evan-henerson.json",
+        "field": "url",
+        "oldValue": "/los-angeles/article/Review-INTO-THE-WOODS-at-Ahmanson-Theatre-20230704",
+        "newValue": "https://www.broadwayworld.com/los-angeles/article/Review-INTO-THE-WOODS-at-Ahmanson-Theatre-20230704",
+        "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "joseph-and-the-amazing-technicolor-dreamcoat-west-end-2019/broadwayworld--isabella-perrone.json",
+        "field": "url",
+        "oldValue": "/toronto/article/Review-JOSEPH-AND-THE-TECHNICOLOR-DREAMCOAT-dazzles-in-imaginative-new-production-20221219",
+        "newValue": "https://www.broadwayworld.com/toronto/article/Review-JOSEPH-AND-THE-TECHNICOLOR-DREAMCOAT-dazzles-in-imaginative-new-production-20221219",
+        "description": "BRO-5075: bww-relative url repaired to the same article (scheme/host restored); score and flags kept."
+      }
+    ]
+  },
+  "executedAt": "2026-12-16T05:59:58.926Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-becomes-her-2024/broadwayworld--misha-davenport.json url: \"/chicago/article/Review-DEATH-BECOMES-HER-at-Cadillac-Palace-20240520\" -> \"https://www.broadwayworld.com/chicago/article/Review-DEATH-BECOMES-HER-at-Cadillac-Palace-20240520\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "faith-healer-1979/broadwayworld--eleni-cashell.json url: \"/westend/article/BWW-Review-FAITH-HEALER-Old-Vic-In-Camera-20200919\" -> \"https://www.broadwayworld.com/westend/article/BWW-Review-FAITH-HEALER-Old-Vic-In-Camera-20200919\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-west-end-2021/broadwayworld--marianka-swain.json url: \"/article/BWW-Review-HAMILTON-Victoria-Palace-Theatre-20171221\" -> \"https://www.broadwayworld.com/article/BWW-Review-HAMILTON-Victoria-Palace-Theatre-20171221\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "heisenberg-2016/ap--mark-kennedy.json url: \"hhttp://abcnews.go.com/Entertainment/wireStory/review-broadways-bare-play-heisenberg-sumptuous-42793495\" -> \"http://abcnews.go.com/Entertainment/wireStory/review-broadways-bare-play-heisenberg-sumptuous-42793495\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "into-the-woods-2022/broadwayworld--evan-henerson.json url: \"/los-angeles/article/Review-INTO-THE-WOODS-at-Ahmanson-Theatre-20230704\" -> \"https://www.broadwayworld.com/los-angeles/article/Review-INTO-THE-WOODS-at-Ahmanson-Theatre-20230704\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "joseph-and-the-amazing-technicolor-dreamcoat-west-end-2019/broadwayworld--isabella-perrone.json url: \"/toronto/article/Review-JOSEPH-AND-THE-TECHNICOLOR-DREAMCOAT-dazzles-in-imaginative-new-production-20221219\" -> \"https://www.broadwayworld.com/toronto/article/Review-JOSEPH-AND-THE-TECHNICOLOR-DREAMCOAT-dazzles-in-imaginative-new-production-20221219\""
+    }
+  ],
+  "executedIn": "ci"
+}

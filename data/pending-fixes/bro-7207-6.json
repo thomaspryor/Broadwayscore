@@ -1,0 +1,120 @@
+{
+  "issueNumber": "bro-7207-6",
+  "planId": "eac16407-f5e3-4bb0-8e70-9757dbf82f12",
+  "status": "applied",
+  "createdAt": "2026-12-09T08:34:26.216Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7207 cousins: seven live reviews with first-name-only bylines (NYT Ben, Variety Charles, New York Theater Jonathan) given the full critic name",
+    "steps": [
+      "wicked-2003/nytimes--ben.json: truncated byline; the same NYT url is on nytimes--ben-brantley.json (duplicateOf this file); Brantley was the Times critic",
+      "wicked-2003/variety--charles.json: truncated byline; the same Variety url is on variety--charles-isherwood.json (duplicateOf this file)",
+      "back-to-the-future-2023/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell",
+      "between-two-knees-off-broadway-2024/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell",
+      "kyoto-off-broadway-2025/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell",
+      "the-other-place-off-broadway-2026/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell",
+      "vanya-off-broadway-2025/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "wicked-2003/nytimes--ben.json",
+        "field": "criticName",
+        "oldValue": "Ben",
+        "newValue": "Ben Brantley",
+        "description": "wicked-2003/nytimes--ben.json: truncated byline; the same NYT url is on nytimes--ben-brantley.json (duplicateOf this file); Brantley was the Times critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-2003/variety--charles.json",
+        "field": "criticName",
+        "oldValue": "Charles",
+        "newValue": "Charles Isherwood",
+        "description": "wicked-2003/variety--charles.json: truncated byline; the same Variety url is on variety--charles-isherwood.json (duplicateOf this file)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "back-to-the-future-2023/nyt-theater--jonathan-mandell.json",
+        "field": "criticName",
+        "oldValue": "Jonathan",
+        "newValue": "Jonathan Mandell",
+        "description": "back-to-the-future-2023/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "between-two-knees-off-broadway-2024/nyt-theater--jonathan-mandell.json",
+        "field": "criticName",
+        "oldValue": "Jonathan",
+        "newValue": "Jonathan Mandell",
+        "description": "between-two-knees-off-broadway-2024/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "kyoto-off-broadway-2025/nyt-theater--jonathan-mandell.json",
+        "field": "criticName",
+        "oldValue": "Jonathan",
+        "newValue": "Jonathan Mandell",
+        "description": "kyoto-off-broadway-2025/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-other-place-off-broadway-2026/nyt-theater--jonathan-mandell.json",
+        "field": "criticName",
+        "oldValue": "Jonathan",
+        "newValue": "Jonathan Mandell",
+        "description": "the-other-place-off-broadway-2026/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "vanya-off-broadway-2025/nyt-theater--jonathan-mandell.json",
+        "field": "criticName",
+        "oldValue": "Jonathan",
+        "newValue": "Jonathan Mandell",
+        "description": "vanya-off-broadway-2025/nyt-theater--jonathan-mandell.json: truncated byline; New York Theater (newyorktheater.me) is Jonathan Mandell's site; file name and critic-outlets.json both say Jonathan Mandell"
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T09:55:05.730Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-2003/nytimes--ben.json criticName: \"Ben\" -> \"Ben Brantley\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-2003/variety--charles.json criticName: \"Charles\" -> \"Charles Isherwood\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "back-to-the-future-2023/nyt-theater--jonathan-mandell.json criticName: \"Jonathan\" -> \"Jonathan Mandell\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "between-two-knees-off-broadway-2024/nyt-theater--jonathan-mandell.json criticName: \"Jonathan\" -> \"Jonathan Mandell\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kyoto-off-broadway-2025/nyt-theater--jonathan-mandell.json criticName: \"Jonathan\" -> \"Jonathan Mandell\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-other-place-off-broadway-2026/nyt-theater--jonathan-mandell.json criticName: \"Jonathan\" -> \"Jonathan Mandell\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "vanya-off-broadway-2025/nyt-theater--jonathan-mandell.json criticName: \"Jonathan\" -> \"Jonathan Mandell\""
+    }
+  ],
+  "executedIn": "ci"
+}

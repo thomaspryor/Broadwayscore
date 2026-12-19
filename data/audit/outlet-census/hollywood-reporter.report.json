@@ -1,0 +1,314 @@
+{
+  "outletId": "hollywood-reporter",
+  "market": "nyc",
+  "generatedAt": "2026-12-19T05:25:37.062Z",
+  "since": "2021-06-01",
+  "source": {
+    "kind": "wp-json",
+    "status": "incomplete",
+    "notes": [
+      "page 3: HTTP 403"
+    ],
+    "incomplete": true,
+    "enumerated": 200,
+    "inWindow": 200,
+    "undated": 0,
+    "meta": null
+  },
+  "corpus": "reviews.json",
+  "summary": {
+    "counts": {
+      "not-review": 197,
+      "held-other-market": 2,
+      "held-unmatched": 1
+    },
+    "viaTitleVariant": {},
+    "recall": null,
+    "recallWithCatalog": null
+  },
+  "seasons": {
+    "2026-27": {
+      "not-review": 107,
+      "held-other-market": 2,
+      "held-unmatched": 1
+    },
+    "2025-26": {
+      "not-review": 90
+    }
+  },
+  "corpusSide": {
+    "rowsInWindow": 487,
+    "heldExcludedRows": 0,
+    "notEnumerated": 59,
+    "noUrl": 2,
+    "samples": [
+      {
+        "showId": "a-dolls-house-2023",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/a-dolls-house-review-jessica-chastain-1235347184/",
+        "publishDate": "2023-03-10",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-life-in-the-theatre-2010",
+        "url": "http://www.hollywoodreporter.com/hr/film-reviews/a-life-in-the-theatre-theater-review-1004120521.story",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-midsummer-nights-dream-off-broadway-2017",
+        "url": "http://www.hollywoodreporter.com/review/a-midsummer-nights-dream-theater-review-1025277",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "almost-famous-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/almost-famous-theater-review-cameron-crowe-recaptures-70s-rock-fandom-on-broadway-1235254652/",
+        "publishDate": "2022-11-04",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "american-buffalo-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/american-buffalo-david-mamet-1235130707/",
+        "publishDate": "2022-04-14",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "american-buffalo-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/american-buffalo-broadway-review-1235129032/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "an-enemy-of-the-people-2024",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/an-enemy-of-the-people-theater-review-jeremy-strong-michael-imperioli-broadway-ibsen-revival-1235854269/",
+        "publishDate": "2024-03-18",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "appropriate-2023",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/appropriate-theater-review-sarah-paulson-elle-fanning-1235765661/",
+        "publishDate": "2023-12-19",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "back-to-the-future-2023",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/back-to-the-future-the-musical-theater-review-a-fun-faithful-stage-adaptation-hits-broadway-1235548700/",
+        "publishDate": "2023-08-03",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "caroline-or-change-2021",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/caroline-or-change-broadway-review-1235038296/",
+        "publishDate": "2021-10-27",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "chess-2025",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/chess-theater-review-lea-michele-aaron-tveit-abba-musical-1236427952/",
+        "publishDate": "2025-11-17",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "clydes-2021",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/clydes-review-lynn-nottage-uzo-aduba-1235052637/",
+        "publishDate": "2021-11-23",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "company-2021",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/company-stephen-sondheim-theater-review-1235060159/",
+        "publishDate": "2021-12-09",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "cult-of-love-2024",
+        "url": "https://www.hollywoodreporter.com/mcdbeek-mg003/",
+        "publishDate": "2024-12-12",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "death-of-a-salesman-2026",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/death-of-a-salesman-theater-review-nathan-lane-broadway-1236560881/",
+        "publishDate": "2026-04-10",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "diana-the-musical-2021",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/diana-musical-broadway-review-1235046509/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "dog-day-afternoon-2026",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/dog-day-afternoon-review-theater-jon-bernthal-broadway-1236551286/",
+        "publishDate": "2026-03-31",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "fat-ham-2023",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/fat-ham-broadway-theater-review-1235391595/",
+        "publishDate": "2023-04-13",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/for-colored-girls-theater-review-ntozake-shange-camille-a-brown-1235133022/",
+        "publishDate": "2022-04-20",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "funny-girl-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/funny-girl-beanie-feldstein-broadway-theater-review-1235134524/",
+        "publishDate": "2022-04-24",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "glengarry-glen-ross-2025",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/glengarry-glen-ross-review-kieran-culkin-bob-odenkirk-1236175987/",
+        "publishDate": "2025-03-31",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "good-night-and-good-luck-2025",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/good-night-and-good-luck-theater-review-george-clooney-broadway-1236181072/",
+        "publishDate": "2025-04-03",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "gypsy-2024",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/gypsy-theater-review-audra-mcdonald-broadway-1236091036/",
+        "publishDate": "2024-12-19",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "illinoise-2024",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/illinoise-review-sufjan-stevens-justin-peck-broadway-theater-1235882171/",
+        "publishDate": "2024-04-25",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "into-the-woods-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/into-the-woods-stephen-sondheim-broadway-1235177573/",
+        "publishDate": "2022-07-10",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "john-proctor-is-the-villain-2025",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/john-proctor-is-the-villain-review-sadie-sink-broadway-1236190543/",
+        "publishDate": "2025-04-14",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "julius-caesar-off-broadway-2017",
+        "url": "http://www.hollywoodreporter.com/review/julius-caesar-1012271",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "kimberly-akimbo-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/kimberly-akimbo-theater-review-david-lindsay-abaire-jeanine-tesori-broadway-musical-1235259809/",
+        "publishDate": "2022-11-11",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "little-bear-ridge-road-2025",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/little-bear-ridge-road-review-laurie-metcalf-broadway-1236414531/",
+        "publishDate": "2025-10-31",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "macbeth-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/daniel-craig-ruth-negga-asia-kate-dillon-macbeth-theater-review-1235137293/",
+        "publishDate": "2022-04-29",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "man-and-boy-2011",
+        "url": "https://www.hollywoodreporter.com/review/man-boy-theater-review-245989",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "mary-jane-2024",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/mary-jane-review-rachel-mcadams-broadway-debut-1235879665/",
+        "publishDate": "2024-05-16",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "merrily-we-roll-along-2023",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/merrily-we-roll-along-theater-review-daniel-radcliffe-jonathan-groff-stephen-sondheim-1235280713/",
+        "publishDate": "2023-12-01",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "mj-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/mj-broadway-review-lynn-nottage-1235085086/",
+        "publishDate": "2022-02-01",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "mrs-doubtfire-2021",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/mrs-doubtfire-theater-review-1235056997/",
+        "publishDate": "2021-12-05",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "oh-mary-2024",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/oh-mary-theater-review-cole-escola-broadway-1235945864/",
+        "publishDate": "2024-07-11",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "othello-2025",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/othello-theater-review-denzel-washington-jake-gyllenhaal-shakespeare-broadway-1236170552/",
+        "publishDate": "2025-03-23",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "patriots-2024",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/patriots-review-michael-stuhlbarg-peter-morgan-putin-1235879043/",
+        "publishDate": "2024-04-23",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "plaza-suite-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/plaza-suite-review-matthew-broderick-sarah-jessica-parker-neil-simon-broadway-1235119408/",
+        "publishDate": "2022-03-29",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "potus-or-behind-every-great-dumbass-are-seven-women-trying-to-keep-him-alive-2022",
+        "url": "https://www.hollywoodreporter.com/lifestyle/arts/rachel-dratch-julianne-hough-and-vanessa-williams-potus-theater-review-1235136833/",
+        "publishDate": "2022-04-27",
+        "why": "not-enumerated"
+      }
+    ]
+  },
+  "gaps": [],
+  "heldAltUrl": [],
+  "misfiles": [],
+  "heldUnmatched": [
+    {
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/other-desert-cities-theater-review-julia-louis-dreyfus-1236734079/",
+      "headline": "‘Other Desert Cities’ Theater Review: Julia Louis-Dreyfus, Ed Harris and Allison Janney Fail to Make a Once-Timely Play Relevant Again",
+      "publishDate": "2026-10-18",
+      "via": null,
+      "held": [
+        "other-desert-cities-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "other-desert-cities-2011",
+        "other-desert-cities-2026"
+      ]
+    }
+  ],
+  "ambiguous": [],
+  "catalogGaps": [],
+  "otherMarketReviews": [],
+  "outOfWindow": [],
+  "heldExcluded": {
+    "count": 0,
+    "note": "Reviews we hold that an exclusion rule keeps off the site. Counted outside recall: gap and held counts shifted because these were reclassified, not because coverage changed."
+  }
+}
