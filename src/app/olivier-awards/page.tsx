@@ -200,9 +200,9 @@ export default function OlivierAwardsHubPage() {
             <table className="w-full">
               <thead>
                 <tr className="text-left text-xs text-fg-muted uppercase tracking-wide border-b border-white/5">
-                  <th className="pb-3 pr-4">Season</th>
+                  <th className="pb-3 pr-3 sm:pr-4">Season</th>
                   <th className="pb-3 pr-4">Show</th>
-                  <th className="pb-3 pr-4">Headline Win</th>
+                  <th className="pb-3 pr-4 hidden sm:table-cell">Headline Win</th>
                   <th className="pb-3 pr-4 text-right">Wins</th>
                   <th className="pb-3 text-right">Score</th>
                 </tr>
@@ -212,13 +212,15 @@ export default function OlivierAwardsHubPage() {
                   const tier = getScoreTier(w.compositeScore);
                   return (
                     <tr key={`${w.slug}-${i}`} className="border-b border-white/5">
-                      <td className="py-2.5 pr-4 text-sm text-gray-400">{w.season}</td>
+                      <td className="py-2.5 pr-3 sm:pr-4 text-sm text-gray-400 whitespace-nowrap">{w.season}</td>
                       <td className="py-2.5 pr-4">
                         <Link href={`/show/${w.slug}`} className="text-sm font-medium text-white hover:text-brand transition-colors">
                           {w.title}
                         </Link>
+                        {/* Phones fold the headline win under the title instead of a column of its own (BRO-9603) */}
+                        <div className="sm:hidden text-xs text-gray-400 mt-0.5">{w.category.replace(/^Best /, '')}</div>
                       </td>
-                      <td className="py-2.5 pr-4 text-sm text-gray-400">{w.category.replace(/^Best /, '')}</td>
+                      <td className="py-2.5 pr-4 text-sm text-gray-400 hidden sm:table-cell">{w.category.replace(/^Best /, '')}</td>
                       <td className="py-2.5 pr-4 text-right text-sm text-gray-300">{w.wins.length}</td>
                       <td className="py-2.5 text-right">
                         {w.compositeScore !== null ? (

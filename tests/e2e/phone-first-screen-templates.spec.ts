@@ -21,12 +21,13 @@ const PAGES: Array<{ path: string; kind: Kind }> = [
   { path: '/audience-buzz', kind: 'row' },
   { path: '/award-score', kind: 'row' },
   { path: '/olivier-awards', kind: 'row' },
+  { path: '/discount-tickets', kind: 'row' },
   { path: '/lists/audience-gold-off-west-end/2026-2027', kind: 'card' },
   { path: '/lists/audience-gold-off-west-end/all-time', kind: 'card' },
   { path: '/biz/biggest-flops', kind: 'biz' },
 ];
 
-for (const width of [390, 375]) {
+for (const width of [390, 375, 360]) {
   for (const { path, kind } of PAGES) {
     test(`main content is on the first phone screen @mobile: ${path} at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 700 });
@@ -54,10 +55,28 @@ for (const width of [390, 375]) {
           const note = [...main.querySelectorAll('p')].find(p => /Questions, ideas, requests\?/.test(p.textContent || '') && p.getBoundingClientRect().height > 0);
           const noteTop = note ? visibleTop(note) : null;
           firstBottom = bottomOf(main.querySelector('[data-testid="flop-list"] li'));
-          return { firstBottom, noteTop, sideways: document.documentElement.scrollWidth > window.innerWidth + 1, sortHint: false };
+          return { firstBottom, clipped: 0, noteTop, sideways: document.documentElement.scrollWidth > window.innerWidth + 1, sortHint: false };
+        }
+        // Nothing in the first table may reach past its box: no clipped price chip, no column cut off and scrolled inside.
+        const table = main.querySelector('table');
+        let clipped = 0;
+        if (table) {
+          const box = table.closest('.overflow-x-auto, .table-sticky-head, .card') || table.parentElement;
+          const right = (box as Element).getBoundingClientRect().right;
+          clipped = [...table.querySelectorAll('th, td, span, a')].filter(e => {
+            const r = e.getBoundingClientRect();
+            if (!(r.width > 0 && r.right > right + 1)) return false;
+            // A shimmer or glow clipped by its own overflow-hidden parent (the score badge) is not visible, so it is not a cut-off value.
+            for (let n = e.parentElement; n && n !== table; n = n.parentElement) {
+              if (getComputedStyle(n).overflowX !== 'visible') return false;
+            }
+            return true;
+          }).length;
+          if ((box as HTMLElement).scrollWidth > (box as HTMLElement).clientWidth + 1) clipped += 1000;
         }
         return {
           firstBottom,
+          clipped,
           noteTop: null as number | null,
           sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
           sortHint: /Click column headers to sort/i.test(main.innerText || ''),
@@ -67,6 +86,7 @@ for (const width of [390, 375]) {
       expect(m.firstBottom, 'there is a first row, card or tile to measure').not.toBeNull();
       expect(m.firstBottom as number, 'the whole first row, card or tile fits on a 700px phone screen').toBeLessThanOrEqual(700);
       expect(m.sideways, 'no sideways scroll').toBe(false);
+      expect(m.clipped, 'nothing in the first table is wider than its box (no clipped price or score)').toBe(0);
       expect(m.sortHint, 'no line that tells the reader to click headers').toBe(false);
       if (kind === 'biz') {
         // The sourcing caveat is in the footer on phones, far below the first screen.
