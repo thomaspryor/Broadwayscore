@@ -1,33 +1,21 @@
 {
-  "updatedAt": "2026-12-19T23:08:18.588Z",
-  "processed": 186,
-  "failed": 115,
-  "successRate": "61.8%",
+  "updatedAt": "2026-12-19T23:50:24.404Z",
+  "processed": 234,
+  "failed": 119,
+  "successRate": "66.3%",
   "tierBreakdown": {
-    "playwright": 114,
+    "playwright": 153,
     "amp": 0,
     "browserbase": 6,
-    "directCookies": 2,
-    "scrapingdog": 16,
+    "directCookies": 3,
+    "scrapingdog": 17,
     "scrapingbee": 0,
     "brightdata": 12,
-    "archiveToday": 14,
-    "archive": 43
+    "archiveToday": 19,
+    "archive": 49
   },
-  "browserbaseSessions": 10,
+  "browserbaseSessions": 6,
   "recentActivity": [
-    {
-      "t": "2026-12-19T21:45:07.925Z",
-      "event": "bb-session",
-      "session": "840207fc",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-19T22:06:54.739Z",
-      "event": "bb-session",
-      "session": "c5e680d0",
-      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
-    },
     {
       "t": "2026-12-19T22:23:18.978Z",
       "event": "bb-session",
@@ -90,6 +78,57 @@
       "event": "bb-session",
       "session": "1eca5c51",
       "url": "https://www.uktw.co.uk/news/The-Silence-and-the-Noise-review/7634.html"
+    },
+    {
+      "t": "2026-12-19T23:20:25.953Z",
+      "event": "bb-session",
+      "session": "467886ac",
+      "url": "https://www.newyorker.com/magazine/2027/01/04/spring-awakening-theatre-review-ho"
+    },
+    {
+      "t": "2026-12-19T23:20:26.763Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-19T23:25:23.329Z",
+      "event": "bb-session",
+      "session": "6d17cf12",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-19T23:25:50.127Z",
+      "event": "bb-session",
+      "session": "d070dcbb",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-19T23:25:50.456Z",
+      "event": "bb-session",
+      "session": "aa283002",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-19T23:25:51.172Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-19T23:27:05.882Z",
+      "event": "bb-session",
+      "session": "1b48b789",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-19T23:29:10.240Z",
+      "event": "bb-session",
+      "session": "81eee918",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-19T23:29:10.991Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
