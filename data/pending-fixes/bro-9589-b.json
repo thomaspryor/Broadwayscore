@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9589-b",
   "planId": "fce84b27-6fd3-484f-9780-edb25c8924df",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-19T14:43:35.519Z",
   "submitter": {
     "name": null,
@@ -161,5 +161,24 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-19T14:53:31.913Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mano-a-mano-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added constance-a-confession-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dear-john-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
