@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9589",
   "planId": "8196e18a-bb3e-4c1f-97bd-480f5cd99d82",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-19T10:11:14.627Z",
   "submitter": {
     "name": null,
@@ -467,5 +467,64 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-19T10:21:35.634Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added creation-story-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added two-women-two-lifetimes-one-evening-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mountain-girl-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added livia-a-roman-tragedy-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-bald-soprano-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added shelter-inn-place-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added public-record-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added to-have-and-to-hold-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added obit-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-night-of-chekhov-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lizzy-sunshine-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
