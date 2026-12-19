@@ -50,7 +50,7 @@ async function posthogCrashes() {
       FROM events
       WHERE timestamp > now() - INTERVAL 2 DAY
         AND properties.$lib = 'posthog-react-native'
-        AND toString(properties.$app_build) != '1'
+        AND properties.$app_build IS NOT NULL AND toString(properties.$app_build) NOT IN ('', '1')
         -- the launch-timing event can land just before Application Opened in the
         -- same launch; it says nothing about how the previous session ended
         AND event != 'app_launch_timing'
@@ -70,7 +70,8 @@ function toIso(v) {
 
 async function posthogVolume() {
   const { phQuery } = require('./lib/posthog-query');
-  const where = `properties.$lib = 'posthog-react-native' AND toString(properties.$app_build) != '1'`;
+  // Phone installs only: no build = a non-phone runtime, build 1 = simulator (see isPhoneBuild).
+  const where = `properties.$lib = 'posthog-react-native' AND properties.$app_build IS NOT NULL AND toString(properties.$app_build) NOT IN ('', '1')`;
   const [[recent]] = await phQuery(`SELECT count() FROM events WHERE ${where} AND timestamp > now() - INTERVAL ${QUIET_HOURS} HOUR`);
   // The 7 full UTC days before the quiet window, bucketed in UTC.
   const daily = await phQuery(`SELECT toString(toDate(toTimeZone(timestamp, 'UTC'))) AS d, count() FROM events WHERE ${where}

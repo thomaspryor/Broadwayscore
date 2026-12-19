@@ -43,13 +43,21 @@ const FAIL_TELL_OWNER_AFTER = 12;
  * rows: PostHog cold starts { id, person, ts, build, version, prevEvent, prevTs }.
  * Returns the ones that look like crashes, oldest first.
  */
+// A real phone install always reports its build number. Build '1' is the
+// simulator E2E build; no build at all is a non-phone runtime (Dec 19: 40
+// "Desktop" events with no build looked like 5 launch crashes, BRO-9582).
+function isPhoneBuild(build) {
+  const b = build == null ? '' : String(build).trim();
+  return b !== '' && b !== '1' && b.toLowerCase() !== 'null';
+}
+
 function findCrashRestarts(rows) {
   const out = [];
   for (const r of rows || []) {
     if (!r || !r.prevEvent) continue; // first event we ever saw from them
     if (NORMAL_BEFORE_OPEN.has(r.prevEvent)) continue;
     if (r.prevEvent.startsWith('$')) continue; // SDK bookkeeping ($identify...), not a user action
-    if (String(r.build) === '1') continue; // simulator E2E build
+    if (!isPhoneBuild(r.build)) continue;
     const gap = Date.parse(r.ts) - Date.parse(r.prevTs);
     if (!Number.isFinite(gap) || gap < 0 || gap > RESTART_MAX_GAP_MS) continue;
     out.push({ ...r, gapMs: gap });
@@ -301,6 +309,7 @@ function buildAlertEmail({ crashes = [], quiet = null, sentryFresh = [], sentryS
 }
 
 module.exports = {
+  isPhoneBuild,
   NORMAL_BEFORE_OPEN, RESTART_MAX_GAP_MS, CRASH_EMAIL_COOLDOWN_MS, CRASH_BURST, FAIL_RED_AFTER, FAIL_TELL_OWNER_AFTER,
   findCrashRestarts, crashesToSend, quietAlert, sentryChanges,
   parseRssReviews, isFeedShape, newReviews, nextReviewSeen, ratingChange,

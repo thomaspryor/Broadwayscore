@@ -27,6 +27,17 @@ test('a cold start right after an in-app action is a crash; after backgrounding 
   assert.equal(Math.round(got[0].gapMs / 1000), 2);
 });
 
+test('launches with no build number are not phones and never count as crashes (Dec 19 false alarm)', () => {
+  // Real Dec 19 06:26-07:01Z rows: "Desktop" runtime, no $app_build, Opened then Opened 14s later.
+  const rows = [null, '', 'null', undefined].map((build) =>
+    open('Application Opened', '2026-12-19T06:26:37.644Z', '2026-12-19T06:26:52.482Z', { build }));
+  assert.equal(L.findCrashRestarts(rows).length, 0);
+  // The same pattern from a real phone build still counts (a crash on launch).
+  assert.equal(L.findCrashRestarts([open('Application Opened', '2026-12-19T06:26:37.644Z', '2026-12-19T06:26:52.482Z')]).length, 1);
+  assert.equal(L.isPhoneBuild('122'), true);
+  assert.equal(L.isPhoneBuild('1'), false);
+});
+
 test('crash emails: seen ids never repeat; a 3h cooldown holds small batches', () => {
   const now = Date.parse('2026-12-19T12:00:00Z');
   const c = [{ id: 'x' }, { id: 'y' }];
