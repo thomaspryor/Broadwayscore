@@ -47,7 +47,7 @@ const CLASSES = ['production', 'event', 'aggregator', 'template', 'company', 'un
 // One list with buildTourEntry: a standalone tour is refused for any other type.
 const { STANDALONE_TYPES: PRODUCTION_TYPES } = require('./tour-entry');
 // bundledDataPath: also right when the Next build bundles this file (BRO-9568).
-const OVERRIDES_PATH = require('./bundled-data-path').bundledDataPath('tour-page-classes.json', __dirname);
+const OVERRIDES_PATH = require('./bundled-data-path').bundledDataPath(path.join(__dirname, '..', '..', 'data', 'tour-page-classes.json'), path.join(process.cwd(), 'data', 'tour-page-classes.json'));
 
 const TEMPLATE_RE = /(^|-)(template|tester|test|sample)(-|$)/;
 // Deny only: a page matching these is an event unless a person said otherwise.

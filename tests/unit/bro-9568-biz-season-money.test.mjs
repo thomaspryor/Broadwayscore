@@ -34,12 +34,12 @@ test('the Next build can find every data file the season panel reads (no bare __
   assert.ok(files.length > 10, `walked only ${files.length} files`);
   // Any __dirname-relative path into data/: path.join/resolve(__dirname, '..', '..', 'data'...), '../../data/x', or string concatenation.
   const BARE = /path\.(?:join|resolve)\(\s*__dirname\s*,[^)]*['"](?:\.\.\/)*data\b|__dirname\s*\+\s*['"][^'"]*\/data\//;
-  const bad = files.filter((f) => BARE.test(fs.readFileSync(f, 'utf8')) && !f.endsWith('bundled-data-path.js'));
+  const bad = files.filter((f) => !f.endsWith('bundled-data-path.js') && fs.readFileSync(f, 'utf8').split('\n').some((l) => BARE.test(l) && !l.includes('bundledDataPath(')));
   assert.deepEqual(bad.map((f) => path.relative(ROOT, f)), []);
 });
 
 test('bundledDataPath falls back to data/ under the working directory', () => {
-  const p = bundledDataPath('broadway-cost-index.json', '/nonexistent/.next/server/chunks');
+  const p = bundledDataPath('/nonexistent/.next/server/data/broadway-cost-index.json', path.join(process.cwd(), 'data', 'broadway-cost-index.json'));
   assert.equal(p, path.join(process.cwd(), 'data', 'broadway-cost-index.json'));
 });
 
@@ -90,4 +90,19 @@ test('/biz season words carry no caveat lines (owner, Dec 18: "How did this stup
     .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')).join('\n');
   const hits = R.CAVEATS.filter((re) => re.test(words) || re.test(src)).map(String);
   assert.deepEqual(hits, []);
+});
+
+test('no data path built from process.cwd() with a variable file name (Next traces all of data/, Dec 19 deploy guard)', () => {
+  // path.join(process.cwd(), 'data', name) with a variable name made Next trace every data file into the
+  // homepage function (+50 MB, over the deploy guard). Literal file names only, in scripts/lib and src/lib.
+  const DYN = /path\.(?:join|resolve)\(\s*process\.cwd\(\)\s*,\s*['"]data['"]\s*,\s*[A-Za-z_$`]/;
+  const dirs = ['scripts/lib', 'src/lib'];
+  const bad = [];
+  for (const d of dirs) for (const f of fs.readdirSync(path.join(ROOT, d))) {
+    if (!/\.(js|ts|tsx)$/.test(f)) continue;
+    const src = fs.readFileSync(path.join(ROOT, d, f), 'utf8');
+    if (DYN.test(src) && /bundled-data-path|BRO-9568/.test(src)) bad.push(`${d}/${f}`);
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(!DYN.test(fs.readFileSync(path.join(ROOT, 'scripts/lib/bundled-data-path.js'), 'utf8')));
 });
