@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+/**
+ * check-jackals-off-upcoming.js — exit 0 when "Jackals" is absent from the live upcoming Off-Broadway page.
+ * Exit 1 when the term is present, 2 on fetch failure or bad usage. Read-only.
+ * BRO-9596: acceptance command for "Jackals drops off the upcoming Off-Broadway page after its window ends".
+ * Bare invocation only (no args), so it can be a safe-form acceptance command. Read-only: one GET, no writes.
+ * Usage: node scripts/check-jackals-off-upcoming.js
+ */
+'use strict';
+
+const URL = 'https://broadwayscorecard.com/browse/upcoming-off-broadway-shows';
+const TERM = 'jackals';
+
+async function main() {
+  const res = await fetch(URL, { redirect: 'follow' });
+  if (!res.ok) { console.error(`fetch failed: HTTP ${res.status}`); return 2; }
+  const html = await res.text();
+  const n = html.toLowerCase().split(TERM).length - 1;
+  console.log(`${TERM}: ${n} match(es) on ${URL}`);
+  return n === 0 ? 0 : 1;
+}
+
+if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(2); });
+module.exports = { main };

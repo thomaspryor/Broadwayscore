@@ -326,6 +326,8 @@ const SAFE_CHECK_FORMS = [
   { re: /^node scripts\/audit-aggregator-archive-integrity\.js(?: --strict)?$/ },
   { re: /^node scripts\/audit-sibling-title-misroute\.js$/ }, // bare only — NEVER --fix (moves/deletes review-text files)
   { re: /^node scripts\/audit-orphan-tests\.js$/ },
+  // BRO-9596: one GET of the live upcoming Off-Broadway page, prints a match count, no writes, no args (read 2026-12-19).
+  { re: /^node scripts\/check-jackals-off-upcoming\.js$/ },
   // Task #1713 round 2 (audit-card-verifiability.js's live "shape 2" refusals
   // after round 1 landed): each entry below was individually read for writes
   // before being added, same standard as the block above.
