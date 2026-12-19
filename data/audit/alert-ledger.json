@@ -22888,7 +22888,7 @@
       "resolvedAt": "2026-10-20T22:22:57.440Z"
     },
     "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
       "firstSeen": "2026-10-20T21:59:17.665Z",
@@ -22901,7 +22901,9 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 13,
-      "sweptTracker": "BRO-7012"
+      "sweptTracker": "BRO-7012",
+      "resolvedAt": "2026-12-19T17:54:13.540Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-5776-commercial-coverage": {
       "status": "resolved",
@@ -24235,13 +24237,13 @@
       "firstSeen": "2026-10-22T11:49:37.833Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.385Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T16:20:14.946Z",
+      "lastSeen": "2026-12-19T17:54:13.111Z",
       "lastNotifiedAt": "2026-12-19T13:06:08.704Z",
       "lastSurfacedAt": "2026-12-17T12:02:50.788Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9499",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -26400,12 +26402,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-19T16:20:14.007Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T16:20:14.007Z",
+      "lastSeen": "2026-12-19T17:54:12.623Z",
       "lastNotifiedAt": "2026-12-19T16:20:14.007Z",
       "lastSurfacedAt": "2026-12-19T16:20:14.007Z",
       "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -38222,13 +38225,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T16:20:15.079Z",
+      "lastSeen": "2026-12-19T17:54:13.210Z",
       "lastNotifiedAt": "2026-12-19T13:06:08.807Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
       "notifyCount": 27,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -45964,7 +45967,7 @@
       "resolveReason": "finding cleared"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-18T13:11:44.559Z",
@@ -45976,7 +45979,9 @@
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T17:54:13.558Z",
+      "resolveReason": "live-data test green"
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -47182,13 +47187,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T16:20:14.259Z",
+      "lastSeen": "2026-12-19T17:54:12.828Z",
       "lastNotifiedAt": "2026-12-19T13:06:08.550Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -56313,13 +56318,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-14T00:22:27.155Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T16:20:14.040Z",
+      "lastSeen": "2026-12-19T17:54:12.648Z",
       "lastNotifiedAt": "2026-12-19T13:06:08.327Z",
       "lastSurfacedAt": "2026-12-16T16:11:54.570Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": "BRO-9478",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -60093,13 +60098,13 @@
       "firstSeen": "2026-12-13T20:58:19.898Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.898Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T16:20:15.444Z",
+      "lastSeen": "2026-12-19T17:54:13.353Z",
       "lastNotifiedAt": "2026-12-19T13:06:08.907Z",
       "lastSurfacedAt": "2026-12-16T16:11:59.721Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-9479",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers": {
       "status": "open",
@@ -60108,13 +60113,13 @@
       "firstSeen": "2026-12-13T20:58:19.922Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.922Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T16:20:15.562Z",
+      "lastSeen": "2026-12-19T17:54:13.447Z",
       "lastNotifiedAt": "2026-12-19T13:06:09.006Z",
       "lastSurfacedAt": "2026-12-16T16:12:02.789Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-9480",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/codex-bro-9034": {
       "status": "resolved",
@@ -61824,13 +61829,13 @@
       "firstSeen": "2026-12-16T16:11:59.583Z",
       "incidentOpenedAt": "2026-12-16T16:11:59.583Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T16:20:14.387Z",
+      "lastSeen": "2026-12-19T17:54:12.952Z",
       "lastNotifiedAt": "2026-12-19T10:39:55.625Z",
       "lastSurfacedAt": "2026-12-19T10:39:55.625Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-9616",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-9171-money-email-v8": {
       "status": "resolved",
@@ -63088,12 +63093,13 @@
       "firstSeen": "2026-12-19T16:20:14.915Z",
       "incidentOpenedAt": "2026-12-19T16:20:14.915Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T16:20:14.915Z",
+      "lastSeen": "2026-12-19T17:54:13.093Z",
       "lastNotifiedAt": "2026-12-19T16:20:14.915Z",
       "lastSurfacedAt": "2026-12-19T16:20:14.915Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land-preexisting:tests/unit/undated-show-guard.test.mjs::rollout warns only for the two existing upcoming offenders; #d4dd40451e": {
       "status": "open",
