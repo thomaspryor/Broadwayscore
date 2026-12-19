@@ -17,9 +17,11 @@ interface ShowFollowBannerProps {
   showTitle: string;
   /** Metro slug for a local show (e.g. 'chicago-il'); tags the signup by city. */
   city?: string | null;
+  /** The show has had its opening night (open or closed): the promise is news, not the first score. */
+  hasOpened?: boolean;
 }
 
-export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollowBannerProps) {
+export default function ShowFollowBanner({ showId, showTitle, city, hasOpened = false }: ShowFollowBannerProps) {
   const bannerEnabled = emailCaptureConfig.showFollowBanner.enabled;
   // Signed-in members already have an account email: never ask them for one (BRO-7696).
   // The per-show email follow list stays for signed-out visitors (BRO-4897).
@@ -132,7 +134,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
         <div className="flex items-start gap-3">
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-white leading-tight mb-2">
-              {SHOW_EMAIL_COPY.prompt(showTitle)}
+              {SHOW_EMAIL_COPY.prompt(showTitle, hasOpened)}
             </p>
             <form onSubmit={handleSubmit} className="flex gap-2">
               <label htmlFor="show-follow-email" className="sr-only">Email address</label>

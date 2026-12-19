@@ -43,7 +43,14 @@ export const ACCOUNT_NUDGE_COPY = {
  * read as the same thing (BRO-4897).
  */
 export const SHOW_EMAIL_COPY = {
-  prompt: (showTitle: string) => `Get ${showTitle} news by email: opening night score, closing dates, lotteries`,
+  /**
+   * Says when the first email comes and how often after that, promising only
+   * what the weekly show email does (send-follow-notifications.js: at most one
+   * a week, only in weeks when the show has news). BRO-9579.
+   */
+  prompt: (showTitle: string, hasOpened = false) => hasOpened
+    ? `${showTitle} news by email. One a week at most, only when something changes.`
+    : `${showTitle} score by email the week it opens. After that, only when there\u2019s news.`,
   button: 'Email me',
   success: (showTitle: string) => `We'll email you about ${showTitle}`,
 } as const;
