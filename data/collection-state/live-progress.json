@@ -1,37 +1,43 @@
 {
-  "updatedAt": "2026-12-19T16:35:50.123Z",
-  "processed": 111,
-  "failed": 85,
-  "successRate": "56.6%",
+  "updatedAt": "2026-12-19T16:37:38.194Z",
+  "processed": 61,
+  "failed": 39,
+  "successRate": "61.0%",
   "tierBreakdown": {
-    "playwright": 73,
+    "playwright": 44,
     "amp": 0,
     "browserbase": 2,
-    "directCookies": 1,
-    "scrapingdog": 15,
+    "directCookies": 0,
+    "scrapingdog": 8,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 6,
-    "archive": 22
+    "brightdata": 3,
+    "archiveToday": 5,
+    "archive": 10
   },
   "browserbaseSessions": 0,
   "recentActivity": [
     {
-      "t": "2026-12-19T14:58:17.821Z",
+      "t": "2026-12-19T16:07:02.162Z",
       "event": "bb-session",
-      "session": "b45cc3a5",
+      "session": "0800c176",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     },
     {
-      "t": "2026-12-19T15:39:22.414Z",
+      "t": "2026-12-19T16:16:29.680Z",
       "event": "bb-session",
-      "session": "543d4e0a",
-      "url": "https://www.newyorker.com/magazine/2027/01/04/spring-awakening-theatre-review-ho"
+      "session": "2957aa58",
+      "url": "https://www.talkinbroadway.com/page/regional/sanfran/s2364.html"
     },
     {
-      "t": "2026-12-19T15:39:23.307Z",
+      "t": "2026-12-19T16:16:29.788Z",
       "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-19T16:19:38.032Z",
+      "event": "bb-session",
+      "session": "dbc57644",
+      "url": "https://parterre.com/broadcast/109261/la-boheme/"
     }
   ]
 }
