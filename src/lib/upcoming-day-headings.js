@@ -35,8 +35,9 @@ function utcNoon(day) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day || '');
   if (!m) return null;
   const t = Date.UTC(+m[1], +m[2] - 1, +m[3], 12);
-  // Reject 2027-02-31 and the like instead of rolling into March.
-  return new Date(t).getUTCDate() === +m[3] ? t : null;
+  // Reject 2027-02-31, 2027-13-01 and the like instead of rolling into another day.
+  const d = new Date(t);
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t : null;
 }
 
 function fmt(t, options) {
@@ -101,11 +102,13 @@ function headingKeysContiguous(keys) {
  *  - At a section start: always, so the first rows are not left unlabeled,
  *    except "date to be announced": undated rows sort last, so a section that
  *    starts undated is undated throughout and its own heading says so.
+ *    Same for "Now playing" (BRO-9611): running shows sort first, under a
+ *    section heading that already says so ("In Previews Now").
  */
 function dayHeadingShown(head, prevHead, sectionStart) {
   if (!head) return false;
-  if (sectionStart) return head.key !== 'tba';
+  if (sectionStart) return head.key !== 'tba' && head.key !== 'started';
   return !prevHead || head.key !== prevHead.key;
 }
 
-module.exports = { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay, NEAR_DAYS };
+module.exports = { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay, utcNoon, fmt, DAY_MS, NEAR_DAYS };

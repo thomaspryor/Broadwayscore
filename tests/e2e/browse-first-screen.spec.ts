@@ -89,3 +89,80 @@ for (const slug of PAGES) {
     expect(m.instructions, 'no line of instructions above the list').toBe(false);
   });
 }
+
+// BRO-9611 (owner, 2026-12-19): upcoming shows have no score, so an upcoming
+// list must not carry a column of "TBD" badges, a Critics/Audience switch or a
+// Critics sort. Every card shows a date box in the score column instead, and a
+// show that has a start date is never left under "date to be announced".
+const UPCOMING_PAGES = ['upcoming-broadway-shows', 'upcoming-off-broadway-shows', 'upcoming-west-end-shows', 'upcoming-off-west-end-shows'];
+
+for (const slug of UPCOMING_PAGES) {
+  test(`upcoming list shows dates, not empty scores @mobile: ${slug}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    const res = await page.goto(`/browse/${slug}`, { waitUntil: 'domcontentloaded' });
+    expect(res?.status(), `${slug} must load`).toBe(200);
+    // Long lists render their first 100 cards in the server HTML and the rest after load.
+    await page.waitForTimeout(2500);
+
+    const m = await page.evaluate(() => {
+      const main = document.querySelector('main') || document.body;
+      const cards = [...main.querySelectorAll('a[href^="/show/"]')].filter(a => {
+        const r = a.getBoundingClientRect();
+        return r.width > 150 && r.height > 60;
+      });
+      const leaves = [...main.querySelectorAll('*')].filter(e => e.children.length === 0);
+      const sort = document.querySelector('[aria-label="Sort shows"]');
+      // Cards after the "to be announced" heading must all be undated (tile reads TBA).
+      const tba = leaves.find(e => /^opening date to be announced$/i.test((e.textContent || '').trim()));
+      const afterTba = tba ? cards.filter(c => tba.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) : [];
+      return {
+        cards: cards.length,
+        tiles: cards.filter(c => c.querySelector('[data-testid="date-tile"]')).length,
+        emptyScores: leaves.filter(e => /^(TBD|Not Yet Rated)$/.test((e.textContent || '').trim())).length,
+        scoreSwitch: !!document.querySelector('[aria-label="Score display mode"]'),
+        sorts: sort ? [...sort.querySelectorAll('button')].map(b => (b.textContent || '').trim()) : [],
+        datedUnderTba: afterTba.filter(c => !/TBA/.test(c.querySelector('[data-testid="date-tile"]')?.textContent || '')).length,
+      };
+    });
+
+    expect(m.cards, 'the page lists shows').toBeGreaterThan(0);
+    expect(m.tiles, 'every card has a date box').toBe(m.cards);
+    expect(m.emptyScores, 'no "TBD" / "Not Yet Rated" placeholders').toBe(0);
+    expect(m.scoreSwitch, 'no Critics/Audience switch').toBe(false);
+    expect(m.sorts, 'no Critics sort').not.toContain('Critics');
+    expect(m.datedUnderTba, 'no dated show under "to be announced"').toBe(0);
+  });
+
+  // Smallest phone (360px): the date box must sit wholly inside its card, clear
+  // of the title column, with its month and day unclipped.
+  test(`date box fits the card on the smallest phone @mobile: ${slug}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 700 });
+    const res = await page.goto(`/browse/${slug}`, { waitUntil: 'domcontentloaded' });
+    expect(res?.status(), `${slug} must load`).toBe(200);
+    await page.waitForTimeout(2500);
+
+    const m = await page.evaluate(() => {
+      const bad: string[] = [];
+      let checked = 0;
+      for (const tile of document.querySelectorAll('main [data-testid="date-tile"]')) {
+        const card = tile.closest('a[href^="/show/"]');
+        if (!card) continue;
+        checked++;
+        const t = tile.getBoundingClientRect();
+        const c = card.getBoundingClientRect();
+        const title = card.querySelector('h2, h3')?.getBoundingClientRect();
+        const box = tile.querySelector('div[aria-hidden="true"]');
+        const name = card.getAttribute('href');
+        if (t.left < c.left || t.right > c.right + 0.5 || t.top < c.top || t.bottom > c.bottom + 0.5) bad.push(`${name}: tile outside card`);
+        if (title && title.right > t.left + 0.5 && title.bottom > t.top && title.top < t.bottom) bad.push(`${name}: title overlaps tile`);
+        if (box && (box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1)) bad.push(`${name}: date clipped`);
+        if (t.width < 79 || t.width > 97) bad.push(`${name}: column width ${t.width}`);
+      }
+      return { checked, bad: bad.slice(0, 5), badCount: bad.length, sideways: document.documentElement.scrollWidth > window.innerWidth + 1 };
+    });
+
+    expect(m.checked, 'date boxes found').toBeGreaterThan(0);
+    expect(m.bad, `${m.badCount} date box problem(s)`).toEqual([]);
+    expect(m.sideways, 'no sideways scroll').toBe(false);
+  });
+}

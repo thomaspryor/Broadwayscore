@@ -96,9 +96,11 @@ test('headings are drawn only when each one is a single run on screen', () => {
 
 test('the list and the card use the rule (wiring)', () => {
   const list = read('src/components/BrowseListClient.tsx');
-  assert.match(list, /upcomingHeading\(s\.openingDate, today\)/);
+  // BRO-9611: the heading goes by the same date as the card's tile (opening
+  // night, else first performance), via upcomingListHeading.
+  assert.match(list, /upcomingListHeading\(s, today\)/);
   assert.match(list, /headingKeysContiguous\(/);
-  assert.match(list, /openingDayInHeading=\{!!dayHead\?\.near\}/);
+  assert.match(list, /openingDayInHeading=\{!!dayHead\?\.near \|\| dateTile\}/);
   assert.match(list, /dayHeadingShown\(dayHead, dayHeads\?\.\[index - 1\], !!showSectionHeader\)/);
   // The reader's own day replaces the build's day after load and when the tab
   // is looked at again; a browser that cannot name the day keeps the build's.
@@ -106,7 +108,11 @@ test('the list and the card use the rule (wiring)', () => {
   assert.match(list, /addEventListener\('visibilitychange'/);
   const page = read('src/app/browse/[slug]/page.tsx');
   assert.match(page, /dayHeadings=\{upcomingZone && upcomingToday \?/);
-  assert.match(read('src/components/show-cards/ShowListCard.tsx'), /openingDayInHeading\s*\n?\s*\/\/[^\n]*\n\s*\? \(show\.venue && !showVenue/);
+  // The row's date is in its heading or date tile, so the card's own date line is
+  // empty there: no date, and no theatre name either (owner, BRO-9611).
+  const card = read('src/components/show-cards/ShowListCard.tsx');
+  assert.equal((card.match(/openingDayInHeading\s*\n\s*\/\/[^\n]*\n\s*\? null/g) || []).length, 2);
+  assert.doesNotMatch(card, /show-venue-inline/);
 });
 
 test('the follow strip says when the first email comes and how often after', async () => {
