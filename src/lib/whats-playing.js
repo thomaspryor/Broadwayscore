@@ -109,7 +109,7 @@ function parseDay(text, today, opts = {}) {
     if (mo !== null) {
       if (y === null) {
         y = +today.slice(0, 4);
-        if (validDate(y, mo, d) && `${y}-${pad(mo)}-${pad(d)}` < today) y += 1;
+        if (`${y}-${pad(mo)}-${pad(d)}` < today) y += 1;
       }
       if (validDate(y, mo, d)) hit = { day: `${y}-${pad(mo)}-${pad(d)}`, kind: 'date' };
     }
@@ -126,9 +126,22 @@ function dayLabel(parsed) {
   return new Date(`${parsed.day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
-/** The shareable link for a day: "tonight" for today, else ?day=YYYY-MM-DD. */
+/** The shareable link for a day: ?day=YYYY-MM-DD. */
 function dayHref(day) {
   return `/browse/whats-playing?day=${day}`;
+}
+
+/**
+ * What the address bar should do after the picked day changes: 'set' (write ?day=),
+ * 'delete' (drop it) or 'none'. The plain page treats today as "no param"; a landing
+ * page (it has a preset) needs an explicit ?day= for any day but its own preset day.
+ * @param {{ day: string, today: string, presetDay: string | null, hasParam: boolean }} a
+ * @returns {'set' | 'delete' | 'none'}
+ */
+function urlDayAction({ day, today, presetDay, hasParam }) {
+  if (presetDay) return day === presetDay ? (hasParam ? 'delete' : 'none') : 'set';
+  if (day === today) return hasParam ? 'delete' : 'none';
+  return 'set';
 }
 
 /** The strip: today first, then the next days. */
@@ -303,6 +316,6 @@ function indexBytes(index) {
 
 module.exports = {
   NY_TZ, STRIP_DAYS, HORIZON_DAYS, INDEX_MAX_BYTES, NO_TIME,
-  nyToday, addDays, weekdayMonFirst, WEEKDAYS, nextWeekday, parseDay, dayLabel, dayHref, mondayKey, stripDays,
+  nyToday, urlDayAction, addDays, weekdayMonFirst, WEEKDAYS, nextWeekday, parseDay, dayLabel, dayHref, mondayKey, stripDays,
   runsOn, dayState, buildIndex, playingOn, formatTime, curtainLabel, indexBytes,
 };

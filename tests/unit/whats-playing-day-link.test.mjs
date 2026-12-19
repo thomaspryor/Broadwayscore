@@ -27,6 +27,12 @@ test('a month and day already passed roll to next year, if within the index hori
   assert.equal(W.parseDay('dec 18', TODAY), null, 'next year is past the horizon');
 });
 
+test('leap day: feb 29 rolls to the next leap year when it is within the horizon', () => {
+  assert.equal(W.parseDay('feb 29', '2027-11-01').day, '2028-02-29');
+  assert.equal(W.parseDay('2/29', '2027-11-01').day, '2028-02-29');
+  assert.equal(W.parseDay('feb 29', TODAY), null);
+});
+
 test('not a day: show titles and junk stay null so real show matches are never hidden', () => {
   for (const q of ['Saturday Night Fever', 'Tomorrow the Musical', 'hamilton', 'feb 30', '13/40', 'dec', 'xyz 5', '', '   ', 'dec 26 2027', 'a'.repeat(60)]) {
     assert.equal(W.parseDay(q, TODAY), null, q);
@@ -52,12 +58,24 @@ test('nextWeekday, labels and links', () => {
   assert.equal(W.dayHref('2026-12-26'), '/browse/whats-playing?day=2026-12-26');
 });
 
+test('URL sync: plain page drops ?day= for today; a landing page keeps an explicit day', () => {
+  const a = (o) => W.urlDayAction({ today: TODAY, presetDay: null, hasParam: false, ...o });
+  assert.equal(a({ day: TODAY }), 'none');
+  assert.equal(a({ day: TODAY, hasParam: true }), 'delete');
+  assert.equal(a({ day: '2026-12-26' }), 'set');
+  const L = (o) => W.urlDayAction({ today: TODAY, presetDay: '2026-12-21', hasParam: false, ...o });
+  assert.equal(L({ day: '2026-12-21' }), 'none', 'landing page on its own day keeps a clean address');
+  assert.equal(L({ day: TODAY }), 'set', 'picking today on /monday must write ?day=today, or the shared link opens on Monday');
+  assert.equal(L({ day: '2026-12-26' }), 'set');
+  assert.equal(L({ day: '2026-12-21', hasParam: true }), 'delete');
+});
+
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
 test('wiring: client reads ?day=, updates the URL; landing pages, sitemap and llms.txt list every day', () => {
   const client = read('src/components/WhatsPlayingClient.tsx');
   assert.match(client, /parseDay\(fromLink, t, \{ allowIso: true \}\)/);
-  assert.match(client, /history\.replaceState/);
+  assert.match(client, /urlDayAction\(/);
   assert.ok(existsSync(new URL('../../src/app/browse/whats-playing/[day]/page.tsx', import.meta.url)));
   const page = read('src/app/browse/whats-playing/[day]/page.tsx');
   assert.match(page, /generateStaticParams/);

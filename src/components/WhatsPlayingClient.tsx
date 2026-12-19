@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import BrowseListClient, { type BrowseShow } from '@/components/BrowseListClient';
 import { ToggleBar } from '@/components/show-cards';
-import { nyToday, stripDays, playingOn, curtainLabel, parseDay, type PlayingIndex } from '@/lib/whats-playing';
+import { nyToday, stripDays, playingOn, curtainLabel, parseDay, urlDayAction, type PlayingIndex } from '@/lib/whats-playing';
 
 // Pick-a-date page (BRO-9584). "Today" is read in the visitor's browser in New
 // York time after mount, never frozen at build time: the server renders the same
@@ -33,7 +33,7 @@ const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString
 export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: BrowseShow[]; indexes: Record<Market, PlayingIndex>; preset?: string }) {
   const [today, setToday] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
-  const [slot, setSlot] = useState<Slot>('any');
+  const [slot, setSlot] = useState<Slot>(preset === 'tonight' ? 'e' : 'any');
   const [market, setMarket] = useState<Market>('broadway');
 
   // Read the New York date after mount, and again when the tab comes back (a tab left open past midnight).
@@ -47,7 +47,8 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
         // First read: a shared ?day= link or the landing page's preset; anything invalid or out of range is just today.
         let fromLink: string | null = null;
         try { fromLink = new URLSearchParams(window.location.search).get('day'); } catch { /* no URL access */ }
-        const wanted = (fromLink && parseDay(fromLink, t, { allowIso: true })) || (preset && parseDay(preset, t)) || null;
+        // A ?day= link wins; an invalid or out-of-range one means today, not the preset.
+        const wanted = fromLink !== null ? parseDay(fromLink, t, { allowIso: true }) : preset ? parseDay(preset, t) : null;
         return wanted ? wanted.day : t;
       });
     };
@@ -65,10 +66,9 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
     if (!day || !today) return;
     try {
       const url = new URL(window.location.href);
-      if (day === today && !url.searchParams.has('day')) return;
-      // A landing page already on its own preset day keeps its clean address.
-      if (preset && !url.searchParams.has('day') && day === parseDay(preset, today)?.day) return;
-      if (day === today) url.searchParams.delete('day'); else url.searchParams.set('day', day);
+      const action = urlDayAction({ day, today, presetDay: (preset && parseDay(preset, today)?.day) || null, hasParam: url.searchParams.has('day') });
+      if (action === 'none') return;
+      if (action === 'delete') url.searchParams.delete('day'); else url.searchParams.set('day', day);
       if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.href);
     } catch { /* sharing the link is a convenience, never an error */ }
   }, [day, today, preset]);

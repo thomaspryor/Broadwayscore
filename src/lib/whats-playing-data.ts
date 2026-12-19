@@ -2,7 +2,7 @@ import { getBroadwayShows, getOffBroadwayShows } from '@/lib/data-core';
 import { getShowSchedule, getShowShowtimeIds } from '@/lib/data-showtimes';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { displaysCriticScore } from '@/lib/critic-score-display';
-import { buildIndex, addDays, playingOn } from '@/lib/whats-playing';
+import { buildIndex, addDays, playingOn, nyToday } from '@/lib/whats-playing';
 import type { BrowseShow } from '@/components/BrowseListClient';
 
 // Server-side data for the pick-a-date page and its day landing pages (BRO-9584, BRO-9597).
@@ -19,7 +19,7 @@ export function getWhatsPlayingData() {
   });
 
   // Starts a day before the UTC build date so a New York evening build still covers today.
-  const buildDay = new Date().toISOString().slice(0, 10);
+  const buildDay = nyToday(new Date());
   // One index per market: a day is "posted" for Broadway whatever Off-Broadway has posted (and the reverse).
   const indexFor = (market: 'broadway' | 'off-broadway') => buildIndex(
     running
