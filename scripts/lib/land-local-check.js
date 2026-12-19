@@ -22,20 +22,22 @@
  * Usage: node scripts/lib/land-local-check.js [--gates a,b] [--all] [--max-wait-minutes N]
  *   --gates  comma list (default: every gate land.yml blocks on, less LOCAL_SKIPPED_GATES;
  *            BRO-5771's land was refused on unit-tests-tsx, then not a default)
- *   --all    every gauntlet gate (land-gate-delta.js GATES)
+ *   Default unit gates run related tests and repo-wide invariants; land.yml runs the full suite.
+ *   --all    every gauntlet gate and the full unit suite (may exceed the local budget)
+ *   The CLI has a 25 minute total budget, including mutex wait and base comparison.
  *   --max-wait-minutes  give up waiting for the mutex after N min (default 20): exit 4 with a
  *            warning, so a worker is never stranded behind another check
  * Exit: 0 no new failures | 1 new failures (printed) | 2 usage | 3 not ready (tracked
  *       changes, under 4 GB free disk (BRO-7186, BRO-7467), no common history with origin/main even after bounded
  *       --deepen rounds on a shallow clone (BRO-7731: prints the cut-new-branch recipe), or no local core data) | 4 skipped
- *       (mutex wait timed out)
+ *       (mutex wait timed out) | 124 incomplete (25 minute budget exhausted)
  */
 'use strict';
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const R = require('./codex-runner.js');
 const { lowDiskMessage, freeBytesOf, envFailureLogs } = require('./land-check-resources.js');
 const { GATES, ADVISORY_GATES, readGateResult, readGateFiles, parseGateFailures, computeRerunScope } = require('./land-gate-delta.js');
@@ -193,9 +195,10 @@ function noCommonHistoryRecipe({ branch, mergeBase = '', commits = [], cutOffRoo
 function parseArgs(argv) {
   let gates = DEFAULT_GATES;
   let maxWaitMs = 20 * 60_000;
+  let full = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--all') gates = GATES;
+    if (a === '--all') { gates = GATES; full = true; }
     else if (a === '--gates') gates = String(argv[++i] || '').split(',').map((g) => g.trim()).filter(Boolean);
     else if (a === '--max-wait-minutes') maxWaitMs = Number(argv[++i]) * 60_000;
     else if (a === '-h' || a === '--help') return { help: true };
@@ -204,7 +207,52 @@ function parseArgs(argv) {
   const unknown = gates.filter((g) => !GATES.includes(g));
   if (!gates.length || unknown.length) return { error: `unknown gate(s): ${unknown.join(',') || '(none given)'}; known: ${GATES.join(',')}` };
   if (!(maxWaitMs > 0)) return { error: '--max-wait-minutes must be a positive number' };
-  return { gates, maxWaitMs };
+  return { gates, maxWaitMs, full };
+}
+
+// BRO-9610 / RULE21: scope every unit lane, including an EMPTY lane. A missing
+// scope file means "run everything" to the gauntlet, costing 26 minutes for node alone.
+function prepareLocalScope(root, base, head, dir, { full = false, select = require('./land-fast-tests.js').selectForTree } = {}) {
+  if (full) return { dir: '', count: null };
+  const selection = select(root, base, head, { profile: 'ci' });
+  if (!selection || !selection.files.length) throw new Error('could not select related tests and repo-wide invariants');
+  const { FAST_GATES } = require('./land-fast-tests.js');
+  writeScopeFiles(dir, FAST_GATES.map((gate) => ({ gate, files: selection.files.filter((f) => f.gate === gate).map((f) => f.file) })));
+  return { dir, count: selection.files.length };
+}
+
+const LOCAL_BUDGET_MS = 25 * 60_000;
+
+// The synchronous checker cannot service a timer while a gauntlet is running.
+// Its CLI supervisor owns the deadline and kills the entire process group, so
+// bash, node tests and base comparisons cannot outlive a timed-out check.
+function runWithinBudget(command, args, { cwd = ROOT, env = process.env, budgetMs = LOCAL_BUDGET_MS, graceMs = 1000, stdio = 'inherit' } = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(command, args, { cwd, env, stdio, detached: true });
+    let stopped = false;
+    let timer;
+    let killTimer;
+    const killGroup = (signal) => { try { process.kill(-child.pid, signal); } catch { /* already gone */ } };
+    const finish = (code) => {
+      clearTimeout(timer);
+      clearTimeout(killTimer);
+      process.removeListener('SIGTERM', stop);
+      process.removeListener('SIGINT', stop);
+      resolve(code);
+    };
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      killGroup('SIGTERM');
+      killTimer = setTimeout(() => { killGroup('SIGKILL'); finish(124); }, graceMs);
+    };
+    process.once('SIGTERM', stop);
+    process.once('SIGINT', stop);
+    timer = setTimeout(stop, budgetMs);
+    child.once('error', () => finish(3));
+    // Keep the grace timer even if the leader exits: a descendant may ignore TERM.
+    child.once('exit', (code) => { if (!stopped) finish(code ?? 1); });
+  });
 }
 
 function run(cmd, args, opts = {}) {
@@ -624,8 +672,14 @@ function main(argv = process.argv.slice(2)) {
       const out = fs.mkdtempSync(path.join(os.tmpdir(), `land-local-check-${head.slice(0, 10)}-`));
       const branchDir = path.join(out, 'branch');
       const baseDir = path.join(out, 'base');
+      let localScope;
+      try { localScope = prepareLocalScope(ROOT, base, head, path.join(out, 'branch-scope'), opts); }
+      catch (e) { console.error(`land-local-check: ${e.message}; not judging`); return 3; }
+      console.log(localScope.dir
+        ? `land-local-check: ${localScope.count} related/invariant test files selected; other gates run in full. land.yml runs the full suite.`
+        : 'land-local-check: full suite requested; it may exceed the 25 minute local budget.');
       console.log(`land-local-check: gates ${opts.gates.join(',')} on HEAD ${head.slice(0, 10)} (base ${base.slice(0, 10)}, the merge-base with origin/main)`);
-      const b = run('bash', ['scripts/lib/land-gauntlet.sh', branchDir], { env: { ...env, GAUNTLET_GATES: opts.gates.join(',') }, stdio: ['ignore', 'ignore', 'inherit'] });
+      const b = run('bash', ['scripts/lib/land-gauntlet.sh', branchDir], { env: { ...env, GAUNTLET_GATES: opts.gates.join(','), GAUNTLET_SCOPE_DIR: localScope.dir }, stdio: ['ignore', 'ignore', 'inherit'] });
       const restored = restorePrebuildResidue(ROOT);
       if (restored.length) console.log(`land-local-check: restored ${restored.join(', ')} (regenerated by the gauntlet)`);
       if (!fs.existsSync(path.join(branchDir, 'meta.json'))) { console.error(`land-local-check: the gauntlet wrote no result (exit ${b.code}); see ${branchDir}`); return 1; }
@@ -716,13 +770,25 @@ function main(argv = process.argv.slice(2)) {
   }
 }
 
-module.exports = { printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
+module.exports = { prepareLocalScope, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
 
 if (require.main === module) {
-  // Capture the tip before the ~20 min run: the session may commit meanwhile, and that commit was not tested.
-  const judgedHead = git('rev-parse', 'HEAD').stdout;
-  const code = main();
-  // BRO-5730: record the verdict so the land push hook can tell whether this tip was checked.
-  if (!parseArgs(process.argv.slice(2)).help) require('./land-local-check-log.js').recordVerdict(ROOT, code, { head: judgedHead });
-  require('./exit-flushed.js').exitFlushed(code); // BRO-7111: a plain exit truncated the ~1MB verdict above when piped
+  const argv = process.argv.slice(2);
+  if (argv[0] === '--budget-worker') {
+    require('./exit-flushed.js').exitFlushed(main(argv.slice(1)));
+  } else if (parseArgs(argv).help || parseArgs(argv).error) {
+    require('./exit-flushed.js').exitFlushed(main(argv));
+  } else {
+    const log = require('./land-local-check-log.js');
+    const judgedHead = git('rev-parse', 'HEAD').stdout;
+    const started = Date.now();
+    const metadata = { head: judgedHead, budgetMs: LOCAL_BUDGET_MS, mode: parseArgs(argv).full ? 'full' : 'related' };
+    log.recordStart(ROOT, metadata);
+    runWithinBudget(process.execPath, [__filename, '--budget-worker', ...argv]).then((code) => {
+      const durationMs = Date.now() - started;
+      log.recordVerdict(ROOT, code, { ...metadata, durationMs });
+      if (code === 124) console.error(`land-local-check: INCOMPLETE after ${Math.round(durationMs / 60000)} min; budget exhausted or interrupted. land.yml must judge the full suite.`);
+      require('./exit-flushed.js').exitFlushed(code);
+    });
+  }
 }

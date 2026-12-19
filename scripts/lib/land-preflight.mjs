@@ -1070,13 +1070,17 @@ export function localCheckWarning({ root, src, base = 'origin/main', seams = {} 
     const rec = seams.latestVerdict ? seams.latestVerdict({ sha, tree }) : lib.latestVerdict({ sha, tree, file: lib.logPath(root) });
     const status = rec ? rec.verdict : 'none';
     if (status === 'clean') return { status, warning: null };
-    const run = 'run `node scripts/lib/land-local-check.js | tail -15` in the background (~20 min) and push after it exits 0';
+    const run = 'run `node scripts/lib/land-local-check.js` in the background (related tests plus repo-wide gates; 25 minute total cap) and push after it exits 0';
+    const elapsed = Number.isFinite(rec?.durationMs) ? ` after ${(rec.durationMs / 60000).toFixed(1)} min` : '';
     const why = 'Most refused Claude worker lands fail on repo-wide test gates this check catches; each refusal costs a ~30 min land cycle.';
     const text = {
       none: `no land-local-check verdict for this tip (${sha.slice(0, 10)}). ${why} Before pushing, ${run}.`,
       'new-failures': `land-local-check found NEW failures on this tip (${sha.slice(0, 10)}); land.yml will very likely refuse it. Fix them, then ${run}.`,
       'not-ready': `land-local-check could not run on this tip (exit 3: uncommitted edits, a worktree without local data (run ./scripts/setup-local-data.sh --link-only), or no node_modules (run the ln -s it prints)). ${why} Fix that, then ${run}.`,
       skipped: `land-local-check gave up waiting for the container land-check mutex on this tip, so land.yml is the only check. ${why}`,
+      'timed-out': `land-local-check exceeded its time budget${elapsed} on this tip; no complete verdict. Do not repeat the same local run; land.yml must run the full suite.`,
+      interrupted: `land-local-check was interrupted${elapsed} on this tip; no complete verdict. Do not repeat the same local run; land.yml must run the full suite.`,
+      running: `land-local-check is still running${elapsed} on this tip. Wait for its result; do not start another check.`,
     }[status];
     return { status, warning: text || null };
   } catch {
