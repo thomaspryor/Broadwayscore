@@ -1223,5 +1223,28 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-19T05:44:35.363Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-9591",
+    "title": "Red-first dispatch skipped BRO-9591 — no job spawned (recent-attempt:follow-up)",
+    "description": "The BRO-4054 red-first pass skipped \"main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/biz-dashboard.spec.ts › /biz Dashboard - Basic Tests › designation chips sit in the header and link to the guide\"\" (BRO-9591) this tick with reason \"recent-attempt:follow-up\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-9591"
+      },
+      {
+        "name": "Skip reason",
+        "value": "recent-attempt:follow-up"
+      }
+    ],
+    "queuedAt": "2026-12-19T06:03:45.865Z"
   }
 ]
