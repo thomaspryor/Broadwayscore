@@ -33,6 +33,7 @@ const { urlKey } = require('./outlet-feed-reconcile');
 const { toDateMs } = require('./date-utils');
 const { textMentionsTitle, normalizeForMention } = require('./show-title-variants');
 const { foldDiacritics } = require('./title-match');
+const { isWithinPriorRun } = require('./wrong-production-autoclear');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // A review can run before opening (press nights) and long after (cast-change re-reviews
@@ -68,6 +69,9 @@ function runWindowMs(show) {
 function inRunWindow(show, publishDate) {
   const pub = toDateMs(publishDate);
   if (Number.isNaN(pub)) return true; // undated: let the title decide, flag it later
+  // Return engagements can inherit earlier coverage of the same production.
+  // Share the bounded date guard, including inheritReviews:false, with ingestion.
+  if (isWithinPriorRun(publishDate, show.priorRuns)) return true;
   const w = runWindowMs(show);
   if (w) return pub >= w[0] && pub <= w[1];
   // No dates yet (a just-catalogued 2026 return): the id's year is still a floor, so an
@@ -590,7 +594,15 @@ function bucketItem(item, ctx) {
 
   if (held.length > 0) {
     if (nycHeld.length === 0) { out.bucket = 'held-other-market'; return out; }
-    if (inIds.some((id) => heldIds.has(id))) out.bucket = 'held';
+    if (inIds.some((id) => heldIds.has(id))) {
+      out.bucket = 'held';
+      // Preserve the explanation for coverage held only through production continuity.
+      const pub = toDateMs(item.publishDate);
+      if (inWindow.filter(s => heldIds.has(s.id)).every(s => {
+        const w = runWindowMs(s);
+        return w && (pub < w[0] || pub > w[1]) && isWithinPriorRun(item.publishDate, s.priorRuns);
+      })) out.matchVia = 'held-prior-run';
+    }
     else if (inIds.length > 0) {
       // The matcher can name another show while missing ours ("Innovative Touch to a
       // Top-Notch Othello" -> Touch, held under Bedlam's Othello). A held show whose
