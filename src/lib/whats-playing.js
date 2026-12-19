@@ -15,17 +15,23 @@ const NY_TZ = 'America/New_York';
 /** The strip shows today plus this many days (14 chips in total). */
 const STRIP_DAYS = 14;
 /** The index covers this many days from its start; later days read "not posted yet". */
-const HORIZON_DAYS = 90;
+const HORIZON_DAYS = 180;
 /**
  * Index size cap (bytes of JSON) enforced by the unit test. The page's real
- * index (about 120 Broadway + Off-Broadway shows) is about 60KB; the cap is the
+ * index (about 120 Broadway + Off-Broadway shows) is about 80KB; the cap is the
  * worst case of every scheduled show on the site, West End included.
  */
 const INDEX_MAX_BYTES = 200 * 1024;
 
 /**
- * @typedef {{ from: string, last: string, ids: string[], days: Record<string, { p: Array<[number, string | null, string | null]>, u: number[], n: number }> }} PlayingIndex
+ * A performance in the index is [showPosition, flags, timesPosition]: flags
+ * 1 = matinee, 2 = evening; timesPosition points into `t`, the table of distinct
+ * [matineeTime, eveningTime] pairs (null = plays, clock time not posted).
+ * @typedef {{ from: string, last: string, ids: string[], t: Array<[string | null, string | null]>, days: Record<string, { p: Array<[number, number, number]>, u: number[], n: number }> }} PlayingIndex
  */
+
+/** Marks a slot that plays on a day whose clock time is not posted. */
+const NO_TIME = '*';
 
 const pad = (n) => String(n).padStart(2, '0');
 const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -78,18 +84,33 @@ function runsOn(show, day) {
 }
 
 /**
- * What the schedule says about one show on one day.
- *   'posted'  the week is held and at least one performance plays: { m, e }
- *   'dark'    the week is held and nothing plays
- *   'unknown' the week is not held (a gap, or past the posted weeks)
- * schedule: { weeks: { YYYYMMDD: [{m,e} x 7] } } or undefined
+ * What the data says about one show on one day.
+ *   'posted'  something plays: { m, e }, each a "HH:MM" curtain time, NO_TIME
+ *             (plays, clock time not posted) or null (no such performance)
+ *   'dark'    the day is covered and nothing plays
+ *   'unknown' the day is not covered (a gap, or past what is posted)
+ * Two sources. showtimes (ticket listings, { 'YYYY-MM-DD': { m?, e? } }) decides
+ * whether and when a show plays on every day between its first and last listed
+ * day. schedule ({ weeks: { YYYYMMDD: [{m,e} x 7] } }) adds the clock times, and
+ * stands in alone for a show with no ticket listings. The page stays correct,
+ * minus clock times, if the schedule file is empty.
  */
-function dayState(schedule, day) {
-  const week = schedule && schedule.weeks && schedule.weeks[mondayKey(day)];
-  const entry = week && week[weekdayMonFirst(day)];
-  if (!entry) return { state: 'unknown' };
-  if (!entry.m && !entry.e) return { state: 'dark' };
-  return { state: 'posted', m: entry.m || null, e: entry.e || null };
+function dayState(schedule, day, showtimes) {
+  const sched = schedule && schedule.weeks && schedule.weeks[mondayKey(day)];
+  const slots = sched && sched[weekdayMonFirst(day)];
+  const keys = showtimes ? Object.keys(showtimes).filter(isDay).sort() : [];
+  if (keys.length > 0 && day >= keys[0] && day <= keys[keys.length - 1]) {
+    const listed = showtimes[day];
+    if (!listed || (!listed.m && !listed.e)) return { state: 'dark' };
+    return {
+      state: 'posted',
+      m: listed.m ? (slots && slots.m) || NO_TIME : null,
+      e: listed.e ? (slots && slots.e) || NO_TIME : null,
+    };
+  }
+  if (!slots) return { state: 'unknown' };
+  if (!slots.m && !slots.e) return { state: 'dark' };
+  return { state: 'posted', m: slots.m || null, e: slots.e || null };
 }
 
 /**
@@ -101,16 +122,19 @@ function dayState(schedule, day) {
  * day indexed: the last day with any held week, capped at HORIZON_DAYS from
  * `from`. Beyond that the page says "not posted yet".
  * shows: [{ id, status, previewsStartDate?, openingDate?, closingDate? }]
- * getSchedule: (id) => schedule | undefined
+ * getSchedule: (id) => schedule | undefined (clock times)
+ * getShowtimes: (id) => { 'YYYY-MM-DD': { m?, e? } } | undefined (which days play)
  */
 /**
  * @param {Array<{ id: string, status: string, previewsStartDate?: string | null, openingDate?: string | null, closingDate?: string | null }>} shows
  * @param {(id: string) => any} getSchedule
  * @param {string} from
+ * @param {(id: string) => any} [getShowtimes]
  * @returns {PlayingIndex}
  */
-function buildIndex(shows, getSchedule, from) {
+function buildIndex(shows, getSchedule, from, getShowtimes = () => undefined) {
   const schedules = new Map(shows.map((s) => [s.id, getSchedule(s.id)]));
+  const listings = new Map(shows.map((s) => [s.id, getShowtimes(s.id)]));
   const cap = addDays(from, HORIZON_DAYS);
   let last = from;
   for (const sch of schedules.values()) {
@@ -119,9 +143,15 @@ function buildIndex(shows, getSchedule, from) {
       if (end > last) last = end;
     }
   }
+  for (const lst of listings.values()) {
+    for (const d of Object.keys(lst || {})) if (isDay(d) && d > last) last = d;
+  }
   if (last > cap) last = cap;
   const ids = shows.map((s) => s.id);
   const pos = new Map(ids.map((id, i) => [id, i]));
+  /** @type {PlayingIndex['t']} */
+  const t = [];
+  const tPos = new Map();
   /** @type {PlayingIndex['days']} */
   const days = {};
   for (let day = from; day <= last; day = addDays(day, 1)) {
@@ -130,16 +160,22 @@ function buildIndex(shows, getSchedule, from) {
     let n = 0;
     for (const show of shows) {
       if (!runsOn(show, day)) continue;
-      const st = dayState(schedules.get(show.id), day);
+      const st = dayState(schedules.get(show.id), day, listings.get(show.id));
       if (st.state === 'unknown') u.push(pos.get(show.id));
       else {
         n += 1;
-        if (st.state === 'posted') p.push([pos.get(show.id), st.m, st.e]);
+        if (st.state === 'posted') {
+          const m = st.m === NO_TIME ? null : st.m;
+          const e = st.e === NO_TIME ? null : st.e;
+          const key = `${m || ''}|${e || ''}`;
+          if (!tPos.has(key)) { tPos.set(key, t.length); t.push([m, e]); }
+          p.push([pos.get(show.id), (st.m ? 1 : 0) | (st.e ? 2 : 0), tPos.get(key)]);
+        }
       }
     }
     days[day] = { p, u, n };
   }
-  return { from, last, ids, days };
+  return { from, last, ids, t, days };
 }
 
 /**
@@ -148,6 +184,7 @@ function buildIndex(shows, getSchedule, from) {
  *     or no running show has a held week): say so, do not show an empty list.
  *   status 'ok': playing = [{ id, m, e }], unposted = ids of running shows whose
  *     times are not posted that day. slot: 'any' | 'm' | 'e'.
+ *     m / e on a playing row: "HH:MM", NO_TIME (plays, no clock time) or null.
  */
 /**
  * @param {PlayingIndex} index
@@ -159,8 +196,12 @@ function playingOn(index, day, slot = 'any') {
   const entry = isDay(day) && index.days[day];
   if (!entry || entry.n === 0) return { status: 'not-posted', playing: [], unposted: [] };
   const playing = entry.p
-    .filter(([, m, e]) => (slot === 'm' ? !!m : slot === 'e' ? !!e : true))
-    .map(([i, m, e]) => ({ id: index.ids[i], m, e }));
+    .filter(([, flags]) => (slot === 'm' ? !!(flags & 1) : slot === 'e' ? !!(flags & 2) : true))
+    .map(([i, flags, ti]) => ({
+      id: index.ids[i],
+      m: flags & 1 ? index.t[ti][0] || NO_TIME : null,
+      e: flags & 2 ? index.t[ti][1] || NO_TIME : null,
+    }));
   return { status: 'ok', playing, unposted: entry.u.map((i) => index.ids[i]) };
 }
 
@@ -170,12 +211,20 @@ function formatTime(t) {
   return `${((h + 11) % 12) + 1}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`;
 }
 
-/** The card's info line: "2:00 PM and 8:00 PM". With a slot filter, only that slot. */
+/**
+ * The card's info line: "2:00 PM and 8:00 PM". A slot with no posted clock time
+ * reads "Matinee" / "Evening" ("Matinee and evening" when neither has a time).
+ * With a slot filter, only that slot.
+ */
 function curtainLabel(m, e, slot = 'any') {
-  const times = [];
-  if (m && slot !== 'e') times.push(formatTime(m));
-  if (e && slot !== 'm') times.push(formatTime(e));
-  return times.join(' and ');
+  const parts = [];
+  if (m && slot !== 'e') parts.push({ time: m === NO_TIME ? null : m, word: 'matinee' });
+  if (e && slot !== 'm') parts.push({ time: e === NO_TIME ? null : e, word: 'evening' });
+  if (parts.length > 0 && parts.every((x) => !x.time)) {
+    const words = parts.map((x) => x.word).join(' and ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
+  return parts.map((x) => (x.time ? formatTime(x.time) : x.word[0].toUpperCase() + x.word.slice(1))).join(' and ');
 }
 
 /** Size of the index as the browser receives it (JSON bytes). */
@@ -184,7 +233,7 @@ function indexBytes(index) {
 }
 
 module.exports = {
-  NY_TZ, STRIP_DAYS, HORIZON_DAYS, INDEX_MAX_BYTES,
+  NY_TZ, STRIP_DAYS, HORIZON_DAYS, INDEX_MAX_BYTES, NO_TIME,
   nyToday, addDays, weekdayMonFirst, mondayKey, stripDays,
   runsOn, dayState, buildIndex, playingOn, formatTime, curtainLabel, indexBytes,
 };

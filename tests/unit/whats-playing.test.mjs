@@ -119,7 +119,8 @@ test('index size cap with the real schedule file, and the index stays inside the
   const shows = Object.keys(sched).map((id) => open(id));
   // Start at the schedule file's own current Monday so the days measured always hold real weeks.
   const from = JSON.parse(readFileSync(new URL('../../data/show-schedules.json', import.meta.url))).currentMonday.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
-  const idx = W.buildIndex(shows, (id) => sched[id], from);
+  const ttWorst = JSON.parse(readFileSync(new URL('../../data/todaytix-showtimes.json', import.meta.url))).shows;
+  const idx = W.buildIndex(shows, (id) => sched[id], from, (id) => ttWorst[id] && ttWorst[id].showtimes);
   assert.ok(W.indexBytes(idx) <= W.INDEX_MAX_BYTES, `index is ${W.indexBytes(idx)} bytes, cap ${W.INDEX_MAX_BYTES}`);
   assert.ok(idx.last <= W.addDays(from, W.HORIZON_DAYS));
   assert.ok(Object.values(idx.days).some((d) => d.p.length > 0), 'index holds real performances');
@@ -128,7 +129,8 @@ test('index size cap with the real schedule file, and the index stays inside the
   try { all = JSON.parse(readFileSync(new URL('../../data/shows.json', import.meta.url))); } catch { return; }
   const list = Array.isArray(all) ? all : all.shows;
   const real = list.filter((s) => (s.category === 'broadway' || s.category === 'off-broadway') && (s.status === 'open' || s.status === 'previews'));
-  const ri = W.buildIndex(real, (id) => sched[id], from);
+  const ttAll = JSON.parse(readFileSync(new URL('../../data/todaytix-showtimes.json', import.meta.url))).shows;
+  const ri = W.buildIndex(real, (id) => sched[id], from, (id) => ttAll[id] && ttAll[id].showtimes);
   assert.ok(W.indexBytes(ri) <= 120 * 1024, `page index is ${W.indexBytes(ri)} bytes`);
 });
 
@@ -140,6 +142,67 @@ test('curtain label: formatted and short enough not to wrap a phone card', () =>
   assert.equal(W.formatTime('00:05'), '12:05 AM');
   assert.equal(W.formatTime('12:00'), '12:00 PM');
   assert.ok(W.curtainLabel('12:30', '10:30').length <= 24);
+});
+
+test('curtain label without clock times: Matinee / Evening words, never a blank', () => {
+  const N = W.NO_TIME;
+  assert.equal(W.curtainLabel(N, N), 'Matinee and evening');
+  assert.equal(W.curtainLabel(N, null), 'Matinee');
+  assert.equal(W.curtainLabel(null, N), 'Evening');
+  assert.equal(W.curtainLabel(N, N, 'm'), 'Matinee');
+  assert.equal(W.curtainLabel('14:00', N), '2:00 PM and Evening');
+});
+
+test('ticket listings decide who plays; the schedule file only adds clock times (BRO-9584 data plan)', () => {
+  const tt = (o) => ({ showtimes: o });
+  const lists = {
+    a: { '2026-12-21': {}, '2026-12-22': { e: 1 }, '2026-12-23': { m: 1 }, '2026-12-24': { m: 1, e: 2 }, '2026-12-26': { e: 3 } },
+  };
+  const getTT = (id) => (lists[id] ? lists[id] : undefined);
+  void tt;
+  // With the schedule: clock times come from it.
+  const withSched = W.buildIndex([open('a')], () => ({ weeks: { 20261221: WEEK } }), '2026-12-20', getTT);
+  const r1 = W.playingOn(withSched, '2026-12-24').playing[0];
+  assert.deepEqual([r1.m, r1.e], ['14:00', '20:00']);
+  // Without it: same shows on the same days, no clock times.
+  const noSched = W.buildIndex([open('a')], () => undefined, '2026-12-20', getTT);
+  for (const day of ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-26']) {
+    assert.deepEqual(
+      W.playingOn(noSched, day).playing.map((p) => [p.id, !!p.m, !!p.e]),
+      W.playingOn(withSched, day).playing.map((p) => [p.id, !!p.m, !!p.e]),
+      day,
+    );
+  }
+  const r2 = W.playingOn(noSched, '2026-12-24').playing[0];
+  assert.equal(W.curtainLabel(r2.m, r2.e), 'Matinee and evening');
+  assert.equal(W.playingOn(noSched, '2026-12-23', 'e').playing.length, 0);
+  assert.equal(W.playingOn(noSched, '2026-12-22', 'e').playing.length, 1);
+  // A listed day with nothing is dark (21st, 25th are inside the listed range): not unposted.
+  assert.deepEqual(W.playingOn(noSched, '2026-12-25').unposted, []);
+  // Past the last listed day is unknown, so it reads "not posted yet".
+  assert.equal(W.playingOn(noSched, '2026-12-27').status, 'not-posted');
+  // The listing reaches further than the weekly schedule did.
+  assert.equal(noSched.last, '2026-12-26');
+});
+
+test('real data: dropping the whole schedule file keeps the same shows on the same days', () => {
+  const sched = JSON.parse(readFileSync(new URL('../../data/show-schedules.json', import.meta.url))).shows;
+  const tts = JSON.parse(readFileSync(new URL('../../data/todaytix-showtimes.json', import.meta.url))).shows;
+  const shows = Object.keys(tts).filter((id) => sched[id]).map((id) => open(id));
+  assert.ok(shows.length > 20, 'ticket listings and schedules overlap on real shows');
+  const from = W.nyToday(new Date());
+  const getTT = (id) => tts[id] && tts[id].showtimes;
+  const withS = W.buildIndex(shows, (id) => sched[id], from, getTT);
+  const withoutS = W.buildIndex(shows, () => undefined, from, getTT);
+  // Past a show's last listed day the schedule may still add a day, which is the fallback working, so compare inside the listings.
+  const lastListed = (id) => Object.keys(tts[id].showtimes).sort().pop();
+  const shape = (idx, day) => W.playingOn(idx, day).playing.filter((p) => day <= lastListed(p.id)).map((p) => `${p.id}:${p.m ? 'm' : ''}${p.e ? 'e' : ''}`).sort();
+  let checked = 0;
+  for (let d = from; d <= W.addDays(from, 60); d = W.addDays(d, 1)) {
+    assert.deepEqual(shape(withoutS, d), shape(withS, d), d);
+    if (withS.days[d] && withS.days[d].p.length) checked += 1;
+  }
+  assert.ok(checked > 30, 'real days with performances were compared');
 });
 
 test('"whats-playing" stays a static route, never a BROWSE_PAGES key', () => {

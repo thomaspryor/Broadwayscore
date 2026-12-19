@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getBroadwayShows, getOffBroadwayShows } from '@/lib/data-core';
-import { getShowSchedule } from '@/lib/data-showtimes';
+import { getShowSchedule, getShowShowtimeIds } from '@/lib/data-showtimes';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
@@ -48,6 +48,7 @@ export default function WhatsPlayingPage() {
       .map(s => ({ id: s.id, status: s.status, previewsStartDate: s.previewsStartDate, openingDate: s.openingDate, closingDate: s.closingDate })),
     getShowSchedule,
     addDays(buildDay, -1),
+    id => getShowShowtimeIds(id)?.showtimes,
   );
   const indexes = { broadway: indexFor('broadway'), 'off-broadway': indexFor('off-broadway') };
   const runningNow = shows.filter(s => s.status === 'open' || s.status === 'previews');
@@ -83,7 +84,7 @@ export default function WhatsPlayingPage() {
         </details>
 
         <HowThisWorks className="mt-8">
-          <p>Curtain times come from each show&rsquo;s posted weekly schedule and are checked daily. Theaters publish a few weeks ahead, so dates further out may not be posted yet, and some Off-Broadway shows do not post times at all. Shows in previews count as playing. Shows are ordered by CriticScore, a weighted average of reviews from dozens of outlets.</p>
+          <p>Which shows play on a day comes from the performances listed for sale, checked daily. Curtain times come from each show&rsquo;s posted weekly schedule, and a show without one reads Matinee or Evening instead. Dates further out may not be listed yet, and some Off-Broadway shows are not listed at all. Shows in previews count as playing. Shows are ordered by CriticScore, a weighted average of reviews from dozens of outlets.</p>
         </HowThisWorks>
       </div>
     </>
