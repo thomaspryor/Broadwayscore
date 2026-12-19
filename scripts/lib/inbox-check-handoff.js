@@ -220,17 +220,28 @@ function doingText(status, { ranToday, day }) {
 
 // BRO-9530 (Dec 19 digest): two findings in near-identical words (the same recoupment mismatch
 // worded twice) are one problem. Word-set overlap, so reworded duplicates collapse. PURE.
-const words = (t) => new Set(String(t || '').toLowerCase().match(/[a-z0-9$.]+/g) || []);
+const STOP = new Set('a an and are as at be but by for from has have in into is it its of on or so that the their them there these they this those to was were which while with also both each one two'.split(' '));
+// Content words only: no stop words, no sentence-ending dots ("wrong." == "wrong"; "$2.8m" stays whole).
+const words = (t) => new Set((String(t || '').toLowerCase().match(/[a-z0-9$]+(?:\.[a-z0-9]+)*/g) || []).filter((w) => !STOP.has(w)));
+// Same problem only when both say enough to compare (6+ content words, neither twice the other's
+// length) and most of the shorter one's words recur: "Hamilton recoupment is wrong" vs "Wicked
+// recoupment is wrong" stays two problems.
 function sameProblem(a, b) {
   const A = words(a); const B = words(b);
-  if (!A.size || !B.size) return false;
+  const lo = Math.min(A.size, B.size); const hi = Math.max(A.size, B.size);
+  if (lo < 6 || hi > 2 * lo) return false;
   let both = 0;
   for (const w of A) if (B.has(w)) both++;
-  return both / Math.min(A.size, B.size) >= 0.7;
+  return both / lo >= 0.6;
 }
+// Keeps one of each problem, preferring the copy that has a fix card linked.
 function dedupeProblems(list) {
   const out = [];
-  for (const p of list) if (!out.some((q) => sameProblem(q.text, p.text))) out.push(p);
+  for (const p of list) {
+    const i = out.findIndex((q) => sameProblem(q.text, p.text));
+    if (i < 0) out.push(p);
+    else if (!out[i].card && p.card) out[i] = p;
+  }
   return out;
 }
 // Findings saved before a rule existed (Dec 18 run said "Tom needs to decide") still render clean.
@@ -293,7 +304,7 @@ function renderInner(data, { esc, now, readFailed }) {
     const e = data.earlier;
     const eDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long' }).format(new Date(e.at));
     const rows = dedupeProblems(e.problems.filter((p) => p.status !== 'handled' && p.status !== 'open').map((p) => ({ ...p, text: showText(p) })).filter((p) => p.text))
-      .filter((p) => !shown.some((q) => sameProblem(q.text, p.text)));
+      .filter((p) => ![...shown, ...inHand].some((q) => sameProblem(q.text, p.text)));
     if (rows.length || e.fixed.length) {
       out.push(P(`<b>From the check on ${esc(etWhen(new Date(e.at)))} ET</b>, which no digest had shown yet`));
       out.push(ul([...rows.map((p) => li(`${esc(p.text)}<br><span style="color:#444;">${esc(doingText(p.status, { ranToday: false, day: eDay }))}</span>${p.card ? ` <a href="${esc(LINEAR_ISSUE_URL + p.card)}" style="color:#1d4ed8;">Details</a>` : ''}`)),

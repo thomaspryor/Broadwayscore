@@ -211,6 +211,13 @@ test('digest section collapses reworded duplicates and never shows an owner ask,
   assert.equal(H.sameProblem(a, b), true);
   assert.equal(H.sameProblem(a, crash), false);
   assert.equal(H.sameProblem(funded, ret), false, 'two different Spring Awakening findings stay separate');
+  assert.equal(H.sameProblem('Hamilton recoupment is wrong', 'Wicked recoupment is wrong'), false, 'short texts differing by one name stay separate');
+  assert.equal(H.sameProblem('Wicked grosses missing for week 12', 'Wicked grosses missing for week 13'), false);
+  assert.equal(H.sameProblem('Gross feed is down', 'The gross feed is down for the Hamilton page since Tuesday and shows stale numbers'), false, 'a vague line does not swallow a detailed one');
+  assert.equal(H.sameProblem('Reviews are missing for Spring Awakening from AM New York and Cititour.', 'Reviews are missing for Spring Awakening from AM New York and Cititour'), true, 'a trailing dot does not split a word');
+  const kept = H.dedupeProblems([{ text: a, status: 'held' }, { text: b, status: 'filed', card: 'BRO-1' }]);
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].card, 'BRO-1', 'the copy with a fix card wins');
   const now = new Date('2026-12-19T12:50:00Z');
   const data = {
     v: 1, at: '2026-12-19T09:03:00Z', checked: { reports: 9 }, waiting: [], drafts: [], fixed: [], unjudged: 0, inboxChecked: true, capped: false,
