@@ -3,7 +3,7 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-19T15:49:09.394Z"
+    "lastRun": "2026-12-19T16:46:31.100Z"
   },
   "drafts": {
     "king-of-the-yees-off-broadway-2026": {
@@ -4233,30 +4233,29 @@
       "notability": 38,
       "createdAt": "2026-12-17T16:35:02.421Z",
       "status": "ready",
-      "source": "claude-sonnet-5-5",
-      "lintProblems": [],
-      "title": "The Donmar's Elvis corpse-heist comedy, The King's Ransom, gets 51/100 from 16 critics, with a Telegraph rave and some real pans",
-      "body": "I found 16 reviews for The King's Ransom, which opened at the Donmar Warehouse: 1 rave, 2 positive, 6 mixed, 7 negative. Audiences are kinder at a B- (across Mezzanine and Show Score).\n\nhttps://westendscorecard.com/show/the-kings-ransom-west-end\n\nDominic Cavendish at the Telegraph called it \"royally entertaining.\" On the other side, Chris Omaweng at LondonTheatre1 wrote of an \"acute sense of humour failure\" in a show they found jarring and bizarre. Charlie Cox gets praise, and a few reviews say the premise is more fun than the script.\n\nI haven't seen this one yet. An Elvis corpse heist is a great pitch, so I'm curious, but the pans have me in no rush. Anyone been?",
-      "why": "It leads with the show's wild premise and the number, then sets one Telegraph rave against one pan so readers can judge the tone themselves, with a short, honest not-seen reaction and a real question.",
-      "expectedPushback": "Someone will say a 51 out of 100 tells you nothing about a silly Elvis comedy and that you should just go and decide for yourself.",
-      "suggestedReply": "Fair, and honestly a comedy about stealing Elvis's body is probably the kind of show where the score matters least. I just like seeing what people wrote, and I'm curious how it plays in the room.",
-      "personalLines": [
-        "I haven't seen this one yet. Stealing Elvis's body is a ridiculous enough idea that I'm tempted, but I'd want to hear from someone who's actually laughed at it first.",
-        "Haven't seen it. The premise sounds like a fun night, but the reviews make me think it could go either way. Would you go?",
-        "Not seen yet. I'm a sucker for a daft premise, though the pans about the script give me pause."
+      "source": "template",
+      "lintProblems": [
+        "body has number 3 that is not in the fact sheet",
+        "suggestedReply: quote \"Screamingly bad taste\" is not credited to the outlet that wrote it"
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=The+Donmar%27s+Elvis+corpse-heist+comedy%2C+The+King%27s+Ransom%2C+gets+51%2F100+from+16+critics%2C+with+a+Telegraph+rave+and+some+real+pans&text=I+found+16+reviews+for+The+King%27s+Ransom%2C+which+opened+at+the+Donmar+Warehouse%3A+1+rave%2C+2+positive%2C+6+mixed%2C+7+negative.+Audiences+are+kinder+at+a+B-+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-kings-ransom-west-end%0A%0ADominic+Cavendish+at+the+Telegraph+called+it+%22royally+entertaining.%22+On+the+other+side%2C+Chris+Omaweng+at+LondonTheatre1+wrote+of+an+%22acute+sense+of+humour+failure%22+in+a+show+they+found+jarring+and+bizarre.+Charlie+Cox+gets+praise%2C+and+a+few+reviews+say+the+premise+is+more+fun+than+the+script.%0A%0AI+haven%27t+seen+this+one+yet.+An+Elvis+corpse+heist+is+a+great+pitch%2C+so+I%27m+curious%2C+but+the+pans+have+me+in+no+rush.+Anyone+been%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=The+Donmar%27s+Elvis+corpse-heist+comedy%2C+The+King%27s+Ransom%2C+gets+51%2F100+from+16+critics%2C+with+a+Telegraph+rave+and+some+real+pans&text=I+found+16+reviews+for+The+King%27s+Ransom%2C+which+opened+at+the+Donmar+Warehouse%3A+1+rave%2C+2+positive%2C+6+mixed%2C+7+negative.+Audiences+are+kinder+at+a+B-+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-kings-ransom-west-end%0A%0ADominic+Cavendish+at+the+Telegraph+called+it+%22royally+entertaining.%22+On+the+other+side%2C+Chris+Omaweng+at+LondonTheatre1+wrote+of+an+%22acute+sense+of+humour+failure%22+in+a+show+they+found+jarring+and+bizarre.+Charlie+Cox+gets+praise%2C+and+a+few+reviews+say+the+premise+is+more+fun+than+the+script.%0A%0AI+haven%27t+seen+this+one+yet.+An+Elvis+corpse+heist+is+a+great+pitch%2C+so+I%27m+curious%2C+but+the+pans+have+me+in+no+rush.+Anyone+been%3F",
+      "title": "16 reviews are in for The King’s Ransom. 51/100",
+      "body": "It opened at Donmar Warehouse, and I found 16 reviews: 1 rave, 2 positive, 6 mixed, 7 negative. That works out to a 51/100.\n\nCritics are divided on this Elvis corpse-heist comedy, with some finding it luridly entertaining and others calling the script sluggish and the humor flat. Charlie Cox earns praise, but many feel the outrageous premise outshines the execution.\n\nAudiences are at a B- (across Mezzanine and Show Score).\n\nI haven't seen it yet. Anyone been?\n\nhttps://westendscorecard.com/show/the-kings-ransom-west-end",
+      "why": "Template fallback: plain roundup with the score, breakdown and critic consensus.",
+      "expectedPushback": "Someone may say numbers can't capture theater.",
+      "suggestedReply": "Totally fair, the number is just a quick way to see where critics landed. Which review do you think got it most right?",
+      "personalLines": [
+        "I haven't seen it yet, and now I really want to.",
+        "Still undecided on going to this one."
+      ],
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=16+reviews+are+in+for+The+King%E2%80%99s+Ransom.+51%2F100&text=It+opened+at+Donmar+Warehouse%2C+and+I+found+16+reviews%3A+1+rave%2C+2+positive%2C+6+mixed%2C+7+negative.+That+works+out+to+a+51%2F100.%0A%0ACritics+are+divided+on+this+Elvis+corpse-heist+comedy%2C+with+some+finding+it+luridly+entertaining+and+others+calling+the+script+sluggish+and+the+humor+flat.+Charlie+Cox+earns+praise%2C+but+many+feel+the+outrageous+premise+outshines+the+execution.%0A%0AAudiences+are+at+a+B-+%28across+Mezzanine+and+Show+Score%29.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-kings-ransom-west-end",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=16+reviews+are+in+for+The+King%E2%80%99s+Ransom.+51%2F100&text=It+opened+at+Donmar+Warehouse%2C+and+I+found+16+reviews%3A+1+rave%2C+2+positive%2C+6+mixed%2C+7+negative.+That+works+out+to+a+51%2F100.%0A%0ACritics+are+divided+on+this+Elvis+corpse-heist+comedy%2C+with+some+finding+it+luridly+entertaining+and+others+calling+the+script+sluggish+and+the+humor+flat.+Charlie+Cox+earns+praise%2C+but+many+feel+the+outrageous+premise+outshines+the+execution.%0A%0AAudiences+are+at+a+B-+%28across+Mezzanine+and+Show+Score%29.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-kings-ransom-west-end",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
-      "emailedAt": "2026-12-18T22:12:52.030Z",
-      "reminderAt": "2026-12-18T22:12:52.030Z",
-      "emailedScore": 52,
-      "emailedReviewCount": 14,
-      "updateCount": 3,
-      "refreshedAt": "2026-12-19T15:48:56.628Z",
-      "previousScore": 52,
-      "previousReviewCount": 14
+      "emailedAt": "2026-12-19T16:47:47.588Z",
+      "reminderAt": "2026-12-19T16:47:47.588Z",
+      "emailedScore": 51,
+      "emailedReviewCount": 16,
+      "updateCount": 4
     }
   }
 }
