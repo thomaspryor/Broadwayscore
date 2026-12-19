@@ -1,6 +1,9 @@
 {
-  "processed": [
-    "creation-story-off-broadway-2026/theater-scene--unknown.json"
+  "processed": [],
+  "failed": [
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
   ],
   "failed": [],
   "skipped": [],
@@ -14,17 +17,13 @@
     ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
+      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-19T12:05:20.973Z",
-  "lastProcessed": "creation-story-off-broadway-2026/theater-scene--unknown.json",
-  "log": [
-    {
-      "t": "2026-12-19T12:06:09.108Z",
-      "event": "bb-session",
-      "session": "99ab838f",
-      "url": "https://www.theaterscene.net/plays/offbway-plays/creation-story/tony-marinelli/"
-    }
-  ]
+  "startTime": "2026-12-19T12:04:42.255Z",
+  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
+  "log": []
 }
