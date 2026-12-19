@@ -1567,6 +1567,11 @@ const ABSENCE_RESOLVE_RULES = [
   // never pass check-alert-condition-absent. Two weeks without a new gap crossing resolves it.
   { family: /^(gap:|backstop:|geo-bots:|tier-skip-drift$|t1-coverage:new-gaps-24h$)/, quietHours: 336 },
   { family: /^(orphan-unscored-requeue:|review-gap:|roundup-gap:|we-aggregator-go-live:|ob-venue-go-live:|express-retry-still-thin:|slug-misroute:|outlet-ground-truth:)/, quietHours: 168 },
+  // BRO-9574: families whose emitters route without ever calling resolveCondition, so their rows (and
+  // cards) stayed open forever. A week of no re-route resolves them; push-ledger-revert is left out on purpose
+  // (needs an explicit green).
+  { family: /^(coverage-holes:|broadcast:deadline-draft:|land-preexisting:|auto-fix-first:|lane-live-timeout:|press-night:)/, quietHours: 168 },
+  { family: /^ux-walkthrough:/, quietHours: 336 },
 ];
 
 /**
