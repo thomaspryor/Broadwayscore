@@ -1,23 +1,30 @@
 {
-  "processed": [],
-  "failed": [
-    "one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
-    "one-day-the-musical-west-end-2026/islingtontribune--unknown.json",
-    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json"
+  "processed": [
+    "creation-story-off-broadway-2026/theater-scene--unknown.json"
   ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "creation-story-off-broadway-2026/theater-scene--unknown.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-19T12:03:06.045Z",
-  "lastProcessed": "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
-  "log": []
+  "startTime": "2026-12-19T12:05:20.973Z",
+  "lastProcessed": "creation-story-off-broadway-2026/theater-scene--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-19T12:06:09.108Z",
+      "event": "bb-session",
+      "session": "99ab838f",
+      "url": "https://www.theaterscene.net/plays/offbway-plays/creation-story/tony-marinelli/"
+    }
+  ]
 }

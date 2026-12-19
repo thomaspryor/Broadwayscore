@@ -1,19 +1,26 @@
 {
-  "updatedAt": "2026-12-19T12:03:34.605Z",
-  "processed": 0,
-  "failed": 3,
-  "successRate": "0%",
+  "updatedAt": "2026-12-19T12:06:34.008Z",
+  "processed": 1,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
     "playwright": 0,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 0,
     "archive": 0
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-19T12:06:09.108Z",
+      "event": "bb-session",
+      "session": "99ab838f",
+      "url": "https://www.theaterscene.net/plays/offbway-plays/creation-story/tony-marinelli/"
+    }
+  ]
 }
