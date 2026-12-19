@@ -47,7 +47,16 @@ const MET_STAGING_EXAMPLE = '"the 2018 Michael Mayer staging" when the filed run
  */
 function getOperaHouse(show) {
   const venue = (show && show.venue) || '';
-  return OPERA_HOUSES.find(h => h.re.test(venue)) || MET_HOUSE;
+  const known = OPERA_HOUSES.find(h => h.re.test(venue));
+  if (known) return known;
+  // BRO-9589: an independent company in another venue (Constance at HERE,
+  // Mano A Mano at La MaMa) is NOT the Met. Naming the Met here made the
+  // scorer reject a correct review as wrong_production. Empty venue and the
+  // Met itself keep the Met prompt byte-for-byte.
+  if (venue && !/metropolitan opera|\bmet opera\b/i.test(venue)) {
+    return { full: venue, house: venue, short: venue };
+  }
+  return MET_HOUSE;
 }
 
 /**

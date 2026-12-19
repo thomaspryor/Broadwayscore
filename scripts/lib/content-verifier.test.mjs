@@ -385,6 +385,12 @@ test('resolveCvMarket: opera shows route to opera market regardless of category'
   assert.equal(resolveCvMarket({ type: 'opera', category: 'off-broadway' }), 'opera');
 });
 
+test('resolveCvMarket: non-Met opera (HERE, La MaMa) takes its category profile, not the Met one (BRO-9589)', () => {
+  assert.equal(resolveCvMarket({ type: 'opera', category: 'off-broadway', venue: 'HERE' }), 'off-broadway');
+  assert.equal(resolveCvMarket({ type: 'opera', category: 'off-broadway', venue: 'La MaMa, Ellen Stewart Theatre' }), 'off-broadway');
+  assert.equal(resolveCvMarket({ type: 'opera', category: 'off-broadway', venue: 'Metropolitan Opera House' }), 'opera');
+});
+
 test('resolveCvMarket: falls back to category, then broadway default', () => {
   assert.equal(resolveCvMarket({ category: 'west-end' }), 'west-end');
   assert.equal(resolveCvMarket(null), 'broadway');
