@@ -141,6 +141,16 @@ function main() {
   for (const f of Object.values(criticFiles)) { const g = gz(JSON.stringify(f)); gzSum += g; gzMax = Math.max(gzMax, g); }
   const nC = Object.keys(criticFiles).length;
   if (feeds.skippedOutlets && feeds.skippedOutlets.length) console.log(`::warning::[critics-mobile] ${feeds.skippedOutlets.length} outlet(s) skipped (slug not a valid app id): ${feeds.skippedOutlets.slice(0, 5).join(', ')}`);
+  // BRO-9577: the header search's critic + publication index, from the same profiles.
+  try {
+    const dr = require('tsx/cjs/api').require('../src/lib/data-reviews.ts', __filename);
+    const r = require('./lib/header-search-people').writePeopleIndex(dr.getAllCritics(), dr.getAllOutlets());
+    console.log(r.line);
+    if (!r.ok) process.exitCode = 1;
+  } catch (e) {
+    warn(`header search people index failed (${e.message.split('\n')[0]})`);
+  }
+
   if (!rc.kept) console.log(`[critics-mobile] v${lib.CRITICS_SCHEMA_VERSION}: ${critics} critics in ${nC} files (gz avg ${(gzSum / Math.max(nC, 1) / 1024).toFixed(1)}KB, max ${(gzMax / 1024).toFixed(1)}KB; largest ${size(criticFiles, rc.largestName)}); ${rc.written} written, ${rc.removed} removed`);
   if (!ro.kept) console.log(`[critics-mobile] v${lib.OUTLETS_SCHEMA_VERSION}: ${ro.files} outlets (largest ${size(outletFiles, ro.largestName)}); ${ro.written} written, ${ro.removed} removed`);
 }

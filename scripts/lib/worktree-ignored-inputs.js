@@ -109,6 +109,7 @@ const PREBUILD_OUTPUTS = {
   'public/data/people/': 'scripts/generate-people-mobile.js',
   'public/data/critics/': 'scripts/generate-critics-mobile.js',
   'public/data/outlets/': 'scripts/generate-critics-mobile.js',
+  'public/data/header-search-people.json': 'scripts/generate-critics-mobile.js', // BRO-9577
   // Its per-show skip cache: a missing one only costs one full regeneration.
   'data/cache/mobile-show-details/last-hash.json': 'scripts/generate-mobile-show-details.js',
 };
