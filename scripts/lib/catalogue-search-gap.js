@@ -11,6 +11,7 @@
 const { statsFieldsFor } = require('./diary-lookup-entry');
 const { foldDiacritics } = require('./title-match');
 
+// venue-write-guard-ok: copies a venue already sanitized in shows.json into a read-only search row
 const SITE = 'https://broadwayscorecard.com';
 
 /** Same title at the same venue: the key the web merge uses to treat two rows as one production. */
