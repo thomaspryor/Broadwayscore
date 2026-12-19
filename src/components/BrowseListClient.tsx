@@ -325,6 +325,7 @@ export default function BrowseListClient({
               <ToggleBar
                 variant="pill"
                 size="compact"
+                tightOnPhones
                 options={[{ value: 'all' as const, label: 'All' }, { value: 'musical' as const, label: 'Musicals' }, { value: 'play' as const, label: 'Plays' }]}
                 value={typeFilter}
                 onChange={setTypeFilter}
