@@ -11,8 +11,14 @@ for (const viewport of SIZES) {
     for (const p of PAGES) {
       test(`first show card fits on /browse/whats-playing${p}`, async ({ page }) => {
         await page.goto(`/browse/whats-playing${p}`);
-        const card = page.locator('main a[href^="/show/"]').filter({ has: page.locator('img, svg') }).first();
-        await expect(card).toBeVisible({ timeout: 15000 });
+        const first = page.locator('main a[href^="/show/"]').first();
+        // /tonight can legitimately be empty on a dark day; every other page always has shows.
+        if (p === '/tonight' && !(await first.isVisible({ timeout: 15000 }).catch(() => false))) {
+          await expect(page.getByText(/evening performances are posted/)).toBeVisible();
+          test.skip(true, 'no evening performances posted tonight');
+        }
+        await expect(first).toBeVisible({ timeout: 15000 });
+        await page.waitForTimeout(500);
         const m = await page.evaluate(() => {
           const a = [...document.querySelectorAll('main a[href^="/show/"]')].find(e => {
             const r = e.getBoundingClientRect();
@@ -25,12 +31,13 @@ for (const viewport of SIZES) {
             introTop: intro ? intro.getBoundingClientRect().top + window.scrollY : null,
             cardTop: r ? r.top + window.scrollY : null,
             hscroll: document.documentElement.scrollWidth > window.innerWidth,
-            instruction: /pick a day|tap a|select a/i.test(document.querySelector('main')?.innerText || ''),
+            instruction: /pick a day|pick any other day|check back closer|choose a day|select a (day|date)|tap a (day|date)/i.test(document.querySelector('main')?.innerText || ''),
           };
         });
         expect(m.bottom, 'first card bottom edge').not.toBeNull();
         expect(m.bottom!).toBeLessThanOrEqual(viewport.height);
-        if (m.introTop !== null) expect(m.introTop, 'intro sits below the list on phones').toBeGreaterThan(m.cardTop!);
+        expect(m.introTop, 'intro paragraph found').not.toBeNull();
+        expect(m.introTop!, 'intro sits below the list on phones').toBeGreaterThan(m.cardTop!);
         expect(m.hscroll, 'no sideways page scroll').toBe(false);
         expect(m.instruction, 'no instruction text').toBe(false);
       });
