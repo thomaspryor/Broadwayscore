@@ -10,8 +10,10 @@ test('slot maps to slot*step, capped', () => {
   assert.equal(sec('0'), '0');
   assert.equal(sec('3'), '90');
   assert.equal(sec('6'), '180');
-  assert.equal(sec('50'), '300');
-  assert.equal(sec('4', '10', '25'), '25');
+  assert.equal(sec('10'), '300');
+  assert.equal(sec('11'), '0');
+  assert.equal(sec('4', '10', '25'), '0');
+  assert.equal(sec('2', '10', '25'), '20');
 });
 test('non-shard runs and junk never wait', () => {
   for (const v of ['', 'abc', '-1', '1.5']) assert.equal(sec(v), '0');

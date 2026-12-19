@@ -18,8 +18,13 @@ push_stagger_seconds() {
   case "$slot" in ''|*[!0-9]*) echo 0; return 0 ;; esac
   case "$step" in ''|*[!0-9]*) step=30 ;; esac
   case "$cap" in ''|*[!0-9]*) cap=300 ;; esac
-  n=$(( 10#$slot * 10#$step ))
-  [ "$n" -gt "$((10#$cap))" ] && n=$((10#$cap))
+  # Wrap slots around the cap window (shards 0..9 get distinct waits, 10 reuses
+  # 0's) instead of clamping, so shards past the window do not all collide at the cap.
+  if [ "$((10#$step))" -gt 0 ] && [ "$((10#$cap))" -ge "$((10#$step))" ]; then
+    n=$(( (10#$slot % (10#$cap / 10#$step + 1)) * 10#$step ))
+  else
+    n=0
+  fi
   echo "$n"
 }
 
