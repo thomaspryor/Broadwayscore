@@ -37,7 +37,7 @@ function clearJunkBodyNonReview(data) {
   if (!data || data.isNonReview !== true) return false;
   if (data.manualNonReviewSet === true || data.manualNonReviewBy || data.manualReviewedBy) return false;
   data.nonReviewBeforeJunkRepair = {
-    isNonReview: true,
+    clearedFlag: 'isNonReview',
     nonReviewType: data.nonReviewType ?? null,
     nonReviewClassifiedBy: data.nonReviewClassifiedBy ?? null,
     isNonReviewReason: data.isNonReviewReason ?? null,
