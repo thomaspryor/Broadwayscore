@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const SCRIPT = fileURLToPath(new URL('../gc-merged-worktrees.sh', import.meta.url));
 const REPOS_HELPER = fileURLToPath(new URL('../lib/worktree-gc-repos.js', import.meta.url));
-const { classifyIgnoredEntry, holdsNoFiles, committedUpstream, resolveExpensiveFacts } = require('../lib/worktree-ignored-inputs.js');
+const { classifyIgnoredEntry, holdsNoFiles, committedUpstream, githubMainHeld, answerQueued, resolveExpensiveFacts } = require('../lib/worktree-ignored-inputs.js');
 
 const ROOTS = [];
 after(() => { for (const r of ROOTS) fs.rmSync(r, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); });
@@ -208,4 +208,54 @@ test('committedUpstream: origin/main only, top-level data/*.json only, any failu
   const items = [{ entry: 'data/shows.json', facts: {} }];
   resolveExpensiveFacts(t, items, { coreDataDir: core, budgetMs: 0 });
   assert.deepEqual(items[0].facts, {}, 'spent budget probes nothing, so it keeps');
+});
+
+test('shallow core clone: the check only queues, GitHub answers later, a failure stays queued', () => {
+  const t = tmpRoot();
+  const core = initRepo(t, 'core');
+  commit(core, 'shows.json', 'old\n', 'o');
+  git(core, 'branch', '-M', 'main');
+  commit(core, 'shows.json', 'new\n', 'n');
+  git(core, 'push', '-q', '-u', 'origin', 'main');
+  const shallow = path.join(t, 'shallow');
+  git(t, 'clone', '-q', '--depth', '1', `file://${path.join(t, 'core.git')}`, shallow);
+  for (const f of ['old', 'edited']) write(t, f, `${f}\n`);
+  const check = (f, rel = 'shows.json') => committedUpstream(path.join(t, f), `data/${rel}`, shallow, 15000);
+  const file = path.join(shallow, '.git/gc-upstream-answers.json');
+  const age = (days) => fs.writeFileSync(file, JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(file, 'utf8'))).map(([k, a]) => [k, { ...a, t: Date.now() - days * 86400e3 }]))));
+
+  assert.equal(check('old'), false, 'not known yet: keep');
+  assert.equal(check('edited'), false);
+  const asked = [];
+  const oldSha = git(core, 'hash-object', path.join(t, 'old'));
+  const ask = (sha, rel, until) => { asked.push([sha, rel]); assert.ok(Date.parse(until) > Date.now()); return sha === oldSha; };
+  assert.deepEqual(answerQueued({ coreDataDir: shallow, ask: () => { throw new Error('offline'); } }), { asked: 0, held: 0, queued: 2 });
+  assert.equal(check('old'), false, 'GitHub down keeps');
+  assert.deepEqual(answerQueued({ coreDataDir: shallow, ask }), { asked: 2, held: 1, queued: 0 });
+  assert.deepEqual(asked[0], [oldSha, 'shows.json']);
+  assert.equal(check('old'), true);
+  assert.equal(check('edited'), false, 'on no commit: keep');
+  assert.equal(check('old', 'other.json'), false, 'the yes is for that path only');
+  fs.writeFileSync(path.join(t, 'old'), 'changed since\n');
+  assert.equal(check('old'), false, 'the yes is for those bytes only');
+  fs.writeFileSync(path.join(t, 'old'), 'old\n');
+  age(2);
+  assert.equal(check('old'), true, 'a yes stands');
+  assert.equal(check('edited'), false);
+  assert.deepEqual(answerQueued({ coreDataDir: shallow, ask: () => false }), { asked: 1, held: 0, queued: 0 }, 'a no is asked again after a day');
+  // A full clone answers for itself and queues nothing.
+  assert.equal(committedUpstream(path.join(t, 'edited'), 'data/shows.json', core, 15000), false);
+  assert.ok(!fs.existsSync(path.join(core, '.git/gc-upstream-answers.json')));
+});
+
+test('githubMainHeld: only a commit on main holding the blob at that path counts', () => {
+  const page = (oids, next) => ({ repository: { ref: { target: { history: { nodes: oids.map((oid) => ({ tree: { entries: [{ name: 'other.json', oid: 'other' }, ...(oid ? [{ name: 'x.json', oid }] : [])] } })), pageInfo: { hasNextPage: Boolean(next), endCursor: next || null } } } } } });
+  const gq = (v) => (v.a ? page(['c'], null) : page(['a', null, 'b'], 'cur'));
+  const held = (sha, ms = 9000, q = gq) => githubMainHeld(sha, 'x.json', null, ms, q);
+  assert.equal(held('b'), true);
+  assert.equal(held('c'), true, 'second page');
+  assert.equal(held('zz'), false, 'in no commit on main at this path');
+  assert.equal(held('other'), false, 'same bytes under another name');
+  assert.equal(held('zz', 9000, () => page(['a'], 'more')), false, 'page cap');
+  assert.throws(() => held('a', 0), /out of time/);
 });

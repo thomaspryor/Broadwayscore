@@ -1525,6 +1525,15 @@ if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE
   log "DISK  ${disk_post:-mac/disk post produced no output}"
 fi
 
+# BRO-9627: finished worktrees kept because the shallow core-data clone could not
+# place an old data/*.json copy queued a question; ask GitHub now, with nothing
+# left to remove, so the NEXT run has the answer. Off: WORKTREE_GC_ASK_GITHUB=0.
+if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_ASK_GITHUB:-1}" != "0" ] \
+    && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-ignored-inputs.js" ]; then
+  copies_answer=$(node "$SCRIPT_DIR/lib/worktree-ignored-inputs.js" --answer-queued 2>&1)
+  [ -n "$copies_answer" ] && log "NOTE  $copies_answer"
+fi
+
 # BRO-9627: still under ~30GB after everything above = file a Linear card
 # (still low 45+ minutes on, one open card, at most daily). Same real-run guard as the
 # mac/disk post. Off: WORKTREE_GC_LOW_DISK_CARD=0.

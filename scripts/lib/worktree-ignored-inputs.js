@@ -234,8 +234,10 @@ function holdsNoFiles(dir, max = MAX_TREE_ENTRIES) {
 
 /** I/O: are these exact bytes in a commit on origin/main of the core-data
  *  clone, at the same path? Any failure reads as no (keep). The Mac's clone is
- *  shallow (about a day of history), so an older copy also reads as no; the GC
- *  runs hourly, so a finished job is normally checked well inside that window. */
+ *  shallow and refetched at depth 1, so its history can be hours long. When it
+ *  cannot answer, the answer GitHub gave at the end of an earlier run counts;
+ *  with none yet, the question is queued for the end of this run. No network
+ *  here: a slow check would widen the gap between checking and removing. */
 function committedUpstream(abs, entry, coreDataDir, timeoutMs) {
   if (!coreDataDir || !CORE_DATA_FILE_RE.test(entry) || !(timeoutMs > 0)) return false;
   const deadline = Date.now() + timeoutMs;
@@ -246,8 +248,84 @@ function committedUpstream(abs, entry, coreDataDir, timeoutMs) {
     const rel = entry.slice('data/'.length);
     const h = git('hash-object', '--no-filters', '--', abs);
     if (!/^[0-9a-f]{40,64}$/.test(h)) return false;
-    return /^[0-9a-f]{40,64}$/.test(git('log', 'origin/main', '-1', '--format=%H', `--find-object=${h}`, '--', rel));
+    if (/^[0-9a-f]{40,64}$/.test(git('log', 'origin/main', '-1', '--format=%H', `--find-object=${h}`, '--', rel))) return true;
+    if (git('rev-parse', '--is-shallow-repository') !== 'true') return false;
+    const file = path.join(git('rev-parse', '--absolute-git-dir'), ANSWERS_FILE);
+    const answers = readAnswers(file);
+    const known = answers[`${h}:${rel}`];
+    if (known) return known.held === true;
+    // Copied (mtime) after it was committed: the search goes back from there.
+    const until = new Date(fs.lstatSync(abs).mtimeMs + DAY_MS).toISOString();
+    saveAnswers(file, { ...answers, [`${h}:${rel}`]: { t: Date.now(), until } });
+    return false;
   } catch { return false; }
+}
+
+const DAY_MS = 24 * 3600e3;
+const ANSWERS_FILE = 'gc-upstream-answers.json'; // { "<blob>:<path>": { t, until, held? } }, no `held` = queued
+/** A yes stays true for good (kept 30 days); a no, or a question never answered,
+ *  lapses after a day and is asked again if it still blocks something. */
+function readAnswers(file, now = Date.now()) {
+  try {
+    return Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))
+      .filter(([, a]) => a && a.t <= now && now - a.t < (a.held === true ? 30 : 1) * DAY_MS));
+  } catch { return {}; }
+}
+function saveAnswers(file, answers) {
+  const tmp = `${file}.${process.pid}`;
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(answers));
+    fs.renameSync(tmp, file);
+  } catch { try { fs.unlinkSync(tmp); } catch { /* none */ } }
+}
+
+const CORE_DATA_REPO = { owner: 'thomaspryor', name: 'broadway-scorecard-data' };
+const GITHUB_HISTORY_PAGES = 4; // x100 commits touching the path, back from `until` (reviews.json: ~134 a day)
+// The root listing, not file(path:): GitHub refuses that for files over 10 MB.
+// Core data sits at the repo root, so a path is an entry name.
+const HISTORY_QUERY = `query($o:String!,$n:String!,$p:String!,$a:String,$u:GitTimestamp){repository(owner:$o,name:$n){ref(qualifiedName:"refs/heads/main"){target{... on Commit{history(first:100,path:$p,after:$a,until:$u){pageInfo{hasNextPage endCursor} nodes{tree{entries{name oid}}}}}}}}}`;
+function ghGraphql(vars, timeoutMs) {
+  const args = ['api', 'graphql', '-f', `query=${HISTORY_QUERY}`];
+  for (const [k, v] of Object.entries(vars)) if (v) args.push('-f', `${k}=${v}`);
+  return JSON.parse(execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: timeoutMs })).data;
+}
+
+/** I/O: did a commit on GitHub's main hold exactly this blob at `rel`? A blob
+ *  merely existing there proves nothing (failed pushes, deleted branches, the
+ *  same bytes under another name). Throws on failure or when time runs out. */
+function githubMainHeld(sha, rel, until, timeoutMs, graphql = ghGraphql) {
+  const deadline = Date.now() + timeoutMs;
+  let after = null;
+  for (let page = 0; page < GITHUB_HISTORY_PAGES; page++) {
+    const left = deadline - Date.now();
+    if (!(left > 0)) throw new Error('out of time');
+    const h = graphql({ o: CORE_DATA_REPO.owner, n: CORE_DATA_REPO.name, p: rel, a: after, u: until }, left).repository.ref.target.history;
+    if (h.nodes.some((c) => c.tree.entries.some((e) => e.name === rel && e.oid === sha))) return true;
+    if (!h.pageInfo.hasNextPage) return false;
+    after = h.pageInfo.endCursor;
+  }
+  return false;
+}
+
+/** I/O: answer the queued questions, one budget for all, stopping at the first
+ *  failure (GitHub is down or slow; the rest stay queued). Removes nothing. */
+function answerQueued({ coreDataDir = defaultCoreDataDir(), budgetMs = 90000, ask = githubMainHeld } = {}) {
+  if (!coreDataDir) return { asked: 0, held: 0, queued: 0 };
+  const deadline = Date.now() + budgetMs;
+  const gitDir = execFileSync('git', ['-C', coreDataDir, 'rev-parse', '--absolute-git-dir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 10000 }).trim();
+  const file = path.join(gitDir, ANSWERS_FILE);
+  const answers = readAnswers(file);
+  const queue = Object.keys(answers).filter((k) => answers[k].held === undefined);
+  let asked = 0; let held = 0;
+  for (const key of queue) {
+    const cut = key.indexOf(':');
+    let yes;
+    try { yes = ask(key.slice(0, cut), key.slice(cut + 1), answers[key].until, deadline - Date.now()) === true; } catch { break; }
+    answers[key] = { ...answers[key], t: Date.now(), held: yes };
+    asked++; if (yes) held++;
+  }
+  if (asked) saveAnswers(file, answers);
+  return { asked, held, queued: queue.length - asked };
 }
 
 function defaultCoreDataDir(env = process.env) {
@@ -274,6 +352,13 @@ function resolveExpensiveFacts(wt, items, { coreDataDir = defaultCoreDataDir(), 
 
 function main(argv) {
   const get = (name) => { const a = argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : ''; };
+  if (argv.includes('--answer-queued')) {
+    try {
+      const a = answerQueued();
+      if (a.asked || a.queued) console.log(`core-data copies: asked GitHub about ${a.asked}, ${a.held} already committed, ${a.queued} still queued`);
+      return 0;
+    } catch (err) { console.error(`core-data copies: ${String(err.message).split('\n')[0]}`); return 1; }
+  }
   const wt = get('worktree');
   const mainCheckout = get('main');
   if (!wt) { console.error('usage: worktree-ignored-inputs.js --worktree=<path> [--main=<main checkout>]'); return 2; }
@@ -295,4 +380,4 @@ function main(argv) {
 
 if (require.main === module) require('./exit-flushed.js').exitFlushed(main(process.argv.slice(2)));
 
-module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, resolveExpensiveFacts, holdsNoFiles, committedUpstream, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS, PREBUILD_OUTPUTS };
+module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, resolveExpensiveFacts, holdsNoFiles, committedUpstream, githubMainHeld, answerQueued, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS, PREBUILD_OUTPUTS };
