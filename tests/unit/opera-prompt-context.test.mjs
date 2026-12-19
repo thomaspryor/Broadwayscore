@@ -136,4 +136,5 @@ test('getOperaHouse: independent company at another NYC venue is not the Met (BR
   assert.doesNotMatch(c.getOperaWrongProductionContext({ type: 'opera', venue: 'HERE' }), /at the Metropolitan Opera\b/);
   assert.equal(c.getOperaHouse({ venue: 'Metropolitan Opera House' }).short, 'Met');
   assert.equal(c.getOperaHouse(null).short, 'Met');
+  assert.equal(c.getOperaHouse({ venue: '   ' }).short, 'Met');
 });
