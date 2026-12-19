@@ -69,8 +69,28 @@ for (const width of [390, 375]) {
       expect(m.sortHint, 'no line that tells the reader to click headers').toBe(false);
       if (kind === 'biz') {
         // The sourcing caveat is in the footer on phones, far below the first screen.
-        expect(m.noteTop === null || m.noteTop > 700, 'the caveat note is not on the first screen').toBe(true);
+        expect(m.noteTop, 'the caveat note is still on the page (footer)').not.toBeNull();
+        expect(m.noteTop as number, 'the caveat note is not on the first screen').toBeGreaterThan(700);
       }
     });
   }
+}
+
+// From sm up nothing moves: the intro copy still comes before the table (BRO-9603).
+for (const path of ['/lotteries', '/best-value', '/audience-buzz', '/award-score', '/olivier-awards']) {
+  test(`intro copy stays above the table on desktop: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
+    expect(res?.status()).toBe(200);
+    await page.waitForTimeout(500);
+    const m = await page.evaluate(() => {
+      const main = document.querySelector('main') || document.body;
+      const p = main.querySelector('h1 ~ div p, h1 ~ p');
+      const row = main.querySelector('tbody tr');
+      return { p: p ? p.getBoundingClientRect().top : null, row: row ? row.getBoundingClientRect().top : null };
+    });
+    expect(m.p).not.toBeNull();
+    expect(m.row).not.toBeNull();
+    expect(m.p as number, 'intro is above the first table row on desktop').toBeLessThan(m.row as number);
+  });
 }

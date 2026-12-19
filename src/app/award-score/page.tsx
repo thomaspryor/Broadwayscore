@@ -207,7 +207,7 @@ export default function AwardScorePage() {
         </section>
 
         {/* Related Links */}
-        <div className="order-6 mt-8 pt-6 border-t border-white/5">
+        <div className="order-6 pt-6 border-t border-white/5">
           <h2 className="text-lg font-bold text-white mb-3">Related</h2>
           <div className="flex flex-wrap gap-3">
             <Link href="/audience-buzz" className="text-brand hover:text-brand-hover transition-colors text-sm">
