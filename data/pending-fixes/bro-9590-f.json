@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-9590-f",
+  "planId": "78779125-cb62-41f4-93bd-856b20d5c1ec",
+  "status": "pending",
+  "createdAt": "2026-12-19T05:02:27.742Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Redate 82 LSA reviews from the Theatre in Review listing; name two --unknown critic files from their bylines (part 6 of 7)",
+    "steps": [
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing",
+      "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess",
+      "publishDate now from the LSA Theatre in Review listing"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-cottage-2023/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2023-07-24",
+        "newValue": "2023-08-03",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cottage-2023/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-counter-off-broadway-2024/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2024-10-09",
+        "newValue": "2024-10-16",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-counter-off-broadway-2024/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-encounter-2016/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2016-09-29",
+        "newValue": "2016-09-30",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-encounter-2016/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fantasticks-2026/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2026-11-30",
+        "newValue": "2026-11-30",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fantasticks-2026/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-ferryman-2018/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2018-10-21",
+        "newValue": "2018-10-29",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-ferryman-2018/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-society-2019/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2019-10-01",
+        "newValue": "2019-10-11",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-society-2019/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-imaginary-invalid-2026/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2026-10-22",
+        "newValue": "2026-11-02",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-imaginary-invalid-2026/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-imaginary-invalid-off-broadway-2025/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2025-06-02",
+        "newValue": "2025-06-09",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-imaginary-invalid-off-broadway-2025/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-inheritance-2019/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2019-11-17",
+        "newValue": "2019-12-02",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-inheritance-2019/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lifespan-of-a-fact-2018/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2018-10-18",
+        "newValue": "2018-10-26",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lifespan-of-a-fact-2018/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-music-man-2022/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2022-02-10",
+        "newValue": "2022-02-24",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-music-man-2022/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-nap-2018/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2018-09-27",
+        "newValue": "2018-10-08",
+        "description": "LSA listing date (BRO-9590, lib/lsa-listing-date.js) replaces the headline-venue-opening-date guess"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-nap-2018/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "publishDate now from the LSA Theatre in Review listing"
+      }
+    ]
+  }
+}
