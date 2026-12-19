@@ -122,3 +122,26 @@ test('homepage card has a desktop QR code and sits below the lists; menu item li
   assert.ok(at > home.indexOf('{/* Score Legend */}') && at < home.indexOf('{/* Featured Rows'), 'card sits below the show list and above the shelves');
   assert.match(read("src/components/HamburgerMenu.tsx"), /<MenuLink href="\/app"[^\n]*iPhone app<\/MenuLink>/);
 });
+
+test('promo and ticket beacons send a redacted URL when actually fired', async () => {
+  const { PRIVATE_SHARE_PREFIXES } = await import('../../src/lib/analytics/redact-url.ts');
+  const prefix = PRIVATE_SHARE_PREFIXES[0];
+  const sent = [];
+  const savedNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  globalThis.window = { location: { href: `https://broadwayscorecard.com/${prefix}/secret-token-123?x=1` } };
+  Object.defineProperty(globalThis, 'navigator', { value: { sendBeacon: (_u, body) => { sent.push(JSON.parse(body)); return true; } }, configurable: true });
+  try {
+    const { trackPromoClick } = await import('../../src/lib/promo-tracking.ts');
+    const { trackTicketClick } = await import('../../src/lib/affiliate-utils.ts');
+    trackPromoClick('footer_badge', { destination: 'app_store' });
+    trackTicketClick({ showId: 's', showName: 'S', platform: 'p', pageType: 'show', isAffiliate: false });
+    assert.equal(sent.length, 2);
+    for (const p of sent) {
+      assert.doesNotMatch(p.properties.$current_url, /secret-token-123/);
+      assert.match(p.properties.$current_url, new RegExp(`/${prefix}/:token`));
+    }
+  } finally {
+    delete globalThis.window;
+    if (savedNav) Object.defineProperty(globalThis, 'navigator', savedNav);
+  }
+});
