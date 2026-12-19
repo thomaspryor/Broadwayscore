@@ -616,10 +616,8 @@ test('liveMatchesDraft: screenshots only when the live page shows the draft numb
   assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({ cs: 70, rc: 12 }, { cs: 74.2, rc: 18 }), sleep }), 'match', 'deploy lands during the retries');
   assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({ cs: 70, rc: 12 }), sleep }), 'stale', 'still behind after the retries');
   assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({ cs: 74, rc: 17 }), sleep }), 'stale', 'count behind');
-  assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq(new Error('HTTP 503')), sleep }), 'unknown', 'check failed: fail open');
-  assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({}), sleep }), 'unknown', 'unreadable payload: fail open');
-  const html = mail.buildHtml({ status: 'ready', title: 't', body: 'b', subreddit: 'Broadway', submitUrl: 'https://a', showTitle: 'X', score: 74, reviewCount: 18 }, 'update', [], { siteBehind: true });
-  assert.match(html, /No screenshots this time/);
+  assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq(new Error('HTTP 503')), sleep }), 'unknown', 'check failed: caller holds email');
+  assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({}), sleep }), 'unknown', 'unreadable payload: caller holds email');
 });
 
 test('updateAllowed: the 3-update cap only spaces out later updates, never drops the final numbers (BRO-6634)', () => {
