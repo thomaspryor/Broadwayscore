@@ -62490,7 +62490,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9509-rebuild-caps": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-9509-rebuild-caps",
       "firstSeen": "2026-12-18T06:04:49.125Z",
@@ -62500,7 +62500,9 @@
       "lastSurfacedAt": "2026-12-18T06:04:49.125Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T19:12:25.750Z",
+      "resolveReason": "card BRO-9509 is completed; the branch was left behind (BRO-9066)"
     },
     "express-retry-still-thin:jacob-mosley-one-night-off-broadway-2026": {
       "status": "open",
@@ -62659,7 +62661,7 @@
       "resolvedAt": "2026-12-18T17:44:04.152Z"
     },
     "land:land/bro-9066-abandoned-land-alerts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9066-abandoned-land-alerts",
       "firstSeen": "2026-12-18T17:06:49.485Z",
@@ -62670,7 +62672,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T19:12:25.948Z",
+      "resolveReason": "card BRO-9066 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-9550-holds4": {
       "status": "resolved",
@@ -62702,7 +62706,7 @@
       "resolveReason": "fire rate 52%"
     },
     "land:land/bro-9516-wayback-invalid": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-9516-wayback-invalid",
       "firstSeen": "2026-12-18T17:55:15.048Z",
@@ -62712,7 +62716,9 @@
       "lastSurfacedAt": "2026-12-18T17:55:15.048Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T19:12:26.538Z",
+      "resolveReason": "card BRO-9516 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-9516-wayback-invalid-v2": {
       "status": "resolved",
