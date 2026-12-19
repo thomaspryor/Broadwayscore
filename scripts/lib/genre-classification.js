@@ -79,7 +79,10 @@ function classifyGenre(show) {
   if (!show) return null;
   if (show.genre) return show.genre; // manual genre is authoritative
 
-  const hay = `${show.title || ''} ${show.description || ''}`;
+  // The ROH producer brand appears on opera and ballet alike. It is not a
+  // dance signal; actual ballet wording elsewhere in the copy still counts.
+  const hay = `${show.title || ''} ${show.description || ''}`
+    .replace(/\bRoyal Ballet (?:and|&(?:amp;)?) Opera\b/gi, '');
 
   // Specific title/description signals win first (a named dance company at a
   // non-dance venue should still classify; a musical at a dance house should not).

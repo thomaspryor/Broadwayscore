@@ -144,7 +144,7 @@ for (const t of Object.values(BROADWAY_THEATERS)) {
   for (const alias of t.aliases || []) BROADWAY_HOUSE_NAMES.add(normalizeBroadwayVenue(alias));
 }
 const { classifyShow } = require('./lib/classify-show');
-const { titleSaysMusical, knownShowType, descriptionSaysMusical } = require('./lib/title-says-musical');
+const { detectDiscoveryType } = require('./lib/discovery-show-type');
 const { scrapePlaybillOBData, checkSilentRot } = require('./lib/playbill-ob-schedule');
 const { scrapePlaybillBroadwayData, checkSilentRot: checkBroadwaySilentRot, titleCaseFromAllCaps } = require('./lib/playbill-broadway-schedule');
 const { normalizeShowTitle, buildVenueVocabulary, buildKnownWriters } = require('./lib/show-title-normalize');
@@ -3375,47 +3375,10 @@ async function discoverShows() {
       }
     }
 
-    // Type detection (independent of revival status)
-    if (show.todayTixCategory) {
-      // TodayTix category is reliable for OB/WE (no IBDB available)
-      if (show.todayTixCategory === 'Musicals') {
-        detectedType = 'musical';
-        if (confidence === 'low') confidence = 'high';
-      } else if (show.todayTixCategory === 'Plays') {
-        // BRO-9025: TodayTix files some new musicals under "Plays" (The
-        // Conversation, Parcel From America). The show's own copy wins when
-        // it names itself a musical, or its title does.
-        if (titleSaysMusical(show.title) || descriptionSaysMusical(show.description)) {
-          detectedType = 'musical';
-          if (confidence === 'low') confidence = 'medium';
-        } else {
-          detectedType = 'play';
-          if (confidence === 'low') confidence = 'high';
-        }
-      } else if (['Dance', 'Cabaret', 'Immersive Experiences', 'Opera', 'Circus and Magic', 'Concerts'].includes(show.todayTixCategory)) {
-        // Non-musical/play categories → 'special' (avoids misclassifying ballet as musical, etc.)
-        detectedType = 'special';
-        if (confidence === 'low') confidence = 'high';
-      }
-    } else if (show.ibdbShowType) {
-      // IBDB classification is authoritative (from the production page itself)
-      detectedType = show.ibdbShowType;
-      confidence = 'high';
-    } else if (show.listingGenre && knownShowType(show.title, show.listingGenre)) {
-      // BRO-6506: the source's own genre label (TheaterMania genre names,
-      // venue-listing genre). TM rows carry no TodayTix category, so a musical
-      // whose title lacks the word went in as a play (The Apple Boys).
-      detectedType = knownShowType(show.title, show.listingGenre);
-      if (confidence === 'low') confidence = 'high';
-    } else if (titleSaysMusical(show.title)) {
-      // Title suffix like "Dog Man - The Musical", "Show: A New Musical" or
-      // "Death Note The Musical" (lib/title-says-musical.js); avoids false
-      // positives like "The Musical Comedy Murders of 1940".
-      detectedType = 'musical';
-      confidence = 'medium';
-    } else if (isPlay) {
-      detectedType = 'play';
-      confidence = 'medium';
+    ({ detectedType, confidence } = detectDiscoveryType(show, { detectedType, confidence, isPlay, existingShows: data.shows }));
+    if (detectedType === 'opera' && isLondonMarket(show.category)) {
+      // Opera navigation uses a static prefix list, maintained alongside discovery.
+      console.log(`  NEEDS PREFIX in src/lib/opera-show-ids.ts: ${show.id.replace(/-\d{4}$/, '')}`);
     }
 
     return { show, detectedType, isRevival, confidence, revivalSource: isRevival ? (knownCheck.isKnown ? 'known-show' : 'title-crossref') : null };
