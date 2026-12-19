@@ -95,14 +95,14 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
                 disabled={d === null}
                 aria-pressed={on}
                 onClick={() => d && setDay(d)}
-                className={`flex-shrink-0 w-14 py-2 rounded-xl border text-center transition-colors ${on ? 'bg-brand text-gray-900 border-brand' : 'bg-surface-raised border-white/10 text-gray-300 hover:border-white/20'}`}
+                className={`flex-shrink-0 w-14 py-2 rounded-xl border text-center transition-colors ${on ? 'bg-cta text-white text-shadow-cta border-transparent' : 'bg-surface-raised border-white/10 text-gray-300 hover:border-white/20'}`}
               >
                 <span className={`block text-[11px] font-semibold uppercase tracking-wider ${on ? '' : 'text-fg-muted'}`}>{d === null ? '\u00a0' : i === 0 ? 'Today' : chipWeekday(d)}</span>
                 <span className="block text-lg font-bold leading-tight">{d === null ? '\u00a0' : Number(d.slice(8))}</span>
               </button>
             );
           })}
-          <label className={`relative flex-shrink-0 w-14 py-2 rounded-xl border text-center cursor-pointer transition-colors ${later ? 'bg-brand text-gray-900 border-brand' : 'border-white/10 bg-surface-raised text-gray-300 hover:border-white/20'}`}>
+          <label className={`relative flex-shrink-0 w-14 py-2 rounded-xl border text-center cursor-pointer transition-colors ${later ? 'bg-cta text-white text-shadow-cta border-transparent' : 'border-white/10 bg-surface-raised text-gray-300 hover:border-white/20'}`}>
             <span className={`block text-[11px] font-semibold uppercase tracking-wider ${later ? '' : 'text-fg-muted'}`}>Later</span>
             {later && day ? <span className="block text-lg font-bold leading-tight">{Number(day.slice(8))}</span> : <svg className="w-5 h-5 mx-auto mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>}
             <input
