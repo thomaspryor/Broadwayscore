@@ -397,5 +397,19 @@
     "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
     "fields": [],
     "queuedAt": "2026-12-19T15:24:44.474Z"
+  },
+  {
+    "conditionKey": "audit-reverse-discovery:validate-failed",
+    "title": "Reverse Discovery Audit: core-data validation failed, date backfill not pushed",
+    "description": "validate-data.js failed in the scheduled run. The audit candidates and review evidence were still committed; only the roundup date backfill was skipped. Persistent failures repeat every 6 hours.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-19T15:33:06.948Z"
   }
 ]
