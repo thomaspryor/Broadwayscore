@@ -11,13 +11,14 @@ const { extractDecisionQuestion } = require('./owner-decision-notify.js');
 const { evaluateVerifiability } = require('./verify-gate.js');
 
 // Line-anchored: a sentence or code span that merely quotes the marker is not the marker.
-const MARKER_LINE_RE = /^[ \t>*_-]*VERIFY(?:\*\*)?(?:[ \t]*\(correction\))?:\s*owner-judgment/im;
+const MARKER_LINE_RE = /^[ \t*_-]*VERIFY(?:\*\*)?(?:[ \t]*\(correction\))?:\s*owner-judgment/im;
 
 function ownerJudgmentParkRefused({ park, source, notes, env } = {}) {
   // Only a parked card waits on the owner: --self / --dispatch cards are worked by a session or worker.
   if (typeof park !== 'string') return false;
   if ((env && env.GITHUB_WORKFLOW) || (typeof source === 'string' && /^workflow:/.test(source))) return false;
-  const text = String(notes || '');
+  // a fenced code block that quotes the marker is not the marker
+  const text = String(notes || '').replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$/gm, '');
   if (!MARKER_LINE_RE.test(text) || !OWNER_JUDGMENT_RE.test(text)) return false;
   if (evaluateVerifiability(text, []).cmd) return false; // a runnable check is not limbo
   return !extractDecisionQuestion(text);

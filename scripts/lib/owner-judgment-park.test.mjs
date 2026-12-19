@@ -26,6 +26,11 @@ test('self/dispatch cards, quoted markers and cards with a safe command are not 
   assert.equal(ownerJudgmentParkRefused({ park: 'p', notes: 'VERIFY: owner-judgment\nVERIFY: node scripts/recurrence-detector.js --check-class x --quiet', env: {} }), false);
   assert.equal(ownerJudgmentParkRefused({ park: 'p', notes: 'VERIFY (correction): owner-judgment', source: 'session', env: {} }), true);
 });
+test('quoted markers (blockquote, fenced block) are not refused; a real marker after a fence is', () => {
+  assert.equal(ownerJudgmentParkRefused({ park: 'p', notes: '> VERIFY: owner-judgment', env: {} }), false);
+  assert.equal(ownerJudgmentParkRefused({ park: 'p', notes: '```\nVERIFY: owner-judgment\n```', env: {} }), false);
+  assert.equal(ownerJudgmentParkRefused({ park: 'p', notes: '```\nx\n```\nVERIFY: owner-judgment', env: {} }), true);
+});
 test('linear-brain create is wired to the refusal', () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'linear-brain.js'), 'utf8');
   assert.match(src, /ownerJudgmentParkRefused/);
