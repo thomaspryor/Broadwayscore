@@ -16,7 +16,34 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 // The owner wants no em dashes in email copy; card text sometimes carries them.
-function noDash(s) { return unescapeMarkdown(collapseSelfLinks(String(s == null ? '' : s))).replace(/\s*[—–]\s*/g, ', '); }
+// BRO-9392: card text is written for sessions, so card ids, file names, script names and system names
+// never reach the owner. Pure; applied to every card-derived string in the email bodies via noDash.
+const JARGON_FILE_EXT = '(?:js|mjs|cjs|ts|tsx|jsx|json|md|yml|yaml|sh|py|sql)';
+function scrubJargon(input) {
+  let t = String(input == null ? '' : input);
+  // A link whose label or address is a card id ("[BRO-9116](https://linear.app/...)") goes entirely.
+  t = t.replace(/\[[^\]]*\bBRO-\d+\b[^\]]*\]\((?:<[^>]*>|[^)]*)\)/gi, '');
+  t = t.replace(/\bhttps?:\/\/linear\.app\/\S*/gi, '');
+  // "card BRO-12", "cards BRO-1 and BRO-2", "the BRO-12 card", "(BRO-12)", then any id left over.
+  t = t.replace(/\b(?:see |on |in |from )?(?:the )?cards?\s+BRO-\d+(?:\s*(?:,|and|&)\s*BRO-\d+)*/gi, '');
+  t = t.replace(/\s*\(\s*BRO-\d+(?:\s*[,;/]\s*BRO-\d+)*\s*\)/gi, '');
+  t = t.replace(/\bBRO-\d+\b/gi, '');
+  // File paths and bare file names, with or without backticks.
+  t = t.replace(new RegExp('`?(?:[\\w.@-]+/)+[\\w.@-]+\\.' + JARGON_FILE_EXT + '\\b`?', 'gi'), '');
+  t = t.replace(new RegExp('`?\\b[\\w-]+(?:\\.[\\w-]+)*\\.' + JARGON_FILE_EXT + '\\b`?', 'gi'), '');
+  t = t.replace(/`?\b(?:npm run|node|npx)\s+[^`\n]+`?/gi, '');
+  t = t.replace(/`([^`\n]*)`/g, '$1');
+  // Internal system names, in plain words.
+  t = t.replace(/\b(?:the )?Codex\b/gi, 'the automated helper');
+  t = t.replace(/\bGitHub Actions\b/gi, 'automated jobs');
+  t = t.replace(/\b(?:worker |Claude |Codex )?lanes?\b/gi, 'queue');
+  t = t.replace(/\bPRs?\b/g, 'change');
+  t = t.replace(/\bCI\b/g, 'automated checks');
+  // Tidy what the removals left behind.
+  t = t.replace(/\(\s*(?:see|per)\s*\)/gi, '').replace(/\s+(?:for|in|on|see|per|from|of)\s*([.,;:)])/gi, '$1').replace(/\(\s*\)/g, '').replace(/\s+([,.;:!?)])/g, '$1').replace(/([(])\s+/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/^[\s,;:]+/, '');
+  return t.trim();
+}
+function noDash(s) { return scrubJargon(unescapeMarkdown(collapseSelfLinks(String(s == null ? '' : s)))).replace(/\s*[—–]\s*/g, ', '); }
 
 function answerUrl(token, key, baseUrl = BASE_URL) {
   return `${baseUrl}/api/owner-decision?t=${encodeURIComponent(token)}&o=${encodeURIComponent(key)}`;
@@ -89,7 +116,7 @@ function chatOf(sessionUrl, decision) {
 function talkHtml(sessionUrl, decision = null) {
   const chat = chatOf(sessionUrl, decision);
   if (!chat) return '';
-  const label = chat.live ? 'Talk to the Claude session that asked' : 'Chat with Claude about this';
+  const label = chat.live ? 'Talk to the Claude session that asked' : 'Ask a question about this';
   const note = chat.live ? 'opens the chat; type your question there' : 'opens a Claude chat with the question typed in; tap send, then ask anything';
   return `<p style="margin:0 0 10px;font-size:14px;"><a href="${esc(chat.url)}" style="color:#1a1208;font-weight:600;">${label}</a> (${note})</p>`
     + '<p style="margin:0 0 12px;color:#666;font-size:14px;">Your button answer goes to the card and a fresh Claude picks it up within minutes. To talk it through first, use the Claude chat link.</p>';
@@ -97,8 +124,8 @@ function talkHtml(sessionUrl, decision = null) {
 function talkLine(d, { inline = false } = {}) {
   const chat = chatOf(d.sessionUrl, d);
   if (!chat) return '';
-  if (inline) return ` (<a href="${esc(chat.url)}" style="color:#1a1208;">${chat.live ? 'talk to the session that asked' : 'chat with Claude about this'}</a>)`;
-  return `<div style="margin:6px 0 0;font-size:14px;"><a href="${esc(chat.url)}" style="color:#1a1208;">${chat.live ? 'Talk to the Claude session that asked' : 'Chat with Claude about this'}</a></div>`;
+  if (inline) return ` (<a href="${esc(chat.url)}" style="color:#1a1208;">${chat.live ? 'talk to the session that asked' : 'ask a question about this'}</a>)`;
+  return `<div style="margin:6px 0 0;font-size:14px;"><a href="${esc(chat.url)}" style="color:#1a1208;">${chat.live ? 'Talk to the Claude session that asked' : 'Ask a question about this'}</a></div>`;
 }
 
 // BRO-8199: the plain-words background ("A star deal is ...") right under the question.
@@ -224,4 +251,4 @@ ${button(listUrl(secret, { now, baseUrl }), 'See and answer everything', true)}
   return { subject, html };
 }
 
-module.exports = { clarityHold, backgroundHtml, pictureHold, PICTURE_WAIT_MS, contextLinksHtml, buildDecisionEmail, buildRoundupEmail, buildBacklogEmail, answerUrl, listUrl, BASE_URL };
+module.exports = { scrubJargon, clarityHold, backgroundHtml, pictureHold, PICTURE_WAIT_MS, contextLinksHtml, buildDecisionEmail, buildRoundupEmail, buildBacklogEmail, answerUrl, listUrl, BASE_URL };
