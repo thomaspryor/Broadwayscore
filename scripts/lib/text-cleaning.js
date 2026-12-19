@@ -10,6 +10,7 @@
  */
 
 const { stripOutletTrailer, stripFourthWalshInfoBlock, trailerFixesEnabled } = require('./trailer-signatures');
+const { stripScriptResidue } = require('./script-residue');
 const { stripPageFurniture, pageFurnitureEnabled } = require('./page-furniture');
 
 /**
@@ -388,6 +389,8 @@ function stripSiteChrome(text) {
  */
 function stripTrailingJunk(text, outletId) {
   if (!text) return text;
+  // Page JavaScript / CSS saved as article text (BRO-9639): cut before any other rule reads it as prose.
+  text = stripScriptResidue(text);
   // Furniture first: a mid-article "Related Stories" run removed as a block
   // can no longer anchor the cut-to-end Related Stories pattern below and
   // take the rest of the review with it (BRO-7171 Stage 5).

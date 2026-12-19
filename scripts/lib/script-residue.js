@@ -1,0 +1,268 @@
+'use strict';
+/**
+ * Inline script / style residue in fetched review text (BRO-9639).
+ *
+ * Some pages hand the extractor a body that still carries page JavaScript or CSS
+ * as plain text (a newsletter form script, ad-tag snippets, a minified bundle, a
+ * "related stories" widget). Metro Weekly saved a 15k-character script paragraph
+ * plus the lead of an unrelated review behind a normal review; the teaser made the
+ * file look like a two-show roundup and a wrong production, and the other review
+ * was scored on text that was one-third code.
+ *
+ * Pure, no I/O. Two entry points:
+ *   - countScriptMarkers(text)  how many strong code markers the text carries
+ *   - stripScriptResidue(text)  the text with code regions cut (and the Metro
+ *                               Weekly related-article tail, which is keyed on that
+ *                               outlet's footer line), or the same string when clean
+ * stripTrailingJunk() (text-cleaning.js) calls stripScriptResidue first, so every
+ * fetch path inherits it; content-quality.js uses countScriptMarkers to flag stored
+ * texts. Tests: scripts/lib/script-residue.test.mjs (synthetic fixtures only).
+ */
+
+// Strong markers: syntax that does not occur in review prose.
+const STRONG = new RegExp([
+  String.raw`\b(?:var|let|const)\s+[\w$]+\s*=`,
+  String.raw`\bfunction\s*[\w$]*\s*\(`,
+  String.raw`=>\s*[{(]`,
+  String.raw`\b(?:window|document|navigator|console|Math|JSON|Object|Array)\.[\w$]+`,
+  String.raw`\.(?:replace|push|addEventListener|querySelector(?:All)?|getElementById|getElementsBy\w+|getAttribute|setAttribute|appendChild|forEach|indexOf|textContent|innerHTML|innerText|classList|createElement)\b\s*[(=.]`,
+  String.raw`\btextContent\s*=`,
+  String.raw`\bif\s*\(\s*[!\w$.]+\s*(?:===?|!==?|&&|\|\||\))`,
+  String.raw`\$\(\s*['"\w.#]|\$\.\w+\(`,
+  String.raw`[\w#.-]+\s*\{\s*[\w-]+\s*:\s*[^;{}]{1,60};[^{}]{0,200}\}`,
+  String.raw`@media\b[^{]{0,80}\{`,
+  String.raw`</?script\b|<style\b`,
+  String.raw`/\*!?\s*[A-Za-z][^*]{0,80}\*/`,
+].join('|'), 'g');
+
+const SYNTAX_CHAR = /[{}();=[\]<>$\\]/g;
+const CAMEL = /\b[a-z]{2,}[A-Z][A-Za-z0-9]*\b/g;
+const JSON_PUNCT = /\\?"\s*:\s*\\?"|\\"|","|\\n/g;
+const WIN = 40;
+const STEP = 20;
+
+function countScriptMarkers(text) {
+  if (typeof text !== 'string' || !text) return 0;
+  const m = text.match(STRONG);
+  return m ? m.length : 0;
+}
+
+/** Code-ness of a 40-char window. Prose scores 0-1.5; code scores 3+. */
+function windowScore(win) {
+  const strong = win.match(STRONG);
+  const syn = win.match(SYNTAX_CHAR);
+  const camel = win.match(CAMEL);
+  const json = win.match(JSON_PUNCT);
+  return (strong ? strong.length * 3 : 0) + (syn ? syn.length * 0.5 : 0)
+    + (camel ? camel.length * 1.5 : 0) + (json ? json.length : 0);
+}
+const windowIsCode = (win) => windowScore(win) >= 3;
+
+/** [start, end) ranges of code in `text`. */
+function findCodeRanges(text) {
+  const n = text.length;
+  if (n < WIN) return [];
+  const scores = [];
+  for (let s = 0; s < n; s += STEP) scores.push(windowScore(text.slice(s, s + WIN)));
+  const flags = scores.map((x) => x >= 3);
+  // Hysteresis: windows next to code that still look code-ish (score >= 1.5) belong to it.
+  for (let pass = 0; pass < 6; pass++) {
+    for (let i = 0; i < flags.length; i++) {
+      if (!flags[i] && scores[i] >= 1.5 && ((i > 0 && flags[i - 1]) || (i + 1 < flags.length && flags[i + 1]))) flags[i] = true;
+    }
+  }
+  // Bridge a single prose-looking window between two code windows (string literals, long names).
+  for (let pass = 0; pass < 3; pass++) {
+    for (let i = 1; i < flags.length - 1; i++) if (!flags[i] && flags[i - 1] && flags[i + 1]) flags[i] = true;
+  }
+  const ranges = [];
+  let i = 0;
+  while (i < flags.length) {
+    if (!flags[i]) { i++; continue; }
+    let j = i;
+    while (j + 1 < flags.length && flags[j + 1]) j++;
+    let start = i * STEP;
+    let end = Math.min(n, j * STEP + WIN);
+    // Tighten the left edge: first syntax char or marker inside the first window, then back to token start.
+    const first = text.slice(start, start + WIN);
+    const k = first.search(/[{}();=[\]<>$\\]|\b(?:var|let|const|function|window|document)\b/);
+    if (k > 0) start += k;
+    while (start > 0 && !/\s/.test(text[start - 1])) start--;
+    // Tighten the right edge: last syntax char in the last window, then forward to token end.
+    const lastWin = text.slice(Math.max(start, end - WIN), end);
+    const m = lastWin.match(/[\s\S]*[{}();=[\]<>$\\]/);
+    if (m) end = Math.max(start, end - WIN) + m[0].length;
+    while (end < n && !/\s/.test(text[end])) end++;
+    ranges.push([start, end]);
+    i = j + 1;
+  }
+  // Merge ranges separated by nothing but whitespace/punctuation.
+  const merged = [];
+  for (const r of ranges) {
+    const prev = merged[merged.length - 1];
+    if (prev && !/[A-Za-z]{3,}/.test(text.slice(prev[1], r[0]))) prev[1] = r[1];
+    else merged.push(r);
+  }
+  // A code range needs real evidence: 2+ strong markers and some length.
+  const real = merged.filter(([s, e]) => e - s >= 80 && countScriptMarkers(text.slice(s, e)) >= 2);
+  return fillCodeLines(text, real);
+}
+
+/**
+ * Join code ranges across a gap that is not review prose: short (<= 200 chars) or quote-delimited
+ * (a string literal inside the script, e.g. the consent text in a form's JSON config, reads as prose
+ * to the window test). A prose paragraph between two script blocks is kept. A tail of <= 400 chars
+ * after the last range on its line (the end of a script statement) goes with it.
+ */
+function fillCodeLines(text, ranges) {
+  const quote = /["'`\\]/;
+  const out = [];
+  for (const r of ranges) {
+    const prev = out[out.length - 1];
+    if (prev && !text.slice(prev[1], r[0]).includes('\n')) {
+      const gap = text.slice(prev[1], r[0]);
+      const before = gap.trimEnd().slice(-1) || text.slice(prev[1] - 1, prev[1]);
+      const prevTail = text.slice(Math.max(prev[0], prev[1] - 3), prev[1]);
+      const after = r[0] < text.length ? text[r[0]] : '';
+      const delimited = quote.test(before) || quote.test(prevTail.slice(-1)) || quote.test(gap.trimStart()[0] || '') || quote.test(after);
+      const jsonish = (gap.match(/\\"|":|",|\\n|\}\s*[,;)]/g) || []).length >= 2;
+      const sentence = /[.!?]["'”’)]?\s+[A-Z]/.test(gap);
+      if ((gap.length <= 200 && !sentence) || delimited || jsonish) { prev[1] = r[1]; continue; }
+    }
+    out.push([r[0], r[1]]);
+  }
+  for (const r of out) {
+    let lineEnd = text.indexOf('\n', r[1]);
+    if (lineEnd < 0) lineEnd = text.length;
+    const tail = text.slice(r[1], lineEnd);
+    if (tail.length <= 400 && (!/[A-Za-z]{3,}\s+[A-Za-z]{3,}\s+[A-Za-z]{3,}/.test(tail) || windowScore(tail.slice(0, WIN)) >= 3 || lineIsCode(tail) === true)) r[1] = lineEnd;
+  }
+  return out;
+}
+
+const PROSE_LINE = /^[^{}<>;=$\\]*[A-Za-z]{3,}[^{}<>;=$\\]* [A-Za-z]{2,}[^{}<>;=$\\]* [A-Za-z]{2,}[^{}<>;=$\\]* [A-Za-z]{2,}[^{}<>;=$\\]*$/;
+const HTML_LINE = /^\s*(?:<\/?[a-z!][^>]*>?\s*)+$|^\s*<!--|-->\s*$|^\s*(?:async|defer|src=|type=|content=|name=|rel=|href=)/i;
+
+/** One line of a multi-line script: marker, closing punctuation, short syntax-heavy fragment, or a bare tag. */
+function lineIsCode(line) {
+  const t = line.trim();
+  if (!t) return null; // blank: neutral
+  if (countScriptMarkers(t) > 0) return true;
+  if (HTML_LINE.test(t)) return true;
+  if (/^\.[A-Za-z$_][\w$]*\s*\(/.test(t) || /^[\w$]+(?:\.[\w$]+)*\([^\n]*\)\s*;?\s*$/.test(t) && (t.match(SYNTAX_CHAR) || []).length >= 2 && !PROSE_LINE.test(t)) return true;
+  if (/^[)\]}\s,;]+$/.test(t) || /^\/\*|^\*\/|^\/\//.test(t)) return true;
+  if (t.length <= 120) {
+    const syn = (t.match(SYNTAX_CHAR) || []).length;
+    if (/[;{},(]\s*$/.test(t) && syn >= 2 && !PROSE_LINE.test(t)) return true;
+    if (/^[\w$.'"-]+\s*:\s*[^\s]/.test(t) && /[,{(]\s*$/.test(t)) return true;
+  }
+  return false;
+}
+
+/** Runs of consecutive code lines (blank lines bridge) with at least 2 strong markers. */
+function findCodeLineBlocks(text) {
+  const lines = text.split('\n');
+  const offs = [];
+  let o = 0;
+  for (const l of lines) { offs.push(o); o += l.length + 1; }
+  const kinds = lines.map(lineIsCode);
+  const blocks = [];
+  let i = 0;
+  while (i < lines.length) {
+    if (kinds[i] !== true) { i++; continue; }
+    let j = i;
+    let k = i + 1;
+    while (k < lines.length && (kinds[k] === true || (kinds[k] === null && k + 1 < lines.length && kinds[k + 1] === true))) {
+      if (kinds[k] === true) j = k;
+      k++;
+    }
+    const start = offs[i];
+    const end = offs[j] + lines[j].length;
+    if (j > i && countScriptMarkers(text.slice(start, end)) >= 2) blocks.push([start, end]);
+    i = j + 1;
+  }
+  return blocks;
+}
+
+function unionRanges(a) {
+  const r = a.slice().sort((x, y) => x[0] - y[0]);
+  const out = [];
+  for (const c of r) {
+    const p = out[out.length - 1];
+    if (p && c[0] <= p[1] + 1) p[1] = Math.max(p[1], c[1]);
+    else out.push([c[0], c[1]]);
+  }
+  return out;
+}
+
+const METRO_FOOTER = /Follow Us:\s*Facebook Twitter Flipboard YouTube Instagram RSS/;
+const BYLINE = /^By [^\n]{3,60} on (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, \d{4}\b/;
+const INFO_LINE = /\b(?:runs through|has a final performance|continues through|plays through|runs until)\b[^\n]*\b(?:visit|Visit|call|Call|tickets?|Tickets?)\b/;
+
+/**
+ * Metro Weekly appends its "related reviews" teasers (a lead paragraph or two per
+ * review, often under their own "By X on <date>" lines) and a page footer after
+ * the article. Keyed on the outlet's footer line, which no review quotes.
+ * The article ends at its closing info line ("... runs through Nov. 1 at ...
+ * Call ..., or visit ..."); with no such line, at the second byline.
+ */
+function stripMetroWeeklyTail(text) {
+  if (!METRO_FOOTER.test(text)) return text;
+  const lines = text.split('\n');
+  let cut = -1;
+  let byline = -1;
+  for (let i = 1; i < lines.length; i++) {
+    if (BYLINE.test(lines[i].trim())) { byline = i; break; }
+  }
+  // The article ends at the last closing info line before the first teaser byline (or the first one).
+  for (let i = 1; i < (byline > 0 ? byline : lines.length); i++) {
+    if (INFO_LINE.test(lines[i])) { cut = i + 1; if (byline <= 0) break; }
+  }
+  if (cut < 0 && byline > 0) cut = byline;
+  let out = cut > 0 ? lines.slice(0, cut).join('\n') : text;
+  out = out.replace(/\s*Follow Us:\s*Facebook Twitter Flipboard YouTube Instagram RSS[^\n]*/g, '');
+  // Never cut a text down to nothing: keep the original when the head is too thin.
+  return out.trim().length >= 200 ? out.trim() : text;
+}
+
+/**
+ * A page template glued behind the article (closing </div>s, <script>/<meta> blocks, </body></html>):
+ * cut from its first tag when 1500+ chars of prose precede it and the rest is tag-dense.
+ */
+function stripHtmlTail(text) {
+  const m = /<(?:\/div|script|svg|\/body|\/html|meta|link|!--)\b/i.exec(text);
+  if (!m || m.index < 1500) return text;
+  const rest = text.slice(m.index);
+  const tags = (rest.match(/<\/?[a-z!][^>]{0,200}>/gi) || []).length;
+  if (tags < 8 || tags * 300 < rest.length) return text;
+  return text.slice(0, m.index).trim();
+}
+
+/** Cut code regions out of `text`. Returns the same string when nothing is cut. */
+function stripScriptResidue(text) {
+  if (typeof text !== 'string' || text.length < 120) return text;
+  if (countScriptMarkers(text) < 3) return text;
+  // A raw HTML dump (dozens of tags) is a different defect: the article itself sits inside the tags.
+  const tags = (text.match(/<[a-z][^>]{0,200}>/gi) || []).length;
+  if (tags >= 30) return text;
+  const ranges = unionRanges(findCodeRanges(text).concat(findCodeLineBlocks(text)));
+  let out = text;
+  if (ranges.length) {
+    let res = '';
+    let at = 0;
+    for (const [s, e] of ranges) { res += text.slice(at, s) + ' '; at = e; }
+    res += text.slice(at);
+    out = res
+      .split('\n')
+      .map((l) => l.replace(/[ \t]+/g, ' ').trim())
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    // Cutting code must never eat the review: refuse a cut that leaves almost nothing.
+    if (out.length < Math.max(100, text.length * 0.02)) return text;
+  }
+  const tail = stripMetroWeeklyTail(stripHtmlTail(out));
+  return tail === text ? text : tail;
+}
+
+module.exports = { stripScriptResidue, countScriptMarkers, findCodeRanges, findCodeLineBlocks, stripMetroWeeklyTail };

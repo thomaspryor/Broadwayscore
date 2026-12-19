@@ -1,0 +1,97 @@
+// BRO-9639: page JavaScript / CSS saved as review text. Synthetic fixtures only (no real review text).
+// Requires the real functions; reverting stripScriptResidue's wiring in stripTrailingJunk fails the last tests.
+import { test } from 'node:test';
+import assert from 'node:assert';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { stripScriptResidue, countScriptMarkers, stripMetroWeeklyTail } = require('./script-residue.js');
+const { stripTrailingJunk } = require('./text-cleaning.js');
+const { detectScriptResidue, isGarbageContent } = require('./content-quality.js');
+
+const PROSE = [
+  'The made-up company opens its season with a brisk, funny staging of an invented opera.',
+  'The singers fill the hall easily, and the conductor keeps the orchestra light on its feet.',
+  'The second act drags a little, though the closing duet lands cleanly and earns its ovation.',
+];
+const REVIEW = PROSE.join('\n\n');
+const INFO = 'The Invented Opera runs through Nov. 1 at the Made-Up Hall, 1 Main St. Call 555-0100 or visit example.org .';
+const FORM_SCRIPT = [
+  "]*>/gi, ' ') .replace(blockWrapperRegex, '') : program.requiredTemplate.replace(divRegex, '');",
+  "const legalTextElement = document.createElement('p'); legalTextElement.textContent = sanitizeHtml(program.legalText || '');",
+  "var smsField = Object.values({\"EMAIL\":{\"name\":\"EMAIL\",\"label\":\"Email\"}}); window.dataLayer = window.dataLayer || [];",
+  "function init(e) { if (!window.formReady) { document.addEventListener('DOMContentLoaded', function () { e.push(1); }); } }",
+].join(' ').repeat(6);
+
+test('countScriptMarkers is zero for prose and high for script', () => {
+  assert.equal(countScriptMarkers(REVIEW), 0);
+  assert.ok(countScriptMarkers(FORM_SCRIPT) >= 20);
+});
+
+test('a script paragraph is cut and the review around it stays', () => {
+  const dirty = `${REVIEW}\n\n${FORM_SCRIPT}\n\n${INFO}`;
+  const out = stripScriptResidue(dirty);
+  assert.equal(countScriptMarkers(out), 0, out.slice(0, 200));
+  assert.ok(out.includes(PROSE[0]) && out.includes(PROSE[2]) && out.includes('visit example.org'));
+  assert.ok(out.length < dirty.length / 2);
+});
+
+test('script glued to the end of a prose line is cut at the code, prose before it stays', () => {
+  const out = stripScriptResidue(`${PROSE[0]} ${PROSE[1]} Visit Example.com . { const bg = getComputedStyle(this.$el.parentElement).backgroundColor; const m = bg.match(/\\d+/g); if (m && m.length >= 3) { window.dataLayer.push(m); } }`);
+  assert.ok(out.endsWith('Visit Example.com .'), out.slice(-60));
+});
+
+test('prose between two script blocks is kept (no cut-to-end)', () => {
+  const dirty = `${PROSE[0]}\n\n${FORM_SCRIPT}\n\n${PROSE[1]}\n\n${PROSE[2]}`;
+  const out = stripScriptResidue(dirty);
+  assert.ok(out.includes(PROSE[1]) && out.includes(PROSE[2]));
+  assert.equal(countScriptMarkers(out), 0);
+});
+
+test('clean prose, prose with parentheses and star ratings are returned untouched', () => {
+  const t = `${REVIEW}\n\nThe Invented Opera (★★★★☆) runs through Nov. 1; tickets (from $40) are limited; call 555-0100.`;
+  assert.equal(stripScriptResidue(t), t);
+  assert.equal(stripScriptResidue('short'), 'short');
+});
+
+test('text that is script all the way down is left alone (never cut to nothing)', () => {
+  assert.equal(stripScriptResidue(FORM_SCRIPT), FORM_SCRIPT);
+});
+
+test('Metro Weekly related-review tail after the closing info line is cut, footer line too', () => {
+  const teaser = 'By Some Critic on October 24, 2026 @critic\n\nA made-up lead paragraph for a different show that the page lists as related.';
+  const footer = 'Follow Us: Facebook Twitter Flipboard YouTube Instagram RSS News | RSS Scene';
+  const dirty = `By A Critic on September 8, 2026 @critic\n\n${REVIEW}\n\n${INFO}\n\n${teaser}\n\n${FORM_SCRIPT}\n\n${footer}`;
+  const out = stripScriptResidue(dirty);
+  assert.ok(out.endsWith('visit example.org .'), out.slice(-80));
+  assert.ok(!/Follow Us|different show|By Some Critic/.test(out));
+  assert.equal(stripMetroWeeklyTail('no footer here, nothing to cut'), 'no footer here, nothing to cut');
+});
+
+test('a raw HTML dump is not cut (the article sits inside the tags)', () => {
+  const html = '<div class="a"><p>' + 'Words inside a paragraph with markup. '.repeat(3) + '</p></div>'.repeat(1);
+  const dump = (html + '<script>var x = window.y || document.z;</script>').repeat(40);
+  assert.equal(stripScriptResidue(dump), dump);
+});
+
+test('stripTrailingJunk (every fetch and ingest path) removes the residue', () => {
+  const out = stripTrailingJunk(`${REVIEW}\n\n${FORM_SCRIPT}\n\n${INFO}`);
+  assert.equal(countScriptMarkers(out), 0);
+  assert.ok(out.includes(PROSE[1]));
+});
+
+test('quality check: detectScriptResidue flags stored residue and says whether it can be cut', () => {
+  const dirty = `${REVIEW}\n\n${FORM_SCRIPT}\n\n${INFO}`;
+  const d = detectScriptResidue(dirty);
+  assert.equal(d.detected, true);
+  assert.equal(d.removable, true);
+  assert.equal(detectScriptResidue(REVIEW).detected, false);
+  const allCode = detectScriptResidue(FORM_SCRIPT);
+  assert.equal(allCode.detected, true);
+  assert.equal(allCode.removable, false);
+});
+
+test('quality check: a page of script with no article is garbage; a review with script around it is not', () => {
+  assert.equal(isGarbageContent(FORM_SCRIPT).isGarbage, true);
+  assert.equal(isGarbageContent(`${REVIEW}\n\n${REVIEW}\n\n${FORM_SCRIPT}\n\n${INFO}`).reason.includes('script'), false);
+});
