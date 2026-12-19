@@ -52,5 +52,5 @@ test('scrubJargon keeps the plain sentence readable', () => {
 test('scrubJargon leaves product names, domains and ordinary sentences alone', () => {
   for (const t of ['Use node 20 or later for the show', 'Next.js or Node.js?', 'See broadwayscorecard.com/shows.json', 'Lanes Hotel is booked']) assert.equal(scrubJargon(t), t);
   assert.equal(scrubJargon('BRO-5'), 'A related item', 'a text that was only an id keeps a stand-in');
-  assert.equal(scrubJargon('the Codex lane (see BRO-12) runs `node scripts/x.js --a`'), 'the automated helper queue runs');
+  assert.equal(scrubJargon('the Codex lane (see BRO-12) runs `node scripts/x.js --a`'), 'the queue runs');
 });
