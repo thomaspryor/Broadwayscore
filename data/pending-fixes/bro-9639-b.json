@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9639-b",
   "planId": "55bd2048-386c-4364-9689-30f61dc1e827",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-19T22:34:20.656Z",
   "submitter": {
     "name": null,
@@ -48,5 +48,29 @@
         "description": "BRO-9639: listing page classified not_a_review (was wrong_production)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-19T22:44:40.855Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran strip-script-residue.js successfully"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "madama-butterfly-regional-2026/dctheatrescene--unknown.json isNonReviewReason: null -> \"manual (not a review): DC Theatre Scene show listing page, no byline or critique\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "madama-butterfly-regional-2026/dctheatrescene--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "madama-butterfly-regional-2026/dctheatrescene--unknown.json rejectionReason: \"wrong_production\" -> \"not_a_review\""
+    }
+  ],
+  "executedIn": "ci"
 }
