@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const { offenders } = require('./check-private-industry-costs.js');
+const { makeTmpDir } = require('./lib/tmpdir-for-tests.js');
 const src = 'Industry source: weekly operating budget (Oct 2026)';
 
 test('flags only numeric cost with an industry source', () => {
@@ -14,8 +15,8 @@ test('flags only numeric cost with an industry source', () => {
 test('malformed input throws, never "OK"', () => {
   for (const bad of [{}, null, { shows: [] }]) assert.throws(() => offenders(bad));
 });
-test('CLI exits 1 on offender and does not echo the figure on parse failure', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pic-'));
+test('CLI exits 1 on offender and does not echo the figure on parse failure', (t) => {
+  const dir = makeTmpDir(t, 'pic-');
   const f = path.join(dir, 'c.json');
   fs.writeFileSync(f, JSON.stringify({ shows: { a: { weeklyRunningCost: 123456, weeklyRunningCostSource: src } } }));
   const r = spawnSync('node', [path.join(import.meta.dirname, 'check-private-industry-costs.js'), f], { encoding: 'utf8' });
