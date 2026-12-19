@@ -439,7 +439,12 @@
     "sentinels-regional-2025/chicagotheaterandarts--reno-lovison.json",
     "joy-a-new-true-musical-off-broadway-2025/one-minute-critic--matthew-wexler.json",
     "rent-san-regional-2026/oazis--unknown.json",
-    "madam-scrooge-a-christmas-carol-musical-regional-2026/patch--amelia-heape.json"
+    "madam-scrooge-a-christmas-carol-musical-regional-2026/patch--amelia-heape.json",
+    "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
+    "monument-west-end-2026/north-west-end--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
+    "the-jungle-book-west-end-2026/telegraph--unknown.json"
   ],
   "failed": [
     "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
@@ -580,7 +585,11 @@
     "pride-west-end-2026/nyt-theater--unknown.json",
     "cyrano-de-bergerac-west-end-2026/metro-uk--claire-allfree.json",
     "cyrano-de-bergerac-west-end-2026/northjerseycom--robert-feldberg.json",
-    "pride-west-end-2026/artsdesk--unknown.json"
+    "pride-west-end-2026/artsdesk--unknown.json",
+    "cinderella-west-end-2026/northernartsreview--unknown.json",
+    "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
+    "fourteen-again-off-west-end-2026/daily-mail--patrick-marmion.json",
+    "the-jungle-book-west-end-2026/daily-mail--patrick-marmion.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -861,7 +870,12 @@
       "the-producers-west-end-2025/curtaincallbway--curtain-call.json",
       "mamma-mia-2025/whatsonstage--tom-millward.json",
       "sentinels-regional-2025/chicagotheaterandarts--reno-lovison.json",
-      "madam-scrooge-a-christmas-carol-musical-regional-2026/patch--amelia-heape.json"
+      "madam-scrooge-a-christmas-carol-musical-regional-2026/patch--amelia-heape.json",
+      "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
+      "monument-west-end-2026/north-west-end--unknown.json",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
+      "the-jungle-book-west-end-2026/telegraph--unknown.json"
     ],
     "amp": [],
     "browserbase": [
@@ -1084,7 +1098,7 @@
     ]
   },
   "startTime": "2026-12-18T19:32:39.413Z",
-  "lastProcessed": "pride-west-end-2026/artsdesk--unknown.json",
+  "lastProcessed": "the-snowman-off-west-end-2026/financialtimes--louise-levene.json",
   "log": [
     {
       "t": "2026-12-18T20:00:15.490Z",
@@ -1336,6 +1350,28 @@
       "event": "bb-session",
       "session": "a6000706",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-19T02:31:35.052Z",
+      "event": "bb-session",
+      "session": "c6fc1e33",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
+    },
+    {
+      "t": "2026-12-19T02:31:35.972Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-19T02:32:03.691Z",
+      "event": "bb-session",
+      "session": "90fcb5cd",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
+    },
+    {
+      "t": "2026-12-19T02:32:04.431Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
     }
   ],
   "recoveredAfterFailure": [
