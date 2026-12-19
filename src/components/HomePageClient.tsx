@@ -25,6 +25,7 @@ import { displaysCriticScore } from '@/lib/critic-score-display';
 import type { HomepageExtra } from '@/lib/homepage-extra';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
 import { PANEL_SORT_CHIP_KEY, comparePanelSort, isPanelSort, withPanelSortChip } from '@/lib/panel-sorts';
+import PeopleSearchStrip from '@/components/PeopleSearchStrip';
 
 // Lazy-load below-fold email capture to reduce initial hydration cost
 const FooterEmailCapture = lazy(() => import('@/components/FooterEmailCapture'));
@@ -791,6 +792,7 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
       </div>
 
       {/* Active panel-filter chips */}
+      <PeopleSearchStrip query={searchQuery} />
       <div className="mb-2 sm:mb-4">
         <ActiveFilterChips
           chips={withPanelSortChip(panel.chips, sort)}

@@ -66,10 +66,9 @@ test('zero-review pages are not indexed; results are capped', () => {
 
 test('the header search component uses the real matcher and links the page routes', () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, '../../src/components/HeaderSearch.tsx'), 'utf8');
-  assert.match(src, /people-search-match/);
-  assert.match(src, /header-search-nav/);
-  assert.match(src, /matchPeople\(people, deferredQuery\)/);
-  assert.match(src, /buildNavItems\(/);
+    assert.match(src, /header-search-nav/);
+  assert.match(src, /composeResults\(/);
+  assert.match(src, /usePeopleIndex\(/);
   assert.match(src, /defaultEnterIndex\(/);
 });
 
@@ -106,16 +105,139 @@ test('nav order is shows, critics, publications and carries the right hrefs', ()
   assert.deepEqual(items.map(i => i.href), ['/show/s-a', '/show/s-b', '/critics/jesse-green', '/critics/outlets/vulture']);
 });
 
-test('Enter with nothing highlighted goes to the person when shows are only fuzzy guesses', () => {
-  const items = nav.buildNavItems(nav.visibleShowsFor(shows, false, true), oneCritic);
-  assert.equal(items[nav.defaultEnterIndex(items, false)].href, '/critics/jesse-green');
-  // confident show match keeps the first show
-  const confident = nav.buildNavItems(nav.visibleShowsFor(shows, true, true), oneCritic);
-  assert.equal(confident[nav.defaultEnterIndex(confident, true)].href, '/show/s-a');
-  // no people: first show even when fuzzy
-  const showsOnly = nav.buildNavItems(shows, { critics: [], outlets: [] });
-  assert.equal(showsOnly[nav.defaultEnterIndex(showsOnly, false)].href, '/show/s-a');
-  assert.equal(nav.defaultEnterIndex([], false), -1);
+test('Enter with nothing highlighted opens the first rendered row', () => {
+  const items = nav.buildNavItems(shows.slice(0, 2), oneCritic, true);
+  assert.equal(items[nav.defaultEnterIndex(items)].href, '/critics/jesse-green'); // people lead
+  const showsFirst = nav.buildNavItems(shows.slice(0, 2), oneCritic, false);
+  assert.equal(showsFirst[nav.defaultEnterIndex(showsFirst)].href, '/show/s-a'); // weak people match stays below
+  assert.equal(nav.defaultEnterIndex([]), -1);
+});
+
+// ---- ranking: the group the query names leads (parent request on BRO-9577) ----
+// Runs the same code path as the component: Fuse + mergeSearchResults, the
+// people matcher, then composeResults.
+const Fuse = require('fuse.js');
+const {
+  mergeSearchResults, suggestCloseMatches, createSuggestionIndex, HEADER_FUSE_OPTIONS,
+} = require('../../scripts/lib/show-search-match.js');
+
+const mk = (id, title, extra = {}) => ({
+  id, slug: id, title, venue: 'Some Theatre', status: 'closed', category: 'broadway', ...extra,
+});
+const catalog = [
+  mk('hamilton', 'Hamilton', { status: 'open' }),
+  mk('pacific-overtures-1976', 'Pacific Overtures'),
+  mk('pacific-overtures-2004', 'Pacific Overtures'),
+  mk('pacific-overtures-2017', 'Pacific Overtures'),
+  mk('red-roses-green-gold', 'Red Roses, Green Gold'),
+  mk('prelude-to-a-kiss', 'Prelude to a Kiss'),
+  mk('on-golden-pond', 'On Golden Pond'),
+  mk('hard-times', 'Hard Times'),
+  mk('times-they-are-a-changin', "Twyla Tharp: The Times They Are A-Changin'"),
+  mk('fleabag', 'Fleabag'),
+];
+
+function render(query) {
+  const fuse = new Fuse(catalog, HEADER_FUSE_OPTIONS);
+  const sugg = createSuggestionIndex(Fuse, catalog);
+  const merged = mergeSearchResults(
+    catalog, query, fuse.search(query, { limit: 8 }), 8,
+    () => (query.trim().length >= 3 ? suggestCloseMatches(sugg, query, 3) : []),
+  );
+  return { merged, ...nav.composeResults(merged, !!merged.confident, people, query) };
+}
+const hrefs = r => r.navItems.map(i => i.href);
+
+test('"Vulture": the publication leads, ahead of fuzzy Pacific Overtures', () => {
+  const r = render('Vulture');
+  assert.equal(r.peopleFirst, true);
+  assert.equal(hrefs(r)[0], '/critics/outlets/vulture');
+  assert.ok(r.visibleShows.length > 0, 'fuzzy shows are still listed, below the people');
+  assert.equal(r.navItems.findIndex(i => i.kind === 'show') > 0, true);
+});
+
+test('"Jesse Green": the critic leads, ahead of fuzzy Green titles', () => {
+  const r = render('Jesse Green');
+  assert.equal(r.peopleFirst, true);
+  assert.equal(hrefs(r)[0], '/critics/jesse-green');
+  assert.ok(r.visibleShows.length > 0);
+  assert.ok(r.navItems.findIndex(i => i.kind === 'show') > 0);
+});
+
+test('"Hamilton": the show still leads and no people appear', () => {
+  const r = render('Hamilton');
+  assert.equal(r.peopleFirst, false);
+  assert.equal(hrefs(r)[0], '/show/hamilton');
+  assert.equal(r.hasPeople, false);
+});
+
+test('"Times": shows with Times in the title keep leading; the publication follows', () => {
+  const r = render('Times');
+  assert.equal(r.merged.confident, true);
+  assert.equal(r.peopleFirst, false);
+  assert.equal(r.navItems[0].kind, 'show');
+  assert.ok(hrefs(r).includes('/critics/outlets/new-york-times'));
+});
+
+test('a typo still finds its show first ("fleabg" -> Fleabag)', () => {
+  const r = render('fleabg');
+  assert.equal(hrefs(r)[0], '/show/fleabag');
+  assert.equal(r.peopleFirst, false);
+});
+
+test('peopleLead and the keyboard default agree: Enter opens the lead row', () => {
+  const r = render('Vulture');
+  assert.equal(r.navItems[nav.defaultEnterIndex(r.navItems)].href, '/critics/outlets/vulture');
+  assert.equal(nav.peopleLead(true, true), false);
+  assert.equal(nav.peopleLead(false, false), false);
+});
+
+// A critic named like the publication must not outrank the exact publication.
+const vulturePeople = {
+  critics: [['Anna Vulture', 'anna-vulture', 'Blog', 50]],
+  outlets: [['Vulture', 'vulture', 764]],
+};
+test('an exact publication leads a critic whose name only contains the query', () => {
+  const r = nav.composeResults([], false, vulturePeople, 'Vulture');
+  assert.equal(r.outletsFirst, true);
+  assert.deepEqual(r.navItems.map(i => i.href), ['/critics/outlets/vulture', '/critics/anna-vulture']);
+});
+
+test('an exactly named publication leads confident show hits, unless a show has that exact title', () => {
+  const vultureStreet = [mk('vulture-street', 'Vulture Street')];
+  const r1 = nav.composeResults(vultureStreet, true, vulturePeople, 'Vulture');
+  assert.equal(r1.peopleFirst, true);
+  const exactShow = [mk('vulture', 'Vulture')];
+  const r2 = nav.composeResults(exactShow, true, vulturePeople, 'Vulture');
+  assert.equal(r2.peopleFirst, false);
+  assert.equal(r2.navItems[0].href, '/show/vulture');
+});
+
+// ---- shared people-index loader: failure is retried, success is cached once ----
+const { createPeopleLoader } = require('../../scripts/lib/people-index-loader.js');
+const goodIndex = { critics: [['Jesse Green', 'jesse-green', 'NYT', 5]], outlets: [] };
+const resp = (ok, body) => ({ ok, json: async () => body });
+
+test('loader: a failed fetch is retried by the next load(), then cached', async () => {
+  let calls = 0;
+  const load = createPeopleLoader(async () => { calls++; if (calls === 1) throw new Error('network'); return resp(true, goodIndex); });
+  assert.equal(await load(), null);          // first attempt fails
+  assert.deepEqual(await load(), goodIndex); // retry succeeds
+  await load(); await load();
+  assert.equal(calls, 2);                    // cached after success
+});
+
+test('loader: 404 and malformed bodies are failures, concurrent callers share one request', async () => {
+  let calls = 0;
+  const bad = createPeopleLoader(async () => { calls++; return resp(false, null); });
+  assert.equal(await bad(), null);
+  const malformed = createPeopleLoader(async () => resp(true, { critics: 'x' }));
+  assert.equal(await malformed(), null);
+  let n = 0;
+  const shared = createPeopleLoader(async () => { n++; return resp(true, goodIndex); });
+  const [a, b] = await Promise.all([shared(), shared()]);
+  assert.equal(a, b);
+  assert.equal(n, 1);
 });
 
 test('a query spelling out a whole publication or critic name counts as naming them', () => {
@@ -128,7 +250,11 @@ test('a query spelling out a whole publication or critic name counts as naming t
   // A show with that exact title wins.
   assert.equal(queryNamesPerson(nyt, 'new york times', [{ title: 'The New York Times' }]), false);
   assert.equal(queryNamesPerson(matchPeople(people, 'zz'), 'zz'), false);
-  // The component feeds it into the confident flag that caps shows and picks Enter.
-  const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../../src/components/HeaderSearch.tsx'), 'utf8');
-  assert.match(src, /!!filteredShows\.confident && !queryNamesPerson\(/);
+  // composeResults feeds it into the lead rule: even with confident show hits, the
+  // spelled-out publication leads, shows are capped at 3 and Enter opens the publication.
+  const nytShows = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id, slug: `s-${id}`, title: `New York ${id}` }));
+  const r = nav.composeResults(nytShows, true, people, 'new york times');
+  assert.equal(r.peopleFirst, true);
+  assert.equal(r.visibleShows.length, 3);
+  assert.equal(r.navItems[nav.defaultEnterIndex(r.navItems)].href, '/critics/outlets/new-york-times');
 });
