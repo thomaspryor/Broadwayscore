@@ -1,13 +1,34 @@
 {
-  "generatedAt": "2026-12-19T08:36:21.010Z",
+  "generatedAt": "2026-12-19T09:10:10.012Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 396,
-  "clean": 396,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 395,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "openingDate": "2026-12-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: readaboutstuff"
+        }
+      ],
+      "missingFromProd": [
+        "readaboutstuff"
+      ],
+      "localCount": 15,
+      "deployedCount": 14,
+      "firstDefectAt": "2026-12-19T09:10:01.198Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
