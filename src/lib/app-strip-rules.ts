@@ -5,7 +5,6 @@ export const APP_STRIP_DISMISS_DAYS = 30;
 
 export interface AppStripInput {
   userAgent: string;
-  maxTouchPoints?: number;
   standalone: boolean;
   dismissedAt: number | null;
   now: number;
@@ -19,7 +18,7 @@ export function isIPhone(ua: string): boolean {
 
 /** Real Safari runs Apple's own smart banner (apple-itunes-app), so the strip stays off there. */
 export function isPlainSafari(ua: string): boolean {
-  return /Safari\//.test(ua) && !/(CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|MicroMessenger)/.test(ua);
+  return /Safari\//.test(ua) && !/(CriOS|FxiOS|EdgiOS|DuckDuckGo|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|MicroMessenger|Pinterest|musical_ly|BytedanceWebview)/.test(ua);
 }
 
 export function shouldShowAppStrip(i: AppStripInput): boolean {
@@ -27,6 +26,7 @@ export function shouldShowAppStrip(i: AppStripInput): boolean {
   if (isPlainSafari(i.userAgent)) return false;
   if (i.standalone) return false;
   if (i.pathname === '/app' || i.pathname.startsWith('/app/')) return false;
-  if (i.dismissedAt && i.now - i.dismissedAt < APP_STRIP_DISMISS_DAYS * 86400000) return false;
+  // A dismissal stamped in the future (clock change) is ignored, so it cannot hide the strip forever.
+  if (i.dismissedAt && i.now >= i.dismissedAt && i.now - i.dismissedAt < APP_STRIP_DISMISS_DAYS * 86400000) return false;
   return true;
 }

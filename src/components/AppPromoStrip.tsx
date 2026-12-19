@@ -24,7 +24,6 @@ export default function AppPromoStrip() {
       || window.matchMedia?.('(display-mode: standalone)').matches;
     setShow(shouldShowAppStrip({
       userAgent: navigator.userAgent,
-      maxTouchPoints: navigator.maxTouchPoints,
       standalone,
       dismissedAt,
       now: Date.now(),
@@ -46,7 +45,7 @@ export default function AppPromoStrip() {
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackPromoClick('phone_strip', { destination: 'app_store' })}
-        className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-sm text-gray-200"
+        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-sm text-gray-200"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/app/app-store-badge.svg" alt="" width={72} height={24} style={{ height: 24, width: 'auto' }} />

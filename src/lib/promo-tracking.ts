@@ -4,6 +4,7 @@
 // pattern in TicketLink.tsx — same PostHog project key.
 
 import { POSTHOG_CAPTURE_URL } from './posthog-proxy';
+import { redactPrivateShareUrl } from './analytics/redact-url';
 const POSTHOG_KEY = 'phc_xVenlxA1HzyJz0Yjlj3UkF9JVLCPe86Td6vQEK41SF7';
 const POSTHOG_HOST = POSTHOG_CAPTURE_URL;
 
@@ -20,7 +21,8 @@ export function trackPromoClick(
       event: 'promo_click',
       properties: {
         distinct_id: distinctId,
-        $current_url: window.location.href,
+        // Redacted: this beacon bypasses the SDK's before_send hook (private diary links, email tokens).
+        $current_url: redactPrivateShareUrl(window.location.href),
         placement,
         ...extra,
       },

@@ -5,6 +5,7 @@
 // not this file, when a platform's IDs or enabled state change.
 import affiliatePlatforms from '@/config/affiliate-platforms.json';
 import { POSTHOG_CAPTURE_URL } from './posthog-proxy';
+import { redactPrivateShareUrl } from './analytics/redact-url';
 
 type AffiliateType = 'utm' | 'impact' | 'partnerize';
 
@@ -130,7 +131,8 @@ export function trackTicketClick(event: TicketClickEvent): void {
       event: 'ticket_click',
       properties: {
         distinct_id: distinctId,
-        $current_url: window.location.href,
+        // Redacted: this beacon bypasses the SDK's before_send hook (private diary links, email tokens).
+        $current_url: redactPrivateShareUrl(window.location.href),
         show_id: event.showId, show_name: event.showName, platform: event.platform,
         show_status: event.showStatus ?? null,
         page_type: event.pageType, is_affiliate: event.isAffiliate,

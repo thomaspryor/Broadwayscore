@@ -21,7 +21,7 @@ export default function FooterBranding({ totalReviews }: { totalReviews: number 
         <SocialIcons />
         <div className="flex items-center gap-3">
           <AppStoreBadge placement="footer_badge" height={36} />
-          <Link href="/app" className="text-sm text-gray-400 hover:text-white transition-colors">The iPhone app</Link>
+          <Link href="/app" className="inline-flex min-h-[44px] items-center text-sm text-gray-400 hover:text-white transition-colors">The iPhone app</Link>
         </div>
         {/* Wraps as inline rows on phones; one link per line made the
             footer a tall column (BRO-9181). */}

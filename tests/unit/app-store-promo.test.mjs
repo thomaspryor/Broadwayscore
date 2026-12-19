@@ -71,6 +71,11 @@ test('strip: iPhone non-Safari and in-app browsers only', () => {
   assert.equal(isPlainSafari(SAFARI), true);
   assert.equal(shouldShowAppStrip({ ...base, userAgent: ANDROID }), false); // no Android app
   assert.equal(shouldShowAppStrip({ ...base, userAgent: IPAD }), false);
+  // DuckDuckGo and Pinterest send a Safari-like UA but run no smart banner (ship-check).
+  const DDG = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 DuckDuckGo/7 Safari/605.1.15';
+  const PINTEREST = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari/604.1 [Pinterest/iOS]';
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: DDG }), true);
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: PINTEREST }), true);
 });
 
 test('strip: hidden on /app, in standalone mode, and for 30 days after dismissal', () => {
@@ -79,6 +84,23 @@ test('strip: hidden on /app, in standalone mode, and for 30 days after dismissal
   const day = 86400000;
   assert.equal(shouldShowAppStrip({ ...base, userAgent: CHROME_IOS, dismissedAt: base.now - 5 * day }), false);
   assert.equal(shouldShowAppStrip({ ...base, userAgent: CHROME_IOS, dismissedAt: base.now - (APP_STRIP_DISMISS_DAYS + 1) * day }), true);
+  // A dismissal stamped in the future (clock change) must not hide the strip forever.
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: CHROME_IOS, dismissedAt: base.now + 400 * day }), true);
+});
+
+test('analytics beacons never send the raw page URL (private diary links, email tokens)', () => {
+  // sendBeacon bypasses the PostHog SDK's before_send redaction, so every beacon must redact itself.
+  const hits = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+      const rel = path.join(dir, e.name);
+      if (e.isDirectory()) walk(rel);
+      else if (/\.(ts|tsx)$/.test(e.name) && /\$current_url:\s*window\.location\.href/.test(read(rel))) hits.push(rel);
+    }
+  };
+  walk('src');
+  assert.deepEqual(hits, []);
+  assert.match(read('src/lib/promo-tracking.ts'), /\$current_url: redactPrivateShareUrl\(window\.location\.href\)/);
 });
 
 test('strip is mounted in the layout, phones only, in flow, with a 44px dismiss target', () => {

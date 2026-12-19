@@ -18,7 +18,7 @@ export default function AppPromoCard() {
           </p>
           <div className="mt-3 flex items-center gap-4">
             <AppStoreBadge placement="homepage_card_badge" height={44} />
-            <Link href="/app" className="text-sm text-gray-400 hover:text-white underline underline-offset-2 transition-colors">
+            <Link href="/app" className="inline-flex min-h-[44px] items-center text-sm text-gray-400 hover:text-white underline underline-offset-2 transition-colors">
               See the app
             </Link>
           </div>
