@@ -131,12 +131,6 @@ Before saying something needs "the Mac" or the owner's hands, read `docs/cloud-p
 | Local `.env` | NO, use `cloud-run-script.js` | YES |
 | `bsc-next.js --id` cmux dispatch | NO, use `create_session` | YES |
 
-## Hand the coding to Codex (BRO-9517, owner 2026-12-19)
-
-Claude credits run out most weeks; Codex writes on the owner's ChatGPT plan (top tier since 2026-12-19) and is underused. **In a session with a person (a project thread, an owner chat), Codex writes the first draft of any code task over about 30 lines in `scripts/`, `src/lib/` or `tests/`:** write a brief (the files to touch, the behaviour, the test command), commit or stash (a dirty tree is refused), then `node scripts/codex/delegate.js --brief <file> --card BRO-N [--minutes 5..60] [--cwd <worktree>]`. Codex gets no keys and cannot push. You stay accountable: read the whole diff, run the tests, and review and land as usual (`/ship-check` still applies); a fix round is a second brief. Exit 0 changed, 2 no change, 3 refused, 4 error or timeout. It stops at 95% of the weekly Codex allowance (`WEEKLY_CAP_PCT` in `scripts/lib/codex-runner.js`).
-
-**Write it yourself when** the change is visual (the owner must see it), a workflow or hook file, urgent, under about 30 lines, needs live keys, or `delegate.js` exits 3 or 4 twice. Unattended board workers do not delegate: Codex already had first pick of their cards. Your Outcome comment says which: `CODEX-DELEGATE: used, N round(s)` or `CODEX-DELEGATE: not used: <reason>`. Off: `CODEX_DELEGATE_DISABLED=1`.
-
 ## When in doubt
 
 A problem the owner reports is fixed in this session, never filed for the board worker (BRO-8914). Do what you can from cloud first. Work a Mac session can do alone: `--dispatch --mac-only "<why>"` (`linear-brain.js --help`). Else say so in a line, keep going. Never ask the owner to switch to a local session or make a technical choice.
