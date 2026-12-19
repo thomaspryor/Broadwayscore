@@ -156,9 +156,9 @@ export default function OlivierAwardsHubPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col">
         {/* Back Link */}
-        <Link href="/west-end" className="inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-4 transition-colors">
+        <Link href="/west-end" className="order-first self-start inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-4 transition-colors">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
@@ -166,15 +166,16 @@ export default function OlivierAwardsHubPage() {
         </Link>
 
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-white">Olivier Awards</h1>
-          <p className="text-gray-400 mt-2 max-w-2xl">
+        <h1 className="order-1 text-3xl sm:text-4xl font-bold text-white mb-4 sm:mb-0">Olivier Awards</h1>
+        {/* Intro copy stays in the HTML near the top; phones show it under the table (BRO-9603) */}
+        <div className="order-4 sm:order-2 mt-8 sm:mt-0 mb-8">
+          <p className="text-gray-400 sm:mt-2 max-w-2xl">
             The Laurence Olivier Awards are London&apos;s highest theatre honour, the West End&apos;s equivalent of Broadway&apos;s Tonys. Recent winners, their critic scores, and how reviews line up with the prize.
           </p>
         </div>
 
         {/* Quick Stats — scoped to the WE shows we can actually score */}
-        <div className="grid grid-cols-3 gap-4 mb-10">
+        <div className="order-2 sm:order-3 grid grid-cols-3 gap-4 mb-6 sm:mb-10">
           <div className="card p-4 text-center">
             <div className="text-2xl font-bold text-white">{totalWinners}</div>
             <div className="text-xs text-fg-muted mt-1">Recent winning shows</div>
@@ -190,7 +191,7 @@ export default function OlivierAwardsHubPage() {
         </div>
 
         {/* Recent Winners Table */}
-        <section className="mb-10">
+        <section className="order-3 sm:order-4 mb-10">
           <h2 className="text-xl font-bold text-white mb-2">Recent Olivier Winners &amp; Their Scores</h2>
           <p className="text-sm text-gray-400 mb-4">
             The most recent {recent.length} Olivier-winning productions in our database, with critic scores where available.
@@ -237,7 +238,7 @@ export default function OlivierAwardsHubPage() {
         </section>
 
         {/* About */}
-        <section className="mb-10 card p-5 sm:p-6">
+        <section className="order-5 mb-10 card p-5 sm:p-6">
           <h2 className="text-xl font-bold text-white mb-3">About the Olivier Awards</h2>
           <p className="text-gray-300 mb-3">
             The Laurence Olivier Awards are presented annually by the Society of London Theatre (SOLT) to recognise excellence in professional theatre in London. Named after the British actor Laurence Olivier, they cover musicals, plays, dance, opera, and affiliate theatre.
@@ -251,7 +252,7 @@ export default function OlivierAwardsHubPage() {
         </section>
 
         {/* Footer links */}
-        <div className="text-sm text-fg-muted border-t border-white/5 pt-6">
+        <div className="order-6 text-sm text-fg-muted border-t border-white/5 pt-6">
           <div className="flex flex-wrap gap-4">
             <Link href="/west-end/methodology" className="text-brand hover:text-brand-hover transition-colors">
               Scoring methodology →

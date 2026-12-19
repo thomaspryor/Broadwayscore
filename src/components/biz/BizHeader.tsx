@@ -13,7 +13,8 @@ export default function BizHeader({ title, tagline, sharePath, shareTitle = titl
     <header className="mb-10">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <span className="inline-flex items-center whitespace-nowrap rounded-full border border-brand/40 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] sm:tracking-[0.18em] text-brand">
-          The Broadway profitability database
+          <span className="sm:hidden">Profitability database</span>
+          <span className="hidden sm:inline">The Broadway profitability database</span>
         </span>
         <ShareButton path={sharePath} title={shareTitle} className="shrink-0 ml-auto" />
       </div>

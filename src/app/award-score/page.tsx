@@ -104,17 +104,18 @@ export default function AwardScorePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-4 transition-colors">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col">
+        <Link href="/" className="order-first self-start inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-4 transition-colors">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           All Shows
         </Link>
 
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-white">Broadway Award Scorecard</h1>
-          <p className="text-gray-400 mt-2">
+        <h1 className="order-1 text-3xl sm:text-4xl font-bold text-white mb-4 sm:mb-0">Broadway Award Scorecard</h1>
+        {/* Intro copy stays in the HTML near the top; phones show it under the table (BRO-9603) */}
+        <div className="order-3 sm:order-2 mt-8 sm:mt-0 mb-8">
+          <p className="text-gray-400 sm:mt-2">
             Which shows are winning Broadway&apos;s awards season? Each score weighs seven ceremonies (Tonys, Pulitzer, Olivier, Drama Desk, OCC, Drama League, and NYDCC), with Tony wins carrying the most weight.
           </p>
           <p className="text-sm text-fg-muted mt-1">
@@ -123,7 +124,7 @@ export default function AwardScorePage() {
         </div>
 
         {/* How Award Score Works */}
-        <div className="card p-5 mb-8 bg-gradient-to-r from-amber-500/5 to-emerald-500/5 border-white/10">
+        <div className="order-4 sm:order-3 card p-5 mb-8 bg-gradient-to-r from-amber-500/5 to-emerald-500/5 border-white/10">
           <h2 className="font-bold text-white mb-3">How Award Score Works</h2>
           <p className="text-sm text-gray-400 mb-4">
             Each ceremony is weighted by prestige. Tony wins carry the most points; Drama Desk nominations the least. The raw points total is mapped to a 0–100 log scale. Shows with no nominations are Eligible but not listed below.
@@ -141,10 +142,10 @@ export default function AwardScorePage() {
         </div>
 
         {/* Main Table */}
-        <section className="mb-12">
+        <section className="order-2 sm:order-4 mb-12">
           <h2 className="text-xl font-bold text-white mb-4">All Shows by Award Score</h2>
           <p className="text-gray-400 text-sm mb-4">
-            Click column headers to sort. <span className="animate-pulse font-bold">*</span> In Progress means Tony nominations are confirmed but the ceremony hasn&apos;t happened yet.
+            <span className="hidden sm:inline">Click column headers to sort. </span><span className="animate-pulse font-bold">*</span> In Progress means Tony nominations are confirmed but the ceremony hasn&apos;t happened yet.
           </p>
           {showsWithScore.length > 0 ? (
             <>
@@ -170,7 +171,7 @@ export default function AwardScorePage() {
         </section>
 
         {/* By Tier Breakdown */}
-        <section className="mb-12">
+        <section className="order-5 mb-12">
           <h2 className="text-xl font-bold text-white mb-4">Shows by Tier</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {tierConfig.map(({ badge, chipClass }) => {
@@ -206,7 +207,7 @@ export default function AwardScorePage() {
         </section>
 
         {/* Related Links */}
-        <div className="mt-8 pt-6 border-t border-white/5">
+        <div className="order-6 mt-8 pt-6 border-t border-white/5">
           <h2 className="text-lg font-bold text-white mb-3">Related</h2>
           <div className="flex flex-wrap gap-3">
             <Link href="/audience-buzz" className="text-brand hover:text-brand-hover transition-colors text-sm">
@@ -223,7 +224,7 @@ export default function AwardScorePage() {
           </div>
         </div>
 
-        <div className="text-sm text-fg-muted border-t border-white/5 pt-6 mt-6">
+        <div className="order-7 text-sm text-fg-muted border-t border-white/5 pt-6 mt-6">
           <p>
             Award data from Tony Awards, Pulitzer Prize, Olivier Awards, Drama Desk Awards, Outer Critics Circle, Drama League, and NY Drama Critics&apos; Circle. Scores use prestige-weighted point tables; Tony wins carry the highest weight.
           </p>
