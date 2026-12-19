@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { matchPeople, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS } = require('../../scripts/lib/people-search-match.js');
+const { matchPeople, queryNamesPerson, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS } = require('../../scripts/lib/people-search-match.js');
 const { buildPeopleIndex } = require('../../scripts/lib/header-search-people.js');
 
 const people = buildPeopleIndex(
@@ -116,4 +116,19 @@ test('Enter with nothing highlighted goes to the person when shows are only fuzz
   const showsOnly = nav.buildNavItems(shows, { critics: [], outlets: [] });
   assert.equal(showsOnly[nav.defaultEnterIndex(showsOnly, false)].href, '/show/s-a');
   assert.equal(nav.defaultEnterIndex([], false), -1);
+});
+
+test('a query spelling out a whole publication or critic name counts as naming them', () => {
+  const nyt = matchPeople(people, 'new york times');
+  assert.equal(queryNamesPerson(nyt, 'new york times'), true);
+  assert.equal(queryNamesPerson(nyt, 'The New York Times'), true);
+  assert.equal(queryNamesPerson(matchPeople(people, 'jesse green'), 'jesse green'), true);
+  // Part of a name is not the whole name.
+  assert.equal(queryNamesPerson(matchPeople(people, 'new york'), 'new york'), false);
+  // A show with that exact title wins.
+  assert.equal(queryNamesPerson(nyt, 'new york times', [{ title: 'The New York Times' }]), false);
+  assert.equal(queryNamesPerson(matchPeople(people, 'zz'), 'zz'), false);
+  // The component feeds it into the confident flag that caps shows and picks Enter.
+  const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../../src/components/HeaderSearch.tsx'), 'utf8');
+  assert.match(src, /!!filteredShows\.confident && !queryNamesPerson\(/);
 });
