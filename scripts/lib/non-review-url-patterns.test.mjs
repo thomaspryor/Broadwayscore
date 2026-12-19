@@ -1015,3 +1015,11 @@ test('BRO-7472: isAggregatorSectionRootUrl matches BWW/Playbill one-segment sect
     assert.equal(isAggregatorSectionRootUrl(u), false, String(u));
   }
 });
+
+test('listingPageUrlReason: DC Theatre Scene /show/<slug> listing pages are refused, its dated reviews are not (BRO-9639)', () => {
+  const { listingPageUrlReason } = require('./non-review-url-patterns.js');
+  assert.equal(listingPageUrlReason('https://dctheatrescene.com/show/madama-butterfly'), 'show-listing-page');
+  assert.equal(listingPageUrlReason('https://www.dctheatrescene.com/show/death-of-a-salesman-2/'), 'show-listing-page');
+  assert.equal(listingPageUrlReason('https://dctheatrescene.com/2026/11/20/washington-national-opera-madama-butterfly/'), null);
+  assert.equal(listingPageUrlReason('https://dctheatrescene.com/reviews/some-review/'), null);
+});
