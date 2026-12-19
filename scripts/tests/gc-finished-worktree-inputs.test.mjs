@@ -273,6 +273,8 @@ test('one failing question does not hold up the others, and one run queues them 
   const items = ['a', 'b', 'c'].map((f) => { write(t, `data/${f}.json`, `${f}\n`); return { entry: `data/${f}.json`, facts: {} }; });
   resolveExpensiveFacts(t, items, { coreDataDir: shallow });
   assert.ok(items.every((i) => i.facts.committedUpstream === false));
-  const ask = (sha, rel) => { if (rel === 'a.json') throw new Error('502'); return true; };
-  assert.deepEqual(answerQueued({ coreDataDir: shallow, ask }), { asked: 2, held: 2, queued: 1 });
+  const bad = new Set(['a.json', 'b.json']);
+  const ask = (sha, rel) => { if (bad.has(rel)) throw new Error('timed out'); return true; };
+  assert.deepEqual(answerQueued({ coreDataDir: shallow, ask }), { asked: 0, held: 0, queued: 3 }, 'two in a row: stop');
+  assert.deepEqual(answerQueued({ coreDataDir: shallow, ask }), { asked: 1, held: 1, queued: 2 }, 'the failed pair went to the back');
 });

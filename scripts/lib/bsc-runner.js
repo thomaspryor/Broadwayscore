@@ -261,7 +261,9 @@ function freeDiskGB(repoPath) {
 // artifacts across both web and iOS repos, including an initial backlog
 // (BRO-2553). Keep the wait bounded so dispatch can still refuse safely.
 function selfHealDiskPressure() {
-  try { execFileSync('bash', [GC_SCRIPT], { stdio: 'ignore', timeout: 10 * 60 * 1000 }); } catch { /* best-effort */ }
+  // BRO-9627: a dispatch waits on this run, so skip its end-of-run GitHub lookup.
+  const env = { ...process.env, WORKTREE_GC_ASK_GITHUB: '0' };
+  try { execFileSync('bash', [GC_SCRIPT], { env, stdio: 'ignore', timeout: 10 * 60 * 1000 }); } catch { /* best-effort */ }
 }
 
 // Cooldown so a fleet-wide low-disk window pages the owner once per

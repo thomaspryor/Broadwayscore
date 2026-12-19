@@ -323,13 +323,17 @@ function answerQueued({ coreDataDir = defaultCoreDataDir(), budgetMs = 90000, as
     let yes;
     // Not before the copy's date: it may be an edit that was committed later.
     try { yes = q(answers[key].until) || q(null); failedInARow = 0; } catch {
+      // To the back of the queue, so it cannot hold up the others next time.
+      const again = answers[key];
+      delete answers[key];
+      answers[key] = again;
       if (++failedInARow >= 2) break;
       continue;
     }
     answers[key] = { ...answers[key], t: Date.now(), held: yes };
     asked++; if (yes) held++;
   }
-  if (asked) saveAnswers(file, answers);
+  if (queue.length) saveAnswers(file, answers);
   return { asked, held, queued: queue.length - asked };
 }
 
