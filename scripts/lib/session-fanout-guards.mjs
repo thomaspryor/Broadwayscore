@@ -319,8 +319,19 @@ function closeoutExemption({ view, input, env, stopLookBack }) {
   if (!r || r.status !== 'stopped') return { closeout: null, owed: false };
   const o = closeoutOwed(input.transcript_path, env);
   if (stopLookBack) return { closeout: (e) => isBash(e) && closeoutShape(String((e.input || {}).command || '')).ok, owed: o.owed };
-  const facts = o.owed ? gitFacts(input.cwd || process.cwd()) : {};
-  return { closeout: (e) => isBash(e) && closeoutWriteDecision({ command: String((e.input || {}).command || ''), owed: o.owed, ...facts }).allow, owed: o.owed };
+  let facts = null; // git (and its fetch) only for a close-out commit or push, never for the edits and other calls that stay blocked
+  const cwd = input.cwd || process.cwd();
+  return {
+    owed: o.owed,
+    closeout: (e) => {
+      if (!o.owed || !isBash(e)) return false;
+      const command = String((e.input || {}).command || '');
+      const shape = closeoutShape(command);
+      if (!shape.ok) return false;
+      if (shape.commits || shape.pushes) facts = facts || gitFacts(cwd);
+      return closeoutWriteDecision({ command, owed: o.owed, ...(facts || {}) }).allow;
+    },
+  };
 }
 
 /**
@@ -582,7 +593,7 @@ export async function run(mode, input, env = process.env) {
     return { code: 0, stdout: deny(d.message) };
   }
   if (mode === '--before-report') { // BRO-8544: PreToolUse on send_message. A REPORT-BACK that says done is refused while a peer message is unread.
-    if (env.CLAUDE_CODE_REMOTE !== 'true' || env.SESSION_FANOUT_UNREAD_DISABLE === '1' || !/send_message$/.test(String(input.tool_name || ''))) return { code: 0 };
+    if (env.CLAUDE_CODE_REMOTE !== 'true' || !/send_message$/.test(String(input.tool_name || ''))) return { code: 0 };
     const m = String((input.tool_input || {}).message || '').match(REPORT_RE);
     if (!m) return { code: 0 };
     let advice = null; // BRO-9640: advisory only (CLOSEOUT_BEFORE_REPORT_MODE=block denies); it must not skip the unread-message guard below
@@ -594,6 +605,7 @@ export async function run(mode, input, env = process.env) {
     }
     const adviceOut = () => (advice ? { code: 0, stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: advice } }) } : { code: 0 });
     if (STOPPED_RE.test(m[2])) return adviceOut();
+    if (env.SESSION_FANOUT_UNREAD_DISABLE === '1') return { code: 0 };
     const u = unhandledPeerDecision({ view, env, mode: 'report' });
     if (u.decision !== 'block' || !spendBudget('unread', input, env)) return { code: 0 };
     return { code: 0, stdout: deny(u.message) };

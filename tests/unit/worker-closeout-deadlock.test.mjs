@@ -149,3 +149,20 @@ test('review fixes: a done report gets no closeout advice (the unread guard stay
   const doneAdvice = await run('--before-report', { transcript_path: transcript([...WORK]), tool_name: SEND, tool_input: DONE.input }, envFor());
   assert.ok(!/additionalContext/.test(doneAdvice.stdout || ''));
 });
+
+test('review fixes: quote-aware parsing, and a landed (rebased) commit does not block the close-out push', async () => {
+  for (const c of [`node scripts/lib/session-retro.js "don't $(touch x) 'y'"`, `git commit -m "a\\"" > evil.js "b"`, `git add ${RETRO} && git commit -m "can't $(x) won't"`]) assert.ok(!closeoutShape(c).ok, c);
+  const w = repo(true); // scripts/a.js changed on the branch
+  const g = (...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: w, stdio: 'pipe' });
+  const work = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: w }).toString().trim();
+  const t = transcript([...WORK, PARTIAL]);
+  assert.ok(denied(await pre(t, LAND, w)), 'unlanded work rides the push: denied');
+  // land.yml rebases the commit to a new sha on main; the worker's branch still holds the original
+  g('checkout', '-q', '-b', 'landed', 'origin/main'); g('cherry-pick', work); g('push', '-q', 'origin', 'landed:main'); g('checkout', '-q', '-');
+  assert.ok(!denied(await pre(t, LAND, w)), 'a patch-equivalent commit already on main no longer counts as carried work');
+});
+
+test('review fixes: SESSION_FANOUT_UNREAD_DISABLE does not turn off the close-out advisory', async () => {
+  const r = await run('--before-report', { transcript_path: transcript(WORK), tool_name: SEND, tool_input: PARTIAL.input }, { ...envFor(), SESSION_FANOUT_UNREAD_DISABLE: '1' });
+  assert.match(r.stdout || '', /land your close-out/);
+});

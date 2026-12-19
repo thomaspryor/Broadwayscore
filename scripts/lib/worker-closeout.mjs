@@ -24,6 +24,20 @@ const CLOSEOUT_SCRIPT_RE = /^(?:\.\/)?scripts\/(?:lib\/session-retro\.js|record-
 const norm = (p) => String(p || '').replace(/^\.\//, '');
 const isLedger = (p) => CLOSEOUT_FILES.includes(norm(p));
 
+/** PURE. Two views of a shell string: `exec` (everything the shell can still expand: outside quotes and inside double quotes) and `outside` (outside every quote). */
+export function quoteViews(src) {
+  let exec = ''; let outside = ''; let q = '';
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (q === "'") { if (c === "'") q = ''; continue; }
+    if (c === '\\') { exec += c + (src[i + 1] || ''); if (!q) outside += 'x'; i++; continue; }
+    if (q === '"') { if (c === '"') q = ''; else exec += c; continue; }
+    if (c === "'" || c === '"') { q = c; continue; }
+    exec += c; outside += c;
+  }
+  return { exec, outside };
+}
+
 /**
  * PURE. Is `command` made only of close-out writes? -> { ok, why, commits, pushes }. Shape only: no repo state (see closeoutWriteDecision).
  * Strict on purpose (BRO-9640 review): no cd, wrappers, VAR= prefixes or git global options (the checked checkout must be the run one);
@@ -32,10 +46,11 @@ const isLedger = (p) => CLOSEOUT_FILES.includes(norm(p));
 export function closeoutShape(command) {
   const raw = String(command || '');
   // No substitution, heredoc or redirect that could hide other work. Single-quoted text is literal; a double-quoted message may
-  // say "->" or "<name>" but still runs $(...) and backticks. fd copies and /dev/null are fine.
-  const unsingle = raw.replace(/'[^']*'/g, "''").replace(/\b2>&1\b|\b[12]?>\s*\/dev\/null\b/g, '');
-  if (/`|\$\(/.test(unsingle)) return { ok: false, why: 'command substitution' };
-  if (/<<|[<>]/.test(unsingle.replace(/"[^"]*"/g, '""'))) return { ok: false, why: 'heredoc or redirect' };
+  // say "->" or "<name>" but still runs $(...) and backticks. fd copies and /dev/null are fine. A real scanner: regex stripping
+  // mis-pairs quotes inside quotes and escaped quotes (Gemini review, BRO-9640).
+  const { exec, outside } = quoteViews(raw.replace(/\b2>&1\b|\b[12]?>\s*\/dev\/null\b/g, ''));
+  if (/`|\$\(/.test(exec)) return { ok: false, why: 'command substitution' };
+  if (/<<|[<>]/.test(outside)) return { ok: false, why: 'heredoc or redirect' };
   const cmds = splitShellCommands(raw).filter((c) => c.words.length);
   if (!cmds.length) return { ok: false, why: 'empty' };
   let wrote = false; let commits = false; let pushes = false;
@@ -133,8 +148,10 @@ export function gitFacts(cwd) {
   try { git(cwd, ['fetch', '-q', 'origin', 'main']); } catch { /* a stale origin/main only over-denies */ }
   try {
     const base = git(cwd, ['merge-base', 'HEAD', 'origin/main'])[0];
-    // every file any commit of the branch touched (a net diff would hide a change that a later commit reverts)
-    if (base) branchFiles = git(cwd, ['log', '--format=', '--name-only', `${base}..HEAD`]);
+    // every file any commit of the branch touched (a net diff would hide a change that a later commit reverts), minus commits
+    // origin/main already carries as a patch-equivalent: land.yml rebases a landed commit to a new sha, and the worker's local
+    // branch still holds the original (--cherry-pick drops it, so the close-out push is not refused for work that already landed)
+    if (base) branchFiles = git(cwd, ['log', '--cherry-pick', '--right-only', '--no-merges', '--format=', '--name-only', 'origin/main...HEAD']);
   } catch { /* unknown */ }
   return { stagedFiles, branchFiles };
 }
