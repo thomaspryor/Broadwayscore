@@ -1,29 +1,25 @@
 {
-  "processed": [],
-  "failed": [
-    "cinderella-west-end-2026/northernartsreview--unknown.json",
-    "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
-    "cinderella-west-end-2026/times-uk--allan-radcliffe.json"
+  "processed": [
+    "the-kings-ransom-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "the-kings-ransom-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "creation-story-off-broadway-2026/theater-scene--unknown.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [
-      "data/review-texts/cinderella-west-end-2026/northernartsreview--unknown.json",
-      "data/review-texts/cinderella-west-end-2026/times-uk--allan-radcliffe.json"
-    ],
+    "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-19T12:04:42.255Z",
-  "lastProcessed": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
+  "startTime": "2026-12-19T12:20:43.747Z",
+  "lastProcessed": "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
   "log": []
 }
