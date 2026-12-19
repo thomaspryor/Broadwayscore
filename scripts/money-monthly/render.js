@@ -256,10 +256,13 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
     parts.push(section('Recouped', s.recoupments.map((r) => showRow(r, [...tilesOf(r, r.sourceOutlet ? `Reported by ${esc(r.sourceOutlet)}` : r.source ? `<a href="${esc(r.source)}" style="color:${T.textMuted}">Source</a>` : null)], pillCell('Recouped', T.open, `${esc(monthShort(r.date))}${r.opened ? `<br>${monthsShort(r.opened, r.date)}` : ''}`))).join(''), BIZ));
   }
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));
-  if (s.figures.length) parts.push(section('New filings and reported figures', s.figures.map(figureRow).join('')));
+  // Owner rule no-repeats (BRO-9513): a show that closed or recouped this window is carded there, not again under filings.
+  const closedOrRecouped = new Set([...s.recoupments, ...s.closings].map((x) => x.slug).filter(Boolean));
+  const figures = s.figures.filter((x) => !(x.slug && closedOrRecouped.has(x.slug)));
+  if (figures.length) parts.push(section('New filings and reported figures', figures.map(figureRow).join('')));
   // Owner rule no-repeats (BRO-9513): a show is carded once. The watch lists below skip any show a card
   // above already shows (a show with a new filing that is also At Risk keeps its filing card).
-  const cardedAbove = new Set([...s.recoupments, ...s.closings, ...s.figures].map((x) => x.slug).filter(Boolean));
+  const cardedAbove = new Set([...s.recoupments, ...s.closings, ...figures].map((x) => x.slug).filter(Boolean));
   const unseen = (list) => (list || []).filter((x) => { if (x.slug && cardedAbove.has(x.slug)) return false; if (x.slug) cardedAbove.add(x.slug); return true; });
   const closingWatch = unseen(issue.closingWatch);
   const closingUnrecouped = unseen(issue.closingUnrecouped);
