@@ -40079,7 +40079,7 @@
       "firstSeen": "2026-11-09T03:33:12.490Z",
       "incidentOpenedAt": "2026-12-19T10:42:04.838Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T14:45:39.840Z",
+      "lastSeen": "2026-12-19T16:14:12.446Z",
       "lastNotifiedAt": "2026-12-19T10:42:04.838Z",
       "lastSurfacedAt": "2026-12-19T10:42:04.838Z",
       "notifyCount": 30,
@@ -40087,7 +40087,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -40802,25 +40802,20 @@
       "resolvedAt": "2026-11-09T18:54:18.217Z"
     },
     "test-yml:data-validation-red:audit-review-contamination": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "Data audit failing: Audit review contamination",
       "firstSeen": "2026-11-09T20:22:26.713Z",
-      "incidentOpenedAt": "2026-12-11T12:53:31.342Z",
+      "incidentOpenedAt": "2026-12-19T16:14:12.564Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-13T13:25:20.129Z",
-      "lastNotifiedAt": "2026-12-12T14:40:05.289Z",
-      "lastSurfacedAt": "2026-12-12T14:40:05.289Z",
-      "notifyCount": 11,
+      "lastSeen": "2026-12-19T16:14:12.564Z",
+      "lastNotifiedAt": "2026-12-19T16:14:12.564Z",
+      "lastSurfacedAt": "2026-12-19T16:14:12.564Z",
+      "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": "BRO-9237",
+      "linearIdentifier": null,
       "notifyCountAtRelease": 4,
-      "sweptTracker": "BRO-7500",
-      "silentRefires": 34,
-      "escalatedAt": "2026-12-13T13:25:20.482Z",
-      "escalationLane": "cloud-start-now",
-      "resolvedAt": "2026-12-13T13:53:09.197Z",
-      "resolveReason": "step passed"
+      "sweptTracker": "BRO-7500"
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
