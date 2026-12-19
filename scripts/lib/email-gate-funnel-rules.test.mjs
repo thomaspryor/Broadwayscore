@@ -251,3 +251,15 @@ test('weekly summary logs confirmed Formspree submissions or unknown', () => {
     assert.ok(log.description.includes(`Formspree auth-auto submissions ${formspreeAuthJoins ?? 'unknown'}`));
   }
 });
+
+test('BRO-9366: a pop-up A/B week with one arm missing emails a data-problem alert, once per cooldown', () => {
+  const arms = (e, a) => ({ email: { shownPeople: e }, account: { shownPeople: a } });
+  const bad = decideEmailGateFunnelAlerts(week({ byAskVariant: arms(200, 3) }), { everReachedFloor: true }, NOW);
+  assert.ok(emailed(bad).includes('popup-ab-arm-missing'));
+  const again = decideEmailGateFunnelAlerts(week({ byAskVariant: arms(200, 3) }), bad.state, NOW + DAY);
+  assert.ok(!kinds(again).includes('popup-ab-arm-missing'), 'cooldown holds');
+  for (const ok of [arms(210, 190), arms(10, 0), {}]) {
+    const r = decideEmailGateFunnelAlerts(week({ byAskVariant: ok }), { everReachedFloor: true }, NOW);
+    assert.ok(!kinds(r).includes('popup-ab-arm-missing'), JSON.stringify(ok));
+  }
+});
