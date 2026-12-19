@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { announcedRunWindowProblem, undatedUpcomingProblem, undatedSeasonProblems } = require('../../scripts/lib/undated-show-guard');
+const { announcedRunWindowProblem, undatedUpcomingProblem, undatedUpcomingFinding, undatedSeasonProblems } = require('../../scripts/lib/undated-show-guard');
 
 const TODAY = '2026-12-19';
 const window = { start: '2026-06-01', end: '2026-09-30', sourceUrl: 'https://example.org/season' };
@@ -12,6 +12,30 @@ const rope = { id: 'rope', title: 'Rope', category: 'off-broadway', status: 'ope
 test('undated upcoming NY rows fail, including provisional and legacy Broadway rows', () => {
   for (const show of [bocking, { ...bocking, provisional: true }, { ...bocking, category: undefined }]) {
     assert.match(undatedUpcomingProblem(show), /no.*date.*announced/i);
+  }
+});
+
+test('rollout warns only for the two existing upcoming offenders; new offenders still fail', () => {
+  for (const id of ['bocking-off-broadway-2026', 'jackals-off-broadway-2026']) {
+    const show = { ...bocking, id, announcedRunWindow: undefined };
+    const before = structuredClone(show);
+    assert.equal(undatedUpcomingFinding(show).severity, 'warning');
+    assert.match(undatedUpcomingFinding(show).message, /no.*date.*announced/i);
+    assert.deepEqual(show, before);
+    assert.equal(undatedUpcomingFinding({ ...show, status: 'announced' }), null);
+    assert.equal(undatedUpcomingFinding({ ...show, openingDate: '2027-01-15' }), null);
+  }
+  assert.equal(undatedUpcomingFinding({ ...bocking, id: 'new-undated-show', announcedRunWindow: undefined }).severity, 'error');
+  assert.equal(undatedUpcomingFinding({ ...bocking, provisional: true }).severity, 'error');
+  assert.equal(undatedUpcomingFinding({ ...bocking, category: 'west-end' }), null);
+  assert.equal(undatedUpcomingFinding(null), null);
+});
+
+test('a repaired baseline row cannot hide an upcoming regression after its fix plan applies', () => {
+  for (const id of ['bocking-off-broadway-2026', 'jackals-off-broadway-2026']) {
+    assert.equal(undatedUpcomingFinding({ ...bocking, id }).severity, 'error');
+    assert.equal(undatedUpcomingFinding({ ...bocking, id, announcedRunWindow: undefined,
+      statusBackfillSource: 'BRO-9596: the undated upcoming status was corrected through a sourced plan.' }).severity, 'error');
   }
 });
 

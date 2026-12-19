@@ -856,7 +856,7 @@ function validateDates(shows) {
   let issues = 0;
   let staleStatusFixes = 0;
   const flippedIds = new Set();
-  const { announcedRunWindowProblem, undatedUpcomingProblem, undatedSeasonProblems } = require('./lib/undated-show-guard');
+  const { announcedRunWindowProblem, undatedUpcomingFinding, undatedSeasonProblems } = require('./lib/undated-show-guard');
 
   // Same-title groups for the inherited-date check (distinct productions of one title).
   const sameTitleGroups = new Map();
@@ -877,13 +877,19 @@ function validateDates(shows) {
   for (const show of shows) {
     // BRO-9596: no run dates means announced, including provisional NY rows.
     // A season envelope is evidence for triage, never a fabricated run date.
-    const undatedProblem = undatedUpcomingProblem(show);
-    if (undatedProblem) {
-      error(`Show "${show.title}" (${show.id}) ${undatedProblem}`);
-      issues++;
+    const undatedFinding = undatedUpcomingFinding(show);
+    if (undatedFinding) {
+      const message = `Show "${show.title}" (${show.id}) ${undatedFinding.message}`;
+      if (undatedFinding.severity === 'warning') {
+        warn(`${message} (existing offender awaiting BRO-9596 repair plan)`);
+      } else {
+        error(message);
+        issues++;
+      }
     }
     if (show.announcedRunWindow != null) {
       const windowProblem = announcedRunWindowProblem(show.announcedRunWindow);
+      // gate-arm-ok: BRO-9596, 2026-12-19 scan of 6,519 real shows: 0 malformed windows; pending plan's two windows pass announcedRunWindowProblem().
       if (windowProblem) { error(`Show "${show.title}" (${show.id}) ${windowProblem}`); issues++; }
     }
     for (const reason of undatedSeasonProblems(show, shows, today)) {

@@ -3,6 +3,7 @@
 // BRO-9596: undated NY listings must remain announced. A sourced season
 // window is triage evidence, never an invented preview/opening/closing date.
 const NY_CATEGORIES = new Set(['broadway', 'off-broadway']);
+const UPCOMING_BASELINE = new Set(require('../../data/audit/undated-upcoming-baseline.json').ids);
 const isNy = (show) => !!show && NY_CATEGORIES.has(show.category || (!show.market || show.market === 'broadway' ? 'broadway' : null)) && !show.isTour;
 const undated = (show) => !show.openingDate && !show.previewsStartDate && !show.closingDate;
 
@@ -23,6 +24,16 @@ function undatedUpcomingProblem(show) {
   return isNy(show) && show.status === 'upcoming' && undated(show)
     ? 'status:upcoming has no preview, opening or closing date; use announced until a run date is confirmed'
     : null;
+}
+
+function undatedUpcomingFinding(show) {
+  const message = undatedUpcomingProblem(show);
+  if (!message) return null;
+  // Only the frozen, unrepaired rows are advisory during rollout. The pending
+  // plan supplies both fields, so a later status regression fails immediately.
+  const baselined = UPCOMING_BASELINE.has(show.id)
+    && show.announcedRunWindow == null && show.statusBackfillSource == null;
+  return { message, severity: baselined ? 'warning' : 'error' };
 }
 
 function undatedSeasonProblems(show, shows, today) {
@@ -46,4 +57,4 @@ function undatedSeasonProblems(show, shows, today) {
   return problems;
 }
 
-module.exports = { announcedRunWindowProblem, undatedUpcomingProblem, undatedSeasonProblems };
+module.exports = { announcedRunWindowProblem, undatedUpcomingProblem, undatedUpcomingFinding, undatedSeasonProblems };

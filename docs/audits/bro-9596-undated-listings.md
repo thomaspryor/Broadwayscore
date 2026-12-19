@@ -1,3 +1,60 @@
+BRO-9596 retry, 2026-12-19: repair the rejected gate rollout.
+
+The prior commit introduced two hard errors in `validate-data.js` without the rollout evidence required by CLAUDE.md section 19. `node scripts/audit-new-gate-arming.js` exited 1 and named both calls. `node scripts/validate-data.js --dry-run` also exited 1 on the unchanged 6,519-show snapshot, with exactly two errors: Bocking and Jackals.
+
+The fix follows the validator's existing missing-opening-date baseline pattern. `data/audit/undated-upcoming-baseline.json` freezes only those two IDs; `undatedUpcomingFinding()` reports them as warnings until their pending repair supplies either `announcedRunWindow` or `statusBackfillSource`. New offenders remain errors. Either repair field removes the exemption, so a later status regression fails immediately. The writer still calls the unconditional `undatedUpcomingProblem()` predicate, so the baseline cannot make it produce undated upcoming rows. The separate season-window schema error has evidence of zero malformed windows in the real snapshot and the plan projection.
+
+RULE21 retry evidence:
+
+- Real effect: no private rows were written. On the same 6,519 rows, exactly two diagnostics change from errors to warnings, Bocking and Jackals. Dated Imitation of Life remains open and unflagged. The unchanged 23-action repair plan applies successfully in memory, changes 10 rows, preserves the other 6,509 byte-equivalent serialized rows, and reduces undated upcoming findings from two to zero. Its two sourced windows remain valid and produce the same three season/venue warnings.
+- Writer/cousins: `grep -rnE "status[[:space:]]*[:=][[:space:]]*['\"]upcoming['\"]" src/ scripts/ data/ tests/ .github/ --exclude-dir=review-texts --exclude-dir=node_modules --exclude='*.json' --exclude='*.jsonl' --exclude='*.map' --exclude='*.lock'` plus the complete real-data scan. The seven manifest entries in `scripts/fix-show-statuses.js` are already covered by the previous writer fix. Other inspected producers require dates. The new blocking-call cousins are the undated status and malformed-window checks; this retry covers both.
+- Main: `git show origin/main:scripts/fix-show-statuses.js` still contains the seven upcoming/null-date writes. `GIT_NO_LAZY_FETCH=1 git log -S 'undatedUpcomingProblem' --oneline -5 -- scripts/validate-data.js scripts/lib/undated-show-guard.js` finds prior attempt `28f15ee1cda`, then cannot retrieve older partial-clone objects from the read-only parent git directory. The exact acceptance command on the unchanged private snapshot exits 1, just as on supplied main. Its predicate passes after in-memory plan application.
+- Wiring: `rg -n 'undatedUpcomingFinding|undatedUpcomingProblem|undated-upcoming-baseline|announcedRunWindowProblem' scripts/lib/undated-show-guard.js scripts/validate-data.js scripts/fix-show-statuses.js scripts/lib/data-edit-action.js` confirms the validator consumes the new severity and the original writer remains unconditional. `rg -n 'node scripts/validate-data.js|cron:' .github/workflows/test.yml .github/workflows/update-show-status.yml` confirms existing CI and scheduled callers. No workflow changes or new cron.
+- Cost: zero new paid fetches, LLM calls or API calls per validation run. The baseline is a local JSON read.
+
+Retry checks:
+
+- `node --test --test-timeout 300000 tests/unit/undated-show-guard.test.mjs`: RED before implementation, 6 passed and 2 failed. With the fix, its eight tests pass. The new tests exercise the real exported function, including new offenders, both baseline records, dated/foreign rows, and repaired-row regressions.
+- `node --test --test-timeout 300000 tests/unit/undated-show-guard.test.mjs scripts/fix-show-statuses.test.mjs scripts/lib/new-gate-arming.test.mjs tests/unit/lint-workflows.test.mjs tests/unit/pending-fix-plans.test.mjs`: 61 passed, zero failures.
+- `node --test --test-timeout 300000 tests/unit/validate-data-cross-market-check.test.mjs tests/unit/validate-data-spawn-cloud-isolation.test.mjs tests/unit/validate-data-review-texts-root.test.mjs tests/unit/validate-data-held-date-guard.test.mjs tests/unit/validate-data-retired-warn.test.mjs tests/unit/validate-data-unscored-review-texts.test.mjs tests/unit/validate-data-ibdb-blocking.test.mjs tests/unit/validate-data-nonblocking-scan.test.mjs scripts/lib/validate-data.test.mjs scripts/lib/data-edit-action.test.mjs scripts/lib/data-edit-close-guard.test.mjs scripts/lib/preflight-review-fix-plan.test.mjs scripts/lib/final-key-dedup.test.mjs`: 127 passed, zero failures.
+- `node scripts/validate-data.js --dry-run` after the fix on the untouched real corpus, including real review texts: PASS, exit 0, 2,080 warnings, no writes. Before: exit 1 with the two undated errors. The two new warnings are exactly the baselined shows.
+- `REVIEW_TEXTS_DIR="$PWD/.bro-9596-verification/empty-review-texts" node --test --test-timeout 300000 --test-concurrency=1 tests/unit/validate-data-dry-run.test.mjs tests/unit/validate-data-push-refusal-sentinel-clean.test.mjs tests/unit/validate-data-push-refusal-sentinel.test.mjs tests/unit/validate-data-venue-complex-wiring.test.mjs tests/unit/push-core-data-scoped-refusal.test.mjs`: 21 passed, 4 failed. All four failures were in scoped-refusal because my empty-review-root override hid that file's own review fixtures. Correct invocation, `node --test --test-timeout 300000 tests/unit/push-core-data-scoped-refusal.test.mjs`: 14 passed, zero failures. The other four integration files had 11 passes and no skips. No test or production code was changed to address this invocation error. Across the selected files, 213 tests have passing results.
+- `REVIEW_TEXTS_DIR="$PWD/.bro-9596-verification/empty-review-texts" VALIDATE_DATA_SHOWS_JSON="$PWD/.bro-9596-verification/projected-shows.json" node scripts/validate-data.js --dry-run`: PASS, exit 0. Same command with `regressed-shows.json` (projected Bocking forced back to upcoming): expected FAIL, exit 1, exactly one error naming Bocking. These two fixtures isolate review-text scans; they contain all 6,519 real show rows. Temporary files are deleted after verification.
+- `GAUNTLET_GATES=lint-workflows bash scripts/lib/land-gauntlet.sh /tmp/gauntlet`: the log reports missing actionlint, missing gitleaks, and the old committed gate-arming failure. The audit CLI deliberately reads `git diff <base> HEAD` and `git show HEAD:<path>`, so it cannot see an uncommitted fix. The actual exported audit functions report zero violations for the working-tree diff, including the new untracked baseline, with this command:
+
+```sh
+node <<'NODE'
+const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
+const { findUnprovenNewValidatorErrors, findUnprovenNewGates, VALIDATORS } = require('./scripts/lib/new-gate-arming');
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
+const changedFiles = [...new Set((git('diff', '--name-only', 'origin/main') + git('ls-files', '--others', '--exclude-standard')).trim().split('\n'))];
+const read = p => fs.readFileSync(p, 'utf8');
+const files = Object.keys(VALIDATORS).filter(p => changedFiles.includes(p)).map(path => ({ path, diff: git('diff', '-U10', 'origin/main', '--', path), headText: read(path) }));
+const contextTexts = changedFiles.filter(p => /^scripts\/.*\.(js|mjs)$/.test(p) && !VALIDATORS[p] && !/\.test\./.test(p)).map(read);
+const workflow = '.github/workflows/test.yml';
+const violations = [...findUnprovenNewValidatorErrors({ files, changedFiles, contextTexts }).violations, ...findUnprovenNewGates({ baseText: git('show', `origin/main:${workflow}`), headText: read(workflow), changedFiles }).violations];
+console.log(JSON.stringify({ workingTreeViolations: violations }));
+process.exitCode = violations.length ? 1 : 0;
+NODE
+```
+
+`node scripts/codex/lookup.js linear comments BRO-9596` returned exit 3: `UNAVAILABLE: the look-up helper is not running in this run. Report the live step as REMAINING.` The session claim also failed with `LINEAR_API_KEY not set in .env or environment`. No Linear write succeeded. The runner still owns plan application, independent review, commit and landing; no review ledger was written.
+
+TESTED: real supplied shows before and after; Bocking and Jackals change only diagnostic severity until the plan applies, Imitation of Life stays unchanged, and repaired Bocking regressing to upcoming fails the real validator. No production deployment was attempted or verified. No UI or TypeScript files changed. Local code review found no blocking defect; the runner's independent review is still required.
+
+LENSES:
+
+1. Pattern recognition: whole-repo writer search and `opening-date-required.js` comparison found the existing baseline rollout pattern; reused it for the two known offenders.
+2. Edges: eight guard tests cover new offenders, null/non-NY rows, and regression after either repair metadata field is present; no further defect found.
+3. User impact: read `isAnnouncedCurrent()` in `src/config/browse-pages.ts`; undated announced listings remain visible. Authoritative cancellation confirmation remains necessary for removal.
+4. Data/infra: real validator changed from two errors to zero; working-tree arming audit has zero violations. Committed-HEAD audit behavior and absent scanner tools are recorded above.
+5. Compounding: grep of existing validator workflows confirms the new guard runs on current schedules with no added network cost. No separate scheduled job needed.
+
+The original research below remains the evidence for the unchanged pending plan. Cancellation is still unconfirmed. `src/config/browse-pages.ts:isAnnouncedCurrent()` deliberately includes undated announced shows, so demotion alone does not remove Bocking from the dates-TBA display. Do not claim that the listing has disappeared.
+
+Original audit and first-attempt verification follow. The retry results above supersede the original claims that the untouched corpus should fail and that gate-arming was not a new audit failure.
+
 BRO-9596 audit, 2026-12-19. The supplied snapshot contains 6,519 shows, including two undated NY upcoming rows and 26 undated NY announced rows. The card's count of 38 announced rows is older than this snapshot. No private data was written.
 
 The original writer is `scripts/fix-show-statuses.js`: its March audit manifest explicitly sets seven rows to upcoming while clearing openingDate. Discovery already uses announced when neither an opening nor preview date exists. The writer now consults the same undated guard as validate-data. This preserves rows that have another run date. Validation previously only warned about a missing opening date and exempted provisional rows.
