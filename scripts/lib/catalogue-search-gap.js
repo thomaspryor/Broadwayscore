@@ -9,12 +9,13 @@
  * diary-lookup rows (dy marks them as the app's diary-only path).
  */
 const { statsFieldsFor } = require('./diary-lookup-entry');
+const { foldDiacritics } = require('./title-match');
 
 const SITE = 'https://broadwayscorecard.com';
 
 /** Same title at the same venue: the key the web merge uses to treat two rows as one production. */
 function titleVenueKey(show) {
-  const n = v => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const n = v => foldDiacritics(String(v || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   return n(show.title) + '|' + n(show.venue);
 }
 
