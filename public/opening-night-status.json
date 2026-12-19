@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T20:49:59.779Z",
+  "generatedAt": "2026-12-19T21:22:34.593Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1708,23 +1708,23 @@
       "status": "open",
       "slug": "the-kings-ransom-west-end",
       "thumbnail": "/images/shows/the-kings-ransom-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 51.04,
-      "liveScore": 51,
-      "scoreDrift": -0.03999999999999915,
+      "siteScore": 51.68,
+      "liveScore": 52,
+      "scoreDrift": 0.3200000000000003,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 16,
+      "total": 17,
       "t1": 7,
       "t2": 5,
-      "t3": 4,
-      "positive": 3,
+      "t3": 5,
+      "positive": 4,
       "mixed": 6,
       "negative": 7,
       "readiness": {
         "ready": true,
         "reasons": [],
-        "highConfidence": 16,
+        "highConfidence": 17,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -2009,6 +2009,18 @@
           "t2": 5,
           "t3": 4,
           "p": 3,
+          "m": 6,
+          "n": 7,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-19T21:22:34.593Z",
+          "rc": 17,
+          "s": 51.68,
+          "t1": 7,
+          "t2": 5,
+          "t3": 5,
+          "p": 4,
           "m": 6,
           "n": 7,
           "bc": "waiting"
@@ -2425,9 +2437,9 @@
       "status": "open",
       "slug": "sherlocks-last-tape-off-west-end",
       "thumbnail": "/images/shows/sherlocks-last-tape-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 56.9,
+      "siteScore": 56.77,
       "liveScore": 57,
-      "scoreDrift": 0.10000000000000142,
+      "scoreDrift": 0.22999999999999687,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -2443,7 +2455,7 @@
         "reasons": [
           "T1:0/3"
         ],
-        "highConfidence": 22,
+        "highConfidence": 23,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -2720,6 +2732,18 @@
           "t": "2026-12-19T15:25:08.712Z",
           "rc": 23,
           "s": 56.9,
+          "t1": 0,
+          "t2": 4,
+          "t3": 19,
+          "p": 8,
+          "m": 8,
+          "n": 7,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-19T21:22:34.593Z",
+          "rc": 23,
+          "s": 56.77,
           "t1": 0,
           "t2": 4,
           "t3": 19,
