@@ -62783,7 +62783,7 @@
       "resolveReason": "job-green"
     },
     "pending-unrecoverable:hole-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "1 review(s) for hole-off-broadway-2026 stuck in _pending with no text and no byline",
@@ -62795,7 +62795,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T05:55:46.625Z",
+      "resolveReason": "no unrecoverable _pending stubs on a complete scan"
     },
     "land:land/bro-9575-census-lsa": {
       "status": "resolved",
