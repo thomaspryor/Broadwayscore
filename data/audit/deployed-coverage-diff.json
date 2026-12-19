@@ -1,97 +1,30 @@
 {
-  "generatedAt": "2026-12-19T20:30:38.157Z",
+  "generatedAt": "2026-12-19T22:08:02.254Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 398,
-  "clean": 394,
-  "defective": 4,
+  "clean": 397,
+  "defective": 1,
   "byType": {
-    "missing-from-prod": 3,
-    "score-drift": 4
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "the-fantasticks-2026",
-      "title": "The Fantasticks",
-      "openingDate": "2026-11-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: blogcritics"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 79.15 vs local 79.34 (Δ0.19)"
-        }
-      ],
-      "missingFromProd": [
-        "blogcritics"
-      ],
-      "localCount": 37,
-      "deployedCount": 36,
-      "firstDefectAt": "2026-12-19T20:30:32.455Z"
-    },
-    {
-      "showId": "222-a-ghost-story-off-broadway-2026",
-      "title": "2:22 - A Ghost Story",
-      "openingDate": "2026-11-05",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theater-pizzazz"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 63.91 vs local 64.23 (Δ0.32)"
-        }
-      ],
-      "missingFromProd": [
-        "theater-pizzazz"
-      ],
-      "localCount": 17,
-      "deployedCount": 16,
-      "firstDefectAt": "2026-12-19T20:30:32.455Z"
-    },
-    {
-      "showId": "the-outsiders-tour-2025",
-      "title": "The Outsiders",
-      "openingDate": "2025-09-17",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: san-francisco-chronicle"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 83.74 vs local 83.45 (Δ0.29)"
-        }
-      ],
-      "missingFromProd": [
-        "san-francisco-chronicle"
-      ],
-      "localCount": 57,
-      "deployedCount": 56,
-      "firstDefectAt": "2026-12-19T20:30:32.455Z"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-goodman-theatre",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-11-23",
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "openingDate": "2026-12-16",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 87.33 vs local 88.15 (Δ0.82)"
+          "detail": "deployed cs 51.68 vs local 51.48 (Δ0.2)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 9,
-      "deployedCount": 10,
-      "firstDefectAt": "2026-12-19T20:30:32.455Z"
+      "localCount": 17,
+      "deployedCount": 17,
+      "firstDefectAt": "2026-12-19T22:07:56.472Z"
     }
   ],
   "persistentDefective": 0,

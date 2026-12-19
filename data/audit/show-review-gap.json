@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-19T20:28:51.363Z",
+  "generatedAt": "2026-12-19T22:05:58.985Z",
   "windowDays": 1095,
-  "targets": 17,
-  "auditedThisRun": 17,
-  "carriedForward": 3219,
+  "targets": 20,
+  "auditedThisRun": 20,
+  "carriedForward": 3216,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 717,
-    "missingCurrentRun": 1855,
+    "missingCurrentRun": 1857,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 880,
     "totalRecoverable": 41,
     "totalRecovered": 116,
     "humanExcluded": 61,
-    "automatedExcluded": 923,
+    "automatedExcluded": 924,
     "automatedExcludedListed": 712,
-    "priorProductionCitations": 9751
+    "priorProductionCitations": 9725
   },
   "results": [
     {
@@ -12653,11 +12653,11 @@
         "http://www.theaterscene.net/musicals/a-christmas-carol-players-theatre/darryl-reilly/",
         "http://stagebiz.com/a-christmas-carol-at-the-players-theater/",
         "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
+        "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/",
+        "https://www.columbus-theater.com/reviews/a-christmas-carol",
         "https://myedmondsnews.com/2026/11/art-beat-review-edmonds-driftwood-players-sets-the-clock-hands-whirling-in-a-spirited-a-christmas-carol-the-musical/",
         "https://lilithia.net/a-christmas-carol-play",
         "https://lilithia.net/a-christmas-carol-play/",
-        "https://mdtheatreguide.com/2026/12/theatre-review-a-christmas-carol-at-silver-spring-stage/",
-        "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/",
         "https://scroogeinthevillage.com/a-christmas-carol-the-musical-review-from-stage-biz/",
         "https://quayslife.com/reviews/a-christmas-carol-the-musical-review/",
         "https://www.raleigh-theater.com/reviews/ira-david-wood-iiis-a-christmas-carol",
@@ -12671,13 +12671,14 @@
         "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical/",
         "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol",
         "https://beboldny.com/a-christmas-carol-the-musical-review-on-stage-biz/",
+        "https://mdtheatreguide.com/2026/12/theatre-review-a-christmas-carol-at-silver-spring-stage/",
         "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/",
         "https://behindthecurtaincincy.com/2026/11/23/a-christmas-carol-review-3",
         "https://www.timeout.com/newyork/theater/where-to-see-a-christmas-carol-in-nyc"
       ],
       "dirFiles": 59,
-      "dirClean": 2,
-      "inReviewsJson": 2,
+      "dirClean": 1,
+      "inReviewsJson": 1,
       "missing": [
         {
           "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
@@ -12692,8 +12693,20 @@
           ]
         },
         {
-          "url": "https://myedmondsnews.com/2026/11/art-beat-review-edmonds-driftwood-players-sets-the-clock-hands-whirling-in-a-spirited-a-christmas-carol-the-musical/",
-          "host": "myedmondsnews.com",
+          "url": "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/",
+          "host": "patlauner.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.columbus-theater.com/reviews/a-christmas-carol",
+          "host": "columbus-theater.com",
           "knownOutletId": null,
           "serpCensus": true,
           "sources": [
@@ -12728,9 +12741,9 @@
           ]
         },
         {
-          "url": "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/",
-          "host": "patlauner.com",
-          "knownOutletId": null,
+          "url": "https://lilithia.net/a-christmas-carol-play/",
+          "host": "lilithia.net",
+          "knownOutletId": "lilithia",
           "serpCensus": true,
           "sources": [
             {
@@ -12899,10 +12912,6 @@
       "dirOnly": [
         {
           "host": "thefrontrowcenter.com",
-          "count": 1
-        },
-        {
-          "host": "stageraw.com",
           "count": 1
         }
       ],
@@ -13165,8 +13174,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 3,
+            "accepted": 0,
             "error": null
           },
           {
@@ -13175,8 +13184,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 0,
+            "results": 6,
+            "accepted": 1,
             "error": null
           },
           {
@@ -13185,7 +13194,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -13195,30 +13204,29 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 2,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 1,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
-        "count": 109,
+        "count": 111,
         "byReason": {
-          "non-review-host": 27,
-          "no-review-evidence": 1,
-          "show-hub": 1,
+          "non-review-host": 30,
           "aggregator-internal-nav": 41,
+          "show-listing-page": 1,
           "not-http-url": 20,
-          "aggregator-section-root": 5,
           "production-database-listing": 9,
+          "aggregator-section-root": 5,
           "non-stage-review": 2,
+          "stored-date-before-production": 1,
           "ticketing-reseller": 1,
-          "bare-host": 1,
-          "show-listing-page": 1
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
@@ -13226,15 +13234,22 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://myedmondsnews.com/2026/11/art-beat-review-edmonds-driftwood-players-sets-the-clock-hands-whirling-in-a-spirited-a-christmas-carol-the-musical/",
-          "host": "myedmondsnews.com",
+          "url": "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/",
+          "host": "patlauner.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
-          "url": "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/",
-          "host": "patlauner.com",
+          "url": "https://www.columbus-theater.com/reviews/a-christmas-carol",
+          "host": "columbus-theater.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://myedmondsnews.com/2026/11/art-beat-review-edmonds-driftwood-players-sets-the-clock-hands-whirling-in-a-spirited-a-christmas-carol-the-musical/",
+          "host": "myedmondsnews.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
@@ -13277,116 +13292,111 @@
       ],
       "ingestResults": [
         {
-          "url": "https://exeuntnyc.com/reviews/review-a-christmas-carol-at-lyceum-theatre/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://exeuntnyc.com/reviews/review-a-christmas-carol-at-lyceum-theatre/ dated 2019-11-30, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol",
-          "host": "newyorktheatreguide.com",
-          "outletId": "nytg",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://www.newyorktheatreguide.com/reviews/a-christmas-carol dated 2017-09-22, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
-          "host": "timeout.com",
-          "outletId": "timeout",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "timeout-listing-capsule",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1 is a Time Out listing capsule, not a review (lib/timeout-capsule.js). Expected rejection; no action needed unless Time Out later publishes a full review at this URL, which a later audit will then ingest."
-        },
-        {
-          "url": "https://lilithia.net/a-christmas-carol-play",
-          "host": "lilithia.net",
-          "outletId": "lilithia",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://lilithia.net/a-christmas-carol-play dated 2022-11-19, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://lilithia.net/a-christmas-carol-play/",
-          "host": "lilithia.net",
-          "outletId": "lilithia",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://lilithia.net/a-christmas-carol-play/ dated 2022-11-19, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
           "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol/",
           "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago"
+          "outletId": "around-the-town-chicago",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--unknown.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2026-11-22\",\n  \"incomingPublishDate\": \"2010-11-29\",\n  \"diffDays\": 5837,\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/\",\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol/\"\n}\n\nManual remediation required: rename or clear the existing file."
         },
         {
           "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol",
           "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago"
+          "outletId": "around-the-town-chicago",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--unknown.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2026-11-22\",\n  \"incomingPublishDate\": \"2010-11-29\",\n  \"diffDays\": 5837,\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/\",\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol\"\n}\n\nManual remediation required: rename or clear the existing file."
         },
         {
           "url": "https://www.letsplaytheatricalreview.com/blog/a-christmas-carol",
           "host": "letsplaytheatricalreview.com",
-          "outletId": "letsplaytheatricalreview"
+          "outletId": "letsplaytheatricalreview",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with letsplaytheatricalreview--rick-mccain.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2026-11-23\",\n  \"incomingPublishDate\": \"2023-11-26\",\n  \"diffDays\": 1093,\n  \"existingUrl\": \"https://www.letsplaytheatricalreview.com/blog/a-christmas-carol-3\",\n  \"incomingUrl\": \"https://www.letsplaytheatricalreview.com/blog/a-christmas-carol\"\n}\n\nManual remediation required: rename or clear the existing file."
         },
         {
           "url": "https://quayslife.com/reviews/a-christmas-carol-the-musical-review/",
           "host": "quayslife.com",
-          "outletId": "quays-life"
+          "outletId": "quays-life",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-christmas-carol-the-musical-off-broadway-2026: https://quayslife.com/reviews/a-christmas-carol-the-musical-review/ dated 2024-12-14, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical",
+          "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical/",
           "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago"
-        },
+          "outletId": "around-the-town-chicago",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--unknown.json\n   reason: publish-date-gap-exceeds-365-days\n   detail: {\n  \"existingPublishDate\": \"2026-11-22\",\n  \"incomingPublishDate\": \"2013-11-18\",\n  \"diffDays\": 4752,\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/\",\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical/\"\n}\n\nManual remediation required: rename or clear the existing file."
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://playstosee.com/reviews/international-reviews/a-christmas-carol-4/",
           "host": "playstosee.com",
           "outletId": "plays-to-see"
         },
         {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical/",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago"
+          "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1",
+          "host": "timeout.com",
+          "outletId": "timeout"
+        },
+        {
+          "url": "https://lilithia.net/a-christmas-carol-play",
+          "host": "lilithia.net",
+          "outletId": "lilithia"
+        },
+        {
+          "url": "https://lilithia.net/a-christmas-carol-play/",
+          "host": "lilithia.net",
+          "outletId": "lilithia"
+        },
+        {
+          "url": "https://exeuntnyc.com/reviews/review-a-christmas-carol-at-lyceum-theatre/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol",
+          "host": "newyorktheatreguide.com",
+          "outletId": "nytg"
         }
       ],
       "censusVerdict": {
@@ -13400,11 +13410,18 @@
             "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-the-musical-1"
           },
           {
-            "outletId": "myedmondsnews.com",
-            "outlet": "myedmondsnews.com",
+            "outletId": "patlauner.com",
+            "outlet": "patlauner.com",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://myedmondsnews.com/2026/11/art-beat-review-edmonds-driftwood-players-sets-the-clock-hands-whirling-in-a-spirited-a-christmas-carol-the-musical/"
+            "url": "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/"
+          },
+          {
+            "outletId": "columbus-theater.com",
+            "outlet": "columbus-theater.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.columbus-theater.com/reviews/a-christmas-carol"
           },
           {
             "outletId": "myedmondsnews.com",
@@ -13421,11 +13438,11 @@
             "url": "https://lilithia.net/a-christmas-carol-play"
           },
           {
-            "outletId": "patlauner.com",
-            "outlet": "patlauner.com",
+            "outletId": "lilithia",
+            "outlet": "lilithia",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/"
+            "url": "https://lilithia.net/a-christmas-carol-play/"
           },
           {
             "outletId": "scroogeinthevillage.com",
@@ -13557,6 +13574,20 @@
             "firstSeenAt": "2026-11-30T08:46:50.202Z"
           },
           {
+            "url": "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/",
+            "outletId": "patlauner.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-07T15:10:33.705Z"
+          },
+          {
+            "url": "https://www.columbus-theater.com/reviews/a-christmas-carol",
+            "outletId": "columbus-theater.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-19T22:05:58.985Z"
+          },
+          {
             "url": "https://myedmondsnews.com/2026/11/art-beat-review-edmonds-driftwood-players-sets-the-clock-hands-whirling-in-a-spirited-a-christmas-carol-the-musical/",
             "outletId": "myedmondsnews.com",
             "state": "GAP",
@@ -13576,13 +13607,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-18T19:47:42.691Z"
-          },
-          {
-            "url": "https://patlauner.com/review/theatre-review-a-christmas-carol-at-san-diego-repertory-theatre-its-christmas-and-its-live-at-lambs-players-theatre/",
-            "outletId": "patlauner.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-07T15:10:33.705Z"
           },
           {
             "url": "https://scroogeinthevillage.com/a-christmas-carol-the-musical-review-from-stage-biz/",
@@ -13713,9 +13737,9 @@
           }
         ],
         "liveCount": 0,
-        "candidateCount": 17
+        "candidateCount": 18
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "a-christmas-carol-west-end-2023",
@@ -30475,24 +30499,25 @@
       "openingDate": "2026-12-06",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-a-view-from-the-bridge-starring-sam-rockwell-and-alfred-molina-off-broadway"
+      ],
       "aggregatorListedUrls": [
-        "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
         "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/",
-        "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
-        "https://www.hollywoodreporter.com/movies/view-bridge-theater-review-29176",
-        "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
-        "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
         "https://entertainingchicago.com/two-edges-a-view-from-the-bridge-is-a-slow-burning-drama-that-builds-to-explosion/",
         "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
         "https://chicagoreader.com/performing-arts/theater/theater-review/view-from-the-bridge-two-edge-theater-gwydion-theatre/",
+        "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
+        "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
+        "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
+        "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
         "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
         "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
         "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
         "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
         "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge"
       ],
-      "dirFiles": 11,
+      "dirFiles": 12,
       "dirClean": 11,
       "inReviewsJson": 10,
       "missing": [
@@ -30557,9 +30582,9 @@
           ]
         },
         {
-          "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
+          "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
           "serpCensus": true,
           "sources": [
             {
@@ -30639,122 +30664,38 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A View from the Bridge\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A View from the Bridge\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A View from the Bridge\" review chopin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A View from the Bridge Chopin Theatre, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A View from the Bridge Chopin Theatre, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A View from the Bridge Chopin Theatre, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 94,
         "byReason": {
-          "non-review-host": 3,
-          "ticketing-reseller": 1,
-          "census-junk-host": 1
+          "non-review-host": 19,
+          "aggregator-internal-nav": 38,
+          "not-http-url": 20,
+          "production-database-listing": 8,
+          "aggregator-section-root": 5,
+          "non-stage-review": 2,
+          "bare-host": 2
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
+      "otherShowArticles": [
         {
-          "url": "https://www.hollywoodreporter.com/movies/view-bridge-theater-review-29176",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2010-10-14"
+          "url": "https://playbill.com/article/reviews-what-do-the-critics-think-of-a-view-from-the-bridge-starring-sam-rockwell-and-alfred-molina-off-broadway",
+          "ownerShowId": "a-view-from-the-bridge-off-broadway-2026",
+          "owned": 0,
+          "total": 11,
+          "reason": "same-title-new-york-run"
         }
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
         {
-          "url": "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
-          "host": "vulture.com",
-          "outletId": "vulture",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
-          "host": "newyorktheatreguide.com",
-          "outletId": "nytg",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
-          "host": "variety.com",
-          "outletId": "variety",
+          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
+          "host": "onstageblog.com",
+          "outletId": "onstage-blog",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -30764,22 +30705,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
-        },
-        {
-          "url": "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
-          "host": "singleticket.substack.com",
-          "outletId": "singleticket",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
@@ -30795,28 +30721,73 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "a-view-from-the-bridge-regional-2026: https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
-          "host": "onstageblog.com",
-          "outletId": "onstage-blog"
         },
         {
           "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
           "host": "newyorktheater.me",
-          "outletId": "nyt-theater"
+          "outletId": "nyt-theater",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/ is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
           "host": "nytimes.com",
-          "outletId": "nytimes"
+          "outletId": "nytimes",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
         },
         {
           "url": "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
           "host": "singleticket.substack.com",
+          "outletId": "singleticket",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
+          "host": "singleticket.substack.com",
           "outletId": "singleticket"
+        },
+        {
+          "url": "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
+          "host": "variety.com",
+          "outletId": "variety"
+        },
+        {
+          "url": "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
+          "host": "vulture.com",
+          "outletId": "vulture"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
+          "host": "newyorktheatreguide.com",
+          "outletId": "nytg"
         }
       ],
       "censusVerdict": {
@@ -30977,17 +30948,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.hollywoodreporter.com/movies/view-bridge-theater-review-29176",
-            "host": "hollywoodreporter.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "a-view-from-the-bridge-tron-regional-2025",
@@ -85087,12 +85052,11 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://thefrontrowcenter.com/2026/12/bigfoot-ripped-my-dog-in-half-i-saw-it",
-        "https://bigfootforums.com/topic/150043-theater-review-bigfoot-ripped-my-dog-in-half-i-saw-it-newyorktheaterme/",
-        "https://www.theguardian.com/stage/2026/aug/18/bigfoot-ripped-my-dog-in-half-i-saw-it-review-summerhall-edinburgh-xhloe-natasha",
         "https://exeuntnyc.com/reviews/review-bigfoot-ripped-my-dog-in-half-i-saw-it-at-soho-playhouse/",
         "https://newyorktheater.me/2026/12/04/theater-review-bigfoot-ripped-my-dog-in-half-i-saw-it/",
         "https://thefrontrowcenter.com/2026/12/bigfoot-ripped-my-dog-in-half-i-saw-it/",
         "https://synthesizer-accordion-e2w3.squarespace.com/bigfoot-ripped-my-dog-in-half-i-saw-it-at-soho-playhouse",
+        "https://bigfootforums.com/topic/150043-theater-review-bigfoot-ripped-my-dog-in-half-i-saw-it-newyorktheaterme/",
         "https://nabigfootsearch.net/review-bigfoot-ripped-my-dog-in-half-i-saw-it-at-soho-playhouse-exeunt-magazine-nyc/",
         "https://festmag.com/2026/08/14/review-bigfoot-ripped-my-dog-in-half-i-saw-it/",
         "https://list.co.uk/event/bigfoot-ripped-my-dog-in-half-i-saw-it-576574",
@@ -85100,9 +85064,9 @@
         "https://list.co.uk/news/bigfoot-ripped-my-dog-in-half-i-saw-it-theatre-review-conspiracies-and-corruption-48798",
         "https://nabigfootsearch.net/fringe-review-bigfoot-ripped-my-dog-in-half-i-saw-it-new-york-theater/"
       ],
-      "dirFiles": 7,
-      "dirClean": 4,
-      "inReviewsJson": 4,
+      "dirFiles": 8,
+      "dirClean": 5,
+      "inReviewsJson": 5,
       "missing": [
         {
           "url": "https://bigfootforums.com/topic/150043-theater-review-bigfoot-ripped-my-dog-in-half-i-saw-it-newyorktheaterme/",
@@ -85191,6 +85155,10 @@
       ],
       "dirOnly": [
         {
+          "host": "offoffonline.com",
+          "count": 1
+        },
+        {
           "host": "the100wordreview.com",
           "count": 1
         }
@@ -85199,86 +85167,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Bigfoot Ripped My Dog In Half I Saw It\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Bigfoot Ripped My Dog In Half I Saw It\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Bigfoot Ripped My Dog In Half I Saw It\" review soho",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Bigfoot Ripped My Dog In Half I Saw It\" Rice review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Bigfoot Ripped My Dog In Half I Saw It SoHo Playhouse review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Bigfoot Ripped My Dog In Half I Saw It SoHo Playhouse review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Bigfoot Ripped My Dog In Half I Saw It SoHo Playhouse review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 4,
-          "no-review-evidence": 1,
-          "show-hub": 1,
-          "aggregator-internal-nav": 1,
-          "stored-date-before-production": 2,
-          "venue-production-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [
         {
@@ -85287,16 +85181,6 @@
           "matchedUrl": "https://www.the100wordreview.com/bigfoot-ripped-my-dog-in-half-i-saw-it-at-soho-playhouse",
           "outletId": "the-100-word-review",
           "reason": "same outlet \"the-100-word-review\" already held at the100wordreview.com; synthesizer-accordion-e2w3.squarespace.com is a registered alias of it"
-        }
-      ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.theguardian.com/stage/2026/aug/18/bigfoot-ripped-my-dog-in-half-i-saw-it-review-summerhall-edinburgh-xhloe-natasha",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-08-18"
         }
       ],
       "automatedExcludedListed": 0,
@@ -85352,7 +85236,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=list.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=list.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://list.co.uk/news/bigfoot-ripped-my-dog-in-half-i-saw-it-theatre-review-conspiracies-and-corruption-48798",
@@ -85367,7 +85251,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -85507,17 +85391,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.theguardian.com/stage/2026/aug/18/bigfoot-ripped-my-dog-in-half-i-saw-it-review-summerhall-edinburgh-xhloe-natasha",
-            "host": "theguardian.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 4,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "bill-bailey-vaudevillean-off-west-end-2026",
@@ -109116,7 +108994,10 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+        "https://firstnightmagazine.com/2025/12/15/review-of-christmas-carol-goes-wrong-last-instalment-in-mischiefs-saga-is-a-creative-scrooge/",
+        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
         "https://www.timeout.com/london/theatre/a-christmas-carol-goes-wrong-review",
+        "https://www.salfordnow.co.uk/2025/11/07/christmas-carol-goes-wrong-review-hilarity-in-the-guise-of-misfortune/",
         "https://www.theguardian.com/stage/2025/dec/15/christmas-carol-goes-wrong-review-apollo-mischief-theatre",
         "https://www.standard.co.uk/culture/theatre/christmas-carol-goes-wrong-apollo-theatre-review-b1262590.html",
         "https://www.thetimes.com/culture/theatre-dance/article/christmas-carol-goes-wrong-review-apollo-shaftsbury-lbgtdhfk3",
@@ -109125,7 +109006,6 @@
         "https://www.telegraph.co.uk/theatre/what-to-see/christmas-carol-goes-wrong-mischief-review/",
         "https://www.cardifftheater.co.uk/reviews/christmas-carol-goes-wrong",
         "https://www.aylesbury-theatre.co.uk/reviews/christmas-carol-goes-wrong",
-        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
         "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/"
       ],
       "dirFiles": 36,
@@ -109290,16 +109170,93 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Christmas Carol Goes Wrong\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Christmas Carol Goes Wrong\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Christmas Carol Goes Wrong\" review wyndham",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 8,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 4,
+        "count": 10,
         "byReason": {
+          "non-review-host": 4,
+          "write-path-blocked": 2,
           "roundup-page": 4
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://firstnightmagazine.com/2025/12/15/review-of-christmas-carol-goes-wrong-last-instalment-in-mischiefs-saga-is-a-creative-scrooge/",
+          "host": "firstnightmagazine.com",
+          "knownOutletId": "firstnightmagazine",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-15"
+        },
+        {
+          "url": "https://www.salfordnow.co.uk/2025/11/07/christmas-carol-goes-wrong-review-hilarity-in-the-guise-of-misfortune/",
+          "host": "salfordnow.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-11-07"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
@@ -109432,11 +109389,22 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://firstnightmagazine.com/2025/12/15/review-of-christmas-carol-goes-wrong-last-instalment-in-mischiefs-saga-is-a-creative-scrooge/",
+            "host": "firstnightmagazine.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.salfordnow.co.uk/2025/11/07/christmas-carol-goes-wrong-review-hilarity-in-the-guise-of-misfortune/",
+            "host": "salfordnow.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 8,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-19T19:45:37.626Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "christmas-with-elvis-regional-2023",
@@ -144048,665 +144016,27 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott",
-        "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409",
-        "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
+        "https://playbill.com/article/what-do-critics-think-of-death-of-a-salesman-at-bam"
       ],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/death-of-a-salesman-broadway-review-nathan-lane/",
-        "https://cititour.com/NYC_Broadway/Death-of-a-Salesman/1368",
-        "https://culturesauce.com/2026/04/09/death-of-a-salesman-nathan-lane-laurie-metcalf-broadway-review/",
-        "https://davidcote1.substack.com/p/death-of-a-salesman-on-broadway-attention",
-        "https://deadline.com/2026/04/death-of-a-salesman-broadway-review-nathan-lane-1236784788/",
-        "https://ew.com/death-of-a-salesman-review-timely-broadway-revival-feels-urgent-as-ever-11943371",
-        "https://www.theguardian.com/stage/2026/apr/10/death-of-a-salesman-broadway-review",
-        "https://www.hollywoodreporter.com/lifestyle/arts/death-of-a-salesman-theater-review-nathan-lane-broadway-1236560881/",
-        "https://nypost.com/2026/04/09/entertainment/death-of-a-salesman-review-nathan-lane-and-laurie-metcalf-star-in-a-triumphant-broadway-revival/",
-        "https://newyorktheater.me/2026/04/09/death-of-a-salesman-broadway-review/",
-        "https://www.newyorktheatreguide.com/reviews/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf",
-        "https://www.nytimes.com/2026/04/09/theater/death-of-a-salesman-review-broadway-lane-metcalf.html",
-        "https://nystagereview.com/2026/04/09/death-of-a-salesman-more-relevant-than-ever/",
-        "https://nystagereview.com/2026/04/09/death-of-a-salesman-nathan-lane-makes-big-deal-in-miller-classic/",
-        "https://www.slantmagazine.com/theater/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf-christopher-abbott/",
-        "https://www.theatrely.com/post/a-bold-new-death-of-a-salesman-filled-with-talent-review",
-        "https://www.timeout.com/newyork/news/broadway-review-death-of-a-salesman-to-die-for-041426",
-        "https://www.townandcountrymag.com/leisure/arts-and-culture/a70941492/death-of-a-salesman-broadway-revival-relevance/",
-        "https://variety.com/2026/legit/news/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf-lead-disappointing-revival-1236711360/",
-        "https://www.wsj.com/articles/death-of-a-salesman-review-a-shattering-broadway-revival-7da101d1",
-        "https://www.thewrap.com/creative-content/reviews/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf/",
-        "https://www.chicagotribune.com/2026/04/09/review-death-salesman-broadway/",
-        "https://www.amny.com/entertainment/nathan-lane-electrifies-in-death-of-a-salesman/",
-        "https://www.washingtonpost.com/entertainment/theater/2026/04/15/death-of-a-salesman-cats-jellicle-ball-broadway-review/",
-        "https://www.nytimes.com/2022/10/09/theater/review-death-of-a-salesman.html",
-        "https://www.nytimes.com/2020/01/02/theater/death-of-a-salesman-review-wendell-pierce.html",
-        "https://variety.com/2022/legit/reviews/death-of-a-salesman-review-broadway-wendell-pierce-1235397256/",
-        "https://www.amny.com/entertainment/broadway/review-death-of-a-salesman-2022/",
-        "https://www.nydailynews.com/entertainment/broadway/ny-death-of-a-salesman-broadway-chris-jones-review-20221010-7nckjd3wczfczgboqsbrr3dzjq-story.html",
-        "https://www.thedailybeast.com/sharon-d-clarke-shines-in-death-of-a-salesman-on-broadway",
-        "https://www.thedailybeast.com/rebecca-miller-on-broadways-death-of-a-salesman-revival",
-        "https://www.latimes.com/entertainment-arts/story/2022-10-09/death-of-a-salesman-broadway-2022-review-wendell-pierce",
-        "https://deadline.com/2022/10/death-of-a-salesman-broadway-review-wendell-pierce-sharon-d-clarke-1235138627/",
-        "https://www.vulture.com/2022/10/theater-review-wendell-pierce-death-salesman-broadway.html",
-        "https://nystagereview.com/2022/10/09/death-of-a-salesman-wendell-pierce-and-sharon-d-clarke-bring-classic-to-broadway/",
-        "https://nystagereview.com/2022/10/09/death-of-a-salesman-arthur-millers-classic-drama-needlessly-embellished/",
-        "https://newyorktheater.me/2022/10/09/death-of-a-salesman-review/",
-        "https://cititour.com/NYC_Broadway/Death-of-a-Salesman/1100",
-        "https://www.newyorktheatreguide.com/reviews/death-of-a-salesman-broadway-review-wendell-pierce-sharon-d-clarke",
-        "https://nypost.com/2022/10/09/death-of-a-salesman-broadway-review-so-so-revival-lacks-fire/",
-        "https://ew.com/theater/death-of-a-salesman-broadway-revival-review-wendell-pierce/"
+        "http://www.nytimes.com/2017/07/17/theater/death-salesman-bam-review.html"
       ],
       "dirFiles": 6,
       "dirClean": 6,
       "inReviewsJson": 6,
       "missing": [
         {
-          "url": "https://1minutecritic.com/death-of-a-salesman-broadway-review-nathan-lane/",
-          "host": "1minutecritic.com",
-          "knownOutletId": "one-minute-critic",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Death-of-a-Salesman/1368",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            }
-          ]
-        },
-        {
-          "url": "https://culturesauce.com/2026/04/09/death-of-a-salesman-nathan-lane-laurie-metcalf-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://davidcote1.substack.com/p/death-of-a-salesman-on-broadway-attention",
-          "host": "davidcote1.substack.com",
-          "knownOutletId": "cote-notices",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://deadline.com/2026/04/death-of-a-salesman-broadway-review-nathan-lane-1236784788/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://ew.com/death-of-a-salesman-review-timely-broadway-revival-feels-urgent-as-ever-11943371",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2026/apr/10/death-of-a-salesman-broadway-review",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/arts/death-of-a-salesman-theater-review-nathan-lane-broadway-1236560881/",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://nypost.com/2026/04/09/entertainment/death-of-a-salesman-review-nathan-lane-and-laurie-metcalf-star-in-a-triumphant-broadway-revival/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://newyorktheater.me/2026/04/09/death-of-a-salesman-broadway-review/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nytimes.com/2026/04/09/theater/death-of-a-salesman-review-broadway-lane-metcalf.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/04/09/death-of-a-salesman-more-relevant-than-ever/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/04/09/death-of-a-salesman-nathan-lane-makes-big-deal-in-miller-classic/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.slantmagazine.com/theater/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf-christopher-abbott/",
-          "host": "slantmagazine.com",
-          "knownOutletId": "slantmagazine",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatrely.com/post/a-bold-new-death-of-a-salesman-filled-with-talent-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.timeout.com/newyork/news/broadway-review-death-of-a-salesman-to-die-for-041426",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.townandcountrymag.com/leisure/arts-and-culture/a70941492/death-of-a-salesman-broadway-revival-relevance/",
-          "host": "townandcountrymag.com",
-          "knownOutletId": "towncountry",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://variety.com/2026/legit/news/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf-lead-disappointing-revival-1236711360/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.wsj.com/articles/death-of-a-salesman-review-a-shattering-broadway-revival-7da101d1",
-          "host": "wsj.com",
-          "knownOutletId": "wsj",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thewrap.com/creative-content/reviews/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/04/09/review-death-salesman-broadway/",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.amny.com/entertainment/nathan-lane-electrifies-in-death-of-a-salesman/",
-          "host": "amny.com",
-          "knownOutletId": "amny",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater/2026/04/15/death-of-a-salesman-cats-jellicle-ball-broadway-review/",
-          "host": "washingtonpost.com",
-          "knownOutletId": "washpost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nytimes.com/2022/10/09/theater/review-death-of-a-salesman.html",
+          "url": "http://www.nytimes.com/2017/07/17/theater/death-salesman-bam-review.html",
           "host": "nytimes.com",
           "knownOutletId": "nytimes",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
+              "sourceUrl": "https://playbill.com/article/what-do-critics-think-of-death-of-a-salesman-at-bam"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2020/01/02/theater/death-of-a-salesman-review-wendell-pierce.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://variety.com/2022/legit/reviews/death-of-a-salesman-review-broadway-wendell-pierce-1235397256/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.amny.com/entertainment/broadway/review-death-of-a-salesman-2022/",
-          "host": "amny.com",
-          "knownOutletId": "amny",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nydailynews.com/entertainment/broadway/ny-death-of-a-salesman-broadway-chris-jones-review-20221010-7nckjd3wczfczgboqsbrr3dzjq-story.html",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thedailybeast.com/sharon-d-clarke-shines-in-death-of-a-salesman-on-broadway",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thedailybeast.com/rebecca-miller-on-broadways-death-of-a-salesman-revival",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/story/2022-10-09/death-of-a-salesman-broadway-2022-review-wendell-pierce",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://deadline.com/2022/10/death-of-a-salesman-broadway-review-wendell-pierce-sharon-d-clarke-1235138627/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://www.vulture.com/2022/10/theater-review-wendell-pierce-death-salesman-broadway.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2022/10/09/death-of-a-salesman-wendell-pierce-and-sharon-d-clarke-bring-classic-to-broadway/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2022/10/09/death-of-a-salesman-arthur-millers-classic-drama-needlessly-embellished/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://newyorktheater.me/2022/10/09/death-of-a-salesman-review/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Death-of-a-Salesman/1100",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/death-of-a-salesman-broadway-review-wendell-pierce-sharon-d-clarke",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://nypost.com/2022/10/09/death-of-a-salesman-broadway-review-so-so-revival-lacks-fire/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
-        },
-        {
-          "url": "https://ew.com/theater/death-of-a-salesman-broadway-revival-review-wendell-pierce/",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009"
-            }
-          ]
         }
       ],
       "dirOnly": [
@@ -144743,321 +144073,29 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 777,
+        "count": 99,
         "byReason": {
-          "not-http-url": 220,
-          "aggregator-internal-nav": 445,
-          "non-review-host": 75,
-          "aggregator-section-root": 13,
-          "roundup-page": 7,
-          "non-stage-review": 3,
-          "production-database-listing": 6,
-          "bare-host": 2,
-          "tag-index-page": 3,
-          "podcast-episode": 3
+          "non-review-host": 22,
+          "aggregator-internal-nav": 55,
+          "not-http-url": 5,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
-          "url": "https://playbill.com/article/reviews-what-do-the-critics-think-of-broadways-death-of-a-salesman-starring-nathan-lane-laurie-metcalf-and-christopher-abbott",
-          "publishDate": "2026-04-09"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Starring-Nathan-Lane-and-Laurie-Metcalf-20260409",
-          "publishDate": "2026-04-09"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-DEATH-OF-A-SALESMAN-Opens-on-Broadway--Updating-Live-20221009",
-          "publishDate": "2022-10-09"
+          "url": "https://playbill.com/article/what-do-critics-think-of-death-of-a-salesman-at-bam",
+          "publishDate": "2017-07-18"
         }
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://1minutecritic.com/death-of-a-salesman-broadway-review-nathan-lane/",
-          "host": "1minutecritic.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Death-of-a-Salesman/1368",
-          "host": "cititour.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://culturesauce.com/2026/04/09/death-of-a-salesman-nathan-lane-laurie-metcalf-broadway-review/",
-          "host": "culturesauce.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://davidcote1.substack.com/p/death-of-a-salesman-on-broadway-attention",
-          "host": "davidcote1.substack.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2026/04/death-of-a-salesman-broadway-review-nathan-lane-1236784788/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/death-of-a-salesman-review-timely-broadway-revival-feels-urgent-as-ever-11943371",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2026/apr/10/death-of-a-salesman-broadway-review",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/arts/death-of-a-salesman-theater-review-nathan-lane-broadway-1236560881/",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nypost.com/2026/04/09/entertainment/death-of-a-salesman-review-nathan-lane-and-laurie-metcalf-star-in-a-triumphant-broadway-revival/",
-          "host": "nypost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://newyorktheater.me/2026/04/09/death-of-a-salesman-broadway-review/",
-          "host": "newyorktheater.me",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2026/04/09/theater/death-of-a-salesman-review-broadway-lane-metcalf.html",
+          "url": "http://www.nytimes.com/2017/07/17/theater/death-salesman-bam-review.html",
           "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2026/04/09/death-of-a-salesman-more-relevant-than-ever/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2026/04/09/death-of-a-salesman-nathan-lane-makes-big-deal-in-miller-classic/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.slantmagazine.com/theater/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf-christopher-abbott/",
-          "host": "slantmagazine.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/a-bold-new-death-of-a-salesman-filled-with-talent-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/newyork/news/broadway-review-death-of-a-salesman-to-die-for-041426",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.townandcountrymag.com/leisure/arts-and-culture/a70941492/death-of-a-salesman-broadway-revival-relevance/",
-          "host": "townandcountrymag.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2026/legit/news/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf-lead-disappointing-revival-1236711360/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.wsj.com/articles/death-of-a-salesman-review-a-shattering-broadway-revival-7da101d1",
-          "host": "wsj.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/creative-content/reviews/death-of-a-salesman-broadway-review-nathan-lane-laurie-metcalf/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/04/09/review-death-salesman-broadway/",
-          "host": "chicagotribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.amny.com/entertainment/nathan-lane-electrifies-in-death-of-a-salesman/",
-          "host": "amny.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater/2026/04/15/death-of-a-salesman-cats-jellicle-ball-broadway-review/",
-          "host": "washingtonpost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2022/10/09/theater/review-death-of-a-salesman.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2020/01/02/theater/death-of-a-salesman-review-wendell-pierce.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2022/legit/reviews/death-of-a-salesman-review-broadway-wendell-pierce-1235397256/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.amny.com/entertainment/broadway/review-death-of-a-salesman-2022/",
-          "host": "amny.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nydailynews.com/entertainment/broadway/ny-death-of-a-salesman-broadway-chris-jones-review-20221010-7nckjd3wczfczgboqsbrr3dzjq-story.html",
-          "host": "nydailynews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thedailybeast.com/sharon-d-clarke-shines-in-death-of-a-salesman-on-broadway",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thedailybeast.com/rebecca-miller-on-broadways-death-of-a-salesman-revival",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.latimes.com/entertainment-arts/story/2022-10-09/death-of-a-salesman-broadway-2022-review-wendell-pierce",
-          "host": "latimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2022/10/death-of-a-salesman-broadway-review-wendell-pierce-sharon-d-clarke-1235138627/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/2022/10/theater-review-wendell-pierce-death-salesman-broadway.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2022/10/09/death-of-a-salesman-wendell-pierce-and-sharon-d-clarke-bring-classic-to-broadway/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2022/10/09/death-of-a-salesman-arthur-millers-classic-drama-needlessly-embellished/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://newyorktheater.me/2022/10/09/death-of-a-salesman-review/",
-          "host": "newyorktheater.me",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Death-of-a-Salesman/1100",
-          "host": "cititour.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/death-of-a-salesman-broadway-review-wendell-pierce-sharon-d-clarke",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nypost.com/2022/10/09/death-of-a-salesman-broadway-review-so-so-revival-lacks-fire/",
-          "host": "nypost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/theater/death-of-a-salesman-broadway-revival-review-wendell-pierce/",
-          "host": "ew.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -145075,7 +144113,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-12T21:35:30.625Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "death-of-a-salesman-regional-2025",
@@ -154667,7 +153705,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-12T21:35:30.625Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "don-giovanni-off-broadway-2025",
@@ -185980,6 +185018,9 @@
         "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
         "http://offoffonline.com/?p=20992",
         "https://www.theatrelandadventures.com/post/review-fly-you-fools",
+        "https://www.thetheatrereviewer.com/post/fly-you-fools",
+        "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
+        "https://www.thetimes.com/culture/theatre-dance/article/fly-you-fools-review-lord-of-the-rings-90zb3w2dr",
         "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/"
       ],
       "dirFiles": 3,
@@ -186004,6 +185045,32 @@
           "host": "theatrelandadventures.com",
           "knownOutletId": null,
           "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
+          "host": "thetheatrereviewer.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/fly-you-fools-review-lord-of-the-rings-90zb3w2dr",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
           "sources": [
             {
               "source": "serp-census",
@@ -186090,16 +185157,97 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Fly, You Fools!\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Fly, You Fools!\" Parker review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Fly, You Fools! SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Fly, You Fools! SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Fly, You Fools! SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 1,
+        "count": 14,
         "byReason": {
-          "non-review-host": 1
+          "non-review-host": 7,
+          "other-place": 3,
+          "show-hub": 2,
+          "aggregator-internal-nav": 1,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
+          "host": "mixuptheatre.com",
+          "knownOutletId": "mixuptheatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-08-10"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -186115,6 +185263,20 @@
           "host": "theatrelandadventures.com",
           "priorRun": false,
           "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
+          "host": "thetheatrereviewer.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/fly-you-fools-review-lord-of-the-rings-90zb3w2dr",
+          "host": "thetimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
           "censusGateOn": true
         }
       ],
@@ -186147,6 +185309,13 @@
             "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools"
           },
           {
+            "outletId": "thetheatrereviewer.com",
+            "outlet": "thetheatrereviewer.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools"
+          },
+          {
             "outletId": "londontheatre1",
             "outlet": "londontheatre1",
             "critic": "Unknown",
@@ -186164,6 +185333,13 @@
             "firstSeenAt": "2026-12-19T09:09:04.901Z"
           },
           {
+            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
+            "outletId": "thetheatrereviewer.com",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-19T22:05:58.985Z"
+          },
+          {
             "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
             "outletId": "londontheatre1",
             "state": "IN_FLIGHT",
@@ -186172,11 +185348,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
+            "host": "mixuptheatre.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 2
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-19T19:45:37.626Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -195936,34 +195118,34 @@
       "category": "broadway",
       "previewsStartDate": "2026-11-10",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-GALILEO-Starring-Ral-Esparza-Opens-on-Broadway-Updating-Live-20261206",
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-galileo-on-broadway"
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-galileo-on-broadway",
+        "https://www.broadwayworld.com/article/Review-Roundup-GALILEO-Starring-Ral-Esparza-Opens-on-Broadway-Updating-Live-20261206"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
         "https://1minutecritic.com/galileo-broadway-raul-esparza-review/",
-        "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
-        "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
-        "https://cititour.com/NYC_Broadway/Galileo/1418",
-        "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
-        "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
-        "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
-        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
-        "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
-        "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
-        "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
-        "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
         "https://variety.com/2026/legit/reviews/galileo-broadway-review-raul-esparza-1236964843/",
-        "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
+        "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
         "https://nypost.com/2026/12/06/entertainment/galileo-review-one-of-the-worst-new-broadway-musicals-in-years/",
         "https://www.chicagotribune.com/2026/12/06/review-galileo-broadway/",
+        "https://cititour.com/NYC_Broadway/Galileo/1418",
+        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
+        "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
+        "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
+        "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
         "https://newyorknotebook.substack.com/p/galileo",
+        "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
+        "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
+        "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
+        "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
+        "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
         "https://www.thewrap.com/creative-content/theater/galileo-broadway-review-raul-esparza-joy-woods/",
+        "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
+        "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
         "https://www.theaterscene.net/musicals/broadway/galileo-2/samuel-l-leiter/",
+        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review",
         "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza",
         "https://www.vulture.com/article/theater-review-galileo-musical-esparza",
         "https://www.wsj.com/articles/galileo-review-astronomically-flawed-aad8acce",
-        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review",
         "https://1minutecritic.com/galileo-broadway-raul-esparza-review",
         "https://1minutecritic.substack.com/galileo-broadway-massive-flop-one-star",
         "https://www.yahoo.com/entertainment/tv/reviews/articles/galileo-review-one-worst-broadway-043101630.html",
@@ -196043,17 +195225,86 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Galileo\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Galileo\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Galileo\" review shubert",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Galileo\" Strong review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Galileo Shubert Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Galileo Shubert Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Galileo Shubert Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 409,
+        "count": 415,
         "byReason": {
-          "non-review-host": 45,
+          "non-review-host": 49,
           "aggregator-internal-nav": 249,
+          "roundup-page": 1,
+          "show-listing-page": 1,
           "not-http-url": 94,
-          "aggregator-section-root": 9,
           "production-database-listing": 9,
+          "aggregator-section-root": 9,
           "non-stage-review": 2,
           "bare-host": 1
         }
@@ -196130,80 +195381,8 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
             "url": "https://1minutecritic.com/galileo-broadway-raul-esparza-review/",
             "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/Galileo/1418",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
-            "outletId": "theatrely.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
-            "outletId": "deadline.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
-            "outletId": "slantmagazine.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
-            "outletId": "ew.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
-            "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
@@ -196214,10 +195393,10 @@
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
           {
-            "url": "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
-            "outletId": "vulture.com",
+            "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
+            "outletId": "nytimes.com",
             "state": "live",
-            "firstSeenAt": "2026-12-07T15:10:33.705Z"
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
           {
             "url": "https://nypost.com/2026/12/06/entertainment/galileo-review-one-of-the-worst-new-broadway-musicals-in-years/",
@@ -196232,8 +195411,68 @@
             "firstSeenAt": "2026-12-14T11:20:26.748Z"
           },
           {
+            "url": "https://cititour.com/NYC_Broadway/Galileo/1418",
+            "outletId": "cititour.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
+            "outletId": "deadline.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
+            "outletId": "ew.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T15:10:33.705Z"
+          },
+          {
             "url": "https://newyorknotebook.substack.com/p/galileo",
             "outletId": "newyorknotebook.substack.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
+            "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
+            "outletId": "slantmagazine.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
+            "outletId": "theatrely.com",
             "state": "live",
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
@@ -196244,10 +195483,28 @@
             "firstSeenAt": "2026-12-07T18:22:41.812Z"
           },
           {
+            "url": "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
             "url": "https://www.theaterscene.net/musicals/broadway/galileo-2/samuel-l-leiter/",
             "outletId": "theaterscene.net",
             "state": "live",
             "firstSeenAt": "2026-12-15T13:29:16.724Z"
+          },
+          {
+            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T07:38:18.873Z"
           },
           {
             "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza",
@@ -196266,12 +195523,6 @@
             "outletId": "wsj.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T19:47:42.691Z"
-          },
-          {
-            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T07:38:18.873Z"
           },
           {
             "url": "https://1minutecritic.com/galileo-broadway-raul-esparza-review",
@@ -196323,7 +195574,7 @@
         "liveCount": 23,
         "candidateCount": 25
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "galileo-berkeley-rep-regional-2024",
@@ -206796,8 +206047,24 @@
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-09-09",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+      ],
       "aggregatorListedUrls": [
+        "http://theater.nytimes.com/2012/12/07/theater/reviews/golden-boy-directed-by-bartlett-sher.html",
+        "http://www.washingtonpost.com/entertainment/theater_dance/review-broadway-revival-of-clifford-odets-golden-boy-dazzles-in-the-darkness-of-boxing/2012/12/06/7e1ddabc-4012-11e2-8a5c-473797be602c_story.html",
+        "http://www.usatoday.com/story/life/2012/12/05/golden-boy-broadway-review/1742223/",
+        "http://www.timeout.com/newyork/theater/golden-boy",
+        "http://www.vulture.com/2012/12/theater-review-golden-boy.html",
+        "http://online.wsj.com/article/SB10001424127887323401904578157362982712242.html",
+        "http://www.amny.com/urbanite-1.812039/theater-review-golden-boy-3-stars-1.4301761",
+        "http://www.backstage.com/review/ny-theater/broadway/clifford-odets-golden-boy-lincoln-center-theater-bartlett-sher/",
+        "http://www.nydailynews.com/entertainment/music-arts/theater-review-golden-boy-article-1.1214871",
+        "http://www.nypost.com/p/entertainment/theater/golden_boy_is_knockout_for_the_most_I0mqD2OdHKfHwqLJUsqB9I",
+        "http://www.hollywoodreporter.com/review/golden-boy-theater-review-398830",
+        "http://www.newsday.com/entertainment/theater/golden-boy-review-clifford-odets-revival-1.4295816",
+        "http://www.ew.com/ew/article/0,,20364394_20654121,00.html",
+        "http://www.northjersey.com/arts_entertainment/theater/182489731_Theater_review___Golden_Boy__a_loser_in_a_decision.html",
         "https://www.theguardian.com/stage/2026/sep/16/golden-boy-review-almeida-theatre-london-josh-oconnor",
         "https://www.londontheatre.co.uk/reviews/golden-boy-review-josh-oconnor",
         "https://www.thereviewshub.com/golden-boy-almeida-theatre-london/",
@@ -206819,7 +206086,177 @@
       "dirFiles": 70,
       "dirClean": 42,
       "inReviewsJson": 44,
-      "missing": [],
+      "missing": [
+        {
+          "url": "http://theater.nytimes.com/2012/12/07/theater/reviews/golden-boy-directed-by-bartlett-sher.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.washingtonpost.com/entertainment/theater_dance/review-broadway-revival-of-clifford-odets-golden-boy-dazzles-in-the-darkness-of-boxing/2012/12/06/7e1ddabc-4012-11e2-8a5c-473797be602c_story.html",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/2012/12/05/golden-boy-broadway-review/1742223/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        },
+        {
+          "url": "http://www.vulture.com/2012/12/theater-review-golden-boy.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        },
+        {
+          "url": "http://online.wsj.com/article/SB10001424127887323401904578157362982712242.html",
+          "host": "wsj.com",
+          "knownOutletId": "wsj",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        },
+        {
+          "url": "http://www.amny.com/urbanite-1.812039/theater-review-golden-boy-3-stars-1.4301761",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        },
+        {
+          "url": "http://www.backstage.com/review/ny-theater/broadway/clifford-odets-golden-boy-lincoln-center-theater-bartlett-sher/",
+          "host": "backstage.com",
+          "knownOutletId": "backstage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/music-arts/theater-review-golden-boy-article-1.1214871",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nypost.com/p/entertainment/theater/golden_boy_is_knockout_for_the_most_I0mqD2OdHKfHwqLJUsqB9I",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/golden-boy-theater-review-398830",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/golden-boy-review-clifford-odets-revival-1.4295816",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        },
+        {
+          "url": "http://www.ew.com/ew/article/0,,20364394_20654121,00.html",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        },
+        {
+          "url": "http://www.northjersey.com/arts_entertainment/theater/182489731_Theater_review___Golden_Boy__a_loser_in_a_decision.html",
+          "host": "northjersey.com",
+          "knownOutletId": "northjerseycom",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206"
+            }
+          ]
+        }
+      ],
       "dirOnly": [
         {
           "host": "1883magazine.com",
@@ -206871,10 +206308,6 @@
         },
         {
           "host": "mycultural.life",
-          "count": 1
-        },
-        {
-          "host": "nytimes.com",
           "count": 1
         },
         {
@@ -206930,17 +206363,129 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 361,
+        "byReason": {
+          "non-review-host": 25,
+          "aggregator-internal-nav": 216,
+          "not-http-url": 116,
+          "aggregator-section-root": 4
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-GOLDEN-BOY-Opens-on-Broadway-Updating-LIVE-20121206",
+          "publishDate": "2012-12-06"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://theater.nytimes.com/2012/12/07/theater/reviews/golden-boy-directed-by-bartlett-sher.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.washingtonpost.com/entertainment/theater_dance/review-broadway-revival-of-clifford-odets-golden-boy-dazzles-in-the-darkness-of-boxing/2012/12/06/7e1ddabc-4012-11e2-8a5c-473797be602c_story.html",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/2012/12/05/golden-boy-broadway-review/1742223/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2012/12/theater-review-golden-boy.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://online.wsj.com/article/SB10001424127887323401904578157362982712242.html",
+          "host": "wsj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/urbanite-1.812039/theater-review-golden-boy-3-stars-1.4301761",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.backstage.com/review/ny-theater/broadway/clifford-odets-golden-boy-lincoln-center-theater-bartlett-sher/",
+          "host": "backstage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/music-arts/theater-review-golden-boy-article-1.1214871",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nypost.com/p/entertainment/theater/golden_boy_is_knockout_for_the_most_I0mqD2OdHKfHwqLJUsqB9I",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/golden-boy-theater-review-398830",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/golden-boy-review-clifford-odets-revival-1.4295816",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.ew.com/ew/article/0,,20364394_20654121,00.html",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.northjersey.com/arts_entertainment/theater/182489731_Theater_review___Golden_Boy__a_loser_in_a_decision.html",
+          "host": "northjersey.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "http://www.timeout.com/newyork/theater/golden-boy",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T22:05:58.985Z"
+          },
           {
             "url": "https://www.theguardian.com/stage/2026/sep/16/golden-boy-review-almeida-theatre-london-josh-oconnor",
             "outletId": "theguardian.com",
@@ -207049,7 +206594,7 @@
         "liveCount": 17,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-12T21:35:30.625Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "golden-leaf-ragtime-blues-regional-2025",
@@ -264656,10 +264201,8 @@
         "https://www.jonathanbaz.com/2026/12/jack-and-beanstalk-review",
         "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4",
         "https://www.pinkprincetheatre.com/post/review-jack-and-the-beanstalk-hackney-empire",
-        "https://www.ayoungertheatre.com/review-jack-and-the-beanstalk-hackney-empire",
         "https://www.westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-hackney-empire",
         "https://www.timeout.com/london/theatre/jack-and-the-beanstalk-32-review",
-        "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2",
         "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
         "https://loureviews.blog/2026/12/04/panto-review-jack-and-the-beanstalk-at-hackney-empire/",
         "https://musicaltheatremusings.co.uk/jack-and-the-beanstalk-hackney-empire",
@@ -265028,94 +264571,16 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Jack and The Beanstalk\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Jack and The Beanstalk\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Jack and The Beanstalk\" review hackney",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Jack and The Beanstalk Hackney Empire review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Jack and The Beanstalk Hackney Empire review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Jack and The Beanstalk Hackney Empire review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 8,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
+        "count": 1,
         "byReason": {
-          "write-path-blocked": 1,
-          "non-review-host": 5,
-          "no-review-evidence": 1,
-          "ticketing-listing": 1
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.ayoungertheatre.com/review-jack-and-the-beanstalk-hackney-empire",
-          "host": "ayoungertheatre.com",
-          "knownOutletId": "a-younger-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2015-11-27"
-        },
-        {
-          "url": "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2",
-          "host": "susanelkin.co.uk",
-          "knownOutletId": "susanelkin",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-12-06"
-        }
-      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
@@ -265241,7 +264706,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://loureviews.blog/2026/11/18/yshee-black-on-the-all-drag-panto-jack-and-the-beanstalk-at-emerald-theatre/",
@@ -265390,12 +264855,6 @@
             "outletId": "loureviews.blog",
             "state": "live",
             "firstSeenAt": "2026-12-04T22:15:51.761Z"
-          },
-          {
-            "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
-            "outletId": "thereviewshub.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T03:59:47.427Z"
           },
           {
             "url": "https://musicaltheatremusings.co.uk/jack-and-the-beanstalk-hackney-empire",
@@ -265566,22 +265025,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.ayoungertheatre.com/review-jack-and-the-beanstalk-hackney-empire",
-            "host": "ayoungertheatre.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2",
-            "host": "susanelkin.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 16,
         "candidateCount": 26
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "jack-and-the-beanstalk-theatre-on-kew-off-west-end-2026",
@@ -317399,16 +316847,18 @@
       "openingDate": "2026-09-22",
       "status": "closed",
       "category": "off-broadway",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/what-did-reviews-say-about-macbeth-at-the-metropolitan-opera"
+      ],
       "aggregatorListedUrls": [
         "https://www.nytimes.com/2026/09/23/arts/music/macbeth-review-met-opera-nyc.html",
         "https://operawire.com/metropolitan-opera-2026-27-review-macbeth/",
         "https://slippedisc.com/2026/09/which-witch-first-review-of-macbeth-at-the-met/",
         "https://www.theatermania.com/news/review-macbeth-a-tale-of-halting-ambition-at-the-metropolitan-opera_1854763/",
+        "https://www.thetimes.com/culture/classical-opera/article/macbeth-at-the-met-review-dwfcrtjgt",
         "https://www.vulture.com/article/the-mets-macbeth-is-a-bubbling-cauldron-of-operatic-fun.html",
         "http://online.wsj.com/articles/theater-review-macbeth-and-the-dance-of-death-1402014721",
-        "https://www.thetimes.co.uk/article/macbeth-on-broadway-review-daniel-craig-swaps-bond-for-the-bard-wj0tnxgm0",
-        "https://www.thetimes.com/culture/classical-opera/article/macbeth-at-the-met-review-dwfcrtjgt"
+        "https://www.thetimes.co.uk/article/macbeth-on-broadway-review-daniel-craig-swaps-bond-for-the-bard-wj0tnxgm0"
       ],
       "dirFiles": 61,
       "dirClean": 13,
@@ -317492,11 +316942,10 @@
           ],
           "sources": [
             {
-              "source": "serp-census",
-              "sourceUrl": null
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-reviews-say-about-macbeth-at-the-metropolitan-opera"
             }
           ],
-          "serpCensus": true,
           "reverify": false
         }
       ],
@@ -317507,8 +316956,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 92,
+        "byReason": {
+          "non-review-host": 20,
+          "aggregator-internal-nav": 38,
+          "not-http-url": 20,
+          "production-database-listing": 7,
+          "aggregator-section-root": 5,
+          "non-stage-review": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -317542,7 +316998,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~331686/day) projects exhaustion in ~15d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\n\n❌ Refusing to ingest — collision with times-uk--clive-davis.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://www.thetimes.com/culture/classical-opera/article/macbeth-at-the-met-review-dwfcrtjgt\",\n  \"existingFlags\": {\n    \"wrongP"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.co.uk from bundle\n⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\n\n❌ Refusing to ingest — collision with times-uk--clive-davis.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://www.thetimes.com/culture/classical-opera/article/macbeth-at-the-met-review-dwfcrtjgt\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongP"
         }
       ],
       "ingestSkippedByCap": [],
@@ -317623,7 +317079,7 @@
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-05T21:14:22.170Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "macbeth-royal-shakespeare-regional-2025",
@@ -333428,7 +332884,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-12T21:35:30.625Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "measure-for-measure-off-west-end-2026",
@@ -365629,19 +365085,19 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/washington-dc/article/Review-NIXON-IN-CHINA-at-Washington-National-Opera-20261116",
-        "https://washingtonclassicalreview.com/2026/11/15/wno-makes-the-best-of-a-problematic-venue-with-a-starry-stripped-down-nixon-in-china/",
         "https://www.metroweekly.com/nixon-in-china-review-washington-national-opera",
-        "https://kcindependent.com/review-nixon-in-china/",
-        "https://www.gramophone.co.uk/reviews/adams-nixon-in-china-1",
-        "https://operawarhorses.com/subject/opera/nixon-in-china",
-        "https://www.wsj.com/arts-culture/theater/madama-butterfly-and-nixon-in-china-review-washington-national-operas-triumphant-transition-b0698711",
         "https://operawire.com/washington-national-opera-2026-27-review-nixon-in-china/",
         "https://georgetowner.com/articles/2026/11/18/wnos-nixon-in-china-political-theater-at-its-best/",
         "https://seenandheard-international.com/2026/11/washington-national-opera-proves-the-past-has-a-present-tense-in-nixon-in-china/",
         "https://www.metroweekly.com/2026/11/nixon-in-china-review-washington-national-opera/",
+        "https://washingtonclassicalreview.com/2026/11/15/wno-makes-the-best-of-a-problematic-venue-with-a-starry-stripped-down-nixon-in-china/",
+        "https://kcindependent.com/review-nixon-in-china/",
+        "https://www.gramophone.co.uk/reviews/adams-nixon-in-china-1",
+        "https://operawarhorses.com/subject/opera/nixon-in-china",
         "https://kcindependent.com/review-nixon-in-china",
         "https://www.gramophone.co.uk/reviews/adams-nixon-in-china-0",
-        "https://bachtrack.com/de_DE/opera-event/nixon-in-china-washington-national-opera-constitution-hall-14-november-2026/451964"
+        "https://bachtrack.com/de_DE/opera-event/nixon-in-china-washington-national-opera-constitution-hall-14-november-2026/451964",
+        "https://www.wsj.com/arts-culture/theater/madama-butterfly-and-nixon-in-china-review-washington-national-operas-triumphant-transition-b0698711"
       ],
       "dirFiles": 9,
       "dirClean": 7,
@@ -365662,18 +365118,6 @@
         {
           "url": "https://kcindependent.com/review-nixon-in-china/",
           "host": "kcindependent.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.gramophone.co.uk/reviews/adams-nixon-in-china-1",
-          "host": "gramophone.co.uk",
           "knownOutletId": null,
           "serpCensus": true,
           "sources": [
@@ -365772,76 +365216,24 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Nixon in China\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Nixon in China\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Nixon in China\" review constitution",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Nixon in China DAR Constitution Hall, Washington, DC review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Nixon in China DAR Constitution Hall, Washington, DC review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Nixon in China DAR Constitution Hall, Washington, DC review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 5,
-          "aggregator-internal-nav": 1,
-          "no-review-evidence": 3,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.gramophone.co.uk/reviews/adams-nixon-in-china-1",
+          "host": "gramophone.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2009-12-01"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
@@ -365855,13 +365247,6 @@
         {
           "url": "https://kcindependent.com/review-nixon-in-china/",
           "host": "kcindependent.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.gramophone.co.uk/reviews/adams-nixon-in-china-1",
-          "host": "gramophone.co.uk",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
@@ -365902,7 +365287,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~331428/day) projects exhaustion in ~15d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=bachtrack.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=bachtrack.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You w"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=bachtrack.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=bachtrack.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: no usa"
         }
       ],
       "ingestSkippedByCap": [],
@@ -365922,13 +365307,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://kcindependent.com/review-nixon-in-china/"
-          },
-          {
-            "outletId": "gramophone.co.uk",
-            "outlet": "gramophone.co.uk",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.gramophone.co.uk/reviews/adams-nixon-in-china-1"
           },
           {
             "outletId": "operawarhorses.com",
@@ -366020,13 +365398,6 @@
             "firstSeenAt": "2026-12-05T21:14:22.170Z"
           },
           {
-            "url": "https://www.gramophone.co.uk/reviews/adams-nixon-in-china-1",
-            "outletId": "gramophone.co.uk",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-05T21:14:22.170Z"
-          },
-          {
             "url": "https://operawarhorses.com/subject/opera/nixon-in-china",
             "outletId": "operawarhorses.com",
             "state": "GAP",
@@ -366063,11 +365434,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.gramophone.co.uk/reviews/adams-nixon-in-china-1",
+            "host": "gramophone.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 5,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-05T21:14:22.170Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "no-excuses-no-limits-off-broadway-2026",
@@ -400452,11 +399829,12 @@
       "aggregatorListedUrls": [
         "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
         "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
-        "https://www.londontheatre1.com/reviews/pinocchio-shakespeares-globe/",
-        "https://www.pinkprincetheatre.com/post/review-pinocchio-shakespeare-s-globe",
         "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
-        "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
+        "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/",
+        "https://www.pinkprincetheatre.com/post/review-pinocchio-shakespeare-s-globe",
         "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
+        "https://www.londontheatre1.com/reviews/pinocchio-shakespeares-globe/",
+        "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
         "https://www.whatsonstage.com/news/pinocchio-musical-at-shakespeares-globe-review_1705774/",
         "https://www.broadwayworld.com/westend/article/Review-PINOCCHIO-Globe-Theatre-20251222",
         "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/pinocchio-shakespeares-globe-b2880037.html",
@@ -400477,6 +399855,18 @@
           "sources": [
             {
               "source": "cross-show-url-drop",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/",
+          "host": "whatsgoodtodo.com",
+          "knownOutletId": "whatsgoodtodo",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
               "sourceUrl": null
             }
           ]
@@ -400695,12 +400085,74 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Pinocchio - Globe\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Pinocchio - Globe\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Pinocchio - Globe\" review globe",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Pinocchio - Globe Globe Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Pinocchio - Globe Globe Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Pinocchio - Globe Globe Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 2,
+          "write-path-blocked": 2,
+          "ticketing-listing": 4,
+          "aggregator-roundup": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -400735,11 +400187,34 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [],
+      "ingestResults": [
+        {
+          "url": "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/",
+          "host": "whatsgoodtodo.com",
+          "outletId": "whatsgoodtodo",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "whatsgoodtodo",
+            "outlet": "whatsgoodtodo",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/"
+          },
           {
             "outletId": "timewellspentmag.com",
             "outlet": "timewellspentmag.com",
@@ -400757,10 +400232,10 @@
             "firstSeenAt": "2026-12-07T22:13:44.894Z"
           },
           {
-            "url": "https://www.londontheatre1.com/reviews/pinocchio-shakespeares-globe/",
-            "outletId": "londontheatre1.com",
+            "url": "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
+            "outletId": "allthatdazzles.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-17T18:49:10.102Z"
+            "firstSeenAt": "2026-12-07T22:13:44.894Z"
           },
           {
             "url": "https://www.pinkprincetheatre.com/post/review-pinocchio-shakespeare-s-globe",
@@ -400769,10 +400244,10 @@
             "firstSeenAt": "2026-12-08T07:38:18.873Z"
           },
           {
-            "url": "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
-            "outletId": "allthatdazzles.co.uk",
+            "url": "https://www.londontheatre1.com/reviews/pinocchio-shakespeares-globe/",
+            "outletId": "londontheatre1.com",
             "state": "live",
-            "firstSeenAt": "2026-12-07T22:13:44.894Z"
+            "firstSeenAt": "2026-12-17T18:49:10.102Z"
           },
           {
             "url": "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
@@ -400787,6 +400262,13 @@
             "firstSeenAt": "2026-12-07T18:22:41.812Z"
           },
           {
+            "url": "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/",
+            "outletId": "whatsgoodtodo",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-19T22:05:58.985Z"
+          },
+          {
             "url": "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
             "outletId": "timewellspentmag.com",
             "state": "GAP",
@@ -400797,9 +400279,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 6,
-        "candidateCount": 7
+        "candidateCount": 8
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -408642,7 +408124,7 @@
         "liveCount": 13,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-19T19:45:37.626Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "private-lives-2025",
@@ -428369,24 +427851,126 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-12-18",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://events.amny.com/event/rowling-in-it-villain-in-progress/"
+      ],
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://events.amny.com/event/rowling-in-it-villain-in-progress/",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "amny--alexa-lutter.json",
+              "flag": "clean",
+              "urlInDir": "https://events.amny.com/event/rowling-in-it-villain-in-progress/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Rowling In It: Villain in Progress\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Rowling In It: Villain in Progress\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Rowling In It: Villain in Progress\" review asylum",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Rowling In It: Villain in Progress Asylum NYC review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Rowling In It: Villain in Progress Asylum NYC review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Rowling In It: Villain in Progress Asylum NYC review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 13,
+        "byReason": {
+          "non-review-host": 3,
+          "show-hub": 2,
+          "aggregator-internal-nav": 2,
+          "no-review-evidence": 2,
+          "ticketing-listing": 2,
+          "merch-store": 1,
+          "show-listing-page": 1
+        }
       },
       "dedupedVariants": [],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
@@ -428394,11 +427978,17 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://events.amny.com/event/rowling-in-it-villain-in-progress/",
+            "host": "amny.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-19T19:45:37.626Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "russian-troll-farm-a-workplace-comedy-off-broadway-2024",
@@ -474913,7 +474503,7 @@
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-19T19:45:37.626Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "ted-talks-and-talks-regional-2026",
@@ -564219,12 +563809,73 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Secret Diary of Mrs. Santa\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Secret Diary of Mrs. Santa\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Secret Diary of Mrs. Santa\" review irish",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Secret Diary of Mrs. Santa Irish Rep review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Secret Diary of Mrs. Santa Irish Rep review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Secret Diary of Mrs. Santa Irish Rep review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 7,
+          "aggregator-internal-nav": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -564238,7 +563889,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-19T19:45:37.626Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "the-secret-garden-regional-2024",
@@ -585210,7 +584861,7 @@
         "liveCount": 5,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-12T21:35:30.625Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "things-with-friends-regional-2025",
@@ -598070,9 +597721,9 @@
       "aggregatorListedUrls": [
         "https://www.newyorktheatreguide.com/reviews/traitorz-the-unauthorized-musical-parody-off-broadway-review"
       ],
-      "dirFiles": 8,
-      "dirClean": 5,
-      "inReviewsJson": 5,
+      "dirFiles": 9,
+      "dirClean": 6,
+      "inReviewsJson": 6,
       "missing": [],
       "dirOnly": [
         {
@@ -598081,6 +597732,10 @@
         },
         {
           "host": "stageandcinema.com",
+          "count": 1
+        },
+        {
+          "host": "the100wordreview.com",
           "count": 1
         },
         {
@@ -598123,7 +597778,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-12T21:35:30.625Z"
+      "computedAt": "2026-12-19T22:05:58.985Z"
     },
     {
       "showId": "transcendency-rising-short-plays-about-defying-limitations-off-broadway-2026",
@@ -635289,22 +634944,23 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-19T20:28:51.363Z",
+    "at": "2026-12-19T22:05:58.985Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "we-are-happy-to-serve-you-off-broadway-2026",
-      "potted-panto-west-end-2026",
-      "samson-et-dalila-off-broadway-2026"
+      "jack-and-the-beanstalk-off-west-end-2026",
+      "pinocchio-globe-off-west-end-2026",
+      "nixon-in-china-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "vape-the-grease-parody-regional-2026"
+      "these-are-our-neighbours-citizens-regional-2026",
+      "measure-for-measure-live-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "entre-dos-sombras-regional-2026",
-      "computedAt": "2026-12-05T19:11:44.189Z",
-      "ageHours": 337.1
+      "showId": "nixon-in-china-regional-2026",
+      "computedAt": "2026-12-05T21:14:22.170Z",
+      "ageHours": 336.6
     },
     "oldestDueRowAfterRun": null
   }
