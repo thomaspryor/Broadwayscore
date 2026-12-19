@@ -48,3 +48,9 @@ test('scrubJargon keeps the plain sentence readable', () => {
   assert.equal(scrubJargon('Do the two rounds (BRO-6213 compact tab order, BRO-6176 ideas) built?'), 'Do the two rounds (compact tab order, ideas) built?');
   assert.equal(scrubJargon('Ordinary text with no jargon stays put.'), 'Ordinary text with no jargon stays put.');
 });
+
+test('scrubJargon leaves product names, domains and ordinary sentences alone', () => {
+  for (const t of ['Use node 20 or later for the show', 'Next.js or Node.js?', 'See broadwayscorecard.com/shows.json', 'Lanes Hotel is booked']) assert.equal(scrubJargon(t), t);
+  assert.equal(scrubJargon('BRO-5'), 'A related item', 'a text that was only an id keeps a stand-in');
+  assert.equal(scrubJargon('the Codex lane (see BRO-12) runs `node scripts/x.js --a`'), 'the automated helper queue runs');
+});

@@ -20,7 +20,8 @@ function esc(s) {
 // never reach the owner. Pure; applied to every card-derived string in the email bodies via noDash.
 const JARGON_FILE_EXT = '(?:js|mjs|cjs|ts|tsx|jsx|json|md|yml|yaml|sh|py|sql)';
 function scrubJargon(input) {
-  let t = String(input == null ? '' : input);
+  const original = String(input == null ? '' : input);
+  let t = original;
   // A link whose label or address is a card id ("[BRO-9116](https://linear.app/...)") goes entirely.
   t = t.replace(/\[[^\]]*\bBRO-\d+\b[^\]]*\]\((?:<[^>]*>|[^)]*)\)/gi, '');
   t = t.replace(/\bhttps?:\/\/linear\.app\/\S*/gi, '');
@@ -28,20 +29,25 @@ function scrubJargon(input) {
   t = t.replace(/\b(?:see |on |in |from )?(?:the )?cards?\s+BRO-\d+(?:\s*(?:,|and|&)\s*BRO-\d+)*/gi, '');
   t = t.replace(/\s*\(\s*BRO-\d+(?:\s*[,;/]\s*BRO-\d+)*\s*\)/gi, '');
   t = t.replace(/\bBRO-\d+\b/gi, '');
-  // File paths and bare file names, with or without backticks.
-  t = t.replace(new RegExp('`?(?:[\\w.@-]+/)+[\\w.@-]+\\.' + JARGON_FILE_EXT + '\\b`?', 'gi'), '');
-  t = t.replace(new RegExp('`?\\b[\\w-]+(?:\\.[\\w-]+)*\\.' + JARGON_FILE_EXT + '\\b`?', 'gi'), '');
-  t = t.replace(/`?\b(?:npm run|node|npx)\s+[^`\n]+`?/gi, '');
+  // File paths (must contain a slash, not part of a URL), and code-looking names (backticked, or
+  // with a - _ in the stem, or .test.): never product names like Next.js or domains like site.com/x.js.
+  t = t.replace(new RegExp('(?<![\\w:/.])`?(?:[\\w@-]+/)+[\\w@.-]+\\.' + JARGON_FILE_EXT + '\\b`?', 'gi'), '');
+  t = t.replace(new RegExp('`[\\w.@-]+\\.' + JARGON_FILE_EXT + '`', 'gi'), '');
+  t = t.replace(new RegExp('(?<![\\w:/.])[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+(?:\\.test)?\\.' + JARGON_FILE_EXT + '\\b', 'g'), '');
+  // Commands are only recognised inside backticks.
+  t = t.replace(/`(?:npm run|node|npx)\s[^`\n]*`/g, '');
   t = t.replace(/`([^`\n]*)`/g, '$1');
   // Internal system names, in plain words.
+  t = t.replace(/\b(?:worker|Claude|Codex|the) lanes?\b/gi, 'queue');
   t = t.replace(/\b(?:the )?Codex\b/gi, 'the automated helper');
   t = t.replace(/\bGitHub Actions\b/gi, 'automated jobs');
-  t = t.replace(/\b(?:worker |Claude |Codex )?lanes?\b/gi, 'queue');
   t = t.replace(/\bPRs?\b/g, 'change');
   t = t.replace(/\bCI\b/g, 'automated checks');
   // Tidy what the removals left behind.
   t = t.replace(/\(\s*(?:see|per)\s*\)/gi, '').replace(/\s+(?:for|in|on|see|per|from|of)\s*([.,;:)])/gi, '$1').replace(/\(\s*\)/g, '').replace(/\s+([,.;:!?)])/g, '$1').replace(/([(])\s+/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/^[\s,;:]+/, '');
-  return t.trim();
+  t = t.trim();
+  // Never turn a sentence into nothing: a text that was only ids keeps a plain stand-in.
+  return t || (original.trim() ? 'A related item' : '');
 }
 function noDash(s) { return scrubJargon(unescapeMarkdown(collapseSelfLinks(String(s == null ? '' : s)))).replace(/\s*[—–]\s*/g, ', '); }
 
