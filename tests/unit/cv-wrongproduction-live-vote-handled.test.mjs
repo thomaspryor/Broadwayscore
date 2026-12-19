@@ -52,6 +52,9 @@ describe('cv-wrongproduction-unhandled honours the live model vote (BRO-9511)', 
   it('an other_production verdict stays a violation', () => {
     assert.equal(reason(stamped(record(), { verdict: 'other_production', votes: { other_production: 3 } })), null);
   });
+  it('a unanimous not_review verdict stays a violation', () => {
+    assert.equal(reason(stamped(record(), { verdict: 'not_review', votes: { not_review: 3 }, recheckAfter: FUTURE })), null);
+  });
   it('a verdict on another body (refetched text) stays a violation', () => {
     const d = stamped(record(), { verdict: 'review', votes: { review: 3 }, recheckAfter: FUTURE });
     d.fullText = 'A different body fetched later.';

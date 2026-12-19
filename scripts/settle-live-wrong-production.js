@@ -83,7 +83,7 @@ function collectRows({ only = null, recentDays = 90, all = false, now = Date.now
     const venueOnly = !only && !inScope(show, { recentDays, all, now });
     if (venueOnly && show.category !== 'west-end' && show.category !== 'off-west-end') continue;
     let names = [];
-    try { names = fs.readdirSync(path.join(reviewDir, dir)).filter((f) => f.endsWith('.json') && !f.startsWith('_')); } catch { continue; }
+    try { names = fs.readdirSync(path.join(reviewDir, dir)).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort(); } catch { continue; }
     const records = [];
     for (const name of names) {
       scanned++;
@@ -186,8 +186,8 @@ async function main() {
       }
     }
     const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || 'err'}`).join(' ') : '';
-    results.push({ file: row.file, action, votes: tally || undefined });
-    console.log(`[settle-live-wp] ${row.file}: ${action}${tally ? ` (${tally})` : ''}`);
+    results.push({ file: row.file, action, votes: tally || undefined, ...(row.verdictFrom ? { verdictFrom: row.verdictFrom } : {}) });
+    console.log(`[settle-live-wp] ${row.file}: ${action}${tally ? ` (${tally})` : ''}${row.verdictFrom ? ` [content-check verdict from duplicate ${row.verdictFrom}]` : ''}`);
   }
   if (rows.length > LIMIT) console.log(`[settle-live-wp] ${rows.length - LIMIT} row(s) left for the next run (--limit=${LIMIT})`);
   console.log(`[settle-live-wp] model spend ~$${totalUsd().toFixed(3)}`);

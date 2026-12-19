@@ -129,7 +129,8 @@ function isCorroboratedTemporalOverride(data, show) {
 function unanimousLiveKeep(data) {
   const { liveSettlement } = require('../live-wrong-production-settlement');
   const s = liveSettlement(data);
-  if (!s || s.verdict === 'split-kept-live' || s.verdict === 'other_production') return false;
+  // Only 'review' says "a review of this production"; not_review leaves that question to other guards (ship-check).
+  if (!s || s.verdict !== 'review') return false;
   const votes = s.votes && typeof s.votes === 'object' ? s.votes : {};
   const keys = Object.keys(votes).filter((k) => Number(votes[k]) > 0);
   return keys.length === 1 && keys[0] === s.verdict && Number(votes[s.verdict]) >= 2;
