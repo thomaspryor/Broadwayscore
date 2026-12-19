@@ -116,6 +116,7 @@ function findCodeRanges(text) {
   return fillCodeLines(text, real);
 }
 
+const CSS_VALUEISH = /(?:^|[;\s])[a-z]+-[a-z-]+\s*:|:\s*(?:-?\d*\.?\d+(?:px|em|rem|%|pt|vh|vw)|#[0-9a-f]{3,8}|var\(|rgba?\(|none|auto|inherit)/i;
 const CSS_DECL_G = /(?:^|[;\s])(?:--[\w-]+|-?[a-z][a-z-]{2,34})\s*:\s*[^;{}]+;/g;
 /**
  * Brace-balanced CSS rules ("<selector>{prop:value;...}") left in the text by a page's inline style block.
@@ -143,7 +144,7 @@ function findCssRanges(text) {
       const tok = text.slice(bg, t);
       if (!tok || hops >= 8 || m.index - bg > 240) break;
       const bare = tok.replace(/,$/, '');
-      const ok = SEL_START.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare)) || (hops > 0 && TAGS.test(bare));
+      const ok = SEL_START.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
       if (!ok) break;
       start = bg;
       hops++;
@@ -297,7 +298,7 @@ function stripScriptResidue(text) {
   // A page that starts mid-style leaves a short code fragment before the first range.
   if (ranges.length && ranges[0][0] > 0 && ranges[0][0] <= 600) {
     const head = text.slice(0, ranges[0][0]);
-    if (!/[a-z]{3,}[.!?]["'”’)]?\s+[A-Z]/.test(head) && (head.match(SYNTAX_CHAR) || []).length >= 3) ranges[0][0] = 0;
+    if (!/[a-z]{3,}[.!?]["'”’)]?\s+[A-Z]/.test(head) && (head.match(SYNTAX_CHAR) || []).length >= 3 && /^[\s]*[^A-Z\s]*[\w-]*\s*[,;:)}]|^[\s]*(?:[a-z-]+,\s*)+[a-z]/.test(head) && !/\b[A-Z][a-z]+ [a-z]+ [a-z]+ [a-z]+/.test(head)) ranges[0][0] = 0;
   }
   let out = text;
   if (ranges.length) {

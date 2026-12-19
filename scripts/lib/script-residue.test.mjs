@@ -5,7 +5,7 @@ import assert from 'node:assert';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { stripScriptResidue, countScriptMarkers, stripMetroWeeklyTail } = require('./script-residue.js');
+const { stripScriptResidue, countScriptMarkers, stripMetroWeeklyTail, findCssRanges } = require('./script-residue.js');
 const { stripTrailingJunk } = require('./text-cleaning.js');
 const { detectScriptResidue, isGarbageContent } = require('./content-quality.js');
 
@@ -112,4 +112,14 @@ test('a short ad-tag call split over several windows is cut as one', () => {
   const out = stripScriptResidue(`Music ${ad} ${REVIEW}\n\n${ad}`);
   assert.equal(countScriptMarkers(out), 0);
   assert.ok(out.includes(PROSE[1]));
+});
+
+test('prose braces with word: value pairs are not CSS, and a real first sentence survives a nearby script block', () => {
+  const ad = "blogherads.adq.push(function () { blogherads .defineSlot( 'a', 'b' ) .setTargeting( 'pos', 'x' ) ; });";
+  const lede = 'The plot {setting: Paris} is thin and nobody in the audience cared much about it, which is a shame given how long the first act runs and how many characters wander through it without any obvious purpose.';
+  const text = `${lede}\n\n${ad}\n\n${REVIEW}\n\n${ad}\n\n${ad}`;
+  assert.deepEqual(findCssRanges(lede), []);
+  const out = stripScriptResidue(text);
+  assert.ok(out.includes('The plot {setting: Paris} is thin'), out.slice(0, 120));
+  assert.equal(countScriptMarkers(out), 0);
 });
