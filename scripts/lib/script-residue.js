@@ -29,7 +29,7 @@ const STRONG = new RegExp([
   String.raw`\btextContent\s*=`,
   String.raw`\bif\s*\(\s*[!\w$.]+\s*(?:===?|!==?|&&|\|\||\))`,
   String.raw`\$\(\s*['"\w.#]|\$\.\w+\(`,
-  String.raw`[\w#.-]+\s*\{\s*[\w-]+\s*:\s*[^;{}]{1,60};[^{}]{0,200}\}`,
+  String.raw`[\w#.-]{1,80}\s{0,20}\{\s{0,20}[\w-]{1,60}\s{0,20}:\s*[^;{}]{1,60};[^{}]{0,200}\}`,
   String.raw`@media\b[^{]{0,80}\{`,
   String.raw`</?script\b|<style\b`,
   String.raw`/\*!?\s*[A-Za-z][^*]{0,80}\*/`,
@@ -127,7 +127,7 @@ function fillCodeLines(text, ranges) {
       const delimited = quote.test(before) || quote.test(prevTail.slice(-1)) || quote.test(gap.trimStart()[0] || '') || quote.test(after);
       const jsonish = (gap.match(/\\"|":|",|\\n|\}\s*[,;)]/g) || []).length >= 2;
       const sentence = /[.!?]["'”’)]?\s+[A-Z]/.test(gap);
-      if ((gap.length <= 200 && !sentence) || delimited || jsonish) { prev[1] = r[1]; continue; }
+      if ((gap.length <= 200 && !sentence) || (delimited && gap.length <= 1500) || jsonish) { prev[1] = r[1]; continue; }
     }
     out.push([r[0], r[1]]);
   }
@@ -241,7 +241,7 @@ function stripHtmlTail(text) {
 /** Cut code regions out of `text`. Returns the same string when nothing is cut. */
 function stripScriptResidue(text) {
   if (typeof text !== 'string' || text.length < 120) return text;
-  if (countScriptMarkers(text) < 3) return text;
+  if (countScriptMarkers(text) < 3) { const t = stripMetroWeeklyTail(text); return t === text ? text : t; }
   // A raw HTML dump (dozens of tags) is a different defect: the article itself sits inside the tags.
   const tags = (text.match(/<[a-z][^>]{0,200}>/gi) || []).length;
   if (tags >= 30) return text;

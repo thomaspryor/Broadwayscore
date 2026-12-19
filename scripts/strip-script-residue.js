@@ -38,6 +38,7 @@ function main() {
   const at = new Date().toISOString();
   // Pass 1: decide every change before writing anything, so --expect refuses before a single write.
   const plan = [];
+  const locked = [];
   for (const showId of listShowDirs(DIR)) {
     const showDir = path.join(DIR, showId);
     for (const f of fs.readdirSync(showDir)) {
@@ -47,6 +48,7 @@ function main() {
       const file = path.join(showDir, f);
       let d;
       try { d = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; }
+      if (d._locked === true) { locked.push(rel); continue; }
       const out = stripRecord(d, at, { detectMultiShow: detectMultiShowContent });
       if (out) plan.push({ rel, file, d, out });
     }
@@ -55,6 +57,7 @@ function main() {
     const flag = d.isMultiShowReview && !out.isMultiShowReview ? ' multiShow flag cleared' : '';
     console.log(`  ${apply ? '✓' : '·'} ${rel}: ${d.fullText.length} → ${out.fullText.length} chars${out.needsRescore && !d.needsRescore ? ' rescore queued' : ''}${flag}`);
   }
+  if (locked.length) console.log(`  skipped ${locked.length} locked row(s): ${locked.join(', ')}`);
   console.log(`${apply ? 'applying' : 'dry run'}: ${plan.length} row(s)`);
   if (expect !== null && plan.length !== expect) { console.log(`✗ expected ${expect} rows, found ${plan.length}; nothing written`); return 1; }
   if (!apply) return 0;
