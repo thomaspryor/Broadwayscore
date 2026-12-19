@@ -13,7 +13,7 @@
  *   date": only rows whose state is Deprecated and whose date is a real date count (an
  *   Active row's "Not sooner than ..." is a floor, not a schedule). (b) "Retirement date |
  *   Deprecated model | Recommended replacement": already-retired or dated retirements.
- * Gemini: https://ai.google.dev/gemini-api/docs/deprecations (served as Markdoc
+ * Gemini: https://ai.google.dev/gemini-api/docs/deprecations (HTML tables or Markdoc
  *   `{% table %}` blocks with `* cell` bullets and `---` row separators). Columns are
  *   found by header name; "No shutdown date announced" and "N/A" rows are not dated.
  */
@@ -71,9 +71,18 @@ function countAnthropicModelRows(html) {
   return n;
 }
 
-/** Markdoc tables -> arrays of rows (each an array of cell strings); the first row of a table is its header. */
+/** HTML and Markdoc tables -> arrays of rows; the first row of a table is its header. */
 function geminiTables(text) {
   const tables = [];
+  for (const block of String(text).match(/<table\b[^>]*>[\s\S]*?<\/table\s*>/gi) || []) {
+    const rows = [];
+    for (const tr of block.match(/<tr\b[^>]*>[\s\S]*?<\/tr\s*>/gi) || []) {
+      const cells = [...tr.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]\s*>/gi)]
+        .map((m) => stripTags(m[1].replace(/<code\b[^>]*>/gi, '`').replace(/<\/code\s*>/gi, '`')));
+      if (cells.length) rows.push(cells);
+    }
+    if (rows.length) tables.push(rows);
+  }
   for (const block of String(text).match(/\{% table %\}[\s\S]*?\{% \/table %\}/g) || []) {
     const body = block.replace(/\{% \/?table %\}/g, '');
     const rows = body.split(/^\s*---\s*$/m).map((chunk) => chunk.split('\n')
