@@ -55417,13 +55417,13 @@
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
-      "lastSeen": "2026-12-19T13:43:44.410Z",
+      "lastSeen": "2026-12-19T19:50:17.125Z",
       "lastNotifiedAt": "2026-12-18T17:38:13.673Z",
       "lastSurfacedAt": "2026-12-18T17:38:13.673Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-9206",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "resolved",
@@ -61149,7 +61149,7 @@
       "silentRefires": 25
     },
     "review-gap:opening-window:mrs-doubtfire-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"Mrs. Doubtfire\" missing 1 cited review(s)",
       "firstSeen": "2026-12-15T08:38:23.008Z",
@@ -61160,7 +61160,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-19T19:45:38.422Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "opening-night-fulltext-mentions-show:short:monument-west-end-2026": {
       "status": "open",
@@ -61713,13 +61715,13 @@
       "title": "Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
       "firstSeen": "2026-12-16T05:01:24.302Z",
       "incidentOpenedAt": "2026-12-16T05:01:24.302Z",
-      "lastSeen": "2026-12-19T13:43:44.438Z",
+      "lastSeen": "2026-12-19T19:50:17.159Z",
       "lastNotifiedAt": "2026-12-16T05:01:24.302Z",
       "lastSurfacedAt": "2026-12-16T05:01:24.302Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "dependabot-pr:1247": {
       "status": "resolved",
@@ -63016,7 +63018,7 @@
       "title": "Live show has ZERO critic reviews on site: Fly, You Fools!",
       "firstSeen": "2026-12-19T12:26:09.269Z",
       "incidentOpenedAt": "2026-12-19T12:26:09.269Z",
-      "lastSeen": "2026-12-19T19:08:20.407Z",
+      "lastSeen": "2026-12-19T19:50:29.736Z",
       "lastNotifiedAt": "2026-12-19T12:26:09.269Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,

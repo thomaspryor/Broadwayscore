@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T19:10:13.788Z",
+  "generatedAt": "2026-12-19T19:51:37.454Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -114,10 +114,14 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1397,
-  "matchedGaps": 5,
+  "itemsScanned": 1391,
+  "matchedGaps": 7,
   "possibleGaps": 3,
   "gaps": [
     {
@@ -139,6 +143,15 @@
       "publishDate": "2026-12-18"
     },
     {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/cinderella-in-boots-bishop-monkton-village-hall/",
+      "headline": "Cinderella in Boots – Bishop Monkton Village Hall",
+      "publishDate": "2026-12-19"
+    },
+    {
       "showId": "private-jones-off-west-end-2026",
       "title": "Private Jones",
       "level": "matched",
@@ -155,6 +168,15 @@
       "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
       "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
       "publishDate": "2026-12-10"
+    },
+    {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "level": "matched",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/the-kings-ransom-donmar-warehouse-review",
+      "headline": "The King’s Ransom at Donmar Warehouse Review",
+      "publishDate": "2026-12-19"
     },
     {
       "showId": "tituba-regional-2026",
