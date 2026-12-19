@@ -1,55 +1,13 @@
 {
-  "generatedAt": "2026-12-19T00:04:45.830Z",
+  "generatedAt": "2026-12-19T01:07:46.003Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 395,
-  "clean": 393,
-  "defective": 2,
-  "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 2
-  },
-  "shows": [
-    {
-      "showId": "one-day-the-musical-west-end-2026",
-      "title": "One Day – The Musical",
-      "openingDate": "2026-12-11",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: londontheatredirect"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 64.51 vs local 64.71 (Δ0.2)"
-        }
-      ],
-      "missingFromProd": [
-        "londontheatredirect"
-      ],
-      "localCount": 38,
-      "deployedCount": 37,
-      "firstDefectAt": "2026-12-18T23:20:03.853Z"
-    },
-    {
-      "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "title": "The Animals Come to the Table",
-      "openingDate": "2026-12-11",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 53.4 vs local 55.12 (Δ1.72)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 10,
-      "deployedCount": 11,
-      "firstDefectAt": "2026-12-18T23:20:03.853Z"
-    }
-  ],
+  "clean": 395,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T00:05:11.190Z",
+  "generatedAt": "2026-12-19T01:08:08.098Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -87,10 +87,6 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -109,15 +105,11 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "reviewsgate",
-      "error": "HTTP 503 for https://www.reviewsgate.co.uk/all-reviews?format=rss"
     }
   ],
-  "itemsScanned": 1393,
-  "matchedGaps": 12,
-  "possibleGaps": 4,
+  "itemsScanned": 1399,
+  "matchedGaps": 5,
+  "possibleGaps": 3,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -141,64 +133,10 @@
       "showId": "private-jones-off-west-end-2026",
       "title": "Private Jones",
       "level": "matched",
-      "outletId": "liamodell",
-      "url": "https://liamodell.com/2026/12/18/private-jones-review-southwark-playhouse-elephant-gomer-james-spence-rose-ayling-ellis-bronwyn-james-deaf-marshall-pailet-first-world-war-one/",
-      "headline": "‘Private Jones’ review – Resonant deaf sniper musical with exemplary accessibility",
-      "publishDate": "2026-12-18"
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "matched",
       "outletId": "musical-theatre-review",
-      "url": "https://musicaltheatrereview.com/private-jones-southwark-playhouse-elephant/",
-      "headline": "Private Jones – Southwark Playhouse Elephant",
-      "publishDate": "2026-12-18"
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "matched",
-      "outletId": "theatre-weekly",
-      "url": "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant/",
-      "headline": "Review: Private Jones at Southwark Playhouse Elephant",
-      "publishDate": "2026-12-18"
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "matched",
-      "outletId": "the-spy-in-the-stalls",
-      "url": "https://thespyinthestalls.com/2026/12/private-jones/",
-      "headline": "PRIVATE JONES★★★★Southwark Playhouse Elephant",
-      "publishDate": "2026-12-19"
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "matched",
-      "outletId": "all-that-dazzles-uk",
-      "url": "https://www.allthatdazzles.co.uk/post/review-private-jones-southwark-playhouse-elephant",
-      "headline": "Review: Private Jones (Southwark Playhouse Elephant)",
-      "publishDate": "2026-12-19"
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "matched",
-      "outletId": "jackstage",
-      "url": "https://www.jackstage.co.uk/post/private-jones-review-southwark-playhouse-elephant-london",
-      "headline": "Private Jones Review - Southwark Playhouse Elephant, London",
-      "publishDate": "2026-12-18"
-    },
-    {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "level": "matched",
-      "outletId": "north-west-end",
-      "url": "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
-      "headline": "Sherlock’s Last Tape – Southwark Playhouse Borough",
-      "publishDate": "2026-12-18"
+      "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
+      "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
+      "publishDate": "2026-12-17"
     },
     {
       "showId": "spring-awakening-off-broadway-2026",
@@ -217,15 +155,6 @@
       "url": "https://stageandcinema.com/2026/12/15/tituba-court-theatre-review/",
       "headline": "Theater Review: TITUBA (Court Theatre / Rockefeller Memorial Chapel in Hyde Park / Chicago)",
       "publishDate": "2026-12-15"
-    },
-    {
-      "showId": "wild-rose-off-broadway-2026",
-      "title": "Wild Rose",
-      "level": "matched",
-      "outletId": "lighting-and-sound-america",
-      "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TQ9IN4",
-      "headline": "Theatre in Review: Wild Rose (New York Theatre Workshop)",
-      "publishDate": "2026-12-18"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-regional-2026",
@@ -253,15 +182,6 @@
       "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
       "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
       "publishDate": "2026-12-16"
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "possible",
-      "outletId": "london-theatre",
-      "url": "https://londontheatre.co.uk/reviews/private-jones-review-southwark-playhouse",
-      "headline": "'Private Jones' review — this wartime tale is a thoughtful and ambitious new musical",
-      "publishDate": null
     }
   ]
 }

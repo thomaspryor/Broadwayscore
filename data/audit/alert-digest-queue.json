@@ -1011,20 +1011,6 @@
     "queuedAt": "2026-12-18T21:14:15.144Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-18.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-18T23:58:16.482Z"
-  },
-  {
     "conditionKey": "land:land/bro-9516-tno-nonreview",
     "title": "Landing blocked: unit-tests-node red on land/bro-9516-tno-nonreview",
     "description": "land.yml did not land land/bro-9516-tno-nonreview: the unit-tests-node gate went red at 0b63d9cb65. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50413832656",
@@ -1054,6 +1040,20 @@
       }
     ],
     "queuedAt": "2026-12-18T23:59:08.927Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-19.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-19T01:06:34.185Z"
   },
   {
     "conditionKey": "land:land/bro-9568-biz-season",
