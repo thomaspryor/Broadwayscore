@@ -181,3 +181,24 @@ test('the page is reachable: menu link, sitemap entry and llms.txt line all poin
   assert.ok(read('src/app/llms.txt/route.ts').includes('/browse/whats-playing'));
   assert.ok(readFileSync(new URL('../../src/app/browse/whats-playing/page.tsx', import.meta.url), 'utf8').includes('WhatsPlayingClient'));
 });
+
+test('the date picker stops at the last day a shared link can reopen', () => {
+  const today = '2026-12-19';
+  const last = W.lastPickableDay(today);
+  assert.equal(last, W.addDays(today, W.HORIZON_DAYS));
+  // Every pickable day reopens from its ?day= link; the day after would have reopened as today.
+  assert.deepEqual(W.parseDay(last, today, { allowIso: true }), { day: last, kind: 'date' });
+  assert.equal(W.parseDay(W.addDays(last, 1), today, { allowIso: true }), null);
+  const page = readFileSync(new URL('../../src/components/WhatsPlayingClient.tsx', import.meta.url), 'utf8');
+  assert.match(page, /max=\{today \? lastPickableDay\(today\) : undefined\}/, 'the picker carries the same limit');
+});
+
+test('a "tonight" phrase starts on evening performances, from a page preset or a ?day= link', () => {
+  const today = '2026-12-19';
+  assert.equal(W.slotForParsed(W.parseDay('tonight', today, { allowIso: true })), 'e');
+  assert.equal(W.slotForParsed(W.parseDay('today', today)), 'any');
+  assert.equal(W.slotForParsed(W.parseDay('2026-12-25', today, { allowIso: true })), 'any');
+  assert.equal(W.slotForParsed(null), 'any');
+  const page = readFileSync(new URL('../../src/components/WhatsPlayingClient.tsx', import.meta.url), 'utf8');
+  assert.match(page, /slotForParsed\(wanted\) === 'e'\) setSlot\('e'\)/, 'the page applies it to a ?day= link');
+});

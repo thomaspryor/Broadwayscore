@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import BrowseListClient, { type BrowseShow } from '@/components/BrowseListClient';
 import { ToggleBar } from '@/components/show-cards';
-import { nyToday, stripDays, playingOn, curtainLabel, parseDay, urlDayAction, type PlayingIndex } from '@/lib/whats-playing';
+import { nyToday, stripDays, playingOn, curtainLabel, parseDay, urlDayAction, lastPickableDay, slotForParsed, type PlayingIndex } from '@/lib/whats-playing';
 
 // Pick-a-date page (BRO-9584). "Today" is read in the visitor's browser in New
 // York time after mount, never frozen at build time: the server renders the same
@@ -34,6 +34,7 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
   const [today, setToday] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot>(preset === 'tonight' ? 'e' : 'any');
+  const linkSlotRead = useRef(false);
   const [market, setMarket] = useState<Market>('broadway');
 
   // Read the New York date after mount, and again when the tab comes back (a tab left open past midnight).
@@ -41,16 +42,18 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
     const read = () => {
       const t = nyToday(new Date());
       setToday(t);
+      // First read: a shared ?day= link or the landing page's preset; anything invalid or out of range is just today.
+      let fromLink: string | null = null;
+      try { fromLink = new URLSearchParams(window.location.search).get('day'); } catch { /* no URL access */ }
+      // A ?day= link wins; an invalid or out-of-range one means today, not the preset.
+      const wanted = fromLink !== null ? parseDay(fromLink, t, { allowIso: true }) : preset ? parseDay(preset, t) : null;
       // Keep the visitor's pick unless it is now in the past (tab left open past midnight).
-      setDay(d => {
-        if (d !== null) return d < t ? t : d;
-        // First read: a shared ?day= link or the landing page's preset; anything invalid or out of range is just today.
-        let fromLink: string | null = null;
-        try { fromLink = new URLSearchParams(window.location.search).get('day'); } catch { /* no URL access */ }
-        // A ?day= link wins; an invalid or out-of-range one means today, not the preset.
-        const wanted = fromLink !== null ? parseDay(fromLink, t, { allowIso: true }) : preset ? parseDay(preset, t) : null;
-        return wanted ? wanted.day : t;
-      });
+      setDay(d => (d !== null ? (d < t ? t : d) : wanted ? wanted.day : t));
+      // A ?day=tonight link starts on evening performances, like the /tonight page does.
+      if (!linkSlotRead.current) {
+        linkSlotRead.current = true;
+        if (fromLink !== null && slotForParsed(wanted) === 'e') setSlot('e');
+      }
     };
     read();
     const onVisible = () => { if (document.visibilityState === 'visible') read(); };
@@ -131,9 +134,10 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
               type="date"
               aria-label="Pick a later date"
               min={today ?? undefined}
+              max={today ? lastPickableDay(today) : undefined}
               value={day ?? ''}
               disabled={!today}
-              onChange={e => { if (e.target.value && today && e.target.value >= today) setDay(e.target.value); }}
+              onChange={e => { if (e.target.value && today && e.target.value >= today && e.target.value <= lastPickableDay(today)) setDay(e.target.value); }}
               onClick={e => { try { e.currentTarget.showPicker?.(); } catch { /* the browser opens its own picker */ } }}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
