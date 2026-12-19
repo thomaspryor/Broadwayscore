@@ -935,5 +935,8 @@ scripts/**/_tmp_*.js
 !/docs/audits/bro-9126-opening-dates.md
 
 !data/pending-fixes/bro-9068.json
+# BRO-9596: public repair plan and sourced undated-listing audit.
+!data/pending-fixes/bro-9596.json
+!/docs/audits/bro-9596-undated-listings.md
 # BRO-9524: per-run London listing rows, read by the near-opening check in the same job
 /data/audit/london-listing-rows.json

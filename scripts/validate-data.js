@@ -856,6 +856,7 @@ function validateDates(shows) {
   let issues = 0;
   let staleStatusFixes = 0;
   const flippedIds = new Set();
+  const { announcedRunWindowProblem, undatedUpcomingProblem, undatedSeasonProblems } = require('./lib/undated-show-guard');
 
   // Same-title groups for the inherited-date check (distinct productions of one title).
   const sameTitleGroups = new Map();
@@ -874,6 +875,20 @@ function validateDates(shows) {
   }
 
   for (const show of shows) {
+    // BRO-9596: no run dates means announced, including provisional NY rows.
+    // A season envelope is evidence for triage, never a fabricated run date.
+    const undatedProblem = undatedUpcomingProblem(show);
+    if (undatedProblem) {
+      error(`Show "${show.title}" (${show.id}) ${undatedProblem}`);
+      issues++;
+    }
+    if (show.announcedRunWindow != null) {
+      const windowProblem = announcedRunWindowProblem(show.announcedRunWindow);
+      if (windowProblem) { error(`Show "${show.title}" (${show.id}) ${windowProblem}`); issues++; }
+    }
+    for (const reason of undatedSeasonProblems(show, shows, today)) {
+      warn(`Show "${show.title}" (${show.id}) ${reason}`);
+    }
     // Format + validity check (catches "TBD", "2026-13-45", non-ISO strings)
     const isValidDate = (d) => dateRegex.test(d) && !isNaN(new Date(d).getTime());
     if (show.openingDate && !isValidDate(show.openingDate)) {
