@@ -134,16 +134,13 @@ function textBlock(s) {
  * saved straight to Photos for the Reddit post.
  */
 function buildHtml(d, kind, images = []) {
-  // Only when both old numbers are known: an older draft without them would
-  // print "was undefined".
-  const known = [d.previousReviewCount, d.previousScore, d.reviewCount, d.score].every(Number.isFinite);
-  const moved = (kind === 'reminder' || kind === 'update') && d.refreshedAt && known && (d.previousReviewCount !== d.reviewCount || d.previousScore !== d.score)
-    ? `now ${esc(d.reviewCount)} reviews and ${esc(d.score)}/100 (was ${esc(d.previousReviewCount)} and ${esc(d.previousScore)})`
-    : '';
+  const changed = Number.isFinite(d.previousScore) && Number.isFinite(d.previousReviewCount)
+    && (d.previousScore !== d.score || d.previousReviewCount !== d.reviewCount);
+  const previous = changed ? ` (was ${esc(d.previousReviewCount)} ${d.previousReviewCount === 1 ? 'review' : 'reviews'} and ${esc(d.previousScore)}/100)` : '';
   const intro = kind === 'update'
-    ? `The numbers for ${esc(d.showTitle)} moved since the last email${moved ? `: ${moved}` : ''}. Use this draft instead of the one in the earlier email.`
+    ? `The numbers moved since the last email${previous}. Use this draft instead of the one in the earlier email.`
     : kind === 'reminder'
-      ? `Here is the ${esc(d.showTitle)} draft again.${moved ? ` The numbers moved since the first email, so I updated them: ${moved}.` : ''} This is the last reminder.`
+      ? `Here is the draft again${previous}. This is the last reminder.`
       : `Reviews are in for ${esc(d.showTitle)}. Read the draft below, then open Reddit to post it.`;
   const shots = images.length
     ? `<div style="margin-top:18px;">

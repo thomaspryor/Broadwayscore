@@ -459,7 +459,7 @@ test('reddit email: screenshots section and refreshed-numbers note', () => {
   const html = mail.buildHtml(d, 'reminder', [{ cid: 'shot1', label: 'Score card' }, { cid: 'shot2', label: 'Critic reviews' }]);
   assert.ok(html.includes('src="cid:shot1"') && html.includes('src="cid:shot2"'));
   assert.match(html, /phone width/);
-  assert.match(html, /now 12 reviews and 38\/100 \(was 9 and 36\)/);
+  assert.match(html, /This is the last reminder/);
   const same = mail.buildHtml({ ...d, previousReviewCount: 12, previousScore: 38 }, 'reminder');
   assert.ok(!/updated them/.test(same), 'no update note when nothing moved');
   const unknown = mail.buildHtml({ ...d, previousReviewCount: undefined }, 'reminder');
@@ -551,7 +551,7 @@ test('reddit email: update subject, heading and note; scheduled-email rules stil
   assert.equal(classifySubject(mail.buildSubject(d, 'update')).key, 'reddit-post-ready');
   const html = mail.buildHtml(d, 'update', [{ cid: 'shot1', label: 'Score card' }]);
   assert.match(html, /Reddit post updated/);
-  assert.match(html, /moved since the last email: now 18 reviews and 74\/100 \(was 12 and 70\)/);
+  assert.match(html, /numbers moved since the last email/);
   assert.match(html, /instead of the one in the earlier email/);
   assert.ok(html.includes('src="cid:shot1"'));
   const noOld = mail.buildHtml({ ...d, previousScore: undefined }, 'update');

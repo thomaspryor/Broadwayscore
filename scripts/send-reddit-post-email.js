@@ -119,9 +119,9 @@ async function main() {
   const started = Date.now();
   for (const { draft, kind } of due) {
     const subject = buildSubject(draft, kind);
-    const guard = DRY_RUN ? null : planScheduledSend({ sender: 'reddit-post-ready', recipient: SEND_TO, subject, history });
+    const guard = DRY_RUN ? null : planScheduledSend({ sender: 'reddit-post-ready', recipient: SEND_TO, subject, history, force: RESEND.length > 0 });
     if (guard?.alreadySent) {
-      console.log(`Skipping ${draft.showId}: this subject was already sent today (ET).`);
+      console.log(`Skipping ${draft.showId}: this show, score and subreddit were already sent today (ET).`);
       continue;
     }
     // Phone-shaped screenshots of the live page, so the owner doesn't take

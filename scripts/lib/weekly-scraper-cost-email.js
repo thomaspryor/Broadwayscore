@@ -95,12 +95,7 @@ function buildWeeklyScraperCostEmail(days, opts = {}) {
   const bd = paidLine(days, 'brightdata'); const bb = paidLine(days, 'browserbase');
   const hasSd = !!latestEntry(days, 'scrapingdog', today, SD_MAX_AGE_DAYS);
   const total = bd.monthly + bb.monthly + (hasSd ? SCRAPINGDOG_PLAN.usd : 0);
-  const movers = [bd, bb].filter((p) => p.priorCounted).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
-  const top = movers[0];
-  const change = top && Math.abs(top.delta) >= 0.5
-    ? `The biggest weekly change is ${NAMES[top.provider]}, ${top.delta > 0 ? 'up' : 'down'} ${usd(Math.abs(top.delta))}.`
-    : 'Neither paid provider moved much week over week.';
-  const headline = `Scraper spend runs about ${usd(total)} a month across ${hasSd ? 'Scrapingdog, Bright Data and Browserbase' : 'Bright Data and Browserbase'}. ${change}`;
+  const headline = `Scraper spend runs about ${usd(total)} a month across ${hasSd ? 'Scrapingdog, Bright Data and Browserbase' : 'Bright Data and Browserbase'}.`;
   const lines = [headline, bd.text, bb.text, ...prepaidLines(days, today)];
   const text = lines.join('\n\n');
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
