@@ -587,5 +587,112 @@
       }
     ],
     "queuedAt": "2026-12-19T17:10:03.060Z"
+  },
+  {
+    "conditionKey": "arm-yield:outlet:nypost",
+    "title": "New York Post (reviews collected) has stopped updating (6 days)",
+    "description": "The site may be missing new reviews from this outlet. Nothing new since 2026-12-13, 6 days ago. It has never before gone quiet for more than 4 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 6d, from 14 productive day(s) / 23 item(s) between 2026-11-14 and 2026-12-13.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-13"
+      },
+      {
+        "name": "Silent for",
+        "value": "6 days (threshold 6)"
+      }
+    ],
+    "queuedAt": "2026-12-19T17:15:49.774Z"
+  },
+  {
+    "conditionKey": "arm-yield:outlet:newsday",
+    "title": "Newsday (reviews collected) has stopped updating (11 days) — still happening after 7 days",
+    "description": "Filed BRO-9629: this has been happening for 7+ days without clearing.\n\nThe site may be missing new reviews from this outlet. Nothing new since 2026-12-08, 11 days ago. It has never before gone quiet for more than 2 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 4d, from 17 productive day(s) / 89 item(s) between 2026-11-09 and 2026-12-08.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9629",
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-08"
+      },
+      {
+        "name": "Silent for",
+        "value": "11 days (threshold 4)"
+      }
+    ],
+    "queuedAt": "2026-12-19T17:15:51.944Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:fetch-guardian-reviews",
+    "title": "fetch-guardian-reviews has stopped updating (16 days) — still happening after 7 days",
+    "description": "Filed BRO-9630: this has been happening for 7+ days without clearing.\n\nA scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-12-03, 16 days ago. It has never before gone quiet for more than 7 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 9d, from 4 productive day(s) / 4 item(s) between 2026-11-04 and 2026-12-03.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9630",
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-03"
+      },
+      {
+        "name": "Silent for",
+        "value": "16 days (threshold 9)"
+      }
+    ],
+    "queuedAt": "2026-12-19T17:15:53.610Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:app-health-watch.yml",
+    "title": "app-health-watch.yml is running 3% of the time it should",
+    "description": "In the last 14 days GitHub started 11 runs (scheduled or redispatched) of app-health-watch.yml. Its cron (7,37 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "11 / 336 (3%)"
+      }
+    ],
+    "queuedAt": "2026-12-19T17:17:29.706Z"
+  },
+  {
+    "conditionKey": "cron-cancelled:scrape-new-aggregators.yml",
+    "title": "scrape-new-aggregators.yml: 5 of its 15 runs were cancelled",
+    "description": "Cancelled runs skip failure notification (`if: always()` does not run on cancel), so a workflow killed at its timeout cap or by a concurrency group is silent. 5 of 15 runs in the last 14 days were cancelled.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Cancelled / scheduled runs",
+        "value": "5 / 15"
+      }
+    ],
+    "queuedAt": "2026-12-19T17:17:32.574Z"
   }
 ]
