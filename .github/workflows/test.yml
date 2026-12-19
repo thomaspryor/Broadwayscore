@@ -37,6 +37,7 @@ on:
       - 'scripts/mark-ask-in-chat.js' # BRO-9470: tests/unit/owner-ask-chat-first.test.mjs covers it
       - 'scripts/check-orphan-clusters-researched.js' # BRO-7959: scripts/check-orphan-clusters-researched.test.mjs covers it
       - 'scripts/check-creative-credits.js' # BRO-9119: scripts/check-creative-credits.test.mjs covers it
+      - 'scripts/check-private-industry-costs.js' # BRO-9565: scripts/check-private-industry-costs.test.mjs covers it
       - 'scripts/check-asks-settled.js' # BRO-9290: scripts/lib/ask-settled-elsewhere.test.mjs covers it
       - 'scripts/audit-creative-team.js' # BRO-9119: scripts/audit-creative-team.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
