@@ -6,7 +6,7 @@
  * bypassed, and land.yml then refused two script guards the preflight would have caught.
  * installed-deps-drift.js only compares versions; this checks the pieces the preflight needs.
  *
- * Pure core: findProblems(dir, {fs}). CLI wrapper: scripts/check-node-modules-completeness.js.
+ * Pure core: findProblems(dir, {fsImpl}). CLI wrapper: scripts/check-node-modules-completeness.js.
  */
 'use strict';
 
@@ -15,32 +15,45 @@ const path = require('path');
 
 const REQUIRED = ['next', 'cheerio', 'tsx'];
 const REL = /(?:require\(\s*|from\s*|import\(\s*)["'](\.{1,2}\/[^"']+)["']/g;
+const CODE = /\.(cjs|mjs|js)$/;
 
-/** Relative chunk files that a package's top-level dist files load but that are not on disk. */
+/** Every .cjs/.mjs/.js under dir (recursive). */
+function walk(dir, fsImpl, out = []) {
+  let entries;
+  try { entries = fsImpl.readdirSync(dir, { withFileTypes: true }); } catch (_) { return out; }
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, fsImpl, out);
+    else if (CODE.test(e.name)) out.push(p);
+  }
+  return out;
+}
+
+/** Relative files a package's dist code loads but that are not on disk. Each target resolves against the importing file's own directory. */
 function missingChunks(pkgDir, fsImpl = fs) {
   const distDir = path.join(pkgDir, 'dist');
-  let entries;
-  try { entries = fsImpl.readdirSync(distDir); } catch (_) { return [`${path.basename(pkgDir)}/dist (missing)`]; }
+  const files = walk(distDir, fsImpl);
+  if (!files.length) return [`${path.basename(pkgDir)}/dist (empty or missing)`];
   const missing = [];
-  for (const f of entries) {
-    if (!/\.(cjs|mjs|js)$/.test(f)) continue;
+  for (const file of files) {
     let src;
-    try { src = fsImpl.readFileSync(path.join(distDir, f), 'utf8'); } catch (_) { continue; }
+    try { src = fsImpl.readFileSync(file, 'utf8'); } catch (_) { continue; }
     for (const m of src.matchAll(REL)) {
-      const target = path.resolve(distDir, m[1]);
-      if (!/\.(cjs|mjs|js|json|node)$/.test(target)) continue; // extensionless: resolved by node, not checkable here
-      if (!fsImpl.existsSync(target)) missing.push(`${path.basename(pkgDir)}/dist/${path.relative(distDir, target)} (loaded by ${f})`);
+      const target = path.resolve(path.dirname(file), m[1]);
+      if (!/\.(cjs|mjs|js|json|node)$/.test(target)) continue; // extensionless: node resolves it, not checkable here
+      if (!fsImpl.existsSync(target)) missing.push(`${path.basename(pkgDir)}/${path.relative(pkgDir, target)} (loaded by ${path.relative(pkgDir, file)})`);
     }
   }
   return [...new Set(missing)];
 }
 
 /** @returns {string[]} one line per problem; empty = complete. */
-function findProblems(dir, { fsImpl = fs, required = REQUIRED } = {}) {
+function findProblems(dir, { fsImpl = fs, required = REQUIRED, resolve = (name, d) => require.resolve(name, { paths: [d] }) } = {}) {
   const problems = [];
   for (const name of required) {
     const pkgDir = path.join(dir, 'node_modules', name);
     if (!fsImpl.existsSync(path.join(pkgDir, 'package.json'))) { problems.push(`${name} not installed`); continue; }
+    try { resolve(name, dir); } catch (e) { problems.push(`${name} entry point does not resolve (${String(e.code || e.message).slice(0, 60)})`); continue; }
     if (name === 'tsx') problems.push(...missingChunks(pkgDir, fsImpl).map((c) => `chunk missing: ${c}`));
   }
   return problems;
