@@ -1,15 +1,10 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getBroadwayShows, getOffBroadwayShows } from '@/lib/data-core';
-import { getShowSchedule, getShowShowtimeIds } from '@/lib/data-showtimes';
-import { serializeShowForClient } from '@/lib/serialize-show';
-import { displaysCriticScore } from '@/lib/critic-score-display';
 import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
-import { buildIndex, addDays } from '@/lib/whats-playing';
 import Breadcrumb from '@/components/Breadcrumb';
 import HowThisWorks from '@/components/HowThisWorks';
 import WhatsPlayingClient from '@/components/WhatsPlayingClient';
-import type { BrowseShow } from '@/components/BrowseListClient';
+import { getWhatsPlayingData } from '@/lib/whats-playing-data';
 
 // Pick-a-date page (BRO-9584). Static route, so it is not a BROWSE_PAGES entry:
 // the list depends on a date the visitor picks in the browser (New York time),
@@ -28,30 +23,7 @@ export const metadata: Metadata = {
 };
 
 export default function WhatsPlayingPage() {
-  const running = [...getBroadwayShows(), ...getOffBroadwayShows()]
-    // An Off-Off-Broadway show is listed only once it has a critic score, like the browse pages (BRO-9209).
-    // Upcoming shows count once their first preview date is known: a picked date after it lists them.
-    .filter(s => (s.status === 'open' || s.status === 'previews' || (s.status === 'upcoming' && !!(s.previewsStartDate || s.openingDate))) && (!s.offOffBroadway || displaysCriticScore(s)))
-    .sort((a, b) => (b.criticScore?.score ?? -1) - (a.criticScore?.score ?? -1));
-
-  const shows: BrowseShow[] = running.map(show => {
-    const { creativeTeam: _ct, tags: _tags, ageRecommendation: _age, subtitle: _sub, subtitleColor: _subc, ...slim } = serializeShowForClient(show);
-    return slim;
-  });
-
-  // Starts a day before the UTC build date so a New York evening build still covers today.
-  const buildDay = new Date().toISOString().slice(0, 10);
-  // One index per market: a day is "posted" for Broadway whatever Off-Broadway has posted (and the reverse).
-  const indexFor = (market: 'broadway' | 'off-broadway') => buildIndex(
-    running
-      .filter(s => (s.category ?? 'broadway') === market)
-      .map(s => ({ id: s.id, status: s.status, previewsStartDate: s.previewsStartDate, openingDate: s.openingDate, closingDate: s.closingDate })),
-    getShowSchedule,
-    addDays(buildDay, -1),
-    id => getShowShowtimeIds(id)?.showtimes,
-  );
-  const indexes = { broadway: indexFor('broadway'), 'off-broadway': indexFor('off-broadway') };
-  const runningNow = shows.filter(s => s.status === 'open' || s.status === 'previews');
+  const { shows, indexes, runningNow } = getWhatsPlayingData();
 
   const schema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },

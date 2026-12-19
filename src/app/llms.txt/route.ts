@@ -3,6 +3,7 @@
 // See: https://llmstxt.org/
 
 import { getBroadwayShows, getWestEndShows, getOffWestEndShows, getAllBrowseSlugs } from '@/lib/data-core';
+import { WEEKDAYS } from '@/lib/whats-playing';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import { featureFlags } from '@/config/feature-flags';
@@ -84,6 +85,7 @@ ${browseSlugs.slice(0, 12).map(slug => {
   return `- [${title}](${BASE_URL}/browse/${slug})`;
 }).join('\n')}
 - [What's Playing](${BASE_URL}/browse/whats-playing): Pick a date and see every Broadway and Off-Broadway show with a performance that day
+- [Broadway shows tonight](${BASE_URL}/browse/whats-playing/tonight) and by weekday: ${WEEKDAYS.map(d => `[${d.charAt(0).toUpperCase() + d.slice(1)}](${BASE_URL}/browse/whats-playing/${d})`).join(', ')}
 
 ### Data & Analytics
 - [Box Office Scorecard](${BASE_URL}/box-office): Weekly grosses, capacity, and all-time stats for every show
