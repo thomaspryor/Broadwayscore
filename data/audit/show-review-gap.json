@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-19T10:45:09.987Z",
+  "generatedAt": "2026-12-19T12:24:06.383Z",
   "windowDays": 1095,
-  "targets": 81,
-  "auditedThisRun": 55,
-  "carriedForward": 3167,
+  "targets": 74,
+  "auditedThisRun": 22,
+  "carriedForward": 3200,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 715,
-    "missingCurrentRun": 1849,
+    "withGap": 714,
+    "missingCurrentRun": 1853,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 880,
+    "totalFlaggedMisses": 881,
     "totalRecoverable": 41,
-    "totalRecovered": 116,
-    "humanExcluded": 61,
+    "totalRecovered": 117,
+    "humanExcluded": 62,
     "automatedExcluded": 927,
     "automatedExcludedListed": 711,
-    "priorProductionCitations": 9634
+    "priorProductionCitations": 9624
   },
   "results": [
     {
@@ -85605,17 +85605,31 @@
       "previewsStartDate": "2026-12-16",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.londontheatre.co.uk/reviews/bill-bailey-vaudevillean-review-theatre-royal-haymarket",
+        "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/",
+        "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review",
         "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
         "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
         "https://www.southamptontheatre.co.uk/reviews/customer-reviews/bill-bailey-vaudevillean",
         "https://hitthetheatre.co.uk/london/shows/bill-bailey",
-        "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean",
-        "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/"
+        "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean"
       ],
-      "dirFiles": 6,
-      "dirClean": 2,
-      "inReviewsJson": 2,
+      "dirFiles": 7,
+      "dirClean": 3,
+      "inReviewsJson": 3,
       "missing": [
+        {
+          "url": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
           "host": "timeout.com",
@@ -85734,7 +85748,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -85764,12 +85779,75 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Bill Bailey: Vaudevillean\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Bill Bailey: Vaudevillean\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Bill Bailey: Vaudevillean\" review haymarket",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 7,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 3,
+          "ticketing-listing": 3,
+          "ticketing-reseller": 1,
+          "write-path-blocked": 1,
+          "ticket-seller-product-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -85798,6 +85876,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review",
+          "host": "theguardian.com",
+          "outletId": "guardian",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
         {
           "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
           "host": "timeout.com",
@@ -85833,6 +85926,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "guardian",
+            "outlet": "guardian",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review"
+          },
           {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
@@ -85879,6 +85979,19 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.londontheatre.co.uk/reviews/bill-bailey-vaudevillean-review-theatre-royal-haymarket",
+            "outletId": "londontheatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review",
+            "outletId": "guardian",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
             "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
             "outletId": "timeout-london",
             "state": "GAP",
@@ -85923,10 +86036,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 5
+        "liveCount": 1,
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "bill-w-and-dr-bob-regional-2024",
@@ -86058,9 +86171,9 @@
         "https://1minutecritic.substack.com/p/billy-crystal-860-broadway-review",
         "https://deadline.com/2026/10/billy-crystal-860-broadway-closing-date-1237206061/"
       ],
-      "dirFiles": 50,
-      "dirClean": 36,
-      "inReviewsJson": 36,
+      "dirFiles": 51,
+      "dirClean": 37,
+      "inReviewsJson": 37,
       "missing": [
         {
           "url": "https://deadline.com/2026/10/billy-crystal-860-broadway-closing-date-1237206061/",
@@ -86079,6 +86192,10 @@
       "dirOnly": [
         {
           "host": "cititour.com",
+          "count": 1
+        },
+        {
+          "host": "lightingandsoundamerica.com",
           "count": 1
         },
         {
@@ -86168,16 +86285,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 383,
+        "count": 384,
         "byReason": {
-          "non-review-host": 47,
-          "aggregator-internal-nav": 249,
-          "not-http-url": 64,
+          "non-review-host": 45,
+          "aggregator-internal-nav": 250,
+          "not-http-url": 68,
           "production-database-listing": 9,
           "aggregator-section-root": 9,
-          "non-stage-review": 1,
-          "bare-host": 1,
-          "roundup-page": 3
+          "non-stage-review": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [
@@ -86205,7 +86321,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/billy-crystal-860-2026/deadline--greg-evans.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/billy-crystal-860-2026/deadline--greg-evans.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         }
       ],
       "ingestSkippedByCap": [],
@@ -86391,7 +86507,7 @@
         "liveCount": 24,
         "candidateCount": 25
       },
-      "computedAt": "2026-12-12T10:50:22.554Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "billy-elliot-the-musical-regional-2024",
@@ -109414,7 +109530,7 @@
         "liveCount": 8,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-19T10:45:09.987Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "christmas-with-elvis-regional-2023",
@@ -112333,277 +112449,29 @@
       "status": "open",
       "category": "west-end",
       "previewsStartDate": "2026-12-05",
-      "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818",
-        "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2021/08/19/theater/andrew-lloyd-webber-cinderella.html",
-        "https://www.telegraph.co.uk/theatre/what-to-see/cinderella-review-happy-ever-andrew-lloyd-webbers-long-awaited/",
-        "https://www.theguardian.com/stage/2021/aug/18/cinderella-review-not-so-much-a-ball-as-a-blast",
-        "https://www.whatsonstage.com/london-theatre/reviews/cinderella-andrew-lloyd-webbers-musical_54726.html",
-        "https://www.thetimes.co.uk/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
-        "https://www.thestage.co.uk/long-reviews/cinderella-gillian-lynne-theatre-andrew-lloyd-webber-emerald-fennell-laurence-connor-carrie-hope-fletcher",
-        "https://www.thetimes.co.uk/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
-        "https://www.standard.co.uk/culture/theatre/cinderella-musical-review-andrew-lloyd-webber-b951361.html",
-        "https://www.londontheatre.co.uk/reviews/andrew-lloyd-webbers-cinderella-the-musical-carrie-hope-fletcher",
-        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/cinderella-review-andrew-lloyd-webber-b1905217.html",
-        "https://www.theartsdesk.com/theatre/cinderella-gillian-lynne-theatre-review-spectacular-show-hits-and-misses",
-        "http://theater.nytimes.com/2013/03/04/theater/reviews/rodgers-hammersteins-cinderella-at-broadway-theater.html",
-        "http://online.wsj.com/article/AP95c59055d4bc4e6693e455d9d492d1bb.html",
-        "http://www.usatoday.com/story/life/2013/03/03/cinderella-broadway-review/1957655/",
-        "http://www.hollywoodreporter.com/review/rodgers-hammersteins-cinderella-theater-review-425763",
-        "http://variety.com/2013/legit/reviews/legit-review-cinderella-sparkles-1200002340/",
-        "http://www.chicagotribune.com/entertainment/theater/theaterloop/sc-ent-0303-cinderella-broadway-review-20130303,0,3635842.column",
-        "http://www.bloomberg.com/news/2013-03-04/-cinderella-charms-as-show-turns-into-pumpkin-review.html",
-        "http://blogs.villagevoice.com/dailymusto/2013/03/is_cinderella_e.php",
-        "http://www.vulture.com/2013/03/theater-review-cinderella.html",
-        "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html",
-        "http://www.ew.com/ew/article/0,,20364394_20678949,00.html",
         "https://rolandcat.substack.com/review-cinderella-the-london-palladium",
         "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
-        "https://www.timeout.com/london/theatre/cinderella-58",
-        "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
         "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium",
-        "https://www.londonboxoffice.co.uk/news/post/cinderella-la-cenerentola-eno-review"
+        "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
+        "https://www.londonboxoffice.co.uk/news/post/cinderella-la-cenerentola-eno-review",
+        "https://www.timeout.com/london/theatre/cinderella-review-2",
+        "https://www.ft.com/content/fce78955-22c1-460a-a5c0-c9c4d93de783",
+        "https://www.theguardian.com/stage/2021/aug/18/cinderella-review-not-so-much-a-ball-as-a-blast",
+        "https://www.thestage.co.uk/long-reviews/cinderella-gillian-lynne-theatre-andrew-lloyd-webber-emerald-fennell-laurence-connor-carrie-hope-fletcher",
+        "https://inews.co.uk/culture/cinderella-gillian-lynne-theatre-review-sugary-so-called-feminist-take-that-sets-women-against-each-other-1158145",
+        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/cinderella-review-andrew-lloyd-webber-b1905217.html",
+        "https://theartsdesk.com/theatre/cinderella-gillian-lynne-theatre-review-spectacular-show-hits-and-misses",
+        "https://www.standard.co.uk/culture/theatre/cinderella-musical-review-andrew-lloyd-webber-b951361.html",
+        "https://www.whatsonstage.com/london-theatre/reviews/cinderella-andrew-lloyd-webbers-musical_54726.html",
+        "https://www.thetimes.co.uk/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
+        "https://www.londontheatre.co.uk/reviews/andrew-lloyd-webbers-cinderella-the-musical-carrie-hope-fletcher"
       ],
       "dirFiles": 67,
       "dirClean": 5,
       "inReviewsJson": 5,
       "missing": [
-        {
-          "url": "https://www.nytimes.com/2021/08/19/theater/andrew-lloyd-webber-cinderella.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818"
-            }
-          ]
-        },
-        {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/cinderella-review-happy-ever-andrew-lloyd-webbers-long-awaited/",
-          "host": "telegraph.co.uk",
-          "knownOutletId": "sunday-telegraph",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.whatsonstage.com/london-theatre/reviews/cinderella-andrew-lloyd-webbers-musical_54726.html",
-          "host": "whatsonstage.com",
-          "knownOutletId": "whatsonstage",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818"
-            }
-          ]
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/cinderella-musical-review-andrew-lloyd-webber-b951361.html",
-          "host": "standard.co.uk",
-          "knownOutletId": "standard",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818"
-            }
-          ]
-        },
-        {
-          "url": "https://www.londontheatre.co.uk/reviews/andrew-lloyd-webbers-cinderella-the-musical-carrie-hope-fletcher",
-          "host": "londontheatre.co.uk",
-          "knownOutletId": "london-theatre",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818"
-            }
-          ]
-        },
-        {
-          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/cinderella-review-andrew-lloyd-webber-b1905217.html",
-          "host": "independent.co.uk",
-          "knownOutletId": "independent",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theartsdesk.com/theatre/cinderella-gillian-lynne-theatre-review-spectacular-show-hits-and-misses",
-          "host": "theartsdesk.com",
-          "knownOutletId": "artsdesk",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://theater.nytimes.com/2013/03/04/theater/reviews/rodgers-hammersteins-cinderella-at-broadway-theater.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://online.wsj.com/article/AP95c59055d4bc4e6693e455d9d492d1bb.html",
-          "host": "wsj.com",
-          "knownOutletId": "wsj",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.usatoday.com/story/life/2013/03/03/cinderella-broadway-review/1957655/",
-          "host": "usatoday.com",
-          "knownOutletId": "usatoday",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/rodgers-hammersteins-cinderella-theater-review-425763",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://variety.com/2013/legit/reviews/legit-review-cinderella-sparkles-1200002340/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.chicagotribune.com/entertainment/theater/theaterloop/sc-ent-0303-cinderella-broadway-review-20130303,0,3635842.column",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.bloomberg.com/news/2013-03-04/-cinderella-charms-as-show-turns-into-pumpkin-review.html",
-          "host": "bloomberg.com",
-          "knownOutletId": "bloomberg",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://blogs.villagevoice.com/dailymusto/2013/03/is_cinderella_e.php",
-          "host": "villagevoice.com",
-          "knownOutletId": "village-voice",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.vulture.com/2013/03/theater-review-cinderella.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.ew.com/ew/article/0,,20364394_20678949,00.html",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
-          "host": "britishtheatreguide.info",
-          "knownOutletId": "british-theatre",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.londonboxoffice.co.uk/news/post/cinderella-la-cenerentola-eno-review",
           "host": "londonboxoffice.co.uk",
@@ -112617,6 +112485,123 @@
           "weRef": true,
           "weRefSources": [],
           "priorRun": true
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/cinderella-review-2",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "sources": [
+            {
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
+            }
+          ],
+          "weRef": true,
+          "weRefSources": [],
+          "priorRun": true
+        },
+        {
+          "url": "https://www.ft.com/content/fce78955-22c1-460a-a5c0-c9c4d93de783",
+          "host": "ft.com",
+          "knownOutletId": "financialtimes",
+          "priorRun": true,
+          "priorRunSource": "sibling-held:cinderella-west-end-2021",
+          "sources": [
+            {
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
+            }
+          ],
+          "weRef": true,
+          "weRefSources": []
+        },
+        {
+          "url": "https://inews.co.uk/culture/cinderella-gillian-lynne-theatre-review-sugary-so-called-feminist-take-that-sets-women-against-each-other-1158145",
+          "host": "inews.co.uk",
+          "knownOutletId": "i-paper",
+          "sources": [
+            {
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
+            }
+          ],
+          "weRef": true,
+          "weRefSources": [],
+          "priorRun": true
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/cinderella-review-andrew-lloyd-webber-b1905217.html",
+          "host": "independent.co.uk",
+          "knownOutletId": "independent",
+          "priorRun": true,
+          "priorRunSource": "sibling-held:cinderella-west-end-2021",
+          "sources": [
+            {
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
+            }
+          ],
+          "weRef": true,
+          "weRefSources": []
+        },
+        {
+          "url": "https://theartsdesk.com/theatre/cinderella-gillian-lynne-theatre-review-spectacular-show-hits-and-misses",
+          "host": "theartsdesk.com",
+          "knownOutletId": "artsdesk",
+          "sources": [
+            {
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
+            }
+          ],
+          "weRef": true,
+          "weRefSources": [],
+          "priorRun": true
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/cinderella-musical-review-andrew-lloyd-webber-b951361.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "priorRun": true,
+          "priorRunSource": "sibling-held:cinderella-west-end-2021",
+          "sources": [
+            {
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
+            }
+          ],
+          "weRef": true,
+          "weRefSources": []
+        },
+        {
+          "url": "https://www.whatsonstage.com/london-theatre/reviews/cinderella-andrew-lloyd-webbers-musical_54726.html",
+          "host": "whatsonstage.com",
+          "knownOutletId": "whatsonstage",
+          "priorRun": true,
+          "priorRunSource": "sibling-held:cinderella-west-end-2021",
+          "sources": [
+            {
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
+            }
+          ],
+          "weRef": true,
+          "weRefSources": []
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/andrew-lloyd-webbers-cinderella-the-musical-carrie-hope-fletcher",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "priorRun": true,
+          "priorRunSource": "sibling-held:cinderella-west-end-2021",
+          "sources": [
+            {
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
+            }
+          ],
+          "weRef": true,
+          "weRefSources": []
         }
       ],
       "dirOnly": [
@@ -112651,13 +112636,15 @@
             "wrongProduction"
           ],
           "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
+          "priorRunSource": "flagged-file-date:2021-08-20",
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818"
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
             }
           ],
+          "weRef": true,
+          "weRefSources": [],
           "reverify": false
         },
         {
@@ -112681,49 +112668,21 @@
             "wrongProduction"
           ],
           "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
+          "priorRunSource": "flagged-file-date:2021-08-19",
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818"
+              "source": "thestage-archive",
+              "sourceUrl": "https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up"
             }
           ],
-          "reverify": false
-        },
-        {
-          "url": "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html",
-          "host": "northjersey.com",
-          "knownOutletId": "northjerseycom",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "northjerseycom--robert-feldberg.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
+          "weRef": true,
+          "weRefSources": [],
           "reverify": false
         }
       ],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 1,
+        "rowCount": 13,
         "sources": {
           "westendtheatre": {
             "found": false,
@@ -112755,8 +112714,8 @@
             "fetchErrors": 0
           },
           "thestage-archive": {
-            "found": false,
-            "rows": 0,
+            "found": true,
+            "rows": 12,
             "emptyParse": false,
             "error": null,
             "passive": true
@@ -112768,84 +112727,17 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Cinderella\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Cinderella\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 7,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Cinderella\" review london",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Cinderella London Palladium review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Cinderella London Palladium review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Cinderella London Palladium review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 594,
+        "count": 3,
         "byReason": {
-          "non-review-host": 57,
-          "aggregator-internal-nav": 432,
-          "not-http-url": 95,
-          "aggregator-section-root": 8,
-          "live-under-other-show": 2
+          "stored-date-before-production": 2,
+          "aggregator-internal-nav": 1
         }
       },
       "dedupedVariants": [
-        {
-          "url": "https://www.thetimes.co.uk/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
-          "host": "thetimes.co.uk",
-          "matchedUrl": "https://www.thetimes.com/culture/theatre-dance/article/cinderella-in-leeds-review-9pxlrx5ht",
-          "outletId": "times-uk",
-          "reason": "same outlet \"times-uk\" already held at thetimes.com; thetimes.co.uk is a registered alias of it"
-        },
         {
           "url": "https://www.thetimes.co.uk/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
           "host": "thetimes.co.uk",
@@ -112854,59 +112746,43 @@
           "reason": "same outlet \"times-uk\" already held at thetimes.com; thetimes.co.uk is a registered alias of it"
         }
       ],
-      "priorRunArticles": [
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Andrew-Lloyd-Webbers-CINDERELLA-Opens-On-the-West-End--See-What-the-Critics-Are-Saying-20210818",
-          "publishDate": "2021-08-18"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303",
-          "publishDate": "2013-03-03"
-        }
-      ],
       "nonReviewCandidates": [
         {
-          "url": "https://www.timeout.com/london/theatre/cinderella-58",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "nonReviewVerdict": "timeout-listing-blurb",
-          "nonReviewDetail": "unauthored-and-pre-opening"
+          "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2016-12-14"
         }
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.nytimes.com/2021/08/19/theater/andrew-lloyd-webber-cinderella.html",
-          "host": "nytimes.com",
+          "url": "https://www.londonboxoffice.co.uk/news/post/cinderella-la-cenerentola-eno-review",
+          "host": "londonboxoffice.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/cinderella-review-happy-ever-andrew-lloyd-webbers-long-awaited/",
-          "host": "telegraph.co.uk",
+          "url": "https://www.timeout.com/london/theatre/cinderella-review-2",
+          "host": "timeout.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://www.whatsonstage.com/london-theatre/reviews/cinderella-andrew-lloyd-webbers-musical_54726.html",
-          "host": "whatsonstage.com",
+          "url": "https://www.ft.com/content/fce78955-22c1-460a-a5c0-c9c4d93de783",
+          "host": "ft.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://www.standard.co.uk/culture/theatre/cinderella-musical-review-andrew-lloyd-webber-b951361.html",
-          "host": "standard.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.londontheatre.co.uk/reviews/andrew-lloyd-webbers-cinderella-the-musical-carrie-hope-fletcher",
-          "host": "londontheatre.co.uk",
+          "url": "https://inews.co.uk/culture/cinderella-gillian-lynne-theatre-review-sugary-so-called-feminist-take-that-sets-women-against-each-other-1158145",
+          "host": "inews.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -112919,133 +112795,41 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.theartsdesk.com/theatre/cinderella-gillian-lynne-theatre-review-spectacular-show-hits-and-misses",
+          "url": "https://theartsdesk.com/theatre/cinderella-gillian-lynne-theatre-review-spectacular-show-hits-and-misses",
           "host": "theartsdesk.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "http://theater.nytimes.com/2013/03/04/theater/reviews/rodgers-hammersteins-cinderella-at-broadway-theater.html",
-          "host": "nytimes.com",
+          "url": "https://www.standard.co.uk/culture/theatre/cinderella-musical-review-andrew-lloyd-webber-b951361.html",
+          "host": "standard.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "http://online.wsj.com/article/AP95c59055d4bc4e6693e455d9d492d1bb.html",
-          "host": "wsj.com",
+          "url": "https://www.whatsonstage.com/london-theatre/reviews/cinderella-andrew-lloyd-webbers-musical_54726.html",
+          "host": "whatsonstage.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "http://www.usatoday.com/story/life/2013/03/03/cinderella-broadway-review/1957655/",
-          "host": "usatoday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/rodgers-hammersteins-cinderella-theater-review-425763",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://variety.com/2013/legit/reviews/legit-review-cinderella-sparkles-1200002340/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.chicagotribune.com/entertainment/theater/theaterloop/sc-ent-0303-cinderella-broadway-review-20130303,0,3635842.column",
-          "host": "chicagotribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.bloomberg.com/news/2013-03-04/-cinderella-charms-as-show-turns-into-pumpkin-review.html",
-          "host": "bloomberg.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://blogs.villagevoice.com/dailymusto/2013/03/is_cinderella_e.php",
-          "host": "villagevoice.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.vulture.com/2013/03/theater-review-cinderella.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.ew.com/ew/article/0,,20364394_20678949,00.html",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.londonboxoffice.co.uk/news/post/cinderella-la-cenerentola-eno-review",
-          "host": "londonboxoffice.co.uk",
+          "url": "https://www.londontheatre.co.uk/reviews/andrew-lloyd-webbers-cinderella-the-musical-carrie-hope-fletcher",
+          "host": "londontheatre.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
-          "host": "britishtheatreguide.info",
-          "outletId": "british-theatre",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=britishtheatreguide.info): Scrapingdog request timeout"
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "british-theatre",
-            "outlet": "british-theatre",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://www.thetimes.co.uk/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
-            "outletId": "thetimes.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T09:09:04.901Z"
-          },
-          {
-            "url": "https://www.thetimes.co.uk/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
-            "outletId": "thetimes.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T09:09:04.901Z"
-          },
           {
             "url": "https://rolandcat.substack.com/review-cinderella-the-london-palladium",
             "outletId": "rolandcat.substack.com",
@@ -113065,25 +112849,24 @@
             "firstSeenAt": "2026-12-18T23:57:13.068Z"
           },
           {
-            "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
-            "outletId": "british-theatre",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "url": "https://www.thetimes.co.uk/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
+            "outletId": "thetimes.co.uk",
+            "state": "live",
             "firstSeenAt": "2026-12-19T09:09:04.901Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.timeout.com/london/theatre/cinderella-58",
-            "host": "timeout.com",
-            "reason": "timeout-listing-blurb"
+            "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
+            "host": "britishtheatreguide.info",
+            "reason": "page-date-before-run"
           }
         ],
         "liveCount": 3,
-        "candidateCount": 4
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -183081,8 +182864,8 @@
     {
       "showId": "finn-off-broadway-2026",
       "title": "Finn",
-      "openingDate": null,
-      "status": "previews",
+      "openingDate": "2026-12-12",
+      "status": "open",
       "category": "off-broadway",
       "previewsStartDate": "2026-12-12",
       "aggregatorArticles": [],
@@ -183192,7 +182975,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 404\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 404\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
         },
         {
           "url": "https://oazis.app/en/event/finn-2026-12-13",
@@ -183207,7 +182990,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.backstage.com/forums/finn-atlantic-theatre-39382",
@@ -183222,7 +183005,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for backstage.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=backstage.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for backstage.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=backstage.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -183263,29 +183046,29 @@
           {
             "url": "https://www.nytimes.com/finn-cohen",
             "outletId": "nytimes",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "state": "GAP",
+            "reason": "sla-breach",
             "firstSeenAt": "2026-12-14T13:38:10.260Z"
           },
           {
             "url": "https://oazis.app/en/event/finn-2026-12-13",
             "outletId": "oazis",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "state": "GAP",
+            "reason": "sla-breach",
             "firstSeenAt": "2026-12-16T17:01:14.479Z"
           },
           {
             "url": "https://www.backstage.com/forums/finn-atlantic-theatre-39382",
             "outletId": "backstage",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "state": "GAP",
+            "reason": "sla-breach",
             "firstSeenAt": "2026-12-12T09:16:32.043Z"
           },
           {
             "url": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/",
             "outletId": "theater-scene",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "state": "GAP",
+            "reason": "sla-breach",
             "firstSeenAt": "2026-12-13T01:13:03.564Z"
           }
         ],
@@ -183294,7 +183077,7 @@
         "liveCount": 0,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-18T23:57:13.068Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "fiorello-off-broadway-2016",
@@ -186495,7 +186278,7 @@
       "showId": "fly-you-fools-off-broadway-2026",
       "title": "Fly, You Fools!",
       "openingDate": "2026-12-19",
-      "status": "upcoming",
+      "status": "open",
       "category": "off-broadway",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
@@ -186617,10 +186400,9 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 1,
         "byReason": {
-          "non-review-host": 1,
-          "other-place": 1
+          "non-review-host": 1
         }
       },
       "dedupedVariants": [],
@@ -186700,7 +186482,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-19T10:45:09.987Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -188699,10 +188481,10 @@
         "https://www.broadwayworld.com/westend/article/Review-FOURTEEN-AGAIN-Menier-Chocolate-Factory-20261203",
         "https://www.standard.co.uk/culture/theatre/fourteen-again-review-b1307491.html",
         "https://www.timeout.com/london/theatre/fourteen-again-review",
-        "https://theatre.reviews/review/fourteen-again-victoria-wood-review/",
         "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory",
         "https://www.allthatdazzles.co.uk/post/review-fourteen-again-menier-chocolate-factory",
-        "https://monstagigz.com/2026/11/24/theatre-review-fourteen-again-starring-sally-ann-triplett-ria-jones-and-neil-morrissey-at-the-menier-chocolate-factory/",
+        "https://theatreandtonic.co.uk/blog/fourteen-again-at-menier-chocolate-factory-review",
+        "https://southlondon.co.uk/area/southwark/review-fourteen-again-menier-chocolate-factory/",
         "https://www.broadwayworld.com/translate/nl/Review-FOURTEEN-AGAIN-Menier-Chocolate-Factory-20261203",
         "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory/",
         "https://www.westendbestfriend.co.uk/news/review-fourteen-again-menier-chocolate-factory",
@@ -188717,12 +188499,14 @@
         "https://www.thetimes.com/culture/theatre-dance/article/fourteen-again-review-victoria-wood-musical-pq3b36njd",
         "https://www.chortle.co.uk/review/2026/12/03/62175/fourteen_again",
         "https://www.thereviewshub.com/fourteen-again-menier-chocolate-factory-london/",
+        "https://theatre.reviews/review/fourteen-again-victoria-wood-review/",
         "https://uktheatrereviews.com/shows/fourteen-again/reviews/londontheatre-julia-rank/",
         "https://uktheatrereviews.com/shows/fourteen-again/reviews/broadwayworld-franco-milazzo/",
         "https://hitthetheatre.co.uk/london/shows/fourteen-again",
         "https://www.theguardian.com/stage/2026/may/07/fourteen-again-review-the-victoria-wood-theatre",
         "https://www.whatsonstage.com/news/fourteen-again-at-the-victoria-wood-theatre-in-bowness-on-windermere-review_1720536/",
         "https://www.thestage.co.uk/reviews/fourteen-again-review-the-victoria-wood-theatre-bowness-on-windermere",
+        "https://monstagigz.com/2026/11/24/theatre-review-fourteen-again-starring-sally-ann-triplett-ria-jones-and-neil-morrissey-at-the-menier-chocolate-factory/",
         "https://theartsdesk.com/theatre/fourteen-again-menier-chocolate-factory-review-victoria-woods-songs-are-retooled-uneven-book",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=29807"
       ],
@@ -188952,73 +188736,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Fourteen Again\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Fourteen Again\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Fourteen Again\" review menier",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Fourteen Again Menier Chocolate Factory review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Fourteen Again Menier Chocolate Factory review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Fourteen Again Menier Chocolate Factory review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 6,
-          "ticketing-reseller": 1,
-          "ticketing-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -189222,6 +188945,12 @@
             "firstSeenAt": "2026-12-07T12:46:33.579Z"
           },
           {
+            "url": "https://monstagigz.com/2026/11/24/theatre-review-fourteen-again-starring-sally-ann-triplett-ria-jones-and-neil-morrissey-at-the-menier-chocolate-factory/",
+            "outletId": "monstagigz.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
             "url": "https://theartsdesk.com/theatre/fourteen-again-menier-chocolate-factory-review-victoria-woods-songs-are-retooled-uneven-book",
             "outletId": "theartsdesk.com",
             "state": "live",
@@ -189273,7 +189002,7 @@
         "liveCount": 17,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-18T23:57:13.068Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -246199,12 +245928,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"How to Write a Holiday\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"How to Write a Holiday\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"How to Write a Holiday\" review coast",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 18,
+        "byReason": {
+          "non-review-host": 9,
+          "aggregator-internal-nav": 7,
+          "bare-host": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -246218,7 +246009,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "hugo-marchand-artists-at-the-center-off-broadway-2026",
@@ -264969,74 +264760,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Jacob Mosley: One Night\" review reverie",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 11,
-        "byReason": {
-          "non-review-host": 7,
-          "no-review-evidence": 1,
-          "show-hub": 2,
-          "aggregator-internal-nav": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -265050,7 +264779,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -366828,9 +366557,14 @@
       "previewsStartDate": "2026-12-17",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://thespyinthestalls.com/2026/12/nutcracker-2/",
+        "https://www.thereviewshub.com/eno-nutcracker-london-coliseum/",
+        "https://thespyinthestalls.com/2026/12/nutcracker-2",
         "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-26330",
+        "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-12419",
         "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-24060",
+        "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-22854",
+        "https://uk.news.yahoo.com/nutcracker-london-coliseum-review-enb-102356718.html",
+        "https://thespyinthestalls.com/2026/12/nutcracker-2/",
         "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-25196",
         "https://www.theguardian.com/stage/dec/nutcracker-review-london-coliseum",
         "https://www.voicemag.uk/review/nutcracker-ballet-review",
@@ -366844,10 +366578,22 @@
         "https://www.thestage.co.uk/reviews/nutcracker-review-tuff-nutt-jazz-club-southbank-centre-london-by-drew-mconie-and-cassie-kinoshi",
         "https://www.londonboxoffice.co.uk/news/post/the-nutcracker-london-coliseum-review"
       ],
-      "dirFiles": 18,
-      "dirClean": 9,
-      "inReviewsJson": 9,
+      "dirFiles": 20,
+      "dirClean": 11,
+      "inReviewsJson": 10,
       "missing": [
+        {
+          "url": "https://uk.news.yahoo.com/nutcracker-london-coliseum-review-enb-102356718.html",
+          "host": "yahoo.com",
+          "knownOutletId": "yahoo",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.theguardian.com/stage/dec/nutcracker-review-london-coliseum",
           "host": "theguardian.com",
@@ -366987,6 +366733,10 @@
       ],
       "dirOnly": [
         {
+          "host": "ayoungishperspective.co.uk",
+          "count": 1
+        },
+        {
           "host": "firstnightmagazine.com",
           "count": 1
         },
@@ -367024,7 +366774,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -367059,12 +366810,71 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Nutcracker\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Nutcracker\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Nutcracker\" review london",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Nutcracker London Coliseum review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Nutcracker London Coliseum review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Nutcracker London Coliseum review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "non-review-host": 4
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -367129,6 +366939,21 @@
       ],
       "ingestResults": [
         {
+          "url": "https://uk.news.yahoo.com/nutcracker-london-coliseum-review-enb-102356718.html",
+          "host": "yahoo.com",
+          "outletId": "yahoo",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        },
+        {
           "url": "https://www.theguardian.com/stage/dec/nutcracker-review-london-coliseum",
           "host": "theguardian.com",
           "outletId": "guardian",
@@ -367141,7 +366966,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.voicemag.uk/review/nutcracker-ballet-review",
@@ -367156,7 +366981,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
         }
       ],
       "ingestSkippedByCap": [],
@@ -367181,10 +367006,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://thespyinthestalls.com/2026/12/nutcracker-2/",
+            "url": "https://www.thereviewshub.com/eno-nutcracker-london-coliseum/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://thespyinthestalls.com/2026/12/nutcracker-2",
             "outletId": "thespyinthestalls.com",
             "state": "live",
-            "firstSeenAt": "2026-12-19T03:51:50.771Z"
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
           },
           {
             "url": "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-26330",
@@ -367193,8 +367024,26 @@
             "firstSeenAt": "2026-12-19T03:51:50.771Z"
           },
           {
+            "url": "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-12419",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
             "url": "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-24060",
             "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T03:51:50.771Z"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-22854",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://thespyinthestalls.com/2026/12/nutcracker-2/",
+            "outletId": "thespyinthestalls.com",
             "state": "live",
             "firstSeenAt": "2026-12-19T03:51:50.771Z"
           },
@@ -367226,11 +367075,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 3,
-        "candidateCount": 5
+        "excluded": [
+          {
+            "url": "https://uk.news.yahoo.com/nutcracker-london-coliseum-review-enb-102356718.html",
+            "host": "yahoo.com",
+            "reason": "syndication-portal"
+          }
+        ],
+        "liveCount": 4,
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
@@ -406988,16 +406843,16 @@
         "https://www.thereviewshub.com/private-jones-southwark-playhouse-elephant-london/",
         "https://www.londontheatre.co.uk/reviews/private-jones-review-southwark-playhouse",
         "https://www.thestage.co.uk/reviews/private-jones-review-southwark-playhouse-elephant-london-james-spence",
-        "https://medium.com/found-worlds/the-musical-private-jones-depicting-a-world-without-sound-7c5f7945e5d9",
         "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant/",
         "https://liamodell.com/2026/12/18/private-jones-review-southwark-playhouse-elephant-gomer-james-spence-rose-ayling-ellis-bronwyn-james-deaf-marshall-pailet-first-world-war-one/",
         "https://www.londontheatre1.com/reviews/private-jones-southwark-playhouse-elephant/",
         "https://thespyinthestalls.com/2026/12/private-jones/",
         "https://playstosee.com/reviews/private-jones/",
         "https://www.whatsonstage.com/news/private-jones-musical-at-southwark-playhouse-elephant-review_1740208/",
-        "https://southlondon.co.uk/lifestyle/review-private-jones-southwark-playhouse/"
+        "https://southlondon.co.uk/lifestyle/review-private-jones-southwark-playhouse/",
+        "https://medium.com/found-worlds/the-musical-private-jones-depicting-a-world-without-sound-7c5f7945e5d9"
       ],
-      "dirFiles": 22,
+      "dirFiles": 23,
       "dirClean": 15,
       "inReviewsJson": 15,
       "missing": [],
@@ -407219,7 +407074,7 @@
         "liveCount": 13,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-19T10:45:09.987Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "private-lives-2025",
@@ -426539,7 +426394,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-19T10:45:09.987Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "russian-troll-farm-a-workplace-comedy-off-broadway-2024",
@@ -436224,35 +436079,78 @@
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
         "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+        "https://www.britishtheatreguide.info/sherlock-s-last-southwark-playh-26326",
+        "https://www.beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
+        "https://theatresoutheast.com/sherlocks-last-tape",
+        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
+        "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
+        "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
+        "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
         "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
         "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
         "https://oazis.app/en/event/sherlock-s-last-tape",
         "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
         "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
-        "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
+        "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
         "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
         "https://www.londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough/",
         "https://theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough/",
         "https://www.londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
-        "https://www.beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
-        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326"
+        "https://liamodell.com/2026/12/18/sherlocks-last-tape-review-southwark-playhouse-borough/",
+        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
+        "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/"
       ],
       "dirFiles": 23,
       "dirClean": 20,
       "inReviewsJson": 20,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://theatresoutheast.com/sherlocks-last-tape",
+          "host": "theatresoutheast.com",
+          "knownOutletId": "theatre-south-east",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
+          "host": "londongrip.co.uk",
+          "knownOutletId": "londongrip",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
+          "host": "notesfromrowh.com",
+          "knownOutletId": "notesfromrowh",
+          "sources": [
+            {
+              "source": "bestoftheatre",
+              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-sherlocks-last-tape-southwark-playhouse-borough"
+            }
+          ],
+          "listingDate": "2026-12-17",
+          "listingSource": "bestoftheatre",
+          "weRef": true,
+          "weRefSources": [
+            "bestoftheatre"
+          ]
+        }
+      ],
       "dirOnly": [
         {
-          "host": "ayoungishperspective.co.uk",
-          "count": 1
-        },
-        {
           "host": "firstnightmagazine.com",
-          "count": 1
-        },
-        {
-          "host": "liamodell.com",
           "count": 1
         },
         {
@@ -436260,19 +436158,7 @@
           "count": 1
         },
         {
-          "host": "musicaltheatremusings.co.uk",
-          "count": 1
-        },
-        {
-          "host": "northwestend.com",
-          "count": 1
-        },
-        {
           "host": "revstanstheatreblog.co.uk",
-          "count": 1
-        },
-        {
-          "host": "theatreandtonic.co.uk",
           "count": 1
         }
       ],
@@ -436309,7 +436195,7 @@
       ],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 12,
+        "rowCount": 16,
         "sources": {
           "westendtheatre": {
             "found": false,
@@ -436323,7 +436209,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -436334,7 +436221,7 @@
           },
           "bestoftheatre": {
             "found": true,
-            "rows": 11,
+            "rows": 15,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -436348,33 +436235,165 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 12,
-        "corroborated": 11,
+        "currentRunRows": 16,
+        "corroborated": 13,
         "perSource": {
           "lbo-roundup": {
             "cited": 1,
             "corroborated": 1
           },
           "bestoftheatre": {
-            "cited": 11,
-            "corroborated": 11
+            "cited": 13,
+            "corroborated": 13
           }
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Sherlock's Last Tape\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Sherlock's Last Tape\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Sherlock's Last Tape\" review southwark",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 9,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 4,
+          "census-junk-host": 1,
+          "tag-index-page": 2,
+          "show-hub": 1,
+          "write-path-blocked": 3
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
+          "host": "notesfromrowh.com",
+          "outletId": "notesfromrowh",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://theatresoutheast.com/sherlocks-last-tape",
+          "host": "theatresoutheast.com",
+          "outletId": "theatre-south-east",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
+          "host": "londongrip.co.uk",
+          "outletId": "londongrip",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "theatre-south-east",
+            "outlet": "theatre-south-east",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://theatresoutheast.com/sherlocks-last-tape"
+          },
+          {
+            "outletId": "londongrip",
+            "outlet": "londongrip",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/"
+          },
+          {
+            "outletId": "notesfromrowh",
+            "outlet": "notesfromrowh",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/"
+          },
           {
             "outletId": "oazis",
             "outlet": "oazis",
@@ -436386,10 +436405,46 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
+            "outletId": "theatreandtonic.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
             "url": "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
             "outletId": "harrytheatrelife.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T20:23:19.092Z"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/sherlock-s-last-southwark-playh-26326",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://www.beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
+            "outletId": "beyondthecurtain.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T12:51:15.400Z"
+          },
+          {
+            "url": "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T12:51:15.400Z"
+          },
+          {
+            "url": "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
+            "outletId": "ayoungishperspective.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
+            "outletId": "musicaltheatremusings.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
           },
           {
             "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
@@ -436416,10 +436471,10 @@
             "firstSeenAt": "2026-12-17T12:51:15.400Z"
           },
           {
-            "url": "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
-            "outletId": "thereviewshub.com",
+            "url": "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
+            "outletId": "northwestend.com",
             "state": "live",
-            "firstSeenAt": "2026-12-17T12:51:15.400Z"
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
           },
           {
             "url": "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
@@ -436446,16 +436501,37 @@
             "firstSeenAt": "2026-12-17T12:51:15.400Z"
           },
           {
-            "url": "https://www.beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
-            "outletId": "beyondthecurtain.co.uk",
+            "url": "https://liamodell.com/2026/12/18/sherlocks-last-tape-review-southwark-playhouse-borough/",
+            "outletId": "liamodell.com",
             "state": "live",
-            "firstSeenAt": "2026-12-17T12:51:15.400Z"
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
           },
           {
             "url": "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
             "outletId": "britishtheatreguide.info",
             "state": "live",
             "firstSeenAt": "2026-12-17T12:51:15.400Z"
+          },
+          {
+            "url": "https://theatresoutheast.com/sherlocks-last-tape",
+            "outletId": "theatre-south-east",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
+            "outletId": "londongrip",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
+            "outletId": "notesfromrowh",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
           },
           {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
@@ -436467,10 +436543,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 12,
-        "candidateCount": 13
+        "liveCount": 17,
+        "candidateCount": 21
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -453070,12 +453146,73 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Standing On the Corner\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Standing On the Corner\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Standing On the Corner\" review cherry",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "non-review-host": 2,
+          "venue-production-page": 1,
+          "non-review-path": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -453106,7 +453243,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "stargazers-off-broadway-2024",
@@ -472995,7 +473132,7 @@
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-19T10:45:09.987Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "ted-talks-and-talks-regional-2026",
@@ -495968,15 +496105,16 @@
         "http://www.villagevoice.com/arts/better-off-read-immersive-theater-and-joyce-make-for-odd-bedfellows-9453852",
         "https://www.metro.us/things-to-do/new-york/review-the-dead-1904-immersive-theater",
         "https://noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review-8147d416e517",
+        "https://www.timeout.com/newyork/theater/the-dead-1904",
+        "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
+        "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+        "https://airmail.news/arts-intel/events/the-dead-1904",
         "https://thefrontrowcenter.com/2026/12/the-dead-1904",
         "https://stephenkearley.substack.com/tony-marinelli-reviews-the-dead-1904",
         "https://stephenkearley.substack.com/p/tony-marinelli-reviews-the-dead-1904",
         "https://pagesonstages.com/2026/12/01/the-dead-1904",
         "https://thefrontrowcenter.com/2026/12/the-dead-1904/",
         "https://www.nysun.com/article/the-dead-1904-is-a-feast-for-all-the-senses",
-        "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
-        "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-        "https://airmail.news/arts-intel/events/the-dead-1904",
         "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
         "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
         "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
@@ -496124,6 +496262,10 @@
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ],
           "priorRun": true,
@@ -496391,6 +496533,10 @@
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ],
           "reverify": false
@@ -496450,21 +496596,118 @@
             }
           ],
           "reverify": false
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/the-dead-1904",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "timeout--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.timeout.com/newyork/theater/the-dead-1904"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Dead, 1904\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Dead, 1904\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Dead, 1904\" review american",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Dead, 1904\" Muldoon review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Dead, 1904 American Irish Historical Society review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Dead, 1904 American Irish Historical Society review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Dead, 1904 American Irish Historical Society review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 289,
+        "count": 14,
         "byReason": {
-          "non-review-host": 25,
-          "aggregator-internal-nav": 212,
-          "not-http-url": 48,
-          "aggregator-section-root": 4
+          "non-review-host": 8,
+          "show-listing-page": 1,
+          "event-listing": 1,
+          "news-roundup-site": 2,
+          "show-hub": 2
         }
       },
       "dedupedVariants": [],
@@ -496607,64 +496850,64 @@
       ],
       "ingestResults": [
         {
-          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-          "host": "airmail.news",
-          "outletId": "airmail",
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
+        },
+        {
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
+        },
+        {
+          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json → quarantined to _pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json (2871d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
+          "host": "hollywoodreporter.com",
+          "outletId": "hollywood-reporter",
           "provisional": false,
           "ok": false,
           "noop": true,
           "conflict": false,
           "conflictReason": null,
           "expected": true,
-          "expectedReason": "publish-date-unresolved",
+          "expectedReason": "pre-opening-non-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-dead-1904-off-broadway-2026: https://airmail.news/arts-intel/events/the-dead-1904 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
-          "host": "newyorker.com",
-          "outletId": "newyorker",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--david-kortava.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json (2900d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json"
-        },
-        {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-          "host": "newyorker.com",
-          "outletId": "newyorker",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json (3635d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json"
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-          "host": "didtheylikeit.com",
-          "outletId": "dtli",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/dtli--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/dtli--unknown.json (3634d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/dtli--unknown.json"
+          "reason": "the-dead-1904-off-broadway-2026: https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/ is dated before this show's opening on a review outlet and its URL has no review/critic word, so it was read as a pre-opening news, feature or interview page (BRO-6588, non-review-url-patterns.js preOpeningNonReviewReason). Expected rejection; if it IS an early-published review, ingest it with --allow-non-review-url."
         },
         {
           "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
@@ -496679,29 +496922,29 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce"
+          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
+          "host": "airmail.news",
+          "outletId": "airmail"
         },
         {
-          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine"
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
+          "host": "newyorker.com",
+          "outletId": "newyorker"
         },
         {
-          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
-          "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter"
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
+          "host": "newyorker.com",
+          "outletId": "newyorker"
         },
         {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce"
+          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
+          "host": "didtheylikeit.com",
+          "outletId": "dtli"
         }
       ],
       "censusVerdict": {
@@ -496916,12 +497159,17 @@
             "url": "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
             "host": "culturesauce.com",
             "reason": "collected-and-excluded"
+          },
+          {
+            "url": "https://www.timeout.com/newyork/theater/the-dead-1904",
+            "host": "timeout.com",
+            "reason": "collected-and-excluded"
           }
         ],
         "liveCount": 5,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-18T23:57:13.068Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "the-death-of-meyerhold-regional-2026",
@@ -521498,15 +521746,20 @@
       "previewsStartDate": "2026-12-05",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.ft.com/content/3cc71b1a-fcad-47c8-a9e0-3539c99f73d4",
+        "https://www.britishtheatreguide.info/listings/7665",
+        "https://www.timeout.com/london/theatre/the-kings-ransom-review",
         "https://theatreweekly.com/review-the-kings-ransom-at-donmar-warehouse/",
         "https://www.whatsonstage.com/news/the-kings-ransom-with-charlie-cox-and-blake-harrison-at-donmar-warehouse-review_1740041/",
         "https://www.theguardian.com/stage/2026/dec/17/elvis-presley-the-kings-ransom-donmar-warehouse-london",
+        "https://www.standard.co.uk/culture/theatre/the-king-s-ransom-review-b1309372.html",
+        "https://www.londontheatre.co.uk/reviews/the-kings-ransom-review-donmar-warehouse",
+        "https://www.thereviewshub.com/the-kings-ransom-donmar-warehouse-london/",
         "https://www.broadwayworld.com/westend/article/Review-THE-KINGS-RANSOM-Donmar-Warehouse-20261217",
         "https://www.thestage.co.uk/reviews/the-kings-ransom-review-donmar-warehouse-london-stuart-slade-charlie-cox-matthew-dunster",
-        "https://www.thetimes.com/culture/theatre-dance/article/the-kings-ransom-review-pcdmqfmtk",
-        "https://www.ft.com/content/3cc71b1a-fcad-47c8-a9e0-3539c99f73d4"
+        "https://www.thetimes.com/culture/theatre-dance/article/the-kings-ransom-review-pcdmqfmtk"
       ],
-      "dirFiles": 18,
+      "dirFiles": 19,
       "dirClean": 14,
       "inReviewsJson": 14,
       "missing": [],
@@ -521516,23 +521769,7 @@
           "count": 1
         },
         {
-          "host": "londontheatre.co.uk",
-          "count": 1
-        },
-        {
-          "host": "standard.co.uk",
-          "count": 1
-        },
-        {
           "host": "telegraph.co.uk",
-          "count": 1
-        },
-        {
-          "host": "thereviewshub.com",
-          "count": 1
-        },
-        {
-          "host": "timeout.com",
           "count": 1
         },
         {
@@ -521543,7 +521780,7 @@
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 7,
+        "rowCount": 11,
         "sources": {
           "westendtheatre": {
             "found": false,
@@ -521557,7 +521794,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -521568,7 +521806,7 @@
           },
           "bestoftheatre": {
             "found": true,
-            "rows": 7,
+            "rows": 11,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -521582,31 +521820,138 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 7,
-        "corroborated": 7,
+        "currentRunRows": 11,
+        "corroborated": 11,
         "perSource": {
           "bestoftheatre": {
-            "cited": 7,
-            "corroborated": 7
+            "cited": 11,
+            "corroborated": 11
           }
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The King’s Ransom\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The King’s Ransom\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The King’s Ransom\" review donmar",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The King’s Ransom\" Dunster review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "non-review-host": 2,
+          "aggregator-internal-nav": 1,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.britishtheatreguide.info/listings/7665",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-07-27"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "recoveryResults": [
+        {
+          "url": "https://revstanstheatreblog.co.uk/2026/12/19/review-the-kings-ransom-donmar-warehouse/",
+          "host": "revstanstheatreblog.co.uk",
+          "file": "revstanstheatreblog--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.ft.com/content/3cc71b1a-fcad-47c8-a9e0-3539c99f73d4",
+            "outletId": "ft.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T05:19:01.585Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/the-kings-ransom-review",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
           {
             "url": "https://theatreweekly.com/review-the-kings-ransom-at-donmar-warehouse/",
             "outletId": "theatreweekly.com",
@@ -521626,6 +521971,24 @@
             "firstSeenAt": "2026-12-18T05:19:01.585Z"
           },
           {
+            "url": "https://www.standard.co.uk/culture/theatre/the-king-s-ransom-review-b1309372.html",
+            "outletId": "standard.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://www.londontheatre.co.uk/reviews/the-kings-ransom-review-donmar-warehouse",
+            "outletId": "londontheatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://www.thereviewshub.com/the-kings-ransom-donmar-warehouse-london/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
             "url": "https://www.broadwayworld.com/westend/article/Review-THE-KINGS-RANSOM-Donmar-Warehouse-20261217",
             "outletId": "broadwayworld.com",
             "state": "live",
@@ -521642,20 +522005,20 @@
             "outletId": "thetimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T05:19:01.585Z"
-          },
-          {
-            "url": "https://www.ft.com/content/3cc71b1a-fcad-47c8-a9e0-3539c99f73d4",
-            "outletId": "ft.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T05:19:01.585Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 7,
-        "candidateCount": 7
+        "excluded": [
+          {
+            "url": "https://www.britishtheatreguide.info/listings/7665",
+            "host": "britishtheatreguide.info",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 11,
+        "candidateCount": 11
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "the-knight-of-the-burning-pestle-off-broadway-2023",
@@ -530143,14 +530506,15 @@
       "previewsStartDate": "2026-12-03",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://theatreandtonic.co.uk/blog/the-little-match-girl-wiltons-music-hall-london-review",
-        "https://www.thestage.co.uk/reviews/ballo-arthur-pita-the-little-match-girl-review",
-        "https://thespyinthestalls.com/2026/12/the-little-match-girl",
         "https://www.thereviewshub.com/the-little-match-girl-wiltons-music-hall-london/",
-        "https://www.london-unattached.com/the-little-match-girl-wiltons-music-hall/",
         "https://fairypoweredproductions.com/the-little-match-girl-review/",
-        "https://closeupculture.com/2026/12/07/the-little-match-girl-theatre-review",
+        "https://www.thestage.co.uk/reviews/ballo-arthur-pita-the-little-match-girl-review",
         "https://www.liftedleg.com/2026/12/ballo-arthur-pita-the-little-match-girl-review",
+        "https://thespyinthestalls.com/2026/12/the-little-match-girl",
+        "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
+        "https://theatreandtonic.co.uk/blog/the-little-match-girl-wiltons-music-hall-london-review",
+        "https://www.london-unattached.com/the-little-match-girl-wiltons-music-hall/",
+        "https://closeupculture.com/2026/12/07/the-little-match-girl-theatre-review",
         "https://www.allthatdazzles.co.uk/post/review-the-little-match-girl-wilton-s-music-hall",
         "https://closeupculture.com/2026/12/07/the-little-match-girl-theatre-review/",
         "https://thespyinthestalls.com/2026/12/the-little-match-girl/",
@@ -530161,7 +530525,6 @@
         "https://www.seeingdance.com/arthur-pita-the-little-match-girl-020416/",
         "https://www.seeingdance.com/arthur-pita-little-match-girl-261206/",
         "https://whatsgoodtodo.com/the-little-match-girl-at-wiltons-music-hall-review",
-        "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
         "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
         "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
         "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
@@ -530302,8 +530665,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -530338,12 +530700,73 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Little Match Girl\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Little Match Girl\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Little Match Girl\" review wilton",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Little Match Girl Wilton's Music Hall review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Little Match Girl Wilton's Music Hall review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Little Match Girl Wilton's Music Hall review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 8,
+          "ticketing-reseller": 1,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -530371,7 +530794,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
@@ -530386,7 +530809,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
@@ -530401,7 +530824,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
@@ -530416,7 +530839,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
@@ -530431,7 +530854,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         }
       ],
       "ingestSkippedByCap": [],
@@ -530484,34 +530907,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://theatreandtonic.co.uk/blog/the-little-match-girl-wiltons-music-hall-london-review",
-            "outletId": "theatreandtonic.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-06T00:32:29.311Z"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/ballo-arthur-pita-the-little-match-girl-review",
-            "outletId": "thestage.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T07:38:18.873Z"
-          },
-          {
-            "url": "https://thespyinthestalls.com/2026/12/the-little-match-girl",
-            "outletId": "thespyinthestalls.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-06T08:37:59.547Z"
-          },
-          {
             "url": "https://www.thereviewshub.com/the-little-match-girl-wiltons-music-hall-london/",
             "outletId": "thereviewshub.com",
             "state": "live",
             "firstSeenAt": "2026-12-07T11:19:24.508Z"
-          },
-          {
-            "url": "https://www.london-unattached.com/the-little-match-girl-wiltons-music-hall/",
-            "outletId": "london-unattached.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T11:00:19.722Z"
           },
           {
             "url": "https://fairypoweredproductions.com/the-little-match-girl-review/",
@@ -530520,16 +530919,40 @@
             "firstSeenAt": "2026-12-07T11:19:24.508Z"
           },
           {
-            "url": "https://closeupculture.com/2026/12/07/the-little-match-girl-theatre-review",
-            "outletId": "closeupculture.com",
+            "url": "https://www.thestage.co.uk/reviews/ballo-arthur-pita-the-little-match-girl-review",
+            "outletId": "thestage.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-09T02:51:11.152Z"
+            "firstSeenAt": "2026-12-08T07:38:18.873Z"
           },
           {
             "url": "https://www.liftedleg.com/2026/12/ballo-arthur-pita-the-little-match-girl-review",
             "outletId": "liftedleg.com",
             "state": "live",
             "firstSeenAt": "2026-12-07T11:19:24.508Z"
+          },
+          {
+            "url": "https://thespyinthestalls.com/2026/12/the-little-match-girl",
+            "outletId": "thespyinthestalls.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-06T08:37:59.547Z"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/the-little-match-girl-wiltons-music-hall-london-review",
+            "outletId": "theatreandtonic.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-06T00:32:29.311Z"
+          },
+          {
+            "url": "https://www.london-unattached.com/the-little-match-girl-wiltons-music-hall/",
+            "outletId": "london-unattached.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T11:00:19.722Z"
+          },
+          {
+            "url": "https://closeupculture.com/2026/12/07/the-little-match-girl-theatre-review",
+            "outletId": "closeupculture.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-09T02:51:11.152Z"
           },
           {
             "url": "https://www.allthatdazzles.co.uk/post/review-the-little-match-girl-wilton-s-music-hall",
@@ -530639,7 +531062,7 @@
         "liveCount": 11,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-18T23:57:13.068Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -561828,7 +562251,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-19T10:45:09.987Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "the-secret-garden-regional-2024",
@@ -574991,12 +575414,87 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The (Very Gay) Christmas Prince\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The (Very Gay) Christmas Prince\" Karp review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 18,
+        "byReason": {
+          "non-review-host": 10,
+          "non-review-path": 1,
+          "aggregator-internal-nav": 3,
+          "show-listing-page": 1,
+          "no-review-evidence": 1,
+          "event-listing": 1,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -575027,7 +575525,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
@@ -584923,8 +585421,8 @@
       "previewsStartDate": "2026-12-16",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.timeout.com/newyork/theater/tim-and-scrooge",
         "https://www.neilberg.com/tim-and-scrooge",
+        "https://www.timeout.com/newyork/theater/tim-and-scrooge",
         "https://gurmanagency.com/musicals/news-reviews-tim-scrooge-a-holiday-musical-radio-play-with-music-by-neil-berg/"
       ],
       "dirFiles": 3,
@@ -584932,9 +585430,9 @@
       "inReviewsJson": 1,
       "missing": [
         {
-          "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
+          "url": "https://www.neilberg.com/tim-and-scrooge",
+          "host": "neilberg.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -584944,9 +585442,9 @@
           ]
         },
         {
-          "url": "https://www.neilberg.com/tim-and-scrooge",
-          "host": "neilberg.com",
-          "knownOutletId": null,
+          "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
           "serpCensus": true,
           "sources": [
             {
@@ -584978,12 +585476,73 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tim and Scrooge\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tim and Scrooge\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tim and Scrooge\" review 59e59",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 6,
+          "show-listing-page": 1,
+          "show-hub": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -585026,18 +585585,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "timeout",
-            "outlet": "timeout",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge"
-          },
-          {
             "outletId": "neilberg.com",
             "outlet": "neilberg.com",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.neilberg.com/tim-and-scrooge"
+          },
+          {
+            "outletId": "timeout",
+            "outlet": "timeout",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge"
           },
           {
             "outletId": "gurmanagency.com",
@@ -585050,18 +585609,18 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge",
-            "outletId": "timeout",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-16T06:19:10.399Z"
-          },
-          {
             "url": "https://www.neilberg.com/tim-and-scrooge",
             "outletId": "neilberg.com",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-17T07:02:19.777Z"
+          },
+          {
+            "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge",
+            "outletId": "timeout",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-16T06:19:10.399Z"
           },
           {
             "url": "https://gurmanagency.com/musicals/news-reviews-tim-scrooge-a-holiday-musical-radio-play-with-music-by-neil-berg/",
@@ -585076,7 +585635,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-19T09:09:04.901Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -591215,7 +591774,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-12T10:50:22.554Z"
+      "computedAt": "2026-12-19T12:24:06.383Z"
     },
     {
       "showId": "tom-and-eliza-regional-2025",
@@ -632519,37 +633078,29 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-19T10:45:09.987Z",
+    "at": "2026-12-19T12:24:06.383Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "arias-with-a-twist-off-broadway-2026",
-      "the-jungle-book-west-end-2026",
-      "a-kidman-carol-off-broadway-2026",
-      "kilgallen-off-broadway-2026",
-      "balkan-erotic-epic-off-broadway-2026",
-      "elfton-regional-2026",
-      "club-nvrlnd-off-west-end-2026",
-      "an-irish-carol-regional-2026",
-      "my-fair-lady-regional-2026"
+      "fourteen-again-off-west-end-2026",
+      "the-dead-1904-off-broadway-2026",
+      "finn-off-broadway-2026",
+      "the-little-match-girl-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-wiz-tour-2026",
-      "lambs-festival-of-christmas-regional-2026",
-      "santas-first-christmas-off-west-end-2026",
-      "other-bodies-off-broadway-2026",
-      "its-a-wonderful-life-a-live-radio-play-regional-2026"
+      "billy-crystal-860-2026",
+      "toc-toc-off-broadway-2026"
     ],
-    "neverAuditedDueAtStart": 0,
+    "neverAuditedDueAtStart": 11,
     "oldestDueRowAtStart": {
-      "showId": "arias-with-a-twist-off-broadway-2026",
-      "computedAt": "2026-12-12T09:16:32.043Z",
+      "showId": "billy-crystal-860-2026",
+      "computedAt": "2026-12-12T10:50:22.554Z",
       "ageHours": 169.1
     },
     "oldestDueRowAfterRun": {
       "showId": "ebenezer-scrooges-big-san-diego-christmas-show-regional-2026",
       "computedAt": "2026-12-18T18:49:34.919Z",
-      "ageHours": 15.9
+      "ageHours": 17.6
     }
   }
 }
