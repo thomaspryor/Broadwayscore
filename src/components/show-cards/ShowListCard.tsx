@@ -57,6 +57,9 @@ export interface ShowListCardProps {
   scoreSlot?: ReactNode;
   /** Replaces the date line under the title (default variant). */
   metaSlot?: ReactNode;
+  /** Compact variant, upcoming lists: the heading above this row already names
+   *  the opening day, so the date line shows the theater instead (BRO-9579). */
+  openingDayInHeading?: boolean;
 }
 
 function RankBadge({ rank }: { rank: number }) {
@@ -90,6 +93,7 @@ const ShowListCard = memo(function ShowListCard({
   showVenue = false,
   scoreSlot,
   metaSlot,
+  openingDayInHeading = false,
 }: ShowListCardProps) {
   const isRevival = show.isRevival === true;
   const category = show.category ?? 'broadway';
@@ -242,9 +246,14 @@ const ShowListCard = memo(function ShowListCard({
               </span>
             )}
             {(show.status === 'previews' || show.status === 'upcoming' || show.status === 'announced') && show.openingDate && (
-              <span className="text-purple-400">
-                Opens {formatShowDate(show.openingDate)}
-              </span>
+              openingDayInHeading
+                // The venue line above (same-title rows) already says it.
+                ? (show.venue && !showVenue ? <span className="text-purple-400" data-testid="show-venue-inline">{show.venue}</span> : null)
+                : (
+                  <span className="text-purple-400">
+                    Opens {formatShowDate(show.openingDate)}
+                  </span>
+                )
             )}
             {(show.status === 'announced' || show.status === 'upcoming' || show.status === 'previews') && !show.openingDate && (
               <span className="text-blue-400">

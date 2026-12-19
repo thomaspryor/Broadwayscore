@@ -22,6 +22,7 @@ import { isLiveTour, isTourScored, isTourScoreHidden } from '@/lib/tour-listing'
 import { shortCity, stopKey } from '@/lib/tour-schedule';
 import { stopDateRange } from '@/lib/tour-cities';
 import { ukHubForCity, ukHubFilterOptions } from '@/lib/uk-hubs';
+import { calendarDay } from '@/lib/upcoming-day-headings';
 
 // "How This Works" default per market. The Broadway outlets (NYT, Vulture,
 // Variety) also review Off-Broadway; London and regional runs are reviewed by
@@ -292,6 +293,11 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
     }))
     .sort((a, b) => a.city.localeCompare(b.city));
 
+  // Upcoming pages get day/month headings (BRO-9579); the day rolls over in the
+  // market's own time zone.
+  const upcomingZone = !config.slug.startsWith('upcoming-') ? undefined
+    : /west-end/.test(config.slug) ? 'Europe/London' : 'America/New_York';
+
   // Compute section group labels (server-side, since sectionGroup uses ComputedShow)
   const sectionLabels = !isTourHub && config.sectionGroup
     ? shows.map(show => config.sectionGroup!(show, getShowById, { getShowGrosses }))
@@ -363,6 +369,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
           showScoreToggle={showScoreToggle}
           sectionLabels={sectionLabels}
           upcomingContext={config.slug.startsWith('upcoming-')}
+          dayHeadings={upcomingZone ? { today: calendarDay(new Date(), upcomingZone), timeZone: upcomingZone } : undefined}
           initialRenderLimit={isLongList ? INITIAL_RENDER_LIMIT : undefined}
           statusFilter={isTourHub}
           tourCities={isTourHub ? tourCities : undefined}

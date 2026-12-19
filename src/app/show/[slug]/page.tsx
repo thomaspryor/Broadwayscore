@@ -1217,7 +1217,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
 
       {/* Follow Show Banner */}
       {show.status !== 'closed' && (
-        <ShowFollowBanner showId={show.id} showTitle={show.title} city={show.city} />
+        <ShowFollowBanner showId={show.id} showTitle={show.title} city={show.city} hasOpened={show.status === 'open' || show.status === 'closed'} />
       )}
     </LiveScoreProvider>
   );

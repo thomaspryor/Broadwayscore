@@ -8,6 +8,7 @@ import { scoreGateArg } from '@/config/scoring';
 import { createSortToggle } from '@/lib/sort-toggle';
 import { compareScore } from '@/lib/browse-sort';
 import { sectionLabelsContiguous } from '@/lib/browse-sections';
+import { upcomingHeading, headingKeysContiguous, calendarDay } from '@/lib/upcoming-day-headings';
 import { sameTitleShowIds } from '@/lib/same-title-shows';
 import TourCityPicker, { type TourCityOption } from '@/components/TourCityPicker';
 import TicketGlyph from '@/components/TicketGlyph';
@@ -85,6 +86,11 @@ interface BrowseListClientProps {
   /** Upcoming-shows pages: relabel the opening-date sorts to "Soonest"/"Latest"
    *  since every show is in the future — "Oldest"/"Newest" reads as past tense. */
   upcomingContext?: boolean;
+  /** Upcoming pages: draw a heading per opening day for the next two weeks, then
+   *  per month (src/lib/upcoming-day-headings.js). `today` is the build's day in
+   *  `timeZone`, so server and first client render agree; the browser then
+   *  switches to the reader's own day. */
+  dayHeadings?: { today: string; timeZone: string };
   /** Server-render only this many cards; the full list renders right after hydration.
    *  Keeps 700-show pages under Googlebot's 2MB fetch limit (BRO-5968). The server
    *  page lists the remaining shows as plain links so they stay crawlable. */
@@ -129,6 +135,7 @@ export default function BrowseListClient({
   subtitle,
   sectionLabels,
   upcomingContext,
+  dayHeadings,
   initialRenderLimit,
   statusFilter,
   tourCities,
@@ -136,6 +143,13 @@ export default function BrowseListClient({
 }: BrowseListClientProps) {
   const [fullListReady, setFullListReady] = useState(initialRenderLimit === undefined);
   useEffect(() => setFullListReady(true), []);
+  // The static page can be a day older than the visit: start from the build's
+  // day (matches the server HTML), then use the reader's day.
+  const [today, setToday] = useState(dayHeadings?.today);
+  const headingZone = dayHeadings?.timeZone;
+  useEffect(() => {
+    if (headingZone) setToday(calendarDay(new Date(), headingZone));
+  }, [headingZone]);
   // On upcoming pages, opening-date sorts read as future-facing: "Soonest"
   // (opens first) / "Latest" (opens last), not "Oldest"/"Newest".
   const sortLabels: Record<SortOption, string> = upcomingContext
@@ -248,6 +262,14 @@ export default function BrowseListClient({
     return sectionLabelsContiguous(filteredAndSorted.map(s => sectionLabels[indexOf.get(s)!]));
   }, [sectionLabels, filteredAndSorted, initialShows]);
 
+  // Day/month headings (upcoming pages): one per row, drawn only while the list is
+  // in opening-date order, i.e. each heading is a single run on screen.
+  const dayHeads = useMemo(() => {
+    if (!today) return null;
+    const heads = filteredAndSorted.map(s => upcomingHeading(s.openingDate, today));
+    return headingKeysContiguous(heads.map(h => h.key)) ? heads : null;
+  }, [today, filteredAndSorted]);
+
   const showControls = availableSorts.length > 1 || showTypeFilter || statusOptions.length > 1 || !!cityFilterOptions || (showScoreToggle && hasAnyAudienceData);
   // score_asc (reversed Critics) would otherwise label the lowest-scored show
   // "#1" — misleading on a page that advertises itself as ranked by critic score.
@@ -335,6 +357,12 @@ export default function BrowseListClient({
         </div>
       )}
 
+      {dayHeadings && (
+        <p className="text-sm text-fg-muted mb-4">
+          Tap the ribbon on a poster to save a show. We&rsquo;ll email you its score once the reviews are in.
+        </p>
+      )}
+
       {/* Show List */}
       {filteredAndSorted.length > 0 ? (
         <div className="space-y-3">
@@ -347,6 +375,9 @@ export default function BrowseListClient({
             const prevOriginalIndex = prevShow ? initialShows.indexOf(prevShow) : -1;
             const prevLabel = prevShow && headingsOk ? sectionLabels![prevOriginalIndex] : undefined;
             const showSectionHeader = label && label !== prevLabel;
+            const dayHead = dayHeads?.[index];
+            // Repeat the day heading under a new section heading.
+            const showDayHeader = !!dayHead && (showSectionHeader || dayHead.key !== dayHeads?.[index - 1]?.key);
 
             return (
               <div key={show.id}>
@@ -355,7 +386,16 @@ export default function BrowseListClient({
                     {label}
                   </h2>
                 )}
+                {showDayHeader && (
+                  <h3
+                    data-testid="day-heading"
+                    className={`text-xs font-semibold uppercase tracking-wider ${dayHead.near ? 'text-brand' : 'text-fg-muted'} ${index > 0 && !showSectionHeader ? 'mt-6 mb-2' : 'mb-2'}`}
+                  >
+                    {dayHead.label}
+                  </h3>
+                )}
                 <ShowListCard
+                  openingDayInHeading={!!dayHead?.near}
                   show={show}
                   index={index}
                   priorityFirstImage
