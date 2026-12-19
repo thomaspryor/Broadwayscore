@@ -289,5 +289,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-19T12:52:37.908Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9614-four-designs",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9614-four-designs",
+    "description": "land.yml did not land land/bro-9614-four-designs: the unit-tests-node gate went red at a47ac48792. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50489675952",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9614-four-designs"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "a47ac487924d39f1f3c27ff4ba73a1ad467afa2b"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50489675952"
+      }
+    ],
+    "queuedAt": "2026-12-19T12:59:47.504Z"
   }
 ]
