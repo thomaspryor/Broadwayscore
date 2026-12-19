@@ -1143,3 +1143,19 @@ test('Dec 18 review: the swing finding states a ticket change only when every we
   const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
   assert.doesNotMatch(html, /Stay alone[^<]*<\/b> <span[^>]*>[^<]*tickets/);
 });
+
+test('BRO-9513 owner rule no-repeats: a show with a new-filing card and a watch-list entry is carded once, and the guard accepts the draft', () => {
+  const OR = require('../../scripts/money-monthly/owner-rules.js');
+  const shows = [show({ slug: 'x', title: 'Xylophone', openingDate: '2026-02-01' }), show({ slug: 'z', title: 'Zebra', openingDate: '2026-02-01' })];
+  const commercial = { x: { designation: 'TBD' }, z: { designation: 'TBD' } };
+  const watch = { atRisk: [{ slug: 'x', avgWeeklyGross: 500000, breakEven: 800000 }, { slug: 'z', avgWeeklyGross: 500000, breakEven: 800000 }], closingUnrecouped: [], closing: [{ slug: 'x', avgWeeklyGross: 700000, breakEven: 800000 }] };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), watch });
+  issue.sections.figures = [{ slug: 'x', title: 'Xylophone', url: 'https://broadwayscorecard.com/show/x', cap: null, nut: null, outlets: [], move: { from: 26, to: 30 } }];
+  const html = renderHtml(issue);
+  const sectionText = (title) => html.split(`>${title}</a></h2>`)[1].split('<h2')[0];
+  assert.doesNotMatch(sectionText('At Risk'), /Xylophone/);
+  assert.match(sectionText('At Risk'), /Zebra/);
+  assert.doesNotMatch(html.split('>Closing Watch</a></h2>')[1] || '', /Xylophone/);
+  const rule = OR.RULES ? OR.RULES.find((r) => r.id === 'no-repeats') : null;
+  if (rule) assert.deepEqual(rule.check(html), []);
+});

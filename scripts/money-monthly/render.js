@@ -257,18 +257,25 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
   }
   if (s.closings.length) parts.push(section('Closed', s.closings.map(closingRow).join('')));
   if (s.figures.length) parts.push(section('New filings and reported figures', s.figures.map(figureRow).join('')));
-  if (issue.closingWatch && issue.closingWatch.length) {
-    parts.push(section('Closing Watch', lead('Grossing under break-even, no firm closing date.') + issue.closingWatch.map(closingWatchRow).join(''), `${BIZ}#closing-watch`));
+  // Owner rule no-repeats (BRO-9513): a show is carded once. The watch lists below skip any show a card
+  // above already shows (a show with a new filing that is also At Risk keeps its filing card).
+  const cardedAbove = new Set([...s.recoupments, ...s.closings, ...s.figures].map((x) => x.slug).filter(Boolean));
+  const unseen = (list) => (list || []).filter((x) => { if (x.slug && cardedAbove.has(x.slug)) return false; if (x.slug) cardedAbove.add(x.slug); return true; });
+  const closingWatch = unseen(issue.closingWatch);
+  const closingUnrecouped = unseen(issue.closingUnrecouped);
+  const atRisk = unseen(issue.atRisk);
+  if (closingWatch.length) {
+    parts.push(section('Closing Watch', lead('Grossing under break-even, no firm closing date.') + closingWatch.map(closingWatchRow).join(''), `${BIZ}#closing-watch`));
   }
   // The /biz page's split (owner Dec 15): an announced closing moves a struggling show out of At Risk.
-  if (issue.closingUnrecouped && issue.closingUnrecouped.length) {
-    parts.push(section('Closing Before Recouping', lead('Grossing under break-even, under 30% paid back, closing announced.') + issue.closingUnrecouped.map(atRiskRow).join('')));
+  if (closingUnrecouped.length) {
+    parts.push(section('Closing Before Recouping', lead('Grossing under break-even, under 30% paid back, closing announced.') + closingUnrecouped.map(atRiskRow).join('')));
   }
-  if (issue.atRisk && issue.atRisk.length) {
-    parts.push(section('At Risk', lead('Grossing under break-even, under 30% paid back, no firm closing date.') + issue.atRisk.map(atRiskRow).join('')));
+  if (atRisk.length) {
+    parts.push(section('At Risk', lead('Grossing under break-even, under 30% paid back, no firm closing date.') + atRisk.map(atRiskRow).join('')));
   }
   // Owner (Dec 16): a show already carded above is not repeated; this list is "every other" running show.
-  const shownAbove = new Set([...s.figures, ...(issue.closingWatch || []), ...(issue.closingUnrecouped || []), ...(issue.atRisk || [])].map((x) => x.slug).filter(Boolean));
+  const shownAbove = cardedAbove;
   const others = s.estimates.filter((e) => !shownAbove.has(e.slug));
   if (others.length) {
     parts.push(section(shownAbove.size ? 'Every other running show' : 'Every running show', lead(`Still running and <b style="color:${T.text}">not recouped</b>.`)
