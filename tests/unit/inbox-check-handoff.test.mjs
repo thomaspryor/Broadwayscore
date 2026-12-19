@@ -199,3 +199,28 @@ test('every owner email names its own sender; there is no shared "BWSC Growth" d
   await sendOwnerEmail({ fromName: 'BWSC Scraper Costs', subject: 's', html: 'h', to: 'a@b.c', keyPrefix: 'k', weekKey: 'w', apiKey: 'x', post: async (_u, body) => { sent = body; return { id: '1' }; } });
   assert.equal(sent.from, 'BWSC Scraper Costs <updates@broadwayscorecard.com>');
 });
+
+// BRO-9530 (Dec 19 digest): the same recoupment mismatch was listed twice in different words, and
+// Friday's carried findings still said "Tom needs to decide/set".
+test('digest section collapses reworded duplicates and never shows an owner ask, even from older saved runs', () => {
+  const a = 'The summary table at the top of the profitability report says 2 shows recouped this season, but the report itself lists 3 recoupments, Buena Vista Social Club, Other Desert Cities, and Paranormal Activity. One of those two numbers is wrong.';
+  const b = 'The season summary table says 2 shows have recouped their costs in 2026-27, but the report lists three recoupments this season: Buena Vista Social Club, Other Desert Cities, and Paranormal Activity. One of the two numbers is wrong.';
+  const crash = 'The iPhone app crashed 5 times in about 35 minutes just after midnight on Dec 19, each time while it was opening.';
+  const funded = 'The tracker still shows Spring Awakening as funded at $2.8M, but the producers own letter says the show is fully funded at $3M. Tom needs to decide which number is correct and update the tracker.';
+  const ret = 'The tracker has no return estimate set for Spring Awakening, even though the producers now expect to recoup by late summer 2027. Tom needs to set that number himself.';
+  assert.equal(H.sameProblem(a, b), true);
+  assert.equal(H.sameProblem(a, crash), false);
+  assert.equal(H.sameProblem(funded, ret), false, 'two different Spring Awakening findings stay separate');
+  const now = new Date('2026-12-19T12:50:00Z');
+  const data = {
+    v: 1, at: '2026-12-19T09:03:00Z', checked: { reports: 9 }, waiting: [], drafts: [], fixed: [], unjudged: 0, inboxChecked: true, capped: false,
+    problems: [{ text: crash, status: 'filed' }, { text: a, status: 'held' }, { text: b, status: 'held' }],
+    earlier: { v: 1, at: '2026-12-18T13:39:00Z', checked: { reports: 5 }, waiting: [], drafts: [], fixed: [], unjudged: 0, inboxChecked: true, capped: false,
+      problems: [{ text: funded, status: 'filed' }, { text: ret, status: 'filed' }, { text: b, status: 'held' }] },
+  };
+  const html = H.renderInboxCheckBlock(data, { esc, now });
+  assert.equal((html.match(/Buena Vista Social Club/g) || []).length, 1, 'duplicate shown once, and not again under earlier');
+  assert.doesNotMatch(html, /Tom needs to/);
+  assert.match(html, /funded at \$2\.8M/);
+  assert.match(html, /late summer 2027\./);
+});

@@ -218,6 +218,24 @@ function doingText(status, { ranToday, day }) {
   return ranToday ? t : t.replace(/\btoday\b/, `on ${day}`);
 }
 
+// BRO-9530 (Dec 19 digest): two findings in near-identical words (the same recoupment mismatch
+// worded twice) are one problem. Word-set overlap, so reworded duplicates collapse. PURE.
+const words = (t) => new Set(String(t || '').toLowerCase().match(/[a-z0-9$.]+/g) || []);
+function sameProblem(a, b) {
+  const A = words(a); const B = words(b);
+  if (!A.size || !B.size) return false;
+  let both = 0;
+  for (const w of A) if (B.has(w)) both++;
+  return both / Math.min(A.size, B.size) >= 0.7;
+}
+function dedupeProblems(list) {
+  const out = [];
+  for (const p of list) if (!out.some((q) => sameProblem(q.text, p.text))) out.push(p);
+  return out;
+}
+// Findings saved before a rule existed (Dec 18 run said "Tom needs to decide") still render clean.
+const showText = (p) => dropOwnerAsks(String(p.text || '')).replace(/\s+/g, ' ').trim();
+
 function renderInner(data, { esc, now, readFailed }) {
   const H = '<p style="font-size:16px;font-weight:700;margin:18px 0 6px;">Inbox check</p>';
   const P = (t, style = '') => `<p style="font-size:14px;margin:0 0 8px;${style}">${t}</p>`;
@@ -249,7 +267,7 @@ function renderInner(data, { esc, now, readFailed }) {
   // Problems an open card already covers are one count line, not a list (Tom, Dec 16: no repeats
   // of things already being handled); new ones are named with what is being done.
   const inHand = data.problems.filter((p) => p.status === 'handled' || p.status === 'open');
-  const shown = data.problems.filter((p) => !inHand.includes(p));
+  const shown = dedupeProblems(data.problems.filter((p) => !inHand.includes(p)).map((p) => ({ ...p, text: showText(p) })).filter((p) => p.text));
   if (shown.length) {
     out.push(P("<b>New problems your automated reports showed</b> (nothing for you to do)"));
     out.push(ul(shown.map((p) => {
@@ -274,7 +292,8 @@ function renderInner(data, { esc, now, readFailed }) {
     // A run the previous digest never showed (it ran after that digest went out).
     const e = data.earlier;
     const eDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long' }).format(new Date(e.at));
-    const rows = e.problems.filter((p) => p.status !== 'handled' && p.status !== 'open');
+    const rows = dedupeProblems(e.problems.filter((p) => p.status !== 'handled' && p.status !== 'open').map((p) => ({ ...p, text: showText(p) })).filter((p) => p.text))
+      .filter((p) => !shown.some((q) => sameProblem(q.text, p.text)));
     if (rows.length || e.fixed.length) {
       out.push(P(`<b>From the check on ${esc(etWhen(new Date(e.at)))} ET</b>, which no digest had shown yet`));
       out.push(ul([...rows.map((p) => li(`${esc(p.text)}<br><span style="color:#444;">${esc(doingText(p.status, { ranToday: false, day: eDay }))}</span>${p.card ? ` <a href="${esc(LINEAR_ISSUE_URL + p.card)}" style="color:#1d4ed8;">Details</a>` : ''}`)),
@@ -295,4 +314,4 @@ function stripOwnText(text) {
   return String(text || '').replace(/(^|\n)Inbox check\n((?:[^\n]*\n){0,60}?)Inbox check ran[: ][^\n]*/g, '$1');
 }
 
-module.exports = { dropOwnerAsks, validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, tooEarly, etMidnight, doingText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
+module.exports = { sameProblem, dedupeProblems, dropOwnerAsks, validHandoff, carryUnshown, DOC_TITLE, START, END, stripOwnSection, stripOwnText, ranToday, tooEarly, etMidnight, doingText, DOING, buildHandoff, toDocContent, fromDocContent, isVague, writeHandoff, readHandoff, renderInboxCheckBlock };
