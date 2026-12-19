@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef, useCallback } from 'react';
+import { createPeopleLoader } from '../../scripts/lib/people-index-loader';
 
 /** Critic and publication index for site search (BRO-9577). Rows: see people-search-match.js. */
 export interface PeopleIndex {
@@ -14,20 +15,7 @@ export interface PeopleIndex {
  * `settled` flips true once the index has loaded.
  */
 // One copy per page: the header search and the browse-page strip share it.
-let cached: PeopleIndex | null = null;
-let inflight: Promise<PeopleIndex | null> | null = null;
-
-function fetchPeople(): Promise<PeopleIndex | null> {
-  if (cached) return Promise.resolve(cached);
-  if (!inflight) {
-    inflight = fetch('/data/header-search-people.json')
-      .then(r => (r.ok ? r.json() : null))
-      .then(j => { if (j && Array.isArray(j.critics) && Array.isArray(j.outlets)) { cached = j; return cached; } return null; })
-      .catch(() => null)
-      .finally(() => { inflight = null; });
-  }
-  return inflight;
-}
+const fetchPeople = createPeopleLoader((url: string) => fetch(url)) as () => Promise<PeopleIndex | null>;
 
 export function usePeopleIndex() {
   const [people, setPeople] = useState<PeopleIndex | null>(null);
