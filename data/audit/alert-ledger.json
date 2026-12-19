@@ -60185,20 +60185,17 @@
       "silentRefires": 33
     },
     "land-preexisting:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page#1b9c708a3d": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Test red on main: real active target-outlet critics have author-page overrides [testCodeFailure]",
       "firstSeen": "2026-12-14T00:58:43.146Z",
-      "incidentOpenedAt": "2026-12-14T00:58:43.146Z",
-      "lastSeen": "2026-12-14T06:29:56.837Z",
-      "lastNotifiedAt": "2026-12-14T00:58:43.146Z",
-      "lastSurfacedAt": "2026-12-14T00:58:43.146Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-19T16:04:16.229Z",
+      "lastSeen": "2026-12-19T16:04:16.229Z",
+      "lastNotifiedAt": "2026-12-19T16:04:16.229Z",
+      "lastSurfacedAt": "2026-12-19T16:04:16.229Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 12,
-      "resolvedAt": "2026-12-17T21:55:51.628Z",
-      "resolveReason": "test file passes on main (BRO-9069)"
+      "linearIdentifier": null
     },
     "theater-newsletter-facts:6cf85c58775f2623": {
       "status": "open",
@@ -63084,6 +63081,19 @@
       "lastSeen": "2026-12-19T15:33:06.947Z",
       "lastNotifiedAt": "2026-12-19T15:33:06.947Z",
       "lastSurfacedAt": "2026-12-19T15:33:06.947Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/undated-show-guard.test.mjs::rollout warns only for the two existing upcoming offenders; #d4dd40451e": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: rollout warns only for the two existing upcoming offenders; new offenders still fail [testCodeFailure]",
+      "firstSeen": "2026-12-19T16:04:16.258Z",
+      "incidentOpenedAt": "2026-12-19T16:04:16.258Z",
+      "lastSeen": "2026-12-19T16:04:16.258Z",
+      "lastNotifiedAt": "2026-12-19T16:04:16.258Z",
+      "lastSurfacedAt": "2026-12-19T16:04:16.258Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
