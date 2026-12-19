@@ -11,14 +11,21 @@ for (const viewport of SIZES) {
     for (const p of PAGES) {
       test(`first show card fits on /browse/whats-playing${p}`, async ({ page }) => {
         await page.goto(`/browse/whats-playing${p}`);
-        const first = page.locator('main a[href^="/show/"]').first();
+        // The day pages also render a plain crawlable link list, so wait for a real card (wide and tall) or the empty state.
+        const hasCard = () => [...document.querySelectorAll('main a[href^="/show/"]')].some(e => {
+          const r = e.getBoundingClientRect();
+          return r.width > 150 && r.height > 60;
+        });
+        await page.waitForFunction(
+          `(${hasCard.toString()})() || /evening performances are posted/.test(document.body.innerText)`,
+          undefined,
+          { timeout: 20000 },
+        );
         // /tonight can legitimately be empty on a dark day; every other page always has shows.
-        if (p === '/tonight' && !(await first.isVisible({ timeout: 15000 }).catch(() => false))) {
+        if (p === '/tonight' && !(await page.evaluate(hasCard))) {
           await expect(page.getByText(/evening performances are posted/)).toBeVisible();
           test.skip(true, 'no evening performances posted tonight');
         }
-        await expect(first).toBeVisible({ timeout: 15000 });
-        await page.waitForTimeout(500);
         const m = await page.evaluate(() => {
           const a = [...document.querySelectorAll('main a[href^="/show/"]')].find(e => {
             const r = e.getBoundingClientRect();
