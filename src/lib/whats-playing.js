@@ -69,10 +69,11 @@ function stripDays(today, count = STRIP_DAYS) {
  */
 function runsOn(show, day) {
   if (!show || show.status === 'closed') return false;
+  // A date that is not YYYY-MM-DD ("Spring 2027", a bare year) is unknown, not a bound.
   const first = (show.previewsStartDate || show.openingDate || '').slice(0, 10);
   const last = (show.closingDate || '').slice(0, 10);
-  if (first && day < first) return false;
-  if (last && day > last) return false;
+  if (isDay(first) && day < first) return false;
+  if (isDay(last) && day > last) return false;
   return true;
 }
 

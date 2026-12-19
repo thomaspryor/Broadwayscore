@@ -60,6 +60,11 @@ test('dark day: a covered day with no performance is not listed and not "unposte
   assert.deepEqual(r.unposted, []);
 });
 
+test('a run date that is not YYYY-MM-DD is ignored, not compared as text', () => {
+  assert.equal(W.runsOn({ status: 'open', openingDate: 'Spring 2027', closingDate: '2026' }, '2026-12-24'), true);
+  assert.equal(W.runsOn({ status: 'open', openingDate: '2026-12-25' }, '2026-12-24'), false);
+});
+
 test('closed-before-date: closing date before the picked day hides the show; the closing day itself still lists', () => {
   const shows = [open('a', { closingDate: '2026-12-23' }), open('b')];
   const idx = W.buildIndex(shows, get, '2026-12-20');
@@ -112,15 +117,18 @@ test('index size cap with the real schedule file, and the index stays inside the
   const sched = JSON.parse(readFileSync(new URL('../../data/show-schedules.json', import.meta.url))).shows;
   // Every scheduled show, as if all were running: a worst case for size.
   const shows = Object.keys(sched).map((id) => open(id));
-  const idx = W.buildIndex(shows, (id) => sched[id], '2026-12-18');
+  // Start at the schedule file's own current Monday so the days measured always hold real weeks.
+  const from = JSON.parse(readFileSync(new URL('../../data/show-schedules.json', import.meta.url))).currentMonday.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+  const idx = W.buildIndex(shows, (id) => sched[id], from);
   assert.ok(W.indexBytes(idx) <= W.INDEX_MAX_BYTES, `index is ${W.indexBytes(idx)} bytes, cap ${W.INDEX_MAX_BYTES}`);
-  assert.ok(idx.last <= W.addDays('2026-12-18', W.HORIZON_DAYS));
+  assert.ok(idx.last <= W.addDays(from, W.HORIZON_DAYS));
+  assert.ok(Object.values(idx.days).some((d) => d.p.length > 0), 'index holds real performances');
   // The page's own set (Broadway + Off-Broadway, open or previews) is far smaller.
   let all;
   try { all = JSON.parse(readFileSync(new URL('../../data/shows.json', import.meta.url))); } catch { return; }
   const list = Array.isArray(all) ? all : all.shows;
   const real = list.filter((s) => (s.category === 'broadway' || s.category === 'off-broadway') && (s.status === 'open' || s.status === 'previews'));
-  const ri = W.buildIndex(real, (id) => sched[id], '2026-12-18');
+  const ri = W.buildIndex(real, (id) => sched[id], from);
   assert.ok(W.indexBytes(ri) <= 120 * 1024, `page index is ${W.indexBytes(ri)} bytes`);
 });
 

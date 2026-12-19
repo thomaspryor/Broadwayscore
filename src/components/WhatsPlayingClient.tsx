@@ -79,6 +79,8 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
   }, [result, byId, market, slot]);
 
   const strip = today ? stripDays(today) : [];
+  // A date picked beyond the strip lights the "Later" tile instead.
+  const later = !!day && strip.length > 0 && !strip.includes(day);
   const notPosted = result?.status === 'not-posted';
 
   return (
@@ -106,9 +108,9 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
               </button>
             );
           })}
-          <label className="relative flex-shrink-0 w-14 py-2 rounded-xl border border-white/10 bg-surface-raised text-center text-gray-300 hover:border-white/20 cursor-pointer">
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-fg-muted">Later</span>
-            <svg className="w-5 h-5 mx-auto mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>
+          <label className={`relative flex-shrink-0 w-14 py-2 rounded-xl border text-center cursor-pointer transition-colors ${later ? 'bg-brand text-gray-900 border-brand' : 'border-white/10 bg-surface-raised text-gray-300 hover:border-white/20'}`}>
+            <span className={`block text-[11px] font-semibold uppercase tracking-wider ${later ? '' : 'text-fg-muted'}`}>Later</span>
+            {later && day ? <span className="block text-lg font-bold leading-tight">{Number(day.slice(8))}</span> : <svg className="w-5 h-5 mx-auto mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>}
             <input
               type="date"
               aria-label="Pick a later date"
@@ -116,6 +118,7 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
               value={day ?? ''}
               disabled={!today}
               onChange={e => { if (e.target.value && today && e.target.value >= today) setDay(e.target.value); }}
+              onClick={e => { try { e.currentTarget.showPicker?.(); } catch { /* the browser opens its own picker */ } }}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
           </label>
@@ -128,7 +131,7 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
           {day && !notPosted && (
             <>
               <span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show' : 'shows'}</span>
-              {unposted.length > 0 ? ' with posted times' : ''} on {longDay(day)}
+              {slot === 'm' ? ' with a matinee' : slot === 'e' ? ' with an evening performance' : unposted.length > 0 ? ' with posted times' : ''} on {longDay(day)}
               {unposted.length > 0 && <span className="text-fg-muted">, plus {unposted.length} more running</span>}
             </>
           )}
