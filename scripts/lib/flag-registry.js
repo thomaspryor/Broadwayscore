@@ -104,6 +104,21 @@ const REGISTERED_FLAGS = [
     ownerDoc: 'docs/experiments/ads.md',
     note: 'AdSense show-page slot: 50/50 test live since 2026-12-14; no-ads = kill switch.',
   },
+  {
+    key: 'popup-account-offer',
+    expected: {
+      exists: true,
+      active: true,
+      // 50/50 from go-live (owner chose "Yes, run the 50/50 test" 2026-12-18 and
+      // "Yes, go live" 2026-12-19, BRO-9366). control = today's email pop-up.
+      variants: [{ key: 'control', pct: 50 }, { key: 'account', pct: 50 }],
+      rollout: 100,
+      // FALSE: the pop-up only shows to signed-out visitors (anonymous-only).
+      ensure_experience_continuity: false,
+    },
+    ownerDoc: 'docs/experiments/popup-account-offer.md',
+    note: 'Passive pop-up: free-account sign-in box vs email form, 50/50. control/missing flag = email form (kill switch: control 100).',
+  },
   // 'related-shows-position' entry removed 2026-12-01 (BRO-5989 conclusion):
   // at the pre-registered 3,140 per arm the compact row after the reviews card
   // showed no detectable difference (control 466/3949 = 11.8%, compact-after-reviews
