@@ -60180,13 +60180,13 @@
       "title": "Test red on main: real active target-outlet critics have author-page overrides [testCodeFailure]",
       "firstSeen": "2026-12-14T00:58:43.146Z",
       "incidentOpenedAt": "2026-12-19T16:04:16.229Z",
-      "lastSeen": "2026-12-19T17:10:03.156Z",
+      "lastSeen": "2026-12-19T17:42:11.780Z",
       "lastNotifiedAt": "2026-12-19T16:04:16.229Z",
       "lastSurfacedAt": "2026-12-19T16:04:16.229Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "theater-newsletter-facts:6cf85c58775f2623": {
       "status": "open",
@@ -63101,13 +63101,13 @@
       "title": "Test red on main: rollout warns only for the two existing upcoming offenders; new offenders still fail [testCodeFailure]",
       "firstSeen": "2026-12-19T16:04:16.258Z",
       "incidentOpenedAt": "2026-12-19T16:04:16.258Z",
-      "lastSeen": "2026-12-19T17:10:03.181Z",
+      "lastSeen": "2026-12-19T17:42:11.813Z",
       "lastNotifiedAt": "2026-12-19T16:04:16.258Z",
       "lastSurfacedAt": "2026-12-19T16:04:16.258Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "cron-health-failed:Deep Research Commercial (daily gaps)": {
       "status": "open",
@@ -63136,7 +63136,7 @@
       "linearIdentifier": "BRO-9631"
     },
     "land:land/bro-9511-live-vote-handled": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/bro-9511-live-vote-handled",
       "firstSeen": "2026-12-19T17:10:03.060Z",
@@ -63146,7 +63146,8 @@
       "lastSurfacedAt": "2026-12-19T17:10:03.060Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T17:42:11.661Z"
     },
     "cron-fire-rate:app-health-watch.yml": {
       "status": "open",
