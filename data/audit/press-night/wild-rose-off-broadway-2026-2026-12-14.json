@@ -1,0 +1,1734 @@
+{
+  "schemaVersion": 1,
+  "showId": "wild-rose-off-broadway-2026",
+  "night": "2026-12-14",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-15T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-15T02:30:05.429Z",
+    "endedAt": "2026-12-15T09:00:54.395Z",
+    "intervalMin": 5,
+    "samples": 78,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-15T08:59:31.337Z",
+    "lastOkSampleAt": "2026-12-15T08:59:31.337Z"
+  },
+  "firstLiveAt": "2026-12-15T02:30:05.429Z",
+  "firstLiveBaseline": true,
+  "lastLiveAt": "2026-12-15T04:45:31.875Z",
+  "liveCount": 10,
+  "liveCountAt": {
+    "1h": 9,
+    "2h": 10,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-15T04:00:23.012Z",
+    "2h": "2026-12-15T05:03:49.852Z",
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": "2026-12-14",
+    "precision": "approx",
+    "source": "prod-rv-publishDate",
+    "tierScope": "T1-T2"
+  },
+  "perReview": [
+    {
+      "key": "talkin' broadway|howard miller",
+      "outlet": "Talkin' Broadway",
+      "critic": "Howard Miller",
+      "tier": 2,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T02:30:05.429Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-15T01:20:34.300Z"
+    },
+    {
+      "key": "new york theatre guide|caroline cao",
+      "outlet": "New York Theatre Guide",
+      "critic": "Caroline Cao",
+      "tier": 2,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T02:30:05.429Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-14T23:19:34.153Z"
+    },
+    {
+      "key": "new york stage review|michael sommers",
+      "outlet": "New York Stage Review",
+      "critic": "Michael Sommers",
+      "tier": 2,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T02:30:05.429Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-15T08:24:01.442Z"
+    },
+    {
+      "key": "theatermania|zachary stewart",
+      "outlet": "TheaterMania",
+      "critic": "Zachary Stewart",
+      "tier": 2,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T02:30:05.429Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-14T23:19:39.142Z"
+    },
+    {
+      "key": "new york stage review|frank scheck",
+      "outlet": "New York Stage Review",
+      "critic": "Frank Scheck",
+      "tier": 2,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T02:30:05.429Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-15T00:54:14.808Z"
+    },
+    {
+      "key": "exeunt magazine|lane williamson",
+      "outlet": "Exeunt Magazine",
+      "critic": "Lane Williamson",
+      "tier": 2,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T02:30:05.429Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-15T00:00:04.434Z"
+    },
+    {
+      "key": "culture sauce|thom geier",
+      "outlet": "Culture Sauce",
+      "critic": "Thom Geier",
+      "tier": 3,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T02:30:05.429Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-14T23:19:29.163Z"
+    },
+    {
+      "key": "1 minute critic|lindsay b. davis",
+      "outlet": "1 Minute Critic",
+      "critic": "Lindsay B. Davis",
+      "tier": 3,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T02:30:05.429Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-15T00:00:09.311Z"
+    },
+    {
+      "key": "front row center|kendra jones",
+      "outlet": "Front Row Center",
+      "critic": "Kendra Jones",
+      "tier": 3,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T03:05:12.150Z",
+      "prevOkSampleAt": "2026-12-15T03:00:11.361Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-15T02:48:56.384Z"
+    },
+    {
+      "key": "vulture|sara holdren",
+      "outlet": "Vulture",
+      "critic": "Sara Holdren",
+      "tier": 1,
+      "publishAt": "2026-12-14",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-15T04:45:31.875Z",
+      "prevOkSampleAt": "2026-12-15T04:40:30.810Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-15T04:17:21.347Z"
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "complete",
+      "source": [
+        "bww-roundup"
+      ],
+      "count": 7,
+      "covered": 7,
+      "coverage": 1,
+      "missing": [],
+      "suppressedMissing": [],
+      "liveCount": 10,
+      "fetchedAt": "2026-12-15T05:00:28.395Z",
+      "censusNote": "archive only"
+    },
+    "end": {
+      "status": "complete",
+      "source": [
+        "bww-roundup"
+      ],
+      "count": 7,
+      "covered": 7,
+      "coverage": 1,
+      "missing": [],
+      "suppressedMissing": [],
+      "liveCount": 10,
+      "fetchedAt": "2026-12-15T09:00:45.724Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-15T05:00:28.466Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "no live lane lease"
+      },
+      {
+        "at": "2026-12-15T09:00:45.802Z",
+        "label": "end",
+        "standDown": false,
+        "reason": "no live lane lease"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-15T09:00:46.293Z",
+    "files": [
+      {
+        "file": "culturesauce--thom-geier.json",
+        "outletId": "culturesauce",
+        "outlet": "Culture Sauce",
+        "critic": "Thom Geier",
+        "firstSeenAt": "2026-12-14T23:12:46.962Z",
+        "scoredAt": "2026-12-14T23:19:29.163Z",
+        "publishDate": "2026-12-14",
+        "url": "culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "exeunt-magazine--lane-williamson.json",
+        "outletId": "exeunt-magazine",
+        "outlet": "Exeunt Magazine",
+        "critic": "Lane Williamson",
+        "firstSeenAt": "2026-12-14T23:53:33.407Z",
+        "scoredAt": "2026-12-15T00:00:04.434Z",
+        "publishDate": "2026-12-14",
+        "url": "exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "front-row-center--kendra-jones.json",
+        "outletId": "front-row-center",
+        "outlet": "Front Row Center",
+        "critic": "Kendra Jones",
+        "firstSeenAt": "2026-12-15T02:36:30.814Z",
+        "scoredAt": "2026-12-15T02:48:56.384Z",
+        "publishDate": "2026-12-14",
+        "url": "thefrontrowcenter.com/2026/12/wild-rose",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nysr--frank-scheck.json",
+        "outletId": "nysr",
+        "outlet": "New York Stage Review",
+        "critic": "Frank Scheck",
+        "firstSeenAt": "2026-12-15T00:19:24.771Z",
+        "scoredAt": "2026-12-15T00:54:14.808Z",
+        "publishDate": "2026-12-14",
+        "url": "nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nysr--michael-sommers.json",
+        "outletId": "nysr",
+        "outlet": "New York Stage Review",
+        "critic": "Michael Sommers",
+        "firstSeenAt": "2026-12-15T00:46:34.108Z",
+        "scoredAt": "2026-12-15T08:24:01.442Z",
+        "publishDate": "2026-12-14",
+        "url": "nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nytg--caroline-cao.json",
+        "outletId": "nytg",
+        "outlet": "New York Theatre Guide",
+        "critic": "Caroline Cao",
+        "firstSeenAt": "2026-12-14T23:12:46.594Z",
+        "scoredAt": "2026-12-14T23:19:34.153Z",
+        "publishDate": "2026-12-14",
+        "url": "newyorktheatreguide.com/reviews/wild-rose-off-broadway-review-madeline-brewer",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "one-minute-critic--lindsay-b-davis.json",
+        "outletId": "one-minute-critic",
+        "outlet": "1 Minute Critic",
+        "critic": "Lindsay B. Davis",
+        "firstSeenAt": "2026-12-14T23:53:26.278Z",
+        "scoredAt": "2026-12-15T00:00:09.311Z",
+        "publishDate": "2026-12-14",
+        "url": "1minutecritic.com/wild-rose-off-broadway-review-madeline-brewer",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "talkinbroadway--howard-miller.json",
+        "outletId": "talkinbroadway",
+        "outlet": "Talkin' Broadway",
+        "critic": "Howard Miller",
+        "firstSeenAt": "2026-12-15T00:49:01.546Z",
+        "scoredAt": "2026-12-15T01:20:34.300Z",
+        "publishDate": "2026-12-14",
+        "url": "talkinbroadway.com/page/ob/12_14_26d.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "theatermania--zachary-stewart.json",
+        "outletId": "theatermania",
+        "outlet": "TheaterMania",
+        "critic": "Zachary Stewart",
+        "firstSeenAt": "2026-12-14T23:12:41.981Z",
+        "scoredAt": "2026-12-14T23:19:39.142Z",
+        "publishDate": "2026-12-14",
+        "url": "theatermania.com/news/review-wild-rose-the-scottish-nashville-jukebox-musical_1862049",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "vulture--sara-holdren.json",
+        "outletId": "vulture",
+        "outlet": "Vulture",
+        "critic": "Sara Holdren",
+        "firstSeenAt": "2026-12-15T04:12:44.685Z",
+        "scoredAt": "2026-12-15T04:17:21.347Z",
+        "publishDate": "2026-12-14",
+        "url": "vulture.com/article/review-wild-rose-theater-nicole-taylor.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      }
+    ]
+  },
+  "pipelineRuns": {
+    "capturedAt": "2026-12-15T09:00:54.353Z",
+    "window": {
+      "from": "2026-12-15T01:00:00Z",
+      "to": "2026-12-15T06:00:00Z"
+    },
+    "complete": true,
+    "runs": [
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-14T21:59:26Z",
+        "updatedAt": "2026-12-15T02:17:13Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted wild-rose-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-14T22:30:07Z",
+        "updatedAt": "2026-12-15T01:15:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49403341955-4-4] — auto",
+        "startedAt": "2026-12-15T00:44:24Z",
+        "updatedAt": "2026-12-15T01:23:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49432212594)",
+        "startedAt": "2026-12-15T00:49:24Z",
+        "updatedAt": "2026-12-15T01:07:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T00:50:07Z",
+        "updatedAt": "2026-12-15T01:09:20Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T00:51:32Z",
+        "updatedAt": "2026-12-15T01:05:43Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T00:53:24Z",
+        "updatedAt": "2026-12-15T01:03:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T00:53:29Z",
+        "updatedAt": "2026-12-15T01:09:34Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T00:54:55Z",
+        "updatedAt": "2026-12-15T01:03:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T00:55:25Z",
+        "updatedAt": "2026-12-15T01:07:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49433248588)",
+        "startedAt": "2026-12-15T00:57:31Z",
+        "updatedAt": "2026-12-15T01:14:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T00:59:15Z",
+        "updatedAt": "2026-12-15T01:11:31Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted wild-rose-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-15T01:00:07Z",
+        "updatedAt": "2026-12-15T05:20:32Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T01:03:52Z",
+        "updatedAt": "2026-12-15T01:12:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:05:03Z",
+        "updatedAt": "2026-12-15T01:24:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:06:04Z",
+        "updatedAt": "2026-12-15T01:07:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49434852843)",
+        "startedAt": "2026-12-15T01:06:48Z",
+        "updatedAt": "2026-12-15T01:27:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:07:00Z",
+        "updatedAt": "2026-12-15T01:24:35Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49434259344-1-1] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T01:08:30Z",
+        "updatedAt": "2026-12-15T01:30:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T01:12:17Z",
+        "updatedAt": "2026-12-15T01:26:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:17:23Z",
+        "updatedAt": "2026-12-15T01:30:29Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-15T01:17:30Z",
+        "updatedAt": "2026-12-15T01:21:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T01:22:01Z",
+        "updatedAt": "2026-12-15T01:23:30Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — mother-russia-off-west-end-2026",
+        "startedAt": "2026-12-15T01:22:23Z",
+        "updatedAt": "2026-12-15T01:32:01Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — mother-russia-off-west-end-2026",
+        "startedAt": "2026-12-15T01:22:30Z",
+        "updatedAt": "2026-12-15T01:37:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:23:57Z",
+        "updatedAt": "2026-12-15T01:25:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:25:43Z",
+        "updatedAt": "2026-12-15T01:26:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T01:27:50Z",
+        "updatedAt": "2026-12-15T01:29:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:28:15Z",
+        "updatedAt": "2026-12-15T01:30:07Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T01:31:57Z",
+        "updatedAt": "2026-12-15T01:47:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:33:07Z",
+        "updatedAt": "2026-12-15T01:39:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49439053784)",
+        "startedAt": "2026-12-15T01:33:11Z",
+        "updatedAt": "2026-12-15T01:47:45Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49403341955-5-5] — auto",
+        "startedAt": "2026-12-15T01:38:30Z",
+        "updatedAt": "2026-12-15T02:02:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:43:10Z",
+        "updatedAt": "2026-12-15T01:44:47Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49434259344-2-2] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T01:47:17Z",
+        "updatedAt": "2026-12-15T01:53:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T01:47:30Z",
+        "updatedAt": "2026-12-15T01:48:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T01:53:13Z",
+        "updatedAt": "2026-12-15T01:54:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T02:00:04Z",
+        "updatedAt": "2026-12-15T02:01:19Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-15T02:00:06Z",
+        "updatedAt": "2026-12-15T06:56:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:00:21Z",
+        "updatedAt": "2026-12-15T02:01:54Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-15T02:00:29Z",
+        "updatedAt": "2026-12-15T02:04:42Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49443028136-1-1] — auto",
+        "startedAt": "2026-12-15T02:01:57Z",
+        "updatedAt": "2026-12-15T03:57:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:03:09Z",
+        "updatedAt": "2026-12-15T02:04:05Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49434259344-3-3] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T02:09:06Z",
+        "updatedAt": "2026-12-15T02:16:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:12:57Z",
+        "updatedAt": "2026-12-15T02:28:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:13:21Z",
+        "updatedAt": "2026-12-15T02:13:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:13:49Z",
+        "updatedAt": "2026-12-15T02:24:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:15:23Z",
+        "updatedAt": "2026-12-15T02:29:26Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-15T02:17:15Z",
+        "updatedAt": "2026-12-15T02:21:11Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49434259344-4-4] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T02:31:25Z",
+        "updatedAt": "2026-12-15T02:40:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:33:03Z",
+        "updatedAt": "2026-12-15T02:34:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:41:24Z",
+        "updatedAt": "2026-12-15T02:56:23Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T02:44:55Z",
+        "updatedAt": "2026-12-15T02:55:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:46:26Z",
+        "updatedAt": "2026-12-15T03:00:25Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T02:47:03Z",
+        "updatedAt": "2026-12-15T03:00:45Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T02:54:57Z",
+        "updatedAt": "2026-12-15T03:02:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49450716160)",
+        "startedAt": "2026-12-15T02:55:51Z",
+        "updatedAt": "2026-12-15T03:13:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:56:36Z",
+        "updatedAt": "2026-12-15T03:14:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:56:39Z",
+        "updatedAt": "2026-12-15T02:57:00Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49434259344-5-5] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T02:56:55Z",
+        "updatedAt": "2026-12-15T03:03:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:56:56Z",
+        "updatedAt": "2026-12-15T02:58:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:58:18Z",
+        "updatedAt": "2026-12-15T02:58:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:58:37Z",
+        "updatedAt": "2026-12-15T02:59:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T02:59:24Z",
+        "updatedAt": "2026-12-15T03:18:18Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — samson-et-dalila-off-broadway-2026",
+        "startedAt": "2026-12-15T03:01:39Z",
+        "updatedAt": "2026-12-15T03:12:06Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — spring-awakening-off-broadway-2026",
+        "startedAt": "2026-12-15T03:01:40Z",
+        "updatedAt": "2026-12-15T03:20:18Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — samson-et-dalila-off-broadway-2026",
+        "startedAt": "2026-12-15T03:01:47Z",
+        "updatedAt": "2026-12-15T03:21:14Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — spring-awakening-off-broadway-2026",
+        "startedAt": "2026-12-15T03:01:48Z",
+        "updatedAt": "2026-12-15T03:19:54Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T03:01:49Z",
+        "updatedAt": "2026-12-15T03:20:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:04:45Z",
+        "updatedAt": "2026-12-15T03:16:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:09:08Z",
+        "updatedAt": "2026-12-15T03:12:53Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T03:12:01Z",
+        "updatedAt": "2026-12-15T03:21:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:12:50Z",
+        "updatedAt": "2026-12-15T03:13:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:13:51Z",
+        "updatedAt": "2026-12-15T03:20:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49453041311)",
+        "startedAt": "2026-12-15T03:14:16Z",
+        "updatedAt": "2026-12-15T03:22:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:17:09Z",
+        "updatedAt": "2026-12-15T03:17:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:17:44Z",
+        "updatedAt": "2026-12-15T03:21:49Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49434259344-6-6] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T03:18:37Z",
+        "updatedAt": "2026-12-15T03:27:18Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — spring-awakening-off-broadway-2026",
+        "startedAt": "2026-12-15T03:19:51Z",
+        "updatedAt": "2026-12-15T03:28:00Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T03:20:15Z",
+        "updatedAt": "2026-12-15T03:30:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T03:21:11Z",
+        "updatedAt": "2026-12-15T03:23:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T03:22:38Z",
+        "updatedAt": "2026-12-15T03:24:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49454148216)",
+        "startedAt": "2026-12-15T03:23:27Z",
+        "updatedAt": "2026-12-15T03:30:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:29:12Z",
+        "updatedAt": "2026-12-15T03:36:48Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — imitation-of-life-off-broadway-2026",
+        "startedAt": "2026-12-15T03:29:29Z",
+        "updatedAt": "2026-12-15T03:35:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T03:30:20Z",
+        "updatedAt": "2026-12-15T03:38:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:31:06Z",
+        "updatedAt": "2026-12-15T03:32:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:32:25Z",
+        "updatedAt": "2026-12-15T03:33:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:33:15Z",
+        "updatedAt": "2026-12-15T03:41:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:39:35Z",
+        "updatedAt": "2026-12-15T04:00:33Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-15T03:39:41Z",
+        "updatedAt": "2026-12-15T03:43:28Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T03:40:36Z",
+        "updatedAt": "2026-12-15T04:09:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49456899483)",
+        "startedAt": "2026-12-15T03:42:41Z",
+        "updatedAt": "2026-12-15T04:19:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:42:42Z",
+        "updatedAt": "2026-12-15T04:02:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49434259344-7-7] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T03:42:58Z",
+        "updatedAt": "2026-12-15T03:49:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:50:34Z",
+        "updatedAt": "2026-12-15T04:03:47Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-15T03:51:59Z",
+        "updatedAt": "2026-12-15T03:56:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T03:54:33Z",
+        "updatedAt": "2026-12-15T04:14:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T03:58:24Z",
+        "updatedAt": "2026-12-15T04:01:37Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49434259344-8-8] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T04:05:32Z",
+        "updatedAt": "2026-12-15T04:35:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:06:53Z",
+        "updatedAt": "2026-12-15T04:26:30Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-15T04:07:00Z",
+        "updatedAt": "2026-12-15T04:12:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:07:10Z",
+        "updatedAt": "2026-12-15T04:21:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:08:06Z",
+        "updatedAt": "2026-12-15T04:08:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:08:30Z",
+        "updatedAt": "2026-12-15T04:29:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T04:09:22Z",
+        "updatedAt": "2026-12-15T04:27:16Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49443028136-3-2] — auto",
+        "startedAt": "2026-12-15T04:13:22Z",
+        "updatedAt": "2026-12-15T05:32:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:17:20Z",
+        "updatedAt": "2026-12-15T04:41:20Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T04:17:45Z",
+        "updatedAt": "2026-12-15T04:43:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49461885647)",
+        "startedAt": "2026-12-15T04:18:58Z",
+        "updatedAt": "2026-12-15T04:43:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:19:38Z",
+        "updatedAt": "2026-12-15T04:20:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:20:16Z",
+        "updatedAt": "2026-12-15T04:20:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:20:36Z",
+        "updatedAt": "2026-12-15T04:21:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:21:21Z",
+        "updatedAt": "2026-12-15T04:36:52Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-15T04:22:40Z",
+        "updatedAt": "2026-12-15T04:26:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:25:58Z",
+        "updatedAt": "2026-12-15T04:26:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:26:43Z",
+        "updatedAt": "2026-12-15T04:27:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:27:14Z",
+        "updatedAt": "2026-12-15T04:41:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:30:22Z",
+        "updatedAt": "2026-12-15T04:45:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:33:14Z",
+        "updatedAt": "2026-12-15T04:48:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T04:35:13Z",
+        "updatedAt": "2026-12-15T04:53:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T04:42:37Z",
+        "updatedAt": "2026-12-15T04:44:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T04:42:45Z",
+        "updatedAt": "2026-12-15T04:45:08Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted wild-rose-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-15T04:50:06Z",
+        "updatedAt": "2026-12-15T08:55:07Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-15T04:50:17Z",
+        "updatedAt": "2026-12-15T04:50:20Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49466147771-1-1] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T04:51:12Z",
+        "updatedAt": "2026-12-15T04:57:22Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49466172084-1-1] — auto",
+        "startedAt": "2026-12-15T04:51:30Z",
+        "updatedAt": "2026-12-15T06:05:46Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49434259344-9-9] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T04:51:38Z",
+        "updatedAt": "2026-12-15T05:04:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:52:17Z",
+        "updatedAt": "2026-12-15T04:53:08Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-15T04:52:24Z",
+        "updatedAt": "2026-12-15T04:56:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:54:22Z",
+        "updatedAt": "2026-12-15T04:55:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:56:24Z",
+        "updatedAt": "2026-12-15T05:12:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:59:27Z",
+        "updatedAt": "2026-12-15T05:15:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:59:30Z",
+        "updatedAt": "2026-12-15T04:59:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T04:59:35Z",
+        "updatedAt": "2026-12-15T05:15:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:00:56Z",
+        "updatedAt": "2026-12-15T05:16:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:01:49Z",
+        "updatedAt": "2026-12-15T05:02:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:02:19Z",
+        "updatedAt": "2026-12-15T05:18:52Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49466147771-2-2] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T05:12:41Z",
+        "updatedAt": "2026-12-15T05:18:19Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T05:21:05Z",
+        "updatedAt": "2026-12-15T05:40:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49470284290)",
+        "startedAt": "2026-12-15T05:22:14Z",
+        "updatedAt": "2026-12-15T05:40:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:24:28Z",
+        "updatedAt": "2026-12-15T05:25:21Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — one-day-the-musical-west-end-2026",
+        "startedAt": "2026-12-15T05:27:03Z",
+        "updatedAt": "2026-12-15T05:37:25Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — private-jones-off-west-end-2026",
+        "startedAt": "2026-12-15T05:27:04Z",
+        "updatedAt": "2026-12-15T05:36:17Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — one-day-the-musical-west-end-2026",
+        "startedAt": "2026-12-15T05:27:10Z",
+        "updatedAt": "2026-12-15T05:33:11Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — private-jones-off-west-end-2026",
+        "startedAt": "2026-12-15T05:27:11Z",
+        "updatedAt": "2026-12-15T05:33:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T05:29:45Z",
+        "updatedAt": "2026-12-15T05:30:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:33:00Z",
+        "updatedAt": "2026-12-15T05:34:00Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — one-day-the-musical-west-end-2026",
+        "startedAt": "2026-12-15T05:33:08Z",
+        "updatedAt": "2026-12-15T05:42:56Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — private-jones-off-west-end-2026",
+        "startedAt": "2026-12-15T05:33:09Z",
+        "updatedAt": "2026-12-15T05:40:47Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49466147771-3-3] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T05:34:12Z",
+        "updatedAt": "2026-12-15T05:41:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:34:31Z",
+        "updatedAt": "2026-12-15T05:35:35Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-view-from-the-bridge-off-broadway-2026",
+        "startedAt": "2026-12-15T05:35:27Z",
+        "updatedAt": "2026-12-15T05:47:39Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T05:36:14Z",
+        "updatedAt": "2026-12-15T05:37:25Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T05:37:22Z",
+        "updatedAt": "2026-12-15T05:49:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T05:40:10Z",
+        "updatedAt": "2026-12-15T05:41:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:40:30Z",
+        "updatedAt": "2026-12-15T05:41:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49472467468)",
+        "startedAt": "2026-12-15T05:41:16Z",
+        "updatedAt": "2026-12-15T05:49:37Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49443028136-4-3] — auto",
+        "startedAt": "2026-12-15T05:42:55Z",
+        "updatedAt": "2026-12-15T06:40:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:44:34Z",
+        "updatedAt": "2026-12-15T05:45:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:45:00Z",
+        "updatedAt": "2026-12-15T05:46:24Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-15T05:47:36Z",
+        "updatedAt": "2026-12-15T05:56:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-15T05:49:20Z",
+        "updatedAt": "2026-12-15T06:01:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "skipped",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:50:28Z",
+        "updatedAt": "2026-12-15T05:50:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49473854981)",
+        "startedAt": "2026-12-15T05:50:31Z",
+        "updatedAt": "2026-12-15T06:09:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:50:55Z",
+        "updatedAt": "2026-12-15T06:07:38Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-15T05:52:41Z",
+        "updatedAt": "2026-12-15T06:06:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:56:37Z",
+        "updatedAt": "2026-12-15T06:10:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-15T05:57:23Z",
+        "updatedAt": "2026-12-15T06:09:37Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49466147771-4-4] — wild-rose-off-broadway-2026",
+        "startedAt": "2026-12-15T05:57:27Z",
+        "updatedAt": "2026-12-15T06:04:55Z"
+      }
+    ]
+  }
+}

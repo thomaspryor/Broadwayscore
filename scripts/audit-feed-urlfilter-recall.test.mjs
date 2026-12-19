@@ -1,0 +1,61 @@
+// BRO-9430: the urlFilter recall audit flags a filter that drops an outlet's own stored reviews.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { urlFilterRecall } = require('./audit-feed-urlfilter-recall.js');
+const poller = require('./outlet-listing-poller.js');
+
+const stored = [
+  { outletId: 'whatsonstage', publishDate: '2026-12-11', url: 'https://www.whatsonstage.com/news/one-day-musical-review-more-of-an-amiable-west-end-fling-than-a-lasting-romance_1739399/' },
+  { outletId: 'whatsonstage', publishDate: '2026-11-01', url: 'https://www.whatsonstage.com/news/the-lives-of-others-review-keira-knightley-luke-thompson-and-stephen-dillane-bring-the-surveillance-thriller-to-the-stage_1736290/' },
+  { outletId: 'whatsonstage', publishDate: '2026-11-24', url: 'https://www.whatsonstage.com/news/the-afronauts-at-the-royal-court-review_1738037/' },
+  { outletId: 'whatsonstage', publishDate: '2020-01-01', url: 'https://www.whatsonstage.com/news/old_1/' },
+  { outletId: 'no-config', publishDate: '2026-12-01', url: 'https://example.com/x' },
+];
+
+test('the old WhatsOnStage filter is flagged on the shows the first pass missed', () => {
+  const [row] = urlFilterRecall({ whatsonstage: { urlFilter: /-review_\d+/ } }, stored, { since: '2026-10-01' });
+  assert.equal(row.total, 3);
+  assert.equal(row.kept, 1);
+  assert.equal(row.missed.length, 2);
+});
+
+test('the live WhatsOnStage config keeps every stored review', () => {
+  const rows = urlFilterRecall({ whatsonstage: poller.OUTLET_STRATEGY_CONFIG.whatsonstage }, stored, { since: '2026-10-01' });
+  assert.deepEqual(rows.map((r) => [r.outletId, r.kept, r.total, r.missed.length]), [['whatsonstage', 3, 3, 0]]);
+});
+
+test('outlets without a urlFilter or without stored reviews are left out; lowest recall sorts first', () => {
+  const rows = urlFilterRecall({
+    a: { urlFilter: /keep/ }, b: { urlFilter: /keep/ }, c: {}, d: { urlFilter: /x/ },
+  }, [
+    { outletId: 'a', url: 'https://a/keep', publishDate: '2026-12-01' },
+    { outletId: 'b', url: 'https://b/drop', publishDate: '2026-12-01' },
+    { outletId: 'c', url: 'https://c/x', publishDate: '2026-12-01' },
+  ]);
+  assert.deepEqual(rows.map((r) => r.outletId), ['b', 'a']);
+});
+
+test('an extraUrls override or sitemap filter that keeps the URL counts as kept; an unfiltered extra source skips the outlet', () => {
+  const r = [{ outletId: 'ts', url: 'https://ts.org/2026/10/aftermath/', publishDate: '2026-12-01' }];
+  assert.equal(urlFilterRecall({ ts: { urlFilter: /plays/, extraUrls: [{ url: 'x', urlFilter: /\.org\/\d{4}\// }] } }, r)[0].missed.length, 0);
+  assert.equal(urlFilterRecall({ ts: { urlFilter: /plays/, sitemapUrlFilter: /aftermath/ } }, r)[0].missed.length, 0);
+  assert.equal(urlFilterRecall({ ts: { urlFilter: /plays/ } }, r)[0].missed.length, 1);
+  assert.deepEqual(urlFilterRecall({ ts: { urlFilter: /plays/, extraUrls: [{ url: 'x', urlFilter: null }] } }, r), []);
+});
+
+// BRO-9436: the live configs keep the real reviews the first pass dropped.
+test('vulture keeps freeform /article/ slugs; timeout keeps /newyork/news/ reviews and reads /newyork/theater; cititour keeps /NYC_Broadway/ show pages', () => {
+  const C = poller.OUTLET_STRATEGY_CONFIG;
+  const V = ['review-spring-awakening-revived-theater-studio-seaview', 'review-a-view-from-the-bridge-can-still-knock-you-cold', 'the-verge-needs-to-be-much-weirder-than-this'].map((s) => `https://www.vulture.com/article/${s}.html`);
+  const T = ['waiting-for-lefty', 'the-unbelievers', 'now-you-see-me-live'].map((s) => `https://www.timeout.com/newyork/news/broadway-review-${s}-111826`);
+  const K = ['Spring-Awakening/1421', 'Waiting-for-Lefty/1408', 'Kilgallen/1417'].map((s) => `https://cititour.com/NYC_Broadway/${s}`);
+  const reviews = [['vulture', V], ['timeout', T], ['cititour', K]].flatMap(([outletId, us]) => us.map((url) => ({ outletId, url, publishDate: '2026-12-01' })));
+  const rows = urlFilterRecall({ vulture: C.vulture, timeout: C.timeout, cititour: C.cititour }, reviews, { since: '2026-10-01' });
+  assert.deepEqual(rows.map((r) => [r.outletId, r.missed.length]).sort(), [['cititour', 0], ['timeout', 0], ['vulture', 0]]);
+  assert.ok(C.timeout.extraUrls.includes('https://www.timeout.com/newyork/theater'), 'timeout must read the page that links /newyork/news/ reviews');
+  assert.ok(C.vulture.pageConfirmAll && C.cititour.pageConfirmAll, 'widened filters need the page check');
+  assert.ok(!poller.VULTURE_ARTICLE_URL_FILTER.test('https://www.vulture.com/tag/theater.html'));
+  for (const s of ['tina-benko-elektra-actor-interview', 'backstage-with-the-spring-awakening-revival-cast', 'wicked-recap']) assert.ok(!poller.VULTURE_ARTICLE_URL_FILTER.test(`https://www.vulture.com/article/${s}.html`), s);
+});

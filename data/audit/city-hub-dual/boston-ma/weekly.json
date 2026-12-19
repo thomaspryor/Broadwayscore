@@ -1,0 +1,79 @@
+{
+ "city": "boston-ma",
+ "week": "2026-W51",
+ "today": "2026-12-16",
+ "findings": 7,
+ "byClass": {
+  "1": 0,
+  "2": 1,
+  "3": 6,
+  "4": 0,
+  "6": 0
+ },
+ "newFindings": 3,
+ "newByClass": {
+  "1": 0,
+  "2": 1,
+  "3": 2,
+  "4": 0,
+  "6": 0
+ },
+ "provenance": 0,
+ "newProvenance": 0,
+ "plan": null,
+ "card": "BRO-9441",
+ "findingKeys": [
+  "review:1972-regional-2026|https://themusicaltheatrereport.com/2026/11/08/1972-wanted-and-more|ben west:non-review:roundup",
+  "review:a-christmas-for-the-birds-regional-2026|https://stageandcinema.com/2026/12/01/a-christmas-for-the-birds-gold-dust-orphans-review|gregory bernard:wrong-production",
+  "review:a-christmas-for-the-birds-regional-2026|https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds|joanne chang:byline",
+  "review:a-streetcar-named-desire-regional-2026|https://parterre.com/2026/11/14/the-trolley-problem|harry rose:wrong-production",
+  "review:frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review|:wrong-production",
+  "review:in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett:non-review:roundup",
+  "show:rhinoceros-starring-paul-giamatti-and-john-turturro-regional-2026:venue"
+ ],
+ "fresh": [
+  {
+   "key": "review:a-christmas-for-the-birds-regional-2026|https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds|joanne chang:byline",
+   "cls": 2,
+   "kind": "review",
+   "id": "a-christmas-for-the-birds-regional-2026|https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds|joanne chang",
+   "label": "A Christmas for the Birds | Boston Globe / Joanne Chang",
+   "code": "byline",
+   "detail": "ours \"Joanne Chang\" / article \"Chris Vognar\"",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "review:a-christmas-for-the-birds-regional-2026|https://stageandcinema.com/2026/12/01/a-christmas-for-the-birds-gold-dust-orphans-review|gregory bernard:wrong-production",
+   "cls": 3,
+   "kind": "review",
+   "id": "a-christmas-for-the-birds-regional-2026|https://stageandcinema.com/2026/12/01/a-christmas-for-the-birds-gold-dust-orphans-review|gregory bernard",
+   "label": "A Christmas for the Birds | Stage and Cinema / Gregory Bernard",
+   "code": "wrong-production",
+   "detail": "The Gold Dust Orphans turn Hitchcock’s feathered nightmare into a gloriously indecent holiday extravaganza",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "review:frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review|:wrong-production",
+   "cls": 3,
+   "kind": "review",
+   "id": "frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review|",
+   "label": "Frozen | Rachel Reviews Theatre / null",
+   "code": "wrong-production",
+   "detail": "Such is the case with Heritage Theatre's new production of Frozen... It is worth supporting if you are up in Northern Utah looking for quality family theater.",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  }
+ ],
+ "provenanceRows": []
+}
