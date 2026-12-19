@@ -1085,5 +1085,36 @@
       }
     ],
     "queuedAt": "2026-12-19T00:45:11.936Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9516-price-nonreview",
+    "title": "Landing blocked: git-timeout red on land/bro-9516-price-nonreview",
+    "description": "land.yml did not land land/bro-9516-price-nonreview: the git-timeout gate went red at e3f117f153. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9516-price-nonreview @ e3f117f153 (origin/land/bro-9516-price-nonreview) → origin/main @ 7c6a70e452 REFUSED: git-timeout: spawnSync git ETIMEDOUT Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50421791390",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9516-price-nonreview"
+      },
+      {
+        "name": "gate",
+        "value": "git-timeout"
+      },
+      {
+        "name": "tip",
+        "value": "e3f117f1535994ac93d70ce0f4e4422e96d8b276"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50421791390"
+      }
+    ],
+    "queuedAt": "2026-12-19T01:10:59.252Z"
   }
 ]
