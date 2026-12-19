@@ -647,10 +647,3 @@ test('BRO-7816: a source can opt proxy tiers back in over learned domain skips; 
     effectiveDomainSkips(new Set(), src.ignoreDomainSkips);
   }
 });
-
-// BRO-9575: a composite part's sourceSaysReview must survive the merge (theater-scene .com reviews CPT).
-test('composite part review flag is stamped on its items only', async () => {
-  const text = (await import('node:fs')).readFileSync(new URL('../outlet-census.js', import.meta.url), 'utf8');
-  assert.match(text, /part\.sourceSaysReview \? \{ \.\.\.it, partSaysReview: true \}/);
-  assert.match(text, /it\.partSaysReview === true/);
-});

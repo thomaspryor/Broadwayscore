@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: checks the committed feed ledger against the poller config, so it runs in check-corpus-drift.yml, not the blocking batch
 // BRO-9575 class guard: every feed host the outlet-listing poller reads has a recorded backfill (see outlet-feed-backfill.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';

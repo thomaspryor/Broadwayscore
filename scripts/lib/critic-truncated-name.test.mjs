@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: asserts on the committed reviews.json corpus, so it runs in check-corpus-drift.yml, not the blocking batch
 // BRO-9575: a critic credited by a truncated name ("Brian Scott" for "Brian Scott Lipton", 10 Cititour/Theater Life
 // rows) split one critic into two profiles. Class guard: no critic name in reviews.json may be a leading-token
 // prefix of a far more common name at the same outlet unless critic-name-fixes.json maps it to the full name.
