@@ -318,66 +318,72 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
       />
 
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-        <Breadcrumb items={[
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-8 sm:py-8">
+        <Breadcrumb className="mb-3 sm:mb-6" items={[
           { label: 'Home', href: '/' },
           { label: config.title },
         ]} />
 
-        {/* Back Link */}
-        <Link href="/" className="inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-6 transition-colors">
+        {/* Back Link. Phones: the breadcrumb's Home already goes there, and the
+            row pushed the list down (BRO-9598). */}
+        <Link href="/" className="hidden sm:inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-6 transition-colors">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           All Shows
         </Link>
 
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-3">{config.h1}</h1>
-          <p className="text-gray-300 leading-relaxed">{config.intro}</p>
-          <p className="text-fg-muted text-sm mt-3">
+        {/* Header + list. On phones the list comes straight after the title and
+            count, and the intro and guide link follow the list: they used to fill
+            the whole first screen (BRO-9598). From sm up the order is the usual
+            title, intro, count, guide, list. The HTML keeps the intro near the top. */}
+        <div className="flex flex-col">
+          <h1 className="order-1 text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-2 sm:mb-3">{config.h1}</h1>
+          <p className="order-4 sm:order-2 mt-6 sm:mt-0 text-gray-300 leading-relaxed">{config.intro}</p>
+          <p className="order-2 sm:order-3 text-fg-muted text-sm sm:mt-3 mb-4 sm:mb-8">
             {shows.length} {shows.length === 1 ? 'show' : 'shows'} | Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
           </p>
-        </div>
 
-        {/* Guide Cross-Link */}
-        {matchingGuide && (
-          <div className="mb-6 p-3 rounded-lg bg-surface-overlay border border-white/5">
-            <Link
-              href={`/guides/${matchingGuide.slug}`}
-              className="flex items-center justify-between text-sm text-gray-300 hover:text-white transition-colors"
-            >
-              <span>Read our in-depth guide: <span className="text-brand font-medium">{matchingGuide.title}</span></span>
-              <svg className="w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
+          {/* Guide Cross-Link */}
+          {matchingGuide && (
+            <div className="order-5 sm:order-4 mt-4 sm:mt-0 sm:mb-6 p-3 rounded-lg bg-surface-overlay border border-white/5">
+              <Link
+                href={`/guides/${matchingGuide.slug}`}
+                className="flex items-center justify-between text-sm text-gray-300 hover:text-white transition-colors"
+              >
+                <span>Read our in-depth guide: <span className="text-brand font-medium">{matchingGuide.title}</span></span>
+                <svg className="w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </Link>
+            </div>
+          )}
+
+          {/* Interactive Show List */}
+          <div className="order-3 sm:order-5">
+          <BrowseListClient
+            shows={serializedShows}
+            showRanks={!config.hideRanks && config.limit !== 1 && config.sort !== 'opening-date-asc' && config.sort !== 'opening-date' && config.sort !== 'closing-date'}
+            isMixedType={isMixedType}
+            isMixedStatus={isMixedStatus}
+            defaultSort={isTourHub ? 'opening-date' : config.customSort ? 'custom' : (config.sort || 'score')}
+            hasPerformanceData={hasPerformanceData}
+            availableSorts={availableSorts}
+            showTypeFilter={showTypeFilter}
+            cityFilterOptions={cityFilterOptions}
+            showScoreToggle={showScoreToggle}
+            sectionLabels={sectionLabels}
+            upcomingContext={config.slug.startsWith('upcoming-')}
+            dayHeadings={upcomingZone && upcomingToday ? { today: upcomingToday, timeZone: upcomingZone } : undefined}
+            initialRenderLimit={isLongList ? INITIAL_RENDER_LIMIT : undefined}
+            statusFilter={isTourHub}
+            tourCities={isTourHub ? tourCities : undefined}
+            beforeControls={shelfShows.length > 0 ? (
+              <FeaturedRowServer shows={shelfShows} title={isUkHub ? 'Top Rated Right Now' : 'Top Touring Shows'} captions={shelfCaptions} />
+            ) : undefined}
+          />
           </div>
-        )}
-
-        {/* Interactive Show List */}
-        <BrowseListClient
-          shows={serializedShows}
-          showRanks={!config.hideRanks && config.limit !== 1 && config.sort !== 'opening-date-asc' && config.sort !== 'opening-date' && config.sort !== 'closing-date'}
-          isMixedType={isMixedType}
-          isMixedStatus={isMixedStatus}
-          defaultSort={isTourHub ? 'opening-date' : config.customSort ? 'custom' : (config.sort || 'score')}
-          hasPerformanceData={hasPerformanceData}
-          availableSorts={availableSorts}
-          showTypeFilter={showTypeFilter}
-          cityFilterOptions={cityFilterOptions}
-          showScoreToggle={showScoreToggle}
-          sectionLabels={sectionLabels}
-          upcomingContext={config.slug.startsWith('upcoming-')}
-          dayHeadings={upcomingZone && upcomingToday ? { today: upcomingToday, timeZone: upcomingZone } : undefined}
-          initialRenderLimit={isLongList ? INITIAL_RENDER_LIMIT : undefined}
-          statusFilter={isTourHub}
-          tourCities={isTourHub ? tourCities : undefined}
-          beforeControls={shelfShows.length > 0 ? (
-            <FeaturedRowServer shows={shelfShows} title={isUkHub ? 'Top Rated Right Now' : 'Top Touring Shows'} captions={shelfCaptions} />
-          ) : undefined}
-        />
+        </div>
 
         {(isLongList || isTourHub) && (
           <details className="mt-6 card p-4">

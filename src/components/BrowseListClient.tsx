@@ -8,7 +8,6 @@ import { scoreGateArg } from '@/config/scoring';
 import { createSortToggle } from '@/lib/sort-toggle';
 import { compareScore } from '@/lib/browse-sort';
 import { sectionLabelsContiguous } from '@/lib/browse-sections';
-import { UPCOMING_SAVE_HINT } from '@/config/email-list-copy';
 import { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay } from '@/lib/upcoming-day-headings';
 import { sameTitleShowIds } from '@/lib/same-title-shows';
 import TourCityPicker, { type TourCityOption } from '@/components/TourCityPicker';
@@ -289,6 +288,14 @@ export default function BrowseListClient({
   // "#1" — misleading on a page that advertises itself as ranked by critic score.
   const showRankNumbers = showRanks && sort !== 'score_asc';
 
+  const scoreToggle = showScoreToggle && hasAnyAudienceData ? (
+    <ScoreToggle
+      value={scoreMode}
+      onChange={(v) => startTransition(() => setScoreMode(v))}
+      className="flex-shrink-0 ml-auto"
+    />
+  ) : null;
+
   return (
     <>
       {tourCities && tourCities.length > 0 && <TourCityPicker cities={tourCities} shows={initialShows} />}
@@ -309,16 +316,22 @@ export default function BrowseListClient({
             />
           )}
 
-          {/* Type filter row (only if mixed types) */}
+          {/* Type filter row (only if mixed types). The Critics/Audience switch
+              sits on this row, as on the homepage: beside the sort options it
+              pushed them onto a second line on phones (BRO-9598). If the row is
+              too narrow for both, the switch moves down whole. */}
           {showTypeFilter && (
-            <ToggleBar
-              variant="pill"
-              size="compact"
-              options={[{ value: 'all' as const, label: 'All' }, { value: 'musical' as const, label: 'Musicals' }, { value: 'play' as const, label: 'Plays' }]}
-              value={typeFilter}
-              onChange={setTypeFilter}
-              ariaLabel="Filter by show type"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+              <ToggleBar
+                variant="pill"
+                size="compact"
+                options={[{ value: 'all' as const, label: 'All' }, { value: 'musical' as const, label: 'Musicals' }, { value: 'play' as const, label: 'Plays' }]}
+                value={typeFilter}
+                onChange={setTypeFilter}
+                ariaLabel="Filter by show type"
+              />
+              {scoreToggle}
+            </div>
           )}
 
           {statusOptions.length > 1 && (
@@ -331,8 +344,9 @@ export default function BrowseListClient({
             />
           )}
 
-          {/* Sort + Toggle row (all on one line) */}
-          <div className="flex items-center justify-between gap-1">
+          {/* Sort row. With no type row above, the Critics/Audience switch shares
+              it and drops below as one piece when the two do not fit. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-2">
             {availableSorts.length > 1 ? (
               <ToggleBar
                 label="Sort:"
@@ -358,23 +372,10 @@ export default function BrowseListClient({
               <span className="text-fg-muted text-sm">{subtitle}</span>
             ) : <div />}
 
-            {/* Score mode toggle */}
-            {showScoreToggle && hasAnyAudienceData && (
-              <ScoreToggle
-                value={scoreMode}
-                onChange={(v) => startTransition(() => setScoreMode(v))}
-                className="flex-shrink-0"
-              />
-            )}
+            {!showTypeFilter && scoreToggle}
           </div>
           <p role="status" className="text-xs text-fg-muted empty:hidden">{sortFeedback}</p>
         </div>
-      )}
-
-      {dayHeadings && (
-        <p className="text-sm text-fg-muted mb-4">
-          {UPCOMING_SAVE_HINT}
-        </p>
       )}
 
       {/* Show List */}

@@ -119,9 +119,9 @@ test('the follow strip says when the first email comes and how often after', asy
   // not the night, and not "the week it opens" (a Friday opening goes out next week).
   assert.doesNotMatch(src, /opening night score, closing dates, lotteries/);
   assert.doesNotMatch(m[1] + m[2], /opening night|the night|same day|instantly|the week it opens/i);
-  // The save hint names the account: a signed-out save is never emailed.
-  const hint = /UPCOMING_SAVE_HINT = '([^']+)'/.exec(src);
-  assert.ok(hint && /free account/.test(hint[1]) && /email you its score/.test(hint[1]), 'save hint says an account is needed');
-  assert.match(read('src/components/BrowseListClient.tsx'), /\{UPCOMING_SAVE_HINT\}/);
+  // No line of instructions above the list (owner, BRO-9598: "we don't use text
+  // to describe actions that you need to take"). The ribbon on the poster is the control.
+  assert.doesNotMatch(src, /UPCOMING_SAVE_HINT/);
+  assert.doesNotMatch(read('src/components/BrowseListClient.tsx'), /UPCOMING_SAVE_HINT|Tap (a|the) /);
   assert.match(read('src/app/show/[slug]/page.tsx'), /<ShowFollowBanner[^>]*hasOpened=\{show\.status === 'open' \|\| show\.status === 'closed'\}/);
 });
