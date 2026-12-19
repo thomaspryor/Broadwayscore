@@ -58,12 +58,12 @@ function upcomingHeading(openingDate, today) {
     };
   }
   const monthKey = openingDate.slice(0, 7);
-  // The month the day headings run into gets "Later in January", so a month
-  // heading never sits under day headings of the same month looking like a repeat.
-  const lastNear = new Date(now + NEAR_DAYS * DAY_MS).toISOString().slice(0, 7);
+  // The rest of the reader's own month reads "Later in December": a bare
+  // "December 2026" under December day headings looks like a repeat. Only the
+  // current month gets it; "Later in January" in December reads as a riddle.
   return {
     key: monthKey,
-    label: monthKey === lastNear ? `Later in ${fmt(open, { month: 'long' })}` : fmt(open, { month: 'long', year: 'numeric' }),
+    label: monthKey === today.slice(0, 7) ? `Later in ${fmt(open, { month: 'long' })}` : fmt(open, { month: 'long', year: 'numeric' }),
     near: false,
   };
 }

@@ -376,8 +376,12 @@ export default function BrowseListClient({
             const prevLabel = prevShow && headingsOk ? sectionLabels![prevOriginalIndex] : undefined;
             const showSectionHeader = label && label !== prevLabel;
             const dayHead = dayHeads?.[index];
-            // Repeat the day heading under a new section heading.
-            const showDayHeader = !!dayHead && (showSectionHeader || dayHead.key !== dayHeads?.[index - 1]?.key);
+            // Repeat the day heading under a new section heading, except "date to be
+            // announced": undated rows sort last, so that section is undated throughout
+            // and its own heading ("Announced: Dates TBA") already says so.
+            const showDayHeader = !!dayHead && (showSectionHeader
+              ? dayHead.key !== 'tba'
+              : dayHead.key !== dayHeads?.[index - 1]?.key);
 
             return (
               <div key={show.id}>
