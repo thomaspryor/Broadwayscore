@@ -55,7 +55,7 @@ export interface ShowListCardProps {
   showVenue?: boolean;
   /** Replaces the right-hand score box (default variant). Pages whose number is not a Critic Score (admin forecasts) pass their own labelled box. */
   scoreSlot?: ReactNode;
-  /** Replaces the date line under the title (default variant). */
+  /** Replaces the date line under the title (an inline span in the compact variant). */
   metaSlot?: ReactNode;
   /** Compact variant, upcoming lists: the heading above this row already names
    *  the opening day, so the date line shows the theater instead (BRO-9579). */
@@ -229,7 +229,7 @@ const ShowListCard = memo(function ShowListCard({
         {show.offOffBroadway && <OffOffBroadwayPill />}
       </div>
       <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-fg-muted">
-        {showPerformances && show.performances ? (
+        {metaSlot ? metaSlot : showPerformances && show.performances ? (
           <span className="text-emerald-400">{show.performances.toLocaleString()} performances</span>
         ) : (
           <>

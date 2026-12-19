@@ -218,6 +218,7 @@ export default function HamburgerMenu({
               <MenuLink href="/feedback" onClick={close}>Feedback</MenuLink>
               <MenuLink href="/reviews" onClick={close}>Reviews</MenuLink>
               <MenuLink href="/guides" onClick={close}>Guides</MenuLink>
+              <MenuLink href="/browse/whats-playing" onClick={close}>What&rsquo;s Playing</MenuLink>
 
               {/* Sign out */}
               {featureFlags.userAccounts && isAuthenticated && (
