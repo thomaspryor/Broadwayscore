@@ -59114,7 +59114,7 @@
       "resolvedAt": "2026-12-11T06:55:15.386Z"
     },
     "workflow-alert:ugc-tests-red-on-main": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "UGC tests are red on main",
       "firstSeen": "2026-12-11T04:55:31.435Z",
@@ -59131,7 +59131,9 @@
         "runId": "48715675221",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715675221"
       },
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T05:23:03.290Z",
+      "resolveReason": "clear in latest run"
     },
     "land:land/bro-9170-top10": {
       "status": "resolved",
