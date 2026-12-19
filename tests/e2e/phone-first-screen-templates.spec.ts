@@ -36,7 +36,8 @@ for (const width of [390, 375]) {
 
       const m = await page.evaluate((k) => {
         const main = document.querySelector('main') || document.body;
-        const bottomOf = (el: Element | null | undefined) => (el ? Math.round(el.getBoundingClientRect().bottom + window.scrollY) : null);
+        // A display:none element has a zero rect; treat it as not found so a hidden row cannot pass.
+        const bottomOf = (el: Element | null | undefined) => (el && el.getBoundingClientRect().height > 0 ? Math.round(el.getBoundingClientRect().bottom + window.scrollY) : null);
         const visibleTop = (el: Element) => Math.round(el.getBoundingClientRect().top + window.scrollY);
         let firstBottom: number | null = null;
         if (k === 'row') {
