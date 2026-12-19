@@ -300,3 +300,62 @@ test('BRO-9129 class guard: every rescoreBlocked* field the stamp writes survive
     for (const k of stamped) assert.ok(src.includes(`'${k}'`), `${name} must list ${k}`);
   }
 });
+
+// BRO-9129: repeated hallucinated_score refusals used to write nothing, so a file the models
+// refuse every night was re-sent to three vendors on every drain and pinned the progress watch.
+const { recordHallucinationRefusal, isHallucinationRefusal, HALLUCINATION_PARK_AFTER } = require(path.join(REPO, 'scripts/lib/rescore-lifecycle.js'));
+const DAY = 24 * 3600 * 1000;
+const refusedFile = () => ({ needsRescore: true, rescoreFlaggedAt: '2026-12-16T06:50:24.000Z', fullText: 'x'.repeat(2534) });
+const refuseN = (f, n, startMs) => { for (let i = 0; i < n; i++) recordHallucinationRefusal(f, new Date(startMs + i * DAY).toISOString()); return f; };
+
+test('BRO-9129 class guard: the scorer refusal error is counted and wired into maybeStampBlockedRescore', () => {
+  const src = fs.readFileSync(path.join(REPO, 'scripts/llm-scoring/ensemble-scorer.ts'), 'utf8');
+  const m = src.match(/error: `(hallucinated_score:[^`]*)`/);
+  assert.ok(m, 'ensemble-scorer.ts must still return the hallucinated_score error');
+  assert.equal(isHallucinationRefusal(m[1]), true);
+  assert.equal(isDeterministicTextGateFailure(m[1]), false, 'a single refusal stays retryable');
+  const idx = fs.readFileSync(path.join(REPO, 'scripts/llm-scoring/index.ts'), 'utf8');
+  const fn = idx.slice(idx.indexOf('function maybeStampBlockedRescore'));
+  const body = fn.slice(0, fn.indexOf('\n}\n'));
+  assert.match(body, /isHallucinationRefusal\(error\)[\s\S]*recordHallucinationRefusal\(/, 'refusals must be recorded on disk');
+});
+
+test('BRO-9129: refusals below the threshold stay queued; the threshold parks the file', () => {
+  const t0 = Date.now() - 3 * DAY;
+  const f = refuseN(refusedFile(), HALLUCINATION_PARK_AFTER - 1, t0);
+  assert.equal(isBlockedFromRescore(f), false, 'below threshold: still retried');
+  refuseN(f, 1, t0 + 2 * DAY);
+  assert.equal(f.rescoreBlockedReason, 'hallucinated_score_repeated');
+  assert.equal(isBlockedFromRescore(f), true, 'threshold reached: parked');
+  assert.equal(f.needsRescore, true, 'parked, not done');
+});
+
+test('BRO-9129: a refusal park lifts on text change, excerpt change, re-flag and expiry', () => {
+  const t0 = Date.now() - 3 * DAY;
+  const parked = () => refuseN(refusedFile(), HALLUCINATION_PARK_AFTER, t0);
+  assert.equal(isBlockedFromRescore(parked()), true);
+  const a = parked(); a.fullText = a.fullText.slice(0, -1) + 'y'; // same length, new bytes
+  assert.equal(isBlockedFromRescore(a), false, 'changed text must unblock');
+  const b = parked(); b.showScoreExcerpt = 'an aggregator excerpt arrived';
+  assert.equal(isBlockedFromRescore(b), false, 'new excerpt must unblock');
+  const c = parked(); c.rescoreFlaggedAt = new Date().toISOString();
+  assert.equal(isBlockedFromRescore(c), false, 're-flag after the park must unblock');
+  const d = parked(); d.rescoreBlockedAt = new Date(Date.now() - 15 * DAY).toISOString();
+  assert.equal(isBlockedFromRescore(d), false, 'expired park gets a periodic retry');
+});
+
+test('BRO-9129: a different text resets the count; a success clears it; a stale park cannot outlive a re-flag', () => {
+  const t0 = Date.now() - 3 * DAY;
+  const f = refuseN(refusedFile(), HALLUCINATION_PARK_AFTER - 1, t0);
+  f.fullText += ' more';
+  recordHallucinationRefusal(f);
+  assert.equal(f.hallucinationRefusalCount, 1, 'new text starts a fresh count');
+  markRescoreComplete(f);
+  assert.equal(f.hallucinationRefusalCount, undefined);
+  assert.equal(f.hallucinationRefusalTextHash, undefined);
+  // Parked, then scored, then re-flagged with unchanged text (e.g. a prompt bump): must be eligible.
+  const g = refuseN(refusedFile(), HALLUCINATION_PARK_AFTER, t0);
+  markRescoreComplete(g);
+  g.needsRescore = true; g.rescoreFlaggedAt = new Date().toISOString();
+  assert.equal(isBlockedFromRescore(g), false);
+});

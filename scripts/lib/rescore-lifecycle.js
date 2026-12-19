@@ -50,6 +50,10 @@ function markRescoreComplete(fileData, completedAt) {
     delete fileData.rescoreFlaggedAt;
     fileData.rescoreCompletedAt = completedAt || new Date().toISOString();
   }
+  // BRO-9129: a score landed, so earlier hallucinated_score refusals no longer count.
+  delete fileData.hallucinationRefusalCount;
+  delete fileData.hallucinationRefusalTextHash;
+  delete fileData.hallucinationRefusalAt;
   // Task #97 adversarial review (codex, 2026-08-10): staleScoredBeforeOpening
   // (strip-stale-single-model-scores.js --before-opening) is a CLEAR_BREADCRUMBS
   // entry in review-write-guard.js that tells the push-review-texts restore not
@@ -198,6 +202,8 @@ function stampTerminalScoringFailure(fileData, reason, blockedAt) {
   // Review finding (BRO-9129): "no usable text" also depends on excerpt length and the flags that void
   // fullText, which length + hasExcerpt cannot see. Fingerprint all of it for this one reason.
   if (reason === NO_USABLE_TEXT_ERROR) fileData.rescoreBlockedTextHash = noUsableTextFingerprint(fileData);
+  // BRO-9129: a parked repeat refusal is fingerprinted on every text the scorer could be handed.
+  if (reason === HALLUCINATION_PARK_REASON) fileData.rescoreBlockedTextHash = rejectionTextFingerprint(fileData);
   return fileData;
 }
 
@@ -231,7 +237,71 @@ function isBlockedFromRescore(data) {
   // scorer's isExcerpt:true bypass applies — re-evaluate rather than trust
   // a stale fullText-only fingerprint. See stampTerminalScoringFailure().
   if (hasExcerpt(data) !== !!data.rescoreBlockedHadExcerpt) return false;
+  if (data.rescoreBlockedReason === HALLUCINATION_PARK_REASON) return isHallucinationParkActive(data);
   return true;
+}
+
+// ---------------------------------------------------------------------------
+// Repeated hallucinated_score refusals (BRO-9129)
+//
+// ensemble-scorer.ts refuses to write a score when the models' reasoning
+// confesses they had no real review to score (detectHallucinatedScore). That
+// verdict is stochastic, so a single refusal is retried, and
+// isDeterministicTextGateFailure() deliberately does not treat it as a text
+// gate. But it used to write NOTHING to disk, so a file the models refuse
+// every night was re-sent to all three vendors on every drain forever, and the
+// "needsRescore queue (unblocked)" progress watch read it as a stalled queue
+// (death-becomes-her-tour-2026/orlando-sentinel: refused 2026-12-16 and
+// 2026-12-17, held the queue at 1 until it finally scored 2026-12-19).
+//
+// recordHallucinationRefusal counts refusals against a fingerprint of the
+// text. HALLUCINATION_PARK_AFTER refusals on byte-identical text park the file
+// with the shared terminal stamp. The park lifts when the text changes, when
+// the file is re-flagged after the park (a new enqueue is new intent), or
+// after HALLUCINATION_PARK_DAYS so a stochastic refusal still gets a periodic
+// retry instead of a permanent exclusion.
+// ---------------------------------------------------------------------------
+const HALLUCINATION_ERROR_PREFIX = 'hallucinated_score';
+const HALLUCINATION_PARK_REASON = 'hallucinated_score_repeated';
+const HALLUCINATION_PARK_AFTER = 3;
+const HALLUCINATION_PARK_DAYS = 14;
+
+/** True for the scorer's post-LLM hallucinated_score refusal error string. */
+function isHallucinationRefusal(error) {
+  return typeof error === 'string' && error.startsWith(HALLUCINATION_ERROR_PREFIX);
+}
+
+/**
+ * Record one hallucinated_score refusal; park the file after
+ * HALLUCINATION_PARK_AFTER refusals on the same text. Mutates and returns fileData.
+ *
+ * @param {Object} fileData - review file object about to be persisted
+ * @param {string} [at] - ISO timestamp; defaults to now (injectable for tests)
+ * @returns {Object} the same fileData, mutated
+ */
+function recordHallucinationRefusal(fileData, at) {
+  if (!fileData || typeof fileData !== 'object') return fileData;
+  const fp = rejectionTextFingerprint(fileData);
+  const sameText = fileData.hallucinationRefusalTextHash === fp;
+  fileData.hallucinationRefusalCount = sameText ? (fileData.hallucinationRefusalCount || 0) + 1 : 1;
+  fileData.hallucinationRefusalTextHash = fp;
+  fileData.hallucinationRefusalAt = at || new Date().toISOString();
+  if (fileData.hallucinationRefusalCount >= HALLUCINATION_PARK_AFTER) {
+    stampTerminalScoringFailure(fileData, HALLUCINATION_PARK_REASON, at);
+    // Each park needs a fresh run of refusals once it lifts (expiry or re-flag).
+    fileData.hallucinationRefusalCount = 0;
+  }
+  return fileData;
+}
+
+/** Read side for a HALLUCINATION_PARK_REASON stamp (length/excerpt already matched). */
+function isHallucinationParkActive(data, nowMs = Date.now()) {
+  const blockedMs = Date.parse(data.rescoreBlockedAt || '');
+  if (!Number.isFinite(blockedMs)) return false;
+  if (nowMs - blockedMs > HALLUCINATION_PARK_DAYS * 24 * 3600 * 1000) return false;
+  const flaggedMs = Date.parse(data.rescoreFlaggedAt || '');
+  if (Number.isFinite(flaggedMs) && flaggedMs > blockedMs) return false;
+  return data.rescoreBlockedTextHash === rejectionTextFingerprint(data);
 }
 
 // ---------------------------------------------------------------------------
@@ -320,4 +390,9 @@ module.exports = {
   rejectionTextFingerprint,
   stampRejectedTextFingerprint,
   isBlockedByStickyRejection,
+  isHallucinationRefusal,
+  recordHallucinationRefusal,
+  HALLUCINATION_PARK_REASON,
+  HALLUCINATION_PARK_AFTER,
+  HALLUCINATION_PARK_DAYS,
 };

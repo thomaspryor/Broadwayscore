@@ -110,7 +110,7 @@ const { loadReviewEvidence } = require('../lib/review-evidence');
 const { clearFailureFlags } = require('../lib/clear-failure-flags');
 const { writeFileIfChanged } = require('../lib/write-if-changed');
 const { isInFallbackCooldown } = require('../lib/manual-clear-fallback-cooldown');
-const { markRescoreComplete, stampTerminalScoringFailure, isBlockedFromRescore, isDeterministicTextGateFailure, stampRejectedTextFingerprint, isBlockedByStickyRejection } = require('../lib/rescore-lifecycle');
+const { markRescoreComplete, stampTerminalScoringFailure, isBlockedFromRescore, isDeterministicTextGateFailure, stampRejectedTextFingerprint, isBlockedByStickyRejection, isHallucinationRefusal, recordHallucinationRefusal } = require('../lib/rescore-lifecycle');
 const { pushWithRetry } = require('../lib/push-with-retry.js');
 // venue-classification import removed — market context now passed via input-builder
 
@@ -936,6 +936,14 @@ function saveReviewFile(filePath: string, data: any, opts: { skipRejectionReason
  */
 function maybeStampBlockedRescore(filePath: string, error: string | undefined, dryRun: boolean): void {
   if (dryRun) return;
+  // BRO-9129: the stochastic refusal is not a text gate, but it is counted, and
+  // repeat refusals on unchanged text park the file (rescore-lifecycle.js).
+  if (isHallucinationRefusal(error)) {
+    const refused = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    recordHallucinationRefusal(refused);
+    saveReviewFile(filePath, refused);
+    return;
+  }
   if (!isDeterministicTextGateFailure(error)) return;
   const fileData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
   stampTerminalScoringFailure(fileData, error as string);
