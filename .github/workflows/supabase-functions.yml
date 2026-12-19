@@ -16,12 +16,20 @@ on:
     paths:
       - 'supabase/functions/**'
       - 'supabase/config.toml'
+      - '.github/workflows/supabase-functions.yml'
   schedule:
     - cron: '17 9 * * 1' # Mondays 09:17 UTC — parser canary vs live Show Score
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# BRO-9587: one run at a time, so an older run can never finish last and put
+# back an older Mezzanine token. A queued run reads the secrets when it starts.
+concurrency:
+  group: supabase-functions
+  # concurrency-queue-ok: dropping older pending runs is right; the newest run reads the newest secrets and code (BRO-9587)
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -137,6 +145,58 @@ jobs:
         with:
           title: 'Supabase Functions deploy failed'
           severity: 'warning'
+
+  sync-secrets:
+    # BRO-9587: mezzanine-search reads its own copy of the Mezzanine login.
+    # Nothing pushed it, so the Oct 19 renewal (mezzanine-token.yml, GitHub
+    # only) left the function on a dead token and every "search the wider
+    # catalog" answered upstream_auth. GitHub stays the source of truth. Own
+    # job: a deploy failure never blocks the copy, and the weekly schedule
+    # re-copies so a missed renewal dispatch heals within a week.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Only for the notify-failure composite action below.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Push the Mezzanine login mezzanine-search reads
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          MEZZANINE_APP_ID: ${{ secrets.MEZZANINE_APP_ID }}
+          MEZZANINE_SESSION_TOKEN: ${{ secrets.MEZZANINE_SESSION_TOKEN }}
+        run: |
+          node -e '
+            const names = ["MEZZANINE_APP_ID", "MEZZANINE_SESSION_TOKEN"];
+            const missing = names.filter((n) => !process.env[n]);
+            if (missing.length) { console.log(`::error::Missing ${missing.join(", ")}, so the wider-catalog search cannot work`); process.exit(1); }
+            (async () => {
+              // Never copy a dead token over a working one: ask Parse first.
+              const me = await fetch("https://api.theaterdiary.com/parse/sessions/me", {
+                headers: { "X-Parse-Application-Id": process.env.MEZZANINE_APP_ID, "X-Parse-Session-Token": process.env.MEZZANINE_SESSION_TOKEN },
+                signal: AbortSignal.timeout(20000),
+              }).catch((e) => ({ status: 0, err: e.name }));
+              console.log(`Parse sessions/me: HTTP ${me.status}`);
+              if (me.status === 400 || me.status === 401 || me.status === 403) {
+                console.log("::error::GitHub MEZZANINE_SESSION_TOKEN is itself expired; renew it (mezzanine-token.yml) before copying");
+                process.exit(1);
+              }
+              const r = await fetch(`https://api.supabase.com/v1/projects/${process.env.SUPABASE_PROJECT_REF}/secrets`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
+                body: JSON.stringify(names.map((name) => ({ name, value: process.env[name] }))),
+              });
+              console.log(`set ${names.join(", ")}: HTTP ${r.status}`);
+              if (!r.ok) process.exit(1);
+            })();
+          '
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Supabase secret copy failed'
+          severity: 'warning'
+          description: 'The Mezzanine login did not reach the mezzanine-search function (BRO-9587), so the wider-catalog search in import answers "Can not reach the wider catalog". See the run log.'
 
   parser-canary:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
