@@ -1,4 +1,5 @@
 'use strict';
+// venue-write-guard-ok: venue is copied into an advisory report line only; nothing here writes shows.json
 /**
  * BRO-9575: a New York show that tracked outlets review but shows.json lacks. The census files such an item as
  * 'catalog-gap'. data/diary-shows.json (the Mezzanine catalog) already knows many of these shows (6 of the 11 the
