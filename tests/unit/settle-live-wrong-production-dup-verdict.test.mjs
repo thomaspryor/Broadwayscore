@@ -12,9 +12,11 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
 const { collectRows, duplicateCopyVerdicts } = require('../../scripts/settle-live-wrong-production.js');
 
 const SHOW = { id: 'dup-verdict-fixture-2026', title: 'Fixture Carol', category: 'off-broadway', venue: 'Fixture Theatre', openingDate: new Date(Date.now() - 20 * 864e5).toISOString().slice(0, 10), status: 'open' };
+process.on('exit', useShowsFixture([SHOW])); // the shared guards read shows.json; never the live file
 const URL = 'https://example.com/fixture-carol-review';
 const CV = { wrongProduction: true, confidence: 'high', reasoning: 'Reviews a regional staging.', issues: ['Regional venue named'] };
 const body = 'Synthetic body of a review long enough to count as text. '.repeat(20);
