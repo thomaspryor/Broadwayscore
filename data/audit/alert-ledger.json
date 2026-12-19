@@ -799,13 +799,13 @@
       "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5)",
       "firstSeen": "2026-08-08T11:39:46.729Z",
       "incidentOpenedAt": "2026-10-27T08:11:38.216Z",
-      "lastSeen": "2026-12-18T08:38:03.635Z",
+      "lastSeen": "2026-12-19T08:28:20.946Z",
       "lastNotifiedAt": "2026-12-17T08:49:02.308Z",
       "lastSurfacedAt": "2026-12-17T08:49:02.308Z",
       "notifyCount": 19,
       "cardId": null,
       "linearIdentifier": "BRO-7661",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "affiliate:bot-divergence": {
       "status": "resolved",
@@ -43519,7 +43519,7 @@
       "resolveReason": "absent"
     },
     "aggregator-health:bww-roundups:workflow-stale:scrape-new-aggregators.yml": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BroadwayWorld roundups (London): scrape-new-aggregators.yml last succeeded 6 days ago",
       "firstSeen": "2026-11-13T10:00:19.199Z",
@@ -43529,7 +43529,9 @@
       "lastSurfacedAt": "2026-12-18T08:34:35.458Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:24:07.377Z",
+      "resolveReason": "finding cleared"
     },
     "broadcast:never-sent:cloud-9-west-end-2026": {
       "status": "resolved",
