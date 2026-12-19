@@ -114,7 +114,7 @@ const FETCHED_TEXT_STATE_FIELDS = [
 const STALE_TEXT_VERDICT_FIELDS = [
   'rescoreBlockedReason', 'rescoreBlockedAt', 'rescoreBlockedHadExcerpt', 'rescoreBlockedTextHash',
   'rescoreBlockedTextLength', 'needsFullText', 'needsRefetch',
-  'hallucinationRefusalCount', 'hallucinationRefusalTextHash', 'hallucinationRefusalAt',
+  'hallucinationRefusal',
 ];
 const MIN_ADOPTED_TEXT_CHARS = 200;
 const UNUSABLE_TEXT_TIERS = new Set(['invalid', 'stub']);
