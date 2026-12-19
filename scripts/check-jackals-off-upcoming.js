@@ -8,10 +8,13 @@
  */
 'use strict';
 
+const { hasHelpFlag } = require('./lib/cli-help.js');
+
 const URL = 'https://broadwayscorecard.com/browse/upcoming-off-broadway-shows';
 const TERM = 'jackals';
 
-async function main() {
+async function main(argv = []) {
+  if (hasHelpFlag(argv)) { console.log('Usage: node scripts/check-jackals-off-upcoming.js (no arguments; exit 0 when Jackals is absent from the live upcoming Off-Broadway page)'); return 0; }
   const res = await fetch(URL, { redirect: 'follow' });
   if (!res.ok) { console.error(`fetch failed: HTTP ${res.status}`); return 2; }
   const html = await res.text();
@@ -20,5 +23,5 @@ async function main() {
   return n === 0 ? 0 : 1;
 }
 
-if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(2); });
+if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(2); });
 module.exports = { main };
