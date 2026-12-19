@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T15:25:08.712Z",
+  "generatedAt": "2026-12-19T16:14:51.920Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1676,23 +1676,23 @@
       "status": "open",
       "slug": "the-kings-ransom-west-end",
       "thumbnail": "/images/shows/the-kings-ransom-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 52.62,
-      "liveScore": 53,
-      "scoreDrift": 0.38000000000000256,
+      "siteScore": 51.04,
+      "liveScore": 51,
+      "scoreDrift": -0.03999999999999915,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 15,
+      "total": 16,
       "t1": 7,
-      "t2": 4,
+      "t2": 5,
       "t3": 4,
       "positive": 3,
       "mixed": 6,
-      "negative": 6,
+      "negative": 7,
       "readiness": {
         "ready": true,
         "reasons": [],
-        "highConfidence": 15,
+        "highConfidence": 16,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -1757,10 +1757,6 @@
         },
         {
           "name": "The Spectator (UK)",
-          "isDualMarket": false
-        },
-        {
-          "name": "LondonTheatre1",
           "isDualMarket": false
         },
         {
@@ -1971,6 +1967,18 @@
           "p": 3,
           "m": 6,
           "n": 6,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-19T16:14:51.920Z",
+          "rc": 16,
+          "s": 51.04,
+          "t1": 7,
+          "t2": 5,
+          "t3": 4,
+          "p": 3,
+          "m": 6,
+          "n": 7,
           "bc": "waiting"
         }
       ]
