@@ -106,18 +106,19 @@ export default function AudienceBuzzPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col">
         {/* Back Link */}
-        <Link href="/" className="inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-4 transition-colors">
+        <Link href="/" className="order-first self-start inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-4 transition-colors">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           All Shows
         </Link>
 
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-white">Broadway Audience Scorecard</h1>
-          <p className="text-gray-400 mt-2">
+        <h1 className="order-1 text-3xl sm:text-4xl font-bold text-white mb-4 sm:mb-0">Broadway Audience Scorecard</h1>
+        {/* Intro copy stays in the HTML near the top; phones show it under the table (BRO-9603) */}
+        <div className="order-3 sm:order-2 mt-8 sm:mt-0 mb-8">
+          <p className="text-gray-400 sm:mt-2">
             What real theatergoers think. Combined AudienceGrade ratings from Show Score, Mezzanine, Theatr, Broadway.com, and Reddit. Reddit counts only for shows with comments we collected before November 2026.
           </p>
           <p className="text-sm text-fg-muted mt-1">
@@ -126,7 +127,7 @@ export default function AudienceBuzzPage() {
         </div>
 
         {/* How It Works */}
-        <div className="card p-5 mb-8 bg-gradient-to-r from-red-500/5 to-emerald-500/5 border-white/10">
+        <div className="order-4 sm:order-3 card p-5 mb-8 bg-gradient-to-r from-red-500/5 to-emerald-500/5 border-white/10">
           <h2 className="font-bold text-white mb-2">How AudienceGrade Works</h2>
           <p className="text-sm text-gray-400 mb-3">
             We combine {marketSources.length} audience sources into a single AudienceGrade letter grade. Each source is weighted proportionally by its number of reviews, so more reviews means more influence. No single source can exceed 80% of the total weight.
@@ -142,16 +143,16 @@ export default function AudienceBuzzPage() {
         </div>
 
         {/* Main Table */}
-        <section className="mb-12">
+        <section className="order-2 sm:order-4 mb-12">
           <h2 className="text-xl font-bold text-white mb-4">All Shows by AudienceGrade</h2>
-          <p className="text-gray-400 text-sm mb-4">
+          <p className="hidden sm:block text-gray-400 text-sm mb-4">
             Click column headers to sort. Shows ranked by combined AudienceGrade rating.
           </p>
           <AudienceBuzzTable data={showsWithBuzz} sources={marketSources} />
         </section>
 
         {/* By Grade Breakdown */}
-        <section className="mb-12">
+        <section className="order-5 mb-12">
           <h2 className="text-xl font-bold text-white mb-4">Shows by Grade</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {gradeScale.map(g => {
@@ -187,7 +188,7 @@ export default function AudienceBuzzPage() {
         </section>
 
         {/* Related Links */}
-        <div className="mt-8 pt-6 border-t border-white/5">
+        <div className="order-6 mt-8 pt-6 border-t border-white/5">
           <h2 className="text-lg font-bold text-white mb-3">Related</h2>
           <div className="flex flex-wrap gap-3">
             {featureFlags.boxOffice && (
@@ -212,7 +213,7 @@ export default function AudienceBuzzPage() {
         </div>
 
         {/* Data Source Note */}
-        <div className="text-sm text-fg-muted border-t border-white/5 pt-6 mt-6">
+        <div className="order-7 text-sm text-fg-muted border-t border-white/5 pt-6 mt-6">
           <p>
             Audience data aggregated from {marketSources.map(s => s.name).join(', ')}.
             Sources weighted proportionally by review count (80% cap per source). Updated weekly.

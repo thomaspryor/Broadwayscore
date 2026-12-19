@@ -102,28 +102,28 @@ export default async function GoldListAllTimePage(props: { params: Promise<{ lis
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema, generateGoldListFAQSchema(config, { entryCount: entries.length, topShow: entries[0]?.title })]) }}
       />
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
         {/* Breadcrumb */}
-        <Breadcrumb className="mb-4" items={[
+        <Breadcrumb className="order-first mb-4" items={[
           { label: 'Home', href: '/' },
           { label: 'Gold Lists', href: '/lists' },
           { label: `${config.shortTitle}: All-Time` },
         ]} />
 
         {/* Back Link */}
-        <Link href="/lists" className="inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-6 transition-colors">
+        <Link href="/lists" className="order-first hidden sm:inline-flex self-start items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-6 transition-colors">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           All Gold Lists
         </Link>
 
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3 inline-flex items-center gap-2">
+        {/* Header: description and count follow the list on phones (BRO-9603) */}
+        <h1 className="order-1 text-3xl sm:text-4xl font-bold text-white mb-3 inline-flex items-center gap-2 self-start">
             <GoldListBadge type={listType as GoldListType} size="md" />
             <span>{config.title}</span>
           </h1>
+        <div className="order-5 sm:order-2 mt-8 sm:mt-0 mb-6">
           <p className="text-gray-300 leading-relaxed">
             {config.description}
           </p>
@@ -133,10 +133,10 @@ export default async function GoldListAllTimePage(props: { params: Promise<{ lis
         </div>
 
         {/* Market → Venue Tier → List Type navigation */}
-        <GoldListNav currentListType={listType as GoldListType} seasonSlug="all-time" />
+        <div className="order-2 sm:order-3"><GoldListNav currentListType={listType as GoldListType} seasonSlug="all-time" /></div>
 
         {/* Season Selector */}
-        <div className="flex items-center gap-2 mb-6">
+        <div className="order-3 sm:order-4 flex items-center gap-2 mb-6">
           <span className="flex items-center px-3 py-1.5 rounded-lg text-sm font-medium bg-white/10 text-white border border-transparent">
             All-Time
           </span>
@@ -146,7 +146,7 @@ export default async function GoldListAllTimePage(props: { params: Promise<{ lis
 
         {/* Show List */}
         {entries.length > 0 ? (
-          <div className="space-y-3 sm:space-y-4">
+          <div className="order-4 sm:order-5 space-y-3 sm:space-y-4">
             {entries.map((entry, index) => (
               <Link
                 key={`${entry.showId}-${entry.season}`}
@@ -218,7 +218,7 @@ export default async function GoldListAllTimePage(props: { params: Promise<{ lis
             ))}
           </div>
         ) : (
-          <div className="card p-6 sm:p-8 text-center">
+          <div className="order-4 sm:order-5 card p-6 sm:p-8 text-center">
             <div className="text-3xl sm:text-4xl mb-4"><TicketGlyph /></div>
             <h2 className="text-lg sm:text-xl font-bold text-white mb-2">No Shows Qualify</h2>
             <p className="text-gray-400 text-sm sm:text-base">
@@ -230,7 +230,7 @@ export default async function GoldListAllTimePage(props: { params: Promise<{ lis
         )}
 
         {/* Footer */}
-        <footer className="text-sm text-fg-muted border-t border-white/5 pt-6 mt-8">
+        <footer className="order-6 text-sm text-fg-muted border-t border-white/5 pt-6 mt-8">
           <p>
             <strong className="text-gray-400">Methodology:</strong> {config.minDataRequirement}.
             {config.threshold > 0 && ` Minimum ${config.metricLabel.toLowerCase()}: ${config.threshold}${config.metricSuffix}.`}
