@@ -228,11 +228,12 @@ test('shallow core clone: the check only queues, GitHub answers later, a failure
   assert.equal(check('edited'), false);
   const asked = [];
   const oldSha = git(core, 'hash-object', path.join(t, 'old'));
-  const ask = (sha, rel, until) => { asked.push([sha, rel]); assert.ok(Date.parse(until) > Date.now()); return sha === oldSha; };
+  const ask = (sha, rel, until) => { asked.push([sha, rel]); assert.ok(until === null || Date.parse(until) > Date.now()); return sha === oldSha; };
   assert.deepEqual(answerQueued({ coreDataDir: shallow, ask: () => { throw new Error('offline'); } }), { asked: 0, held: 0, queued: 2 });
   assert.equal(check('old'), false, 'GitHub down keeps');
   assert.deepEqual(answerQueued({ coreDataDir: shallow, ask }), { asked: 2, held: 1, queued: 0 });
   assert.deepEqual(asked[0], [oldSha, 'shows.json']);
+  assert.equal(asked.length, 3, 'a no is checked once more up to today');
   assert.equal(check('old'), true);
   assert.equal(check('edited'), false, 'on no commit: keep');
   assert.equal(check('old', 'other.json'), false, 'the yes is for that path only');
@@ -258,4 +259,20 @@ test('githubMainHeld: only a commit on main holding the blob at that path counts
   assert.equal(held('other'), false, 'same bytes under another name');
   assert.equal(held('zz', 9000, () => page(['a'], 'more')), false, 'page cap');
   assert.throws(() => held('a', 0), /out of time/);
+});
+
+test('one failing question does not hold up the others, and one run queues them all', () => {
+  const t = tmpRoot();
+  const core = initRepo(t, 'core');
+  for (const f of ['a', 'b', 'c']) commit(core, `${f}.json`, `${f}\n`, f);
+  git(core, 'branch', '-M', 'main');
+  for (const f of ['a', 'b', 'c']) commit(core, `${f}.json`, `${f}2\n`, f);
+  git(core, 'push', '-q', '-u', 'origin', 'main');
+  const shallow = path.join(t, 'shallow');
+  git(t, 'clone', '-q', '--depth', '1', `file://${path.join(t, 'core.git')}`, shallow);
+  const items = ['a', 'b', 'c'].map((f) => { write(t, `data/${f}.json`, `${f}\n`); return { entry: `data/${f}.json`, facts: {} }; });
+  resolveExpensiveFacts(t, items, { coreDataDir: shallow });
+  assert.ok(items.every((i) => i.facts.committedUpstream === false));
+  const ask = (sha, rel) => { if (rel === 'a.json') throw new Error('502'); return true; };
+  assert.deepEqual(answerQueued({ coreDataDir: shallow, ask }), { asked: 2, held: 2, queued: 1 });
 });

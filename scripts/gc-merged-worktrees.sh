@@ -1527,7 +1527,8 @@ fi
 
 # BRO-9627: finished worktrees kept because the shallow core-data clone could not
 # place an old data/*.json copy queued a question; ask GitHub now, with nothing
-# left to remove, so the NEXT run has the answer. Off: WORKTREE_GC_ASK_GITHUB=0.
+# left to remove, so a later run has the answer. Off: WORKTREE_GC_ASK_GITHUB=0 (a
+# push waiting on this GC sets it, scripts/lib/disk-floor-check.sh).
 if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_ASK_GITHUB:-1}" != "0" ] \
     && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-ignored-inputs.js" ]; then
   copies_answer=$(node "$SCRIPT_DIR/lib/worktree-ignored-inputs.js" --answer-queued 2>&1)

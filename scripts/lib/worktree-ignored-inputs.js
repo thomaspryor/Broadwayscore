@@ -307,8 +307,8 @@ function githubMainHeld(sha, rel, until, timeoutMs, graphql = ghGraphql) {
   return false;
 }
 
-/** I/O: answer the queued questions, one budget for all, stopping at the first
- *  failure (GitHub is down or slow; the rest stay queued). Removes nothing. */
+/** I/O: answer the queued questions, one budget for all. A failed one stays
+ *  queued; two failures in a row = GitHub is down, stop. Removes nothing. */
 function answerQueued({ coreDataDir = defaultCoreDataDir(), budgetMs = 90000, ask = githubMainHeld } = {}) {
   if (!coreDataDir) return { asked: 0, held: 0, queued: 0 };
   const deadline = Date.now() + budgetMs;
@@ -316,11 +316,16 @@ function answerQueued({ coreDataDir = defaultCoreDataDir(), budgetMs = 90000, as
   const file = path.join(gitDir, ANSWERS_FILE);
   const answers = readAnswers(file);
   const queue = Object.keys(answers).filter((k) => answers[k].held === undefined);
-  let asked = 0; let held = 0;
+  let asked = 0; let held = 0; let failedInARow = 0;
   for (const key of queue) {
     const cut = key.indexOf(':');
+    const q = (until) => ask(key.slice(0, cut), key.slice(cut + 1), until, Math.min(30000, deadline - Date.now())) === true;
     let yes;
-    try { yes = ask(key.slice(0, cut), key.slice(cut + 1), answers[key].until, deadline - Date.now()) === true; } catch { break; }
+    // Not before the copy's date: it may be an edit that was committed later.
+    try { yes = q(answers[key].until) || q(null); failedInARow = 0; } catch {
+      if (++failedInARow >= 2) break;
+      continue;
+    }
     answers[key] = { ...answers[key], t: Date.now(), held: yes };
     asked++; if (yes) held++;
   }
@@ -336,7 +341,7 @@ function defaultCoreDataDir(env = process.env) {
 }
 
 /** I/O, second phase (BRO-9627): probe only the entries the cheap facts left as
- *  blockers, stop at the first that stays one, one shared budget per worktree. */
+ *  blockers, stop at the first real one, one shared budget per worktree. */
 function resolveExpensiveFacts(wt, items, { coreDataDir = defaultCoreDataDir(), budgetMs = EXPENSIVE_BUDGET_MS } = {}) {
   const deadline = Date.now() + budgetMs;
   for (const item of items) {
@@ -345,7 +350,9 @@ function resolveExpensiveFacts(wt, items, { coreDataDir = defaultCoreDataDir(), 
     const abs = path.join(wt, item.entry.replace(/\/$/, ''));
     if (item.entry.endsWith('/')) item.facts.holdsNoFiles = holdsNoFiles(abs);
     else item.facts.committedUpstream = committedUpstream(abs, item.entry, coreDataDir, deadline - Date.now());
-    if (classifyIgnoredEntry(item.entry, item.facts) === null) break;
+    // A core-data copy that stays a blocker may only be queued: go on, so all of
+    // this worktree's questions are asked in the same run.
+    if (classifyIgnoredEntry(item.entry, item.facts) === null && !CORE_DATA_FILE_RE.test(item.entry)) break;
   }
   return items;
 }
