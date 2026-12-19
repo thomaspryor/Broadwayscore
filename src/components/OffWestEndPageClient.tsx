@@ -640,6 +640,8 @@ function OffWestEndPageInner({ shows, archiveHash, totalShows, totalReviews, mar
         />
       </div>
 
+      {/* Critics and publications the search names, as the first results (BRO-9577) */}
+      <PeopleSearchStrip query={searchQuery} />
       {/* Show List */}
       <h2 className="sr-only">Off-West End Shows</h2>
       <WindowedShowCardList shows={panel.filteredShows} hideStatus={shouldHideStatus} scoreMode={scoreMode} ariaLabel="Off-West End shows" />

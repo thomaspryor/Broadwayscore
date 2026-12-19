@@ -6,8 +6,8 @@ import { matchPeople, hasStrongPeopleMatch, MIN_PEOPLE_QUERY } from '../../scrip
 
 /**
  * Critic and publication matches for a browse-page search box (BRO-9577).
- * The box filters the show grid below it; this adds one line of links to the
- * matching critic and publication pages, from the same index and matcher the
+ * The box filters the show list below it; matching critics and publications
+ * lead that list as result rows linking to their pages, from the same index and matcher the
  * header search uses. Renders nothing when the query matches no one.
  */
 export default function PeopleSearchStrip({ query }: { query: string }) {
@@ -22,16 +22,21 @@ export default function PeopleSearchStrip({ query }: { query: string }) {
     [people, active, q],
   );
   if (matched.critics.length + matched.outlets.length === 0) return null;
-  const link = 'inline-block py-1 text-brand hover:text-brand-hover';
+  const reviews = (n: number) => `${n.toLocaleString()} review${n === 1 ? '' : 's'}`;
+  // Result rows, the same shape as the header search's: name, what it is, and a chevron.
+  const row = (key: string, href: string, name: string, sub: string) => (
+    <Link key={key} href={href} className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition-colors" data-testid="people-search-row">
+      <span className="font-semibold text-white truncate">{name}</span>
+      <span className="text-sm text-gray-400 truncate min-w-0">{sub}</span>
+      <svg className="ml-auto w-4 h-4 flex-shrink-0 text-fg-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+      </svg>
+    </Link>
+  );
   return (
-    <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm" role="region" aria-label="Critics and publications matching your search">
-      <span className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Critics and publications</span>
-      {matched.critics.map(c => (
-        <Link key={`c:${c[1]}`} href={`/critics/${c[1]}`} className={link}>{c[0]}</Link>
-      ))}
-      {matched.outlets.map(o => (
-        <Link key={`o:${o[1]}`} href={`/critics/outlets/${o[1]}`} className={link}>{o[0]}</Link>
-      ))}
+    <div className="card mb-3 divide-y divide-white/5 overflow-hidden" role="region" aria-label="Critics and publications matching your search">
+      {matched.outlets.map(o => row(`o:${o[1]}`, `/critics/outlets/${o[1]}`, o[0], `Publication · ${reviews(o[2])}`))}
+      {matched.critics.map(c => row(`c:${c[1]}`, `/critics/${c[1]}`, c[0], c[2] ? `Critic · ${c[2]}` : 'Critic'))}
     </div>
   );
 }

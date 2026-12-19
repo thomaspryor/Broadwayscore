@@ -922,6 +922,8 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
         />
       </div>
 
+      {/* Critics and publications the search names, as the first results (BRO-9577) */}
+      <PeopleSearchStrip query={searchQuery} />
       {/* Show List */}
       <h2 className="sr-only">Broadway Shows</h2>
       <ShowCardList shows={panel.filteredShows} hideStatus={shouldHideStatus} scoreMode={scoreMode} />
