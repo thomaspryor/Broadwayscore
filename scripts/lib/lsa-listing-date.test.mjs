@@ -59,3 +59,39 @@ _t('outlet census reads LSA through its listing, not as unreadable', () => {
   const census = _rf(new URL('../outlet-census.js', import.meta.url), 'utf8');
   _assert.match(census, /src\.kind === 'lsa-listing'\) return enumerateLsaListing/);
 });
+
+// Review findings (BRO-9575 ship-check): the walk must mark failures and truncation incomplete, never complete.
+const _lsa = _require('./lsa-listing-date.js');
+const _census = _require('./outlet-census.js');
+const _page = (id, d, title = 'x') => `<p>(${d})</p><a href="story.asp?ID=${id}"><b>Theatre in Review: ${title}</b></a>`;
+_t('walkLsaListing: a block page, undated entry and page cap are all incomplete; normal end is complete', async () => {
+  const run = (fetchHtml, opts) => _lsa.walkLsaListing(fetchHtml, { since: '2026-05-01', ...opts });
+  const incomplete = (r) => _census.isIncompleteEnumeration(r.notes);
+  // 200 block page on page 1
+  _assert.ok(incomplete(await run(async () => ({ status: 200, body: '<html>captcha</html>' }))));
+  // HTTP failure mid-walk
+  _assert.ok(incomplete(await run(async (u) => (/pg=2/.test(u) ? { status: 503, body: '' } : { status: 200, body: _page('AAAA11', '7/1/2026') }))));
+  // undated entry
+  _assert.ok(incomplete(await run(async () => ({ status: 200, body: '<a href="story.asp?ID=BBBB22"><b>Theatre in Review: y</b></a>' }))));
+  // page cap hit while still inside the window
+  const endless = async (u) => { const pg = Number((/pg=(\d+)/.exec(u) || [0, 1])[1]); return { status: 200, body: _page(`C${pg}`, '7/1/2026') }; };
+  _assert.ok(incomplete(await run(endless, { maxPages: 3 })));
+  // normal: newest first, stops at the first page older than since, no notes
+  const pages = { 1: _page('D1', '7/1/2026'), 2: _page('D2', '4/1/2026') };
+  const ok = await run(async (u) => ({ status: 200, body: pages[Number((/pg=(\d+)/.exec(u) || [0, 1])[1])] || '' }));
+  _assert.deepEqual(ok.notes, []);
+  _assert.deepEqual(ok.items.map((i) => i.url.slice(-4)), ['ID=D1'.slice(-4)]);
+});
+_t('walkLsaListing: a repeated page past the end terminates, and until is honoured', async () => {
+  const same = async () => ({ status: 200, body: _page('E1', '7/1/2026') });
+  const r = await _lsa.walkLsaListing(same, { since: '2026-05-01', maxPages: 50 });
+  _assert.equal(r.items.length, 1);
+  _assert.deepEqual(r.notes, []);
+  const u = await _lsa.walkLsaListing(same, { since: '2026-05-01', until: '2026-06-01' });
+  _assert.equal(u.items.length, 0);
+});
+_t('headlines tolerate nested tags and entities', () => {
+  const h = '<a href="story.asp?ID=F1"><b>Theatre in Review: <I>Caf&eacute; Hamlet</I> &amp; Co.&#8217;s Night (A&nbsp;Venue)</b></a>';
+  const [e] = _lsa.parseLsaListingEntries(`(7/1/2026)${h}`);
+  _assert.equal(e.headline, 'Theatre in Review: Café Hamlet & Co.’s Night (A Venue)');
+});

@@ -130,25 +130,19 @@ async function enumerateWpJson(src, since) {
 // BRO-9575: Lighting & Sound America lists every "Theatre in Review" on its own paged listing (20 a page, newest
 // first, headline and date per entry). Its sitemap is opaque (8.8k story.asp?ID= pages, one lastmod), so the old
 // 'unreadable' source enumerated nothing and 15 of the 108 benchmark misses were LSA reviews.
-async function enumerateLsaListing(src, since) {
-  const { parseLsaListingEntries, LISTING } = require('./lib/lsa-listing-date');
-  const items = [];
-  const notes = [];
-  for (let page = 1; page <= (src.maxPages || 80); page++) {
+async function enumerateLsaListing(src, since, until) {
+  const { walkLsaListing } = require('./lib/lsa-listing-date');
+  const fetchHtml = async (url) => {
     let status = 0, body = '', err = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       if (attempt) await new Promise((r) => setTimeout(r, 2000 * attempt));
-      try { ({ status, body } = await get(`${LISTING}${page > 1 ? `&pg=${page}` : ''}`)); err = null; } catch (e) { err = e; status = 0; }
+      try { ({ status, body } = await get(url)); err = null; } catch (e) { err = e; status = 0; }
       if (!census.isTransientFetch(status, err)) break;
     }
-    if (err && page === 1) throw err;
-    if (status !== 200) { notes.push(`page ${page}: ${err ? `fetch failed (${err.message})` : `HTTP ${status}`}`); break; }
-    const entries = parseLsaListingEntries(body);
-    if (!entries.length) break;
-    for (const e of entries) if (e.date && e.date >= since) items.push({ url: e.url, headline: e.headline, description: '', publishDate: e.date });
-    if (entries.every((e) => e.date && e.date < since)) break; // newest first: the rest is older than the window
-  }
-  return { items, notes };
+    if (err) return { status: 0, error: err };
+    return { status, body };
+  };
+  return walkLsaListing(fetchHtml, { since, until: until || undefined, maxPages: src.maxPages });
 }
 
 // Guardian Content API (BRO-6488): section stage, reviews tone, one month per window so
@@ -518,7 +512,7 @@ function emitItems(outletId, payload) {
 async function enumerateOutlet(outletId, src, o) {
   if (src.kind === 'wp-json') return enumerateWpJson(src, o.since);
   if (src.kind === 'guardian-api') return enumerateGuardian(src, o.since, o.until);
-  if (src.kind === 'lsa-listing') return enumerateLsaListing(src, o.since);
+  if (src.kind === 'lsa-listing') return enumerateLsaListing(src, o.since, o.until);
   if (src.kind === 'unreadable') return { items: [], notes: [`unreadable: ${src.reason}`] };
   if (src.kind === 'cdx') return enumerateCdx(src, o.since, o.until);
   if (src.kind === 'serp') return enumerateSerp(src, o.since, o);
@@ -782,10 +776,13 @@ async function main() {
       // BRO-9575: NYC shows that tracked outlets review but shows.json lacks, matched to the diary catalog (advisory).
       try {
         const reps = fs.readdirSync(OUT_DIR).filter((f) => f.endsWith('.report.json')).map((f) => JSON.parse(fs.readFileSync(path.join(OUT_DIR, f), 'utf8')));
+        const partial = reps.filter((r) => r.source && r.source.status !== 'complete').map((r) => r.outletId);
         const sj = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
         const dj = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'diary-shows.json'), 'utf8'));
         const found = require('./lib/catalog-gap-diary').promotableDiaryShows(reps, dj.shows || dj, Array.isArray(sj) ? sj : sj.shows);
         console.log(`\n### Diary-catalog shows reviewed by tracked outlets but missing from shows.json (${found.length})`);
+        if (partial.length) console.log(`(${partial.length} outlet reports are partial or unreadable, so counts here can be low: ${partial.join(', ')})`);
+        if (found.length > 25) console.log(`(showing 25 of ${found.length})`);
         for (const e of found.slice(0, 25)) console.log(`- ${e.title} (${e.venue}, opened ${e.openingDate}): ${e.reviews} reviews from ${e.outlets.join(', ')}`);
       } catch (e) { console.log(`\n(diary-catalog promotion check skipped: ${e.message})`); }
     }

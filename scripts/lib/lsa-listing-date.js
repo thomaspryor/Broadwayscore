@@ -7,6 +7,15 @@
  */
 const LISTING = 'http://www.lightingandsoundamerica.com/news/result.asp?src=theatre+in+review';
 
+const NAMED = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', rsquo: '\u2019', lsquo: '\u2018', ldquo: '\u201c', rdquo: '\u201d', ndash: '\u2013', mdash: '\u2014', eacute: '\u00e9', egrave: '\u00e8', agrave: '\u00e0', aacute: '\u00e1', iacute: '\u00ed', oacute: '\u00f3', uacute: '\u00fa', ntilde: '\u00f1', ccedil: '\u00e7', uuml: '\u00fc', ouml: '\u00f6', auml: '\u00e4' };
+function decodeEntities(t) {
+  return String(t).replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (m, d, h, n) => {
+    if (d) return String.fromCodePoint(Number(d));
+    if (h) return String.fromCodePoint(parseInt(h, 16));
+    return Object.prototype.hasOwnProperty.call(NAMED, n.toLowerCase()) ? NAMED[n.toLowerCase()] : m;
+  });
+}
+
 function lsaStoryId(url) {
   const m = /lightingandsoundamerica\.com\/news\/story\.asp\?ID=([A-Za-z0-9_-]+)/i.exec(String(url || ''));
   return m ? m[1] : null;
@@ -15,7 +24,7 @@ function lsaStoryId(url) {
 /** Every "Theatre in Review" entry on one listing page: [{ id, url, headline, date }] (date 'YYYY-MM-DD' or null). */
 function parseLsaListingEntries(html) {
   const src = String(html || '');
-  const re = /<a href="story\.asp\?ID=([A-Za-z0-9_-]+)"><b>(Theatre in Review[^<]*(?:<i>[^<]*<\/i>[^<]*)*)<\/b>/g;
+  const re = /<a href="story\.asp\?ID=([A-Za-z0-9_-]+)">\s*<b>\s*(Theatre in Review[\s\S]*?)<\/b>/gi;
   const starts = [];
   let m;
   while ((m = re.exec(src))) starts.push([m.index, m[1], m[2]]);
@@ -31,7 +40,7 @@ function parseLsaListingEntries(html) {
     const dre = /\((\d{1,2})\/(\d{1,2})\/(\d{4})\)/g;
     const seg = src.slice(from, at);
     while ((x = dre.exec(seg))) d = x;
-    const headline = raw.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;/g, "'").replace(/\s+/g, ' ').trim();
+    const headline = decodeEntities(raw.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
     out.push({ id, url: `http://www.lightingandsoundamerica.com/news/story.asp?ID=${id}`, headline,
       date: d ? `${d[3]}-${d[1].padStart(2, '0')}-${d[2].padStart(2, '0')}` : null });
   });
@@ -59,4 +68,43 @@ async function lsaListingDate(url, { fetchHtml, maxPages = 14 } = {}) {
   return null;
 }
 
-module.exports = { lsaStoryId, parseLsaListing, parseLsaListingEntries, lsaListingDate, LISTING };
+/**
+ * Walk the listing newest-first and return the entries dated since..until, with notes that mark an enumeration
+ * INCOMPLETE (the census reads "page N: ..." / "page cap" as incomplete): a failed or empty-parse page, the page cap,
+ * or an undated entry. Stops when every dated entry on a page is older than `since`, or a page adds nothing new.
+ * fetchHtml(url) -> { status, body }; thrown errors count as a failed page.
+ */
+async function walkLsaListing(fetchHtml, { since, until = '9999-12-31', maxPages = 80 } = {}) {
+  const items = [];
+  const notes = [];
+  const seen = new Set();
+  let stopped = false;
+  for (let page = 1; page <= maxPages; page++) {
+    let res;
+    try { res = await fetchHtml(`${LISTING}${page > 1 ? `&pg=${page}` : ''}`); } catch (e) { res = { status: 0, error: e }; }
+    if (!res || res.status !== 200) {
+      if (page === 1 && res && res.error) throw res.error;
+      notes.push(`page ${page}: ${res && res.error ? `fetch failed (${res.error.message})` : `HTTP ${res && res.status}`}`);
+      stopped = true; break;
+    }
+    const entries = parseLsaListingEntries(res.body);
+    if (!entries.length) {
+      // A later empty page is the end of the listing; an empty FIRST page is a block page or changed markup.
+      if (page === 1) notes.push('page 1: fetch failed (no entries parsed: block page or changed markup)');
+      stopped = true; break;
+    }
+    const fresh = entries.filter((e) => !seen.has(e.id));
+    if (!fresh.length) { stopped = true; break; } // the site repeated a page past its end
+    for (const e of fresh) {
+      seen.add(e.id);
+      if (!e.date) { notes.push(`page ${page}: undated entry ${e.id}`); continue; }
+      if (e.date >= since && e.date <= until) items.push({ url: e.url, headline: e.headline, description: '', publishDate: e.date });
+    }
+    const dated = entries.filter((e) => e.date);
+    if (dated.length && dated.every((e) => e.date < since)) { stopped = true; break; } // newest first: the rest is older
+  }
+  if (!stopped) notes.push(`page cap ${maxPages} hit (more pages not read)`);
+  return { items, notes };
+}
+
+module.exports = { walkLsaListing, decodeEntities, lsaStoryId, parseLsaListing, parseLsaListingEntries, lsaListingDate, LISTING };

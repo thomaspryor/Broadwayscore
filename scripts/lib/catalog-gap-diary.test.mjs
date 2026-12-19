@@ -31,3 +31,19 @@ test('skips a show shows.json already carries and wrong-market catalog rows', ()
 test('minReviews is honoured', () => {
   assert.equal(promotableDiaryShows(reports, diary, [], { minReviews: 3 }).length, 0);
 });
+
+test('review dates far from the opening, one-word titles and stopword titles do not count (review findings)', () => {
+  const d = [
+    { id: 'x1', title: 'Oh, Mary!', city: 'New York', category: 'off-broadway', openingDate: '2026-06-01' },
+    { id: 'x2', title: 'Mountain Girl', city: 'New York', category: 'off-broadway', openingDate: '2026-11-06' },
+    { id: 'x3', title: 'The Bald Soprano', city: 'New York', category: 'off-off-broadway', openingDate: '2026-10-15' },
+  ];
+  const r = [{ outletId: 'o', catalogGaps: [
+    { url: 'https://x.com/mary-poppins', headline: 'Mary Poppins', publishDate: '2026-06-10' },
+    { url: 'https://x.com/oh-mary-2', headline: 'Oh Mary', publishDate: '2026-06-12' },
+    { url: 'https://x.com/mountain-girl-old', headline: 'Mountain Girl', publishDate: '2022-03-01' },
+    { url: 'https://x.com/mountain-girl-old2', headline: 'Mountain Girl', publishDate: '2022-03-02' },
+    { url: 'https://x.com/bald-soprano', headline: 'The Bald Soprano' }, { url: 'https://x.com/bald-soprano-2', headline: 'The Bald Soprano' },
+  ] }];
+  assert.equal(promotableDiaryShows(r, d, []).length, 0);
+});
