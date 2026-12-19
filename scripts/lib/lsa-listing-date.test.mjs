@@ -98,3 +98,8 @@ _t('headlines tolerate nested tags and entities', () => {
   const [e] = _lsa.parseLsaListingEntries(`(7/1/2026)${h}`);
   _assert.equal(e.headline, 'Theatre in Review: Café Hamlet & Co.’s Night (A Venue)');
 });
+_t('a malformed numeric entity does not crash the headline decoder (BRO-5261 range guard)', () => {
+  const h = '<a href="story.asp?ID=G1"><b>Theatre in Review: Odd &#99999999; &#x110000; &#0; Title (A Venue)</b></a>';
+  const [e] = _lsa.parseLsaListingEntries(`(7/1/2026)${h}`);
+  _assert.equal(e.headline, 'Theatre in Review: Odd &#99999999; &#x110000; &#0; Title (A Venue)');
+});
