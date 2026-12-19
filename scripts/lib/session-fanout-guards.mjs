@@ -414,18 +414,22 @@ function askedHere(view, card) {
 }
 
 /** Cards a child relayed into this turn with ask language (the messages that arrived since this session last spoke). */
-export function relayedAskCards(view) {
-  const out = new Set();
+function relayedAsks(view) {
+  const out = new Map();
   for (let i = view.events.length - 1; i >= 0; i--) {
     const e = view.events[i];
     if (e.kind === 'say') { if (out.size || view.events.slice(i + 1).some((x) => x.kind === 'in' && x.via !== 'notification')) break; continue; }
     if (e.kind !== 'in') continue;
     for (const m of e.text.matchAll(/REPORT-BACK\s+(BRO-\d+)\b([^\n]*(?:\n(?!REPORT-BACK)[^\n]*){0,6})/g)) {
-      if (ASK_WORDS_RE.test(m[2])) out.add(m[1].toUpperCase());
+      if (ASK_WORDS_RE.test(m[2])) {
+        const id = m[1].toUpperCase();
+        out.set(id, `${out.get(id) || ''} ${m[2]}`);
+      }
     }
   }
   return out;
 }
+export function relayedAskCards(view) { return new Set(relayedAsks(view).keys()); }
 
 /** A Done/Canceled/Duplicate card has no live holder and no open ask (2026-11-29 dry run: BRO-8451, Done, still read as held + asked). */
 export const cardClosed = (issue) => isTerminalStateType(String((issue && issue.state && issue.state.type) || '').toLowerCase());
@@ -449,11 +453,35 @@ export function foreignOpenAsk({ issue, view, selfRef, nowMs = Date.now() }) {
   return { at: ask.createdAt };
 }
 
-/** Cards a DECISION NEEDED closing is about: those it names and those a child relayed this turn; only when it names
- * none, the card this session was started on (never every card it ever claimed: an old card's ask would mute a new one). */
+// Compare substantive topic words, not generic approval language common to unrelated asks.
+const TOPIC_STOP = new Set('decision needed approve approval approved owner asked asking waiting held shown here their this that with from have your about card child report back default yes'.split(' '));
+function topicWords(text) {
+  return new Set((text.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !TOPIC_STOP.has(w)));
+}
+
+/** Cards named by decisions, plus relays relevant to an unnamed decision. */
 export function askCandidates(view, closing) {
   const named = decisionCards(closing);
-  const out = new Set([...named, ...relayedAskCards(view)]);
+  const out = new Set(named);
+  const relays = relayedAsks(view);
+  const blocks = [];
+  let block = null;
+  let blanks = 0;
+  for (const line of String(closing).split('\n')) {
+    if (/^[\s>*_-]*DECISION NEEDED:/.test(line)) { block = []; blocks.push(block); blanks = 0; }
+    if (!block) continue;
+    if (!line.trim()) { if (++blanks >= 2) { block = null; continue; } } else blanks = 0;
+    block.push(line);
+    if (/^[\s>*_-]*Default:/.test(line)) block = null;
+  }
+  const unnamed = blocks.map((lines) => lines.join('\n')).filter((text) => !decisionCards(text).length);
+  for (const [id, relay] of relays) {
+    const words = topicWords(relay);
+    const related = unnamed.some((block) => [...topicWords(block)].some((word) => words.has(word)));
+    const waitingLine = String(closing).split('\n').some((line) => line.includes(id) && /waiting on (?:its|the) card/i.test(line));
+    // Preserve the historical unnamed approval replay when the relay has no topic in common.
+    if (related || (!named.length && unnamed.length === 1 && relays.size === 1 && /\bapprov/i.test(unnamed[0]) && !waitingLine)) out.add(id);
+  }
   if (!named.length) { const t = targetCard({ prompt: view.firstPrompt }); if (t) out.add(t); }
   return out;
 }
