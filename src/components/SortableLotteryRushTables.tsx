@@ -168,7 +168,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
     });
   }, [data, sortColumn, sortDirection]);
 
-  const headerClass = "py-3 px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
+  const headerClass = "py-3 px-2 sm:px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
 
   return (
     <div className="card overflow-hidden">
@@ -176,7 +176,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
-              <th className="text-left py-3 px-4 text-gray-400 font-medium">#</th>
+              <th className="text-left py-3 px-2 sm:px-4 text-gray-400 font-medium">#</th>
               <th className={`text-left ${headerClass}`} onClick={() => handleSort('show')}>
                 Show
                 <SortIcon direction={sortDirection} active={sortColumn === 'show'} />
@@ -220,14 +220,14 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                     tabIndex={hasDetails ? 0 : undefined}
                     aria-expanded={hasDetails ? isExpanded : undefined}
                   >
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-2 sm:px-4">
                     <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
                       index < 3 ? 'bg-accent-gold text-gray-900' : 'text-fg-muted'
                     }`}>
                       {index + 1}
                     </span>
                   </td>
-                  <td className="py-3 px-4 max-w-[200px] sm:max-w-none">
+                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
                     <div className="flex items-center gap-1.5">
                       <Link href={`/show/${item.show.slug}`} className="text-white hover:text-brand transition-colors font-medium truncate" onClick={(e) => e.stopPropagation()}>
                         {item.show.title}
@@ -239,7 +239,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                       return platform ? <span className="block text-xs text-fg-muted sm:hidden truncate">{platform}</span> : null;
                     })()}
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-2 sm:px-4 text-right">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 font-semibold">
                       <TicketIcon className="w-3.5 h-3.5" />
                       {formatTicketPrice(price, market)}
@@ -441,7 +441,7 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
     });
   }, [data, sortColumn, sortDirection]);
 
-  const headerClass = "py-3 px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
+  const headerClass = "py-3 px-2 sm:px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
 
   return (
     <div className="card overflow-hidden">
@@ -449,7 +449,7 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
-              <th className="text-left py-3 px-4 text-gray-400 font-medium">#</th>
+              <th className="text-left py-3 px-2 sm:px-4 text-gray-400 font-medium">#</th>
               <th className={`text-left ${headerClass}`} onClick={() => handleSort('show')}>
                 Show
                 <SortIcon direction={sortDirection} active={sortColumn === 'show'} />
@@ -488,14 +488,14 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
                     tabIndex={hasDetails ? 0 : undefined}
                     aria-expanded={hasDetails ? isExpanded : undefined}
                   >
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-2 sm:px-4">
                     <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
                       index < 3 ? 'bg-accent-gold text-gray-900' : 'text-fg-muted'
                     }`}>
                       {index + 1}
                     </span>
                   </td>
-                  <td className="py-3 px-4 max-w-[200px] sm:max-w-none">
+                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
                     <div className="flex items-center gap-1.5">
                       <Link href={`/show/${item.show.slug}`} className="text-white hover:text-brand transition-colors font-medium truncate" onClick={(e) => e.stopPropagation()}>
                         {item.show.title}
@@ -504,7 +504,7 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
                     </div>
                     {item.show.venue && <span className="block text-xs text-fg-muted sm:hidden truncate">{item.show.venue}</span>}
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-2 sm:px-4 text-right">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-500/15 border border-white/15 text-gray-300 font-semibold">
                       <TicketIcon className="w-3.5 h-3.5" />
                       {formatTicketPrice(price, market)}
@@ -669,7 +669,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
     });
   }, [data, sortColumn, sortDirection]);
 
-  const headerClass = "py-3 px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
+  const headerClass = "py-3 px-2 sm:px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
 
   return (
     <div className="card overflow-hidden">
@@ -677,7 +677,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
-              <th className="text-left py-3 px-4 text-gray-400 font-medium">#</th>
+              <th className="text-left py-3 px-2 sm:px-4 text-gray-400 font-medium">#</th>
               <th className={`text-left ${headerClass}`} onClick={() => handleSort('show')}>
                 Show
                 <SortIcon direction={sortDirection} active={sortColumn === 'show'} />
@@ -730,14 +730,14 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                     tabIndex={hasDetails ? 0 : undefined}
                     aria-expanded={hasDetails ? isExpanded : undefined}
                   >
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-2 sm:px-4">
                     <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
                       index < 3 ? 'bg-accent-gold text-gray-900' : 'text-fg-muted'
                     }`}>
                       {index + 1}
                     </span>
                   </td>
-                  <td className="py-3 px-4 max-w-[200px] sm:max-w-none">
+                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
                     <div className="flex items-center gap-1.5">
                       <Link href={`/show/${item.show.slug}`} className="text-white hover:text-brand transition-colors font-medium truncate" onClick={(e) => e.stopPropagation()}>
                         {item.show.title}
@@ -746,7 +746,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                     </div>
                     <span className="block text-xs text-fg-muted sm:hidden truncate">{rushType}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-2 sm:px-4 text-right">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">
                       <TicketIcon className="w-3.5 h-3.5" />
                       {formatTicketPrice(cheapestPrice, market)}
