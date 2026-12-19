@@ -57,6 +57,7 @@ const INVARIANT_TESTS = [
   'scripts/lib/core-data-merge-registry.test.mjs',
   'scripts/lib/core-data-registry-coverage.test.mjs',
   'scripts/lib/exit-flushed.test.mjs', // scans all of scripts/, 0.3s; refused BRO-7351 31 min in (land run 42969447339)
+  'scripts/lib/hook-replay.test.mjs', // 0.6s; caps the hook import graph, refused BRO-9640's land twice (a changed hook lib was not picked as a related test)
   'scripts/lib/is-main-module.test.mjs', // scans all of scripts/; refused BRO-7351's second land (run 42974325499)
   'scripts/lib/prod-held-flags-guard.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'scripts/lib/review-text-sidecars.test.mjs',
