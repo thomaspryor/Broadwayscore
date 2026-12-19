@@ -28,4 +28,35 @@ function countScheduledClosingsSince(shows, baseline, now = new Date()) {
   return n;
 }
 
-module.exports = { countScheduledClosingsSince };
+/**
+ * BRO-9607: how many shows were deliberately retired (scripts/lib/retired-show-ids.js
+ * writes {id, retiredAt} to data/retired-show-ids.json) after the validation
+ * baseline was written and are absent from shows.json now. health-check's
+ * "Sync: baseline drift" subtracts these from the total-show drop, so an
+ * approved duplicate removal (evita-2027 on 2026-12-18) is not reported as
+ * lost data until the next baseline refresh.
+ *
+ * Only entries with a parseable retiredAt strictly after baseline.updatedAt
+ * count, so a show that vanished without a retirement record is never
+ * excused, and a baseline without updatedAt excuses nothing. Pure.
+ *
+ * @param {Array<{id?:string}>} shows
+ * @param {Array<{id?:string, retiredAt?:string}>} retired
+ * @param {{updatedAt?:string}|null|undefined} baseline
+ * @returns {number}
+ */
+function countRetiredSince(shows, retired, baseline) {
+  if (!Array.isArray(shows) || !Array.isArray(retired) || !baseline) return 0;
+  const since = Date.parse(baseline.updatedAt);
+  if (!Number.isFinite(since)) return 0;
+  const present = new Set(shows.map(s => s && s.id).filter(Boolean));
+  const seen = new Set();
+  for (const r of retired) {
+    if (!r || typeof r.id !== 'string' || present.has(r.id) || seen.has(r.id)) continue;
+    const at = Date.parse(r.retiredAt);
+    if (Number.isFinite(at) && at > since) seen.add(r.id);
+  }
+  return seen.size;
+}
+
+module.exports = { countScheduledClosingsSince, countRetiredSince };

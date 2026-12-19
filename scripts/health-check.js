@@ -1079,15 +1079,25 @@ function checkSync() {
     const issues = [];
     let worstStatus = 'pass';
 
-    if (currentTotal < baseline.totalShows) {
+    // BRO-6837 / BRO-9607: scheduled closings and deliberate retirements
+    // since the baseline are expected, not lost data.
+    const { countScheduledClosingsSince, countRetiredSince } = require('./lib/scheduled-closings');
+    // BRO-9607: shows retired via retired-show-ids.js (approved duplicate
+    // removals) after the baseline was written. evita-2027 retired at 22:49Z
+    // on 2026-12-18 tripped "Shows dropped: 6519 vs baseline 6520".
+    let retiredSince = 0;
+    try {
+      const retiredPath = path.join(DATA_DIR, 'retired-show-ids.json');
+      if (fs.existsSync(retiredPath)) retiredSince = countRetiredSince(showList, readJSON(retiredPath), baseline);
+    } catch { retiredSince = 0; }
+    if (currentTotal + retiredSince < baseline.totalShows) {
       worstStatus = 'warn';
-      issues.push(`Shows dropped: ${currentTotal} vs baseline ${baseline.totalShows}`);
+      issues.push(`Shows dropped: ${currentTotal} vs baseline ${baseline.totalShows}${retiredSince ? ` (${retiredSince} retired since the baseline)` : ''}`);
     }
     // BRO-6837: shows that closed on their own scheduled closingDate since the
     // baseline was written are expected, not lost data. On 2026-11-02 eleven
     // weekend closings (Oct 30 to Nov 1) tripped this as a visitor-facing
     // error ("fewer shows than yesterday") until the next baseline refresh.
-    const { countScheduledClosingsSince } = require('./lib/scheduled-closings');
     const scheduledClosings = countScheduledClosingsSince(showList, baseline);
     const openDrop = baseline.openShows - currentOpen - scheduledClosings;
     if (openDrop > 5) {
