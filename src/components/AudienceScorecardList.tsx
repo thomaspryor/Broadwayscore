@@ -24,7 +24,7 @@ export function AudienceScorecardList({ rows }: { rows: AudienceScorecardRow[] }
           variant="compact"
           scoreMode="audience"
           priorityFirstImage={index === 0}
-          metaSlot={<span className="whitespace-nowrap">{reviewCount.toLocaleString()} reviews</span>}
+          metaSlot={<span className="whitespace-nowrap">{reviewCount.toLocaleString()} {reviewCount === 1 ? 'review' : 'reviews'}</span>}
         />
       ))}
     </div>
