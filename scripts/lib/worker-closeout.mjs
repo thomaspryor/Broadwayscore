@@ -18,59 +18,67 @@ import { stopHookDecision, transcriptHasTool } from './retro-coverage-stop.mjs';
 /** The only files a post-report commit may carry. */
 export const CLOSEOUT_FILES = ['data/audit/session-retro.jsonl', 'data/audit/claude-session-cost.jsonl'];
 const LAND_REFSPEC_RE = /^HEAD:refs\/heads\/land\/[A-Za-z0-9._\/-]+$/;
-const READ_ONLY_GIT = new Set(['status', 'diff', 'log', 'show', 'rev-parse', 'fetch', 'branch', 'merge-base', 'remote', 'config', 'ls-files', 'ls-remote']);
-const CLOSEOUT_SCRIPT_RE = /(?:^|\/)scripts\/(?:lib\/session-retro\.js|record-claude-session-cost\.js)$/;
-// the git options (before the subcommand) that take a value
-const GIT_VALUE_OPTS = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace']);
+const READ_ONLY_GIT = new Set(['status', 'diff', 'log', 'show', 'rev-parse', 'merge-base', 'ls-files']);
+const CLOSEOUT_SCRIPT_RE = /^(?:\.\/)?scripts\/(?:lib\/session-retro\.js|record-claude-session-cost\.js)$/;
 
 const norm = (p) => String(p || '').replace(/^\.\//, '');
 const isLedger = (p) => CLOSEOUT_FILES.includes(norm(p));
 
-/** PURE. Is `command` made only of close-out writes? -> { ok, why }. Shape only: no repo state (see closeoutWriteDecision). */
+/**
+ * PURE. Is `command` made only of close-out writes? -> { ok, why, commits, pushes }. Shape only: no repo state (see closeoutWriteDecision).
+ * Strict on purpose (BRO-9640 review): no cd, wrappers, VAR= prefixes or git global options (the checked checkout must be the run one);
+ * commit takes only -m/-q (no pathspec, which commits the working tree); node takes only the two ledger scripts as its first word.
+ */
 export function closeoutShape(command) {
   const raw = String(command || '');
-  // no substitution, heredoc or redirect that could hide other work (fd copies and /dev/null are fine)
-  const bare = raw.replace(/\b2>&1\b|\b[12]?>\s*\/dev\/null\b/g, '');
-  if (/`|\$\(|<<|[<>]/.test(bare)) return { ok: false, why: 'substitution, heredoc or redirect' };
+  // No substitution, heredoc or redirect that could hide other work. Single-quoted text is literal; a double-quoted message may
+  // say "->" or "<name>" but still runs $(...) and backticks. fd copies and /dev/null are fine.
+  const unsingle = raw.replace(/'[^']*'/g, "''").replace(/\b2>&1\b|\b[12]?>\s*\/dev\/null\b/g, '');
+  if (/`|\$\(/.test(unsingle)) return { ok: false, why: 'command substitution' };
+  if (/<<|[<>]/.test(unsingle.replace(/"[^"]*"/g, '""'))) return { ok: false, why: 'heredoc or redirect' };
   const cmds = splitShellCommands(raw).filter((c) => c.words.length);
   if (!cmds.length) return { ok: false, why: 'empty' };
-  let wrote = false;
+  let wrote = false; let commits = false; let pushes = false;
   for (const { words } of cmds) {
-    const i = skipWrappers(words);
-    const exe = path.basename(words[i] || '');
-    const rest = words.slice(i + 1);
-    if (exe === 'cd' || exe === 'true') continue;
+    if (skipWrappers(words) !== 0) return { ok: false, why: 'wrapper or VAR= prefix' };
+    const exe = words[0];
+    const rest = words.slice(1);
     if (exe === 'node') {
-      if (CLOSEOUT_SCRIPT_RE.test(String(rest.find((w) => !w.startsWith('-')) || ''))) { wrote = true; continue; }
+      if (CLOSEOUT_SCRIPT_RE.test(String(rest[0] || ''))) { wrote = true; continue; }
       return { ok: false, why: `node ${rest[0] || ''}` };
     }
     if (exe !== 'git') return { ok: false, why: exe };
-    let j = 0;
-    while (j < rest.length && rest[j].startsWith('-')) j += GIT_VALUE_OPTS.has(rest[j]) ? 2 : 1;
-    const sub = rest[j];
-    const args = rest.slice(j + 1);
-    if (READ_ONLY_GIT.has(sub)) continue;
+    const sub = rest[0];
+    const args = rest.slice(1);
+    if (!sub || sub.startsWith('-')) return { ok: false, why: 'git with global options' };
+    if (READ_ONLY_GIT.has(sub)) { if (args.some((a) => /^--output\b|^-o$/.test(a))) return { ok: false, why: 'git read command writing a file' }; continue; }
+    if (sub === 'fetch') {
+      if (!args.every((a) => /^(?:-q|--quiet|origin|main)$/.test(a))) return { ok: false, why: 'git fetch with options' };
+      continue;
+    }
     if (sub === 'add') {
-      const paths = args.filter((a) => !a.startsWith('-'));
-      if (!paths.length || args.some((a) => a.startsWith('-')) || !paths.every(isLedger)) return { ok: false, why: 'git add of a non-ledger path' };
+      if (!args.length || !args.every(isLedger)) return { ok: false, why: 'git add of a non-ledger path' };
       wrote = true; continue;
     }
     if (sub === 'commit') {
-      // -a/--all/--amend/-F/--file/--no-verify or a path list would carry or rewrite more than the staged ledgers
-      if (args.some((a) => /^(?:-[a-zA-Z]*[aF][a-zA-Z]*|--all|--amend|--file(?:=.*)?|--no-verify|--include|--only|--)$/.test(a))) return { ok: false, why: 'git commit with a sweeping flag' };
-      if (!args.includes('-m') && !args.some((a) => a.startsWith('--message'))) return { ok: false, why: 'git commit without -m' };
-      wrote = true; continue;
+      // only `-m <message>` / `--message=<message>` / -q: -a, --amend, -F, a pathspec or any other flag would carry or rewrite more than the index
+      let hasMsg = false;
+      for (let k = 0; k < args.length; k++) {
+        if (args[k] === '-m' && k + 1 < args.length) { hasMsg = true; k++; } else if (/^--message=/.test(args[k])) hasMsg = true; else if (!/^(?:-q|--quiet)$/.test(args[k])) return { ok: false, why: 'git commit with extra options or paths' };
+      }
+      if (!hasMsg) return { ok: false, why: 'git commit without -m' };
+      wrote = true; commits = true; continue;
     }
     if (sub === 'push') {
       const flags = args.filter((a) => a.startsWith('-'));
       const pos = args.filter((a) => !a.startsWith('-'));
       if (flags.some((f) => !/^(?:-q|--quiet)$/.test(f))) return { ok: false, why: 'git push with options' };
       if (pos.length !== 2 || pos[0] !== 'origin' || !LAND_REFSPEC_RE.test(pos[1])) return { ok: false, why: 'git push is not origin HEAD:refs/heads/land/*' };
-      wrote = true; continue;
+      wrote = true; pushes = true; continue;
     }
     return { ok: false, why: `git ${sub}` };
   }
-  return wrote ? { ok: true, why: 'close-out write' } : { ok: false, why: 'no write (nothing to exempt)' };
+  return wrote ? { ok: true, why: 'close-out write', commits, pushes } : { ok: false, why: 'no write (nothing to exempt)' };
 }
 
 /**
@@ -84,8 +92,7 @@ export function closeoutWriteDecision({ command, owed, stagedFiles = null, branc
   if (!owed) return { allow: false, why: 'close-out is not owed (already on main, or nothing landed)' };
   const s = closeoutShape(command);
   if (!s.ok) return { allow: false, why: s.why };
-  const isCommit = /\bgit\b[^;&|]*\bcommit\b/.test(command);
-  const isPush = /\bgit\b[^;&|]*\bpush\b/.test(command);
+  const isCommit = s.commits; const isPush = s.pushes; // from the parsed words, never a regex over the raw string
   if ((isCommit || isPush) && !Array.isArray(stagedFiles)) return { allow: false, why: 'index state unknown' };
   if (isCommit && !stagedFiles.every(isLedger)) return { allow: false, why: 'index holds a non-ledger file' };
   if (isPush) {
@@ -116,15 +123,18 @@ export function beforeReportDecision({ owed, message, mode = 'advisory' }) {
 }
 
 // ---- IO helpers (each fails to "unknown", which only ever withholds the exemption)
+// Facts are read at the hook's cwd; closeoutShape forbids cd, git -C and wrappers, so the command runs in that same checkout.
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean);
 
 /** { stagedFiles, branchFiles } for the checkout at cwd; either is null when git cannot say. */
 export function gitFacts(cwd) {
   let stagedFiles = null; let branchFiles = null;
   try { stagedFiles = git(cwd, ['diff', '--cached', '--name-only']); } catch { /* unknown */ }
+  try { git(cwd, ['fetch', '-q', 'origin', 'main']); } catch { /* a stale origin/main only over-denies */ }
   try {
     const base = git(cwd, ['merge-base', 'HEAD', 'origin/main'])[0];
-    if (base) branchFiles = git(cwd, ['diff', '--name-only', `${base}..HEAD`]);
+    // every file any commit of the branch touched (a net diff would hide a change that a later commit reverts)
+    if (base) branchFiles = git(cwd, ['log', '--format=', '--name-only', `${base}..HEAD`]);
   } catch { /* unknown */ }
   return { stagedFiles, branchFiles };
 }

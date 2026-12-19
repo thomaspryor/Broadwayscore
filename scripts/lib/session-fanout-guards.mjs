@@ -585,13 +585,15 @@ export async function run(mode, input, env = process.env) {
     if (env.CLAUDE_CODE_REMOTE !== 'true' || env.SESSION_FANOUT_UNREAD_DISABLE === '1' || !/send_message$/.test(String(input.tool_name || ''))) return { code: 0 };
     const m = String((input.tool_input || {}).message || '').match(REPORT_RE);
     if (!m) return { code: 0 };
-    if (env.WORKER_CLOSEOUT_DISABLE !== '1') { // BRO-9640: land the close-out before the report (advisory until CLOSEOUT_BEFORE_REPORT_MODE=block)
+    let advice = null; // BRO-9640: advisory only (CLOSEOUT_BEFORE_REPORT_MODE=block denies); it must not skip the unread-message guard below
+    if (env.WORKER_CLOSEOUT_DISABLE !== '1' && STOPPED_RE.test(m[2])) {
       const o = closeoutOwed(input.transcript_path, env);
       const b = beforeReportDecision({ owed: o.owed, message: o.message, mode: env.CLOSEOUT_BEFORE_REPORT_MODE || 'advisory' });
       if (b.decision === 'block' && spendBudget('closeout', input, env)) return { code: 0, stdout: deny(b.message) };
-      if (b.decision === 'advise') return { code: 0, stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: b.message } }) };
+      if (b.decision === 'advise') advice = b.message;
     }
-    if (STOPPED_RE.test(m[2])) return { code: 0 };
+    const adviceOut = () => (advice ? { code: 0, stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: advice } }) } : { code: 0 });
+    if (STOPPED_RE.test(m[2])) return adviceOut();
     const u = unhandledPeerDecision({ view, env, mode: 'report' });
     if (u.decision !== 'block' || !spendBudget('unread', input, env)) return { code: 0 };
     return { code: 0, stdout: deny(u.message) };

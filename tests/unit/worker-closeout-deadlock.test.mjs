@@ -103,9 +103,9 @@ test('DONE path: a done report never starts the after-report guard, and a new pa
 });
 
 test('closeoutShape: only the close-out writes qualify', () => {
-  const ok = [CLOSEOUT, `git add ${RETRO} data/audit/claude-session-cost.jsonl`, 'node scripts/lib/session-retro.js --check --record', 'node scripts/record-claude-session-cost.js --from-json=/tmp/x.json --cards=BRO-1 && git status'];
+  const ok = [CLOSEOUT, `git add ${RETRO} && git commit -m "retro -> landed, see <name>"`, "git commit -m 'a $(b) `c`'", `git add ${RETRO} data/audit/claude-session-cost.jsonl`, 'node scripts/lib/session-retro.js --check --record', 'node scripts/record-claude-session-cost.js --from-json=/tmp/x.json --cards=BRO-1 && git status'];
   for (const c of ok) assert.ok(closeoutShape(c).ok, c);
-  const bad = ['git add -A', 'git add .', 'git add scripts/a.js', 'git commit -am x', 'git commit --amend -m x', 'git commit -F msg', 'git push origin +HEAD:refs/heads/land/x', 'git push --force origin HEAD:refs/heads/land/x', 'git push origin HEAD:main', 'git push origin HEAD:refs/heads/land/x; rm -rf data', `git add ${RETRO} && sed -i s/a/b/ scripts/a.js`, 'echo $(git push origin HEAD:refs/heads/land/x)', 'node scripts/other.js', 'git status'];
+  const bad = ['git add -A', 'git add .', 'git add scripts/a.js', 'git commit -am x', 'git commit --amend -m x', 'git commit -F msg', 'git push origin +HEAD:refs/heads/land/x', 'git push --force origin HEAD:refs/heads/land/x', 'git push origin HEAD:main', 'git push origin HEAD:refs/heads/land/x; rm -rf data', `git add ${RETRO} && sed -i s/a/b/ scripts/a.js`, 'echo $(git push origin HEAD:refs/heads/land/x)', 'node scripts/other.js', 'git status', 'git commit -m x scripts/a.js', 'git -C /other push origin HEAD:refs/heads/land/x', 'git -c core.sshCommand=x push origin HEAD:refs/heads/land/x', `cd /other && git add ${RETRO}`, 'env FOO=1 git push origin HEAD:refs/heads/land/x', 'git branch -D main && git add data/audit/session-retro.jsonl', 'git diff --output=scripts/a.js', 'node /tmp/x/scripts/lib/session-retro.js', 'node --require=/tmp/x.js scripts/lib/session-retro.js', "git 'commit' -am x", 'git commit -m x -n'];
   for (const c of bad) assert.ok(!closeoutShape(c).ok, c);
 });
 
@@ -136,4 +136,16 @@ test('wording: the stopped message tells the worker what to do and never says a 
     assert.doesNotMatch(m, /a hook blocks|until the parent or the owner sends a new message/i);
     assert.match(m, /SAFE TO ARCHIVE/);
   }
+});
+
+test('review fixes: a done report gets no closeout advice (the unread guard stays the only gate); a reverted code commit still blocks the push', async () => {
+  const w = repo();
+  const g = (...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: w, stdio: 'pipe' });
+  fs.writeFileSync(path.join(w, 'scripts/a.js'), '2'); g('commit', '-am', 'code'); fs.writeFileSync(path.join(w, 'scripts/a.js'), '1'); g('commit', '-am', 'revert');
+  assert.equal(execFileSync('git', ['diff', '--name-only', 'origin/main..HEAD'], { cwd: w }).toString().trim(), '', 'the net diff is empty');
+  const t = transcript([...WORK, PARTIAL]);
+  assert.ok(denied(await pre(t, LAND, w)), 'the per-commit file list still sees scripts/a.js');
+  // a done report takes the unchanged BRO-8544 unread path: the closeout advisory only applies to PARTIAL/BLOCKED reports
+  const doneAdvice = await run('--before-report', { transcript_path: transcript([...WORK]), tool_name: SEND, tool_input: DONE.input }, envFor());
+  assert.ok(!/additionalContext/.test(doneAdvice.stdout || ''));
 });
