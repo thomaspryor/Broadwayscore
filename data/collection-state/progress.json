@@ -147,7 +147,15 @@
     "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json",
     "witness-for-the-prosecution-off-west-end-2022/everything-theatre--mary-pollard.json",
     "witness-for-the-prosecution-off-west-end-2022/london-box-office--phil-willmott.json",
-    "witness-for-the-prosecution-off-west-end-2022/london-box-office--stuart-king.json"
+    "witness-for-the-prosecution-off-west-end-2022/london-box-office--stuart-king.json",
+    "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
+    "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
+    "monument-west-end-2026/north-west-end--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
+    "the-jungle-book-west-end-2026/telegraph--unknown.json",
+    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+    "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json"
   ],
   "failed": [
     "fly-you-fools-off-broadway-2026/off-off-online--ray-morgovan.json",
@@ -185,8 +193,6 @@
     "a-wonderful-life-regional-2026/theatreinla--unknown.json",
     "13-going-on-30-toronto-regional-2026/toronto-star--kaitlyn-mcgrath-the-canadian-press.json",
     "madam-scrooge-a-christmas-carol-musical-regional-2026/la-drama-critics-circle--ladcc-critics.json",
-    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
-    "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
     "the-snowman-off-west-end-2026/financialtimes--louise-levene.json",
     "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
     "my-fair-lady-regional-2026/australian-stage--heather-bloom.json",
@@ -232,7 +238,8 @@
     "hadestown-2019/broadwaynews--charles-isherwood.json",
     "the-play-that-goes-wrong-off-broadway-2019/talkinbroadway--unknown.json",
     "harry-potter-2021/woman-around-town--alix-cohen.json",
-    "hamilton-west-end-2021/ew--unknown.json"
+    "hamilton-west-end-2021/ew--unknown.json",
+    "private-jones-off-west-end-2026/plays-to-see--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -330,7 +337,15 @@
       "little-shop-of-horrors-off-broadway-2019/ew--maureen-lee-lenker.json",
       "hadestown-2019/theatrely--theatrely-staff.json",
       "witness-for-the-prosecution-off-west-end-2022/london-box-office--phil-willmott.json",
-      "witness-for-the-prosecution-off-west-end-2022/london-box-office--stuart-king.json"
+      "witness-for-the-prosecution-off-west-end-2022/london-box-office--stuart-king.json",
+      "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
+      "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
+      "monument-west-end-2026/north-west-end--unknown.json",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
+      "the-jungle-book-west-end-2026/telegraph--unknown.json",
+      "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+      "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json"
     ],
     "amp": [],
     "browserbase": [
@@ -380,7 +395,8 @@
       "data/review-texts/the-outsiders-2024/hollywood-reporter--angie-han.json",
       "data/review-texts/the-outsiders-2024/hollywood-reporter--david-rooney.json",
       "data/review-texts/mj-2022/variety--peter-marks.json",
-      "data/review-texts/hadestown-2019/broadwaynews--charles-isherwood.json"
+      "data/review-texts/hadestown-2019/broadwaynews--charles-isherwood.json",
+      "data/review-texts/private-jones-off-west-end-2026/plays-to-see--unknown.json"
     ],
     "archive": [
       "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
@@ -420,7 +436,7 @@
     ]
   },
   "startTime": "2026-12-19T21:04:31.061Z",
-  "lastProcessed": "witness-for-the-prosecution-off-west-end-2022/london-box-office--stuart-king.json",
+  "lastProcessed": "the-snowman-off-west-end-2026/financialtimes--louise-levene.json",
   "log": [
     {
       "t": "2026-12-19T21:45:07.925Z",
@@ -480,5 +496,9 @@
       "session": "c9c650d1",
       "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
     }
+  ],
+  "recoveredAfterFailure": [
+    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+    "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json"
   ]
 }
