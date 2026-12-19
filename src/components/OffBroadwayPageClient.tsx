@@ -613,7 +613,6 @@ function OffBroadwayPageInner({ shows, archiveHash, totalShows, totalReviews, ma
         </div>
       </div>
 
-      <PeopleSearchStrip query={searchQuery} />
       <div className="mb-2 sm:mb-4">
         <ActiveFilterChips
           chips={withPanelSortChip(panel.chips, sort)}

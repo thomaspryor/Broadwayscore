@@ -537,7 +537,6 @@ function OffWestEndPageInner({ shows, archiveHash, totalShows, totalReviews, mar
         </div>
       </div>
 
-      <PeopleSearchStrip query={searchQuery} />
       <div className="mb-2 sm:mb-4">
         <ActiveFilterChips
           chips={withPanelSortChip(panel.chips, sort)}
