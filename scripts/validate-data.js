@@ -6007,6 +6007,7 @@ function runValidation() {
   validateLastUpdatedFormats();
   console.log('');
   validateTodayTixShowtimes(shows);
+  validateTodayTixIdTitles(shows);
   console.log('');
   validateShowOrigins(shows);
 
@@ -6223,6 +6224,19 @@ function validateLotteryRushData(shows) {
   if (issues === 0 && missingUrlErrors === 0) {
     ok('No duplicate lottery/rush entries or missing URLs detected');
   }
+}
+
+// BRO-9538: one TodayTix id = one production, so shows sharing an id must share a title.
+function validateTodayTixIdTitles(shows) {
+  console.log('--- TodayTix id title match ---');
+  const p = path.join(__dirname, '..', 'data', 'todaytix-ids.json');
+  if (!fs.existsSync(p)) return;
+  const map = JSON.parse(fs.readFileSync(p, 'utf8')).shows || {};
+  const conflicts = require('./lib/todaytix-id-guard').findTitleConflicts(map, shows);
+  for (const c of conflicts) {
+    warn(`todaytix-ids.json: id ${c.todaytixId} maps different titles: ${c.groups.map((g) => `"${g.title}" (${g.showIds.join(', ')})`).join(' vs ')}`);
+  }
+  if (!conflicts.length) console.log('  OK: no TodayTix id shared by different titles');
 }
 
 function validateTodayTixShowtimes(shows) {

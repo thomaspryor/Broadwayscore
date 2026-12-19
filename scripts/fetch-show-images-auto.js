@@ -1059,6 +1059,12 @@ function loadTodayTixIds() {
 }
 
 function saveTodayTixIds(data) {
+  // BRO-9538: one TodayTix id is one production; never persist an id shared by different titles.
+  try {
+    const showsFile = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
+    const removed = require('./lib/todaytix-id-guard').pruneTitleConflicts(data.shows || {}, Array.isArray(showsFile) ? showsFile : showsFile.shows);
+    if (removed.length) console.log(`   todaytix-ids: dropped ${removed.length} title-conflicting mapping(s): ${removed.join(', ')}`);
+  } catch (e) { console.log(`   todaytix-ids guard skipped: ${e.message}`); }
   data.lastUpdated = new Date().toISOString();
   fs.writeFileSync(TODAYTIX_IDS_PATH, JSON.stringify(data, null, 2) + '\n');
 }
