@@ -7,7 +7,8 @@
  * the component and tests both require() this file.
  *
  * Index rows (public/data/header-search-people.json, built by
- * scripts/generate-header-search-people.js):
+ * scripts/lib/header-search-people.js (called from
+ * scripts/generate-critics-mobile.js)):
  *   critics:  [name, slug, primaryOutlet, reviewCount]
  *   outlets:  [name, slug, reviewCount]
  */
@@ -31,8 +32,13 @@ function rank(name, query) {
   const n = normalizeSearchText(name);
   if (n === q) return 0;
   if (n.startsWith(q)) return 1;
-  if (words(name).some(w => w.startsWith(q))) return 2;
-  if (n.includes(q)) return 3;
+  const ws = words(name);
+  if (ws.some(w => w.startsWith(q))) return 2;
+  // Inside a word always counts. Across a word break only when the query itself
+  // has a break ("jesse gr"): normalizing drops spaces, so "ewy" would
+  // otherwise match "New York Times".
+  if (ws.some(w => w.includes(q))) return 3;
+  if (/[\s\-.,'’]/.test(query.trim()) && n.includes(q)) return 3;
   return Infinity;
 }
 

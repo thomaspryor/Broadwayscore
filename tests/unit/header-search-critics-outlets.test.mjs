@@ -67,8 +67,10 @@ test('zero-review pages are not indexed; results are capped', () => {
 test('the header search component uses the real matcher and links the page routes', () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, '../../src/components/HeaderSearch.tsx'), 'utf8');
   assert.match(src, /people-search-match/);
-  assert.match(src, /`\/critics\/\$\{c\[1\]\}`/);
-  assert.match(src, /`\/critics\/outlets\/\$\{o\[1\]\}`/);
+  assert.match(src, /header-search-nav/);
+  assert.match(src, /matchPeople\(people, deferredQuery\)/);
+  assert.match(src, /buildNavItems\(/);
+  assert.match(src, /defaultEnterIndex\(/);
 });
 
 // Real data (skipped where the private review data is absent): the two
@@ -78,4 +80,40 @@ test('real index: Jesse Green and Vulture resolve', { skip: !fs.existsSync(index
   const real = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
   assert.equal(matchPeople(real, 'Jesse Green').critics[0][0], 'Jesse Green');
   assert.equal(matchPeople(real, 'Vulture').outlets[0][0].toLowerCase().includes('vulture'), true);
+});
+
+// ---- review fixes (ship-check) ----
+const nav = require('../../scripts/lib/header-search-nav.js');
+
+test('a query does not match across a word break unless it has one', () => {
+  assert.deepEqual(matchPeople(people, 'ewy').outlets, []);          // "New York" joined
+  assert.deepEqual(matchPeople(people, 'outn').outlets, []);         // "Time Out New"
+  assert.equal(matchPeople(people, 'out new').outlets[0][1], 'time-out-new-york');
+  assert.equal(matchPeople(people, 'jesse gr').critics[0][1], 'jesse-green');
+});
+
+const shows = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id, slug: `s-${id}` }));
+const oneCritic = { critics: [['Jesse Green', 'jesse-green', 'NYT', 400]], outlets: [['Vulture', 'vulture', 800]] };
+
+test('fuzzy-only shows are capped to 3 when people match; confident shows are not', () => {
+  assert.equal(nav.visibleShowsFor(shows, false, true).length, 3);
+  assert.equal(nav.visibleShowsFor(shows, true, true).length, 5);
+  assert.equal(nav.visibleShowsFor(shows, false, false).length, 5);
+});
+
+test('nav order is shows, critics, publications and carries the right hrefs', () => {
+  const items = nav.buildNavItems(shows.slice(0, 2), oneCritic);
+  assert.deepEqual(items.map(i => i.href), ['/show/s-a', '/show/s-b', '/critics/jesse-green', '/critics/outlets/vulture']);
+});
+
+test('Enter with nothing highlighted goes to the person when shows are only fuzzy guesses', () => {
+  const items = nav.buildNavItems(nav.visibleShowsFor(shows, false, true), oneCritic);
+  assert.equal(items[nav.defaultEnterIndex(items, false)].href, '/critics/jesse-green');
+  // confident show match keeps the first show
+  const confident = nav.buildNavItems(nav.visibleShowsFor(shows, true, true), oneCritic);
+  assert.equal(confident[nav.defaultEnterIndex(confident, true)].href, '/show/s-a');
+  // no people: first show even when fuzzy
+  const showsOnly = nav.buildNavItems(shows, { critics: [], outlets: [] });
+  assert.equal(showsOnly[nav.defaultEnterIndex(showsOnly, false)].href, '/show/s-a');
+  assert.equal(nav.defaultEnterIndex([], false), -1);
 });

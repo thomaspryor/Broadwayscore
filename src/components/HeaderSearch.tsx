@@ -15,12 +15,12 @@ import {
   mergeSearchResults, suggestCloseMatches, createSuggestionIndex, withHeaderSearchExtra, HEADER_FUSE_OPTIONS,
 } from '../../scripts/lib/show-search-match';
 import { matchPeople } from '../../scripts/lib/people-search-match';
+import { visibleShowsFor, buildNavItems, defaultEnterIndex } from '../../scripts/lib/header-search-nav';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 /** Critic rows [name, slug, primaryOutlet, reviewCount]; outlet rows [name, slug, reviewCount] (BRO-9577). */
 interface PeopleIndex { critics: [string, string, string, number][]; outlets: [string, string, number][] }
 
-const FUZZY_SHOWS_WITH_PEOPLE = 3;
 
 /** One keyboard-navigable result: a show, a critic page or a publication page. */
 type NavItem = { key: string; href: string; kind: 'show' | 'critic' | 'outlet'; slug: string };
@@ -79,6 +79,10 @@ export default function HeaderSearch() {
   const suggestionIndexRef = useRef<ReturnType<typeof createSuggestionIndex> | null>(null);
   const [dataReady, setDataReady] = useState(false);
   const [people, setPeople] = useState<PeopleIndex | null>(null);
+  // True once the people fetch has finished (loaded or failed): until then a
+  // critic query must not be logged as a miss.
+  const [peopleSettled, setPeopleSettled] = useState(false);
+  const peopleStateRef = useRef<'idle' | 'loading' | 'done'>('idle');
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [isOpen, setIsOpen] = useState(false);
@@ -89,10 +93,29 @@ export default function HeaderSearch() {
   const router = useRouter();
   const marketId = useCurrentMarket();
   const browseHref = marketId === 'west-end' ? '/west-end' : marketId === 'off-west-end' ? '/off-west-end' : marketId === 'off-broadway' ? '/off-broadway' : '/';
-  const searchLabel = marketId === 'west-end' || marketId === 'off-west-end' ? 'Search West End shows' : marketId === 'off-broadway' ? 'Search Off-Broadway shows' : 'Search Broadway shows';
+  const searchLabel = marketId === 'west-end' || marketId === 'off-west-end' ? 'Search West End shows, critics and publications' : marketId === 'off-broadway' ? 'Search Off-Broadway shows, critics and publications' : 'Search Broadway shows, critics and publications';
 
   // Fetch search data + Fuse.js on first interaction (both lazy-loaded)
+  // Critic and publication pages (BRO-9577). Optional like the extras, but a
+  // failed fetch is retried on the next interaction instead of lasting the session.
+  const loadPeople = useCallback(async () => {
+    if (peopleStateRef.current !== 'idle') return;
+    peopleStateRef.current = 'loading';
+    try {
+      const r = await fetch('/data/header-search-people.json');
+      const j = r.ok ? await r.json() : null;
+      if (j && Array.isArray(j.critics) && Array.isArray(j.outlets)) {
+        setPeople(j);
+        peopleStateRef.current = 'done';
+        setPeopleSettled(true);
+        return;
+      }
+    } catch { /* fall through to retry */ }
+    peopleStateRef.current = 'idle';
+  }, []);
+
   const ensureData = useCallback(async () => {
+    const peoplePromise = loadPeople();
     if (fetchedRef.current) return;
     fetchedRef.current = true;
     setIsLoading(true);
@@ -104,11 +127,6 @@ export default function HeaderSearch() {
         fetch('/data/header-search-extra.json').catch(() => null),
         import('fuse.js/basic') as Promise<{ default: typeof Fuse }>,
       ]);
-      // Critic and publication pages (BRO-9577). Optional like the extras.
-      fetch('/data/header-search-people.json')
-        .then(r => (r.ok ? r.json() : null))
-        .then(j => { if (j && Array.isArray(j.critics) && Array.isArray(j.outlets)) setPeople(j); })
-        .catch(() => {});
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       let data: Show[] = await res.json();
       if (extraRes?.ok) {
@@ -126,9 +144,10 @@ export default function HeaderSearch() {
     } catch {
       fetchedRef.current = false; // allow retry on next interaction
     } finally {
+      await peoplePromise; // never rejects; keeps the spinner until critics are in too
       setIsLoading(false);
     }
-  }, []);
+  }, [loadPeople]);
 
   // Filter shows based on deferred query — keeps typing responsive while search catches up
   const filteredShows = useMemo(() => {
@@ -149,18 +168,20 @@ export default function HeaderSearch() {
     [people, deferredQuery],
   );
   const hasPeople = matchedPeople.critics.length + matchedPeople.outlets.length > 0;
-  // Shows that are only Fuse's fuzzy guesses (no title, cast or venue hit) must
-  // not bury a critic or publication the query actually names: cap them at 3.
-  // A query that confidently matches shows keeps all of its results, in order.
+  // Shows that are only Fuse's fuzzy guesses must not bury a critic or
+  // publication the query names; see header-search-nav.js.
+  const confident = !!filteredShows.confident;
   const visibleShows = useMemo(
-    () => (hasPeople && !filteredShows.confident ? filteredShows.slice(0, FUZZY_SHOWS_WITH_PEOPLE) : filteredShows),
-    [filteredShows, hasPeople],
+    () => visibleShowsFor(filteredShows, confident, hasPeople) as Show[],
+    [filteredShows, confident, hasPeople],
   );
-  const navItems = useMemo<NavItem[]>(() => [
-    ...visibleShows.map(s => ({ key: `s:${s.id}`, href: `/show/${s.slug}`, kind: 'show' as const, slug: s.slug })),
-    ...matchedPeople.critics.map(c => ({ key: `c:${c[1]}`, href: `/critics/${c[1]}`, kind: 'critic' as const, slug: c[1] })),
-    ...matchedPeople.outlets.map(o => ({ key: `o:${o[1]}`, href: `/critics/outlets/${o[1]}`, kind: 'outlet' as const, slug: o[1] })),
-  ], [visibleShows, matchedPeople]);
+  const navItems = useMemo<NavItem[]>(
+    () => buildNavItems(visibleShows, matchedPeople) as NavItem[],
+    [visibleShows, matchedPeople],
+  );
+  // A highlight index points at a row; when the rows change (critics arrive,
+  // the fuzzy cap flips) it must not silently move to a different one.
+  useEffect(() => { setSelectedIndex(-1); }, [navItems]);
 
   const closeSearch = useCallback(() => { setIsOpen(false); setIsMobileOpen(false); }, []);
   useClickOutside(containerRef, closeSearch);
@@ -180,29 +201,29 @@ export default function HeaderSearch() {
     const timer = setTimeout(() => {
       const hasResults = filteredShows.length > 0 || hasPeople;
       // A critic or publication hit is not a miss: its query text stays unlogged.
-      const missed = dataReady && query === deferredQuery && !filteredShows.confident && !hasPeople;
+      const missed = dataReady && peopleSettled && query === deferredQuery && !filteredShows.confident && !hasPeople;
       captureEvent('search_performed', {
-        results_count: filteredShows.length,
+        results_count: navItems.length,
         has_results: hasResults,
         ...(missed && hasResults ? { fuzzy_only: true } : {}),
         ...(missed ? { query: query.trim().slice(0, 120) } : {}),
       });
       // Keep free-text queries out of GA4: visitors can type contact details.
       gaEvent('search_performed', {
-        results_count: filteredShows.length,
+        results_count: navItems.length,
         has_results: hasResults,
         ...(missed && hasResults ? { fuzzy_only: true } : {}),
       });
     }, 1000);
     return () => clearTimeout(timer);
-  }, [query, deferredQuery, filteredShows, dataReady, hasPeople]);
+  }, [query, deferredQuery, filteredShows, dataReady, hasPeople, peopleSettled, navItems.length]);
 
   // Handle keyboard navigation — guard Enter against stale deferred results
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (!isOpen || navItems.length === 0) {
       if (e.key === 'Enter' && query.length > 0 && query === deferredQuery) {
         if (navItems.length > 0) {
-          router.push(navItems[0].href);
+          router.push(navItems[defaultEnterIndex(navItems, confident)].href);
           setIsOpen(false);
           setQuery('');
         }
@@ -230,7 +251,7 @@ export default function HeaderSearch() {
           setQuery('');
           setSelectedIndex(-1);
         } else if (navItems.length > 0) {
-          router.push(navItems[0].href);
+          router.push(navItems[defaultEnterIndex(navItems, confident)].href);
           setIsOpen(false);
           setQuery('');
         }
@@ -240,7 +261,7 @@ export default function HeaderSearch() {
         setSelectedIndex(-1);
         break;
     }
-  }, [isOpen, navItems, selectedIndex, router, query, deferredQuery]);
+  }, [isOpen, navItems, selectedIndex, router, query, deferredQuery, confident]);
 
   // selectedIndex is reset inline in onChange handlers to avoid a second render per keystroke
 
