@@ -537,5 +537,24 @@
       }
     ],
     "queuedAt": "2026-12-19T16:04:16.258Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Deep Research Commercial (daily gaps)",
+    "title": "Cron's latest run failed (not yet stale): Deep Research Commercial (daily gaps)",
+    "description": "Deep Research Commercial (daily gaps): Latest run failed (last success 27h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50510455551",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/50510455551)"
+      }
+    ],
+    "queuedAt": "2026-12-19T16:23:32.134Z"
   }
 ]
