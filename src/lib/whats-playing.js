@@ -63,6 +63,74 @@ function mondayKey(day) {
   return addDays(day, -weekdayMonFirst(day)).replace(/-/g, '');
 }
 
+const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const WEEKDAY_ALIASES = {
+  mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, weds: 2, wednesday: 2,
+  thu: 3, thur: 3, thurs: 3, thursday: 3, fri: 4, friday: 4, sat: 5, saturday: 5, sun: 6, sunday: 6,
+};
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/** The first day on or after `today` that falls on this weekday (Monday=0). */
+function nextWeekday(today, weekday) {
+  return addDays(today, (weekday - weekdayMonFirst(today) + 7) % 7);
+}
+
+const validDate = (y, m, d) => {
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
+
+/**
+ * Turns a phrase into a day: "tonight", "today", "tomorrow", a weekday name or
+ * abbreviation (the next one, today included), "dec 26", "december 26th", "12/26",
+ * and with allowIso a "YYYY-MM-DD". A month and day already past this year mean
+ * next year. Returns { day, kind } or null when it is not a day, or the day is
+ * before today or past the index horizon. Used by the ?day= link and the header search.
+ * @param {string} text
+ * @param {string} today "YYYY-MM-DD" in New York
+ * @param {{ allowIso?: boolean }} [opts]
+ * @returns {{ day: string, kind: 'today' | 'tonight' | 'tomorrow' | 'weekday' | 'date' } | null}
+ */
+function parseDay(text, today, opts = {}) {
+  if (typeof text !== 'string' || !isDay(today)) return null;
+  const q = text.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!q || q.length > 30) return null;
+  let hit = null;
+  if (q === 'today' || q === 'tonight') hit = { day: today, kind: q };
+  else if (q === 'tomorrow') hit = { day: addDays(today, 1), kind: 'tomorrow' };
+  else if (Object.prototype.hasOwnProperty.call(WEEKDAY_ALIASES, q)) hit = { day: nextWeekday(today, WEEKDAY_ALIASES[q]), kind: 'weekday' };
+  else {
+    let y = null, mo = null, d = null, m;
+    if (opts.allowIso && (m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(q))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = /^([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?$/.exec(q))) {
+      const i = MONTHS.indexOf(m[1].slice(0, 3));
+      if (i >= 0 && (m[1].length === 3 || /^(january|february|march|april|may|june|july|august|september|october|november|december|sept)$/.test(m[1]))) { mo = i + 1; d = +m[2]; }
+    } else if ((m = /^(\d{1,2})\/(\d{1,2})$/.exec(q))) { mo = +m[1]; d = +m[2]; }
+    if (mo !== null) {
+      if (y === null) {
+        y = +today.slice(0, 4);
+        if (validDate(y, mo, d) && `${y}-${pad(mo)}-${pad(d)}` < today) y += 1;
+      }
+      if (validDate(y, mo, d)) hit = { day: `${y}-${pad(mo)}-${pad(d)}`, kind: 'date' };
+    }
+  }
+  if (!hit || hit.day < today || hit.day > addDays(today, HORIZON_DAYS)) return null;
+  return hit;
+}
+
+/** "Tonight", "Today", "Tomorrow" or "Saturday, December 26": how the day reads in the search row. */
+function dayLabel(parsed) {
+  if (parsed.kind === 'tonight') return 'tonight';
+  if (parsed.kind === 'today') return 'today';
+  if (parsed.kind === 'tomorrow') return 'tomorrow';
+  return new Date(`${parsed.day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+}
+
+/** The shareable link for a day: "tonight" for today, else ?day=YYYY-MM-DD. */
+function dayHref(day) {
+  return `/browse/whats-playing?day=${day}`;
+}
+
 /** The strip: today first, then the next days. */
 function stripDays(today, count = STRIP_DAYS) {
   return Array.from({ length: count }, (_, i) => addDays(today, i));
@@ -235,6 +303,6 @@ function indexBytes(index) {
 
 module.exports = {
   NY_TZ, STRIP_DAYS, HORIZON_DAYS, INDEX_MAX_BYTES, NO_TIME,
-  nyToday, addDays, weekdayMonFirst, mondayKey, stripDays,
+  nyToday, addDays, weekdayMonFirst, WEEKDAYS, nextWeekday, parseDay, dayLabel, dayHref, mondayKey, stripDays,
   runsOn, dayState, buildIndex, playingOn, formatTime, curtainLabel, indexBytes,
 };

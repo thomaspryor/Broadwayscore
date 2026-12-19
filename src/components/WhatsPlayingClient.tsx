@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import BrowseListClient, { type BrowseShow } from '@/components/BrowseListClient';
 import { ToggleBar } from '@/components/show-cards';
-import { nyToday, stripDays, playingOn, curtainLabel, type PlayingIndex } from '@/lib/whats-playing';
+import { nyToday, stripDays, playingOn, curtainLabel, parseDay, type PlayingIndex } from '@/lib/whats-playing';
 
 // Pick-a-date page (BRO-9584). "Today" is read in the visitor's browser in New
 // York time after mount, never frozen at build time: the server renders the same
@@ -29,7 +29,8 @@ const AVAILABLE_SORTS: 'score'[] = ['score'];
 const chipWeekday = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
 const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
-export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseShow[]; indexes: Record<Market, PlayingIndex> }) {
+// `preset` is a phrase from a day landing page ("monday", "tonight"); the ?day= link wins when both exist.
+export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: BrowseShow[]; indexes: Record<Market, PlayingIndex>; preset?: string }) {
   const [today, setToday] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot>('any');
@@ -41,7 +42,14 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
       const t = nyToday(new Date());
       setToday(t);
       // Keep the visitor's pick unless it is now in the past (tab left open past midnight).
-      setDay(d => (d === null || d < t ? t : d));
+      setDay(d => {
+        if (d !== null) return d < t ? t : d;
+        // First read: a shared ?day= link or the landing page's preset; anything invalid or out of range is just today.
+        let fromLink: string | null = null;
+        try { fromLink = new URLSearchParams(window.location.search).get('day'); } catch { /* no URL access */ }
+        const wanted = (fromLink && parseDay(fromLink, t, { allowIso: true })) || (preset && parseDay(preset, t)) || null;
+        return wanted ? wanted.day : t;
+      });
     };
     read();
     const onVisible = () => { if (document.visibilityState === 'visible') read(); };
@@ -49,7 +57,21 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
     // A tab left open and visible across midnight: check the New York date once a minute.
     const timer = setInterval(read, 60_000);
     return () => { document.removeEventListener('visibilitychange', onVisible); clearInterval(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Picking a day updates the address so the page can be shared (today is the plain page).
+  useEffect(() => {
+    if (!day || !today) return;
+    try {
+      const url = new URL(window.location.href);
+      if (day === today && !url.searchParams.has('day')) return;
+      // A landing page already on its own preset day keeps its clean address.
+      if (preset && !url.searchParams.has('day') && day === parseDay(preset, today)?.day) return;
+      if (day === today) url.searchParams.delete('day'); else url.searchParams.set('day', day);
+      if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.href);
+    } catch { /* sharing the link is a convenience, never an error */ }
+  }, [day, today, preset]);
 
   const index = indexes[market];
   const result = useMemo(() => (day ? playingOn(index, day, slot) : null), [index, day, slot]);
