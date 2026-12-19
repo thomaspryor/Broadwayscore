@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T03:53:16.649Z",
+  "generatedAt": "2026-12-19T05:46:17.659Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -87,12 +87,24 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
+    },
+    {
       "outletId": "british-theatre",
       "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
     },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -109,10 +121,18 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1364,
-  "matchedGaps": 5,
+  "itemsScanned": 1311,
+  "matchedGaps": 4,
   "possibleGaps": 3,
   "gaps": [
     {
@@ -141,15 +161,6 @@
       "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
       "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
       "publishDate": "2026-12-17"
-    },
-    {
-      "showId": "spring-awakening-off-broadway-2026",
-      "title": "Spring Awakening",
-      "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
-      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
-      "publishDate": "2026-12-10"
     },
     {
       "showId": "tituba-regional-2026",

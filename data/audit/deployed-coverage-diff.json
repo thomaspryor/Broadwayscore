@@ -1,64 +1,13 @@
 {
-  "generatedAt": "2026-12-19T03:53:02.115Z",
+  "generatedAt": "2026-12-19T05:45:54.881Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 395,
-  "clean": 392,
-  "defective": 3,
-  "byType": {
-    "score-drift": 3
-  },
-  "shows": [
-    {
-      "showId": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "openingDate": "2026-12-13",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 86.31 vs local 86.46 (Δ0.15)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 21,
-      "deployedCount": 21,
-      "firstDefectAt": "2026-12-19T03:52:58.660Z"
-    },
-    {
-      "showId": "julius-caesar-globe-off-west-end-2026",
-      "title": "Julius Caesar",
-      "openingDate": "2026-11-14",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 72.89 vs local 73.81 (Δ0.92)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 23,
-      "deployedCount": 23,
-      "firstDefectAt": "2026-12-19T03:52:58.660Z"
-    },
-    {
-      "showId": "that-math-show-off-broadway-2026",
-      "title": "That Math Show",
-      "openingDate": "2026-06-30",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 86.48 vs local 86.73 (Δ0.25)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 3,
-      "deployedCount": 3,
-      "firstDefectAt": "2026-12-19T03:52:58.660Z"
-    }
-  ],
+  "checked": 396,
+  "clean": 396,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
