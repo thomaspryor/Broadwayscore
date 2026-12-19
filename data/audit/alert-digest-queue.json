@@ -796,5 +796,36 @@
       }
     ],
     "queuedAt": "2026-12-19T20:47:28.219Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9640-closeout-deadlock",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9640-closeout-deadlock",
+    "description": "land.yml did not land land/bro-9640-closeout-deadlock: the unit-tests-node gate went red at f68d1210a1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50538845110",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9640-closeout-deadlock"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "f68d1210a1b86e8bd1c9fa5f5f7a55d375899110"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50538845110"
+      }
+    ],
+    "queuedAt": "2026-12-19T21:04:36.237Z"
   }
 ]
