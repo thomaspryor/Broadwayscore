@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9590-e",
   "planId": "017e0d6d-ea3e-42de-b4c7-7be7ed5cd4c9",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-19T05:02:27.742Z",
   "submitter": {
     "name": null,
@@ -230,5 +230,129 @@
         "description": "publishDate now from the LSA Theatre in Review listing"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-19T05:55:22.850Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prayer-for-the-french-republic-2024/lighting-and-sound-america--david-barbour.json publishDate: \"2024-01-09\" -> \"2024-01-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prayer-for-the-french-republic-2024/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prima-facie-2023/lighting-and-sound-america--david-barbour.json publishDate: \"2023-04-23\" -> \"2023-05-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prima-facie-2023/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prince-of-broadway-2017/lighting-and-sound-america--david-barbour.json publishDate: \"2017-08-24\" -> \"2017-08-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prince-of-broadway-2017/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rope-off-broadway-2026/lighting-and-sound-america--david-barbour.json publishDate: \"2026-11-03\" -> \"2026-11-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rope-off-broadway-2026/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "shucked-2023/lighting-and-sound-america--david-barbour.json publishDate: \"2023-04-04\" -> \"2023-04-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "shucked-2023/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "smash-2025/lighting-and-sound-america--david-barbour.json publishDate: \"2025-04-10\" -> \"2025-04-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "smash-2025/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "some-like-it-hot-2022/lighting-and-sound-america--david-barbour.json publishDate: \"2022-12-11\" -> \"2022-12-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "some-like-it-hot-2022/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "someone-spectacular-off-broadway-2024/lighting-and-sound-america--david-barbour.json publishDate: \"2024-07-31\" -> \"2024-07-31\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "someone-spectacular-off-broadway-2024/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "summer-1976-2023/lighting-and-sound-america--david-barbour.json publishDate: \"2023-04-25\" -> \"2023-05-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "summer-1976-2023/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweat-off-broadway-2016/lighting-and-sound-america--david-barbour.json publishDate: \"2016-11-03\" -> \"2016-11-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweat-off-broadway-2016/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweeney-todd-2023/lighting-and-sound-america--david-barbour.json publishDate: \"2023-03-26\" -> \"2023-04-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweeney-todd-2023/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "swept-away-2024/lighting-and-sound-america--david-barbour.json publishDate: \"2024-11-19\" -> \"2024-11-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "swept-away-2024/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    }
+  ],
+  "executedIn": "ci"
 }
