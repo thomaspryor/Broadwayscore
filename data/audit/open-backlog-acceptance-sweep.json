@@ -1,0 +1,249 @@
+{
+  "generatedAt": "2026-12-19T08:12:51.894Z",
+  "shadow": true,
+  "checkoutSha": "0bcedc61dc38298a00b013e35b6e381e1235e01d",
+  "totalCandidates": 321,
+  "eligibleCandidates": 170,
+  "checked": 30,
+  "truncated": true,
+  "fetchError": null,
+  "counts": {
+    "pass": 7,
+    "fail": 14,
+    "unverifiable": 9,
+    "generic": 1,
+    "prepassed": 4
+  },
+  "genericVerify": [
+    {
+      "id": "BRO-9538",
+      "name": "todaytix-ids.json maps different-title shows to one TodayTix id (e.g. id 42 = The Lion King and The Caretaker Chichester); audit and add a title-match guard",
+      "verifyCmd": "node scripts/validate-data.js --strict",
+      "status": "pass"
+    }
+  ],
+  "prepassed": [
+    {
+      "id": "BRO-9591",
+      "name": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/biz-dashboard.spec.ts › /biz Dashboard - Basic Tests › designation chips sit in the header and link to the guide\"",
+      "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 dGVzdC15bWw6cmVkOkUyRSBUZXN0czoxYzJkMWRjNw"
+    },
+    {
+      "id": "BRO-9493",
+      "name": "One-shot repeat of the 30-row stratified text-gap hand audit (after BRO-9489 end-marker fix)",
+      "verifyCmd": "node --test scripts/lib/gap-audit-sample.test.mjs"
+    },
+    {
+      "id": "BRO-9488",
+      "name": "Nightly gap digest: say when retry spacing, not capacity, holds the backlog",
+      "verifyCmd": "node --test scripts/lib/gap-throttle-line.test.mjs"
+    },
+    {
+      "id": "BRO-9390",
+      "name": "Owner emails: fix \"redundant\" in Reddit opening-post draft",
+      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs"
+    }
+  ],
+  "alreadyDone": [
+    {
+      "id": "BRO-9591",
+      "name": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/biz-dashboard.spec.ts › /biz Dashboard - Basic Tests › designation chips sit in the header and link to the guide\"",
+      "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 dGVzdC15bWw6cmVkOkUyRSBUZXN0czoxYzJkMWRjNw",
+      "detail": null
+    },
+    {
+      "id": "BRO-9538",
+      "name": "todaytix-ids.json maps different-title shows to one TodayTix id (e.g. id 42 = The Lion King and The Caretaker Chichester); audit and add a title-match guard",
+      "verifyCmd": "node scripts/validate-data.js --strict",
+      "detail": null
+    },
+    {
+      "id": "BRO-9493",
+      "name": "One-shot repeat of the 30-row stratified text-gap hand audit (after BRO-9489 end-marker fix)",
+      "verifyCmd": "node --test scripts/lib/gap-audit-sample.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9488",
+      "name": "Nightly gap digest: say when retry spacing, not capacity, holds the backlog",
+      "verifyCmd": "node --test scripts/lib/gap-throttle-line.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9467",
+      "name": "Root cause: \"Feedback #: Galileo\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class feedback-galileo --quiet",
+      "detail": null
+    },
+    {
+      "id": "BRO-9390",
+      "name": "Owner emails: fix \"redundant\" in Reddit opening-post draft",
+      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9389",
+      "name": "Owner emails: fix \"ai-tone\" in Reddit opening-post draft",
+      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs",
+      "detail": null
+    }
+  ],
+  "failing": [
+    {
+      "id": "BRO-9605",
+      "name": "Root cause: \"Dispatch: owner-judgment cards without owner notification\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class owner-judgment-cards-without-notification --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9604",
+      "name": "Root cause: \"Opening-night reviews stuck ≥ min\" keeps coming back (6 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class opening-night-reviews-stuck-min --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9542",
+      "name": "Root cause: \"Placeholder synopsis\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class placeholder-synopsis --quiet",
+      "detail": "FAIL: last case 1d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9541",
+      "name": "Root cause: first pass keeps missing musicaltheatremusings reviews (Off-West End, 3 shows in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-musicaltheatremusings --quiet",
+      "detail": "FAIL: last case 2d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9494",
+      "name": "Root cause: first pass keeps missing nytg reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-nytg --quiet",
+      "detail": "FAIL: last case 5d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9466",
+      "name": "Root cause: first pass keeps missing theatrely reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-theatrely --quiet",
+      "detail": "FAIL: last case 5d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9465",
+      "name": "Root cause: first pass keeps missing theupcoming reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-theupcoming --quiet",
+      "detail": "FAIL: last case 10d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9430",
+      "name": "Root cause: first pass keeps missing whatsonstage reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-whatsonstage --quiet",
+      "detail": "FAIL: last case 7d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9429",
+      "name": "Root cause: first pass keeps missing artsdesk reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-artsdesk --quiet",
+      "detail": "FAIL: last case 10d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9421",
+      "name": "Root cause: \"Star-band detector: review flagged for anchored re-score\" keeps coming back (4 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class review-flagged-anchored-score --quiet",
+      "detail": "FAIL: last case 3d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9420",
+      "name": "Root cause: first pass keeps missing nysr reviews (all markets, 4 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-nysr --quiet",
+      "detail": "FAIL: last case 5d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9419",
+      "name": "Root cause: first pass keeps missing guardian reviews (all markets, 4 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-guardian --quiet",
+      "detail": "FAIL: last case 5d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9369",
+      "name": "Missing show: Seven Guitars",
+      "verifyCmd": "node scripts/validate-show-venue.js --show=seven-guitars --venue=broadway --year=1996",
+      "detail": "Show not found: seven-guitars"
+    },
+    {
+      "id": "BRO-9323",
+      "name": "Root cause: \"included review whose url names another place have no fresh content verdict\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class included-review-whose-url-names-another-place-fresh --quiet",
+      "detail": "FAIL: last case 5d ago, needs 21\n"
+    }
+  ],
+  "unverifiable": [
+    {
+      "id": "BRO-9597",
+      "name": "Pick-a-date page: open on a given day from a link, search phrases (tonight, Saturday, Dec 26), day-of-week pages for Google",
+      "verifyCmd": "node --test tests/unit/whats-playing-day-link.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/whats-playing-day-link.test.mjs"
+    },
+    {
+      "id": "BRO-9595",
+      "name": "Review census: 36 of 108 benchmark reviews still not found by our own sources (Front Row Center, Talkin' Broadway, Cititour, Off Off Online, AM New York, Time Out)",
+      "verifyCmd": "node --test tests/unit/census-residual-outlets.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/census-residual-outlets.test.mjs"
+    },
+    {
+      "id": "BRO-9593",
+      "name": "Owner-ask guard false positive: a child REPORT-BACK that mentions the owner blocks every DECISION NEEDED in the parent until the next user message",
+      "verifyCmd": "node --test tests/unit/session-fanout-unrelated-relay.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/session-fanout-unrelated-relay.test.mjs"
+    },
+    {
+      "id": "BRO-9592",
+      "name": "App releases: check the JavaScript that actually ships on the OTA and Expo cloud-build paths too, and let a first launch pick up an OTA fix (follow-up BRO-9581)",
+      "verifyCmd": "node --test scripts/lib/bundle-guards.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/bundle-guards.test.mjs"
+    },
+    {
+      "id": "BRO-9531",
+      "name": "Investigate: 132 workflows disabled Dec 17 18:03 UTC (press-night freeze)",
+      "verifyCmd": "test -f memory/workflows-disabled-dec17-investigation.md",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: memory/workflows-disabled-dec17-investigation.md"
+    },
+    {
+      "id": "BRO-9482",
+      "name": "From the inbox: Expo Free plan risks build queue delays and hitting 15-build monthly cap",
+      "verifyCmd": "node --test scripts/inbox-review.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/inbox-review.test.mjs"
+    },
+    {
+      "id": "BRO-9464",
+      "name": "Promote synopsis fact checks in validate-data.js from warn() to error() (BRO-4856 follow-up)",
+      "verifyCmd": "node --test scripts/lib/synopsis-gate-armed.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/synopsis-gate-armed.test.mjs"
+    },
+    {
+      "id": "BRO-9376",
+      "name": "Dead todaytixId on shows whose TodayTix ticket link points at a newer listing (Wild Rose 46615 404s, link uses 48493)",
+      "verifyCmd": "node scripts/validate-todaytix-urls.js",
+      "detail": "the check is not read-only (sandbox denied it): Fatal error: Error: Access to this API has been restricted. Use --allow-fs-write to manage permissions."
+    },
+    {
+      "id": "BRO-9368",
+      "name": "No mid-page ticket/promo placement for high-intent show pages",
+      "verifyCmd": "node --test tests/unit/show-page-cta-placement.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/show-page-cta-placement.test.mjs"
+    }
+  ],
+  "landedButOpen": [
+    {
+      "id": "BRO-9467",
+      "name": "Root cause: \"Feedback #: Galileo\" keeps coming back (3 cards in 30 days)",
+      "branch": "land/job/linear-BRO-9467-mxq6fzpp",
+      "sha": "8d0f0089f7a33cf0f6150a01977b2c2e8c51540c",
+      "landedAt": "2026-12-16T15:23:26.639Z"
+    },
+    {
+      "id": "BRO-9389",
+      "name": "Owner emails: fix \"ai-tone\" in Reddit opening-post draft",
+      "branch": "land/codex-bro-9389",
+      "sha": "3bad75bbbe78f0ae77f7acedebb6bb35bc42a026",
+      "landedAt": "2026-12-19T03:52:39.507Z"
+    }
+  ]
+}

@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-70-p2-i",
+  "planId": "a4d69aff-2495-4374-a253-eabd6f58b1a8",
+  "status": "applied",
+  "createdAt": "2026-12-18T05:31:47.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 2 of 3, plus auto-triage wrongProduction flags (part 9 of 25)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-west-end-2021/timeout-london--andrzej-lukowski.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pride-and-prejudice-sort-of-west-end-2021/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-11-04",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prima-facie-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-04-23",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prima-facie-west-end-2022/i-paper--sam-marlowe.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-04-27",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "primary-trust-off-broadway-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "primo-2005/observer--john-heilpern.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2005-07-25",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "primo-2005/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2005-07-11",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prince-faggot-off-broadway-2025/the-interested-bystander--interested-bystander.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-09",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prince-faggot-playwrights-horizons-off-broadway-2025/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-06-17",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prince-faggot-playwrights-horizons-off-broadway-2025/theater-life--david-sheward.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-07",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prince-faggot-playwrights-horizons-off-broadway-2025/theatrely--joey-sims.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-06-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "priscilla-queen-of-the-desert-2011/exeunt-magazine--richard-patterson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2011-04-02",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "priscilla-queen-of-the-desert-2011/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2011-03-20",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "private-lives-2011/exeunt-magazine--richard-patterson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2011-11-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "promises-promises-2010/talkinbroadway--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2010-04-25",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "promises-promises-2010/wsj--terry-teachout.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2010-04-24",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "proof-2026/theatrely--joey-sims.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-17",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/theatrereviews-design--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "punch-2025/the-interested-bystander--cary-wong.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "punch-2025/theater-scene--darryl-reilly.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-29",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "purlie-victorious-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-10-02",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "purpose-2025/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-04-12",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "quartermaines-terms-west-end-2013/a-younger-theatre--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2013-02-03",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "queen-anne-west-end-2017/whatsonstage--holly-williams.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-07-11",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "queen-versailles-2025/the-recs--randall-david-cook.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  },
+  "executedAt": "2026-12-18T06:48:39.674Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pretty-woman-the-musical-west-end-2021/timeout-london--andrzej-lukowski.json publishDate: null -> \"2023-03-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pride-and-prejudice-sort-of-west-end-2021/whatsonstage--sarah-crompton.json publishDate: null -> \"2021-11-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prima-facie-2023/culturesauce--thom-geier.json publishDate: null -> \"2023-04-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prima-facie-west-end-2022/i-paper--sam-marlowe.json publishDate: null -> \"2022-04-27\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "primary-trust-off-broadway-2023/culturesauce--thom-geier.json publishDate: null -> \"2023-05-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "primo-2005/observer--john-heilpern.json publishDate: null -> \"2005-07-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "primo-2005/talkinbroadway--matthew-murray.json publishDate: null -> \"2005-07-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prince-faggot-off-broadway-2025/the-interested-bystander--interested-bystander.json publishDate: null -> \"2025-10-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prince-faggot-playwrights-horizons-off-broadway-2025/culturesauce--thom-geier.json publishDate: null -> \"2025-06-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prince-faggot-playwrights-horizons-off-broadway-2025/theater-life--david-sheward.json publishDate: null -> \"2025-07-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prince-faggot-playwrights-horizons-off-broadway-2025/theatrely--joey-sims.json publishDate: null -> \"2025-06-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "priscilla-queen-of-the-desert-2011/exeunt-magazine--richard-patterson.json publishDate: null -> \"2011-04-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "priscilla-queen-of-the-desert-2011/talkinbroadway--matthew-murray.json publishDate: null -> \"2011-03-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "private-lives-2011/exeunt-magazine--richard-patterson.json publishDate: null -> \"2011-11-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "promises-promises-2010/talkinbroadway--unknown.json publishDate: null -> \"2010-04-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "promises-promises-2010/wsj--terry-teachout.json publishDate: null -> \"2010-04-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "proof-2026/theatrely--joey-sims.json publishDate: null -> \"2026-04-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/theatrereviews-design--unknown.json publishDate: null -> \"2026-10-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "punch-2025/the-interested-bystander--cary-wong.json publishDate: null -> \"2025-10-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "punch-2025/theater-scene--darryl-reilly.json publishDate: null -> \"2025-09-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purlie-victorious-2023/culturesauce--thom-geier.json publishDate: null -> \"2023-10-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purpose-2025/culturesauce--thom-geier.json publishDate: null -> \"2025-04-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "quartermaines-terms-west-end-2013/a-younger-theatre--unknown.json publishDate: null -> \"2013-02-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "queen-anne-west-end-2017/whatsonstage--holly-williams.json publishDate: null -> \"2017-07-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "queen-versailles-2025/the-recs--randall-david-cook.json publishDate: null -> \"2025-11-10\""
+    }
+  ],
+  "executedIn": "ci"
+}

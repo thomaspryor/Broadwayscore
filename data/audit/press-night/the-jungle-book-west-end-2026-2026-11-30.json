@@ -1,0 +1,1995 @@
+{
+  "schemaVersion": 1,
+  "showId": "the-jungle-book-west-end-2026",
+  "night": "2026-11-30",
+  "market": "west-end",
+  "embargoAt": "2026-11-30T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-11-30T20:30:05.231Z",
+    "endedAt": "2026-12-01T03:00:49.148Z",
+    "intervalMin": 5,
+    "samples": 77,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-01T02:56:29.008Z",
+    "lastOkSampleAt": "2026-12-01T02:56:29.008Z"
+  },
+  "firstLiveAt": "2026-11-30T20:30:05.231Z",
+  "firstLiveBaseline": true,
+  "lastLiveAt": "2026-12-01T01:56:19.232Z",
+  "liveCount": 5,
+  "liveCountAt": {
+    "1h": 3,
+    "2h": 3,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-11-30T22:00:17.694Z",
+    "2h": "2026-11-30T23:05:52.384Z",
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": "2026-12-01",
+    "precision": "approx",
+    "source": "prod-rv-publishDate",
+    "tierScope": "T1-T2"
+  },
+  "perReview": [
+    {
+      "key": "kiddo adventures|tasha",
+      "outlet": "Kiddo Adventures",
+      "critic": "Tasha",
+      "tier": 3,
+      "publishAt": "2026-11-22",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-11-30T20:30:05.231Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-11-24T17:22:39.730Z"
+    },
+    {
+      "key": "monstagigz|unknown",
+      "outlet": "Monstagigz",
+      "critic": null,
+      "tier": 4,
+      "publishAt": "2026-11-21",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-11-30T20:30:05.231Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "partially obstructed view|unknown",
+      "outlet": "Partially Obstructed View",
+      "critic": null,
+      "tier": 4,
+      "publishAt": "2026-11-26",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-11-30T20:30:05.231Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-11-29T20:05:41.425Z"
+    },
+    {
+      "key": "london box office|stuart king",
+      "outlet": "London Box Office",
+      "critic": "Stuart King",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T01:56:19.232Z",
+      "prevOkSampleAt": "2026-12-01T01:51:18.086Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-01T01:27:18.983Z"
+    },
+    {
+      "key": "all that dazzles (uk)|daz gale",
+      "outlet": "All That Dazzles (UK)",
+      "critic": "Daz Gale",
+      "tier": 3,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T01:56:19.232Z",
+      "prevOkSampleAt": "2026-12-01T01:51:18.086Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-01T01:27:14.500Z"
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 3,
+      "fetchedAt": "2026-11-30T23:00:23.944Z",
+      "censusNote": "archive only"
+    },
+    "end": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 5,
+      "fetchedAt": "2026-12-01T03:00:40.267Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-11-30T23:00:24.038Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      },
+      {
+        "at": "2026-12-01T03:00:40.326Z",
+        "label": "end",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-01T03:00:40.868Z",
+    "files": [
+      {
+        "file": "all-that-dazzles-uk--unknown.json",
+        "outletId": "all-that-dazzles-uk",
+        "outlet": "All That Dazzles (UK)",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-01T00:42:34.343Z",
+        "scoredAt": "2026-12-01T01:27:14.500Z",
+        "publishDate": "2026-12-01",
+        "url": "allthatdazzles.co.uk/post/review-the-jungle-book-olivier-theatre",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "chicago-sun-times--unknown.json",
+        "outletId": "chicago-sun-times",
+        "outlet": "Chicago Sun-Times",
+        "critic": "Unknown",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "suntimes.com/entertainment/21002764-421/its-a-jungle-in-there.html",
+        "includable": false,
+        "reason": "previewPlaceholder",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "chicagotribune--unknown.json",
+        "outletId": "chicagotribune",
+        "outlet": "Chicago Tribune",
+        "critic": "Unknown",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "chicagotribune.com/entertainment/theater/theaterloop/ct-ent-0702-jungle-book-review-20130701,0,5132024.column",
+        "includable": false,
+        "reason": "previewPlaceholder",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "daily-echo--unknown.json",
+        "outletId": "daily-echo",
+        "outlet": "Daily Echo",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-24T17:08:57.247Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-13",
+        "url": "dailyecho.co.uk/leisure/national/26728985.animal-puppets-unveiled-national-theatre-production-jungle-book",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "ew--unknown.json",
+        "outletId": "ew",
+        "outlet": "Entertainment Weekly",
+        "critic": "Unknown",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "ew.com/ew/article/0,,20364394_20713919,00.html",
+        "includable": false,
+        "reason": "previewPlaceholder",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "guardian--anupama-chandrasekhar.json",
+        "outletId": "guardian",
+        "outlet": "The Guardian",
+        "critic": "Anupama Chandrasekhar",
+        "firstSeenAt": "2026-11-30T13:32:24.603Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-30",
+        "url": "theguardian.com/stage/2026/nov/30/mowgli-the-jungle-book-from-colonial-roots-kipling-national-theatre",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review",
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "guardian--guardian-staff.json",
+        "outletId": "guardian",
+        "outlet": "The Guardian",
+        "critic": "Guardian Staff",
+        "firstSeenAt": "2026-11-30T21:52:37.492Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-29",
+        "url": "theguardian.com/culture/2026/nov/29/christmas-culture-guide-mariah-three-musketeers-rsc-nutcracker-jungle-book-pride-messiah",
+        "includable": false,
+        "reason": "wrongShow",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "ikonlondonmagazine--elena-leo.json",
+        "outletId": "ikonlondonmagazine",
+        "outlet": "Ikon London Magazine",
+        "critic": "Elena Leo",
+        "firstSeenAt": "2026-11-24T17:08:57.682Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-14",
+        "url": "ikonlondonmagazine.com/the-jungle-book-national-theatre-puppets",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "islington-gazette--unknown.json",
+        "outletId": "islington-gazette",
+        "outlet": "Islington Gazette",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-24T17:08:58.044Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-13",
+        "url": "islingtongazette.co.uk/things-to-do/national/26728985.animal-puppets-unveiled-national-theatre-production-jungle-book",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "kiddoadventures--tasha.json",
+        "outletId": "kiddoadventures",
+        "outlet": "Kiddo Adventures",
+        "critic": "Tasha",
+        "firstSeenAt": "2026-11-24T17:08:58.393Z",
+        "scoredAt": "2026-11-24T17:22:39.730Z",
+        "publishDate": "2026-11-22",
+        "url": "kiddoadventures.com/2026/11/22/the-jungle-book-national-theatre-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "london-box-office--stuart-king.json",
+        "outletId": "london-box-office",
+        "outlet": "London Box Office",
+        "critic": "Stuart King",
+        "firstSeenAt": "2026-12-01T01:22:03.851Z",
+        "scoredAt": "2026-12-01T01:27:18.983Z",
+        "publishDate": "2026-12-01",
+        "url": "londonboxoffice.co.uk/news/post/the-jungle-book-national-theatre-olivier-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "monstagigz--mrmonstagigz.json",
+        "outletId": "monstagigz",
+        "outlet": "Monstagigz",
+        "critic": "mrmonstagigz",
+        "firstSeenAt": "2026-11-21T17:54:40.722Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-21",
+        "url": "monstagigz.com/2026/11/21/theatre-review-the-jungle-book-starring-tony-jayawardena-and-ankur-bahl-at-the-national-theatre",
+        "includable": false,
+        "reason": "duplicateOf",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": null
+      },
+      {
+        "file": "monstagigz--unknown.json",
+        "outletId": "monstagigz",
+        "outlet": "Monstagigz",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-21T17:54:40.722Z",
+        "scoredAt": "2026-11-21T22:16:10.095Z",
+        "publishDate": "2026-11-21",
+        "url": "monstagigz.com/2026/11/21/theatre-review-the-jungle-book-starring-tony-jayawardena-and-ankur-bahl-at-the-national-theatre",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": null
+      },
+      {
+        "file": "nytimes--alex-marshall.json",
+        "outletId": "nytimes",
+        "outlet": "The New York Times",
+        "critic": "Alex Marshall",
+        "firstSeenAt": "2026-11-30T01:12:09.909Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-28",
+        "url": "nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-rubasingham.html",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review",
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "nytimes--unknown.json",
+        "outletId": "nytimes",
+        "outlet": "The New York Times",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-01T02:46:30.093Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-rubasingham.html?eafs_enabled=false",
+        "includable": false,
+        "reason": "noTextOrScoreSignal",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "partially-obstructed-view--unknown.json",
+        "outletId": "partially-obstructed-view",
+        "outlet": "Partially Obstructed View",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-29T19:09:13.936Z",
+        "scoredAt": "2026-11-29T20:05:41.425Z",
+        "publishDate": "2026-11-26",
+        "url": "partially-obstructed-view.blogspot.com/2026/11/theatre-review-jungle-book.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "standard--lyndsey-winship.json",
+        "outletId": "standard",
+        "outlet": "Evening Standard",
+        "critic": "Lyndsey Winship",
+        "firstSeenAt": "2026-11-24T06:10:49.793Z",
+        "scoredAt": null,
+        "publishDate": "2016-08-15",
+        "url": "standard.co.uk/culture/the-jungle-book-dance-review-kiplings-classic-transported-to-an-urban-jungle-a3320066.html",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "standard--unknown.json",
+        "outletId": "standard",
+        "outlet": "Evening Standard",
+        "critic": "Lyndsey Winship",
+        "firstSeenAt": "2026-11-24T06:10:49.793Z",
+        "scoredAt": null,
+        "publishDate": "2016-08-15",
+        "url": "standard.co.uk/culture/the-jungle-book-dance-review-kiplings-classic-transported-to-an-urban-jungle-a3320066.html",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "theatre-news--unknown.json",
+        "outletId": "theatre-news",
+        "outlet": "Theatre News",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-20T19:04:21.794Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "theatre-news.com/news/uk/130285/the-jungle-book-roars-into-the-national-theatre-with-spectacular-new-puppetry",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      }
+    ]
+  },
+  "pipelineRuns": {
+    "capturedAt": "2026-12-01T03:00:49.095Z",
+    "window": {
+      "from": "2026-11-30T19:00:00Z",
+      "to": "2026-12-01T00:00:00Z"
+    },
+    "complete": true,
+    "runs": [
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted a-masked-ball-off-west-end-2026 (west-end)",
+        "startedAt": "2026-11-30T16:30:07Z",
+        "updatedAt": "2026-11-30T19:13:29Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-jungle-book-west-end-2026 (west-end)",
+        "startedAt": "2026-11-30T16:30:43Z",
+        "updatedAt": "2026-11-30T19:27:55Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-11-30T16:36:47Z",
+        "updatedAt": "2026-11-30T20:40:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T18:45:09Z",
+        "updatedAt": "2026-11-30T19:28:46Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-jungle-book-west-end-2026",
+        "startedAt": "2026-11-30T18:52:44Z",
+        "updatedAt": "2026-11-30T19:12:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T18:56:46Z",
+        "updatedAt": "2026-11-30T19:06:21Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator targeted a-masked-ball-off-west-end-2026 (west-end)",
+        "startedAt": "2026-11-30T19:00:08Z",
+        "updatedAt": "2026-11-30T21:31:45Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T19:00:15Z",
+        "updatedAt": "2026-11-30T19:03:08Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator targeted the-jungle-book-west-end-2026 (west-end)",
+        "startedAt": "2026-11-30T19:00:20Z",
+        "updatedAt": "2026-11-30T21:26:25Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T19:01:24Z",
+        "updatedAt": "2026-11-30T19:11:59Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-jungle-book-west-end-2026",
+        "startedAt": "2026-11-30T19:01:30Z",
+        "updatedAt": "2026-11-30T19:31:46Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-11-30T19:01:38Z",
+        "updatedAt": "2026-11-30T19:40:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:05:26Z",
+        "updatedAt": "2026-11-30T19:12:45Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T19:08:34Z",
+        "updatedAt": "2026-11-30T19:12:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:10:43Z",
+        "updatedAt": "2026-11-30T19:19:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:11:23Z",
+        "updatedAt": "2026-11-30T19:12:52Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-11-30T19:11:54Z",
+        "updatedAt": "2026-11-30T19:26:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46492570271)",
+        "startedAt": "2026-11-30T19:12:51Z",
+        "updatedAt": "2026-11-30T19:26:56Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T19:13:44Z",
+        "updatedAt": "2026-11-30T19:23:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:18:05Z",
+        "updatedAt": "2026-11-30T19:21:47Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-heiress-regional-2026",
+        "startedAt": "2026-11-30T19:20:35Z",
+        "updatedAt": "2026-11-30T19:30:20Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — adriana-mater-english-national-opera-west-end-2026",
+        "startedAt": "2026-11-30T19:20:37Z",
+        "updatedAt": "2026-11-30T19:25:54Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — are-you-even-indian-off-west-end-2026",
+        "startedAt": "2026-11-30T19:20:38Z",
+        "updatedAt": "2026-11-30T19:28:29Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+        "startedAt": "2026-11-30T19:20:40Z",
+        "updatedAt": "2026-11-30T19:25:04Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — peter-pan-off-west-end-2026",
+        "startedAt": "2026-11-30T19:20:41Z",
+        "updatedAt": "2026-11-30T19:26:43Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — the-heiress-regional-2026",
+        "startedAt": "2026-11-30T19:20:43Z",
+        "updatedAt": "2026-11-30T19:26:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:20:48Z",
+        "updatedAt": "2026-11-30T19:27:48Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-11-30T19:23:38Z",
+        "updatedAt": "2026-11-30T19:41:29Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-heiress-regional-2026",
+        "startedAt": "2026-11-30T19:26:27Z",
+        "updatedAt": "2026-11-30T19:36:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:26:40Z",
+        "updatedAt": "2026-11-30T19:29:53Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T19:27:15Z",
+        "updatedAt": "2026-11-30T19:34:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46494714275)",
+        "startedAt": "2026-11-30T19:27:23Z",
+        "updatedAt": "2026-11-30T19:51:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:27:43Z",
+        "updatedAt": "2026-11-30T19:37:34Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:28:44Z",
+        "updatedAt": "2026-11-30T19:38:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:29:51Z",
+        "updatedAt": "2026-11-30T19:37:40Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-11-30T19:30:16Z",
+        "updatedAt": "2026-11-30T19:54:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:31:25Z",
+        "updatedAt": "2026-11-30T19:41:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:37:06Z",
+        "updatedAt": "2026-11-30T20:21:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:37:22Z",
+        "updatedAt": "2026-11-30T19:38:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:37:55Z",
+        "updatedAt": "2026-11-30T19:51:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:40:35Z",
+        "updatedAt": "2026-11-30T19:53:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46495917643)",
+        "startedAt": "2026-11-30T19:42:38Z",
+        "updatedAt": "2026-11-30T19:55:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:44:28Z",
+        "updatedAt": "2026-11-30T19:54:52Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T19:44:35Z",
+        "updatedAt": "2026-11-30T19:47:23Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-jungle-book-west-end-2026",
+        "startedAt": "2026-11-30T19:48:18Z",
+        "updatedAt": "2026-11-30T20:02:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:50:34Z",
+        "updatedAt": "2026-11-30T19:52:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:50:46Z",
+        "updatedAt": "2026-11-30T19:55:53Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T19:51:07Z",
+        "updatedAt": "2026-11-30T19:58:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:54:50Z",
+        "updatedAt": "2026-11-30T19:56:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T19:54:59Z",
+        "updatedAt": "2026-11-30T20:04:07Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-11-30T19:55:35Z",
+        "updatedAt": "2026-11-30T20:24:42Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-11-30T20:00:07Z",
+        "updatedAt": "2026-11-30T21:26:26Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-11-30T20:00:44Z",
+        "updatedAt": "2026-11-30T20:16:45Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-11-30T20:01:45Z",
+        "updatedAt": "2026-11-30T20:58:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:02:05Z",
+        "updatedAt": "2026-11-30T20:11:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46501438726)",
+        "startedAt": "2026-11-30T20:02:17Z",
+        "updatedAt": "2026-11-30T20:17:06Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T20:06:03Z",
+        "updatedAt": "2026-11-30T20:10:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:06:54Z",
+        "updatedAt": "2026-11-30T20:16:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:11:40Z",
+        "updatedAt": "2026-11-30T20:20:13Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T20:14:00Z",
+        "updatedAt": "2026-11-30T20:25:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:16:48Z",
+        "updatedAt": "2026-11-30T20:48:04Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-jungle-book-west-end-2026",
+        "startedAt": "2026-11-30T20:18:32Z",
+        "updatedAt": "2026-11-30T20:34:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:20:49Z",
+        "updatedAt": "2026-11-30T20:29:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:21:27Z",
+        "updatedAt": "2026-11-30T20:31:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:22:34Z",
+        "updatedAt": "2026-11-30T20:35:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:26:29Z",
+        "updatedAt": "2026-11-30T20:36:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:28:18Z",
+        "updatedAt": "2026-11-30T20:37:37Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T20:28:26Z",
+        "updatedAt": "2026-11-30T20:32:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:34:40Z",
+        "updatedAt": "2026-11-30T20:53:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:37:55Z",
+        "updatedAt": "2026-11-30T20:54:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:39:27Z",
+        "updatedAt": "2026-11-30T20:52:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:39:47Z",
+        "updatedAt": "2026-11-30T20:53:47Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T20:42:17Z",
+        "updatedAt": "2026-11-30T20:52:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:44:26Z",
+        "updatedAt": "2026-11-30T21:00:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:46:14Z",
+        "updatedAt": "2026-11-30T21:00:28Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T20:46:22Z",
+        "updatedAt": "2026-11-30T20:51:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:46:48Z",
+        "updatedAt": "2026-11-30T21:03:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:48:01Z",
+        "updatedAt": "2026-11-30T21:05:15Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-jungle-book-west-end-2026",
+        "startedAt": "2026-11-30T20:51:11Z",
+        "updatedAt": "2026-11-30T21:07:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:52:24Z",
+        "updatedAt": "2026-11-30T21:41:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:53:07Z",
+        "updatedAt": "2026-11-30T20:56:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:53:44Z",
+        "updatedAt": "2026-11-30T20:58:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:54:29Z",
+        "updatedAt": "2026-11-30T20:58:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:55:30Z",
+        "updatedAt": "2026-11-30T20:58:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:55:37Z",
+        "updatedAt": "2026-11-30T20:59:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:55:43Z",
+        "updatedAt": "2026-11-30T21:00:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:59:20Z",
+        "updatedAt": "2026-11-30T21:03:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T20:59:57Z",
+        "updatedAt": "2026-11-30T21:03:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:00:21Z",
+        "updatedAt": "2026-11-30T21:03:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:01:23Z",
+        "updatedAt": "2026-11-30T21:03:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:02:33Z",
+        "updatedAt": "2026-11-30T21:04:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:03:13Z",
+        "updatedAt": "2026-11-30T21:05:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:04:44Z",
+        "updatedAt": "2026-11-30T21:10:01Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-11-30T21:05:31Z",
+        "updatedAt": "2026-11-30T21:26:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:07:02Z",
+        "updatedAt": "2026-11-30T21:15:59Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T21:08:20Z",
+        "updatedAt": "2026-11-30T21:20:30Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T21:08:37Z",
+        "updatedAt": "2026-11-30T21:12:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:11:50Z",
+        "updatedAt": "2026-11-30T21:16:08Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-11-30T21:11:57Z",
+        "updatedAt": "2026-11-30T21:29:29Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-11-30T21:13:39Z",
+        "updatedAt": "2026-11-30T21:28:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:14:41Z",
+        "updatedAt": "2026-11-30T21:19:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:19:00Z",
+        "updatedAt": "2026-11-30T21:24:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:21:53Z",
+        "updatedAt": "2026-11-30T21:25:47Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Poller — the-jungle-book-west-end-2026",
+        "startedAt": "2026-11-30T21:22:56Z",
+        "updatedAt": "2026-11-30T21:26:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:24:13Z",
+        "updatedAt": "2026-11-30T21:32:55Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T21:26:37Z",
+        "updatedAt": "2026-11-30T21:28:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:31:56Z",
+        "updatedAt": "2026-11-30T21:33:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:32:17Z",
+        "updatedAt": "2026-11-30T21:46:20Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-jungle-book-west-end-2026 (west-end)",
+        "startedAt": "2026-11-30T21:33:21Z",
+        "updatedAt": "2026-11-30T21:36:43Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted a-masked-ball-off-west-end-2026 (west-end)",
+        "startedAt": "2026-11-30T21:33:25Z",
+        "updatedAt": "2026-11-30T21:34:41Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — much-ado-about-nothing-2026",
+        "startedAt": "2026-11-30T21:37:59Z",
+        "updatedAt": "2026-11-30T21:42:33Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — peter-pan-off-west-end-2026",
+        "startedAt": "2026-11-30T21:38:00Z",
+        "updatedAt": "2026-11-30T21:42:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:38:53Z",
+        "updatedAt": "2026-11-30T21:55:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "skipped",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:41:17Z",
+        "updatedAt": "2026-11-30T21:41:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:41:30Z",
+        "updatedAt": "2026-11-30T21:49:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:43:31Z",
+        "updatedAt": "2026-11-30T21:52:38Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T21:43:38Z",
+        "updatedAt": "2026-11-30T21:46:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:46:18Z",
+        "updatedAt": "2026-11-30T21:53:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:49:00Z",
+        "updatedAt": "2026-11-30T21:57:58Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T21:50:18Z",
+        "updatedAt": "2026-11-30T21:54:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:50:36Z",
+        "updatedAt": "2026-11-30T21:59:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:52:08Z",
+        "updatedAt": "2026-11-30T22:01:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:53:27Z",
+        "updatedAt": "2026-11-30T22:38:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:57:25Z",
+        "updatedAt": "2026-11-30T21:59:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T21:58:57Z",
+        "updatedAt": "2026-11-30T22:01:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:00:45Z",
+        "updatedAt": "2026-11-30T22:03:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:02:09Z",
+        "updatedAt": "2026-11-30T22:04:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:03:11Z",
+        "updatedAt": "2026-11-30T22:05:38Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T22:03:19Z",
+        "updatedAt": "2026-11-30T22:07:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:04:35Z",
+        "updatedAt": "2026-11-30T22:11:25Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-kidman-carol-off-broadway-2026",
+        "startedAt": "2026-11-30T22:07:23Z",
+        "updatedAt": "2026-11-30T22:15:33Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-11-30T22:07:31Z",
+        "updatedAt": "2026-11-30T22:08:49Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-11-30T22:07:32Z",
+        "updatedAt": "2026-11-30T22:08:50Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-jungle-book-west-end-2026 (west-end)",
+        "startedAt": "2026-11-30T22:07:34Z",
+        "updatedAt": "2026-11-30T22:09:21Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-jungle-book-west-end-2026",
+        "startedAt": "2026-11-30T22:07:37Z",
+        "updatedAt": "2026-11-30T22:22:18Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-11-30T22:07:39Z",
+        "updatedAt": "2026-11-30T22:08:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:10:20Z",
+        "updatedAt": "2026-11-30T22:17:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:16:13Z",
+        "updatedAt": "2026-11-30T22:18:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:17:14Z",
+        "updatedAt": "2026-11-30T22:20:41Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-11-30T22:17:35Z",
+        "updatedAt": "2026-11-30T22:43:47Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-11-30T22:17:36Z",
+        "updatedAt": "2026-11-30T22:18:59Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-11-30T22:17:38Z",
+        "updatedAt": "2026-11-30T22:18:59Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted a-masked-ball-off-west-end-2026 (west-end)",
+        "startedAt": "2026-11-30T22:18:57Z",
+        "updatedAt": "2026-12-01T02:33:20Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:19:36Z",
+        "updatedAt": "2026-11-30T22:22:40Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T22:20:23Z",
+        "updatedAt": "2026-11-30T22:31:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:21:31Z",
+        "updatedAt": "2026-11-30T22:33:12Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted a-kidman-carol-off-broadway-2026 (broadway)",
+        "startedAt": "2026-11-30T22:30:06Z",
+        "updatedAt": "2026-12-01T01:25:07Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-kidman-carol-off-broadway-2026",
+        "startedAt": "2026-11-30T22:31:24Z",
+        "updatedAt": "2026-11-30T22:43:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:32:04Z",
+        "updatedAt": "2026-11-30T22:35:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:34:32Z",
+        "updatedAt": "2026-11-30T22:41:08Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T22:34:39Z",
+        "updatedAt": "2026-11-30T22:38:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:36:29Z",
+        "updatedAt": "2026-11-30T22:50:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:38:08Z",
+        "updatedAt": "2026-11-30T22:48:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:40:19Z",
+        "updatedAt": "2026-11-30T22:50:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:41:06Z",
+        "updatedAt": "2026-11-30T22:50:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:43:17Z",
+        "updatedAt": "2026-11-30T22:53:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:44:16Z",
+        "updatedAt": "2026-11-30T22:53:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T22:47:04Z",
+        "updatedAt": "2026-11-30T22:54:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:47:30Z",
+        "updatedAt": "2026-11-30T22:56:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:47:49Z",
+        "updatedAt": "2026-11-30T22:57:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:50:09Z",
+        "updatedAt": "2026-11-30T23:33:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:50:16Z",
+        "updatedAt": "2026-11-30T22:51:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:50:30Z",
+        "updatedAt": "2026-11-30T22:52:44Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T22:50:37Z",
+        "updatedAt": "2026-11-30T22:54:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:51:43Z",
+        "updatedAt": "2026-11-30T22:53:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:52:48Z",
+        "updatedAt": "2026-11-30T22:54:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:53:06Z",
+        "updatedAt": "2026-11-30T22:56:25Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T22:55:03Z",
+        "updatedAt": "2026-11-30T22:58:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:55:38Z",
+        "updatedAt": "2026-11-30T22:57:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:56:54Z",
+        "updatedAt": "2026-11-30T22:58:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T22:57:35Z",
+        "updatedAt": "2026-11-30T23:08:17Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-kidman-carol-off-broadway-2026",
+        "startedAt": "2026-11-30T22:59:24Z",
+        "updatedAt": "2026-11-30T23:06:50Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — adriana-mater-english-national-opera-west-end-2026",
+        "startedAt": "2026-11-30T23:07:07Z",
+        "updatedAt": "2026-11-30T23:16:29Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — adriana-mater-english-national-opera-west-end-2026",
+        "startedAt": "2026-11-30T23:07:08Z",
+        "updatedAt": "2026-11-30T23:20:30Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — sophies-surprise-christmas-party-off-west-end-2026",
+        "startedAt": "2026-11-30T23:07:09Z",
+        "updatedAt": "2026-11-30T23:10:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:07:27Z",
+        "updatedAt": "2026-11-30T23:18:03Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T23:10:39Z",
+        "updatedAt": "2026-11-30T23:17:21Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-11-30T23:16:24Z",
+        "updatedAt": "2026-11-30T23:29:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:17:04Z",
+        "updatedAt": "2026-11-30T23:22:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46535111119)",
+        "startedAt": "2026-11-30T23:17:23Z",
+        "updatedAt": "2026-11-30T23:38:29Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — adriana-mater-english-national-opera-west-end-2026",
+        "startedAt": "2026-11-30T23:19:44Z",
+        "updatedAt": "2026-11-30T23:25:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:21:19Z",
+        "updatedAt": "2026-11-30T23:24:20Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:22:15Z",
+        "updatedAt": "2026-11-30T23:32:38Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-kidman-carol-off-broadway-2026",
+        "startedAt": "2026-11-30T23:22:47Z",
+        "updatedAt": "2026-11-30T23:31:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:23:05Z",
+        "updatedAt": "2026-11-30T23:24:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:23:46Z",
+        "updatedAt": "2026-11-30T23:42:47Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-11-30T23:28:59Z",
+        "updatedAt": "2026-11-30T23:47:51Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T23:33:27Z",
+        "updatedAt": "2026-11-30T23:40:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:33:39Z",
+        "updatedAt": "2026-11-30T23:45:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:40:30Z",
+        "updatedAt": "2026-12-01T00:23:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:42:45Z",
+        "updatedAt": "2026-11-30T23:51:54Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-kidman-carol-off-broadway-2026",
+        "startedAt": "2026-11-30T23:47:31Z",
+        "updatedAt": "2026-11-30T23:55:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:50:59Z",
+        "updatedAt": "2026-11-30T23:54:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-11-30T23:53:37Z",
+        "updatedAt": "2026-12-01T00:08:06Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — a-masked-ball-off-west-end-2026",
+        "startedAt": "2026-11-30T23:56:03Z",
+        "updatedAt": "2026-12-01T00:02:17Z"
+      }
+    ]
+  }
+}

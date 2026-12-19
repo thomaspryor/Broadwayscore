@@ -1,0 +1,135 @@
+{
+  "updatedAt": "2026-12-19T08:27:09.236Z",
+  "scanned": 5247,
+  "showsWithViolations": 9,
+  "totalViolations": 9,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
+  "actionableViolations": 0,
+  "newActionableSinceLastRun": 0,
+  "newActionableKeys": [],
+  "openActionableCount": 0,
+  "actionableOpen": {},
+  "actionableKeys": [],
+  "violationKeys": [
+    "book-of-mormon-2011",
+    "galileo-2026",
+    "matthew-bournes-cinderella-off-west-end-2026",
+    "annie-regional-2026-drury-lane-oakbrook",
+    "a-midsummer-nights-dream-jentes-regional-2026",
+    "its-a-wonderful-life-off-west-end-2026",
+    "the-christmas-schooner-regional-2026",
+    "a-view-from-the-bridge-regional-2026",
+    "tituba-regional-2026"
+  ],
+  "hits": [
+    {
+      "showId": "book-of-mormon-2011",
+      "title": "The Book of Mormon",
+      "openingDate": "2011-03-24",
+      "message": "book-of-mormon-2011 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
+    {
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "openingDate": "2026-12-06",
+      "message": "galileo-2026 review text mentions \"revival\" 5x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 5
+        }
+      ]
+    },
+    {
+      "showId": "matthew-bournes-cinderella-off-west-end-2026",
+      "title": "Matthew Bourne's Cinderella",
+      "openingDate": "2026-12-08",
+      "message": "matthew-bournes-cinderella-off-west-end-2026 review text mentions \"revival\" 11x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 11
+        }
+      ]
+    },
+    {
+      "showId": "annie-regional-2026-drury-lane-oakbrook",
+      "title": "Annie",
+      "openingDate": "2026-11-13",
+      "message": "annie-regional-2026-drury-lane-oakbrook review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
+    {
+      "showId": "a-midsummer-nights-dream-jentes-regional-2026",
+      "title": "A Midsummer Night's Dream",
+      "openingDate": "2026-11-17",
+      "message": "a-midsummer-nights-dream-jentes-regional-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 4
+        }
+      ]
+    },
+    {
+      "showId": "its-a-wonderful-life-off-west-end-2026",
+      "title": "It’s a Wonderful Life",
+      "openingDate": "2026-11-24",
+      "message": "its-a-wonderful-life-off-west-end-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 4
+        }
+      ]
+    },
+    {
+      "showId": "the-christmas-schooner-regional-2026",
+      "title": "The Christmas Schooner",
+      "openingDate": "2026-11-30",
+      "message": "the-christmas-schooner-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
+    {
+      "showId": "a-view-from-the-bridge-regional-2026",
+      "title": "A View from the Bridge",
+      "openingDate": "2026-12-06",
+      "message": "a-view-from-the-bridge-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
+    {
+      "showId": "tituba-regional-2026",
+      "title": "Tituba",
+      "openingDate": "2026-12-13",
+      "message": "tituba-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "_meta": {
+    "description": "Known/acknowledged outlet×market pairs already silent beyond cadence (card #643). The \"Quality: outlet-heartbeat red flags\" digest check (scripts/health-check.js) alerts only on pairs NOT listed here once they cross the redStreak>=2 threshold. Only rows that have actually crossed that threshold get baselined here (see BRO-2521) — a merely-red-this-week row is left off so it can still alert once triaged. Each ack expires after ttlDays (BRO-3364) and the pair re-enters the normal 2-week streak. Regenerate after triaging with: node scripts/monitor-outlet-recency.js --write-baseline (keeps existing acks' dates); --renew-baseline=<outlet>::<market> re-acks one pair from today, bare --renew-baseline every listed pair.",
+    "count": 21,
+    "ttlDays": 90
+  },
+  "keys": [
+    "amny::broadway",
+    "ap::broadway",
+    "britishtheatrecom::west-end",
+    "dailybeast::broadway",
+    "dailybeast::off-broadway",
+    "deadline::off-broadway",
+    "hollywood-reporter::broadway",
+    "huffpost::broadway",
+    "latimes::broadway",
+    "nbcny::broadway",
+    "newsday::broadway",
+    "njcom::broadway",
+    "ny1::broadway",
+    "nydailynews::off-broadway",
+    "observer::broadway",
+    "observer::off-broadway",
+    "people::broadway",
+    "philadelphia-inquirer::broadway",
+    "thestage::off-broadway",
+    "variety::off-broadway",
+    "variety::west-end"
+  ],
+  "entries": {
+    "amny::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "ap::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "britishtheatrecom::west-end": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "dailybeast::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "dailybeast::off-broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "deadline::off-broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "hollywood-reporter::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "huffpost::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "latimes::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "nbcny::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "newsday::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "njcom::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "ny1::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "nydailynews::off-broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "observer::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "observer::off-broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "people::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "philadelphia-inquirer::broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "thestage::off-broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "variety::off-broadway": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    },
+    "variety::west-end": {
+      "timestamp": "2026-12-12T12:42:14.317Z",
+      "ttlDays": 90
+    }
+  }
+}

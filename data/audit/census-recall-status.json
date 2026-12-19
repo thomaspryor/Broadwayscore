@@ -1,0 +1,103 @@
+{
+  "generatedAt": "2026-12-19T17:21:40.207Z",
+  "verdict": "ok",
+  "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
+  "regressions": [],
+  "dips": [],
+  "comparedArms": 3,
+  "trendEntries": 19,
+  "latest": {
+    "date": "2026-12-19",
+    "generatedAt": "2026-12-19T17:21:40.207Z",
+    "naivePages": 2,
+    "shows": 5,
+    "informativeShows": 4,
+    "excluded": {
+      "settling": 3
+    },
+    "truthUrls": 96,
+    "onDiskUrls": 94,
+    "newFromNaive": 2,
+    "families": {
+      "naive": 0.042,
+      "onDisk": 0.979,
+      "scoped": 0
+    },
+    "arms": {
+      "naive-p0": 0.042,
+      "naive-p1": 0,
+      "onDisk": 0.979,
+      "scoped-q0": 0,
+      "scoped-q1": 0,
+      "scoped-q2": 0
+    },
+    "combinedRecall": 0.979,
+    "familyYield": {
+      "naive": 0.8,
+      "onDisk": 18.8,
+      "scoped": 0
+    },
+    "armYield": {
+      "naive-p0": 0.8,
+      "naive-p1": 0,
+      "onDisk": 18.8,
+      "scoped-q0": 0,
+      "scoped-q1": 0,
+      "scoped-q2": 0
+    },
+    "armsFailed": {
+      "naive-p0": 0,
+      "naive-p1": 0,
+      "onDisk": 0,
+      "scoped-q0": 0,
+      "scoped-q1": 0,
+      "scoped-q2": 0
+    },
+    "unavailableArms": [],
+    "byCategory": {
+      "off-broadway": {
+        "shows": 2,
+        "truthUrls": 5,
+        "families": {
+          "naive": 0.2,
+          "onDisk": 0.8,
+          "scoped": 0
+        }
+      },
+      "off-west-end": {
+        "shows": 1,
+        "truthUrls": 25,
+        "families": {
+          "naive": 0.04,
+          "onDisk": 1,
+          "scoped": 0
+        }
+      },
+      "regional": {
+        "shows": 1,
+        "truthUrls": 0,
+        "families": {
+          "naive": null,
+          "onDisk": null,
+          "scoped": null
+        }
+      },
+      "west-end": {
+        "shows": 1,
+        "truthUrls": 66,
+        "families": {
+          "naive": 0.03,
+          "onDisk": 0.985,
+          "scoped": 0
+        }
+      }
+    },
+    "sampleIds": [
+      "jacob-mosley-one-night-off-broadway-2026",
+      "cinderella-west-end-2026",
+      "how-to-write-a-holiday-regional-2026",
+      "sherlocks-last-tape-off-west-end-2026",
+      "the-very-gay-christmas-prince-off-broadway-2026"
+    ]
+  }
+}

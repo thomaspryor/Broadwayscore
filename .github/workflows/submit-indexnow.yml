@@ -1,0 +1,130 @@
+name: Submit to IndexNow
+
+on:
+  # Manual trigger
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Submission mode'
+        required: true
+        default: 'sitemap'
+        type: choice
+        options:
+          - sitemap    # Key pages only
+          - all        # All pages
+      shows:
+        description: 'Specific show IDs (comma-separated, for show mode)'
+        required: false
+        type: string
+
+  # BRO-8011: 4x/day sitemap ping instead of one run per core-data push (~200/day),
+  # plus a weekly full submission (Sundays 06:17 UTC). Offset minutes avoid the
+  # concurrency-group collision and GitHub's top-of-hour delays.
+  schedule:
+    - cron: '23 */6 * * *'
+    - cron: '17 6 * * 0'
+
+concurrency:
+  # The weekly full run (Sunday 06:17) gets its own group: the 06:23 sitemap run starts 6 min
+  # later and, sharing one group with cancel-in-progress, would cancel it every Sunday.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.schedule == '17 6 * * 0' && 'weekly-full' || 'std' }}
+  # concurrency-cancel-ok: idempotent search-engine ping — only the latest sitemap/URL
+  # state needs submitting, so cancelling a superseded run on main is correct (not a
+  # lost validation). Annotation read by scripts/audit-workflow-concurrency.js.
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+# runs-budget: 5/day
+jobs:
+  submit-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+
+      - name: Checkout core data
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      - name: Determine submission mode
+        id: mode
+        env:
+          INPUT_SHOWS: ${{ inputs.shows }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "$EVENT_SCHEDULE" = "17 6 * * 0" ]; then
+              echo "mode=all" >> $GITHUB_OUTPUT
+            else
+              echo "mode=sitemap" >> $GITHUB_OUTPUT
+            fi
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ -n "${INPUT_SHOWS}" ]; then
+              echo "mode=shows" >> $GITHUB_OUTPUT
+              echo "shows=${INPUT_SHOWS}" >> $GITHUB_OUTPUT
+            else
+              echo "mode=${{ inputs.mode }}" >> $GITHUB_OUTPUT
+            fi
+          else
+            # Unreachable fallback (no push trigger since BRO-8011)
+            echo "mode=sitemap" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Submit to IndexNow
+        run: |
+          MODE="${{ steps.mode.outputs.mode }}"
+          SHOWS="${{ steps.mode.outputs.shows }}"
+
+          if [ "$MODE" = "shows" ] && [ -n "$SHOWS" ]; then
+            node scripts/submit-indexnow.js --shows "$SHOWS"
+          elif [ "$MODE" = "all" ]; then
+            node scripts/submit-indexnow.js --all
+          else
+            node scripts/submit-indexnow.js
+          fi
+
+      - name: Submit to Google Indexing API (show pages only)
+        # lint-allow-swallow: optional SEO hint (Google still crawls the sitemap); submit-google-indexing.js exits 1 on routine daily-quota exhaustion as well as on a crash, and the IndexNow step above already fails the run on its own errors (BRO-6261)
+        if: steps.mode.outputs.mode == 'shows' && env.GOOGLE_INDEXING_KEY != ''
+        continue-on-error: true
+        env:
+          GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
+        run: |
+          SHOWS="${{ steps.mode.outputs.shows }}"
+          if [ -n "$SHOWS" ]; then
+            node scripts/submit-google-indexing.js --shows "$SHOWS"
+          fi
+
+      - name: Summary
+        run: |
+          echo "## IndexNow Submission Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Mode:** ${{ steps.mode.outputs.mode }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "URLs submitted to IndexNow will be crawled by:" >> $GITHUB_STEP_SUMMARY
+          echo "- Bing" >> $GITHUB_STEP_SUMMARY
+          echo "- Yandex" >> $GITHUB_STEP_SUMMARY
+          echo "- Seznam" >> $GITHUB_STEP_SUMMARY
+          echo "- Naver" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ -n "${{ secrets.GOOGLE_INDEXING_KEY }}" ]; then
+            echo "URLs also submitted to **Google Indexing API**." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "*Google Indexing API: not configured (set GOOGLE_INDEXING_KEY secret)*" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Submit to IndexNow Failed'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}

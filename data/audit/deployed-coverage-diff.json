@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-19T17:52:52.456Z",
+  "base": "https://broadwayscorecard.com",
+  "daysChecked": 21,
+  "skippedForBudget": 0,
+  "checked": 399,
+  "clean": 397,
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "openingDate": "2026-12-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 79.6 vs local 79.1 (Δ0.5)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 20,
+      "firstDefectAt": "2026-12-19T17:52:41.705Z"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.88 vs local 85.97 (Δ0.09)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 31,
+      "deployedCount": 32,
+      "firstDefectAt": "2026-12-19T17:52:41.705Z"
+    }
+  ],
+  "persistentDefective": 0,
+  "staleGraceHours": 6
+}
