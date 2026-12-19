@@ -65,4 +65,15 @@ function matchPeople(people, query) {
   };
 }
 
-module.exports = { matchPeople, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };
+/**
+ * True when the query names a critic or publication: some name equals it,
+ * starts with it, or has a word starting with it (rank 0 to 2). A weak
+ * in-the-middle hit (rank 3) is not "the user typed this person".
+ */
+function hasStrongPeopleMatch(people, query) {
+  if (!people || typeof query !== 'string') return false;
+  return (people.critics || []).some(r => rank(r[0], query) <= 2)
+    || (people.outlets || []).some(r => rank(r[0], query) <= 2);
+}
+
+module.exports = { matchPeople, hasStrongPeopleMatch, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };

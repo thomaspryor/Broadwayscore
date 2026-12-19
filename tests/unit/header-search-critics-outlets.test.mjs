@@ -66,10 +66,9 @@ test('zero-review pages are not indexed; results are capped', () => {
 
 test('the header search component uses the real matcher and links the page routes', () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, '../../src/components/HeaderSearch.tsx'), 'utf8');
-  assert.match(src, /people-search-match/);
-  assert.match(src, /header-search-nav/);
-  assert.match(src, /matchPeople\(people, deferredQuery\)/);
-  assert.match(src, /buildNavItems\(/);
+    assert.match(src, /header-search-nav/);
+  assert.match(src, /composeResults\(/);
+  assert.match(src, /usePeopleIndex\(/);
   assert.match(src, /defaultEnterIndex\(/);
 });
 
@@ -116,4 +115,80 @@ test('Enter with nothing highlighted goes to the person when shows are only fuzz
   const showsOnly = nav.buildNavItems(shows, { critics: [], outlets: [] });
   assert.equal(showsOnly[nav.defaultEnterIndex(showsOnly, false)].href, '/show/s-a');
   assert.equal(nav.defaultEnterIndex([], false), -1);
+});
+
+// ---- ranking: the group the query names leads (parent request on BRO-9577) ----
+// Runs the same code path as the component: Fuse + mergeSearchResults, the
+// people matcher, then composeResults.
+const Fuse = require('fuse.js');
+const {
+  mergeSearchResults, suggestCloseMatches, createSuggestionIndex, HEADER_FUSE_OPTIONS,
+} = require('../../scripts/lib/show-search-match.js');
+
+const mk = (id, title, extra = {}) => ({
+  id, slug: id, title, venue: 'Some Theatre', status: 'closed', category: 'broadway', ...extra,
+});
+const catalog = [
+  mk('hamilton', 'Hamilton', { status: 'open' }),
+  mk('pacific-overtures-1976', 'Pacific Overtures'),
+  mk('pacific-overtures-2004', 'Pacific Overtures'),
+  mk('pacific-overtures-2017', 'Pacific Overtures'),
+  mk('red-roses-green-gold', 'Red Roses, Green Gold'),
+  mk('prelude-to-a-kiss', 'Prelude to a Kiss'),
+  mk('on-golden-pond', 'On Golden Pond'),
+  mk('hard-times', 'Hard Times'),
+  mk('times-they-are-a-changin', "Twyla Tharp: The Times They Are A-Changin'"),
+  mk('fleabag', 'Fleabag'),
+];
+
+function render(query) {
+  const fuse = new Fuse(catalog, HEADER_FUSE_OPTIONS);
+  const sugg = createSuggestionIndex(Fuse, catalog);
+  const merged = mergeSearchResults(
+    catalog, query, fuse.search(query, { limit: 8 }), 8,
+    () => (query.trim().length >= 3 ? suggestCloseMatches(sugg, query, 3) : []),
+  );
+  return { merged, ...nav.composeResults(merged, !!merged.confident, people, query) };
+}
+const hrefs = r => r.navItems.map(i => i.href);
+
+test('"Vulture": the publication leads, ahead of fuzzy Pacific Overtures', () => {
+  const r = render('Vulture');
+  assert.equal(r.peopleFirst, true);
+  assert.equal(hrefs(r)[0], '/critics/outlets/vulture');
+  assert.equal(r.navItems.findIndex(i => i.kind === 'show') > 0 || r.navItems.every(i => i.kind !== 'show'), true);
+});
+
+test('"Jesse Green": the critic leads, ahead of fuzzy Green titles', () => {
+  const r = render('Jesse Green');
+  assert.equal(r.peopleFirst, true);
+  assert.equal(hrefs(r)[0], '/critics/jesse-green');
+});
+
+test('"Hamilton": the show still leads and no people appear', () => {
+  const r = render('Hamilton');
+  assert.equal(r.peopleFirst, false);
+  assert.equal(hrefs(r)[0], '/show/hamilton');
+  assert.equal(r.hasPeople, false);
+});
+
+test('"Times": shows with Times in the title keep leading; the publication follows', () => {
+  const r = render('Times');
+  assert.equal(r.merged.confident, true);
+  assert.equal(r.peopleFirst, false);
+  assert.equal(r.navItems[0].kind, 'show');
+  assert.ok(hrefs(r).includes('/critics/outlets/new-york-times'));
+});
+
+test('a typo still finds its show first ("fleabg" -> Fleabag)', () => {
+  const r = render('fleabg');
+  assert.equal(hrefs(r)[0], '/show/fleabag');
+  assert.equal(r.peopleFirst, false);
+});
+
+test('peopleLead and the keyboard default agree: Enter opens the lead row', () => {
+  const r = render('Vulture');
+  assert.equal(r.navItems[nav.defaultEnterIndex(r.navItems, !!r.merged.confident)].href, '/critics/outlets/vulture');
+  assert.equal(nav.peopleLead(true, true), false);
+  assert.equal(nav.peopleLead(false, false), false);
 });

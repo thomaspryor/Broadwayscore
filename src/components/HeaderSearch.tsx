@@ -14,12 +14,11 @@ import { showsMarketBadge, searchPillMarket } from '../../scripts/lib/market-bad
 import {
   mergeSearchResults, suggestCloseMatches, createSuggestionIndex, withHeaderSearchExtra, HEADER_FUSE_OPTIONS,
 } from '../../scripts/lib/show-search-match';
-import { matchPeople } from '../../scripts/lib/people-search-match';
-import { visibleShowsFor, buildNavItems, defaultEnterIndex } from '../../scripts/lib/header-search-nav';
+import { usePeopleIndex } from '@/hooks/usePeopleIndex';
+import { composeResults, defaultEnterIndex } from '../../scripts/lib/header-search-nav';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 /** Critic rows [name, slug, primaryOutlet, reviewCount]; outlet rows [name, slug, reviewCount] (BRO-9577). */
-interface PeopleIndex { critics: [string, string, string, number][]; outlets: [string, string, number][] }
 
 
 /** One keyboard-navigable result: a show, a critic page or a publication page. */
@@ -78,11 +77,7 @@ export default function HeaderSearch() {
   const fuseRef = useRef<Fuse<Show> | null>(null);
   const suggestionIndexRef = useRef<ReturnType<typeof createSuggestionIndex> | null>(null);
   const [dataReady, setDataReady] = useState(false);
-  const [people, setPeople] = useState<PeopleIndex | null>(null);
-  // True once the people fetch has finished (loaded or failed): until then a
-  // critic query must not be logged as a miss.
-  const [peopleSettled, setPeopleSettled] = useState(false);
-  const peopleStateRef = useRef<'idle' | 'loading' | 'done'>('idle');
+  const { people, settled: peopleSettled, load: loadPeople } = usePeopleIndex();
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [isOpen, setIsOpen] = useState(false);
@@ -96,24 +91,6 @@ export default function HeaderSearch() {
   const searchLabel = marketId === 'west-end' || marketId === 'off-west-end' ? 'Search West End shows, critics and publications' : marketId === 'off-broadway' ? 'Search Off-Broadway shows, critics and publications' : 'Search Broadway shows, critics and publications';
 
   // Fetch search data + Fuse.js on first interaction (both lazy-loaded)
-  // Critic and publication pages (BRO-9577). Optional like the extras, but a
-  // failed fetch is retried on the next interaction instead of lasting the session.
-  const loadPeople = useCallback(async () => {
-    if (peopleStateRef.current !== 'idle') return;
-    peopleStateRef.current = 'loading';
-    try {
-      const r = await fetch('/data/header-search-people.json');
-      const j = r.ok ? await r.json() : null;
-      if (j && Array.isArray(j.critics) && Array.isArray(j.outlets)) {
-        setPeople(j);
-        peopleStateRef.current = 'done';
-        setPeopleSettled(true);
-        return;
-      }
-    } catch { /* fall through to retry */ }
-    peopleStateRef.current = 'idle';
-  }, []);
-
   const ensureData = useCallback(async () => {
     const peoplePromise = loadPeople();
     if (fetchedRef.current) return;
@@ -162,23 +139,19 @@ export default function HeaderSearch() {
     return mergeSearchResults(shows, deferredQuery, fuseResults, 8, closeMatches) as Show[] & { confident?: boolean };
   }, [deferredQuery, dataReady, shows]);
 
-  // Critics and publications for the same query, under their own headings.
-  const matchedPeople = useMemo(
-    () => (people ? matchPeople(people, deferredQuery) : { critics: [], outlets: [] }),
-    [people, deferredQuery],
-  );
-  const hasPeople = matchedPeople.critics.length + matchedPeople.outlets.length > 0;
-  // Shows that are only Fuse's fuzzy guesses must not bury a critic or
-  // publication the query names; see header-search-nav.js.
+  // Shows, critics and publications for the query, in render order. A critic or
+  // publication the query names leads when the shows are only fuzzy guesses;
+  // see header-search-nav.js (shared with the unit test).
   const confident = !!filteredShows.confident;
-  const visibleShows = useMemo(
-    () => visibleShowsFor(filteredShows, confident, hasPeople) as Show[],
-    [filteredShows, confident, hasPeople],
+  const composed = useMemo(
+    () => composeResults(filteredShows, confident, people, deferredQuery),
+    [filteredShows, confident, people, deferredQuery],
   );
-  const navItems = useMemo<NavItem[]>(
-    () => buildNavItems(visibleShows, matchedPeople) as NavItem[],
-    [visibleShows, matchedPeople],
-  );
+  const visibleShows = composed.visibleShows as Show[];
+  const matchedPeople = composed.matchedPeople as { critics: [string, string, string, number][]; outlets: [string, string, number][] };
+  const { hasPeople, peopleFirst, peopleCount } = composed;
+  const showOffset = peopleFirst ? peopleCount : 0;
+  const navItems = composed.navItems as NavItem[];
   // A highlight index points at a row; when the rows change (critics arrive,
   // the fuzzy cap flips) it must not silently move to a different one.
   useEffect(() => { setSelectedIndex(-1); }, [navItems]);
@@ -352,8 +325,12 @@ export default function HeaderSearch() {
             data-popover
             className="absolute top-full right-0 mt-2 w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl overflow-hidden z-[80]"
           >
+            {peopleFirst && (
+              <PeopleResults people={matchedPeople} offset={0} selectedIndex={selectedIndex} onSelect={handleResultClick} />
+            )}
             {hasPeople && visibleShows.length > 0 && <ResultHeading>Shows</ResultHeading>}
-            {visibleShows.map((show, index) => {
+            {visibleShows.map((show, showIdx) => {
+              const index = showIdx + showOffset;
               const market = searchPillMarket(show.category, show.type === 'opera');
               return (
               <button
@@ -408,12 +385,14 @@ export default function HeaderSearch() {
               </button>
             );
             })}
-            <PeopleResults
-              people={matchedPeople}
-              offset={visibleShows.length}
-              selectedIndex={selectedIndex}
-              onSelect={handleResultClick}
-            />
+            {!peopleFirst && (
+              <PeopleResults
+                people={matchedPeople}
+                offset={visibleShows.length}
+                selectedIndex={selectedIndex}
+                onSelect={handleResultClick}
+              />
+            )}
           </div>
         )}
 
@@ -484,6 +463,9 @@ export default function HeaderSearch() {
             <div className="flex-1 overflow-y-auto">
               {navItems.length > 0 ? (
                 <div className="divide-y divide-white/5">
+                  {peopleFirst && (
+                    <PeopleResults people={matchedPeople} offset={0} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
+                  )}
                   {hasPeople && visibleShows.length > 0 && <ResultHeading large>Shows</ResultHeading>}
                   {visibleShows.map((show) => (
                     <button
@@ -530,7 +512,9 @@ export default function HeaderSearch() {
                       </svg>
                     </button>
                   ))}
-                  <PeopleResults people={matchedPeople} offset={visibleShows.length} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
+                  {!peopleFirst && (
+                    <PeopleResults people={matchedPeople} offset={visibleShows.length} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
+                  )}
                 </div>
               ) : deferredQuery.length >= 1 ? (
                 <div className="p-6">
