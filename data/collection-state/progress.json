@@ -329,7 +329,8 @@
     "cheapo-oran-mor-regional-2025/guardian--mark-fisher.json",
     "waiting-for-godot-2025/new-york-city-theatre--unknown.json",
     "austens-women-lady-susan-york-royal-regional-2025/thereviewshub--ron-simpson.json",
-    "the-weir-west-end-2025/hampstead-highgate-express--charlotte-l-rose.json"
+    "the-weir-west-end-2025/hampstead-highgate-express--charlotte-l-rose.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/talkinbroadway--howard-miller.json"
   ],
   "failed": [
     "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
@@ -511,7 +512,8 @@
     "oak-regional-2025/chicago-reader--kerry-reid.json",
     "beetlejuice-2025/dailybeast--tim-teeman.json",
     "murdoch-the-final-interview-off-broadway-2025/theater-life--paulanne-simmons.json",
-    "weather-girl-off-broadway-2025/timeout--raven-snook.json"
+    "weather-girl-off-broadway-2025/timeout--raven-snook.json",
+    "hole-off-broadway-2026/newyorker--emily-nussbaum.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -802,7 +804,8 @@
       "mexodus-off-broadway-2026/dailybeast--tim-teeman.json",
       "all-out-2025/deadline--greg-evans.json",
       "righ-iasgair-the-fisher-king-oran-mor-regional-2025/broadwayworld--natalie-odonoghue.json",
-      "beetlejuice-2025/vulture--bethy-squires.json"
+      "beetlejuice-2025/vulture--bethy-squires.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/talkinbroadway--howard-miller.json"
     ],
     "archiveToday": [
       "data/review-texts/the-kings-ransom-off-west-end-2026/1883magazine--nick-barr.json",
@@ -828,9 +831,6 @@
       "data/review-texts/tao-of-glass-west-end-2026/click-liverpool--unknown.json",
       "data/review-texts/trainspotting-the-musical-west-end-2026/daily-echo--unknown.json",
       "data/review-texts/creation-story-off-broadway-2026/talkinbroadway--unknown.json",
-      "data/review-texts/the-curious-case-of-benjamin-button-off-broadway-2026/publictheaterorg--unknown.json",
-      "data/review-texts/jest-to-impress-off-broadway-2026/sohoplayhouse--unknown.json",
-      "data/review-texts/macbeth-off-broadway-2026/thewrap--robert-hofler.json",
       "data/review-texts/the-secret-circus-musical-off-broadway-2026/stagebuddy--unknown.json",
       "data/review-texts/hamlet-off-broadway-2026/here--unknown.json",
       "data/review-texts/my-joy-is-heavy-off-broadway-2025/vulture--sara-holdren.json",
@@ -890,7 +890,7 @@
     ]
   },
   "startTime": "2026-12-19T09:14:52.010Z",
-  "lastProcessed": "the-weir-west-end-2025/hampstead-highgate-express--charlotte-l-rose.json",
+  "lastProcessed": "hole-off-broadway-2026/newyorker--emily-nussbaum.json",
   "log": [
     {
       "t": "2026-12-19T09:30:01.266Z",
@@ -1029,6 +1029,17 @@
       "event": "bb-session",
       "session": "dd7b6d79",
       "url": "https://www.theaterscene.net/plays/offbway-plays/mountain-girl/victor-gluck/"
+    },
+    {
+      "t": "2026-12-19T15:18:51.901Z",
+      "event": "bb-session",
+      "session": "d8bdb2a7",
+      "url": "https://www.newyorker.com/magazine/2027/01/04/spring-awakening-theatre-review-ho"
+    },
+    {
+      "t": "2026-12-19T15:18:52.171Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
     }
   ],
   "recoveredAfterFailure": [

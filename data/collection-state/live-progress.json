@@ -1,33 +1,21 @@
 {
-  "updatedAt": "2026-12-19T15:05:43.961Z",
-  "processed": 436,
-  "failed": 229,
-  "successRate": "65.6%",
+  "updatedAt": "2026-12-19T15:19:00.667Z",
+  "processed": 331,
+  "failed": 181,
+  "successRate": "64.6%",
   "tierBreakdown": {
-    "playwright": 283,
+    "playwright": 220,
     "amp": 0,
     "browserbase": 8,
     "directCookies": 4,
-    "scrapingdog": 39,
+    "scrapingdog": 33,
     "scrapingbee": 0,
-    "brightdata": 21,
-    "archiveToday": 31,
-    "archive": 93
+    "brightdata": 13,
+    "archiveToday": 28,
+    "archive": 49
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-19T11:18:59.218Z",
-      "event": "bb-session",
-      "session": "d9883e1a",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
-    },
-    {
-      "t": "2026-12-19T11:19:28.043Z",
-      "event": "bb-session",
-      "session": "0f70ea0a",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
     {
       "t": "2026-12-19T11:20:00.141Z",
       "event": "bb-session",
@@ -130,6 +118,17 @@
       "event": "bb-session",
       "session": "dd7b6d79",
       "url": "https://www.theaterscene.net/plays/offbway-plays/mountain-girl/victor-gluck/"
+    },
+    {
+      "t": "2026-12-19T15:18:51.901Z",
+      "event": "bb-session",
+      "session": "d8bdb2a7",
+      "url": "https://www.newyorker.com/magazine/2027/01/04/spring-awakening-theatre-review-ho"
+    },
+    {
+      "t": "2026-12-19T15:18:52.171Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
     }
   ]
 }
