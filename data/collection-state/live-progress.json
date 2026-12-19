@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-19T14:43:34.914Z",
-  "processed": 412,
-  "failed": 213,
-  "successRate": "65.9%",
+  "updatedAt": "2026-12-19T14:47:26.123Z",
+  "processed": 86,
+  "failed": 64,
+  "successRate": "57.3%",
   "tierBreakdown": {
-    "playwright": 271,
+    "playwright": 52,
     "amp": 0,
-    "browserbase": 8,
-    "directCookies": 4,
-    "scrapingdog": 33,
+    "browserbase": 3,
+    "directCookies": 0,
+    "scrapingdog": 20,
     "scrapingbee": 0,
-    "brightdata": 18,
-    "archiveToday": 30,
-    "archive": 86
+    "brightdata": 7,
+    "archiveToday": 7,
+    "archive": 17
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
       "t": "2026-12-19T13:47:41.616Z",
@@ -32,6 +32,28 @@
       "t": "2026-12-19T13:49:24.449Z",
       "event": "bb-cookie-inject",
       "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-19T14:34:16.871Z",
+      "event": "bb-session",
+      "session": "04a2f851",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-19T14:34:17.594Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-19T14:45:49.218Z",
+      "event": "bb-session",
+      "session": "ba1ce486",
+      "url": "https://www.nytimes.com/2026/02/03/theater/sean-hayes-david-cale-unknown.html"
+    },
+    {
+      "t": "2026-12-19T14:45:49.936Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
