@@ -148,6 +148,17 @@ test('detached: an unanswerable landed check or a live lease keeps it', () => {
   assert.ok(fs.existsSync(fx2.wts['job-detached-landed']));
 });
 
+test('detached: a "still detached?" probe that fails or times out keeps it', () => {
+  const fx = buildFixture();
+  const bin = path.join(fx.tmp, 'bin');
+  const realGit = execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+  write(bin, 'git', `#!/bin/sh\ncase " $* " in *" symbolic-ref "*) exit 124 ;; esac\nexec "${realGit}" "$@"\n`);
+  fs.chmodSync(path.join(bin, 'git'), 0o755);
+  runGc(fx, [], { PATH: `${bin}:${process.env.PATH}` });
+  assert.ok(fs.existsSync(fx.wts['job-detached-landed']), 'kept');
+  assert.ok(!fs.existsSync(fx.wts['job-links-only']), 'the run itself worked');
+});
+
 test('holdsNoFiles: links are not followed; any real file, or a tree over the cap, keeps', () => {
   const t = tmpRoot();
   fs.mkdirSync(path.join(t, 'd/e'), { recursive: true });

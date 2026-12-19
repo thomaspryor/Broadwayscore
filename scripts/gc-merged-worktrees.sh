@@ -900,7 +900,9 @@ remove_landed_detached_job() {
   elif is_safe_dirty "$wt"; then how="generated churn only"
   else return 1
   fi
-  gc_probe 10 git -C "$wt" symbolic-ref -q HEAD >/dev/null && return 1
+  # Exactly 1 = git ran and HEAD is detached. A timeout (124/125) = keep.
+  gc_probe 10 git -C "$wt" symbolic-ref -q HEAD >/dev/null
+  [ "$?" = "1" ] || return 1
   [ "$sha" = "$(gc_probe 10 git -C "$wt" rev-parse --verify "HEAD^{commit}")" ] || return 1
   detached_head_landed "$sha" || return 1
   idle_lease_clear "$wt" || return 1
