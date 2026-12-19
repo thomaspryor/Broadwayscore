@@ -1,21 +1,33 @@
 {
-  "generatedAt": "2026-12-18T08:27:12.603Z",
+  "generatedAt": "2026-12-19T08:12:51.894Z",
   "shadow": true,
-  "checkoutSha": "a6a0633841369c1d092da621e9b827506ea5445b",
-  "totalCandidates": 316,
-  "eligibleCandidates": 178,
+  "checkoutSha": "0bcedc61dc38298a00b013e35b6e381e1235e01d",
+  "totalCandidates": 321,
+  "eligibleCandidates": 170,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 9,
-    "fail": 10,
-    "unverifiable": 11,
-    "generic": 0,
+    "pass": 7,
+    "fail": 14,
+    "unverifiable": 9,
+    "generic": 1,
     "prepassed": 4
   },
-  "genericVerify": [],
+  "genericVerify": [
+    {
+      "id": "BRO-9538",
+      "name": "todaytix-ids.json maps different-title shows to one TodayTix id (e.g. id 42 = The Lion King and The Caretaker Chichester); audit and add a title-match guard",
+      "verifyCmd": "node scripts/validate-data.js --strict",
+      "status": "pass"
+    }
+  ],
   "prepassed": [
+    {
+      "id": "BRO-9591",
+      "name": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/biz-dashboard.spec.ts › /biz Dashboard - Basic Tests › designation chips sit in the header and link to the guide\"",
+      "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 dGVzdC15bWw6cmVkOkUyRSBUZXN0czoxYzJkMWRjNw"
+    },
     {
       "id": "BRO-9493",
       "name": "One-shot repeat of the 30-row stratified text-gap hand audit (after BRO-9489 end-marker fix)",
@@ -27,21 +39,22 @@
       "verifyCmd": "node --test scripts/lib/gap-throttle-line.test.mjs"
     },
     {
-      "id": "BRO-9391",
-      "name": "Owner emails: fix \"jargon\" in Money sign-up notice",
-      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs"
-    },
-    {
-      "id": "BRO-9388",
-      "name": "Owner emails: fix \"redundant\" in Opening-night newsletter drafts",
-      "verifyCmd": "node --test scripts/send-opening-night-broadcast.test.mjs"
+      "id": "BRO-9390",
+      "name": "Owner emails: fix \"redundant\" in Reddit opening-post draft",
+      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs"
     }
   ],
   "alreadyDone": [
     {
-      "id": "BRO-9500",
-      "name": "Gap nightly ARCHIVE route 100% rate_limited two nights running (130 tries, 0 yield) while the run is now time-budget-bound",
-      "verifyCmd": "node --test scripts/lib/gap-archive-run-breaker.test.mjs",
+      "id": "BRO-9591",
+      "name": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/biz-dashboard.spec.ts › /biz Dashboard - Basic Tests › designation chips sit in the header and link to the guide\"",
+      "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 dGVzdC15bWw6cmVkOkUyRSBUZXN0czoxYzJkMWRjNw",
+      "detail": null
+    },
+    {
+      "id": "BRO-9538",
+      "name": "todaytix-ids.json maps different-title shows to one TodayTix id (e.g. id 42 = The Lion King and The Caretaker Chichester); audit and add a title-match guard",
+      "verifyCmd": "node scripts/validate-data.js --strict",
       "detail": null
     },
     {
@@ -57,116 +70,140 @@
       "detail": null
     },
     {
-      "id": "BRO-9477",
-      "name": "scrape-new-aggregators rebuild job times out at 15 min every day since Dec 13",
-      "verifyCmd": "node --test scripts/rebuild-all-reviews.test.mjs",
-      "detail": null
-    },
-    {
       "id": "BRO-9467",
       "name": "Root cause: \"Feedback #: Galileo\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class feedback-galileo --quiet",
       "detail": null
     },
     {
-      "id": "BRO-9453",
-      "name": "From the inbox: Sign-up entry page records malformed scheme 'biz_gate:/' instead of https URL",
-      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
+      "id": "BRO-9390",
+      "name": "Owner emails: fix \"redundant\" in Reddit opening-post draft",
+      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs",
       "detail": null
     },
     {
-      "id": "BRO-9427",
-      "name": "Critic registry displayName gets a trailing middot (Andrzej Lukowski·), breaking cherry-orchard test and 554 reviews.json names",
-      "verifyCmd": "node --test tests/unit/cherry-orchard-2026-reviews.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9391",
-      "name": "Owner emails: fix \"jargon\" in Money sign-up notice",
-      "verifyCmd": "node --test scripts/lib/money-signup-notify.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9388",
-      "name": "Owner emails: fix \"redundant\" in Opening-night newsletter drafts",
-      "verifyCmd": "node --test scripts/send-opening-night-broadcast.test.mjs",
+      "id": "BRO-9389",
+      "name": "Owner emails: fix \"ai-tone\" in Reddit opening-post draft",
+      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs",
       "detail": null
     }
   ],
   "failing": [
     {
-      "id": "BRO-9528",
-      "name": "commercial-pending-a-few-good-men — recoupment claim needs review",
-      "verifyCmd": "node scripts/check-review-item-resolved.js --claim=a-few-good-men",
-      "detail": "OPEN: pending row a-few-good-men still waits\n"
+      "id": "BRO-9605",
+      "name": "Root cause: \"Dispatch: owner-judgment cards without owner notification\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class owner-judgment-cards-without-notification --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9604",
+      "name": "Root cause: \"Opening-night reviews stuck ≥ min\" keeps coming back (6 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class opening-night-reviews-stuck-min --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9542",
+      "name": "Root cause: \"Placeholder synopsis\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class placeholder-synopsis --quiet",
+      "detail": "FAIL: last case 1d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9541",
+      "name": "Root cause: first pass keeps missing musicaltheatremusings reviews (Off-West End, 3 shows in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-musicaltheatremusings --quiet",
+      "detail": "FAIL: last case 2d ago, needs 28\n"
     },
     {
       "id": "BRO-9494",
       "name": "Root cause: first pass keeps missing nytg reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-nytg --quiet",
-      "detail": "FAIL: last case 4d ago, needs 28\n"
+      "detail": "FAIL: last case 5d ago, needs 28\n"
     },
     {
       "id": "BRO-9466",
       "name": "Root cause: first pass keeps missing theatrely reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-theatrely --quiet",
-      "detail": "FAIL: last case 4d ago, needs 28\n"
+      "detail": "FAIL: last case 5d ago, needs 28\n"
     },
     {
       "id": "BRO-9465",
       "name": "Root cause: first pass keeps missing theupcoming reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-theupcoming --quiet",
-      "detail": "FAIL: last case 9d ago, needs 28\n"
+      "detail": "FAIL: last case 10d ago, needs 28\n"
     },
     {
       "id": "BRO-9430",
       "name": "Root cause: first pass keeps missing whatsonstage reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-whatsonstage --quiet",
-      "detail": "FAIL: last case 1d ago, needs 28\n"
+      "detail": "FAIL: last case 7d ago, needs 28\n"
     },
     {
       "id": "BRO-9429",
       "name": "Root cause: first pass keeps missing artsdesk reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-artsdesk --quiet",
-      "detail": "FAIL: last case 9d ago, needs 28\n"
+      "detail": "FAIL: last case 10d ago, needs 28\n"
     },
     {
       "id": "BRO-9421",
       "name": "Root cause: \"Star-band detector: review flagged for anchored re-score\" keeps coming back (4 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class review-flagged-anchored-score --quiet",
-      "detail": "FAIL: last case 2d ago, needs 21\n"
+      "detail": "FAIL: last case 3d ago, needs 21\n"
     },
     {
       "id": "BRO-9420",
       "name": "Root cause: first pass keeps missing nysr reviews (all markets, 4 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-nysr --quiet",
-      "detail": "FAIL: last case 4d ago, needs 28\n"
+      "detail": "FAIL: last case 5d ago, needs 28\n"
     },
     {
       "id": "BRO-9419",
       "name": "Root cause: first pass keeps missing guardian reviews (all markets, 4 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-guardian --quiet",
-      "detail": "FAIL: last case 4d ago, needs 28\n"
+      "detail": "FAIL: last case 5d ago, needs 28\n"
     },
     {
       "id": "BRO-9369",
       "name": "Missing show: Seven Guitars",
       "verifyCmd": "node scripts/validate-show-venue.js --show=seven-guitars --venue=broadway --year=1996",
       "detail": "Show not found: seven-guitars"
+    },
+    {
+      "id": "BRO-9323",
+      "name": "Root cause: \"included review whose url names another place have no fresh content verdict\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class included-review-whose-url-names-another-place-fresh --quiet",
+      "detail": "FAIL: last case 5d ago, needs 21\n"
     }
   ],
   "unverifiable": [
     {
-      "id": "BRO-9486",
-      "name": "Cloud container node_modules is partial (next, cheerio, tsx chunk missing), so land preflight cannot run",
-      "verifyCmd": "node scripts/check-node-modules-completeness.js",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/check-node-modules-completeness.js"
+      "id": "BRO-9597",
+      "name": "Pick-a-date page: open on a given day from a link, search phrases (tonight, Saturday, Dec 26), day-of-week pages for Google",
+      "verifyCmd": "node --test tests/unit/whats-playing-day-link.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/whats-playing-day-link.test.mjs"
     },
     {
-      "id": "BRO-9483",
-      "name": "From the inbox: Broadway opening automation failed: 1 of 1 shows needed manual help",
-      "verifyCmd": "node --test scripts/inbox-review.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/inbox-review.test.mjs"
+      "id": "BRO-9595",
+      "name": "Review census: 36 of 108 benchmark reviews still not found by our own sources (Front Row Center, Talkin' Broadway, Cititour, Off Off Online, AM New York, Time Out)",
+      "verifyCmd": "node --test tests/unit/census-residual-outlets.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/census-residual-outlets.test.mjs"
+    },
+    {
+      "id": "BRO-9593",
+      "name": "Owner-ask guard false positive: a child REPORT-BACK that mentions the owner blocks every DECISION NEEDED in the parent until the next user message",
+      "verifyCmd": "node --test tests/unit/session-fanout-unrelated-relay.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/session-fanout-unrelated-relay.test.mjs"
+    },
+    {
+      "id": "BRO-9592",
+      "name": "App releases: check the JavaScript that actually ships on the OTA and Expo cloud-build paths too, and let a first launch pick up an OTA fix (follow-up BRO-9581)",
+      "verifyCmd": "node --test scripts/lib/bundle-guards.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/bundle-guards.test.mjs"
+    },
+    {
+      "id": "BRO-9531",
+      "name": "Investigate: 132 workflows disabled Dec 17 18:03 UTC (press-night freeze)",
+      "verifyCmd": "test -f memory/workflows-disabled-dec17-investigation.md",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: memory/workflows-disabled-dec17-investigation.md"
     },
     {
       "id": "BRO-9482",
@@ -175,40 +212,10 @@
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/inbox-review.test.mjs"
     },
     {
-      "id": "BRO-9476",
-      "name": "Evita 2027 listed twice in shows.json (evita at Winter Garden, evita-2027 at Gerald Schoenfeld)",
-      "verifyCmd": "node --test scripts/shows-duplicates.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/shows-duplicates.test.mjs"
-    },
-    {
       "id": "BRO-9464",
       "name": "Promote synopsis fact checks in validate-data.js from warn() to error() (BRO-4856 follow-up)",
       "verifyCmd": "node --test scripts/lib/synopsis-gate-armed.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/synopsis-gate-armed.test.mjs"
-    },
-    {
-      "id": "BRO-9393",
-      "name": "Owner emails: fix \"stale-or-wrong\" in Reddit opening-post draft",
-      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/send-reddit-post-email.test.mjs"
-    },
-    {
-      "id": "BRO-9392",
-      "name": "Owner emails: fix \"jargon\" in Decision emails",
-      "verifyCmd": "node --test scripts/send-owner-decision-emails.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/send-owner-decision-emails.test.mjs"
-    },
-    {
-      "id": "BRO-9390",
-      "name": "Owner emails: fix \"redundant\" in Reddit opening-post draft",
-      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/send-reddit-post-email.test.mjs"
-    },
-    {
-      "id": "BRO-9389",
-      "name": "Owner emails: fix \"ai-tone\" in Reddit opening-post draft",
-      "verifyCmd": "node --test scripts/send-reddit-post-email.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/send-reddit-post-email.test.mjs"
     },
     {
       "id": "BRO-9376",
@@ -225,20 +232,6 @@
   ],
   "landedButOpen": [
     {
-      "id": "BRO-9500",
-      "name": "Gap nightly ARCHIVE route 100% rate_limited two nights running (130 tries, 0 yield) while the run is now time-budget-bound",
-      "branch": "land/job/linear-BRO-9500-mxrex0we",
-      "sha": "a87f5a80f8b7d6bf00534b47d7f797f78c5a1a74",
-      "landedAt": "2026-12-17T11:03:50.846Z"
-    },
-    {
-      "id": "BRO-9477",
-      "name": "scrape-new-aggregators rebuild job times out at 15 min every day since Dec 13",
-      "branch": "land/codex-bro-9477",
-      "sha": "6cf121d64730f16d8db508c93b8170387831b3fc",
-      "landedAt": "2026-12-18T08:21:28.946Z"
-    },
-    {
       "id": "BRO-9467",
       "name": "Root cause: \"Feedback #: Galileo\" keeps coming back (3 cards in 30 days)",
       "branch": "land/job/linear-BRO-9467-mxq6fzpp",
@@ -246,18 +239,11 @@
       "landedAt": "2026-12-16T15:23:26.639Z"
     },
     {
-      "id": "BRO-9453",
-      "name": "From the inbox: Sign-up entry page records malformed scheme 'biz_gate:/' instead of https URL",
-      "branch": "land/codex-bro-9453",
-      "sha": "4b75df0e80f117d5d150e8a0cec03447c33a580e",
-      "landedAt": "2026-12-17T23:56:26.763Z"
-    },
-    {
-      "id": "BRO-9427",
-      "name": "Critic registry displayName gets a trailing middot (Andrzej Lukowski·), breaking cherry-orchard test and 554 reviews.json names",
-      "branch": "land/retro-row-bro-9427",
-      "sha": "b7683d6cb648a27389221b82611389c8fde836e9",
-      "landedAt": "2026-12-16T00:05:59.069Z"
+      "id": "BRO-9389",
+      "name": "Owner emails: fix \"ai-tone\" in Reddit opening-post draft",
+      "branch": "land/codex-bro-9389",
+      "sha": "3bad75bbbe78f0ae77f7acedebb6bb35bc42a026",
+      "landedAt": "2026-12-19T03:52:39.507Z"
     }
   ]
 }
