@@ -101,10 +101,12 @@ function headingKeysContiguous(keys) {
  *  - At a section start: always, so the first rows are not left unlabeled,
  *    except "date to be announced": undated rows sort last, so a section that
  *    starts undated is undated throughout and its own heading says so.
+ *    Same for "Now playing" (BRO-9611): running shows sort first, under a
+ *    section heading that already says so ("In Previews Now").
  */
 function dayHeadingShown(head, prevHead, sectionStart) {
   if (!head) return false;
-  if (sectionStart) return head.key !== 'tba';
+  if (sectionStart) return head.key !== 'tba' && head.key !== 'started';
   return !prevHead || head.key !== prevHead.key;
 }
 

@@ -6,8 +6,8 @@ import { dateTileParts } from '@/lib/upcoming-date-tile';
  * badge. Same footprint as the compact ScoreBadge (md) and the same column
  * width, so a list of upcoming cards lines up with every other list.
  */
-export function DateTile({ show }: { show: { openingDate?: string | null; previewsStartDate?: string | null } }) {
-  const d = dateTileParts(show);
+export function DateTile({ show, today }: { show: { openingDate?: string | null; previewsStartDate?: string | null }; today?: string }) {
+  const d = dateTileParts(show, today);
   return (
     <div className="flex-shrink-0 flex flex-col items-center gap-1.5 w-20 sm:w-24" data-testid="date-tile" aria-label={d.spoken} role="img">
       <span className="text-xs font-semibold whitespace-nowrap text-fg-muted" aria-hidden="true">{d.label}</span>
