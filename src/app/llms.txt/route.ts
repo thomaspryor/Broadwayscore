@@ -96,6 +96,7 @@ ${featureFlags.commercial ? `- [Profitability Scorecard](${BASE_URL}/biz): Which
 - [Standing Room Only](${BASE_URL}/standing-room): Standing room tickets for sold-out shows ($35-50)
 
 ### Other Resources
+- [iPhone App](${BASE_URL}/app): Broadway Scorecard for iPhone, free on the App Store (log shows, ratings diary, critic scores)
 - [Broadway Theater Map](${BASE_URL}/broadway-theaters-map): Interactive map of all Broadway theaters
 - [Directors Index](${BASE_URL}/directors): Browse shows by director
 - [Theaters Index](${BASE_URL}/theater): Browse shows by theater
