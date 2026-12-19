@@ -519,21 +519,14 @@ async function enumerateOutlet(outletId, src, o) {
   if (src.kind === 'composite') {
     // Several sources for one outlet (sitemap + Wayback for the years the sitemap lacks);
     // the first source to list a URL wins, so live sitemap dates beat capture dates.
-    const seen = new Set(); const items = []; const notes = [];
-    let primaryFailed = false; let thrown = null; let failedParts = 0;
-    for (const [idx, part] of src.parts.entries()) {
-      let got;
-      // BRO-9595: a part that throws (first page unreachable) no longer sinks the other routes; it is noted like any failed page.
-      try { got = await enumerateOutlet(outletId, { ...src, ...part, parts: undefined }, o); } catch (e) { thrown = e; got = { items: [], notes: [`page 1: fetch failed (${e.message})`] }; }
-      if (census.partFailed(got)) failedParts++;
-      if (idx === 0) primaryFailed = census.partFailed(got);
-      notes.push(...got.notes.map((n) => `${part.kind}: ${n}`));
-      for (const it of got.items) { const k = urlKey(it.url); if (!seen.has(k)) { seen.add(k); items.push(part.sourceSaysReview ? { ...it, partSaysReview: true } : it); } } // BRO-9575: a part's own review flag survives the merge
+    const results = [];
+    for (const part of src.parts) {
+      let got; let threw = null;
+      // BRO-9595: a part that throws (first page unreachable) no longer sinks the other routes; mergeCompositeParts notes it like any failed page.
+      try { got = await enumerateOutlet(outletId, { ...src, ...part, parts: undefined }, o); } catch (e) { threw = e; }
+      results.push({ part, got, threw });
     }
-    if (thrown && failedParts === src.parts.length) throw thrown; // every route failed: fail the outlet as before
-    // primaryFailed: the first (main) route listed nothing or stopped short, so a stale complete report is not replaced by what the extra routes found.
-    return { items, notes, primaryFailed };
-    return { items, notes };
+    return census.mergeCompositeParts(results);
   }
   return enumerateSitemap({ ...src, until: o.until }, o.since);
 }
@@ -736,7 +729,7 @@ function blindOutletTable() {
 function knownUnreachableTable() {
   const files = fs.readdirSync(OUT_DIR).filter((f) => f.endsWith('.report.json'));
   const reports = files.flatMap((f) => { try { return [JSON.parse(fs.readFileSync(path.join(OUT_DIR, f), 'utf8'))]; } catch { return []; } });
-  const list = census.knownUnreachable(reports, OUT_DIR === BASE_OUT_DIR ? SOURCES : LONDON_SOURCES);
+  const list = census.knownUnreachable(reports, OUT_DIR === BASE_OUT_DIR ? SOURCES : LONDON_SOURCES, { market: OUT_DIR === BASE_OUT_DIR ? 'nyc' : 'london' });
   if (!list.length) return '';
   const total = list.reduce((n, b) => n + (b.rows || 0), 0);
   return [`Known unreachable: ${list.length} outlets, ${total} corpus reviews the census cannot check (a gap here is invisible, not absent):`, '', '| Outlet | Source | Corpus rows | Why |', '|---|---|---|---|',

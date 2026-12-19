@@ -98,3 +98,50 @@ test('the Talkin\' Broadway and Cititour reasons carry the dated Cloudflare prob
     assert.match(SOURCES[id].reason, /Cloudflare/);
   }
 });
+
+// ── composite merge (the real function the census runs) ──────────────────────
+const wpPart = { kind: 'wp-json', sourceSaysReview: true };
+const smPart = { kind: 'sitemap', sourceSaysReview: true, headlineFromSlug: true, fullCoverage: true };
+const it = (u, h) => ({ url: u, headline: h });
+
+test('mergeCompositeParts: a thrown API route still lets the sitemap route count; the sitemap replaces, not freezes, the old report', () => {
+  const m = census.mergeCompositeParts([
+    { part: wpPart, got: undefined, threw: new Error('HTTP 403') },
+    { part: smPart, got: { items: [it('https://x.test/2026/12/a-show/')], notes: [] }, threw: null },
+  ]);
+  assert.equal(m.items.length, 1);
+  assert.equal(m.primaryFailed, false, 'a full-coverage route read, so this is an ordinary partial run');
+  assert.ok(m.notes.some((n) => /^wp-json: page 1: fetch failed \(HTTP 403\)/.test(n)));
+  assert.ok(census.isIncompleteEnumeration(m.notes), 'still reported incomplete');
+});
+
+test('mergeCompositeParts: sitemap items get a slug headline from their own route; API headlines are kept', () => {
+  const m = census.mergeCompositeParts([
+    { part: wpPart, got: { items: [it('https://x.test/2026/12/a-show/', 'A Show: Real Title')], notes: [] }, threw: null },
+    { part: smPart, got: { items: [it('https://x.test/2026/12/a-show/'), it('https://x.test/2026/11/other-show/')], notes: [] }, threw: null },
+  ]);
+  assert.equal(m.items.length, 2, 'first route wins a duplicate URL');
+  assert.equal(m.items[0].headline, 'A Show: Real Title');
+  assert.ok(m.items[1].headline && /other show/i.test(m.items[1].headline));
+  assert.ok(m.items.every((i) => i.partSaysReview === true));
+  assert.equal(m.primaryFailed, false);
+});
+
+test('mergeCompositeParts: without a full-coverage route a failed main route is primaryFailed (sitemap + partial extra)', () => {
+  const m = census.mergeCompositeParts([
+    { part: { kind: 'sitemap' }, got: { items: [], notes: ['child sitemap-1.xml: HTTP 503'] }, threw: null },
+    { part: { kind: 'cdx' }, got: { items: [it('https://x.test/old')], notes: [] }, threw: null },
+  ]);
+  assert.equal(m.primaryFailed, true);
+});
+
+test('mergeCompositeParts: every route throwing fails the outlet; a healthy main route is not primaryFailed', () => {
+  assert.throws(() => census.mergeCompositeParts([{ part: wpPart, threw: new Error('a') }, { part: smPart, threw: new Error('b') }]), /b/);
+  const ok = census.mergeCompositeParts([{ part: wpPart, got: { items: [it('https://x.test/a')], notes: [] }, threw: null }, { part: smPart, got: { items: [], notes: [] }, threw: null }]);
+  assert.equal(ok.primaryFailed, false);
+});
+
+test('Front Row Center marks its sitemap route fullCoverage (so a blocked API cannot freeze its report)', () => {
+  assert.equal(SOURCES['front-row-center'].parts[1].fullCoverage, true);
+  assert.equal(SOURCES['front-row-center'].parts[1].headlineFromSlug, true);
+});

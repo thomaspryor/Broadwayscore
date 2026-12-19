@@ -151,12 +151,13 @@ const SOURCES = {
   // Front Row Center (BRO-9595): the old sitemap-index-1.xml now answers 404 (the site moved to Yoast sitemaps), and
   // the proxy chain the old source used is gone on purpose: the site serves an sgcaptcha challenge to some clients and
   // the census never routes around it. Reads only what answers a plain request: the public WordPress API first, then
-  // the Yoast post sitemaps. A review blog, so every post counts. If a client is challenged, both parts fail with a
-  // note, the run is 'incomplete', and shouldKeepPreviousReport keeps the last complete report.
+  // the Yoast post sitemaps (fullCoverage: they list the whole archive, so a blocked API leaves an ordinary partial run).
+  // A review blog, so every post counts. If a client is challenged on both routes the outlet run fails and the previous
+  // report stays on disk; if only the API route is, the sitemap's items replace it as an incomplete report.
   'front-row-center': { kind: 'composite', parts: [
     wp('https://thefrontrowcenter.com/wp-json/wp/v2/posts', { sourceSaysReview: true }),
     { kind: 'sitemap', url: 'https://thefrontrowcenter.com/sitemap_index.xml', childFilter: (c) => /\/post-sitemap\d*\.xml$/.test(c),
-      urlFilter: /thefrontrowcenter\.com\/20\d\d\/\d\d\/[^/]+\/?$/, headlineFromSlug: true, sourceSaysReview: true },
+      urlFilter: /thefrontrowcenter\.com\/20\d\d\/\d\d\/[^/]+\/?$/, headlineFromSlug: true, sourceSaysReview: true, fullCoverage: true },
   ] },
   // WSJ (PARTIAL: about 6% of corpus rows have a slug with no review/theater word and are not listed): monthly sitemaps (sitemap_wsj_en_m<M>_<YYYY>.xml, about 2.7k URLs, 1MB). Reviews are /articles/<slug>-review-...-<hex>
   // or /arts-culture/theater/; the slug is the headline.

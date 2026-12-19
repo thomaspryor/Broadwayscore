@@ -922,16 +922,38 @@ function blindOutlets(reports, { minRows = 100, sources = null, market = 'nyc' }
 }
 
 /**
+ * PURE (BRO-9595). Merge one composite source's route results (the first route to list a URL wins; a route's own review
+ * flag survives as partSaysReview). results: [{ part, got: {items, notes}|undefined, threw: Error|null }] in route order.
+ * A route that threw is recorded as a failed first page, so the other routes still count. Throws only when every route threw.
+ * primaryFailed: the first (main) route failed AND no later route marked `fullCoverage` read; then a stale complete report
+ * is not replaced by what a partial extra route found. A `fullCoverage` route (it lists the whole archive, like Front Row
+ * Center's Yoast sitemaps) makes a failed main route an ordinary partial run instead of freezing the old report.
+ */
+function mergeCompositeParts(results) {
+  const seen = new Set(); const items = []; const notes = [];
+  const failed = results.map((r) => !r.got || partFailed(r.got));
+  const gots = results.map((r) => r.got || { items: [], notes: [`page 1: fetch failed (${r.threw ? r.threw.message : 'no result'})`] });
+  results.forEach((r, i) => {
+    notes.push(...gots[i].notes.map((n) => `${r.part.kind}: ${n}`));
+    for (const it of gots[i].items) { const k = urlKey(it.url); if (!seen.has(k)) { seen.add(k); const withHead = r.part.headlineFromSlug && !it.headline ? { ...it, headline: slugHeadline(it.url), headlineFromSlug: true } : it; // a route's own headlineFromSlug (the merged item no longer knows its route)
+      items.push(r.part.sourceSaysReview ? { ...withHead, partSaysReview: true } : withHead); } }
+  });
+  if (results.length && results.every((r) => r.threw)) throw results[results.length - 1].threw;
+  const coveredByFullRoute = results.some((r, i) => i > 0 && r.part.fullCoverage === true && !failed[i]);
+  return { items, notes, primaryFailed: failed[0] === true && !coveredByFullRoute };
+}
+
+/**
  * PURE (BRO-9595). Every outlet the census cannot list, with the count of corpus reviews it therefore cannot check, so a
  * silent zero cannot recur: an 'unreadable' config row, a SERP-only source, or a readable source whose last run listed
  * nothing. Unlike blindOutlets (which hides outlets under 100 corpus rows) nothing is dropped for being small, and a
  * configured unreadable outlet with no report on disk still appears (rows null).
  * reports: parsed *.report.json objects; sources: the live SOURCES config. Biggest corpus first.
  */
-function knownUnreachable(reports, sources) {
+function knownUnreachable(reports, sources, { market = 'nyc' } = {}) {
   const seen = new Set();
   const out = [];
-  for (const b of blindOutlets(reports, { minRows: 0, sources })) { seen.add(b.outletId); out.push({ outletId: b.outletId, kind: b.kind, rows: b.rows, why: b.why }); }
+  for (const b of blindOutlets(reports, { minRows: 0, sources, market })) { seen.add(b.outletId); out.push({ outletId: b.outletId, kind: b.kind, rows: b.rows, why: b.why }); }
   for (const [outletId, cfg] of Object.entries(sources || {})) {
     if (seen.has(outletId) || !cfg || cfg.kind !== 'unreadable') continue;
     out.push({ outletId, kind: 'unreadable', rows: null, why: String(cfg.reason || 'no listing can be read').trim() });
@@ -981,7 +1003,7 @@ function writeJsonUnlessOnlyStampChanged(file, obj, indent) {
 
 module.exports = {
   resolveSameTitleByDate, inLiveWindow, dateWouldResolve,
-  writeJsonUnlessOnlyStampChanged, shouldKeepPreviousReport, partFailed,
+  writeJsonUnlessOnlyStampChanged, shouldKeepPreviousReport, partFailed, mergeCompositeParts,
   itemFromSitemapEntry,
   blindOutlets,
   knownUnreachable,
