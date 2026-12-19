@@ -1,0 +1,45 @@
+{
+  "issueNumber": "bro-9452",
+  "planId": "34f0d884-5167-48a2-9712-4fe393a333a8",
+  "status": "pending",
+  "createdAt": "2026-12-19T21:08:00.817Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Reject unscorable multi-show roundup copies without individual review URLs",
+    "steps": [
+      "The stored article covers several productions and has no individual review URL.",
+      "The stored article covers several productions and has no individual review URL.",
+      "The stored article covers several productions and has no individual review URL."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "glengarry-glen-ross-2025/broadway-and-me--janice-c-simpson.json",
+        "field": "rejectionReason",
+        "oldValue": null,
+        "newValue": "Unscorable multi-show roundup; no individual review URL",
+        "description": "The stored article covers several productions and has no individual review URL."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-2025/broadway-and-me--janice-c-simpson.json",
+        "field": "rejectionReason",
+        "oldValue": null,
+        "newValue": "Unscorable multi-show roundup; no individual review URL",
+        "description": "The stored article covers several productions and has no individual review URL."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-picture-of-dorian-gray-2025/broadway-and-me--janice-c-simpson.json",
+        "field": "rejectionReason",
+        "oldValue": null,
+        "newValue": "Unscorable multi-show roundup; no individual review URL",
+        "description": "The stored article covers several productions and has no individual review URL."
+      }
+    ]
+  }
+}

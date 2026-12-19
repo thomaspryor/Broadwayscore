@@ -25,6 +25,7 @@ function routeLimbo({ apply = false, allShows = false, days = 760, only = null, 
   const { safeWriteReview } = require('./review-write-guard');
   const counts = { scanned: 0, routed: 0, grace: 0, byRoute: {}, byRule: {}, writeFailed: 0 };
   const rows = [];
+  const stuckRows = [];
   for (const show of shows) {
     if (!inScope(show, { allShows, days, nowMs, only })) continue;
     const dir = path.join(root, show.id);
@@ -41,7 +42,10 @@ function routeLimbo({ apply = false, allShows = false, days = 760, only = null, 
       if (d.limboRoute === dec.route && d.limboRule === (dec.rule || null)) { // re-judged, same answer: already routed
         counts.unchanged = (counts.unchanged || 0) + 1;
         // A refetch that has not recovered text 14 days on is surfaced (the sweep raises an alert), never silent.
-        if (dec.route === 'refetch' && nowMs - Date.parse(d.limboRoutedAt || '') > 14 * 864e5) counts.stuckRefetch = (counts.stuckRefetch || 0) + 1;
+        if (dec.route === 'refetch' && nowMs - Date.parse(d.limboRoutedAt || '') > 14 * 864e5) {
+          counts.stuckRefetch = (counts.stuckRefetch || 0) + 1;
+          stuckRows.push({ showId: show.id, file: f, route: dec.route, rule: dec.rule, url: d.url });
+        }
         continue;
       }
       rows.push({ showId: show.id, file: f, route: dec.route, rule: dec.rule, url: d.url });
@@ -55,7 +59,7 @@ function routeLimbo({ apply = false, allShows = false, days = 760, only = null, 
     }
   }
   if (!apply) counts.routed = 0;
-  return { counts, rows, graceDays };
+  return { counts, rows, stuckRows, graceDays };
 }
 
 module.exports = { routeLimbo, inScope };
