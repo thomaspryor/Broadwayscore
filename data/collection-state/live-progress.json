@@ -1,21 +1,44 @@
 {
-  "updatedAt": "2026-12-19T02:38:48.063Z",
-  "processed": 453,
-  "failed": 216,
-  "successRate": "67.7%",
+  "updatedAt": "2026-12-19T03:06:58.910Z",
+  "processed": 504,
+  "failed": 235,
+  "successRate": "68.2%",
   "tierBreakdown": {
-    "playwright": 281,
+    "playwright": 305,
     "amp": 0,
     "browserbase": 13,
     "directCookies": 3,
-    "scrapingdog": 37,
+    "scrapingdog": 40,
     "scrapingbee": 0,
-    "brightdata": 13,
-    "archiveToday": 27,
-    "archive": 126
+    "brightdata": 14,
+    "archiveToday": 32,
+    "archive": 150
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 0,
   "recentActivity": [
+    {
+      "t": "2026-12-18T23:33:08.992Z",
+      "event": "bb-session",
+      "session": "cafc4487",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-18T23:38:37.655Z",
+      "event": "bb-session",
+      "session": "4ad7affb",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-18T23:38:37.942Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-18T23:46:50.682Z",
+      "event": "bb-session",
+      "session": "4c4c6b0a",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
     {
       "t": "2026-12-18T23:59:17.125Z",
       "event": "bb-session",
@@ -106,28 +129,6 @@
       "event": "bb-session",
       "session": "a6000706",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
-    },
-    {
-      "t": "2026-12-19T02:31:35.052Z",
-      "event": "bb-session",
-      "session": "c6fc1e33",
-      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
-    },
-    {
-      "t": "2026-12-19T02:31:35.972Z",
-      "event": "bb-cookie-inject",
-      "domain": "newspaper.dailymail.com"
-    },
-    {
-      "t": "2026-12-19T02:32:03.691Z",
-      "event": "bb-session",
-      "session": "90fcb5cd",
-      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/482065/theatre"
-    },
-    {
-      "t": "2026-12-19T02:32:04.431Z",
-      "event": "bb-cookie-inject",
-      "domain": "newspaper.dailymail.com"
     }
   ]
 }
