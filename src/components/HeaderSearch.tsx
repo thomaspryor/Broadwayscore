@@ -14,7 +14,7 @@ import { showsMarketBadge, searchPillMarket } from '../../scripts/lib/market-bad
 import {
   mergeSearchResults, suggestCloseMatches, createSuggestionIndex, withHeaderSearchExtra, HEADER_FUSE_OPTIONS,
 } from '../../scripts/lib/show-search-match';
-import { matchPeople } from '../../scripts/lib/people-search-match';
+import { matchPeople, queryNamesPerson } from '../../scripts/lib/people-search-match';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 /** Critic rows [name, slug, primaryOutlet, reviewCount]; outlet rows [name, slug, reviewCount] (BRO-9577). */
@@ -151,10 +151,13 @@ export default function HeaderSearch() {
   const hasPeople = matchedPeople.critics.length + matchedPeople.outlets.length > 0;
   // Shows that are only Fuse's fuzzy guesses (no title, cast or venue hit) must
   // not bury a critic or publication the query actually names: cap them at 3.
-  // A query that confidently matches shows keeps all of its results, in order.
+  // A query that confidently matches shows keeps all of its results, in order,
+  // unless it is a critic's or publication's whole name ("new york times"):
+  // then word matches like "New York, New York" are capped too.
   const visibleShows = useMemo(
-    () => (hasPeople && !filteredShows.confident ? filteredShows.slice(0, FUZZY_SHOWS_WITH_PEOPLE) : filteredShows),
-    [filteredShows, hasPeople],
+    () => (hasPeople && (!filteredShows.confident || queryNamesPerson(matchedPeople, deferredQuery, filteredShows))
+      ? filteredShows.slice(0, FUZZY_SHOWS_WITH_PEOPLE) : filteredShows),
+    [filteredShows, hasPeople, matchedPeople, deferredQuery],
   );
   const navItems = useMemo<NavItem[]>(() => [
     ...visibleShows.map(s => ({ key: `s:${s.id}`, href: `/show/${s.slug}`, kind: 'show' as const, slug: s.slug })),

@@ -79,3 +79,15 @@ test('real index: Jesse Green and Vulture resolve', { skip: !fs.existsSync(index
   assert.equal(matchPeople(real, 'Jesse Green').critics[0][0], 'Jesse Green');
   assert.equal(matchPeople(real, 'Vulture').outlets[0][0].toLowerCase().includes('vulture'), true);
 });
+
+test('a whole publication or critic name caps word-match shows (new york times)', () => {
+  const { queryNamesPerson } = require('../../scripts/lib/people-search-match.js');
+  const nyShows = [{ title: 'Largely New York' }, { title: 'New York, New York' }, { title: 'Frieze New York' }];
+  assert.equal(queryNamesPerson(matchPeople(people, 'new york times'), 'new york times', nyShows), true);
+  assert.equal(queryNamesPerson(matchPeople(people, 'The New York Times'), 'The New York Times', nyShows), true);
+  assert.equal(queryNamesPerson(matchPeople(people, 'jesse green'), 'jesse green', []), true);
+  // Partial names and show titles never cap.
+  assert.equal(queryNamesPerson(matchPeople(people, 'jesse'), 'jesse', nyShows), false);
+  assert.equal(queryNamesPerson(matchPeople(people, 'vulture'), 'vulture', [{ title: 'Vulture' }]), false);
+  assert.equal(queryNamesPerson(matchPeople(people, 'hamilton'), 'hamilton', [{ title: 'Hamilton' }]), false);
+});

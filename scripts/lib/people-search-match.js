@@ -59,4 +59,23 @@ function matchPeople(people, query) {
   };
 }
 
-module.exports = { matchPeople, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };
+const stripThe = s => normalizeSearchText(String(s).trim().replace(/^the\s+/i, ''));
+
+/**
+ * True when the query is a critic's or publication's whole name ("new york
+ * times" -> The New York Times, "jesse green" -> Jesse Green), ignoring a
+ * leading "The". The header search then caps show results so that page is not
+ * buried under shows that merely share a word with it.
+ * @param {{critics: Array, outlets: Array}} matched  matchPeople() output
+ * @param {Array<{title?: string}>} shows  show results for the same query
+ */
+function queryNamesPerson(matched, query, shows = []) {
+  if (!matched || typeof query !== 'string') return false;
+  const q = stripThe(query);
+  if (q.length < MIN_PEOPLE_QUERY) return false;
+  // A show whose title is the query keeps the full show list.
+  if (shows.some(s => s && stripThe(s.title || '') === q)) return false;
+  return [...(matched.critics || []), ...(matched.outlets || [])].some(r => stripThe(r[0]) === q);
+}
+
+module.exports = { matchPeople, queryNamesPerson, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };
