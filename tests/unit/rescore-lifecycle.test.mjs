@@ -290,6 +290,11 @@ test('BRO-9129 class guard: every rescoreBlocked* field the stamp writes survive
   const f = {};
   stampTerminalScoringFailure(f, 'Review text too short or missing');
   for (const k of Object.keys(f)) if (k.startsWith('rescoreBlocked')) stamped.add(k);
+  stampTerminalScoringFailure(f, 'hallucinated_score_repeated');
+  for (const k of Object.keys(f)) if (k.startsWith('rescoreBlocked')) stamped.add(k);
+  const { REFUSAL_MEMORY_FIELDS: refusal, recordHallucinationRefusal: rec } = require(path.join(REPO, 'scripts/lib/rescore-lifecycle.js'));
+  const r = {}; rec(r);
+  for (const k of Object.keys(r)) { assert.ok(refusal.includes(k), `${k} must be in REFUSAL_MEMORY_FIELDS`); stamped.add(k); }
   assert.ok(stamped.has('rescoreBlockedTextHash'), 'sanity: the no-usable-text stamp writes the hash');
   const files = {
     'push action rebase list': fs.readFileSync(path.join(REPO, '.github/actions/push-review-texts/action.yml'), 'utf8'),

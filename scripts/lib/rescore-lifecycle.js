@@ -51,9 +51,7 @@ function markRescoreComplete(fileData, completedAt) {
     fileData.rescoreCompletedAt = completedAt || new Date().toISOString();
   }
   // BRO-9129: a score landed, so earlier hallucinated_score refusals no longer count.
-  delete fileData.hallucinationRefusalCount;
-  delete fileData.hallucinationRefusalTextHash;
-  delete fileData.hallucinationRefusalAt;
+  for (const k of REFUSAL_MEMORY_FIELDS) delete fileData[k];
   // Task #97 adversarial review (codex, 2026-08-10): staleScoredBeforeOpening
   // (strip-stale-single-model-scores.js --before-opening) is a CLEAR_BREADCRUMBS
   // entry in review-write-guard.js that tells the push-review-texts restore not
@@ -203,7 +201,7 @@ function stampTerminalScoringFailure(fileData, reason, blockedAt) {
   // fullText, which length + hasExcerpt cannot see. Fingerprint all of it for this one reason.
   if (reason === NO_USABLE_TEXT_ERROR) fileData.rescoreBlockedTextHash = noUsableTextFingerprint(fileData);
   // BRO-9129: a parked repeat refusal is fingerprinted on every text the scorer could be handed.
-  if (reason === HALLUCINATION_PARK_REASON) fileData.rescoreBlockedTextHash = rejectionTextFingerprint(fileData);
+  if (reason === HALLUCINATION_PARK_REASON) fileData.rescoreBlockedTextHash = noUsableTextFingerprint(fileData);
   return fileData;
 }
 
@@ -268,6 +266,9 @@ const HALLUCINATION_PARK_DAYS = 14;
 // The drain can run several times a day; only one refusal per ~night counts, so
 // a stochastic refusal is parked after three separate nights, not three runs.
 const HALLUCINATION_MIN_GAP_HOURS = 20;
+// Persisted refusal memory. Carried through push-review-texts rebase, the breadcrumb
+// audit and body adoption like rescoreBlocked* (class guard in rescore-lifecycle.test.mjs).
+const REFUSAL_MEMORY_FIELDS = ['hallucinationRefusalCount', 'hallucinationRefusalTextHash', 'hallucinationRefusalAt'];
 
 /** True for the scorer's post-LLM hallucinated_score refusal error string. */
 function isHallucinationRefusal(error) {
@@ -284,7 +285,8 @@ function isHallucinationRefusal(error) {
  */
 function recordHallucinationRefusal(fileData, at) {
   if (!fileData || typeof fileData !== 'object') return fileData;
-  const fp = rejectionTextFingerprint(fileData);
+  // Same fingerprint as the no-usable-text block: text, excerpts and text-voiding flags.
+  const fp = noUsableTextFingerprint(fileData);
   const nowIso = at || new Date().toISOString();
   const sameText = fileData.hallucinationRefusalTextHash === fp;
   const lastMs = Date.parse(fileData.hallucinationRefusalAt || '');
@@ -315,9 +317,10 @@ function recordHallucinationRefusal(fileData, at) {
 function applyScoringFailureMemory(fileData, error, at) {
   if (!fileData || typeof fileData !== 'object') return false;
   if (isHallucinationRefusal(error)) {
-    const before = JSON.stringify([fileData.hallucinationRefusalCount, fileData.hallucinationRefusalAt, fileData.rescoreBlockedAt]);
+    const snap = () => JSON.stringify(REFUSAL_MEMORY_FIELDS.map((k) => fileData[k]).concat(fileData.rescoreBlockedAt));
+    const before = snap();
     recordHallucinationRefusal(fileData, at);
-    return before !== JSON.stringify([fileData.hallucinationRefusalCount, fileData.hallucinationRefusalAt, fileData.rescoreBlockedAt]);
+    return before !== snap();
   }
   if (!isDeterministicTextGateFailure(error)) return false;
   stampTerminalScoringFailure(fileData, error, at);
@@ -331,7 +334,7 @@ function isHallucinationParkActive(data, nowMs = Date.now()) {
   if (nowMs - blockedMs > HALLUCINATION_PARK_DAYS * 24 * 3600 * 1000) return false;
   const flaggedMs = Date.parse(data.rescoreFlaggedAt || '');
   if (Number.isFinite(flaggedMs) && flaggedMs > blockedMs) return false;
-  return data.rescoreBlockedTextHash === rejectionTextFingerprint(data);
+  return data.rescoreBlockedTextHash === noUsableTextFingerprint(data);
 }
 
 // ---------------------------------------------------------------------------
@@ -423,6 +426,7 @@ module.exports = {
   isHallucinationRefusal,
   recordHallucinationRefusal,
   applyScoringFailureMemory,
+  REFUSAL_MEMORY_FIELDS,
   HALLUCINATION_PARK_REASON,
   HALLUCINATION_PARK_AFTER,
   HALLUCINATION_PARK_DAYS,
