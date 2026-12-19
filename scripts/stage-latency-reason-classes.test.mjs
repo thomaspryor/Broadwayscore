@@ -10,7 +10,11 @@ const require = createRequire(import.meta.url);
 const sl = require('./lib/stage-latency.js');
 const src = fs.readFileSync(path.join(import.meta.dirname, 'rebuild-all-reviews.js'), 'utf8');
 
-const reasons = [...new Set([...src.matchAll(/logExclusion\(\s*["']([A-Za-z]+)["']/g)].map(m => m[1]))];
+// Literal reasons, plus those routed through logPostDedupExclusion and the dupe guard's return values.
+const reasons = [...new Set([
+  ...src.matchAll(/(?:logExclusion|logPostDedupExclusion)\(\s*["']([A-Za-z]+)["']/g),
+  ...src.matchAll(/["'](skipped[A-Za-z]*(?:Dedup|Dupe|Duplicate[A-Za-z]*))["']/g),
+].map(m => m[1]))];
 
 test('rebuild logs a plausible number of literal exclusion reasons', () => {
   assert.ok(reasons.length > 40, `found ${reasons.length}`);
