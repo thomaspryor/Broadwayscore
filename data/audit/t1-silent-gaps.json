@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T12:25:47.499Z",
+  "generatedAt": "2026-12-19T13:39:47.513Z",
   "windowDays": 45,
   "showsScanned": 302,
   "gaps": [
@@ -18,10 +18,34 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 965.3865475,
+      "fileAgeHours": 966.6155255555556,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 942.8453330555556,
+      "nonTerminalAgeHours": 944.0786702777777,
       "needsManualRecovery": true
+    },
+    {
+      "showId": "creation-story-off-broadway-2026",
+      "title": "Creation Story",
+      "openingDate": "2026-12-07",
+      "file": "talkinbroadway--unknown.json",
+      "outletId": "talkinbroadway",
+      "tier": 2,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.talkinbroadway.com/page/ob/12_14_26.html",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for talkinbroadway.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=creation-story-off-broadway-2026 --url=https://www.talkinbroadway.com/page/ob/12_14_26.html --outlet=talkinbroadway   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2026-12-19T12:35:54.694Z",
+      "fileAgeHours": 1.0646711111111111,
+      "gapSeenAt": "2026-12-19T13:39:47.513Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
     }
   ],
   "contradictions": []
