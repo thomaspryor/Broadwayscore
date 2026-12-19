@@ -1,97 +1,46 @@
 {
-  "generatedAt": "2026-12-19T16:30:38.236Z",
+  "generatedAt": "2026-12-19T17:52:52.456Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 399,
-  "clean": 395,
-  "defective": 4,
+  "clean": 397,
+  "defective": 2,
   "byType": {
-    "score-drift": 4,
-    "missing-from-prod": 3
+    "score-drift": 2
   },
   "shows": [
     {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "openingDate": "2026-12-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: londontheatre1"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 52.62 vs local 51.04 (Δ1.58)"
-        }
-      ],
-      "missingFromProd": [
-        "londontheatre1"
-      ],
-      "localCount": 16,
-      "deployedCount": 15,
-      "firstDefectAt": "2026-12-19T16:03:18.466Z"
-    },
-    {
-      "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "title": "The Animals Come to the Table",
-      "openingDate": "2026-12-11",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: times-uk"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 53.23 vs local 53.52 (Δ0.29)"
-        }
-      ],
-      "missingFromProd": [
-        "times-uk"
-      ],
-      "localCount": 12,
-      "deployedCount": 11,
-      "firstDefectAt": "2026-12-19T16:03:18.466Z"
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "openingDate": null,
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: thereviewshub"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 86.32 vs local 83.83 (Δ2.49)"
-        }
-      ],
-      "missingFromProd": [
-        "thereviewshub"
-      ],
-      "localCount": 11,
-      "deployedCount": 10,
-      "firstDefectAt": "2026-12-19T16:30:29.933Z"
-    },
-    {
-      "showId": "wicked-west-end-2021",
-      "title": "Wicked",
-      "openingDate": "2006-09-27",
+      "showId": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "openingDate": "2026-12-18",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 69.31 vs local 68.9 (Δ0.41)"
+          "detail": "deployed cs 79.6 vs local 79.1 (Δ0.5)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 18,
-      "deployedCount": 18,
-      "firstDefectAt": "2026-12-19T16:30:29.933Z"
+      "localCount": 19,
+      "deployedCount": 20,
+      "firstDefectAt": "2026-12-19T17:52:41.705Z"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.88 vs local 85.97 (Δ0.09)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 31,
+      "deployedCount": 32,
+      "firstDefectAt": "2026-12-19T17:52:41.705Z"
     }
   ],
   "persistentDefective": 0,
