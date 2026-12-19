@@ -132,4 +132,37 @@ for (const slug of UPCOMING_PAGES) {
     expect(m.sorts, 'no Critics sort').not.toContain('Critics');
     expect(m.datedUnderTba, 'no dated show under "to be announced"').toBe(0);
   });
+
+  // Smallest phone (360px): the date box must sit wholly inside its card, clear
+  // of the title column, with its month and day unclipped.
+  test(`date box fits the card on the smallest phone @mobile: ${slug}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 700 });
+    const res = await page.goto(`/browse/${slug}`, { waitUntil: 'domcontentloaded' });
+    expect(res?.status(), `${slug} must load`).toBe(200);
+    await page.waitForTimeout(2500);
+
+    const m = await page.evaluate(() => {
+      const bad: string[] = [];
+      let checked = 0;
+      for (const tile of document.querySelectorAll('main [data-testid="date-tile"]')) {
+        const card = tile.closest('a[href^="/show/"]');
+        if (!card) continue;
+        checked++;
+        const t = tile.getBoundingClientRect();
+        const c = card.getBoundingClientRect();
+        const title = card.querySelector('h2, h3')?.getBoundingClientRect();
+        const box = tile.querySelector('div[aria-hidden="true"]');
+        const name = card.getAttribute('href');
+        if (t.left < c.left || t.right > c.right + 0.5 || t.top < c.top || t.bottom > c.bottom + 0.5) bad.push(`${name}: tile outside card`);
+        if (title && title.right > t.left + 0.5 && title.bottom > t.top && title.top < t.bottom) bad.push(`${name}: title overlaps tile`);
+        if (box && (box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1)) bad.push(`${name}: date clipped`);
+        if (t.width < 79 || t.width > 97) bad.push(`${name}: column width ${t.width}`);
+      }
+      return { checked, bad: bad.slice(0, 5), badCount: bad.length, sideways: document.documentElement.scrollWidth > window.innerWidth + 1 };
+    });
+
+    expect(m.checked, 'date boxes found').toBeGreaterThan(0);
+    expect(m.bad, `${m.badCount} date box problem(s)`).toEqual([]);
+    expect(m.sideways, 'no sideways scroll').toBe(false);
+  });
 }
