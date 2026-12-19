@@ -20,6 +20,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { proposeCatalogGapShows, gapHealthVerdict } = require('../../scripts/lib/catalog-gap-promote.js');
 const weekly = require('../../scripts/catalog-gap-weekly.js');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 
 const FIX = path.join(path.dirname(new URL(import.meta.url).pathname), 'fixtures', 'catalog-gap-promote');
 const before = JSON.parse(fs.readFileSync(path.join(FIX, 'census-catalog-gaps-before-bro-9589.json'), 'utf8'));
@@ -135,8 +136,8 @@ test('isoWeek labels the Monday run', () => {
   assert.equal(weekly.isoWeek('2027-01-04T11:40:00Z'), '2027-W01');
 });
 
-test('weekly CLI plan: reads census reports, caps, hints from the diary, fails health on an empty report dir', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cgap-'));
+test('weekly CLI plan: reads census reports, caps, hints from the diary, fails health on an empty report dir', (t) => {
+  const dir = makeTmpDir(t, 'cgap-');
   const reportsDir = path.join(dir, 'outlet-census');
   fs.mkdirSync(reportsDir);
   for (const r of asReports(MG)) {
@@ -181,8 +182,8 @@ test('weekly card: creates one card, comments on the open one, files nothing for
   assert.ok(seen[0].includes('--exact-title'));
 });
 
-test('--verify: a title is handled once shows.json holds it or a disposition exists', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cgap-v-'));
+test('--verify: a title is handled once shows.json holds it or a disposition exists', (t) => {
+  const dir = makeTmpDir(t, 'cgap-v-');
   const out = path.join(dir, 'weekly.json');
   fs.writeFileSync(out, JSON.stringify({ candidates: [{ title: 'Mountain Girl', phrase: 'mountain girl', firstReview: '2026-11-10' }, { title: 'Shelter Inn Place', phrase: 'shelter inn place', firstReview: '2026-09-23' }] }));
   fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ title: 'Mountain Girl', openingDate: '2026-11-06' }]));
@@ -210,8 +211,8 @@ test('an invalid publishDate never links two items', () => {
   assert.equal(proposeCatalogGapShows(asReports(items), [], {}).candidates.length, 0);
 });
 
-test('a same-week rerun replaces that week in the history instead of adding a sample', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cgap-hist-'));
+test('a same-week rerun replaces that week in the history instead of adding a sample', (t) => {
+  const dir = makeTmpDir(t, 'cgap-hist-');
   const reportsDir = path.join(dir, 'outlet-census'); fs.mkdirSync(reportsDir);
   for (const r of asReports(MG)) fs.writeFileSync(path.join(reportsDir, `${r.outletId}.report.json`), JSON.stringify({ ...r, generatedAt: '2026-12-19T05:00:00Z' }));
   fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ title: 'Hamilton', openingDate: '2015-08-06' }]));
@@ -222,8 +223,8 @@ test('a same-week rerun replaces that week in the history instead of adding a sa
   assert.deepEqual(weekly.buildPlan(weekly.parseArgs([...args, '--now=2026-12-28T11:40:00Z'])).history, [1, 2, 3, 1]);
 });
 
-test('report age is only checked when asked: a quiet week with unchanged reports is healthy', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cgap-age-'));
+test('report age is only checked when asked: a quiet week with unchanged reports is healthy', (t) => {
+  const dir = makeTmpDir(t, 'cgap-age-');
   const reportsDir = path.join(dir, 'outlet-census'); fs.mkdirSync(reportsDir);
   fs.writeFileSync(path.join(reportsDir, 'a.report.json'), JSON.stringify({ outletId: 'a', catalogGaps: [], generatedAt: '2026-11-01T05:00:00Z' }));
   fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ title: 'Hamilton' }]));

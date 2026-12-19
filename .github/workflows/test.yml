@@ -209,6 +209,8 @@ on:
       # BRO-4315: tests/unit/collection-coverage-market.test.mjs requires it (getMarket).
       - 'scripts/collection-coverage-dashboard.js'
       # BRO-6488: scripts/lib/outlet-census-london.test.mjs requires it (readEmittedItems, cdxItems).
+      # BRO-9644: tests/unit/catalog-gap-promote.test.mjs requires it (buildPlan, fileWeeklyCard).
+      - 'scripts/catalog-gap-weekly.js'
       - 'scripts/outlet-census.js'
       # BRO-6391: scripts/lib/cost-report-alerts.test.mjs requires it (routeLines, renderActionHtml).
       - 'scripts/route-cost-report-alerts.js'

@@ -25,6 +25,8 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 // workflow for each exemption. Retained gaps and evidence are documented in
 // scripts/orphaned-audit-writes-triage.md. Do not exempt an unstaged durable write.
 const EXEMPT = {
+  "scripts/catalog-gap-weekly.js|data/audit/catalog-gap-dispositions.json":
+    "read-only: the weekly gap step only reads the dispositions a person or board worker records (BRO-9644); its own write is _catalog-gap-weekly.json, which the census commit step stages",
   "scripts/discover-new-shows.js|data/audit/london-listing-rows.json":
     "per-run handoff (gitignored on purpose, BRO-9524): discovery writes the London listing rows and the next step of the same job (check-off-broadway-source-coverage.js) reads them; it skips a file older than 6h, so a committed copy would only go stale",
   "scripts/check-off-broadway-source-coverage.js|data/audit/london-listing-rows.json":

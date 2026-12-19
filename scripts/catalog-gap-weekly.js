@@ -212,6 +212,6 @@ function main(argv) {
   return rc;
 }
 
-if (require.main === module) process.exit(main(process.argv.slice(2)));
+if (require.main === module) require('./lib/exit-flushed').exitFlushed(main(process.argv.slice(2)));
 
 module.exports = { parseArgs, isoWeek, buildPlan, cardNotes, fileWeeklyCard, verifyHandled, heldNow, CARD_TITLE };
