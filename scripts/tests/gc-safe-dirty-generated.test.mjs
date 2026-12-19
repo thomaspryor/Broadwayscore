@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: drives the real gc script, which reads the untracked data/audit/job-leases dir (BRO-9646)
 /**
  * BRO-5301 — gc-merged-worktrees.sh must discard generated churn that is not
  * under data/audit/, and still refuse real local edits.
