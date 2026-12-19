@@ -47,8 +47,15 @@ function missingChunks(pkgDir, fsImpl = fs) {
   return [...new Set(missing)];
 }
 
+// A child process, never require.resolve here: node caches parsed package.json files, so after `npm ci` replaced a broken
+// package this process would still see the old one and keep reporting it broken (seen in the BRO-9486 --fix run).
+function freshResolve(name, dir) {
+  const r = require('child_process').spawnSync(process.execPath, ['-e', 'require.resolve(process.argv[1],{paths:[process.argv[2]]})', name, dir], { encoding: 'utf8', timeout: 20000 });
+  if (r.status !== 0) { const e = new Error(String(r.stderr || '').split('\n').find((l) => /Error/.test(l)) || 'resolve failed'); e.code = /MODULE_NOT_FOUND/.test(r.stderr || '') ? 'MODULE_NOT_FOUND' : 'ERR'; throw e; }
+}
+
 /** @returns {string[]} one line per problem; empty = complete. */
-function findProblems(dir, { fsImpl = fs, required = REQUIRED, resolve = (name, d) => require.resolve(name, { paths: [d] }) } = {}) {
+function findProblems(dir, { fsImpl = fs, required = REQUIRED, resolve = freshResolve } = {}) {
   const problems = [];
   for (const name of required) {
     const pkgDir = path.join(dir, 'node_modules', name);
