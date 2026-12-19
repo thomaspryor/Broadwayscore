@@ -156,6 +156,8 @@ function applySample(rec, sample) {
         key,
         outlet: r.outlet || null,
         critic: r.critic || null,
+        // Public article identity lets later audits distinguish byline changes from real losses.
+        ...(r.url ? { url: r.url } : {}),
         tier: tierNum(r.tier),
         publishAt: r.date || null,
         publishPrecision: publishPrecision(r.date),
@@ -168,6 +170,7 @@ function applySample(rec, sample) {
       rec.perReview.push(p);
     } else {
       p.liveNow = true;
+      if (!p.url && r.url) p.url = r.url;
       // Keep the most precise publish time seen (a rebuild can upgrade date-only to a timestamp).
       const prec = publishPrecision(r.date);
       if (prec === 'exact' && p.publishPrecision !== 'exact') { p.publishAt = r.date; p.publishPrecision = prec; }
@@ -197,6 +200,7 @@ function applySample(rec, sample) {
       q.key = np.key;
       q.outlet = np.outlet;
       q.critic = np.critic;
+      if (np.url) q.url = np.url;
       q.liveNow = true;
       if (np.publishPrecision === 'exact' && q.publishPrecision !== 'exact') { q.publishAt = np.publishAt; q.publishPrecision = np.publishPrecision; }
       rec.perReview.splice(rec.perReview.indexOf(np), 1);
