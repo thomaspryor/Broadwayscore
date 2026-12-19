@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T00:35:41.847Z",
+  "generatedAt": "2026-12-19T01:14:34.705Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -412,26 +412,25 @@
       "status": "open",
       "slug": "private-jones-off-west-end",
       "thumbnail": "/images/shows/private-jones-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 69.16,
-      "liveScore": 69,
-      "scoreDrift": -0.1599999999999966,
+      "siteScore": 77.4,
+      "liveScore": 77,
+      "scoreDrift": -0.4000000000000057,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 7,
+      "total": 14,
       "t1": 1,
-      "t2": 3,
-      "t3": 3,
-      "positive": 5,
+      "t2": 4,
+      "t3": 9,
+      "positive": 12,
       "mixed": 2,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "7/8 total",
           "T1:1/3"
         ],
-        "highConfidence": 7,
+        "highConfidence": 14,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -527,10 +526,6 @@
           "isDualMarket": false
         },
         {
-          "name": "London Theatre",
-          "isDualMarket": false
-        },
-        {
           "name": "London Box Office",
           "isDualMarket": false
         }
@@ -592,6 +587,18 @@
           "t2": 3,
           "t3": 3,
           "p": 5,
+          "m": 2,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-19T01:14:34.705Z",
+          "rc": 14,
+          "s": 77.4,
+          "t1": 1,
+          "t2": 4,
+          "t3": 9,
+          "p": 12,
           "m": 2,
           "n": 0,
           "bc": "waiting"
