@@ -1,0 +1,36 @@
+{
+  "submittedAt": "2026-12-19T23:48:07.442Z",
+  "itemCount": 3,
+  "claudeBatchId": "msgbatch_01VpszfMGTBHwVi7hhRj99nS",
+  "openaiBatchId": "batch_6b2717b4dd1c8190a2afb99970e4bea2",
+  "geminiBatchId": "batches/l0j7iucuevv2vjvwmh8o4llfrd1h7ofi4e8s",
+  "manifest": [
+    {
+      "index": 0,
+      "showId": "oh-mary-2024",
+      "outletId": "broadwaynews",
+      "filePath": "data/review-texts/oh-mary-2024/broadwaynews--brittani-samuel.json",
+      "inputHash": "5716555dc71dc529aab8172ed4c21e9c"
+    },
+    {
+      "index": 1,
+      "showId": "1972-regional-2026",
+      "outletId": "wbur",
+      "filePath": "data/review-texts/1972-regional-2026/wbur--jacquinn-sinclair.json",
+      "inputHash": "8a9d670ec36339beed8adb5b073c8580"
+    },
+    {
+      "index": 2,
+      "showId": "martin-guerre-west-end-2026",
+      "outletId": "daily-mail",
+      "filePath": "data/review-texts/martin-guerre-west-end-2026/daily-mail--unknown.json",
+      "inputHash": "2d2f9eb31ddddbac093a2913925d9b35"
+    }
+  ],
+  "models": {
+    "claude": "claude-sonnet-4-6",
+    "openai": "gpt-5.6-luna",
+    "gemini": "gemini-3.5-flash-lite"
+  },
+  "promptVersion": "5.4.0"
+}
