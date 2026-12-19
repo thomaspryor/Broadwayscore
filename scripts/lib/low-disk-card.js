@@ -45,7 +45,8 @@ function decide({ state, free, floorGb, nowMs }) {
 }
 
 /** Pure: a disk too full to save the state file cannot remember it was low, so
- *  file at once instead of waiting for a second reading. */
+ *  file at once instead of waiting for a second reading. While that lasts, every
+ *  run adds a note to the one open card: accepted, the disk is at zero. */
 function fileWhenUnsaved({ low, state, nowMs }) {
   return Boolean(low) && !filedRecently(state, nowMs);
 }

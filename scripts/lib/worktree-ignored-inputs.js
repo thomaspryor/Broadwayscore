@@ -233,7 +233,9 @@ function holdsNoFiles(dir, max = MAX_TREE_ENTRIES) {
 }
 
 /** I/O: are these exact bytes in a commit on origin/main of the core-data
- *  clone, at the same path? Any failure reads as no (keep). */
+ *  clone, at the same path? Any failure reads as no (keep). The Mac's clone is
+ *  shallow (about a day of history), so an older copy also reads as no; the GC
+ *  runs hourly, so a finished job is normally checked well inside that window. */
 function committedUpstream(abs, entry, coreDataDir, timeoutMs) {
   if (!coreDataDir || !CORE_DATA_FILE_RE.test(entry) || !(timeoutMs > 0)) return false;
   const deadline = Date.now() + timeoutMs;

@@ -8,7 +8,7 @@
  */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -157,6 +157,24 @@ test('detached: a "still detached?" probe that fails or times out keeps it', () 
   runGc(fx, [], { PATH: `${bin}:${process.env.PATH}` });
   assert.ok(fs.existsSync(fx.wts['job-detached-landed']), 'kept');
   assert.ok(!fs.existsSync(fx.wts['job-links-only']), 'the run itself worked');
+});
+
+test('detached and idle-unmerged: a file held open by a process elsewhere keeps the worktree', async () => {
+  const fx = buildFixture();
+  const idle = path.join(fx.repo, '.claude/worktrees/idle-unmerged');
+  git(fx.repo, 'worktree', 'add', '-q', '-b', 'idle-unmerged', idle, 'main');
+  commit(idle, 'src/i.ts', 'i\n', 'unmerged');
+  age(idle, 30);
+  const held = [fx.wts['job-detached-landed'], idle];
+  // cwd outside the worktrees: only the open file gives them away.
+  const child = spawn('tail', ['-f', ...held.map((w) => path.join(w, 'src/a.ts'))], { cwd: fx.tmp, stdio: ['ignore', 'pipe', 'ignore'] });
+  try {
+    await new Promise((r) => child.stdout.once('data', r));
+    runGc(fx, [], { PATH: process.env.PATH.split(':').filter((d) => !/sbin$/.test(d)).join(':') });
+    for (const w of held) assert.ok(fs.existsSync(w), `${w} kept while open`);
+  } finally { child.kill(); await new Promise((r) => (child.exitCode !== null || child.signalCode ? r() : child.once('exit', r))); }
+  const after = runGc(fx);
+  for (const w of held) assert.ok(!fs.existsSync(w), `${w} removed once closed:\n${after}`);
 });
 
 test('holdsNoFiles: links are not followed; any real file, or a tree over the cap, keeps', () => {

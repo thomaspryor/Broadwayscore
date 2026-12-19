@@ -788,13 +788,21 @@ idle_lease_clear() {
   ' "$SCRIPT_DIR/lib/worktree-live-lease-check.js" "$1" 2>/dev/null)
   [ "$out" = "lease-live=false" ]
 }
-# No process cwd pin AND no open file anywhere under the worktree (lsof +D).
-# lsof exit 1 with empty output = nothing open; a timeout/error keeps.
+# No process cwd pin AND no open file anywhere under the worktree.
+# BRO-9627: this ran `lsof -t +D` through gc_probe, but lsof exits 1 even when it
+# FINDS open files and gc_probe drops stdout on a nonzero exit, so it always read
+# as "nothing open" (as did a PATH without /usr/sbin). hasOpenHandles calls lsof
+# by absolute path and reads any error or timeout as open; only a printed
+# "open=false" clears the worktree.
 idle_nothing_open() {
-  local out rc
+  local out
   [ "$(gc_pin "$1" 2>/dev/null)" = "none" ] || return 1
-  out=$(gc_probe 60 lsof -t +D "$1" 2>/dev/null); rc=$?
-  [ -z "$out" ] && { [ "$rc" = "0" ] || [ "$rc" = "1" ]; }
+  [ -f "$SCRIPT_DIR/lib/worktree-gc-salvage.js" ] || return 1
+  out=$(gc_probe 60 node -e '
+    const { hasOpenHandles } = require(process.argv[1]);
+    console.log("open=" + hasOpenHandles(process.argv[2]));
+  ' "$SCRIPT_DIR/lib/worktree-gc-salvage.js" "$1" 2>/dev/null)
+  [ "$out" = "open=false" ]
 }
 remove_idle_unmerged_worktree() {
   local wt="$1" br="$2" head_sha tip sz
