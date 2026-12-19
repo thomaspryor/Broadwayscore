@@ -10003,13 +10003,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 23 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 21 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-18T08:21:08.386Z",
-      "lastNotifiedAt": "2026-12-18T08:21:08.386Z",
+      "lastSeen": "2026-12-19T08:02:33.244Z",
+      "lastNotifiedAt": "2026-12-19T08:02:33.244Z",
       "lastSurfacedAt": "2026-12-17T08:33:07.898Z",
-      "notifyCount": 74,
+      "notifyCount": 75,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -17881,13 +17881,13 @@
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
       "incidentOpenedAt": "2026-12-16T13:41:56.080Z",
-      "lastSeen": "2026-12-18T08:24:17.803Z",
+      "lastSeen": "2026-12-19T08:07:19.681Z",
       "lastNotifiedAt": "2026-12-16T13:41:56.080Z",
       "lastSurfacedAt": "2026-12-16T13:41:56.080Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8305",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -40507,10 +40507,10 @@
       "title": "Same-critic outlet pairs: 22 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-18T08:21:26.732Z",
-      "lastNotifiedAt": "2026-12-18T08:21:26.732Z",
+      "lastSeen": "2026-12-19T08:03:00.439Z",
+      "lastNotifiedAt": "2026-12-19T08:03:00.439Z",
       "lastSurfacedAt": null,
-      "notifyCount": 36,
+      "notifyCount": 37,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
@@ -49650,7 +49650,7 @@
       "resolveReason": "no rejected-but-verified review, no unqueued out-of-band score and no double-counted teaser"
     },
     "step-timeout-headroom:near-cap": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
@@ -49660,7 +49660,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-9251"
+      "linearIdentifier": "BRO-9251",
+      "resolvedAt": "2026-12-19T08:03:39.831Z",
+      "resolveReason": "every opening-night step is under its headroom threshold"
     },
     "provider-spend:attribution-gap:scrapingbee": {
       "status": "resolved",
@@ -61551,10 +61553,10 @@
       "title": "Gemini shutdown check could not read the deprecations page (input missing)",
       "firstSeen": "2026-12-15T19:57:50.216Z",
       "incidentOpenedAt": "2026-12-15T19:57:50.216Z",
-      "lastSeen": "2026-12-18T08:21:29.384Z",
-      "lastNotifiedAt": "2026-12-18T08:21:29.384Z",
+      "lastSeen": "2026-12-19T08:03:03.613Z",
+      "lastNotifiedAt": "2026-12-19T08:03:03.613Z",
       "lastSurfacedAt": null,
-      "notifyCount": 3,
+      "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9426"
     },
@@ -62425,7 +62427,7 @@
       "silentRefires": 2
     },
     "land:land/job/linear-BRO-9533-mxs10njl": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/job/linear-BRO-9533-mxs10njl",
       "firstSeen": "2026-12-17T21:55:22.044Z",
@@ -62435,7 +62437,9 @@
       "lastSurfacedAt": "2026-12-17T21:55:22.044Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:06:15.039Z",
+      "resolveReason": "card BRO-9533 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-9069-preexisting-resolve": {
       "status": "resolved",
@@ -62465,7 +62469,7 @@
       "linearIdentifier": null
     },
     "land:land/codex-bro-9503": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-9503",
       "firstSeen": "2026-12-18T04:21:37.761Z",
@@ -62475,7 +62479,9 @@
       "lastSurfacedAt": "2026-12-18T04:21:37.761Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:06:15.209Z",
+      "resolveReason": "card BRO-9503 is completed; the branch was left behind (BRO-9066)"
     },
     "opening-night-lane-auto-fallback:jacob-mosley-one-night-off-broadway-2026:2026-12-17": {
       "status": "open",
@@ -62767,7 +62773,7 @@
       "resolvedAt": "2026-12-18T21:03:44.933Z"
     },
     "land-preexisting:scripts/lib/landed-change-proof-cli.live.test.mjs::CLI smoke: a dry run over no matching commits rea#17fe19d6cf": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0 [testCodeFailure]",
       "firstSeen": "2026-12-18T20:14:40.512Z",
@@ -62777,7 +62783,9 @@
       "lastSurfacedAt": "2026-12-18T20:14:40.512Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:06:13.135Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "opening-night-remediation-exhausted-empty-cast:private-jones-off-west-end-2026": {
       "status": "open",
