@@ -894,7 +894,9 @@ for i in $(seq 1 "$MAX_RETRIES"); do
     DEADLINE_HIT=1
     break
   fi
+  _ph_start=$SECONDS  # BRO-9632: per-attempt phase timing (push-api-probe attempt_phases)
   CURRENT_TIP="$(_git_net ls-remote "$REMOTE" "refs/heads/$BRANCH" 2>/dev/null | awk '{print $1}')"
+  _ph_ls=$((SECONDS - _ph_start))
   if [ -z "$CURRENT_TIP" ]; then
     echo "  push-via-git-api: could not resolve $REMOTE/$BRANCH tip (attempt $i/$MAX_RETRIES)" >&2
     FAIL_OTHER=$((FAIL_OTHER + 1))
@@ -940,6 +942,7 @@ for i in $(seq 1 "$MAX_RETRIES"); do
         || true
     fi
   fi
+  _ph_fetch=$((SECONDS - _ph_start - _ph_ls))
   if ! git cat-file -e "${CURRENT_TIP}^{commit}" 2>/dev/null; then
     echo "  push-via-git-api: failed to fetch remote tip $CURRENT_TIP (attempt $i/$MAX_RETRIES)" >&2
     FAIL_OTHER=$((FAIL_OTHER + 1))
@@ -1071,6 +1074,9 @@ for i in $(seq 1 "$MAX_RETRIES"); do
 
   NEW_TREE="$(GIT_INDEX_FILE="$TMP_INDEX" git write-tree)"
   rm -f "$TMP_INDEX"
+  # BRO-9632: where the losing window goes. read-tree+write-tree of the
+  # 71k-file tree measured ~0.6s, so build_sec should stay ~0; the rest is network.
+  echo "  push-via-git-api: push-api-probe attempt_phases {\"attempt\":$i,\"ls_remote_sec\":$_ph_ls,\"fetch_sec\":$_ph_fetch,\"build_sec\":$((SECONDS - _ph_start - _ph_ls - _ph_fetch))}" >&2 || true
 
   # A prior attempt's push can land server-side and still be reported as a
   # failure here, because the timeout wrapper SIGTERMs the client before it
