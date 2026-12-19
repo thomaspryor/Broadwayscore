@@ -42,7 +42,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // BRO-9079: The Stage posts late too. Of 447 reviews of shows opened since 2025-06, 79% went up within 3 days of opening,
 // 93% within 10. The Lives of Others (West End, press night 10-29, reviewed 11-02, +4d) fell past the 3-day West End window
 // and the audit sweep found it.
-const LATE_PUBLISHER_WINDOW_DAYS = { thestage: 10, 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14 };
+// BRO-8126: BroadwayWorld's London desk posts up to 4 days after press night (The Lives of Others, West End, 10-29 -> 11-02;
+// Nine Night 11-20 -> 11-22; Matthew Bourne's Cinderella 12-08 -> 12-10), past the 3-day West End window.
+const LATE_PUBLISHER_WINDOW_DAYS = { broadwayworld: 7, thestage: 10, 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14 };
 // Markets with a press night. Tours and regional stops have none (BRO-4724).
 const WINDOW_CATEGORIES = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
 const WINDOW_STRATEGIES = new Set(['rss', 'sitemap', 'listing-html', 'wp-api']);
