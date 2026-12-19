@@ -154,12 +154,10 @@ test('curtain label without clock times: Matinee / Evening words, never a blank'
 });
 
 test('ticket listings decide who plays; the schedule file only adds clock times (BRO-9584 data plan)', () => {
-  const tt = (o) => ({ showtimes: o });
   const lists = {
     a: { '2026-12-21': {}, '2026-12-22': { e: 1 }, '2026-12-23': { m: 1 }, '2026-12-24': { m: 1, e: 2 }, '2026-12-26': { e: 3 } },
   };
   const getTT = (id) => (lists[id] ? lists[id] : undefined);
-  void tt;
   // With the schedule: clock times come from it.
   const withSched = W.buildIndex([open('a')], () => ({ weeks: { 20261221: WEEK } }), '2026-12-20', getTT);
   const r1 = W.playingOn(withSched, '2026-12-24').playing[0];
@@ -178,9 +176,16 @@ test('ticket listings decide who plays; the schedule file only adds clock times 
   assert.equal(W.playingOn(noSched, '2026-12-23', 'e').playing.length, 0);
   assert.equal(W.playingOn(noSched, '2026-12-22', 'e').playing.length, 1);
   // A listed day with nothing is dark (21st, 25th are inside the listed range): not unposted.
+  assert.equal(W.playingOn(W.buildIndex([open('a'), open('b')], () => undefined, '2026-12-20', (id) => lists[id]), '2026-12-25').status, 'ok');
   assert.deepEqual(W.playingOn(noSched, '2026-12-25').unposted, []);
   // Past the last listed day is unknown, so it reads "not posted yet".
   assert.equal(W.playingOn(noSched, '2026-12-27').status, 'not-posted');
+  // The schedule can add a slot the listings dropped (sold out), never remove one.
+  const sold = W.buildIndex([open('a')], () => ({ weeks: { 20261221: WEEK } }), '2026-12-20', () => ({ '2026-12-22': { e: 1 }, '2026-12-24': { m: 1, e: 2 } }));
+  assert.deepEqual(W.playingOn(sold, '2026-12-23').playing.map((p) => [!!p.m, !!p.e]), [[true, false]]);
+  assert.equal(W.dayState({ weeks: {} }, '2026-12-23', { '2026-12-22': { e: 1 }, '2026-12-24': { e: 1 } }).state, 'dark');
+  // Before the first listed day nothing is known.
+  assert.equal(W.dayState(undefined, '2026-12-20', { '2026-12-22': { e: 1 } }).state, 'unknown');
   // The listing reaches further than the weekly schedule did.
   assert.equal(noSched.last, '2026-12-26');
 });
@@ -195,12 +200,16 @@ test('real data: dropping the whole schedule file keeps the same shows on the sa
   const withS = W.buildIndex(shows, (id) => sched[id], from, getTT);
   const withoutS = W.buildIndex(shows, () => undefined, from, getTT);
   // Past a show's last listed day the schedule may still add a day, which is the fallback working, so compare inside the listings.
-  const lastListed = (id) => Object.keys(tts[id].showtimes).sort().pop();
-  const shape = (idx, day) => W.playingOn(idx, day).playing.filter((p) => day <= lastListed(p.id)).map((p) => `${p.id}:${p.m ? 'm' : ''}${p.e ? 'e' : ''}`).sort();
+  const range = (id) => { const k = Object.keys(tts[id].showtimes).sort(); return [k[0], k[k.length - 1]]; };
+  const inside = (id, day) => { const [lo, hi] = range(id); return day >= lo && day <= hi; };
+  // The schedule may add a slot the listings dropped, or a day past them; it never removes a listed performance.
+  const rows = (idx, day) => new Map(W.playingOn(idx, day).playing.filter((p) => inside(p.id, day)).map((p) => [p.id, `${p.m ? 'm' : ''}${p.e ? 'e' : ''}`]));
   let checked = 0;
   for (let d = from; d <= W.addDays(from, 60); d = W.addDays(d, 1)) {
-    assert.deepEqual(shape(withoutS, d), shape(withS, d), d);
-    if (withS.days[d] && withS.days[d].p.length) checked += 1;
+    const a = rows(withoutS, d);
+    const bb = rows(withS, d);
+    for (const [id, f] of a) assert.ok(bb.has(id) && [...f].every((c) => bb.get(id).includes(c)), `${id} on ${d}`);
+    if (a.size) checked += 1;
   }
   assert.ok(checked > 30, 'real days with performances were compared');
 });

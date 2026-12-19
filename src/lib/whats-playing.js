@@ -89,9 +89,10 @@ function runsOn(show, day) {
  *             (plays, clock time not posted) or null (no such performance)
  *   'dark'    the day is covered and nothing plays
  *   'unknown' the day is not covered (a gap, or past what is posted)
- * Two sources. showtimes (ticket listings, { 'YYYY-MM-DD': { m?, e? } }) decides
- * whether and when a show plays on every day between its first and last listed
- * day. schedule ({ weeks: { YYYYMMDD: [{m,e} x 7] } }) adds the clock times, and
+ * Two sources. showtimes (ticket listings, { 'YYYY-MM-DD': { m?, e? } }) says
+ * which slots play on every day between its first and last listed day (the
+ * schedule can add a slot the listings dropped). Outside that range the schedule
+ * alone answers, and a day neither covers is unknown. schedule ({ weeks: { YYYYMMDD: [{m,e} x 7] } }) adds the clock times, and
  * stands in alone for a show with no ticket listings. The page stays correct,
  * minus clock times, if the schedule file is empty.
  */
@@ -100,13 +101,13 @@ function dayState(schedule, day, showtimes) {
   const slots = sched && sched[weekdayMonFirst(day)];
   const keys = showtimes ? Object.keys(showtimes).filter(isDay).sort() : [];
   if (keys.length > 0 && day >= keys[0] && day <= keys[keys.length - 1]) {
-    const listed = showtimes[day];
-    if (!listed || (!listed.m && !listed.e)) return { state: 'dark' };
-    return {
-      state: 'posted',
-      m: listed.m ? (slots && slots.m) || NO_TIME : null,
-      e: listed.e ? (slots && slots.e) || NO_TIME : null,
-    };
+    // A listed day with no seats left may be missing from the listings while the
+    // schedule still has the show playing, so either source can say a slot plays.
+    const listed = showtimes[day] || {};
+    const m = listed.m ? (slots && slots.m) || NO_TIME : (slots && slots.m) || null;
+    const e = listed.e ? (slots && slots.e) || NO_TIME : (slots && slots.e) || null;
+    if (!m && !e) return { state: 'dark' };
+    return { state: 'posted', m, e };
   }
   if (!slots) return { state: 'unknown' };
   if (!slots.m && !slots.e) return { state: 'dark' };
