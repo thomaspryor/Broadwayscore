@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { ownerWakeText, walkTranscript, queryApprovalOf } from './transcript-scan.mjs';
+import { ownerWakeText, walkTranscript, queryApprovalOf, queryApprovalOfJudged } from './transcript-scan.mjs';
 
 const wake = (body, { from = 'human', trust = 'principal', trigger = 'true' } = {}) =>
   `<wake reason="mention" current-time="2026-12-14T15:05:14Z">\n  <project id="chan_x" name="P" type="project">\n    <thread ts="cmsg_a">\n      <message trigger="${trigger}" from="${from}" trust="${trust}" author="Tom" id="cmsg_b">${body}</message>\n    </thread>\n  </project>\n</wake>`;
@@ -173,6 +173,26 @@ test('BRO-9402: non-visual cards keep their question, so a tap is not a visual y
   for (const q of ['Put the migration live?', 'Land the backfill tonight?', 'Continue the data backfill tonight?', 'Spend $400 on the ad test?', 'Put the new pricing change live?', 'Ship them to the printer?', 'Put the Stripe payment flow live?']) {
     const r = ownerRecord(wake(pickBody('Yes', q)));
     assert.notEqual(ownerWakeText(r, r.message.content), 'Yes', q);
+  }
+});
+
+test('BRO-9570: mobile and follow-up visual cards expose the tapped label', () => {
+  for (const q of ['Does this work well on mobile?', 'Ship the mobile fixes?', 'Ship the tweaks?', 'Ship the tile tweaks?', 'Ship the footer?']) {
+    const r = ownerRecord(wake(pickBody('Ship it', q)));
+    assert.equal(ownerWakeText(r, r.message.content), 'Ship it', q);
+  }
+});
+
+test('BRO-9570: nonvisual card taps cannot approve, including through the judge', async () => {
+  for (const q of ['Ship the migration?', 'Put the Stripe payment flow live?', 'Ship the backfill?']) {
+    const r = ownerRecord(wake(pickBody('Yes, ship it', q)));
+    const events = walkTranscript(transcript([r]));
+    const result = queryApprovalOf(events, 'abcdef1234567890', { after: '2026-12-14T15:00:00Z' });
+    assert.equal(result.approved, false, q);
+    assert.equal(result.judgeCandidate, undefined, q);
+    const judged = await queryApprovalOfJudged(events, 'abcdef1234567890', { after: '2026-12-14T15:00:00Z' }, { judge: async () => { throw new Error('must not call judge'); }, mode: 'decide' });
+    assert.equal(judged.approved, false, q);
+    assert.equal(judged.judge, undefined, q);
   }
 });
 
