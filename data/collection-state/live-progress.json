@@ -1,19 +1,32 @@
 {
-  "updatedAt": "2026-12-19T21:53:38.024Z",
-  "processed": 17,
-  "failed": 6,
-  "successRate": "73.9%",
+  "updatedAt": "2026-12-19T22:07:26.410Z",
+  "processed": 70,
+  "failed": 41,
+  "successRate": "63.1%",
   "tierBreakdown": {
-    "playwright": 17,
+    "playwright": 50,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 4,
+    "directCookies": 1,
+    "scrapingdog": 7,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 3,
-    "archive": 0
+    "brightdata": 1,
+    "archiveToday": 4,
+    "archive": 12
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-19T21:45:07.925Z",
+      "event": "bb-session",
+      "session": "840207fc",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-19T22:06:54.739Z",
+      "event": "bb-session",
+      "session": "c5e680d0",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    }
+  ]
 }
