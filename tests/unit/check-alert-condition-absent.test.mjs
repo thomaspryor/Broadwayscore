@@ -307,3 +307,37 @@ test('replay: remediation-exhausted-empty-cast answers from the real check', () 
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   assert.match(ok.stdout, /re-ran the empty-cast check/);
 });
+
+// BRO-9068 (reopened 2026-12-19): the same stale 'remediation exhausted' row for t1-missing / t1-unscored
+// (cinderella-west-end-2026 read "still firing" after its T1 check deferred). Every exhausted replay must name a
+// remediation key that its check really declares, so a typo'd or renamed key fails here instead of going silent.
+test('replay: remediation-exhausted-t1-missing answers from the real t1-outlets-scored check', () => {
+  const key = 'opening-night-remediation-exhausted-t1-missing:ugly-2026';
+  const ledger = writeLedger('exhausted-t1-ledger.json', { ...FRESH, [key]: { status: 'open', lastSeen: iso(6) } });
+  const tag = Math.random().toString(36).slice(2);
+  const run = (show, reviews) => {
+    const showsPath = path.join(dir, `shows-t-${tag}.json`);
+    fs.writeFileSync(showsPath, JSON.stringify({ shows: [show] }));
+    const reviewsPath = path.join(dir, `reviews-t-${tag}.json`);
+    fs.writeFileSync(reviewsPath, JSON.stringify({ _meta: {}, reviews }));
+    const argv = alertAbsentCheckCmd(key).split(' ').slice(2);
+    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath }, encoding: 'utf8' });
+  };
+  const west = ugly({ category: 'west-end', compositeScore: 70 });
+  const firing = run(west, [OTHER_REVIEW]);
+  assert.equal(firing.status, 1, 'scored show with no guardian/telegraph/times review: firing');
+  assert.match(firing.stderr + firing.stdout, /re-ran the t1-missing check/);
+  const deferred = run(ugly({ category: 'west-end' }), [OTHER_REVIEW]);
+  assert.equal(deferred.status, 0, deferred.stdout + deferred.stderr);
+  assert.match(deferred.stdout, /re-ran the t1-missing check/);
+});
+
+test('replay: every exhausted replay name is a remediation key its check declares', () => {
+  const { EXHAUSTED_REPLAYS } = require('../../scripts/check-alert-condition-absent.js');
+  const checksDir = path.join(path.dirname(SCRIPT), 'lib', 'opening-night-checks');
+  for (const c of EXHAUSTED_REPLAYS) {
+    const mod = c.load();
+    const src = fs.readFileSync(path.join(checksDir, `${mod.name}.check.js`), 'utf8');
+    assert.ok(src.includes('key: `' + c.name + ':${show.id}`'), `${mod.name} declares remediation key ${c.name}:\${show.id}`);
+  }
+});
