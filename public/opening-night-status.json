@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T10:52:01.496Z",
+  "generatedAt": "2026-12-19T11:18:59.505Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -9,7 +9,7 @@
       "category": "off-broadway",
       "type": "play",
       "openingDate": "2026-12-19",
-      "status": "upcoming",
+      "status": "open",
       "slug": "fly-you-fools-off-broadway",
       "thumbnail": "/images/shows/fly-you-fools-off-broadway-2026/thumbnail.jpg",
       "siteScore": null,
@@ -1414,9 +1414,9 @@
       "status": "open",
       "slug": "bill-bailey-vaudevillean-west-end",
       "thumbnail": "/images/shows/bill-bailey-vaudevillean-off-west-end-2026/thumbnail.webp",
-      "siteScore": 97.77,
-      "liveScore": 98,
-      "scoreDrift": 0.23000000000000398,
+      "siteScore": 95.79,
+      "liveScore": 96,
+      "scoreDrift": 0.20999999999999375,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -1433,9 +1433,9 @@
           "3/8 total",
           "T1:1/3",
           "T2:1/2",
-          "hi-conf:2/6"
+          "hi-conf:3/6"
         ],
-        "highConfidence": 2,
+        "highConfidence": 3,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -1600,6 +1600,18 @@
           "t": "2026-12-19T10:52:01.496Z",
           "rc": 3,
           "s": 97.77,
+          "t1": 1,
+          "t2": 1,
+          "t3": 1,
+          "p": 3,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-19T11:18:59.505Z",
+          "rc": 3,
+          "s": 95.79,
           "t1": 1,
           "t2": 1,
           "t3": 1,
