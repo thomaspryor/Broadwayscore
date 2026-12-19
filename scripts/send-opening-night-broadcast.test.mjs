@@ -506,3 +506,12 @@ test('the draft path without RESEND_API_KEY still skips quietly with exit 0', ()
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /skipping draft creation/);
 });
+
+test('BRO-9388 owner draft-update subjects differ when the numbers differ (no identical repeats)', () => {
+  const rows = [{ showId: AFGM, showTitle: 'Made Up Show', score: 60.2, reviewCount: 22 }];
+  const a = refresh.draftUpdateSubject('Broadway', rows, { [AFGM]: n(60, 22) });
+  const b = refresh.draftUpdateSubject('Broadway', rows, { [AFGM]: n(61, 23) });
+  assert.notEqual(a, b);
+  assert.match(a, /Made Up Show \(now 60\/100, 22 reviews\)/);
+  assert.doesNotMatch(a, /with new numbers/);
+});

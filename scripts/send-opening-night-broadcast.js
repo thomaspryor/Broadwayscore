@@ -39,7 +39,7 @@ function buildBroadcastOpeningNightHtml(shows, sendTo, market) {
   return applyUtm(html, { source: 'opening-night', campaign, listLink: true });
 }
 const { checkPreviewDedup } = require('./lib/preview-dedup');
-const { numbersFromEmailRows, isUnsentDraft, unsentDraftUpdatePlan, stampDraftUpdate, unsentDraftShowsForUpdate } = require('./lib/broadcast-refresh');
+const { draftUpdateSubject, numbersFromEmailRows, isUnsentDraft, unsentDraftUpdatePlan, stampDraftUpdate, unsentDraftShowsForUpdate } = require('./lib/broadcast-refresh');
 const { getShowConsensusText } = require('./lib/critic-consensus-lookup');
 const { acquireSendLock, releaseSendLock } = require('./lib/send-lock');
 const { upsertBroadcastDraft, makeResendRequest, RESEND_BROADCASTS_URL } = require('./lib/resend-draft-upsert');
@@ -1122,7 +1122,7 @@ async function updateUnsentDraftInPlace({ sentData, broadcastKey, showsForEmail,
       await postJSON('https://api.resend.com/emails', {
         from: `${SITE_NAME} <${FROM_EMAIL}>`,
         to: [OWNER_EMAIL],
-        subject: `${marketDisplay} opening-night draft updated with new numbers: ${showsForEmail.map(s => s.showTitle).join(', ')}`,
+        subject: draftUpdateSubject(marketDisplay, showsForEmail, nowNumbers),
         html: ownerDraftNoticeHtml({ showsForEmail, marketDisplay, subject, draftUrl, was: plan.was,
           intro: 'The numbers changed, so the opening-night draft in Resend now shows the new ones. Nothing has gone to subscribers; send it from Resend when you are ready.' }),
       }, { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}` });
