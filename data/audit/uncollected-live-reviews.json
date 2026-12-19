@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T14:53:20.932Z",
+  "generatedAt": "2026-12-19T15:30:00.346Z",
   "maxAgeHours": 12,
   "showsAffected": 1,
   "strandedFiles": 0,
@@ -7,8 +7,8 @@
     "fly-you-fools-off-broadway-2026"
   ],
   "agedStubHours": 48,
-  "agedStubFiles": 16,
-  "agedStubShows": 15,
+  "agedStubFiles": 18,
+  "agedStubShows": 17,
   "agedStubs": [
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
@@ -137,6 +137,18 @@
       ]
     },
     {
+      "showId": "a-life-in-the-theatre-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--unknown.json",
+          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-life-in-the-theatre-1004120506.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "come-fly-away-2010",
       "status": "closed",
       "stubs": [
@@ -192,6 +204,18 @@
           "file": "nypost--clive-barnes.json",
           "url": "https://nypost.com/2006/05/04/ira-landish-bloody-black-comedy-hits-broadway/",
           "outlet": "New York Post",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "jersey-boys-2005",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--unknown.json",
+          "url": "http://theater2.nytimes.com/2005/11/07/theater/reviews/07jers.html",
+          "outlet": "The New York Times",
           "ageHours": null
         }
       ]
@@ -262,6 +286,10 @@
     {
       "showId": "potus-off-broadway-2026",
       "usable": 4
+    },
+    {
+      "showId": "dickens-christmas-off-west-end-2026",
+      "usable": 1
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
