@@ -1518,7 +1518,7 @@ if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE
 fi
 
 # BRO-9627: still under ~30GB after everything above = file a Linear card
-# (two runs in a row, one open card, at most daily). Same real-run guard as the
+# (still low 45+ minutes on, one open card, at most daily). Same real-run guard as the
 # mac/disk post. Off: WORKTREE_GC_LOW_DISK_CARD=0.
 if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_LOW_DISK_CARD:-1}" != "0" ] \
     && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/low-disk-card.js" ]; then

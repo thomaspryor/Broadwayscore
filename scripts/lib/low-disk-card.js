@@ -6,9 +6,9 @@
  *
  * Low disk used to show only in the morning digest, so on 2026-12-19 every app
  * simulator build was refused for hours first. gc-merged-worktrees.sh calls this
- * at the end of a real run. It files when free space is under --floor-gb on two
- * runs in a row (one low reading can be a build in flight), then at most once a
- * day while it stays low; --condition-key puts repeats on the same open card.
+ * at the end of a real run. It files when free space is still under --floor-gb
+ * 45+ minutes after the first low reading (one reading can be a build in
+ * flight), then at most once a day while it stays low; --condition-key puts repeats on the same open card.
  * The card never triggers a cleanup by itself.
  *
  * CLI: low-disk-card.js --repo=<main checkout> --state=<file> [--floor-gb=30] [--dry-run]
@@ -18,25 +18,41 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
 
-const RUNS_BEFORE_CARD = 2;
+const MIN_LOW_MS = 45 * 60e3; // one hourly run to the next, with slack
 const REFILE_MS = 24 * 3600e3;
 
-/** Pure: next state, and whether to file now. A failed filing must leave
- *  filedAt alone (see main), so the next run tries again. */
+const filedRecently = (state, nowMs) => {
+  const ms = Date.parse(state && state.filedAt);
+  return Number.isFinite(ms) && nowMs - ms < REFILE_MS;
+};
+
+/** Pure: next state, and whether to file now. State is {lowSince?, filedAt?}:
+ *  the GC also runs outside its hourly slot, so "still low" is measured in time,
+ *  not runs. A failed filing must leave filedAt alone (see main) so the next run
+ *  tries again. filedAt outlives a recovery, so free space hovering at the floor
+ *  still files at most daily. */
 function decide({ state, free, floorGb, nowMs }) {
-  if (!Number.isFinite(free) || !Number.isFinite(floorGb)) return { file: false, state: state || { low: 0 } };
+  if (!Number.isFinite(free) || !Number.isFinite(floorGb)) return { file: false, low: false, state: state || {} };
   const kept = state && state.filedAt ? { filedAt: state.filedAt } : {};
-  // filedAt outlives a recovery, so free space hovering at the floor still files at most daily.
-  if (free >= floorGb) return { file: false, state: { ...kept, low: 0 } };
-  const low = (Number(state && state.low) || 0) + 1;
-  const filedMs = Date.parse(state && state.filedAt);
-  const recent = Number.isFinite(filedMs) && nowMs - filedMs < REFILE_MS;
-  return { file: low >= RUNS_BEFORE_CARD && !recent, state: { ...kept, low } };
+  if (free >= floorGb) return { file: false, low: false, state: kept };
+  const since = Date.parse(state && state.lowSince);
+  const known = Number.isFinite(since) && since <= nowMs;
+  return {
+    file: known && nowMs - since >= MIN_LOW_MS && !filedRecently(state, nowMs),
+    low: true,
+    state: { ...kept, lowSince: known ? state.lowSince : new Date(nowMs).toISOString() },
+  };
+}
+
+/** Pure: a disk too full to save the state file cannot remember it was low, so
+ *  file at once instead of waiting for a second reading. */
+function fileWhenUnsaved({ low, state, nowMs }) {
+  return Boolean(low) && !filedRecently(state, nowMs);
 }
 
 function cardArgs({ free, floorGb }) {
   const notes = [
-    `The Mac Studio has ${free.toFixed(1)} GiB free, under ${floorGb} GiB, on two hourly cleanup runs in a row. App simulator builds are refused when free space is short (they need 23 to 40 GiB, depending on how many jobs run).`,
+    `The Mac Studio has ${free.toFixed(1)} GiB free, under ${floorGb} GiB, and was still short at least 45 minutes after the cleanup first found it low. App simulator builds are refused when free space is short (they need 23 to 40 GiB, depending on how many jobs run).`,
     '',
     'Find what grew and fix the cause:',
     '1. `bash scripts/gc-merged-worktrees.sh --dry-run` lists every worktree it keeps and why.',
@@ -62,7 +78,8 @@ function main(argv) {
   let state = null;
   try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* first run */ }
   const free = freeGb(repo);
-  const d = decide({ state, free, floorGb, nowMs: Date.now() });
+  const nowMs = Date.now();
+  const d = decide({ state, free, floorGb, nowMs });
   // Best effort: on a completely full disk this write fails, and that is exactly
   // when the card must still be filed. Temp + rename never truncates the old state.
   const save = (s) => {
@@ -73,11 +90,9 @@ function main(argv) {
       return false;
     }
   };
-  const what = `${free.toFixed(1)}GiB free, floor ${floorGb}, low runs in a row ${d.state.low}`;
+  const what = `${free.toFixed(1)}GiB free, floor ${floorGb}, ${d.low ? `low since ${d.state.lowSince}` : 'not low'}`;
   if (argv.includes('--dry-run')) { console.log(`low-disk card (dry-run): ${what}; would ${d.file ? '' : 'not '}file`); return 0; }
-  // No room even for the counter file: do not wait for a second low run.
-  const saved = save(d.state);
-  if (!saved && d.state.low > 0 && !d.state.filedAt) d.file = true;
+  if (!save(d.state) && fileWhenUnsaved({ low: d.low, state: d.state, nowMs })) d.file = true;
   if (!d.file) { console.log(`low-disk card: ${what}; nothing to file`); return 0; }
   const out = execFileSync('node', [path.join(__dirname, '..', 'linear-brain.js'), ...cardArgs({ free, floorGb })],
     { cwd: repo, encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -94,4 +109,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { decide, cardArgs, RUNS_BEFORE_CARD, REFILE_MS };
+module.exports = { decide, fileWhenUnsaved, cardArgs, MIN_LOW_MS, REFILE_MS };
