@@ -322,6 +322,37 @@
     "queuedAt": "2026-12-19T12:59:47.504Z"
   },
   {
+    "conditionKey": "land:land/bro-9624",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9624",
+    "description": "land.yml did not land land/bro-9624: the unit-tests-node gate went red at 1e72ff8061. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50490945985",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9624"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "1e72ff8061f00f5d1e6146e5f72dc1b5bc35d685"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50490945985"
+      }
+    ],
+    "queuedAt": "2026-12-19T13:14:21.781Z"
+  },
+  {
     "conditionKey": "land:land/job/linear-BRO-9565-mxuem0k2",
     "title": "Landing blocked: scripts-lib-tests red on land/job/linear-BRO-9565-mxuem0k2",
     "description": "land.yml did not land land/job/linear-BRO-9565-mxuem0k2: the scripts-lib-tests gate went red at 7aed1e5cd0. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50490882571",
