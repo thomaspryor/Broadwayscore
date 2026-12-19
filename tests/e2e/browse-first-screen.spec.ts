@@ -89,3 +89,47 @@ for (const slug of PAGES) {
     expect(m.instructions, 'no line of instructions above the list').toBe(false);
   });
 }
+
+// BRO-9611 (owner, 2026-12-19): upcoming shows have no score, so an upcoming
+// list must not carry a column of "TBD" badges, a Critics/Audience switch or a
+// Critics sort. Every card shows a date box in the score column instead, and a
+// show that has a start date is never left under "date to be announced".
+const UPCOMING_PAGES = ['upcoming-broadway-shows', 'upcoming-off-broadway-shows', 'upcoming-west-end-shows', 'upcoming-off-west-end-shows'];
+
+for (const slug of UPCOMING_PAGES) {
+  test(`upcoming list shows dates, not empty scores @mobile: ${slug}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    const res = await page.goto(`/browse/${slug}`, { waitUntil: 'domcontentloaded' });
+    expect(res?.status(), `${slug} must load`).toBe(200);
+    // Long lists render their first 100 cards in the server HTML and the rest after load.
+    await page.waitForTimeout(2500);
+
+    const m = await page.evaluate(() => {
+      const main = document.querySelector('main') || document.body;
+      const cards = [...main.querySelectorAll('a[href^="/show/"]')].filter(a => {
+        const r = a.getBoundingClientRect();
+        return r.width > 150 && r.height > 60;
+      });
+      const leaves = [...main.querySelectorAll('*')].filter(e => e.children.length === 0);
+      const sort = document.querySelector('[aria-label="Sort shows"]');
+      // Cards after the "to be announced" heading must all be undated (tile reads TBA).
+      const tba = leaves.find(e => /^opening date to be announced$/i.test((e.textContent || '').trim()));
+      const afterTba = tba ? cards.filter(c => tba.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) : [];
+      return {
+        cards: cards.length,
+        tiles: cards.filter(c => c.querySelector('[data-testid="date-tile"]')).length,
+        emptyScores: leaves.filter(e => /^(TBD|Not Yet Rated)$/.test((e.textContent || '').trim())).length,
+        scoreSwitch: !!document.querySelector('[aria-label="Score display mode"]'),
+        sorts: sort ? [...sort.querySelectorAll('button')].map(b => (b.textContent || '').trim()) : [],
+        datedUnderTba: afterTba.filter(c => !/TBA/.test(c.querySelector('[data-testid="date-tile"]')?.textContent || '')).length,
+      };
+    });
+
+    expect(m.cards, 'the page lists shows').toBeGreaterThan(0);
+    expect(m.tiles, 'every card has a date box').toBe(m.cards);
+    expect(m.emptyScores, 'no "TBD" / "Not Yet Rated" placeholders').toBe(0);
+    expect(m.scoreSwitch, 'no Critics/Audience switch').toBe(false);
+    expect(m.sorts, 'no Critics sort').not.toContain('Critics');
+    expect(m.datedUnderTba, 'no dated show under "to be announced"').toBe(0);
+  });
+}
