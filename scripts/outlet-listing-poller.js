@@ -154,6 +154,8 @@ const SKIP_OUTLETS = new Set(['broadwayworld', 'loureviews']);
 //
 // After adding new entries here, run a one-time historical backfill:
 //   gh workflow run outlet-listing-poller.yml -f lookback_days=365
+// and record it in data/audit/outlet-feed-backfill.json (BRO-9575: scripts/lib/outlet-feed-backfill.test.mjs fails a feed host
+// with no row). Feeds keep ~10-20 items, so a lookback run cannot reach back; prefer an outlet-census source for the host.
 // Theater Scene review paths: .net /plays|musicals/..., .com /reviews/<slug>/ (BRO-7435). Exported for the class guard.
 const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
 // BRO-9246: the100wordreview.com review slugs end "-at-<venue>" or carry "-presented-by-". Exported for the class guard.

@@ -52,7 +52,13 @@ const SOURCES = {
   // WordPress outlets found by probing /wp-json on 2026-10-28; ids are each site's own
   // theater or review taxonomy term. sourceSaysReview only where the term is reviews-only;
   // requireNycSignal for outlets that mostly review other markets (LA, Chicago, DC, opera, UK).
-  'theater-scene': wp('https://www.theaterscene.net/wp-json/wp/v2/posts'),
+  // BRO-9575: Theater Scene also publishes on theaterscene.com, where reviews are a custom post type ("reviews",
+  // /reviews/<slug>/), invisible to /posts. BRO-7435 added the .com feed to the poller in Nov 2026 but nothing
+  // backfilled May-Nov, so the census reads both hosts.
+  'theater-scene': { kind: 'composite', parts: [
+    wp('https://www.theaterscene.net/wp-json/wp/v2/posts'),
+    wp('https://theaterscene.com/wp-json/wp/v2/reviews', { linkFilter: /theaterscene\.com\/reviews\//, sourceSaysReview: true }),
+  ] },
   'theater-life': wp('https://theaterlife.com/wp-json/wp/v2/posts', { categories: [2], sourceSaysReview: true }),
   culturesauce: wp('https://culturesauce.net/wp-json/wp/v2/posts', { categories: [14694] }),
   thewrap: wp('https://www.thewrap.com/wp-json/wp/v2/posts', { categories: [284237] }),

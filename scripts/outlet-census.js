@@ -504,7 +504,7 @@ async function enumerateOutlet(outletId, src, o) {
     for (const part of src.parts) {
       const got = await enumerateOutlet(outletId, { ...src, ...part, parts: undefined }, o);
       notes.push(...got.notes.map((n) => `${part.kind}: ${n}`));
-      for (const it of got.items) { const k = urlKey(it.url); if (!seen.has(k)) { seen.add(k); items.push(it); } }
+      for (const it of got.items) { const k = urlKey(it.url); if (!seen.has(k)) { seen.add(k); items.push(part.sourceSaysReview ? { ...it, partSaysReview: true } : it); } } // BRO-9575: a part's own review flag survives the merge
     }
     return { items, notes };
   }
@@ -567,7 +567,7 @@ async function runOutlet(outletId, o, shared) {
     const idm = idRe && idRe.exec(it.url);
     const aliasKey = idm ? heldById.get(idm[1]) : undefined;
     // requireReviewAuthor: the source path mixes reviews with listings; only a page naming its critic counts.
-    const sourceSaysReview = !!src.sourceSaysReview && it.sourceSaysReview !== false && (!src.requireReviewAuthor || !!it.reviewAuthor);
+    const sourceSaysReview = (!!src.sourceSaysReview || it.partSaysReview === true) && it.sourceSaysReview !== false && (!src.requireReviewAuthor || !!it.reviewAuthor);
     const full = { ...it, aliasKey, outletId, sourceSaysReview, requireNycSignal: !!src.requireNycSignal };
     return { ...full, ...census.bucketItem(full, ctx) };
   });
