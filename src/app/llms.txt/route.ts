@@ -83,6 +83,7 @@ ${browseSlugs.slice(0, 12).map(slug => {
   const title = slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   return `- [${title}](${BASE_URL}/browse/${slug})`;
 }).join('\n')}
+- [What's Playing](${BASE_URL}/browse/whats-playing): Pick a date and see every Broadway and Off-Broadway show with a performance that day
 
 ### Data & Analytics
 - [Box Office Scorecard](${BASE_URL}/box-office): Weekly grosses, capacity, and all-time stats for every show

@@ -294,6 +294,14 @@ async function buildCoreShard(ctx: DateContext): Promise<MetadataRoute.Sitemap> 
       priority: 0.85,
     }));
 
+  // Pick-a-date page (BRO-9584): a static route, not a BROWSE_PAGES entry.
+  browsePages.push({
+    url: `${BASE_URL}/browse/whats-playing`,
+    lastModified: ctx.latestDate,
+    changeFrequency: 'weekly' as const,
+    priority: 0.85,
+  });
+
   // National-tour city pages (BRO-4601): only the indexed ones; the rest are
   // noindex. No lastModified: the schedules behind them change daily.
   const tourCityPages = isCategoryEnabled('tour')

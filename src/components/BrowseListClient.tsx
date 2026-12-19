@@ -97,6 +97,10 @@ interface BrowseListClientProps {
   /** Server-rendered content placed between the city picker and the controls
    *  (the tours hub's Top Touring Shows shelf). */
   beforeControls?: ReactNode;
+  /** Pick-a-date page (BRO-9584): replaces a card's date line, keyed by show id. */
+  metaSlots?: Record<string, ReactNode>;
+  /** Replaces the "No Shows Match" card when the list is empty. */
+  emptyState?: ReactNode;
 }
 
 type StatusBucket = 'road' | 'soon' | 'all' | 'closed';
@@ -133,6 +137,8 @@ export default function BrowseListClient({
   statusFilter,
   tourCities,
   beforeControls,
+  metaSlots,
+  emptyState,
 }: BrowseListClientProps) {
   const [fullListReady, setFullListReady] = useState(initialRenderLimit === undefined);
   useEffect(() => setFullListReady(true), []);
@@ -368,12 +374,13 @@ export default function BrowseListClient({
                   showReviewCount
                   showTicketLink
                   showVenue={sameTitleIds.has(show.id)}
+                  metaSlot={metaSlots?.[show.id]}
                 />
               </div>
             );
           })}
         </div>
-      ) : (
+      ) : emptyState ?? (
         <div className="card p-6 sm:p-8 text-center">
           <div className="text-3xl sm:text-4xl mb-4"><TicketGlyph /></div>
           <h2 className="text-lg sm:text-xl font-bold text-white mb-2">No Shows Match</h2>
