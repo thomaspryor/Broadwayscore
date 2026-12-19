@@ -101,6 +101,7 @@ export interface RawShow {
   limitedRun?: boolean;        // true for shows with announced closing dates
   previewsStartDate?: string;  // First preview performance (for upcoming shows)
   liveInHd?: { date: string; encoreDate?: string | null; sourceUrl: string } | null; // BRO-6769: Met Live in HD cinema broadcast
+  announcedRunWindow?: { start: string; end: string; sourceUrl: string } | null; // BRO-9596: season envelope for an undated announced show
   firstRunStart?: string;      // BRO-4768: first performance of an earlier run of this same production (return engagement)
   ticketLinks?: TicketLink[];
   officialUrl?: string;
@@ -287,6 +288,7 @@ export interface ComputedShow {
   limitedRun?: boolean;
   previewsStartDate?: string;  // For upcoming shows
   liveInHd?: { date: string; encoreDate?: string | null; sourceUrl: string } | null; // BRO-6769
+  announcedRunWindow?: { start: string; end: string; sourceUrl: string } | null; // BRO-9596
   ticketLinks?: TicketLink[];
   officialUrl?: string;
   trailerUrl?: string;
@@ -712,6 +714,7 @@ export function computeShowData(
     limitedRun: show.limitedRun,
     previewsStartDate: show.previewsStartDate,
     liveInHd: show.liveInHd ?? null,
+    announcedRunWindow: show.announcedRunWindow ?? null,
     ticketLinks: show.ticketLinks,
     officialUrl: show.officialUrl,
     trailerUrl: show.trailerUrl,
