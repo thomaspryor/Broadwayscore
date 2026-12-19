@@ -7,7 +7,9 @@ import type { AudienceBuzzData } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL, SITE_OG_IMAGE, fitMetaDescription } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { ComputedShow } from '@/lib/engine';
-import { AudienceBuzzTable } from '@/components/SortableAudienceBuzzTable';
+import { AudienceScorecardList } from '@/components/AudienceScorecardList';
+import { AudienceGradeTile } from '@/components/show-cards';
+import { serializeShowForClient } from '@/lib/serialize-show';
 import { featureFlags } from '@/config/feature-flags';
 import { getSourcesForMarket, getSourceNames, SOURCE_DESCRIPTIONS } from '@/config/audience-sources';
 
@@ -58,19 +60,8 @@ const faqSchema = {
   ],
 };
 
-const gradeScale = [
-  { grade: 'A+', color: '#22c55e' },
-  { grade: 'A', color: '#22c55e' },
-  { grade: 'A-', color: '#14b8a6' },
-  { grade: 'B+', color: '#14b8a6' },
-  { grade: 'B', color: '#d97706' },
-  { grade: 'B-', color: '#d97706' },
-  { grade: 'C+', color: '#ef4444' },
-  { grade: 'C', color: '#ef4444' },
-  { grade: 'C-', color: '#ef4444' },
-  { grade: 'D', color: '#ef4444' },
-  { grade: 'F', color: '#ef4444' },
-];
+// Display order of the grade groups; colors come from the shared AudienceGradeTile.
+const gradeScale = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
 export default function AudienceBuzzPage() {
   const allShows = getBroadwayShows();
@@ -93,6 +84,12 @@ export default function AudienceBuzzPage() {
     if (!item.buzz) return sum;
     return sum + getTotalAudienceReviews(item.buzz, item.show);
   }, 0);
+
+  // Card rows: the shared list card, slimmed to what it draws (BRO-9614).
+  const scorecardRows = showsWithBuzz.map(({ show, buzz }) => {
+    const { creativeTeamNames: _names, tags: _tags, ageRecommendation: _age, ticketLinks: _tickets, ...slim } = serializeShowForClient(show, { slim: true });
+    return { show: slim, reviewCount: getTotalAudienceReviews(buzz, show) };
+  });
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
@@ -127,7 +124,7 @@ export default function AudienceBuzzPage() {
         </div>
 
         {/* How It Works */}
-        <div className="order-4 sm:order-3 card p-5 mb-8 bg-gradient-to-r from-red-500/5 to-emerald-500/5 border-white/10">
+        <div className="order-4 card p-5 mb-8 bg-gradient-to-r from-red-500/5 to-emerald-500/5 border-white/10">
           <h2 className="font-bold text-white mb-2">How AudienceGrade Works</h2>
           <p className="text-sm text-gray-400 mb-3">
             We combine {marketSources.length} audience sources into a single AudienceGrade letter grade. Each source is weighted proportionally by its number of reviews, so more reviews means more influence. No single source can exceed 80% of the total weight.
@@ -142,31 +139,23 @@ export default function AudienceBuzzPage() {
           </div>
         </div>
 
-        {/* Main Table */}
-        <section className="order-2 sm:order-4 mb-12">
+        {/* Ranked list */}
+        <section className="order-2 sm:order-3 mb-12">
           <h2 className="text-xl font-bold text-white mb-4">All Shows by AudienceGrade</h2>
-          <p className="hidden sm:block text-gray-400 text-sm mb-4">
-            Click column headers to sort. Shows ranked by combined AudienceGrade rating.
-          </p>
-          <AudienceBuzzTable data={showsWithBuzz} sources={marketSources} />
+          <AudienceScorecardList rows={scorecardRows} />
         </section>
 
         {/* By Grade Breakdown */}
         <section className="order-5 mb-12">
           <h2 className="text-xl font-bold text-white mb-4">Shows by Grade</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {gradeScale.map(g => {
-              const shows = byGrade[g.grade] || [];
+            {gradeScale.map(grade => {
+              const shows = byGrade[grade] || [];
               if (shows.length === 0) return null;
               return (
-                <div key={g.grade} className="card p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <span
-                      className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-sm font-black"
-                      style={{ color: g.color, backgroundColor: `${g.color}20` }}
-                    >
-                      {g.grade}
-                    </span>
+                <div key={grade} className="card p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <AudienceGradeTile score={shows[0].buzz.combinedScore} size="xs" />
                     <span className="text-fg-muted text-sm">{shows.length} show{shows.length !== 1 ? 's' : ''}</span>
                   </div>
                   <ul className="space-y-1">
