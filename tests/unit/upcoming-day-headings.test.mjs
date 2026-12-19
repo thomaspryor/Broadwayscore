@@ -96,9 +96,11 @@ test('headings are drawn only when each one is a single run on screen', () => {
 
 test('the list and the card use the rule (wiring)', () => {
   const list = read('src/components/BrowseListClient.tsx');
-  assert.match(list, /upcomingHeading\(s\.openingDate, today\)/);
+  // BRO-9611: the heading goes by the same date as the card's tile (opening
+  // night, else first performance), via upcomingListHeading.
+  assert.match(list, /upcomingListHeading\(s, today\)/);
   assert.match(list, /headingKeysContiguous\(/);
-  assert.match(list, /openingDayInHeading=\{!!dayHead\?\.near\}/);
+  assert.match(list, /openingDayInHeading=\{!!dayHead\?\.near \|\| dateTile\}/);
   assert.match(list, /dayHeadingShown\(dayHead, dayHeads\?\.\[index - 1\], !!showSectionHeader\)/);
   // The reader's own day replaces the build's day after load and when the tab
   // is looked at again; a browser that cannot name the day keeps the build's.

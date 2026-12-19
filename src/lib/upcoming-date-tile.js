@@ -9,6 +9,8 @@
 // tile says the same day in every time zone. CommonJS on purpose (tsconfig
 // `allowJs`), like upcoming-day-headings.js, so the unit test requires the real rule.
 
+const { upcomingHeading } = require('./upcoming-day-headings.js');
+
 const UPCOMING_STATUSES = new Set(['upcoming', 'previews', 'announced']);
 
 function utcNoon(day) {
@@ -38,18 +40,40 @@ function showsDateTile(show) {
 }
 
 /**
- * @param {{ openingDate?: string|null, previewsStartDate?: string|null }} show
- * @returns {{ label: string, month: string|null, day: string|null, weekday: string|null, iso: string|null, spoken: string }}
- *   label names the date ("Opens", or "Previews" when only a first preview is
- *   known); month/day/weekday are null when no date is announced (the tile reads TBA).
+ * The one date an upcoming list goes by: opening night, or the first
+ * performance when no opening night is announced (most Off-Broadway and
+ * Off-West End runs never announce one). The tile, the order of the list and
+ * its day headings all read this, so they cannot disagree.
+ * @returns {{ iso: string|null, kind: 'opening'|'start'|null }}
  */
-function dateTileParts(show) {
-  const opening = utcNoon(show && show.openingDate);
-  const previews = opening === null ? utcNoon(show && show.previewsStartDate) : null;
-  const t = opening !== null ? opening : previews;
-  const label = opening !== null ? 'Opens' : previews !== null ? 'Previews' : 'Opens';
-  if (t === null) return { label, month: null, day: null, weekday: null, iso: null, spoken: 'Opening date to be announced' };
-  const iso = new Date(t).toISOString().slice(0, 10);
+function listDate(show) {
+  for (const [kind, raw] of [['opening', show && show.openingDate], ['start', show && show.previewsStartDate]]) {
+    const t = utcNoon(raw);
+    if (t !== null) return { iso: new Date(t).toISOString().slice(0, 10), kind };
+  }
+  return { iso: null, kind: null };
+}
+
+/** First performance already happened and no opening night is announced: the show is running. */
+function hasStarted(show, today) {
+  const d = listDate(show);
+  return d.kind === 'start' && typeof today === 'string' && d.iso < today.slice(0, 10);
+}
+
+/**
+ * @param {{ openingDate?: string|null, previewsStartDate?: string|null }} show
+ * @param {string} [today] YYYY-MM-DD, the reader's day; without it nothing reads as past
+ * @returns {{ label: string, month: string|null, day: string|null, weekday: string|null, iso: string|null, spoken: string }}
+ *   label names the date: "Opens" for opening night, "Starts" for a first
+ *   performance, past tense once the day has gone; month/day/weekday are null
+ *   when no date is announced (the tile reads TBA).
+ */
+function dateTileParts(show, today) {
+  const { iso, kind } = listDate(show);
+  if (iso === null) return { label: 'Opens', month: null, day: null, weekday: null, iso: null, spoken: 'Opening date to be announced' };
+  const past = typeof today === 'string' && iso < today.slice(0, 10);
+  const label = kind === 'opening' ? (past ? 'Opened' : 'Opens') : (past ? 'Started' : 'Starts');
+  const t = utcNoon(iso);
   return {
     label,
     month: fmt(t, { month: 'short' }),
@@ -60,4 +84,35 @@ function dateTileParts(show) {
   };
 }
 
-module.exports = { dateTileParts, showsDateTile, isUpcomingListSlug, UPCOMING_STATUSES };
+const STARTED = Object.freeze({ key: 'started', label: 'Now playing', near: false });
+
+/**
+ * Day or month heading for one row of an upcoming list, by its list date.
+ * Shows already running with no opening night share one "Now playing" heading.
+ */
+function upcomingListHeading(show, today) {
+  if (hasStarted(show, today)) return STARTED;
+  return upcomingHeading(listDate(show).iso, today);
+}
+
+/**
+ * Order of an upcoming list. Soonest ('asc'): shows already running, then by
+ * list date, undated last. Latest ('desc'): furthest date first, then the
+ * running shows, undated last. Each heading key stays one run in both orders.
+ */
+function compareUpcoming(a, b, today, direction) {
+  const rank = (show) => {
+    if (hasStarted(show, today)) return direction === 'desc' ? 1 : 0;
+    if (listDate(show).iso === null) return 2;
+    return direction === 'desc' ? 0 : 1;
+  };
+  const ra = rank(a);
+  const rb = rank(b);
+  if (ra !== rb) return ra - rb;
+  const da = listDate(a).iso;
+  const db = listDate(b).iso;
+  if (da === db || da === null || db === null) return 0;
+  return (da < db ? -1 : 1) * (direction === 'desc' ? -1 : 1);
+}
+
+module.exports = { dateTileParts, listDate, hasStarted, upcomingListHeading, compareUpcoming, showsDateTile, isUpcomingListSlug, UPCOMING_STATUSES };

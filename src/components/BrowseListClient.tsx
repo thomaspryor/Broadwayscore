@@ -8,9 +8,9 @@ import { scoreGateArg } from '@/config/scoring';
 import { createSortToggle } from '@/lib/sort-toggle';
 import { compareScore } from '@/lib/browse-sort';
 import { sectionLabelsContiguous } from '@/lib/browse-sections';
-import { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay } from '@/lib/upcoming-day-headings';
+import { headingKeysContiguous, dayHeadingShown, calendarDay } from '@/lib/upcoming-day-headings';
 import { sameTitleShowIds } from '@/lib/same-title-shows';
-import { showsDateTile } from '@/lib/upcoming-date-tile';
+import { showsDateTile, upcomingListHeading, compareUpcoming } from '@/lib/upcoming-date-tile';
 import TourCityPicker, { type TourCityOption } from '@/components/TourCityPicker';
 import TicketGlyph from '@/components/TicketGlyph';
 
@@ -239,12 +239,15 @@ export default function BrowseListClient({
         case 'alpha_desc':
           return b.title.localeCompare(a.title);
         case 'newest':
+          // Upcoming lists go by the date on the card's tile (BRO-9611).
+          if (upcomingContext) return compareUpcoming(a, b, today, 'desc');
           // Shows without openingDate sort to the end
           if (!a.openingDate && !b.openingDate) return 0;
           if (!a.openingDate) return 1;
           if (!b.openingDate) return -1;
           return new Date(b.openingDate).getTime() - new Date(a.openingDate).getTime();
         case 'oldest':
+          if (upcomingContext) return compareUpcoming(a, b, today, 'asc');
           if (!a.openingDate && !b.openingDate) return 0;
           if (!a.openingDate) return 1;
           if (!b.openingDate) return -1;
@@ -265,7 +268,7 @@ export default function BrowseListClient({
     });
 
     return result;
-  }, [initialShows, typeFilter, cityFilter, sort, scoreMode, statusFilter, status]);
+  }, [initialShows, typeFilter, cityFilter, sort, scoreMode, statusFilter, status, upcomingContext, today]);
   // Rows that share a title with another visible row get a venue line (BRO-4309).
   const sameTitleIds = useMemo(() => sameTitleShowIds(filteredAndSorted), [filteredAndSorted]);
 
@@ -281,7 +284,7 @@ export default function BrowseListClient({
   // in opening-date order, i.e. each heading is a single run on screen.
   const dayHeads = useMemo(() => {
     if (!today) return null;
-    const heads = filteredAndSorted.map(s => upcomingHeading(s.openingDate, today));
+    const heads = filteredAndSorted.map(s => upcomingListHeading(s, today));
     return headingKeysContiguous(heads.map(h => h.key)) ? heads : null;
   }, [today, filteredAndSorted]);
 
@@ -417,7 +420,7 @@ export default function BrowseListClient({
                 <ShowListCard
                   // The date tile (or a day heading) already says the date, so the card's own line carries the venue.
                   openingDayInHeading={!!dayHead?.near || dateTile}
-                  scoreSlot={dateTile ? <DateTile show={show} /> : undefined}
+                  scoreSlot={dateTile ? <DateTile show={show} today={today} /> : undefined}
                   show={show}
                   index={index}
                   priorityFirstImage
