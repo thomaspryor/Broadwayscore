@@ -81,3 +81,12 @@ test('the Critics/Audience switch sits on the type row, not beside the sort opti
   assert.match(list, /\{!showTypeFilter && scoreToggle\}/);
   assert.equal((list.match(/<ScoreToggle/g) || []).length, 1, 'one switch, defined once');
 });
+
+test('tighter pills are opt-in: only the browse list asks for them, so other pill bars keep their size', async () => {
+  const bar = read('src/components/show-cards/ToggleBar.tsx');
+  assert.match(bar, /tightOnPhones = false/, 'the prop is off unless asked for');
+  assert.match(bar, /const tight = tightOnPhones && size === 'compact'/, 'and only applies to compact pills');
+  const { execFileSync } = await import('node:child_process');
+  const users = execFileSync('grep', ['-rl', 'tightOnPhones', 'src'], { cwd: root, encoding: 'utf8' }).trim().split('\n').sort();
+  assert.deepEqual(users, ['src/components/BrowseListClient.tsx', 'src/components/show-cards/ToggleBar.tsx']);
+});
