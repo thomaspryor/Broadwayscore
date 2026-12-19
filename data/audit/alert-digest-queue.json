@@ -1149,6 +1149,20 @@
     "queuedAt": "2026-12-19T03:52:15.307Z"
   },
   {
+    "conditionKey": "pending-unrecoverable:hole-off-broadway-2026",
+    "title": "1 review(s) for hole-off-broadway-2026 stuck in _pending with no text and no byline",
+    "description": "replay-pending-bylines.js could not recover these _pending stubs (no body, no byline, re-fetch gave nothing usable). Rebuild never reads _pending, so they are missing from the site.\n- nbcny--5bb58006.json (nbcny): fetch failed: All scraping methods failed https://www.nbcnewyork.com/news/national-international/rihanna-testified-was-inches-bullet-hole-shooting-home/6586537/",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-19T03:46:55.507Z"
+  },
+  {
     "conditionKey": "land:land/bro-9575-census-lsa",
     "title": "Landing blocked: unit-tests-node red on land/bro-9575-census-lsa",
     "description": "land.yml did not land land/bro-9575-census-lsa: the unit-tests-node gate went red at b1d528b18e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50439907594",
