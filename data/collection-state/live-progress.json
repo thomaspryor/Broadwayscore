@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-19T15:54:40.867Z",
-  "processed": 91,
-  "failed": 59,
-  "successRate": "60.7%",
+  "updatedAt": "2026-12-19T16:07:21.215Z",
+  "processed": 287,
+  "failed": 179,
+  "successRate": "61.6%",
   "tierBreakdown": {
-    "playwright": 53,
+    "playwright": 132,
     "amp": 0,
     "browserbase": 2,
-    "directCookies": 0,
-    "scrapingdog": 17,
+    "directCookies": 1,
+    "scrapingdog": 22,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 5,
-    "archive": 22
+    "brightdata": 5,
+    "archiveToday": 6,
+    "archive": 44
   },
   "browserbaseSessions": 3,
   "recentActivity": [
@@ -23,21 +23,15 @@
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     },
     {
-      "t": "2026-12-19T15:36:13.573Z",
+      "t": "2026-12-19T15:39:22.414Z",
       "event": "bb-session",
-      "session": "41868c8c",
-      "url": "http://www.publictheater.org/"
+      "session": "543d4e0a",
+      "url": "https://www.newyorker.com/magazine/2027/01/04/spring-awakening-theatre-review-ho"
     },
     {
-      "t": "2026-12-19T15:40:07.768Z",
-      "event": "bb-session",
-      "session": "801a6e9a",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-19T15:40:08.724Z",
+      "t": "2026-12-19T15:39:23.307Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "newyorker.com"
     }
   ]
 }
