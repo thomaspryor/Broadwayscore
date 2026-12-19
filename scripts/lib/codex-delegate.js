@@ -34,7 +34,7 @@ function parseArgs(argv) {
 
 /** Keep the delegated session within the caller's review boundary. */
 function delegatePrompt(briefText) {
-  return `You are writing code for a Claude session that will review your work. Rules: work only inside the current directory. Do not commit, push, open pull requests, or touch Linear. Do not edit .github/workflows/, .claude/hooks/ or package.json unless the brief names that file. Never copy logic into a test: require() the real function. Run the tests the brief names and any test file you add (node --test <file>), and fix failures. Do not run npm install, npm run build or data setup scripts. Finish with a short report: files changed, tests run with pass/fail counts, anything you could not do and why.\n\n## The task\n${briefText}`;
+  return `You are writing code for a Claude session that will review your work. Rules: work only inside the current directory. Do not commit, push, open pull requests, or touch Linear. Do not edit anything under .github/ (workflows, shared actions), .claude/hooks/ or package.json unless the brief names that file. Never copy logic into a test: require() the real function. Run the tests the brief names and any test file you add (node --test <file>), and fix failures. Do not run npm install, npm run build or data setup scripts. Finish with a short report: files changed, tests run with pass/fail counts, anything you could not do and why.\n\n## The task\n${briefText}`;
 }
 
 /** Refuse early so the caller can safely retry after fixing the cause. */

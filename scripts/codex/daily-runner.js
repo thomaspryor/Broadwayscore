@@ -772,9 +772,10 @@ function commitAttempt(card, attempt, message = null) {
   git(['add', '-A', '--sparse']); // --sparse: a card that adds a file under a slim tree's excluded dir still commits it. node_modules is a gitignored symlink; naming it in a pathspec makes git add fail
   // A slim tree lacks the CI-only ledgers; a script a job ran may have re-created one as a few rows, which would land as a mass deletion of the real file.
   if (R.isSlimTree(WT)) { try { git(['reset', '-q', '--', ...R.SLIM_EXCLUDED_CI_FILES]); } catch { /* nothing staged there */ } }
-  const names = git(['diff', '--cached', '--name-only', '--no-renames']).split('\n').filter(Boolean);
+  const names = R.parseNameList(git(['diff', '--cached', ...R.NAME_LIST_FLAGS]));
   if (!names.length) return { hasDiff: git(['rev-list', '--count', 'origin/main..HEAD']) !== '0', blocked: null };
-  if (names.some((n) => n.startsWith('.github/workflows/'))) return { hasDiff: true, blocked: 'Codex edited .github/workflows/**, which the runner never lands' };
+  const barred = R.neverLandBlock(names); // all of .github/: workflows, the shared actions they call, dependabot (BRO-9517)
+  if (barred) return { hasDiff: true, blocked: barred };
   if (names.some((n) => TL.isProtectedPath(n))) return { hasDiff: true, blocked: 'Codex edited the trust ladder (its own grading rules or the inputs they read), which the runner never lands' };
   // A staged symlink could point at the private data the runner links in (land refuses tracked symlinks too).
   if (/^:\d+ 120000 /m.test(git(['diff', '--cached', '--raw']))) return { hasDiff: true, blocked: 'the change adds a symlink, which the runner never lands' };
@@ -942,7 +943,7 @@ function landFailuresWith(D, gauntlet) {
 
 /** Paths the branch changes against the card's base (the same list the Claude check and the site gate read). */
 function changedNames(base = cardBase) {
-  return git(['diff', '--name-only', '--no-renames', `${base}...HEAD`]).split('\n').filter(Boolean);
+  return R.parseNameList(git(['diff', ...R.NAME_LIST_FLAGS, `${base}...HEAD`]));
 }
 /** BRO-7636: a UI diff is held for the visual-approval route, never landed by the runner. -> { files, note } | null */
 function uiHold(opts = {}) { return R.uiApprovalBlock(changedNames(), opts); }
@@ -991,7 +992,12 @@ function siteBuildFailure() {
 async function landPreflight(ref) {
   try { git(['-c', 'gc.auto=0', 'fetch', '-q', 'origin', 'main']); } catch (e) { log(`land preflight: fetch failed (${e.message.split('\n')[0]}); using cached main`); }
   // BRO-7636 backstop (the attempt loop and runPr hold UI diffs earlier): the last gate before a land/ push. Needs no sandbox.
-  const ui = R.uiApprovalBlock(git(['diff', '--name-only', '--no-renames', 'origin/main...HEAD']).split('\n').filter(Boolean), { pr: PR_NUM > 0 });
+  const branchNames = R.parseNameList(git(['diff', ...R.NAME_LIST_FLAGS, 'origin/main...HEAD']));
+  // BRO-9517 backstop: commitAttempt judges what it stages; this judges everything the branch would land, so a
+  // barred path in a commit made some other way (Codex committing by itself, an earlier attempt) still stops here.
+  const barred = R.neverLandBlock(branchNames) || (branchNames.some((n) => TL.isProtectedPath(n)) ? 'Codex edited the trust ladder (its own grading rules or the inputs they read), which the runner never lands' : null);
+  if (barred) return { decision: 'block', message: barred };
+  const ui = R.uiApprovalBlock(branchNames, { pr: PR_NUM > 0 });
   if (ui) return { decision: 'block', message: ui.note };
   requireSandbox();
   const objects = git(['rev-parse', '--path-format=absolute', '--git-common-dir']) + '/objects';
@@ -2196,7 +2202,7 @@ async function runPr(n) {
     // BRO-7636: a Codex cloud PR gets the same UI hold as a card (no card to write on, so the PR comment says so).
     const prUi = uiHold({ pr: true });
     if (prUi) { say('blocked', { details: `Held, not landed: ${prUi.note}` }); return; }
-    site = R.touchesSite(git(['diff', '--name-only', '--no-renames', `${cardBase}...HEAD`]).split('\n').filter(Boolean), require(path.join(ROOT, 'scripts/lib/should-deploy-gate.js')).SITE_PATHS);
+    site = R.touchesSite(changedNames(), require(path.join(ROOT, 'scripts/lib/should-deploy-gate.js')).SITE_PATHS);
     const landFails = throwIfDisk(newLandFailures(), 'the land checks');
     if (landFails) { say('rejected', { why: 'tests failed', details: `The tests land runs fail on this change and pass on main:\n${landFails}` }); return; }
     // BRO-7636: land.yml does not build; a PR cannot be sent back to Codex mid-run, so a failing build is a rejection.
