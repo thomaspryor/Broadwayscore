@@ -537,7 +537,6 @@ function OffWestEndPageInner({ shows, archiveHash, totalShows, totalReviews, mar
         </div>
       </div>
 
-      <PeopleSearchStrip query={searchQuery} />
       <div className="mb-2 sm:mb-4">
         <ActiveFilterChips
           chips={withPanelSortChip(panel.chips, sort)}
@@ -640,6 +639,8 @@ function OffWestEndPageInner({ shows, archiveHash, totalShows, totalReviews, mar
         />
       </div>
 
+      {/* Critics and publications the search names, as the first results (BRO-9577) */}
+      <PeopleSearchStrip query={searchQuery} />
       {/* Show List */}
       <h2 className="sr-only">Off-West End Shows</h2>
       <WindowedShowCardList shows={panel.filteredShows} hideStatus={shouldHideStatus} scoreMode={scoreMode} ariaLabel="Off-West End shows" />
