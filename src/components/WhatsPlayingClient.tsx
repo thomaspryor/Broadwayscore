@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import BrowseListClient, { type BrowseShow } from '@/components/BrowseListClient';
 import { ToggleBar } from '@/components/show-cards';
+import { safeReplaceState } from '@/lib/safe-replace-state';
 import { nyToday, stripDays, playingOn, curtainLabel, parseDay, urlDayAction, lastPickableDay, slotForParsed, type PlayingIndex } from '@/lib/whats-playing';
 
 // Pick-a-date page (BRO-9584). "Today" is read in the visitor's browser in New
@@ -72,7 +73,7 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
       const action = urlDayAction({ day, today, presetDay: (preset && parseDay(preset, today)?.day) || null, hasParam: url.searchParams.has('day') });
       if (action === 'none') return;
       if (action === 'delete') url.searchParams.delete('day'); else url.searchParams.set('day', day);
-      if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.href);
+      safeReplaceState(url.pathname + url.search + url.hash, window.history.state);
     } catch { /* sharing the link is a convenience, never an error */ }
   }, [day, today, preset]);
 
