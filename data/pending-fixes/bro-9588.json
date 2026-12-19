@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9588",
   "planId": "435ecd45-f369-4315-b5a8-6fa58a28d012",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-19T07:42:03.976Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,14 @@
         "description": "shows.json: big-feelings-off-broadway-2026.priorRuns"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-19T10:41:21.678Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for big-feelings-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
