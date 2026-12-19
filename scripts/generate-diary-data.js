@@ -16,7 +16,8 @@ const fs = require('fs');
 const path = require('path');
 
 const dataDir = path.join(__dirname, '../data');
-const outputDir = path.join(__dirname, '../public/data');
+const outputDir = process.env.DIARY_OUTPUT_DIR || path.join(__dirname, '../public/data');
+const publicDataDir = path.join(__dirname, '../public/data');
 // Override lets the "diary-shows.json missing" e2e test point at a guaranteed-
 // absent path instead of renaming the real symlinked data/diary-shows.json out
 // of place (same class of risk as the validate-data sentinel test — see
@@ -37,7 +38,21 @@ try {
   // diary-shows.json doesn't exist yet — generate empty files
 }
 
-if (diaryShows.length === 0) {
+// BRO-9624: catalogue productions the mobile feed omits (closed unscored
+// Broadway/West End runs, flag-hidden tours) ride along as diary-only rows so the
+// app's picker can find them. Read the feed from public/data (not outputDir).
+const { catalogueGapShows, toSearchEntry, toLookupEntry } = require('./lib/catalogue-search-gap');
+let gapShows = [];
+try {
+  const catalogue = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf-8')).shows || [];
+  const feed = JSON.parse(fs.readFileSync(path.join(publicDataDir, 'mobile-shows.json'), 'utf-8'));
+  const feedIds = new Set((feed.shows || []).map(s => s.id));
+  gapShows = catalogueGapShows(catalogue, feedIds, new Set(diaryShows.map(s => s.id)));
+} catch {
+  // shows.json or mobile-shows.json unavailable (pre-build): diary rows only.
+}
+
+if (diaryShows.length === 0 && gapShows.length === 0) {
   // Write empty files so fetches don't 404
   fs.writeFileSync(path.join(outputDir, 'diary-search.json'), '[]');
   fs.writeFileSync(path.join(outputDir, 'diary-lookup.json'), '[]');
@@ -62,6 +77,7 @@ const searchEntries = diaryShows.map(show => {
   if (show.audienceRatingsCount) entry.rc = show.audienceRatingsCount;
   return entry;
 });
+for (const show of gapShows) searchEntries.push(toSearchEntry(show));
 
 const searchPath = path.join(outputDir, 'diary-search.json');
 fs.writeFileSync(searchPath, JSON.stringify(searchEntries));
@@ -90,10 +106,11 @@ const lookupEntries = diaryShows.map(show => {
   Object.assign(entry, statsFieldsFor(show));
   return entry;
 });
+for (const show of gapShows) lookupEntries.push(toLookupEntry(show));
 
 const lookupPath = path.join(outputDir, 'diary-lookup.json');
 fs.writeFileSync(lookupPath, JSON.stringify(lookupEntries));
 const lookupSizeKB = (fs.statSync(lookupPath).size / 1024).toFixed(0);
 
-console.log(`Generated diary-search.json: ${searchEntries.length} shows (${searchSizeKB}KB)`);
+console.log(`Generated diary-search.json: ${searchEntries.length} shows (${searchSizeKB}KB, ${gapShows.length} catalogue-gap rows)`);
 console.log(`Generated diary-lookup.json: ${lookupEntries.length} shows (${lookupSizeKB}KB)`);
