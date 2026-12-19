@@ -159,6 +159,8 @@ node scripts/compute-gold-lists.js
 generate_mobile_collections
 node scripts/generate-review-og-images.js
 node scripts/generate-mobile-data.js
+# BRO-9624: diary-search carries the catalogue shows the feed omits; rerun against the fresh feed.
+node scripts/generate-diary-data.js
 # After generate-mobile-data.js: projects its output (see the fast path above).
 node scripts/generate-stats-shows.js
 node scripts/generate-homepage-archive.js
