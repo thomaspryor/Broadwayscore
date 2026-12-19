@@ -333,14 +333,15 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
           All Shows
         </Link>
 
-        {/* Header + list. On phones the list comes straight after the title and
-            count, and the intro and guide link follow the list: they used to fill
-            the whole first screen (BRO-9598). From sm up the order is the usual
-            title, intro, count, guide, list. The HTML keeps the intro near the top. */}
+        {/* Header + list. On phones the list comes straight after the title, and
+            the intro, the count line and the guide link follow the list: they used
+            to fill the whole first screen (BRO-9598; owner: the copy can stay for
+            search engines, but not above the shows). From sm up the order is the
+            usual title, intro, count, guide, list. The HTML keeps the intro near the top. */}
         <div className="flex flex-col">
-          <h1 className="order-1 text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-2 sm:mb-3">{config.h1}</h1>
-          <p className="order-4 sm:order-2 mt-6 sm:mt-0 text-gray-300 leading-relaxed">{config.intro}</p>
-          <p className="order-2 sm:order-3 text-fg-muted text-sm sm:mt-3 mb-4 sm:mb-8">
+          <h1 className="order-1 text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-3">{config.h1}</h1>
+          <p className="order-3 sm:order-2 mt-6 sm:mt-0 text-gray-300 leading-relaxed">{config.intro}</p>
+          <p className="order-4 sm:order-3 text-fg-muted text-sm mt-3 sm:mb-8">
             {shows.length} {shows.length === 1 ? 'show' : 'shows'} | Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
           </p>
 
@@ -360,7 +361,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
           )}
 
           {/* Interactive Show List */}
-          <div className="order-3 sm:order-5">
+          <div className="order-2 sm:order-5">
           <BrowseListClient
             shows={serializedShows}
             showRanks={!config.hideRanks && config.limit !== 1 && config.sort !== 'opening-date-asc' && config.sort !== 'opening-date' && config.sort !== 'closing-date'}
