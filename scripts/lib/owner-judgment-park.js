@@ -7,11 +7,18 @@
 // mac-only-marker.macParkRefused / prose-date-wait.parkRefusedForProse).
 const { OWNER_JUDGMENT_RE } = require('./owner-judgment-marker.js');
 const { extractDecisionQuestion } = require('./owner-decision-notify.js');
+const { evaluateVerifiability } = require('./verify-gate.js');
 
-function ownerJudgmentParkRefused({ source, notes, env } = {}) {
-  if (typeof source === 'string' || (env && env.GITHUB_WORKFLOW)) return false;
+// Line-anchored: a sentence or code span that merely quotes the marker is not the marker.
+const MARKER_LINE_RE = /^[ \t>*_-]*VERIFY(?:\*\*)?(?:[ \t]*\(correction\))?:\s*owner-judgment/im;
+
+function ownerJudgmentParkRefused({ park, source, notes, env } = {}) {
+  // Only a parked card waits on the owner: --self / --dispatch cards are worked by a session or worker.
+  if (typeof park !== 'string') return false;
+  if ((env && env.GITHUB_WORKFLOW) || (typeof source === 'string' && /^workflow:/.test(source))) return false;
   const text = String(notes || '');
-  if (!OWNER_JUDGMENT_RE.test(text)) return false;
+  if (!MARKER_LINE_RE.test(text) || !OWNER_JUDGMENT_RE.test(text)) return false;
+  if (evaluateVerifiability(text, []).cmd) return false; // a runnable check is not limbo
   return !extractDecisionQuestion(text);
 }
 

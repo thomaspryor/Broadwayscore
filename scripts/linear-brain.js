@@ -1022,7 +1022,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     }
     // BRO-9605: an owner-judgment marker with no question never reaches the owner (limbo health row, 3 cards in 30 days).
     const ojp = require('./lib/owner-judgment-park.js');
-    if (ojp.ownerJudgmentParkRefused({ source: args.source, notes, env: process.env })) {
+    if (ojp.ownerJudgmentParkRefused({ park: args.park, source: args.source, notes, env: process.env })) {
       console.error(ojp.OWNER_JUDGMENT_REFUSAL);
       process.exit(2);
     }
