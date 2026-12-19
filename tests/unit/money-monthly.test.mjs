@@ -1155,7 +1155,8 @@ test('BRO-9513 owner rule no-repeats: a show with a new-filing card and a watch-
   const sectionText = (title) => html.split(`>${title}</a></h2>`)[1].split('<h2')[0];
   assert.doesNotMatch(sectionText('At Risk'), /Xylophone/);
   assert.match(sectionText('At Risk'), /Zebra/);
-  assert.doesNotMatch(html.split('>Closing Watch</a></h2>')[1] || '', /Xylophone/);
-  const rule = OR.RULES ? OR.RULES.find((r) => r.id === 'no-repeats') : null;
-  if (rule) assert.deepEqual(rule.check(html), []);
+  assert.equal(html.includes('>Closing Watch</a></h2>'), false, 'x was the only Closing Watch show and is carded under New filings');
+  const rule = OR.RULES.find((r) => r.id === 'no-repeats');
+  assert.ok(rule, 'owner rule no-repeats exists');
+  assert.deepEqual(rule.check(html), []);
 });
