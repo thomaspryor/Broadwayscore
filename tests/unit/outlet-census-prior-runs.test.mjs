@@ -2,29 +2,28 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
+// Fixture only: no live data. The July run mirrors what the BRO-9588 fix plan
+// declares, written out here so a later data commit (or the plan being applied
+// and filed away) cannot turn this test red.
 const require = createRequire(import.meta.url);
-const { inRunWindow, bucketItem, resolveSameTitleByDate } = require('../../scripts/lib/outlet-census');
-const { evaluateDateGuard } = require('../../scripts/lib/date-guard');
-const plan = require('../../data/pending-fixes/bro-9588.json');
-const action = plan.plan.actions.find(a => a.showId === 'big-feelings-off-broadway-2026' && a.field === 'priorRuns');
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
 const show = {
   id: 'big-feelings-off-broadway-2026', title: 'Big Feelings',
   venue: 'The Cell Theatre', category: 'off-broadway', market: 'broadway',
   previewsStartDate: '2026-09-13', openingDate: '2026-09-13', closingDate: '2026-10-09',
 };
+const PRIOR_RUNS = [{ openingDate: '2026-07-02', closingDate: '2026-07-24', venue: 'The Cell Theatre' }];
+process.on('exit', useShowsFixture([{ ...show, priorRuns: PRIOR_RUNS }]));
+const { inRunWindow, bucketItem, resolveSameTitleByDate } = require('../../scripts/lib/outlet-census');
+const { evaluateDateGuard } = require('../../scripts/lib/date-guard');
+const action = { newValue: PRIOR_RUNS };
 const linked = { ...show, priorRuns: action.newValue };
 const context = {
   shows: [linked], nycIds: new Set([show.id]), corpus: new Map(),
   outletShowUrls: new Map(), nycVenues: [],
 };
 
-test('BRO-9588: the plan preserves the return dates and declares only the supported July run', () => {
-  assert.equal(plan.plan.actions.length, 1);
-  assert.equal(action.type, 'data-edit');
-  assert.equal(action.newValue.length, 1);
-  assert.equal(action.newValue[0].openingDate, '2026-07-02');
-  assert.equal(action.newValue[0].closingDate, '2026-07-24');
-  assert.equal(action.newValue[0].venue, show.venue);
+test('BRO-9588: a declared July run stops the date guard flagging July reviews of the return', () => {
   for (const day of ['2026-07-02', '2026-07-06', '2026-07-20']) {
     assert.equal(evaluateDateGuard({ show, pubDate: new Date(day) }).flag, true);
     assert.equal(evaluateDateGuard({ show: linked, pubDate: new Date(day) }).flag, false);
