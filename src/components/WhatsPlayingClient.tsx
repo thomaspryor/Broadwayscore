@@ -143,7 +143,7 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
           <ToggleBar variant="pill" size="compact" ariaLabel="Market" options={MARKET_OPTIONS} value={market} onChange={setMarket} />
           <ToggleBar variant="pill" size="compact" ariaLabel="Time of day" options={SLOT_OPTIONS} value={slot} onChange={setSlot} />
         </div>
-        <p className="text-sm text-gray-300 mt-3 min-h-[1.25rem]" aria-live="polite">
+        <p className="sr-only sm:not-sr-only text-sm text-gray-300 mt-3 sm:min-h-[1.25rem]" aria-live="polite">
           {day && !notPosted && (
             <>
               <span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show' : 'shows'}</span>
@@ -171,7 +171,7 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
               {!day
                 ? 'Loading the schedule\u2026'
                 : notPosted
-                  ? `Schedules for ${longDay(day)} are not posted yet. Theaters publish a few weeks ahead; check back closer to the date.`
+                  ? `Schedules for ${longDay(day)} are not posted yet.`
                   : slot === 'any'
                     ? `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} show has posted times for ${longDay(day)}${unposted.length > 0 ? ', but some are running (listed below)' : ''}.`
                     : `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} ${slot === 'm' ? 'matinees' : 'evening performances'} are posted for ${longDay(day)}.`}

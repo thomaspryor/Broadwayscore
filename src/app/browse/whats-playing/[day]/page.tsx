@@ -86,17 +86,17 @@ export default async function WhatsPlayingDayPage(props: { params: Promise<{ day
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: "What's Playing", href: '/browse/whats-playing' }, { label: isTonight ? 'Tonight' : cap(day) }]} />
-        <div className="mb-6">
-          <h1 className="text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-3">{h1}</h1>
-          <p className="text-gray-300 leading-relaxed">{intro}</p>
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 flex flex-col">
+        <Breadcrumb className="mb-3 sm:mb-6" items={[{ label: 'Home', href: '/' }, { label: "What's Playing", href: '/browse/whats-playing' }, { label: isTonight ? 'Tonight' : cap(day) }]} />
+        {/* Phones: title, then the picker and list, then this paragraph. From sm up: title, paragraph, picker, list. */}
+        <h1 className="order-1 text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-3 sm:mb-3">{h1}</h1>
+        <p className="order-3 sm:order-2 mt-6 sm:mt-0 mb-0 sm:mb-6 text-gray-300 leading-relaxed">{intro}</p>
+        <div className="order-2 sm:order-3">
+          <WhatsPlayingClient shows={shows} indexes={indexes} preset={day} />
         </div>
 
-        <WhatsPlayingClient shows={shows} indexes={indexes} preset={day} />
-
         {listed.length > 0 && (
-          <section className="mt-8">
+          <section className="order-4 mt-8">
             <h2 className="text-lg font-semibold text-white mb-3">{isTonight ? 'Broadway evening performances this week' : `Broadway shows that play on ${cap(day)}`}</h2>
             <ul className="space-y-1 text-sm text-gray-300">
               {listed.map(show => (
@@ -107,12 +107,12 @@ export default async function WhatsPlayingDayPage(props: { params: Promise<{ day
               ))}
             </ul>
             <p className="mt-3 text-sm text-gray-400">
-              <Link href="/browse/whats-playing" className="hover:text-white transition-colors">Pick any other day</Link>
+              <Link href="/browse/whats-playing" className="hover:text-white transition-colors">All days</Link>
             </p>
           </section>
         )}
 
-        <HowThisWorks className="mt-8">
+        <HowThisWorks className="order-5 mt-8">
           <p>Which shows play on a day comes from the performances listed for sale, checked daily. Curtain times come from each show&rsquo;s posted weekly schedule, and a show without one reads Matinee or Evening instead. Dates further out may not be listed yet, and some Off-Broadway shows are not listed at all. Shows in previews count as playing. Shows are ordered by CriticScore, a weighted average of reviews from dozens of outlets.</p>
         </HowThisWorks>
       </div>
