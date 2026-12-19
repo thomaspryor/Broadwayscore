@@ -141,10 +141,10 @@ function buildHtml(d, kind, images = [], { siteBehind = false } = {}) {
     ? `now ${esc(d.reviewCount)} reviews and ${esc(d.score)}/100 (was ${esc(d.previousReviewCount)} and ${esc(d.previousScore)})`
     : '';
   const intro = kind === 'update'
-    ? `The numbers for ${esc(d.showTitle)} moved since the last email${moved ? `: ${moved}` : ''}. I redrafted the post and retook the screenshots below, so use this one and skip the earlier email.`
+    ? `The numbers for ${esc(d.showTitle)} moved since the last email${moved ? `: ${moved}` : ''}. Use this draft instead of the one in the earlier email.`
     : kind === 'reminder'
-      ? `Reviews for ${esc(d.showTitle)} are still fresh. Here's the draft again in case yesterday got away from you.${moved ? ` The numbers moved since the first email, so I updated them: ${moved}.` : ''} This is the last nudge for this one.`
-      : `Reviews are in for ${esc(d.showTitle)}. Tap the button, give it a read, hit Post. These stop once your post shows up on Reddit.`;
+      ? `Here is the ${esc(d.showTitle)} draft again.${moved ? ` The numbers moved since the first email, so I updated them: ${moved}.` : ''} This is the last reminder.`
+      : `Reviews are in for ${esc(d.showTitle)}. Read the draft below, then open Reddit to post it.`;
   const shots = images.length
     ? `<div style="margin-top:18px;">
       <div style="color:${TOKENS.text};font-size:14px;font-weight:700;">Screenshots for the post</div>
@@ -188,7 +188,6 @@ function buildHtml(d, kind, images = [], { siteBehind = false } = {}) {
       <div style="margin-top:10px;color:${TOKENS.text};font-size:15px;line-height:1.55;">${textBlock(d.body)}</div>
     </div>
     ${shots}${reviewsChecked}
-    ${note('Why it should land:', esc(d.why))}
     ${pushback}
     ${personal}
   </div>

@@ -552,7 +552,7 @@ test('reddit email: update subject, heading and note; scheduled-email rules stil
   const html = mail.buildHtml(d, 'update', [{ cid: 'shot1', label: 'Score card' }]);
   assert.match(html, /Reddit post updated/);
   assert.match(html, /moved since the last email: now 18 reviews and 74\/100 \(was 12 and 70\)/);
-  assert.match(html, /skip the earlier email/);
+  assert.match(html, /instead of the one in the earlier email/);
   assert.ok(html.includes('src="cid:shot1"'));
   const noOld = mail.buildHtml({ ...d, previousScore: undefined }, 'update');
   assert.ok(!/undefined|\(was /.test(noOld), 'no "was" without the old numbers');
