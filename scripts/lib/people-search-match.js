@@ -66,6 +66,17 @@ function matchPeople(people, query) {
 }
 
 /**
+ * True when the query names a critic or publication: some name equals it,
+ * starts with it, or has a word starting with it (rank 0 to 2). A weak
+ * in-the-middle hit (rank 3) is not "the user typed this person".
+ */
+function hasStrongPeopleMatch(people, query) {
+  if (!people || typeof query !== 'string') return false;
+  return (people.critics || []).some(r => rank(r[0], query) <= 2)
+    || (people.outlets || []).some(r => rank(r[0], query) <= 2);
+}
+
+/**
  * True when the whole query is a matched critic's or publication's full name
  * ("new york times", "jesse green"), ignoring a leading "the", and no show
  * title is that same text. Word-level show matches ("New York" in a title)
@@ -80,4 +91,4 @@ function queryNamesPerson(matched, query, shows = []) {
   return [...(matched.critics || []), ...(matched.outlets || [])].some(r => stripThe(r[0]) === q);
 }
 
-module.exports = { matchPeople, queryNamesPerson, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };
+module.exports = { matchPeople, hasStrongPeopleMatch, queryNamesPerson, rank, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };
