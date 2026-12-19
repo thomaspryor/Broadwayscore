@@ -63130,7 +63130,7 @@
       "linearIdentifier": null
     },
     "test-yml:red:Unit Test Shard:64d9cbed": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (2) / Run unit tests (node batch shard) — \"rollout warns only for the two existing upcoming offenders; new offenders still fail\"",
       "firstSeen": "2026-12-19T17:22:48.225Z",
@@ -63141,7 +63141,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9631",
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T19:01:38.417Z",
+      "resolveReason": "job-green"
     },
     "land:land/bro-9511-live-vote-handled": {
       "status": "resolved",
