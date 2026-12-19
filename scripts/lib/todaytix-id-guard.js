@@ -22,16 +22,16 @@ function titleTokens(title) {
     .filter((w) => w && !STOP.has(w));
 }
 
-/** True when two titles are the same show (token sets equal, or one a subset of the other's with >=2 shared tokens, or a 1-token title fully contained). */
+/** True when two titles are the same show (token sets equal, or the shorter 2+ token title fully inside the longer). */
 function titlesMatch(a, b) {
   const ta = new Set(titleTokens(a));
   const tb = new Set(titleTokens(b));
-  if (!ta.size || !tb.size) return false;
+  if (!ta.size || !tb.size) return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
   const shared = [...ta].filter((w) => tb.has(w)).length;
   const small = Math.min(ta.size, tb.size);
   const big = Math.max(ta.size, tb.size);
-  if (shared === small) return small >= 2 || big <= 2 || shared === big;
-  return false;
+  // equal token sets, or the shorter title (2+ tokens) fully inside the longer one
+  return shared === small && (small >= 2 || big === small);
 }
 
 /**
@@ -80,8 +80,10 @@ function pruneTitleConflicts(idMap, shows) {
       const sh = by.get(id);
       return (e.slug && titlesMatch(String(e.slug).replace(/-/g, ' '), sh.title)) || sh.todaytixId === e.id;
     });
+    // Keepers that disagree on the title are ambiguous evidence: drop every member.
+    const ambiguous = keepers.some((k) => !titlesMatch(by.get(k).title, by.get(keepers[0]).title));
     for (const id of members) {
-      if (keepers.some((k) => titlesMatch(by.get(k).title, by.get(id).title))) continue;
+      if (!ambiguous && keepers.some((k) => titlesMatch(by.get(k).title, by.get(id).title))) continue;
       delete idMap[id];
       removed.push(id);
     }

@@ -13,6 +13,8 @@ test('titlesMatch: same show variants match, different shows do not', () => {
   assert.ok(!titlesMatch('The Lion King', 'The Caretaker'));
   assert.ok(!titlesMatch('Hamilton', 'Shamilton'));
   assert.ok(!titlesMatch('The Fantasticks', 'The Fanatics'));
+  assert.ok(!titlesMatch('Chicago', 'Chicago Fire'));
+  assert.ok(titlesMatch('Play', 'play'));
 });
 
 test('findTitleConflicts flags id 42 = Lion King + Caretaker, allows same-title siblings', () => {
@@ -35,4 +37,11 @@ test('committed data/todaytix-ids.json has no shared id with different titles (c
   const shows = Array.isArray(raw) ? raw : raw.shows;
   const map = JSON.parse(fs.readFileSync('data/todaytix-ids.json', 'utf8')).shows;
   assert.deepEqual(findTitleConflicts(map, shows).map((c) => c.todaytixId), []);
+});
+
+test('pruneTitleConflicts drops every member when two different titles both claim the id', () => {
+  const shows = [{ id: 'a', title: 'Alpha', todaytixId: 9 }, { id: 'b', title: 'Beta', todaytixId: 9 }];
+  const map = { a: { id: 9 }, b: { id: 9 } };
+  assert.deepEqual(pruneTitleConflicts(map, shows).sort(), ['a', 'b']);
+  assert.deepEqual(findTitleConflicts(map, shows), []);
 });
