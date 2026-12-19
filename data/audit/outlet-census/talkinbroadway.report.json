@@ -1,14 +1,14 @@
 {
   "outletId": "talkinbroadway",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:37:59.468Z",
+  "generatedAt": "2026-12-19T17:53:41.056Z",
   "since": "2021-06-01",
   "source": {
     "kind": "unreadable",
     "status": "unreadable",
-    "reason": "Cloudflare challenge on /sitemap.xml that every fetchPage tier fails (probed 2026-11-19), and robots.txt lists no sitemap",
+    "reason": "Cloudflare managed challenge (HTTP 403 \"Just a moment...\") on every path a plain client asks for: /, /sitemap.xml, /rss.xml, /page/ob/ (re-probed 2026-12-19, BRO-9595), and every fetchPage tier fails it. Its reviews are listed only by collect-talkinbroadway-index.js (Browserbase), which hands over pages, not a census listing. No feed or aggregator route found; the challenge is not circumvented here.",
     "notes": [
-      "unreadable: Cloudflare challenge on /sitemap.xml that every fetchPage tier fails (probed 2026-11-19), and robots.txt lists no sitemap"
+      "unreadable: Cloudflare managed challenge (HTTP 403 \"Just a moment...\") on every path a plain client asks for: /, /sitemap.xml, /rss.xml, /page/ob/ (re-probed 2026-12-19, BRO-9595), and every fetchPage tier fails it. Its reviews are listed only by collect-talkinbroadway-index.js (Browserbase), which hands over pages, not a census listing. No feed or aggregator route found; the challenge is not circumvented here."
     ],
     "incomplete": false,
     "enumerated": 0,
@@ -25,9 +25,9 @@
   },
   "seasons": {},
   "corpusSide": {
-    "rowsInWindow": 828,
+    "rowsInWindow": 830,
     "heldExcludedRows": 0,
-    "notEnumerated": 418,
+    "notEnumerated": 420,
     "noUrl": 1,
     "samples": [
       {

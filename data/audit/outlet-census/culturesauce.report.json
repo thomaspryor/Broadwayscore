@@ -1,7 +1,7 @@
 {
   "outletId": "culturesauce",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:22:07.686Z",
+  "generatedAt": "2026-12-19T17:33:47.256Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -18,11 +18,11 @@
     "counts": {
       "not-review": 25,
       "held": 182,
-      "held-alt-url": 205,
+      "held-alt-url": 207,
       "held-unmatched": 5,
-      "gap": 15,
+      "gap": 16,
       "catalog-gap": 75,
-      "out-of-window": 40,
+      "out-of-window": 37,
       "ambiguous": 2
     },
     "viaTitleVariant": {
@@ -30,8 +30,8 @@
       "gap": 4,
       "held-alt-url": 14
     },
-    "recall": 0.963,
-    "recallWithCatalog": 0.811
+    "recall": 0.96,
+    "recallWithCatalog": 0.81
   },
   "seasons": {
     "2026-27": {
@@ -44,16 +44,16 @@
       "gap": 1,
       "held": 41,
       "not-review": 9,
-      "held-alt-url": 82,
+      "held-alt-url": 83,
       "held-unmatched": 2,
       "catalog-gap": 10,
-      "out-of-window": 3
+      "out-of-window": 2
     },
     "2024-25": {
-      "out-of-window": 11,
+      "out-of-window": 9,
       "catalog-gap": 23,
-      "held-alt-url": 68,
-      "gap": 1,
+      "held-alt-url": 69,
+      "gap": 2,
       "held": 22,
       "not-review": 7,
       "ambiguous": 1
@@ -350,7 +350,7 @@
       "url": "https://culturesauce.com/well-ill-let-you-go-quincy-tyler-bernstine-off-broadway-review/",
       "headline": "‘Well, I’ll Let You Go’ is a tour de force for Quincy Tyler Bernstine (Off Broadway review)",
       "publishDate": "2025-08-07",
-      "via": "poller-matcher",
+      "via": "date-resolved",
       "held": [],
       "matched": [
         "well-ill-let-you-go-off-broadway-2025"
@@ -358,6 +358,17 @@
       "outOfWindow": [
         "well-ill-let-you-go-off-broadway-2026"
       ]
+    },
+    {
+      "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
+      "headline": "‘The Dead, 1904’ offers cause to re-Joyce (Off Broadway review)",
+      "publishDate": "2024-11-26",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-dead-1904-off-broadway-2026"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://culturesauce.com/cole-escola-oh-mary-broadway-review/",
@@ -1978,17 +1989,6 @@
       ]
     },
     {
-      "url": "https://culturesauce.com/mexodus-off-broadway-review/",
-      "headline": "‘Mexodus’ live-loops the little-known story of the other Underground Railroad (Off Broadway review)",
-      "publishDate": "2025-09-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://culturesauce.com/twelfth-night-delacorte-2025-off-broadway-review/",
       "headline": "A starry, breezy ‘Twelfth Night’ reopens Central Park’s Delacorte Theater (Off Broadway review)",
       "publishDate": "2025-08-21",
@@ -2025,17 +2025,6 @@
       ]
     },
     {
-      "url": "https://culturesauce.com/hugh-jackman-sexual-misconduct-of-the-middle-classes-off-broadway-review/",
-      "headline": "Hugh Jackman beguiles in twisty ‘Sexual Misconduct of the Middle Classes’ (Off Broadway review)",
-      "publishDate": "2025-05-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://culturesauce.com/death-of-rasputin-off-broadway-review/",
       "headline": "‘The Death of Rasputin’: Don’t go Russian to the new immersive show on Governors Island (Off Broadway review)",
       "publishDate": "2025-04-29",
@@ -2063,17 +2052,6 @@
         "macbeth-1982",
         "macbeth-off-broadway-2026",
         "macbeth-an-undoing-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
-      "headline": "‘The Dead, 1904’ offers cause to re-Joyce (Off Broadway review)",
-      "publishDate": "2024-11-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-dead-1904-off-broadway-2026"
       ]
     },
     {

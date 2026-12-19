@@ -1,7 +1,7 @@
 {
   "outletId": "theatermania",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:14:40.366Z",
+  "generatedAt": "2026-12-19T17:25:12.646Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,12 +17,12 @@
   "summary": {
     "counts": {
       "not-review": 161,
-      "out-of-window": 278,
-      "held": 568,
+      "out-of-window": 276,
+      "held": 573,
       "held-other-market": 26,
-      "catalog-gap": 291,
-      "held-unmatched": 24,
-      "held-alt-url": 86,
+      "catalog-gap": 290,
+      "held-unmatched": 21,
+      "held-alt-url": 87,
       "gap": 9
     },
     "viaTitleVariant": {
@@ -31,8 +31,8 @@
       "held-alt-url": 12,
       "not-review": 2
     },
-    "recall": 0.986,
-    "recallWithCatalog": 0.686
+    "recall": 0.987,
+    "recallWithCatalog": 0.688
   },
   "seasons": {
     "2026-27": {
@@ -44,24 +44,24 @@
       "held-unmatched": 7
     },
     "2025-26": {
-      "held": 186,
-      "catalog-gap": 39,
+      "held": 189,
       "held-alt-url": 4,
       "not-review": 15,
+      "catalog-gap": 38,
       "gap": 4,
       "held-other-market": 13,
-      "out-of-window": 33,
-      "held-unmatched": 6
+      "out-of-window": 32,
+      "held-unmatched": 5
     },
     "2024-25": {
-      "out-of-window": 59,
+      "out-of-window": 58,
       "catalog-gap": 68,
-      "held": 125,
-      "held-unmatched": 6,
+      "held": 127,
+      "held-unmatched": 4,
       "not-review": 23,
       "gap": 3,
       "held-other-market": 2,
-      "held-alt-url": 1
+      "held-alt-url": 2
     },
     "2023-24": {
       "not-review": 22,
@@ -97,7 +97,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1091,
+    "rowsInWindow": 1093,
     "heldExcludedRows": 0,
     "notEnumerated": 102,
     "noUrl": 1,
@@ -502,6 +502,17 @@
       ],
       "heldUrls": [
         "https://www.theatermania.com/news/review-queens-asks-what-the-american-dream-is-worth-leaving-behind_1810610/"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-music-city-a-heartwarming-country-musical-off-broadway_1755734/",
+      "headline": "Review: Music City, a Heartwarming Country Musical off-Broadway",
+      "publishDate": "2024-11-17",
+      "matched": [
+        "music-city-off-broadway-2026"
+      ],
+      "heldUrls": [
+        "https://www.theatermania.com/news/review-music-city-returns-better-than-ever_1843039/"
       ]
     },
     {
@@ -1108,17 +1119,6 @@
       "heldUrls": [
         "https://www.theatermania.com/broadway/reviews/the-skin-of-our-teeth_93694.html"
       ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-is-she-the-greatest-star-beanie-feldstein-leads-funny-girl-back-to-broadway_93691/",
-      "headline": "Review: Is She the Greatest Star? Beanie Feldstein Leads Funny Girl Back to Broadway",
-      "publishDate": "2022-04-24",
-      "matched": [
-        "funny-girl-2022"
-      ],
-      "heldUrls": [
-        "https://www.theatermania.com/broadway/reviews/review-lea-michele-funny-girl-broadway_94440.html"
-      ]
     }
   ],
   "misfiles": [],
@@ -1266,19 +1266,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
-      "headline": "Review: Mexodus, a Hip-Hop Musical About an Enslaved Person’s Journey South to Freedom",
-      "publishDate": "2025-09-18",
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-jamie-allans-amaze-will-wow-kids-and-their-gen-xer-parents-too_1795840/",
       "headline": "Review: Jamie Allan’s Amaze Will Wow Kids—and Their Gen-Xer Parents Too",
       "publishDate": "2025-08-13",
@@ -1288,32 +1275,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-sexual-misconduct-of-the-middle-classes-hugh-jackmans-metoo-affair_1780970/",
-      "headline": "Review: Sexual Misconduct of the Middle Classes, Hugh Jackman’s MeToo Affair",
-      "publishDate": "2025-05-27",
-      "via": null,
-      "held": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-rheology-a-theatrical-experiment-of-death-and-sand_1771113/",
-      "headline": "Review: Rheology, a Theatrical Experiment of Death and Sand",
-      "publishDate": "2025-04-21",
-      "via": null,
-      "held": [
-        "rheology-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "rheology-off-broadway-2026"
-      ]
     },
     {
       "url": "https://www.theatermania.com/news/review-new-sports-drama-sumo-waxes-on-off-broadway_1766503/",
@@ -1440,15 +1401,6 @@
       "url": "https://www.theatermania.com/news/review-layla-khoshnoudi-fuses-personal-and-international-in-im-not-even-half_1857002/",
       "headline": "Review: Layla Khoshnoudi Fuses Personal and International in I’m Not Even Half",
       "publishDate": "2026-10-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-to-have-and-to-hold-is-taming-of-the-shrew-with-a-liberal-arts-degree_1851169/",
-      "headline": "Review: To Have and To Hold Is Taming of the Shrew With a Liberal Arts Degree",
-      "publishDate": "2026-08-25",
       "via": null,
       "held": [],
       "matched": [],
@@ -4074,17 +4026,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-big-feelings-delivers-a-chilling-day-of-elementary-school_1844390/",
-      "headline": "Review: Big Feelings Delivers a Chilling Day of Elementary School",
-      "publishDate": "2026-07-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "big-feelings-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-wendell-pierce-commands-the-stage-in-stcs-gripping-othello_1839319/",
       "headline": "Review: Wendell Pierce Commands the Stage in STC’s Gripping Othello",
       "publishDate": "2026-05-29",
@@ -4961,17 +4902,6 @@
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
         "the-merchant-of-venice-1973"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-music-city-a-heartwarming-country-musical-off-broadway_1755734/",
-      "headline": "Review: Music City, a Heartwarming Country Musical off-Broadway",
-      "publishDate": "2024-11-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "music-city-off-broadway-2026"
       ]
     },
     {

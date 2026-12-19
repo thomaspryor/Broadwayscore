@@ -1,7 +1,7 @@
 {
   "outletId": "frontmezzjunkies",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:32:07.677Z",
+  "generatedAt": "2026-12-19T17:44:54.978Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,12 +16,12 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "ambiguous": 12,
+      "ambiguous": 13,
       "out-of-window": 69,
       "gap": 35,
       "held": 240,
       "catalog-gap": 115,
-      "held-alt-url": 25,
+      "held-alt-url": 24,
       "not-review": 61,
       "held-unmatched": 4
     },
@@ -31,7 +31,7 @@
       "held-alt-url": 5
     },
     "recall": 0.883,
-    "recallWithCatalog": 0.639
+    "recallWithCatalog": 0.638
   },
   "seasons": {
     "2026-27": {
@@ -46,9 +46,9 @@
       "catalog-gap": 36,
       "gap": 12,
       "not-review": 16,
-      "held-alt-url": 15,
+      "held-alt-url": 14,
       "out-of-window": 29,
-      "ambiguous": 3,
+      "ambiguous": 4,
       "held": 47,
       "held-unmatched": 2
     },
@@ -735,17 +735,6 @@
       ]
     },
     {
-      "url": "https://frontmezzjunkies.com/2025/10/04/mexodus-brilliantly-layers-and-loops-history-with-liberation-at-audible-theater/",
-      "headline": "“Mexodus” Brilliantly Layers and Loops History with Liberation at Audible Theater",
-      "publishDate": "2025-10-04",
-      "matched": [
-        "liberation-2025"
-      ],
-      "heldUrls": [
-        "https://frontmezzjunkies.com/2025/10/28/liberation-finds-expanded-power-and-light-on-broadway/"
-      ]
-    },
-    {
       "url": "https://frontmezzjunkies.com/2025/09/02/hamilton-film-at-the-delacorte/",
       "headline": "“Hamilton” Film Premiering at the Delacorte in Central Park",
       "publishDate": "2025-09-02",
@@ -959,6 +948,20 @@
       ],
       "outOfWindow": [
         "prince-faggot-playwrights-horizons-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2025/10/04/mexodus-brilliantly-layers-and-loops-history-with-liberation-at-audible-theater/",
+      "headline": "“Mexodus” Brilliantly Layers and Loops History with Liberation at Audible Theater",
+      "publishDate": "2025-10-04",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "liberation-2025",
+        "mexodus-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "liberation-off-broadway-2025"
       ]
     },
     {

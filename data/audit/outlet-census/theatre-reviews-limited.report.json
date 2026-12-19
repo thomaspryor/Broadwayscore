@@ -1,7 +1,7 @@
 {
   "outletId": "theatre-reviews-limited",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:25:57.548Z",
+  "generatedAt": "2026-12-19T17:38:24.473Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,9 +17,9 @@
   "summary": {
     "counts": {
       "gap": 6,
-      "held": 208,
+      "held": 209,
       "not-review": 55,
-      "out-of-window": 12,
+      "out-of-window": 11,
       "held-unmatched": 2,
       "catalog-gap": 30
     },
@@ -28,20 +28,20 @@
       "held": 9
     },
     "recall": 0.972,
-    "recallWithCatalog": 0.852
+    "recallWithCatalog": 0.853
   },
   "seasons": {
     "2026-27": {
-      "gap": 2,
-      "held": 16,
+      "gap": 1,
+      "held": 17,
       "not-review": 1
     },
     "2025-26": {
       "held": 56,
-      "out-of-window": 3,
+      "out-of-window": 2,
       "not-review": 12,
       "held-unmatched": 1,
-      "gap": 1,
+      "gap": 2,
       "catalog-gap": 2
     },
     "2024-25": {
@@ -76,7 +76,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 314,
+    "rowsInWindow": 315,
     "heldExcludedRows": 0,
     "notEnumerated": 1,
     "noUrl": 0,
@@ -102,17 +102,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.theatrereviews.com/off-broadway-review-the-conversation-a-new-musical-at-astor-place-theatre-through-sunday-january-10-2027/",
-      "headline": "Off-Broadway Review: “The Conversation: A New Musical” at Astor Place Theatre (Through Sunday, January 10, 2027)",
-      "publishDate": "2026-12-18",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-conversation-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.theatrereviews.com/off-broadway-review-the-monsters-at-new-york-city-center-stage-ii-through-sunday-march-22-2026/",
       "headline": "Off-Broadway Review: “The Monsters” at New York City Center Stage II (Closed Sunday, March 22, 2026)",
       "publishDate": "2026-02-17",
@@ -120,6 +109,17 @@
       "held": [],
       "matched": [
         "the-monsters-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatrereviews.com/off-broadway-review-mexodus-at-the-minetta-lane-theatre-through-saturday-october-18-2025/",
+      "headline": "Off-Broadway Review: “Mexodus” at the Minetta Lane Theatre (Closed Saturday, November 1, 2025)",
+      "publishDate": "2025-09-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "mexodus-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -484,17 +484,6 @@
         "jesus-christ-superstar-1977",
         "jesus-christ-superstar-2000",
         "jesus-christ-superstar-1971"
-      ]
-    },
-    {
-      "url": "https://www.theatrereviews.com/off-broadway-review-mexodus-at-the-minetta-lane-theatre-through-saturday-october-18-2025/",
-      "headline": "Off-Broadway Review: “Mexodus” at the Minetta Lane Theatre (Closed Saturday, November 1, 2025)",
-      "publishDate": "2025-09-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
       ]
     },
     {

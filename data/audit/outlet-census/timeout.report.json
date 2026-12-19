@@ -1,7 +1,7 @@
 {
   "outletId": "timeout",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:31:41.312Z",
+  "generatedAt": "2026-12-19T17:44:32.446Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -21,10 +21,10 @@
     "counts": {
       "not-review": 689,
       "catalog-gap": 122,
-      "held": 152,
+      "held": 151,
       "ambiguous": 1,
       "held-unmatched": 9,
-      "held-alt-url": 7,
+      "held-alt-url": 8,
       "out-of-window": 30,
       "gap": 3
     },
@@ -63,8 +63,8 @@
     },
     "2024-25": {
       "not-review": 329,
-      "held-alt-url": 2,
-      "held": 45,
+      "held-alt-url": 3,
+      "held": 44,
       "catalog-gap": 15,
       "out-of-window": 5
     },
@@ -91,7 +91,7 @@
   "corpusSide": {
     "rowsInWindow": 682,
     "heldExcludedRows": 0,
-    "notEnumerated": 140,
+    "notEnumerated": 141,
     "noUrl": 2,
     "samples": [
       {
@@ -438,6 +438,17 @@
       ],
       "heldUrls": [
         "https://www.timeout.com/newyork/theater/smash-broadway-musical-review-brooks-ashmanskas-robyn-hurder"
+      ]
+    },
+    {
+      "url": "https://www.timeout.com/newyork/theater/sumo-off-broadway-play-review",
+      "headline": "Review: Sumo (★★★) at the Public Theater",
+      "publishDate": "2025-03-05",
+      "matched": [
+        "sumo-off-broadway-2025"
+      ],
+      "heldUrls": [
+        "https://www.timeout.com/newyork/theater/sumo"
       ]
     },
     {

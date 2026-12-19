@@ -1,35 +1,37 @@
 {
   "outletId": "newyorker",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:37:41.169Z",
+  "generatedAt": "2026-12-19T17:53:15.438Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 121,
-    "inWindow": 121,
+    "enumerated": 122,
+    "inWindow": 122,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "gap": 3,
       "held": 32,
       "held-unmatched": 34,
       "not-review": 41,
-      "out-of-window": 12,
-      "gap": 2
+      "out-of-window": 12
     },
     "viaTitleVariant": {
+      "gap": 1,
       "held": 6
     },
-    "recall": 0.941,
-    "recallWithCatalog": 0.941
+    "recall": 0.914,
+    "recallWithCatalog": 0.914
   },
   "seasons": {
     "2026-27": {
+      "gap": 1,
       "held": 2,
       "held-unmatched": 3,
       "not-review": 4
@@ -301,6 +303,22 @@
     ]
   },
   "gaps": [
+    {
+      "url": "https://www.newyorker.com/magazine/2027/01/04/spring-awakening-theatre-review-hole",
+      "headline": "spring awakening theatre review hole",
+      "publishDate": "2026-12-01",
+      "dateSoft": true,
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "hole-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "spring-awakening-2015",
+        "spring-awakening-2006",
+        "spring-awakening-off-broadway-2026"
+      ]
+    },
     {
       "url": "https://www.newyorker.com/magazine/2025/03/10/grangeville-and-curse-of-the-starving-class-theatre-review",
       "headline": "grangeville and curse of the starving class theatre review",

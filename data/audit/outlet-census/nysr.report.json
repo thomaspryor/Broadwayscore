@@ -1,7 +1,7 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:29:26.941Z",
+  "generatedAt": "2026-12-19T17:41:56.486Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,22 +16,22 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 813,
+      "held": 817,
       "not-review": 250,
       "held-other-market": 9,
       "catalog-gap": 44,
-      "held-unmatched": 28,
-      "out-of-window": 163,
+      "held-unmatched": 24,
+      "out-of-window": 161,
       "held-alt-url": 12,
-      "gap": 2
+      "gap": 4
     },
     "viaTitleVariant": {
       "held": 60,
       "held-other-market": 1,
       "held-alt-url": 4
     },
-    "recall": 0.998,
-    "recallWithCatalog": 0.947
+    "recall": 0.995,
+    "recallWithCatalog": 0.945
   },
   "seasons": {
     "2026-27": {
@@ -43,20 +43,20 @@
       "out-of-window": 1
     },
     "2025-26": {
-      "held": 193,
+      "held": 195,
       "held-other-market": 6,
       "catalog-gap": 5,
       "held-alt-url": 2,
-      "held-unmatched": 5,
+      "held-unmatched": 3,
       "out-of-window": 9,
       "not-review": 21
     },
     "2024-25": {
-      "out-of-window": 28,
+      "out-of-window": 26,
       "catalog-gap": 11,
-      "held": 171,
-      "gap": 1,
-      "held-unmatched": 7,
+      "held": 173,
+      "gap": 3,
+      "held-unmatched": 5,
       "not-review": 41,
       "held-other-market": 2,
       "held-alt-url": 3
@@ -128,7 +128,7 @@
       "url": "https://nystagereview.com/2025/08/07/well-ill-let-you-go-piecing-a-poignant-puzzle/",
       "headline": "Well, I’ll Let You Go: Piecing a poignant puzzle",
       "publishDate": "2025-08-07",
-      "via": "poller-matcher",
+      "via": "date-resolved",
       "held": [],
       "matched": [
         "well-ill-let-you-go-off-broadway-2025"
@@ -136,6 +136,28 @@
       "outOfWindow": [
         "well-ill-let-you-go-off-broadway-2026"
       ]
+    },
+    {
+      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
+      "headline": "The Dead, 1904: James Joyce and The Living, 2024",
+      "publishDate": "2024-11-26",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-dead-1904-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
+      "headline": "The Dead, 1904: Irish Rep Brings James Joyce Adaptation Home (to New York) for the Holidays",
+      "publishDate": "2024-11-26",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-dead-1904-off-broadway-2026"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://nystagereview.com/2022/07/11/between-the-lines-targeting-that-wicked-audience/",
@@ -384,25 +406,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://nystagereview.com/2026/05/07/othello-bedlams-four-actor-version-a-palpable-hit/",
-      "headline": "Othello: Bedlam’s Four-Actor Version a Palpable Hit",
-      "publishDate": "2026-05-07",
-      "via": null,
-      "held": [
-        "bedlams-othello-off-broadway-2026",
-        "othello-bedlam-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "othello-2025",
-        "othello-1970",
-        "othello-1982",
-        "othello-bedlam-off-broadway-2026",
-        "othello-off-broadway-2026",
-        "othello-off-broadway-2016"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2025/11/06/44-the-musical-the-obama-years-satirized-with-four-letter-words/",
       "headline": "44 The Musical: The Obama Years, Satirized with Four-Letter Words",
       "publishDate": "2025-11-06",
@@ -413,19 +416,6 @@
       "matched": [],
       "outOfWindow": [
         "the-years-de-jaren-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
-      "headline": "Mexodus: Significant Take on Today’s Immigrant Situation",
-      "publishDate": "2025-09-18",
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
       ]
     },
     {
@@ -450,32 +440,6 @@
       "matched": [],
       "outOfWindow": [
         "the-present-2017"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/05/08/sexual-misconduct-of-the-middle-classes-lets-hear-it-from-the-boy/",
-      "headline": "Sexual Misconduct of the Middle Classes: Let’s Hear It From the Boy",
-      "publishDate": "2025-05-08",
-      "via": null,
-      "held": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/05/08/sexual-misconduct-of-the-middle-classes-star-power-up-close/",
-      "headline": "Sexual Misconduct of the Middle Classes: Star Power Up Close",
-      "publishDate": "2025-05-08",
-      "via": null,
-      "held": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
       ]
     },
     {
@@ -1367,28 +1331,6 @@
       "matched": [],
       "outOfWindow": [
         "straight-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
-      "headline": "The Dead, 1904: James Joyce and The Living, 2024",
-      "publishDate": "2024-11-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-dead-1904-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
-      "headline": "The Dead, 1904: Irish Rep Brings James Joyce Adaptation Home (to New York) for the Holidays",
-      "publishDate": "2024-11-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-dead-1904-off-broadway-2026"
       ]
     },
     {

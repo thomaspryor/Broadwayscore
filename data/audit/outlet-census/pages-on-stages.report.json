@@ -1,7 +1,7 @@
 {
   "outletId": "pages-on-stages",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:31:50.068Z",
+  "generatedAt": "2026-12-19T17:44:40.221Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,18 +17,18 @@
   "summary": {
     "counts": {
       "held": 155,
-      "gap": 9,
+      "gap": 10,
       "not-review": 79,
       "catalog-gap": 23,
       "held-unmatched": 24,
-      "out-of-window": 35,
+      "out-of-window": 34,
       "held-alt-url": 47
     },
     "viaTitleVariant": {
       "held-alt-url": 1
     },
-    "recall": 0.957,
-    "recallWithCatalog": 0.863
+    "recall": 0.953,
+    "recallWithCatalog": 0.86
   },
   "seasons": {
     "2026-27": {
@@ -41,11 +41,11 @@
     },
     "2025-26": {
       "held": 71,
-      "gap": 2,
+      "gap": 3,
       "not-review": 18,
       "held-unmatched": 7,
       "held-alt-url": 2,
-      "out-of-window": 5,
+      "out-of-window": 4,
       "catalog-gap": 3
     },
     "2024-25": {
@@ -374,6 +374,17 @@
       "held": [],
       "matched": [
         "ulysses-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://pagesonstages.com/2025/09/18/the-porch-on-windy-hill/",
+      "headline": "A Healing Hootenanny",
+      "publishDate": "2025-09-18",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-porch-on-windy-hill-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -1523,17 +1534,6 @@
         "a-christmas-carol-1991",
         "a-christmas-carol-off-broadway-2026",
         "a-christmas-carol-the-musical-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2025/09/18/the-porch-on-windy-hill/",
-      "headline": "A Healing Hootenanny",
-      "publishDate": "2025-09-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-porch-on-windy-hill-off-broadway-2026"
       ]
     },
     {

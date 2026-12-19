@@ -1,7 +1,7 @@
 {
   "outletId": "thewrap",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:22:25.103Z",
+  "generatedAt": "2026-12-19T17:34:08.635Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,9 +16,9 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 252,
+      "held": 253,
       "not-review": 169,
-      "held-unmatched": 9,
+      "held-unmatched": 8,
       "held-alt-url": 2,
       "catalog-gap": 45,
       "out-of-window": 32,
@@ -30,7 +30,7 @@
       "gap": 2
     },
     "recall": 0.973,
-    "recallWithCatalog": 0.83
+    "recallWithCatalog": 0.831
   },
   "seasons": {
     "2026-27": {
@@ -40,9 +40,9 @@
     },
     "2025-26": {
       "not-review": 59,
-      "held": 56,
+      "held": 57,
       "held-alt-url": 1,
-      "held-unmatched": 3,
+      "held-unmatched": 2,
       "catalog-gap": 3
     },
     "2024-25": {
@@ -482,19 +482,6 @@
       "matched": [],
       "outOfWindow": [
         "two-strangers-bway-2025"
-      ]
-    },
-    {
-      "url": "https://www.thewrap.com/mexodus-off-broadway-review/",
-      "headline": "‘Mexodus’ Off Broadway Review: One of America’s Darker Chapters Now Explodes With Music",
-      "publishDate": "2025-09-18",
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
       ]
     },
     {
@@ -1142,18 +1129,6 @@
       ]
     },
     {
-      "url": "https://www.thewrap.com/montag-off-broadway-review-soho-rep-kate-tarker/",
-      "headline": "‘Montag’ Off Broadway Review: An Onstage Thriller About 2 Women in a State of Siege",
-      "publishDate": "2022-10-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-women-2001",
-        "the-women-1973"
-      ]
-    },
-    {
       "url": "https://www.thewrap.com/raisin-in-the-sun-review-robert-ohara-tonya-pinkins/",
       "headline": "‘A Raisin in the Sun’ Off Broadway Review: Robert O’Hara Rethinks a Classic to Brilliant Effect",
       "publishDate": "2022-10-25",
@@ -1164,6 +1139,18 @@
         "a-raisin-in-the-sun-2014",
         "a-raisin-in-the-sun-2004",
         "the-effect-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://www.thewrap.com/montag-off-broadway-review-soho-rep-kate-tarker/",
+      "headline": "‘Montag’ Off Broadway Review: An Onstage Thriller About 2 Women in a State of Siege",
+      "publishDate": "2022-10-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-women-2001",
+        "the-women-1973"
       ]
     },
     {

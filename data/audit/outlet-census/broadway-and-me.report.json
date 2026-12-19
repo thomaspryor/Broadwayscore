@@ -1,25 +1,25 @@
 {
   "outletId": "broadway-and-me",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:37:05.950Z",
+  "generatedAt": "2026-12-19T17:52:32.706Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 155,
-    "inWindow": 155,
+    "enumerated": 156,
+    "inWindow": 156,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "not-review": 82,
       "gap": 2,
-      "not-review": 81,
-      "held": 38,
-      "held-unmatched": 18,
+      "held": 39,
+      "held-unmatched": 17,
       "out-of-window": 12,
       "catalog-gap": 3,
       "misfile": 1
@@ -27,19 +27,19 @@
     "viaTitleVariant": {
       "held": 6
     },
-    "recall": 0.927,
-    "recallWithCatalog": 0.864
+    "recall": 0.929,
+    "recallWithCatalog": 0.867
   },
   "seasons": {
     "2026-27": {
+      "not-review": 7,
       "gap": 2,
-      "not-review": 6,
       "held": 1
     },
     "2025-26": {
-      "held": 5,
+      "held": 6,
       "not-review": 11,
-      "held-unmatched": 5,
+      "held-unmatched": 4,
       "out-of-window": 1
     },
     "2024-25": {
@@ -186,20 +186,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://broadwayandme.blogspot.com/2025/09/mexodus-hip-mix-of-hip-hop-and-history.html",
-      "headline": "mexodus hip mix of hip hop and history",
-      "publishDate": "2025-09-27",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
-      ]
     },
     {
       "url": "https://broadwayandme.blogspot.com/2025/05/the-angry-young-women-in-john-proctor.html",

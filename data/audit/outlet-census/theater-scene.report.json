@@ -1,55 +1,55 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:21:16.231Z",
+  "generatedAt": "2026-12-19T17:33:32.906Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1925,
-    "inWindow": 1925,
+    "enumerated": 1927,
+    "inWindow": 1927,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1113,
-      "held": 529,
-      "held-unmatched": 15,
-      "gap": 56,
-      "catalog-gap": 29,
-      "held-alt-url": 165,
-      "out-of-window": 18
+      "not-review": 1103,
+      "held": 553,
+      "held-unmatched": 12,
+      "gap": 54,
+      "catalog-gap": 28,
+      "held-alt-url": 160,
+      "out-of-window": 17
     },
     "viaTitleVariant": {
-      "held": 24,
-      "held-alt-url": 8,
-      "gap": 4,
+      "held": 26,
+      "held-alt-url": 7,
+      "gap": 3,
       "not-review": 1
     },
-    "recall": 0.925,
-    "recallWithCatalog": 0.891
+    "recall": 0.93,
+    "recallWithCatalog": 0.897
   },
   "seasons": {
     "2026-27": {
-      "not-review": 102,
-      "held": 94,
+      "not-review": 95,
+      "held": 107,
       "held-unmatched": 2,
-      "gap": 3,
-      "catalog-gap": 4,
-      "held-alt-url": 9
+      "gap": 2,
+      "catalog-gap": 3,
+      "held-alt-url": 7
     },
     "2025-26": {
-      "held": 160,
-      "held-unmatched": 5,
-      "not-review": 162,
-      "held-alt-url": 46,
-      "gap": 26,
+      "held": 171,
+      "held-unmatched": 2,
+      "not-review": 159,
+      "gap": 25,
       "catalog-gap": 10,
-      "out-of-window": 2
+      "out-of-window": 2,
+      "held-alt-url": 42
     },
     "2024-25": {
       "not-review": 188,
@@ -57,8 +57,8 @@
       "held": 93,
       "catalog-gap": 5,
       "gap": 15,
-      "held-alt-url": 46,
-      "out-of-window": 4
+      "held-alt-url": 47,
+      "out-of-window": 3
     },
     "2023-24": {
       "not-review": 203,
@@ -91,7 +91,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 891,
+    "rowsInWindow": 911,
     "heldExcludedRows": 0,
     "notEnumerated": 111,
     "noUrl": 0,
@@ -362,17 +362,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://theaterscene.com/reviews/our-sinatra/",
-      "headline": "Our Sinatra",
-      "publishDate": "2026-09-15",
-      "via": "title-variant",
-      "held": [],
-      "matched": [
-        "our-sinatra-a-musical-celebration-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://theaterscene.com/reviews/the-last-hamlet/",
       "headline": "The Last Hamlet",
       "publishDate": "2026-07-27",
@@ -401,19 +390,6 @@
         "the-black-mirror-experience-off-broadway-2026"
       ],
       "outOfWindow": []
-    },
-    {
-      "url": "https://theaterscene.com/reviews/building-the-wall/",
-      "headline": "Building the Wall",
-      "publishDate": "2026-06-13",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "building-the-wall-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "building-the-wall-off-broadway-2017"
-      ]
     },
     {
       "url": "https://theaterscene.com/reviews/celebrity-autobiography/",
@@ -892,7 +868,7 @@
       "url": "https://theaterscene.com/reviews/teeth/",
       "headline": "Teeth",
       "publishDate": "2024-04-08",
-      "via": "poller-matcher",
+      "via": "date-resolved",
       "held": [],
       "matched": [
         "teeth-playwrights-horizons-off-broadway-2024"
@@ -1012,14 +988,14 @@
   ],
   "heldAltUrl": [
     {
-      "url": "https://theaterscene.com/reviews/wanted/",
-      "headline": "Wanted",
-      "publishDate": "2026-11-23",
+      "url": "https://theaterscene.com/reviews/mountain-girl/",
+      "headline": "Mountain Girl",
+      "publishDate": "2026-11-16",
       "matched": [
-        "wanted-2022"
+        "mountain-girl-off-broadway-2026"
       ],
       "heldUrls": [
-        "https://www.theaterscene.net/musicals/broadway/wanted/samuel-l-leiter/"
+        "https://www.theaterscene.net/plays/offbway-plays/mountain-girl/victor-gluck/"
       ]
     },
     {
@@ -1034,17 +1010,6 @@
       ]
     },
     {
-      "url": "https://theaterscene.com/reviews/the-curious-case-of-benjamin-button/",
-      "headline": "The Curious Case of Benjamin Button",
-      "publishDate": "2026-11-09",
-      "matched": [
-        "the-curious-case-of-benjamin-button-off-broadway-2026"
-      ],
-      "heldUrls": [
-        "https://www.theaterscene.net/musicals/offbway/the-curious-case-of-benjamin-button/victor-gluck/"
-      ]
-    },
-    {
       "url": "https://theaterscene.com/reviews/the-unbelievers/",
       "headline": "The Unbelievers",
       "publishDate": "2026-11-08",
@@ -1054,17 +1019,6 @@
       "heldUrls": [
         "https://theaterscene.org/2026/11/the-unbelievers/",
         "https://www.theaterscene.net/plays/offbway-plays/the-unbelievers/victor-gluck/"
-      ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/well-see/",
-      "headline": "We’ll See",
-      "publishDate": "2026-11-06",
-      "matched": [
-        "well-see-off-broadway-2026"
-      ],
-      "heldUrls": [
-        "https://www.theaterscene.net/plays/offbway-plays/well-see/victor-gluck/"
       ]
     },
     {
@@ -1109,53 +1063,6 @@
       ],
       "heldUrls": [
         "https://www.theaterscene.net/plays/solo-plays/garry-starr-classic-penguins/victor-gluck/"
-      ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/an-american-daughter/",
-      "headline": "An American Daughter",
-      "publishDate": "2026-08-20",
-      "matched": [
-        "an-american-daughter-off-broadway-2026"
-      ],
-      "heldUrls": [
-        "https://www.theaterscene.net/plays/offbway-plays/an-american-daughter/victor-gluck/"
-      ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/the-whoopi-monologues/",
-      "headline": "The Whoopi Monologues",
-      "publishDate": "2026-07-27",
-      "matched": [
-        "the-whoopi-monologues-off-broadway-2026"
-      ],
-      "heldUrls": [
-        "https://theaterscene.org/2026/07/the-whoopi-monologues/",
-        "https://www.theaterscene.net/plays/offbway-plays/the-whoopi-monologues/victor-gluck/"
-      ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/giulia-the-poison-queen-of-palermo/",
-      "headline": "Giulia: The Poison Queen of Palermo",
-      "publishDate": "2026-07-11",
-      "matched": [
-        "giulia-the-poison-queen-of-palermo-off-broadway-2026"
-      ],
-      "heldUrls": [
-        "https://theaterscene.org/2026/07/giulia-the-poison-queen-of-palermo/",
-        "https://www.theaterscene.net/musicals/offbway/giulia-the-poison-queen-of-palermo/victor-gluck/"
-      ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/a-walk-on-the-moon/",
-      "headline": "A Walk on the Moon",
-      "publishDate": "2026-06-30",
-      "matched": [
-        "a-walk-on-the-moon-off-broadway-2026"
-      ],
-      "heldUrls": [
-        "https://theaterscene.org/2026/07/a-walk-on-the-moon/",
-        "https://www.theaterscene.net/musicals/offbway/a-walk-on-the-moon/victor-gluck/"
       ]
     },
     {
@@ -1683,6 +1590,73 @@
       "heldUrls": [
         "https://www.theaterscene.net/plays/broadway-plays/call-me-izzy/joseph-pisano/"
       ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/the-imaginary-invalid/",
+      "headline": "The Imaginary Invalid",
+      "publishDate": "2025-06-12",
+      "matched": [
+        "the-imaginary-invalid-off-broadway-2025"
+      ],
+      "heldUrls": [
+        "https://www.theaterscene.net/plays/offbway-plays/the-imaginary-invalid/victor-gluck/"
+      ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/goddess/",
+      "headline": "GODDESS",
+      "publishDate": "2025-05-28",
+      "matched": [
+        "goddess-off-broadway-2025"
+      ],
+      "heldUrls": [
+        "http://www.theaterscene.net/musicals/offbway/goddess/victor-gluck/"
+      ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/floyd-collins/",
+      "headline": "Floyd Collins",
+      "publishDate": "2025-05-12",
+      "matched": [
+        "floyd-collins-2025"
+      ],
+      "heldUrls": [
+        "https://www.theaterscene.net/musicals/broadway/floyd-collins/victor-gluck/"
+      ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/just-in-time/",
+      "headline": "Just in Time",
+      "publishDate": "2025-05-07",
+      "matched": [
+        "just-in-time-2025"
+      ],
+      "heldUrls": [
+        "https://www.theaterscene.net/musicals/broadway/just-in-time/joel-benjamin/"
+      ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/real-women-have-curves/",
+      "headline": "Real Women Have Curves",
+      "publishDate": "2025-05-06",
+      "matched": [
+        "real-women-have-curves-2025"
+      ],
+      "heldUrls": [
+        "https://www.theaterscene.net/musicals/broadway/real-women-have-curves/victor-gluck/"
+      ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/purpose/",
+      "headline": "Purpose",
+      "publishDate": "2025-05-05",
+      "matched": [
+        "purpose-2025"
+      ],
+      "heldUrls": [
+        "https://www.theaterscene.net/plays/broadway-plays/purpose/victor-gluck/",
+        "https://theaterscene.com/Purpose-DD.html"
+      ]
     }
   ],
   "misfiles": [],
@@ -1710,37 +1684,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.theaterscene.net/plays/offbway-plays/specimen/tony-marinelli/",
-      "headline": "Specimen",
-      "publishDate": "2026-05-25",
-      "via": null,
-      "held": [
-        "specimen-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "specimen-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.theaterscene.net/plays/offbway-plays/othello-bedlam/victor-gluck/",
-      "headline": "Othello (Bedlam)",
-      "publishDate": "2026-05-11",
-      "via": null,
-      "held": [
-        "othello-bedlam-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "othello-2025",
-        "othello-1970",
-        "othello-1982",
-        "othello-bedlam-off-broadway-2026",
-        "othello-off-broadway-2026",
-        "othello-off-broadway-2016"
-      ]
-    },
-    {
       "url": "https://www.theaterscene.net/musicals/offbway/44-the-musical/victor-gluck/",
       "headline": "44 – The Musical",
       "publishDate": "2025-11-19",
@@ -1751,19 +1694,6 @@
       "matched": [],
       "outOfWindow": [
         "44-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://www.theaterscene.net/musicals/offbway/mexodus/victor-gluck/",
-      "headline": "Mexodus",
-      "publishDate": "2025-10-02",
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
       ]
     },
     {
@@ -1895,15 +1825,6 @@
       "url": "https://theaterscene.com/reviews/two-new-books-by-theater-people/",
       "headline": "Two New Books by Theater People",
       "publishDate": "2026-11-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://theaterscene.com/reviews/the-bald-soprano/",
-      "headline": "The Bald Soprano",
-      "publishDate": "2026-10-15",
       "via": null,
       "held": [],
       "matched": [],
@@ -2169,17 +2090,6 @@
       "matched": [],
       "outOfWindow": [
         "gotta-dance-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/music-city/",
-      "headline": "Music City",
-      "publishDate": "2024-12-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "music-city-off-broadway-2026"
       ]
     },
     {

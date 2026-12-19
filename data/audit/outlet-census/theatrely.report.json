@@ -1,7 +1,7 @@
 {
   "outletId": "theatrely",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:37:02.922Z",
+  "generatedAt": "2026-12-19T17:52:29.873Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -17,10 +17,10 @@
   "summary": {
     "counts": {
       "not-review": 2166,
-      "held": 282,
-      "held-unmatched": 18,
-      "out-of-window": 61,
-      "gap": 7,
+      "held": 283,
+      "held-unmatched": 17,
+      "out-of-window": 59,
+      "gap": 9,
       "held-other-market": 3,
       "catalog-gap": 7,
       "ambiguous": 3
@@ -29,8 +29,8 @@
       "held": 22,
       "not-review": 1
     },
-    "recall": 0.976,
-    "recallWithCatalog": 0.953
+    "recall": 0.969,
+    "recallWithCatalog": 0.946
   },
   "seasons": {
     "2022-23": {
@@ -58,9 +58,10 @@
     },
     "2025-26": {
       "not-review": 181,
-      "held": 46,
-      "out-of-window": 3,
-      "held-unmatched": 5,
+      "held": 47,
+      "gap": 1,
+      "held-unmatched": 4,
+      "out-of-window": 2,
       "ambiguous": 1
     },
     "2021-22": {
@@ -76,8 +77,8 @@
       "not-review": 287,
       "held-unmatched": 2,
       "held": 66,
-      "out-of-window": 6,
-      "gap": 2,
+      "out-of-window": 5,
+      "gap": 3,
       "catalog-gap": 2,
       "ambiguous": 1
     },
@@ -117,6 +118,20 @@
       ]
     },
     {
+      "url": "https://www.theatrely.com/post/a-wild-big-feelings-brings-us-back-to-first-grade-review",
+      "headline": "a wild big feelings brings us back to first grade review",
+      "publishDate": "2026-07-02",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "big-feelings-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "the-first-1981"
+      ]
+    },
+    {
       "url": "https://www.theatrely.com/post/alicia-keys-charts-broadway-beginnings-in-hells-kitchen-review",
       "headline": "alicia keys charts broadway beginnings in hells kitchen review",
       "publishDate": "2024-04-20",
@@ -141,6 +156,18 @@
       "outOfWindow": [
         "dear-evan-hansen-off-broadway-2016"
       ]
+    },
+    {
+      "url": "https://www.theatrely.com/post/jackman-and-beatty-in-a-minimally-staged-maximally-potent-sexual-misconduct-of-the-middle-classes-review",
+      "headline": "jackman and beatty in a minimally staged maximally potent sexual misconduct of the middle classes review",
+      "publishDate": "2025-05-15",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://www.theatrely.com/post/jajas-african-hair-braiding-an-unbridled-joy-review",
@@ -331,20 +358,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
-      "headline": "history you wont find in your textbook in mexodus review",
-      "publishDate": "2025-09-19",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
-      ]
     },
     {
       "url": "https://www.theatrely.com/post/juliet-is-all-fun-review",
@@ -676,19 +689,6 @@
       ]
     },
     {
-      "url": "https://www.theatrely.com/post/a-wild-big-feelings-brings-us-back-to-first-grade-review",
-      "headline": "a wild big feelings brings us back to first grade review",
-      "publishDate": "2026-07-02",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-first-1981",
-        "big-feelings-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.theatrely.com/post/an-excellent-cyrano-that-fights-for-words-review",
       "headline": "an excellent cyrano that fights for words review",
       "publishDate": "2022-04-22",
@@ -910,18 +910,6 @@
       "matched": [],
       "outOfWindow": [
         "its-only-a-play-2014"
-      ]
-    },
-    {
-      "url": "https://www.theatrely.com/post/jackman-and-beatty-in-a-minimally-staged-maximally-potent-sexual-misconduct-of-the-middle-classes-review",
-      "headline": "jackman and beatty in a minimally staged maximally potent sexual misconduct of the middle classes review",
-      "publishDate": "2025-05-15",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
       ]
     },
     {

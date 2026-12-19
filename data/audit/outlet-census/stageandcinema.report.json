@@ -1,7 +1,7 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:26:53.099Z",
+  "generatedAt": "2026-12-19T17:39:09.126Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,8 +16,8 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 140,
-      "catalog-gap": 89,
+      "held": 141,
+      "catalog-gap": 88,
       "held-other-market": 265,
       "not-review": 975,
       "out-of-window": 720,
@@ -31,12 +31,12 @@
       "held": 9
     },
     "recall": 0.894,
-    "recallWithCatalog": 0.574
+    "recallWithCatalog": 0.578
   },
   "seasons": {
     "2026-27": {
-      "held": 39,
-      "catalog-gap": 7,
+      "held": 40,
+      "catalog-gap": 6,
       "held-other-market": 85,
       "not-review": 79,
       "out-of-window": 39,
@@ -89,7 +89,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 205,
+    "rowsInWindow": 206,
     "heldExcludedRows": 0,
     "notEnumerated": 35,
     "noUrl": 0,
@@ -623,15 +623,6 @@
       "url": "https://stageandcinema.com/2026/11/02/waiting-for-lefty-classic-stage-company-review/",
       "headline": "Off-Broadway Review: WAITING FOR LEFTY (Classic Stage Company)",
       "publishDate": "2026-11-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://stageandcinema.com/2026/10/17/the-bald-soprano-resident-acting-company-review/",
-      "headline": "Off-Broadway Review: THE BALD SOPRANO (The Resident Acting Company)",
-      "publishDate": "2026-10-17",
       "via": null,
       "held": [],
       "matched": [],

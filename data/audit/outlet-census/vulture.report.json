@@ -1,7 +1,7 @@
 {
   "outletId": "vulture",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:15:27.879Z",
+  "generatedAt": "2026-12-19T17:25:54.482Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap-years",
@@ -16,10 +16,10 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2387,
+      "not-review": 2386,
       "held": 329,
       "catalog-gap": 27,
-      "held-unmatched": 35,
+      "held-unmatched": 36,
       "out-of-window": 160,
       "gap": 5,
       "held-alt-url": 16,
@@ -81,12 +81,12 @@
       "ambiguous": 1
     },
     "2025-26": {
-      "not-review": 347,
+      "not-review": 346,
       "out-of-window": 19,
       "held": 70,
       "held-alt-url": 7,
       "catalog-gap": 2,
-      "held-unmatched": 2,
+      "held-unmatched": 3,
       "gap": 1
     },
     "2026-27": {
@@ -100,7 +100,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 767,
+    "rowsInWindow": 768,
     "heldExcludedRows": 0,
     "notEnumerated": 36,
     "noUrl": 4,
@@ -1028,6 +1028,17 @@
       "via": null,
       "held": [
         "school-girls-or-the-african-mean-girls-play-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.vulture.com/article/theater-reviews-june-off-broadway-shows-to-see.html",
+      "headline": "theater reviews june off broadway shows to see",
+      "publishDate": "2026-06-14",
+      "via": null,
+      "held": [
+        "im-almost-there-off-broadway-2026"
       ],
       "matched": [],
       "outOfWindow": []
