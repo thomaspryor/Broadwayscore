@@ -154,7 +154,7 @@ test('weekly CLI plan: reads census reports, caps, hints from the diary, fails h
   // Same inputs, no reports: the step is blind and says so.
   const empty = path.join(dir, 'empty');
   fs.mkdirSync(empty);
-  const blind = weekly.buildPlan(weekly.parseArgs([`--reports-dir=${empty}`, `--shows=${path.join(dir, 'shows.json')}`, `--diary=${path.join(dir, 'diary.json')}`]));
+  const blind = weekly.buildPlan(weekly.parseArgs([`--reports-dir=${empty}`, `--shows=${path.join(dir, 'shows.json')}`, `--diary=${path.join(dir, 'diary.json')}`, `--dispositions=${path.join(dir, 'none.json')}`]));
   assert.equal(blind.health.ok, false);
   assert.match(blind.health.problems.join(' '), /no census report/);
   assert.match(weekly.cardNotes(plan), /validate-show-venue\.js/);
@@ -218,7 +218,7 @@ test('a same-week rerun replaces that week in the history instead of adding a sa
   fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ title: 'Hamilton', openingDate: '2015-08-06' }]));
   const out = path.join(dir, 'weekly.json');
   fs.writeFileSync(out, JSON.stringify({ week: '2026-W52', history: [1, 2, 3] }));
-  const args = [`--reports-dir=${reportsDir}`, `--shows=${path.join(dir, 'shows.json')}`, `--out=${out}`, `--dispositions=${path.join(dir, 'n.json')}`];
+  const args = [`--reports-dir=${reportsDir}`, `--shows=${path.join(dir, 'shows.json')}`, `--out=${out}`, `--diary=${path.join(dir, 'd.json')}`, `--dispositions=${path.join(dir, 'n.json')}`];
   assert.deepEqual(weekly.buildPlan(weekly.parseArgs([...args, '--now=2026-12-21T11:40:00Z'])).history, [1, 2, 1]);
   assert.deepEqual(weekly.buildPlan(weekly.parseArgs([...args, '--now=2026-12-28T11:40:00Z'])).history, [1, 2, 3, 1]);
 });
@@ -228,7 +228,7 @@ test('report age is only checked when asked: a quiet week with unchanged reports
   const reportsDir = path.join(dir, 'outlet-census'); fs.mkdirSync(reportsDir);
   fs.writeFileSync(path.join(reportsDir, 'a.report.json'), JSON.stringify({ outletId: 'a', catalogGaps: [], generatedAt: '2026-11-01T05:00:00Z' }));
   fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ title: 'Hamilton' }]));
-  const base = [`--reports-dir=${reportsDir}`, `--shows=${path.join(dir, 'shows.json')}`, '--now=2026-12-21T11:40:00Z'];
+  const base = [`--reports-dir=${reportsDir}`, `--shows=${path.join(dir, 'shows.json')}`, `--diary=${path.join(dir, 'd.json')}`, `--dispositions=${path.join(dir, 'n.json')}`, '--now=2026-12-21T11:40:00Z'];
   assert.equal(weekly.buildPlan(weekly.parseArgs(base)).health.ok, true);
   assert.equal(weekly.buildPlan(weekly.parseArgs([...base, '--max-age-days=9'])).health.ok, false);
 });
