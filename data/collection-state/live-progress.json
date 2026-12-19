@@ -1,19 +1,135 @@
 {
-  "updatedAt": "2026-12-19T12:21:47.171Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-19T12:35:44.962Z",
+  "processed": 229,
+  "failed": 126,
+  "successRate": "64.5%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 157,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 8,
+    "directCookies": 4,
+    "scrapingdog": 19,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 6,
+    "archiveToday": 15,
+    "archive": 41
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 10,
+  "recentActivity": [
+    {
+      "t": "2026-12-19T11:18:59.218Z",
+      "event": "bb-session",
+      "session": "d9883e1a",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-19T11:19:28.043Z",
+      "event": "bb-session",
+      "session": "0f70ea0a",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-19T11:20:00.141Z",
+      "event": "bb-session",
+      "session": "9951c8b9",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-19T11:24:31.317Z",
+      "event": "bb-session",
+      "session": "32aa8ac2",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-19T11:30:57.671Z",
+      "event": "bb-session",
+      "session": "a1f281e9",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-19T11:30:58.461Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-19T12:09:46.761Z",
+      "event": "bb-session",
+      "session": "1a23b964",
+      "url": "https://www.theaterscene.net/plays/offbway-plays/creation-story/tony-marinelli/"
+    },
+    {
+      "t": "2026-12-19T12:11:06.135Z",
+      "event": "bb-session",
+      "session": "91c767d0",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/481191/theatre"
+    },
+    {
+      "t": "2026-12-19T12:11:06.894Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-19T12:14:57.068Z",
+      "event": "bb-session",
+      "session": "508f6ffd",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/476858/theatre"
+    },
+    {
+      "t": "2026-12-19T12:14:57.930Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-19T12:17:29.102Z",
+      "event": "bb-session",
+      "session": "036b9f40",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-19T12:18:45.825Z",
+      "event": "bb-session",
+      "session": "65c1cea5",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-19T12:18:46.250Z",
+      "event": "bb-session",
+      "session": "c593a76d",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-19T12:18:46.589Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-19T12:20:54.973Z",
+      "event": "bb-session",
+      "session": "78837498",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-19T12:23:06.671Z",
+      "event": "bb-session",
+      "session": "9b6efc41",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-19T12:23:07.368Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-19T12:25:01.184Z",
+      "event": "bb-session",
+      "session": "ff73c96a",
+      "url": "https://deadline.com/2026/11/john-patrick-shanley-off-broadway-mountain-girl-hol"
+    },
+    {
+      "t": "2026-12-19T12:26:03.490Z",
+      "event": "bb-session",
+      "session": "dd7b6d79",
+      "url": "https://www.theaterscene.net/plays/offbway-plays/mountain-girl/victor-gluck/"
+    }
+  ]
 }
