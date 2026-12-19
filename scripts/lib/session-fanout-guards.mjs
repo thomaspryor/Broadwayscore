@@ -29,7 +29,6 @@ import { createRequire } from 'node:module';
 import { childStates } from './stranded-child-stop.mjs';
 import { isMainModule } from './is-main-module.mjs';
 import { splitShellCommands, skipWrappers } from './push-command.mjs';
-import { closeoutShape, closeoutWriteDecision, gitFacts, afterReportMessage, beforeReportDecision } from './worker-closeout.mjs';
 
 const require = createRequire(import.meta.url);
 const { isTerminalStateType } = require('./linear-state-types.js');
@@ -286,6 +285,17 @@ function mutatingBash(command, depth = 0) {
 const isMutating = (name, input) => ['edit', 'write', 'multiedit', 'notebookedit', 'create_session'].includes(name)
   || (name === 'bash' && mutatingBash(String((input || {}).command || '')));
 
+/** BRO-9640. The text a worker reads when it is stopped after a report: exact next steps, no "a hook blocks this session". Lives here (not in worker-closeout.mjs) so this file adds no load-time import to the replayed hook scope. */
+export function afterReportMessage({ card, work, pending, owed }) {
+  return `You already reported ${card} as PARTIAL/BLOCKED to your parent, so this session does no more of the work itself (${work.join(', ')}). `
+    + (owed
+      ? `One thing is still yours to finish: the close-out. Run \`node scripts/lib/session-retro.js --check --record\` (add \`--no-action="<why>"\` if it asks for fix links), record the cost row with \`node scripts/record-claude-session-cost.js\`, commit only data/audit/session-retro.jsonl and data/audit/claude-session-cost.jsonl, push \`HEAD:refs/heads/land/<name>\` and wait for the Land run. Those commands are allowed now. `
+      : '')
+    + 'Then finish with: SAFE TO ARCHIVE — reported PARTIAL to the parent; what is left is on the card (name the card and what remains). '
+    + 'Do not end with KEEP OPEN on your parent, a card or a date: nothing would wake you, so that ending is refused. '
+    + (pending ? '' : 'This Stop check resumes you once to correct the closing; it does not authorize more work. ');
+}
+
 /**
  * Item 10. pending = the tool call about to run (PreToolUse) or null (Stop: look for work already done).
  * BRO-9640: a close-out write (retro row, cost row, a land push carrying only those ledgers) is not "work": `closeout(e)` says so
@@ -311,8 +321,9 @@ export function afterReportDecision({ view, env = {}, pending = null, closeout =
   };
 }
 
-// lazy: the transcript read pulls retro-coverage-stop.mjs and its import tree, which no hook should load at start-up
+// lazy: worker-closeout.mjs (pure decisions) and -io.mjs (the transcript read, which pulls retro-coverage-stop.mjs and its import tree, which no hook should load at start-up
 const closeoutOwed = async (...a) => (await import('./worker-closeout-io.mjs')).closeoutOwed(...a);
+const closeoutLib = () => import('./worker-closeout.mjs');
 const isBash = (e) => e && e.name === 'bash';
 /** The after-report exemption for a PreToolUse call (full decision, with repo facts) or the Stop look-back (shape only). */
 async function closeoutExemption({ view, input, env, stopLookBack }) {
@@ -320,6 +331,7 @@ async function closeoutExemption({ view, input, env, stopLookBack }) {
   const r = latestReport(view);
   if (!r || r.status !== 'stopped') return { closeout: null, owed: false };
   const o = await closeoutOwed(input.transcript_path, env);
+  const { closeoutShape, closeoutWriteDecision, gitFacts } = await closeoutLib();
   if (stopLookBack) return { closeout: (e) => isBash(e) && closeoutShape(String((e.input || {}).command || '')).ok, owed: o.owed };
   let facts = null; // git (and its fetch) only for a close-out commit or push, never for the edits and other calls that stay blocked
   const cwd = input.cwd || process.cwd();
@@ -601,7 +613,7 @@ export async function run(mode, input, env = process.env) {
     let advice = null; // BRO-9640: advisory only (CLOSEOUT_BEFORE_REPORT_MODE=block denies); it must not skip the unread-message guard below
     if (env.WORKER_CLOSEOUT_DISABLE !== '1' && STOPPED_RE.test(m[2])) {
       const o = await closeoutOwed(input.transcript_path, env);
-      const b = beforeReportDecision({ owed: o.owed, message: o.message, mode: env.CLOSEOUT_BEFORE_REPORT_MODE || 'advisory' });
+      const b = (await closeoutLib()).beforeReportDecision({ owed: o.owed, message: o.message, mode: env.CLOSEOUT_BEFORE_REPORT_MODE || 'advisory' });
       if (b.decision === 'block' && spendBudget('closeout', input, env)) return { code: 0, stdout: deny(b.message) };
       if (b.decision === 'advise') advice = b.message;
     }

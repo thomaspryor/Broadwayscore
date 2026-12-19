@@ -7,8 +7,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { run } from '../../scripts/lib/session-fanout-guards.mjs';
-import { closeoutShape, closeoutWriteDecision, beforeReportDecision, afterReportMessage } from '../../scripts/lib/worker-closeout.mjs';
+import { run, afterReportMessage } from '../../scripts/lib/session-fanout-guards.mjs';
+import { closeoutShape, closeoutWriteDecision, beforeReportDecision } from '../../scripts/lib/worker-closeout.mjs';
 import { stopHookDecision } from '../../scripts/lib/retro-coverage-stop.mjs';
 import { walkTranscript } from '../../scripts/lib/transcript-scan.mjs';
 

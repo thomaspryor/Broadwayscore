@@ -116,17 +116,6 @@ export function closeoutWriteDecision({ command, owed, stagedFiles = null, branc
   return { allow: true, why: 'close-out write while owed' };
 }
 
-/** PURE. The text a worker reads when it is stopped after a report: exact next steps, no "a hook blocks this session". */
-export function afterReportMessage({ card, work, pending, owed }) {
-  return `You already reported ${card} as PARTIAL/BLOCKED to your parent, so this session does no more of the work itself (${work.join(', ')}). `
-    + (owed
-      ? `One thing is still yours to finish: the close-out. Run \`node scripts/lib/session-retro.js --check --record\` (add \`--no-action="<why>"\` if it asks for fix links), record the cost row with \`node scripts/record-claude-session-cost.js\`, commit only data/audit/session-retro.jsonl and data/audit/claude-session-cost.jsonl, push \`HEAD:refs/heads/land/<name>\` and wait for the Land run. Those commands are allowed now. `
-      : '')
-    + 'Then finish with: SAFE TO ARCHIVE — reported PARTIAL to the parent; what is left is on the card (name the card and what remains). '
-    + 'Do not end with KEEP OPEN on your parent, a card or a date: nothing would wake you, so that ending is refused. '
-    + (pending ? '' : 'This Stop check resumes you once to correct the closing; it does not authorize more work. ');
-}
-
 /** PURE. What a PARTIAL/BLOCKED REPORT-BACK should hold back until the close-out is on main. */
 export function beforeReportDecision({ owed, message, mode = 'advisory' }) {
   if (!owed || mode === 'off') return { decision: 'allow', reason: owed ? 'mode off' : 'nothing owed' };
