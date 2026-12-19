@@ -1,0 +1,30 @@
+import { dateTileParts } from '@/lib/upcoming-date-tile';
+
+/**
+ * Calendar tile for the score column of an upcoming show's card (BRO-9611):
+ * the month, a big day number and the weekday, where a scored show has its
+ * badge. Same footprint as the compact ScoreBadge (md) and the same column
+ * width, so a list of upcoming cards lines up with every other list.
+ */
+export function DateTile({ show }: { show: { openingDate?: string | null; previewsStartDate?: string | null } }) {
+  const d = dateTileParts(show);
+  return (
+    <div className="flex-shrink-0 flex flex-col items-center gap-1.5 w-20 sm:w-24" data-testid="date-tile" aria-label={d.spoken} role="img">
+      <span className="text-xs font-semibold whitespace-nowrap text-fg-muted" aria-hidden="true">{d.label}</span>
+      <div
+        className="w-16 h-16 lg:w-[72px] lg:h-[72px] rounded-xl bg-surface-overlay border border-white/10 flex flex-col items-center justify-center leading-none"
+        aria-hidden="true"
+      >
+        {d.day ? (
+          <>
+            <span className="text-xs font-semibold uppercase tracking-wider text-brand">{d.month}</span>
+            <span className="mt-0.5 text-3xl font-bold text-white">{d.day}</span>
+          </>
+        ) : (
+          <span className="text-sm font-bold text-fg-muted">TBA</span>
+        )}
+      </div>
+      {d.weekday && <span className="text-xs text-gray-400 whitespace-nowrap" aria-hidden="true">{d.weekday}</span>}
+    </div>
+  );
+}

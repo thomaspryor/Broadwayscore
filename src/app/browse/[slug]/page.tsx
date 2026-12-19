@@ -23,6 +23,7 @@ import { shortCity, stopKey } from '@/lib/tour-schedule';
 import { stopDateRange } from '@/lib/tour-cities';
 import { ukHubForCity, ukHubFilterOptions } from '@/lib/uk-hubs';
 import { calendarDay } from '@/lib/upcoming-day-headings';
+import { isUpcomingListSlug } from '@/lib/upcoming-date-tile';
 
 // "How This Works" default per market. The Broadway outlets (NYT, Vulture,
 // Variety) also review Off-Broadway; London and regional runs are reviewed by
@@ -98,8 +99,8 @@ function getAvailableSorts(config: { sort?: string; customSort?: unknown; slug: 
     sorts.push('custom');
   }
 
-  // Always offer score sort
-  sorts.push('score');
+  // Score sort, except on upcoming pages: nothing there has a score yet (BRO-9611).
+  if (!isUpcomingListSlug(config.slug)) sorts.push('score');
 
   // Add context-appropriate sorts
   if (config.sort === 'performances') {
@@ -308,7 +309,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
 
   // Upcoming pages get day/month headings (BRO-9579); the day rolls over in the
   // market's own time zone.
-  const upcomingZone = !config.slug.startsWith('upcoming-') ? undefined
+  const upcomingZone = !isUpcomingListSlug(config.slug) ? undefined
     : /west-end/.test(config.slug) ? 'Europe/London' : 'America/New_York';
   const upcomingToday = upcomingZone ? calendarDay(new Date(), upcomingZone) : null;
 
@@ -321,8 +322,10 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
   const availableSorts = getAvailableSorts(config);
   const showTypeFilter = isMixedType;
   // Show score toggle on pages that aren't specifically about critic rankings
-  // Season pages, general browse, closing soon etc. all make sense for audience toggle
-  const showScoreToggle = true;
+  // Season pages, general browse, closing soon etc. all make sense for audience toggle.
+  // Not on upcoming pages: those shows have neither a critic score nor an audience
+  // grade yet, so the switch changed nothing (owner, BRO-9611).
+  const showScoreToggle = !isUpcomingListSlug(config.slug);
 
   return (
     <>
@@ -380,7 +383,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
             cityFilterOptions={cityFilterOptions}
             showScoreToggle={showScoreToggle}
             sectionLabels={sectionLabels}
-            upcomingContext={config.slug.startsWith('upcoming-')}
+            upcomingContext={isUpcomingListSlug(config.slug)}
             dayHeadings={upcomingZone && upcomingToday ? { today: upcomingToday, timeZone: upcomingZone } : undefined}
             initialRenderLimit={isLongList ? INITIAL_RENDER_LIMIT : undefined}
             statusFilter={isTourHub}

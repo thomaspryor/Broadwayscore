@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, startTransition, type ReactNode } from 'react';
 import { audienceSortScore } from '@/lib/audience-grade-utils';
-import { SCORE_TIERS, ToggleBar, ScoreToggle, ShowListCard } from '@/components/show-cards';
+import { SCORE_TIERS, ToggleBar, ScoreToggle, ShowListCard, DateTile } from '@/components/show-cards';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import { createSortToggle } from '@/lib/sort-toggle';
@@ -10,6 +10,7 @@ import { compareScore } from '@/lib/browse-sort';
 import { sectionLabelsContiguous } from '@/lib/browse-sections';
 import { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay } from '@/lib/upcoming-day-headings';
 import { sameTitleShowIds } from '@/lib/same-title-shows';
+import { showsDateTile } from '@/lib/upcoming-date-tile';
 import TourCityPicker, { type TourCityOption } from '@/components/TourCityPicker';
 import TicketGlyph from '@/components/TicketGlyph';
 
@@ -20,6 +21,7 @@ export interface BrowseShow {
   title: string;
   venue: string;
   openingDate: string;
+  previewsStartDate?: string;
   closingDate?: string;
   status: string;
   type: string;
@@ -392,6 +394,8 @@ export default function BrowseListClient({
             const prevLabel = prevShow && headingsOk ? sectionLabels![prevOriginalIndex] : undefined;
             const showSectionHeader = label && label !== prevLabel;
             const dayHead = dayHeads?.[index];
+            // Upcoming lists: a show that cannot be scored yet shows its date where the score would be (BRO-9611).
+            const dateTile = !!upcomingContext && showsDateTile(show);
             const showDayHeader = dayHeadingShown(dayHead, dayHeads?.[index - 1], !!showSectionHeader);
 
             return (
@@ -411,7 +415,9 @@ export default function BrowseListClient({
                   </h2>
                 )}
                 <ShowListCard
-                  openingDayInHeading={!!dayHead?.near}
+                  // The date tile (or a day heading) already says the date, so the card's own line carries the venue.
+                  openingDayInHeading={!!dayHead?.near || dateTile}
+                  scoreSlot={dateTile ? <DateTile show={show} /> : undefined}
                   show={show}
                   index={index}
                   priorityFirstImage
