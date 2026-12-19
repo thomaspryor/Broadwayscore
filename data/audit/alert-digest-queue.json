@@ -948,5 +948,20 @@
       }
     ],
     "queuedAt": "2026-12-19T23:35:04.167Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/landed-change-proof-cli.live.test.mjs::CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0",
+    "title": "Live-data test failing: CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0 (scripts/lib/landed-change-proof-cli.live.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0\" in scripts/lib/landed-change-proof-cli.live.test.mjs is red against the live corpus.\n\nspawnSync node ETIMEDOUT signal=SIGTERM status=null stderr=[landed-proof] shallow clone: fetching main's history since 2026-10-18 (blobless) to find ffffffffffff\n\n\nnull !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/landed-change-proof-cli.live.test.mjs::CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0",
+    "fields": [],
+    "queuedAt": "2026-12-19T23:59:06.356Z"
   }
 ]
