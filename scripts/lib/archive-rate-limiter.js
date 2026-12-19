@@ -262,17 +262,59 @@ const isPerQueryOverload = (url, status, host) => host === WAYBACK && status ===
  * A refused/reset connect or a 503/429 reports the shared backoff and throws a typed rate_limited error.
  * opts: {fetchImpl, maxWaitMs, onWait(ms), timeoutMs (signal created AFTER the slot is taken), priority ('low' = prefix lane), limiter overrides for tests}.
  */
+// BRO-9244: a Wayback snapshot read answered with the archive's bot-block page is not load. It starts no shared backoff and
+// leaves the learned gap alone (both also slow the index lookups, which still answer). The block is noted in its own small
+// state file, so snapshot reads in every process on this machine fail at once without a request, and none is sent on to
+// the proxy lane. The note expires so one read can notice when the block is lifted.
+const SNAPSHOT_BLOCK_TTL_MS = 30 * 60e3;
+const SNAPSHOT_BLOCK_FILE = `${WAYBACK}.snapshot-block.json`;
+/** True for a Wayback snapshot read: web.archive.org/web/<14-digit ts>[id_]/<url>. Pure. */
+function isSnapshotUrl(url) {
+  let u; try { u = new URL(String(url)); } catch { return false; }
+  return u.hostname.toLowerCase() === WAYBACK && /^\/web\/\d{14}(?:[a-z]{2}_)?\/\S/.test(u.pathname + u.search);
+}
+/** The typed archive_blocked error while a block is noted, else null (no note, expired or unreadable). */
+function snapshotBlockError({ now = Date.now, dir = stateDir() } = {}) {
+  let until = 0;
+  try { until = Number(JSON.parse(fs.readFileSync(path.join(dir, SNAPSHOT_BLOCK_FILE), 'utf8')).untilMs) || 0; } catch { return null; }
+  const left = until - now();
+  return left > 0 && left <= SNAPSHOT_BLOCK_TTL_MS ? require('./archive-cdx').archiveBlockedError() : null;
+}
+/** Note the block for every process and log one event. Best effort: a disk fault never changes the error thrown. */
+function noteSnapshotBlock(status, { now = Date.now, dir = stateDir() } = {}) {
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = path.join(dir, `${SNAPSHOT_BLOCK_FILE}.${process.pid}.tmp`);
+    fs.writeFileSync(tmp, JSON.stringify({ untilMs: now() + SNAPSHOT_BLOCK_TTL_MS }));
+    fs.renameSync(tmp, path.join(dir, SNAPSHOT_BLOCK_FILE));
+    fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host: WAYBACK, reason: 'archive_blocked', status, started: false, pid: process.pid }) + '\n');
+  } catch { /* best effort */ }
+}
+/** Up to `max` characters of a response's body, read from a clone; what arrived before a read failure is kept. */
+async function bodyPrefix(r, max = 20000) {
+  let out = '';
+  try {
+    const reader = r.clone().body.getReader(); const dec = new TextDecoder();
+    while (out.length < max) { const { done, value } = await reader.read(); if (done) break; out += dec.decode(value, { stream: true }); }
+    reader.cancel().catch(() => {});
+  } catch { /* keep the prefix */ }
+  return out;
+}
+
 async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, maxWaitMs = Infinity, onWait = null, timeoutMs = null, ...lim } = {}) {
   const host = governedHost(url);
   const withSignal = () => (timeoutMs ? { ...init, signal: AbortSignal.timeout(timeoutMs) } : init);
   if (!host) return fetchImpl(url, withSignal());
+  const snapshot = isSnapshotUrl(url);
+  if (snapshot) { const blocked = snapshotBlockError(lim); if (blocked) throw blocked; }
   // A limiter fault (lock timeout, unwritable state dir) fails OPEN: pacing is lost, the request is not (never an index outage).
   let got; try { got = await acquire(host, { maxWaitMs, ...lim }); } catch (e) {
     // BRO-9244: time spent holding back before a refusal is queue time too (the caller's clock is extended for it).
-    if (e && e.rateLimited) { if (e.waitedMs > 0 && onWait) onWait(e.waitedMs); throw e; }
+    if (e && e.rateLimited) { if (e.waitedMs > 0 && onWait) onWait(e.waitedMs); throw (snapshot && snapshotBlockError(lim)) || e; }
     got = { waitedMs: 0 };
   }
   if (got.waitedMs > 0 && onWait) onWait(got.waitedMs);
+  if (snapshot) { const blocked = snapshotBlockError(lim); if (blocked) throw blocked; } // a block learned while this read was queued
   init = withSignal(); // the request timeout starts at admission, never while queued
   // index.commoncrawl.org keeps only the pacing: its refusals/503s are the BRO-8808/8822 file-route fallback, not a shared pause.
   const pausable = host !== CC_INDEX;
@@ -284,6 +326,13 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
       throw rateLimitedError(host, `${code} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { cause: e });
     }
     throw e;
+  }
+  if (snapshot && (r.status === 429 || r.status === 403)) {
+    const AC = require('./archive-cdx');
+    if (AC.isArchiveBotBlock(r.status, await bodyPrefix(r))) {
+      noteSnapshotBlock(r.status, lim);
+      throw AC.archiveBlockedError(r.status);
+    }
   }
   if (pausable && isLoadStatus(r.status, host) && !isPerQueryOverload(url, r.status, host)) {
     const b = await reportFailure(host, { ...lim, reason: `HTTP ${r.status}` }).catch(() => ({ backoffMs: 0 }));
@@ -338,8 +387,7 @@ function proxyLaneApplies(url, { priority = 'high', env = process.env } = {}) {
 function snapshotProxyApplies(url, { env = process.env } = {}) {
   if (env.NODE_TEST_CONTEXT && (env.ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP === undefined || env.ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP === '')) return false;
   if (proxyDailyCap(env, WAYBACK_SNAPSHOT_LANE) <= 0) return false;
-  let u; try { u = new URL(String(url)); } catch { return false; }
-  return u.hostname.toLowerCase() === WAYBACK && /^\/web\/\d{14}(?:[a-z]{2}_)?\/\S/.test(u.pathname + u.search);
+  return isSnapshotUrl(url);
 }
 /** Take one request from the lane's shared daily budget (<dir>/<host>.proxy.json {day, used}). Resolves {ok, used, cap}. */
 // BRO-9244: ARCHIVE_PROXY_LANE_TAG gives a caller its own daily counter (<host>.<tag>.proxy.json) under its own env cap,
@@ -460,4 +508,4 @@ function withoutUrlFindQueueCap(env) {
   return out;
 }
 
-module.exports = { QUEUE_CAP_POLL_MS, QUEUE_CAP_JITTER_MS, urlFindQueueCapMs, withoutUrlFindQueueCap, EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, snapshotProxyApplies, WAYBACK_SNAPSHOT_LANE, SNAPSHOT_PROXY_DAILY_CAP_DEFAULT, takeProxyBudget, releaseProxyBudget, proxyLaneTag, proxyBudgetKey, PROXY_MIN_MS, proxyIndexFetch };
+module.exports = { QUEUE_CAP_POLL_MS, QUEUE_CAP_JITTER_MS, urlFindQueueCapMs, withoutUrlFindQueueCap, EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, SNAPSHOT_BLOCK_TTL_MS, SNAPSHOT_BLOCK_FILE, isSnapshotUrl, snapshotBlockError, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, snapshotProxyApplies, WAYBACK_SNAPSHOT_LANE, SNAPSHOT_PROXY_DAILY_CAP_DEFAULT, takeProxyBudget, releaseProxyBudget, proxyLaneTag, proxyBudgetKey, PROXY_MIN_MS, proxyIndexFetch };

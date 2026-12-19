@@ -143,6 +143,9 @@ const ARCHIVE_MAX_CAPTURES = 4;
  */
 async function archive(c, deps = defaultDeps()) {
   if (!c.url) return { ok: false, outcome: 'non_evidence', reason: 'no_url' };
+  // BRO-9244: while the archive blocks our snapshot reads, a capture listing is a request whose answer cannot be used.
+  const blocked = require('./archive-rate-limiter').snapshotBlockError();
+  if (blocked) return { ok: false, outcome: 'non_evidence', reason: `archive_unavailable: ${blocked.message.slice(0, 80)}` };
   let cdxError = null;
   const list = deps.listCaptureTimestamps
     ? await deps.listCaptureTimestamps(c.url, { limit: ARCHIVE_MAX_CAPTURES, onError: (e) => { cdxError = e; } })
@@ -160,7 +163,7 @@ async function archive(c, deps = defaultDeps()) {
     const snap = deps.archiveSnapshotFetchUrl(c.url, ts);
     if (!snap) continue;
     let html;
-    try { html = await deps.fetchText(snap); } catch (e) { lastFetchError = e; continue; }
+    try { html = await deps.fetchText(snap); } catch (e) { lastFetchError = e; if (e && e.archiveBlocked) break; continue; }
     fetchedAny = true;
     const r = fromHtml(html, c.url, `archive:${ts}`, deps);
     if (!r.ok) { lastRefusal = r; if (r.outcome === 'rejected' && !evidenceRefusal) evidenceRefusal = r; continue; }
