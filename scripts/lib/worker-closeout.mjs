@@ -9,11 +9,8 @@
 // Kill switch: WORKER_CLOSEOUT_DISABLE=1 (back to the old refuse-everything behaviour).
 // Tests: tests/unit/worker-closeout-deadlock.test.mjs (replays the 2026-12-19 sequence).
 import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
 import path from 'node:path';
 import { splitShellCommands, skipWrappers } from './push-command.mjs';
-import { walkTranscript } from './transcript-scan.mjs';
-import { stopHookDecision, transcriptHasTool } from './retro-coverage-stop.mjs';
 
 /** The only files a post-report commit may carry. */
 export const CLOSEOUT_FILES = ['data/audit/session-retro.jsonl', 'data/audit/claude-session-cost.jsonl'];
@@ -154,14 +151,4 @@ export function gitFacts(cwd) {
     if (base) branchFiles = git(cwd, ['log', '--cherry-pick', '--right-only', '--no-merges', '--format=', '--name-only', 'origin/main...HEAD']);
   } catch { /* unknown */ }
   return { stagedFiles, branchFiles };
-}
-
-/** { owed, reason, message } from the transcript: is a retro or cost row still not on main? Reuses the Stop gate's own decision. */
-export function closeoutOwed(transcriptPath, env = process.env) {
-  try {
-    if (env.WORKER_CLOSEOUT_DISABLE === '1' || !transcriptPath || !fs.existsSync(transcriptPath)) return { owed: false, reason: 'disabled or no transcript' };
-    const hasGetSession = transcriptHasTool(fs.readFileSync(transcriptPath, 'utf8'), 'mcp__claude-code-remote__get_session');
-    const d = stopHookDecision({ lastMessage: 'SAFE TO ARCHIVE — closing', events: walkTranscript(transcriptPath), env: { ...env, CLAUDE_CODE_REMOTE: 'true' }, hasGetSession });
-    return d.decision === 'block' ? { owed: true, reason: d.reason, message: d.message } : { owed: false, reason: d.reason };
-  } catch (e) { return { owed: false, reason: `unreadable: ${e && e.message}` }; }
 }

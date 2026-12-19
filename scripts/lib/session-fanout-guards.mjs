@@ -29,7 +29,7 @@ import { createRequire } from 'node:module';
 import { childStates } from './stranded-child-stop.mjs';
 import { isMainModule } from './is-main-module.mjs';
 import { splitShellCommands, skipWrappers } from './push-command.mjs';
-import { closeoutShape, closeoutWriteDecision, closeoutOwed, gitFacts, afterReportMessage, beforeReportDecision } from './worker-closeout.mjs';
+import { closeoutShape, closeoutWriteDecision, gitFacts, afterReportMessage, beforeReportDecision } from './worker-closeout.mjs';
 
 const require = createRequire(import.meta.url);
 const { isTerminalStateType } = require('./linear-state-types.js');
@@ -311,13 +311,15 @@ export function afterReportDecision({ view, env = {}, pending = null, closeout =
   };
 }
 
+// lazy: the transcript read pulls retro-coverage-stop.mjs and its import tree, which no hook should load at start-up
+const closeoutOwed = async (...a) => (await import('./worker-closeout-io.mjs')).closeoutOwed(...a);
 const isBash = (e) => e && e.name === 'bash';
 /** The after-report exemption for a PreToolUse call (full decision, with repo facts) or the Stop look-back (shape only). */
-function closeoutExemption({ view, input, env, stopLookBack }) {
+async function closeoutExemption({ view, input, env, stopLookBack }) {
   if (env.WORKER_CLOSEOUT_DISABLE === '1') return { closeout: null, owed: false };
   const r = latestReport(view);
   if (!r || r.status !== 'stopped') return { closeout: null, owed: false };
-  const o = closeoutOwed(input.transcript_path, env);
+  const o = await closeoutOwed(input.transcript_path, env);
   if (stopLookBack) return { closeout: (e) => isBash(e) && closeoutShape(String((e.input || {}).command || '')).ok, owed: o.owed };
   let facts = null; // git (and its fetch) only for a close-out commit or push, never for the edits and other calls that stay blocked
   const cwd = input.cwd || process.cwd();
@@ -588,7 +590,7 @@ export async function run(mode, input, env = process.env) {
   if (mode === '--after-report') {
     if (env.SESSION_FANOUT_REPORT_DISABLE === '1') return { code: 0 };
     const pending = { kind: 'tool', idx: Infinity, name: tool(input.tool_name), input: input.tool_input || {} };
-    const d = afterReportDecision({ view, env, pending, ...closeoutExemption({ view, input, env }) });
+    const d = afterReportDecision({ view, env, pending, ...(await closeoutExemption({ view, input, env })) });
     if (d.decision !== 'block' || !spendBudget('report', input, env)) return { code: 0 };
     return { code: 0, stdout: deny(d.message) };
   }
@@ -598,7 +600,7 @@ export async function run(mode, input, env = process.env) {
     if (!m) return { code: 0 };
     let advice = null; // BRO-9640: advisory only (CLOSEOUT_BEFORE_REPORT_MODE=block denies); it must not skip the unread-message guard below
     if (env.WORKER_CLOSEOUT_DISABLE !== '1' && STOPPED_RE.test(m[2])) {
-      const o = closeoutOwed(input.transcript_path, env);
+      const o = await closeoutOwed(input.transcript_path, env);
       const b = beforeReportDecision({ owed: o.owed, message: o.message, mode: env.CLOSEOUT_BEFORE_REPORT_MODE || 'advisory' });
       if (b.decision === 'block' && spendBudget('closeout', input, env)) return { code: 0, stdout: deny(b.message) };
       if (b.decision === 'advise') advice = b.message;
@@ -614,7 +616,7 @@ export async function run(mode, input, env = process.env) {
     if (env.CLAUDE_CODE_REMOTE !== 'true') return { code: 0 };
     const closing = String(input.last_assistant_message || '');
     if (env.SESSION_FANOUT_REPORT_DISABLE !== '1') {
-      const r = afterReportDecision({ view, env, ...closeoutExemption({ view, input, env, stopLookBack: true }) });
+      const r = afterReportDecision({ view, env, ...(await closeoutExemption({ view, input, env, stopLookBack: true })) });
       if (r.decision === 'block' && spendBudget('reportStop', input, env)) return { code: 2, stderr: r.message };
     }
     if (env.SESSION_FANOUT_UNREAD_DISABLE !== '1' && /SAFE TO ARCHIVE/.test(closing)) { // BRO-8544
