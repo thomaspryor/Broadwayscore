@@ -120,8 +120,17 @@ test('a drop records the row URL for later audits', () => {
   assert.equal(r.dropped[0].url, named.url);
 });
 
-test('the committed Holiday Sauce record grades stability pass', async () => {
-  const fs = await import('node:fs');
-  const p = new URL('../../data/audit/press-night/taylor-mac-holiday-sauce-off-west-end-2026-2026-12-18.json', import.meta.url);
-  assert.equal(stab(JSON.parse(fs.readFileSync(p, 'utf8'))).status, 'pass');
+test('Holiday Sauce 2026-12-18 record shape (fixture copied from the committed audit record) grades stability pass', () => {
+  const row = (outlet, critic, tier, firstLiveAt, liveNow, baseline = true) => ({ key: `${outlet}|${critic || 'unknown'}`.toLowerCase(),
+    outlet, critic, tier, publishAt: '2026-12-18', publishPrecision: 'approx', firstLiveAt, prevOkSampleAt: null, baseline, liveNow });
+  const r = { ...fresh(), market: 'off-west-end' };
+  Object.assign(r.probe, { startedAt: '2026-12-18T20:30:05.815Z', samples: 77, failedSamples: 0, lastOkSampleAt: '2026-12-19T02:55:14.547Z' });
+  r.perReview = [
+    row('The Guardian', null, 1, '2026-12-18T20:30:05.815Z', false),
+    row('The Guardian', 'Brian Logan', 1, '2026-12-18T20:30:05.815Z', true),
+    row('Theatre and Tonic', 'Greta', 3, '2026-12-18T21:30:22.641Z', true, false),
+  ];
+  r.dropped = [{ key: 'the guardian|unknown', outlet: 'The Guardian', critic: null, firstLiveAt: '2026-12-18T20:30:05.815Z', droppedAt: '2026-12-18T21:00:16.522Z', restoredAt: null }];
+  r.fileState = { capturedAt: '2026-12-19T03:00:45.934Z', files: [gfile('Brian Logan'), { outletId: 'theatreandtonic', critic: 'Eleanor Bywater', includable: true }] };
+  assert.equal(stab(r).status, 'pass');
 });
