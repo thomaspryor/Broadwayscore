@@ -298,7 +298,7 @@ test('replay: remediation-exhausted-empty-cast answers from the real check', () 
     const reviewsPath = path.join(dir, `reviews-c-${tag}.json`);
     fs.writeFileSync(reviewsPath, JSON.stringify({ _meta: {}, reviews: [OTHER_REVIEW] }));
     const argv = alertAbsentCheckCmd(key).split(' ').slice(2);
-    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath }, encoding: 'utf8' });
+    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath, ALERT_REPLAY_REVIEW_TEXTS_DIR: dir }, encoding: 'utf8' });
   };
   const firing = run([]);
   assert.equal(firing.status, 1, 'cast still empty: firing');
@@ -321,7 +321,7 @@ test('replay: remediation-exhausted-t1-missing answers from the real t1-outlets-
     const reviewsPath = path.join(dir, `reviews-t-${tag}.json`);
     fs.writeFileSync(reviewsPath, JSON.stringify({ _meta: {}, reviews }));
     const argv = alertAbsentCheckCmd(key).split(' ').slice(2);
-    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath }, encoding: 'utf8' });
+    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath, ALERT_REPLAY_REVIEW_TEXTS_DIR: dir }, encoding: 'utf8' });
   };
   const west = ugly({ category: 'west-end', compositeScore: 70 });
   const firing = run(west, [OTHER_REVIEW]);
