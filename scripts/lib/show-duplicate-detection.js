@@ -271,7 +271,6 @@ function isStrictTitleSubset(a, b) {
   const ta = rawTitleTokens(a);
   const tb = rawTitleTokens(b);
   if (isColonSegmentTitle(a, b)) return true;
-  if (isRoomQualifierTitle(a, b)) return true;
   if (ta.size < 2 || tb.size < 2 || ta.size === tb.size) return false;
   const [smaller, larger] = ta.size < tb.size ? [ta, tb] : [tb, ta];
   for (const t of smaller) if (!larger.has(t)) return false;
@@ -292,7 +291,8 @@ function findTitleFragmentDupes(shows) {
       const v = canonicalVenue(a);
       if (!sameVenueOrRoom(v, canonicalVenue(b))) continue;
       if (!datesOverlap(a, b) && !undatedStray(a, b)) continue;
-      if (isStrictTitleSubset(a, b)) {
+      // Detector only: retire-show-action also uses isStrictTitleSubset and must not widen (BRO-9529 review).
+      if (isStrictTitleSubset(a, b) || isRoomQualifierTitle(a, b)) {
         dupes.push({
           a: a.id,
           b: b.id,
