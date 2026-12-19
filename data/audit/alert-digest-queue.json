@@ -1147,5 +1147,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-19T03:52:15.307Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9575-census-lsa",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9575-census-lsa",
+    "description": "land.yml did not land land/bro-9575-census-lsa: the unit-tests-node gate went red at b1d528b18e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50439907594",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9575-census-lsa"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "b1d528b18e877aca5214d57ad3f604ac556b6b3d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50439907594"
+      }
+    ],
+    "queuedAt": "2026-12-19T04:14:01.781Z"
   }
 ]
