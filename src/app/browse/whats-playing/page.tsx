@@ -34,17 +34,17 @@ export default function WhatsPlayingPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: "What's Playing" }]} />
-        <div className="mb-6">
-          <h1 className="text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-3">What&rsquo;s playing on Broadway</h1>
-          <p className="text-gray-300 leading-relaxed">Pick a day. Every Broadway and Off-Broadway show with a performance that day, best reviewed first.</p>
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 flex flex-col">
+        <Breadcrumb className="mb-3 sm:mb-6" items={[{ label: 'Home', href: '/' }, { label: "What's Playing" }]} />
+        {/* Phones: title, then the picker and list, then this paragraph. From sm up: title, paragraph, picker, list. */}
+        <h1 className="order-1 text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-3">What&rsquo;s playing on Broadway</h1>
+        <p className="order-3 sm:order-2 mt-6 sm:mt-0 mb-0 sm:mb-6 text-gray-300 leading-relaxed">Every Broadway and Off-Broadway show with a performance on the day you choose, best reviewed first.</p>
+        <div className="order-2 sm:order-3">
+          <WhatsPlayingClient shows={shows} indexes={indexes} />
         </div>
 
-        <WhatsPlayingClient shows={shows} indexes={indexes} />
-
         {/* Crawlable list that does not depend on the picked date. */}
-        <details className="mt-6 card p-4">
+        <details className="order-4 mt-6 card p-4">
           <summary className="cursor-pointer text-sm font-medium text-gray-300">Plain list of all {runningNow.length} running shows</summary>
           <ul className="mt-3 columns-1 sm:columns-2 gap-6 text-sm text-gray-400">
             {runningNow.map(show => (
@@ -55,7 +55,7 @@ export default function WhatsPlayingPage() {
           </ul>
         </details>
 
-        <HowThisWorks className="mt-8">
+        <HowThisWorks className="order-5 mt-8">
           <p>Which shows play on a day comes from the performances listed for sale, checked daily. Curtain times come from each show&rsquo;s posted weekly schedule, and a show without one reads Matinee or Evening instead. Dates further out may not be listed yet, and some Off-Broadway shows are not listed at all. Shows in previews count as playing. Shows are ordered by CriticScore, a weighted average of reviews from dozens of outlets.</p>
         </HowThisWorks>
       </div>
