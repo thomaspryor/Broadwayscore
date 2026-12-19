@@ -32,15 +32,17 @@ function classOf(re, what) {
   return m[1];
 }
 
-test('on phones the list comes before the intro and the guide link; from sm up after them', () => {
+test('on phones the list comes straight after the title; intro, count and guide link follow it', () => {
   const intro = orders(classOf(/<p className="([^"]+)">\{config\.intro\}<\/p>/, 'intro paragraph'));
   const count = orders(classOf(/<p className="([^"]+)">\s*\{shows\.length\}/, 'count line'));
   const guide = orders(classOf(/\{matchingGuide && \(\s*<div className="([^"]+)"/, 'guide link'));
   const listWrap = orders(classOf(/<div className="([^"]+)">\s*<BrowseListClient/, 'list wrapper'));
   const title = orders(classOf(/<h1 className="([^"]+)">\{config\.h1\}<\/h1>/, 'title'));
 
-  assert.ok(title.phone < count.phone && count.phone < listWrap.phone, 'phone: title, count, then the list');
-  assert.ok(listWrap.phone < intro.phone && listWrap.phone < guide.phone, 'phone: intro and guide link follow the list');
+  assert.ok(title.phone < listWrap.phone, 'phone: title, then the list');
+  for (const [name, o] of [['intro', intro], ['count line', count], ['guide link', guide]]) {
+    assert.ok(listWrap.phone < o.phone, `phone: the ${name} follows the list`);
+  }
   assert.ok(title.sm < intro.sm && intro.sm < count.sm && count.sm < guide.sm && guide.sm < listWrap.sm,
     'sm and up: title, intro, count, guide, list');
 });
