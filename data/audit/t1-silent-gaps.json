@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T15:29:45.572Z",
+  "generatedAt": "2026-12-19T16:02:35.170Z",
   "windowDays": 45,
   "showsScanned": 302,
   "gaps": [
@@ -18,10 +18,34 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 968.4597952777777,
+      "fileAgeHours": 968.9698036111112,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 945.9114644444444,
+      "nonTerminalAgeHours": 946.458575,
       "needsManualRecovery": true
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026",
+      "title": "A Christmas Carol",
+      "openingDate": null,
+      "file": "talkinbroadway--unknown.json",
+      "outletId": "talkinbroadway",
+      "tier": 2,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.talkinbroadway.com/page/regional/minn/minn1561.html",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for talkinbroadway.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=a-christmas-carol-regional-2026 --url=https://www.talkinbroadway.com/page/regional/minn/minn1561.html --outlet=talkinbroadway   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2026-12-19T15:43:29.962Z",
+      "fileAgeHours": 0.31169305555555554,
+      "gapSeenAt": "2026-12-19T16:02:35.170Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
     }
   ],
   "contradictions": []
