@@ -146,3 +146,11 @@ test('"whats-playing" stays a static route, never a BROWSE_PAGES key', () => {
   const src = readFileSync(new URL('../../src/config/browse-pages.ts', import.meta.url), 'utf8');
   assert.ok(!/['"]whats-playing['"]\s*:/.test(src));
 });
+
+test('the page is reachable: menu link, sitemap entry and llms.txt line all point at it', () => {
+  const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
+  assert.ok(read('src/components/HamburgerMenu.tsx').includes('href="/browse/whats-playing"'));
+  assert.ok(read('src/app/sitemap.ts').includes('/browse/whats-playing'));
+  assert.ok(read('src/app/llms.txt/route.ts').includes('/browse/whats-playing'));
+  assert.ok(readFileSync(new URL('../../src/app/browse/whats-playing/page.tsx', import.meta.url), 'utf8').includes('WhatsPlayingClient'));
+});
