@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { matchPeople, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS } = require('../../scripts/lib/people-search-match.js');
-const { buildPeopleIndex } = require('../../scripts/generate-header-search-people.js');
+const { buildPeopleIndex } = require('../../scripts/lib/header-search-people.js');
 
 const people = buildPeopleIndex(
   [
