@@ -51,6 +51,9 @@ build_people_mobile() {
 build_critics_mobile() {
   node scripts/generate-critics-mobile.js \
     || echo '::warning::[critics-mobile] generator failed; previous critic/outlet files kept.'
+  # BRO-9577: header search critic + publication index (gitignored). Same contract.
+  node scripts/generate-header-search-people.js \
+    || echo '::warning::[header-search-people] generator failed; previous file kept.'
 }
 
 # Pin the page-parity reference to this build's canonical scores and review data
