@@ -265,6 +265,9 @@ const HALLUCINATION_ERROR_PREFIX = 'hallucinated_score';
 const HALLUCINATION_PARK_REASON = 'hallucinated_score_repeated';
 const HALLUCINATION_PARK_AFTER = 3;
 const HALLUCINATION_PARK_DAYS = 14;
+// The drain can run several times a day; only one refusal per ~night counts, so
+// a stochastic refusal is parked after three separate nights, not three runs.
+const HALLUCINATION_MIN_GAP_HOURS = 20;
 
 /** True for the scorer's post-LLM hallucinated_score refusal error string. */
 function isHallucinationRefusal(error) {
@@ -282,16 +285,43 @@ function isHallucinationRefusal(error) {
 function recordHallucinationRefusal(fileData, at) {
   if (!fileData || typeof fileData !== 'object') return fileData;
   const fp = rejectionTextFingerprint(fileData);
+  const nowIso = at || new Date().toISOString();
   const sameText = fileData.hallucinationRefusalTextHash === fp;
+  const lastMs = Date.parse(fileData.hallucinationRefusalAt || '');
+  const tooSoon = sameText && Number.isFinite(lastMs) && fileData.hallucinationRefusalCount > 0 &&
+    Date.parse(nowIso) - lastMs < HALLUCINATION_MIN_GAP_HOURS * 3600 * 1000;
+  if (tooSoon) return fileData;
   fileData.hallucinationRefusalCount = sameText ? (fileData.hallucinationRefusalCount || 0) + 1 : 1;
   fileData.hallucinationRefusalTextHash = fp;
-  fileData.hallucinationRefusalAt = at || new Date().toISOString();
+  fileData.hallucinationRefusalAt = nowIso;
   if (fileData.hallucinationRefusalCount >= HALLUCINATION_PARK_AFTER) {
     stampTerminalScoringFailure(fileData, HALLUCINATION_PARK_REASON, at);
     // Each park needs a fresh run of refusals once it lifts (expiry or re-flag).
     fileData.hallucinationRefusalCount = 0;
   }
   return fileData;
+}
+
+/**
+ * The on-disk memory a FAILED scoring outcome leaves, decided in one place so it
+ * is unit-tested by execution (index.ts maybeStampBlockedRescore reads, calls
+ * this, and saves when it returns true).
+ *
+ * @param {Object} fileData - review file object as read from disk
+ * @param {string|undefined} error - the scorer's result.error
+ * @param {string} [at] - ISO timestamp (injectable for tests)
+ * @returns {boolean} true when fileData was mutated and must be saved
+ */
+function applyScoringFailureMemory(fileData, error, at) {
+  if (!fileData || typeof fileData !== 'object') return false;
+  if (isHallucinationRefusal(error)) {
+    const before = JSON.stringify([fileData.hallucinationRefusalCount, fileData.hallucinationRefusalAt, fileData.rescoreBlockedAt]);
+    recordHallucinationRefusal(fileData, at);
+    return before !== JSON.stringify([fileData.hallucinationRefusalCount, fileData.hallucinationRefusalAt, fileData.rescoreBlockedAt]);
+  }
+  if (!isDeterministicTextGateFailure(error)) return false;
+  stampTerminalScoringFailure(fileData, error, at);
+  return true;
 }
 
 /** Read side for a HALLUCINATION_PARK_REASON stamp (length/excerpt already matched). */
@@ -392,6 +422,7 @@ module.exports = {
   isBlockedByStickyRejection,
   isHallucinationRefusal,
   recordHallucinationRefusal,
+  applyScoringFailureMemory,
   HALLUCINATION_PARK_REASON,
   HALLUCINATION_PARK_AFTER,
   HALLUCINATION_PARK_DAYS,

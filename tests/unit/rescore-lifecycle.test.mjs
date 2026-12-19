@@ -303,7 +303,7 @@ test('BRO-9129 class guard: every rescoreBlocked* field the stamp writes survive
 
 // BRO-9129: repeated hallucinated_score refusals used to write nothing, so a file the models
 // refuse every night was re-sent to three vendors on every drain and pinned the progress watch.
-const { recordHallucinationRefusal, isHallucinationRefusal, HALLUCINATION_PARK_AFTER } = require(path.join(REPO, 'scripts/lib/rescore-lifecycle.js'));
+const { recordHallucinationRefusal, isHallucinationRefusal, applyScoringFailureMemory, HALLUCINATION_PARK_AFTER } = require(path.join(REPO, 'scripts/lib/rescore-lifecycle.js'));
 const DAY = 24 * 3600 * 1000;
 const refusedFile = () => ({ needsRescore: true, rescoreFlaggedAt: '2026-12-16T06:50:24.000Z', fullText: 'x'.repeat(2534) });
 const refuseN = (f, n, startMs) => { for (let i = 0; i < n; i++) recordHallucinationRefusal(f, new Date(startMs + i * DAY).toISOString()); return f; };
@@ -317,7 +317,22 @@ test('BRO-9129 class guard: the scorer refusal error is counted and wired into m
   const idx = fs.readFileSync(path.join(REPO, 'scripts/llm-scoring/index.ts'), 'utf8');
   const fn = idx.slice(idx.indexOf('function maybeStampBlockedRescore'));
   const body = fn.slice(0, fn.indexOf('\n}\n'));
-  assert.match(body, /isHallucinationRefusal\(error\)[\s\S]*recordHallucinationRefusal\(/, 'refusals must be recorded on disk');
+  assert.match(body, /if \(applyScoringFailureMemory\(fileData, error\)\) saveReviewFile\(filePath, fileData\)/, 'failure memory must be saved');
+  // Execute the decision the scorer delegates to: a refusal mutates (so it is saved).
+  const f = refusedFile();
+  assert.equal(applyScoringFailureMemory(f, m[1], '2026-12-16T15:46:46.000Z'), true);
+  assert.equal(f.hallucinationRefusalCount, 1);
+  assert.equal(applyScoringFailureMemory(f, 'ECONNRESET'), false, 'transient API errors leave no memory');
+  assert.equal(applyScoringFailureMemory({ fullText: 'x' }, 'input_validation_failed:body_too_short'), true);
+});
+
+test('BRO-9129: several drain runs in one day count as one refusal', () => {
+  const f = refusedFile();
+  const day = Date.parse('2026-12-16T06:00:00.000Z');
+  for (let h = 0; h < 18; h += 3) applyScoringFailureMemory(f, 'hallucinated_score: x', new Date(day + h * 3600e3).toISOString());
+  assert.equal(f.hallucinationRefusalCount, 1);
+  assert.equal(f.rescoreBlockedReason, undefined, 'same-day repeats never park');
+  assert.equal(applyScoringFailureMemory(f, 'hallucinated_score: x', new Date(day + 9 * 3600e3).toISOString()), false, 'a skipped repeat is not saved');
 });
 
 test('BRO-9129: refusals below the threshold stay queued; the threshold parks the file', () => {
