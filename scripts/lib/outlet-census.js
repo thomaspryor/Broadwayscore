@@ -922,6 +922,24 @@ function blindOutlets(reports, { minRows = 100, sources = null, market = 'nyc' }
 }
 
 /**
+ * PURE (BRO-9595). Every outlet the census cannot list, with the count of corpus reviews it therefore cannot check, so a
+ * silent zero cannot recur: an 'unreadable' config row, a SERP-only source, or a readable source whose last run listed
+ * nothing. Unlike blindOutlets (which hides outlets under 100 corpus rows) nothing is dropped for being small, and a
+ * configured unreadable outlet with no report on disk still appears (rows null).
+ * reports: parsed *.report.json objects; sources: the live SOURCES config. Biggest corpus first.
+ */
+function knownUnreachable(reports, sources) {
+  const seen = new Set();
+  const out = [];
+  for (const b of blindOutlets(reports, { minRows: 0, sources })) { seen.add(b.outletId); out.push({ outletId: b.outletId, kind: b.kind, rows: b.rows, why: b.why }); }
+  for (const [outletId, cfg] of Object.entries(sources || {})) {
+    if (seen.has(outletId) || !cfg || cfg.kind !== 'unreadable') continue;
+    out.push({ outletId, kind: 'unreadable', rows: null, why: String(cfg.reason || 'no listing can be read').trim() });
+  }
+  return out.sort((a, b) => (b.rows || 0) - (a.rows || 0) || a.outletId.localeCompare(b.outletId));
+}
+
+/**
  * PURE. A census item from one sitemap entry. ignoreLastmod sources (NYT, WSJ, Slant: lastmod is bulk-touched,
  * a whole archive on one day) keep no lastmod and carry the child sitemap URL instead, so the item is dated by
  * the month it was listed under, never by a re-touch day (BRO-7816: an old NYT review was filed in 2022).
@@ -942,7 +960,13 @@ function shouldKeepPreviousReport(prev, next) {
   const ps = prev && prev.source && prev.source.status;
   const ns = next && next.source && next.source.status;
   // BRO-7816: an incomplete run that listed nothing (every request refused) is no better than unreadable.
-  return ps === 'complete' && (ns === 'unreadable' || (ns === 'incomplete' && next.source.enumerated === 0));
+  // BRO-9595: a composite whose main route failed (primaryFailed) is no better, even when an extra route listed some items.
+  return ps === 'complete' && (ns === 'unreadable' || (ns === 'incomplete' && (next.source.enumerated === 0 || next.source.primaryFailed === true)));
+}
+
+/** PURE. One composite route's result: it listed nothing, or its walk stopped short with nothing listed (BRO-9595). */
+function partFailed(got) {
+  return !!got && got.items.length === 0 && isIncompleteEnumeration(got.notes);
 }
 
 function writeJsonUnlessOnlyStampChanged(file, obj, indent) {
@@ -957,9 +981,10 @@ function writeJsonUnlessOnlyStampChanged(file, obj, indent) {
 
 module.exports = {
   resolveSameTitleByDate, inLiveWindow, dateWouldResolve,
-  writeJsonUnlessOnlyStampChanged, shouldKeepPreviousReport,
+  writeJsonUnlessOnlyStampChanged, shouldKeepPreviousReport, partFailed,
   itemFromSitemapEntry,
   blindOutlets,
+  knownUnreachable,
   LONDON_SIGNAL_RE,
   catalogGapMarkdown,
   groupCatalogGaps,

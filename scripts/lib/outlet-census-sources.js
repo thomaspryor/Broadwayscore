@@ -61,7 +61,8 @@ const SOURCES = {
     wp('https://theaterscene.com/wp-json/wp/v2/reviews', { linkFilter: /theaterscene\.com\/reviews\//, sourceSaysReview: true }),
   ] },
   'theater-life': wp('https://theaterlife.com/wp-json/wp/v2/posts', { categories: [2], sourceSaysReview: true }),
-  culturesauce: wp('https://culturesauce.net/wp-json/wp/v2/posts', { categories: [14694] }),
+  // BRO-9595: the site moved to culturesauce.com (culturesauce.net now answers 429 and its old slugs redirect); same category.
+  culturesauce: wp('https://culturesauce.com/wp-json/wp/v2/posts', { categories: [14694] }),
   thewrap: wp('https://www.thewrap.com/wp-json/wp/v2/posts', { categories: [284237] }),
   // Exeunt NYC reviews are a custom post type the REST API does not expose.
   'exeunt-magazine': { kind: 'sitemap', url: 'https://exeuntnyc.com/sitemap_index.xml', urlFilter: /exeuntnyc\.com\/reviews\/[^/]+\/?$/, needsMeta: true, sourceSaysReview: true },
@@ -147,12 +148,16 @@ const SOURCES = {
   theatrely: { kind: 'sitemap', url: 'https://www.theatrely.com/sitemap.xml', urlFilter: /theatrely\.com\/post\/[^/]+$/, headlineFromSlug: true },
   // Broadway & Me: a Blogger review blog; its two sitemap pages list every post back to 2012. Reads direct.
   'broadway-and-me': { kind: 'sitemap', url: 'https://broadwayandme.blogspot.com/sitemap.xml', urlFilter: /broadwayandme\.blogspot\.com\/20\d\d\/\d\d\/[^/]+\.html$/, headlineFromSlug: true, sourceSaysReview: true },
-  // Front Row Center: direct fetches get an sgcaptcha challenge; the proxy chain reads the 4 child sitemaps
-  // (about 4k URLs, /YYYY/MM/slug/). A review blog, so every post counts.
-  'front-row-center': {
-    kind: 'sitemap', url: 'http://thefrontrowcenter.com/sitemap-index-1.xml', proxyRetry: true,
-    urlFilter: /thefrontrowcenter\.com\/20\d\d\/\d\d\/[^/]+\/?$/, headlineFromSlug: true, sourceSaysReview: true,
-  },
+  // Front Row Center (BRO-9595): the old sitemap-index-1.xml now answers 404 (the site moved to Yoast sitemaps), and
+  // the proxy chain the old source used is gone on purpose: the site serves an sgcaptcha challenge to some clients and
+  // the census never routes around it. Reads only what answers a plain request: the public WordPress API first, then
+  // the Yoast post sitemaps. A review blog, so every post counts. If a client is challenged, both parts fail with a
+  // note, the run is 'incomplete', and shouldKeepPreviousReport keeps the last complete report.
+  'front-row-center': { kind: 'composite', parts: [
+    wp('https://thefrontrowcenter.com/wp-json/wp/v2/posts', { sourceSaysReview: true }),
+    { kind: 'sitemap', url: 'https://thefrontrowcenter.com/sitemap_index.xml', childFilter: (c) => /\/post-sitemap\d*\.xml$/.test(c),
+      urlFilter: /thefrontrowcenter\.com\/20\d\d\/\d\d\/[^/]+\/?$/, headlineFromSlug: true, sourceSaysReview: true },
+  ] },
   // WSJ (PARTIAL: about 6% of corpus rows have a slug with no review/theater word and are not listed): monthly sitemaps (sitemap_wsj_en_m<M>_<YYYY>.xml, about 2.7k URLs, 1MB). Reviews are /articles/<slug>-review-...-<hex>
   // or /arts-culture/theater/; the slug is the headline.
   wsj: {
@@ -190,8 +195,8 @@ const SOURCES = {
   chicagotribune: unreadable('sitemap index lists daily sitemaps (10k days since 1999, one paid proxy fetch each); the Chicago paper reviews Broadway touring productions only'),
   guardian: unreadable('robots.txt lists only a news-window sitemap (theguardian.com/sitemaps/news.xml); the Content API lists the archive but needs GUARDIAN_API_KEY (the public test key answers HTTP 401, probed 2026-11-21) and the census job holds none'),
   latimes: unreadable('sitemap index lists 622 numbered sitemaps (sitemap-191412.xml) with no date or section in the names; a Los Angeles paper with few NYC reviews (80 corpus rows)'),
-  talkinbroadway: unreadable('Cloudflare challenge on /sitemap.xml that every fetchPage tier fails (probed 2026-11-19), and robots.txt lists no sitemap'),
-  cititour: unreadable('no sitemap (robots.txt lists none, /sitemap.xml answers 404); show pages under /NYC_Broadway are reached only by following links'),
+  talkinbroadway: unreadable('Cloudflare managed challenge (HTTP 403 "Just a moment...") on every path a plain client asks for: /, /sitemap.xml, /rss.xml, /page/ob/ (re-probed 2026-12-19, BRO-9595), and every fetchPage tier fails it. Its reviews are listed only by collect-talkinbroadway-index.js (Browserbase), which hands over pages, not a census listing. No feed or aggregator route found; the challenge is not circumvented here.'),
+  cititour: unreadable('Cloudflare managed challenge (HTTP 403 "Just a moment...") on / and /NYC_Broadway for a plain client (re-probed 2026-12-19, BRO-9595); earlier probes found no sitemap (robots.txt lists none) so show pages under /NYC_Broadway are reachable only by following links. The challenge is not circumvented here.'),
   'new-york-sun': unreadable('yearly article sitemaps (/news/articles/sitemap/YYYY/N.xml, 500 URLs a page, about 10 pages a year) read through the proxy chain, but the index lists only page 0 per year and URLs (/article/<slug>) carry no section'),
   'times-square-chronicles': unreadable('sitemap (t2conline.com/sitemap.xml, read direct) lists about 1.2k URLs with no section, a fraction of the archive'),
   'la-voce-di-new-york': serp(['site:lavocedinewyork.com/en broadway review'], /lavocedinewyork\.com\/en\//),

@@ -520,11 +520,19 @@ async function enumerateOutlet(outletId, src, o) {
     // Several sources for one outlet (sitemap + Wayback for the years the sitemap lacks);
     // the first source to list a URL wins, so live sitemap dates beat capture dates.
     const seen = new Set(); const items = []; const notes = [];
-    for (const part of src.parts) {
-      const got = await enumerateOutlet(outletId, { ...src, ...part, parts: undefined }, o);
+    let primaryFailed = false; let thrown = null; let failedParts = 0;
+    for (const [idx, part] of src.parts.entries()) {
+      let got;
+      // BRO-9595: a part that throws (first page unreachable) no longer sinks the other routes; it is noted like any failed page.
+      try { got = await enumerateOutlet(outletId, { ...src, ...part, parts: undefined }, o); } catch (e) { thrown = e; got = { items: [], notes: [`page 1: fetch failed (${e.message})`] }; }
+      if (census.partFailed(got)) failedParts++;
+      if (idx === 0) primaryFailed = census.partFailed(got);
       notes.push(...got.notes.map((n) => `${part.kind}: ${n}`));
       for (const it of got.items) { const k = urlKey(it.url); if (!seen.has(k)) { seen.add(k); items.push(part.sourceSaysReview ? { ...it, partSaysReview: true } : it); } } // BRO-9575: a part's own review flag survives the merge
     }
+    if (thrown && failedParts === src.parts.length) throw thrown; // every route failed: fail the outlet as before
+    // primaryFailed: the first (main) route listed nothing or stopped short, so a stale complete report is not replaced by what the extra routes found.
+    return { items, notes, primaryFailed };
     return { items, notes };
   }
   return enumerateSitemap({ ...src, until: o.until }, o.since);
@@ -558,7 +566,7 @@ async function runOutlet(outletId, o, shared) {
   }
   fs.mkdirSync(CACHE_DIR, { recursive: true });
   // BRO-7816: a run that listed nothing because every request failed must not overwrite the last good items cache.
-  const failedEmpty = enumerated.items.length === 0 && census.isIncompleteEnumeration(enumerated.notes);
+  const failedEmpty = (enumerated.items.length === 0 || enumerated.primaryFailed === true) && census.isIncompleteEnumeration(enumerated.notes);
   if (!o.fromCache && !failedEmpty) fs.writeFileSync(itemsPath, JSON.stringify(enumerated));
   if (o.emitItems) emitItems(outletId, enumerated);
   if (o.enumerateOnly) return { outletId, enumerated: enumerated.items.length };
@@ -634,7 +642,7 @@ async function runOutlet(outletId, o, shared) {
     // status: 'unreadable' (no listing read: zero counts mean nothing), 'incomplete' (a walk stopped
     // part way) or 'complete'. Consumers must not read an unreadable outlet's empty buckets as full coverage.
     source: { kind: src.kind, status: census.enumerationStatus(src, enumerated.notes), reason: src.kind === 'unreadable' ? src.reason : undefined,
-      notes: enumerated.notes, incomplete: census.isIncompleteEnumeration(enumerated.notes), enumerated: enumerated.items.length, inWindow: items.length, undated, meta: enumerated.meta || null },
+      notes: enumerated.notes, incomplete: census.isIncompleteEnumeration(enumerated.notes), primaryFailed: enumerated.primaryFailed === true ? true : undefined, enumerated: enumerated.items.length, inWindow: items.length, undated, meta: enumerated.meta || null },
     corpus: shared.corpus.kind,
     summary,
     seasons,
@@ -724,6 +732,17 @@ function blindOutletTable() {
     ...blind.map((b) => `| ${b.outletId} | ${b.kind} | ${b.rows} | ${b.why.replace(/\|/g, '/')} |`)].join('\n');
 }
 
+/** BRO-9595: every outlet the census cannot list, with its corpus-review count and the probed reason. Empty string when none. */
+function knownUnreachableTable() {
+  const files = fs.readdirSync(OUT_DIR).filter((f) => f.endsWith('.report.json'));
+  const reports = files.flatMap((f) => { try { return [JSON.parse(fs.readFileSync(path.join(OUT_DIR, f), 'utf8'))]; } catch { return []; } });
+  const list = census.knownUnreachable(reports, OUT_DIR === BASE_OUT_DIR ? SOURCES : LONDON_SOURCES);
+  if (!list.length) return '';
+  const total = list.reduce((n, b) => n + (b.rows || 0), 0);
+  return [`Known unreachable: ${list.length} outlets, ${total} corpus reviews the census cannot check (a gap here is invisible, not absent):`, '', '| Outlet | Source | Corpus rows | Why |', '|---|---|---|---|',
+    ...list.map((b) => `| ${b.outletId} | ${b.kind} | ${b.rows == null ? 'no report' : b.rows} | ${b.why.replace(/\|/g, '/')} |`)].join('\n');
+}
+
 /** Per outlet and season: published (every review item), held, gap, misfile, catalog gap, ambiguous. */
 function seasonTable() {
   const lines = ['| Outlet | Season | Reviews listed | Held | Gap | Misfile | Ambiguous | Catalog gap | Other market |', '|---|---|---|---|---|---|---|---|---|'];
@@ -772,6 +791,8 @@ async function main() {
     console.log(summaryTable(o.market));
     const blind = blindOutletTable();
     if (blind) console.log(`\n${blind}`);
+    const unreachable = knownUnreachableTable();
+    if (unreachable) console.log(`\n${unreachable}`);
     if (o.market !== 'london') {
       // BRO-9575: NYC shows that tracked outlets review but shows.json lacks, matched to the diary catalog (advisory).
       try {
