@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: asserts the committed data/todaytix-ids.json against live data/shows.json titles (BRO-9538)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
