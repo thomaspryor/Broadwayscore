@@ -73,3 +73,14 @@ test('explicit source types retain priority; TodayTix Opera is an opera, not spe
   }
   assert.equal(type({ ...oltRow('Carmen', 'An opera.'), ibdbShowType: 'play' }), 'play');
 });
+
+test('BRO-9548: rock/soap opera and passing ENO mentions are not typed opera', () => {
+  assert.notEqual(type(oltRow('Jesus Christ Superstar', 'A rock opera by Lloyd Webber.')), 'opera');
+  assert.notEqual(type(oltRow('Hot Mess', 'A soap opera spoof comedy.')), 'opera');
+  assert.notEqual(type(oltRow('Sunset Blvd', 'In association with ENO.')), 'opera');
+});
+
+test('BRO-9548: a same-title opera does not make a ballet an opera', () => {
+  const options = { existingShows: [{ title: 'Carmen', type: 'opera' }] };
+  assert.notEqual(type({ ...oltRow('Carmen', 'A new ballet.'), listingGenre: 'Ballet' }, options), 'opera');
+});
