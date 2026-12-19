@@ -314,8 +314,25 @@ function indexBytes(index) {
   return Buffer.byteLength(JSON.stringify(index), 'utf8');
 }
 
+/**
+ * The last day the date picker may offer: the same horizon parseDay accepts, so a
+ * day picked here always reopens from its shared ?day= link (a later pick used to
+ * reopen as today).
+ * @param {string} today "YYYY-MM-DD" in New York
+ * @returns {string}
+ */
+function lastPickableDay(today) { return addDays(today, HORIZON_DAYS); }
+
+/**
+ * The time-of-day filter a parsed day phrase starts with: "tonight" means evening
+ * performances, whether it came from the /tonight page or a ?day=tonight link.
+ * @param {{ kind: string } | null | undefined} parsed
+ * @returns {'e' | 'any'}
+ */
+function slotForParsed(parsed) { return parsed && parsed.kind === 'tonight' ? 'e' : 'any'; }
+
 module.exports = {
   NY_TZ, STRIP_DAYS, HORIZON_DAYS, INDEX_MAX_BYTES, NO_TIME,
-  nyToday, urlDayAction, addDays, weekdayMonFirst, WEEKDAYS, nextWeekday, parseDay, dayLabel, dayHref, mondayKey, stripDays,
+  nyToday, urlDayAction, lastPickableDay, slotForParsed, addDays, weekdayMonFirst, WEEKDAYS, nextWeekday, parseDay, dayLabel, dayHref, mondayKey, stripDays,
   runsOn, dayState, buildIndex, playingOn, formatTime, curtainLabel, indexBytes,
 };
