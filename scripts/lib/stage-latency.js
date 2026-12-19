@@ -359,11 +359,6 @@ const TERMINAL_EXCLUSION_REASONS = new Set([
   'skippedPersonalRepost', 'skippedPreviewFirstLookPiece', 'skippedRejectedAt',
   'skippedRejectionReason', 'skippedRoundup', 'skippedSyndicated', 'skippedTourContamination',
   'skippedUrlPathCrossMarket', 'skippedUrlYearMismatch', 'skippedUrlYearStandalone',
-  // BRO-9604: a duplicate that inherited a wrongProduction/wrongShow flag from its
-  // original. The kept file is itself excluded in the normal case (a true twin of a
-  // junk URL); a wrongly set pointer to a different file with the same URL is a rare
-  // residual risk (review-guards textsConfirmedDifferent guards the common one).
-  'skippedDuplicateOfInheritedFlag', 'skippedDuplicateTextInheritedFlag',
   'skippedWrongAttribution', 'skippedWrongContent', 'skippedWrongProduction', 'skippedWrongShow',
 ]);
 // Deliberately NOT terminal (ship-check, BRO-5427):
@@ -389,6 +384,8 @@ const TERMINAL_WHEN_ABANDONED_REASONS = new Set([
 // logExclusion reason. Page-worthy on purpose: a real review may sit behind these.
 const NON_TERMINAL_EXCLUSION_REASONS = new Set([
   // same-identity dedups: the loser shares show+outlet+url with the kept file
+  // inherited-flag duplicates: the pointer can be stale and share a URL with a live sibling (review BRO-9604)
+  'skippedDuplicateOfInheritedFlag', 'skippedDuplicateTextInheritedFlag',
   'skippedDuplicate', 'skippedDuplicateOf', 'skippedMultiCriticOutletDedup', 'skippedOutletNameDedup',
   'skippedFinalSameUrlDedup', 'skippedDuplicateText', 'skippedDuplicateUrl', 'skippedWithinShowDupe',
   'skippedCircularDuplicateTiebreak', 'skippedExcerptFingerprintDedup', 'skippedFingerprintDedup',

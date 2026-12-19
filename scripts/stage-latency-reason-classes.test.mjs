@@ -31,10 +31,9 @@ test('no reason is both terminal and non-terminal', () => {
   assert.deepEqual(both, []);
 });
 
-test('BRO-8871/BRO-9599 shapes: inherited-flag duplicate and abandoned unscored stub emit excluded', () => {
+test('abandoned unscored stub emits excluded; inherited-flag duplicates stay page-worthy', () => {
   const base = { url: 'https://x.test/a', outletId: 'o', firstSeenAt: new Date().toISOString() };
-  assert.equal(sl.shouldEmitExcludedStage('skippedDuplicateOfInheritedFlag', base), true);
-  assert.equal(sl.shouldEmitExcludedStage('skippedDuplicateTextInheritedFlag', base), true);
+  assert.equal(sl.shouldEmitExcludedStage('skippedDuplicateOfInheritedFlag', base), false);
   assert.equal(sl.shouldEmitExcludedStage('skippedNoScore', base), false);
   assert.equal(sl.shouldEmitExcludedStage('skippedNoScore', { ...base, fetchDiscoveryAbandoned: true }), true);
 });
