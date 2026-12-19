@@ -19,6 +19,7 @@
 // Wired in .claude/hooks/block-prompting-remote-tools.sh (create_session, Broadwayscore or no source_url only),
 // .claude/hooks/worktree-enforce.sh (after-report, PreToolUse Bash|Edit|Write) and verify-edits.sh [VE:FANOUT] (Stop).
 // Not covered: two sessions that post an ask in the same minute (the Stop check runs after the ask comment is written).
+// BRO-9640: close-out writes after a PARTIAL/BLOCKED report are exempt (worker-closeout.mjs); tests/unit/worker-closeout-deadlock.test.mjs.
 // Tests: tests/unit/session-fanout-guards.test.mjs (includes the 2026-11-28 replay).
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -28,6 +29,7 @@ import { createRequire } from 'node:module';
 import { childStates } from './stranded-child-stop.mjs';
 import { isMainModule } from './is-main-module.mjs';
 import { splitShellCommands, skipWrappers } from './push-command.mjs';
+import { closeoutShape, closeoutWriteDecision, closeoutOwed, gitFacts, afterReportMessage, beforeReportDecision } from './worker-closeout.mjs';
 
 const require = createRequire(import.meta.url);
 const { isTerminalStateType } = require('./linear-state-types.js');
@@ -41,7 +43,7 @@ const { isChildSession } = require('./child-session-wait-guard.js');
 const { REUSE_ASK_MAX_AGE_MS } = require('./visual-approval.js');
 const { gitSubcommand } = require('./git-proc-guard.js');
 
-export const BUDGETS = { create: 3, ask: 2, report: 3, reportStop: 1, unread: 2, unreadStop: 2 };
+export const BUDGETS = { create: 3, ask: 2, report: 3, reportStop: 1, unread: 2, unreadStop: 2, closeout: 2 };
 export const OPEN_ASK_MAX_AGE_MS = REUSE_ASK_MAX_AGE_MS;
 const TAKEOVER_RE = /(^|\n)\s*TAKEOVER:[ \t]*(\S.{9,})/;
 const REPORT_RE = /REPORT-BACK\s+(BRO-\d+)\b\s*:?\s*([\s\S]*)/i;
@@ -284,8 +286,13 @@ function mutatingBash(command, depth = 0) {
 const isMutating = (name, input) => ['edit', 'write', 'multiedit', 'notebookedit', 'create_session'].includes(name)
   || (name === 'bash' && mutatingBash(String((input || {}).command || '')));
 
-/** Item 10. pending = the tool call about to run (PreToolUse) or null (Stop: look for work already done). */
-export function afterReportDecision({ view, env = {}, pending = null }) {
+/**
+ * Item 10. pending = the tool call about to run (PreToolUse) or null (Stop: look for work already done).
+ * BRO-9640: a close-out write (retro row, cost row, a land push carrying only those ledgers) is not "work": `closeout(e)` says so
+ * for a tool call (PreToolUse passes the full decision with repo facts, Stop the command shape), `owed` says a close-out is still
+ * pending so the message can name it.
+ */
+export function afterReportDecision({ view, env = {}, pending = null, closeout = null, owed = false }) {
   if (!isChild(view, env)) return { decision: 'allow', reason: 'not a child session' };
   const r = latestReport(view);
   if (!r || r.status !== 'stopped') return { decision: 'allow', reason: 'no PARTIAL/BLOCKED report' };
@@ -296,15 +303,24 @@ export function afterReportDecision({ view, env = {}, pending = null }) {
   const releases = (e) => e.kind === 'in' && e.idx > r.idx && (e.via !== 'notification' || !parent || sameSession(e.from, parent));
   if (view.events.some(releases)) return { decision: 'allow', reason: 'a new message arrived after the report' };
   const after = pending ? [pending] : view.events.filter((e) => e.kind === 'tool' && e.idx > r.idx && e.ok !== false);
-  const work = after.filter((e) => isMutating(e.name, e.input));
+  const work = after.filter((e) => !(closeout && closeout(e)) && isMutating(e.name, e.input));
   if (!work.length) return { decision: 'allow', reason: 'nothing mutating after the report' };
   return {
     decision: 'block',
-    message: `BLOCKED (BRO-8468): this worker already reported ${r.card} as PARTIAL/BLOCKED to its parent, so it stops here. `
-      + `No more edits, commits, pushes or new sessions (${work.map((e) => e.name).join(', ')}) until the parent or the owner sends a new message. `
-      + (pending ? '' : 'This Stop check resumes you once to correct the closing; it does not authorize more work. ')
-      + 'Post the card session report if you have not (linear-session.js report --status=paused), then finish with KEEP OPEN naming what wakes you.',
+    message: afterReportMessage({ card: r.card, work: work.map((e) => e.name), pending: !!pending, owed }),
   };
+}
+
+const isBash = (e) => e && e.name === 'bash';
+/** The after-report exemption for a PreToolUse call (full decision, with repo facts) or the Stop look-back (shape only). */
+function closeoutExemption({ view, input, env, stopLookBack }) {
+  if (env.WORKER_CLOSEOUT_DISABLE === '1') return { closeout: null, owed: false };
+  const r = latestReport(view);
+  if (!r || r.status !== 'stopped') return { closeout: null, owed: false };
+  const o = closeoutOwed(input.transcript_path, env);
+  if (stopLookBack) return { closeout: (e) => isBash(e) && closeoutShape(String((e.input || {}).command || '')).ok, owed: o.owed };
+  const facts = o.owed ? gitFacts(input.cwd || process.cwd()) : {};
+  return { closeout: (e) => isBash(e) && closeoutWriteDecision({ command: String((e.input || {}).command || ''), owed: o.owed, ...facts }).allow, owed: o.owed };
 }
 
 /**
@@ -561,14 +577,21 @@ export async function run(mode, input, env = process.env) {
   if (mode === '--after-report') {
     if (env.SESSION_FANOUT_REPORT_DISABLE === '1') return { code: 0 };
     const pending = { kind: 'tool', idx: Infinity, name: tool(input.tool_name), input: input.tool_input || {} };
-    const d = afterReportDecision({ view, env, pending });
+    const d = afterReportDecision({ view, env, pending, ...closeoutExemption({ view, input, env }) });
     if (d.decision !== 'block' || !spendBudget('report', input, env)) return { code: 0 };
     return { code: 0, stdout: deny(d.message) };
   }
   if (mode === '--before-report') { // BRO-8544: PreToolUse on send_message. A REPORT-BACK that says done is refused while a peer message is unread.
     if (env.CLAUDE_CODE_REMOTE !== 'true' || env.SESSION_FANOUT_UNREAD_DISABLE === '1' || !/send_message$/.test(String(input.tool_name || ''))) return { code: 0 };
     const m = String((input.tool_input || {}).message || '').match(REPORT_RE);
-    if (!m || STOPPED_RE.test(m[2])) return { code: 0 };
+    if (!m) return { code: 0 };
+    if (env.WORKER_CLOSEOUT_DISABLE !== '1') { // BRO-9640: land the close-out before the report (advisory until CLOSEOUT_BEFORE_REPORT_MODE=block)
+      const o = closeoutOwed(input.transcript_path, env);
+      const b = beforeReportDecision({ owed: o.owed, message: o.message, mode: env.CLOSEOUT_BEFORE_REPORT_MODE || 'advisory' });
+      if (b.decision === 'block' && spendBudget('closeout', input, env)) return { code: 0, stdout: deny(b.message) };
+      if (b.decision === 'advise') return { code: 0, stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: b.message } }) };
+    }
+    if (STOPPED_RE.test(m[2])) return { code: 0 };
     const u = unhandledPeerDecision({ view, env, mode: 'report' });
     if (u.decision !== 'block' || !spendBudget('unread', input, env)) return { code: 0 };
     return { code: 0, stdout: deny(u.message) };
@@ -577,7 +600,7 @@ export async function run(mode, input, env = process.env) {
     if (env.CLAUDE_CODE_REMOTE !== 'true') return { code: 0 };
     const closing = String(input.last_assistant_message || '');
     if (env.SESSION_FANOUT_REPORT_DISABLE !== '1') {
-      const r = afterReportDecision({ view, env });
+      const r = afterReportDecision({ view, env, ...closeoutExemption({ view, input, env, stopLookBack: true }) });
       if (r.decision === 'block' && spendBudget('reportStop', input, env)) return { code: 2, stderr: r.message };
     }
     if (env.SESSION_FANOUT_UNREAD_DISABLE !== '1' && /SAFE TO ARCHIVE/.test(closing)) { // BRO-8544
