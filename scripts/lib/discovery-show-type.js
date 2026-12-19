@@ -5,6 +5,7 @@ const { classifyGenre, isNonTheatricalGenre } = require('./genre-classification'
 
 // The Coliseum and ROH also host ballet and musicals. A house alone is
 // insufficient: require opera billing or an exact title already filed as opera.
+const billing0 = (show, text) => `${show.title || ''} ${text}`;
 function isLondonOpera(show, existingShows) {
   if (!['west-end', 'off-west-end'].includes(show.category)) return false;
   if (!/^(?:london coliseum|royal opera house|english national opera)(?:\s*[,(-]|$)/i.test((show.venue || '').trim())) return false;
@@ -15,11 +16,12 @@ function isLondonOpera(show, existingShows) {
   if (/\b(?:play about|screening|cinema|broadcast|live stream)\b/i.test(text)) return false;
   // Rock/soap/space opera and similar are not the art form.
   if (/\b(?:rock|soap|space|horse|pop)\s+opera\b/i.test(`${show.title || ''} ${text}`)) return false;
+  if (/\b(?:night|evening) at the opera\b/i.test(billing0(show, text))) return false;
   if (show.todayTixCategory === 'Opera') return true;
   const billing = `${show.title || ''} ${text}`;
   // ENO billing only counts as the producer, not a passing mention ("in association with ENO").
   if (/\b(?:presented|produced|performed|sung) by (?:ENO|english national opera)\b|\b(?:ENO|english national opera) (?:presents|production)\b|^(?:ENO|english national opera)\b/i.test(billing.trim())) return true;
-  if (/\b(?:an? (?:\w+ ){0,3}opera\b(?!\s+(?:singer|star|house|company|fan)\b)|opera by\b|(?:verdi|puccini|mozart|wagner|bizet|handel|britten)(?:['’]s)? opera\b)/i.test(text)) return true;
+  if (/\b(?:an? (?:\w+ )?opera\b(?!\s+(?:singer|star|house|company|fan)\b)|opera by\b|(?:verdi|puccini|mozart|wagner|bizet|handel|britten)(?:['’]s)? opera\b)/i.test(text)) return true;
   // A same-title opera cannot vouch for a ballet or dance listing (Carmen the ballet).
   if (/\b(?:ballet|dance|choreograph)/i.test(`${show.listingGenre || ''} ${show.genre || ''} ${text}`)) return false;
   const title = String(show.title || '').trim().toLowerCase();

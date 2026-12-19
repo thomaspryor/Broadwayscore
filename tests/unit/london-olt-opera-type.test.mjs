@@ -84,3 +84,9 @@ test('BRO-9548: a same-title opera does not make a ballet an opera', () => {
   const options = { existingShows: [{ title: 'Carmen', type: 'opera' }] };
   assert.notEqual(type({ ...oltRow('Carmen', 'A new ballet.'), listingGenre: 'Ballet' }, options), 'opera');
 });
+
+test('BRO-9548: "a night at the opera" and loose "about the opera" copy are not opera', () => {
+  assert.notEqual(type(oltRow('A Night at the Opera', 'A Marx Brothers tribute.')), 'opera');
+  assert.notEqual(type(oltRow('Curtain Call', 'A comedy about the opera world.')), 'opera');
+  assert.equal(type(oltRow('New Work', 'A new opera.')), 'opera');
+});

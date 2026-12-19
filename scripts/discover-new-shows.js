@@ -3403,7 +3403,9 @@ async function discoverShows() {
   // not-yet-special show, not just undetected ones, so it also catches a
   // Stage-1 false positive (a same-title cross-market transfer wrongly
   // flagged, since Playbill would print "Original" for both productions).
-  const playbillCandidates = revivalDetection.filter(d => d.detectedType !== 'special');
+  // BRO-9548: London opera was 'special' (skipped Playbill/IBDB) before it got its own type; keep skipping it.
+  const isLondonOperaDet = d => d.detectedType === 'opera' && ['west-end', 'off-west-end'].includes(d.show.category);
+  const playbillCandidates = revivalDetection.filter(d => d.detectedType !== 'special' && !isLondonOperaDet(d));
   if (playbillCandidates.length > 0 && !dryRun) {
     console.log(`\n🔍 Stage 2: Checking Playbill production pages for ${playbillCandidates.length} show(s)...`);
     for (let i = 0; i < playbillCandidates.length; i++) {
@@ -3463,7 +3465,7 @@ async function discoverShows() {
   // Stage 3: IBDB revival detection for shows Playbill didn't resolve
   // (no cached/discoverable Playbill page yet, e.g. announced-but-unbuilt
   // production pages) and that aren't already flagged as revivals.
-  const undetected = revivalDetection.filter(d => !d.isRevival && d.detectedType !== 'special' && d.revivalSource !== 'playbill-tag');
+  const undetected = revivalDetection.filter(d => !d.isRevival && d.detectedType !== 'special' && !isLondonOperaDet(d) && d.revivalSource !== 'playbill-tag');
   if (undetected.length > 0 && !dryRun) {
     console.log(`\n🔍 Stage 3: Checking IBDB for prior productions of ${undetected.length} undetected show(s)...`);
     const RATE_LIMIT_MS = 1500;
@@ -3503,7 +3505,7 @@ async function discoverShows() {
   // CONFIDENT false, not an 'unknown'"). Downstream Tony-eligibility review
   // can filter on this flag instead of trusting a silent isRevival:false.
   for (const det of revivalDetection) {
-    if (!det.isRevival && !det.revivalSource && det.detectedType !== 'special') {
+    if (!det.isRevival && !det.revivalSource && det.detectedType !== 'special' && !isLondonOperaDet(det)) {
       det.show.revivalStatusUnconfirmed = true;
     }
   }
