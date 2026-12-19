@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T17:38:13.732Z",
+  "generatedAt": "2026-12-19T00:03:36.360Z",
   "phase": "done",
   "days": 21,
-  "shows": 76,
+  "shows": 77,
   "sources": {
     "theatermania": {
       "queries": 41,
@@ -10,8 +10,8 @@
       "errors": 0
     },
     "whatsonstage": {
-      "queries": 35,
-      "listed": 10,
+      "queries": 36,
+      "listed": 11,
       "errors": 0
     },
     "nysr": {
@@ -30,13 +30,13 @@
       "errors": 0
     },
     "theatre-reviews": {
-      "queries": 35,
+      "queries": 36,
       "listed": 16,
       "errors": 0
     }
   },
   "listingTruncated": false,
-  "listed": 70,
+  "listed": 71,
   "ingested": [
     {
       "showId": "kevin-off-broadway-2026",
@@ -46,6 +46,11 @@
     {
       "showId": "cinderella-west-end-2026",
       "url": "https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/",
+      "ok": true
+    },
+    {
+      "showId": "private-jones-off-west-end-2026",
+      "url": "https://www.whatsonstage.com/news/private-jones-musical-at-southwark-playhouse-elephant-review_1740208/",
       "ok": true
     }
   ],
