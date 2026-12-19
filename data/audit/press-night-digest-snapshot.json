@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-19T03:40:35.364Z",
-  "night": "2026-12-17",
+  "generatedAt": "2026-12-19T06:22:32.012Z",
+  "night": "2026-12-18",
   "counts": {
     "total": 2,
     "passed": 0,
-    "failed": 0,
-    "notGraded": 2
+    "failed": 1,
+    "notGraded": 1
   },
   "lines": [
     {
-      "verdict": "UNKNOWN",
-      "line": "Cinderella: published by the regular pipeline; 1 of 1 review live by 6:00pm; no opening-night email draft yet (the site has 5 of the 12 reviews a draft needs). Not graded: no reviews were published overnight."
+      "verdict": "FAIL",
+      "line": "Taylor Mac: Holiday Sauce: published by the regular pipeline; 4 of 4 reviews live by 6:00pm. Failed."
     },
     {
       "verdict": "UNKNOWN",
-      "line": "Jacob Mosley: One Night: not graded, no reviews were published overnight."
+      "line": "Private Jones: published by the regular pipeline; 7 of 7 reviews live by 6:00pm. Not graded: could not check the critics list at the 2-hour mark or which reviews came in that night."
     }
   ],
   "scoreboard": {
@@ -22,5 +22,7 @@
     "passed": 8,
     "passedOnOwn": 5
   },
-  "missFirstSeen": {}
+  "missFirstSeen": {
+    "taylor-mac-holiday-sauce-off-west-end-2026|2026-12-18|review:other": "2026-12-19T06:22:32.012Z"
+  }
 }

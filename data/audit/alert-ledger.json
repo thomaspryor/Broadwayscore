@@ -62696,13 +62696,13 @@
       "title": "Auto-remediation gave up on private-jones-off-west-end-2026",
       "firstSeen": "2026-12-18T21:14:15.144Z",
       "incidentOpenedAt": "2026-12-18T21:14:15.144Z",
-      "lastSeen": "2026-12-19T03:40:12.859Z",
+      "lastSeen": "2026-12-19T06:22:06.938Z",
       "lastNotifiedAt": "2026-12-18T21:14:15.144Z",
       "lastSurfacedAt": "2026-12-18T21:14:15.144Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-9516-tno-nonreview": {
       "status": "resolved",
@@ -62839,6 +62839,32 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "opening-night-remediation-exhausted-empty-cast:taylor-mac-holiday-sauce-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Auto-remediation gave up on taylor-mac-holiday-sauce-off-west-end-2026",
+      "firstSeen": "2026-12-19T06:22:06.970Z",
+      "incidentOpenedAt": "2026-12-19T06:22:06.970Z",
+      "lastSeen": "2026-12-19T06:22:06.970Z",
+      "lastNotifiedAt": "2026-12-19T06:22:06.970Z",
+      "lastSurfacedAt": "2026-12-19T06:22:06.970Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "opening-night-sla:pages-stuck:fly-you-fools-off-broadway-2026": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Opening-night reviews stuck ≥60 min: fly-you-fools-off-broadway-2026 (2)",
+      "firstSeen": "2026-12-19T06:22:07.672Z",
+      "incidentOpenedAt": "2026-12-19T06:22:07.672Z",
+      "lastSeen": "2026-12-19T06:22:07.672Z",
+      "lastNotifiedAt": "2026-12-19T06:22:07.672Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9599"
     }
   }
 }
