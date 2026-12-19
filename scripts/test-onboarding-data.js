@@ -38,6 +38,17 @@ assert(chi.length === 1 && chi[0].tag === 'Local shows + tours', 'exactly one Ch
 assert(cities.filter(c => c.kind === 'tour').every(c => c.tag), 'tour cities carry a tag');
 
 const { hits, fallback, minCityHits, want = {} } = read('public/data/onboarding-hits.json');
+{
+  // BRO-9583: the New York list ranks by the last 3 years of grosses; stale grosses would freeze it silently.
+  let weeks = null;
+  try { weeks = Object.keys(read('data/grosses-history.json').weeks || {}); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  assert(weeks && weeks.length, 'data/grosses-history.json present with weeks (the New York list ranks by it)');
+  if (weeks && weeks.length) {
+    const newest = weeks.sort().at(-1);
+    const ageDays = (Date.now() - new Date(newest).getTime()) / 86400000;
+    assert(ageDays <= 45, `grosses-history.json newest week ${newest} is within 45 days (${Math.round(ageDays)}d)`);
+  }
+}
 // Touring-city lists name tour ids, which the mobile feed leaves out; they must be real scheduled tours (BRO-6734).
 const tourIds = new Set(Object.keys(read('data/tour-schedules.json').tours));
 const cityKind = new Map(cities.map(c => [c.id, c.kind]));
@@ -53,9 +64,11 @@ for (const city of Object.keys(hits)) {
     assert(nycOnly.length === 0, `${city}: no New York production in the Seen list (${nycOnly.map(r => r.showId).join(', ')})`);
     continue;
   }
-  if (rows.some(r => r.attendance != null)) {
-    // BRO-9583: New York ranks by Broadway tickets sold over the window.
-    assert(rows.every((r, i) => i === 0 || (rows[i - 1].attendance ?? 0) >= (r.attendance ?? 0)), `${city}: sorted by tickets sold`);
+  if (city === 'nyc') {
+    // BRO-9583: New York ranks by Broadway tickets sold over the window. A missing or unmatched grosses file
+    // leaves rows without real counts: fail, so rebuild-fast keeps the last committed list.
+    assert(rows.every(r => typeof r.attendance === 'number' && r.attendance > 0), `nyc: every hit has tickets sold (${rows.filter(r => !(r.attendance > 0)).map(r => r.title).join(', ')})`);
+    assert(rows.every((r, i) => i === 0 || rows[i - 1].attendance >= r.attendance), `nyc: sorted by tickets sold`);
   } else {
     assert(rows.every((r, i) => i === 0 || rows[i - 1].days >= r.days), `${city}: sorted by days played`);
   }

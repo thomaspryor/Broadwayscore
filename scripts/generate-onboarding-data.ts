@@ -64,7 +64,12 @@ function loadAttendance(since: string): Map<string, number> | null {
     console.warn('::warning::data/grosses-history.json missing: the New York onboarding list ranks by days played');
     return null;
   }
-  return attendanceSince(JSON.parse(fs.readFileSync(file, 'utf8')).weeks || {}, since);
+  const sold = attendanceSince(JSON.parse(fs.readFileSync(file, 'utf8')).weeks || {}, since);
+  // A grosses key no production owns (a renamed slug) drops its tickets silently: name the big ones.
+  const owned = new Set(shows.flatMap(s => [s.s, s.id]).filter(Boolean));
+  const orphans = [...sold].filter(([k, n]) => !owned.has(k) && n >= 50000).map(([k, n]) => `${k} (${n})`);
+  if (orphans.length) console.log(`grosses keys with no show row (tickets not counted): ${orphans.join(', ')}`);
+  return sold;
 }
 
 function hitsFor(match: (s: Show) => boolean, opts: { years?: number; attendance?: Map<string, number> | null } = {}) {
@@ -82,7 +87,9 @@ function hitsFor(match: (s: Show) => boolean, opts: { years?: number; attendance
   const rows = [...byTitle.values()].map(prods => {
     const played = prods.reduce((n, p) => n + days(p), 0);
     const runDays = prods.reduce((n, p) => n + daysInWindow(p, new Date(0)), 0);
-    const attendance = sold ? prods.reduce((n, p) => n + (p.s ? sold.get(p.s) || 0 : 0), 0) : undefined;
+    // Same key resolution as scripts/lib/grosses-lookup.js: the row's slug, else a legacy id key.
+    const keyOf = (p: Show) => (p.s && sold?.has(p.s) ? p.s : sold?.has(p.id) ? p.id : null);
+    const attendance = sold ? prods.reduce((n, p) => { const k = keyOf(p); return n + (k ? sold.get(k) || 0 : 0); }, 0) : undefined;
     // The production that played most in the window is the lead; poster comes from the newest production with art.
     const lead = [...prods].sort((a, b) => days(b) - days(a))[0];
     const art = [...prods].sort((a, b) => (a.od! < b.od! ? 1 : -1)).find(p => (p.img?.po || p.img?.th) && !isBad(p.img?.po || p.img?.th));
@@ -263,6 +270,8 @@ async function main() {
     console.log(`${name}: written`);
   };
   writeIfChanged('onboarding-cities.json', { cities });
+  // windowYears describes the New York and London lists (and UK regions, which use London's). Touring cities'
+  // own lists use YEARS but their subtitle never quotes a window (app lib/quiz-onboarding/touring.ts seenSubtitle).
   writeIfChanged('onboarding-hits.json', { windowYears: HOME_YEARS, minCityHits: MIN_CITY_HITS, hits, fallback, want });
   for (const [k, v] of Object.entries(hits)) console.log(k, v.length, v.slice(0, 5).map(h => `${h.title}(${h.attendance != null ? `${h.attendance} sold` : `${h.days}d`})`).join(', '));
   console.log('cities', cities.length, 'own lists', Object.keys(hits).length, 'fallback', Object.keys(fallback).length);
