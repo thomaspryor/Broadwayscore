@@ -91,24 +91,24 @@ test('a same-title Broadway show is never in the BWW London pool', () => {
   assert.equal(poller.scopeToOutletMarkets([goblin, bwayGoblin], poller.OUTLET_STRATEGY_CONFIG.thestage).length, 2);
 });
 
-test('a company-prefixed title further into the slug is another production (Nutcracker at LAMDA vs our Coliseum Nutcracker)', () => {
-  const { slugLeadsWithTitle } = require('../../scripts/lib/outlet-listing-helpers.js');
-  assert.equal(cfg().slugLeadsWithTitle, true, 'the BWW config must opt into the title-lead veto');
+test('a company-prefixed title further into the headline is another production (Nutcracker at LAMDA vs our Coliseum Nutcracker)', () => {
+  const { headlineLeadsWithTitle } = require('../../scripts/lib/outlet-listing-helpers.js');
+  assert.equal(cfg().headlineLeadsWithTitle, true, 'the BWW config must opt into the title-lead veto');
   const nutcracker = { id: 'nutcracker-west-end-2026', title: 'Nutcracker', venue: 'London Coliseum', category: 'west-end' };
-  const bww = (slug) => `https://www.broadwayworld.com/westend/article/${slug}`;
-  assert.equal(slugLeadsWithTitle(nutcracker, bww('Review-NEW-ENGLISH-BALLET-THEATRE-THE-NUTCRACKER-LAMDA-20261214')), false);
-  for (const [title, slug] of [
-    ['Nine Night', 'Review-NINE-NIGHT-Kiln-Theatre-20261122'],
-    ['Ceilidh The Musical', 'Review-CEILIDH-Shoreditch-Town-Hall-20261030'],
-    ["Matthew Bourne's Cinderella", 'Review-MATTHEW-BOURNES-CINDERELLA-Sadlers-Wells-Theatre-20261210'],
-    ['The Choir of Man', 'Review-THE-CHOIR-OF-MAN-The-Arts-At-Marble-Arch-20261218'],
-    ['Electra / Persona', 'Review-ELECTRAPERSONA-National-Theatre-20260901'],
-    ['23.5 Hours', 'Review-235-HOURS-Park-Theatre-20240910'],
-    ['Titanique', 'Review-TITANQUE-Criterion-Theatre-20250110'],
-    ['Iphigenie en Tauride - English National Opera', 'Review-IPHIGNIE-EN-TAURIDE-London-Coliseum-20261107'],
-  ]) assert.equal(slugLeadsWithTitle({ title }, bww(slug)), true, `${title} / ${slug}`);
-  // a URL not in BWW's "Review-<TITLE>" form never vetoes
-  assert.equal(slugLeadsWithTitle(nutcracker, 'https://example.com/the-nutcracker-at-lamda'), true);
+  assert.equal(headlineLeadsWithTitle(nutcracker, 'Review: NEW ENGLISH BALLET THEATRE THE NUTCRACKER, LAMDA'), false);
+  for (const [title, headline] of [
+    ['Nine Night', 'Review: NINE NIGHT, Kiln Theatre'],
+    ['Ceilidh The Musical', 'Review: CEILIDH, Shoreditch Town Hall'],
+    ["Matthew Bourne's Cinderella", "3 Review: MATTHEW BOURNE&#039;S CINDERELLA, Sadler&#039;s Wells Theatre"],
+    ['The Choir of Man', 'Review: THE CHOIR OF MAN, The Arts At Marble Arch'],
+    ['Electra / Persona', 'Review: ELECTRAPERSONA, National Theatre'],
+    ['23.5 Hours', 'Review: 235 HOURS, Park Theatre'],
+    ['Titanique', 'Review: TITANQUE, Criterion Theatre'],
+    ['Iphigenie en Tauride - English National Opera', 'Review: IPHIGNIE EN TAURIDE, London Coliseum'],
+    ['The Lives of Others', 'Review: THE LIVES OF OTHERS Starring Keira Knightly, Stephen Dillane, Luke Thompson'],
+  ]) assert.equal(headlineLeadsWithTitle({ title }, headline), true, `${title} / ${headline}`);
+  // a headline not in BWW's "Review: <TITLE>" form never vetoes
+  assert.equal(headlineLeadsWithTitle(nutcracker, 'New English Ballet Theatre: The Nutcracker at LAMDA'), true);
 });
 
 test('BWW London is a late publisher: The Lives of Others (West End, press night 10-29) is still matched on 11-02', () => {

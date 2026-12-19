@@ -484,12 +484,13 @@ function slugNamesOtherHouse(show, urlSlug, allShows) {
   return rest.some((w) => houses.has(w) && !mine.has(w));
 }
 
-// BRO-8126: BroadwayWorld's London review slugs are "Review-<TITLE>-<Venue>-<date>", title first. A title match found
-// further in ("Review-NEW-ENGLISH-BALLET-THEATRE-THE-NUTCRACKER-LAMDA" for our Coliseum "Nutcracker") is another
-// production, named after its company. True when the slug's first title word (leading article dropped) is the show's
-// first title word: same word, one a prefix of the other (BWW glues "ELECTRA/PERSONA" into "ELECTRAPERSONA",
-// "23.5" into "235"), or one edit apart for words of 5+ letters (BWW typos: TITANQUE, CATERINA, IPHIGNIE).
-// A URL not in that form never vetoes. Backtest over every live BWW /westend/ review file (2026-12-19): 0 of 403 vetoed.
+// BRO-8126: BroadwayWorld's London review headlines are "Review: <TITLE>, <Venue>", title first. A title match found
+// further in ("Review: NEW ENGLISH BALLET THEATRE THE NUTCRACKER, LAMDA" for our Coliseum "Nutcracker") is another
+// production, named after its company. True when the headline's first title word (leading article dropped) is the
+// show's first title word: same word, one a prefix of the other ("ELECTRA/PERSONA" written "ELECTRAPERSONA", "23.5"
+// as "235"), or one edit apart for words of 5+ letters (BWW typos: TITANQUE, CATERINA, IPHIGNIE). A headline not in
+// that form never vetoes. Backtest on the same words in every live BWW /westend/ review file's slug (headlines are not
+// stored; BWW builds the slug from the headline), 2026-12-19: 0 of 403 vetoed.
 const LEAD_ARTICLES = new Set(['the', 'a', 'an']);
 function leadWords(t) {
   const w = foldDiacritics(String(t || '')).toLowerCase().replace(/['\u2018\u2019]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
@@ -505,15 +506,13 @@ function withinOneEdit(a, b) {
   }
   return edits + (a.length - i) + (b.length - j) <= 1;
 }
-function slugLeadsWithTitle(show, url, leadRe = /\/Review-([A-Za-z0-9-]+?)(?:-\d{8})?$/) {
-  let path;
-  try { path = new URL(url).pathname; } catch { path = String(url || ''); }
-  const m = leadRe.exec(path);
+function headlineLeadsWithTitle(show, headline, leadRe = /\bReview:\s*(.+)$/i) {
+  const m = leadRe.exec(decodeEntities(String(headline || '')));
   if (!m || !show) return true;
-  const slug = leadWords(m[1].replace(/-/g, ' '));
+  const lead = leadWords(m[1]);
   const title = leadWords(show.title);
-  if (!slug.length || !title.length) return true;
-  const a = title[0], b = slug[0];
+  if (!lead.length || !title.length) return true;
+  const a = title[0], b = lead[0];
   return a === b || b.startsWith(a) || (a.startsWith(b) && b.length >= 3) || (a.length >= 5 && b.length >= 5 && withinOneEdit(a, b));
 }
 
@@ -1664,7 +1663,7 @@ module.exports = {
   FEED_BYLINE_SOURCES,
   feedItemCritic,
   collisionBylineRetry, itemNamesShowHouse, // BRO-7821
-  slugLeadsWithTitle, // BRO-8126
+  headlineLeadsWithTitle, // BRO-8126
   headlineOnlyInCompound,
   publishedInRunWindow,
   titleOnlyAtOpening, titleOnlyHookFor, // BRO-8189

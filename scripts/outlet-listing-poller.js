@@ -107,7 +107,7 @@ const {
   isFeedStale,
   bulkTouchedLastmod, undateItems, feedMatchCandidates, // BRO-7470
   slugNamesOtherHouse, // BRO-9179
-  slugLeadsWithTitle, // BRO-8126
+  headlineLeadsWithTitle, // BRO-8126
 } = require('./lib/outlet-listing-helpers');
 
 // ---------------------------------------------------------------------------
@@ -328,7 +328,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // broadwayworld (BRO-8126): London listing, ~22 newest UK reviews (West End, Off-West End, some regional).
   // Cloudflare refuses plain reads (403), so it is a paid fetch (1 Scrapingdog credit), memo-free but one per run.
   // markets: London only, so a UK review is never matched to a same-title Broadway show.
-  broadwayworld:     { strategy: 'listing-html', url: 'https://www.broadwayworld.com/westend/local-reviews/', urlFilter: BWW_WESTEND_REVIEW_URL_FILTER, reviewsOnly: true, markets: LONDON_MARKETS, slugLeadsWithTitle: true },
+  broadwayworld:     { strategy: 'listing-html', url: 'https://www.broadwayworld.com/westend/local-reviews/', urlFilter: BWW_WESTEND_REVIEW_URL_FILTER, reviewsOnly: true, markets: LONDON_MARKETS, headlineLeadsWithTitle: true },
   'london-theatre':  { strategy: 'listing-html', url: 'https://www.londontheatre.co.uk/reviews', urlFilter: /\/reviews\/[^/?#]+-review[^/?#]*$/, usePlainFetch: true },
   // londontheatrereviews.co.uk (BRO-8619): fringe/Off-West-End specialist, slugless /post.cfm?p=N URLs, so SERP
   // slug matching never found it (Nero, Relative Motion, Club NVRLND all found later by audit-aggregator-gap).
@@ -1691,9 +1691,9 @@ async function main() {
       const titleMatched = preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug));
       // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
       const slugOtherHouse = (show) => {
-        // BRO-8126: a title-first slug (BWW London) whose first title word is not this show's names another production.
-        if (outletCfg.slugLeadsWithTitle && !slugLeadsWithTitle(show, url)) {
-          console.log(`  [title-lead-veto] ${show.id}: slug leads with another title, item dropped: ${urlSlug.slice(0, 100)}`);
+        // BRO-8126: a title-first headline (BWW London) whose first title word is not this show's names another production.
+        if (outletCfg.headlineLeadsWithTitle && !headlineLeadsWithTitle(show, headline)) {
+          console.log(`  [title-lead-veto] ${show.id}: headline leads with another title, item dropped: ${String(headline).slice(0, 100)}`);
           return true;
         }
         if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;
