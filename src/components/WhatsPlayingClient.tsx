@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import BrowseListClient, { type BrowseShow } from '@/components/BrowseListClient';
 import { ToggleBar } from '@/components/show-cards';
-import { nyToday, stripDays, playingOn, curtainLabel } from '@/lib/whats-playing';
+import { nyToday, stripDays, playingOn, curtainLabel, type PlayingIndex } from '@/lib/whats-playing';
 
 // Pick-a-date page (BRO-9584). "Today" is read in the visitor's browser in New
 // York time after mount, never frozen at build time: the server renders the same
@@ -12,12 +12,6 @@ import { nyToday, stripDays, playingOn, curtainLabel } from '@/lib/whats-playing
 
 type Slot = 'any' | 'm' | 'e';
 type Market = 'broadway' | 'off-broadway';
-export interface PlayingIndex {
-  from: string;
-  last: string;
-  ids: string[];
-  days: Record<string, { p: [number, string | null, string | null][]; u: number[]; n: number }>;
-}
 
 const SLOT_OPTIONS: { value: Slot; label: string }[] = [
   { value: 'any', label: 'Any time' },
