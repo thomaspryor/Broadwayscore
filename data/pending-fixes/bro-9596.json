@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9596",
   "planId": "b84adb94-26f0-4886-9c60-0559ee2e353d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-19T10:16:05.845Z",
   "submitter": {
     "name": null,
@@ -252,5 +252,124 @@
         "description": "shows.json: go-down-moses-off-broadway-2026.cancelledBeforeOpening"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-19T14:28:57.845Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for bocking-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: announcedRunWindow updated for bocking-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for bocking-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for jackals-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: announcedRunWindow updated for jackals-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for jackals-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for jim-hensons-fraggle-rock-back-to-the-rock-live-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for jim-hensons-fraggle-rock-back-to-the-rock-live-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for new-owner-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for new-owner-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for chasing-grace-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for chasing-grace-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for the-fever-greenwich-house-theater-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for the-fever-greenwich-house-theater-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for trouble-struggle-bubble-and-squeak-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for trouble-struggle-bubble-and-squeak-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for forget-i-said-anything-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for forget-i-said-anything-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for the-betrothed-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for the-betrothed-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for go-down-moses-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: statusBackfillSource updated for go-down-moses-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cancelledBeforeOpening updated for go-down-moses-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
