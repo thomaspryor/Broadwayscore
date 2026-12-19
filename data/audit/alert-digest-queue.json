@@ -711,5 +711,36 @@
       }
     ],
     "queuedAt": "2026-12-19T19:12:03.116Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9596-recheck2",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9596-recheck2",
+    "description": "land.yml did not land land/bro-9596-recheck2: the unit-tests-node gate went red at f6daf6ac27. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50528925280",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9596-recheck2"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "f6daf6ac27a44fe6b051800711e2359352a9f67f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50528925280"
+      }
+    ],
+    "queuedAt": "2026-12-19T19:26:53.268Z"
   }
 ]
