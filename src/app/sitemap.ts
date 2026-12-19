@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { notFound } from 'next/navigation';
+import { WEEKDAYS } from '@/lib/whats-playing';
 import {
   getAllShowSlugs,
   getShowBySlug,
@@ -301,6 +302,15 @@ async function buildCoreShard(ctx: DateContext): Promise<MetadataRoute.Sitemap> 
     changeFrequency: 'weekly' as const,
     priority: 0.85,
   });
+  // Day landing pages (BRO-9597): each weekday and tonight.
+  for (const slug of [...WEEKDAYS, 'tonight']) {
+    browsePages.push({
+      url: `${BASE_URL}/browse/whats-playing/${slug}`,
+      lastModified: ctx.latestDate,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    });
+  }
 
   // National-tour city pages (BRO-4601): only the indexed ones; the rest are
   // noindex. No lastModified: the schedules behind them change daily.

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import BrowseListClient, { type BrowseShow } from '@/components/BrowseListClient';
 import { ToggleBar } from '@/components/show-cards';
-import { nyToday, stripDays, playingOn, curtainLabel, type PlayingIndex } from '@/lib/whats-playing';
+import { nyToday, stripDays, playingOn, curtainLabel, parseDay, urlDayAction, type PlayingIndex } from '@/lib/whats-playing';
 
 // Pick-a-date page (BRO-9584). "Today" is read in the visitor's browser in New
 // York time after mount, never frozen at build time: the server renders the same
@@ -29,10 +29,11 @@ const AVAILABLE_SORTS: 'score'[] = ['score'];
 const chipWeekday = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
 const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
-export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseShow[]; indexes: Record<Market, PlayingIndex> }) {
+// `preset` is a phrase from a day landing page ("monday", "tonight"); the ?day= link wins when both exist.
+export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: BrowseShow[]; indexes: Record<Market, PlayingIndex>; preset?: string }) {
   const [today, setToday] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
-  const [slot, setSlot] = useState<Slot>('any');
+  const [slot, setSlot] = useState<Slot>(preset === 'tonight' ? 'e' : 'any');
   const [market, setMarket] = useState<Market>('broadway');
 
   // Read the New York date after mount, and again when the tab comes back (a tab left open past midnight).
@@ -41,7 +42,15 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
       const t = nyToday(new Date());
       setToday(t);
       // Keep the visitor's pick unless it is now in the past (tab left open past midnight).
-      setDay(d => (d === null || d < t ? t : d));
+      setDay(d => {
+        if (d !== null) return d < t ? t : d;
+        // First read: a shared ?day= link or the landing page's preset; anything invalid or out of range is just today.
+        let fromLink: string | null = null;
+        try { fromLink = new URLSearchParams(window.location.search).get('day'); } catch { /* no URL access */ }
+        // A ?day= link wins; an invalid or out-of-range one means today, not the preset.
+        const wanted = fromLink !== null ? parseDay(fromLink, t, { allowIso: true }) : preset ? parseDay(preset, t) : null;
+        return wanted ? wanted.day : t;
+      });
     };
     read();
     const onVisible = () => { if (document.visibilityState === 'visible') read(); };
@@ -49,7 +58,20 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
     // A tab left open and visible across midnight: check the New York date once a minute.
     const timer = setInterval(read, 60_000);
     return () => { document.removeEventListener('visibilitychange', onVisible); clearInterval(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Picking a day updates the address so the page can be shared (today is the plain page).
+  useEffect(() => {
+    if (!day || !today) return;
+    try {
+      const url = new URL(window.location.href);
+      const action = urlDayAction({ day, today, presetDay: (preset && parseDay(preset, today)?.day) || null, hasParam: url.searchParams.has('day') });
+      if (action === 'none') return;
+      if (action === 'delete') url.searchParams.delete('day'); else url.searchParams.set('day', day);
+      if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.href);
+    } catch { /* sharing the link is a convenience, never an error */ }
+  }, [day, today, preset]);
 
   const index = indexes[market];
   const result = useMemo(() => (day ? playingOn(index, day, slot) : null), [index, day, slot]);
@@ -121,7 +143,7 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
           <ToggleBar variant="pill" size="compact" ariaLabel="Market" options={MARKET_OPTIONS} value={market} onChange={setMarket} />
           <ToggleBar variant="pill" size="compact" ariaLabel="Time of day" options={SLOT_OPTIONS} value={slot} onChange={setSlot} />
         </div>
-        <p className="text-sm text-gray-300 mt-3 min-h-[1.25rem]" aria-live="polite">
+        <p className="sr-only sm:not-sr-only text-sm text-gray-300 mt-3 sm:min-h-[1.25rem]" aria-live="polite">
           {day && !notPosted && (
             <>
               <span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show' : 'shows'}</span>
@@ -149,7 +171,7 @@ export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseSh
               {!day
                 ? 'Loading the schedule\u2026'
                 : notPosted
-                  ? `Schedules for ${longDay(day)} are not posted yet. Theaters publish a few weeks ahead; check back closer to the date.`
+                  ? `Schedules for ${longDay(day)} are not posted yet.`
                   : slot === 'any'
                     ? `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} show has posted times for ${longDay(day)}${unposted.length > 0 ? ', but some are running (listed below)' : ''}.`
                     : `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} ${slot === 'm' ? 'matinees' : 'evening performances'} are posted for ${longDay(day)}.`}
