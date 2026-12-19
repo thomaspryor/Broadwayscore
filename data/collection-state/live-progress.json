@@ -1,26 +1,21 @@
 {
-  "updatedAt": "2026-12-20T00:11:43.109Z",
-  "processed": 240,
-  "failed": 121,
-  "successRate": "66.5%",
+  "updatedAt": "2026-12-20T00:24:21.738Z",
+  "processed": 318,
+  "failed": 135,
+  "successRate": "70.2%",
   "tierBreakdown": {
-    "playwright": 159,
+    "playwright": 203,
     "amp": 0,
     "browserbase": 7,
     "directCookies": 3,
-    "scrapingdog": 17,
+    "scrapingdog": 22,
     "scrapingbee": 0,
-    "brightdata": 12,
-    "archiveToday": 20,
-    "archive": 49
+    "brightdata": 16,
+    "archiveToday": 25,
+    "archive": 74
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 8,
   "recentActivity": [
-    {
-      "t": "2026-12-19T22:23:19.093Z",
-      "event": "bb-cookie-inject",
-      "domain": "bloomberg.com"
-    },
     {
       "t": "2026-12-19T22:32:16.746Z",
       "event": "bb-session",
@@ -125,10 +120,16 @@
       "domain": "northjersey.com"
     },
     {
-      "t": "2026-12-20T00:10:15.094Z",
+      "t": "2026-12-20T00:17:14.959Z",
       "event": "bb-session",
-      "session": "cb7fe0b0",
-      "url": "https://littlelondonwhispers.substack.com/p/one-day"
+      "session": "571dc5c9",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-20T00:21:37.333Z",
+      "event": "bb-session",
+      "session": "cfe99e8e",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
     }
   ]
 }
