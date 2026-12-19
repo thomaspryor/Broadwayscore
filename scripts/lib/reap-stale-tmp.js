@@ -306,6 +306,8 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
       // Fresh lsof right before deleting: the scan may be minutes old.
       const fresh = openTopNames(snapshotFn({ excludePid: process.pid }), real);
       for (const d of batch) {
+        // One big tree can take minutes to unlink; stop between deletes, the next run continues.
+        if (Date.now() - started > budgetMs) { summary.kept['budget spent before delete'] = (summary.kept['budget spent before delete'] || 0) + 1; summary.skipped = `budget ${budgetMs}ms spent`; continue; }
         if (fresh === null || fresh.has(path.basename(d.path))) { summary.kept['opened since scan'] = (summary.kept['opened since scan'] || 0) + 1; continue; }
         // Touched (not held open) since the scan: keep.
         let now2; try { now2 = fs.lstatSync(d.path).mtimeMs; } catch { continue; }
@@ -346,7 +348,7 @@ function formatSummary(s, dryRun) {
   return `STALE-TMP-REAP scanned=${s.scanned} ${dryRun ? 'would_remove' : 'removed'}=${s.removed} freed=${gb}GB (${Math.round(s.freedKb / 1024)}MB)${s.skipped ? ` skipped=${s.skipped}` : ''} kept: ${kept || 'none'}`;
 }
 
-module.exports = { hasNetworkRemote, DEFAULT_ROOT, MAX_AGE_H, SHORT_AGE_H, LONG_AGE_H, ageTierH, gitHasLocalWork, gitLocalWork, findGitRepos, walkAge, isProtectedName, openTopNames, touchedSince, decideEntry, reapStaleTmp, formatSummary };
+module.exports = { WALK_LIMIT, hasNetworkRemote, DEFAULT_ROOT, MAX_AGE_H, SHORT_AGE_H, LONG_AGE_H, ageTierH, gitHasLocalWork, gitLocalWork, findGitRepos, walkAge, isProtectedName, openTopNames, touchedSince, decideEntry, reapStaleTmp, formatSummary };
 
 // CLI: node scripts/lib/reap-stale-tmp.js [--dry-run] [--root DIR] [--max-age-h N] [--budget-min N] [--no-measure]
 if (require.main === module) {
