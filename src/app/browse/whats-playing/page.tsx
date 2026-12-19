@@ -30,7 +30,8 @@ export const metadata: Metadata = {
 export default function WhatsPlayingPage() {
   const running = [...getBroadwayShows(), ...getOffBroadwayShows()]
     // An Off-Off-Broadway show is listed only once it has a critic score, like the browse pages (BRO-9209).
-    .filter(s => (s.status === 'open' || s.status === 'previews') && (!s.offOffBroadway || displaysCriticScore(s)))
+    // Upcoming shows count once their first preview date is known: a picked date after it lists them.
+    .filter(s => (s.status === 'open' || s.status === 'previews' || (s.status === 'upcoming' && !!(s.previewsStartDate || s.openingDate))) && (!s.offOffBroadway || displaysCriticScore(s)))
     .sort((a, b) => (b.criticScore?.score ?? -1) - (a.criticScore?.score ?? -1));
 
   const shows: BrowseShow[] = running.map(show => {
@@ -40,11 +41,16 @@ export default function WhatsPlayingPage() {
 
   // Starts a day before the UTC build date so a New York evening build still covers today.
   const buildDay = new Date().toISOString().slice(0, 10);
-  const index = buildIndex(
-    running.map(s => ({ id: s.id, status: s.status, previewsStartDate: s.previewsStartDate, openingDate: s.openingDate, closingDate: s.closingDate })),
+  // One index per market: a day is "posted" for Broadway whatever Off-Broadway has posted (and the reverse).
+  const indexFor = (market: 'broadway' | 'off-broadway') => buildIndex(
+    running
+      .filter(s => (s.category ?? 'broadway') === market)
+      .map(s => ({ id: s.id, status: s.status, previewsStartDate: s.previewsStartDate, openingDate: s.openingDate, closingDate: s.closingDate })),
     getShowSchedule,
     addDays(buildDay, -1),
   );
+  const indexes = { broadway: indexFor('broadway'), 'off-broadway': indexFor('off-broadway') };
+  const runningNow = shows.filter(s => s.status === 'open' || s.status === 'previews');
 
   const schema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
@@ -62,13 +68,13 @@ export default function WhatsPlayingPage() {
           <p className="text-gray-300 leading-relaxed">Pick a day. Every Broadway and Off-Broadway show with a performance that day, best reviewed first.</p>
         </div>
 
-        <WhatsPlayingClient shows={shows} index={index} />
+        <WhatsPlayingClient shows={shows} indexes={indexes} />
 
         {/* Crawlable list that does not depend on the picked date. */}
         <details className="mt-6 card p-4">
-          <summary className="cursor-pointer text-sm font-medium text-gray-300">Plain list of all {shows.length} running shows</summary>
+          <summary className="cursor-pointer text-sm font-medium text-gray-300">Plain list of all {runningNow.length} running shows</summary>
           <ul className="mt-3 columns-1 sm:columns-2 gap-6 text-sm text-gray-400">
-            {shows.map(show => (
+            {runningNow.map(show => (
               <li key={show.id} className="truncate">
                 <Link href={`/show/${show.slug}`} className="hover:text-white transition-colors">{show.title}</Link>
               </li>
