@@ -327,7 +327,8 @@ function isRelabelDrop(rec, d, { requireLiveNow = false } = {}) {
  * "Guardian / Brian Logan"; the next deploy keeps only the named row). No new key appears in the drop
  * sample, so isRelabelDrop cannot see it. Proof that the two rows are one article, either:
  *   - both rows carry a URL and the URLs normalise equal, or
- *   - the file snapshot lists exactly one review file for that outlet and its critic is the named row's.
+ *   - the file snapshot lists exactly one review file for that outlet, its critic is the named row's, and both
+ *     rows show the same publish date and tier.
  * The named row must have been live at or before the drop and still be live (or, with asOfMs, not
  * dropped by then). An outlet with two files, or no proof, stays a drop.
  */
@@ -357,10 +358,15 @@ function isSupersededUnbylinedDrop(rec, d, { asOfMs = null } = {}) {
     const liveMs = toMs(p.firstLiveAt);
     if (liveMs == null || liveMs > dropMs || !stillLive(p)) return false;
     if (dUrl && p.url) return norm(dUrl) === norm(p.url);
-    return soleFileCritic != null && soleFileCritic === c;
+    // No URLs: the sole file proves the outlet has one review, and the twin must agree on what readers saw
+    // (publish date, tier), so a different article that happened to be deleted is not waved through.
+    return soleFileCritic != null && soleFileCritic === c
+      && (dropRow.publishAt || null) === (p.publishAt || null) && (dropRow.tier ?? null) === (p.tier ?? null);
   });
 }
 const isLiveUnderNewLabel = (rec, d) => isRelabelDrop(rec, d, { requireLiveNow: true }) || isSupersededUnbylinedDrop(rec, d);
+/** A drop that is not a loss as of asOfMs (relabel or superseded unbylined twin). One predicate for every timeline reader. */
+const isRelabelAsOf = (rec, d, asOfMs) => isRelabelDrop(rec, d) || isSupersededUnbylinedDrop(rec, d, { asOfMs });
 
 /**
  * Outlets whose only review files the rebuild excludes (wrong-show / wrong-production / syndicated copy),
@@ -593,7 +599,7 @@ function coverageAt(rec, census, asOfMs, { fetchedAt = null, excluded = [], defe
     const ms = toMs(p.firstLiveAt);
     if (ms == null || ms > asOfMs) continue;
     const oid = outletIdOf(p.outlet);
-    const gone = rec.dropped.find((d) => d.key === p.key && toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelDrop(rec, d) && !isSupersededUnbylinedDrop(rec, d, { asOfMs }));
+    const gone = rec.dropped.find((d) => d.key === p.key && toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelAsOf(rec, d, asOfMs));
     if (gone) { if (oid) droppedNow.add(oid); continue; }
     if (oid) liveSet.add(oid);
   }
@@ -993,7 +999,7 @@ function gradeNight(rec, g) {
     const flapped = rec.dropped.length - open.length;
     const note = excused.length ? ` (${excused.length} drop(s) of excluded review(s) not counted: ${excused.map((d) => d.outlet).join(', ')})` : '';
     if (stuck.length) gates.push(gate('stability', 'fail', `${stuck.length} review(s) dropped after going live and not restored: ${stuck.map((d) => d.outlet).join(', ')}${note}`));
-    else gates.push(gate('stability', 'pass', (flapped ? `${flapped} drop(s), all restored` : (excused.length ? 'no counted drops' : 'no review dropped after going live')) + note));
+    else gates.push(gate('stability', 'pass', (flapped ? `${flapped} drop(s), all restored or still live under a corrected byline` : (excused.length ? 'no counted drops' : 'no review dropped after going live')) + note));
   }
 
   // coverage-end (informational)
@@ -1210,7 +1216,7 @@ function observedCoverage2h(rec, obsMs) {
   if (!ref2 || ref2.coverage == null || !Array.isArray(ref2.missing)) return null;
   const asOfMs = obsMs + 2 * HOUR;
   if (toMs(ref2.asOf || ref2.fetchedAt) == null || toMs(ref2.asOf || ref2.fetchedAt) > asOfMs) return null;
-  const openDrop = (rec.dropped || []).some((d) => toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelDrop(rec, d));
+  const openDrop = (rec.dropped || []).some((d) => toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelAsOf(rec, d, asOfMs));
   if (openDrop) return null;
   const ids = [...new Set([...ref2.missing, ...(ref2.suppressedMissing || []), ...(ref2.deferredToLateRule || [])])];
   const base = { ...ref2, asOf: new Date(asOfMs).toISOString(), method: 'timeline', derivedFrom: `the +2h census as of ${ref2.asOf || ref2.fetchedAt}` };

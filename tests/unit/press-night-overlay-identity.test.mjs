@@ -74,6 +74,25 @@ test('unbylined drop with a live named sibling: one file for the outlet proves a
   assert.equal(stab(r).status, 'fail'); // the sole file is not the live named row's
 });
 
+test('sole-file proof needs the twin rows to agree on publish date and tier', () => {
+  const r = twoRowNight(noUrl(named), { ...noUrl(unknown), date: '2026-11-02' });
+  r.fileState = { files: [gfile('Brian Logan')] };
+  assert.equal(stab(r).status, 'fail'); // a different (older) article, now gone: a real drop
+  const t = twoRowNight(noUrl(named), { ...noUrl(unknown), tier: 3 });
+  t.fileState = { files: [gfile('Brian Logan')] };
+  assert.equal(stab(t).status, 'fail');
+});
+
+test('observedCoverage2h treats the superseded twin as no open drop, like the gate and coverageAt', () => {
+  const r = twoRowNight();
+  r.fileState = { files: [gfile('Brian Logan')] };
+  r.reference = { '2h': { coverage: 1, covered: 1, count: 1, missing: [], fetchedAt: '2026-12-18T22:00:00Z' } };
+  const obs = Date.parse('2026-12-18T21:00:00Z');
+  assert.notEqual(record.observedCoverage2h(r, obs), null);
+  r.fileState = { files: [gfile('Brian Logan'), gfile('Arifa Akbar')] };
+  assert.equal(record.observedCoverage2h(r, obs), null);
+});
+
 test('unbylined drop: matching URLs prove a relabel without a snapshot, different URLs do not', () => {
   assert.equal(stab(twoRowNight(named, unknown)).status, 'pass');
   const other = twoRowNight(named, { ...unknown, url: named.url + '-another-article' });
@@ -104,6 +123,5 @@ test('a drop records the row URL for later audits', () => {
 test('the committed Holiday Sauce record grades stability pass', async () => {
   const fs = await import('node:fs');
   const p = new URL('../../data/audit/press-night/taylor-mac-holiday-sauce-off-west-end-2026-2026-12-18.json', import.meta.url);
-  if (!fs.existsSync(p)) return;
   assert.equal(stab(JSON.parse(fs.readFileSync(p, 'utf8'))).status, 'pass');
 });
