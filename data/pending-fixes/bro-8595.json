@@ -1,0 +1,288 @@
+{
+  "issueNumber": "bro-8595",
+  "planId": "10693458-98d4-4441-adea-5c772f3fe93a",
+  "status": "applied",
+  "createdAt": "2026-12-01T21:31:33.653Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8595 batch 1 (audit-coverage-slot-drops other-critic-url, 29 flagged files in 13 shows): mark each review file that carries another critic's review url as a duplicate of the file holding the page byline (page JSON-LD or author meta; web.archive.org copy where the site blocks fetches). Seven loser files are deleted instead (their kept sibling already points duplicateTextOf at them so a pointer would loop, or, for one empty flagged NYT stub, the guard would chain it), each with its page evidence in the action. One kept file (American Psycho, Guardian, Alexis Soloski) had a wrong 2026 publishDate that tripped the date guard: its date is corrected and the flag cleared, restoring one review. No other score changes.",
+    "steps": [
+      "a-christmas-carol-2019/guardian--jesse-hassenger.json: duplicateOf. Same url and identical text as guardian--alexis-soloski.json; the Guardian page JSON-LD author is Alexis Soloski (web.archive.org copy). reviews.json already credits Soloski.",
+      "a-dolls-house-2023/talkinbroadway--matthew-murray.json: duplicateOf. Same url and identical text as talkinbroadway--howard-miller.json; the page byline reads Theatre Review by Howard Miller, March 9, 2023. reviews.json already credits Miller.",
+      "a-midsummer-nights-dream-off-west-end-2026/times-uk--dominic-maxwell.json: duplicateOf. No text; holds the Times url whose JSON-LD author is Rachel Halliburton (times-uk--rachel-halliburton.json). Already flagged wrongProduction; reviews.json credits Halliburton.",
+      "act-one-2014/nytimes--charles-isherwood.json: duplicateOf. Same url and same text as nytimes--ben-brantley.json; the NYT page JSON-LD author is Ben Brantley (web.archive.org copy). reviews.json already credits Brantley.",
+      "all-my-sons-2008/reclining-standards--david-foxcameron-kelsall.json: duplicateOf. Same url and identical text as reclining-standards--david-fox.json; the page is a David Fox and Cameron Kelsall dual review and this file carries a scraper-joined byline. Both already flagged wrongProduction (2019 production), no score change.",
+      "american-buffalo-2008/thewrap--christian-holub.json: duplicateOf. No text; holds the TheWrap url whose author meta is Thom Geier (thewrap--thom-geier.json). Both already flagged wrongProduction (2022 production), no score change.",
+      "american-psycho-2016/guardian--jesse-oxfeld.json: duplicateOf. Same url and identical text as guardian--alexis-soloski.json; the Guardian page JSON-LD author is Alexis Soloski (web.archive.org copy).",
+      "american-psycho-2016/guardian--alexis-soloski.json: publishDate. Page JSON-LD datePublished 2016-04-22 (web.archive.org copy); the stored 2026-02-02 tripped the date guard.",
+      "american-psycho-2016/guardian--alexis-soloski.json: wrongProduction. Clear date-guard flag set from a wrong publishDate (2026-02-02); the page is the 2016 Broadway American Psycho review.",
+      "american-psycho-2016/guardian--alexis-soloski.json: wrongProductionManualClear. Human-checked: page is the 2016 Broadway American Psycho review by Alexis Soloski.",
+      "american-psycho-2016/thewrap--steve-pond.json: duplicateOf. Same url and identical text as thewrap--robert-hofler.json; the TheWrap page author meta is Robert Hofler. reviews.json already credits Hofler.",
+      "a-christmas-carol-2019/observer--rex-reed.json: duplicateOf. Same url and same text as observer--david-cote.json; the observer.com page JSON-LD author is David Cote. The rebuild already clears the cote file stale cross-market flag (observer.com is the New York Observer).",
+      "appropriate-2023/observer--rex-reed.json: duplicateOf. Same url and same text as observer--david-cote.json; the observer.com page JSON-LD author is David Cote. reviews.json credit stays with Cote.",
+      "Delete: same New Yorker url and same text as newyorker--vinson-cunningham-2024-bway.json; the page JSON-LD author is Vinson Cunningham, not Naomi Fry. That sibling points duplicateTextOf here, so a pointer would loop and a re-credit would twin it; with this file gone the Cunningham file carries the review (rebuild diagnostic: show count unchanged, credit moves to Cunningham).",
+      "Delete: same THR url and same text as hollywood-reporter--lovia-gyarkye.json; the page JSON-LD author is Lovia Gyarkye, not Angie Han. That sibling points duplicateTextOf here, so a pointer would loop and a re-credit would twin it; with this file gone the Gyarkye file carries the review (rebuild diagnostic: show count unchanged, score 78 both).",
+      "Delete: no text, already flagged wrongProduction; holds the NYT url whose JSON-LD author is Ben Brantley (web.archive.org copy), which nytimes--ben-brantley.json already holds and reviews.json credits. A duplicateOf would be rewritten by the write guard onto about-entertainment--ben-brantley.json (itself a duplicate), making a chain.",
+      "Delete: same THR url and identical text as hollywood-reporter--frank-scheck.json; the page JSON-LD author is Frank Scheck and the page is the 2016 Encores! review (wrong production, already flagged on the Scheck file). This file is excluded today (rejectionReason wrong_production) and not in reviews.json. The kept sibling already points duplicateTextOf at this file, so the write guard refuses a duplicateOf (cycle).",
+      "Delete: same TheWrap url and identical text as thewrap--robert-hofler.json; the page author meta is Robert Hofler. Already wrongAttribution and excluded; reviews.json credits Hofler. The kept sibling already points duplicateTextOf at this file, so the write guard refuses a duplicateOf (cycle).",
+      "Delete: same THR url and identical text as hollywood-reporter--david-rooney.json; the page is the 2019 Public Theater review (JSON-LD author Frank Scheck), already flagged wrongProduction on the kept file. Already wrongAttribution, not in reviews.json. The kept sibling already points duplicateTextOf at this file, so the write guard refuses a duplicateOf (cycle).",
+      "Delete: same url and same text as theatreandtonic--jenna.json; the page body credits Written by Jenna for Theatre & Tonic (JSON-LD author is the posting account). Already flagged wrongProduction (Theatre on Kew), not in reviews.json. The kept sibling already points duplicateTextOf at this file, so the write guard refuses a duplicateOf (cycle)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-2019/guardian--jesse-hassenger.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "guardian--alexis-soloski.json",
+        "description": "a-christmas-carol-2019/guardian--jesse-hassenger.json: duplicateOf. Same url and identical text as guardian--alexis-soloski.json; the Guardian page JSON-LD author is Alexis Soloski (web.archive.org copy). reviews.json already credits Soloski."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-dolls-house-2023/talkinbroadway--matthew-murray.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "talkinbroadway--howard-miller.json",
+        "description": "a-dolls-house-2023/talkinbroadway--matthew-murray.json: duplicateOf. Same url and identical text as talkinbroadway--howard-miller.json; the page byline reads Theatre Review by Howard Miller, March 9, 2023. reviews.json already credits Miller."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-midsummer-nights-dream-off-west-end-2026/times-uk--dominic-maxwell.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "times-uk--rachel-halliburton.json",
+        "description": "a-midsummer-nights-dream-off-west-end-2026/times-uk--dominic-maxwell.json: duplicateOf. No text; holds the Times url whose JSON-LD author is Rachel Halliburton (times-uk--rachel-halliburton.json). Already flagged wrongProduction; reviews.json credits Halliburton."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "act-one-2014/nytimes--charles-isherwood.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "nytimes--ben-brantley.json",
+        "description": "act-one-2014/nytimes--charles-isherwood.json: duplicateOf. Same url and same text as nytimes--ben-brantley.json; the NYT page JSON-LD author is Ben Brantley (web.archive.org copy). reviews.json already credits Brantley."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "all-my-sons-2008/reclining-standards--david-foxcameron-kelsall.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "reclining-standards--david-fox.json",
+        "description": "all-my-sons-2008/reclining-standards--david-foxcameron-kelsall.json: duplicateOf. Same url and identical text as reclining-standards--david-fox.json; the page is a David Fox and Cameron Kelsall dual review and this file carries a scraper-joined byline. Both already flagged wrongProduction (2019 production), no score change."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-buffalo-2008/thewrap--christian-holub.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "thewrap--thom-geier.json",
+        "description": "american-buffalo-2008/thewrap--christian-holub.json: duplicateOf. No text; holds the TheWrap url whose author meta is Thom Geier (thewrap--thom-geier.json). Both already flagged wrongProduction (2022 production), no score change."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-psycho-2016/guardian--jesse-oxfeld.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "guardian--alexis-soloski.json",
+        "description": "american-psycho-2016/guardian--jesse-oxfeld.json: duplicateOf. Same url and identical text as guardian--alexis-soloski.json; the Guardian page JSON-LD author is Alexis Soloski (web.archive.org copy)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-psycho-2016/guardian--alexis-soloski.json",
+        "field": "publishDate",
+        "oldValue": "2026-02-02",
+        "newValue": "2016-04-22",
+        "description": "american-psycho-2016/guardian--alexis-soloski.json: publishDate. Page JSON-LD datePublished 2016-04-22 (web.archive.org copy); the stored 2026-02-02 tripped the date guard."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-psycho-2016/guardian--alexis-soloski.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "american-psycho-2016/guardian--alexis-soloski.json: wrongProduction. Clear date-guard flag set from a wrong publishDate (2026-02-02); the page is the 2016 Broadway American Psycho review."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-psycho-2016/guardian--alexis-soloski.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "american-psycho-2016/guardian--alexis-soloski.json: wrongProductionManualClear. Human-checked: page is the 2016 Broadway American Psycho review by Alexis Soloski."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-psycho-2016/thewrap--steve-pond.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "thewrap--robert-hofler.json",
+        "description": "american-psycho-2016/thewrap--steve-pond.json: duplicateOf. Same url and identical text as thewrap--robert-hofler.json; the TheWrap page author meta is Robert Hofler. reviews.json already credits Hofler."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-2019/observer--rex-reed.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "observer--david-cote.json",
+        "description": "a-christmas-carol-2019/observer--rex-reed.json: duplicateOf. Same url and same text as observer--david-cote.json; the observer.com page JSON-LD author is David Cote. The rebuild already clears the cote file stale cross-market flag (observer.com is the New York Observer)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "appropriate-2023/observer--rex-reed.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "observer--david-cote.json",
+        "description": "appropriate-2023/observer--rex-reed.json: duplicateOf. Same url and same text as observer--david-cote.json; the observer.com page JSON-LD author is David Cote. reviews.json credit stays with Cote."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "an-enemy-of-the-people-2024/newyorker--naomi-fry.json",
+        "description": "Delete: same New Yorker url and same text as newyorker--vinson-cunningham-2024-bway.json; the page JSON-LD author is Vinson Cunningham, not Naomi Fry. That sibling points duplicateTextOf here, so a pointer would loop and a re-credit would twin it; with this file gone the Cunningham file carries the review (rebuild diagnostic: show count unchanged, credit moves to Cunningham)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "appropriate-2023/hollywood-reporter--angie-han.json",
+        "description": "Delete: same THR url and same text as hollywood-reporter--lovia-gyarkye.json; the page JSON-LD author is Lovia Gyarkye, not Angie Han. That sibling points duplicateTextOf here, so a pointer would loop and a re-credit would twin it; with this file gone the Gyarkye file carries the review (rebuild diagnostic: show count unchanged, score 78 both)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "annie-2012/nytimes--laura-collins-hughes.json",
+        "description": "Delete: no text, already flagged wrongProduction; holds the NYT url whose JSON-LD author is Ben Brantley (web.archive.org copy), which nytimes--ben-brantley.json already holds and reviews.json credits. A duplicateOf would be rewritten by the write guard onto about-entertainment--ben-brantley.json (itself a duplicate), making a chain."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "1776-2022/hollywood-reporter--david-rooney.json",
+        "description": "Delete: same THR url and identical text as hollywood-reporter--frank-scheck.json; the page JSON-LD author is Frank Scheck and the page is the 2016 Encores! review (wrong production, already flagged on the Scheck file). This file is excluded today (rejectionReason wrong_production) and not in reviews.json. The kept sibling already points duplicateTextOf at this file, so the write guard refuses a duplicateOf (cycle)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "a-dolls-house-2023/thewrap--benjamin-lindsay.json",
+        "description": "Delete: same TheWrap url and identical text as thewrap--robert-hofler.json; the page author meta is Robert Hofler. Already wrongAttribution and excluded; reviews.json credits Hofler. The kept sibling already points duplicateTextOf at this file, so the write guard refuses a duplicateOf (cycle)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "aint-no-mo-2022/hollywood-reporter--angie-han.json",
+        "description": "Delete: same THR url and identical text as hollywood-reporter--david-rooney.json; the page is the 2019 Public Theater review (JSON-LD author Frank Scheck), already flagged wrongProduction on the kept file. Already wrongAttribution, not in reviews.json. The kept sibling already points duplicateTextOf at this file, so the write guard refuses a duplicateOf (cycle)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "alice-in-wonderland-west-end-2025/theatreandtonic--emmie-newitt.json",
+        "description": "Delete: same url and same text as theatreandtonic--jenna.json; the page body credits Written by Jenna for Theatre & Tonic (JSON-LD author is the posting account). Already flagged wrongProduction (Theatre on Kew), not in reviews.json. The kept sibling already points duplicateTextOf at this file, so the write guard refuses a duplicateOf (cycle)."
+      }
+    ]
+  },
+  "executedAt": "2026-12-01T21:40:51.276Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-2019/guardian--jesse-hassenger.json duplicateOf: null -> \"guardian--alexis-soloski.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-dolls-house-2023/talkinbroadway--matthew-murray.json duplicateOf: null -> \"talkinbroadway--howard-miller.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-midsummer-nights-dream-off-west-end-2026/times-uk--dominic-maxwell.json duplicateOf: null -> \"times-uk--rachel-halliburton.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "act-one-2014/nytimes--charles-isherwood.json duplicateOf: null -> \"nytimes--ben-brantley.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "all-my-sons-2008/reclining-standards--david-foxcameron-kelsall.json duplicateOf: null -> \"reclining-standards--david-fox.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-buffalo-2008/thewrap--christian-holub.json duplicateOf: null -> \"thewrap--thom-geier.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/guardian--jesse-oxfeld.json duplicateOf: null -> \"guardian--alexis-soloski.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/guardian--alexis-soloski.json publishDate: \"2026-02-02\" -> \"2016-04-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/guardian--alexis-soloski.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/guardian--alexis-soloski.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/thewrap--steve-pond.json duplicateOf: null -> \"thewrap--robert-hofler.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-2019/observer--rex-reed.json duplicateOf: null -> \"observer--david-cote.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "appropriate-2023/observer--rex-reed.json duplicateOf: null -> \"observer--david-cote.json\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted an-enemy-of-the-people-2024/newyorker--naomi-fry.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted appropriate-2023/hollywood-reporter--angie-han.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted annie-2012/nytimes--laura-collins-hughes.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted 1776-2022/hollywood-reporter--david-rooney.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-dolls-house-2023/thewrap--benjamin-lindsay.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted aint-no-mo-2022/hollywood-reporter--angie-han.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted alice-in-wonderland-west-end-2025/theatreandtonic--emmie-newitt.json"
+    }
+  ],
+  "executedIn": "ci"
+}

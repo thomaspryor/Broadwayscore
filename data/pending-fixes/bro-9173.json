@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-9173",
+  "planId": "597adeda-7a24-4671-8c1a-2e768a59d6b9",
+  "status": "applied",
+  "createdAt": "2026-12-11T03:59:15.969Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Moth Days: New Yorker pull quote was from the You Got Older half of a joint review; TheaterMania publishDate was Jan 23 (really Mar 5). Score unchanged (71.9).",
+    "steps": [
+      "what-we-did-before-our-moth-days-off-broadway-2026/newyorker--emily-nussbaum.json: llmPullQuote",
+      "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "what-we-did-before-our-moth-days-off-broadway-2026/newyorker--emily-nussbaum.json",
+        "field": "llmPullQuote",
+        "oldValue": "In the buoyant revival of Clare Barron’s 2014 father-daughter play, “You Got Older,” which is running under A24’s new management at the Cherry Lane Theatre, the creators find glory in something ordinary: an adult child and an aging parent trying their best.",
+        "newValue": "But I was never bored, and more often was swept away by the text’s candor and depth, its merciless generosity.",
+        "description": "what-we-did-before-our-moth-days-off-broadway-2026/newyorker--emily-nussbaum.json: llmPullQuote"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json",
+        "field": "publishDate",
+        "oldValue": "January 23, 2026",
+        "newValue": "2026-03-05",
+        "description": "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json: publishDate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-11T04:12:22.782Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-we-did-before-our-moth-days-off-broadway-2026/newyorker--emily-nussbaum.json llmPullQuote: \"In the buoyant revival of Clare Barron’s 2014 father-daughter play, “You Got Older,” which is running under A24’s new management at the Cherry Lane Theatre, the creators find glory in something ordinary: an adult child and an aging parent trying their best.\" -> \"But I was never bored, and more often was swept away by the text’s candor and depth, its merciless generosity.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-we-did-before-our-moth-days-off-broadway-2026/theatermania--zachary-stewart.json publishDate: \"January 23, 2026\" -> \"2026-03-05\""
+    }
+  ],
+  "executedIn": "ci"
+}

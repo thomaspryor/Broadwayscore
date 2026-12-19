@@ -1,0 +1,35 @@
+{
+  "issueNumber": "bro-8338b",
+  "planId": "f16eb133-a719-4cf4-bd2d-0fe2f579512d",
+  "status": "applied",
+  "createdAt": "2026-12-02T16:53:53.935Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Retire duplicate regional Boston Nutcracker row (retry after retire-show title rule fix)",
+    "steps": [
+      "retire-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retire-show",
+        "id": "extraordinary-nutcrackers-regional-2026",
+        "expectTitle": "Extraordinary Nutcrackers",
+        "reason": "Duplicate of the-extraordinary-nutcracker-regional-2026: same Boston venue (Arlekin Players Theatre), same opening date 2026-12-05, both from cityfinder-boston. Fails validate-data Duplicate check and would block regional auto-promotion.",
+        "duplicateOf": "the-extraordinary-nutcracker-regional-2026"
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T17:05:55.750Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired extraordinary-nutcrackers-regional-2026 (\"Extraordinary Nutcrackers\" @ Arlekin Players Theatre, Boston, MA)"
+    }
+  ],
+  "executedIn": "ci"
+}

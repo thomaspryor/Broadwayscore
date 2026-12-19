@@ -1,0 +1,274 @@
+{
+  "issueNumber": "bro-7207-3",
+  "planId": "dad40ea9-c22d-4a5f-b975-9e6ab5ef87bd",
+  "status": "applied",
+  "createdAt": "2026-12-02T11:56:09.596Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7207: Culture Sauce copies of Thom Geier's EW reviews and the TotalTheater reprint of Sheward's Downstate review marked duplicateOf; outlet-name and Unknown bylines fixed",
+    "steps": [
+      "holler-if-ya-hear-me-2014/culturesauce--thom-geier.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")",
+      "holler-if-ya-hear-me-2014/culturesauce--thom-geier.json: duplicateReason",
+      "the-winslow-boy-2013/culturesauce--thom-geier.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")",
+      "the-winslow-boy-2013/culturesauce--thom-geier.json: duplicateReason",
+      "aladdin-2014/culturesauce--thom-geier.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")",
+      "aladdin-2014/culturesauce--thom-geier.json: duplicateReason",
+      "big-fish-2013/culturesauce--thom-geier.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")",
+      "big-fish-2013/culturesauce--thom-geier.json: duplicateReason",
+      "ifthen-2014/culturesauce--unknown.json: criticName -> Thom Geier (body prints \"Author: Thom Geier\")",
+      "ifthen-2014/culturesauce--unknown.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")",
+      "ifthen-2014/culturesauce--unknown.json: duplicateReason",
+      "love-letters-2014/culturesauce--unknown.json: criticName -> Thom Geier (body prints \"Author: Thom Geier\")",
+      "love-letters-2014/culturesauce--unknown.json: same review as ew--thom-geier.json (Culture Sauce reposts Thom Geier's EW review of the same date)",
+      "love-letters-2014/culturesauce--unknown.json: duplicateReason",
+      "downstate-2026/totaltheater1--totaltheater.json: criticName -> David Sheward (body prints \"Critic: David Sheward (Nov. 2026)\"; the outlet name was stored as the byline)",
+      "downstate-2026/totaltheater1--totaltheater.json: same review as theater-life--david-sheward.json (TotalTheater reprints Sheward's Theater Life review, 97% of 5-word runs shared)",
+      "downstate-2026/totaltheater1--totaltheater.json: duplicateReason",
+      "maybe-happy-ending-tour-2026/totaltheater1--totaltheater.json: criticName -> Anne Siegel (body prints \"Critic: Anne Siegel (Nov. 2026)\")"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "holler-if-ya-hear-me-2014/culturesauce--thom-geier.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "ew--thom-geier.json",
+        "description": "holler-if-ya-hear-me-2014/culturesauce--thom-geier.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "holler-if-ya-hear-me-2014/culturesauce--thom-geier.json",
+        "field": "duplicateReason",
+        "oldValue": null,
+        "newValue": "syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\" (BRO-7207)",
+        "description": "holler-if-ya-hear-me-2014/culturesauce--thom-geier.json: duplicateReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-winslow-boy-2013/culturesauce--thom-geier.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "ew--thom-geier.json",
+        "description": "the-winslow-boy-2013/culturesauce--thom-geier.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-winslow-boy-2013/culturesauce--thom-geier.json",
+        "field": "duplicateReason",
+        "oldValue": null,
+        "newValue": "syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\" (BRO-7207)",
+        "description": "the-winslow-boy-2013/culturesauce--thom-geier.json: duplicateReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-2014/culturesauce--thom-geier.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "ew--thom-geier.json",
+        "description": "aladdin-2014/culturesauce--thom-geier.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-2014/culturesauce--thom-geier.json",
+        "field": "duplicateReason",
+        "oldValue": null,
+        "newValue": "syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\" (BRO-7207)",
+        "description": "aladdin-2014/culturesauce--thom-geier.json: duplicateReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "big-fish-2013/culturesauce--thom-geier.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "ew--thom-geier.json",
+        "description": "big-fish-2013/culturesauce--thom-geier.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "big-fish-2013/culturesauce--thom-geier.json",
+        "field": "duplicateReason",
+        "oldValue": null,
+        "newValue": "syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\" (BRO-7207)",
+        "description": "big-fish-2013/culturesauce--thom-geier.json: duplicateReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ifthen-2014/culturesauce--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Thom Geier",
+        "description": "ifthen-2014/culturesauce--unknown.json: criticName -> Thom Geier (body prints \"Author: Thom Geier\")"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ifthen-2014/culturesauce--unknown.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "ew--thom-geier.json",
+        "description": "ifthen-2014/culturesauce--unknown.json: same review as ew--thom-geier.json (Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\")"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ifthen-2014/culturesauce--unknown.json",
+        "field": "duplicateReason",
+        "oldValue": null,
+        "newValue": "syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \"Check out my <grade> review on EW.com\" (BRO-7207)",
+        "description": "ifthen-2014/culturesauce--unknown.json: duplicateReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "love-letters-2014/culturesauce--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Thom Geier",
+        "description": "love-letters-2014/culturesauce--unknown.json: criticName -> Thom Geier (body prints \"Author: Thom Geier\")"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "love-letters-2014/culturesauce--unknown.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "ew--thom-geier.json",
+        "description": "love-letters-2014/culturesauce--unknown.json: same review as ew--thom-geier.json (Culture Sauce reposts Thom Geier's EW review of the same date)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "love-letters-2014/culturesauce--unknown.json",
+        "field": "duplicateReason",
+        "oldValue": null,
+        "newValue": "syndicated: Culture Sauce reposts Thom Geier's EW review of the same date (BRO-7207)",
+        "description": "love-letters-2014/culturesauce--unknown.json: duplicateReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "downstate-2026/totaltheater1--totaltheater.json",
+        "field": "criticName",
+        "oldValue": "TotalTheater",
+        "newValue": "David Sheward",
+        "description": "downstate-2026/totaltheater1--totaltheater.json: criticName -> David Sheward (body prints \"Critic: David Sheward (Nov. 2026)\"; the outlet name was stored as the byline)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "downstate-2026/totaltheater1--totaltheater.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "theater-life--david-sheward.json",
+        "description": "downstate-2026/totaltheater1--totaltheater.json: same review as theater-life--david-sheward.json (TotalTheater reprints Sheward's Theater Life review, 97% of 5-word runs shared)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "downstate-2026/totaltheater1--totaltheater.json",
+        "field": "duplicateReason",
+        "oldValue": null,
+        "newValue": "syndicated: TotalTheater reprints Sheward's Theater Life review, 97% of 5-word runs shared (BRO-7207)",
+        "description": "downstate-2026/totaltheater1--totaltheater.json: duplicateReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "maybe-happy-ending-tour-2026/totaltheater1--totaltheater.json",
+        "field": "criticName",
+        "oldValue": "TotalTheater",
+        "newValue": "Anne Siegel",
+        "description": "maybe-happy-ending-tour-2026/totaltheater1--totaltheater.json: criticName -> Anne Siegel (body prints \"Critic: Anne Siegel (Nov. 2026)\")"
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T13:45:12.249Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "holler-if-ya-hear-me-2014/culturesauce--thom-geier.json duplicateOf: null -> \"ew--thom-geier.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "holler-if-ya-hear-me-2014/culturesauce--thom-geier.json duplicateReason: null -> \"syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \\\"Check out my <grade> review on EW.com\\\" (BRO-7207)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-winslow-boy-2013/culturesauce--thom-geier.json duplicateOf: null -> \"ew--thom-geier.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-winslow-boy-2013/culturesauce--thom-geier.json duplicateReason: null -> \"syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \\\"Check out my <grade> review on EW.com\\\" (BRO-7207)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-2014/culturesauce--thom-geier.json duplicateOf: null -> \"ew--thom-geier.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-2014/culturesauce--thom-geier.json duplicateReason: null -> \"syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \\\"Check out my <grade> review on EW.com\\\" (BRO-7207)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "big-fish-2013/culturesauce--thom-geier.json duplicateOf: null -> \"ew--thom-geier.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "big-fish-2013/culturesauce--thom-geier.json duplicateReason: null -> \"syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \\\"Check out my <grade> review on EW.com\\\" (BRO-7207)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ifthen-2014/culturesauce--unknown.json criticName: \"Unknown\" -> \"Thom Geier\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ifthen-2014/culturesauce--unknown.json duplicateOf: null -> \"ew--thom-geier.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ifthen-2014/culturesauce--unknown.json duplicateReason: null -> \"syndicated: Culture Sauce post is a teaser of Thom Geier's EW review and ends \\\"Check out my <grade> review on EW.com\\\" (BRO-7207)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "love-letters-2014/culturesauce--unknown.json criticName: \"Unknown\" -> \"Thom Geier\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "love-letters-2014/culturesauce--unknown.json duplicateOf: null -> \"ew--thom-geier.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "love-letters-2014/culturesauce--unknown.json duplicateReason: null -> \"syndicated: Culture Sauce reposts Thom Geier's EW review of the same date (BRO-7207)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "downstate-2026/totaltheater1--totaltheater.json criticName: \"TotalTheater\" -> \"David Sheward\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "downstate-2026/totaltheater1--totaltheater.json duplicateOf: null -> \"theater-life--david-sheward.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "downstate-2026/totaltheater1--totaltheater.json duplicateReason: null -> \"syndicated: TotalTheater reprints Sheward's Theater Life review, 97% of 5-word runs shared (BRO-7207)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "maybe-happy-ending-tour-2026/totaltheater1--totaltheater.json criticName: \"TotalTheater\" -> \"Anne Siegel\""
+    }
+  ],
+  "executedIn": "ci"
+}

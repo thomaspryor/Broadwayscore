@@ -1,0 +1,86 @@
+{
+  "updatedAt": "2026-12-19T08:23:35.601Z",
+  "scanned": 5247,
+  "showsWithViolations": 3,
+  "totalViolations": 3,
+  "newSinceLastRun": 1,
+  "handled": {
+    "not-shipped": 73,
+    "temporal-override-low-confidence": 1029,
+    "duplicate-not-shipped": 67,
+    "rebuild-skip-audit": 31,
+    "manual-clear-reason": 11,
+    "self-healed": 77,
+    "prior-run-or-tour-leg": 49,
+    "rebuild-declined:own-cast-evidence": 1
+  },
+  "newViolationKeys": [
+    "a-christmas-carol-the-musical-off-broadway-2026::stage-raw--unknown.json"
+  ],
+  "violationKeys": [
+    "bill-bailey-vaudevillean-off-west-end-2026::standard--bruce-dessau.json",
+    "a-christmas-carol-the-musical-off-broadway-2026::stage-raw--unknown.json",
+    "the-choir-of-man-marble-arch-off-west-end-2026::readaboutstuff--dan-english.json"
+  ],
+  "hits": [
+    {
+      "showId": "bill-bailey-vaudevillean-off-west-end-2026",
+      "title": "Bill Bailey: Vaudevillean",
+      "openingDate": "2026-12-16",
+      "message": "standard/Bruce Dessau (standard--bruce-dessau.json) SHIPPED with CV.wrongProduction=true (undefined confidence) and no clear flag; reasoning: (none) — https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
+      "violations": [
+        {
+          "filename": "standard--bruce-dessau.json",
+          "url": "https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
+          "outletId": "standard",
+          "criticName": "Bruce Dessau",
+          "matchedBy": "url",
+          "cvReasoning": null,
+          "cvIssues": null
+        }
+      ]
+    },
+    {
+      "showId": "a-christmas-carol-the-musical-off-broadway-2026",
+      "title": "A Christmas Carol the Musical",
+      "openingDate": "2026-11-29",
+      "message": "stage-raw/Joel Beers (stage-raw--unknown.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a valid theater review, but it evaluates the South Coast Repertory's annual regional production in Costa Mesa, C — https://stageraw.com/stage-raw-review-a-christmas-carol-6-2",
+      "violations": [
+        {
+          "filename": "stage-raw--unknown.json",
+          "url": "https://stageraw.com/stage-raw-review-a-christmas-carol-6-2",
+          "outletId": "stage-raw",
+          "criticName": "Joel Beers",
+          "matchedBy": "url",
+          "cvConfidence": "high",
+          "cvReasoning": "This is a valid theater review, but it evaluates the South Coast Repertory's annual regional production in Costa Mesa, C",
+          "cvIssues": [
+            "Review is of South Coast Repertory production in Costa Mesa, California, NOT an Off-Broadway production in New York City",
+            "Venue named in text (South Coast Repertory, 655 Town Center Dr., Costa Mesa) is a regional theater in California, not The Players Theatre in NYC"
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
+      "openingDate": "2026-12-10",
+      "message": "readaboutstuff/Dan English (readaboutstuff--dan-english.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid review of The Choir of Man with strong critical assessment, but it fails to name The Arts at Marble Arch — https://readaboutstuff.com/2026/12/17/review-the-choir-of-man-the-arts-at-marble-arch-london/",
+      "violations": [
+        {
+          "filename": "readaboutstuff--dan-english.json",
+          "url": "https://readaboutstuff.com/2026/12/17/review-the-choir-of-man-the-arts-at-marble-arch-london/",
+          "outletId": "readaboutstuff",
+          "criticName": "Dan English",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "This is a valid review of The Choir of Man with strong critical assessment, but it fails to name The Arts at Marble Arch",
+          "cvIssues": [
+            "Review describes a production at a venue called 'The Jungle' (a pub setting within the show), not The Arts at Marble Arch as expected",
+            "No mention of The Arts at Marble Arch anywhere in the scraped text"
+          ]
+        }
+      ]
+    }
+  ]
+}

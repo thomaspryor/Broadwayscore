@@ -1,0 +1,134 @@
+{
+  "issueNumber": "bro-9126",
+  "planId": "5d3ab509-f5c6-48b2-abc5-241645ec1278",
+  "status": "applied",
+  "createdAt": "2026-12-10T12:27:44.648Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9126: Cinderella (Sadler's Wells, run from 2026-12-02) had 4 unflagged reviews from the Lowry Salford tour leg (2026-11-25/26); flag wrongProduction so they stop contradicting the stored opening date.",
+    "steps": [
+      "matthew-bournes-cinderella-off-west-end-2026/jadar--jay-darcy.json: wrongProduction",
+      "matthew-bournes-cinderella-off-west-end-2026/jadar--jay-darcy.json: wrongProductionReason",
+      "matthew-bournes-cinderella-off-west-end-2026/quays-life--carmel-thomason.json: wrongProduction",
+      "matthew-bournes-cinderella-off-west-end-2026/quays-life--carmel-thomason.json: wrongProductionReason",
+      "matthew-bournes-cinderella-off-west-end-2026/theatrereviewsnorth--robert-beale.json: wrongProduction",
+      "matthew-bournes-cinderella-off-west-end-2026/theatrereviewsnorth--robert-beale.json: wrongProductionReason",
+      "matthew-bournes-cinderella-off-west-end-2026/thereviewshub--helen-jones.json: wrongProduction",
+      "matthew-bournes-cinderella-off-west-end-2026/thereviewshub--helen-jones.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "matthew-bournes-cinderella-off-west-end-2026/jadar--jay-darcy.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "matthew-bournes-cinderella-off-west-end-2026/jadar--jay-darcy.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "matthew-bournes-cinderella-off-west-end-2026/jadar--jay-darcy.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Lowry Salford UK-tour leg (2026-11-25), not the Sadler's Wells London run opening 2026-12-02",
+        "description": "matthew-bournes-cinderella-off-west-end-2026/jadar--jay-darcy.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "matthew-bournes-cinderella-off-west-end-2026/quays-life--carmel-thomason.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "matthew-bournes-cinderella-off-west-end-2026/quays-life--carmel-thomason.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "matthew-bournes-cinderella-off-west-end-2026/quays-life--carmel-thomason.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Lowry Salford UK-tour leg (2026-11-25), not the Sadler's Wells London run opening 2026-12-02",
+        "description": "matthew-bournes-cinderella-off-west-end-2026/quays-life--carmel-thomason.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "matthew-bournes-cinderella-off-west-end-2026/theatrereviewsnorth--robert-beale.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "matthew-bournes-cinderella-off-west-end-2026/theatrereviewsnorth--robert-beale.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "matthew-bournes-cinderella-off-west-end-2026/theatrereviewsnorth--robert-beale.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Lowry Salford UK-tour leg (2026-11-25), not the Sadler's Wells London run opening 2026-12-02",
+        "description": "matthew-bournes-cinderella-off-west-end-2026/theatrereviewsnorth--robert-beale.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "matthew-bournes-cinderella-off-west-end-2026/thereviewshub--helen-jones.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "matthew-bournes-cinderella-off-west-end-2026/thereviewshub--helen-jones.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "matthew-bournes-cinderella-off-west-end-2026/thereviewshub--helen-jones.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Lowry Salford UK-tour leg (2026-11-25), not the Sadler's Wells London run opening 2026-12-02",
+        "description": "matthew-bournes-cinderella-off-west-end-2026/thereviewshub--helen-jones.json: wrongProductionReason"
+      }
+    ]
+  },
+  "executedAt": "2026-12-10T12:42:17.010Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/jadar--jay-darcy.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/jadar--jay-darcy.json wrongProductionReason: null -> \"Lowry Salford UK-tour leg (2026-11-25), not the Sadler's Wells London run opening 2026-12-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/quays-life--carmel-thomason.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/quays-life--carmel-thomason.json wrongProductionReason: null -> \"Lowry Salford UK-tour leg (2026-11-25), not the Sadler's Wells London run opening 2026-12-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/theatrereviewsnorth--robert-beale.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/theatrereviewsnorth--robert-beale.json wrongProductionReason: null -> \"Lowry Salford UK-tour leg (2026-11-25), not the Sadler's Wells London run opening 2026-12-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/thereviewshub--helen-jones.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/thereviewshub--helen-jones.json wrongProductionReason: null -> \"Lowry Salford UK-tour leg (2026-11-25), not the Sadler's Wells London run opening 2026-12-02\""
+    }
+  ],
+  "executedIn": "ci"
+}

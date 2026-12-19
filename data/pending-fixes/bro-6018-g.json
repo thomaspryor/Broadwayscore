@@ -1,0 +1,179 @@
+{
+  "issueNumber": "bro-6018-g",
+  "planId": "96286173-004e-45f2-8e7b-b4744c31891e",
+  "status": "applied",
+  "createdAt": "2026-12-08T20:54:32.190Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-6018: recover five missing 2018-19 West End T1/T2 reviews (BTG Hadestown, BTG Small Island, WhatsOnStage Anna, WhatsOnStage Stories, London Theatre Follies)",
+    "steps": [
+      "hadestown-west-end-2018: delete the British Theatre Guide file; it holds the 2024 Lyric revival review (pub 2024-02-10), not the 2018 Olivier run; the 2018 review is ingested below",
+      "small-island-west-end-2019: delete the British Theatre Guide file; it holds the 2022 revival review (pub 2022-02-24); the 2019 Olivier review is ingested below",
+      "anna-west-end-2019: delete the WhatsOnStage file; its URL now redirects to an unrelated news story (tier invalid, Wrong show); the review is ingested from its current URL below",
+      "stories-west-end-2018: delete the empty WhatsOnStage stub; its URL now redirects to an unrelated news story; the review is ingested from its current URL below",
+      "follies-west-end-2019: delete the textless London Theatre file wrongly flagged wrong production (its 2022-01-25 date is the site migration; page byline says Mark Shenton, 22 February 2019, the 2019 return); re-ingested below",
+      "Ingest hadestown-west-end-2018 from handed-off HTML: https://www.britishtheatreguide.info/reviews/hadestown-olivier-theatre-16785",
+      "Ingest small-island-west-end-2019 from handed-off HTML: https://www.britishtheatreguide.info/reviews/small-island-olivier-theatre-17508",
+      "Ingest anna-west-end-2019 from handed-off HTML: https://www.whatsonstage.com/news/review-anna-national-theatre_49116/",
+      "Ingest stories-west-end-2018 from handed-off HTML: https://www.whatsonstage.com/news/review-stories-national-theatre_47839/",
+      "Ingest follies-west-end-2019 from handed-off HTML: https://www.londontheatre.co.uk/reviews/review-follies-returns-to-the-national-theatre-starring-joanna-riding-and-janie-dee"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "hadestown-west-end-2018/british-theatre--unknown.json",
+        "description": "hadestown-west-end-2018: delete the British Theatre Guide file; it holds the 2024 Lyric revival review (pub 2024-02-10), not the 2018 Olivier run; the 2018 review is ingested below"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "small-island-west-end-2019/british-theatre--unknown.json",
+        "description": "small-island-west-end-2019: delete the British Theatre Guide file; it holds the 2022 revival review (pub 2022-02-24); the 2019 Olivier review is ingested below"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "anna-west-end-2019/whatsonstage--unknown.json",
+        "description": "anna-west-end-2019: delete the WhatsOnStage file; its URL now redirects to an unrelated news story (tier invalid, Wrong show); the review is ingested from its current URL below"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "stories-west-end-2018/whatsonstage--unknown.json",
+        "description": "stories-west-end-2018: delete the empty WhatsOnStage stub; its URL now redirects to an unrelated news story; the review is ingested from its current URL below"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "follies-west-end-2019/london-theatre--mark-shenton.json",
+        "description": "follies-west-end-2019: delete the textless London Theatre file wrongly flagged wrong production (its 2022-01-25 date is the site migration; page byline says Mark Shenton, 22 February 2019, the 2019 return); re-ingested below"
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "hadestown-west-end-2018",
+        "url": "https://www.britishtheatreguide.info/reviews/hadestown-olivier-theatre-16785",
+        "outlet": "british-theatre",
+        "description": "BRO-5886 html handoff: ingest https://www.britishtheatreguide.info/reviews/hadestown-olivier-theatre-16785 from HTML fetched outside CI",
+        "htmlBytes": 86983,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "3637f3d9880cfc5ef0b8716bbcf84bed494c09826f33c8b16add6b9e2dcd6dda",
+          "scrubbed": true
+        }
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "small-island-west-end-2019",
+        "url": "https://www.britishtheatreguide.info/reviews/small-island-olivier-theatre-17508",
+        "outlet": "british-theatre",
+        "description": "BRO-5886 html handoff: ingest https://www.britishtheatreguide.info/reviews/small-island-olivier-theatre-17508 from HTML fetched outside CI",
+        "htmlBytes": 85404,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "d1764dfaa6c04aaff98c605d3a381f4295b198b11c53d5b2a00aa6e08a151dc8",
+          "scrubbed": true
+        }
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "anna-west-end-2019",
+        "url": "https://www.whatsonstage.com/news/review-anna-national-theatre_49116/",
+        "outlet": "whatsonstage",
+        "description": "BRO-5886 html handoff: ingest https://www.whatsonstage.com/news/review-anna-national-theatre_49116/ from HTML fetched outside CI",
+        "htmlBytes": 351450,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "d4082f0deaf2790963585cca257b69afabcdeb07a02f2d8a29948d154913927e",
+          "scrubbed": true
+        }
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "stories-west-end-2018",
+        "url": "https://www.whatsonstage.com/news/review-stories-national-theatre_47839/",
+        "outlet": "whatsonstage",
+        "description": "BRO-5886 html handoff: ingest https://www.whatsonstage.com/news/review-stories-national-theatre_47839/ from HTML fetched outside CI",
+        "htmlBytes": 352325,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "15a63ef0b74ae8ae99f0f2711268fa00600b65e5952ebd61a3267e48b4c93751",
+          "scrubbed": true
+        }
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "follies-west-end-2019",
+        "url": "https://www.londontheatre.co.uk/reviews/review-follies-returns-to-the-national-theatre-starring-joanna-riding-and-janie-dee",
+        "outlet": "london-theatre",
+        "critic": "Mark Shenton",
+        "publishDate": "2019-02-22",
+        "description": "BRO-5886 html handoff: ingest https://www.londontheatre.co.uk/reviews/review-follies-returns-to-the-national-theatre-starring-joanna-riding-and-janie-dee from HTML fetched outside CI",
+        "htmlBytes": 431714,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "795aeec8944cb81d6604c1bc0009818a47ea7d39e807b9d3206585273e0393a3",
+          "scrubbed": true
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-08T21:10:14.531Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted hadestown-west-end-2018/british-theatre--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted small-island-west-end-2019/british-theatre--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted anna-west-end-2019/whatsonstage--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted stories-west-end-2018/whatsonstage--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted follies-west-end-2019/london-theatre--mark-shenton.json"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.britishtheatreguide.info/reviews/hadestown-olivier-theatre-16785 for hadestown-west-end-2018 from handed-off HTML (86939 chars)"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.britishtheatreguide.info/reviews/small-island-olivier-theatre-17508 for small-island-west-end-2019 from handed-off HTML (85379 chars)"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.whatsonstage.com/news/review-anna-national-theatre_49116/ for anna-west-end-2019 from handed-off HTML (351313 chars)"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.whatsonstage.com/news/review-stories-national-theatre_47839/ for stories-west-end-2018 from handed-off HTML (352190 chars)"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.londontheatre.co.uk/reviews/review-follies-returns-to-the-national-theatre-starring-joanna-riding-and-janie-dee for follies-west-end-2019 from handed-off HTML (431381 chars)"
+    }
+  ],
+  "executedIn": "ci"
+}

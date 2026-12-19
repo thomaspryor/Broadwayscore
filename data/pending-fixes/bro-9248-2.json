@@ -1,0 +1,112 @@
+{
+  "issueNumber": "bro-9248-2",
+  "planId": "72c0f664-301a-44d7-ba18-f0237d1b7f55",
+  "status": "applied",
+  "createdAt": "2026-12-16T02:59:24.823Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct past Chicago holiday seasons, distinct from their 2026 returns. Sources: https://www.goodmantheatre.org/show/a-christmas-carol/ and https://americanbluestheater.com/2023-its-a-wonderful-life-chicago/",
+    "steps": [
+      "shows.json: a-christmas-carol-regional-2025.closingDate",
+      "shows.json: a-christmas-carol-regional-2025.closingDateSource",
+      "shows.json: a-christmas-carol-regional-2025.status",
+      "shows.json: its-a-wonderful-life-live-in-chicago-regional-2023.closingDate",
+      "shows.json: its-a-wonderful-life-live-in-chicago-regional-2023.closingDateSource",
+      "shows.json: its-a-wonderful-life-live-in-chicago-regional-2023.status"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-regional-2025",
+        "field": "closingDate",
+        "oldValue": "2026-12-31",
+        "newValue": "2025-12-31",
+        "description": "shows.json: a-christmas-carol-regional-2025.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-regional-2025",
+        "field": "closingDateSource",
+        "oldValue": "theatre listing \"through 2026-12-31\" (https://www.theatreinchicago.com/a-christmas-carol/7213/)",
+        "newValue": "Goodman Theatre 2025 production page: https://www.goodmantheatre.org/show/a-christmas-carol/",
+        "description": "shows.json: a-christmas-carol-regional-2025.closingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-regional-2025",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "shows.json: a-christmas-carol-regional-2025.status"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "its-a-wonderful-life-live-in-chicago-regional-2023",
+        "field": "closingDate",
+        "oldValue": "2026-12-27",
+        "newValue": "2023-12-31",
+        "description": "shows.json: its-a-wonderful-life-live-in-chicago-regional-2023.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "its-a-wonderful-life-live-in-chicago-regional-2023",
+        "field": "closingDateSource",
+        "oldValue": "theatre listing \"through 2026-12-27\" (https://www.theatreinchicago.com/its-a-wonderful-life-live-in-chicago/8770/)",
+        "newValue": "American Blues Theater 2023 production page: https://americanbluestheater.com/2023-its-a-wonderful-life-chicago/",
+        "description": "shows.json: its-a-wonderful-life-live-in-chicago-regional-2023.closingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "its-a-wonderful-life-live-in-chicago-regional-2023",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "shows.json: its-a-wonderful-life-live-in-chicago-regional-2023.status"
+      }
+    ]
+  },
+  "executedAt": "2026-12-16T04:12:00.484Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for a-christmas-carol-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for a-christmas-carol-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for a-christmas-carol-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for its-a-wonderful-life-live-in-chicago-regional-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for its-a-wonderful-life-live-in-chicago-regional-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for its-a-wonderful-life-live-in-chicago-regional-2023"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-e",
+  "planId": "fff094af-8cd2-40cf-8e02-26b05beb0bf1",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 5 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 49719, date 2026-05-12T03:55:10; matching link https://aroundthetownchicago.com/theatre-reviews/covenant/",
+      "BRO-8710: WordPress post 32033, date 2022-06-18T04:08:06; matching link https://aroundthetownchicago.com/theatre-reviews/cruel-intentions-the-90s-musical-2/",
+      "BRO-8710: WordPress post 35243, date 2023-03-12T21:35:46; matching link https://aroundthetownchicago.com/theatre-reviews/cry-it-out-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 32087, date 2022-06-21T17:31:58; matching link https://aroundthetownchicago.com/theatre-reviews/cullud-wattuh-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 42491, date 2024-11-16T04:58:35; matching link https://aroundthetownchicago.com/theatre-reviews/dames-at-sea/",
+      "BRO-8710: WordPress post 35610, date 2023-04-20T05:09:27; matching link https://aroundthetownchicago.com/theatre-reviews/damn-yankees-2/",
+      "BRO-8710: WordPress post 50010, date 2026-06-01T13:47:47; matching link https://aroundthetownchicago.com/theatre-reviews/damn-yankees-3/",
+      "BRO-8710: WordPress post 51697, date 2026-10-06T04:14:09; matching link https://aroundthetownchicago.com/theatre-reviews/dead-girls-quinceanera/",
+      "BRO-8710: WordPress post 42010, date 2024-10-22T03:46:29; matching link https://aroundthetownchicago.com/theatre-reviews/dear-elizabeth/",
+      "BRO-8710: WordPress post 48318, date 2026-02-14T06:22:20; matching link https://aroundthetownchicago.com/theatre-reviews/dear-evan-hansen-3/",
+      "BRO-8710: WordPress post 46495, date 2025-10-05T20:07:00; matching link https://aroundthetownchicago.com/theatre-reviews/death-of-a-salesman-review-by-frank-meccia/",
+      "BRO-8710: WordPress post 47008, date 2025-11-08T21:57:40; matching link https://aroundthetownchicago.com/theatre-reviews/death-trap-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 43419, date 2025-02-10T20:28:02; matching link https://aroundthetownchicago.com/theatre-reviews/debate-baldwin-vs-buckley-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 35308, date 2023-03-17T21:54:09; matching link https://aroundthetownchicago.com/theatre-reviews/describe-the-night-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 50260, date 2026-06-17T14:18:32; matching link https://aroundthetownchicago.com/theatre-reviews/deserted-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 45110, date 2025-06-28T03:34:45; matching link https://aroundthetownchicago.com/theatre-reviews/dhaba-on-devon-avenue/",
+      "BRO-8710: WordPress post 38266, date 2023-12-09T04:49:15; matching link https://aroundthetownchicago.com/theatre-reviews/diam-m-for-murder/",
+      "BRO-8710: WordPress post 46092, date 2025-09-11T04:11:55; matching link https://aroundthetownchicago.com/theatre-reviews/dial-m-for-murder/",
+      "BRO-8710: WordPress post 51673, date 2026-10-04T04:19:01; matching link https://aroundthetownchicago.com/theatre-reviews/dial-m-for-murder-2/",
+      "BRO-8710: WordPress post 44784, date 2025-06-02T03:47:12; matching link https://aroundthetownchicago.com/theatre-reviews/diana-the-musical/",
+      "BRO-8710: WordPress post 49732, date 2026-05-13T03:45:13; matching link https://aroundthetownchicago.com/theatre-reviews/do-something-pretty/",
+      "BRO-8710: WordPress post 42231, date 2024-11-02T03:41:07; matching link https://aroundthetownchicago.com/theatre-reviews/dogs/",
+      "BRO-8710: WordPress post 40876, date 2024-07-16T02:14:37; matching link https://aroundthetownchicago.com/theatre-reviews/dontrell-who-kissed-the-sea-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 29408, date 2021-10-21T13:44:54; matching link https://aroundthetownchicago.com/theatre-reviews/dr-horribles-sing-along-blog-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 32861, date 2022-09-10T12:39:12; matching link https://aroundthetownchicago.com/theatre-reviews/dreamgirls-3/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "covenant-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-12",
+        "description": "BRO-8710: WordPress post 49719, date 2026-05-12T03:55:10; matching link https://aroundthetownchicago.com/theatre-reviews/covenant/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cruel-intentions-the-90-musical-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-06-18",
+        "description": "BRO-8710: WordPress post 32033, date 2022-06-18T04:08:06; matching link https://aroundthetownchicago.com/theatre-reviews/cruel-intentions-the-90s-musical-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cry-it-out-regional-2023/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-12",
+        "description": "BRO-8710: WordPress post 35243, date 2023-03-12T21:35:46; matching link https://aroundthetownchicago.com/theatre-reviews/cry-it-out-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cullud-wattah-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-06-21",
+        "description": "BRO-8710: WordPress post 32087, date 2022-06-21T17:31:58; matching link https://aroundthetownchicago.com/theatre-reviews/cullud-wattuh-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dames-at-sea-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-16",
+        "description": "BRO-8710: WordPress post 42491, date 2024-11-16T04:58:35; matching link https://aroundthetownchicago.com/theatre-reviews/dames-at-sea/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "damn-yankees-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-04-20",
+        "description": "BRO-8710: WordPress post 35610, date 2023-04-20T05:09:27; matching link https://aroundthetownchicago.com/theatre-reviews/damn-yankees-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "damn-yankees-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-06-01",
+        "description": "BRO-8710: WordPress post 50010, date 2026-06-01T13:47:47; matching link https://aroundthetownchicago.com/theatre-reviews/damn-yankees-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dead-girls-quinceanera-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-06",
+        "description": "BRO-8710: WordPress post 51697, date 2026-10-06T04:14:09; matching link https://aroundthetownchicago.com/theatre-reviews/dead-girls-quinceanera/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-elizabeth-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-22",
+        "description": "BRO-8710: WordPress post 42010, date 2024-10-22T03:46:29; matching link https://aroundthetownchicago.com/theatre-reviews/dear-elizabeth/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-evan-hansen-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-14",
+        "description": "BRO-8710: WordPress post 48318, date 2026-02-14T06:22:20; matching link https://aroundthetownchicago.com/theatre-reviews/dear-evan-hansen-3/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-of-a-salesman-regional-2025/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-10-05",
+        "description": "BRO-8710: WordPress post 46495, date 2025-10-05T20:07:00; matching link https://aroundthetownchicago.com/theatre-reviews/death-of-a-salesman-review-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "deathtrap-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-08",
+        "description": "BRO-8710: WordPress post 47008, date 2025-11-08T21:57:40; matching link https://aroundthetownchicago.com/theatre-reviews/death-trap-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "debate-baldwin-vs-buckley-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-10",
+        "description": "BRO-8710: WordPress post 43419, date 2025-02-10T20:28:02; matching link https://aroundthetownchicago.com/theatre-reviews/debate-baldwin-vs-buckley-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "describe-the-night-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-17",
+        "description": "BRO-8710: WordPress post 35308, date 2023-03-17T21:54:09; matching link https://aroundthetownchicago.com/theatre-reviews/describe-the-night-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "deserted-regional-2026/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-06-17",
+        "description": "BRO-8710: WordPress post 50260, date 2026-06-17T14:18:32; matching link https://aroundthetownchicago.com/theatre-reviews/deserted-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dhaba-on-devon-avenue-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-06-28",
+        "description": "BRO-8710: WordPress post 45110, date 2025-06-28T03:34:45; matching link https://aroundthetownchicago.com/theatre-reviews/dhaba-on-devon-avenue/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dial-m-for-murder-regional-2023/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-12-09",
+        "description": "BRO-8710: WordPress post 38266, date 2023-12-09T04:49:15; matching link https://aroundthetownchicago.com/theatre-reviews/diam-m-for-murder/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dial-m-for-murder-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-09-11",
+        "description": "BRO-8710: WordPress post 46092, date 2025-09-11T04:11:55; matching link https://aroundthetownchicago.com/theatre-reviews/dial-m-for-murder/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dial-m-for-murder-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-10-04",
+        "description": "BRO-8710: WordPress post 51673, date 2026-10-04T04:19:01; matching link https://aroundthetownchicago.com/theatre-reviews/dial-m-for-murder-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "diana-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-06-02",
+        "description": "BRO-8710: WordPress post 44784, date 2025-06-02T03:47:12; matching link https://aroundthetownchicago.com/theatre-reviews/diana-the-musical/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "do-something-pretty-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-05-13",
+        "description": "BRO-8710: WordPress post 49732, date 2026-05-13T03:45:13; matching link https://aroundthetownchicago.com/theatre-reviews/do-something-pretty/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dogs-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-11-02",
+        "description": "BRO-8710: WordPress post 42231, date 2024-11-02T03:41:07; matching link https://aroundthetownchicago.com/theatre-reviews/dogs/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dontrell-who-kissed-the-sea-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-07-16",
+        "description": "BRO-8710: WordPress post 40876, date 2024-07-16T02:14:37; matching link https://aroundthetownchicago.com/theatre-reviews/dontrell-who-kissed-the-sea-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dr-horribles-sing-along-blog-regional-2021/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2021-10-21",
+        "description": "BRO-8710: WordPress post 29408, date 2021-10-21T13:44:54; matching link https://aroundthetownchicago.com/theatre-reviews/dr-horribles-sing-along-blog-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dreamgirls-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-09-10",
+        "description": "BRO-8710: WordPress post 32861, date 2022-09-10T12:39:12; matching link https://aroundthetownchicago.com/theatre-reviews/dreamgirls-3/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T06:40:51.592Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "covenant-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-05-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cruel-intentions-the-90-musical-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-06-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cry-it-out-regional-2023/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2023-03-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cullud-wattah-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-06-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dames-at-sea-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-11-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "damn-yankees-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-04-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "damn-yankees-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-06-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dead-girls-quinceanera-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-10-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-elizabeth-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-10-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-evan-hansen-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-02-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-of-a-salesman-regional-2025/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2025-10-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "deathtrap-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-11-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "debate-baldwin-vs-buckley-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-02-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "describe-the-night-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-03-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "deserted-regional-2026/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2026-06-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dhaba-on-devon-avenue-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-06-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dial-m-for-murder-regional-2023/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2023-12-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dial-m-for-murder-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-09-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dial-m-for-murder-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-10-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "diana-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-06-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "do-something-pretty-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-05-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dogs-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-11-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dontrell-who-kissed-the-sea-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-07-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dr-horribles-sing-along-blog-regional-2021/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2021-10-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dreamgirls-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-09-10\""
+    }
+  ],
+  "executedIn": "ci"
+}
