@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-19T22:07:26.410Z",
-  "processed": 70,
-  "failed": 41,
-  "successRate": "63.1%",
+  "updatedAt": "2026-12-19T22:40:42.851Z",
+  "processed": 148,
+  "failed": 83,
+  "successRate": "64.1%",
   "tierBreakdown": {
-    "playwright": 50,
+    "playwright": 94,
     "amp": 0,
-    "browserbase": 4,
-    "directCookies": 1,
-    "scrapingdog": 7,
+    "browserbase": 6,
+    "directCookies": 2,
+    "scrapingdog": 8,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 4,
-    "archive": 12
+    "brightdata": 10,
+    "archiveToday": 12,
+    "archive": 34
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 8,
   "recentActivity": [
     {
       "t": "2026-12-19T21:45:07.925Z",
@@ -27,6 +27,52 @@
       "event": "bb-session",
       "session": "c5e680d0",
       "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    },
+    {
+      "t": "2026-12-19T22:23:18.978Z",
+      "event": "bb-session",
+      "session": "e6b14f16",
+      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
+    },
+    {
+      "t": "2026-12-19T22:23:19.093Z",
+      "event": "bb-cookie-inject",
+      "domain": "bloomberg.com"
+    },
+    {
+      "t": "2026-12-19T22:32:16.746Z",
+      "event": "bb-session",
+      "session": "12c28a89",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-19T22:32:16.853Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-19T22:32:28.746Z",
+      "event": "bb-session",
+      "session": "3b226f05",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-19T22:32:55.723Z",
+      "event": "bb-session",
+      "session": "9c819f1c",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-19T22:33:19.590Z",
+      "event": "bb-session",
+      "session": "fb29d43e",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-19T22:37:22.065Z",
+      "event": "bb-session",
+      "session": "c9c650d1",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
     }
   ]
 }
