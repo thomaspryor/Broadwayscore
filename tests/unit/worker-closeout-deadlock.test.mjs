@@ -14,7 +14,7 @@ import { walkTranscript } from '../../scripts/lib/transcript-scan.mjs';
 
 const TMPS = [];
 const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'wcd-')); TMPS.push(d); return d; };
-after(() => { for (const d of TMPS) fs.rmSync(d, { recursive: true, force: true }); });
+after(() => { for (const d of TMPS) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); });
 const SEND = 'mcp__claude-code-remote__send_message';
 const RETRO = 'data/audit/session-retro.jsonl';
 const LAND = 'git push origin HEAD:refs/heads/land/bro-9589-x';
@@ -48,8 +48,8 @@ function repo(extra = false) {
   const root = tmp(); const o = path.join(root, 'o.git'); const w = path.join(root, 'w');
   const g = (cwd, ...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd, stdio: 'pipe' });
   g(root, 'init', '--bare', '-b', 'main', o); g(root, 'clone', o, w);
-  fs.mkdirSync(path.join(w, 'data/audit'), { recursive: true }); fs.mkdirSync(path.join(w, 'scripts'), { recursive: true });
-  fs.writeFileSync(path.join(w, RETRO), ''); fs.writeFileSync(path.join(w, 'scripts/a.js'), '1');
+  fs.mkdirSync(path.join(w, 'scripts'), { recursive: true });
+  fs.writeFileSync(path.join(w, 'scripts/a.js'), '1');
   g(w, 'add', '.'); g(w, 'commit', '-m', 'base'); g(w, 'push', 'origin', 'HEAD:main'); g(w, 'fetch', 'origin');
   if (extra) { fs.writeFileSync(path.join(w, 'scripts/a.js'), '2'); g(w, 'commit', '-am', 'work'); }
   return w;
