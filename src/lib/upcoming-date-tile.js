@@ -9,21 +9,12 @@
 // tile says the same day in every time zone. CommonJS on purpose (tsconfig
 // `allowJs`), like upcoming-day-headings.js, so the unit test requires the real rule.
 
-const { upcomingHeading } = require('./upcoming-day-headings.js');
+const { upcomingHeading, utcNoon, fmt, DAY_MS } = require('./upcoming-day-headings.js');
+
+// Past this many days either way the tile shows the year (same cut-off as the day headings).
+const FAR_DAYS = 300;
 
 const UPCOMING_STATUSES = new Set(['upcoming', 'previews', 'announced']);
-
-function utcNoon(day) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day || '');
-  if (!m) return null;
-  const t = Date.UTC(+m[1], +m[2] - 1, +m[3], 12);
-  // Reject 2027-02-31 and the like instead of rolling into March.
-  return new Date(t).getUTCDate() === +m[3] ? t : null;
-}
-
-function fmt(t, options) {
-  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...options }).format(new Date(t));
-}
 
 /**
  * The browse pages that list shows before they open ("upcoming-broadway-shows",
@@ -63,22 +54,28 @@ function hasStarted(show, today) {
 /**
  * @param {{ openingDate?: string|null, previewsStartDate?: string|null }} show
  * @param {string} [today] YYYY-MM-DD, the reader's day; without it nothing reads as past
- * @returns {{ label: string, month: string|null, day: string|null, weekday: string|null, iso: string|null, spoken: string }}
+ * @returns {{ label: string, month: string|null, day: string|null, weekday: string|null, foot: string|null, iso: string|null, spoken: string }}
  *   label names the date: "Opens" for opening night, "Starts" for a first
  *   performance, past tense once the day has gone; month/day/weekday are null
- *   when no date is announced (the tile reads TBA).
+ *   when no date is announced (the tile reads TBA). foot is the line under the
+ *   tile: the weekday, or the year when the date is more than FAR_DAYS away
+ *   either way, so "Jan 5" a year off is not read as the coming January.
  */
 function dateTileParts(show, today) {
   const { iso, kind } = listDate(show);
-  if (iso === null) return { label: 'Opens', month: null, day: null, weekday: null, iso: null, spoken: 'Opening date to be announced' };
+  if (iso === null) return { label: 'Opens', month: null, day: null, weekday: null, foot: null, iso: null, spoken: 'Opening date to be announced' };
   const past = typeof today === 'string' && iso < today.slice(0, 10);
   const label = kind === 'opening' ? (past ? 'Opened' : 'Opens') : (past ? 'Started' : 'Starts');
   const t = utcNoon(iso);
+  const now = utcNoon(today);
+  const far = now !== null && Math.abs(Math.round((t - now) / DAY_MS)) > FAR_DAYS;
+  const weekday = fmt(t, { weekday: 'short' });
   return {
     label,
     month: fmt(t, { month: 'short' }),
     day: fmt(t, { day: 'numeric' }),
-    weekday: fmt(t, { weekday: 'short' }),
+    weekday,
+    foot: far ? fmt(t, { year: 'numeric' }) : weekday,
     iso,
     spoken: `${label} ${fmt(t, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}`,
   };
@@ -115,4 +112,4 @@ function compareUpcoming(a, b, today, direction) {
   return (da < db ? -1 : 1) * (direction === 'desc' ? -1 : 1);
 }
 
-module.exports = { dateTileParts, listDate, hasStarted, upcomingListHeading, compareUpcoming, showsDateTile, isUpcomingListSlug, UPCOMING_STATUSES };
+module.exports = { dateTileParts, listDate, hasStarted, upcomingListHeading, compareUpcoming, showsDateTile, isUpcomingListSlug, UPCOMING_STATUSES, FAR_DAYS };
