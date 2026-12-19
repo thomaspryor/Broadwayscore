@@ -37,7 +37,7 @@ const chi = cities.filter(c => /^Chicago\b/.test(c.name));
 assert(chi.length === 1 && chi[0].tag === 'Local shows + tours', 'exactly one Chicago, tagged Local shows + tours');
 assert(cities.filter(c => c.kind === 'tour').every(c => c.tag), 'tour cities carry a tag');
 
-const { hits, fallback, minCityHits, want = {} } = read('public/data/onboarding-hits.json');
+const { hits, fallback, minCityHits, windowYears, want = {} } = read('public/data/onboarding-hits.json');
 {
   // BRO-9583: the New York list ranks by the last 3 years of grosses; stale grosses would freeze it silently.
   let weeks = null;
@@ -69,6 +69,10 @@ for (const city of Object.keys(hits)) {
     // leaves rows without real counts: fail, so rebuild-fast keeps the last committed list.
     assert(rows.every(r => typeof r.attendance === 'number' && r.attendance > 0), `nyc: every hit has tickets sold (${rows.filter(r => !(r.attendance > 0)).map(r => r.title).join(', ')})`);
     assert(rows.every((r, i) => i === 0 || rows[i - 1].attendance >= r.attendance), `nyc: sorted by tickets sold`);
+  } else if (city === 'london') {
+    // BRO-9583: a title that played 90% of the window counts as full (generate-onboarding-data LONDON_FULL_SHARE).
+    const full = Math.round(windowYears * 365.25 * 0.9);
+    assert(rows.every((r, i) => i === 0 || Math.min(rows[i - 1].days, full) >= Math.min(r.days, full)), `london: sorted by days played (90% of the window counts as full)`);
   } else {
     assert(rows.every((r, i) => i === 0 || rows[i - 1].days >= r.days), `${city}: sorted by days played`);
   }

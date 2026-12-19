@@ -22,6 +22,7 @@ const YEARS = 10;
 // New York and London: the shows people there most likely saw recently (owner 2026-12-19, BRO-9583: "the most
 // seen shows from the last 2 or 3 years"). The app's subtitle reads this as "of the last 3 years".
 const HOME_YEARS = 3;
+const LONDON_FULL_SHARE = 0.9;
 const TOP = 16;
 const DAY = 86400000;
 
@@ -72,8 +73,11 @@ function loadAttendance(since: string): Map<string, number> | null {
   return sold;
 }
 
-function hitsFor(match: (s: Show) => boolean, opts: { years?: number; attendance?: Map<string, number> | null } = {}) {
+function hitsFor(match: (s: Show) => boolean, opts: { years?: number; attendance?: Map<string, number> | null; fullShare?: number } = {}) {
   const windowStart = yearsAgo(opts.years ?? YEARS);
+  // With fullShare, a title that played that share of the window counts as having played all of it: London's
+  // long-runners all fill 3 years, and a month's gap between versions (Harry Potter, 2026) must not drop one.
+  const fullDays = opts.fullShare ? Math.round((opts.years ?? YEARS) * 365.25 * opts.fullShare) : Infinity;
   const days = (p: Show) => daysInWindow(p, windowStart);
   const sold = opts.attendance;
   // Total days played since opening, used only to order ties; kept out of the file.
@@ -110,7 +114,10 @@ function hitsFor(match: (s: Show) => boolean, opts: { years?: number; attendance
   }).filter((r): r is NonNullable<typeof r> => r !== null);
   return rows
     .filter(r => r.days > 0)
-    .sort((a, b) => compareHits({ ...a, runDays: runOf.get(a.showId) }, { ...b, runDays: runOf.get(b.showId) }))
+    .sort((a, b) => compareHits(
+      { ...a, days: Math.min(a.days, fullDays), runDays: runOf.get(a.showId) },
+      { ...b, days: Math.min(b.days, fullDays), runDays: runOf.get(b.showId) },
+    ))
     .slice(0, TOP);
 }
 
@@ -160,7 +167,7 @@ async function main() {
       attendance: loadAttendance(yearsAgo(HOME_YEARS).toISOString().slice(0, 10)),
     }),
     // No public ticket counts for the West End: days played over the same recent window.
-    london: hitsFor(s => s.cat === 'west-end', { years: HOME_YEARS }),
+    london: hitsFor(s => s.cat === 'west-end', { years: HOME_YEARS, fullShare: LONDON_FULL_SHARE }),
   };
 
   // A city gets its own hit list only with this many distinct titles that played in the window and have
