@@ -17,7 +17,7 @@ test('a Theatr sample under 10 votes still counts', () => {
 });
 
 test('site components carry no per-source Theatr vote floor', () => {
-  for (const f of ['src/components/AudienceBuzzCard.tsx', 'src/components/SortableAudienceBuzzTable.tsx', 'scripts/generate-mobile-show-details.js']) {
+  for (const f of ['src/components/AudienceBuzzCard.tsx', 'src/components/AudienceScorecardList.tsx', 'scripts/generate-mobile-show-details.js']) {
     const src = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
     assert.doesNotMatch(src, /theatr'\s*&&\s*\([^)]*reviewCount[^)]*\)\s*<\s*10/, `${f} hardcodes a Theatr floor`);
   }

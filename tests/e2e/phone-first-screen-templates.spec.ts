@@ -18,7 +18,9 @@ type Kind = 'row' | 'card' | 'biz';
 const PAGES: Array<{ path: string; kind: Kind }> = [
   { path: '/lotteries', kind: 'row' },
   { path: '/best-value', kind: 'row' },
-  { path: '/audience-buzz', kind: 'row' },
+  // Audience scorecards are show cards, not a table (BRO-9614).
+  { path: '/audience-buzz', kind: 'card' },
+  { path: '/west-end/audience-buzz', kind: 'card' },
   { path: '/award-score', kind: 'row' },
   { path: '/olivier-awards', kind: 'row' },
   { path: '/discount-tickets', kind: 'row' },
@@ -98,7 +100,7 @@ for (const width of [390, 375, 360]) {
 }
 
 // From sm up nothing moves: the intro copy still comes before the table (BRO-9603).
-for (const path of ['/lotteries', '/best-value', '/audience-buzz', '/award-score', '/olivier-awards']) {
+for (const path of ['/lotteries', '/best-value', '/award-score', '/olivier-awards']) {
   test(`intro copy stays above the table on desktop: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
@@ -113,5 +115,34 @@ for (const path of ['/lotteries', '/best-value', '/audience-buzz', '/award-score
     expect(m.p).not.toBeNull();
     expect(m.row).not.toBeNull();
     expect(m.p as number, 'intro is above the first table row on desktop').toBeLessThan(m.row as number);
+  });
+}
+
+// Audience scorecards use the same show card as every other list: a poster on
+// every row and the square audience grade, not a text table with a grade pill (BRO-9614).
+for (const path of ['/audience-buzz', '/west-end/audience-buzz']) {
+  test(`audience scorecard rows are show cards with posters and the square grade @mobile: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
+    expect(res?.status()).toBe(200);
+    await page.waitForTimeout(800);
+    const m = await page.evaluate(() => {
+      const list = document.querySelector('[data-testid="audience-scorecard-list"]');
+      const cards = list ? [...list.querySelectorAll('a[href^="/show/"]')] : [];
+      const grades = cards.map(c => [...c.querySelectorAll('div')].find(d => /^(A\+|A-|A|B\+|B-|B|C\+|C-|C|D|F)$/.test((d.textContent || '').trim()) && d.children.length === 0));
+      const square = grades.filter(g => { if (!g) return false; const r = g.getBoundingClientRect(); return Math.abs(r.width - r.height) <= 1 && r.width >= 44; }).length;
+      return {
+        cards: cards.length,
+        posters: cards.filter(c => c.querySelector('img')).length,
+        square,
+        tables: list ? list.querySelectorAll('table').length : -1,
+        sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
+    });
+    expect(m.cards, 'the ranked list has rows').toBeGreaterThan(10);
+    expect(m.posters, 'every row has a poster').toBe(m.cards);
+    expect(m.square, 'every row shows the square audience grade').toBe(m.cards);
+    expect(m.tables, 'no table inside the list').toBe(0);
+    expect(m.sideways, 'no sideways scroll').toBe(false);
   });
 }
