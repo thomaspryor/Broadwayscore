@@ -36,6 +36,8 @@ function isJunkBodyInvalidRecord(data) {
 function clearJunkBodyNonReview(data) {
   if (!data || data.isNonReview !== true) return false;
   if (data.manualNonReviewSet === true || data.manualNonReviewBy || data.manualReviewedBy) return false;
+  // An approved fix that set the flag stands too (BRO-9080).
+  if (!require('./approved-fix-writer-guards').canChangeApprovedField(data, 'isNonReview', false)) return false;
   data.nonReviewBeforeJunkRepair = {
     clearedFlag: 'isNonReview',
     nonReviewType: data.nonReviewType ?? null,
