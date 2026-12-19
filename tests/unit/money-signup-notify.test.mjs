@@ -49,7 +49,7 @@ test('key is stable, hides the address, and changes per row', () => {
 test('email body has every requested field and escapes HTML', () => {
   const { subject, html } = buildSignupEmail({ row: row('<b>@x.com', '2026-11-02T11:00:00Z', { role: null }), ordinal: 45 });
   assert.match(subject, /#45/);
-  for (const f of ['Email', 'Role', 'First page', 'Sign-up count', 'Signed up', 'Total sign-ups']) assert.ok(html.includes(f));
+  for (const f of ['Email', 'Role', 'Sign-up count', 'Signed up', 'Total sign-ups']) assert.ok(html.includes(f));
   // BRO-9481: one total only; "45 (47 now)" read as two conflicting counts.
   assert.ok(!/now\)/.test(html), 'no second "(N now)" total');
   assert.ok(html.includes('&lt;b&gt;') && !html.includes('<b>@'));

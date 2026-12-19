@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { planNotifications, buildSignupEmail } = require('./money-signup-notify.js');
+const { planNotifications, buildSignupEmail, buildDigestEmail } = require('./money-signup-notify.js');
 const { require: tsxRequire } = require('tsx/cjs/api');
 const gate = tsxRequire('../../src/lib/money-gate.ts', import.meta.url);
 
-test('gate signup source and path are reported separately', async () => {
+test('gate stores its source and path without exposing them in the notice', async () => {
   const saved = { window: globalThis.window, sessionStorage: globalThis.sessionStorage, localStorage: globalThis.localStorage, fetch: globalThis.fetch };
   const oldUrl = process.env.NEXT_PUBLIC_SUPABASE_URL, oldKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const storage = () => { const map = new Map(); return { getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, v), removeItem: k => map.delete(k) }; };
@@ -25,23 +25,13 @@ test('gate signup source and path are reported separately', async () => {
     await gate.completeMoneySignIn('reader@example.com');
     assert.equal(page, 'biz_gate:/biz');
     const { html } = buildSignupEmail({ row: { email: 'reader@example.com', first_page: page }, ordinal: 1 });
-    assert.match(html, /<strong>First page path:<\/strong> \/biz<\/li>/);
-    assert.match(html, /<strong>Signup source:<\/strong> biz_gate<\/li>/);
+    assert.doesNotMatch(html, /biz_gate|\/biz/);
     assert.doesNotMatch(html, /biz_gate:\/biz/);
   } finally {
     Object.assign(globalThis, saved);
     if (oldUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL; else process.env.NEXT_PUBLIC_SUPABASE_URL = oldUrl;
     if (oldKey === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = oldKey;
   }
-});
-
-test('notification handles other stored page formats without inventing an origin', () => {
-  for (const [value, expected] of [['biz-season:/biz/season', '/biz/season'], ['show-page:/show/example', '/show/example']]) {
-    const { html } = buildSignupEmail({ row: { email: 'reader@example.com', first_page: value }, ordinal: 1 });
-    assert.ok(html.includes(`<strong>First page path:</strong> ${expected}</li>`));
-  }
-  const { html } = buildSignupEmail({ row: { first_page: 'unexpected' }, ordinal: 1 });
-  assert.match(html, /<strong>First page:<\/strong> unexpected/);
 });
 
 test('a delayed run reports each signup ordinal without a contradictory current total', () => {
@@ -62,4 +52,15 @@ test('a delayed run reports each signup ordinal without a contradictory current 
     assert.match(html, new RegExp(`<strong>Total sign-ups:</strong> ${item.ordinal}</li>`));
     assert.doesNotMatch(html, /\(131 now\)|Running total:/);
   }
+});
+
+test('owner notices omit internal signup details and explain grouped sign-ups', () => {
+  for (const first_page of ['biz_gate:/biz', 'biz-season:/biz/season', 'show-page:/show/example', 'BRO-1234 scripts/example.js Codex lane']) {
+    const row = { email: 'reader@example.com', first_page, role: 'fan', created_at: '2026-12-01' };
+    const html = buildSignupEmail({ row, ordinal: 1 }).html;
+    assert.doesNotMatch(html, /biz_gate|biz-season|show-page|\/biz|\/show|BRO-1234|scripts\/|Codex|\blane\b|First page path|Signup source/i);
+  }
+  const html = buildDigestEmail({ items: [{ row: { email: 'reader@example.com' }, ordinal: 1 }] }, 1).html;
+  assert.doesNotMatch(html, /per-run cap/i);
+  assert.match(html, /sign-ups arrived close together/i);
 });

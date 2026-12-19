@@ -50,3 +50,9 @@ test('negative-sentiment no-reply mention (hostile article) still emails', () =>
   const hostile = { mention: { source: 'google' }, verdict: { shouldRespond: false, sentiment: 'negative' } };
   assert.equal(shouldSendDigest([hostile]).send, true);
 });
+
+test('mention digest does not show internal script or workflow details', () => {
+  const { _internal } = require('./brand-mention-email.js');
+  const html = _internal.buildDigestHtml({ pairs: [], totalFetched: 0, dropped: 0, runStartedAt: 'today' });
+  assert.doesNotMatch(html, /scripts\/|\bworkflow\b|\bF5Bot\b/i);
+});

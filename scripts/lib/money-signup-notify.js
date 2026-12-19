@@ -11,7 +11,7 @@
 // still counts them). SEED only matters for the first WINDOW_MS after deploy.
 
 const crypto = require('crypto');
-const { isOwnerTestEmail, parseSignupPage } = require('./admin-money-signups');
+const { isOwnerTestEmail } = require('./admin-money-signups');
 
 // Newest sign-up that existed when this was built (44 rows): never emailed.
 const SEED = '2026-10-30T23:25:33.639794+00:00';
@@ -74,13 +74,8 @@ function esc(s) {
 // caught up on several sign-ups, and read as a count that could not be trusted.
 function buildSignupEmail({ row, ordinal }) {
   const subject = `New Profitability Scorecard sign-up #${ordinal}`;
-  // The signup writers store source:path, not a URL. No origin was recorded,
-  // so show the path and source separately instead of implying a URL scheme.
-  const page = parseSignupPage(row.first_page);
-  const pageLines = page ? [['First page path', page.path], ['Signup source', page.source]]
-    : [['First page', row.first_page || 'unknown']];
   const lines = [
-    ['Email', row.email], ['Role', row.role || 'not given'], ...pageLines,
+    ['Email', row.email], ['Role', row.role || 'not given'],
     ['Sign-up count', row.signup_count == null ? 1 : row.signup_count], ['Signed up', row.created_at],
     ['Total sign-ups', ordinal],
   ];
@@ -93,7 +88,7 @@ function buildSignupEmail({ row, ordinal }) {
 function buildDigestEmail({ items }, total) {
   const subject = `${items.length} new Profitability Scorecard sign-ups at once`;
   const li = items.map(({ row, ordinal }) => `<li>#${ordinal} ${esc(row.email)} (${esc(row.role || 'no role')}, ${esc(row.created_at)})</li>`).join('');
-  const html = `<div style="font-family:system-ui,sans-serif;max-width:600px"><h2>${esc(subject)}</h2><p>Over the per-run cap, so sent as one email. ${total} sign-ups now.</p><ul>${li}</ul>` +
+  const html = `<div style="font-family:system-ui,sans-serif;max-width:600px"><h2>${esc(subject)}</h2><p>These sign-ups arrived close together, so they are grouped in one email. ${total} sign-ups in total.</p><ul>${li}</ul>` +
     '<p style="color:#999;font-size:12px">Owner-only notification. These people were not emailed.</p></div>';
   return { subject, html };
 }

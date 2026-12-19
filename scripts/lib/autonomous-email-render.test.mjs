@@ -1008,7 +1008,7 @@ test('v3: renderHealthDigestBlock renders NO buttons and reports every row in th
   ]);
   assert.ok(!/Fix this/.test(html), 'no Fix-this buttons in Digest v3');
   assert.ok(html.includes('Automation queue'));
-  assert.ok(html.includes('#42'));
+  assert.doesNotMatch(html, /#42/);
 });
 
 // BRO-286 replaced the autofix block's header: "Being fixed automatically —
@@ -1318,4 +1318,9 @@ test('job and critic rows name the job, critic and show in plain words (BRO-9530
   assert.equal(line('Data quality: cv-wrongproduction lifetime sweep', '1 NEW unhandled CV.wrongProduction review(s) since last run (6 total across 4 show(s), 24h ago)'), '6 reviews across 4 shows may belong to a different production');
   assert.equal(line('Quality: expected critics missing', '1 usual-critic review(s) the automatic search could not settle: N.Y. Post on Cats: The Jellicle Ball: no review on the site.'), 'No review yet from N.Y. Post on Cats: The Jellicle Ball');
   assert.equal(line('Quality: expected critics missing', 'garbled'), 'A critic who reviews nearly every opening has no review of a new show yet');
+});
+
+test('autofix status omits card identifiers and internal model names', () => {
+  const html = renderHealthDigestBlock([], [{ name: 'A problem', state: 'dispatched', taskId: 'linear:BRO-1234', attempt: 2, model: 'Codex' }]);
+  assert.doesNotMatch(html, /BRO-1234|Codex/);
 });
