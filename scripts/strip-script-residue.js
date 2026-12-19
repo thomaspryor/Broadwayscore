@@ -36,7 +36,8 @@ const expect = arg('expect') ? Number(arg('expect')) : null;
 
 function main() {
   const at = new Date().toISOString();
-  let changed = 0, failed = 0;
+  // Pass 1: decide every change before writing anything, so --expect refuses before a single write.
+  const plan = [];
   for (const showId of listShowDirs(DIR)) {
     const showDir = path.join(DIR, showId);
     for (const f of fs.readdirSync(showDir)) {
@@ -47,21 +48,26 @@ function main() {
       let d;
       try { d = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; }
       const out = stripRecord(d, at, { detectMultiShow: detectMultiShowContent });
-      if (!out) continue;
-      changed++;
-      const flag = d.isMultiShowReview && !out.isMultiShowReview ? ' multiShow flag cleared' : '';
-      console.log(`  ${apply ? '✓' : '·'} ${rel}: ${d.fullText.length} → ${out.fullText.length} chars${out.needsRescore ? ' rescore queued' : ''}${flag}`);
-      if (!apply) continue;
-      const res = safeWriteReview(file, out, { force: true });
-      const after = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if ((res && res.wrote === false) || after.fullText !== out.fullText) {
-        failed++;
-        console.log(`  ✗ ${rel}: write did not stick (${(res && (res.skipped || res.reason)) || 'text differs after write'})`);
-      }
+      if (out) plan.push({ rel, file, d, out });
     }
   }
-  console.log(`${apply ? 'applied' : 'dry run'}: ${changed} row(s), ${failed} failed`);
-  if (expect !== null && changed !== expect) { console.log(`✗ expected ${expect} rows, found ${changed}`); return 1; }
+  for (const { rel, d, out } of plan) {
+    const flag = d.isMultiShowReview && !out.isMultiShowReview ? ' multiShow flag cleared' : '';
+    console.log(`  ${apply ? '✓' : '·'} ${rel}: ${d.fullText.length} → ${out.fullText.length} chars${out.needsRescore && !d.needsRescore ? ' rescore queued' : ''}${flag}`);
+  }
+  console.log(`${apply ? 'applying' : 'dry run'}: ${plan.length} row(s)`);
+  if (expect !== null && plan.length !== expect) { console.log(`✗ expected ${expect} rows, found ${plan.length}; nothing written`); return 1; }
+  if (!apply) return 0;
+  let failed = 0;
+  for (const { rel, file, out } of plan) {
+    const res = safeWriteReview(file, { ...out, _allowTextShrink: 'BRO-9639 script residue removed' }, { force: true });
+    const after = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if ((res && res.wrote === false) || after.fullText !== out.fullText) {
+      failed++;
+      console.log(`  ✗ ${rel}: write did not stick (${(res && (res.skipped || res.reason)) || 'text differs after write'})`);
+    }
+  }
+  console.log(`applied: ${plan.length - failed} row(s), ${failed} failed`);
   return failed ? 1 : 0;
 }
 

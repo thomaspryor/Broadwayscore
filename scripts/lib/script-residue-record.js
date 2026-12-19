@@ -10,6 +10,7 @@
 
 const { stripScriptResidue } = require('./script-residue');
 const { markRescoreNeeded } = require('./rescore-flagging');
+const { isScoreable } = require('./is-scoreable');
 
 const TRIM_REASON = 'script/style residue removed (BRO-9639)';
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
@@ -32,7 +33,8 @@ function stripRecord(d, at, { detectMultiShow } = {}) {
     }
   }
   const scored = out.assignedScore != null || out.llmScore != null || out.scoreStatus === 'SCORED';
-  if (scored) {
+  // Only a file the scorer would take: a rejected or excluded one would sit flagged forever.
+  if (scored && isScoreable(out, null)) {
     markRescoreNeeded(out, TRIM_REASON, at, { requeue: true });
     delete out.rescoreCompletedAt;
   }
