@@ -26,6 +26,15 @@ test('while low it refiles at most daily; a failed filing is retried next run', 
   assert.equal(run({ low: 2 }, 20).file, true, 'no filedAt was saved, so it tries again');
 });
 
+test('hovering around the floor does not refile inside a day', () => {
+  let s = { low: 2, filedAt: new Date(NOW).toISOString() };
+  for (const free of [31, 28, 28, 31, 28, 28]) {
+    const d = run(s, free, NOW + 3600e3);
+    assert.equal(d.file, false, `free ${free}`);
+    s = d.state;
+  }
+});
+
 test('an unmeasurable disk never files and keeps the count', () => {
   assert.deepEqual(run({ low: 1 }, NaN), { file: false, state: { low: 1 } });
 });

@@ -25,11 +25,13 @@ const REFILE_MS = 24 * 3600e3;
  *  filedAt alone (see main), so the next run tries again. */
 function decide({ state, free, floorGb, nowMs }) {
   if (!Number.isFinite(free) || !Number.isFinite(floorGb)) return { file: false, state: state || { low: 0 } };
-  if (free >= floorGb) return { file: false, state: { low: 0 } };
+  const kept = state && state.filedAt ? { filedAt: state.filedAt } : {};
+  // filedAt outlives a recovery, so free space hovering at the floor still files at most daily.
+  if (free >= floorGb) return { file: false, state: { ...kept, low: 0 } };
   const low = (Number(state && state.low) || 0) + 1;
   const filedMs = Date.parse(state && state.filedAt);
   const recent = Number.isFinite(filedMs) && nowMs - filedMs < REFILE_MS;
-  return { file: low >= RUNS_BEFORE_CARD && !recent, state: { ...(state && state.filedAt ? { filedAt: state.filedAt } : {}), low } };
+  return { file: low >= RUNS_BEFORE_CARD && !recent, state: { ...kept, low } };
 }
 
 function cardArgs({ free, floorGb }) {
@@ -61,10 +63,21 @@ function main(argv) {
   try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* first run */ }
   const free = freeGb(repo);
   const d = decide({ state, free, floorGb, nowMs: Date.now() });
-  const save = (s) => fs.writeFileSync(stateFile, `${JSON.stringify(s)}\n`);
+  // Best effort: on a completely full disk this write fails, and that is exactly
+  // when the card must still be filed. Temp + rename never truncates the old state.
+  const save = (s) => {
+    const tmp = `${stateFile}.${process.pid}.tmp`;
+    try { fs.writeFileSync(tmp, `${JSON.stringify(s)}\n`); fs.renameSync(tmp, stateFile); return true; } catch (err) {
+      console.error(`low-disk card: state not saved (${err.code || err.message})`);
+      try { fs.unlinkSync(tmp); } catch { /* never created */ }
+      return false;
+    }
+  };
   const what = `${free.toFixed(1)}GiB free, floor ${floorGb}, low runs in a row ${d.state.low}`;
   if (argv.includes('--dry-run')) { console.log(`low-disk card (dry-run): ${what}; would ${d.file ? '' : 'not '}file`); return 0; }
-  save(d.state);
+  // No room even for the counter file: do not wait for a second low run.
+  const saved = save(d.state);
+  if (!saved && d.state.low > 0 && !d.state.filedAt) d.file = true;
   if (!d.file) { console.log(`low-disk card: ${what}; nothing to file`); return 0; }
   const out = execFileSync('node', [path.join(__dirname, '..', 'linear-brain.js'), ...cardArgs({ free, floorGb })],
     { cwd: repo, encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'] });

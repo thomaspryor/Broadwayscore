@@ -851,6 +851,29 @@ detached_head_landed() {
   [ -f "$SCRIPT_DIR/lib/landing-verify.js" ] || return 1
   PUSH_SKIP_UNSHALLOW=1 gc_probe 15 node "$SCRIPT_DIR/lib/landing-verify.js" --sha="$1" --branch=main --remote=origin --cwd="$REPO" >/dev/null 2>&1
 }
+# Removing a worktree deletes its HEAD reflog, which can be the only pointer to
+# commits made before HEAD moved. True only when every commit that reflog names
+# is reachable from some ref. An empty or unreadable reflog = cannot tell = keep.
+detached_reflog_reachable() {
+  local shas left
+  shas=$(gc_probe 15 git -C "$1" log -g --format=%H HEAD) || return 1
+  shas=$(printf '%s\n' "$shas" | sort -u)
+  [ -n "$shas" ] || return 1
+  # shellcheck disable=SC2086 # one sha per word, on purpose
+  left=$(cd "$REPO" && gc_probe 30 git rev-list --max-count=1 $shas --not --branches --tags --remotes) || return 1
+  [ -z "$left" ]
+}
+# A rebase, merge, cherry-pick, revert or bisect stopped halfway also detaches
+# HEAD onto landed commits; its state dir holds real work (autostash, todo).
+git_operation_in_progress() {
+  local gd f
+  gd=$(gc_probe 10 git -C "$1" rev-parse --absolute-git-dir) || return 0
+  [ -d "$gd" ] || return 0
+  for f in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD BISECT_LOG sequencer; do
+    [ -e "$gd/$f" ] && return 0
+  done
+  return 1
+}
 remove_landed_detached_job() {
   local wt="$1" sha how sz
   [ "${WORKTREE_GC_DETACHED_JOBS:-1}" = "0" ] && return 1
@@ -859,14 +882,20 @@ remove_landed_detached_job() {
   command -v node >/dev/null 2>&1 || return 1
   sha=$(gc_probe 10 git -C "$wt" rev-parse --verify "HEAD^{commit}") || return 1
   [ -n "$sha" ] && detached_head_landed "$sha" || return 1
+  git_operation_in_progress "$wt" && return 1
   is_stale "$wt" "$RETIRE_STALE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}" || return 1
   idle_lease_clear "$wt" || return 1
   worktree_inputs_safe "$wt" || {
     log "NOTE  [$CURRENT_REPO_NAME] $(basename "$wt") — detached on landed ${sha:0:10}, kept for local inputs ${LAST_INPUTS_REASON:-}"; return 1; }
   sz=$(gc_size_kb "$wt") || return 1
   sz=${sz:-0}
-  # Last checks sit right before the remove: a job may have resumed meanwhile.
+  detached_reflog_reachable "$wt" || {
+    log "NOTE  [$CURRENT_REPO_NAME] $(basename "$wt") — detached on landed ${sha:0:10}, kept: its reflog names commits no branch holds"; return 1; }
+  # Last checks sit right before the remove: a job may have resumed, or a
+  # session elsewhere may have written an ignored file, since the first pass.
   idle_nothing_open "$wt" || return 1
+  worktree_inputs_safe "$wt" || return 1
+  git_operation_in_progress "$wt" && return 1
   if is_worktree_clean "$wt"; then how="clean"
   elif is_safe_dirty "$wt"; then how="generated churn only"
   else return 1

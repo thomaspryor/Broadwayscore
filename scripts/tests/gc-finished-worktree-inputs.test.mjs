@@ -57,7 +57,7 @@ function age(dir, days) {
 
 const REMOVED = ['job-links-only', 'job-lease-cache', 'job-old-core-copy', 'job-detached-landed'];
 const KEPT = ['job-edited-core-copy', 'job-scraped-file', 'job-detached-unlanded', 'job-detached-recent',
-  'job-detached-locked', 'job-detached-scraped', 'other-detached-landed'];
+  'job-detached-locked', 'job-detached-scraped', 'job-detached-lost-commit', 'job-detached-mid-rebase', 'other-detached-landed'];
 
 function buildFixture() {
   const tmp = tmpRoot();
@@ -88,6 +88,10 @@ function buildFixture() {
   write(wts['job-scraped-file'], 'data/aggregator-archive/x/page.html', '<p>only copy</p>\n');
   write(wts['job-detached-scraped'], 'data/aggregator-archive/x/page.html', '<p>only copy</p>\n');
   commit(wts['job-detached-unlanded'], 'src/u.ts', 'u\n', 'never landed');
+  // Committed, then HEAD moved back to main: only the worktree's reflog names that commit.
+  commit(wts['job-detached-lost-commit'], 'src/l.ts', 'l\n', 'reflog only');
+  git(wts['job-detached-lost-commit'], 'reset', '-q', '--hard', 'origin/main');
+  fs.mkdirSync(path.join(git(wts['job-detached-mid-rebase'], 'rev-parse', '--absolute-git-dir'), 'rebase-merge'));
   git(repo, 'worktree', 'lock', wts['job-detached-locked']);
   for (const name of [...REMOVED, ...KEPT]) if (name !== 'job-detached-recent') age(wts[name], 5);
   return { tmp, repo, core, wts };
