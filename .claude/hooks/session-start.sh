@@ -425,18 +425,8 @@ if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && { [ "$SESSION_EVENT" = "startup" ] 
   perl -e 'alarm shift; exec @ARGV' 15 node "$CLAUDE_PROJECT_DIR/scripts/lib/restore-prebuild-residue.js" "$CLAUDE_PROJECT_DIR" 2>/dev/null || true
 fi
 
-# BRO-9486: a cloud container with a partial node_modules (next, cheerio or a tsx chunk missing) made the land
-# preflight die on MODULE_NOT_FOUND and get bypassed (BRO-9485). Cloud only: repair it with npm ci (the checker skips a
-# symlinked shared install, locks against a second session, and bounds npm to 100s, under this hook's 120s limit). Fail-open, but say so when it fails.
-if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && { [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } \
-   && [ -n "${REPO_ROOT:-}" ] && [ -f "$REPO_ROOT/scripts/check-node-modules-completeness.js" ]; then
-  _nm_out=$(perl -e 'alarm shift; exec @ARGV' 110 node "$REPO_ROOT/scripts/check-node-modules-completeness.js" --fix 2>&1 >/dev/null); _nm_rc=$?
-  _nm_out=$(printf '%s' "$_nm_out" | tail -2)
-  [ "$_nm_rc" = "0" ] || echo "🔶 NODE_MODULES INCOMPLETE after repair attempt: ${_nm_out:-no detail}. Land preflight will fail on MODULE_NOT_FOUND: run npm ci --no-audit --no-fund --ignore-scripts in $REPO_ROOT."
-fi
-
 # BRO-7492: node_modules vs package-lock drift warning (main checkout only; logic in the lib, fail-open).
-{ [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } && [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/scripts/lib/installed-deps-drift.js" ] && perl -e 'alarm shift; exec @ARGV' 10 node "$REPO_ROOT/scripts/lib/installed-deps-drift.js" --session-start "$REPO_ROOT" 2>/dev/null
+{ [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } && [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/scripts/lib/installed-deps-drift.js" ] && perl -e 'alarm shift; exec @ARGV' 10 node "$REPO_ROOT/scripts/lib/installed-deps-drift.js" --session-start "$REPO_ROOT" 2>/dev/null; { [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ -f "$REPO_ROOT/scripts/check-node-modules-completeness.js" ]; } && perl -e 'alarm shift; exec @ARGV' 110 node "$REPO_ROOT/scripts/check-node-modules-completeness.js" --fix --hook 2>/dev/null
 
 # Scoring-delta session baseline (added 2026-06-04). data/review-texts is a single
 # clone SHARED by all concurrent CMUX sessions, so `scoring-delta.js`'s `git diff
