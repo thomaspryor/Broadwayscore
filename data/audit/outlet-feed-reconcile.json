@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T02:57:30.756Z",
+  "generatedAt": "2026-12-19T03:53:16.649Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -87,10 +87,6 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "british-theatre",
       "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
     },
@@ -115,7 +111,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1356,
+  "itemsScanned": 1364,
   "matchedGaps": 5,
   "possibleGaps": 3,
   "gaps": [
