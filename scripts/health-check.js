@@ -1085,11 +1085,19 @@ function checkSync() {
     // BRO-9607: shows retired via retired-show-ids.js (approved duplicate
     // removals) after the baseline was written. evita-2027 retired at 22:49Z
     // on 2026-12-18 tripped "Shows dropped: 6519 vs baseline 6520".
+    // Falls back to the strict (unexcused) check if the registry is unreadable,
+    // and says so, rather than silently treating it as empty.
     let retiredSince = 0;
+    let retiredOpenSince = 0;
+    let retiredReadError = null;
     try {
       const retiredPath = path.join(DATA_DIR, 'retired-show-ids.json');
-      if (fs.existsSync(retiredPath)) retiredSince = countRetiredSince(showList, readJSON(retiredPath), baseline);
-    } catch { retiredSince = 0; }
+      if (fs.existsSync(retiredPath)) {
+        const retired = readJSON(retiredPath);
+        retiredSince = countRetiredSince(showList, retired, baseline);
+        retiredOpenSince = countRetiredSince(showList, retired, baseline, { onlyIds: baseline.openShowIds || [] });
+      }
+    } catch (e) { retiredReadError = e.message; }
     if (currentTotal + retiredSince < baseline.totalShows) {
       worstStatus = 'warn';
       issues.push(`Shows dropped: ${currentTotal} vs baseline ${baseline.totalShows}${retiredSince ? ` (${retiredSince} retired since the baseline)` : ''}`);
@@ -1099,7 +1107,7 @@ function checkSync() {
     // weekend closings (Oct 30 to Nov 1) tripped this as a visitor-facing
     // error ("fewer shows than yesterday") until the next baseline refresh.
     const scheduledClosings = countScheduledClosingsSince(showList, baseline);
-    const openDrop = baseline.openShows - currentOpen - scheduledClosings;
+    const openDrop = baseline.openShows - currentOpen - scheduledClosings - retiredOpenSince;
     if (openDrop > 5) {
       worstStatus = 'error';
       issues.push(`Open shows dropped by ${openDrop} beyond ${scheduledClosings} scheduled closing(s): ${currentOpen} vs baseline ${baseline.openShows}`);
@@ -1113,6 +1121,7 @@ function checkSync() {
       issues.push(`Reviews dropped: ${currentReviews} vs baseline ${baseline.totalReviews}`);
     }
 
+    if (retiredReadError && issues.length > 0) issues.push(`retired-show-ids.json unreadable, retirements not excused (${retiredReadError})`);
     if (issues.length === 0) {
       return { name: 'Sync: baseline drift', status: 'pass', message: `${currentTotal} shows, ${currentOpen} open, ${currentReviews} reviews (all at or above baseline${scheduledClosings ? `; ${scheduledClosings} scheduled closing(s) since the baseline` : ''})` };
     }

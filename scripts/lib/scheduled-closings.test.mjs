@@ -52,3 +52,13 @@ test('baseline without updatedAt, or bad inputs, excuses nothing', () => {
   assert.equal(countRetiredSince(null, retired, base9607), 0);
   assert.equal(countRetiredSince([], { not: 'array' }, base9607), 0);
 });
+
+test('onlyIds restricts the retirement count (open-show excuse)', () => {
+  const retired = [
+    { id: 'was-open', retiredAt: '2026-12-18T22:00:00Z' },
+    { id: 'was-upcoming', retiredAt: '2026-12-18T22:00:00Z' },
+  ];
+  assert.equal(countRetiredSince([], retired, base9607, { onlyIds: ['was-open'] }), 1);
+  assert.equal(countRetiredSince([], retired, base9607, { onlyIds: [] }), 0);
+  assert.equal(countRetiredSince([], retired, base9607), 2);
+});
