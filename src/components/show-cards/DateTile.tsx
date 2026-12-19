@@ -17,7 +17,8 @@ export function DateTile({ show, today }: {
   return (
     <div className="flex-shrink-0 flex flex-col items-center gap-1.5 w-20 sm:w-24" data-testid="date-tile">
       <span className="sr-only">{d.spoken}</span>
-      <span className="text-xs font-semibold whitespace-nowrap text-fg-muted" aria-hidden="true">{d.label}</span>
+      {/* Weekday (or the year, far out) rides on the label line so the column is no taller than the poster (BRO-9611). */}
+      <span className="text-xs font-semibold whitespace-nowrap text-fg-muted" aria-hidden="true">{d.foot ? `${d.label} ${d.foot}` : d.label}</span>
       <div
         className="w-16 h-16 lg:w-[72px] lg:h-[72px] rounded-xl bg-surface-overlay border border-white/10 flex flex-col items-center justify-center leading-none"
         aria-hidden="true"
@@ -31,7 +32,6 @@ export function DateTile({ show, today }: {
           <span className="text-sm font-bold text-fg-muted">TBA</span>
         )}
       </div>
-      {d.foot && <span className="text-xs text-gray-400 whitespace-nowrap" aria-hidden="true">{d.foot}</span>}
       {/* A few shows in previews already have an early audience grade: keep it. */}
       {show.audienceGrade && <AudienceChip grade={show.audienceGrade} />}
     </div>

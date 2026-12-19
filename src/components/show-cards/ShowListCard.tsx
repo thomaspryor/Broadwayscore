@@ -229,7 +229,7 @@ const ShowListCard = memo(function ShowListCard({
         {isRevival && <ProductionPill isRevival={true} />}
         {show.offOffBroadway && <OffOffBroadwayPill />}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-fg-muted">
+      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-fg-muted empty:hidden">
         {metaSlot ? metaSlot : showPerformances && show.performances ? (
           <span className="text-emerald-400">{show.performances.toLocaleString()} performances</span>
         ) : (
@@ -248,8 +248,8 @@ const ShowListCard = memo(function ShowListCard({
             )}
             {(show.status === 'previews' || show.status === 'upcoming' || show.status === 'announced') && show.openingDate && (
               openingDayInHeading
-                // The venue line above (same-title rows) already says it.
-                ? (show.venue && !showVenue ? <span className="text-purple-400" data-testid="show-venue-inline">{show.venue}</span> : null)
+                // The row already shows its date (heading or date tile); no theatre name either (owner, BRO-9611).
+                ? null
                 : (
                   <span className="text-purple-400">
                     Opens {formatShowDate(show.openingDate)}
@@ -258,8 +258,8 @@ const ShowListCard = memo(function ShowListCard({
             )}
             {(show.status === 'announced' || show.status === 'upcoming' || show.status === 'previews') && !show.openingDate && (
               openingDayInHeading
-                // The date is shown elsewhere on the row (the date tile), so this line carries the venue.
-                ? (show.venue && !showVenue ? <span className="text-purple-400" data-testid="show-venue-inline">{show.venue}</span> : null)
+                // The date is shown elsewhere on the row (the date tile).
+                ? null
                 : (
                   <span className="text-blue-400">
                     {show.previewsStartDate

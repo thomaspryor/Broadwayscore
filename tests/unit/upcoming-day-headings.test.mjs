@@ -108,7 +108,11 @@ test('the list and the card use the rule (wiring)', () => {
   assert.match(list, /addEventListener\('visibilitychange'/);
   const page = read('src/app/browse/[slug]/page.tsx');
   assert.match(page, /dayHeadings=\{upcomingZone && upcomingToday \?/);
-  assert.match(read('src/components/show-cards/ShowListCard.tsx'), /openingDayInHeading\s*\n?\s*\/\/[^\n]*\n\s*\? \(show\.venue && !showVenue/);
+  // The row's date is in its heading or date tile, so the card's own date line is
+  // empty there: no date, and no theatre name either (owner, BRO-9611).
+  const card = read('src/components/show-cards/ShowListCard.tsx');
+  assert.equal((card.match(/openingDayInHeading\s*\n\s*\/\/[^\n]*\n\s*\? null/g) || []).length, 2);
+  assert.doesNotMatch(card, /show-venue-inline/);
 });
 
 test('the follow strip says when the first email comes and how often after', async () => {

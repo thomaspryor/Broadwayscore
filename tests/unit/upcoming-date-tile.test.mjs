@@ -169,7 +169,7 @@ test('the list hands the card a date tile in place of the score column', () => {
   assert.match(list, /if \(upcomingContext\) return compareUpcoming\(a, b, today, 'asc'\)/);
   assert.match(list, /if \(upcomingContext\) return compareUpcoming\(a, b, today, 'desc'\)/);
   assert.match(list, /upcomingListHeading\(s, today\)/);
-  // The date is in the tile, so the card's own date line gives way to the venue.
+  // The date is in the tile, so the card's own date line is left empty.
   assert.match(list, /openingDayInHeading=\{!!dayHead\?\.near \|\| dateTile\}/);
 });
 
@@ -177,6 +177,10 @@ test('the tile keeps the score column width so lists line up, and is announced a
   const tile = read('src/components/show-cards/DateTile.tsx');
   assert.match(tile, /w-20 sm:w-24/);
   assert.match(tile, /<span className="sr-only">\{d\.spoken\}<\/span>/);
+  // Weekday (or year) rides on the label line: no row under the box, so the
+  // column stays no taller than the poster beside it.
+  assert.match(tile, /\{d\.foot \? `\$\{d\.label\} \$\{d\.foot\}` : d\.label\}/);
+  assert.doesNotMatch(tile, /\{d\.foot && </);
   // The few shows in previews with an early audience grade keep it under the tile.
   assert.match(tile, /show\.audienceGrade && <AudienceChip grade=\{show\.audienceGrade\} \/>/);
   assert.match(tile, /dateTileParts\(show, today\)/);
