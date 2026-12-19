@@ -18,7 +18,7 @@ export function getWhatsPlayingData() {
     return slim;
   });
 
-  // Starts a day before the UTC build date so a New York evening build still covers today.
+  // The New York build date, so an evening build still covers today.
   const buildDay = nyToday(new Date());
   // One index per market: a day is "posted" for Broadway whatever Off-Broadway has posted (and the reverse).
   const indexFor = (market: 'broadway' | 'off-broadway') => buildIndex(
