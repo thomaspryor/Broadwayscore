@@ -422,7 +422,7 @@ jobs:
             # comes a day later if the redispatch does not revive the schedule.
             "send-welcome-emails.yml|13|Send Welcome Emails"
             # BRO-9582: iOS app crash / error / review watcher, every 30 min with
-            # cron-redispatch at 3h. 6h stale = the app is unwatched for a
+            # cron-redispatch at 1h. 6h stale = the app is unwatched for a
             # working day in its first weeks on the App Store.
             "app-health-watch.yml|6|App Health Watch"
             # BRO-9318: weekly show updates email, Thursday 14:00 UTC. GitHub never

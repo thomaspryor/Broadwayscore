@@ -1,6 +1,6 @@
 name: App Health Watch
 
-# BRO-9582: watches the iOS app every 30 minutes and emails Tom (one
+# BRO-9582: watches the iOS app every 30-90 minutes and emails Tom (one
 # transactional owner email, never a broadcast) when something needs a look:
 #   - the app probably crashed: a cold start ("Application Opened") whose
 #     previous event from that person was an in-app action, not a background
@@ -24,7 +24,8 @@ name: App Health Watch
 #
 # Kill switch: repo variable APP_HEALTH_WATCH_ENABLED=false.
 # Watched by check-cron-health.yml (CRITICAL_CRONS, 6h); cron-redispatch
-# replaces a dropped tick after 3h.
+# replaces a dropped tick after 1h (GitHub dropped every :07/:37 tick in the
+# first 4h on Dec 19, so the redispatch sweep is the real clock: ~1-1.5h).
 #
 # runs-budget: 50/day (30-min cron, often throttled by GitHub, plus redispatches)
 # ledger-exempt: no paid APIs (PostHog, Sentry, Apple feeds, one Resend email); contents: read
@@ -42,7 +43,7 @@ on:
         options: [live, dry-run]
       redispatched:
         # Set by scripts/cron-redispatch.js when GitHub dropped the scheduled run.
-        # redispatch-after-hours: 3  (a crash should reach Tom within hours; above 2h so it does not take a slot of the tight-band per-sweep cap, BRO-6751/BRO-9582)
+        # redispatch-after-hours: 1  (GitHub fired none of the first 4h of :07/:37 ticks on Dec 19; a crash should reach Tom within the hour, BRO-9582)
         description: 'Internal: re-dispatch of a dropped scheduled run (behaves like the cron)'
         required: false
         default: 'false'

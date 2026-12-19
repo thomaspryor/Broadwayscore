@@ -45,8 +45,8 @@ const AFTER_HOURS_RE = /^\s*#\s*redispatch-after-hours:\s*(\d+(?:\.\d+)?)\b/m;
 // workflows (BRO-7934: the opening-night completeness check joined at 0.5h), so 8. BRO-8233: the
 // show-refresh publisher joined at 0.5h (8 such workflows), so 9. BRO-9316: send-welcome-emails joined at
 // 1h for the getting-started series (9 such workflows), so 10. BRO-9481: money-signup-notify and process-feedback joined at 1h
-// (11 such workflows), so 12.
-const DEFAULT_MAX_PER_SWEEP = 12;
+// (11 such workflows), so 12. BRO-9582: app-health-watch joined at 1h (12 such), so 16 for headroom.
+const DEFAULT_MAX_PER_SWEEP = 16;
 // The sweep runs on every main Test Suite completion (~100/day); at most one
 // sweep per fixed window of this many minutes.
 const DEFAULT_SWEEP_BUCKET_MIN = 30;
