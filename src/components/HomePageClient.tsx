@@ -20,6 +20,7 @@ import { TYPE_GROUP, buildStatusGroup, STATUS_OPTIONS_BROADWAY, PANEL_PARAM_KEYS
 import { usePanelFilters } from '@/lib/hooks/usePanelFilters';
 import { getShowListEmptyState } from '@/lib/show-list-empty-state';
 import ScrollRow from '@/components/ScrollRow';
+import AppPromoCard from '@/components/AppPromoCard';
 import { useHydrationSafeNow } from '@/hooks/useHydrationSafeNow';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import type { HomepageExtra } from '@/lib/homepage-extra';
@@ -1012,6 +1013,11 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
           </div>
         </div>
       )}
+
+      {/* iPhone app card (BRO-9578): below the full show list, above the
+          horizontal shelves (owner placement 2026-12-19), so the hero and
+          score badges never move. */}
+      <AppPromoCard />
 
       {/* Featured Rows — data pre-computed server-side, lazy-rendered on scroll */}
       <LazySection fallbackHeight="800px">

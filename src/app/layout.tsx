@@ -8,6 +8,7 @@ import FooterMarketContent from '@/components/FooterMarketContent';
 import { isCategoryEnabled } from '@/lib/markets';
 import FooterExploreCards from '@/components/FooterExploreCards';
 import FooterBranding from '@/components/FooterBranding';
+import AppPromoStrip from '@/components/AppPromoStrip';
 import { APP_STORE_META_CONTENT } from '@/config/app-store';
 import { generateOrganizationSchema, generateWebSiteSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { siteRobots } from '@/lib/indexable-deploy';
@@ -178,6 +179,7 @@ export default function RootLayout({
                 scroll was a no-op too — activating it changed nothing. Making the
                 landmark focusable is the canonical skip-link pattern: focus moves
                 even when there is nothing to scroll. */}
+            <AppPromoStrip />
             <main
               id="main-content"
               tabIndex={-1}

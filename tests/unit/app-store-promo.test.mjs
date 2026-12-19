@@ -54,3 +54,49 @@ test('QR code svg is a real QR image (not empty)', () => {
   assert.match(svg, /<svg[^>]+viewBox/);
   assert.ok(svg.length > 1000);
 });
+
+// ---- Options B, C, D (BRO-9578) ----
+const { shouldShowAppStrip, isPlainSafari, APP_STRIP_DISMISS_DAYS } = await import('../../src/lib/app-strip-rules.ts');
+const SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+const CHROME_IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0 Mobile/15E148 Safari/604.1';
+const INSTAGRAM = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0';
+const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36';
+const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1';
+const base = { standalone: false, dismissedAt: null, now: 1e12, pathname: '/' };
+
+test('strip: iPhone non-Safari and in-app browsers only', () => {
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: CHROME_IOS }), true);
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: INSTAGRAM }), true);
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: SAFARI }), false); // Apple's own banner runs there
+  assert.equal(isPlainSafari(SAFARI), true);
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: ANDROID }), false); // no Android app
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: IPAD }), false);
+});
+
+test('strip: hidden on /app, in standalone mode, and for 30 days after dismissal', () => {
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: CHROME_IOS, pathname: '/app' }), false);
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: CHROME_IOS, standalone: true }), false);
+  const day = 86400000;
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: CHROME_IOS, dismissedAt: base.now - 5 * day }), false);
+  assert.equal(shouldShowAppStrip({ ...base, userAgent: CHROME_IOS, dismissedAt: base.now - (APP_STRIP_DISMISS_DAYS + 1) * day }), true);
+});
+
+test('strip is mounted in the layout, phones only, in flow, with a 44px dismiss target', () => {
+  assert.match(read('src/app/layout.tsx'), /<AppPromoStrip \/>/);
+  const strip = read('src/components/AppPromoStrip.tsx');
+  assert.match(strip, /md:hidden/);
+  assert.doesNotMatch(strip, /\bfixed\b|\bsticky\b/);
+  assert.match(strip, /h-11 w-11/);
+  assert.match(strip, /trackPromoClick\('phone_strip'/);
+});
+
+test('homepage card has a desktop QR code and sits below the lists; menu item links /app', () => {
+  const card = read('src/components/AppPromoCard.tsx');
+  assert.match(card, /hidden md:flex/);
+  assert.match(card, /app-store-qr\.svg/);
+  assert.match(card, /placement="homepage_card_badge"/);
+  const home = read('src/components/HomePageClient.tsx');
+  const at = home.indexOf('<AppPromoCard />');
+  assert.ok(at > home.indexOf('{/* Score Legend */}') && at < home.indexOf('{/* Featured Rows'), 'card sits below the show list and above the shelves');
+  assert.match(read("src/components/HamburgerMenu.tsx"), /<MenuLink href="\/app"[^\n]*iPhone app<\/MenuLink>/);
+});

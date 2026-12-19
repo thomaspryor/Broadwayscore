@@ -3,6 +3,7 @@
 import AvatarImage from '@/components/AvatarImage';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import { trackPromoClick } from '@/lib/promo-tracking';
 import { featureFlags } from '@/config/feature-flags';
 import type { SignInOptions } from '@/contexts/AuthContext';
 import { trackUgc } from '@/lib/ugc-analytics';
@@ -218,6 +219,7 @@ export default function HamburgerMenu({
               <MenuLink href="/feedback" onClick={close}>Feedback</MenuLink>
               <MenuLink href="/reviews" onClick={close}>Reviews</MenuLink>
               <MenuLink href="/guides" onClick={close}>Guides</MenuLink>
+              <MenuLink href="/app" onClick={() => { trackPromoClick('menu_item', { destination: 'app_page' }); close(); }}>iPhone app</MenuLink>
 
               {/* Sign out */}
               {featureFlags.userAccounts && isAuthenticated && (
