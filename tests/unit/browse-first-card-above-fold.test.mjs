@@ -44,7 +44,7 @@ test('on phones the list comes straight after the title; intro, count and guide 
   assert.match(guidePhoneClass, /(?:^|\s)sm:hidden(?:\s|$)/, 'second copy shows on phones only');
   assert.ok(guides[0].index < page.indexOf('<BrowseListClient') && page.indexOf('<BrowseListClient') < guides[1].index,
     'HTML order: sm+ guide copy, list, phone guide copy');
-  const guide = { phone: orders(guidePhoneClass).phone, sm: orders(guideDesktopClass).phone };
+  const guide = { phone: orders(guidePhoneClass).phone, sm: orders(guideDesktopClass).sm };
   const listWrap = orders(classOf(/<div className="([^"]+)">\s*<BrowseListClient/, 'list wrapper'));
   const title = orders(classOf(/<h1 className="([^"]+)">\{config\.h1\}<\/h1>/, 'title'));
 
