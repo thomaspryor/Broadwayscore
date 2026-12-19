@@ -25,12 +25,11 @@ test('today and tomorrow are named, the next two weeks get a day each', () => {
   assert.deepEqual(upcomingHeading('2027-01-01', TODAY), { key: '2027-01-01', label: 'Friday, Jan 1', near: true });
 });
 
-test('past two weeks the heading is the month; the month the day headings run into says "Later in"', () => {
-  assert.deepEqual(upcomingHeading('2027-01-02', TODAY), { key: '2027-01', label: 'Later in January', near: false });
-  assert.deepEqual(upcomingHeading('2027-01-21', TODAY), { key: '2027-01', label: 'Later in January', near: false });
+test('past two weeks the heading is the month; only the rest of the current month says "Later in"', () => {
+  assert.deepEqual(upcomingHeading('2027-01-02', TODAY), { key: '2027-01', label: 'January 2027', near: false });
+  assert.deepEqual(upcomingHeading('2027-01-21', TODAY), { key: '2027-01', label: 'January 2027', near: false });
   assert.deepEqual(upcomingHeading('2027-02-10', TODAY), { key: '2027-02', label: 'February 2027', near: false });
-  // No day heading reaches the next month: plain month names.
-  assert.equal(upcomingHeading('2026-12-30', '2026-12-01').label, 'Later in December');
+  assert.deepEqual(upcomingHeading('2026-12-30', '2026-12-01'), { key: '2026-12', label: 'Later in December', near: false });
   assert.equal(upcomingHeading('2027-01-13', '2026-12-01').label, 'January 2027');
 });
 
@@ -74,6 +73,8 @@ test('the list and the card use the rule (wiring)', () => {
   assert.match(list, /upcomingHeading\(s\.openingDate, today\)/);
   assert.match(list, /headingKeysContiguous\(/);
   assert.match(list, /openingDayInHeading=\{!!dayHead\?\.near\}/);
+  // An undated section does not get "date to be announced" under its own heading.
+  assert.match(list, /showSectionHeader\s*\? dayHead\.key !== 'tba'/);
   // The reader's own day replaces the build's day after load.
   assert.match(list, /setToday\(calendarDay\(new Date\(\), headingZone\)\)/);
   const page = read('src/app/browse/[slug]/page.tsx');
