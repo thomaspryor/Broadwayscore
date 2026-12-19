@@ -215,7 +215,7 @@ function applySample(rec, sample) {
       if (open) open.restoredAt = at;
     } else if (p.liveNow) {
       p.liveNow = false;
-      rec.dropped.push({ key: p.key, outlet: p.outlet, critic: p.critic, firstLiveAt: p.firstLiveAt, droppedAt: at, restoredAt: null });
+      rec.dropped.push({ key: p.key, outlet: p.outlet, critic: p.critic, ...(p.url ? { url: p.url } : {}), firstLiveAt: p.firstLiveAt, droppedAt: at, restoredAt: null });
     }
   }
 
@@ -321,7 +321,46 @@ function isRelabelDrop(rec, d, { requireLiveNow = false } = {}) {
     && (!requireLiveNow || p.liveNow)
     && String(p.critic || '').toLowerCase() === critic && outletIdentity(p.outlet) === outlet);
 }
-const isLiveUnderNewLabel = (rec, d) => isRelabelDrop(rec, d, { requireLiveNow: true });
+/**
+ * BRO-9600: true when an unbylined row dropped because the site caught up with the byline of the same review,
+ * which was already live under its named key (stale static "Guardian / Unknown" next to the overlay's
+ * "Guardian / Brian Logan"; the next deploy keeps only the named row). No new key appears in the drop
+ * sample, so isRelabelDrop cannot see it. Proof that the two rows are one article, either:
+ *   - both rows carry a URL and the URLs normalise equal, or
+ *   - the file snapshot lists exactly one review file for that outlet and its critic is the named row's.
+ * The named row must have been live at or before the drop and still be live (or, with asOfMs, not
+ * dropped by then). An outlet with two files, or no proof, stays a drop.
+ */
+function isSupersededUnbylinedDrop(rec, d, { asOfMs = null } = {}) {
+  const lc = (x) => String(x || '').trim().toLowerCase();
+  if (lc(d.critic) && lc(d.critic) !== 'unknown') return false;
+  const outlet = outletIdentity(d.outlet);
+  const dropMs = toMs(d.droppedAt);
+  if (!outlet || dropMs == null) return false;
+  const files = ((rec.fileState && rec.fileState.files) || []).filter((f) => f.outletId && outletIdentity(f.outletId) === outlet);
+  const soleFileCritic = files.length === 1 ? lc(files[0].critic) : null;
+  const dropRow = (rec.perReview || []).find((p) => p.key === d.key) || {};
+  const dUrl = d.url || dropRow.url || null;
+  let normUrl = null;
+  const norm = (u) => {
+    if (!normUrl) normUrl = require('./review-normalization').normalizeUrl;
+    return normUrl(String(u));
+  };
+  const stillLive = (p) => {
+    if (asOfMs == null) return p.liveNow === true;
+    return !(rec.dropped || []).some((x) => x.key === p.key && toMs(x.droppedAt) <= asOfMs && (!x.restoredAt || toMs(x.restoredAt) > asOfMs));
+  };
+  return (rec.perReview || []).some((p) => {
+    if (p.key === d.key) return false;
+    const c = lc(p.critic);
+    if (!c || c === 'unknown' || outletIdentity(p.outlet) !== outlet) return false;
+    const liveMs = toMs(p.firstLiveAt);
+    if (liveMs == null || liveMs > dropMs || !stillLive(p)) return false;
+    if (dUrl && p.url) return norm(dUrl) === norm(p.url);
+    return soleFileCritic != null && soleFileCritic === c;
+  });
+}
+const isLiveUnderNewLabel = (rec, d) => isRelabelDrop(rec, d, { requireLiveNow: true }) || isSupersededUnbylinedDrop(rec, d);
 
 /**
  * Outlets whose only review files the rebuild excludes (wrong-show / wrong-production / syndicated copy),
@@ -554,7 +593,7 @@ function coverageAt(rec, census, asOfMs, { fetchedAt = null, excluded = [], defe
     const ms = toMs(p.firstLiveAt);
     if (ms == null || ms > asOfMs) continue;
     const oid = outletIdOf(p.outlet);
-    const gone = rec.dropped.find((d) => d.key === p.key && toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelDrop(rec, d));
+    const gone = rec.dropped.find((d) => d.key === p.key && toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelDrop(rec, d) && !isSupersededUnbylinedDrop(rec, d, { asOfMs }));
     if (gone) { if (oid) droppedNow.add(oid); continue; }
     if (oid) liveSet.add(oid);
   }

@@ -49,3 +49,61 @@ test('genuine removal still fails stability after URL identity is recorded', () 
   assert.equal(r.dropped.length, 1);
   assert.equal(record.evaluateCheck(r).gates.find(g => g.name === 'stability').status, 'fail');
 });
+
+// BRO-9600 gate side: records written before the merge fix (or with no URLs) still hold both rows.
+// The unbylined row vanishing while the named row stays live is a relabel when one file proves one article.
+const stab = (r) => record.evaluateCheck(r).gates.find(g => g.name === 'stability');
+const noUrl = (x) => ({ ...x, url: undefined });
+const twoRowNight = (named0 = noUrl(named), unk0 = noUrl(unknown)) => {
+  const r = fresh();
+  record.applySample(r, { at: '2026-12-18T20:30:05.815Z', reviews: [unk0, named0] });
+  record.applySample(r, { at: '2026-12-18T21:00:16.522Z', reviews: [named0] });
+  return r;
+};
+const gfile = (critic) => ({ outletId: 'guardian', critic, includable: true, firstSeenAt: '2026-12-18T19:53:00Z' });
+
+test('unbylined drop with a live named sibling: one file for the outlet proves a relabel, two files do not', () => {
+  const r = twoRowNight();
+  assert.equal(r.dropped.length, 1);
+  assert.equal(stab(r).status, 'fail'); // no proof without the file snapshot
+  r.fileState = { files: [gfile('Brian Logan')] };
+  assert.equal(stab(r).status, 'pass');
+  r.fileState = { files: [gfile('Brian Logan'), gfile('Arifa Akbar')] };
+  assert.equal(stab(r).status, 'fail'); // the outlet has two reviews: the unbylined one could be the other
+  r.fileState = { files: [gfile('Arifa Akbar')] };
+  assert.equal(stab(r).status, 'fail'); // the sole file is not the live named row's
+});
+
+test('unbylined drop: matching URLs prove a relabel without a snapshot, different URLs do not', () => {
+  assert.equal(stab(twoRowNight(named, unknown)).status, 'pass');
+  const other = twoRowNight(named, { ...unknown, url: named.url + '-another-article' });
+  other.fileState = { files: [gfile('Brian Logan')] };
+  assert.equal(stab(other).status, 'fail'); // URLs disagree: two articles, the file count does not override
+});
+
+test('the named sibling must stay live and must have been live by the drop', () => {
+  const r = twoRowNight();
+  r.fileState = { files: [gfile('Brian Logan')] };
+  record.applySample(r, { at: '2026-12-18T21:05:00Z', reviews: [] }); // named row drops too
+  assert.equal(stab(r).status, 'fail');
+  const late = fresh();
+  late.fileState = { files: [gfile('Brian Logan')] };
+  record.applySample(late, { at: '2026-12-18T20:30:00Z', reviews: [noUrl(unknown)] });
+  record.applySample(late, { at: '2026-12-18T21:00:00Z', reviews: [] });
+  record.applySample(late, { at: '2026-12-18T22:00:00Z', reviews: [noUrl(named)] }); // a gap: readers saw none
+  assert.equal(stab(late).status, 'fail');
+});
+
+test('a drop records the row URL for later audits', () => {
+  const r = fresh();
+  record.applySample(r, { at: '2026-12-18T21:00:00Z', reviews: [named] });
+  record.applySample(r, { at: '2026-12-18T21:05:00Z', reviews: [] });
+  assert.equal(r.dropped[0].url, named.url);
+});
+
+test('the committed Holiday Sauce record grades stability pass', async () => {
+  const fs = await import('node:fs');
+  const p = new URL('../../data/audit/press-night/taylor-mac-holiday-sauce-off-west-end-2026-2026-12-18.json', import.meta.url);
+  if (!fs.existsSync(p)) return;
+  assert.equal(stab(JSON.parse(fs.readFileSync(p, 'utf8'))).status, 'pass');
+});
