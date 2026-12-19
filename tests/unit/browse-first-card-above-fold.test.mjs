@@ -35,7 +35,16 @@ function classOf(re, what) {
 test('on phones the list comes straight after the title; intro, count and guide link follow it', () => {
   const intro = orders(classOf(/<p className="([^"]+)">\{config\.intro\}<\/p>/, 'intro paragraph'));
   const count = orders(classOf(/<p className="([^"]+)">\s*\{shows\.length\}/, 'count line'));
-  const guide = orders(classOf(/\{matchingGuide && \(\s*<div className="([^"]+)"/, 'guide link'));
+  // The guide link is rendered twice so focus order matches the screen at both sizes:
+  // the sm+ copy before the list in the HTML, the phone copy after it.
+  const guides = [...page.matchAll(/\{matchingGuide && \(\s*<div className="([^"]+)"/g)];
+  assert.equal(guides.length, 2, 'one guide link for phones, one from sm up');
+  const [guideDesktopClass, guidePhoneClass] = guides.map(g => g[1]);
+  assert.match(guideDesktopClass, /(?:^|\s)hidden sm:block(?:\s|$)/, 'first copy shows from sm up only');
+  assert.match(guidePhoneClass, /(?:^|\s)sm:hidden(?:\s|$)/, 'second copy shows on phones only');
+  assert.ok(guides[0].index < page.indexOf('<BrowseListClient') && page.indexOf('<BrowseListClient') < guides[1].index,
+    'HTML order: sm+ guide copy, list, phone guide copy');
+  const guide = { phone: orders(guidePhoneClass).phone, sm: orders(guideDesktopClass).phone };
   const listWrap = orders(classOf(/<div className="([^"]+)">\s*<BrowseListClient/, 'list wrapper'));
   const title = orders(classOf(/<h1 className="([^"]+)">\{config\.h1\}<\/h1>/, 'title'));
 

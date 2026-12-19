@@ -6,14 +6,51 @@ import { test, expect } from './helpers/test';
  * Owner report (iPhone, /browse/upcoming-off-broadway-shows): the title, a
  * nine-line intro, the count, type pills, a sort row broken onto two lines
  * beside the Critics/Audience switch and a line of instructions filled the
- * whole first screen, so no show was visible. All 61 /browse pages measured
- * the same way on prod before the fix (first card ending at 949px or lower).
+ * whole first screen, so no show was visible. Every /browse page measured on
+ * prod before the fix had its first card ending below the first screen (949px
+ * or lower). This spec measures one page of each layout the template has.
  *
  * 390x700 is an iPhone screen with Safari's bars taken off. The source-level
  * guard for the template is tests/unit/browse-first-card-above-fold.test.mjs.
  */
 
+// Plain lists: the first list card must fit on the first screen.
 const PAGES = ['upcoming-off-broadway-shows', 'upcoming-broadway-shows', 'best-off-broadway-shows'];
+// Hub pages put a poster shelf above the controls (and add a city or status
+// row), so there the first screen must show a whole shelf poster. beyond-london
+// is behind the regional flag: a flag-off build 404s it, and that run is skipped.
+const HUB_PAGES = ['broadway-national-tours', 'beyond-london'];
+
+for (const slug of HUB_PAGES) {
+  test(`a show is on the first phone screen @mobile: ${slug}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    const res = await page.goto(`/browse/${slug}`, { waitUntil: 'domcontentloaded' });
+    test.skip(res?.status() === 404 && slug === 'beyond-london', 'regional flag is off in this build');
+    expect(res?.status(), `${slug} must load`).toBe(200);
+    await page.waitForTimeout(800);
+
+    const m = await page.evaluate(() => {
+      const main = document.querySelector('main') || document.body;
+      const shows = [...main.querySelectorAll('a[href^="/show/"]')]
+        .map(a => a.getBoundingClientRect())
+        .filter(r => r.width > 60 && r.height > 60);
+      const sort = document.querySelector('[aria-label="Sort shows"]');
+      return {
+        shows: shows.length,
+        wholeOnFirstScreen: shows.filter(r => r.top >= 0 && r.bottom + window.scrollY <= 700 && r.left >= 0 && r.left < window.innerWidth).length,
+        sortRows: sort
+          ? new Set([...sort.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().top))).size
+          : 0,
+        sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
+    });
+
+    expect(m.shows, 'the page lists shows').toBeGreaterThan(0);
+    expect(m.wholeOnFirstScreen, 'at least one whole show poster or card on a 390x700 screen').toBeGreaterThan(0);
+    expect(m.sortRows, 'sort options stay on one line').toBeLessThanOrEqual(1);
+    expect(m.sideways, 'no sideways scroll').toBe(false);
+  });
+}
 
 for (const slug of PAGES) {
   test(`first show card is on the first phone screen @mobile: ${slug}`, async ({ page }) => {

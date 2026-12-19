@@ -303,7 +303,7 @@ export default function BrowseListClient({
 
       {/* Controls */}
       {showControls && (
-        <div className={availableSorts.length > 1 || showTypeFilter || cityFilterOptions ? 'mb-5 space-y-2.5' : '-mt-4 mb-4'}>
+        <div className={availableSorts.length > 1 || showTypeFilter || cityFilterOptions ? 'mb-5 space-y-2.5' : 'sm:-mt-4 mb-4'}>
           {cityFilterOptions && (
             <ToggleBar
               variant="pill"
