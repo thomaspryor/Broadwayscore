@@ -35,7 +35,7 @@ const AVAILABLE_SORTS: 'score'[] = ['score'];
 const chipWeekday = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
 const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
-export default function WhatsPlayingClient({ shows, index }: { shows: BrowseShow[]; index: PlayingIndex }) {
+export default function WhatsPlayingClient({ shows, indexes }: { shows: BrowseShow[]; indexes: Record<Market, PlayingIndex> }) {
   const [today, setToday] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot>('any');
@@ -52,9 +52,12 @@ export default function WhatsPlayingClient({ shows, index }: { shows: BrowseShow
     read();
     const onVisible = () => { if (document.visibilityState === 'visible') read(); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    // A tab left open and visible across midnight: check the New York date once a minute.
+    const timer = setInterval(read, 60_000);
+    return () => { document.removeEventListener('visibilitychange', onVisible); clearInterval(timer); };
   }, []);
 
+  const index = indexes[market];
   const result = useMemo(() => (day ? playingOn(index, day, slot) : null), [index, day, slot]);
   const byId = useMemo(() => new Map(shows.map(s => [s.id, s])), [shows]);
   const inMarket = (s: BrowseShow | undefined): s is BrowseShow => !!s && (s.category ?? 'broadway') === market;
@@ -123,7 +126,11 @@ export default function WhatsPlayingClient({ shows, index }: { shows: BrowseShow
         </div>
         <p className="text-sm text-gray-300 mt-3 min-h-[1.25rem]" aria-live="polite">
           {day && !notPosted && (
-            <><span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show' : 'shows'}</span> on {longDay(day)}</>
+            <>
+              <span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show' : 'shows'}</span>
+              {unposted.length > 0 ? ' with posted times' : ''} on {longDay(day)}
+              {unposted.length > 0 && <span className="text-fg-muted">, plus {unposted.length} more running</span>}
+            </>
           )}
         </p>
       </div>
@@ -147,7 +154,7 @@ export default function WhatsPlayingClient({ shows, index }: { shows: BrowseShow
                 : notPosted
                   ? `Schedules for ${longDay(day)} are not posted yet. Theaters publish a few weeks ahead; check back closer to the date.`
                   : slot === 'any'
-                    ? `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} shows have a posted performance on ${longDay(day)}.`
+                    ? `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} show has posted times for ${longDay(day)}${unposted.length > 0 ? ', but some are running (listed below)' : ''}.`
                     : `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} ${slot === 'm' ? 'matinees' : 'evening performances'} are posted for ${longDay(day)}.`}
             </p>
           </div>
