@@ -12,11 +12,24 @@ const { statsFieldsFor } = require('./diary-lookup-entry');
 
 const SITE = 'https://broadwayscorecard.com';
 
-/** Productions in shows.json whose id is not in the mobile feed and not already a diary row. */
-function catalogueGapShows(shows, feedIds, diaryIds) {
+/** Same title at the same venue: the key the web merge uses to treat two rows as one production. */
+function titleVenueKey(show) {
+  const n = v => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return n(show.title) + '|' + n(show.venue);
+}
+
+/**
+ * Productions in shows.json whose id is not in the mobile feed and that no diary
+ * row already covers (by id, or by title + venue: Mezzanine rows carry their own
+ * ids, so id alone listed e.g. Waitress at the Barrymore twice).
+ * `diaryShows` is the diary row objects (id, title, venue).
+ */
+function catalogueGapShows(shows, feedIds, diaryShows) {
   const feed = feedIds instanceof Set ? feedIds : new Set(feedIds);
-  const diary = diaryIds instanceof Set ? diaryIds : new Set(diaryIds || []);
-  return shows.filter(s => s && s.id && !feed.has(s.id) && !diary.has(s.id));
+  const diary = diaryShows || [];
+  const diaryIds = new Set(diary.map(d => d.id));
+  const diaryKeys = new Set(diary.map(titleVenueKey).filter(k => k !== '|'));
+  return shows.filter(s => s && s.id && !feed.has(s.id) && !diaryIds.has(s.id) && !diaryKeys.has(titleVenueKey(s)));
 }
 
 function posterOf(show) {
@@ -49,4 +62,4 @@ function toLookupEntry(show) {
   return entry;
 }
 
-module.exports = { catalogueGapShows, toSearchEntry, toLookupEntry };
+module.exports = { titleVenueKey, catalogueGapShows, toSearchEntry, toLookupEntry };

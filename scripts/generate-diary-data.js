@@ -43,14 +43,16 @@ try {
 // app's picker can find them. Read the feed from public/data (not outputDir).
 const { catalogueGapShows, toSearchEntry, toLookupEntry } = require('./lib/catalogue-search-gap');
 let gapShows = [];
-try {
-  const catalogue = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf-8')).shows || [];
+const showsJsonPath = path.join(dataDir, 'shows.json');
+if (fs.existsSync(showsJsonPath)) {
+  // shows.json present: a missing or unparsable feed is an error, not "no gap rows"
+  // (swallowing it would commit diary files with every catalogue row removed).
+  const catalogue = JSON.parse(fs.readFileSync(showsJsonPath, 'utf-8')).shows || [];
   const feed = JSON.parse(fs.readFileSync(path.join(publicDataDir, 'mobile-shows.json'), 'utf-8'));
-  const feedIds = new Set((feed.shows || []).map(s => s.id));
-  gapShows = catalogueGapShows(catalogue, feedIds, new Set(diaryShows.map(s => s.id)));
-} catch {
-  // shows.json or mobile-shows.json unavailable (pre-build): diary rows only.
+  if (!Array.isArray(feed.shows)) throw new Error('mobile-shows.json has no shows array');
+  gapShows = catalogueGapShows(catalogue, new Set(feed.shows.map(s => s.id)), diaryShows);
 }
+// else: no private data (pre-build checkout): diary rows only.
 
 if (diaryShows.length === 0 && gapShows.length === 0) {
   // Write empty files so fetches don't 404
