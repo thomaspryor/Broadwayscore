@@ -1,0 +1,165 @@
+{
+  "issueNumber": "bro-9589-b",
+  "planId": "fce84b27-6fd3-484f-9780-edb25c8924df",
+  "status": "pending",
+  "createdAt": "2026-12-19T14:43:35.519Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 3 more Off-Off-Broadway 2026 productions from BRO-9589 comment leads that meet the two-review rule: Mano A Mano, Constance: A Confession, Dear John.",
+    "steps": [
+      "Add Mano A Mano (La MaMa, Ellen Stewart Theatre)",
+      "Add Constance: A Confession (HERE)",
+      "Add Dear John (HERE)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add Mano A Mano (La MaMa, Ellen Stewart Theatre)",
+        "show": {
+          "id": "mano-a-mano-off-broadway-2026",
+          "title": "Mano A Mano",
+          "slug": "mano-a-mano-off-broadway-2026",
+          "venue": "La MaMa, Ellen Stewart Theatre",
+          "openingDate": "2026-02-12",
+          "closingDate": "2026-02-22",
+          "status": "closed",
+          "type": "opera",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [],
+          "synopsis": "Paul Pinto's one-performer operatic monodrama on toxic masculinity, mixing medieval epic parody with personal anecdote.",
+          "openingDateSource": "two-source:tdf+lamama",
+          "creativeTeam": [
+            {
+              "name": "Paul Pinto",
+              "role": "Writer and Composer"
+            },
+            {
+              "name": "Kristin Marting",
+              "role": "Director"
+            }
+          ],
+          "cast": [],
+          "ticketLinks": [],
+          "theaterAddress": "66 East 4th Street, New York, NY 10003",
+          "evidenceUrls": [
+            "https://www.tdf.org/shows/23054/mano-a-mano-an-operatic-monodrama/",
+            "https://lamama.org/mano-a-mano/"
+          ],
+          "ibdbRevivalChecked": true
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "Add Constance: A Confession (HERE)",
+        "show": {
+          "id": "constance-a-confession-off-broadway-2026",
+          "title": "Constance: A Confession",
+          "slug": "constance-a-confession-off-broadway-2026",
+          "venue": "HERE",
+          "openingDate": "2026-05-14",
+          "closingDate": "2026-05-22",
+          "status": "closed",
+          "type": "opera",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [],
+          "synopsis": "A comedic opera from Experiments in Opera's Writers' Room 4.0 about a woman who moves from fraudulent psychic work to wellness influencing and builds an online following into a deadly cult.",
+          "openingDateSource": "two-source:tdf+here (TDF opening May 14; venue lists run May 13-22)",
+          "creativeTeam": [
+            {
+              "name": "Susan Bywaters",
+              "role": "Librettist"
+            },
+            {
+              "name": "Lisa Clair",
+              "role": "Librettist"
+            },
+            {
+              "name": "Sam Norman",
+              "role": "Librettist"
+            },
+            {
+              "name": "Ed Valentine",
+              "role": "Librettist"
+            },
+            {
+              "name": "Jasmine Galante",
+              "role": "Composer"
+            },
+            {
+              "name": "Elizabeth Gartman",
+              "role": "Composer"
+            },
+            {
+              "name": "Mattie Levy",
+              "role": "Composer"
+            },
+            {
+              "name": "Roger A. Martinez",
+              "role": "Composer"
+            },
+            {
+              "name": "Shannon Sindelar",
+              "role": "Director"
+            }
+          ],
+          "cast": [],
+          "ticketLinks": [],
+          "theaterAddress": "145 Sixth Avenue, New York, NY 10013",
+          "evidenceUrls": [
+            "https://www.tdf.org/shows/23183/constance-a-confession/",
+            "https://here.org/shows/constance/"
+          ],
+          "ibdbRevivalChecked": true,
+          "previewsStartDate": "2026-05-13"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "Add Dear John (HERE)",
+        "show": {
+          "id": "dear-john-off-broadway-2026",
+          "title": "Dear John",
+          "slug": "dear-john-off-broadway-2026",
+          "venue": "HERE",
+          "openingDate": "2026-03-08",
+          "closingDate": "2026-03-22",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [],
+          "synopsis": "Rachel Lin's solo coming-of-age show in which a recent college graduate gets a Facebook message from a stranger named John, who turns out to be her long-absent father.",
+          "openingDateSource": "venue-explicit (HERE: previews Mar 6-7, opening Mar 8, closing Mar 22); TDF says Mar 3 and is not used",
+          "creativeTeam": [
+            {
+              "name": "Rachel Lin",
+              "role": "Playwright"
+            },
+            {
+              "name": "Tara Elliott",
+              "role": "Director"
+            }
+          ],
+          "cast": [],
+          "ticketLinks": [],
+          "theaterAddress": "145 Sixth Avenue, New York, NY 10013",
+          "evidenceUrls": [
+            "https://here.org/shows/dear-john/",
+            "https://www.tdf.org/shows/22997/dear-john-/"
+          ],
+          "ibdbRevivalChecked": true,
+          "previewsStartDate": "2026-03-06"
+        }
+      }
+    ]
+  }
+}
