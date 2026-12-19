@@ -1,4 +1,5 @@
 'use strict';
+// person-hold-ok-file decision-needed: guard that refuses cards which hold for the owner without a question; it asks nothing itself
 // BRO-9605: a session that files a card marked "VERIFY: owner-judgment" with no
 // "DECISION NEEDED: <question>" line leaves it in limbo: no check command to run and
 // nothing the owner is emailed about. The "Dispatch: owner-judgment cards without owner
