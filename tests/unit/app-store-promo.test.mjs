@@ -124,24 +124,25 @@ test('homepage card has a desktop QR code and sits below the lists; menu item li
 });
 
 test('promo and ticket beacons send a redacted URL when actually fired', async () => {
-  const { PRIVATE_SHARE_PREFIXES } = await import('../../src/lib/analytics/redact-url.ts');
-  const prefix = PRIVATE_SHARE_PREFIXES[0];
-  const sent = [];
-  const savedNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
-  globalThis.window = { location: { href: `https://broadwayscorecard.com/${prefix}/secret-token-123?x=1` } };
-  Object.defineProperty(globalThis, 'navigator', { value: { sendBeacon: (_u, body) => { sent.push(JSON.parse(body)); return true; } }, configurable: true });
-  try {
-    const { trackPromoClick } = await import('../../src/lib/promo-tracking.ts');
-    const { trackTicketClick } = await import('../../src/lib/affiliate-utils.ts');
+  // Runs in a child under tsx: the beacon modules use extensionless imports plain node cannot resolve.
+  const { execFileSync } = await import('node:child_process');
+  const script = `
+    const { PRIVATE_SHARE_PREFIXES } = await import('./src/lib/analytics/redact-url.ts');
+    const prefix = PRIVATE_SHARE_PREFIXES[0];
+    const sent = [];
+    globalThis.window = { location: { href: 'https://broadwayscorecard.com/' + prefix + '/secret-token-123?x=1' } };
+    Object.defineProperty(globalThis, 'navigator', { value: { sendBeacon: (_u, b) => { sent.push(JSON.parse(b)); return true; } }, configurable: true });
+    const { trackPromoClick } = await import('./src/lib/promo-tracking.ts');
+    const { trackTicketClick } = await import('./src/lib/affiliate-utils.ts');
     trackPromoClick('footer_badge', { destination: 'app_store' });
     trackTicketClick({ showId: 's', showName: 'S', platform: 'p', pageType: 'show', isAffiliate: false });
-    assert.equal(sent.length, 2);
-    for (const p of sent) {
-      assert.doesNotMatch(p.properties.$current_url, /secret-token-123/);
-      assert.match(p.properties.$current_url, new RegExp(`/${prefix}/:token`));
-    }
-  } finally {
-    delete globalThis.window;
-    if (savedNav) Object.defineProperty(globalThis, 'navigator', savedNav);
+    console.log(JSON.stringify({ prefix, urls: sent.map(p => p.properties.$current_url) }));
+  `;
+  const out = execFileSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', script], { cwd: root, encoding: 'utf8' });
+  const { prefix, urls } = JSON.parse(out.trim().split('\n').pop());
+  assert.equal(urls.length, 2);
+  for (const u of urls) {
+    assert.doesNotMatch(u, /secret-token-123/);
+    assert.match(u, new RegExp(`/${prefix}/:token`));
   }
 });
