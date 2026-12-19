@@ -149,6 +149,19 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
   // Cross-link to guide page if one exists for this browse slug
   const matchingGuide = GUIDE_PAGES[params.slug];
 
+  // Rendered twice (once for phones, once from sm up) so each sits in reading order.
+  const guideLink = matchingGuide ? (
+    <Link
+      href={`/guides/${matchingGuide.slug}`}
+      className="flex items-center justify-between text-sm text-gray-300 hover:text-white transition-colors"
+    >
+      <span>Read our in-depth guide: <span className="text-brand font-medium">{matchingGuide.title}</span></span>
+      <svg className="w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+      </svg>
+    </Link>
+  ) : null;
+
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
     // /browse has no index page (it redirects to /lists), so the crumb points at /lists.
@@ -345,18 +358,11 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
             {shows.length} {shows.length === 1 ? 'show' : 'shows'} | Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
           </p>
 
-          {/* Guide Cross-Link */}
+          {/* Guide cross-link, shown from sm up. Phones get the copy placed after the
+              list below, so keyboard focus order matches what is on screen at both sizes. */}
           {matchingGuide && (
-            <div className="order-5 sm:order-4 mt-4 sm:mt-0 sm:mb-6 p-3 rounded-lg bg-surface-overlay border border-white/5">
-              <Link
-                href={`/guides/${matchingGuide.slug}`}
-                className="flex items-center justify-between text-sm text-gray-300 hover:text-white transition-colors"
-              >
-                <span>Read our in-depth guide: <span className="text-brand font-medium">{matchingGuide.title}</span></span>
-                <svg className="w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
+            <div className="hidden sm:block order-4 mb-6 p-3 rounded-lg bg-surface-overlay border border-white/5">
+              {guideLink}
             </div>
           )}
 
@@ -384,6 +390,13 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
             ) : undefined}
           />
           </div>
+
+          {/* The same guide link for phones: after the list in the HTML too. */}
+          {matchingGuide && (
+            <div className="sm:hidden order-5 mt-4 p-3 rounded-lg bg-surface-overlay border border-white/5">
+              {guideLink}
+            </div>
+          )}
         </div>
 
         {(isLongList || isTourHub) && (
