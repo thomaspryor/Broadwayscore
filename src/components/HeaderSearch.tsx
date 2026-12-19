@@ -14,7 +14,7 @@ import { showsMarketBadge, searchPillMarket } from '../../scripts/lib/market-bad
 import {
   mergeSearchResults, suggestCloseMatches, createSuggestionIndex, withHeaderSearchExtra, HEADER_FUSE_OPTIONS,
 } from '../../scripts/lib/show-search-match';
-import { matchPeople } from '../../scripts/lib/people-search-match';
+import { matchPeople, queryNamesPerson } from '../../scripts/lib/people-search-match';
 import { visibleShowsFor, buildNavItems, defaultEnterIndex } from '../../scripts/lib/header-search-nav';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
@@ -170,7 +170,9 @@ export default function HeaderSearch() {
   const hasPeople = matchedPeople.critics.length + matchedPeople.outlets.length > 0;
   // Shows that are only Fuse's fuzzy guesses must not bury a critic or
   // publication the query names; see header-search-nav.js.
-  const confident = !!filteredShows.confident;
+  // A query that spells out a critic's or publication's whole name ("new york
+  // times") counts as naming that person even when show words matched.
+  const confident = !!filteredShows.confident && !queryNamesPerson(matchedPeople, deferredQuery, shows);
   const visibleShows = useMemo(
     () => visibleShowsFor(filteredShows, confident, hasPeople) as Show[],
     [filteredShows, confident, hasPeople],

@@ -65,4 +65,19 @@ function matchPeople(people, query) {
   };
 }
 
-module.exports = { matchPeople, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };
+/**
+ * True when the whole query is a matched critic's or publication's full name
+ * ("new york times", "jesse green"), ignoring a leading "the", and no show
+ * title is that same text. Word-level show matches ("New York" in a title)
+ * must not bury the publication the reader typed out in full (BRO-9577).
+ */
+const stripThe = s => normalizeSearchText(String(s).trim().replace(/^the\s+/i, ''));
+function queryNamesPerson(matched, query, shows = []) {
+  if (!matched || typeof query !== 'string') return false;
+  const q = stripThe(query);
+  if (q.length < MIN_PEOPLE_QUERY) return false;
+  if (shows.some(s => s && stripThe(s.title || '') === q)) return false;
+  return [...(matched.critics || []), ...(matched.outlets || [])].some(r => stripThe(r[0]) === q);
+}
+
+module.exports = { matchPeople, queryNamesPerson, MIN_PEOPLE_QUERY, MAX_CRITIC_RESULTS, MAX_OUTLET_RESULTS };
