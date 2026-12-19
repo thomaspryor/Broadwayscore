@@ -1,8 +1,3 @@
-{"ts":"2026-11-19T10:30:07.860Z","conditionKey":"health-check:Quality: opening date vs review dates","title":"BSC Daily: Quality: opening date vs review dates","ok":true,"error":null}
-{"ts":"2026-11-19T10:31:14.752Z","conditionKey":"health-check:Quality: expected critics missing","title":"BSC Daily: Quality: expected critics missing","ok":true,"error":null}
-{"ts":"2026-11-19T10:31:19.030Z","conditionKey":"health-check:Data: live show with zero critic reviews on site","title":"BSC Daily: Data: live show with zero critic reviews on site","ok":true,"error":null}
-{"ts":"2026-11-19T10:32:41.016Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-11-19T10:32:39.324Z","ok":true,"error":null}
-{"ts":"2026-11-19T10:35:43.049Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-11-19T10:33:41.374Z","ok":true,"error":null}
 {"ts":"2026-11-19T11:16:57.669Z","conditionKey":"opening-night-sla:pages-stuck:much-ado-about-nothing-2026","title":"Opening-night reviews stuck ≥60 min: much-ado-about-nothing-2026 (1)","ok":true,"error":null}
 {"ts":"2026-11-19T11:59:59.641Z","conditionKey":"workflow-alert:bundle-size-red-on-main","title":"Bundle Size Check is red on main","ok":true,"error":null}
 {"ts":"2026-11-19T17:31:31.069Z","conditionKey":"workflow-alert:lighthouse-regression","title":"Lighthouse regression detected on broadwayscorecard.com","ok":true,"error":null}
@@ -283,3 +278,4 @@
 {"ts":"2026-12-19T08:02:27.964Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-12-19T08:02:26.449Z","ok":true,"error":null}
 {"ts":"2026-12-19T08:02:29.663Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-12-19T08:02:28.097Z","ok":true,"error":null}
 {"ts":"2026-12-19T10:26:05.944Z","conditionKey":"corpus-drift:orphan-production-clusters","title":"Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)","ok":true,"error":null}
+{"ts":"2026-12-19T10:39:59.190Z","conditionKey":"live-data-test:tests/unit/bro-4919-revival-data.test.mjs::BRO-4919 unverified Variety article remains excluded","title":"Live-data test failing: BRO-4919 unverified Variety article remains excluded (tests/unit/bro-4919-revival-data.test.mjs)","ok":true,"error":null}
