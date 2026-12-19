@@ -212,30 +212,30 @@ export default function LotteriesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
       />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 flex flex-col">
         {/* Back Link */}
-        <Link href="/" className="inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-4 transition-colors">
+        <Link href="/" className="order-first self-start inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-4 transition-colors">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           All Shows
         </Link>
 
-        <div className="mb-6">
-          <h1 className="text-3xl sm:text-4xl font-bold text-white">Broadway Lotteries</h1>
-          <p className="text-gray-400 mt-2">
+        <h1 className="order-1 text-3xl sm:text-4xl font-bold text-white mb-4 sm:mb-0">Broadway Lotteries</h1>
+        <div className="order-5 sm:order-2 mt-8 sm:mt-0 mb-6">
+          <p className="text-gray-400 sm:mt-2">
             Enter digital lotteries to win discounted Broadway tickets. Most lotteries are free to enter and offer orchestra seats at a fraction of full price.
           </p>
           <p className="text-sm text-fg-muted mt-1">
             {showsWithLottery.length} shows with lotteries · Updated {new Date(lastUpdated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
           </p>
         </div>
-        <DataStalenessBanner lastUpdated={lastUpdated} market="broadway" />
+        <div className="order-2 sm:order-3"><DataStalenessBanner lastUpdated={lastUpdated} market="broadway" /></div>
 
-        <DiscountTicketsNav active="lotteries" />
+        <div className="order-3 sm:order-4"><DiscountTicketsNav active="lotteries" /></div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-3 gap-4 mb-8">
+        <div className="order-6 sm:order-5 grid grid-cols-3 gap-4 mb-8">
           <div className="card p-4 text-center">
             <div className="text-2xl font-bold text-purple-400">
               {cheapestLottery
@@ -260,7 +260,7 @@ export default function LotteriesPage() {
         </div>
 
         {/* How It Works */}
-        <div className="card p-5 mb-8 bg-purple-500/5 border-purple-500/20">
+        <div className="order-7 sm:order-6 card p-5 mb-8 bg-purple-500/5 border-purple-500/20">
           <h2 className="font-bold text-white mb-2">How Broadway Lotteries Work</h2>
           <ol className="text-sm text-gray-400 space-y-1 list-decimal list-inside">
             <li>Enter online through the show&apos;s lottery platform (usually free)</li>
@@ -272,7 +272,7 @@ export default function LotteriesPage() {
         </div>
 
         {/* Sortable Table */}
-        <div className="mb-8">
+        <div className="order-4 sm:order-7 mb-8">
           <h2 className="text-lg font-bold text-white mb-3">All Lotteries</h2>
           {showsWithLottery.length > 0 ? (
             <LotteryTable data={showsWithLottery.map(item => ({ show: item.show, lotteryData: item.lotteryData! }))} />
@@ -283,7 +283,7 @@ export default function LotteriesPage() {
 
         {/* Detailed Show Cards */}
         {showsWithLottery.length > 0 && (
-          <>
+          <div className="order-8">
             <h2 className="text-lg font-bold text-white mb-3">Detailed View</h2>
             <div className="space-y-3">
               {showsWithLottery.map((item, index) => (
@@ -295,11 +295,11 @@ export default function LotteriesPage() {
                 />
               ))}
             </div>
-          </>
+          </div>
         )}
 
         {/* Data Source Note */}
-        <div className="text-sm text-fg-muted border-t border-white/5 pt-6 mt-6">
+        <div className="order-9 text-sm text-fg-muted border-t border-white/5 pt-6 mt-6">
           <p>
             Lottery information sourced from Playbill and official show websites.
             Prices and availability subject to change. Always verify details on the official lottery platform.
