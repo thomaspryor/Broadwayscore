@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-19T16:39:44.688Z",
-  "processed": 345,
-  "failed": 211,
-  "successRate": "62.1%",
+  "updatedAt": "2026-12-19T16:51:18.995Z",
+  "processed": 94,
+  "failed": 56,
+  "successRate": "62.7%",
   "tierBreakdown": {
-    "playwright": 168,
+    "playwright": 63,
     "amp": 0,
     "browserbase": 3,
     "directCookies": 1,
     "scrapingdog": 26,
     "scrapingbee": 0,
-    "brightdata": 9,
-    "archiveToday": 12,
-    "archive": 59
+    "brightdata": 7,
+    "archiveToday": 6,
+    "archive": 20
   },
-  "browserbaseSessions": 5,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
       "t": "2026-12-19T16:07:02.162Z",
@@ -36,31 +36,19 @@
     {
       "t": "2026-12-19T16:16:29.211Z",
       "event": "bb-session",
-      "session": "56845db8",
-      "url": "http://www.publictheater.org/"
+      "session": "dbc57644",
+      "url": "https://parterre.com/broadcast/109261/la-boheme/"
     },
     {
-      "t": "2026-12-19T16:21:45.738Z",
+      "t": "2026-12-19T16:44:44.477Z",
       "event": "bb-session",
-      "session": "f17725f3",
-      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
-    },
-    {
-      "t": "2026-12-19T16:28:42.731Z",
-      "event": "bb-session",
-      "session": "edd2dda8",
+      "session": "25d62a46",
       "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
     },
     {
-      "t": "2026-12-19T16:28:43.623Z",
+      "t": "2026-12-19T16:44:44.581Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-19T16:36:48.253Z",
-      "event": "bb-session",
-      "session": "1709de9b",
-      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
