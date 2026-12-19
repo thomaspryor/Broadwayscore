@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9034-dupes",
   "planId": "af27e776-55a3-4e30-9c30-5fb377f2e9b2",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-19T00:42:48.405Z",
   "submitter": {
     "name": null,
@@ -28,5 +28,19 @@
         "description": "BRO-9034: duplicate Metro review whose criticName is a parse fragment of the headline; the Arwa Haider record of the same review stays"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-19T00:52:29.416Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-lion-in-winter-west-end-2011/guardian--michael-biliington.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted million-dollar-quartet-west-end-2011/metro-uk--dollar-quartet-this-west-end.json"
+    }
+  ],
+  "executedIn": "ci"
 }
