@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { upcomingHeading, headingKeysContiguous, calendarDay, NEAR_DAYS } = require('../../src/lib/upcoming-day-headings.js');
+const { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay, NEAR_DAYS } = require('../../src/lib/upcoming-day-headings.js');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
 
@@ -58,6 +58,32 @@ test('the day rolls over in the market time zone, not UTC', () => {
   assert.equal(calendarDay(at, 'Europe/London'), '2026-12-19');
 });
 
+test('a runtime that cannot name the day gives null, never a string that reads as "no date"', () => {
+  // Parts in a non-ISO order still build an ISO day.
+  class Swapped { formatToParts() { return [{ type: 'day', value: '8' }, { type: 'literal', value: '/' }, { type: 'month', value: '3' }, { type: 'literal', value: '/' }, { type: 'year', value: '2027' }]; } }
+  assert.equal(calendarDay(new Date(), 'America/New_York', Swapped), '2027-03-08');
+  class Broken { formatToParts() { return [{ type: 'literal', value: '12/18/2026' }]; } }
+  assert.equal(calendarDay(new Date(), 'America/New_York', Broken), null);
+});
+
+test('which rows draw a day heading', () => {
+  const dec19 = upcomingHeading('2026-12-19', TODAY);
+  const jan = upcomingHeading('2027-01-13', TODAY);
+  const tba = upcomingHeading('', TODAY);
+  // First row, then only on a change.
+  assert.equal(dayHeadingShown(dec19, undefined, false), true);
+  assert.equal(dayHeadingShown(dec19, dec19, false), false);
+  assert.equal(dayHeadingShown(jan, dec19, false), true);
+  assert.equal(dayHeadingShown(tba, jan, false), true);
+  // A new section repeats the heading even when the key did not change...
+  assert.equal(dayHeadingShown(jan, jan, true), true);
+  // ...except over an undated section, whose own heading already says so.
+  assert.equal(dayHeadingShown(tba, jan, true), false);
+  assert.equal(dayHeadingShown(tba, tba, true), false);
+  // No headings in play (A-Z order): nothing.
+  assert.equal(dayHeadingShown(undefined, undefined, true), false);
+});
+
 test('headings are drawn only when each one is a single run on screen', () => {
   const keys = (dates) => dates.map((d) => upcomingHeading(d, TODAY).key);
   // Soonest first, latest first: fine.
@@ -73,12 +99,13 @@ test('the list and the card use the rule (wiring)', () => {
   assert.match(list, /upcomingHeading\(s\.openingDate, today\)/);
   assert.match(list, /headingKeysContiguous\(/);
   assert.match(list, /openingDayInHeading=\{!!dayHead\?\.near\}/);
-  // An undated section does not get "date to be announced" under its own heading.
-  assert.match(list, /showSectionHeader\s*\? dayHead\.key !== 'tba'/);
-  // The reader's own day replaces the build's day after load.
-  assert.match(list, /setToday\(calendarDay\(new Date\(\), headingZone\)\)/);
+  assert.match(list, /dayHeadingShown\(dayHead, dayHeads\?\.\[index - 1\], !!showSectionHeader\)/);
+  // The reader's own day replaces the build's day after load and when the tab
+  // is looked at again; a browser that cannot name the day keeps the build's.
+  assert.match(list, /setToday\(prev => calendarDay\(new Date\(\), headingZone\) \?\? prev\)/);
+  assert.match(list, /addEventListener\('visibilitychange'/);
   const page = read('src/app/browse/[slug]/page.tsx');
-  assert.match(page, /dayHeadings=\{upcomingZone \?/);
+  assert.match(page, /dayHeadings=\{upcomingZone && upcomingToday \?/);
   assert.match(read('src/components/show-cards/ShowListCard.tsx'), /openingDayInHeading\s*\n?\s*\/\/[^\n]*\n\s*\? \(show\.venue && !showVenue/);
 });
 
@@ -87,9 +114,14 @@ test('the follow strip says when the first email comes and how often after', asy
   const m = /prompt: \(showTitle: string, hasOpened = false\) => hasOpened\s*\? `([^`]+)`\s*: `([^`]+)`/.exec(src);
   assert.ok(m, 'SHOW_EMAIL_COPY.prompt has an opened and a not-yet-opened wording');
   assert.match(m[1], /One a week at most/);
-  assert.match(m[2], /the week it opens/);
-  // The old topic list is gone, and neither wording promises an email on the night.
+  assert.match(m[2], /score by email after it opens/);
+  // The old topic list is gone, and nothing promises more than a Thursday email:
+  // not the night, and not "the week it opens" (a Friday opening goes out next week).
   assert.doesNotMatch(src, /opening night score, closing dates, lotteries/);
-  assert.doesNotMatch(m[1] + m[2], /opening night|the night|same day|instantly/i);
+  assert.doesNotMatch(m[1] + m[2], /opening night|the night|same day|instantly|the week it opens/i);
+  // The save hint names the account: a signed-out save is never emailed.
+  const hint = /UPCOMING_SAVE_HINT = '([^']+)'/.exec(src);
+  assert.ok(hint && /free account/.test(hint[1]) && /email you its score/.test(hint[1]), 'save hint says an account is needed');
+  assert.match(read('src/components/BrowseListClient.tsx'), /\{UPCOMING_SAVE_HINT\}/);
   assert.match(read('src/app/show/[slug]/page.tsx'), /<ShowFollowBanner[^>]*hasOpened=\{show\.status === 'open' \|\| show\.status === 'closed'\}/);
 });

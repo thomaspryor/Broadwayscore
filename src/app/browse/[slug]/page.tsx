@@ -297,6 +297,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
   // market's own time zone.
   const upcomingZone = !config.slug.startsWith('upcoming-') ? undefined
     : /west-end/.test(config.slug) ? 'Europe/London' : 'America/New_York';
+  const upcomingToday = upcomingZone ? calendarDay(new Date(), upcomingZone) : null;
 
   // Compute section group labels (server-side, since sectionGroup uses ComputedShow)
   const sectionLabels = !isTourHub && config.sectionGroup
@@ -369,7 +370,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
           showScoreToggle={showScoreToggle}
           sectionLabels={sectionLabels}
           upcomingContext={config.slug.startsWith('upcoming-')}
-          dayHeadings={upcomingZone ? { today: calendarDay(new Date(), upcomingZone), timeZone: upcomingZone } : undefined}
+          dayHeadings={upcomingZone && upcomingToday ? { today: upcomingToday, timeZone: upcomingZone } : undefined}
           initialRenderLimit={isLongList ? INITIAL_RENDER_LIMIT : undefined}
           statusFilter={isTourHub}
           tourCities={isTourHub ? tourCities : undefined}
