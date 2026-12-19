@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-19T22:08:02.254Z",
+  "generatedAt": "2026-12-19T22:46:12.977Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 398,
-  "clean": 397,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "openingDate": "2026-12-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 51.68 vs local 51.48 (Δ0.2)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 17,
-      "deployedCount": 17,
-      "firstDefectAt": "2026-12-19T22:07:56.472Z"
-    }
-  ],
+  "clean": 398,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
