@@ -17,6 +17,7 @@ const { WP_SEARCH_SOURCES } = require('./outlet-ground-truth');
  *   sitemap        one sitemap (or index) with a URL filter; needsMeta.
  *   serp           site-scoped Google per quarter (paid, ScrapingDog first); title, snippet
  *                  and a URL/snippet/window date. For sites that refuse the census client.
+ *   lsa-listing    Lighting & Sound America's paged Theatre in Review listing (BRO-9575).
  *   unreadable     no listing this census can read; the report records why.
  */
 
@@ -196,7 +197,8 @@ const SOURCES = {
   'la-voce-di-new-york': serp(['site:lavocedinewyork.com/en broadway review'], /lavocedinewyork\.com\/en\//),
   queerty: serp(['site:queerty.com broadway review'], /queerty\.com\//),
   // Its sitemap lists 8.8k opaque story.asp?ID= pages with no section, date or title (probed 2026-11-19).
-  'lighting-and-sound-america': unreadable('sitemap lists 8.8k opaque story.asp?ID= pages with no section, date or title, all lastmod 2008-02-26'),
+  // BRO-9575: the sitemap is opaque, but the site's own Theatre in Review listing carries headline and date per story.
+  'lighting-and-sound-america': { kind: 'lsa-listing', sourceSaysReview: true },
 };
 
 /**
