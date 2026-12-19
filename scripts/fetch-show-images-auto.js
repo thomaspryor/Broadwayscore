@@ -46,6 +46,7 @@ const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('
 const { dropRejectedTodayTixMatch, isRejectedTodayTixId } = require('./lib/todaytix-rejected-filter');
 const { recordImageFetchOutcome, imageFetchRunHealth } = require('./lib/image-fetch-outcome');
 const { loadImageSources, saveImageSources } = require('./lib/image-sources-store');
+const { pinLapsesForKeyArtChange } = require('./lib/poster-drift');
 const { buildSourceIndex, addToSourceIndex, sourceConflict, sharedSourceRefuser, stripConflictingSources, showScoreArtEligible, todaytixIdOwner, isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
 const { findOtherSameTitleProduction } = require('./lib/canon-poster-art');
 const { imageOnDisk, isPlaceholderFile, PLACEHOLDER_FILE_HASHES, pruneEmptyShowImageDir, snapshotShowImageDir, runFetchWithCleanup, discardFailedFetchArtifacts } = require('./lib/show-images');
@@ -2385,8 +2386,16 @@ async function processOneShow(show, ...rest) {
 async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, verifyCtx) {
   // Skip pinned images — these were manually curated and must not be overwritten
   if (PINNED_IMAGES.has(show.id) && show.images?.thumbnail) {
-    console.log(`   PINNED — skipping ${show.id} (manually curated thumbnail)`);
-    return null;
+    // BRO-9585: the pin lapses when TodayTix itself replaced the key art the row was pinned with.
+    const tid = show.todaytixId || (todayTixIds.shows[show.id] && todayTixIds.shows[show.id].id);
+    const apiEntry = tid && apiLookup && apiLookup._byId ? apiLookup._byId[tid] : null;
+    const sources = (imageSourcesForApply || loadImageSources())[show.id];
+    if (pinLapsesForKeyArtChange(sources, apiEntry) && !isRejectedTodayTixId(show, tid)) {
+      console.log(`   PIN LAPSED — ${show.id}: TodayTix serves new key art, refreshing`);
+    } else {
+      console.log(`   PINNED — skipping ${show.id} (manually curated thumbnail)`);
+      return null;
+    }
   }
 
   // Guard: for closed shows with a newer production of the same title,

@@ -53,4 +53,16 @@ async function fetchLivePosters({ fetchImpl = fetch, locations = [1, 2], maxOffs
   return { posters, errors };
 }
 
-module.exports = { assetFileName, posterHasDrifted, fetchLivePosters };
+/**
+ * A pinned row (PINNED_IMAGES) is skipped by the fetcher so a hand-picked thumbnail is never overwritten. That
+ * also froze rows whose pinned art IS the TodayTix catalogue art (oh-mary-2024: pinned, Jinkx art on the site
+ * after TodayTix moved to Bowen Yang). The pin may lapse for exactly that case: the recorded poster is TodayTix
+ * art, neither recorded poster nor thumbnail is a hand note, and the catalogue serves a different poster now.
+ */
+function pinLapsesForKeyArtChange(sources, apiEntry) {
+  const entry = sources || {};
+  if ([entry.poster, entry.thumbnail].some((v) => typeof v === 'string' && /^manual:/i.test(v))) return false;
+  return posterHasDrifted(entry.poster, apiEntry && apiEntry.poster);
+}
+
+module.exports = { assetFileName, posterHasDrifted, fetchLivePosters, pinLapsesForKeyArtChange };

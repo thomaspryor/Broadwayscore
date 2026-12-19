@@ -78,3 +78,20 @@ test('a rejected TodayTix listing id is never treated as drift', () => {
   const s = show('om', { todaytixRejectedIds: [37743] });
   assert.equal(posterUpgradeReason(s, sources, { now: NOW, livePosters: { 37743: NEW } }), null);
 });
+
+const { pinLapsesForKeyArtChange } = require('../../scripts/lib/poster-drift.js');
+describe('pinLapsesForKeyArtChange (pinned oh-mary-2024 stayed frozen)', () => {
+  test('lapses when the recorded TodayTix poster differs from the catalogue poster', () => {
+    assert.equal(pinLapsesForKeyArtChange({ poster: OLD, thumbnail: OLD }, { poster: NEW }), true);
+  });
+  test('holds for unchanged art, a missing catalogue entry, or any hand note', () => {
+    assert.equal(pinLapsesForKeyArtChange({ poster: OLD }, { poster: OLD }), false);
+    assert.equal(pinLapsesForKeyArtChange({ poster: OLD }, null), false);
+    assert.equal(pinLapsesForKeyArtChange({ poster: OLD, thumbnail: 'manual:owner' }, { poster: NEW }), false);
+  });
+  test('the fetcher consults it before honouring the pin', async () => {
+    const fs = await import('node:fs');
+    const src = fs.readFileSync(new URL('../../scripts/fetch-show-images-auto.js', import.meta.url), 'utf8');
+    assert.match(src, /pinLapsesForKeyArtChange\(sources, apiEntry\)/);
+  });
+});
