@@ -841,5 +841,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-19T21:52:40.426Z"
+  },
+  {
+    "conditionKey": "job-memory-cap:linear:BRO-9628",
+    "title": "Killed runaway worker linear:BRO-9628 (memory cap)",
+    "description": "Watchdog killed the headless worker for linear:BRO-9628: memory-cap 8GB (tree memory 21.2GB over 2 consecutive passes). It is recorded as a failed job; re-dispatch once the cause is understood.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-19T21:55:13.469Z"
   }
 ]
