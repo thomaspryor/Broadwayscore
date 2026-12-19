@@ -95,3 +95,21 @@ test('quality check: a page of script with no article is garbage; a review with 
   assert.equal(isGarbageContent(FORM_SCRIPT).isGarbage, true);
   assert.equal(isGarbageContent(`${REVIEW}\n\n${REVIEW}\n\n${FORM_SCRIPT}\n\n${INFO}`).reason.includes('script'), false);
 });
+
+test('inline CSS rules (site style blocks, Word @font-face) are cut; prose with braces is not', () => {
+  const css = '.css-12l7ehm-Container{width:100%;position:relative;} .css-7jz429-Credit{direction:var(--d);font-size:14px;line-height:1.4;} '
+    + '@font-face {font-family:Arial; panose-1:2 11 6 4 2 2 2 2 2 4; mso-font-charset:0;} fontMetrics{cap-height:700px;ascent:800px;}';
+  const dirty = `${css}\n\n${REVIEW}`;
+  const out = stripScriptResidue(dirty);
+  assert.ok(!/css-12l7ehm|font-face|fontMetrics/.test(out), out.slice(0, 120));
+  assert.ok(out.includes(PROSE[1]));
+  const braces = `${REVIEW} The set list reads {Opening: Overture; Finale: Reprise;} on the program, which is odd. ${REVIEW}`;
+  assert.equal(stripScriptResidue(braces), braces);
+});
+
+test('a short ad-tag call split over several windows is cut as one', () => {
+  const ad = "blogherads.adq.push(function () { blogherads .defineSlot( 'inlineoop', 'gpt-rslogo-140-article-dsk-tab-uid6' ) .setTargeting( 'pos', 'rslogo140' ) .setSubAdUnitPath(\"music\\/article\\/logo\") .addSize([[1,1]]) ; });";
+  const out = stripScriptResidue(`Music ${ad} ${REVIEW}\n\n${ad}`);
+  assert.equal(countScriptMarkers(out), 0);
+  assert.ok(out.includes(PROSE[1]));
+});

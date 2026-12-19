@@ -103,9 +103,57 @@ function findCodeRanges(text) {
     if (prev && !/[A-Za-z]{3,}/.test(text.slice(prev[1], r[0]))) prev[1] = r[1];
     else merged.push(r);
   }
+  // One call split over two windows: join ranges only a short non-prose gap apart, then demand evidence.
+  const near = [];
+  for (const r of merged) {
+    const prev = near[near.length - 1];
+    const gap = prev ? text.slice(prev[1], r[0]) : '';
+    if (prev && gap.length <= 120 && !/[a-z]{3,}[.!?]["'”’)]?\s+[A-Z]/.test(gap)) prev[1] = r[1];
+    else near.push([r[0], r[1]]);
+  }
   // A code range needs real evidence: 2+ strong markers and some length.
-  const real = merged.filter(([s, e]) => e - s >= 80 && countScriptMarkers(text.slice(s, e)) >= 2);
+  const real = near.filter(([s, e]) => e - s >= 80 && countScriptMarkers(text.slice(s, e)) >= 2);
   return fillCodeLines(text, real);
+}
+
+const CSS_DECL_G = /(?:^|[;\s])(?:--[\w-]+|-?[a-z][a-z-]{2,34})\s*:\s*[^;{}]+;/g;
+/**
+ * Brace-balanced CSS rules ("<selector>{prop:value;...}") left in the text by a page's inline style block.
+ * Needs a selector token and at least two declarations (one when the selector starts with . # @ [ :).
+ */
+function findCssRanges(text) {
+  const out = [];
+  const re = /\{([^{}]{1,3000})\}/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const inner = m[1];
+    if (/^\s*["'[]/.test(inner)) continue; // JSON object or array literal
+    const decls = (inner.match(CSS_DECL_G) || []).length;
+    if (!decls) continue;
+    // Selector: the token before "{", extended back over further selector tokens (".a .b > c, .d").
+    const SEL_START = /^[.#@:*[>+~]/;
+    const TAGS = /^(?:html|body|a|p|div|span|img|ul|li|h[1-6]|figure|figcaption|button|input|svg|path)$/i;
+    let start = m.index;
+    let hops = 0;
+    for (;;) {
+      let t = start;
+      while (t > 0 && /\s/.test(text[t - 1])) t--;
+      let bg = t;
+      while (bg > 0 && !/[\s{}]/.test(text[bg - 1])) bg--;
+      const tok = text.slice(bg, t);
+      if (!tok || hops >= 8 || m.index - bg > 240) break;
+      const bare = tok.replace(/,$/, '');
+      const ok = SEL_START.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare)) || (hops > 0 && TAGS.test(bare));
+      if (!ok) break;
+      start = bg;
+      hops++;
+    }
+    const strong = start < m.index;
+    if (!(decls >= 2 || (strong && /^[.#@[:*]/.test(text.slice(start, m.index).trim())))) continue;
+    if (!strong) continue;
+    out.push([start, m.index + m[0].length]);
+  }
+  return out;
 }
 
 /**
@@ -245,7 +293,12 @@ function stripScriptResidue(text) {
   // A raw HTML dump (dozens of tags) is a different defect: the article itself sits inside the tags.
   const tags = (text.match(/<[a-z][^>]{0,200}>/gi) || []).length;
   if (tags >= 30) return text;
-  const ranges = unionRanges(findCodeRanges(text).concat(findCodeLineBlocks(text)));
+  const ranges = unionRanges(findCodeRanges(text).concat(findCodeLineBlocks(text), findCssRanges(text)));
+  // A page that starts mid-style leaves a short code fragment before the first range.
+  if (ranges.length && ranges[0][0] > 0 && ranges[0][0] <= 600) {
+    const head = text.slice(0, ranges[0][0]);
+    if (!/[a-z]{3,}[.!?]["'”’)]?\s+[A-Z]/.test(head) && (head.match(SYNTAX_CHAR) || []).length >= 3) ranges[0][0] = 0;
+  }
   let out = text;
   if (ranges.length) {
     let res = '';
@@ -265,4 +318,4 @@ function stripScriptResidue(text) {
   return tail === text ? text : tail;
 }
 
-module.exports = { stripScriptResidue, countScriptMarkers, findCodeRanges, findCodeLineBlocks, stripMetroWeeklyTail };
+module.exports = { stripScriptResidue, countScriptMarkers, findCodeRanges, findCodeLineBlocks, findCssRanges, stripMetroWeeklyTail };
