@@ -1,9 +1,9 @@
 // BRO-9596: an undated "announced" show whose sourced season window has ended is a
 // zombie and must not be listed as upcoming (Bocking, window ended 2026-09-30).
-// Runs through tsx so it loads the real isAnnouncedCurrent.
+// Runs in the tsx lane (imports TypeScript).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isAnnouncedCurrent } from '../../src/config/browse-pages.ts';
+import { isAnnouncedCurrent } from '../../src/config/browse-pages';
 
 const base = { status: 'announced', openingDate: null, previewsStartDate: null };
 test('undated announced show with an ended window is not current', () => {

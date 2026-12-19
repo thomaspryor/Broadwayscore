@@ -15,17 +15,16 @@ test('undated upcoming NY rows fail, including provisional and legacy Broadway r
   }
 });
 
-test('rollout warns only for the two existing upcoming offenders; new offenders still fail', () => {
-  for (const id of ['bocking-off-broadway-2026', 'jackals-off-broadway-2026']) {
+test('baseline is empty after the plan applied: every undated upcoming NY row fails, including the old offenders', () => {
+  for (const id of ['bocking-off-broadway-2026', 'jackals-off-broadway-2026', 'new-undated-show']) {
     const show = { ...bocking, id, announcedRunWindow: undefined };
     const before = structuredClone(show);
-    assert.equal(undatedUpcomingFinding(show).severity, 'warning');
+    assert.equal(undatedUpcomingFinding(show).severity, 'error');
     assert.match(undatedUpcomingFinding(show).message, /no.*date.*announced/i);
     assert.deepEqual(show, before);
     assert.equal(undatedUpcomingFinding({ ...show, status: 'announced' }), null);
     assert.equal(undatedUpcomingFinding({ ...show, openingDate: '2027-01-15' }), null);
   }
-  assert.equal(undatedUpcomingFinding({ ...bocking, id: 'new-undated-show', announcedRunWindow: undefined }).severity, 'error');
   assert.equal(undatedUpcomingFinding({ ...bocking, provisional: true }).severity, 'error');
   assert.equal(undatedUpcomingFinding({ ...bocking, category: 'west-end' }), null);
   assert.equal(undatedUpcomingFinding(null), null);
