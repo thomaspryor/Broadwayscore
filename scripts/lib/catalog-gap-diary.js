@@ -7,8 +7,9 @@
  * PURE: no file or network access.
  */
 const { titleWordsAppear } = require('./outlet-census');
+const { foldDiacritics } = require('./title-match');
 
-const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const norm = (t) => foldDiacritics(String(t || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const STOP = new Set(['the', 'and', 'oh', 'a', 'an', 'of', 'in', 'on', 'to', 'for', 'at']);
 const sig = (t) => norm(t).split(' ').filter((w) => w.length >= 3 && !STOP.has(w));
 const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
