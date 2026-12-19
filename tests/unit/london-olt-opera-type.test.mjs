@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: asserts the committed pending-fix plan data/pending-fixes/bro-9548.json, which only changes with this card
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
