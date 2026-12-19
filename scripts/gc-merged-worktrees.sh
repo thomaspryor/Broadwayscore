@@ -349,6 +349,10 @@ is_safe_dirty() {
       data/audit/*) ;;
       *.pyc|*/__pycache__/*) ;;
       data/auto-fix-results.json) ;;
+      # BRO-9646: a build/rebuild rewrites tracked public/data/*.json (e.g.
+      # diary-search.json); content is derived from data/, so a modified one
+      # is disposable. Two such merged worktrees held 7.8GB on 2026-12-19.
+      public/data/*.json) [ "${line:0:2}" = " M" ] || return 1 ;;
       data/*/*) return 1 ;;
       data/*.json) [ "${line:0:2}" = " M" ] && is_committed_copy "$p" "$f" || return 1 ;;
       *) return 1 ;;
