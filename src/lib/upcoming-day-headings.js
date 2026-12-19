@@ -17,10 +17,18 @@ const NEAR_DAYS = 14;
 const DAY_MS = 86400000;
 const NO_DATE = Object.freeze({ key: 'tba', label: 'Opening date to be announced', near: false });
 
-/** Calendar day (YYYY-MM-DD) of `date` in `timeZone`. */
-function calendarDay(date, timeZone) {
-  // en-CA formats as YYYY-MM-DD.
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+/**
+ * Calendar day (YYYY-MM-DD) of `date` in `timeZone`. Built from the parts, not
+ * from a locale's formatted string: a runtime whose en-CA is not ISO-shaped
+ * would otherwise turn every row into "date to be announced".
+ */
+function calendarDay(date, timeZone, formatter = Intl.DateTimeFormat) {
+  const parts = {};
+  for (const p of new formatter('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date)) {
+    parts[p.type] = p.value;
+  }
+  const day = `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
 }
 
 function utcNoon(day) {
@@ -85,4 +93,19 @@ function headingKeysContiguous(keys) {
   return true;
 }
 
-module.exports = { upcomingHeading, headingKeysContiguous, calendarDay, NEAR_DAYS };
+/**
+ * Whether a row draws its day heading. prevHead: the row above (undefined for
+ * the first row). sectionStart: a section heading ("Coming Soon") is drawn
+ * above this row.
+ *  - Within a section: only when the key changes.
+ *  - At a section start: always, so the first rows are not left unlabeled,
+ *    except "date to be announced": undated rows sort last, so a section that
+ *    starts undated is undated throughout and its own heading says so.
+ */
+function dayHeadingShown(head, prevHead, sectionStart) {
+  if (!head) return false;
+  if (sectionStart) return head.key !== 'tba';
+  return !prevHead || head.key !== prevHead.key;
+}
+
+module.exports = { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay, NEAR_DAYS };

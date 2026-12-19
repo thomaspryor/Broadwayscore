@@ -45,15 +45,24 @@ export const ACCOUNT_NUDGE_COPY = {
 export const SHOW_EMAIL_COPY = {
   /**
    * Says when the first email comes and how often after that, promising only
-   * what the weekly show email does (send-follow-notifications.js: at most one
-   * a week, only in weeks when the show has news). BRO-9579.
+   * what the weekly show email does (send-follow-notifications.js: one email
+   * on Thursdays, only in weeks when the show has news). So "after it opens",
+   * never "the week it opens" or "opening night": a Friday opening is emailed
+   * the next Thursday. BRO-9579.
    */
   prompt: (showTitle: string, hasOpened = false) => hasOpened
     ? `${showTitle} news by email. One a week at most, only when something changes.`
-    : `${showTitle} score by email the week it opens. After that, only when there\u2019s news.`,
+    : `${showTitle} score by email after it opens. After that, only when there\u2019s news.`,
   button: 'Email me',
   success: (showTitle: string) => `We'll email you about ${showTitle}`,
 } as const;
+
+/**
+ * Above the upcoming lists (BRO-9579): what the save ribbon on a poster gets
+ * you. "With a free account": a signed-out save stays on the device
+ * (ShowPageBookmark) and only account saves are emailed.
+ */
+export const UPCOMING_SAVE_HINT = 'Tap a poster\u2019s ribbon to save a show. With a free account, we\u2019ll email you its score.';
 
 /** Footer box and link that promote the free account (BRO-4946). */
 export const ACCOUNT_PROMO_COPY = {

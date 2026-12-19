@@ -8,7 +8,8 @@ import { scoreGateArg } from '@/config/scoring';
 import { createSortToggle } from '@/lib/sort-toggle';
 import { compareScore } from '@/lib/browse-sort';
 import { sectionLabelsContiguous } from '@/lib/browse-sections';
-import { upcomingHeading, headingKeysContiguous, calendarDay } from '@/lib/upcoming-day-headings';
+import { UPCOMING_SAVE_HINT } from '@/config/email-list-copy';
+import { upcomingHeading, headingKeysContiguous, dayHeadingShown, calendarDay } from '@/lib/upcoming-day-headings';
 import { sameTitleShowIds } from '@/lib/same-title-shows';
 import TourCityPicker, { type TourCityOption } from '@/components/TourCityPicker';
 import TicketGlyph from '@/components/TicketGlyph';
@@ -148,7 +149,14 @@ export default function BrowseListClient({
   const [today, setToday] = useState(dayHeadings?.today);
   const headingZone = dayHeadings?.timeZone;
   useEffect(() => {
-    if (headingZone) setToday(calendarDay(new Date(), headingZone));
+    if (!headingZone) return;
+    // Keep the build's day if this browser cannot name the day (calendarDay -> null).
+    const refresh = () => setToday(prev => calendarDay(new Date(), headingZone) ?? prev);
+    refresh();
+    // A tab left open overnight: "Tomorrow" must not go stale when it is looked at again.
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
   }, [headingZone]);
   // On upcoming pages, opening-date sorts read as future-facing: "Soonest"
   // (opens first) / "Latest" (opens last), not "Oldest"/"Newest".
@@ -359,7 +367,7 @@ export default function BrowseListClient({
 
       {dayHeadings && (
         <p className="text-sm text-fg-muted mb-4">
-          Tap the ribbon on a poster to save a show. We&rsquo;ll email you its score once the reviews are in.
+          {UPCOMING_SAVE_HINT}
         </p>
       )}
 
@@ -376,12 +384,7 @@ export default function BrowseListClient({
             const prevLabel = prevShow && headingsOk ? sectionLabels![prevOriginalIndex] : undefined;
             const showSectionHeader = label && label !== prevLabel;
             const dayHead = dayHeads?.[index];
-            // Repeat the day heading under a new section heading, except "date to be
-            // announced": undated rows sort last, so that section is undated throughout
-            // and its own heading ("Announced: Dates TBA") already says so.
-            const showDayHeader = !!dayHead && (showSectionHeader
-              ? dayHead.key !== 'tba'
-              : dayHead.key !== dayHeads?.[index - 1]?.key);
+            const showDayHeader = dayHeadingShown(dayHead, dayHeads?.[index - 1], !!showSectionHeader);
 
             return (
               <div key={show.id}>
@@ -390,13 +393,14 @@ export default function BrowseListClient({
                     {label}
                   </h2>
                 )}
-                {showDayHeader && (
-                  <h3
+                {showDayHeader && dayHead && (
+                  // h2 like the section headings and the card titles below it.
+                  <h2
                     data-testid="day-heading"
                     className={`text-xs font-semibold uppercase tracking-wider ${dayHead.near ? 'text-brand' : 'text-fg-muted'} ${index > 0 && !showSectionHeader ? 'mt-6 mb-2' : 'mb-2'}`}
                   >
                     {dayHead.label}
-                  </h3>
+                  </h2>
                 )}
                 <ShowListCard
                   openingDayInHeading={!!dayHead?.near}
