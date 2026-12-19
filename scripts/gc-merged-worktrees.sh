@@ -722,7 +722,7 @@ worktree_inputs_safe() {
     LAST_INPUTS_REASON="(probe unavailable)"; return 1; }
   case "$out" in
     ok) return 0 ;;
-    "discards setup copies:"*) log "NOTE  [$CURRENT_REPO_NAME] $(basename "$wt") — $out"; return 0 ;;
+    "discards setup copies:"*|"discards copies already committed upstream:"*) log "NOTE  [$CURRENT_REPO_NAME] $(basename "$wt") — $out"; return 0 ;;
     "keeps: "*) LAST_INPUTS_REASON="(${out})"; return 1 ;;
     *) LAST_INPUTS_REASON="(probe unavailable)"; return 1 ;;
   esac
@@ -840,6 +840,56 @@ remove_idle_unmerged_worktree() {
   return 0
 }
 
+# BRO-9627: a job-* worktree left on a DETACHED HEAD was skipped forever, even
+# with its commit already on origin/main (3 on 2026-12-19, ~2.3GB). No branch
+# ref would keep its commits, so it goes ONLY when landing-verify.js proves HEAD
+# is on origin/main (unknown or missing helper = keep), it is unlocked, idle
+# > RETIRE_STALE_DAYS, unleased, nothing has it open, its tree is clean or only
+# generated churn, and its ignored inputs are disposable. The dry run takes the
+# same path up to the remove. Kill switch: WORKTREE_GC_DETACHED_JOBS=0.
+detached_head_landed() {
+  [ -f "$SCRIPT_DIR/lib/landing-verify.js" ] || return 1
+  PUSH_SKIP_UNSHALLOW=1 gc_probe 15 node "$SCRIPT_DIR/lib/landing-verify.js" --sha="$1" --branch=main --remote=origin --cwd="$REPO" >/dev/null 2>&1
+}
+remove_landed_detached_job() {
+  local wt="$1" sha how sz
+  [ "${WORKTREE_GC_DETACHED_JOBS:-1}" = "0" ] && return 1
+  case "$(basename "$wt")" in job-*) ;; *) return 1 ;; esac
+  [ "$is_locked" = "1" ] && return 1
+  command -v node >/dev/null 2>&1 || return 1
+  sha=$(gc_probe 10 git -C "$wt" rev-parse --verify "HEAD^{commit}") || return 1
+  [ -n "$sha" ] && detached_head_landed "$sha" || return 1
+  is_stale "$wt" "$RETIRE_STALE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}" || return 1
+  idle_lease_clear "$wt" || return 1
+  worktree_inputs_safe "$wt" || {
+    log "NOTE  [$CURRENT_REPO_NAME] $(basename "$wt") — detached on landed ${sha:0:10}, kept for local inputs ${LAST_INPUTS_REASON:-}"; return 1; }
+  sz=$(gc_size_kb "$wt") || return 1
+  sz=${sz:-0}
+  # Last checks sit right before the remove: a job may have resumed meanwhile.
+  idle_nothing_open "$wt" || return 1
+  if is_worktree_clean "$wt"; then how="clean"
+  elif is_safe_dirty "$wt"; then how="generated churn only"
+  else return 1
+  fi
+  gc_probe 10 git -C "$wt" symbolic-ref -q HEAD >/dev/null && return 1
+  [ "$sha" = "$(gc_probe 10 git -C "$wt" rev-parse --verify "HEAD^{commit}")" ] || return 1
+  detached_head_landed "$sha" || return 1
+  idle_lease_clear "$wt" || return 1
+  if [ "$DRY_RUN" = "1" ]; then
+    log "WOULD-REMOVE-DETACHED  [$CURRENT_REPO_NAME] $(basename "$wt") — detached on ${sha:0:10}, already on origin/main, idle >${RETIRE_STALE_DAYS}d, $how"
+  else
+    if [ "$how" = "clean" ]; then
+      LC_ALL=C git worktree remove "$wt" >/dev/null 2>&1 || return 1
+    else
+      LC_ALL=C git worktree remove --force "$wt" >/dev/null 2>&1 || return 1
+    fi
+    log "REMOVE-DETACHED [$CURRENT_REPO_NAME] $(basename "$wt") — detached on ${sha:0:10}, already on origin/main, idle >${RETIRE_STALE_DAYS}d, $how (BRO-9627)"
+  fi
+  removed=$((removed+1))
+  removed_freed_kb=$((removed_freed_kb + sz))
+  return 0
+}
+
 path="" branch="" is_locked=0 locked_reason=""
 flush() {
   [ -z "$path" ] && return
@@ -847,6 +897,9 @@ flush() {
   if [ "$path" = "$REPO" ]; then path="" branch=""; return; fi
   if [ -z "$branch" ]; then
     if [ "$is_locked" != "1" ] && reap_stale_tmp_checkout "$path"; then
+      path="" branch=""; return
+    fi
+    if remove_landed_detached_job "$path"; then
       path="" branch=""; return
     fi
     log "SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — detached HEAD, leaving alone"
@@ -1431,4 +1484,13 @@ if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE
     disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="${WORKTREE_GC_DISK_REPORT_FLOOR_GB:-40}" 2>&1)
   fi
   log "DISK  ${disk_post:-mac/disk post produced no output}"
+fi
+
+# BRO-9627: still under ~30GB after everything above = file a Linear card
+# (two runs in a row, one open card, at most daily). Same real-run guard as the
+# mac/disk post. Off: WORKTREE_GC_LOW_DISK_CARD=0.
+if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_LOW_DISK_CARD:-1}" != "0" ] \
+    && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/low-disk-card.js" ]; then
+  low_disk=$(node "$SCRIPT_DIR/lib/low-disk-card.js" --repo="$PRIMARY_REPO" --state="$PRIMARY_REPO/.git/mac-low-disk.json" --floor-gb="${WORKTREE_GC_LOW_DISK_CARD_GB:-30}" 2>&1)
+  log "DISK  ${low_disk:-low-disk card check produced no output}"
 fi

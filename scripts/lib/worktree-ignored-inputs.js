@@ -23,7 +23,11 @@
  *     plus SETUP_SLACK_MS; setup writes the copies before those symlinks),
  *     reported back by name so the GC log records what was discarded. A copy a
  *     session edited later (e.g. append-season-payback-history.ts) keeps it,
- *   - a regular file byte-identical to the same path in the main checkout.
+ *   - a regular file byte-identical to the same path in the main checkout,
+ *   - a directory whose whole tree is only directories and symlinks, and a
+ *     top-level data/*.json whose exact bytes are committed on origin/main of
+ *     the core-data clone (BRO-9627; both probed only for entries nothing
+ *     cheaper cleared, see resolveExpensiveFacts).
  * Anything else (data/finances/, a non-empty data/review-texts/ copy that may
  * hold unpushed review edits, a differing .env, a nested repo) keeps the
  * worktree.
@@ -66,6 +70,9 @@ const DISPOSABLE_PATTERNS = [
   // As "local inputs" they kept every idle job worktree on 2026-12-10 (48
   // worktrees, 56GiB) and the Mac sat 0.1GiB short of an iOS build.
   /^\.linear-usage-ledger\.jsonl$/,
+  // BRO-9627: local cache of the shared opening-night lease state; only
+  // `opening-night-lease.js sync` writes it, the record lives on GitHub.
+  /^data\/opening-night\/leases\.json$/,
 ];
 
 // BRO-8526: pure derived output that scripts/prebuild.sh rewrites whole on
@@ -117,8 +124,8 @@ const PREBUILD_OUTPUTS = {
 /**
  * Pure verdict for one entry.
  * @param {string} entry path as printed by `git ls-files --others --ignored --directory`
- * @param {{isSymlink?:boolean, isEmptyDir?:boolean, identicalToMain?:boolean, untouchedSinceSetup?:boolean}} facts
- * @returns {'symlink'|'empty-dir'|'disposable'|'prebuild-output'|'setup-copy'|'identical-to-main'|null} null = must keep
+ * @param {{isSymlink?:boolean, isEmptyDir?:boolean, identicalToMain?:boolean, untouchedSinceSetup?:boolean, holdsNoFiles?:boolean, committedUpstream?:boolean}} facts
+ * @returns {'symlink'|'empty-dir'|'disposable'|'prebuild-output'|'setup-copy'|'identical-to-main'|'holds-no-files'|'committed-upstream'|null} null = must keep
  */
 function classifyIgnoredEntry(entry, facts = {}) {
   const e = String(entry || '');
@@ -130,18 +137,25 @@ function classifyIgnoredEntry(entry, facts = {}) {
   const m = /^data\/([^/]+)$/.exec(e);
   if (m && SETUP_COPIED_DATA_FILES.has(m[1]) && (facts.identicalToMain || facts.untouchedSinceSetup)) return 'setup-copy';
   if (facts.identicalToMain) return 'identical-to-main';
+  if (facts.holdsNoFiles) return 'holds-no-files';
+  if (facts.committedUpstream && CORE_DATA_FILE_RE.test(e)) return 'committed-upstream';
   return null;
 }
+
+// Top-level core data only: never data/finances/, data/review-texts/ etc.
+const CORE_DATA_FILE_RE = /^data\/[^/]+\.json$/;
 
 /** Pure: fold a list of {entry, facts} into one decision. */
 function decideIgnoredInputs(items) {
   const discardedCopies = [];
+  const committedCopies = [];
   for (const { entry, facts } of items) {
     const kind = classifyIgnoredEntry(entry, facts);
-    if (kind === null) return { safe: false, blocker: entry, discardedCopies };
+    if (kind === null) return { safe: false, blocker: entry, discardedCopies, committedCopies };
+    if (kind === 'committed-upstream') committedCopies.push(entry);
     if (kind === 'setup-copy' || kind === 'prebuild-output') discardedCopies.push(entry);
   }
-  return { safe: true, blocker: null, discardedCopies };
+  return { safe: true, blocker: null, discardedCopies, committedCopies };
 }
 
 // Symlinks setup-local-data.sh creates (and nothing edits). Their lstat mtime
@@ -195,13 +209,74 @@ function gatherIgnoredInputs(wt, mainCheckout) {
   });
 }
 
+const MAX_TREE_ENTRIES = 5000;
+const EXPENSIVE_BUDGET_MS = 40 * 1000; // per worktree, inside the GC's 60s probe
+
+/** I/O: true iff the tree under `dir` is only directories and symlinks. Links
+ *  are never followed; any other kind of entry, an error, or a tree over
+ *  `max` entries reads as "holds files" (keep). */
+function holdsNoFiles(dir, max = MAX_TREE_ENTRIES) {
+  let seen = 0;
+  const stack = [dir];
+  try {
+    while (stack.length) {
+      const d = stack.pop();
+      for (const ent of fs.readdirSync(d, { withFileTypes: true })) {
+        if (++seen > max) return false;
+        if (ent.isSymbolicLink()) continue;
+        if (!ent.isDirectory()) return false;
+        stack.push(path.join(d, ent.name));
+      }
+    }
+    return true;
+  } catch { return false; }
+}
+
+/** I/O: are these exact bytes in a commit on origin/main of the core-data
+ *  clone, at the same path? Any failure reads as no (keep). */
+function committedUpstream(abs, entry, coreDataDir, timeoutMs) {
+  if (!coreDataDir || !CORE_DATA_FILE_RE.test(entry) || !(timeoutMs > 0)) return false;
+  const deadline = Date.now() + timeoutMs;
+  const git = (...a) => execFileSync('git', ['--no-optional-locks', '-C', coreDataDir, ...a],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: Math.max(1, Math.min(15000, deadline - Date.now())) }).trim();
+  try {
+    if (!fs.lstatSync(abs).isFile()) return false;
+    const rel = entry.slice('data/'.length);
+    const h = git('hash-object', '--no-filters', '--', abs);
+    if (!/^[0-9a-f]{40,64}$/.test(h)) return false;
+    return /^[0-9a-f]{40,64}$/.test(git('log', 'origin/main', '-1', '--format=%H', `--find-object=${h}`, '--', rel));
+  } catch { return false; }
+}
+
+function defaultCoreDataDir(env = process.env) {
+  if (env.WORKTREE_GC_CORE_DATA_DIR) return env.WORKTREE_GC_CORE_DATA_DIR;
+  // Fixture runs name their own clone; never answer from this Mac's real one.
+  if (env.WORKTREE_GC_REPOS_JSON) return '';
+  return env.HOME ? path.join(env.HOME, 'broadway-scorecard-data') : '';
+}
+
+/** I/O, second phase (BRO-9627): probe only the entries the cheap facts left as
+ *  blockers, stop at the first that stays one, one shared budget per worktree. */
+function resolveExpensiveFacts(wt, items, { coreDataDir = defaultCoreDataDir(), budgetMs = EXPENSIVE_BUDGET_MS } = {}) {
+  const deadline = Date.now() + budgetMs;
+  for (const item of items) {
+    if (classifyIgnoredEntry(item.entry, item.facts) !== null) continue;
+    if (Date.now() >= deadline) break;
+    const abs = path.join(wt, item.entry.replace(/\/$/, ''));
+    if (item.entry.endsWith('/')) item.facts.holdsNoFiles = holdsNoFiles(abs);
+    else item.facts.committedUpstream = committedUpstream(abs, item.entry, coreDataDir, deadline - Date.now());
+    if (classifyIgnoredEntry(item.entry, item.facts) === null) break;
+  }
+  return items;
+}
+
 function main(argv) {
   const get = (name) => { const a = argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : ''; };
   const wt = get('worktree');
   const mainCheckout = get('main');
   if (!wt) { console.error('usage: worktree-ignored-inputs.js --worktree=<path> [--main=<main checkout>]'); return 2; }
   let items;
-  try { items = gatherIgnoredInputs(wt, mainCheckout); } catch (err) {
+  try { items = resolveExpensiveFacts(wt, gatherIgnoredInputs(wt, mainCheckout)); } catch (err) {
     console.error(`probe failed: ${String(err.message).split('\n')[0]}`);
     return 1;
   }
@@ -209,10 +284,13 @@ function main(argv) {
   // Exit 0 for BOTH verdicts so gc_probe (which drops output on a nonzero
   // exit) passes the keep reason through; nonzero means the probe failed.
   if (!r.safe) { console.log(`keeps: ${r.blocker}`); return 0; }
-  console.log(r.discardedCopies.length ? `discards setup copies: ${r.discardedCopies.join(' ')}` : 'ok');
+  const notes = [];
+  if (r.discardedCopies.length) notes.push(`discards setup copies: ${r.discardedCopies.join(' ')}`);
+  if (r.committedCopies.length) notes.push(`discards copies already committed upstream: ${r.committedCopies.join(' ')}`);
+  console.log(notes.length ? notes.join('; ') : 'ok');
   return 0;
 }
 
 if (require.main === module) require('./exit-flushed.js').exitFlushed(main(process.argv.slice(2)));
 
-module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS, PREBUILD_OUTPUTS };
+module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, resolveExpensiveFacts, holdsNoFiles, committedUpstream, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS, PREBUILD_OUTPUTS };

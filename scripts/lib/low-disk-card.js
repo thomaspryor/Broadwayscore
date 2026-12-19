@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * low-disk-card.js (BRO-9627): file a Linear card when the Mac is STILL short of
+ * disk after the hourly worktree GC has cleaned what it safely can.
+ *
+ * Low disk used to show only in the morning digest, so on 2026-12-19 every app
+ * simulator build was refused for hours first. gc-merged-worktrees.sh calls this
+ * at the end of a real run. It files when free space is under --floor-gb on two
+ * runs in a row (one low reading can be a build in flight), then at most once a
+ * day while it stays low; --condition-key puts repeats on the same open card.
+ * The card never triggers a cleanup by itself.
+ *
+ * CLI: low-disk-card.js --repo=<main checkout> --state=<file> [--floor-gb=30] [--dry-run]
+ */
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const { freeGb } = require('../check-mac-disk-free.js');
+
+const RUNS_BEFORE_CARD = 2;
+const REFILE_MS = 24 * 3600e3;
+
+/** Pure: next state, and whether to file now. A failed filing must leave
+ *  filedAt alone (see main), so the next run tries again. */
+function decide({ state, free, floorGb, nowMs }) {
+  if (!Number.isFinite(free) || !Number.isFinite(floorGb)) return { file: false, state: state || { low: 0 } };
+  if (free >= floorGb) return { file: false, state: { low: 0 } };
+  const low = (Number(state && state.low) || 0) + 1;
+  const filedMs = Date.parse(state && state.filedAt);
+  const recent = Number.isFinite(filedMs) && nowMs - filedMs < REFILE_MS;
+  return { file: low >= RUNS_BEFORE_CARD && !recent, state: { ...(state && state.filedAt ? { filedAt: state.filedAt } : {}), low } };
+}
+
+function cardArgs({ free, floorGb }) {
+  const notes = [
+    `The Mac Studio has ${free.toFixed(1)} GiB free, under ${floorGb} GiB, on two hourly cleanup runs in a row. App simulator builds are refused when free space is short (they need 23 to 40 GiB, depending on how many jobs run).`,
+    '',
+    'Find what grew and fix the cause:',
+    '1. `bash scripts/gc-merged-worktrees.sh --dry-run` lists every worktree it keeps and why.',
+    '2. `node scripts/lib/reap-stale-tmp.js --dry-run` does the same for /private/tmp.',
+    '3. Free space only through those two scripts. If one keeps something it should not, fix its rule. Never delete uncommitted or unpushed work.',
+    '',
+    'Background and past causes: BRO-9627, BRO-8526, BRO-8178.',
+    '',
+    '## Acceptance criteria',
+    `VERIFY: node scripts/check-mac-disk-free.js --min-gb=${floorGb}`,
+  ].join('\n');
+  return ['create', 'Mac Studio is low on disk after the hourly cleanup', '--priority', '2', '--dispatch',
+    '--mac-only', 'worktrees and disk on the Mac Studio: only a session there can see or free them',
+    '--condition-key', 'mac-low-disk', '--source', 'gc-merged-worktrees', '--notes', notes];
+}
+
+function main(argv) {
+  const get = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
+  const repo = get('repo');
+  const stateFile = get('state');
+  const floorGb = Number(get('floor-gb') || 30);
+  if (!repo || !stateFile || !(floorGb > 0)) { console.error('usage: low-disk-card.js --repo=<path> --state=<file> [--floor-gb=30] [--dry-run]'); return 2; }
+  let state = null;
+  try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* first run */ }
+  const free = freeGb(repo);
+  const d = decide({ state, free, floorGb, nowMs: Date.now() });
+  const save = (s) => fs.writeFileSync(stateFile, `${JSON.stringify(s)}\n`);
+  const what = `${free.toFixed(1)}GiB free, floor ${floorGb}, low runs in a row ${d.state.low}`;
+  if (argv.includes('--dry-run')) { console.log(`low-disk card (dry-run): ${what}; would ${d.file ? '' : 'not '}file`); return 0; }
+  save(d.state);
+  if (!d.file) { console.log(`low-disk card: ${what}; nothing to file`); return 0; }
+  const out = execFileSync('node', [path.join(__dirname, '..', 'linear-brain.js'), ...cardArgs({ free, floorGb })],
+    { cwd: repo, encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'] });
+  save({ ...d.state, filedAt: new Date().toISOString() });
+  const id = /BRO-\d+/.exec(out);
+  console.log(`low-disk card: ${what}; filed ${id ? id[0] : '(no id in output)'}`);
+  return 0;
+}
+
+if (require.main === module) {
+  try { process.exitCode = main(process.argv.slice(2)); } catch (err) {
+    console.error(`low-disk card failed: ${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 300)}`);
+    process.exitCode = 1;
+  }
+}
+
+module.exports = { decide, cardArgs, RUNS_BEFORE_CARD, REFILE_MS };

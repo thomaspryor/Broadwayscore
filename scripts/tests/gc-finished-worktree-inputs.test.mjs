@@ -1,0 +1,178 @@
+/**
+ * BRO-9627 — finished job worktrees the GC used to keep forever (~11GB on
+ * 2026-12-19): an ignored folder holding only links, the opening-night lease
+ * cache, core-data copies that are already committed, and a detached HEAD whose
+ * commit is on origin/main. Real files that exist nowhere else still keep.
+ *
+ * Drives the REAL script against a throwaway fixture.
+ */
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const SCRIPT = fileURLToPath(new URL('../gc-merged-worktrees.sh', import.meta.url));
+const REPOS_HELPER = fileURLToPath(new URL('../lib/worktree-gc-repos.js', import.meta.url));
+const { classifyIgnoredEntry, holdsNoFiles, committedUpstream, resolveExpensiveFacts } = require('../lib/worktree-ignored-inputs.js');
+
+const ROOTS = [];
+after(() => { for (const r of ROOTS) fs.rmSync(r, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); });
+function tmpRoot() {
+  const t = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gc-finished-inputs-')));
+  ROOTS.push(t);
+  return t;
+}
+const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+function write(dir, rel, body) {
+  fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+  fs.writeFileSync(path.join(dir, rel), body);
+}
+function commit(cwd, rel, body, msg) {
+  write(cwd, rel, body);
+  git(cwd, 'add', '-A');
+  git(cwd, 'commit', '-q', '-m', msg);
+  return git(cwd, 'rev-parse', 'HEAD');
+}
+function initRepo(tmp, name) {
+  const origin = path.join(tmp, `${name}.git`);
+  const repo = path.join(tmp, name);
+  git(tmp, 'init', '-q', '--bare', origin);
+  git(tmp, 'init', '-q', repo);
+  git(repo, 'config', 'user.email', 't@t.t');
+  git(repo, 'config', 'user.name', 't');
+  git(repo, 'remote', 'add', 'origin', origin);
+  return repo;
+}
+function age(dir, days) {
+  const t = new Date(Date.now() - days * 86400e3);
+  for (const e of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    if (e.isFile()) fs.utimesSync(path.join(e.parentPath ?? e.path, e.name), t, t);
+  }
+}
+
+const REMOVED = ['job-links-only', 'job-lease-cache', 'job-old-core-copy', 'job-detached-landed'];
+const KEPT = ['job-edited-core-copy', 'job-scraped-file', 'job-detached-unlanded', 'job-detached-recent',
+  'job-detached-locked', 'job-detached-scraped', 'other-detached-landed'];
+
+function buildFixture() {
+  const tmp = tmpRoot();
+  fs.mkdirSync(path.join(tmp, 'job-leases'));
+  const core = initRepo(tmp, 'core');
+  commit(core, 'shows.json', '["old"]\n', 'old');
+  commit(core, 'shows.json', '["new"]\n', 'new');
+  git(core, 'branch', '-M', 'main');
+  git(core, 'push', '-q', '-u', 'origin', 'main');
+  const repo = initRepo(tmp, 'repo');
+  write(repo, '.gitignore', 'data/*.json\ndata/review-texts/\ndata/aggregator-archive/\ndata/opening-night/leases.json\n.claude/\n');
+  write(repo, 'data/opening-night/README.md', 'x\n');
+  write(repo, 'data/shows.json', '["new"]\n');
+  commit(repo, 'src/a.ts', 'a\n', 'seed');
+  git(repo, 'branch', '-M', 'main');
+  git(repo, 'push', '-q', '-u', 'origin', 'main');
+  const wts = {};
+  for (const name of [...REMOVED, ...KEPT]) {
+    wts[name] = path.join(repo, '.claude/worktrees', name);
+    if (name.includes('detached')) git(repo, 'worktree', 'add', '-q', '--detach', wts[name], 'main');
+    else git(repo, 'worktree', 'add', '-q', '-b', `job/${name}`, wts[name], 'main');
+  }
+  fs.mkdirSync(path.join(wts['job-links-only'], 'data/review-texts/deep'), { recursive: true });
+  fs.symlinkSync(core, path.join(wts['job-links-only'], 'data/review-texts/deep/link')); // a folder WITH files: never followed
+  write(wts['job-lease-cache'], 'data/opening-night/leases.json', '{"leases":{}}\n');
+  write(wts['job-old-core-copy'], 'data/shows.json', '["old"]\n');
+  write(wts['job-edited-core-copy'], 'data/shows.json', '["edited, committed nowhere"]\n');
+  write(wts['job-scraped-file'], 'data/aggregator-archive/x/page.html', '<p>only copy</p>\n');
+  write(wts['job-detached-scraped'], 'data/aggregator-archive/x/page.html', '<p>only copy</p>\n');
+  commit(wts['job-detached-unlanded'], 'src/u.ts', 'u\n', 'never landed');
+  git(repo, 'worktree', 'lock', wts['job-detached-locked']);
+  for (const name of [...REMOVED, ...KEPT]) if (name !== 'job-detached-recent') age(wts[name], 5);
+  return { tmp, repo, core, wts };
+}
+
+function runGc(fx, args = [], extra = {}) {
+  const env = {
+    ...process.env,
+    WORKTREE_GC_LOG: path.join(fx.tmp, 'gc.log'),
+    WORKTREE_GC_LOCK_DIR: path.join(fx.tmp, 'gc.lock'),
+    WORKTREE_GC_REPOS_JSON: JSON.stringify([{ name: 'fx', path: fx.repo, worktreeDir: '.claude/worktrees', buildArtifactDirs: [] }]),
+    WORKTREE_GC_CORE_DATA_DIR: fx.core,
+    WORKTREE_GC_DISK_FLOOR_GB: '0',
+    WORKTREE_GC_HEADROOM_FLOOR_GB: '0',
+    WORKTREE_GC_SCRATCHPAD_STALE_DAYS: '9999',
+    BSC_JOB_LEASE_ROOT: path.join(fx.tmp, 'job-leases'),
+    ...extra,
+  };
+  const names = execFileSync('node', [REPOS_HELPER, '--list'], { encoding: 'utf8', env }).trim().split('\n').map((l) => l.split('\t')[0]);
+  assert.deepEqual(names, ['fx'], 'refusing to run the GC outside the fixture');
+  return execFileSync('bash', [SCRIPT, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env, timeout: 240000 });
+}
+const removedIn = (out, names) => names.filter((n) => new RegExp(`\\] (WOULD-REMOVE|WOULD-REMOVE-DETACHED|REMOVE|REMOVE-DETACHED)\\s+\\[fx\\] ${n} `).test(out));
+
+test('finished worktrees go, anything with a real local file or unlanded commit stays (dry run = real run)', () => {
+  const fx = buildFixture();
+  const all = [...REMOVED, ...KEPT];
+  const off = runGc(fx, ['--dry-run'], { WORKTREE_GC_DETACHED_JOBS: '0' });
+  assert.ok(!removedIn(off, all).includes('job-detached-landed'), 'kill switch');
+  const dry = runGc(fx, ['--dry-run']);
+  assert.deepEqual(removedIn(dry, all), REMOVED, dry);
+  assert.ok(all.every((n) => fs.existsSync(fx.wts[n])), 'dry run deletes nothing');
+  assert.match(dry, /job-old-core-copy — discards copies already committed upstream: data\/shows\.json/);
+  const real = runGc(fx);
+  assert.deepEqual(removedIn(real, all), REMOVED, real);
+  for (const n of REMOVED) assert.ok(!fs.existsSync(fx.wts[n]), `${n} removed`);
+  for (const n of KEPT) assert.ok(fs.existsSync(fx.wts[n]), `${n} kept`);
+  assert.equal(fs.readFileSync(path.join(fx.core, 'shows.json'), 'utf8'), '["new"]\n', 'a linked folder is untouched');
+});
+
+test('detached: an unanswerable landed check or a live lease keeps it', () => {
+  const fx = buildFixture();
+  // No origin/main to compare with: landing-verify cannot say landed.
+  git(fx.repo, 'update-ref', '-d', 'refs/remotes/origin/main');
+  git(fx.repo, 'remote', 'set-url', 'origin', path.join(fx.tmp, 'gone.git'));
+  assert.ok(!removedIn(runGc(fx), ['job-detached-landed']).length);
+  assert.ok(fs.existsSync(fx.wts['job-detached-landed']));
+
+  const fx2 = buildFixture();
+  const lease = path.join(fx2.tmp, 'job-leases', 'x');
+  fs.mkdirSync(lease);
+  fs.writeFileSync(path.join(lease, 'lease.json'), '{torn'); // unreadable lease = treated as live
+  runGc(fx2);
+  assert.ok(fs.existsSync(fx2.wts['job-detached-landed']));
+});
+
+test('holdsNoFiles: links are not followed; any real file, or a tree over the cap, keeps', () => {
+  const t = tmpRoot();
+  fs.mkdirSync(path.join(t, 'd/e'), { recursive: true });
+  write(t, 'target/real.txt', 'x');
+  fs.symlinkSync(path.join(t, 'target'), path.join(t, 'd/e/l'));
+  assert.equal(holdsNoFiles(path.join(t, 'd')), true);
+  assert.equal(holdsNoFiles(path.join(t, 'd'), 1), false, 'over the cap');
+  write(t, 'd/e/.DS_Store', '');
+  assert.equal(holdsNoFiles(path.join(t, 'd')), false);
+  assert.equal(holdsNoFiles(path.join(t, 'missing')), false);
+});
+
+test('committedUpstream: origin/main only, top-level data/*.json only, any failure keeps', () => {
+  const t = tmpRoot();
+  const core = initRepo(t, 'core');
+  commit(core, 'shows.json', 'pushed\n', 'p');
+  git(core, 'branch', '-M', 'main');
+  git(core, 'push', '-q', '-u', 'origin', 'main');
+  commit(core, 'shows.json', 'local only\n', 'l');
+  write(t, 'a', 'pushed\n');
+  write(t, 'b', 'local only\n');
+  assert.equal(committedUpstream(path.join(t, 'a'), 'data/shows.json', core, 15000), true);
+  assert.equal(committedUpstream(path.join(t, 'b'), 'data/shows.json', core, 15000), false, 'not pushed');
+  assert.equal(committedUpstream(path.join(t, 'a'), 'data/other.json', core, 15000), false, 'other path');
+  assert.equal(committedUpstream(path.join(t, 'a'), 'data/finances/shows.json', core, 15000), false);
+  assert.equal(committedUpstream(path.join(t, 'a'), 'data/shows.json', core, 0), false, 'no budget left');
+  assert.equal(committedUpstream(path.join(t, 'a'), 'data/shows.json', path.join(t, 'nope'), 15000), false);
+  assert.equal(classifyIgnoredEntry('data/finances/q.json', { committedUpstream: true }), null);
+  const items = [{ entry: 'data/shows.json', facts: {} }];
+  resolveExpensiveFacts(t, items, { coreDataDir: core, budgetMs: 0 });
+  assert.deepEqual(items[0].facts, {}, 'spent budget probes nothing, so it keeps');
+});

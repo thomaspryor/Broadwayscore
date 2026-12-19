@@ -403,7 +403,7 @@ test('ignored-input classifier: disposable vs keep', () => {
   assert.equal(classifyIgnoredEntry('public/data/show-schedule-history.json', {}), 'prebuild-output');
   assert.deepEqual(decideIgnoredInputs([{ entry: 'data/actor-slugs.json', facts: {} }]).discardedCopies, ['data/actor-slugs.json'], 'still named in the GC log');
   const d = decideIgnoredInputs([{ entry: 'data/grosses.json', facts: { untouchedSinceSetup: true } }, { entry: 'data/finances/', facts: {} }]);
-  assert.deepEqual(d, { safe: false, blocker: 'data/finances/', discardedCopies: ['data/grosses.json'] });
+  assert.deepEqual(d, { safe: false, blocker: 'data/finances/', discardedCopies: ['data/grosses.json'], committedCopies: [] });
 });
 
 test('parity (BRO-8526): every PREBUILD_OUTPUTS generator is run by prebuild.sh and names its output', () => {
