@@ -1,48 +1,48 @@
 {
-  "generatedAt": "2026-12-15T09:00:19.206Z",
+  "generatedAt": "2026-12-19T05:10:54.411Z",
   "verdict": "ok",
   "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
   "regressions": [],
   "dips": [],
   "comparedArms": 3,
-  "trendEntries": 18,
+  "trendEntries": 19,
   "latest": {
-    "date": "2026-12-15",
-    "generatedAt": "2026-12-15T09:00:19.206Z",
+    "date": "2026-12-19",
+    "generatedAt": "2026-12-19T05:10:54.411Z",
     "naivePages": 2,
     "shows": 5,
-    "informativeShows": 5,
+    "informativeShows": 4,
     "excluded": {
-      "settling": 1
+      "settling": 3
     },
-    "truthUrls": 55,
-    "onDiskUrls": 45,
-    "newFromNaive": 6,
+    "truthUrls": 91,
+    "onDiskUrls": 88,
+    "newFromNaive": 2,
     "families": {
-      "naive": 0.145,
-      "onDisk": 0.818,
-      "scoped": 0.182
+      "naive": 0.033,
+      "onDisk": 0.967,
+      "scoped": 0.022
     },
     "arms": {
-      "naive-p0": 0.055,
-      "naive-p1": 0.091,
-      "onDisk": 0.818,
-      "scoped-q0": 0.055,
-      "scoped-q1": 0.145,
+      "naive-p0": 0.011,
+      "naive-p1": 0.022,
+      "onDisk": 0.967,
+      "scoped-q0": 0.011,
+      "scoped-q1": 0.011,
       "scoped-q2": 0
     },
-    "combinedRecall": 0.891,
+    "combinedRecall": 0.978,
     "familyYield": {
-      "naive": 1.6,
-      "onDisk": 9,
-      "scoped": 2
+      "naive": 0.6,
+      "onDisk": 17.6,
+      "scoped": 0.4
     },
     "armYield": {
-      "naive-p0": 0.6,
-      "naive-p1": 1,
-      "onDisk": 9,
-      "scoped-q0": 0.6,
-      "scoped-q1": 1.6,
+      "naive-p0": 0.2,
+      "naive-p1": 0.4,
+      "onDisk": 17.6,
+      "scoped-q0": 0.2,
+      "scoped-q1": 0.2,
       "scoped-q2": 0
     },
     "armsFailed": {
@@ -57,29 +57,47 @@
     "byCategory": {
       "off-broadway": {
         "shows": 2,
-        "truthUrls": 41,
+        "truthUrls": 4,
         "families": {
-          "naive": 0.098,
-          "onDisk": 0.878,
-          "scoped": 0.22
+          "naive": 0,
+          "onDisk": 1,
+          "scoped": 0
+        }
+      },
+      "off-west-end": {
+        "shows": 1,
+        "truthUrls": 21,
+        "families": {
+          "naive": 0.048,
+          "onDisk": 1,
+          "scoped": 0
         }
       },
       "regional": {
-        "shows": 3,
-        "truthUrls": 14,
+        "shows": 1,
+        "truthUrls": 0,
         "families": {
-          "naive": 0.286,
-          "onDisk": 0.643,
-          "scoped": 0.071
+          "naive": null,
+          "onDisk": null,
+          "scoped": null
+        }
+      },
+      "west-end": {
+        "shows": 1,
+        "truthUrls": 66,
+        "families": {
+          "naive": 0.03,
+          "onDisk": 0.955,
+          "scoped": 0.03
         }
       }
     },
     "sampleIds": [
-      "charles-dickens-a-christmas-carol-regional-2026",
-      "spring-awakening-off-broadway-2026",
-      "a-view-from-the-bridge-off-broadway-2026",
-      "a-midsummer-nights-dream-harman-regional-2026",
-      "rent-san-regional-2026"
+      "jacob-mosley-one-night-off-broadway-2026",
+      "cinderella-west-end-2026",
+      "how-to-write-a-holiday-regional-2026",
+      "sherlocks-last-tape-off-west-end-2026",
+      "the-very-gay-christmas-prince-off-broadway-2026"
     ]
   }
 }

@@ -1,163 +1,209 @@
 {
-  "generatedAt": "2026-12-15T09:00:19.206Z",
+  "generatedAt": "2026-12-19T05:10:54.411Z",
   "naivePages": 2,
   "settlingHours": 24,
   "totals": {
     "shows": 5,
     "excluded": [],
-    "undatedCandidates": 6,
-    "truthUrls": 55,
-    "scopedUrls": 10,
-    "naiveUrls": 8,
-    "onDiskUrls": 45,
-    "newFromNaive": 6,
+    "undatedCandidates": 7,
+    "truthUrls": 91,
+    "scopedUrls": 2,
+    "naiveUrls": 3,
+    "onDiskUrls": 88,
+    "newFromNaive": 2,
     "perArm": {
       "naive-p0": {
-        "found": 3,
+        "found": 1,
         "queries": 5,
         "failed": 0,
-        "recall": 0.055
+        "recall": 0.011
       },
       "naive-p1": {
-        "found": 5,
+        "found": 2,
         "queries": 5,
         "failed": 0,
-        "recall": 0.091
+        "recall": 0.022
       },
       "onDisk": {
-        "found": 45,
+        "found": 88,
         "queries": 5,
         "failed": 0,
-        "recall": 0.818
+        "recall": 0.967
       },
       "scoped-q0": {
-        "found": 3,
+        "found": 1,
         "queries": 5,
         "failed": 0,
-        "recall": 0.055
+        "recall": 0.011
       },
       "scoped-q1": {
-        "found": 8,
+        "found": 1,
         "queries": 5,
         "failed": 0,
-        "recall": 0.145
+        "recall": 0.011
       },
       "scoped-q2": {
         "found": 0,
-        "queries": 3,
+        "queries": 1,
         "failed": 0,
         "recall": 0
       }
     },
     "perFamily": {
       "naive": {
-        "found": 8,
+        "found": 3,
         "arms": 2,
         "failed": 0,
-        "recall": 0.145
+        "recall": 0.033
       },
       "onDisk": {
-        "found": 45,
+        "found": 88,
         "arms": 1,
         "failed": 0,
-        "recall": 0.818
+        "recall": 0.967
       },
       "scoped": {
-        "found": 10,
+        "found": 2,
         "arms": 3,
         "failed": 0,
-        "recall": 0.182
+        "recall": 0.022
       }
     },
     "byCategory": {
       "off-broadway": {
         "shows": 2,
-        "truthUrls": 41,
+        "truthUrls": 4,
         "families": {
           "naive": {
-            "found": 4,
+            "found": 0,
             "arms": 2,
             "failed": 0,
-            "recall": 0.098
+            "recall": 0
           },
           "onDisk": {
-            "found": 36,
+            "found": 4,
             "arms": 1,
             "failed": 0,
-            "recall": 0.878
+            "recall": 1
           },
           "scoped": {
-            "found": 9,
+            "found": 0,
             "arms": 3,
             "failed": 0,
-            "recall": 0.22
+            "recall": 0
+          }
+        }
+      },
+      "off-west-end": {
+        "shows": 1,
+        "truthUrls": 21,
+        "families": {
+          "naive": {
+            "found": 1,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.048
+          },
+          "onDisk": {
+            "found": 21,
+            "arms": 1,
+            "failed": 0,
+            "recall": 1
+          },
+          "scoped": {
+            "found": 0,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0
           }
         }
       },
       "regional": {
-        "shows": 3,
-        "truthUrls": 14,
+        "shows": 1,
+        "truthUrls": 0,
         "families": {
           "naive": {
-            "found": 4,
+            "found": 0,
             "arms": 2,
             "failed": 0,
-            "recall": 0.286
+            "recall": null
           },
           "onDisk": {
-            "found": 9,
+            "found": 0,
             "arms": 1,
             "failed": 0,
-            "recall": 0.643
+            "recall": null
           },
           "scoped": {
-            "found": 1,
-            "arms": 3,
+            "found": 0,
+            "arms": 2,
             "failed": 0,
-            "recall": 0.071
+            "recall": null
+          }
+        }
+      },
+      "west-end": {
+        "shows": 1,
+        "truthUrls": 66,
+        "families": {
+          "naive": {
+            "found": 2,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.03
+          },
+          "onDisk": {
+            "found": 63,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0.955
+          },
+          "scoped": {
+            "found": 2,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.03
           }
         }
       }
     },
-    "scopedRecall": 0.182,
-    "naiveRecall": 0.145
+    "scopedRecall": 0.022,
+    "naiveRecall": 0.033
   },
   "shows": [
     {
-      "showId": "charles-dickens-a-christmas-carol-regional-2026",
-      "title": "Charles Dickens’ “A Christmas Carol”",
-      "market": "regional",
-      "openingDate": "2026-12-13",
+      "showId": "jacob-mosley-one-night-off-broadway-2026",
+      "title": "Jacob Mosley: One Night",
+      "market": "off-broadway",
+      "openingDate": "2026-12-17",
       "sampleState": "measured",
       "sampleReason": "opened 1d ago",
       "geo": "us",
-      "naiveQuery": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+      "naiveQuery": "Jacob Mosley: One Night Reverie Room review",
       "counts": {
         "truth": 2,
         "scoped": 0,
-        "naive": 1,
-        "onDisk": 1
+        "naive": 0,
+        "onDisk": 2
       },
       "recall": {
         "scoped": 0,
-        "naive": 0.5,
-        "onDisk": 0.5,
-        "censusPlusDisk": 0.5
+        "naive": 0,
+        "onDisk": 1,
+        "censusPlusDisk": 1
       },
-      "newFromNaive": [
-        "https://medium.com/@erin.m.underwood_72534/charles-dickens-a-christmas-carol-in-boston-a-theatrical-review-cfbd9bbf0c8a"
-      ],
+      "newFromNaive": [],
       "missedByCensus": [
-        "https://medium.com/@erin.m.underwood_72534/charles-dickens-a-christmas-carol-in-boston-a-theatrical-review-cfbd9bbf0c8a",
-        "https://www.broadwayworld.com/new-zealand/article/Review-A-CHRISTMAS-CAROL-BY-CHARLES-DICKENS-at-The-Civic-Auckland-20261206"
+        "https://nitelifeexchange.com/justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room/",
+        "https://www.theaterscene.net/shows/jacob-mosley-one-night/"
       ],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+          "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
           "page": 0,
           "geo": null,
-          "raw": 0,
+          "raw": 4,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -165,7 +211,7 @@
         },
         {
           "arm": "scoped-q1",
-          "query": "\"Charles Dickens’ “A Christmas Carol”\" review commonwealth",
+          "query": "\"Jacob Mosley: One Night\" review reverie",
           "page": 0,
           "geo": null,
           "raw": 0,
@@ -176,23 +222,21 @@
         },
         {
           "arm": "naive-p0",
-          "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+          "query": "Jacob Mosley: One Night Reverie Room review",
           "page": 0,
           "geo": "us",
-          "raw": 4,
-          "accepted": 1,
-          "urls": [
-            "https://medium.com/@erin.m.underwood_72534/charles-dickens-a-christmas-carol-in-boston-a-theatrical-review-cfbd9bbf0c8a"
-          ],
+          "raw": 2,
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p1",
-          "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+          "query": "Jacob Mosley: One Night Reverie Room review",
           "page": 1,
           "geo": "us",
-          "raw": 3,
+          "raw": 0,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -202,102 +246,142 @@
           "arm": "onDisk",
           "query": null,
           "page": null,
+          "geo": null,
+          "raw": 2,
+          "accepted": 2,
+          "urls": [
+            "https://nitelifeexchange.com/justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room/",
+            "https://www.theaterscene.net/shows/jacob-mosley-one-night/"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "market": "west-end",
+      "openingDate": "2026-12-17",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "gb",
+      "naiveQuery": "Cinderella London Palladium review",
+      "counts": {
+        "truth": 66,
+        "scoped": 2,
+        "naive": 2,
+        "onDisk": 63
+      },
+      "recall": {
+        "scoped": 0.03,
+        "naive": 0.03,
+        "onDisk": 0.955,
+        "censusPlusDisk": 0.97
+      },
+      "newFromNaive": [
+        "https://www.timeout.com/london/theatre/cinderella-58",
+        "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850"
+      ],
+      "missedByCensus": [
+        "https://www.timeout.com/london/theatre/cinderella-58",
+        "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
+        "https://ayoungishperspective.co.uk/2026/12/05/review-cinderella-a-fairytale/",
+        "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-octagon-theatre-bolton",
+        "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-bristol-old-vic",
+        "https://www.bestoftheatre.co.uk/blog/post/which-cinderella-should-you-see-2026",
+        "https://www.bloomberg.com/news/articles/2023-03-24/bad-cinderella-review-andrew-lloyd-webber-musical-boldly-rejects-beauty-taste",
+        "https://www.britishtheatreguide.info/reviews/cinderella-everyman-theatr-26287",
+        "https://www.britishtheatreguide.info/reviews/cinderella-sadler-s-wells-26307",
+        "https://www.britishtheatreguide.info/reviews/cinderella-lyceum-sheffiel-26272",
+        "https://www.broadwaynews.com/review-andrew-lloyd-webbers-bad-cinderella-is-an-uninspired-derivative-of-the-famous-tale/",
+        "https://charleshutchpress.co.uk/review-paul-rhodess-verdict-on-say-owts-cinderella-yorks-alternative-panto-the-crescent-york-december-15-16/",
+        "https://corrblimey.uk/2026/12/06/review-cinderella-the-citizens-theatre-glasgow/",
+        "https://ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical/",
+        "https://fairypoweredproductions.com/cinderella-review-45/",
+        "https://fairypoweredproductions.com/cinderella-review-44/",
+        "https://www.ft.com/content/50c58d56-176c-11ea-9ee4-11f260415385",
+        "https://frontmezzjunkies.com/2026/12/13/cinderella-gets-her-panto-on-and-the-winter-garden-goes-a-little-nuts-for-a-prince/",
+        "https://www.theguardian.com/stage/2021/aug/18/cinderella-review-not-so-much-a-ball-as-a-blast",
+        "https://www.harrytheatrelife.co.uk/post/review-cinderella-sheffield-lyceum-theatre",
+        "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-cinderella-the-rock-n-roll-panto-star-eloise-richardson",
+        "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/cinderella-theater-1183842/",
+        "https://www.independent.co.uk/tv/culture/andrew-lloyd-webber-slams-untenable-covid-rules-after-cinderella-cancellation-b2181110.html",
+        "https://jadar.uk/2026/12/16/review-northern-ballet-cinderella/",
+        "https://www.jonathanbaz.com/2026/12/cinderella-review",
+        "https://www.londonboxoffice.co.uk/news/post/review-cinderella",
+        "https://londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
+        "https://www.londonlivinglarge.com/2026/12/matthew-bournes-new-adventures.html",
+        "https://www.londontheatre1.com/reviews/musical/cinderella-review-london-palladium/",
+        "https://www.londontheatre1.com/reviews/cinderella-orchard-theatre-dartford/",
+        "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
+        "https://www.nysun.com/article/andrew-lloyd-webber-pushes-cinderella-into-the-21st-century",
+        "https://northwestend.com/cinderella-the-atkinson/",
+        "https://northwestend.com/cinderella-citizens-theatre/",
+        "https://northwestend.com/cinderella-sheffield-lyceum/",
+        "https://northernartsreview.co.uk/central-north/review-cinderella-at-lyceum-theatre-sheffield/",
+        "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html",
+        "https://observer.com/2023/03/review-bad-cinderellas-glass-slipper-more-like-a-moldy-croc/",
+        "https://observer.co.uk/culture/dance/article/matthew-bournes-cinderella-is-a-magical-anti-fairytale",
+        "https://rhombusrota.co.uk/2026/12/13/cinderella-at-the-new-theatre-peterborough-review/",
+        "https://www.standard.co.uk/culture/theatre/cinderella-richmond-and-theatre-royal-stratford-east-review-7428105.html",
+        "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
+        "https://www.telegraph.co.uk/theatre/what-to-see/flop-heroic-failure-ugly-truth-andrew-lloyd-webbers-cinderella/",
+        "https://therecs.co.uk/northern-ballets-cinderella/",
+        "https://theatreandtonic.co.uk/blog/cinderella-a-fairytale-bristol-old-vic-review",
+        "https://theatreandtonic.co.uk/blog/cinderella-at-sheffield-lyceum-theatre-review",
+        "https://www.thereviewshub.com/cinderella-lyceum-theatre-sheffield-2/",
+        "https://www.thereviewshub.com/cinderella-fairfield-halls-london/",
+        "https://www.thereviewshub.com/northern-ballet-cinderella-leeds-grand-theatre/",
+        "https://www.thereviewshub.com/cinderella-citizens-theatre-glasgow/",
+        "https://thestage.co.uk/reviews/cinderella-review-citizens-theatre-glasgow",
+        "https://www.thestage.co.uk/reviews/cinderella-an-immersive-pantomime-experience-review-east-riddlesden-hall-keighley",
+        "https://www.thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
+        "https://thestage.co.uk/reviews/cinderella-a-fairytale-review-bristol-old-vic-sally-cookson-adam-peck",
+        "https://www.thestage.co.uk/long-reviews/cinderella-gillian-lynne-theatre-andrew-lloyd-webber-emerald-fennell-laurence-connor-carrie-hope-fletcher",
+        "https://thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
+        "https://timeout.com/london/theatre/cinderella-59-review",
+        "https://www.timeout.com/london/dance/matthew-bournes-cinderella-review-1",
+        "https://www.thetimes.com/culture/theatre-dance/article/cinders-review-cinderella-meet-your-princess-ft8mlqc59",
+        "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
+        "https://www.thetimes.com/culture/theatre-dance/article/cinderella-in-leeds-review-9pxlrx5ht",
+        "https://www.westendbestfriend.co.uk/news/review-cinderella-fairfield-halls",
+        "https://www.westendbestfriend.co.uk/news/review-cinderella-orchard-theatre-dartford",
+        "https://www.whatsonstage.com/news/cinderella-at-citizens-theatre-review_1739067/"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Cinderella\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 5,
+          "accepted": 1,
+          "urls": [
+            "https://rolandcat.substack.com/review-cinderella-the-london-palladium"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Cinderella\" review london",
+          "page": 0,
           "geo": null,
           "raw": 1,
           "accepted": 1,
           "urls": [
-            "https://www.broadwayworld.com/new-zealand/article/Review-A-CHRISTMAS-CAROL-BY-CHARLES-DICKENS-at-The-Civic-Auckland-20261206"
+            "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium"
           ],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "spring-awakening-off-broadway-2026",
-      "title": "Spring Awakening",
-      "market": "off-broadway",
-      "openingDate": "2026-12-13",
-      "sampleState": "measured",
-      "sampleReason": "opened 1d ago",
-      "geo": "us",
-      "naiveQuery": "Spring Awakening Studio Seaview review",
-      "counts": {
-        "truth": 18,
-        "scoped": 4,
-        "naive": 2,
-        "onDisk": 15
-      },
-      "recall": {
-        "scoped": 0.222,
-        "naive": 0.111,
-        "onDisk": 0.833,
-        "censusPlusDisk": 0.944
-      },
-      "newFromNaive": [
-        "https://www.timeout.com/newyork/theater/spring-awakening-2"
-      ],
-      "missedByCensus": [
-        "https://www.theatermania.com/news/review-danya-taymors-very-nice-college-production-of-spring-awakening_1862001/",
-        "https://www.timeout.com/newyork/theater/spring-awakening-2",
-        "https://www.amny.com/news/review-spring-awakening-revival-a-fresh-forest/",
-        "https://cititour.com/NYC_Broadway/Spring-Awakening/1421",
-        "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review/",
-        "https://www.theguardian.com/stage/2026/dec/14/spring-awakening-review",
-        "https://nysun.com/article/spring-awakening-without-the-spring-or-the-awakening",
-        "https://nystagereview.com/2026/12/14/spring-awakening-sounds-like-teen-spirit/",
-        "https://nystagereview.com/2026/12/14/spring-awakening-anybody-want-a-mocktail/",
-        "https://www.newyorktheatreguide.com/reviews/spring-awakening-off-broadway-review",
-        "https://www.newyorktheatreguide.com/reviews/spring-awakening-0",
-        "https://www.the100wordreview.com/spring-awakening-at-studio-seaview",
-        "https://www.theatrely.com/post/an-astonishing-new-spring-awakening-for-today",
-        "https://www.vogue.com/article/spring-awakening-studio-seaview"
-      ],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"Spring Awakening\" Off-Broadway review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"Spring Awakening\" review seaview",
-          "page": 0,
-          "geo": null,
-          "raw": 4,
-          "accepted": 4,
-          "urls": [
-            "https://exeuntnyc.com/reviews/review-spring-awakening-at-studio-seaview/",
-            "https://www.vulture.com/article/review-spring-awakening-revived-theater-studio-seaview.html",
-            "https://www.theguardian.com/stage/dec/spring-awakening-review",
-            "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q2",
-          "query": "\"Spring Awakening\" Sheik review",
-          "page": 0,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p0",
-          "query": "Spring Awakening Studio Seaview review",
+          "query": "Cinderella London Palladium review",
           "page": 0,
-          "geo": "us",
-          "raw": 4,
+          "geo": "gb",
+          "raw": 3,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -305,14 +389,14 @@
         },
         {
           "arm": "naive-p1",
-          "query": "Spring Awakening Studio Seaview review",
+          "query": "Cinderella London Palladium review",
           "page": 1,
-          "geo": "us",
+          "geo": "gb",
           "raw": 5,
           "accepted": 2,
           "urls": [
-            "https://www.theatermania.com/news/review-danya-taymors-very-nice-college-production-of-spring-awakening_1862001/",
-            "https://www.timeout.com/newyork/theater/spring-awakening-2"
+            "https://www.timeout.com/london/theatre/cinderella-58",
+            "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850"
           ],
           "ok": true,
           "error": null
@@ -322,24 +406,72 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 15,
-          "accepted": 15,
+          "raw": 63,
+          "accepted": 63,
           "urls": [
-            "https://www.amny.com/news/review-spring-awakening-revival-a-fresh-forest/",
-            "https://cititour.com/NYC_Broadway/Spring-Awakening/1421",
-            "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review/",
-            "https://exeuntnyc.com/reviews/review-spring-awakening-at-studio-seaview/",
-            "https://www.theguardian.com/stage/2026/dec/14/spring-awakening-review",
-            "https://nysun.com/article/spring-awakening-without-the-spring-or-the-awakening",
-            "https://nystagereview.com/2026/12/14/spring-awakening-sounds-like-teen-spirit/",
-            "https://nystagereview.com/2026/12/14/spring-awakening-anybody-want-a-mocktail/",
-            "https://www.newyorktheatreguide.com/reviews/spring-awakening-off-broadway-review",
-            "https://www.newyorktheatreguide.com/reviews/spring-awakening-0",
-            "https://www.the100wordreview.com/spring-awakening-at-studio-seaview",
-            "https://www.theatermania.com/news/review-danya-taymors-very-nice-college-production-of-spring-awakening_1862001/",
-            "https://www.theatrely.com/post/an-astonishing-new-spring-awakening-for-today",
-            "https://www.vogue.com/article/spring-awakening-studio-seaview",
-            "https://www.vulture.com/article/review-spring-awakening-revived-theater-studio-seaview.html"
+            "https://ayoungishperspective.co.uk/2026/12/05/review-cinderella-a-fairytale/",
+            "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-octagon-theatre-bolton",
+            "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-bristol-old-vic",
+            "https://www.bestoftheatre.co.uk/blog/post/which-cinderella-should-you-see-2026",
+            "https://www.bloomberg.com/news/articles/2023-03-24/bad-cinderella-review-andrew-lloyd-webber-musical-boldly-rejects-beauty-taste",
+            "https://www.britishtheatreguide.info/reviews/cinderella-everyman-theatr-26287",
+            "https://www.britishtheatreguide.info/reviews/cinderella-sadler-s-wells-26307",
+            "https://www.britishtheatreguide.info/reviews/cinderella-lyceum-sheffiel-26272",
+            "https://www.broadwaynews.com/review-andrew-lloyd-webbers-bad-cinderella-is-an-uninspired-derivative-of-the-famous-tale/",
+            "https://charleshutchpress.co.uk/review-paul-rhodess-verdict-on-say-owts-cinderella-yorks-alternative-panto-the-crescent-york-december-15-16/",
+            "https://corrblimey.uk/2026/12/06/review-cinderella-the-citizens-theatre-glasgow/",
+            "https://ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical/",
+            "https://fairypoweredproductions.com/cinderella-review-45/",
+            "https://fairypoweredproductions.com/cinderella-review-44/",
+            "https://www.ft.com/content/50c58d56-176c-11ea-9ee4-11f260415385",
+            "https://frontmezzjunkies.com/2026/12/13/cinderella-gets-her-panto-on-and-the-winter-garden-goes-a-little-nuts-for-a-prince/",
+            "https://www.theguardian.com/stage/2021/aug/18/cinderella-review-not-so-much-a-ball-as-a-blast",
+            "https://www.harrytheatrelife.co.uk/post/review-cinderella-sheffield-lyceum-theatre",
+            "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-cinderella-the-rock-n-roll-panto-star-eloise-richardson",
+            "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/cinderella-theater-1183842/",
+            "https://www.independent.co.uk/tv/culture/andrew-lloyd-webber-slams-untenable-covid-rules-after-cinderella-cancellation-b2181110.html",
+            "https://jadar.uk/2026/12/16/review-northern-ballet-cinderella/",
+            "https://www.jonathanbaz.com/2026/12/cinderella-review",
+            "https://www.londonboxoffice.co.uk/news/post/review-cinderella",
+            "https://londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
+            "https://www.londonlivinglarge.com/2026/12/matthew-bournes-new-adventures.html",
+            "https://www.londontheatre1.com/reviews/musical/cinderella-review-london-palladium/",
+            "https://www.londontheatre1.com/reviews/cinderella-orchard-theatre-dartford/",
+            "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
+            "https://www.nysun.com/article/andrew-lloyd-webber-pushes-cinderella-into-the-21st-century",
+            "https://northwestend.com/cinderella-the-atkinson/",
+            "https://northwestend.com/cinderella-citizens-theatre/",
+            "https://northwestend.com/cinderella-sheffield-lyceum/",
+            "https://northernartsreview.co.uk/central-north/review-cinderella-at-lyceum-theatre-sheffield/",
+            "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html",
+            "https://observer.com/2023/03/review-bad-cinderellas-glass-slipper-more-like-a-moldy-croc/",
+            "https://observer.co.uk/culture/dance/article/matthew-bournes-cinderella-is-a-magical-anti-fairytale",
+            "https://rhombusrota.co.uk/2026/12/13/cinderella-at-the-new-theatre-peterborough-review/",
+            "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium",
+            "https://www.standard.co.uk/culture/theatre/cinderella-richmond-and-theatre-royal-stratford-east-review-7428105.html",
+            "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
+            "https://www.telegraph.co.uk/theatre/what-to-see/flop-heroic-failure-ugly-truth-andrew-lloyd-webbers-cinderella/",
+            "https://therecs.co.uk/northern-ballets-cinderella/",
+            "https://theatreandtonic.co.uk/blog/cinderella-a-fairytale-bristol-old-vic-review",
+            "https://theatreandtonic.co.uk/blog/cinderella-at-sheffield-lyceum-theatre-review",
+            "https://www.thereviewshub.com/cinderella-lyceum-theatre-sheffield-2/",
+            "https://www.thereviewshub.com/cinderella-fairfield-halls-london/",
+            "https://www.thereviewshub.com/northern-ballet-cinderella-leeds-grand-theatre/",
+            "https://www.thereviewshub.com/cinderella-citizens-theatre-glasgow/",
+            "https://thestage.co.uk/reviews/cinderella-review-citizens-theatre-glasgow",
+            "https://www.thestage.co.uk/reviews/cinderella-an-immersive-pantomime-experience-review-east-riddlesden-hall-keighley",
+            "https://www.thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
+            "https://thestage.co.uk/reviews/cinderella-a-fairytale-review-bristol-old-vic-sally-cookson-adam-peck",
+            "https://www.thestage.co.uk/long-reviews/cinderella-gillian-lynne-theatre-andrew-lloyd-webber-emerald-fennell-laurence-connor-carrie-hope-fletcher",
+            "https://thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
+            "https://timeout.com/london/theatre/cinderella-59-review",
+            "https://www.timeout.com/london/dance/matthew-bournes-cinderella-review-1",
+            "https://www.thetimes.com/culture/theatre-dance/article/cinders-review-cinderella-meet-your-princess-ft8mlqc59",
+            "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
+            "https://www.thetimes.com/culture/theatre-dance/article/cinderella-in-leeds-review-9pxlrx5ht",
+            "https://www.westendbestfriend.co.uk/news/review-cinderella-fairfield-halls",
+            "https://www.westendbestfriend.co.uk/news/review-cinderella-orchard-theatre-dartford",
+            "https://www.whatsonstage.com/news/cinderella-at-citizens-theatre-review_1739067/"
           ],
           "ok": true,
           "error": null
@@ -347,86 +479,46 @@
       ]
     },
     {
-      "showId": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "market": "off-broadway",
-      "openingDate": "2026-12-13",
+      "showId": "how-to-write-a-holiday-regional-2026",
+      "title": "How to Write a Holiday",
+      "market": "regional",
+      "openingDate": "2026-12-16",
       "sampleState": "measured",
-      "sampleReason": "opened 1d ago",
+      "sampleReason": "opened 2d ago",
       "geo": "us",
-      "naiveQuery": "A View from the Bridge La MaMa Experimental Theatre Club review",
+      "naiveQuery": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
       "counts": {
-        "truth": 23,
-        "scoped": 5,
-        "naive": 2,
-        "onDisk": 21
+        "truth": 0,
+        "scoped": 0,
+        "naive": 0,
+        "onDisk": 0
       },
       "recall": {
-        "scoped": 0.217,
-        "naive": 0.087,
-        "onDisk": 0.913,
-        "censusPlusDisk": 0.957
+        "scoped": 1,
+        "naive": 1,
+        "onDisk": 1,
+        "censusPlusDisk": 1
       },
-      "newFromNaive": [
-        "https://www.sydneychic.com.au/post/theatre-review-a-view-from-the-bridge"
-      ],
-      "missedByCensus": [
-        "https://www.sydneychic.com.au/post/theatre-review-a-view-from-the-bridge",
-        "https://acsntn.substack.com/p/theater-a-view-from-the-bridge-at",
-        "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/",
-        "https://chicagoreader.com/performing-arts/theater/theater-review/view-from-the-bridge-two-edge-theater-gwydion-theatre/",
-        "https://cititour.com/NYC_Broadway/A-View-from-the-Bridge/1420",
-        "https://culturesauce.com/a-view-from-the-bridge-sam-rockwell-off-broadway-review/",
-        "http://www.lightingandsoundamerica.com/news/story.asp?ID=QBEHVL",
-        "https://www.nysun.com/article/sam-rockwell-leads-an-absorbing-but-uneven-view-from-the-bridge",
-        "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look-at-arthur-millers-waterfront-tragedy/",
-        "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
-        "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
-        "https://www.the100wordreview.com/a-view-from-the-bridge-at-la-mama",
-        "https://www.theatermirror.net/gamm-theatres-a-view-from-the-bridge-is-mostly-sunny-partly-cloudy/",
-        "https://theaterpizzazz.com/arthur-millers-a-view-from-the-bridge-gets-yet-another-worthy-revival/",
-        "https://theaterscene.com/reviews/a-view-from-the-bridge-2/",
-        "https://www.theatermania.com/news/review-in-ia-view-from-the-bridge-i-sam-rockwell-plays-arthur-millers-tragic-longshoreman_1862012/",
-        "https://www.thewrap.com/creative-content/theater/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino/",
-        "https://t2conline.com/a-view-from-the-bridge-the-devastating-tragedy-of-a-man-who-cannot-face-himself/"
-      ],
+      "newFromNaive": [],
+      "missedByCensus": [],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"A View from the Bridge\" Off-Broadway review 2026",
+          "query": "\"How to Write a Holiday\" Broadway review 2026",
           "page": 0,
           "geo": null,
-          "raw": 4,
-          "accepted": 3,
-          "urls": [
-            "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
-            "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
-            "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama"
-          ],
+          "raw": 6,
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
         {
           "arm": "scoped-q1",
-          "query": "\"A View from the Bridge\" review mama",
+          "query": "\"How to Write a Holiday\" review coast",
           "page": 0,
           "geo": null,
-          "raw": 3,
-          "accepted": 3,
-          "urls": [
-            "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
-            "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
-            "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q2",
-          "query": "\"A View from the Bridge\" Miller review",
-          "page": 0,
-          "geo": null,
-          "raw": 0,
+          "raw": 4,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -434,27 +526,128 @@
         },
         {
           "arm": "naive-p0",
-          "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+          "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
           "page": 0,
           "geo": "us",
-          "raw": 3,
+          "raw": 4,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+          "page": 1,
+          "geo": "us",
+          "raw": 4,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "market": "off-west-end",
+      "openingDate": "2026-12-16",
+      "sampleState": "measured",
+      "sampleReason": "opened 2d ago",
+      "geo": "gb",
+      "naiveQuery": "Sherlock's Last Tape Southwark Playhouse review",
+      "counts": {
+        "truth": 21,
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 21
+      },
+      "recall": {
+        "scoped": 0,
+        "naive": 0.048,
+        "onDisk": 1,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [
+        "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
+        "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape/",
+        "https://www.beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
+        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
+        "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
+        "https://firstnightmagazine.com/2026/12/17/review-of-sherlocks-last-tape-b-side-police-detective-thriller-doesnt-have-a-clue-what-its-doing/",
+        "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+        "https://liamodell.com/2026/12/18/sherlocks-last-tape-review-southwark-playhouse-borough/",
+        "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+        "https://londontheatrereviews.co.uk/post.cfm?p=30105",
+        "https://www.londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
+        "https://www.londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough/",
+        "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
+        "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
+        "https://oazis.app/en/event/sherlock-s-last-tape",
+        "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
+        "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
+        "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
+        "https://theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough/",
+        "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
+        "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Sherlock's Last Tape\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 1,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Sherlock's Last Tape\" review southwark",
+          "page": 0,
+          "geo": null,
+          "raw": 1,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Sherlock's Last Tape Southwark Playhouse review",
+          "page": 0,
+          "geo": "gb",
+          "raw": 5,
           "accepted": 1,
           "urls": [
-            "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/"
+            "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape"
           ],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p1",
-          "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+          "query": "Sherlock's Last Tape Southwark Playhouse review",
           "page": 1,
-          "geo": "us",
-          "raw": 3,
-          "accepted": 1,
-          "urls": [
-            "https://www.sydneychic.com.au/post/theatre-review-a-view-from-the-bridge"
-          ],
+          "geo": "gb",
+          "raw": 2,
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
@@ -466,27 +659,27 @@
           "raw": 21,
           "accepted": 21,
           "urls": [
-            "https://acsntn.substack.com/p/theater-a-view-from-the-bridge-at",
-            "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/",
-            "https://chicagoreader.com/performing-arts/theater/theater-review/view-from-the-bridge-two-edge-theater-gwydion-theatre/",
-            "https://cititour.com/NYC_Broadway/A-View-from-the-Bridge/1420",
-            "https://culturesauce.com/a-view-from-the-bridge-sam-rockwell-off-broadway-review/",
-            "http://www.lightingandsoundamerica.com/news/story.asp?ID=QBEHVL",
-            "https://www.nysun.com/article/sam-rockwell-leads-an-absorbing-but-uneven-view-from-the-bridge",
-            "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
-            "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look-at-arthur-millers-waterfront-tragedy/",
-            "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
-            "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
-            "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
-            "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
-            "https://www.the100wordreview.com/a-view-from-the-bridge-at-la-mama",
-            "https://www.theatermirror.net/gamm-theatres-a-view-from-the-bridge-is-mostly-sunny-partly-cloudy/",
-            "https://theaterpizzazz.com/arthur-millers-a-view-from-the-bridge-gets-yet-another-worthy-revival/",
-            "https://theaterscene.com/reviews/a-view-from-the-bridge-2/",
-            "https://www.theatermania.com/news/review-in-ia-view-from-the-bridge-i-sam-rockwell-plays-arthur-millers-tragic-longshoreman_1862012/",
-            "https://www.thewrap.com/creative-content/theater/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino/",
-            "https://t2conline.com/a-view-from-the-bridge-the-devastating-tragedy-of-a-man-who-cannot-face-himself/",
-            "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html"
+            "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape/",
+            "https://www.beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
+            "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
+            "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
+            "https://firstnightmagazine.com/2026/12/17/review-of-sherlocks-last-tape-b-side-police-detective-thriller-doesnt-have-a-clue-what-its-doing/",
+            "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+            "https://liamodell.com/2026/12/18/sherlocks-last-tape-review-southwark-playhouse-borough/",
+            "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+            "https://londontheatrereviews.co.uk/post.cfm?p=30105",
+            "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
+            "https://www.londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
+            "https://www.londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough/",
+            "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
+            "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
+            "https://oazis.app/en/event/sherlock-s-last-tape",
+            "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
+            "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
+            "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
+            "https://theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough/",
+            "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
+            "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/"
           ],
           "ok": true,
           "error": null
@@ -494,131 +687,19 @@
       ]
     },
     {
-      "showId": "a-midsummer-nights-dream-harman-regional-2026",
-      "title": "A Midsummer Night's Dream",
-      "market": "regional",
-      "openingDate": "2026-12-12",
+      "showId": "the-very-gay-christmas-prince-off-broadway-2026",
+      "title": "The (Very Gay) Christmas Prince",
+      "market": "off-broadway",
+      "openingDate": "2026-12-16",
       "sampleState": "measured",
       "sampleReason": "opened 2d ago",
       "geo": "us",
-      "naiveQuery": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
+      "naiveQuery": "The (Very Gay) Christmas Prince SoHo Playhouse review",
       "counts": {
-        "truth": 6,
-        "scoped": 1,
-        "naive": 3,
-        "onDisk": 2
-      },
-      "recall": {
-        "scoped": 0.167,
-        "naive": 0.5,
-        "onDisk": 0.333,
-        "censusPlusDisk": 0.5
-      },
-      "newFromNaive": [
-        "https://artsfuse.org/172161/theater-review-a-midsummer-nights-dream-a-heartfelt-spell/",
-        "https://aroundthetownchicago.com/theatre-reviews/a-midsummer-nights-dream-review-by-carol-moore/",
-        "https://unscriptedtakes.substack.com/review-a-midsummer-nights-dream-at"
-      ],
-      "missedByCensus": [
-        "https://artsfuse.org/172161/theater-review-a-midsummer-nights-dream-a-heartfelt-spell/",
-        "https://aroundthetownchicago.com/theatre-reviews/a-midsummer-nights-dream-review-by-carol-moore/",
-        "https://unscriptedtakes.substack.com/review-a-midsummer-nights-dream-at",
-        "https://www.broadwayworld.com/washington-dc/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Shakespeare-Theatre-Company-20261212",
-        "https://www.thegeorgetowndish.com/articles/midsummer-nights-dream"
-      ],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"A Midsummer Night's Dream\" review harman",
-          "page": 0,
-          "geo": null,
-          "raw": 4,
-          "accepted": 1,
-          "urls": [
-            "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q2",
-          "query": "\"A Midsummer Night's Dream\" Shakespeare review",
-          "page": 0,
-          "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p0",
-          "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-          "page": 0,
-          "geo": "us",
-          "raw": 4,
-          "accepted": 1,
-          "urls": [
-            "https://artsfuse.org/172161/theater-review-a-midsummer-nights-dream-a-heartfelt-spell/"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p1",
-          "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-          "page": 1,
-          "geo": "us",
-          "raw": 3,
-          "accepted": 2,
-          "urls": [
-            "https://aroundthetownchicago.com/theatre-reviews/a-midsummer-nights-dream-review-by-carol-moore/",
-            "https://unscriptedtakes.substack.com/review-a-midsummer-nights-dream-at"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 2,
-          "accepted": 2,
-          "urls": [
-            "https://www.broadwayworld.com/washington-dc/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Shakespeare-Theatre-Company-20261212",
-            "https://www.thegeorgetowndish.com/articles/midsummer-nights-dream"
-          ],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "rent-san-regional-2026",
-      "title": "Rent",
-      "market": "regional",
-      "openingDate": "2026-12-11",
-      "sampleState": "measured",
-      "sampleReason": "opened 3d ago",
-      "geo": "us",
-      "naiveQuery": "Rent San Francisco Playhouse, San Francisco, CA review",
-      "counts": {
-        "truth": 6,
+        "truth": 2,
         "scoped": 0,
         "naive": 0,
-        "onDisk": 6
+        "onDisk": 2
       },
       "recall": {
         "scoped": 0,
@@ -628,20 +709,16 @@
       },
       "newFromNaive": [],
       "missedByCensus": [
-        "https://wildcat.arizona.edu/118692/arts/review-rent-struggles-at-times-but-power-of-love-pulls-through/",
-        "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
-        "https://www.nytimes.com/2026/12/10/theater/theater-venues-rent-space-revenue-la-mama.html",
-        "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview",
-        "https://www.timeout.com/london/theatre/rent-5-review",
-        "https://www.vulture.com/article/best-new-movies-to-rent-on-demand-november-2026.html"
+        "https://www.flickermagazine.art/queer-events/the-very-gay-christmas-prince-nyc-2026",
+        "https://oazis.app/en/event/the-very-gay-christmas-prince"
       ],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"Rent\" Broadway review 2026",
+          "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
           "page": 0,
           "geo": null,
-          "raw": 0,
+          "raw": 1,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -649,10 +726,21 @@
         },
         {
           "arm": "scoped-q1",
-          "query": "\"Rent\" review francisco",
+          "query": "\"The (Very Gay) Christmas Prince\" review soho",
           "page": 0,
           "geo": null,
-          "raw": 2,
+          "raw": 3,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q2",
+          "query": "\"The (Very Gay) Christmas Prince\" Karp review",
+          "page": 0,
+          "geo": null,
+          "raw": 1,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -660,10 +748,10 @@
         },
         {
           "arm": "naive-p0",
-          "query": "Rent San Francisco Playhouse, San Francisco, CA review",
+          "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
           "page": 0,
           "geo": "us",
-          "raw": 5,
+          "raw": 4,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -671,10 +759,10 @@
         },
         {
           "arm": "naive-p1",
-          "query": "Rent San Francisco Playhouse, San Francisco, CA review",
+          "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
           "page": 1,
           "geo": "us",
-          "raw": 4,
+          "raw": 2,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -685,15 +773,11 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 6,
-          "accepted": 6,
+          "raw": 2,
+          "accepted": 2,
           "urls": [
-            "https://wildcat.arizona.edu/118692/arts/review-rent-struggles-at-times-but-power-of-love-pulls-through/",
-            "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
-            "https://www.nytimes.com/2026/12/10/theater/theater-venues-rent-space-revenue-la-mama.html",
-            "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview",
-            "https://www.timeout.com/london/theatre/rent-5-review",
-            "https://www.vulture.com/article/best-new-movies-to-rent-on-demand-november-2026.html"
+            "https://www.flickermagazine.art/queer-events/the-very-gay-christmas-prince-nyc-2026",
+            "https://oazis.app/en/event/the-very-gay-christmas-prince"
           ],
           "ok": true,
           "error": null
@@ -705,42 +789,42 @@
   "onDiskUnavailable": false,
   "trend": {
     "entry": {
-      "date": "2026-12-15",
-      "generatedAt": "2026-12-15T09:00:19.206Z",
+      "date": "2026-12-19",
+      "generatedAt": "2026-12-19T05:10:54.411Z",
       "naivePages": 2,
       "shows": 5,
-      "informativeShows": 5,
+      "informativeShows": 4,
       "excluded": {
-        "settling": 1
+        "settling": 3
       },
-      "truthUrls": 55,
-      "onDiskUrls": 45,
-      "newFromNaive": 6,
+      "truthUrls": 91,
+      "onDiskUrls": 88,
+      "newFromNaive": 2,
       "families": {
-        "naive": 0.145,
-        "onDisk": 0.818,
-        "scoped": 0.182
+        "naive": 0.033,
+        "onDisk": 0.967,
+        "scoped": 0.022
       },
       "arms": {
-        "naive-p0": 0.055,
-        "naive-p1": 0.091,
-        "onDisk": 0.818,
-        "scoped-q0": 0.055,
-        "scoped-q1": 0.145,
+        "naive-p0": 0.011,
+        "naive-p1": 0.022,
+        "onDisk": 0.967,
+        "scoped-q0": 0.011,
+        "scoped-q1": 0.011,
         "scoped-q2": 0
       },
-      "combinedRecall": 0.891,
+      "combinedRecall": 0.978,
       "familyYield": {
-        "naive": 1.6,
-        "onDisk": 9,
-        "scoped": 2
+        "naive": 0.6,
+        "onDisk": 17.6,
+        "scoped": 0.4
       },
       "armYield": {
-        "naive-p0": 0.6,
-        "naive-p1": 1,
-        "onDisk": 9,
-        "scoped-q0": 0.6,
-        "scoped-q1": 1.6,
+        "naive-p0": 0.2,
+        "naive-p1": 0.4,
+        "onDisk": 17.6,
+        "scoped-q0": 0.2,
+        "scoped-q1": 0.2,
         "scoped-q2": 0
       },
       "armsFailed": {
@@ -755,29 +839,47 @@
       "byCategory": {
         "off-broadway": {
           "shows": 2,
-          "truthUrls": 41,
+          "truthUrls": 4,
           "families": {
-            "naive": 0.098,
-            "onDisk": 0.878,
-            "scoped": 0.22
+            "naive": 0,
+            "onDisk": 1,
+            "scoped": 0
+          }
+        },
+        "off-west-end": {
+          "shows": 1,
+          "truthUrls": 21,
+          "families": {
+            "naive": 0.048,
+            "onDisk": 1,
+            "scoped": 0
           }
         },
         "regional": {
-          "shows": 3,
-          "truthUrls": 14,
+          "shows": 1,
+          "truthUrls": 0,
           "families": {
-            "naive": 0.286,
-            "onDisk": 0.643,
-            "scoped": 0.071
+            "naive": null,
+            "onDisk": null,
+            "scoped": null
+          }
+        },
+        "west-end": {
+          "shows": 1,
+          "truthUrls": 66,
+          "families": {
+            "naive": 0.03,
+            "onDisk": 0.955,
+            "scoped": 0.03
           }
         }
       },
       "sampleIds": [
-        "charles-dickens-a-christmas-carol-regional-2026",
-        "spring-awakening-off-broadway-2026",
-        "a-view-from-the-bridge-off-broadway-2026",
-        "a-midsummer-nights-dream-harman-regional-2026",
-        "rent-san-regional-2026"
+        "jacob-mosley-one-night-off-broadway-2026",
+        "cinderella-west-end-2026",
+        "how-to-write-a-holiday-regional-2026",
+        "sherlocks-last-tape-off-west-end-2026",
+        "the-very-gay-christmas-prince-off-broadway-2026"
       ]
     },
     "judgement": {
@@ -786,42 +888,42 @@
       "regressions": [],
       "dips": [],
       "latest": {
-        "date": "2026-12-15",
-        "generatedAt": "2026-12-15T09:00:19.206Z",
+        "date": "2026-12-19",
+        "generatedAt": "2026-12-19T05:10:54.411Z",
         "naivePages": 2,
         "shows": 5,
-        "informativeShows": 5,
+        "informativeShows": 4,
         "excluded": {
-          "settling": 1
+          "settling": 3
         },
-        "truthUrls": 55,
-        "onDiskUrls": 45,
-        "newFromNaive": 6,
+        "truthUrls": 91,
+        "onDiskUrls": 88,
+        "newFromNaive": 2,
         "families": {
-          "naive": 0.145,
-          "onDisk": 0.818,
-          "scoped": 0.182
+          "naive": 0.033,
+          "onDisk": 0.967,
+          "scoped": 0.022
         },
         "arms": {
-          "naive-p0": 0.055,
-          "naive-p1": 0.091,
-          "onDisk": 0.818,
-          "scoped-q0": 0.055,
-          "scoped-q1": 0.145,
+          "naive-p0": 0.011,
+          "naive-p1": 0.022,
+          "onDisk": 0.967,
+          "scoped-q0": 0.011,
+          "scoped-q1": 0.011,
           "scoped-q2": 0
         },
-        "combinedRecall": 0.891,
+        "combinedRecall": 0.978,
         "familyYield": {
-          "naive": 1.6,
-          "onDisk": 9,
-          "scoped": 2
+          "naive": 0.6,
+          "onDisk": 17.6,
+          "scoped": 0.4
         },
         "armYield": {
-          "naive-p0": 0.6,
-          "naive-p1": 1,
-          "onDisk": 9,
-          "scoped-q0": 0.6,
-          "scoped-q1": 1.6,
+          "naive-p0": 0.2,
+          "naive-p1": 0.4,
+          "onDisk": 17.6,
+          "scoped-q0": 0.2,
+          "scoped-q1": 0.2,
           "scoped-q2": 0
         },
         "armsFailed": {
@@ -836,29 +938,47 @@
         "byCategory": {
           "off-broadway": {
             "shows": 2,
-            "truthUrls": 41,
+            "truthUrls": 4,
             "families": {
-              "naive": 0.098,
-              "onDisk": 0.878,
-              "scoped": 0.22
+              "naive": 0,
+              "onDisk": 1,
+              "scoped": 0
+            }
+          },
+          "off-west-end": {
+            "shows": 1,
+            "truthUrls": 21,
+            "families": {
+              "naive": 0.048,
+              "onDisk": 1,
+              "scoped": 0
             }
           },
           "regional": {
-            "shows": 3,
-            "truthUrls": 14,
+            "shows": 1,
+            "truthUrls": 0,
             "families": {
-              "naive": 0.286,
-              "onDisk": 0.643,
-              "scoped": 0.071
+              "naive": null,
+              "onDisk": null,
+              "scoped": null
+            }
+          },
+          "west-end": {
+            "shows": 1,
+            "truthUrls": 66,
+            "families": {
+              "naive": 0.03,
+              "onDisk": 0.955,
+              "scoped": 0.03
             }
           }
         },
         "sampleIds": [
-          "charles-dickens-a-christmas-carol-regional-2026",
-          "spring-awakening-off-broadway-2026",
-          "a-view-from-the-bridge-off-broadway-2026",
-          "a-midsummer-nights-dream-harman-regional-2026",
-          "rent-san-regional-2026"
+          "jacob-mosley-one-night-off-broadway-2026",
+          "cinderella-west-end-2026",
+          "how-to-write-a-holiday-regional-2026",
+          "sherlocks-last-tape-off-west-end-2026",
+          "the-very-gay-christmas-prince-off-broadway-2026"
         ]
       },
       "comparedArms": 3,
