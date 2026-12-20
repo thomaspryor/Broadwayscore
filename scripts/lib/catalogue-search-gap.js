@@ -48,14 +48,15 @@ function toSearchEntry(show) {
     status: show.status || 'closed',
     dy: true,
   };
-  if (sanitizeVenueForWrite(show.venue)) entry.venue = sanitizeVenueForWrite(show.venue);
+  entry.venue = sanitizeVenueForWrite(show.venue);
+  if (!entry.venue) delete entry.venue;
   if (show.openingDate) entry.od = show.openingDate;
   if (show.category && show.category !== 'broadway') entry.category = show.category;
   return entry;
 }
 
 function toLookupEntry(show) {
-  const entry = { id: show.id, t: show.title, s: show.slug || show.id, v: show.venue || '', dy: 1 };
+  const entry = { id: show.id, t: show.title, s: show.slug || show.id, v: sanitizeVenueForWrite(show.venue) || '', dy: 1 };
   if (show.category) entry.c = show.category;
   if (show.openingDate) entry.od = show.openingDate;
   const p = posterOf(show);
