@@ -24231,13 +24231,13 @@
       "firstSeen": "2026-10-22T11:49:37.833Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.385Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T05:59:58.012Z",
+      "lastSeen": "2026-12-20T10:54:49.618Z",
       "lastNotifiedAt": "2026-12-19T13:06:08.704Z",
       "lastSurfacedAt": "2026-12-17T12:02:50.788Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9499",
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -26396,13 +26396,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-19T16:20:14.007Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T05:59:57.489Z",
+      "lastSeen": "2026-12-20T10:54:48.670Z",
       "lastNotifiedAt": "2026-12-19T16:20:14.007Z",
       "lastSurfacedAt": "2026-12-19T16:20:14.007Z",
       "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -38221,13 +38221,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T05:59:58.185Z",
+      "lastSeen": "2026-12-20T10:54:49.729Z",
       "lastNotifiedAt": "2026-12-19T13:06:08.807Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
       "notifyCount": 27,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -39489,22 +39489,20 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
-      "incidentOpenedAt": "2026-12-19T10:39:55.303Z",
+      "incidentOpenedAt": "2026-12-20T10:54:48.638Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T10:39:55.303Z",
-      "lastNotifiedAt": "2026-12-19T10:39:55.303Z",
-      "lastSurfacedAt": "2026-12-19T10:39:55.303Z",
-      "notifyCount": 22,
+      "lastSeen": "2026-12-20T10:54:48.638Z",
+      "lastNotifiedAt": "2026-12-20T10:54:48.638Z",
+      "lastSurfacedAt": "2026-12-20T10:54:48.638Z",
+      "notifyCount": 23,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639",
-      "resolvedAt": "2026-12-19T13:06:09.113Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-8639"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -47184,13 +47182,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T05:59:57.526Z",
+      "lastSeen": "2026-12-20T10:54:48.719Z",
       "lastNotifiedAt": "2026-12-19T13:06:08.550Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -61859,18 +61857,17 @@
     },
     "live-data-test:tests/unit/bro-4919-revival-data.test.mjs::BRO-4919 unverified Variety article remains excluded": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "Live-data test failing: BRO-4919 unverified Variety article remains excluded (tests/unit/bro-4919-revival-data.test.mjs)",
       "firstSeen": "2026-12-16T16:11:59.583Z",
       "incidentOpenedAt": "2026-12-16T16:11:59.583Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T05:59:57.870Z",
-      "lastNotifiedAt": "2026-12-19T10:39:55.625Z",
+      "lastSeen": "2026-12-20T10:54:49.090Z",
+      "lastNotifiedAt": "2026-12-20T10:54:49.090Z",
       "lastSurfacedAt": "2026-12-19T10:39:55.625Z",
-      "notifyCount": 3,
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": "BRO-9616",
-      "silentRefires": 9
+      "linearIdentifier": "BRO-9616"
     },
     "land:land/bro-9171-money-email-v8": {
       "status": "resolved",
@@ -63135,7 +63132,7 @@
       "silentRefires": 1
     },
     "live-data-test:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page overrides": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: real active target-outlet critics have author-page overrides (tests/unit/critic-author-page-discovery.test.mjs)",
       "firstSeen": "2026-12-19T16:20:14.915Z",
@@ -63147,7 +63144,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-20T10:54:49.839Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:tests/unit/undated-show-guard.test.mjs::rollout warns only for the two existing upcoming offenders; #d4dd40451e": {
       "status": "resolved",
