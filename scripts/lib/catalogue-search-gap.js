@@ -10,6 +10,7 @@
  */
 const { statsFieldsFor } = require('./diary-lookup-entry');
 const { foldDiacritics } = require('./title-match');
+const { sanitizeVenueForWrite } = require('./venue-classification');
 
 const SITE = 'https://broadwayscorecard.com';
 
@@ -47,7 +48,7 @@ function toSearchEntry(show) {
     status: show.status || 'closed',
     dy: true,
   };
-  if (show.venue) entry.venue = show.venue;
+  if (sanitizeVenueForWrite(show.venue)) entry.venue = sanitizeVenueForWrite(show.venue);
   if (show.openingDate) entry.od = show.openingDate;
   if (show.category && show.category !== 'broadway') entry.category = show.category;
   return entry;

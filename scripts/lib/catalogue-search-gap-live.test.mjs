@@ -5,12 +5,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const { titleVenueKey } = require('./catalogue-search-gap.js');
 
 // Productions allowed to be unsearchable. Add only with a reason.
@@ -22,8 +22,8 @@ const showsPath = path.join(root, 'data/shows.json');
 const feedPath = path.join(root, 'public/data/mobile-shows.json');
 
 test('generated diary-search covers every catalogue show missing from the feed',
-  { skip: !fs.existsSync(showsPath) || !fs.existsSync(feedPath) }, () => {
-    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'diary-gap-'));
+  { skip: !fs.existsSync(showsPath) || !fs.existsSync(feedPath) }, (t) => {
+    const out = makeTmpDir(t, 'diary-gap-');
     const r = spawnSync('node', [path.join(root, 'scripts/generate-diary-data.js')],
       { env: { ...process.env, DIARY_OUTPUT_DIR: out }, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
