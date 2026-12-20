@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-20T21:42:57.273Z",
+    "generatedAt": "2026-12-20T22:40:54.936Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -9,8 +9,8 @@
   "summary": {
     "minChurn": 30,
     "flaggedCount": 6,
-    "exemptCount": 34,
-    "coveredCount": 37,
+    "exemptCount": 33,
+    "coveredCount": 38,
     "highChurnTracked": 77
   },
   "flagged": [
@@ -20,7 +20,7 @@
     },
     {
       "path": "data/audit/indexing-api-usage.json",
-      "churn": 98
+      "churn": 94
     },
     {
       "path": "data/audit/outlet-feed-health.json",
@@ -32,53 +32,49 @@
     },
     {
       "path": "data/audit/t1-coverage-ledger.json",
-      "churn": 36
+      "churn": 37
     },
     {
       "path": "data/show-score-candidates.json",
-      "churn": 36
+      "churn": 34
     }
   ],
   "exempt": [
     {
       "path": "data/audit/alert-ledger.json",
-      "churn": 473
+      "churn": 483
     },
     {
       "path": "data/llm-scoring-runs.json",
-      "churn": 318
+      "churn": 313
     },
     {
       "path": "public/data/admin/critic-coverage.json",
-      "churn": 240
+      "churn": 236
     },
     {
       "path": "public/data/admin/locks.json",
-      "churn": 240
+      "churn": 236
     },
     {
       "path": "public/data/mobile-shows.json",
-      "churn": 240
-    },
-    {
-      "path": "public/data/stats-reviews.json",
-      "churn": 167
+      "churn": 236
     },
     {
       "path": "data/audit/alert-digest-queue.json",
-      "churn": 163
+      "churn": 162
+    },
+    {
+      "path": "public/data/stats-reviews.json",
+      "churn": 162
     },
     {
       "path": "public/opening-night-status.json",
-      "churn": 90
+      "churn": 89
     },
     {
       "path": "public/data/shows/private-jones-off-west-end-2026.json",
-      "churn": 75
-    },
-    {
-      "path": "public/data/shows/the-kings-ransom-off-west-end-2026.json",
-      "churn": 54
+      "churn": 70
     },
     {
       "path": "data/audit/t1-outlet-breaker.json",
@@ -90,6 +86,10 @@
     },
     {
       "path": "public/data/shows/the-animals-come-to-the-table-globe-off-west-end-2026.json",
+      "churn": 52
+    },
+    {
+      "path": "public/data/shows/the-kings-ransom-off-west-end-2026.json",
       "churn": 51
     },
     {
@@ -98,7 +98,7 @@
     },
     {
       "path": "data/audit/processed-feedback.json",
-      "churn": 47
+      "churn": 45
     },
     {
       "path": "public/data/shows/spring-awakening-off-broadway-2026.json",
@@ -109,15 +109,15 @@
       "churn": 41
     },
     {
+      "path": "public/data/shows/a-view-from-the-bridge-off-broadway-2026.json",
+      "churn": 40
+    },
+    {
       "path": "public/data/shows/inter-alia-2026.json",
       "churn": 40
     },
     {
       "path": "public/data/shows/taylor-mac-holiday-sauce-off-west-end-2026.json",
-      "churn": 40
-    },
-    {
-      "path": "public/data/shows/a-view-from-the-bridge-off-broadway-2026.json",
       "churn": 39
     },
     {
@@ -125,19 +125,15 @@
       "churn": 38
     },
     {
-      "path": "public/data/shows/sherlocks-last-tape-off-west-end-2026.json",
-      "churn": 38
-    },
-    {
       "path": "public/data/shows/mother-russia-off-west-end-2026.json",
       "churn": 36
     },
     {
-      "path": "public/data/shows/fly-you-fools-off-broadway-2026.json",
+      "path": "public/data/shows/sherlocks-last-tape-off-west-end-2026.json",
       "churn": 35
     },
     {
-      "path": "public/data/shows/cinderella-west-end-2026.json",
+      "path": "public/data/shows/fly-you-fools-off-broadway-2026.json",
       "churn": 34
     },
     {
@@ -149,15 +145,11 @@
       "churn": 33
     },
     {
-      "path": "data/show-score-urls.json",
-      "churn": 32
-    },
-    {
       "path": "public/data/onboarding-hits.json",
       "churn": 31
     },
     {
-      "path": "public/data/shows/the-choir-of-man-marble-arch-off-west-end-2026.json",
+      "path": "public/data/shows/one-day-the-musical-west-end-2026.json",
       "churn": 31
     },
     {
@@ -169,7 +161,11 @@
       "churn": 31
     },
     {
-      "path": "public/data/shows/one-day-the-musical-west-end-2026.json",
+      "path": "public/data/shows/cinderella-west-end-2026.json",
+      "churn": 30
+    },
+    {
+      "path": "public/data/shows/the-choir-of-man-marble-arch-off-west-end-2026.json",
       "churn": 30
     },
     {
@@ -180,72 +176,72 @@
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 844,
+      "churn": 816,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/gemini-usage-ledger.jsonl",
-      "churn": 636,
+      "churn": 619,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/stage-latency.jsonl",
-      "churn": 623,
+      "churn": 619,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/deploy-watermark.json",
-      "churn": 462,
+      "churn": 458,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/needs-human-review.json",
-      "churn": 396,
+      "churn": 390,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/rebuild-score-drift.json",
-      "churn": 396,
+      "churn": 390,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/scoring-progress.json",
-      "churn": 340,
+      "churn": 333,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/cross-show-fingerprint-collisions.json",
-      "churn": 307,
+      "churn": 302,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/landings.jsonl",
-      "churn": 278,
+      "churn": 279,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/opening-night-completeness-state.json",
-      "churn": 277,
+      "churn": 272,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/live-progress.json",
-      "churn": 239,
+      "churn": 238,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/progress.json",
-      "churn": 226,
+      "churn": 225,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/exclusion-daily-totals.json",
-      "churn": 205,
+      "churn": 203,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/verify-all-scored-state.json",
-      "churn": 151,
+      "churn": 148,
       "mergeAttr": "ours"
     },
     {
@@ -255,17 +251,17 @@
     },
     {
       "path": "data/audit/pipeline-health/collect-review-texts.last-success",
-      "churn": 127,
+      "churn": 128,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/pipeline-health/rebuild-reviews.last-success",
-      "churn": 90,
+      "churn": 89,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/tour-sweep.json",
-      "churn": 90,
+      "churn": 89,
       "mergeAttr": "ours"
     },
     {
@@ -275,12 +271,12 @@
     },
     {
       "path": "data/audit/bww-roundup-miss-ledger.jsonl",
-      "churn": 56,
+      "churn": 57,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/session-retro.jsonl",
-      "churn": 56,
+      "churn": 55,
       "mergeAttr": "union"
     },
     {
@@ -335,17 +331,17 @@
     },
     {
       "path": "data/audit/poller-backoff/private-jones-off-west-end-2026.json",
-      "churn": 50,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/url-mismatch-suspects.json",
-      "churn": 45,
+      "churn": 51,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/taylor-mac-holiday-sauce-off-west-end-2026.json",
-      "churn": 43,
+      "churn": 44,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/url-mismatch-suspects.json",
+      "churn": 44,
       "mergeAttr": "ours"
     },
     {
@@ -355,12 +351,17 @@
     },
     {
       "path": "data/audit/llm-session-usage.jsonl",
-      "churn": 35,
+      "churn": 34,
       "mergeAttr": "union"
     },
     {
-      "path": "data/audit/poller-backoff/jacob-mosley-one-night-off-broadway-2026.json",
-      "churn": 32,
+      "path": "data/audit/poller-backoff/room-on-the-broom-live-on-stage-west-end-2026.json",
+      "churn": 30,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/poller-backoff/the-smartest-giant-in-town-west-end-2026.json",
+      "churn": 30,
       "mergeAttr": "ours"
     }
   ]
