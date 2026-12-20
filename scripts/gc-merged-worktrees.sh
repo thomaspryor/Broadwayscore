@@ -343,6 +343,15 @@ is_safe_dirty() {
   while IFS= read -r line; do
     [ -z "$line" ] && continue
     f="${line:3}"
+    # BRO-9661: a deleted TRACKED file (" D" unstaged, "D " staged) holds no
+    # bytes the commit does not: callers only get here once HEAD is on
+    # origin/main, so the content is still there. One merged worktree with
+    # 7,842 such deletions and nothing else held 1.8GB on 2026-12-20 while app
+    # simulator tests were refused for disk. "AD"/"MD" stay unsafe (the index
+    # may hold the only copy of a staged blob); renames fall through below.
+    case "${line:0:2}" in
+      ' D'|'D ') case "$f" in *' -> '*|\"*) return 1 ;; *) continue ;; esac ;;
+    esac
     case "$f" in
       *' -> '*) return 1 ;;
       \"*) return 1 ;;

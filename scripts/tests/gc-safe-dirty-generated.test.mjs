@@ -46,9 +46,14 @@ const LBO_CORE = '{"v":2,"from":"core-data"}\n';
  *   wt-unstaged    — awards edit `git add`ed then unstaged: its blob
  *                    is in the object DB but was never committed   -> skip
  *   wt-mixed       — lbo copy + src edit                           -> skip
+ *   wt-deleted     — tracked src + data files deleted, unstaged    -> remove (BRO-9661)
+ *   wt-del-staged  — tracked src file `git rm`ed (staged delete)   -> remove (BRO-9661)
+ *   wt-del-mixed   — tracked file deleted + a real src edit        -> skip
+ *   wt-del-md      — src edit staged, then the file deleted ("MD"):
+ *                    the index holds the only copy of the edit     -> skip
  */
-const REMOVABLE = ['wt-pyc', 'wt-delbytecode', 'wt-autofix', 'wt-lbo-copy', 'wt-lbo-old', 'wt-public-regen'];
-const KEPT = ['wt-lbo-edit', 'wt-awards', 'wt-unstaged', 'wt-mixed'];
+const REMOVABLE = ['wt-pyc', 'wt-delbytecode', 'wt-autofix', 'wt-lbo-copy', 'wt-lbo-old', 'wt-public-regen', 'wt-deleted', 'wt-del-staged'];
+const KEPT = ['wt-lbo-edit', 'wt-awards', 'wt-unstaged', 'wt-mixed', 'wt-del-mixed', 'wt-del-md'];
 const LBO_V0 = '{"v":0}\n';
 
 function buildFixture() {
@@ -113,6 +118,15 @@ function buildFixture() {
   fs.writeFileSync(w('wt-unstaged', 'data/awards.json'), '{"a":"staged-then-unstaged"}\n');
   git(path.join(wtRoot, 'wt-unstaged'), 'add', 'data/awards.json');
   git(path.join(wtRoot, 'wt-unstaged'), 'reset', '-q', '--', 'data/awards.json');
+  // BRO-9661: deletions of tracked files lose nothing once HEAD is on main.
+  fs.rmSync(w('wt-deleted', 'src/real.ts'));
+  fs.rmSync(w('wt-deleted', 'data/awards.json'));
+  git(path.join(wtRoot, 'wt-del-staged'), 'rm', '-q', 'src/real.ts');
+  fs.rmSync(w('wt-del-mixed', 'data/awards.json'));
+  fs.appendFileSync(w('wt-del-mixed', 'src/real.ts'), 'export const c = 3;\n');
+  fs.appendFileSync(w('wt-del-md', 'src/real.ts'), 'export const staged = 4;\n');
+  git(path.join(wtRoot, 'wt-del-md'), 'add', 'src/real.ts');
+  fs.rmSync(w('wt-del-md', 'src/real.ts'));
 
   return { tmp, repo, core, wtRoot };
 }
@@ -168,4 +182,6 @@ test('real run removes generated-churn worktrees and keeps real edits on disk', 
   assert.equal(fs.readFileSync(path.join(fx.wtRoot, 'wt-lbo-edit/data/audience-reviews-lbo.json'), 'utf8'), '{"hand":"edit"}\n');
   assert.equal(fs.readFileSync(path.join(fx.wtRoot, 'wt-awards/data/awards.json'), 'utf8'), '{"a":2}\n');
   assert.equal(fs.readFileSync(path.join(fx.wtRoot, 'wt-unstaged/data/awards.json'), 'utf8'), '{"a":"staged-then-unstaged"}\n');
+  assert.match(fs.readFileSync(path.join(fx.wtRoot, 'wt-del-mixed/src/real.ts'), 'utf8'), /const c = 3/);
+  assert.match(git(path.join(fx.wtRoot, 'wt-del-md'), 'show', ':src/real.ts'), /const staged = 4/);
 });
