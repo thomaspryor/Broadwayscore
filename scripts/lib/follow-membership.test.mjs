@@ -4,7 +4,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   buildFollowMembership, membershipPairs, planFollowEvents, isFollowKey,
-  MAX_ALERTS_PER_KEY, MAX_JOINS_PER_SHOW, MAX_ALERTS_PER_RUN,
+  MAX_ALERTS_PER_KEY, MAX_JOINS_PER_SHOW, MAX_ALERTS_PER_RUN, FRESH_DAYS, BASELINE_SHOW,
+  validateMembership,
 } = require('./follow-membership.js');
 
 const feedShow = (id, o = {}) => ({ id, t: id.toUpperCase(), st: 'open', ...o });
@@ -24,10 +25,14 @@ const base = () => ({
   people: {
     'jane-star': { n: 'Jane Star', c: [{ i: 'old-hit-2015', k: 'o' }, { i: 'old-hit-2015', k: 'r' }, { i: 'closed-1999', k: 'o' }] },
     'west-only': { n: 'West Only', c: [{ i: 'london-2026', k: 'o' }] },
+    'odd-row': { n: 'Odd Row', c: [{ i: 'running-2025' }, { i: 'running-2025', k: 'c' }] },
   },
   generatedAt: '2026-12-20T00:00:00Z',
 });
-const pairsOf = m => new Set(membershipPairs(m).map(p => `${p.key}|${p.showId}`));
+/** follow_events after a completed run over m (baseline marker included). */
+const pairsOf = m => new Set([...membershipPairs(m).map(p => `${p.key}|${p.showId}`), `site|${BASELINE_SHOW}`]);
+const DAY = 24 * 60 * 60 * 1000;
+const NOW = Date.parse('2026-12-20T12:00:00Z');
 const news = plan => plan.rows.filter(r => !r.seeded).map(r => `${r.key}|${r.show_id}`).sort();
 
 test('isFollowKey: the three followable kinds only', () => {
@@ -46,6 +51,7 @@ test('buildFollowMembership: New York only, labels, opening credit wins, site ke
   assert.equal(m.members['theater:we-sohoplace'], undefined);
   assert.deepEqual(m.members['person:jane-star'], [['closed-1999', 'o'], ['old-hit-2015', 'o']]);
   assert.equal(m.members['person:west-only'], undefined);
+  assert.deepEqual(m.members['person:odd-row'], [['running-2025', 'c']]);
   assert.deepEqual(m.members.site, ['closed-1999', 'offb-2026', 'old-hit-2015', 'running-2025']);
   assert.equal(m.labels['theater:ob-public'], 'The Public Theater');
   assert.equal(m._ts, '2026-12-20T00:00:00Z');
@@ -56,6 +62,7 @@ test('planFollowEvents: first run seeds everything', () => {
   assert.equal(plan.firstRun, true);
   assert.equal(plan.alerting, 0);
   assert.ok(plan.rows.length > 5 && plan.rows.every(r => r.seeded));
+  assert.deepEqual(plan.rows.at(-1), { key: 'site', show_id: BASELINE_SHOW, label: null, show_title: null, credit: null, seeded: true });
 });
 
 test('planFollowEvents: a brand-new show alerts its theater, its cast and the NYT tag; nothing old re-alerts', () => {
@@ -118,10 +125,44 @@ test('planFollowEvents: per-key, per-show and per-run brakes record as seeded wi
   assert.match(p2.warnings.join(' '), /more than normal/);
 });
 
-test('planFollowEvents: a first run that died before its site rows still seeds on the retry', () => {
+test('planFollowEvents: a first run that died midway (even inside its site rows) seeds again on the retry', () => {
   const m = buildFollowMembership(base());
-  const partial = new Set([...pairsOf(m)].filter(p => !p.startsWith('site|')).slice(0, 3));
-  const plan = planFollowEvents({ existingPairs: partial, membership: m });
+  const all = [...pairsOf(m)].filter(p => p !== `site|${BASELINE_SHOW}`);
+  const partial = new Set([...all.filter(p => !p.startsWith('site|')), ...all.filter(p => p.startsWith('site|')).slice(0, 2)]);
+  const input = base();
+  input.people['jane-star'].c.push({ i: 'running-2025', k: 'c' });
+  const plan = planFollowEvents({ existingPairs: partial, membership: buildFollowMembership(input) });
   assert.equal(plan.firstRun, true);
   assert.equal(plan.alerting, 0);
+  assert.ok(plan.rows.some(r => r.show_id === BASELINE_SHOW));
+});
+
+test('planFollowEvents: cast and venue announced after the title arrive as news while the show is fresh', () => {
+  const input = base();
+  input.feedShows.push(feedShow('listed-2027', { st: 'upcoming' }));
+  input.feedShows.push(feedShow('opened-recently', { st: 'open' }));
+  const before = buildFollowMembership(input);
+  const seenAt = new Map([['opened-recently', NOW - 10 * DAY], ['running-2025', NOW - (FRESH_DAYS + 5) * DAY]]);
+  input.theaters[0].rows.push(['listed-2027']);                                   // venue named later
+  input.people['jane-star'].c.push({ i: 'listed-2027', k: 'o' });                 // cast named later
+  input.people['new-face'] = { n: 'New Face', c: [{ i: 'opened-recently', k: 'o' }, { i: 'running-2025', k: 'o' }] };
+  const plan = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(input), siteSeenAt: seenAt, now: NOW });
+  assert.deepEqual(news(plan), [
+    'person:jane-star|listed-2027',
+    'person:new-face|opened-recently',
+    'theater:b-palace|listed-2027',
+  ]);
+});
+
+test('validateMembership: rejects thin or shrunken files', () => {
+  const big = { members: { site: Array.from({ length: 200 }, (_, i) => `s${i}`) } };
+  for (let i = 0; i < 60; i++) big.members[`theater:b-${i}`] = ['s1'];
+  for (let i = 0; i < 1000; i++) big.members[`person:p-${i}`] = ['s1'];
+  assert.equal(validateMembership(big), null);
+  assert.equal(validateMembership(big, { existingSiteShows: 300 }), null);
+  assert.match(validateMembership(big, { existingSiteShows: 401 }), /under half/);
+  assert.match(validateMembership(buildFollowMembership(base())), /only 4 shows/);
+  const noPeople = { members: { ...big.members } };
+  for (const k of Object.keys(noPeople.members)) if (k.startsWith('person:')) delete noPeople.members[k];
+  assert.match(validateMembership(noPeople), /performers/);
 });

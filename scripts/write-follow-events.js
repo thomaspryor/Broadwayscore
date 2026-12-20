@@ -20,7 +20,7 @@
 
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
-const { planFollowEvents, SCHEMA_VERSION } = require('./lib/follow-membership');
+const { planFollowEvents, validateMembership, SCHEMA_VERSION, BASELINE_SHOW } = require('./lib/follow-membership');
 
 const PAGE = 1000;
 const INSERT_BATCH = 1000;
@@ -28,6 +28,11 @@ const FETCH_TIMEOUT_MS = 60_000;
 const DEFAULT_URL = 'https://broadwayscorecard.com/data/follow-membership.json';
 /** The site rebuilds many times a day; a file this old means the pipeline is stuck. */
 const MAX_AGE_MS = 2 * 24 * 60 * 60 * 1000;
+/**
+ * A missing follow_events table is "setup not finished" (a warning) only until this
+ * date; after it, a missing table is a real failure so a dropped table cannot go quiet.
+ */
+const SETUP_DEADLINE = Date.parse('2027-01-31T00:00:00Z');
 
 /** Setup not finished yet (site file not deployed, or table not created): warn, don't page. */
 class NotReady extends Error {}
@@ -38,14 +43,15 @@ function arg(name) {
   return hit.includes('=') ? hit.slice(hit.indexOf('=') + 1) : true;
 }
 
-async function loadMembership() {
+/** @param {boolean} baselineDone  once the first run finished, a missing site file is a real failure */
+async function loadMembership(baselineDone) {
   const file = arg('file');
   let m;
   if (file) {
     m = JSON.parse(fs.readFileSync(file, 'utf8'));
   } else {
     const res = await fetch(arg('url') || DEFAULT_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-    if (res.status === 404) throw new NotReady('follow-membership.json is not on the live site yet (first deploy pending)');
+    if (res.status === 404 && !baselineDone) throw new NotReady('follow-membership.json is not on the live site yet (first deploy pending)');
     if (!res.ok) throw new Error(`follow-membership.json fetch failed: HTTP ${res.status}`);
     m = await res.json();
   }
@@ -54,25 +60,34 @@ async function loadMembership() {
   if (Number.isNaN(ts) || Date.now() - ts > MAX_AGE_MS) {
     throw new Error(`follow-membership.json is stale or undated (_ts=${m._ts || 'missing'}); not recording events`);
   }
-  if (!m.members?.site?.length) throw new Error('follow-membership.json lists no shows; not recording events');
   return m;
 }
 
 function rest(base, key) {
   const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   return {
-    async existingPairs() {
+    /** Every recorded pair, plus when each show's site row was recorded (the freshness window). */
+    async existing() {
       const pairs = new Set();
-      for (let from = 0; ; from += PAGE) {
-        const res = await fetch(`${base}/rest/v1/follow_events?select=key,show_id&order=id`, {
-          headers: { ...headers, Range: `${from}-${from + PAGE - 1}` },
+      const siteSeenAt = new Map();
+      for (let offset = 0; ; offset += PAGE) {
+        // limit/offset (not a Range header): an ignored header would return page one forever.
+        const res = await fetch(`${base}/rest/v1/follow_events?select=key,show_id,detected_at&order=id&limit=${PAGE}&offset=${offset}`, {
+          headers,
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         });
-        if (res.status === 404) throw new NotReady('follow_events table does not exist yet (migration 20261220_follows.sql not applied)');
+        if (res.status === 404) {
+          const msg = 'follow_events table does not exist (migration 20261220_follows.sql not applied)';
+          if (Date.now() < SETUP_DEADLINE) throw new NotReady(msg);
+          throw new Error(msg);
+        }
         if (!res.ok) throw new Error(`reading follow_events failed: HTTP ${res.status}`);
         const page = await res.json();
-        for (const r of page) pairs.add(`${r.key}|${r.show_id}`);
-        if (page.length < PAGE) return pairs;
+        for (const r of page) {
+          pairs.add(`${r.key}|${r.show_id}`);
+          if (r.key === 'site') siteSeenAt.set(r.show_id, Date.parse(r.detected_at));
+        }
+        if (page.length < PAGE) return { pairs, siteSeenAt };
       }
     },
     async insert(rows) {
@@ -96,14 +111,21 @@ async function main() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) throw new Error('NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set');
 
-  const membership = await loadMembership();
   const db = rest(base, key);
-  const existing = await db.existingPairs();
-  const plan = planFollowEvents({ existingPairs: existing, membership });
+  const { pairs: existing, siteSeenAt } = await db.existing();
+  const baselineDone = existing.has(`site|${BASELINE_SHOW}`);
+  const membership = await loadMembership(baselineDone);
+  const existingSiteShows = [...siteSeenAt.keys()].filter(id => id !== BASELINE_SHOW).length;
+  const invalid = validateMembership(membership, { existingSiteShows });
+  if (invalid) throw new Error(`follow-membership.json looks incomplete: ${invalid}; not recording events`);
+  const plan = planFollowEvents({ existingPairs: existing, membership, siteSeenAt });
 
-  // The site sentinel rows are bookkeeping; seed them last so a run that dies midway
-  // never marks a show "seen" before its followable rows are written.
-  const rows = [...plan.rows.filter(r => r.key !== 'site'), ...plan.rows.filter(r => r.key === 'site')];
+  // Followable rows first, then the site rows, then the baseline marker: a run that dies
+  // midway never marks a show "seen" before its followable rows are written, and a first
+  // run is not finished until its marker is.
+  const isSite = r => r.key === 'site';
+  const isMarker = r => isSite(r) && r.show_id === BASELINE_SHOW;
+  const rows = [...plan.rows.filter(r => !isSite(r)), ...plan.rows.filter(r => isSite(r) && !isMarker(r)), ...plan.rows.filter(isMarker)];
   const kinds = ['tag:', 'theater:', 'person:'].map(p => `${p.slice(0, -1)} ${plan.rows.filter(r => !r.seeded && r.key.startsWith(p)).length}`);
   const line = `follow_events: ${existing.size} on file, ${rows.length} new, ${plan.alerting} alerting (${kinds.join(', ')})` +
     `${plan.firstRun ? ', first run: all seeded (no alerts)' : ''}${dryRun ? ' [dry run, nothing written]' : ''}`;
