@@ -2,7 +2,7 @@
 // the daily billing reconciliation reads their spend as unattributed
 // ("ledger explains only N% of billed", 5 cards 2026-11..12).
 // Run: node --test scripts/lib/scraper-spend-local-flush.test.mjs
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -21,8 +21,12 @@ const NOW = new Date('2026-12-12T10:00:00Z'); // window starts 2026-12-10T00:00Z
 const row = (ts, script = 'gap-recovery-driver.js', credits = 1) =>
   JSON.stringify({ ts, provider: 'scrapingbee', script, workflow: null, credits });
 
+const roots = [];
+after(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
+
 function setup(originText) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-flush-'));
+  roots.push(root);
   const bare = path.join(root, 'remote.git');
   git(root, 'init', '-q', '--bare', '-b', 'main', bare);
   const seed = path.join(root, 'seed');
@@ -79,6 +83,31 @@ test('flush is a no-op when the working tree has no recent rows', () => {
   const r = F.flush({ repoDir: work, now: () => new Date('2026-12-20T00:00:00Z') });
   assert.equal(r.pushed, false);
   assert.equal(git(bare, 'rev-list', '--count', 'main').trim(), '1');
+});
+
+test('a row CI removed from origin is not resurrected (HEAD-relative delta)', () => {
+  const bad = row('2026-12-11T02:00:00.000Z', 'opening-night-poller.js', 999);
+  const good = row('2026-12-11T03:00:00.000Z', 'opening-night-poller.js', 5);
+  const { bare, work } = setup(`${bad}\n${good}\n`);
+  // CI deletes the bad row on origin; the Mac checkout still has it in HEAD and the working tree.
+  const ci = path.join(path.dirname(work), 'ci');
+  git(path.dirname(work), 'clone', '-q', bare, ci);
+  git(ci, 'config', 'user.email', 't@t'); git(ci, 'config', 'user.name', 't'); git(ci, 'config', 'core.hooksPath', '/dev/null');
+  fs.writeFileSync(path.join(ci, REL), `${good}\n`);
+  git(ci, 'commit', '-q', '-am', 'drop bad row'); git(ci, 'push', '-q', 'origin', 'main');
+  const mac = row('2026-12-12T09:00:00.000Z');
+  fs.writeFileSync(path.join(work, REL), `${bad}\n${good}\n${mac}\n`);
+  const r = F.flush({ repoDir: work, now: () => NOW });
+  assert.equal(r.pushed, true);
+  assert.equal(r.added, 1);
+  assert.equal(git(bare, 'show', `main:${REL}`), `${good}\n${mac}\n`);
+});
+
+test('a non-ENOENT read failure is thrown, not reported as nothing to publish', () => {
+  const { work } = setup(`${row('2026-12-11T01:00:00.000Z')}\n`);
+  fs.rmSync(path.join(work, REL));
+  fs.mkdirSync(path.join(work, REL)); // EISDIR
+  assert.throws(() => F.flush({ repoDir: work, now: () => NOW }), /EISDIR/);
 });
 
 test('sync-audit-checkout.sh runs the flush on every checkout-sync tick (EXIT trap)', () => {
