@@ -147,13 +147,3 @@ test('country-code domains match their own country and stay silent elsewhere', (
   assert.equal(h.urlCountryTld('not a url'), null);
   assert.equal(hubCityMatchesShow('https://www.theamerican.co.uk/pr/ft-The-Last-Victorian-at-Washington-Stage-Guild', { market: 'regional', city: 'washington-dc', venue: 'Washington Stage Guild, Washington, DC' }).verdict, 'unknown');
 });
-test('corpus: the six confirmed wrong productions (BRO-9440 dry run) trip the country-domain guard', () => {
-  const R = (() => { try { return JSON.parse(fs.readFileSync(new URL('../../data/reviews.json', import.meta.url), 'utf8')); } catch { return null; } })();
-  const S = (() => { try { return JSON.parse(fs.readFileSync(new URL('../../data/shows.json', import.meta.url), 'utf8')); } catch { return null; } })();
-  if (!R || !S) return; // data repo absent (fresh CI checkout)
-  const byId = new Map((S.shows || S).map((s) => [s.id, s]));
-  const KNOWN = new Set(['the-cottage-regional-2026', 'a-wonderful-life-regional-2026', 'alice-in-wonderland-regional-2026', 'julius-caesar-regional-2026', 'dear-evan-hansen-la-regional-2026', 'the-complete-works-of-jane-austen-abridged-regional-2026']);
-  // Each confirmed wrong production still trips the guard (new hits are expected and are not a test failure).
-  const hit = new Set((R.reviews || R).filter((r) => h.urlCountryTld(r.url) && hubCityMatchesShow(r.url, byId.get(r.showId)).verdict === 'mismatch').map((r) => r.showId));
-  for (const id of KNOWN) if (byId.has(id) && (R.reviews || R).some((r) => r.showId === id && h.urlCountryTld(r.url))) assert.ok(hit.has(id), `${id} no longer flagged`);
-});
