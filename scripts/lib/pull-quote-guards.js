@@ -1076,7 +1076,7 @@ const NOT_MERELY_PRED_RE = /\b(?:is|was|are|were|be|been|remains|'s|’s)\s+not\
 const NOT_ONLY_LEAD_RE = /^["“‘']?not\s+(?:merely|just|only|simply)\b/i;
 // The payoff can be a comma splice too: "is not just a play, it's an event."
 const NOT_MERELY_PAYOFF_RE = /\b(?:but|also|as well|too|rather|instead)\b|[;:\u2014\u2013]|\s-\s|,\s+[^,]*\b(?:is|are|was|were|will|has|have|had|does|did|remains|becomes|'s|’s|'re|’re)\b/i;
-const EXPECTATION_RE = /\b(?:publicity|press (?:materials|release|notes)|marketing (?:copy|blurb|material)|tagline|the poster|(?:is|was|were|are) billed as|bills? itself as|billed itself as|(?:is|was|were|are) (?:marketed|advertised|pitched) as)\b[^.!?]*\b(?:promised|promises|promising|calls?|called|describes?|described|claims?|claimed|vows?|vowed)\b|\b(?:promised|promises)\b[^.!?]*[“"‘][^”"’]+[”"’]/i;
+const EXPECTATION_RE = /\b(?:publicity|press (?:materials|release|notes)|marketing (?:copy|blurb|material)|tagline|the poster|(?:is|was|were|are) billed as|bills? itself as|billed itself as|(?:is|was|were|are) (?:marketed|advertised|pitched) as)\b[^.!?]*\b(?:promised|promises|promising|calls?|called|describes?|described|claims?|claimed|vows?|vowed)\b|\b(?:promised|promises)\b(?!\s+land\b)[^.!?]*[“"‘'][^”"’']+[”"’']/i;
 const EXPECTATION_VERDICT_RE = /\b(?:but|yet|instead|though|although|however|than|only to|fails?|failed|falls?|fell|short|delivers?|delivered|deliver|lives?|lived|succeeds?|succeeded|achieves?|achieved|keeps?|kept|fulfil+s?|fulfil+ed|honou?rs?|honou?red|does|did|doesn['’]t|didn['’]t|isn['’]t|wasn['’]t|aren['’]t|weren['’]t|not|never|no)\b/i;
 const SETUP_SERVICE_LINE_RE = /\b(?:tickets?|box office|running time|runs? (?:through|until)|plays? (?:through|until)|is (?:at|playing at) the|through (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d)/i;
 function setupSentenceReason(quote) {
@@ -1703,7 +1703,7 @@ function pickExcerptCandidate({ accepted = null, deferred = [], rawSourceRank = 
 const FALLBACK_ONLY_REASONS = new Set(['setup-sentence', 'lowercase-fragment', 'overlong', 'sentiment-mismatch', 'page-chrome', 'parenthetical-aside', 'starts-inside-quotation']);
 // When nothing was accepted: lower tier wins, then source rank.
 // 'parenthetical-aside' (BRO-7675) ranks last: an aside is never the verdict.
-const DEFERRAL_REASON_TIER = { overlong: 1, 'non-contiguous': 2, 'source-truncated': 2.5, 'sentiment-mismatch': 3, 'page-chrome': 4, 'parenthetical-aside': 5 };
+const DEFERRAL_REASON_TIER = { overlong: 1, 'non-contiguous': 2, 'source-truncated': 2.5, 'sentiment-mismatch': 3, 'page-chrome': 4, 'parenthetical-aside': 5, 'setup-sentence': 6 };
 
 module.exports = {
   combinedColumnQuoteLacksOwnShow,

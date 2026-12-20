@@ -1160,7 +1160,8 @@ function selectBestExcerpt(data, showTitle) {
     // A setup that could not be extended is a last-resort fallback only: any
     // accepted candidate from a later source beats it.
     if (cleaned && isSetupSentence(cleaned)) {
-      deferred.push({ rank: EXCERPT_SOURCE_RANK.llmPullQuote, excerpt: hardCutExcerpt(cleaned), reason: 'setup-sentence', source: 'llmPullQuote' });
+      const v = (!isJunkExcerpt(cleaned) && !isGenericQuote(cleaned)) ? validateExcerpt(cleaned, 'llmPullQuote') : null;
+      if (v) deferred.push({ rank: EXCERPT_SOURCE_RANK.llmPullQuote, excerpt: hardCutExcerpt(v), reason: 'setup-sentence', source: 'llmPullQuote' });
     } else if (cleaned && !isJunkExcerpt(cleaned) && !isGenericQuote(cleaned)) {
       const validated = validateExcerpt(cleaned, 'llmPullQuote');
       if (validated) return finish({ rank: EXCERPT_SOURCE_RANK.llmPullQuote, excerpt: validated });

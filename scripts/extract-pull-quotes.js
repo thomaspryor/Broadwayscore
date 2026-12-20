@@ -686,7 +686,7 @@ async function processReview(entry) {
         // the main loop runs on the model's quote applies to a recovered sentence too).
         const passesFree = (c) => !isBadCandidateLength(c) && !isContextDependentQuote(c, { showTitle: data.showTitle })
           && !startsMidClause(c, sourceText) && !isPromoTeaser(c) && !isInServiceSection(c, sourceText)
-          && !shouldRejectAsReservation(c, score) && !quoteFromOtherShowPassage(c, data);
+          && !shouldRejectAsReservation(c, score) && !quoteFromOtherShowPassage(c, data) && !setupSentenceReason(c);
         if (short && passesFree(short)) {
           stats.shortenedToSentence = (stats.shortenedToSentence || 0) + 1;
           if (VERBOSE) console.log(`  SHORTENED (${quote.length} -> ${short.length}): "${short.slice(0, 80)}..."`);
@@ -801,11 +801,12 @@ async function processReview(entry) {
   // replace the model's quote after the in-loop setup check ran.
   if (setupSentenceReason(quote)) {
     const paid = extendThroughPayoff(quote, sourceText);
-    if (paid && !isBadCandidateLength(paid) && verifyInText(paid, sourceText)) {
+    if (paid && !isBadCandidateLength(paid) && verifyInText(paid, sourceText) && !shouldRejectAsReservation(paid, score)) {
       quote = paid;
     } else {
       stats.setupRejected = (stats.setupRejected || 0) + 1;
       if (VERBOSE) console.log(`  SETUP (final check): "${quote.slice(0, 80)}..." — ${path.basename(filePath)}`);
+      if (!DRY_RUN) markContextChecked(filePath);
       reject('setup-sentence');
       return;
     }
