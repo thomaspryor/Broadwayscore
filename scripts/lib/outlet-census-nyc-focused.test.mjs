@@ -26,6 +26,7 @@ test('requireNycSignal outlets never use the flag', () => {
 test('the flag is set on the New York-only sources and tvandcity is read', () => {
   for (const id of ['theater-scene', 'off-off-online', 'front-row-center', 'tvandcity']) assert.equal(SOURCES[id].nycFocused, true, id);
   assert.deepEqual(SOURCES.tvandcity.categories, [14694]);
+  assert.deepEqual(SOURCES.tvandcity.corpusOutletIds, ['tv-and-city']);
 });
 test('the census CLI passes the flag onto each item', async () => {
   const fs = await import('node:fs');

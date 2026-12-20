@@ -96,7 +96,7 @@ const SOURCES = {
   frontmezzjunkies: wp('https://public-api.wordpress.com/wp/v2/sites/frontmezzjunkies.com/posts', { categories: [42035, 42036], sourceSaysReview: true }), // broadway, off broadway,
   // BRO-9648: a plain public WP REST feed that carried a second review of a small off-off show (Public Record) and had
   // no census reader. New York only, so nycFocused; its theater category only.
-  tvandcity: wp('https://tvandcity.com/wp-json/wp/v2/posts', { categories: [14694], sourceSaysReview: true, nycFocused: true }),
+  tvandcity: wp('https://tvandcity.com/wp-json/wp/v2/posts', { categories: [14694], sourceSaysReview: true, nycFocused: true, corpusOutletIds: ['tv-and-city'] }),
   'off-off-online': { kind: 'sitemap', url: 'https://www.offoffonline.com/sitemap.xml', nycFocused: true, urlFilter: /offoffonline\.com\/offoffonline\/20\d\d\/\d{1,2}\/\d{1,2}\/[^/]+$/, needsMeta: true, sourceSaysReview: true },
   // Slant's sitemaps, wp-json, feeds and section pages all 403 a direct client (probed 2026-10-30,
   // BRO-6514), but the Yoast sitemap index and its post-sitemap children read fine through the
