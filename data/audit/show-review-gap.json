@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-20T12:19:08.545Z",
+  "generatedAt": "2026-12-20T13:10:47.439Z",
   "windowDays": 1095,
-  "targets": 23,
-  "auditedThisRun": 23,
-  "carriedForward": 3215,
+  "targets": 9,
+  "auditedThisRun": 9,
+  "carriedForward": 3229,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -16,7 +16,7 @@
     "humanExcluded": 62,
     "automatedExcluded": 928,
     "automatedExcludedListed": 717,
-    "priorProductionCitations": 9785
+    "priorProductionCitations": 9784
   },
   "results": [
     {
@@ -16947,15 +16947,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 135,
+        "count": 138,
         "byReason": {
-          "non-review-host": 20,
-          "aggregator-internal-nav": 38,
+          "non-review-host": 23,
           "not-http-url": 6,
-          "aggregator-section-root": 4,
-          "roundup-page": 55,
           "production-database-listing": 10,
-          "non-stage-review": 2
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 38,
+          "non-stage-review": 2,
+          "roundup-page": 55
         }
       },
       "dedupedVariants": [],
@@ -17035,7 +17035,7 @@
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-20T13:10:47.439Z"
     },
     {
       "showId": "a-dark-wood-regional-2026",
@@ -151320,9 +151320,9 @@
         "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/",
         "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review"
       ],
-      "dirFiles": 4,
-      "dirClean": 3,
-      "inReviewsJson": 3,
+      "dirFiles": 5,
+      "dirClean": 4,
+      "inReviewsJson": 4,
       "missing": [
         {
           "url": "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/",
@@ -151338,6 +151338,10 @@
         }
       ],
       "dirOnly": [
+        {
+          "host": "allthatdazzles.co.uk",
+          "count": 1
+        },
         {
           "host": "therecs.co.uk",
           "count": 1
@@ -151500,7 +151504,7 @@
         "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-20T09:35:54.013Z"
+      "computedAt": "2026-12-20T13:10:47.439Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -186316,9 +186320,7 @@
         "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
         "http://offoffonline.com/?p=20992",
         "https://www.theatrelandadventures.com/post/review-fly-you-fools",
-        "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
         "https://www.thetheatrereviewer.com/post/fly-you-fools",
-        "https://fairypoweredproductions.com/fly-you-fools-review/",
         "https://www.thisisallthings.com/reviews/fly-you-fools",
         "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/"
       ],
@@ -186357,20 +186359,6 @@
           "host": "thetheatrereviewer.com",
           "knownOutletId": null,
           "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://fairypoweredproductions.com/fly-you-fools-review/",
-          "host": "fairypoweredproductions.com",
-          "knownOutletId": "fairypoweredproductions",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
           "sources": [
             {
               "source": "serp-census",
@@ -186469,97 +186457,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Fly, You Fools!\" review soho",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Fly, You Fools!\" Parker review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 12,
+        "count": 1,
         "byReason": {
-          "non-review-host": 6,
-          "write-path-blocked": 2,
-          "show-hub": 1,
-          "aggregator-internal-nav": 1,
-          "other-place": 2
+          "non-review-host": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-          "host": "mixuptheatre.com",
-          "knownOutletId": "mixuptheatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-08-10"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -186582,13 +186489,6 @@
           "host": "thetheatrereviewer.com",
           "priorRun": false,
           "reason": "unregistered-host",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://fairypoweredproductions.com/fly-you-fools-review/",
-          "host": "fairypoweredproductions.com",
-          "priorRun": true,
-          "reason": "prior-run",
           "censusGateOn": true
         }
       ],
@@ -186689,17 +186589,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-            "host": "mixuptheatre.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-20T11:17:49.786Z"
+      "computedAt": "2026-12-20T13:10:47.439Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -264242,7 +264136,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-20T13:10:47.439Z"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-citadel-theatre-company",
@@ -368975,75 +368869,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Nut/Cracked\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Nut/Cracked\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Nut/Cracked\" review 92nd",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Nut/Cracked 92nd Street Y review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Nut/Cracked 92nd Street Y review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Nut/Cracked 92nd Street Y review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 2,
-          "aggregator-internal-nav": 1,
-          "no-review-evidence": 1,
-          "bare-host": 1,
-          "news-roundup-site": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -369121,7 +368952,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-19T16:27:20.854Z"
+      "computedAt": "2026-12-20T13:10:47.439Z"
     },
     {
       "showId": "nutcracker-west-end-2026",
@@ -387262,7 +387093,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-20T13:10:47.439Z"
     },
     {
       "showId": "other-desert-cities-2026",
@@ -500155,7 +499986,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-20T13:10:47.439Z"
     },
     {
       "showId": "the-deep-blue-sea-west-end-2025",
@@ -563851,7 +563682,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-20T09:35:54.013Z"
+      "computedAt": "2026-12-20T13:10:47.439Z"
     },
     {
       "showId": "the-saviors-off-broadway-2026",
@@ -582535,8 +582366,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -582578,11 +582408,11 @@
         "count": 309,
         "byReason": {
           "non-review-host": 25,
-          "stored-date-before-production": 1,
-          "aggregator-internal-nav": 212,
           "not-http-url": 63,
           "aggregator-section-root": 4,
-          "non-stage-review": 4
+          "aggregator-internal-nav": 212,
+          "non-stage-review": 4,
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [
@@ -582771,7 +582601,7 @@
         "liveCount": 10,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-20T13:10:47.439Z"
     },
     {
       "showId": "the-wind-in-the-willows-theatre-on-kew-off-west-end-2026",
@@ -636161,24 +635991,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-20T12:19:08.545Z",
+    "at": "2026-12-20T13:10:47.439Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-midsummer-nights-dream-harman-regional-2026",
-      "elfton-regional-2026",
-      "alice-formerly-of-wonderland-regional-2026",
-      "santas-first-christmas-off-west-end-2026"
+      "nut-cracked-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "whos-holiday-regional-2026",
-      "madam-scrooge-a-christmas-carol-musical-regional-2026"
+      "a-clockwork-orange-a-play-with-music-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-smartest-giant-in-town-west-end-2026",
-      "computedAt": "2026-12-19T15:28:35.412Z",
-      "ageHours": 20.6
+      "showId": "nut-cracked-off-broadway-2026",
+      "computedAt": "2026-12-19T16:27:20.854Z",
+      "ageHours": 20.7
     },
     "oldestDueRowAfterRun": null
   }

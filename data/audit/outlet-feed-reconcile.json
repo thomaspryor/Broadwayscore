@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T12:21:51.265Z",
+  "generatedAt": "2026-12-20T13:12:44.247Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -44,11 +44,6 @@
       "openingDate": "2026-12-16"
     },
     {
-      "id": "jacob-mosley-one-night-off-broadway-2026",
-      "title": "Jacob Mosley: One Night",
-      "openingDate": "2026-12-17"
-    },
-    {
       "id": "taylor-mac-holiday-sauce-off-west-end-2026",
       "title": "Taylor Mac: Holiday Sauce",
       "openingDate": "2026-12-18"
@@ -57,6 +52,11 @@
       "id": "the-santa-switch-regional-2026",
       "title": "The Santa Switch",
       "openingDate": "2026-12-15"
+    },
+    {
+      "id": "jacob-mosley-one-night-off-broadway-2026",
+      "title": "Jacob Mosley: One Night",
+      "openingDate": "2026-12-17"
     }
   ],
   "skipped": [
@@ -80,10 +80,6 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "this-week-in-new-york",
-      "error": "Timeout fetching https://twi-ny.com/feed/"
-    },
-    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -100,8 +96,8 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1377,
-  "matchedGaps": 6,
+  "itemsScanned": 1384,
+  "matchedGaps": 5,
   "possibleGaps": 1,
   "gaps": [
     {
@@ -148,15 +144,6 @@
       "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
       "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
       "publishDate": "2026-12-17"
-    },
-    {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "level": "matched",
-      "outletId": "londonlivinglarge",
-      "url": "https://www.londonlivinglarge.com/2026/12/the-kings-ransom-donmar-warehouse-dec-5.html",
-      "headline": "The King’s Ransom ★★★ Donmar Warehouse | Dec 5, 2026 - Feb 6, 2027",
-      "publishDate": "2026-12-20"
     },
     {
       "showId": "cinderella-west-end-2026",
