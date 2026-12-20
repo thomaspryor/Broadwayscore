@@ -123,3 +123,26 @@ test('prose braces with word: value pairs are not CSS, and a real first sentence
   assert.ok(out.includes('The plot {setting: Paris} is thin'), out.slice(0, 120));
   assert.equal(countScriptMarkers(out), 0);
 });
+
+// BRO-9650: CSS-only residue with fewer than 3 script markers (Word style blocks, WSJ emotion CSS).
+const WORD_STYLE = '<!-- /* Font Definitions */ @font-face {font-family:"Cambria Math"; panose-1:2 4 5 3 5 4 6 3 2 4; mso-font-charset:0;} '
+  + '/* Style Definitions */ p.MsoNormal, li.MsoNormal, div.MsoNormal {mso-style-unhide:no; mso-style-qformat:yes; margin:0in; font-size:12.0pt;} '
+  + 'table.MsoNormalTable {mso-style-name:"Table Normal"; mso-tstyle-rowband-size:0; mso-para-margin:0in;} -->';
+const WSJ_CSS = 'style[data-emotion]{display:none;} A Made-Up Caption Photo: Someone.css-1akm6h5-Paragraph{color:var(--primary-text-color);direction:var(--article-direction);font-size:18px;}';
+
+test('BRO-9650: a Word style block ahead of a review is cut (fewer than 3 markers)', () => {
+  const out = stripScriptResidue(`${WORD_STYLE}\n\n${REVIEW}`);
+  assert.ok(!/MsoNormal|Style Definitions|mso-/.test(out), out.slice(0, 120));
+  assert.ok(out.includes(PROSE[0]) && out.includes(PROSE[2]));
+});
+
+test('BRO-9650: WSJ emotion CSS after a caption is cut, the caption stays', () => {
+  const out = stripScriptResidue(`${WSJ_CSS}\n\n${REVIEW}`);
+  assert.ok(!/css-1akm6h5|data-emotion|--primary-text-color/.test(out), out.slice(0, 120));
+  assert.ok(out.includes('A Made-Up Caption') && out.includes(PROSE[1]));
+});
+
+test('BRO-9650: prose with an ordinary parenthetical or brace is untouched', () => {
+  const prose = `${REVIEW}\n\nThe set (a {rotating} cube; half mirror) works well, and the score: bright, brisk, and loud.`;
+  assert.equal(stripScriptResidue(prose), prose);
+});

@@ -132,7 +132,7 @@ function findCssRanges(text) {
     const decls = (inner.match(CSS_DECL_G) || []).length;
     if (!decls) continue;
     // Selector: the token before "{", extended back over further selector tokens (".a .b > c, .d").
-    const SEL_START = /^[.#@:*[>+~]/;
+    const SEL_START = /^(?:[.#@:[>+~]|\*(?!\/))/;
     const TAGS = /^(?:html|body|a|p|div|span|img|ul|li|h[1-6]|figure|figcaption|button|input|svg|path)$/i;
     let start = m.index;
     let hops = 0;
@@ -141,18 +141,33 @@ function findCssRanges(text) {
       while (t > 0 && /\s/.test(text[t - 1])) t--;
       let bg = t;
       while (bg > 0 && !/[\s{}]/.test(text[bg - 1])) bg--;
+      // A caption's last word glued to an emotion class ("Attractions.css-1akm6h5-Paragraph{...}"): the selector starts at the dot.
+      const glued = text.slice(bg, t).search(/[^.\s]\.css-[\w-]+/);
+      if (glued >= 0) bg += glued + 1;
       const tok = text.slice(bg, t);
       if (!tok || hops >= 8 || m.index - bg > 240) break;
       const bare = tok.replace(/,$/, '');
-      const ok = SEL_START.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
+      const prevTok = (() => { let q = bg; while (q > 0 && /\s/.test(text[q - 1])) q--; let r = q; while (r > 0 && !/[\s{}]/.test(text[r - 1])) r--; return text.slice(r, q); })();
+      const atRuleName = /^[\w-]+$/.test(bare) && /^@(?:page|font-face|keyframes)$/.test(prevTok);
+      const ok = atRuleName || SEL_START.test(bare) || /^[a-z][\w-]*(?:[.#:][\w-]+|\[[^\]]{1,60}\])$/i.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
       if (!ok) break;
       start = bg;
       hops++;
     }
     const strong = start < m.index;
-    if (!(decls >= 2 || (strong && /^[.#@[:*]/.test(text.slice(start, m.index).trim())))) continue;
+    if (!(decls >= 2 || (strong && /^(?:[.#@[:*]|style\[data-emotion\])/.test(text.slice(start, m.index).trim())))) continue;
     if (!strong) continue;
-    out.push([start, m.index + m[0].length]);
+    let end = m.index + m[0].length;
+    // The CSS comment banners and HTML comment wrapper Word puts around its style block go with the rules.
+    for (;;) {
+      const before = text.slice(0, start).replace(/\s+$/, '');
+      const c = /(?:\/\*[^*]{0,80}\*\/|<!--)$/.exec(before);
+      if (!c) break;
+      start = before.length - c[0].length;
+    }
+    const after = /^\s*(?:\/\*[^*]{0,80}\*\/\s*)*(?:-->)?/.exec(text.slice(end));
+    if (after && after[0].trim()) end += after[0].length;
+    out.push([start, end]);
   }
   return out;
 }
@@ -287,10 +302,29 @@ function stripHtmlTail(text) {
   return text.slice(0, m.index).trim();
 }
 
+const CSS_RULE_HINT = /\{[^{}]{0,3000};[^{}]{0,3000}\}/;
+
+/** `text` with the [start, end) ranges replaced by a space and the whitespace tidied; the text itself when that would leave almost nothing. */
+function cutRanges(text, ranges) {
+  let res = '';
+  let at = 0;
+  for (const [s, e] of ranges) { res += text.slice(at, s) + ' '; at = e; }
+  res += text.slice(at);
+  const out = res.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return out.length < Math.max(100, text.length * 0.02) ? text : out;
+}
+
 /** Cut code regions out of `text`. Returns the same string when nothing is cut. */
 function stripScriptResidue(text) {
   if (typeof text !== 'string' || text.length < 120) return text;
-  if (countScriptMarkers(text) < 3) { const t = stripMetroWeeklyTail(text); return t === text ? text : t; }
+  if (countScriptMarkers(text) < 3) {
+    // CSS-only residue (a Word "Style Definitions" block, a WSJ emotion style tag) carries 1-2 markers (BRO-9650).
+    if (CSS_RULE_HINT.test(text)) {
+      const css = unionRanges(findCssRanges(text));
+      if (css.length) return cutRanges(text, css);
+    }
+    const t = stripMetroWeeklyTail(text); return t === text ? text : t;
+  }
   // A raw HTML dump (dozens of tags) is a different defect: the article itself sits inside the tags.
   const tags = (text.match(/<[a-z][^>]{0,200}>/gi) || []).length;
   if (tags >= 30) return text;
