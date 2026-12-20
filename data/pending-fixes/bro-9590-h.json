@@ -1,0 +1,45 @@
+{
+  "issueNumber": "bro-9590-h",
+  "planId": "4edec7fb-e1cb-4adc-8944-6be1c7bcf58f",
+  "status": "pending",
+  "createdAt": "2026-12-20T06:13:46.833Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9590: LSA listing dates for the last 2 rows on headline-venue-opening-date",
+    "steps": [
+      "othello-bedlam-off-broadway-2026/lighting-and-sound-america--david-barbour.json: publishDate",
+      "othello-bedlam-off-broadway-2026/lighting-and-sound-america--david-barbour.json: dateSource",
+      "wild-rose-off-broadway-2026/lighting-and-sound-america--david-barbour.json: dateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "othello-bedlam-off-broadway-2026/lighting-and-sound-america--david-barbour.json",
+        "field": "publishDate",
+        "oldValue": "2026-11-07",
+        "newValue": "2026-05-11",
+        "description": "othello-bedlam-off-broadway-2026/lighting-and-sound-america--david-barbour.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-bedlam-off-broadway-2026/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "othello-bedlam-off-broadway-2026/lighting-and-sound-america--david-barbour.json: dateSource"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wild-rose-off-broadway-2026/lighting-and-sound-america--david-barbour.json",
+        "field": "dateSource",
+        "oldValue": "headline-venue-opening-date",
+        "newValue": "lsa-listing",
+        "description": "wild-rose-off-broadway-2026/lighting-and-sound-america--david-barbour.json: dateSource"
+      }
+    ]
+  }
+}
