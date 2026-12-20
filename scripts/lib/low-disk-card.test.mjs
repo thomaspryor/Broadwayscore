@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { decide, fileWhenUnsaved, cardArgs, REFILE_MS } = require('./low-disk-card.js');
+const { decide, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
+const { blockedStreak, readyFromJobs } = require('./app-heartbeat.js');
 const { main: checkMain } = require('../check-mac-disk-free.js');
 const { hasMacOnlyLine, macLaneVerdict } = require('./mac-only-marker.js');
 const { evaluateVerifiability } = require('./verify-gate.js');
@@ -67,4 +68,42 @@ test('the card carries what --mac-only --dispatch requires', () => {
   assert.ok(hasMacOnlyLine(body));
   assert.equal(macLaneVerdict({ title: a[1], description: body }).verdict, 'mac-queue');
   assert.equal(evaluateVerifiability(body, []).cmd, 'node scripts/check-mac-disk-free.js --min-gb=30');
+});
+
+// BRO-9649: on 2026-12-19 tests were refused 22:49Z-23:49Z with the disk above any fixed floor.
+const beats = (...mins) => mins.map(([ago, ready]) => ({ at: iso(NOW - ago * MIN), ready }));
+
+test('an unbroken hour of skipped ready steps is blocked; less, or a success between, is not', () => {
+  assert.deepEqual(blockedStreak(beats([5, false], [25, false], [45, false], [66, false], [76, true]), NOW),
+    { blocked: true, since: iso(NOW - 66 * MIN) });
+  assert.equal(blockedStreak(beats([5, false], [45, false], [56, true], [90, false]), NOW).blocked, false);
+  assert.equal(blockedStreak(beats([5, true], [15, false], [90, false]), NOW).blocked, false);
+  assert.equal(blockedStreak(beats([5, false], [15, null], [90, false]), NOW).blocked, false, 'unreadable run ends the streak');
+  assert.equal(blockedStreak(beats([50, false], [130, false]), NOW).blocked, false, 'a Mac that stopped beating');
+  assert.equal(blockedStreak([], NOW).blocked, false);
+});
+
+test('the ready step is read by name; an absent step is unknown, not blocked', () => {
+  const jobs = (conclusion) => [{ steps: [{ name: 'Set up job', conclusion: 'success' }, { name: 'Disk ready for a build', conclusion }] }];
+  assert.equal(readyFromJobs(jobs('success')), true);
+  assert.equal(readyFromJobs(jobs('skipped')), false);
+  assert.equal(readyFromJobs([{ steps: [{ name: 'Set up job', conclusion: 'success' }] }]), null);
+  assert.equal(readyFromJobs([]), null);
+});
+
+test('filing one card does not forget the other', () => {
+  const s = { filedAt: iso(NOW - MIN), blockedFiledAt: iso(NOW - 2 * MIN) };
+  assert.deepEqual(run(s, 50).state, s);
+});
+
+test('the app-test card is urgent, on its own key, and asks for the two-worker admission sum', () => {
+  const a = blockedCardArgs({ free: 31.2, since: iso(NOW) });
+  const val = (f) => a[a.indexOf(f) + 1];
+  assert.equal(val('--priority'), '1');
+  assert.equal(val('--condition-key'), 'mac-app-tests-disk-blocked');
+  assert.equal(appTestNeedGb(), 41);
+  assert.match(val('--notes'), /needs about 41 GiB/);
+  const body = `MAC-ONLY: ${val('--mac-only')}\n\n${val('--notes')}`;
+  assert.equal(macLaneVerdict({ title: a[1], description: body }).verdict, 'mac-queue');
+  assert.equal(evaluateVerifiability(body, []).cmd, 'node scripts/check-mac-disk-free.js --app-tests');
 });
