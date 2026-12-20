@@ -794,17 +794,18 @@ function showRow(show, opts = {}) {
         <div style="margin-top:5px;line-height:1.75;">${marketTag}${formatPill}${revivalPill}${reopenPill}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:4px;line-height:1.35;">${metaDate}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:1px;line-height:1.35;">${metaVenue}</div>${freshNote ? `
-        <div style="font-size:13px;color:#d4a574;margin-top:4px;line-height:1.35;">${escapeHtmlText(freshNote)}</div>` : ''}`,
+        <div style="font-size:12px;color:#b8956a;margin-top:4px;line-height:1.35;">${escapeHtmlText(freshNote)}</div>` : ''}`,
     scoreColHtml: scoreCol,
     takeHtml,
   });
 }
 
-// "4 new reviews since last week's email, including The New York Times".
+// "4 of 7 reviews new this week, incl. The New York Times" (short, so it fits two lines on a phone).
 function freshReturnNote(f) {
-  const when = f.coveredEnd === _daysBefore(1) ? "last week's email" : `our ${fmt(f.coveredEnd)} email`;
-  const t1 = f.tier1Outlets.length ? `, including ${f.tier1Outlets.slice(0, 2).join(' and ')}` : '';
-  return `${f.newCount} new reviews since ${when}${t1}`;
+  const total = f.newCount + f.oldCount;
+  const when = f.coveredEnd === _daysBefore(1) ? 'new this week' : `new since ${fmt(f.coveredEnd)}`;
+  const t1 = f.tier1Outlets.length ? `, incl. ${f.tier1Outlets[0]}` : '';
+  return `${f.newCount} of ${total} reviews ${when}${t1}`;
 }
 function escapeHtmlText(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
