@@ -50,6 +50,8 @@ const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml, buil
 const { buildAppStoreBadgeHtml } = cjsRequire(path.join(repo, 'scripts/lib/app-store-email'));
 const { reconcileClosure, reconcileClosureDateWithClosingDate } = cjsRequire(path.join(repo, 'scripts/lib/cast-changes-filters'));
 const { compareOpeningStories } = cjsRequire(path.join(repo, 'scripts/lib/opening-story-order'));
+// Same predicate pre-send-check uses to flag a featured quote (BRO-9685).
+const { quoteProblems } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-editorial-checks'));
 const { toPlainProse } = cjsRequire(path.join(repo, 'scripts/lib/strip-inline-markdown'));
 const { showCardHtml, cardTitleFontSize, criticsTakeHtml, POSTER_W, POSTER_H, SCORE_COL_W, SCORE_BADGE } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-show-card'));
 const { announcedShowIds, loadSentShows, isNotableRevival } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-announced'));
@@ -1655,7 +1657,13 @@ function _findWeekRavePan() {
   // more-reviewed (marquee) show when two reviews share the extreme score.
   reviews.forEach(r => { if (inWeekDateOnly(r.publishDate) && r.assignedScore != null) reviewCount[r.showId] = (reviewCount[r.showId] || 0) + 1; });
   const rc = (r) => reviewCount[r.showId] || 0;
+  // Prefer a complete line in the critic's own words (Dec 20: "This is not
+  // merely one of the finest productions..." with the "but" half missing won
+  // the Rave). If no candidate passes, fall back to the old first-usable pick
+  // so the section never vanishes; pre-send-check then flags that quote.
+  const preferClean = process.env.NEWSLETTER_EDITORIAL_CHECKS_DISABLED !== '1';
   const pick = (arr) => {
+    let fallback = null;
     for (const r of arr) {
       const q = pickReviewQuote(r);
       // BRO-9684: never feature a setup sentence whose point is in the next
@@ -1663,9 +1671,13 @@ function _findWeekRavePan() {
       // seen."); the next-best review is picked instead.
       // Judged on the raw text too: truncateAtSentence rewrites quote marks.
       const raw = r.quote || r.summary || r.pullQuote || '';
-      if (q && q.length >= 30 && !isSetupSentence(q) && !isSetupSentence(raw)) return { review: r, quote: q, show: shows.find(s => s.id === r.showId) };
+      if (!q || q.length < 30 || isSetupSentence(q) || isSetupSentence(raw)) continue;
+      const hit = { review: r, quote: q, show: shows.find(s => s.id === r.showId) };
+      // BRO-9685: then prefer a line with no other cut-off/borrowed signs.
+      if (!preferClean || !quoteProblems(q).length) return hit;
+      if (!fallback) fallback = hit;
     }
-    return null;
+    return fallback;
   };
   // Rave: highest score, then the more-reviewed show (a rave for a widely-seen
   // marquee show lands harder than one for a 2-review curio).
