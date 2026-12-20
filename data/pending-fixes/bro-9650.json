@@ -1,0 +1,81 @@
+{
+  "issueNumber": "bro-9650",
+  "planId": "f98309ca-2ab3-45af-b28c-331134a50a86",
+  "status": "pending",
+  "createdAt": "2026-12-20T02:13:18.946554Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9650: cut CSS-only residue from 85 stored texts, re-ingest 6 raw-HTML-dump reviews and the Urinetown Variety review, delete the duplicate Hell's Kitchen 1 Minute Critic dump",
+    "steps": [
+      "BRO-9650: cut CSS-only page residue (Word style blocks, WSJ emotion CSS, Blogger widget CSS) from 85 stored texts. No review text in this plan.",
+      "BRO-9650: raw HTML dump; same URL as the clean one-minute-critic--ryan-leeds.json for hells-kitchen-2024.",
+      "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest joshatthemovies.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest www.purewow.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest variety.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "script": "strip-script-residue.js",
+        "args": "--apply --expect=85 --files=a-beautiful-noise-the-neil-diamond-musical-tour-2024/broadwayworld--linda-hodges.json,a-bronx-tale-2007/broadway-and-me--janice-c-simpson.json,afterglow-off-broadway-2017/reviews-off-broadway--scott-mitchell.json,aladdin-2014/stu-on-broadway--stu-brown.json,all-the-fine-boys-off-broadway-2017/broadway-and-me--janice-c-simpson.json,an-act-of-god-2016/stu-on-broadway--stu-brown.json,an-american-in-paris-2015/stu-on-broadway--stu-brown.json,backstairs-billy-west-end-2023/all-that-dazzles-uk--daz-gale.json,beautiful-the-carole-king-musical-2014/stu-on-broadway--stu-brown.json,carousel-2018/fordham-observer--michael-appler.json,charm-off-broadway-2017/broadway-and-me--janice-c-simpson.json,entangled-12-scenes-in-a-circle-k-off-the-i40-in-new-mexico-off-broadway-2026/broadway-and-me--janice-c-simpson.json,ernest-shackleton-loves-me-off-broadway-2017/broadway-and-me--janice-c-simpson.json,everybody-off-broadway-2017/broadway-and-me--janice-c-simpson.json,fiddler-on-the-roof-2015/stu-on-broadway--stu-brown.json,finding-neverland-2015/stu-on-broadway--stu-brown.json,finding-neverland-2015/usatoday--elysa-gardner.json,finians-rainbow-off-broadway-2016/broadway-and-me--janice-c-simpson.json,fire-and-air-off-broadway-2018/broadway-and-me--janice-c-simpson.json,frankie-and-johnny-in-the-clair-de-lune-2019/broadway-and-me--janice-c-simpson.json,fun-home-2015/stu-on-broadway--stu-brown.json,gettin-the-band-back-together-2018/broadway-and-me--janice-c-simpson.json,hadestown-2019/whatsonstage--scott-mitchell.json,hamnet-west-end-2023/all-that-dazzles-uk--daz-gale.json,hand-to-god-2015/stu-on-broadway--stu-brown.json,hangmen-off-broadway-2018/broadway-and-me--janice-c-simpson.json,harry-potter-2021/broadway-and-me--janice-c-simpson.json,heisenberg-2016/stu-on-broadway--stu-brown.json,how-to-transcend-a-happy-marriage-off-broadway-2017/broadway-and-me--janice-c-simpson.json,if-i-forget-off-broadway-2017/broadway-and-me--janice-c-simpson.json,in-the-body-of-the-world-off-broadway-2018/broadway-and-me--janice-c-simpson.json,in-the-body-of-the-world-off-broadway-2018/hollywood-reporter--frank-scheck.json,in-transit-2016/broadway-and-me--janice-c-simpson.json,it-shoulda-been-you-2015/stu-on-broadway--stu-brown.json,jesus-hopped-the-a-train-off-broadway-2017/hollywood-reporter--frank-scheck.json,john-lithgow-stories-by-heart-2018/broadway-and-me--janice-c-simpson.json,john-lithgow-stories-by-heart-2018/stu-on-broadway--stu-brown.json,kid-victory-off-broadway-2017/broadway-and-me--janice-c-simpson.json,kinky-boots-2013/stu-on-broadway--stu-brown.json,kiss-me-kate-2019/reviews-off-broadway--scott-mitchell.json,kiss-of-the-spider-woman-1993/wsj--zachary-barnes.json,little-bear-ridge-road-2025/wsj--charles-isherwood.json,lobby-hero-2018/broadway-and-me--janice-c-simpson.json,mean-girls-2018/wsj--charles-isherwood.json,misery-2015/stu-on-broadway--stu-brown.json,mother-russia-off-broadway-2026/wsj--unknown.json,my-neighbour-totoro-west-end-2025/all-that-dazzles-uk--daz-gale.json,napoli-brooklyn-off-broadway-2017/broadway-and-me--janice-c-simpson.json,natasha-pierre-and-the-great-comet-of-1812-2016/broadway-and-me--janice-c-simpson.json,natasha-pierre-and-the-great-comet-of-1812-2016/off-script-with-dan-dwyer--dan-dwyer.json,natasha-pierre-and-the-great-comet-of-1812-2016/stu-on-broadway--stu-brown.json,noises-off-2016/stu-on-broadway--stu-brown.json,oh-hello-on-broadway-2016/broadwayworld--michael-dale.json,on-the-town-2014/stu-on-broadway--stu-brown.json,once-on-this-island-2017/broadway-and-me--janice-c-simpson.json,othello-the-remix-off-broadway-2016/broadway-and-me--janice-c-simpson.json,paranormal-activity-2026/broadwaystars--unknown.json,people-places-and-things-off-broadway-2017/broadway-and-me--janice-c-simpson.json,pinocchio-west-end-2017/broadwayworld--marianka-swain.json,plenty-off-broadway-2016/broadway-and-me--janice-c-simpson.json,pretty-woman-the-musical-2018/south-pasadenan--alisa-hayashida.json,prince-of-broadway-2017/broadway-and-me--janice-c-simpson.json,shucked-tour-2024/the-daily-cardinal--bryna-goeking.json,something-rotten-2015/stu-on-broadway--stu-brown.json,straight-white-men-2018/broadway-and-me--janice-c-simpson.json,sweat-2017/broadway-and-me--janice-c-simpson.json,sweat-off-broadway-2016/broadway-and-me--janice-c-simpson.json,sweet-charity-off-broadway-2016/broadway-and-me--janice-c-simpson.json,tammy-faye-2024/all-that-dazzles-uk--daz-gale.json,the-25th-annual-putnam-county-spelling-bee-off-broadway-2025/wsj--charles-isherwood.json,the-boy-from-oz-2003/broadwayworld--unknown.json,the-curious-incident-of-the-dog-in-the-nighttime-2014/stu-on-broadway--stu-brown.json,the-king-and-i-2015/stu-on-broadway--stu-brown.json,the-mongol-khan-west-end-2023/all-that-dazzles-uk--sam-waite.json,the-mongol-khan-west-end-2023/all-that-dazzles-uk--unknown.json,the-old-man-and-the-pool-west-end-2023/all-that-dazzles-uk--rosie-holmes.json,the-portuguese-kid-off-broadway-2017/broadway-and-me--janice-c-simpson.json,the-profane-off-broadway-2017/broadway-and-me--janice-c-simpson.json,the-time-travellers-wife-west-end-2023/all-that-dazzles-uk--daz-gale.json,the-visit-2015/stu-on-broadway--stu-brown.json,the-whirligig-off-broadway-2017/broadway-and-me--janice-c-simpson.json,the-whirligig-off-broadway-2017/reviews-off-broadway--scott-mitchell.json,the-wizard-of-oz-west-end-2023/all-that-dazzles-uk--daz-gale.json,this-aint-no-disco-off-broadway-2018/broadway-and-me--janice-c-simpson.json,ulster-american-irish-repertory-theatre-off-broadway-2026/wsj--charles-isherwood.json",
+        "description": "BRO-9650: cut CSS-only page residue (Word style blocks, WSJ emotion CSS, Blogger widget CSS) from 85 stored texts. No review text in this plan."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "hells-kitchen-2024/one-minute-critic--matthew-wexler.json",
+        "description": "BRO-9650: raw HTML dump; same URL as the clean one-minute-critic--ryan-leeds.json for hells-kitchen-2024."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=encores-the-wild-party-off-broadway-2026 --url=https://1minutecritic.com/the-wild-party-encores-review/",
+        "description": "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=gotta-dance-off-broadway-2026 --url=https://1minutecritic.com/gotta-dance-york-theatre-review/",
+        "description": "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=john-proctor-is-the-villain-2025 --url=https://1minutecritic.com/john-proctor-is-the-villain-broadway-review/",
+        "description": "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=pirates-the-penzance-musical-2025 --url=https://1minutecritic.com/pirates-a-penzance-musical-broadway-review/",
+        "description": "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=schmigadoon-2026 --url=https://joshatthemovies.com/2026/04/20/theater-review-schmigadoon/",
+        "description": "BRO-9650: re-ingest joshatthemovies.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=schmigadoon-2026 --url=https://www.purewow.com/entertainment/schmigadoon-broadway-review",
+        "description": "BRO-9650: re-ingest www.purewow.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=urinetown-2001 --url=https://variety.com/2001/legit/reviews/urinetown-2-1200469859/",
+        "description": "BRO-9650: re-ingest variety.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      }
+    ]
+  }
+}
