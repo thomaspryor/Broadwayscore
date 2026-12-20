@@ -201,6 +201,14 @@ function skeleton(ts, sf, env = process.env) {
   // href/to on a plain <a> or next/link's Link only (a custom component may derive an active class from href).
   const safeHrefAttr = (a) => /^(href|to)$/.test(a.name.getText(sf)) && (() => { const t = a.parent.parent.tagName.getText(sf); return t === 'a' || linkNames.has(t); })();
   const strip = (e) => { while (e && ts.isParenthesizedExpression(e)) e = e.expression; return e; };
+  // A typeof comparison's literal is a type name, not visible copy. Limit this to quiet code;
+  // state calls, DOM writes and JSX still record their enclosing expressions in full.
+  const typeofComparisonLiteral = (n) => {
+    const operand = upParens(n), p = operand.parent;
+    return !!(p && ts.isBinaryExpression(p)
+      && [K.EqualsEqualsToken, K.EqualsEqualsEqualsToken, K.ExclamationEqualsToken, K.ExclamationEqualsEqualsToken].includes(p.operatorToken.kind)
+      && ts.isTypeOfExpression(strip(p.left === operand ? p.right : p.left)));
+  };
   // Joined literal text of a string/template/`+` chain, `${}` for an interpolation; null when a piece is not a literal.
   const flatText = (e0) => { const e = strip(e0); if (!e) return null; if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return e.text; if (ts.isTemplateExpression(e)) return e.head.text + e.templateSpans.map((sp) => '${}' + sp.literal.text).join(''); if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.PlusToken) { const l = flatText(e.left), r = flatText(e.right); return l === null || r === null ? null : l + r; } return '${}'; };
   const leadsWithUrl = (e0) => {
@@ -388,7 +396,8 @@ function skeleton(ts, sf, env = process.env) {
       if (ts.isExpressionStatement(n) && DOM_WRITE.test(domText(n.getText(sf)))) { out.push(`dom ${norm(n.getText(sf))}`); return; }
       if (ts.isCallExpression(n) && STATE_CALL.test(n.expression.getText(sf))) { out.push(`call ${norm(n.getText(sf))}`); return; }
       // BRO-8177: a string inside a URL builder, or one that lands in a URL/log/analytics position, draws nothing.
-      const silent = logicOn && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)) && (urlQuiet > 0 || urlishString(n));
+      const silent = (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && typeofComparisonLiteral(n)
+        || logicOn && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)) && (urlQuiet > 0 || urlishString(n));
       if (silent) { /* not recorded; the template's ${} expressions are still visited below */ }
       else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) out.push(`"${norm(n.text)}"`);
       else if (ts.isTemplateExpression(n)) out.push(`\`${[n.head.text, ...n.templateSpans.map((x) => x.literal.text)].map(norm).join('${}')}\``);
