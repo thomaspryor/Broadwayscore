@@ -208,7 +208,7 @@ function freshReturnFor(s) {
   if (!s || !s.id) return null;
   if (_freshReturns.has(s.id)) return _freshReturns.get(s.id);
   const end = _openingCoverageEnd(s);
-  const r = end ? freshReviewReturn(publishedReviews(s.id), end) : null;
+  const r = end ? freshReviewReturn(publishedReviews(s.id), end, weekEndStr) : null;
   _freshReturns.set(s.id, r ? { ...r, coveredEnd: end } : null);
   return _freshReturns.get(s.id);
 }
@@ -768,7 +768,8 @@ function showRow(show, opts = {}) {
   const audChip = audienceChip(show.id);
   // BRO-9681: a show back for a new wave of reviews says why it is here again.
   const fresh = _freshReturns.get(show.id);
-  const freshNote = fresh && !inWeek(show.openingDate) ? freshReturnNote(fresh) : '';
+  // Only on an opening card (markOpening runs before the rows render), never a closing or casting row.
+  const freshNote = fresh && !inWeek(show.openingDate) && _openingShowRefs.some(r => r.id === show.id) ? freshReturnNote(fresh) : '';
   const scoreCol = score != null
     ? `<td valign="middle" width="${SCORE_COL_W}" style="padding:12px 10px 12px 0;text-align:center;">
         ${tierLabel(score, getTierMarket(show))}
@@ -830,12 +831,15 @@ function sectionWrap(headingHtml, bodyHtml) {
 // Per-show classification (reopeningDate takes precedence when both dates
 // fall in the same week — see scripts/lib/opening-events-for-week.js,
 // BRO-2594) lives in that colocated lib so it stays unit-testable.
-function openingEventsForWeek(category) {
+function openingEventsForWeek(category, { lateWeekend = false } = {}) {
   const out = [];
   for (const s of shows) {
     if (s.category !== category) continue;
     if (isOperaShow(s)) continue;
-    const event = classifyOpeningEvent(s, inWeek);
+    // lateWeekend (BRO-9681): also last Sat/Sun openings the prior email never
+    // covered, so a Sunday-night Broadway opening still gets its card.
+    const inWindow = lateWeekend ? (d) => isWeekNewsOpening(d, weekStartStr, weekEndStr, _openingCoveredRaw(s)) : inWeek;
+    const event = classifyOpeningEvent(s, inWindow);
     if (event) out.push({ show: s, isReopening: event.isReopening });
   }
   return out;
@@ -849,7 +853,7 @@ function openingEventsForWeek(category) {
 // simply mirrored shows.json insertion order).
 function broadwayOpenings() {
   // Only feature shows we actually have reviews for (never name a no-review show).
-  const events = openingEventsForWeek('broadway')
+  const events = openingEventsForWeek('broadway', { lateWeekend: true })
     .filter(e => notFeatured(e.show.id) && !excludedShowIds.has(e.show.id))
     .filter(e => { const a = aggregateScore(e.show.id); return a && a.count >= minReviews('broadway'); })
     // Same fresh-run gate as the three London/OB opening sections (BRO-3822).
@@ -3444,8 +3448,9 @@ function isWeekNews(s) {
 function earlierProductionsLine(s) {
   if (!s || !(s.isRevival || (s.tags || []).includes('revival'))) return null;
   const MK = { 'broadway': 'Broadway', 'west-end': 'the West End', 'off-broadway': 'Off-Broadway', 'off-west-end': 'Off West End' };
-  const prior = shows.filter(x => x && x.id !== s.id && x.title === s.title && MK[x.category] && x.openingDate && x.openingDate < (s.openingDate || weekStartStr))
-    .sort((a, b) => (['broadway', 'west-end'].includes(b.category) - ['broadway', 'west-end'].includes(a.category)) || a.openingDate.localeCompare(b.openingDate))
+  // Broadway and West End runs only: an earlier small Off-Broadway run does not make a title famous.
+  const prior = shows.filter(x => x && x.id !== s.id && x.title === s.title && ['broadway', 'west-end'].includes(x.category) && x.openingDate && x.openingDate < (s.openingDate || weekStartStr))
+    .sort((a, b) => a.openingDate.localeCompare(b.openingDate))
     .slice(0, 3);
   if (!prior.length) return null;
   const list = prior.map(x => `${MK[x.category]} in ${x.openingDate.slice(0, 4)}`).join(', ');
@@ -3567,7 +3572,10 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
   const mainCat = IS_WE ? 'west-end' : 'broadway';
   const topLeadTitles = [...seen].map(id => shows.find(x => x.id === id))
     .filter(s => s && s.category === mainCat && !isOperaShow(s) && isWeekNews(s) && !waivesFreshRunGate(_editorialOverrides, s.id)).map(s => s.title);
-  return { edition: EDITION, lines, titles: [...titles.values()], knownTitles, leadTitles, topLeadTitles, reception };
+  // Of those, the ones that opened last weekend (BRO-9681), so the stated count can say so.
+  const lateLeadTitles = [...seen].map(id => shows.find(x => x.id === id))
+    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && isWeekNews(s) && !inWeek(s.openingDate)).map(s => s.title);
+  return { edition: EDITION, lines, titles: [...titles.values()], knownTitles, leadTitles, lateLeadTitles, topLeadTitles, reception };
 }
 
 // The subject on this issue's Resend draft when it differs from the one this

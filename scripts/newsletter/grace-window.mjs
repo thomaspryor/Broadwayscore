@@ -81,6 +81,9 @@ export function makeOpeningCoverageEnd(priorIssues, cutoff) {
 // and three more is not a reason to run it again. Once is enough: the
 // returning issue becomes the new coverage date, so it cannot repeat weekly
 // unless another wave of reviews lands.
+// A review dated the covering issue's Sunday counts as already shown: the draft
+// is refreshed on send day, and Penelope's two Dec 13 reviews were in the Dec 13
+// email (it needed 3 to be scored there at all).
 export const FRESH_RETURN_MIN = 3;
 
 /**
@@ -88,11 +91,13 @@ export const FRESH_RETURN_MIN = 3;
  * @param {string|null} coveredEnd YYYY-MM-DD week-end of the issue that covered it
  * @returns {null | {newCount:number, oldCount:number, tier1Outlets:string[]}}
  */
-export function freshReviewReturn(reviews, coveredEnd) {
+export function freshReviewReturn(reviews, coveredEnd, asOf = null) {
   if (!coveredEnd) return null;
-  const dated = (reviews || []).filter(r => r && r.date);
-  const fresh = dated.filter(r => r.date > coveredEnd);
-  const oldCount = dated.length - fresh.length;
+  // Undated reviews count as old (conservative); nothing after asOf (the
+  // current issue's week end) counts, so rebuilding an old week stays stable.
+  const all = (reviews || []).filter(Boolean).filter(r => !asOf || !r.date || r.date <= asOf);
+  const fresh = all.filter(r => r.date && r.date > coveredEnd);
+  const oldCount = all.length - fresh.length;
   const tier1Outlets = [...new Set(fresh.filter(r => r.tier === 1 && r.outlet).map(r => r.outlet))];
   if (fresh.length < FRESH_RETURN_MIN) return null;
   if (fresh.length < oldCount) return null;

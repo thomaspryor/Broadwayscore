@@ -52,3 +52,12 @@ test('coverage end is the covering issue\'s week end, and null for a pre-opening
   assert.equal(end({ id: 'wild-rose', openingDate: '2026-12-14' }), null); // Coming Up mention only
   assert.equal(end({ id: 'nobody', openingDate: '2026-12-11' }), null);
 });
+
+test('undated reviews count as old, and nothing after the current week counts', () => {
+  const undated = [{ date: null, outlet: 'u', tier: 3 }, { date: null, outlet: 'v', tier: 3 }];
+  // 3 old dated + 2 undated = 5 old; 4 new is not a doubling
+  assert.equal(freshReviewReturn([...penelope, ...undated], '2026-12-13'), null);
+  // rebuilding the Dec 14 week on Dec 30 ignores a Dec 25 review
+  const later = [...penelope, { date: '2026-12-25', outlet: 'late', tier: 1 }];
+  assert.deepEqual(freshReviewReturn(later, '2026-12-13', '2026-12-20').newCount, 4);
+});
