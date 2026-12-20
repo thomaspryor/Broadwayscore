@@ -1,27 +1,21 @@
 {
-  "updatedAt": "2026-12-19T23:50:24.404Z",
-  "processed": 234,
-  "failed": 119,
-  "successRate": "66.3%",
+  "updatedAt": "2026-12-20T00:11:43.109Z",
+  "processed": 240,
+  "failed": 121,
+  "successRate": "66.5%",
   "tierBreakdown": {
-    "playwright": 153,
+    "playwright": 159,
     "amp": 0,
-    "browserbase": 6,
+    "browserbase": 7,
     "directCookies": 3,
     "scrapingdog": 17,
     "scrapingbee": 0,
     "brightdata": 12,
-    "archiveToday": 19,
+    "archiveToday": 20,
     "archive": 49
   },
-  "browserbaseSessions": 6,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-19T22:23:18.978Z",
-      "event": "bb-session",
-      "session": "e6b14f16",
-      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
-    },
     {
       "t": "2026-12-19T22:23:19.093Z",
       "event": "bb-cookie-inject",
@@ -129,6 +123,12 @@
       "t": "2026-12-19T23:29:10.991Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-20T00:10:15.094Z",
+      "event": "bb-session",
+      "session": "cb7fe0b0",
+      "url": "https://littlelondonwhispers.substack.com/p/one-day"
     }
   ]
 }

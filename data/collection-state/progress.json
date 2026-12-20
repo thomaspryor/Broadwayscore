@@ -233,7 +233,13 @@
     "nina-off-west-end-2026/cornernotice--unknown.json",
     "fish-off-broadway-2026/the-100-word-review--unknown.json",
     "fences-off-west-end-2026/alt-africa--alt-a-review.json",
-    "good-time-charlie-off-broadway-2026/playbill--meg.json"
+    "good-time-charlie-off-broadway-2026/playbill--meg.json",
+    "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
+    "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
+    "monument-west-end-2026/north-west-end--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
+    "the-jungle-book-west-end-2026/telegraph--unknown.json"
   ],
   "failed": [
     "fly-you-fools-off-broadway-2026/off-off-online--ray-morgovan.json",
@@ -354,7 +360,9 @@
     "some-woman-west-end-2026/tixculture--unknown.json",
     "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/plays-to-see--olivia-hurton.json",
     "buffy-revamped-west-end-2026/broadway-baby--unknown.json",
-    "fences-off-west-end-2026/number9reviews--sue-hayward.json"
+    "fences-off-west-end-2026/number9reviews--sue-hayward.json",
+    "private-jones-off-west-end-2026/plays-to-see--unknown.json",
+    "one-day-the-musical-west-end-2026/littlelondonwhispers--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -511,7 +519,13 @@
       "nina-off-west-end-2026/cornernotice--unknown.json",
       "fish-off-broadway-2026/the-100-word-review--unknown.json",
       "fences-off-west-end-2026/alt-africa--alt-a-review.json",
-      "good-time-charlie-off-broadway-2026/playbill--meg.json"
+      "good-time-charlie-off-broadway-2026/playbill--meg.json",
+      "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
+      "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
+      "monument-west-end-2026/north-west-end--unknown.json",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
+      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
+      "the-jungle-book-west-end-2026/telegraph--unknown.json"
     ],
     "amp": [],
     "browserbase": [
@@ -520,7 +534,8 @@
       "data/review-texts/downstate-2026/deadline--unknown.json",
       "downstate-2026/deadline--unknown.json",
       "data/review-texts/the-great-gatsby-2024/deadline--greg-evans.json",
-      "the-great-gatsby-2024/deadline--greg-evans.json"
+      "the-great-gatsby-2024/deadline--greg-evans.json",
+      "data/review-texts/one-day-the-musical-west-end-2026/littlelondonwhispers--unknown.json"
     ],
     "directCookies": [
       "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json",
@@ -580,7 +595,8 @@
       "data/review-texts/jest-to-impress-off-broadway-2026/sohoplayhouse--unknown.json",
       "data/review-texts/murder-cathedral-off-west-end-2026/plays-to-see--tim-hochstrasser.json",
       "data/review-texts/the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/plays-to-see--olivia-hurton.json",
-      "data/review-texts/fences-off-west-end-2026/number9reviews--sue-hayward.json"
+      "data/review-texts/fences-off-west-end-2026/number9reviews--sue-hayward.json",
+      "data/review-texts/private-jones-off-west-end-2026/plays-to-see--unknown.json"
     ],
     "archive": [
       "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
@@ -635,7 +651,7 @@
     ]
   },
   "startTime": "2026-12-19T21:04:31.061Z",
-  "lastProcessed": "good-time-charlie-off-broadway-2026/playbill--meg.json",
+  "lastProcessed": "the-snowman-off-west-end-2026/financialtimes--louise-levene.json",
   "log": [
     {
       "t": "2026-12-19T21:45:07.925Z",
@@ -762,6 +778,12 @@
       "t": "2026-12-19T23:29:10.991Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-20T00:10:15.094Z",
+      "event": "bb-session",
+      "session": "cb7fe0b0",
+      "url": "https://littlelondonwhispers.substack.com/p/one-day"
     }
   ],
   "recoveredAfterFailure": [
