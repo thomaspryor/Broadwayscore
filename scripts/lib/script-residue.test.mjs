@@ -146,3 +146,10 @@ test('BRO-9650: prose with an ordinary parenthetical or brace is untouched', () 
   const prose = `${REVIEW}\n\nThe set (a {rotating} cube; half mirror) works well, and the score: bright, brisk, and loud.`;
   assert.equal(stripScriptResidue(prose), prose);
 });
+
+test('BRO-9650: prose with a CSS-shaped brace pair is untouched, a URL with ".css-" is not a selector', () => {
+  const p1 = `${REVIEW}\n\nThe verdict:great {font-size: 12px; color: red;} stays as printed prose.`;
+  assert.equal(stripScriptResidue(p1), p1);
+  const p2 = `${REVIEW}\n\nSee example.com/a.css-foo{margin:0;padding:0;} for the program.`;
+  assert.equal(stripScriptResidue(p2), p2);
+});

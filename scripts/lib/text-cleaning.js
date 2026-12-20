@@ -310,7 +310,7 @@ const LEADING_SITE_NAV_PATTERNS = [
   /^Toggle Search\b[\s\S]{0,600}?Need more options\? Try advanced search\.\s*/,
   // Variety mega-menu captured ahead of the review (BRO-9650): "Variety Plus Icon Click to expand the Mega Menu ...
   // Read Next: <headline> Home <Section> <Mon D, YYYY h:mmam PT> <Title> ..." ends at the dateline, the title follows.
-  /^Variety\s+Plus Icon Click to expand the Mega Menu[\s\S]{0,1500}?\bHome\s+[A-Za-z&' ]{2,40}?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}\s+\d{1,2}:\d{2}\s*[ap]m\s+[A-Z]{2,4}\s+/,
+  /^Variety\s+Plus Icon Click to expand the Mega Menu[\s\S]{0,1500}?\bHome\s+[A-Za-z&' ]{2,40}?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}\s+\d{1,2}:\d{2}\s*[apAP][mM]\s+[A-Z]{2,4}\s+/,
 ];
 const MENU_LINE_MAX = 40;
 const MENU_MIN_LINES = 5;
