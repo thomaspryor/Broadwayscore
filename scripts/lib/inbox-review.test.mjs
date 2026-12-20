@@ -263,6 +263,16 @@ test('reports are the emails about the business; drafts, previews and the review
   assert.equal(R.isReport({ subject: 'Inbox check: 2 problems being fixed', body: 'x', at }), false);
 });
 
+test('tracker reports route problems to the private tracker without hiding discrepancies', () => {
+  const email = { subject: 'Broadway tracker updated', body: 'The reported figures disagree.', at: 0 };
+  assert.equal(R.isReport(email), true);
+  assert.equal(R.generatorFor(email).location, 'the private tracker');
+  const card = R.issueCardFor({ email, issue: 'Two figures disagree', quote: 'Private report detail', key: 'inbox-review:issue:figures-disagree' });
+  assert.match(card.notes, /sent by the private tracker/);
+  assert.doesNotMatch(card.notes, /Private report detail|Broadway tracker updated/);
+  assert.match(R.buildIssuePrompt(email), /numbers that disagree/i);
+});
+
 test('the issue prompt asks for problems the report shows, never for wording', () => {
   const p = R.buildIssuePrompt({ subject: 'Affiliate Report', body: 'Commission -46.2%\nPARTIAL DATA: baseline unavailable', at: 0 });
   assert.match(p, /partial data/i);

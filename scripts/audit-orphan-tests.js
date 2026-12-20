@@ -74,6 +74,8 @@ const ROOT = path.resolve(__dirname, '..');
 // that as "decay" would turn a success into a red main. Keep this map tiny and
 // only for tests whose correct home is a scheduled recheck, not the test suite.
 const EXEMPT_NEVER_CI = {
+  // BRO-9558 acceptance shim imports the already-run scripts/lib suite.
+  'scripts/inbox-review.test.mjs': 'BRO-9558',
   // BRO-9244 RECHECK-AFTER probe: newest scheduled gap-recovery nightly's ARCHIVE busy share < 20%; red until
   // the first nightly that carries unavailableReasons; run by autonomous-acceptance-recheck.js, never CI.
   'scripts/verify-archive-busy-share.test.mjs': 'BRO-9244',

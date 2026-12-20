@@ -75,6 +75,8 @@ const RULE_KEYS = Object.keys(RULES);
 // Generators that scheduled-email-count-rules.js does not know (event emails, previews,
 // drafts). First match wins after classifySubject. Each names where the fix goes.
 const EXTRA_GENERATORS = [
+  // This report is produced by the private tracker.
+  { key: 'private-tracker', label: 'Tracker update', location: 'the private tracker', pattern: /^Broadway tracker updated\b/i },
   { key: 'owner-decision-email', label: 'Decision emails', script: 'scripts/send-owner-decision-emails.js', pattern: /^(?:Decision needed:|\d+ decisions? (?:are|is) (?:still )?waiting on you)/i },
   { key: 'traffic-report', label: 'Weekly traffic email', script: 'scripts/email-traffic-report.js', pattern: /^Your traffic, week of/i },
   { key: 'money-monthly', label: 'Money Scorecard monthly email', script: 'scripts/money-monthly/lib.js', pattern: /Money Scorecard,/i },
@@ -97,7 +99,7 @@ function generatorFor(email) {
   const s = classifySubject(subject);
   if (s) return { key: s.key, label: s.label, script: s.script };
   const x = EXTRA_GENERATORS.find((g) => g.pattern.test(subject));
-  if (x) return { key: x.key, label: x.label, script: x.script };
+  if (x) return { key: x.key, label: x.label, script: x.script, ...(x.location ? { location: x.location } : {}) };
   return { key: 'unknown', label: 'Other automated email', script: null };
 }
 
@@ -405,7 +407,7 @@ function groupRootCauses(reviewed) {
 
 const READER_GENERATORS = new Set(['reader-reply-draft', 'reader-feedback-status', 'reader-reply-notice']);
 // Emails that can carry a reader's or subscriber's details, or that no generator claims: no quotes on cards.
-const NO_QUOTE_GENERATORS = new Set([...READER_GENERATORS, 'money-signup', 'unknown']);
+const NO_QUOTE_GENERATORS = new Set([...READER_GENERATORS, 'money-signup', 'private-tracker', 'unknown']);
 const EMAIL_ADDR = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
 const redact = (s) => String(s || '').replace(EMAIL_ADDR, '<email>');
 
@@ -438,7 +440,7 @@ function filingDecision(issues, key, { nowMs = Date.now(), coolDays = 3, maxRefi
 /** Title and notes for the worker card that fixes one root cause. PURE. */
 function cardFor(group, { cameBack = null } = {}) {
   const rule = RULES[group.rule];
-  const where = group.generator.script ? `\`${group.generator.script}\`` : 'the script that sends it (find it by the subject line)';
+  const where = group.generator.script ? `\`${group.generator.script}\`` : group.generator.location || 'the script that sends it (find it by the subject line)';
   const title = `Owner emails: fix "${group.rule}" in ${group.generator.label}`;
   const notes = [
     `${KEY_PREFIX}-key: ${group.key}`,
@@ -733,7 +735,7 @@ function issueCardFor(found, { cameBack = null } = {}) {
     `The daily inbox reviewer (scripts/inbox-review.js) read the owner's automated emails and found a problem they report. He should not have to spot it himself or ask a session about it.`,
     '',
     `Problem: ${redact(found.issue)}`,
-    `Where it showed up: ${noQuote ? `an email from ${date}` : `"${redact(found.email.subject).slice(0, 120)}" (${date})`}${gen.script ? `, sent by \`${gen.script}\`` : ''}`,
+    `Where it showed up: ${noQuote ? `an email from ${date}` : `"${redact(found.email.subject).slice(0, 120)}" (${date})`}${gen.script ? `, sent by \`${gen.script}\`` : gen.location ? `, sent by ${gen.location}` : ''}`,
     ...(!noQuote && found.quote ? [`It says: "${redact(found.quote)}"`] : []),
     '',
     'What to do: find the cause and fix it at the root (CLAUDE.md rule 21). If the system is fine and the report is wrong (a bad baseline, missing data shown as a real drop), fix the report so it stops raising false alarms.',
