@@ -87,7 +87,7 @@ function runWaybackLane(env) {
     // BRO-9244: the URL_FIND depth cap is for the driver's pool only, never the prefix lane.
     cwd: ROOT, env: require('./lib/archive-rate-limiter').withoutUrlFindQueueCap({ ...process.env, ...env }), encoding: 'utf8', timeout: (laneMin + 3) * 60000, killSignal: 'SIGTERM',
   });
-  log(`wayback prefix lane: exit ${wl.status === null ? 'killed' : wl.status}; ${String(wl.stdout || '').trim().split('\n').join(' | ').slice(0, 500)}${wl.status ? ` ${String(wl.stderr || '').slice(-300)}` : ''}`);
+  log(`wayback prefix lane: exit ${wl.status === null ? 'killed' : wl.status}; ${String(wl.stdout || '').trim().split('\n').join(' | ').slice(0, 500)}${wl.status !== 0 ? ` ${wl.error ? `(${wl.error.message}) ` : ''}${String(wl.stderr || '').slice(-300)}` : ''}`);
 }
 
 function timeBudgetSpent(startedAt, budgetMin) { return Date.now() - startedAt >= budgetMin * 60000; }
