@@ -71,7 +71,8 @@ function bwwHubCity(url) {
 // six such rows in the corpus (2026-12-19) were all wrong productions. Same verdict rules as a BWW hub: only a
 // show whose region is known and outside the domain's country flags. .us/.com/.org and others give no verdict.
 const CCTLD_REGIONS = Object.freeze({
-  ca: [...CA_PROVINCES], uk: ['GB'], au: ['AU'], nz: ['NZ'], ie: ['IE', 'GB'],
+  // Border metros, as HUB_REGIONS seattle/toronto/vancouver: Canadian critics review Seattle, Buffalo, Detroit.
+  ca: [...CA_PROVINCES, 'WA', 'NY', 'MI'], uk: ['GB'], au: ['AU'], nz: ['NZ'], ie: ['IE', 'GB'],
 });
 
 /** The country-code TLD of a review URL ("ca", "uk"), or null. */

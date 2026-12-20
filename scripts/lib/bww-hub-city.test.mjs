@@ -134,8 +134,11 @@ test('a .ca / .co.uk outlet on a US regional show is a mismatch (12thNight Teatr
 test('country-code domains match their own country and stay silent elsewhere', () => {
   assert.equal(hubCityMatchesShow('https://nextmag.ca/review', { market: 'regional', city: 'toronto-on' }).verdict, 'match');
   assert.equal(hubCityMatchesShow('https://www.telegraph.co.uk/theatre/x', { market: 'regional', city: 'glasgow-uk' }).verdict, 'match');
+  // Border metros: a Canadian critic at a Seattle or Buffalo show is no verdict against them.
+  assert.equal(hubCityMatchesShow('https://example.ca/x', { market: 'regional', city: 'seattle-wa' }).verdict, 'match');
+  assert.equal(hubCityMatchesShow('https://example.ca/x', { market: 'regional', city: 'buffalo-ny' }).verdict, 'match');
   // California (state code CA) is not Canada.
-  assert.equal(hubCityMatchesShow('https://example.ca/x', { market: 'regional', city: 'toronto-on' }).verdict, 'match');
+  assert.equal(hubCityMatchesShow('https://example.ca/x', { market: 'regional', city: 'oakland-ca' }).verdict, 'mismatch');
   assert.equal(hubCityMatchesShow('https://www.latimes.com/x', cottage).verdict, 'unknown');
   assert.equal(hubCityMatchesShow('https://example.us/x', cottage).verdict, 'unknown');
   assert.equal(hubCityMatchesShow('https://www.theage.com.au/x', { market: 'regional', venue: 'Her Majesty\'s Theatre' }).verdict, 'unknown');
