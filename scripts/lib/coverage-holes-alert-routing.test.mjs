@@ -2,7 +2,7 @@
 // audit-coverage-holes.js --alert routing every unexplained B/F/G row of a recent show to a person. BRO-9070 moved
 // those rows to the automatic settler; this test pins the BEHAVIOUR (not the source text): alert() must route a card
 // only for rows the settler failed on MAX_FAILURES times, and must resolve the condition for any other row.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -18,6 +18,8 @@ require.cache[routerPath] = {
     loadLedger: () => ({ conditions: {} }),
   },
 };
+// Restore the real router so an in-process import of this file never leaks the stub.
+after(() => { delete require.cache[routerPath]; });
 const { alert } = require('../audit-coverage-holes.js');
 const { MAX_FAILURES } = require('./coverage-hole-settlement.js');
 
@@ -45,4 +47,13 @@ test('a row the settler failed on MAX_FAILURES times files one settler-repair ca
   assert.doesNotMatch(routed[0].title, /need a decision/i);
   assert.doesNotMatch(routed[0].description, /read each text/i);
   assert.match(routed[0].title, /automatic settler cannot settle/);
+});
+
+test('every settler class (B, F, G, C) at MAX_FAILURES files the repair card', async () => {
+  const show = 'fixture-show-2026';
+  for (const cls of ['B', 'F', 'G', 'C']) {
+    reset();
+    await alert(out({ [cls]: [{ show, file: `${show}/z.json`, hasText: true, settlerFailures: MAX_FAILURES }] }), { only: show });
+    assert.equal(routed.length, 1, `${cls} row at MAX_FAILURES must route`);
+  }
 });
