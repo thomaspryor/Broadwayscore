@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T19:10:15.104Z",
+  "generatedAt": "2026-12-20T19:23:46.666Z",
   "promoted": [],
   "rejected": [
     {
@@ -595,6 +595,14 @@
       "reason": "already in shows.json as the-vortex-off-west-end-2026 (normalized-equal)"
     },
     {
+      "title": "Ukrainian Social Club",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-10))"
+    },
+    {
       "title": "A Dickens of a Christmas",
       "venue": "Park Theatre",
       "source": "venue-page:park-theatre",
@@ -617,14 +625,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as chamber-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "Drag Tales",
-      "venue": "Park Theatre",
-      "source": "venue-page:park-theatre",
-      "sourceUrl": null,
-      "kind": "skip-retired",
-      "reason": "matches retired drag-tales-off-west-end-2026 by id — never re-add (data/retired-show-ids.json)"
     },
     {
       "title": "It's Beginning To Look A Lot Like...",
@@ -745,14 +745,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as until-i-find-you-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "The Ugly One",
-      "venue": "Arcola Theatre",
-      "source": "venue-page:arcola-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as the-ugly-one-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "32 Peak Street",
@@ -1419,14 +1411,6 @@
       "reason": "already in shows.json as van-gogh-and-me-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "Yippee Ki Yay",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as yippee-ki-yay-off-west-end-2026 (normalized-equal)"
-    },
-    {
       "title": "An Iliad",
       "venue": "Rose Theatre Kingston",
       "source": "venue-page:rose-theatre-kingston",
@@ -1625,14 +1609,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as now-you-see-me-live-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "Ukrainian Social Club",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-10))"
     }
   ]
 }
