@@ -198,7 +198,18 @@ run_digest_spool_flush() {
   perl -e 'alarm shift; exec @ARGV or die "exec: $!"' 300 node scripts/lib/alert-digest-spool.js flush \
     || echo "[$TAG] alert-digest-spool flush failed or timed out (non-fatal; rows stay spooled)"
 }
-trap '_rc=$?; push_mutex_release; [ -n "${SYNC_FRESH_DIR:-}" ] && rm -rf "$SYNC_FRESH_DIR"; run_digest_spool_flush; [ "$_rc" -eq 0 ] && run_checkout_sync_post; exit $_rc' EXIT
+# BRO-8511: publish the Mac's scraper-spend ledger rows (launchd jobs append
+# them to this checkout's working-tree ledger, which nothing else commits in
+# steady state, so the daily billing reconciliation saw their spend as
+# unattributed and filed "ledger explains only N%" cards). Same shape as the
+# spool flush above: every checkout-sync tick, refused or not, plumbing commit,
+# never touches the working tree, never changes the exit code.
+run_scraper_spend_flush() {
+  [ "$TAG" = checkout-sync ] && [ -f scripts/lib/scraper-spend-local-flush.js ] || return 0
+  perl -e 'alarm shift; exec @ARGV or die "exec: $!"' 600 node scripts/lib/scraper-spend-local-flush.js flush \
+    || echo "[$TAG] scraper-spend ledger flush failed or timed out (non-fatal; rows stay in the working tree for the next tick)"
+}
+trap '_rc=$?; push_mutex_release; [ -n "${SYNC_FRESH_DIR:-}" ] && rm -rf "$SYNC_FRESH_DIR"; run_digest_spool_flush; run_scraper_spend_flush; [ "$_rc" -eq 0 ] && run_checkout_sync_post; exit $_rc' EXIT
 
 write_refused_snapshot() {
   local reason="$1" dirty="$2" blocking="${3:-}"

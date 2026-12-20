@@ -91,9 +91,13 @@ function readLedger() {
 // The per-call attribution ledger (scripts/lib/provider-telemetry.js, task
 // #752) — separate file from the billing ledger above. Same
 // corrupt-line-tolerant read; a bad row loses one call record, never the run.
+// BRO-8511: exact duplicate lines are one call. A Mac row can reach origin
+// twice (scraper-spend-local-flush.js plus a sync-audit-checkout.sh recovery
+// push of the same working-tree ledger); counting it twice would overstate
+// attribution and hide a real gap. Same identity trimLedgerLines uses.
 function readCallLedger() {
   let lines;
-  try { lines = fs.readFileSync(CALL_LEDGER_PATH, 'utf8').split('\n').filter(Boolean); }
+  try { lines = [...new Set(fs.readFileSync(CALL_LEDGER_PATH, 'utf8').split('\n').filter(Boolean))]; }
   catch { return []; }
   const records = [];
   for (const line of lines) {
