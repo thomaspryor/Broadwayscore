@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9442",
   "planId": "31bdbcc5-19a9-4e44-ad19-5168afa723c0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-20T01:00:17.854Z",
   "submitter": {
     "name": null,
@@ -54,5 +54,29 @@
         "description": "shows.json: la-cage-aux-folles-regional-2026.openingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-20T19:56:11.706Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for takes-all-kinds-marsh-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for takes-all-kinds-marsh-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for la-cage-aux-folles-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for la-cage-aux-folles-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
