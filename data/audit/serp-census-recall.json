@@ -1,111 +1,81 @@
 {
-  "generatedAt": "2026-12-19T17:21:40.207Z",
+  "generatedAt": "2026-12-20T01:18:35.898Z",
   "naivePages": 2,
   "settlingHours": 24,
   "totals": {
     "shows": 5,
     "excluded": [],
     "undatedCandidates": 7,
-    "truthUrls": 96,
-    "scopedUrls": 0,
-    "naiveUrls": 4,
-    "onDiskUrls": 94,
-    "newFromNaive": 2,
+    "truthUrls": 104,
+    "scopedUrls": 6,
+    "naiveUrls": 13,
+    "onDiskUrls": 97,
+    "newFromNaive": 5,
     "perArm": {
       "naive-p0": {
+        "found": 9,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.087
+      },
+      "naive-p1": {
         "found": 4,
         "queries": 5,
         "failed": 0,
-        "recall": 0.042
-      },
-      "naive-p1": {
-        "found": 0,
-        "queries": 5,
-        "failed": 0,
-        "recall": 0
+        "recall": 0.038
       },
       "onDisk": {
-        "found": 94,
+        "found": 97,
         "queries": 5,
         "failed": 0,
-        "recall": 0.979
+        "recall": 0.933
       },
       "scoped-q0": {
-        "found": 0,
+        "found": 3,
         "queries": 5,
         "failed": 0,
-        "recall": 0
+        "recall": 0.029
       },
       "scoped-q1": {
-        "found": 0,
+        "found": 4,
         "queries": 5,
         "failed": 0,
-        "recall": 0
-      },
-      "scoped-q2": {
-        "found": 0,
-        "queries": 1,
-        "failed": 0,
-        "recall": 0
+        "recall": 0.038
       }
     },
     "perFamily": {
       "naive": {
-        "found": 4,
+        "found": 13,
         "arms": 2,
         "failed": 0,
-        "recall": 0.042
+        "recall": 0.125
       },
       "onDisk": {
-        "found": 94,
+        "found": 97,
         "arms": 1,
         "failed": 0,
-        "recall": 0.979
+        "recall": 0.933
       },
       "scoped": {
-        "found": 0,
-        "arms": 3,
+        "found": 6,
+        "arms": 2,
         "failed": 0,
-        "recall": 0
+        "recall": 0.058
       }
     },
     "byCategory": {
       "off-broadway": {
-        "shows": 2,
-        "truthUrls": 5,
+        "shows": 1,
+        "truthUrls": 2,
         "families": {
           "naive": {
-            "found": 1,
-            "arms": 2,
-            "failed": 0,
-            "recall": 0.2
-          },
-          "onDisk": {
-            "found": 4,
-            "arms": 1,
-            "failed": 0,
-            "recall": 0.8
-          },
-          "scoped": {
             "found": 0,
-            "arms": 3,
+            "arms": 2,
             "failed": 0,
             "recall": 0
-          }
-        }
-      },
-      "off-west-end": {
-        "shows": 1,
-        "truthUrls": 25,
-        "families": {
-          "naive": {
-            "found": 1,
-            "arms": 2,
-            "failed": 0,
-            "recall": 0.04
           },
           "onDisk": {
-            "found": 25,
+            "found": 2,
             "arms": 1,
             "failed": 0,
             "recall": 1
@@ -115,6 +85,30 @@
             "arms": 2,
             "failed": 0,
             "recall": 0
+          }
+        }
+      },
+      "off-west-end": {
+        "shows": 2,
+        "truthUrls": 34,
+        "families": {
+          "naive": {
+            "found": 9,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.265
+          },
+          "onDisk": {
+            "found": 30,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0.882
+          },
+          "scoped": {
+            "found": 6,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.176
           }
         }
       },
@@ -144,19 +138,19 @@
       },
       "west-end": {
         "shows": 1,
-        "truthUrls": 66,
+        "truthUrls": 68,
         "families": {
           "naive": {
-            "found": 2,
+            "found": 4,
             "arms": 2,
             "failed": 0,
-            "recall": 0.03
+            "recall": 0.059
           },
           "onDisk": {
             "found": 65,
             "arms": 1,
             "failed": 0,
-            "recall": 0.985
+            "recall": 0.956
           },
           "scoped": {
             "found": 0,
@@ -167,10 +161,259 @@
         }
       }
     },
-    "scopedRecall": 0,
-    "naiveRecall": 0.042
+    "scopedRecall": 0.058,
+    "naiveRecall": 0.125
   },
   "shows": [
+    {
+      "showId": "taylor-mac-holiday-sauce-off-west-end-2026",
+      "title": "Taylor Mac: Holiday Sauce",
+      "market": "off-west-end",
+      "openingDate": "2026-12-18",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "gb",
+      "naiveQuery": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
+      "counts": {
+        "truth": 6,
+        "scoped": 4,
+        "naive": 3,
+        "onDisk": 5
+      },
+      "recall": {
+        "scoped": 0.667,
+        "naive": 0.5,
+        "onDisk": 0.833,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [
+        "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review",
+        "https://www.flickermagazine.art/post/taylor-mac-holiday-sauce-soho-theatre-walthamstow"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 5,
+          "accepted": 3,
+          "urls": [
+            "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
+            "https://theatreweekly.com/review-taylor-mac-holiday-sauce-at-soho-theatre-walthamstow/",
+            "https://rolandcat.substack.com/review-taylor-mac-holiday-sauce-soho"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Taylor Mac: Holiday Sauce\" review soho",
+          "page": 0,
+          "geo": null,
+          "raw": 2,
+          "accepted": 2,
+          "urls": [
+            "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
+            "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
+          "page": 0,
+          "geo": "gb",
+          "raw": 5,
+          "accepted": 3,
+          "urls": [
+            "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
+            "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review",
+            "https://rolandcat.substack.com/review-taylor-mac-holiday-sauce-soho"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
+          "page": 1,
+          "geo": "gb",
+          "raw": 4,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 5,
+          "accepted": 5,
+          "urls": [
+            "https://www.flickermagazine.art/post/taylor-mac-holiday-sauce-soho-theatre-walthamstow",
+            "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
+            "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho",
+            "https://theatreweekly.com/review-taylor-mac-holiday-sauce-at-soho-theatre-walthamstow/",
+            "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "market": "off-west-end",
+      "openingDate": "2026-12-18",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "gb",
+      "naiveQuery": "Private Jones Southwark Playhouse review",
+      "counts": {
+        "truth": 28,
+        "scoped": 2,
+        "naive": 6,
+        "onDisk": 25
+      },
+      "recall": {
+        "scoped": 0.071,
+        "naive": 0.214,
+        "onDisk": 0.893,
+        "censusPlusDisk": 0.929
+      },
+      "newFromNaive": [
+        "https://musicaltheatrereview.com/private-jones-southwark-playhouse-elephant",
+        "https://thespyinthestalls.com/2026/12/private-jones"
+      ],
+      "missedByCensus": [
+        "https://www.allthatdazzles.co.uk/post/review-private-jones-southwark-playhouse-elephant",
+        "https://theatreandtonic.co.uk/blog/private-jones-southwark-playhouse-elephant-review",
+        "https://musicaltheatrereview.com/private-jones-southwark-playhouse-elephant",
+        "https://thespyinthestalls.com/2026/12/private-jones",
+        "https://readaboutstuff.com/2026/12/19/review-private-jones-southwark-playhouse-elephant-london/",
+        "https://thespyinthestalls.com/2026/12/private-jones/",
+        "https://www.broadwayworld.com/westend/article/Review-PRIVATE-JONES-Southwark-Playhouse-Elephant-20261219",
+        "https://closeupculture.com/2026/12/19/private-jones-theatre-review/",
+        "https://firstnightmagazine.com/2026/12/17/performer-nadeem-islam-talks-new-musical-private-jones-theres-still-a-stereotype-that-deaf-people-and-musicals-are-an-oxymoron/",
+        "https://www.harrytheatrelife.co.uk/post/review-private-jones-southwark-playhouse-elephant-london",
+        "https://www.jackstage.co.uk/post/private-jones-review-southwark-playhouse-elephant-london",
+        "https://liamodell.com/2026/12/18/private-jones-review-southwark-playhouse-elephant-gomer-james-spence-rose-ayling-ellis-bronwyn-james-deaf-marshall-pailet-first-world-war-one/",
+        "https://www.londontheatrereviews.co.uk/post.cfm?p=30202",
+        "https://londontheatrereviews.co.uk/post.cfm?p=30202",
+        "https://www.londontheatre1.com/reviews/private-jones-southwark-playhouse-elephant/",
+        "https://medium.com/found-worlds/the-musical-private-jones-depicting-a-world-without-sound-7c5f7945e5d9",
+        "https://musicaltheatrereview.com/private-jones-southwark-playhouse-elephant/",
+        "https://playstosee.com/reviews/private-jones/",
+        "https://southlondon.co.uk/lifestyle/review-private-jones-southwark-playhouse/",
+        "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant/",
+        "https://www.thereviewshub.com/private-jones-southwark-playhouse-elephant-london/",
+        "https://www.thestage.co.uk/reviews/private-jones-review-southwark-playhouse-elephant-london-james-spence",
+        "https://www.thetheatreflyer.co.uk/new-musical-private-jones-to-run-at-southwark-playhouse-elephant",
+        "https://www.westendbestfriend.co.uk/news/review-private-jones-southwark-playhouse-elephant",
+        "https://westendwilma.com/shows-private-jones-southwark-playhouse/",
+        "https://www.whatsonstage.com/news/private-jones-musical-at-southwark-playhouse-elephant-review_1740208/"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Private Jones\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 3,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Private Jones\" review southwark",
+          "page": 0,
+          "geo": null,
+          "raw": 3,
+          "accepted": 2,
+          "urls": [
+            "https://www.londontheatre.co.uk/reviews/private-jones-review-southwark-playhouse",
+            "https://closeupculture.com/2026/12/19/private-jones-theatre-review"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Private Jones Southwark Playhouse review",
+          "page": 0,
+          "geo": "gb",
+          "raw": 6,
+          "accepted": 4,
+          "urls": [
+            "https://www.allthatdazzles.co.uk/post/review-private-jones-southwark-playhouse-elephant",
+            "https://theatreandtonic.co.uk/blog/private-jones-southwark-playhouse-elephant-review",
+            "https://musicaltheatrereview.com/private-jones-southwark-playhouse-elephant",
+            "https://thespyinthestalls.com/2026/12/private-jones"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Private Jones Southwark Playhouse review",
+          "page": 1,
+          "geo": "gb",
+          "raw": 2,
+          "accepted": 2,
+          "urls": [
+            "https://readaboutstuff.com/2026/12/19/review-private-jones-southwark-playhouse-elephant-london/",
+            "https://thespyinthestalls.com/2026/12/private-jones/"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 25,
+          "accepted": 25,
+          "urls": [
+            "https://www.allthatdazzles.co.uk/post/review-private-jones-southwark-playhouse-elephant",
+            "https://www.broadwayworld.com/westend/article/Review-PRIVATE-JONES-Southwark-Playhouse-Elephant-20261219",
+            "https://closeupculture.com/2026/12/19/private-jones-theatre-review/",
+            "https://firstnightmagazine.com/2026/12/17/performer-nadeem-islam-talks-new-musical-private-jones-theres-still-a-stereotype-that-deaf-people-and-musicals-are-an-oxymoron/",
+            "https://www.harrytheatrelife.co.uk/post/review-private-jones-southwark-playhouse-elephant-london",
+            "https://www.jackstage.co.uk/post/private-jones-review-southwark-playhouse-elephant-london",
+            "https://liamodell.com/2026/12/18/private-jones-review-southwark-playhouse-elephant-gomer-james-spence-rose-ayling-ellis-bronwyn-james-deaf-marshall-pailet-first-world-war-one/",
+            "https://www.londontheatre.co.uk/reviews/private-jones-review-southwark-playhouse",
+            "https://www.londontheatrereviews.co.uk/post.cfm?p=30202",
+            "https://londontheatrereviews.co.uk/post.cfm?p=30202",
+            "https://www.londontheatre1.com/reviews/private-jones-southwark-playhouse-elephant/",
+            "https://medium.com/found-worlds/the-musical-private-jones-depicting-a-world-without-sound-7c5f7945e5d9",
+            "https://musicaltheatrereview.com/private-jones-southwark-playhouse-elephant/",
+            "https://playstosee.com/reviews/private-jones/",
+            "https://readaboutstuff.com/2026/12/19/review-private-jones-southwark-playhouse-elephant-london/",
+            "https://southlondon.co.uk/lifestyle/review-private-jones-southwark-playhouse/",
+            "https://thespyinthestalls.com/2026/12/private-jones/",
+            "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant/",
+            "https://theatreandtonic.co.uk/blog/private-jones-southwark-playhouse-elephant-review",
+            "https://www.thereviewshub.com/private-jones-southwark-playhouse-elephant-london/",
+            "https://www.thestage.co.uk/reviews/private-jones-review-southwark-playhouse-elephant-london-james-spence",
+            "https://www.thetheatreflyer.co.uk/new-musical-private-jones-to-run-at-southwark-playhouse-elephant",
+            "https://www.westendbestfriend.co.uk/news/review-private-jones-southwark-playhouse-elephant",
+            "https://westendwilma.com/shows-private-jones-southwark-playhouse/",
+            "https://www.whatsonstage.com/news/private-jones-musical-at-southwark-playhouse-elephant-review_1740208/"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
     {
       "showId": "jacob-mosley-one-night-off-broadway-2026",
       "title": "Jacob Mosley: One Night",
@@ -203,7 +446,7 @@
           "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
           "page": 0,
           "geo": null,
-          "raw": 1,
+          "raw": 4,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -214,7 +457,7 @@
           "query": "\"Jacob Mosley: One Night\" review reverie",
           "page": 0,
           "geo": null,
-          "raw": 3,
+          "raw": 4,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -225,7 +468,7 @@
           "query": "Jacob Mosley: One Night Reverie Room review",
           "page": 0,
           "geo": "us",
-          "raw": 2,
+          "raw": 3,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -268,23 +511,27 @@
       "geo": "gb",
       "naiveQuery": "Cinderella London Palladium review",
       "counts": {
-        "truth": 66,
+        "truth": 68,
         "scoped": 0,
-        "naive": 2,
+        "naive": 4,
         "onDisk": 65
       },
       "recall": {
         "scoped": 0,
-        "naive": 0.03,
-        "onDisk": 0.985,
-        "censusPlusDisk": 0.985
+        "naive": 0.059,
+        "onDisk": 0.956,
+        "censusPlusDisk": 0.956
       },
       "newFromNaive": [
-        "https://rolandcat.substack.com/review-cinderella-the-london-palladium"
+        "https://rolandcat.substack.com/review-cinderella-the-london-palladium",
+        "https://www.londontheatre1.com/musical/cinderella-review-london-palladium",
+        "https://www.timeout.com/london/theatre/cinderella-58"
       ],
       "missedByCensus": [
         "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
         "https://rolandcat.substack.com/review-cinderella-the-london-palladium",
+        "https://www.londontheatre1.com/musical/cinderella-review-london-palladium",
+        "https://www.timeout.com/london/theatre/cinderella-58",
         "https://ayoungishperspective.co.uk/2026/12/05/review-cinderella-a-fairytale/",
         "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-octagon-theatre-bolton",
         "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-bristol-old-vic",
@@ -367,7 +614,7 @@
           "query": "\"Cinderella\" review london",
           "page": 0,
           "geo": null,
-          "raw": 1,
+          "raw": 2,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -378,7 +625,7 @@
           "query": "Cinderella London Palladium review",
           "page": 0,
           "geo": "gb",
-          "raw": 3,
+          "raw": 4,
           "accepted": 2,
           "urls": [
             "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
@@ -393,8 +640,11 @@
           "page": 1,
           "geo": "gb",
           "raw": 4,
-          "accepted": 0,
-          "urls": [],
+          "accepted": 2,
+          "urls": [
+            "https://www.londontheatre1.com/musical/cinderella-review-london-palladium",
+            "https://www.timeout.com/london/theatre/cinderella-58"
+          ],
           "ok": true,
           "error": null
         },
@@ -506,7 +756,7 @@
           "query": "\"How to Write a Holiday\" Broadway review 2026",
           "page": 0,
           "geo": null,
-          "raw": 1,
+          "raw": 7,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -517,7 +767,7 @@
           "query": "\"How to Write a Holiday\" review coast",
           "page": 0,
           "geo": null,
-          "raw": 3,
+          "raw": 4,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -528,7 +778,7 @@
           "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
           "page": 0,
           "geo": "us",
-          "raw": 4,
+          "raw": 3,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -557,314 +807,73 @@
           "error": null
         }
       ]
-    },
-    {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "market": "off-west-end",
-      "openingDate": "2026-12-16",
-      "sampleState": "measured",
-      "sampleReason": "opened 3d ago",
-      "geo": "gb",
-      "naiveQuery": "Sherlock's Last Tape Southwark Playhouse review",
-      "counts": {
-        "truth": 25,
-        "scoped": 0,
-        "naive": 1,
-        "onDisk": 25
-      },
-      "recall": {
-        "scoped": 0,
-        "naive": 0.04,
-        "onDisk": 1,
-        "censusPlusDisk": 1
-      },
-      "newFromNaive": [],
-      "missedByCensus": [
-        "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
-        "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape/",
-        "https://www.beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
-        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
-        "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
-        "https://firstnightmagazine.com/2026/12/17/review-of-sherlocks-last-tape-b-side-police-detective-thriller-doesnt-have-a-clue-what-its-doing/",
-        "https://liamodell.com/2026/12/18/sherlocks-last-tape-review-southwark-playhouse-borough/",
-        "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
-        "https://londontheatrereviews.co.uk/post.cfm?p=30105",
-        "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
-        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
-        "https://www.londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
-        "https://www.londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough/",
-        "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
-        "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
-        "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
-        "https://oazis.app/en/event/sherlock-s-last-tape",
-        "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
-        "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
-        "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
-        "https://theatresoutheast.com/sherlocks-last-tape",
-        "https://theatresoutheast.com/sherlocks-last-tape-southwark-playhouse-borough-review/",
-        "https://theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough/",
-        "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
-        "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/"
-      ],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"Sherlock's Last Tape\" West End review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 3,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"Sherlock's Last Tape\" review southwark",
-          "page": 0,
-          "geo": null,
-          "raw": 2,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p0",
-          "query": "Sherlock's Last Tape Southwark Playhouse review",
-          "page": 0,
-          "geo": "gb",
-          "raw": 2,
-          "accepted": 1,
-          "urls": [
-            "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p1",
-          "query": "Sherlock's Last Tape Southwark Playhouse review",
-          "page": 1,
-          "geo": "gb",
-          "raw": 4,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 25,
-          "accepted": 25,
-          "urls": [
-            "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape/",
-            "https://www.beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
-            "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
-            "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
-            "https://firstnightmagazine.com/2026/12/17/review-of-sherlocks-last-tape-b-side-police-detective-thriller-doesnt-have-a-clue-what-its-doing/",
-            "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
-            "https://liamodell.com/2026/12/18/sherlocks-last-tape-review-southwark-playhouse-borough/",
-            "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
-            "https://londontheatrereviews.co.uk/post.cfm?p=30105",
-            "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
-            "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
-            "https://www.londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
-            "https://www.londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough/",
-            "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
-            "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
-            "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
-            "https://oazis.app/en/event/sherlock-s-last-tape",
-            "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
-            "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
-            "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
-            "https://theatresoutheast.com/sherlocks-last-tape",
-            "https://theatresoutheast.com/sherlocks-last-tape-southwark-playhouse-borough-review/",
-            "https://theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough/",
-            "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
-            "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/"
-          ],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "the-very-gay-christmas-prince-off-broadway-2026",
-      "title": "The (Very Gay) Christmas Prince",
-      "market": "off-broadway",
-      "openingDate": "2026-12-16",
-      "sampleState": "measured",
-      "sampleReason": "opened 3d ago",
-      "geo": "us",
-      "naiveQuery": "The (Very Gay) Christmas Prince SoHo Playhouse review",
-      "counts": {
-        "truth": 3,
-        "scoped": 0,
-        "naive": 1,
-        "onDisk": 2
-      },
-      "recall": {
-        "scoped": 0,
-        "naive": 0.333,
-        "onDisk": 0.667,
-        "censusPlusDisk": 0.667
-      },
-      "newFromNaive": [
-        "https://www.timeout.com/newyork/theater/the-very-gay-christmas-prince"
-      ],
-      "missedByCensus": [
-        "https://www.timeout.com/newyork/theater/the-very-gay-christmas-prince",
-        "https://www.flickermagazine.art/queer-events/the-very-gay-christmas-prince-nyc-2026",
-        "https://oazis.app/en/event/the-very-gay-christmas-prince"
-      ],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 2,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"The (Very Gay) Christmas Prince\" review soho",
-          "page": 0,
-          "geo": null,
-          "raw": 2,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q2",
-          "query": "\"The (Very Gay) Christmas Prince\" Karp review",
-          "page": 0,
-          "geo": null,
-          "raw": 2,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p0",
-          "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
-          "page": 0,
-          "geo": "us",
-          "raw": 5,
-          "accepted": 1,
-          "urls": [
-            "https://www.timeout.com/newyork/theater/the-very-gay-christmas-prince"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p1",
-          "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
-          "page": 1,
-          "geo": "us",
-          "raw": 3,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 2,
-          "accepted": 2,
-          "urls": [
-            "https://www.flickermagazine.art/queer-events/the-very-gay-christmas-prince-nyc-2026",
-            "https://oazis.app/en/event/the-very-gay-christmas-prince"
-          ],
-          "ok": true,
-          "error": null
-        }
-      ]
     }
   ],
   "providerOutage": false,
   "onDiskUnavailable": false,
   "trend": {
     "entry": {
-      "date": "2026-12-19",
-      "generatedAt": "2026-12-19T17:21:40.207Z",
+      "date": "2026-12-20",
+      "generatedAt": "2026-12-20T01:18:35.898Z",
       "naivePages": 2,
       "shows": 5,
       "informativeShows": 4,
       "excluded": {
-        "settling": 3
+        "settling": 1
       },
-      "truthUrls": 96,
-      "onDiskUrls": 94,
-      "newFromNaive": 2,
+      "truthUrls": 104,
+      "onDiskUrls": 97,
+      "newFromNaive": 5,
       "families": {
-        "naive": 0.042,
-        "onDisk": 0.979,
-        "scoped": 0
+        "naive": 0.125,
+        "onDisk": 0.933,
+        "scoped": 0.058
       },
       "arms": {
-        "naive-p0": 0.042,
-        "naive-p1": 0,
-        "onDisk": 0.979,
-        "scoped-q0": 0,
-        "scoped-q1": 0,
-        "scoped-q2": 0
+        "naive-p0": 0.087,
+        "naive-p1": 0.038,
+        "onDisk": 0.933,
+        "scoped-q0": 0.029,
+        "scoped-q1": 0.038
       },
-      "combinedRecall": 0.979,
+      "combinedRecall": 0.952,
       "familyYield": {
-        "naive": 0.8,
-        "onDisk": 18.8,
-        "scoped": 0
+        "naive": 2.6,
+        "onDisk": 19.4,
+        "scoped": 1.2
       },
       "armYield": {
-        "naive-p0": 0.8,
-        "naive-p1": 0,
-        "onDisk": 18.8,
-        "scoped-q0": 0,
-        "scoped-q1": 0,
-        "scoped-q2": 0
+        "naive-p0": 1.8,
+        "naive-p1": 0.8,
+        "onDisk": 19.4,
+        "scoped-q0": 0.6,
+        "scoped-q1": 0.8
       },
       "armsFailed": {
         "naive-p0": 0,
         "naive-p1": 0,
         "onDisk": 0,
         "scoped-q0": 0,
-        "scoped-q1": 0,
-        "scoped-q2": 0
+        "scoped-q1": 0
       },
       "unavailableArms": [],
       "byCategory": {
         "off-broadway": {
-          "shows": 2,
-          "truthUrls": 5,
+          "shows": 1,
+          "truthUrls": 2,
           "families": {
-            "naive": 0.2,
-            "onDisk": 0.8,
+            "naive": 0,
+            "onDisk": 1,
             "scoped": 0
           }
         },
         "off-west-end": {
-          "shows": 1,
-          "truthUrls": 25,
+          "shows": 2,
+          "truthUrls": 34,
           "families": {
-            "naive": 0.04,
-            "onDisk": 1,
-            "scoped": 0
+            "naive": 0.265,
+            "onDisk": 0.882,
+            "scoped": 0.176
           }
         },
         "regional": {
@@ -878,92 +887,99 @@
         },
         "west-end": {
           "shows": 1,
-          "truthUrls": 66,
+          "truthUrls": 68,
           "families": {
-            "naive": 0.03,
-            "onDisk": 0.985,
+            "naive": 0.059,
+            "onDisk": 0.956,
             "scoped": 0
           }
         }
       },
       "sampleIds": [
+        "taylor-mac-holiday-sauce-off-west-end-2026",
+        "private-jones-off-west-end-2026",
         "jacob-mosley-one-night-off-broadway-2026",
         "cinderella-west-end-2026",
-        "how-to-write-a-holiday-regional-2026",
-        "sherlocks-last-tape-off-west-end-2026",
-        "the-very-gay-christmas-prince-off-broadway-2026"
+        "how-to-write-a-holiday-regional-2026"
       ]
     },
     "judgement": {
-      "verdict": "ok",
-      "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
-      "regressions": [],
+      "verdict": "regressed",
+      "reason": "naive: recall 0.084 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.251 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold",
+      "regressions": [
+        {
+          "level": "families",
+          "arm": "naive",
+          "baseline": 0.335,
+          "current": 0.084,
+          "drop": 0.251,
+          "rule": "slow-drift",
+          "reason": "recall 0.084 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.251 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold"
+        }
+      ],
       "dips": [],
       "latest": {
-        "date": "2026-12-19",
-        "generatedAt": "2026-12-19T17:21:40.207Z",
+        "date": "2026-12-20",
+        "generatedAt": "2026-12-20T01:18:35.898Z",
         "naivePages": 2,
         "shows": 5,
         "informativeShows": 4,
         "excluded": {
-          "settling": 3
+          "settling": 1
         },
-        "truthUrls": 96,
-        "onDiskUrls": 94,
-        "newFromNaive": 2,
+        "truthUrls": 104,
+        "onDiskUrls": 97,
+        "newFromNaive": 5,
         "families": {
-          "naive": 0.042,
-          "onDisk": 0.979,
-          "scoped": 0
+          "naive": 0.125,
+          "onDisk": 0.933,
+          "scoped": 0.058
         },
         "arms": {
-          "naive-p0": 0.042,
-          "naive-p1": 0,
-          "onDisk": 0.979,
-          "scoped-q0": 0,
-          "scoped-q1": 0,
-          "scoped-q2": 0
+          "naive-p0": 0.087,
+          "naive-p1": 0.038,
+          "onDisk": 0.933,
+          "scoped-q0": 0.029,
+          "scoped-q1": 0.038
         },
-        "combinedRecall": 0.979,
+        "combinedRecall": 0.952,
         "familyYield": {
-          "naive": 0.8,
-          "onDisk": 18.8,
-          "scoped": 0
+          "naive": 2.6,
+          "onDisk": 19.4,
+          "scoped": 1.2
         },
         "armYield": {
-          "naive-p0": 0.8,
-          "naive-p1": 0,
-          "onDisk": 18.8,
-          "scoped-q0": 0,
-          "scoped-q1": 0,
-          "scoped-q2": 0
+          "naive-p0": 1.8,
+          "naive-p1": 0.8,
+          "onDisk": 19.4,
+          "scoped-q0": 0.6,
+          "scoped-q1": 0.8
         },
         "armsFailed": {
           "naive-p0": 0,
           "naive-p1": 0,
           "onDisk": 0,
           "scoped-q0": 0,
-          "scoped-q1": 0,
-          "scoped-q2": 0
+          "scoped-q1": 0
         },
         "unavailableArms": [],
         "byCategory": {
           "off-broadway": {
-            "shows": 2,
-            "truthUrls": 5,
+            "shows": 1,
+            "truthUrls": 2,
             "families": {
-              "naive": 0.2,
-              "onDisk": 0.8,
+              "naive": 0,
+              "onDisk": 1,
               "scoped": 0
             }
           },
           "off-west-end": {
-            "shows": 1,
-            "truthUrls": 25,
+            "shows": 2,
+            "truthUrls": 34,
             "families": {
-              "naive": 0.04,
-              "onDisk": 1,
-              "scoped": 0
+              "naive": 0.265,
+              "onDisk": 0.882,
+              "scoped": 0.176
             }
           },
           "regional": {
@@ -977,23 +993,23 @@
           },
           "west-end": {
             "shows": 1,
-            "truthUrls": 66,
+            "truthUrls": 68,
             "families": {
-              "naive": 0.03,
-              "onDisk": 0.985,
+              "naive": 0.059,
+              "onDisk": 0.956,
               "scoped": 0
             }
           }
         },
         "sampleIds": [
+          "taylor-mac-holiday-sauce-off-west-end-2026",
+          "private-jones-off-west-end-2026",
           "jacob-mosley-one-night-off-broadway-2026",
           "cinderella-west-end-2026",
-          "how-to-write-a-holiday-regional-2026",
-          "sherlocks-last-tape-off-west-end-2026",
-          "the-very-gay-christmas-prince-off-broadway-2026"
+          "how-to-write-a-holiday-regional-2026"
         ]
       },
-      "comparedArms": 3,
+      "comparedArms": 2,
       "skipped": []
     }
   }

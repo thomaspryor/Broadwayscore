@@ -1,76 +1,83 @@
 {
-  "generatedAt": "2026-12-19T17:21:40.207Z",
-  "verdict": "ok",
-  "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
-  "regressions": [],
+  "generatedAt": "2026-12-20T01:18:35.898Z",
+  "verdict": "regressed",
+  "reason": "naive: recall 0.084 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.251 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold",
+  "regressions": [
+    {
+      "level": "families",
+      "arm": "naive",
+      "baseline": 0.335,
+      "current": 0.084,
+      "drop": 0.251,
+      "rule": "slow-drift",
+      "reason": "recall 0.084 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.251 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold"
+    }
+  ],
   "dips": [],
-  "comparedArms": 3,
-  "trendEntries": 19,
+  "comparedArms": 2,
+  "trendEntries": 20,
   "latest": {
-    "date": "2026-12-19",
-    "generatedAt": "2026-12-19T17:21:40.207Z",
+    "date": "2026-12-20",
+    "generatedAt": "2026-12-20T01:18:35.898Z",
     "naivePages": 2,
     "shows": 5,
     "informativeShows": 4,
     "excluded": {
-      "settling": 3
+      "settling": 1
     },
-    "truthUrls": 96,
-    "onDiskUrls": 94,
-    "newFromNaive": 2,
+    "truthUrls": 104,
+    "onDiskUrls": 97,
+    "newFromNaive": 5,
     "families": {
-      "naive": 0.042,
-      "onDisk": 0.979,
-      "scoped": 0
+      "naive": 0.125,
+      "onDisk": 0.933,
+      "scoped": 0.058
     },
     "arms": {
-      "naive-p0": 0.042,
-      "naive-p1": 0,
-      "onDisk": 0.979,
-      "scoped-q0": 0,
-      "scoped-q1": 0,
-      "scoped-q2": 0
+      "naive-p0": 0.087,
+      "naive-p1": 0.038,
+      "onDisk": 0.933,
+      "scoped-q0": 0.029,
+      "scoped-q1": 0.038
     },
-    "combinedRecall": 0.979,
+    "combinedRecall": 0.952,
     "familyYield": {
-      "naive": 0.8,
-      "onDisk": 18.8,
-      "scoped": 0
+      "naive": 2.6,
+      "onDisk": 19.4,
+      "scoped": 1.2
     },
     "armYield": {
-      "naive-p0": 0.8,
-      "naive-p1": 0,
-      "onDisk": 18.8,
-      "scoped-q0": 0,
-      "scoped-q1": 0,
-      "scoped-q2": 0
+      "naive-p0": 1.8,
+      "naive-p1": 0.8,
+      "onDisk": 19.4,
+      "scoped-q0": 0.6,
+      "scoped-q1": 0.8
     },
     "armsFailed": {
       "naive-p0": 0,
       "naive-p1": 0,
       "onDisk": 0,
       "scoped-q0": 0,
-      "scoped-q1": 0,
-      "scoped-q2": 0
+      "scoped-q1": 0
     },
     "unavailableArms": [],
     "byCategory": {
       "off-broadway": {
-        "shows": 2,
-        "truthUrls": 5,
+        "shows": 1,
+        "truthUrls": 2,
         "families": {
-          "naive": 0.2,
-          "onDisk": 0.8,
+          "naive": 0,
+          "onDisk": 1,
           "scoped": 0
         }
       },
       "off-west-end": {
-        "shows": 1,
-        "truthUrls": 25,
+        "shows": 2,
+        "truthUrls": 34,
         "families": {
-          "naive": 0.04,
-          "onDisk": 1,
-          "scoped": 0
+          "naive": 0.265,
+          "onDisk": 0.882,
+          "scoped": 0.176
         }
       },
       "regional": {
@@ -84,20 +91,20 @@
       },
       "west-end": {
         "shows": 1,
-        "truthUrls": 66,
+        "truthUrls": 68,
         "families": {
-          "naive": 0.03,
-          "onDisk": 0.985,
+          "naive": 0.059,
+          "onDisk": 0.956,
           "scoped": 0
         }
       }
     },
     "sampleIds": [
+      "taylor-mac-holiday-sauce-off-west-end-2026",
+      "private-jones-off-west-end-2026",
       "jacob-mosley-one-night-off-broadway-2026",
       "cinderella-west-end-2026",
-      "how-to-write-a-holiday-regional-2026",
-      "sherlocks-last-tape-off-west-end-2026",
-      "the-very-gay-christmas-prince-off-broadway-2026"
+      "how-to-write-a-holiday-regional-2026"
     ]
   }
 }
