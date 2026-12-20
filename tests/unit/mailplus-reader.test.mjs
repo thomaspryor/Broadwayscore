@@ -229,12 +229,17 @@ test('one Mail+ review per show and outlet: a second printing never swaps the fi
   assert.ok(filedShowOutlets(rt).has('nine-night-off-west-end-2026|daily-mail'));
 
   const col = (t, s) => `<div class="gc-row"><div class="gc-col-12"><h3>${t} ${s}</h3><p>${filler}</p><p>${filler}</p></div></div>`;
-  const today = new Date().toISOString().slice(0, 10);
-  const idx = `<main><article><time datetime="${today}"></time><div class="article-preview-small" data-article-id="900001" data-headline="Theatre" data-kicker="Theatre"><a class="content" href="/edition/showbiz/theatre/900001/theatre"><h3>Theatre</h3></a></div></article></main>`;
+  // A weekday print date inside the lookback: a Sunday edition files under mail-on-sunday,
+  // so a wall-clock "today" made this test red every Sunday (UTC) (BRO-9651).
+  const now = new Date();
+  if (now.getUTCDay() === 0) now.setUTCDate(now.getUTCDate() - 1);
+  const printDay = now.toISOString().slice(0, 10);
+  assert.equal(mp.isSundayEdition(printDay), false);
+  const idx = `<main><article><time datetime="${printDay}"></time><div class="article-preview-small" data-article-id="900001" data-headline="Theatre" data-kicker="Theatre"><a class="content" href="/edition/showbiz/theatre/900001/theatre"><h3>Theatre</h3></a></div></article></main>`;
   fs.writeFileSync(path.join(tmp, 'index.html'), idx);
   fs.writeFileSync(path.join(art, '900001.html'), `<html><div class="kiosk-authenticator" data-user-is-authorised="true" data-is-logged-in="true"></div>
 <div class="article-body"><div>${col('NINE NIGHT', '★★★★☆')}${col('UNLISTED PLAY', '★★☆☆☆')}</div>
-<div class="tracking-helper" data-id="900001" data-headline="Theatre" data-author="Patrick Marmion" data-byline="by Patrick Marmion" data-publication="${today}" data-pubdate="${today}"></div></div></html>`);
+<div class="tracking-helper" data-id="900001" data-headline="Theatre" data-author="Patrick Marmion" data-byline="by Patrick Marmion" data-publication="${printDay}" data-pubdate="${printDay}"></div></div></html>`);
   const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
   t.after(useShowsFixture(shows));
   const planOut = path.join(tmp, 'plan.json');
