@@ -1,26 +1,38 @@
 {
-  "updatedAt": "2026-12-20T20:23:59.031Z",
-  "processed": 14,
-  "failed": 1,
-  "successRate": "93.3%",
+  "updatedAt": "2026-12-20T20:42:27.362Z",
+  "processed": 81,
+  "failed": 43,
+  "successRate": "65.3%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 52,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 5,
+    "directCookies": 1,
+    "scrapingdog": 7,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 4,
+    "archiveToday": 3,
+    "archive": 18
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
       "t": "2026-12-20T18:23:47.931Z",
       "event": "bb-session",
       "session": "4c81a533",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-20T20:14:28.571Z",
+      "event": "bb-session",
+      "session": "560c9f6d",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-20T20:38:52.515Z",
+      "event": "bb-session",
+      "session": "b13f202a",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
     }
   ]
 }
