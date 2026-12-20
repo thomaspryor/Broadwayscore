@@ -398,6 +398,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // The Blogger Atom feed lists every post with the show and star rating in the title.
   // The feed also carries star-rated gallery/exhibition posts (Tate Britain, Courtauld...), so those
   // headlines are dropped before show matching; max-results=100 keeps a busy opening week in one page.
+  // BRO-9656: theatre-south-east had no listing strategy (SERP-only, skipped in opening-window runs) and the first
+  // pass missed It's a Wonderful Life, One Day and Sherlock's Last Tape (found days later by audit-aggregator-gap).
+  // Its WP feed carries every review; the slug ends in -review (listings/round-ups/features do not).
+  'theatre-south-east':      { strategy: 'rss', url: 'https://theatresoutheast.com/feed/', urlFilter: /-review\/?(\?|$)/ },
   londonlivinglarge:         { strategy: 'rss', url: 'https://www.londonlivinglarge.com/feeds/posts/default?max-results=100',
     titleFilter: /^(?!.*\b(?:Gallery|Tate|Museum|Courtauld|Royal Academy|Somerset House|V&A|Whitechapel|Serpentine|Hayward|Barbican Art)\b)/i },
   // BRO-9215: London Born & Bred (Wix blog) posts Off-West End reviews days late and SERP never surfaced them
