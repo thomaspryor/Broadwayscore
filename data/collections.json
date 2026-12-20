@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-17"
+    "lastUpdated": "2026-12-20"
   },
   "collections": {
     "best-of-2026": {
@@ -827,6 +827,61 @@
             {
               "title": "The Hairy Ape",
               "showId": "the-hairy-ape-irish-repertory-theatre-off-broadway-2026"
+            }
+          ]
+        },
+        {
+          "id": "tman-zachary-stewart",
+          "outlet": "TheaterMania",
+          "outletShort": "TMAN",
+          "critic": "Zachary Stewart",
+          "url": "https://www.theatermania.com/news/the-10-best-new-york-theater-moments-of-2026_1862410/",
+          "publishedDate": "2026-12-18",
+          "ranked": true,
+          "rankingNote": "Read automatically as numbered; check before trusting.",
+          "source": "original",
+          "addedAt": "2026-12-20",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Slam Frank",
+              "showId": "slam-frank-off-broadway-2026"
+            },
+            {
+              "title": "Garry Starr: Classic Penguins",
+              "showId": "garry-starr-classic-penguins-off-broadway-2026"
+            },
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "Midnight",
+              "showId": "midnight-off-broadway-2026"
+            },
+            {
+              "title": "Paranormal Activity",
+              "showId": "paranormal-activity-2026"
+            },
+            {
+              "title": "Degenerates",
+              "showId": null
+            },
+            {
+              "title": "Kramer/Fauci",
+              "showId": null
+            },
+            {
+              "title": "Much Ado About Nothing",
+              "showId": "much-ado-about-nothing-2026"
+            },
+            {
+              "title": "Burnout Paradise",
+              "showId": "burnout-paradise-off-broadway-2026"
+            },
+            {
+              "title": "Blood/Love",
+              "showId": "bloodlove-off-broadway-2026"
             }
           ]
         }
