@@ -1,30 +1,70 @@
 {
-  "generatedAt": "2026-12-20T13:12:24.684Z",
+  "generatedAt": "2026-12-20T14:01:31.166Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 390,
-  "clean": 389,
-  "defective": 1,
+  "clean": 387,
+  "defective": 3,
   "byType": {
-    "score-drift": 1
+    "missing-from-prod": 1,
+    "score-drift": 1,
+    "unreachable": 2
   },
   "shows": [
     {
-      "showId": "the-lion-king-1997",
-      "title": "The Lion King",
-      "openingDate": "1997-11-13",
+      "showId": "jacob-mosley-one-night-off-broadway-2026",
+      "title": "Jacob Mosley: One Night",
+      "openingDate": "2026-12-17",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 85.72 vs local 85.8 (Δ0.08)"
+          "type": "unreachable",
+          "detail": "HTTP 404"
         }
       ],
       "missingFromProd": [],
-      "localCount": 23,
-      "deployedCount": 23,
-      "firstDefectAt": "2026-12-20T13:12:14.736Z"
+      "localCount": 0,
+      "deployedCount": null,
+      "firstDefectAt": "2026-12-20T14:01:25.425Z"
+    },
+    {
+      "showId": "montgomery-an-american-musical-off-broadway-2026",
+      "title": "Montgomery: An American Musical",
+      "openingDate": "2026-12-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "unreachable",
+          "detail": "HTTP 404"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 0,
+      "deployedCount": null,
+      "firstDefectAt": "2026-12-20T14:01:25.425Z"
+    },
+    {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: loureviews"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 56.94 vs local 57.77 (Δ0.83)"
+        }
+      ],
+      "missingFromProd": [
+        "loureviews"
+      ],
+      "localCount": 26,
+      "deployedCount": 25,
+      "firstDefectAt": "2026-12-20T14:01:25.425Z"
     }
   ],
   "persistentDefective": 0,
