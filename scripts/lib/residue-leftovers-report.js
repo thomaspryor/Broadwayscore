@@ -30,10 +30,15 @@ for (const showId of listShowDirs(DIR)) {
     if (d.url) { const k = `${showId}|${d.url}`; byUrl.set(k, (byUrl.get(k) || []).concat(rel)); }
     const t = d.fullText;
     if (typeof t !== 'string' || !t) continue;
+    if (process.argv.includes('--css')) {
+      const css = (t.match(/\{[^{}]{0,400}[a-z-]{3,}\s*:\s*[^;{}]{1,80};[^{}]{0,400}\}/g) || []).length;
+      const syn = (t.match(/[{}();=<>$\\]/g) || []).length / t.length;
+      if (css >= 1 || syn > 0.08) console.log(`CSSFRAG ${rel} len=${t.length} cssBlocks=${css} syntaxRatio=${syn.toFixed(3)} outlet=${d.outlet || ''} rej=${d.rejectionReason || ''} locked=${d._locked === true}`);
+    }
     const markers = countScriptMarkers(t);
     if (markers < 3) continue;
     const tags = tagCount(t);
-    const meta = `${rel} len=${t.length} markers=${markers} tags=${tags} outlet=${d.outlet || d.outletId || ''} locked=${d._locked === true} rej=${d.rejectionReason || ''} status=${d.scoreStatus || ''}`;
+    const meta = `${rel} url=${d.url || ''} date=${d.publishDate || ''} critic=${d.criticName || ''} len=${t.length} markers=${markers} tags=${tags} outlet=${d.outlet || d.outletId || ''} locked=${d._locked === true} rej=${d.rejectionReason || ''} status=${d.scoreStatus || ''}`;
     if (tags >= 30) rows.dump.push(meta);
     else if (d._locked === true) { if (stripScriptResidue(t) !== t) rows.locked.push(meta); }
     else if (stripScriptResidue(t) === t) rows.unchanged.push(meta);
