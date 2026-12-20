@@ -91,7 +91,11 @@
     "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
     "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
     "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
-    "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json"
+    "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+    "a-life-in-the-theatre-2010/backstage--unknown.json",
+    "jersey-boys-2005/nytimes--unknown.json",
+    "the-pushover-by-john-patrick-shanley-off-broadway-2026/theater-scene--unknown.json",
+    "beetlejuice-2022/theatermania--unknown.json"
   ],
   "failed": [
     "the-book-of-mormon-west-end-2024/talkinbroadway--unknown.json",
@@ -151,7 +155,26 @@
     "billy-elliot-the-musical-west-end-2027/telegraph--holly-williams.json",
     "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
     "stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json",
-    "the-pianist-off-west-end-2026/soundsandstage--unknown.json"
+    "the-pianist-off-west-end-2026/soundsandstage--unknown.json",
+    "tammy-faye-2024/stageandcinema--mike-mineo.json",
+    "inherit-the-wind-2007/nypost--clive-barnes.json",
+    "the-hills-of-california-2024/times-uk--ann-treneman.json",
+    "the-lieutenant-of-inishmore-2006/nypost--clive-barnes.json",
+    "is-he-dead-2007/nypost--clive-barnes.json",
+    "mary-jane-2024/ew--joey-nolfi.json",
+    "the-whos-tommy-2024/hollywood-reporter--angie-han.json",
+    "rodgers-hammersteins-cinderella-2013/vulture--jesse-green.json",
+    "escape-to-margaritaville-2018/vulture--jesse-green.json",
+    "yellow-face-2024/nypost--johnny-oleksinski.json",
+    "grey-house-2023/stageandcinema--simi-horwitz.json",
+    "the-nap-2018/nypost--johnny-oleksinski.json",
+    "suffs-2024/guardian--adrian-horton.json",
+    "rodgers-hammersteins-cinderella-2013/stageandcinema--jonas-schwartz.json",
+    "the-little-mermaid-2008/nypost--clive-barnes.json",
+    "jesus-christ-superstar-2012/stageandcinema--jonas-schwartz.json",
+    "the-waverly-gallery-2018/nypost--johnny-oleksinski.json",
+    "jesa-off-broadway-2026/vulture--unknown.json",
+    "la-traviata-off-broadway-2026/bachtrack--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -227,7 +250,8 @@
       "girls-off-west-end-2026/londonlivinglarge--london-living-large.json",
       "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
       "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
-      "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json"
+      "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+      "beetlejuice-2022/theatermania--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -238,12 +262,14 @@
     "scrapingdog": [
       "lear-off-west-end-2026/the-jewish-chronicle--john-nathan.json",
       "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
-      "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json"
+      "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
+      "the-pushover-by-john-patrick-shanley-off-broadway-2026/theater-scene--unknown.json"
     ],
     "scrapingbee": [],
     "brightdata": [
       "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json",
-      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json"
+      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
+      "a-life-in-the-theatre-2010/backstage--unknown.json"
     ],
     "archiveToday": [
       "data/review-texts/the-kings-ransom-off-west-end-2026/londonlivinglarge--unknown.json",
@@ -252,7 +278,8 @@
       "data/review-texts/the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
       "data/review-texts/speculations-off-west-end-2026/londonlivinglarge--london-living-large.json",
       "data/review-texts/the-hunger-games-on-stage-off-west-end-2025/london-box-office--emmie-newitt.json",
-      "data/review-texts/the-afronauts-west-end-2026/londonlivinglarge--unknown.json"
+      "data/review-texts/the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
+      "data/review-texts/jesa-off-broadway-2026/vulture--unknown.json"
     ],
     "archive": [
       "jack-and-the-beanstalk-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
@@ -265,10 +292,24 @@
       "ceilidh-the-musical-off-west-end-2026/daily-echo--william-dalgleish.json",
       "derren-brown-only-human-off-west-end-2026/lbc--johnny-jenkins.json",
       "stranger-things-the-first-shadow-west-end-2023/times-uk--clive-davis.json",
-      "the-afronauts-west-end-2026/theupcoming--sophia-moss.json"
+      "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+      "jersey-boys-2005/nytimes--unknown.json"
     ]
   },
   "startTime": "2026-12-20T14:57:11.894Z",
-  "lastProcessed": "the-pianist-off-west-end-2026/soundsandstage--unknown.json",
-  "log": []
+  "lastProcessed": "beetlejuice-2022/theatermania--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-20T15:52:32.082Z",
+      "event": "bb-session",
+      "session": "b58d7c5d",
+      "url": "https://www.theaterscene.net/plays/offbway-plays/the-pushover/tony-marinelli/"
+    },
+    {
+      "t": "2026-12-20T15:54:33.264Z",
+      "event": "bb-session",
+      "session": "790ad9ef",
+      "url": "https://bachtrack.com/review-traviata-muller-boyd-leonard-palchykov-wood-garsing"
+    }
+  ]
 }

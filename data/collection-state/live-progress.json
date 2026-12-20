@@ -1,19 +1,32 @@
 {
-  "updatedAt": "2026-12-20T15:37:16.728Z",
-  "processed": 92,
-  "failed": 58,
-  "successRate": "61.3%",
+  "updatedAt": "2026-12-20T15:55:02.726Z",
+  "processed": 96,
+  "failed": 77,
+  "successRate": "55.5%",
   "tierBreakdown": {
-    "playwright": 72,
+    "playwright": 73,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 2,
-    "scrapingdog": 3,
+    "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 7,
-    "archive": 11
+    "brightdata": 3,
+    "archiveToday": 8,
+    "archive": 12
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-20T15:52:32.082Z",
+      "event": "bb-session",
+      "session": "b58d7c5d",
+      "url": "https://www.theaterscene.net/plays/offbway-plays/the-pushover/tony-marinelli/"
+    },
+    {
+      "t": "2026-12-20T15:54:33.264Z",
+      "event": "bb-session",
+      "session": "790ad9ef",
+      "url": "https://bachtrack.com/review-traviata-muller-boyd-leonard-palchykov-wood-garsing"
+    }
+  ]
 }
