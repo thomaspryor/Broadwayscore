@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T19:11:54.851Z",
+  "generatedAt": "2026-12-20T21:07:07.720Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -64,6 +64,16 @@
       "openingDate": "2026-12-15"
     },
     {
+      "id": "bobs-holiday-office-party-regional-2026",
+      "title": "Bob's Holiday Office Party",
+      "openingDate": "2026-12-14"
+    },
+    {
+      "id": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-12-14"
+    },
+    {
       "id": "jacob-mosley-one-night-off-broadway-2026",
       "title": "Jacob Mosley: One Night",
       "openingDate": "2026-12-17"
@@ -90,10 +100,6 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "viewfromthegods",
-      "error": "Timeout fetching https://viewfromthegods.co.uk/feed/"
-    },
-    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -108,16 +114,201 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1365,
-  "matchedGaps": 8,
-  "possibleGaps": 1,
+  "itemsScanned": 1401,
+  "matchedGaps": 27,
+  "possibleGaps": 8,
   "gaps": [
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/18/review-a-christmas-carol-2/",
+      "headline": "REVIEW: A Christmas Carol",
+      "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "everything-theatre",
+      "url": "https://everything-theatre.co.uk/2026/12/review-a-christmas-carol-jack-studio-theatre/",
+      "headline": "Review: A Christmas Carol, Jack Studio Theatre",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "fairypoweredproductions",
+      "url": "https://fairypoweredproductions.com/a-christmas-carol-review-14/",
+      "headline": "A Christmas Carol Review",
+      "publishDate": "2026-12-13"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "north-west-end",
+      "url": "https://northwestend.com/a-christmas-carol-the-lowry/",
+      "headline": "A Christmas Carol – The Lowry",
+      "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "plays-to-see",
+      "url": "https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=a-christmas-carol-12",
+      "headline": "A  Christmas Carol",
+      "publishDate": "2026-12-16"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "rhombus-rota",
+      "url": "https://rhombusrota.co.uk/2026/12/18/a-christmas-carol-by-magic-floor-productions-at-riverside-centre-review/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=a-christmas-carol-by-magic-floor-productions-at-riverside-centre-review",
+      "headline": "A Christmas Carol by Magic Floor Productions at Riverside Centre Review",
+      "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "south-london",
+      "url": "https://southlondon.co.uk/uncategorised/review-mr-charles-dickens-presents-a-christmas-carol-greenwich-theatre/",
+      "headline": "Review: Mr Charles Dickens Presents A Christmas Carol, Greenwich Theatre",
+      "publishDate": "2026-12-19"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "stageandcinema",
+      "url": "https://stageandcinema.com/2026/12/19/a-christmas-carol-center-rep-review/",
+      "headline": "Theater Review: A CHRISTMAS CAROL (Center REP / Walnut Creek)",
+      "publishDate": "2026-12-19"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/a-christmas-carol-at-jack-studio-theatre-london-review",
+      "headline": "A Christmas Carol at Jack Studio Theatre, London Review",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/a-christmas-carol-the-lowry-review",
+      "headline": "A Christmas Carol at The Lowry Review",
+      "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "british-theatre",
+      "url": "https://www.britishtheatreguide.info/reviews/a-christmas-car-jack-studio-the-26305",
+      "headline": "A Christmas Carol",
+      "publishDate": "2026-12-15"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "british-theatre",
+      "url": "https://www.britishtheatreguide.info/reviews/a-christmas-car-the-lowry-26328",
+      "headline": "A Christmas Carol",
+      "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "londonpubtheatres",
+      "url": "https://www.londonpubtheatres.com/review-a-christmas-carol-by-charles-dickens-at-jack-studio-theatre-until-30-december-2026",
+      "headline": "REVIEW: A CHRISTMAS CAROL by Charles Dickens at Jack Studio Theatre until 30 December 2026",
+      "publishDate": "2026-12-17"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "londontheatre1",
+      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-jack-studio-theatre/",
+      "headline": "A Christmas Carol | Jack Studio Theatre",
+      "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "londontheatre1",
+      "url": "https://www.londontheatre1.com/reviews/a-christmas-carol-the-pantomime-watford-palace-theatre/",
+      "headline": "A Christmas Carol: The Pantomime | Watford Palace Theatre",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-howard-assembly-room-leeds/",
+      "headline": "A Christmas Carol – Howard Assembly Room, Leeds",
+      "publishDate": "2026-12-19"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-jack-studio-london/",
+      "headline": "A Christmas Carol – Jack Studio, London",
+      "publishDate": "2026-12-11"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-social-63-humber-street-hull/",
+      "headline": "A Christmas Carol – Social, 63 Humber Street, Hull",
+      "publishDate": "2026-12-19"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-the-grange-theatre-northwich/",
+      "headline": "A Christmas Carol – The Grange Theatre, Northwich.",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-the-lowry-salford/",
+      "headline": "A Christmas Carol – The Lowry, Salford",
+      "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-christmas-carol-tobacco-factory-bristol/",
+      "headline": "A Christmas Carol – Tobacco Factory, Bristol",
+      "publishDate": "2026-12-14"
+    },
     {
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",
@@ -149,28 +340,10 @@
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",
       "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/cinderella-in-boots-bishop-monkton-village-hall/",
-      "headline": "Cinderella in Boots – Bishop Monkton Village Hall",
-      "publishDate": "2026-12-19"
-    },
-    {
-      "showId": "cirque-alice-west-end-2026",
-      "title": "Cirque Alice",
-      "level": "matched",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/cirque-alice-southbank-centre-london/",
-      "headline": "Cirque Alice – Southbank Centre London.",
-      "publishDate": "2026-12-16"
-    },
-    {
-      "showId": "cirque-alice-west-end-2026",
-      "title": "Cirque Alice",
-      "level": "matched",
-      "outletId": "theupcoming",
-      "url": "https://www.theupcoming.co.uk/2026/12/16/cirque-alice-at-southbank-centre-theatre-review/",
-      "headline": "Cirque Alice at Southbank Centre | Theatre review",
-      "publishDate": "2026-12-16"
+      "outletId": "londontheatre1",
+      "url": "https://www.londontheatre1.com/reviews/cinderella-devonshire-park-theatre/",
+      "headline": "Cinderella | Devonshire Park Theatre",
+      "publishDate": "2026-12-20"
     },
     {
       "showId": "private-jones-off-west-end-2026",
@@ -189,6 +362,69 @@
       "url": "https://pagesonstages.com/2026/12/20/wild-rose/",
       "headline": "Boots on the Ground",
       "publishDate": "2026-12-20"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "artsdesk",
+      "url": "https://theartsdesk.com/theatre/christmas-carol-old-vic-review-giles-terera-sensational-scrooge-rolls-royce-christmas-show",
+      "headline": "A Christmas Carol, Old Vic review - Giles Terera is a sensational Scrooge in this Rolls-Royce Christmas show",
+      "publishDate": null
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
+      "headline": "Scrooge! Cirque Extravaganza at Derby Vaillant Live Review",
+      "publishDate": "2026-12-16"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/scrooge-the-musical-at-sec-armadillo-glasgow-review",
+      "headline": "Scrooge The Musical at SEC Armadillo, Glasgow Review",
+      "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "the-recs",
+      "url": "https://therecs.co.uk/scrooge-the-musical-sec-armadillo-glasgow/",
+      "headline": "Scrooge The Musical – SEC Armadillo, Glasgow ★★★★",
+      "publishDate": "2026-12-19"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "guardian",
+      "url": "https://www.theguardian.com/stage/2026/dec/12/with-two-black-scrooges-on-the-london-stage-is-theatre-finally-moving-beyond-debates-over-colourblind-casting",
+      "headline": "With two Black Scrooges on the London stage, is theatre finally moving beyond debates over ‘colourblind’ casting?",
+      "publishDate": "2026-12-12"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/a-carols-christmas-the-libra-theatre-cafe-london/",
+      "headline": "A Carol’s Christmas – The Libra Theatre Cafe, London",
+      "publishDate": "2026-12-20"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "level": "possible",
+      "outletId": "whatsonstage",
+      "url": "https://www.whatsonstage.com/news/scrooge-the-musical-review-marti-pellow-at-the-sec-armadillo_1740203/",
+      "headline": "Scrooge the Musical review – Marti Pellow at the SEC Armadillo",
+      "publishDate": "2026-12-18"
     },
     {
       "showId": "cinderella-west-end-2026",
