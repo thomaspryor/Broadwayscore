@@ -268,20 +268,6 @@
     "queuedAt": "2026-12-20T07:51:44.378Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-20.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-20T09:36:33.639Z"
-  },
-  {
     "conditionKey": "land-preexisting:lint-workflows::lint-committed-pii",
     "title": "Test red on main: lint-committed-pii",
     "description": "lint-workflows::lint-committed-pii fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9564. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50609202500",
@@ -321,6 +307,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-20T10:35:20.566Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-20.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-20T11:19:01.796Z"
   },
   {
     "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
