@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9590-h",
   "planId": "4edec7fb-e1cb-4adc-8944-6be1c7bcf58f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-20T06:13:46.833Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "wild-rose-off-broadway-2026/lighting-and-sound-america--david-barbour.json: dateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-20T06:31:03.067Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-bedlam-off-broadway-2026/lighting-and-sound-america--david-barbour.json publishDate: \"2026-11-07\" -> \"2026-05-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-bedlam-off-broadway-2026/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wild-rose-off-broadway-2026/lighting-and-sound-america--david-barbour.json dateSource: \"headline-venue-opening-date\" -> \"lsa-listing\""
+    }
+  ],
+  "executedIn": "ci"
 }
