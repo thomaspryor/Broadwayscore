@@ -22,3 +22,8 @@ test('appCommitsResolve needs the exact marker in an app commit message', () => 
 test('card notes tell the worker to put the marker in the app commit', () => {
   assert.match(ap.cardNotes(group), /APP-PARITY-WEB BRO9475/);
 });
+
+test('a hyphenated marker in an app commit still resolves the card', () => {
+  assert.equal(ap.appCommitsResolve(['APP-PARITY-WEB BRO-9475'], 'BRO-9475'), true);
+  assert.equal(ap.appCommitsResolve(['APP-PARITY-WEB BRO-94751'], 'BRO-9475'), false);
+});

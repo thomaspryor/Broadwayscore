@@ -126,7 +126,7 @@ function appendNotes(g) {
 
 /** True when any app-repo commit message carries this key's marker (the proof a parity card is done). */
 function appCommitsResolve(messages, key) {
-  return (messages || []).some((m) => describesKey(m, key));
+  return (messages || []).some((m) => describesKey(String(m || '').replace(/APP-PARITY-WEB BRO-(\d)/g, 'APP-PARITY-WEB BRO$1'), key));
 }
 
 function cardTitle(g) {
