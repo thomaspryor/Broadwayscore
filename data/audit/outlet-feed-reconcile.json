@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T07:37:19.805Z",
+  "generatedAt": "2026-12-20T08:32:48.003Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -72,32 +72,40 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "this-week-in-new-york",
+      "error": "HTTP 403 for https://twi-ny.com/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "musical-theatre-review",
+      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "theatre-vibe",
+      "error": "HTTP 403 for https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1380,
-  "matchedGaps": 5,
+  "itemsScanned": 1341,
+  "matchedGaps": 4,
   "possibleGaps": 1,
   "gaps": [
     {
@@ -135,15 +143,6 @@
       "url": "https://www.thereviewshub.com/cinderella-in-boots-bishop-monkton-village-hall/",
       "headline": "Cinderella in Boots – Bishop Monkton Village Hall",
       "publishDate": "2026-12-19"
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "matched",
-      "outletId": "musical-theatre-review",
-      "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
-      "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
-      "publishDate": "2026-12-17"
     },
     {
       "showId": "cinderella-west-end-2026",
