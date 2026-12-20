@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-4939",
   "planId": "8d387b6d-8fcc-455f-91be-421c90e9a7f7",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-20T13:34:33.888Z",
   "submitter": {
     "name": null,
@@ -55,5 +55,19 @@
         "reason": "BRO-4939 owner rule (2026-12-14): resident-theatre runs are not tours. 6 of 7 stops are resident theatres (Pasadena Playhouse, Alliance, Studebaker, ART, Arena Stage, Old Globe); the ART run is already tracked as mexodus-regional-2026."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-20T13:49:21.299Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-the-musical-tour-2027"
+    },
+    {
+      "action": "retire-show",
+      "ok": false,
+      "reason": "retire-show mexodus-tour-2026: mexodus-tour-2026 has 30 review(s): move or delete them (review-file-op, then a rebuild if they were scored) before retiring"
+    }
+  ],
+  "executedIn": "ci"
 }
