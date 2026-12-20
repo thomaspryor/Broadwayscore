@@ -11,15 +11,28 @@
  * flight), then at most once a day while it stays low; --condition-key puts repeats on the same open card.
  * The card never triggers a cleanup by itself.
  *
+ * Second trigger (BRO-9649): the app repo's heartbeat step "Disk ready for a
+ * build" skipped for 60+ minutes. That bar moves with the live storage leases
+ * (mac-storage-budget.py: build + leases + highest floor), so free space can sit
+ * above --floor-gb while every app test is refused. It files its own urgent card.
+ *
  * CLI: low-disk-card.js --repo=<main checkout> --state=<file> [--floor-gb=30] [--dry-run]
  */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
+const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
+const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats } = require('./app-heartbeat.js');
 
 const MIN_LOW_MS = 45 * 60e3; // one hourly run to the next, with slack
 const REFILE_MS = 24 * 3600e3;
+// The admission sum with two web workers running: the app build (BUILD_BUDGET in
+// the app repo's scripts/mac-runner-storage.py), their leases (bsc-runner.js
+// acquireStorage) and the worker floor, the highest floor held.
+const APP_BUILD_GB = 18;
+const WORKER_LEASE_GB = 4;
+const appTestNeedGb = (workers = 2) => APP_BUILD_GB + workers * WORKER_LEASE_GB + DEFAULT_DISPATCH_DISK_FLOOR_GB;
 
 const filedRecently = (state, nowMs) => {
   const ms = Date.parse(state && state.filedAt);
@@ -33,7 +46,8 @@ const filedRecently = (state, nowMs) => {
  *  still files at most daily. */
 function decide({ state, free, floorGb, nowMs }) {
   if (!Number.isFinite(free) || !Number.isFinite(floorGb)) return { file: false, low: false, state: state || {} };
-  const kept = state && state.filedAt ? { filedAt: state.filedAt } : {};
+  const kept = {};
+  for (const k of ['filedAt', 'blockedFiledAt']) if (state && state[k]) kept[k] = state[k];
   if (free >= floorGb) return { file: false, low: false, state: kept };
   const since = Date.parse(state && state.lowSince);
   const known = Number.isFinite(since) && since <= nowMs;
@@ -53,7 +67,7 @@ function fileWhenUnsaved({ low, state, nowMs }) {
 
 function cardArgs({ free, floorGb }) {
   const notes = [
-    `The Mac Studio has ${free.toFixed(1)} GiB free, under ${floorGb} GiB, and was still short at least 45 minutes after the cleanup first found it low. App simulator builds are refused when free space is short (they need 23 to 40 GiB, depending on how many jobs run).`,
+    `The Mac Studio has ${free.toFixed(1)} GiB free, under ${floorGb} GiB, and was still short at least 45 minutes after the cleanup first found it low. App simulator builds are refused when free space is short (they need 23 GiB, or about ${appTestNeedGb()} with two web workers running).`,
     '',
     'Find what grew and fix the cause:',
     '1. `bash scripts/gc-merged-worktrees.sh --dry-run` lists every worktree it keeps and why.',
@@ -68,6 +82,32 @@ function cardArgs({ free, floorGb }) {
   return ['create', 'Mac Studio is low on disk after the hourly cleanup', '--priority', '2', '--dispatch',
     '--mac-only', 'worktrees and disk on the Mac Studio: only a session there can see or free them',
     '--condition-key', 'mac-low-disk', '--source', 'gc-merged-worktrees', '--notes', notes];
+}
+
+function blockedCardArgs({ free, since }) {
+  const need = appTestNeedGb();
+  const notes = [
+    `The app heartbeat step "${READY_STEP}" has been skipped in every finished run since ${since}, so app simulator tests do not start on the Mac Studio. The usual cause is free disk, but that step also fails for an unsafe runner checkout: read the log first. The Mac has ${free.toFixed(1)} GiB free; with two web workers running a test needs about ${need} GiB (${APP_BUILD_GB} build + 2 x ${WORKER_LEASE_GB} worker leases + ${DEFAULT_DISPATCH_DISK_FLOOR_GB} reserve).`,
+    '',
+    '1. The newest skipped run logs what it needed and who held it: `gh run list -R ' + APP_REPO + ' -w mac-runner-heartbeat.yml`, then `gh run view <id> -R ' + APP_REPO + ' --log`.',
+    '2. If free space is the problem: `bash scripts/gc-merged-worktrees.sh --dry-run` and `node scripts/lib/reap-stale-tmp.js --dry-run` list what is kept and why. Free space only through those scripts.',
+    '3. If the leases are the problem, too many Mac jobs run at once. Do not lower the build budget or the floors without a measured peak.',
+    '',
+    'Background and past causes: BRO-9649, BRO-9627.',
+    '',
+    '## Acceptance criteria',
+    'VERIFY: node scripts/check-mac-disk-free.js --app-tests',
+  ].join('\n');
+  return ['create', 'App simulator tests blocked on the Mac Studio for an hour', '--priority', '1', '--dispatch',
+    '--mac-only', 'worktrees and disk on the Mac Studio: only a session there can see or free them',
+    '--condition-key', 'mac-app-tests-disk-blocked', '--source', 'gc-merged-worktrees', '--notes', notes];
+}
+
+function fileCard(repo, args) {
+  const out = execFileSync('node', [path.join(__dirname, '..', 'linear-brain.js'), ...args],
+    { cwd: repo, encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'] });
+  const id = /BRO-\d+/.exec(out);
+  return id ? id[0] : '(no id in output)';
 }
 
 function main(argv) {
@@ -92,14 +132,36 @@ function main(argv) {
     }
   };
   const what = `${free.toFixed(1)}GiB free, floor ${floorGb}, ${d.low ? `low since ${d.state.lowSince}` : 'not low'}`;
-  if (argv.includes('--dry-run')) { console.log(`low-disk card (dry-run): ${what}; would ${d.file ? '' : 'not '}file`); return 0; }
+  let streak = { blocked: false, since: null };
+  let beat;
+  try {
+    streak = blockedStreak(readHeartbeats(), nowMs);
+    beat = streak.blocked ? `app tests blocked since ${streak.since}` : 'app tests not blocked for an hour';
+  } catch (err) { beat = `app heartbeat unreadable (${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 120)})`; }
+  const fileBlocked = streak.blocked && !filedRecently({ filedAt: d.state.blockedFiledAt }, nowMs);
+  if (argv.includes('--dry-run')) {
+    console.log(`low-disk card (dry-run): ${what}; would ${d.file ? '' : 'not '}file`);
+    console.log(`app-test card (dry-run): ${beat}; would ${fileBlocked ? '' : 'not '}file`);
+    return 0;
+  }
   if (!save(d.state) && fileWhenUnsaved({ low: d.low, state: d.state, nowMs })) d.file = true;
+  let next = d.state;
+  // Urgent first. One card per run: both describe the same disk, so the general
+  // one waits for the next run instead of dispatching a second job beside it.
+  // A failed filing is logged, retried next run, and never stops the general one.
+  if (fileBlocked) {
+    try {
+      const id = fileCard(repo, blockedCardArgs({ free, since: streak.since }));
+      next = { ...next, blockedFiledAt: new Date().toISOString() };
+      save(next);
+      console.log(`app-test card: ${beat}; filed ${id}`);
+      return 0;
+    } catch (err) { console.error(`app-test card failed: ${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 300)}`); }
+  } else console.log(`app-test card: ${beat}; nothing to file`);
   if (!d.file) { console.log(`low-disk card: ${what}; nothing to file`); return 0; }
-  const out = execFileSync('node', [path.join(__dirname, '..', 'linear-brain.js'), ...cardArgs({ free, floorGb })],
-    { cwd: repo, encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'] });
-  save({ ...d.state, filedAt: new Date().toISOString() });
-  const id = /BRO-\d+/.exec(out);
-  console.log(`low-disk card: ${what}; filed ${id ? id[0] : '(no id in output)'}`);
+  const id = fileCard(repo, cardArgs({ free, floorGb }));
+  save({ ...next, filedAt: new Date().toISOString() });
+  console.log(`low-disk card: ${what}; filed ${id}`);
   return 0;
 }
 
@@ -110,4 +172,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { decide, fileWhenUnsaved, cardArgs, MIN_LOW_MS, REFILE_MS };
+module.exports = { decide, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, MIN_LOW_MS, REFILE_MS };

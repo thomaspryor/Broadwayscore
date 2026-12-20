@@ -47,7 +47,7 @@
 #   WORKTREE_GC_RETIRE_STALE_DAYS=3 # idle job-* worktree with unlanded branch: remove worktree, keep branch (BRO-5378)
 #   WORKTREE_GC_RETIRE_STALE_JOBS=0 # turn that off
 #   WORKTREE_GC_DISK_FLOOR_GB=20    # emergency cleanup trigger
-#   WORKTREE_GC_HEADROOM_FLOOR_GB=40 # after the worktree pass, clear regenerable caches tier by tier until free >= this (BRO-8526; 0 = off)
+#   WORKTREE_GC_HEADROOM_FLOOR_GB=45 # above the 41 an app test needs beside two web workers (BRO-9649); after the worktree pass, clear regenerable caches tier by tier until free >= this (BRO-8526; 0 = off)
 #   WORKTREE_GC_DISK_REPORT_FLOOR_GB=40 # mac/disk reports LOW DISK (unthrottled) below this; separate so turning cleanup off keeps the alarm
 #   WORKTREE_GC_SCRATCHPAD_STALE_DAYS=3
 #   WORKTREE_GC_REPOS_JSON='[...]'  # override the repo set (scripts/lib/worktree-gc-repos.js)
@@ -71,7 +71,7 @@ fi
 [ "$#" -le 1 ] || { echo "too many arguments" >&2; exit 2; }
 
 STALE_DAYS="${WORKTREE_GC_STALE_DAYS:-3}"
-HEADROOM_FLOOR_GB="${WORKTREE_GC_HEADROOM_FLOOR_GB:-40}"
+HEADROOM_FLOOR_GB="${WORKTREE_GC_HEADROOM_FLOOR_GB:-45}"
 DISK_FLOOR_GB="${WORKTREE_GC_DISK_FLOOR_GB:-20}"
 SCRATCHPAD_STALE_DAYS="${WORKTREE_GC_SCRATCHPAD_STALE_DAYS:-3}"
 
@@ -1544,6 +1544,6 @@ fi
 # mac/disk post. Off: WORKTREE_GC_LOW_DISK_CARD=0.
 if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_LOW_DISK_CARD:-1}" != "0" ] \
     && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/low-disk-card.js" ]; then
-  low_disk=$(node "$SCRIPT_DIR/lib/low-disk-card.js" --repo="$PRIMARY_REPO" --state="$PRIMARY_REPO/.git/mac-low-disk.json" --floor-gb="${WORKTREE_GC_LOW_DISK_CARD_GB:-30}" 2>&1)
+  low_disk=$(${TIMEOUT_BIN:+"$TIMEOUT_BIN" 300s} node "$SCRIPT_DIR/lib/low-disk-card.js" --repo="$PRIMARY_REPO" --state="$PRIMARY_REPO/.git/mac-low-disk.json" --floor-gb="${WORKTREE_GC_LOW_DISK_CARD_GB:-30}" 2>&1)
   log "DISK  ${low_disk:-low-disk card check produced no output}"
 fi

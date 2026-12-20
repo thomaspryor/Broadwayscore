@@ -5,7 +5,7 @@
  *
  * gc-merged-worktrees.sh runs this AFTER its worktree pass (landed job
  * worktrees are the first, biggest tier). If free space is still under the
- * headroom floor (WORKTREE_GC_HEADROOM_FLOOR_GB, default 40), it clears
+ * headroom floor (WORKTREE_GC_HEADROOM_FLOOR_GB, default 45), it clears
  * regenerable caches tier by tier, re-measuring after each, and stops as soon
  * as the floor is met. On 2026-11-28 the Mac sat at 17-19GB free, job admission
  * deferred every reservation, and the hourly GC freed 1.9GB while the owner
