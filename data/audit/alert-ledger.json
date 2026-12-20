@@ -26400,13 +26400,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-19T16:20:14.007Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T11:52:37.430Z",
+      "lastSeen": "2026-12-20T15:15:51.458Z",
       "lastNotifiedAt": "2026-12-19T16:20:14.007Z",
       "lastSurfacedAt": "2026-12-19T16:20:14.007Z",
       "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -38225,13 +38225,12 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T11:52:37.999Z",
-      "lastNotifiedAt": "2026-12-19T13:06:08.807Z",
+      "lastSeen": "2026-12-20T15:15:51.892Z",
+      "lastNotifiedAt": "2026-12-20T15:15:51.892Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
-      "notifyCount": 27,
+      "notifyCount": 28,
       "cardId": null,
-      "linearIdentifier": "BRO-9034",
-      "silentRefires": 10
+      "linearIdentifier": "BRO-9034"
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -47188,13 +47187,12 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T11:52:37.456Z",
-      "lastNotifiedAt": "2026-12-19T13:06:08.550Z",
+      "lastSeen": "2026-12-20T15:15:51.489Z",
+      "lastNotifiedAt": "2026-12-20T15:15:51.489Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
-      "notifyCount": 12,
+      "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": "BRO-9551",
-      "silentRefires": 10
+      "linearIdentifier": "BRO-9551"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -61869,13 +61867,13 @@
       "firstSeen": "2026-12-16T16:11:59.583Z",
       "incidentOpenedAt": "2026-12-16T16:11:59.583Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T11:52:37.732Z",
+      "lastSeen": "2026-12-20T15:15:51.755Z",
       "lastNotifiedAt": "2026-12-20T10:54:49.090Z",
       "lastSurfacedAt": "2026-12-19T10:39:55.625Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9616",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-9171-money-email-v8": {
       "status": "resolved",
@@ -63516,7 +63514,21 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 1
+    },
+    "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: the matcher agrees with every hand-checked match in best-of-2026 (scripts/discover-collection-lists.test.mjs)",
+      "firstSeen": "2026-12-20T15:15:51.421Z",
+      "incidentOpenedAt": "2026-12-20T15:15:51.421Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-20T15:15:51.421Z",
+      "lastNotifiedAt": "2026-12-20T15:15:51.421Z",
+      "lastSurfacedAt": "2026-12-20T15:15:51.421Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }

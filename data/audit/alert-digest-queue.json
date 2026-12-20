@@ -408,5 +408,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-20T14:55:04.928Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026",
+    "title": "Live-data test failing: the matcher agrees with every hand-checked match in best-of-2026 (scripts/discover-collection-lists.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"the matcher agrees with every hand-checked match in best-of-2026\" in scripts/discover-collection-lists.test.mjs is red against the live corpus.\n\nDegenerates\n+ actual - expected\n\n+ null\n- 'degenerates-off-broadway-2026'\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026",
+    "fields": [],
+    "queuedAt": "2026-12-20T15:15:51.422Z"
   }
 ]
