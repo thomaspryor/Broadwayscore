@@ -1,9 +1,9 @@
 {
-  "processed": [
-    "mother-russia-off-west-end-2026/london-box-office--unknown.json"
-  ],
+  "processed": [],
   "failed": [
-    "mother-russia-off-west-end-2026/plays-to-see--unknown.json"
+    "one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
+    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
+    "one-day-the-musical-west-end-2026/londonlivinglarge--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -17,11 +17,18 @@
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [
-      "data/review-texts/mother-russia-off-west-end-2026/plays-to-see--unknown.json"
+      "data/review-texts/one-day-the-musical-west-end-2026/londonlivinglarge--unknown.json"
     ],
     "archive": []
   },
-  "startTime": "2026-12-20T23:05:50.586Z",
-  "lastProcessed": "mother-russia-off-west-end-2026/plays-to-see--unknown.json",
-  "log": []
+  "startTime": "2026-12-20T23:05:08.472Z",
+  "lastProcessed": "one-day-the-musical-west-end-2026/londonlivinglarge--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-20T23:05:56.255Z",
+      "event": "bb-session",
+      "session": "20838518",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    }
+  ]
 }

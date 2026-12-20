@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-20T23:06:08.445Z",
-  "processed": 1,
-  "failed": 1,
-  "successRate": "50.0%",
+  "updatedAt": "2026-12-20T23:07:10.539Z",
+  "processed": 0,
+  "failed": 3,
+  "successRate": "0%",
   "tierBreakdown": {
     "playwright": 1,
     "amp": 0,
@@ -14,6 +14,13 @@
     "archiveToday": 1,
     "archive": 0
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-20T23:05:56.255Z",
+      "event": "bb-session",
+      "session": "20838518",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    }
+  ]
 }
