@@ -3593,13 +3593,36 @@
     },
     "west-end-does-christmas-2026-off-west-end-2026": {
       "openingDate": null,
-      "audits": 1,
+      "audits": 2,
       "currentRunRowsMax": 0,
       "corroboratedMax": 0,
       "floorErrors": 0,
       "firstAt": "2026-12-20T15:08:07.312Z",
-      "lastAt": "2026-12-20T15:08:07.312Z",
+      "lastAt": "2026-12-20T16:32:41.981Z",
       "perSource": {}
+    },
+    "cirque-alice-west-end-2026": {
+      "openingDate": "2026-12-15",
+      "audits": 1,
+      "currentRunRowsMax": 30,
+      "corroboratedMax": 5,
+      "floorErrors": 0,
+      "firstAt": "2026-12-20T16:31:23.613Z",
+      "lastAt": "2026-12-20T16:31:23.613Z",
+      "perSource": {
+        "westendtheatre": {
+          "cited": 5,
+          "corroborated": 2
+        },
+        "bestoftheatre": {
+          "cited": 14,
+          "corroborated": 4
+        },
+        "lbo-roundup": {
+          "cited": 1,
+          "corroborated": 0
+        }
+      }
     }
   },
   "enabledAt": null,

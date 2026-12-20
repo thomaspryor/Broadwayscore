@@ -1,48 +1,13 @@
 {
-  "generatedAt": "2026-12-20T15:35:00.240Z",
+  "generatedAt": "2026-12-20T16:35:25.696Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 391,
-  "clean": 389,
-  "defective": 2,
-  "byType": {
-    "unreachable": 2
-  },
-  "shows": [
-    {
-      "showId": "jacob-mosley-one-night-off-broadway-2026",
-      "title": "Jacob Mosley: One Night",
-      "openingDate": "2026-12-17",
-      "ok": false,
-      "defects": [
-        {
-          "type": "unreachable",
-          "detail": "HTTP 404"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 0,
-      "deployedCount": null,
-      "firstDefectAt": "2026-12-20T14:01:25.425Z"
-    },
-    {
-      "showId": "montgomery-an-american-musical-off-broadway-2026",
-      "title": "Montgomery: An American Musical",
-      "openingDate": "2026-12-11",
-      "ok": false,
-      "defects": [
-        {
-          "type": "unreachable",
-          "detail": "HTTP 404"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 0,
-      "deployedCount": null,
-      "firstDefectAt": "2026-12-20T14:01:25.425Z"
-    }
-  ],
+  "checked": 392,
+  "clean": 392,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

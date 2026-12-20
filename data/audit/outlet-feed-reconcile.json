@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T15:35:13.813Z",
+  "generatedAt": "2026-12-20T16:35:47.806Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -59,6 +59,11 @@
       "openingDate": "2026-12-15"
     },
     {
+      "id": "cirque-alice-west-end-2026",
+      "title": "Cirque Alice",
+      "openingDate": "2026-12-15"
+    },
+    {
       "id": "jacob-mosley-one-night-off-broadway-2026",
       "title": "Jacob Mosley: One Night",
       "openingDate": "2026-12-17"
@@ -99,10 +104,14 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1385,
-  "matchedGaps": 5,
+  "itemsScanned": 1368,
+  "matchedGaps": 7,
   "possibleGaps": 1,
   "gaps": [
     {
@@ -140,6 +149,24 @@
       "url": "https://www.thereviewshub.com/cinderella-in-boots-bishop-monkton-village-hall/",
       "headline": "Cinderella in Boots – Bishop Monkton Village Hall",
       "publishDate": "2026-12-19"
+    },
+    {
+      "showId": "cirque-alice-west-end-2026",
+      "title": "Cirque Alice",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/cirque-alice-southbank-centre-london/",
+      "headline": "Cirque Alice – Southbank Centre London.",
+      "publishDate": "2026-12-16"
+    },
+    {
+      "showId": "cirque-alice-west-end-2026",
+      "title": "Cirque Alice",
+      "level": "matched",
+      "outletId": "theupcoming",
+      "url": "https://www.theupcoming.co.uk/2026/12/16/cirque-alice-at-southbank-centre-theatre-review/",
+      "headline": "Cirque Alice at Southbank Centre | Theatre review",
+      "publishDate": "2026-12-16"
     },
     {
       "showId": "private-jones-off-west-end-2026",

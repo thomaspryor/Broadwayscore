@@ -19555,7 +19555,7 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-20T15:29:59.197Z",
+      "lastSeen": "2026-12-20T16:32:42.793Z",
       "lastNotifiedAt": "2026-12-20T11:17:50.615Z",
       "lastSurfacedAt": null,
       "notifyCount": 110,
@@ -19592,9 +19592,10 @@
         "a-view-from-the-bridge-off-broadway-2026",
         "the-rise-and-fall-of-little-voice-west-end-2026",
         "penelope-an-epic-new-musical-off-broadway-2026",
-        "private-jones-off-west-end-2026"
+        "private-jones-off-west-end-2026",
+        "cirque-alice-west-end-2026"
       ],
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -63060,13 +63061,13 @@
       "title": "Live show has ZERO critic reviews on site: Fly, You Fools!",
       "firstSeen": "2026-12-19T12:26:09.269Z",
       "incidentOpenedAt": "2026-12-19T12:26:09.269Z",
-      "lastSeen": "2026-12-20T15:34:23.847Z",
+      "lastSeen": "2026-12-20T16:34:35.848Z",
       "lastNotifiedAt": "2026-12-19T12:26:09.269Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9618",
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "land:land/bro-9577-sitelinks": {
       "status": "resolved",
@@ -63543,6 +63544,19 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9674"
+    },
+    "review-gap:opening-window:cirque-alice-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Review gap — \"Cirque Alice\" missing 3 cited review(s)",
+      "firstSeen": "2026-12-20T16:32:42.674Z",
+      "incidentOpenedAt": "2026-12-20T16:32:42.674Z",
+      "lastSeen": "2026-12-20T16:32:42.674Z",
+      "lastNotifiedAt": "2026-12-20T16:32:42.674Z",
+      "lastSurfacedAt": "2026-12-20T16:32:42.674Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     },
     "cron-health-failed:Promote West End Aggregator Candidates": {
       "status": "open",

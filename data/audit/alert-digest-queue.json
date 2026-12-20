@@ -396,20 +396,6 @@
     "queuedAt": "2026-12-20T14:55:04.928Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-20.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-20T15:30:23.191Z"
-  },
-  {
     "conditionKey": "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026",
     "title": "Live-data test failing: the matcher agrees with every hand-checked match in best-of-2026 (scripts/discover-collection-lists.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"the matcher agrees with every hand-checked match in best-of-2026\" in scripts/discover-collection-lists.test.mjs is red against the live corpus.\n\nDegenerates\n+ actual - expected\n\n+ null\n- 'degenerates-off-broadway-2026'\n",
@@ -423,6 +409,34 @@
     "testId": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026",
     "fields": [],
     "queuedAt": "2026-12-20T15:15:51.422Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:cirque-alice-west-end-2026",
+    "title": "Review gap — \"Cirque Alice\" missing 3 cited review(s)",
+    "description": "Cirque Alice (cirque-alice-west-end-2026): 3 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=cirque-alice-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-20T16:32:42.675Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-20.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-20T16:34:15.866Z"
   },
   {
     "conditionKey": "cron-health-failed:Promote West End Aggregator Candidates",
