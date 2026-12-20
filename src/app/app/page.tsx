@@ -78,6 +78,10 @@ export default function AppPage() {
         ))}
       </div>
 
+      <div className="mb-6 flex justify-center">
+        <AppStoreBadge placement="app_page_badge_bottom" height={52} />
+      </div>
+
       <p className="text-center text-sm text-fg-muted">
         iPhone only for now. The website works on any device.{' '}
         <Link href="/" className="text-brand hover:text-brand-hover underline underline-offset-2">Back to the scorecard</Link>

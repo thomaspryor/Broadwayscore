@@ -39,21 +39,25 @@ export default function AppPromoStrip() {
   }
 
   return (
-    <div role="region" aria-label="Get the iPhone app" className="flex items-center gap-2 bg-surface-overlay border-b border-white/10 pl-3 pr-1 py-1 md:hidden">
+    <div role="region" aria-label="Get the iPhone app" className="flex items-center gap-2 bg-surface-overlay border-b border-white/10 pl-0 pr-3 py-1.5 md:hidden">
+      <button type="button" onClick={dismiss} aria-label="Dismiss the iPhone app banner" className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-white">
+        <span aria-hidden="true" className="text-lg leading-none">&times;</span>
+      </button>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/app/app-icon-96.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-[10px]" />
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="truncate text-sm font-semibold text-white">Broadway Scorecard</p>
+        <p className="truncate text-xs text-gray-400">Free iPhone app</p>
+      </div>
       <a
         href={APP_STORE_URL}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackPromoClick('phone_strip', { destination: 'app_store' })}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-sm text-gray-200"
+        className="flex min-h-11 shrink-0 items-center"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/app/app-store-badge.svg" alt="" width={72} height={24} style={{ height: 24, width: 'auto' }} />
-        <span className="truncate">Broadway Scorecard is on iPhone</span>
+        <span className="rounded-full bg-gradient-cta px-4 py-1.5 text-sm font-bold text-white text-shadow-cta">Get the app</span>
       </a>
-      <button type="button" onClick={dismiss} aria-label="Dismiss the iPhone app banner" className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-white">
-        <span aria-hidden="true" className="text-lg leading-none">&times;</span>
-      </button>
     </div>
   );
 }
