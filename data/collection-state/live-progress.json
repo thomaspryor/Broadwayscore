@@ -1,19 +1,26 @@
 {
-  "updatedAt": "2026-12-20T17:38:33.848Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-20T17:41:25.479Z",
+  "processed": 16,
+  "failed": 18,
+  "successRate": "47.1%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 9,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 3,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 1,
+    "archive": 3
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-20T17:37:42.157Z",
+      "event": "bb-session",
+      "session": "5b53a168",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
