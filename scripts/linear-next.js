@@ -1281,7 +1281,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       // dispatchConfirmed must stay false so the claim releases immediately
       // and a retry once disk pressure clears isn't blocked for the full
       // staleMs window.
-      console.error(`[linear-next] ${identifier} dispatch refused: disk pressure. Retry once GC/disk clears.`);
+      console.error(`[linear-next] ${identifier} NOT dispatched: ${res.detail || 'disk pressure'}. The card stays queued and is retried automatically; do not wait for it here.`);
       process.exitCode = 1;
       return;
     }

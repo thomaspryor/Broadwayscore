@@ -262,8 +262,8 @@ function assessCanaryRow({ canaryLedgerEntries, dispatchLedgerEntries, now = new
     return {
       name,
       status: 'warn',
-      message: `Autofix pipeline canary for ${yesterday} was refused by the dispatcher for host disk pressure (free space under the dispatch floor) — a host condition, not a confirmed pipeline failure.`,
-      hint: 'Free disk (scripts/gc-merged-worktrees.sh); see the disk-pressure alert.',
+      message: `Autofix pipeline canary for ${yesterday} was refused by the dispatcher for host disk pressure (free space under the dispatch floor) or the Mac job limit (another job was running) — a host condition, not a confirmed pipeline failure.`,
+      hint: 'If a job was running, nothing to do. Otherwise free disk (scripts/gc-merged-worktrees.sh); see the disk-pressure alert.',
     };
   }
 

@@ -155,6 +155,7 @@ function retriesInLast24h(entries) {
 // was never retried, and every skip was silent; 31 stranded, 11 failed and 13
 // timed-out jobs in two weeks were left for the owner to discover.
 const jobContinuation = require('./lib/job-continuation.js');
+const { freeJobSlots } = require('./lib/mac-job-limit.js');
 const CONTINUATION_NOTES_PATH = path.join(REPO, 'data', 'audit', 'job-continuation-notes.json');
 const CONTINUATION_NOTE_EVERY_MS = 6 * 3600 * 1000;
 
@@ -236,6 +237,7 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
     spawnResumeFn = spawnDetachedResume,
     reportFn = report,
     diskAdmitsFn = diskAdmitsContinuation,
+    freeJobSlotsFn = freeJobSlots,
     cardClosedFn = linearCardClosed,
     commentFn = postCardComment,
     readLeaseFn = readLease,
@@ -258,6 +260,7 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
   };
   let budget = Math.min(MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY - retriesInLast24h(entries));
   let disk = null;
+  let jobSlots = freeJobSlotsFn(); // BRO-9649: Mac-wide job limit
   const acted = [];
   for (const d of decisions) {
     const say = (kind, detail) => noteOnce(`${d.jobId}|${kind}`, CONTINUATION_NOTE_EVERY_MS,
@@ -280,9 +283,11 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
     const closed = await cardClosedFn(d.taskId);
     if (closed === true) { say('continuation-skipped-closed', `card for task #${d.taskId} is closed; ${d.kind} job not continued`); continue; }
     if (closed === null) { say('continuation-deferred-linear', `could not read the card for task #${d.taskId}; continuing later`); continue; }
+    if (jobSlots <= 0) { say('continuation-deferred-slot', `Mac job limit reached; ${d.kind} job for task #${d.taskId} waits for the running job to end`); continue; }
     if (!disk) disk = diskAdmitsFn();
     if (!disk.ok) { say('continuation-deferred-disk', `${disk.detail}; ${d.kind} job for task #${d.taskId} waits for disk to free`); continue; }
     budget--;
+    jobSlots--;
     // job-retried BEFORE spawn (terminal for the old jobId): a concurrent sweep
     // between the append and the spawn must see the old job as handed out. If
     // the child is then refused, job-continuation re-arms it after START_GRACE_MS.
@@ -1687,6 +1692,7 @@ async function main() {
       // resuming is impossible — leave it orphaned for the digest instead of
       // logging a doomed "resuming" line (ship-check Codex finding).
       if (alreadyRetried || !sessionId || !job.cwd || !fs.existsSync(job.cwd)) continue;
+      if (freeJobSlots() <= 0) break; // BRO-9649: next tick, without using up a retry
       budget--;
       ledger.appendEntry({ event: ledger.JOB_EVENTS.RETRIED, taskId: job.taskId, jobId: job.jobId, sessionId });
       report({ kind: 'retry', taskId: job.taskId, jobId: job.jobId, detail: `resuming session ${sessionId} for task #${job.taskId}` });

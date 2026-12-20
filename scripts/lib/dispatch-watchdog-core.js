@@ -611,7 +611,7 @@ function stallDetectionDepth(plan, { now, staleSlotMs } = {}) {
   // A global hold this function does not know about (added to planSweep
   // without a flag here) must read as a policy pause, never as a failure:
   // an unknown hold can cost a missed page, never a false one.
-  const knownHolds = ['killSwitch', 'dayBudget', 'hourly', 'concurrency', 'claimOutage', 'spendHalt', 'diskPressure', 'memoryPressure', 'refusalStreak'].filter(k => f[k]).length;
+  const knownHolds = ['killSwitch', 'dayBudget', 'hourly', 'concurrency', 'claimOutage', 'spendHalt', 'diskPressure', 'memoryPressure', 'jobSlots', 'refusalStreak'].filter(k => f[k]).length;
   const unknownHold = Array.isArray(b.globalHolds) && b.globalHolds.length > knownHolds;
   // The spend breaker (BRO-3924 R5) reserves liveNow x median job cost for
   // open slots, so the same never-closed slots that make the concurrency cap
@@ -627,7 +627,7 @@ function stallDetectionDepth(plan, { now, staleSlotMs } = {}) {
   // diskPressure (BRO-6430) is a known, deliberate hold: executeSweep raises
   // bsc-runner's disk-pressure digest alert for it, so it must not ALSO read
   // as a wedged dispatch flow.
-  const policyBlocking = !!(unknownHold || f.killSwitch || f.dayBudget || f.hourly || f.diskPressure || f.memoryPressure || f.refusalStreak ||
+  const policyBlocking = !!(unknownHold || f.killSwitch || f.dayBudget || f.hourly || f.diskPressure || f.memoryPressure || f.jobSlots || f.refusalStreak ||
     (f.spendHalt && !spendFromStaleSlots) || (f.concurrency && !staleConcurrency));
   if (policyBlocking) return toDispatch;
   // Claims that never produced a launch are unfinished work the queue no
@@ -963,7 +963,7 @@ function hasNoFurtherDispatchWork(taskId, entries) {
  *     I/O), same injection pattern as liveTitles, so this stays pure.
  */
 function planSweep(entries, tasks, opts) {
-  const { now, liveTitles = null, recheckFailures = [], alreadyPasses = [], dispatchEnabled = true, unlandedJobDone = [], diskFreeGB = null, diskFloorGB = null, memoryPressure = false } = opts || {};
+  const { now, liveTitles = null, recheckFailures = [], alreadyPasses = [], dispatchEnabled = true, unlandedJobDone = [], diskFreeGB = null, diskFloorGB = null, memoryPressure = false, jobSlots = Infinity } = opts || {};
   if (!Number.isFinite(now)) throw new Error('planSweep requires now (ms epoch)');
   const cmuxObserved = liveTitles instanceof Map && liveTitles.size > 0;
 
@@ -1322,6 +1322,9 @@ function planSweep(entries, tasks, opts) {
   // BRO-8167: bsc-runner refuses every launch (ABANDONED 'memory-pressure:')
   // while the kernel's pressure verdict is not normal; hold like disk.
   if (memoryPressure) globalHolds.push('memory pressure (kernel vm pressure not normal) on this Mac — every launch would be refused until it recovers');
+  // BRO-9649: a deliberate pause while another job holds the Mac's only slot.
+  const noJobSlot = jobSlots <= 0;
+  if (noJobSlot) globalHolds.push('Mac job limit: another web job is running, the next one starts when it ends');
   const refusalStreak = launchRefusalStreak(entries, { now });
   if (refusalStreak) globalHolds.push(`launch refusals: the last ${REFUSAL_STREAK_N} launches were all refused by the runner (newest ${refusalStreak.ts}: ${refusalStreak.reason}); next probe after ${Math.round(ABANDONED_BACKOFF_MS / 60000)} min`);
   // Union — a NEW array, never an alias of globalHolds (an alias made every
@@ -1348,6 +1351,7 @@ function planSweep(entries, tasks, opts) {
     spendBreaker.halt ||
     diskPressure ||
     memoryPressure ||
+    noJobSlot ||
     !!refusalStreak;
 
   let budget = 0;
@@ -1357,6 +1361,7 @@ function planSweep(entries, tasks, opts) {
       CAPS.perDay - usedToday,
       CAPS.perHour - usedThisHour,
       CAPS.watchdogConcurrent - liveNow,
+      jobSlots,
     );
   }
   // Retries of already-attempted work outrank fresh P0/P1 dispatches.
@@ -1419,6 +1424,7 @@ function planSweep(entries, tasks, opts) {
         spendHalt: !!spendBreaker.halt,
         diskPressure,
         memoryPressure: !!memoryPressure,
+        jobSlots: noJobSlot,
         refusalStreak: !!refusalStreak,
       },
       awaitingClaimCount: awaitingClaim.length,

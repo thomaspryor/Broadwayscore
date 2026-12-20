@@ -1389,6 +1389,7 @@ function runAutofix({
   coveredLinearTitles = null,
   dispatchFn = dispatchDetached,
   fileCardFn = fileCard,
+  freeJobSlotsFn = require('./mac-job-limit.js').freeJobSlots,
   // BRO-3412: shared defaults imported from scripts/backlog-drain.js
   // (DEFAULT_CONCURRENCY_CAP=2, DEFAULT_SPEND_THRESHOLD_USD=12) rather than
   // re-declared here. BRO-3438: the DEFAULT stays 2 so backlog-drain.js's own
@@ -1604,7 +1605,8 @@ function runAutofix({
   //    blocker, 2026-09-20): a non-finite alive count means "assume no
   //    headroom", which floors the budget at 0.
   const aliveForBudget = Number.isFinite(concurrency.alive) ? concurrency.alive : concurrencyCap;
-  let budget = breaker.halt ? 0 : Math.min(cap, Math.max(0, concurrencyCap - aliveForBudget));
+  // BRO-9649: the Mac-wide job limit also caps the run; the rest stay queued.
+  let budget = breaker.halt ? 0 : Math.min(cap, Math.max(0, concurrencyCap - aliveForBudget), freeJobSlotsFn());
   // The stagger below is "how many have I dispatched so far", which is
   // (starting budget - remaining budget). It used to read (cap - budget), which
   // is only the same thing while budget STARTS at cap — i.e. only while

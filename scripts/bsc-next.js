@@ -1602,7 +1602,7 @@ function main(argv = process.argv.slice(2), deps = {}) {
           // lease-held — dispatchConfirmed must stay false so the claim
           // releases immediately and a retry once disk pressure clears
           // isn't blocked for the full staleMs window.
-          console.error(`[bsc-next] task #${task.id} dispatch refused: disk pressure. Retry once GC/disk clears.`);
+          console.error(`[bsc-next] task #${task.id} NOT dispatched: ${r.detail || 'disk pressure'}. The card stays queued; do not wait for it here.`);
           process.exitCode = 1;
           return;
         }
