@@ -1,0 +1,59 @@
+{
+  "issueNumber": "bro-4939",
+  "planId": "8d387b6d-8fcc-455f-91be-421c90e9a7f7",
+  "status": "pending",
+  "createdAt": "2026-12-20T13:34:33.888Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-4939: add Heathers North American tour (launch 2027-05-15, two sources); retire mexodus-tour-2026 (resident-theatre run, not a tour)",
+    "steps": [
+      "add-show",
+      "retire-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "heathers-the-musical-tour-2027",
+          "title": "Heathers The Musical",
+          "slug": "heathers-the-musical-tour-2027",
+          "venue": "North American Tour",
+          "openingDate": "2027-05-15",
+          "closingDate": null,
+          "status": "upcoming",
+          "type": "musical",
+          "isRevival": false,
+          "category": "tour",
+          "market": "tour",
+          "tourOf": "heathers-the-musical-off-broadway-2025",
+          "tags": [
+            "tour"
+          ],
+          "provisional": true,
+          "discoverySource": "tour-schedule:tourstoyou",
+          "tourLaunchEvidence": "Tours To You schedule https://tourstoyou.org/shows/heathers-the-musical/, current-era launch verified by hand: https://www.broadwayworld.com/article/HEATHERS-THE-MUSICAL-Will-Launch-North-American-Tour-in-Baltimore-in-May-2027-20260522 ; https://www.theatermania.com/news/heathers-sets-north-american-tour-for-2027_1800060",
+          "statusSource": "auto-created 2026-12-20 (BRO-4262): https://tourstoyou.org/shows/heathers-the-musical/, current-era launch verified by hand; current-era launch 2027-05-15 verified by hand",
+          "openingDateSource": "hand-verified",
+          "tourScheduleSlug": "heathers-the-musical",
+          "images": {
+            "hero": null,
+            "thumbnail": "/images/shows/heathers-the-musical-off-broadway-2025/thumbnail.webp",
+            "poster": "/images/shows/heathers-the-musical-off-broadway-2025/poster.webp"
+          },
+          "synopsis": "*Heathers* is a musical comedy based on the cult film and follows Veronica as she tries to navigate teenage issues, first love, and three Heathers who rule the school with an iron fist.",
+          "runtime": "2h 20m"
+        }
+      },
+      {
+        "type": "retire-show",
+        "id": "mexodus-tour-2026",
+        "expectTitle": "Mexodus",
+        "reason": "BRO-4939 owner rule (2026-12-14): resident-theatre runs are not tours. 6 of 7 stops are resident theatres (Pasadena Playhouse, Alliance, Studebaker, ART, Arena Stage, Old Globe); the ART run is already tracked as mexodus-regional-2026."
+      }
+    ]
+  }
+}
