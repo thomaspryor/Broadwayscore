@@ -43,11 +43,11 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-19T13:49:39.387Z",
+    "at": "2026-12-20T14:02:12.003Z",
     "gateOk": true,
-    "open": 4,
+    "open": 2,
     "splitFinal": 0,
-    "rechecksLeft": 22
+    "rechecksLeft": 20
   },
   "london:jack-and-the-beanstalk-off-west-end-2026:jack-and-the-beanstalk-theatre-on-kew-off-west-end-2026": {
     "at": "2026-12-19T13:49:26.085Z",
@@ -80,5 +80,20 @@
     "outcome": "decided",
     "answer": "same",
     "via": "model vote"
+  },
+  "recheck:rhinoceros-starring-paul-giamatti-and-john-turturro-regional-2026>rhinoceros-2027": {
+    "at": "2026-12-20T14:02:03.453Z",
+    "outcome": "decided",
+    "answer": "same",
+    "via": "model vote"
+  },
+  "recheck:liberation-royal-exchange-regional-2025>liberation-2025": {
+    "at": "2026-12-20T14:02:11.190Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "liberation-royal-exchange-regional-2025>liberation-2025"
+    ]
   }
 }
