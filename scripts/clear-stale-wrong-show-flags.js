@@ -119,6 +119,7 @@ Show: "${c.show.title}"
 Show ID: ${c.show.id}
 Opening date: ${c.show.openingDate || '(unknown)'}
 Show category: ${c.show.category || '(unknown)'}
+Show venue: ${c.show.venue || '(unknown)'}
 Review URL: ${c.data.url}
 Critic: ${c.data.criticName || '(unknown)'}
 Outlet: ${c.data.outlet || c.data.outletId || '(unknown)'}
@@ -128,7 +129,7 @@ Full text excerpt:
 ${excerpt}
 ---
 
-Question: Is this an individual critic review of "${c.show.title}" — the production that opened ${c.show.openingDate} (i.e., this exact production, not a different production of the same play, not a film/TV adaptation, not a multi-show roundup)?
+Question: Is this an individual critic review of "${c.show.title}" — the production that opened ${c.show.openingDate} (i.e., this exact production at ${c.show.venue || 'its venue'}; a review of the same title at a different venue or on tour is a different production, answer false; not a film/TV adaptation, not a multi-show roundup)?
 
 Reply with JSON only: {"isThisProduction": true|false, "confidence": "high"|"medium"|"low", "reason": "<one sentence>"}`;
 

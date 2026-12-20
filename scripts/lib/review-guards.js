@@ -2669,6 +2669,42 @@ function _wrongShowTitleTokens(s) {
  * @param {object} [show] - Show entry from shows.json (needs title; uses
  *   openingDate + id for year alignment when present)
  */
+// Words too generic to tell two venues apart (show-names.js VENUE_GENERIC plus
+// city/parent words a CV verdict often appends: "National Theatre, London").
+const VENUE_GENERIC_WORDS = new Set(['theatre', 'theater', 'theatres', 'theaters', 'the', 'and', 'of', 'at', 'london',
+  'york', 'new', 'nyc', 'city', 'centre', 'center', 'hall', 'house', 'playhouse', 'stage', 'studio', 'arts',
+  'performing', 'royal', 'company', 'club']);
+// CV placeholders that name a market, not a house.
+const REVIEWED_VENUE_PLACEHOLDER_RE = /^(?:broadway|off[\s-]*broadway|off[\s-]*off[\s-]*broadway|west\s*end|off[\s-]*west\s*end|unknown|unspecified|n\/?a|none|not\s+(?:stated|specified|mentioned)|various|multiple|tour|touring|national\s+tour|uk\s+tour)\.?$/i;
+function venueWordSet(v) {
+  return new Set(String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 3 && !VENUE_GENERIC_WORDS.has(w)));
+}
+/**
+ * True only when contentVerification.reviewedVenue names a house that shares
+ * no distinctive word with the show's venue or any of its known aliases
+ * (show-names.js venueAliases: renames, NT auditoria, content-quality groups).
+ * Never true for a touring show (every review is from another house), a
+ * placeholder reviewedVenue ("Off-Broadway", "unknown"), or missing data.
+ * Fails safe: it only stops a wrongShow flag from being treated as stale.
+ */
+function reviewedVenueContradicts(data, show) {
+  const reviewed = data && data.contentVerification && data.contentVerification.reviewedVenue;
+  if (!reviewed || typeof reviewed !== 'string' || !show || !show.venue) return false;
+  if (REVIEWED_VENUE_PLACEHOLDER_RE.test(reviewed.trim())) return false;
+  if (/tour/i.test(String(show.category || '')) || /\btour\b/i.test(String(show.venue)) || /-tour-/.test(String(show.id || ''))) return false;
+  const { venueAliases } = require('./show-names');
+  const showVenues = [show.venue, show.venueSpellingNormalizedFrom].filter(Boolean).flatMap(venueAliases);
+  const r = venueWordSet(reviewed);
+  if (!r.size) return false;
+  for (const v of showVenues) {
+    const w = venueWordSet(v);
+    if (!w.size) return false; // an all-generic venue name: cannot judge
+    for (const x of r) if (w.has(x)) return false;
+  }
+  return true;
+}
+
 function isLikelyStaleWrongShow(data, show) {
   if (!data || data.wrongShow !== true) return false;
   if (require('./wrong-production-autoclear').isWrongShowHeld(data)) return false; // BRO-7155: an approved wrongShow is a person's verdict
@@ -2691,6 +2727,14 @@ function isLikelyStaleWrongShow(data, show) {
   ) return false;
 
   if (data.fullTextWrongAuthor === true) return false;
+
+  // Sunday newsletter review 2026-12-20: content verification named the venue
+  // the review actually covers, and it is a different house. A same-title
+  // review of another production ("Cinderella" at Sadler's Wells / Leeds Grand
+  // filed under the London Palladium panto) is not a stale flag, whatever the
+  // title match says. Without this, the Dec 18 sweep cleared a Bourne ballet
+  // review onto the Palladium and it led the West End newsletter's score.
+  if (reviewedVenueContradicts(data, show)) return false;
 
   const url = data.url || data.sourceUrl || '';
   if (!url) return false;
@@ -7523,6 +7567,7 @@ module.exports = {
   isRoundupUrl,
   isLikelyStaleRoundupFlag,
   isLikelyStaleWrongShow,
+  reviewedVenueContradicts,
   isLikelyStaleWrongProduction,
   isStaleCvPromotedWrongProduction,
   isStaleCvPromotedWrongShow,
