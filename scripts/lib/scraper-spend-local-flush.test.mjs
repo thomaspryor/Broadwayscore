@@ -22,7 +22,7 @@ const row = (ts, script = 'gap-recovery-driver.js', credits = 1) =>
   JSON.stringify({ ts, provider: 'scrapingbee', script, workflow: null, credits });
 
 const roots = [];
-after(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
+after(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); });
 
 function setup(originText) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-flush-'));

@@ -248,5 +248,5 @@ test('readCallLedger counts an exact duplicate ledger line once (BRO-8511)', asy
     const rows = readCallLedger(p);
     assert.equal(rows.length, 2);
     assert.equal(rows.reduce((s, r) => s + r.credits, 0), 2);
-  } finally { fsm.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fsm.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
