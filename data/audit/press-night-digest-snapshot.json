@@ -1,22 +1,24 @@
 {
-  "generatedAt": "2026-12-20T06:31:23.245Z",
+  "generatedAt": "2026-12-20T09:40:52.283Z",
   "night": "2026-12-19",
   "counts": {
     "total": 1,
     "passed": 0,
-    "failed": 0,
-    "notGraded": 1
+    "failed": 1,
+    "notGraded": 0
   },
   "lines": [
     {
-      "verdict": "PENDING",
-      "line": "Fly, You Fools!: not graded yet, still being checked."
+      "verdict": "FAIL",
+      "line": "Fly, You Fools!: published by the new lane; no reviews held to the night. Failed."
     }
   ],
   "scoreboard": {
-    "graded": 34,
+    "graded": 35,
     "passed": 8,
     "passedOnOwn": 5
   },
-  "missFirstSeen": {}
+  "missFirstSeen": {
+    "fly-you-fools-off-broadway-2026|2026-12-19|review:other": "2026-12-20T09:40:52.283Z"
+  }
 }
