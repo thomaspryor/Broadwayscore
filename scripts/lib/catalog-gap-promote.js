@@ -1,4 +1,5 @@
 'use strict';
+const { toDateMs } = require('./date-utils');
 // venue-write-guard-ok: venue text is copied into a candidate hint only; nothing here writes shows.json
 /**
  * BRO-9644: turn the weekly outlet-census catalogue gaps into a short list of New York shows to add.
@@ -151,7 +152,7 @@ function proposeCatalogGapShows(reports, shows, options = {}) {
     for (let j = i + 1; j < items.length; j++) {
       const a = items[i]; const b = items[j];
       if (a.outletId === b.outletId) continue;
-      const gap = Math.abs(Date.parse(a.publishDate) - Date.parse(b.publishDate));
+      const gap = Math.abs(toDateMs(a.publishDate) - toDateMs(b.publishDate));
       if (!Number.isFinite(gap) || gap > o.windowDays * DAY) continue;
       let run = [];
       for (const ta of a.tokens) {
