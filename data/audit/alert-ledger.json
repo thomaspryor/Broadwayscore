@@ -23329,18 +23329,17 @@
       "resolveReason": "absent"
     },
     "guard-escalation:review-count-drift-strict-breach": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Check Review-Count Drift blocked 6x in a row (Review-count drift strict-breach guard (check-review-count-drift.js))",
+      "title": "Check Review-Count Drift blocked 2x in a row (Review-count drift strict-breach guard (check-review-count-drift.js))",
       "firstSeen": "2026-10-21T14:23:53.202Z",
-      "incidentOpenedAt": "2026-10-21T14:23:53.202Z",
-      "lastSeen": "2026-10-21T14:23:53.202Z",
-      "lastNotifiedAt": "2026-10-21T14:23:53.202Z",
+      "incidentOpenedAt": "2026-12-20T15:05:26.991Z",
+      "lastSeen": "2026-12-20T15:05:26.991Z",
+      "lastNotifiedAt": "2026-12-20T15:05:26.991Z",
       "lastSurfacedAt": null,
-      "notifyCount": 1,
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": "BRO-5831",
-      "resolvedAt": "2026-10-23T16:11:55.704Z"
+      "linearIdentifier": "BRO-9673"
     },
     "land:land/worktree-auth-health-confirm-retry": {
       "status": "resolved",

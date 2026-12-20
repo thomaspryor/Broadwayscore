@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-19T14:54:59.741Z",
+  "generatedAt": "2026-12-20T15:05:20.244Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-19T14:29:38.999Z",
-    "reviewsJsonAgeHours": 0.4,
+    "reviewsJsonLastUpdated": "2026-12-20T14:47:17.213Z",
+    "reviewsJsonAgeHours": 0.3,
     "freshnessBreach": false,
-    "showsScanned": 15,
-    "allShowsScanned": 5257,
-    "filesScanned": 90702,
+    "showsScanned": 12,
+    "allShowsScanned": 5262,
+    "filesScanned": 90806,
     "showsOverThreshold": 0,
     "newOffenders": 1,
     "blindShows": 35,
@@ -22,7 +22,7 @@
     {
       "showDir": "julius-caesar-globe-off-west-end-2026",
       "suppressed": 4,
-      "actual": 24,
+      "actual": 23,
       "files": [
         "daily-mail--patrick-marmion-and-georgina-brown.json",
         "daily-mail--unknown.json",
@@ -66,14 +66,6 @@
   ],
   "perShow": [
     {
-      "showDir": "a-view-from-the-bridge-off-broadway-2026",
-      "actual": 22,
-      "scanned": 32,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "bill-bailey-vaudevillean-off-west-end-2026",
       "actual": 3,
       "scanned": 8,
@@ -83,15 +75,31 @@
     },
     {
       "showDir": "cinderella-west-end-2026",
-      "actual": 5,
-      "scanned": 67,
+      "actual": 2,
+      "scanned": 70,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "overtures-live-on-stage--phayward.json",
+          "outletId": "overtures-live-on-stage",
+          "criticName": "pHayward",
+          "publishDate": "2026-12-12",
+          "url": "https://overtures-live-on-stage.com/cinderella-review"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
+      "showDir": "dickens-christmas-off-west-end-2026",
+      "actual": 4,
+      "scanned": 5,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "julius-caesar-globe-off-west-end-2026",
-      "actual": 24,
+      "actual": 23,
       "scanned": 57,
       "suppressedCount": 4,
       "suppressed": [
@@ -128,26 +136,26 @@
     },
     {
       "showDir": "private-jones-off-west-end-2026",
-      "actual": 16,
-      "scanned": 26,
+      "actual": 20,
+      "scanned": 29,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "sherlocks-last-tape-off-west-end-2026",
-      "actual": 23,
-      "scanned": 26,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "spring-awakening-off-broadway-2026",
-      "actual": 15,
-      "scanned": 20,
-      "suppressedCount": 0,
-      "suppressed": [],
+      "actual": 26,
+      "scanned": 31,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "onin--caitlin-neal.json",
+          "outletId": "onin",
+          "criticName": "Caitlin Neal",
+          "publishDate": "2026-12-20",
+          "url": "https://onin.london/review-sherlocks-last-tape-at-southwark-theatre/?utm_source=rss&utm_medium=rss&utm_campaign=review-sherlocks-last-tape-at-southwark-theatre"
+        }
+      ],
       "overThreshold": false
     },
     {
@@ -160,8 +168,8 @@
     },
     {
       "showDir": "the-kings-ransom-off-west-end-2026",
-      "actual": 15,
-      "scanned": 20,
+      "actual": 19,
+      "scanned": 26,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -170,14 +178,6 @@
       "showDir": "the-santa-switch-regional-2026",
       "actual": 1,
       "scanned": 1,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "tituba-regional-2026",
-      "actual": 7,
-      "scanned": 11,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
