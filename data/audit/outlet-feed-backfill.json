@@ -394,6 +394,11 @@
    "via": "baseline",
    "at": "2026-12-19"
   },
+  "theatre-south-east|theatresoutheast.com": {
+   "via": "lookback",
+   "at": "2026-12-20",
+   "note": "BRO-9656: feed holds only ~10 items (2026-11-29 on); poller --dry-run --lookback-days 30 --outlets theatre-south-east read them all; older reviews ingested by audit-aggregator-gap"
+  },
   "theatre-vibe|theatrevibe.co.uk": {
    "via": "baseline",
    "at": "2026-12-19"
