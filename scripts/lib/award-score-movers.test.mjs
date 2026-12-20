@@ -153,3 +153,16 @@ test('West End skips missing or single snapshots even when Broadway has a comple
   fs.writeFileSync(path.join(dir, '2026-05-30-west-end.json'), JSON.stringify(snapshot({}, 'west-end')));
   assert.equal(latestMovers({ historyDir: dir, market: 'west-end' }), null);
 });
+
+// BRO-9682: each side carries its own pre-ceremony flag so the email medal
+// shows the neutral outline the site shows between nominations and ceremony.
+test('diffSnapshots: carries before/after inProgress per side', () => {
+  const before = { shows: { a: { displayScore: 70, badge: 'decorated', inProgress: true }, b: { displayScore: 60, badge: 'honored' } } };
+  const after = { shows: { a: { displayScore: 75, badge: 'decorated', inProgress: false }, b: { displayScore: 64, badge: 'honored', inProgress: true } } };
+  const { movers } = diffSnapshots(before, after, 5);
+  const byId = Object.fromEntries(movers.map((m) => [m.showId, m]));
+  assert.equal(byId.a.beforeInProgress, true);
+  assert.equal(byId.a.afterInProgress, false);
+  assert.equal(byId.b.beforeInProgress, false);
+  assert.equal(byId.b.afterInProgress, true);
+});

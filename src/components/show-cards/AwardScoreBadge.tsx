@@ -1,4 +1,5 @@
 import type { TierBadge } from '@/lib/awards-scoring';
+import { awardMedalStyle } from '@/lib/award-badge-styles';
 
 interface AwardScoreBadgeProps {
   score: number;
@@ -21,72 +22,16 @@ interface AwardScoreBadgeProps {
 // /award-score leaderboard. Gold/silver/bronze palette decouples from the
 // critic gold/emerald/teal so the two systems never collide.
 
-interface TierStyle {
-  fillBg: string;       // CSS background (gradient or transparent)
-  ring: string;         // CSS border ("medal rim" or outline)
-  text: string;         // Tailwind text class for the score digit
-  label: string;        // Tailwind text class for the tier name (used by card)
-  glow: string;         // CSS box-shadow
-  shimmer?: boolean;    // Top 3 tiers — animated light-sweep across the badge
-}
-
-const TIER_STYLES: Record<TierBadge, TierStyle> = {
-  // ── Medal tiers ──────────────────────────────────────────────────────
-  sweeper: {
-    fillBg: 'linear-gradient(135deg, #C9A227 0%, #F7D560 30%, #FFF1B5 50%, #F7D560 70%, #C9A227 100%)',
-    ring: '2px solid rgba(255, 232, 117, 0.85)',
-    text: 'text-amber-950',
-    label: 'text-amber-400',
-    glow: '0 0 16px rgba(247, 213, 96, 0.4), inset 0 1px 3px rgba(255,255,255,0.4)',
-    shimmer: true,
-  },
-  decorated: {
-    fillBg: 'linear-gradient(135deg, #9a9a9a 0%, #D0D0D0 30%, #F0F0F0 50%, #D0D0D0 70%, #9a9a9a 100%)',
-    ring: '2px solid rgba(240, 240, 240, 0.7)',
-    text: 'text-gray-900',
-    label: 'text-gray-300',
-    glow: '0 0 14px rgba(200,200,200,0.3), inset 0 1px 3px rgba(255,255,255,0.4)',
-    shimmer: true,
-  },
-  honored: {
-    fillBg: 'linear-gradient(135deg, #8a4a23 0%, #C2773A 30%, #D89668 50%, #C2773A 70%, #8a4a23 100%)',
-    ring: '2px solid rgba(216, 150, 104, 0.75)',
-    text: 'text-amber-950',
-    label: 'text-orange-400',
-    glow: '0 0 14px rgba(194, 119, 58, 0.35), inset 0 1px 3px rgba(255,200,150,0.3)',
-    shimmer: true,
-  },
-  // ── Subdued outlined tiers ───────────────────────────────────────────
-  'in-the-hunt': {
-    fillBg: 'rgba(255, 255, 255, 0.04)',
-    ring: '1.5px solid rgba(255, 255, 255, 0.35)',
-    text: 'text-white/80',
-    label: 'text-gray-300',
-    glow: 'none',
-  },
-  nominated: {
-    fillBg: 'rgba(255, 255, 255, 0.03)',
-    ring: '1.5px solid rgba(255, 255, 255, 0.22)',
-    text: 'text-white/55',
-    label: 'text-gray-400',
-    glow: 'none',
-  },
-  eligible: {
-    fillBg: 'transparent',
-    ring: '1.5px dashed rgba(255, 255, 255, 0.18)',
-    text: 'text-white/40',
-    label: 'text-fg-muted',
-    glow: 'none',
-  },
-};
-
-// Pre-ceremony: neutral white-outline ring — no tier color until winners are announced
-const PRE_CEREMONY: TierStyle = {
-  fillBg: 'transparent',
-  ring: '1.5px solid rgba(255, 255, 255, 0.35)',
-  text: 'text-white',
-  label: 'text-gray-400',
-  glow: 'none',
+// Colors live in src/lib/award-badge-styles.ts, shared with the newsletter
+// badge PNG so the email medal can never drift from this one (BRO-9682).
+// Only the tier-name label class (used by cards) stays here.
+const TIER_LABEL_CLASS: Record<TierBadge, string> = {
+  sweeper: 'text-amber-400',
+  decorated: 'text-gray-300',
+  honored: 'text-orange-400',
+  'in-the-hunt': 'text-gray-300',
+  nominated: 'text-gray-400',
+  eligible: 'text-fg-muted',
 };
 
 const TIER_LABEL: Record<TierBadge, string> = {
@@ -99,15 +44,11 @@ const TIER_LABEL: Record<TierBadge, string> = {
 };
 
 export function getAwardTierLabelClass(badge: TierBadge, score: number): string {
-  return score > 0 ? TIER_STYLES[badge].label : TIER_STYLES.eligible.label;
+  return score > 0 ? TIER_LABEL_CLASS[badge] : TIER_LABEL_CLASS.eligible;
 }
 
 export function AwardScoreBadge({ score, badge, inProgress, size = 'lg' }: AwardScoreBadgeProps) {
-  const styles = inProgress && score > 0
-    ? PRE_CEREMONY
-    : score > 0
-      ? TIER_STYLES[badge]
-      : TIER_STYLES.eligible;
+  const styles = awardMedalStyle(badge, score, inProgress);
   const label = inProgress && badge === 'nominated' ? 'In the Hunt' : TIER_LABEL[badge];
 
   const sizeBox = size === 'lg' ? 'w-16 h-16 sm:w-20 sm:h-20' : size === 'md' ? 'w-14 h-14 lg:w-[68px] lg:h-[68px]' : 'w-11 h-11 lg:w-[68px] lg:h-[68px]';
@@ -121,9 +62,10 @@ export function AwardScoreBadge({ score, badge, inProgress, size = 'lg' }: Award
 
   return (
     <div
-      className={`${sizeBox} ${styles.text} rounded-full flex items-center justify-center font-bold ${sizeText} relative overflow-hidden`}
+      className={`${sizeBox} rounded-full flex items-center justify-center font-bold ${sizeText} relative overflow-hidden`}
       style={{
         background: styles.fillBg,
+        color: styles.textColor,
         border: styles.ring,
         boxShadow: styles.glow,
         ...breatheStyle,
