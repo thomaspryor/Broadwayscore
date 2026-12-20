@@ -1,15 +1,12 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
-import { getAllShows, isBroadwayShow, isOffBroadwayShow } from '@/lib/data-core';
 import type { ComputedShow } from '@/lib/data-core';
+import { buildNewThisWeek } from '@/lib/new-this-week-data';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { displaysCriticScore } from '@/lib/critic-score-display';
-import { calendarDay } from '@/lib/upcoming-day-headings';
-import { selectNewThisWeek, reviewDaysByShow } from '@/lib/new-this-week';
 import { generateBreadcrumbSchema, generateItemListSchema, BASE_URL } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
 import { ShowListCard, DateTile } from '@/components/show-cards';
-import reviewsData from '../../../../data/reviews.json';
 
 // "New This Week" (BRO-9645). Static route like /browse/whats-playing, so it is
 // not a BROWSE_PAGES entry. New York only (Broadway + Off-Broadway), the same
@@ -21,44 +18,13 @@ import reviewsData from '../../../../data/reviews.json';
 const TITLE = 'New This Week on Broadway and Off-Broadway';
 const DESCRIPTION = 'New critic scores, opening nights, newly listed shows and runs about to end on Broadway and Off-Broadway over the past seven days.';
 const URL = `${BASE_URL}/browse/new-this-week`;
-const ZONE = 'America/New_York';
 
 function longDay(day: string): string {
   return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
-type Section = { label: string; shows: ComputedShow[]; dateTile?: boolean };
-
-function build() {
-  const today = calendarDay(new Date(), ZONE) as string;
-  const ny = getAllShows().filter(s => isBroadwayShow(s) || isOffBroadwayShow(s));
-  // Same rule the Off-Broadway lists use: tiny rooms only once they have a score.
-  const listed = ny.filter(s => !(s as { offOffBroadway?: boolean }).offOffBroadway || displaysCriticScore(s));
-  const byId = new Map(listed.map(s => [s.id, s]));
-
-  const facts = listed.map(s => ({
-    id: s.id,
-    status: s.status,
-    openingDate: s.openingDate,
-    closingDate: s.closingDate ?? null,
-    discoveredAt: (s as { discoveredAt?: string }).discoveredAt ?? null,
-    scored: displaysCriticScore(s),
-    reviewCount: s.criticScore?.reviewCount ?? 0,
-  }));
-  const sel = selectNewThisWeek(facts, reviewDaysByShow(reviewsData.reviews as { showId: string; publishDate?: string | null }[]), today);
-  const pick = (ids: string[]) => ids.map(id => byId.get(id)).filter((s): s is ComputedShow => !!s);
-
-  const sections: Section[] = [
-    { label: 'New reviews in', shows: pick(sel.newReviews) },
-    { label: 'Opened', shows: pick(sel.opened) },
-    { label: 'New on the site', shows: pick(sel.added), dateTile: true },
-    { label: 'Closing soon', shows: pick(sel.closing) },
-  ].filter(s => s.shows.length > 0);
-  return { today, sel, sections, total: sections.reduce((n, s) => n + s.shows.length, 0) };
-}
-
 export function generateMetadata(): Metadata {
-  const { total } = build();
+  const { total } = buildNewThisWeek();
   return {
     title: TITLE,
     description: DESCRIPTION,
@@ -71,7 +37,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default function NewThisWeekPage() {
-  const { today, sel, sections, total } = build();
+  const { today, sel, sections, total } = buildNewThisWeek();
 
   let cardIndex = 0;
   const card = (show: ComputedShow, dateTile?: boolean): ReactNode => {
@@ -104,7 +70,7 @@ export default function NewThisWeekPage() {
       name: show.title,
       url: `${BASE_URL}/show/${show.slug}`,
       image: show.images?.hero,
-      score: show.criticScore?.score && displaysCriticScore(show) ? Math.round(show.criticScore.score) : undefined,
+      score: show.criticScore?.score != null && displaysCriticScore(show) ? Math.round(show.criticScore.score) : undefined,
       reviewCount: show.criticScore?.reviewCount,
       venue: show.venue,
       theaterAddress: show.theaterAddress,

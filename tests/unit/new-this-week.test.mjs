@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { selectNewThisWeek, shiftDay, medianDay, reviewDaysByShow, SECTION_CAP } = require('../../src/lib/new-this-week.js');
+const { selectNewThisWeek, shiftDay, medianDay, dayOf, reviewDaysByShow, SECTION_CAP } = require('../../src/lib/new-this-week.js');
 
 const TODAY = '2026-12-20';
 const show = (id, o = {}) => ({ id, status: 'open', openingDate: '2026-01-01', closingDate: null, discoveredAt: null, scored: true, reviewCount: 10, ...o });
@@ -18,10 +18,10 @@ test('shiftDay crosses month and year edges', () => {
   assert.equal(shiftDay('2028-03-01', -1), '2028-02-29');
 });
 
-test('window bounds: seven days back and today are in, eight days back is out', () => {
-  const r = sel([show('in-edge', { openingDate: '2026-12-13' }), show('today', { openingDate: '2026-12-20' }), show('old', { openingDate: '2026-12-12' }), show('future', { openingDate: '2026-12-21' })]);
+test('window is seven calendar days: today and the six before it', () => {
+  const r = sel([show('in-edge', { openingDate: '2026-12-14' }), show('today', { openingDate: '2026-12-20' }), show('old', { openingDate: '2026-12-13' }), show('future', { openingDate: '2026-12-21' })]);
   assert.deepEqual(r.opened.sort(), ['in-edge', 'today']);
-  assert.equal(r.weekStart, '2026-12-13');
+  assert.equal(r.weekStart, '2026-12-14');
   assert.equal(r.closingEnd, '2027-01-03');
 });
 
@@ -44,7 +44,7 @@ test('Opened excludes a show already under New reviews in, only status open, new
   const rd = new Map([['a', days('2026-12-17')]]);
   const r = sel([
     show('a', { openingDate: '2026-12-16' }), // repeated from section 1, so dropped here
-    show('b', { openingDate: '2026-12-14' }), show('c', { openingDate: '2026-12-18' }),
+    show('b', { openingDate: '2026-12-15' }), show('c', { openingDate: '2026-12-18' }),
     show('prev', { status: 'previews', openingDate: '2026-12-18' }),
   ], rd);
   assert.deepEqual(r.newReviews, ['a']);
@@ -57,7 +57,7 @@ test('New on the site: discoveredAt in window, not closed, soonest opening first
     show('y', { status: 'upcoming', openingDate: '', discoveredAt: '2026-12-17T18:58:28.793Z' }),
     show('z', { status: 'upcoming', openingDate: '2027-01-10', discoveredAt: '2026-12-20T00:00:00Z' }),
     show('closed', { status: 'closed', discoveredAt: '2026-12-18T00:00:00Z' }),
-    show('too-old', { status: 'upcoming', discoveredAt: '2026-12-01T00:00:00Z' }),
+    show('too-old', { status: 'upcoming', discoveredAt: '2026-12-13T12:00:00Z' }),
     show('none', { status: 'upcoming', discoveredAt: null }),
     show('junk', { status: 'upcoming', discoveredAt: 'garbage' }),
   ]);
@@ -99,4 +99,52 @@ test('medianDay and reviewDaysByShow skip bad dates', () => {
   assert.equal(medianDay([]), null);
   const m = reviewDaysByShow([{ showId: 'a', publishDate: '2026-12-01T00:00:00Z' }, { showId: 'a', publishDate: null }, { showId: 'a', publishDate: 'n/a' }, { showId: 'b' }, null]);
   assert.deepEqual([...m.entries()], [['a', ['2026-12-01']]]);
+});
+
+test('a show appears in one section only, in priority order', () => {
+  const rd = new Map([['both', days('2026-12-17', '2026-12-18')]]);
+  const r = sel([
+    show('both', { openingDate: '2026-12-16', closingDate: '2026-12-25', discoveredAt: '2026-12-16T12:00:00Z' }),
+    show('new-and-closing', { status: 'open', openingDate: '', closingDate: '2026-12-28', discoveredAt: '2026-12-18T12:00:00Z' }),
+  ], rd);
+  assert.deepEqual(r.newReviews, ['both']);
+  assert.deepEqual(r.opened, []);
+  assert.deepEqual(r.added, ['new-and-closing']);
+  assert.deepEqual(r.closing, []);
+  const all = [...r.newReviews, ...r.opened, ...r.added, ...r.closing];
+  assert.equal(new Set(all).size, all.length);
+});
+
+test('a closed show is never news, even with fresh review dates', () => {
+  const r = sel([show('gone', { status: 'closed' })], new Map([['gone', days('2026-12-17')]]));
+  assert.deepEqual(r.newReviews, []);
+});
+
+test('discoveredAt is a UTC instant: it counts as the New York day it fell on', () => {
+  assert.equal(dayOf('2026-12-21T02:00:00.000Z'), '2026-12-20'); // 9pm New York on the 20th
+  assert.equal(dayOf('2026-12-13T04:59:00Z'), '2026-12-12');
+  assert.equal(dayOf('2026-12-15'), '2026-12-15');
+  assert.equal(dayOf(null), null);
+  assert.equal(dayOf('garbage'), null);
+  const r = sel([show('late', { status: 'upcoming', discoveredAt: '2026-12-21T02:00:00.000Z' })]);
+  assert.deepEqual(r.added, ['late']); // a UTC date compare would drop it as tomorrow
+});
+
+test('review rows the scorer excludes do not date a score', () => {
+  const m = reviewDaysByShow([
+    { showId: 'a', publishDate: '2026-12-17' },
+    { showId: 'a', publishDate: '2026-12-18', wrongProduction: true },
+    { showId: 'a', publishDate: '2026-12-19', wrongShow: true },
+    { showId: 'a', publishDate: '2026-12-20', isRoundupArticle: true },
+  ]);
+  assert.deepEqual(m.get('a'), ['2026-12-17']);
+});
+
+test('the real shows.json still carries discoveredAt (the page reads it through a cast)', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const file = new URL('../../data/shows.json', import.meta.url);
+  if (!existsSync(file)) return;
+  const raw = JSON.parse(readFileSync(file, 'utf8'));
+  const list = Array.isArray(raw) ? raw : raw.shows;
+  assert.ok(list.filter(x => typeof x.discoveredAt === 'string').length > 100, 'discoveredAt renamed or dropped: New on the site would go silently empty');
 });

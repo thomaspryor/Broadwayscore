@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { notFound } from 'next/navigation';
 import { WEEKDAYS } from '@/lib/whats-playing';
+import { buildNewThisWeek } from '@/lib/new-this-week-data';
 import {
   getAllShowSlugs,
   getShowBySlug,
@@ -303,12 +304,15 @@ async function buildCoreShard(ctx: DateContext): Promise<MetadataRoute.Sitemap> 
     priority: 0.85,
   });
   // New This Week (BRO-9645): static route, rebuilt with the site.
-  browsePages.push({
-    url: `${BASE_URL}/browse/new-this-week`,
-    lastModified: ctx.latestDate,
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  });
+  // Only with rows: an empty week is noindex on the page (see its generateMetadata).
+  if (buildNewThisWeek().total > 0) {
+    browsePages.push({
+      url: `${BASE_URL}/browse/new-this-week`,
+      lastModified: ctx.latestDate,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    });
+  }
   // Day landing pages (BRO-9597): each weekday and tonight.
   for (const slug of [...WEEKDAYS, 'tonight']) {
     browsePages.push({
