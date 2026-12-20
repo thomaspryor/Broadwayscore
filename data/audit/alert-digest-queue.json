@@ -732,5 +732,59 @@
       }
     ],
     "queuedAt": "2026-12-20T18:44:35.597Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d",
+    "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
+    "description": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9660. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50662520101",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50662520101"
+      }
+    ],
+    "queuedAt": "2026-12-20T18:50:50.859Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/show-id-market-suffix.test.mjs::every shows.json id suffix matches its category [testCodeFailure]",
+    "title": "Test red on main: every shows.json id suffix matches its category [testCodeFailure]",
+    "description": "tests/unit/show-id-market-suffix.test.mjs::every shows.json id suffix matches its category [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9660. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50662520101",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/show-id-market-suffix.test.mjs::every shows.json id suffix matches its category [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50662520101"
+      }
+    ],
+    "queuedAt": "2026-12-20T18:50:50.882Z"
   }
 ]

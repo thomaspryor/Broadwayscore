@@ -48789,20 +48789,17 @@
       "resolveReason": "absent"
     },
     "land-preexisting:tests/unit/show-id-market-suffix.test.mjs::every shows.json id suffix matches its category [testCodeFailure]": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Test red on main: every shows.json id suffix matches its category [testCodeFailure]",
       "firstSeen": "2026-11-22T09:41:14.867Z",
-      "incidentOpenedAt": "2026-12-09T15:23:26.852Z",
-      "lastSeen": "2026-12-09T19:06:53.598Z",
-      "lastNotifiedAt": "2026-12-09T15:23:26.852Z",
-      "lastSurfacedAt": "2026-12-09T15:23:26.852Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-20T18:50:50.882Z",
+      "lastSeen": "2026-12-20T18:50:50.882Z",
+      "lastNotifiedAt": "2026-12-20T18:50:50.882Z",
+      "lastSurfacedAt": "2026-12-20T18:50:50.882Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 16,
-      "resolvedAt": "2026-12-17T21:54:54.222Z",
-      "resolveReason": "test file passes on main (BRO-9069)"
+      "linearIdentifier": null
     },
     "land-preexisting:scripts/newsletter/featured-state-persist-order.test.mjs::broadway edition persists every opening it#31ea20cf8f": {
       "status": "resolved",
@@ -53752,20 +53749,17 @@
       "resolveReason": "audit-tour-pages: no longer reported"
     },
     "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
-      "incidentOpenedAt": "2026-12-12T02:06:48.732Z",
-      "lastSeen": "2026-12-18T19:19:44.179Z",
-      "lastNotifiedAt": "2026-12-17T19:57:28.526Z",
-      "lastSurfacedAt": "2026-12-17T19:57:28.526Z",
-      "notifyCount": 11,
+      "incidentOpenedAt": "2026-12-20T18:50:50.858Z",
+      "lastSeen": "2026-12-20T18:50:50.858Z",
+      "lastNotifiedAt": "2026-12-20T18:50:50.858Z",
+      "lastSurfacedAt": "2026-12-20T18:50:50.858Z",
+      "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 59,
-      "resolvedAt": "2026-12-18T19:24:10.958Z",
-      "resolveReason": "test file passes on main (BRO-9069)"
+      "linearIdentifier": null
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -63513,13 +63507,13 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-20T14:32:09.081Z",
-      "lastSeen": "2026-12-20T18:13:50.141Z",
+      "lastSeen": "2026-12-20T18:50:50.833Z",
       "lastNotifiedAt": "2026-12-20T14:32:09.081Z",
       "lastSurfacedAt": "2026-12-20T14:32:09.081Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "open",
