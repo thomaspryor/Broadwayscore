@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T11:20:34.271Z",
+  "generatedAt": "2026-12-20T14:01:42.466Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -44,11 +44,6 @@
       "openingDate": "2026-12-16"
     },
     {
-      "id": "jacob-mosley-one-night-off-broadway-2026",
-      "title": "Jacob Mosley: One Night",
-      "openingDate": "2026-12-17"
-    },
-    {
       "id": "taylor-mac-holiday-sauce-off-west-end-2026",
       "title": "Taylor Mac: Holiday Sauce",
       "openingDate": "2026-12-18"
@@ -57,6 +52,11 @@
       "id": "the-santa-switch-regional-2026",
       "title": "The Santa Switch",
       "openingDate": "2026-12-15"
+    },
+    {
+      "id": "jacob-mosley-one-night-off-broadway-2026",
+      "title": "Jacob Mosley: One Night",
+      "openingDate": "2026-12-17"
     }
   ],
   "skipped": [
@@ -94,13 +94,9 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1374,
+  "itemsScanned": 1383,
   "matchedGaps": 5,
   "possibleGaps": 1,
   "gaps": [

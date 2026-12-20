@@ -90,4 +90,57 @@ function notBeforeLine(iso) {
   return `NOT-BEFORE: ${iso}`;
 }
 
-module.exports = { parseNotBeforeMs, notBeforeHoldReason, normalizeNotBefore, notBeforeLine, NOT_BEFORE_RE };
+
+// BRO-9669: an owner answer that DEFERS ("not now", "ask again in January") is not a go-ahead.
+// BRO-6915: Tom tapped "not now, ask again ~Jan 18"; the owner-hold sweep read the answer as the
+// end of the hold, released the card to a worker, and the worker re-asked him the next day.
+// Only the decision itself is read (the text after "Owner decision (...):" up to the first
+// sentence end, or a "Chose:" line), so quoted question text and later prose cannot trip it.
+// A cue that defers wherever it sits in the decision clause, and cues that defer only when they
+// lead it ("Defer to March", never "approved, ignore the deferred items" or "Chose: revisit the copy").
+const DEFER_ANYWHERE_RE = /\b(?:not now|not yet|not right now|ask (?:me )?(?:again|once more)|(?:decide|answer|come back(?: to it)?) later)\b/i;
+const DEFER_LEADING_RE = /^(?:option [a-z0-9]+\s*[-:.]\s*)?(?:let'?s\s+|please\s+|i'?d\s+)?(?:defer\w*|postpone\w*|hold off|wait\b|revisit\b|later\b|park (?:it|this))/i;
+const NEGATED_RE = /\b(?:do not|don'?t|no need to|never)\s+(?:\w+\s+){0,2}$/i;
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const PROSE_DATE_RE = /\b(\d{4}-\d{2}-\d{2})\b|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})\b/gi;
+const ANSWER_HEAD_RE = /(?:owner decision(?:\*\*)?\s*\([^)\n]{0,200}\)\s*:|ANSWERED by the owner[^:\n]{0,120}:)\s*([^\n]*)/i;
+
+/**
+ * The decision clause of an owner answer: the "Chose:" line, else the text after an
+ * "Owner decision (...):" or "ANSWERED by the owner ...:" header, to the first sentence end.
+ */
+function decisionClause(body) {
+  const b = String(body || '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
+  const chose = b.match(/^\s*Chose:\s*(.+)$/im);
+  if (chose) return chose[1].trim();
+  const head = b.match(ANSWER_HEAD_RE);
+  if (!head) return '';
+  return head[1].split(/(?<=[.!?;])\s/)[0].trim();
+}
+
+function defers(clause) {
+  const any = clause.match(DEFER_ANYWHERE_RE);
+  if (any && !NEGATED_RE.test(clause.slice(0, any.index))) return true;
+  return DEFER_LEADING_RE.test(clause);
+}
+
+/**
+ * PURE. Does this owner answer defer the work instead of deciding it?
+ * -> null (a real decision), or { untilMs } where untilMs is the latest date written in the
+ * answer outside its header (UTC day start), or null when the answer names no date.
+ */
+function answerDeferral(body) {
+  const clause = decisionClause(body);
+  if (!clause || !defers(clause)) return null;
+  // The header's own "(answered ..., 2026-10-30 UTC)" stamp is when he answered, not a hold date.
+  const text = String(body || '').replace(/owner decision(?:\*\*)?\s*\([^)\n]{0,200}\)/ig, '');
+  let best = null;
+  for (const m of text.matchAll(PROSE_DATE_RE)) {
+    const iso = m[1] || `${m[4]}-${String(MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+    const t = parseValue(iso);
+    if (Number.isFinite(t) && (best === null || t > best)) best = t;
+  }
+  return { untilMs: best };
+}
+
+module.exports = { answerDeferral, decisionClause, parseNotBeforeMs, notBeforeHoldReason, normalizeNotBefore, notBeforeLine, NOT_BEFORE_RE };

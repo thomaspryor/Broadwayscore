@@ -142,8 +142,34 @@ test('BRO-8731 review: registry regions map explicitly; an unmapped region throw
 
 test('BRO-8731 review: the launcher keeps going past one bad show and turns paid fetch off for its driver runs', () => {
   const src = fs.readFileSync(path.join(ROOT, 'scripts/gap-recovery-opening-window.js'), 'utf8');
-  assert.match(src, /GAP_RECOVERY_DISABLE_PAID: '1'/);
+  assert.match(src, /windowDriverEnv\(process\.env\)/); // GAP_RECOVERY_DISABLE_PAID is set in windowDriverEnv (asserted below)
   assert.match(src, /try \{ driverArgs = driverArgsFor\(/);
   const driver = fs.readFileSync(path.join(ROOT, 'scripts/gap-recovery-driver.js'), 'utf8');
   assert.match(driver, /GAP_RECOVERY_DISABLE_PAID === '1'\) runGates\.PAID_FETCH = \{ ok: false/);
+});
+
+// BRO-8491: class guard. The window job must run under a per-run accept ceiling, so a day whose
+// backlog sweeps already hit the daily ceiling (44 >= 40 on 2026-12-16) cannot starve opening-night
+// Times/Telegraph/FT recovery (the-kings-ransom-off-west-end-2026, cloud-9, jungle-book, fourteen-again).
+test('window driver env uses a per-run ceiling, so the daily ceiling cannot starve it (BRO-8491)', (t) => {
+  const { windowDriverEnv, WINDOW_RUN_CEILING } = require('./gap-recovery-opening-window.js');
+  const L = require('./gap-recovery-ledger.js');
+  const env = windowDriverEnv({ PATH: '/bin' });
+  assert.equal(env.GAP_RECOVERY_RUN_CEILING, String(WINDOW_RUN_CEILING));
+  assert.equal(env.GAP_RECOVERY_DISABLE_PAID, '1');
+  assert.equal(L.runCeiling(env), WINDOW_RUN_CEILING); // driver takes run mode, not dailyCeiling()
+  // the ledger state of 2026-12-16: 44 accepted today. Run mode ignores it; daily mode would stop at once.
+  const { makeTmpDir } = require('./tmpdir-for-tests.js');
+  const ledger = path.join(makeTmpDir(t, 'bro8491-'), 'attempts.jsonl');
+  const now = Date.now();
+  fs.writeFileSync(ledger, Array.from({ length: 44 }, (_, i) => JSON.stringify({ ts: new Date(now).toISOString(), reviewKey: `s/r${i}.json`, outcome: 'recovered' })).join('\n') + '\n');
+  assert.equal(L.ceilingReachedNow({ file: ledger, ceiling: L.dailyCeiling({}), nowMs: now }), true); // daily mode: starved
+  assert.equal(L.ceilingReachedNow({ file: ledger, ceiling: L.runCeiling(env), runMode: true, acceptedThisRun: 0, nowMs: now }), false);
+  assert.equal(windowDriverEnv({ GAP_RECOVERY_RUN_CEILING: '5' }).GAP_RECOVERY_RUN_CEILING, '5');
+  assert.equal(windowDriverEnv({ GAP_RECOVERY_RUN_CEILING: 'abc' }).GAP_RECOVERY_RUN_CEILING, String(WINDOW_RUN_CEILING));
+});
+
+test('the opening-window script spawns the driver with windowDriverEnv (BRO-8491)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'scripts/gap-recovery-opening-window.js'), 'utf8');
+  assert.match(src, /env:\s*windowDriverEnv\(/);
 });

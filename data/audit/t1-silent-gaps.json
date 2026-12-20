@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T11:19:01.795Z",
+  "generatedAt": "2026-12-20T14:00:50.446Z",
   "windowDays": 45,
   "showsScanned": 299,
   "gaps": [
@@ -18,33 +18,10 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 988.2806941666666,
+      "fileAgeHours": 990.9778716666667,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 965.7326375,
+      "nonTerminalAgeHours": 968.4294847222222,
       "needsManualRecovery": true
-    },
-    {
-      "showId": "pinocchio-globe-off-west-end-2026",
-      "title": "Pinocchio - Globe",
-      "openingDate": "2026-12-06",
-      "file": "whatsonstage--simon-thompson.json",
-      "outletId": "whatsonstage",
-      "tier": 2,
-      "type": "unscored",
-      "dispatchable": true,
-      "skipReason": null,
-      "fetchAbandoned": false,
-      "recoverable": false,
-      "url": "https://www.whatsonstage.com/news/the-adventures-of-pinocchio-at-the-kings-theatre-review_1738793/",
-      "recovery": null,
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "gh workflow run \"LLM Ensemble Score Reviews\" -f show_id=pinocchio-globe-off-west-end-2026",
-      "firstSeen": "2026-12-20T10:51:10.350Z",
-      "fileAgeHours": 0.46405416666666666,
-      "gapSeenAt": "2026-12-20T11:19:01.795Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
     }
   ],
   "contradictions": []

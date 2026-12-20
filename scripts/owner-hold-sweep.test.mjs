@@ -248,3 +248,62 @@ test('real-block cards (cap turned on): at most 3 keep-or-close questions a run,
   await quiet(() => main(['--apply', '--real-block-cap', '0'], { linear: off, graphql: off.graphql, now: NOW }));
   assert.equal(off.log.updates.length, 0, '--real-block-cap 0 turns it off');
 });
+
+// BRO-9669: an owner answer that defers is the owner keeping the call, never a release to a worker.
+test('a deferring owner answer keeps the card held (BRO-6915 replay); a real answer still releases', async () => {
+  const sweep = require('./lib/owner-hold-sweep.js');
+  const at = '2026-11-01T00:00:00Z';
+  const defer = 'Owner decision (Dec 18, tapped on a project thread card): not now. OWNER-CLEARED: kept off Tom\'s lists until about Jan 18, 2027, when the project thread asks once more. Claude never emails critics.';
+  const chose = '**Owner decision** (answered by the owner through a decision card in Claude, 2026-10-30 UTC)\n\nChose: Option A: List them by the rule';
+  const deferred = mk(11, 'needs owner judgment on the wording', { comments: { nodes: [{ body: defer, createdAt: at }] } });
+  const decided = mk(12, 'needs owner judgment on the wording', { comments: { nodes: [{ body: chose, createdAt: at }] } });
+  // Newest answer wins: a later real decision overrides an older deferral.
+  const redecided = mk(13, 'needs owner judgment on the wording', { comments: { nodes: [
+    { body: defer, createdAt: at }, { body: chose, createdAt: '2026-11-01T01:00:00Z' }] } });
+  const r1 = sweep.classifyHold(deferred, { now: NOW });
+  assert.equal(r1.action, 'leave');
+  assert.match(r1.why, /owner-deferred \(2027-01-18\)/);
+  // Still held after the date: the card's own re-ask brings it back to the owner, not a worker.
+  assert.equal(sweep.classifyHold(deferred, { now: new Date('2027-02-01T00:00:00Z') }).action, 'leave');
+  assert.equal(sweep.classifyHold(decided, { now: NOW }).action, 'release');
+  assert.equal(sweep.classifyHold(redecided, { now: NOW }).action, 'release');
+
+  const live = fake([deferred, decided]);
+  const r = await quiet(() => main(['--apply', '--json'], { linear: live, graphql: live.graphql, now: NOW }));
+  assert.deepEqual(r.summary.done.released, ['BRO-12']);
+});
+
+test('answerDeferral reads only the decision clause', () => {
+  const { answerDeferral } = require('./lib/card-not-before.js');
+  assert.equal(answerDeferral('Owner decision (Dec 14, in chat with Claude): approve it, ship later today is fine.'), null);
+  assert.equal(answerDeferral('Chose: Option B: Leave all four off\n\n> not now would also be fine'), null);
+  assert.deepEqual(answerDeferral('Owner decision (Dec 16, in chat): I will decide later.'), { untilMs: null });
+  assert.equal(new Date(answerDeferral('Owner decision (Dec 16, in chat): defer to 2027-03-03.').untilMs).toISOString().slice(0, 10), '2027-03-03');
+});
+
+test('BRO-9669 review cases: release-once card, description answers, later go-ahead, cue false positives', () => {
+  const sweep = require('./lib/owner-hold-sweep.js');
+  const { answerDeferral } = require('./lib/card-not-before.js');
+  const at = (h) => `2026-11-01T0${h}:00:00Z`;
+  const defer = 'Owner decision (Dec 18, tapped on a project thread card): not now. Ask again around Jan 18, 2027.';
+  // BRO-6915 had the sweep's own release comment before it was re-held: the deferral still wins.
+  const released = mk(21, 'needs owner judgment on the wording', { comments: { nodes: [
+    { body: defer, createdAt: at(1) },
+    { body: 'OWNER-CLEARED: Claude decided this is work a worker can do (BRO-6852 owner-hold sweep 2026-12-19, scripts/owner-hold-sweep.js).', createdAt: at(2) }] } });
+  assert.equal(sweep.classifyHold(released, { now: NOW }).action, 'leave');
+  // A deferral written in the description, no comments.
+  const inDesc = mk(22, 'needs owner judgment on the wording', { description: `PARKED: needs owner judgment\n\n${defer}\n\n${VERIFY}` });
+  assert.equal(sweep.classifyHold(inDesc, { now: NOW }).action, 'leave');
+  // A later plain go-ahead ends the deferral.
+  const goAfter = mk(23, 'needs owner judgment on the wording', { comments: { nodes: [
+    { body: defer, createdAt: at(1) }, { body: 'OWNER ANSWER: go ahead, ship it', createdAt: at(2) }] } });
+  assert.equal(sweep.newestOwnerAnswerDeferral(goAfter), null);
+  // Header timestamp is not a hold date.
+  assert.deepEqual(answerDeferral('**Owner decision** (answered by the owner through a decision card in Claude, 2026-10-30 UTC)\n\nChose: Not now'), { untilMs: null });
+  assert.deepEqual(answerDeferral('ANSWERED by the owner: not now'), { untilMs: null });
+  for (const real of ['Chose: Do not defer; ship it', 'Owner decision (Dec 14, in chat): approved, ignore the deferred items.',
+    'Owner decision (Dec 14, in chat): yes, ship it; hold off on the iOS part.']) {
+    assert.equal(answerDeferral(real), null, real);
+  }
+  assert.ok(answerDeferral("Chose: Let's wait for January"));
+});

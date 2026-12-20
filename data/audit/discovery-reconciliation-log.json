@@ -4,890 +4,6 @@
   },
   "runs": [
     {
-      "runAt": "2026-11-11T15:54:00.421Z",
-      "script": "discover-new-shows",
-      "mode": {
-        "dryRun": false
-      },
-      "entries": [
-        {
-          "kind": "held",
-          "id": "miles-for-mary-off-broadway-2026",
-          "title": "Miles for Mary",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-02-16"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "hole-off-broadway-2026",
-          "title": "Hole!",
-          "field": "openingDate,openingDateSource,previewsStartDate",
-          "value": {
-            "openingDate": "2026-12-02",
-            "openingDateSource": "theatermania",
-            "previewsStartDate": "2026-11-28"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "faydra-off-broadway-2026",
-          "title": "Faydra",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-02-02"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "balkan-erotic-epic-off-broadway-2026",
-          "title": "Balkan Erotic Epic",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-12-08"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
-          "title": "Bigfoot Ripped My Dog In Half I Saw It",
-          "field": "openingDate,openingDateSource,previewsStartDate",
-          "value": {
-            "openingDate": "2026-12-02",
-            "openingDateSource": "theatermania",
-            "previewsStartDate": "2026-11-28"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "pretend-its-pretend-off-broadway-2026",
-          "title": "Pretend It's Pretend",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-01-28"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-choir-of-man-marble-arch-off-west-end-2026",
-          "title": "The Choir of Man",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-12-10T15:34:39+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "dissent-off-west-end-2027",
-          "title": "dissent",
-          "field": "venue",
-          "value": {
-            "venue": "Young Vic (Main House)"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "amadeus-west-end-2026",
-          "title": "Amadeus",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-04-17T15:34:39+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-animals-come-to-the-table-globe-off-west-end-2026",
-          "title": "The Animals Come to the Table",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-12-11T15:34:39+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "attention-off-west-end-2026",
-          "title": "Attention",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-11-19T15:34:39+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "berlin-off-west-end-2027",
-          "title": "Berlin",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-03-10T15:34:39+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "bill-bailey-vaudevillean-off-west-end-2026",
-          "title": "Bill Bailey: Vaudevillean",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-12-16T15:34:39+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "charlie-and-the-chocolate-factory-west-end-2026",
-          "title": "Charlie and the Chocolate Factory",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-06-04T15:34:39+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "christmas-carol-goes-wrong-west-end-2026",
-          "title": "Christmas Carol Goes Wrong",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-12-18T15:34:39+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "club-nvrlnd-off-west-end-2026",
-          "title": "Club NVRLND",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-11-14T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "death-note-the-musical-off-west-end-2027",
-          "title": "Death Note The Musical",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-03-23T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "dick-whittington-and-his-cat-off-west-end-2026",
-          "title": "Dick Whittington And His Cat",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-11-22T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "ebony-scrooge-off-west-end-2026",
-          "title": "Ebony Scrooge",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-11-24T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "frankenstein-off-west-end-2027",
-          "title": "Frankenstein",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-04-16T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "global-majority-off-west-end-2026",
-          "title": "Global Majority",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-11-25T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-guilty-west-end-2027",
-          "title": "The Guilty",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-01-18T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "insane-asylum-seekers-off-west-end-2026",
-          "title": "Insane Asylum Seekers",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-02-12T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "its-a-sin-off-west-end-2027",
-          "title": "It's A Sin",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-10-05T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "king-john-globe-off-west-end-2026",
-          "title": "King John",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-02-20T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-little-match-girl-off-west-end-2026",
-          "title": "The Little Match Girl",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-12-03T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-love-book-off-west-end-2027",
-          "title": "The Love Book",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-02-12T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "matthew-bournes-cinderella-off-west-end-2026",
-          "title": "Matthew Bourne's Cinderella",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-12-01T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "mojo-off-west-end-2027",
-          "title": "Mojo",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-03-04T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "nine-night-off-west-end-2026",
-          "title": "Nine Night",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-11-12T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-notebook-a-new-musical-west-end-2027",
-          "title": "The Notebook – A New Musical",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-03-10T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "nutcracker-west-end-2026",
-          "title": "Nutcracker",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-12-17T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "one-day-the-musical-west-end-2026",
-          "title": "One Day – The Musical",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-11-17T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "peter-pan-off-west-end-2026",
-          "title": "Peter Pan",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-11-14T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "potted-panto-west-end-2026",
-          "title": "Potted Panto",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-12-06T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-quiet-revolution-of-laurent-clerc-off-west-end-2027",
-          "title": "The Quiet Revolution of Laurent Clerc",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-07-09T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "ripples-off-west-end-2026",
-          "title": "Ripples",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-01-21T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "romeo-and-juliet-west-end-2027",
-          "title": "Romeo & Juliet",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-01-14T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-seagull-globe-off-west-end-2026",
-          "title": "The Seagull",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-01-15T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-silence-and-the-noise-off-west-end-2026",
-          "title": "The Silence And The Noise",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2026-11-25T15:34:40+00:00"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-book-thief-off-west-end-2027",
-          "title": "The Book Thief",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-07-26"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "before-the-coffee-gets-cold-off-west-end-2027",
-          "title": "Before the Coffee Gets Cold",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-06-18"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "we-have-always-lived-in-the-castle-off-west-end-2027",
-          "title": "We Have Always Lived in the Castle",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-10-08"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "the-young-team-off-west-end-2027",
-          "title": "The Young Team",
-          "field": "previewsStartDate",
-          "value": {
-            "previewsStartDate": "2027-09-02"
-          },
-          "agreeingSourceCount": null,
-          "reason": "circuit-breaker: 44 changes exceeds absolute threshold 15; 44/68 = 64.7% exceeds percent threshold 50%"
-        },
-        {
-          "kind": "held",
-          "id": "small-mouth-sounds-2027",
-          "title": "Small Mouth Sounds",
-          "field": "venue",
-          "value": "Barrymore Theatre",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "the-sound-of-music-2027",
-          "title": "The Sound of Music",
-          "field": "venue",
-          "value": "Vivian Beaumont Theater - Lincoln Center Theater",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "gloria-2026",
-          "title": "Gloria",
-          "field": "venue",
-          "value": "Hayes Theater",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "miles-for-mary-off-broadway-2026",
-          "title": "Miles for Mary",
-          "field": "venue",
-          "value": "The Romulus Linney Courtyard Theatre at The Pershing Square Signature Center",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "hole-off-broadway-2026",
-          "title": "Hole!",
-          "field": "venue",
-          "value": "Playwrights Horizons/Peter Jay Sharp Theater",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "do-not-try-this-at-home-off-broadway-2026",
-          "title": "Do Not Try This at Home",
-          "field": "venue",
-          "value": "New Victory Theatre",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "tilt-an-80s-circus-thrill-ride-off-broadway-2026",
-          "title": "Tilt! An '80s Circus Thrill Ride",
-          "field": "venue",
-          "value": "New Victory Theatre",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "jenufa-off-broadway-2026",
-          "title": "Jenůfa",
-          "field": "previewsStartDate",
-          "value": "2026-11-16",
-          "agreeingSourceCount": 1,
-          "reason": "previewsStartDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "gods-spies-off-broadway-2027",
-          "title": "God's Spies",
-          "field": "venue",
-          "value": "59E59 Theaters - Theater A",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "angela-s-mixtape-off-broadway-2026",
-          "title": "Angela's Mixtape",
-          "field": "venue",
-          "value": "Pershing Square Signature Center",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "faydra-off-broadway-2026",
-          "title": "Faydra",
-          "field": "openingDate",
-          "value": "2027-02-25",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "faydra-off-broadway-2026",
-          "title": "Faydra",
-          "field": "venue",
-          "value": "New York City Center – Stage I",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "neil-simons-rumors-off-broadway-2027",
-          "title": "Neil Simon's Rumors",
-          "field": "openingDate",
-          "value": "2027-01-25",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "neil-simons-rumors-off-broadway-2027",
-          "title": "Neil Simon's Rumors",
-          "field": "venue",
-          "value": "The Robert W. Wilson MCC Theater Space",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "that-tap-dance-show-off-broadway-2026",
-          "title": "That Tap Dance Show",
-          "field": "openingDate",
-          "value": "2026-12-10",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "the-heart-sellers-off-broadway-2026",
-          "title": "The Heart Sellers",
-          "field": "openingDate",
-          "value": "2027-01-21",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "the-heart-sellers-off-broadway-2026",
-          "title": "The Heart Sellers",
-          "field": "previewsStartDate",
-          "value": "2027-01-08",
-          "agreeingSourceCount": 1,
-          "reason": "previewsStartDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "the-heart-sellers-off-broadway-2026",
-          "title": "The Heart Sellers",
-          "field": "venue",
-          "value": "MCC Theater",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "the-grief-eater-near-north-bender-off-broadway-2026",
-          "title": "The Grief Eater Near North Bender",
-          "field": "openingDate",
-          "value": "2027-02-11",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "the-grief-eater-near-north-bender-off-broadway-2026",
-          "title": "The Grief Eater Near North Bender",
-          "field": "venue",
-          "value": "Laura Pels Theatre at the Harold and Miriam Steinberg Center for Theatre",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "spring-awakening-off-broadway-2026",
-          "title": "Spring Awakening",
-          "field": "venue",
-          "value": "Studio Seaview (formerly Tony Kiser Theater)",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "other-bodies-off-broadway-2026",
-          "title": "Other Bodies",
-          "field": "openingDate",
-          "value": "2026-11-23",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "work-of-devotion-off-broadway-2026",
-          "title": "Work of Devotion",
-          "field": "openingDate",
-          "value": "2027-02-22",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "work-of-devotion-off-broadway-2026",
-          "title": "Work of Devotion",
-          "field": "venue",
-          "value": "Pershing Square Signature Center",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "full-gallop-off-broadway-2027",
-          "title": "Full Gallop",
-          "field": "openingDate",
-          "value": "2027-01-17",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "full-gallop-off-broadway-2027",
-          "title": "Full Gallop",
-          "field": "venue",
-          "value": "New York City Center – Stage II",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "hallelujah-baby-off-broadway-2026",
-          "title": "Hallelujah, Baby!",
-          "field": "previewsStartDate",
-          "value": "2027-03-17",
-          "agreeingSourceCount": 1,
-          "reason": "previewsStartDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "old-actress-off-broadway-2026",
-          "title": "Old Actress",
-          "field": "previewsStartDate",
-          "value": "2027-03-18",
-          "agreeingSourceCount": 1,
-          "reason": "previewsStartDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "old-actress-off-broadway-2026",
-          "title": "Old Actress",
-          "field": "venue",
-          "value": "Linda Gross Theater",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "too-bad-for-her-off-broadway-2026",
-          "title": "Too Bad For Her",
-          "field": "venue",
-          "value": "Linda Gross Theater",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "push-off-broadway-2026",
-          "title": "Push",
-          "field": "previewsStartDate",
-          "value": "2027-05-27",
-          "agreeingSourceCount": 1,
-          "reason": "previewsStartDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "push-off-broadway-2026",
-          "title": "Push",
-          "field": "venue",
-          "value": "Linda Gross Theater",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "born-in-the-dirt-off-broadway-2026",
-          "title": "Born in the Dirt",
-          "field": "openingDate",
-          "value": "2027-05-06",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "born-in-the-dirt-off-broadway-2026",
-          "title": "Born in the Dirt",
-          "field": "previewsStartDate",
-          "value": "2027-04-14",
-          "agreeingSourceCount": 1,
-          "reason": "previewsStartDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "born-in-the-dirt-off-broadway-2026",
-          "title": "Born in the Dirt",
-          "field": "venue",
-          "value": "Mitzi E. Newhouse Theater",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "pretend-its-pretend-off-broadway-2026",
-          "title": "Pretend It's Pretend",
-          "field": "openingDate",
-          "value": "2027-02-11",
-          "agreeingSourceCount": 1,
-          "reason": "openingDate-fill-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "pretend-its-pretend-off-broadway-2026",
-          "title": "Pretend It's Pretend",
-          "field": "venue",
-          "value": "Claire Tow Theater",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "the-choir-of-man-marble-arch-off-west-end-2026",
-          "title": "The Choir of Man",
-          "field": "venue",
-          "value": "The Arts at Marble Arch Powered by TodayTix",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "whats-the-fking-point-off-west-end-2027",
-          "title": "What's the F**king Point?",
-          "field": "venue",
-          "value": "The Maria Theatre",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "gem-of-the-ocean-off-west-end-2027",
-          "title": "Gem of the Ocean",
-          "field": "venue",
-          "value": "Young Vic (Main House)",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "bill-bailey-vaudevillean-off-west-end-2026",
-          "title": "Bill Bailey: Vaudevillean",
-          "field": "venue",
-          "value": "Theatre Royal, Haymarket",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "christmas-carol-goes-wrong-west-end-2026",
-          "title": "Christmas Carol Goes Wrong",
-          "field": "venue",
-          "value": "Wyndham’s Theatre",
-          "agreeingSourceCount": 1,
-          "reason": "venue-change-single-source-unconfirmed"
-        },
-        {
-          "kind": "held",
-          "id": "the-briar-patch-west-end-2027",
-          "title": "The Briar Patch",
-          "field": "previewsStartDate",
-          "value": "2027-05-14",
-          "agreeingSourceCount": 1,
-          "reason": "previewsStartDate-fill-single-source-unconfirmed"
-        }
-      ]
-    },
-    {
       "runAt": "2026-11-12T16:30:08.518Z",
       "script": "discover-new-shows",
       "mode": {
@@ -43262,6 +42378,557 @@
           },
           "after": {
             "previewsStartDate": "2027-05-14"
+          }
+        },
+        {
+          "kind": "held",
+          "id": "gloria-2026",
+          "title": "Gloria",
+          "field": "venue",
+          "value": "Hayes Theater",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "small-mouth-sounds-2027",
+          "title": "Small Mouth Sounds",
+          "field": "venue",
+          "value": "Barrymore Theatre",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "the-sound-of-music-2027",
+          "title": "The Sound of Music",
+          "field": "venue",
+          "value": "Vivian Beaumont Theater - Lincoln Center Theater",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "dreamgirls-2026",
+          "title": "Dreamgirls",
+          "field": "openingDate",
+          "value": "2027-10-21",
+          "agreeingSourceCount": 1,
+          "reason": "openingDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "dreamgirls-2026",
+          "title": "Dreamgirls",
+          "field": "previewsStartDate",
+          "value": "2026-01-01",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "der-rosenkavalier-off-broadway-2027",
+          "title": "Der Rosenkavalier",
+          "field": "previewsStartDate",
+          "value": "2027-03-24",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "aida-off-broadway-2027",
+          "title": "Aida",
+          "field": "previewsStartDate",
+          "value": "2027-03-09",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "miles-for-mary-off-broadway-2026",
+          "title": "Miles for Mary",
+          "field": "venue",
+          "value": "The Romulus Linney Courtyard Theatre at The Pershing Square Signature Center",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "gods-spies-off-broadway-2027",
+          "title": "God's Spies",
+          "field": "venue",
+          "value": "59E59 Theaters - Theater A",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "the-sorcerers-apprentice-off-broadway-2027",
+          "title": "The Sorcerer's Apprentice",
+          "field": "venue",
+          "value": "New Victory Theatre",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "la-fanciulla-del-west-off-broadway-2026",
+          "title": "La Fanciulla del West",
+          "field": "previewsStartDate",
+          "value": "2026-12-31",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "angela-s-mixtape-off-broadway-2026",
+          "title": "Angela's Mixtape",
+          "field": "venue",
+          "value": "Pershing Square Signature Center",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "ceilidh-off-broadway-2027",
+          "title": "Ceilidh",
+          "field": "venue",
+          "value": "Perelman Performing Arts Center (PAC NYC)",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "birthright-2027",
+          "title": "Birthright",
+          "field": "openingDate",
+          "value": "2027-03-15",
+          "agreeingSourceCount": 1,
+          "reason": "openingDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "the-surge-off-broadway-2026",
+          "title": "The Surge",
+          "field": "venue",
+          "value": "The Public Theater/Martinson Hall",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "faydra-off-broadway-2026",
+          "title": "Faydra",
+          "field": "venue",
+          "value": "New York City Center - Stage I",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "welcome-table-off-broadway-2026",
+          "title": "Welcome Table",
+          "field": "venue",
+          "value": "The Public Theater/Newman Theater",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "let-em-eat-cake-off-broadway-2027",
+          "title": "Let 'Em Eat Cake",
+          "field": "previewsStartDate",
+          "value": "2027-03-17",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "work-of-devotion-off-broadway-2026",
+          "title": "Work of Devotion",
+          "field": "venue",
+          "value": "Pershing Square Signature Center",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "petra-off-broadway-2026",
+          "title": "Petra",
+          "field": "previewsStartDate",
+          "value": "2027-02-03",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "pretend-its-pretend-off-broadway-2026",
+          "title": "Pretend It's Pretend",
+          "field": "venue",
+          "value": "Claire Tow Theater",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "too-bad-for-her-off-broadway-2026",
+          "title": "Too Bad For Her",
+          "field": "venue",
+          "value": "Linda Gross Theater",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "full-gallop-off-broadway-2027",
+          "title": "Full Gallop",
+          "field": "openingDate",
+          "value": "2027-01-17",
+          "agreeingSourceCount": 1,
+          "reason": "openingDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "full-gallop-off-broadway-2027",
+          "title": "Full Gallop",
+          "field": "venue",
+          "value": "New York City Center – Stage II",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "two-strangers-carry-a-cake-across-new-york-off-broadway-2027",
+          "title": "Two Strangers (Carry a Cake Across New York) - Off Broadway",
+          "field": "openingDate",
+          "value": "2027-04-04",
+          "agreeingSourceCount": 1,
+          "reason": "openingDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "the-unsinkable-off-broadway-2026",
+          "title": "The Unsinkable",
+          "field": "openingDate",
+          "value": "2027-02-18",
+          "agreeingSourceCount": 1,
+          "reason": "openingDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "neil-simons-rumors-off-broadway-2027",
+          "title": "Neil Simon's Rumors",
+          "field": "openingDate",
+          "value": "2027-01-25",
+          "agreeingSourceCount": 1,
+          "reason": "openingDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "the-heart-sellers-off-broadway-2026",
+          "title": "The Heart Sellers",
+          "field": "venue",
+          "value": "MCC Theater",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "old-actress-off-broadway-2026",
+          "title": "Old Actress",
+          "field": "venue",
+          "value": "Linda Gross Theater",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "push-off-broadway-2026",
+          "title": "Push",
+          "field": "previewsStartDate",
+          "value": "2027-05-27",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "push-off-broadway-2026",
+          "title": "Push",
+          "field": "venue",
+          "value": "Linda Gross Theater",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "born-in-the-dirt-off-broadway-2026",
+          "title": "Born in the Dirt",
+          "field": "openingDate",
+          "value": "2027-05-06",
+          "agreeingSourceCount": 1,
+          "reason": "openingDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "born-in-the-dirt-off-broadway-2026",
+          "title": "Born in the Dirt",
+          "field": "venue",
+          "value": "Mitzi E. Newhouse Theater",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "death-note-the-musical-off-west-end-2027",
+          "title": "Death Note The Musical",
+          "field": "previewsStartDate",
+          "value": "2026-07-30",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-shift-too-large (236d > 60d cap)"
+        },
+        {
+          "kind": "held",
+          "id": "death-note-the-musical-off-west-end-2027",
+          "title": "Death Note The Musical",
+          "field": "venue",
+          "value": "Barbican Centre",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "whats-the-fking-point-off-west-end-2027",
+          "title": "What's the F**king Point?",
+          "field": "venue",
+          "value": "The Maria Theatre",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "ballad-lines-off-west-end-2027",
+          "title": "Ballad Lines",
+          "field": "venue",
+          "value": "The Other Palace - Main Theatre",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "a-hunger-artist-off-west-end-2027",
+          "title": "A Hunger Artist",
+          "field": "venue",
+          "value": "The Maria Theatre",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "the-truth-a-comedy-by-florian-zeller-west-end-2027",
+          "title": "The Truth",
+          "field": "previewsStartDate",
+          "value": "2027-07-29",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "the-white-factory-off-west-end-2026",
+          "title": "The White Factory",
+          "field": "previewsStartDate",
+          "value": "2027-02-18",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "afterbirth-west-end-2028",
+          "title": "Afterbirth",
+          "field": "previewsStartDate",
+          "value": "2028-01-15",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "afterbirth-west-end-2028",
+          "title": "Afterbirth",
+          "field": "venue",
+          "value": "Royal Court Theatre Downstairs",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "assassins-west-end-2027",
+          "title": "Assassins",
+          "field": "previewsStartDate",
+          "value": "2027-06-15",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "assassins-west-end-2027",
+          "title": "Assassins",
+          "field": "venue",
+          "value": "Old Vic Theatre",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "henry-v-west-end-2027",
+          "title": "Henry V",
+          "field": "venue",
+          "value": "Old Vic Theatre",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "julie-west-end-2027",
+          "title": "Julie",
+          "field": "venue",
+          "value": "Old Vic Theatre",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "the-apology-west-end-2027",
+          "title": "The Apology",
+          "field": "venue",
+          "value": "Royal Court Theatre Downstairs",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "working-men-west-end-2027",
+          "title": "Working Men",
+          "field": "previewsStartDate",
+          "value": "2027-06-04",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "working-men-west-end-2027",
+          "title": "Working Men",
+          "field": "venue",
+          "value": "Royal Court Theatre Upstairs",
+          "agreeingSourceCount": 1,
+          "reason": "venue-change-single-source-unconfirmed"
+        },
+        {
+          "kind": "held",
+          "id": "fiddler-on-the-roof-off-west-end-2027",
+          "title": "Fiddler on the Roof",
+          "field": "previewsStartDate",
+          "value": "2027-06-10",
+          "agreeingSourceCount": 1,
+          "reason": "previewsStartDate-fill-single-source-unconfirmed"
+        }
+      ]
+    },
+    {
+      "runAt": "2026-12-20T14:01:29.432Z",
+      "script": "discover-new-shows",
+      "mode": {
+        "dryRun": false
+      },
+      "breaker": {
+        "tripped": false
+      },
+      "unreadableDateCount": 0,
+      "entries": [
+        {
+          "kind": "applied",
+          "id": "unknown-caller-off-broadway-2027",
+          "title": "Unknown Caller",
+          "before": {
+            "previewsStartDate": "2027-05-18"
+          },
+          "after": {
+            "previewsStartDate": "2027-03-30"
+          }
+        },
+        {
+          "kind": "applied",
+          "id": "amadeus-west-end-2026",
+          "title": "Amadeus",
+          "before": {
+            "previewsStartDate": "2027-04-16"
+          },
+          "after": {
+            "previewsStartDate": "2027-04-17"
+          }
+        },
+        {
+          "kind": "applied",
+          "id": "before-the-coffee-gets-cold-off-west-end-2027",
+          "title": "Before the Coffee Gets Cold",
+          "before": {
+            "previewsStartDate": "2027-06-18"
+          },
+          "after": {
+            "previewsStartDate": "2027-06-17"
+          }
+        },
+        {
+          "kind": "applied",
+          "id": "the-book-thief-off-west-end-2027",
+          "title": "The Book Thief",
+          "before": {
+            "previewsStartDate": "2027-07-26"
+          },
+          "after": {
+            "previewsStartDate": "2027-07-24"
+          }
+        },
+        {
+          "kind": "applied",
+          "id": "brocks-mill-off-west-end-2027",
+          "title": "Brock's Mill",
+          "before": {
+            "previewsStartDate": "2027-05-14"
+          },
+          "after": {
+            "previewsStartDate": "2027-05-13"
+          }
+        },
+        {
+          "kind": "applied",
+          "id": "the-guilty-west-end-2027",
+          "title": "The Guilty",
+          "before": {
+            "previewsStartDate": "2027-01-16"
+          },
+          "after": {
+            "previewsStartDate": "2027-01-18"
+          }
+        },
+        {
+          "kind": "applied",
+          "id": "we-have-always-lived-in-the-castle-off-west-end-2027",
+          "title": "We Have Always Lived in the Castle",
+          "before": {
+            "previewsStartDate": "2027-10-08"
+          },
+          "after": {
+            "previewsStartDate": "2027-10-07"
+          }
+        },
+        {
+          "kind": "applied",
+          "id": "the-young-team-off-west-end-2027",
+          "title": "The Young Team",
+          "before": {
+            "previewsStartDate": "2027-09-02"
+          },
+          "after": {
+            "previewsStartDate": "2027-08-31"
           }
         },
         {
