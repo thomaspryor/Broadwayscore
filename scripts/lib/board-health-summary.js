@@ -98,9 +98,11 @@ function summarizeBoardHealth({ report, flow = null, targets = [], ledger = [], 
 
   // Shipped and waiting: how many check dates fall in the next 7 days (or already passed and still waiting).
   const provingCards = report.cards.filter((c) => c.category === 'dated-future' || c.category === 'dated-past');
-  const weekEnd = nowMs + 7 * DAY_MS;
-  const dueThisWeek = provingCards.filter((c) => Number.isFinite(c.dueMs) && c.dueMs >= nowMs && c.dueMs < weekEnd).length;
-  const datePassed = provingCards.filter((c) => Number.isFinite(c.dueMs) && c.dueMs < nowMs).length;
+  // Check stamps are UTC calendar dates, not instants: today remains due all day.
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const weekEnd = today + 7 * DAY_MS;
+  const dueThisWeek = provingCards.filter((c) => Number.isFinite(c.dueMs) && c.dueMs >= today && c.dueMs < weekEnd).length;
+  const datePassed = provingCards.filter((c) => Number.isFinite(c.dueMs) && c.dueMs < today).length;
 
   // Piles no automatic job acts on, by name, from the registry itself: no handler that runs in
   // 'apply' mode (BRO-8966: a report-only sweep, like the Mac-lane one, names cards but moves none).
