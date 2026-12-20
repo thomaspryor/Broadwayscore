@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { FooterAccountLink } from '@/components/FooterAccountBox';
 import SocialIcons from '@/components/SocialIcons';
+import AppStoreBadge from '@/components/AppStoreBadge';
 import { useCurrentMarket } from '@/hooks/useCurrentMarket';
 
 export default function FooterBranding({ totalReviews }: { totalReviews: number }) {
@@ -18,6 +19,10 @@ export default function FooterBranding({ totalReviews }: { totalReviews: number 
           <span className="text-[8px] text-fg-muted font-normal align-super">™</span>
         </div>
         <SocialIcons />
+        <div className="flex items-center gap-3">
+          <AppStoreBadge placement="footer_badge" height={36} />
+          <Link href="/app" className="inline-flex min-h-[44px] items-center text-sm text-gray-400 hover:text-white transition-colors">The iPhone app</Link>
+        </div>
         {/* Wraps as inline rows on phones; one link per line made the
             footer a tall column (BRO-9181). */}
         <div className="flex flex-wrap justify-center items-center gap-x-4 sm:gap-x-2 text-sm text-gray-400 [&>a]:inline-flex [&>a]:items-center [&>button]:inline-flex [&>button]:items-center [&>button]:min-h-[44px] sm:[&>button]:min-h-0">

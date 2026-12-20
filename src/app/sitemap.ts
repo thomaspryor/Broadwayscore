@@ -677,6 +677,12 @@ async function buildCoreShard(ctx: DateContext): Promise<MetadataRoute.Sitemap> 
       priority: 0.7,
     },
     {
+      url: `${BASE_URL}/app`,
+      lastModified: ctx.showsDate,
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    },
+    {
       url: `${BASE_URL}/about`,
       lastModified: ctx.showsDate,
       changeFrequency: 'monthly' as const,
