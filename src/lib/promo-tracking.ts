@@ -32,11 +32,4 @@ export function trackPromoClick(
   } catch {
     // tracking not critical
   }
-  // Also call SDK capture so $autocapture chains, identity, and feature flags
-  // see the event. SDK call is best-effort; sendBeacon above is the guarantee.
-  try {
-    window.posthog?.capture?.('promo_click', { placement, ...extra });
-  } catch {
-    // ignore
-  }
 }
