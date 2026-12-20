@@ -40803,20 +40803,19 @@
     },
     "test-yml:data-validation-red:audit-review-contamination": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Data audit failing: Audit review contamination",
       "firstSeen": "2026-11-09T20:22:26.713Z",
       "incidentOpenedAt": "2026-12-19T16:46:00.139Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T16:23:22.383Z",
-      "lastNotifiedAt": "2026-12-19T16:46:00.139Z",
-      "lastSurfacedAt": "2026-12-19T16:46:00.139Z",
-      "notifyCount": 12,
+      "lastSeen": "2026-12-20T17:45:43.392Z",
+      "lastNotifiedAt": "2026-12-20T17:45:43.392Z",
+      "lastSurfacedAt": "2026-12-20T17:45:43.392Z",
+      "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": null,
+      "linearIdentifier": "BRO-9677",
       "notifyCountAtRelease": 4,
-      "sweptTracker": "BRO-7500",
-      "silentRefires": 48
+      "sweptTracker": "BRO-7500"
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
