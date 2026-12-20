@@ -551,7 +551,19 @@ async function runJob(opts) {
       // makes Gate H's detection independent of cwd entirely for every job
       // this module spawns.
       env: { ESG_HEADLESS: '1' },
-      onSpawn: (pid) => updateLease(taskId, { pid, cwd, pidStartedAt: new Date().toISOString() }),
+      onSpawn: (pid) => {
+        updateLease(taskId, { pid, cwd, pidStartedAt: new Date().toISOString() });
+        if (process.platform !== 'darwin') return;
+        // BRO-9331: a real spawn proves admission recovered. The earlier
+        // journal row, retry window and a cloud worker do not prove Mac recovery.
+        try {
+          require('./owner-alert-router.js').resolveCondition('dispatch-launch-refusals', {
+            reason: `Worker spawned after admission: ${jobId}`,
+          });
+        } catch (error) {
+          console.error(`[bsc-runner] Could not resolve launch refusal alert: ${error.message}`);
+        }
+      },
       // Persisted the moment the stream's first event lands (~1s in), so a
       // later kill — timeout, crash, power loss — leaves a resumable session
       // id on the lease AND lets bsc-reconcile resume instead of restarting.
