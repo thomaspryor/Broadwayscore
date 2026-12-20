@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-20T00:05:12.249Z",
+  "generatedAt": "2026-12-20T01:24:20.470Z",
   "windowDays": 1095,
-  "targets": 48,
-  "auditedThisRun": 48,
-  "carriedForward": 3188,
+  "targets": 11,
+  "auditedThisRun": 11,
+  "carriedForward": 3227,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 720,
-    "missingCurrentRun": 1859,
+    "missingCurrentRun": 1858,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 881,
+    "totalFlaggedMisses": 879,
     "totalRecoverable": 42,
     "totalRecovered": 116,
-    "humanExcluded": 61,
+    "humanExcluded": 59,
     "automatedExcluded": 922,
     "automatedExcludedListed": 713,
-    "priorProductionCitations": 9735
+    "priorProductionCitations": 9750
   },
   "results": [
     {
@@ -182074,6 +182074,7 @@
       "previewsStartDate": "2026-12-12",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.backstage.com/forums/callback-corner/finn-atlantic-theatre-39382/",
         "https://www.nytimes.com/finn-cohen",
         "https://oazis.app/en/event/finn-2026-12-13",
         "https://www.backstage.com/forums/finn-atlantic-theatre-39382",
@@ -182083,6 +182084,18 @@
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
+        {
+          "url": "https://www.backstage.com/forums/callback-corner/finn-atlantic-theatre-39382/",
+          "host": "backstage.com",
+          "knownOutletId": "backstage",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.nytimes.com/finn-cohen",
           "host": "nytimes.com",
@@ -182155,17 +182168,94 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Finn\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Finn\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Finn\" review atlantic",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Finn Atlantic Stage 2 review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Finn Atlantic Stage 2 review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Finn Atlantic Stage 2 review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 4,
+          "write-path-blocked": 1,
+          "tag-index-page": 2,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
+        {
+          "url": "https://www.backstage.com/forums/callback-corner/finn-atlantic-theatre-39382/",
+          "host": "backstage.com",
+          "outletId": "backstage",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": true,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 1 cookies for backstage.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+        },
         {
           "url": "https://www.nytimes.com/finn-cohen",
           "host": "nytimes.com",
@@ -182194,7 +182284,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.backstage.com/forums/finn-atlantic-theatre-39382",
@@ -182216,6 +182306,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "backstage",
+            "outlet": "backstage",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.backstage.com/forums/callback-corner/finn-atlantic-theatre-39382/"
+          },
           {
             "outletId": "nytimes",
             "outlet": "nytimes",
@@ -182247,6 +182344,13 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.backstage.com/forums/callback-corner/finn-atlantic-theatre-39382/",
+            "outletId": "backstage",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-20T01:24:20.470Z"
+          },
           {
             "url": "https://www.nytimes.com/finn-cohen",
             "outletId": "nytimes",
@@ -182281,7 +182385,7 @@
         "liveCount": 0,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-19T12:24:06.383Z"
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "fiorello-off-broadway-2016",
@@ -185720,7 +185824,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -187779,8 +187883,9 @@
         "https://www.broadwayworld.com/westend/article/Review-FOURTEEN-AGAIN-Menier-Chocolate-Factory-20261203",
         "https://www.standard.co.uk/culture/theatre/fourteen-again-review-b1307491.html",
         "https://www.timeout.com/london/theatre/fourteen-again-review",
-        "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory",
+        "https://monstagigz.com/2026/11/24/theatre-review-fourteen-again-starring-sally-ann-triplett-ria-jones-and-neil-morrissey-at-the-menier-chocolate-factory/",
         "https://www.allthatdazzles.co.uk/post/review-fourteen-again-menier-chocolate-factory",
+        "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory",
         "https://theatreandtonic.co.uk/blog/fourteen-again-at-menier-chocolate-factory-review",
         "https://southlondon.co.uk/area/southwark/review-fourteen-again-menier-chocolate-factory/",
         "https://www.broadwayworld.com/translate/nl/Review-FOURTEEN-AGAIN-Menier-Chocolate-Factory-20261203",
@@ -187804,7 +187909,6 @@
         "https://www.theguardian.com/stage/2026/may/07/fourteen-again-review-the-victoria-wood-theatre",
         "https://www.whatsonstage.com/news/fourteen-again-at-the-victoria-wood-theatre-in-bowness-on-windermere-review_1720536/",
         "https://www.thestage.co.uk/reviews/fourteen-again-review-the-victoria-wood-theatre-bowness-on-windermere",
-        "https://monstagigz.com/2026/11/24/theatre-review-fourteen-again-starring-sally-ann-triplett-ria-jones-and-neil-morrissey-at-the-menier-chocolate-factory/",
         "https://theartsdesk.com/theatre/fourteen-again-menier-chocolate-factory-review-victoria-woods-songs-are-retooled-uneven-book",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=29807"
       ],
@@ -188034,12 +188138,73 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Fourteen Again\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Fourteen Again\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Fourteen Again\" review menier",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Fourteen Again Menier Chocolate Factory review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Fourteen Again Menier Chocolate Factory review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Fourteen Again Menier Chocolate Factory review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 4,
+          "write-path-blocked": 1,
+          "ticketing-reseller": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -188135,14 +188300,20 @@
             "firstSeenAt": "2026-12-03T18:58:07.491Z"
           },
           {
-            "url": "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory",
-            "outletId": "theatreweekly.com",
+            "url": "https://monstagigz.com/2026/11/24/theatre-review-fourteen-again-starring-sally-ann-triplett-ria-jones-and-neil-morrissey-at-the-menier-chocolate-factory/",
+            "outletId": "monstagigz.com",
             "state": "live",
-            "firstSeenAt": "2026-12-05T01:47:46.126Z"
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
           },
           {
             "url": "https://www.allthatdazzles.co.uk/post/review-fourteen-again-menier-chocolate-factory",
             "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T01:47:46.126Z"
+          },
+          {
+            "url": "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory",
+            "outletId": "theatreweekly.com",
             "state": "live",
             "firstSeenAt": "2026-12-05T01:47:46.126Z"
           },
@@ -188243,12 +188414,6 @@
             "firstSeenAt": "2026-12-07T12:46:33.579Z"
           },
           {
-            "url": "https://monstagigz.com/2026/11/24/theatre-review-fourteen-again-starring-sally-ann-triplett-ria-jones-and-neil-morrissey-at-the-menier-chocolate-factory/",
-            "outletId": "monstagigz.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T12:24:06.383Z"
-          },
-          {
             "url": "https://theartsdesk.com/theatre/fourteen-again-menier-chocolate-factory-review-victoria-woods-songs-are-retooled-uneven-book",
             "outletId": "theartsdesk.com",
             "state": "live",
@@ -188300,7 +188465,7 @@
         "liveCount": 17,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-19T12:24:06.383Z"
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -306684,8 +306849,22 @@
       "openingDate": "2026-10-27",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+      ],
       "aggregatorListedUrls": [
+        "https://www.nytimes.com/2019/10/17/theater/little-shop-of-horrors-review-jonathan-groff-feeds-the-beast.html",
+        "https://www.timeout.com/newyork/theater/little-shop-of-horrors-review-revival-jonathan-groff-tammy-blanchard-christian-borle",
+        "https://deadline.com/2019/10/little-shop-of-horrors-review-jonathan-groff-tammy-blanchard-off-broadway-classic-1202762354/",
+        "https://variety.com/2019/legit/reviews/little-shop-of-horrors-review-jonathan-groff-1203370043/",
+        "https://www.chicagotribune.com/2019/10/17/review-delightful-little-shop-of-horrors-has-a-boffo-star-cast-crammed-in-an-off-broadway-theater/",
+        "https://www.theguardian.com/stage/2019/oct/17/little-shop-of-horrors-review-musical-off-broadway",
+        "https://www.thewrap.com/little-shop-of-horrors-theater-review-once-christian-borle-jonathan-groff-tammy-blanchard/",
+        "https://www.hollywoodreporter.com/news/general-news/little-shop-horrors-theater-review-1248089/",
+        "https://nypost.com/2019/10/17/little-shop-of-horrors-review-jonathan-groff-tammy-blanchard-get-real/",
+        "https://nystagereview.com/2019/10/17/little-shop-of-horrors-be-careful-what-you-wish-for/",
+        "https://nystagereview.com/2019/10/17/little-shop-of-horrors-a-bloody-good-time/",
+        "https://ny1.com/nyc/all-boroughs/theater-reviews/2019/10/17/theater-review---little-shop-of-horrors-",
         "https://www.broadwayworld.com/chicago/article/Review-LITTLE-SHOP-OF-HORRORS-at-Porchlight-Music-Theatre-20261109",
         "https://www.chicagotribune.com/2026/11/10/review-little-shop-horrors-porchlight-music-theatre/",
         "https://chicagoreader.com/theater/little-shop-of-horrors-porchlight-music-theatre",
@@ -306695,25 +306874,154 @@
         "https://thirdcoastreview.com/stages/2026/11/11/review-porchlight-music-theatre-little-shop-of-horrors",
         "https://chicagoreader.com/performing-arts/theater/theater-review/little-shop-of-horrors-porchlight-music-theatre/",
         "https://rachelsreviewstheatre.com/2026/10/26/feed-the-plant-at-ptcs-fun-little-shop-of-horrors-review/",
-        "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2",
+        "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors/article_048f8795-126c-4284-ad80-aa81ba797ab6.html",
         "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors",
-        "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2/",
-        "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-3",
-        "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors/article_048f8795-126c-4284-ad80-aa81ba797ab6.html"
+        "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-3"
       ],
-      "dirFiles": 16,
-      "dirClean": 12,
+      "dirFiles": 17,
+      "dirClean": 10,
       "inReviewsJson": 10,
       "missing": [
         {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2",
-          "host": "aroundthetownchicago.com",
-          "knownOutletId": "around-the-town-chicago",
-          "serpCensus": true,
+          "url": "https://www.nytimes.com/2019/10/17/theater/little-shop-of-horrors-review-jonathan-groff-feeds-the-beast.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
-              "source": "serp-census",
-              "sourceUrl": null
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/little-shop-of-horrors-review-revival-jonathan-groff-tammy-blanchard-christian-borle",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ]
+        },
+        {
+          "url": "https://deadline.com/2019/10/little-shop-of-horrors-review-jonathan-groff-tammy-blanchard-off-broadway-classic-1202762354/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2019/legit/reviews/little-shop-of-horrors-review-jonathan-groff-1203370043/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2019/oct/17/little-shop-of-horrors-review-musical-off-broadway",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/little-shop-of-horrors-theater-review-once-christian-borle-jonathan-groff-tammy-blanchard/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ]
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/news/general-news/little-shop-horrors-theater-review-1248089/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nypost.com/2019/10/17/little-shop-of-horrors-review-jonathan-groff-tammy-blanchard-get-real/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2019/10/17/little-shop-of-horrors-be-careful-what-you-wish-for/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2019/10/17/little-shop-of-horrors-a-bloody-good-time/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ]
+        },
+        {
+          "url": "https://ny1.com/nyc/all-boroughs/theater-reviews/2019/10/17/theater-review---little-shop-of-horrors-",
+          "host": "ny1.com",
+          "knownOutletId": "ny1",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
             }
           ]
         },
@@ -306721,18 +307029,6 @@
           "url": "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors",
           "host": "nuvo.net",
           "knownOutletId": "nuvo",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2/",
-          "host": "aroundthetownchicago.com",
-          "knownOutletId": "around-the-town-chicago",
           "serpCensus": true,
           "sources": [
             {
@@ -306756,10 +307052,6 @@
       ],
       "dirOnly": [
         {
-          "host": "fairypoweredproductions.com",
-          "count": 1
-        },
-        {
           "host": "splashmags.com",
           "count": 1
         },
@@ -306768,7 +307060,67 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.chicagotribune.com/2019/10/17/review-delightful-little-shop-of-horrors-has-a-boffo-star-cast-crammed-in-an-off-broadway-theater/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "recoverable": true,
+          "recoverableFile": "chicagotribune--unknown.json",
+          "recoverableOutletId": "chicagotribune",
+          "recoverableCritic": "Unknown",
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "chicagotribune--unknown.json",
+              "flag": "emptyBody",
+              "urlInDir": "https://www.chicagotribune.com/2026/11/17/chicago-theater-report-david-byrne/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "noTextOrScoreSignal"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors/article_048f8795-126c-4284-ad80-aa81ba797ab6.html",
+          "host": "nuvo.net",
+          "knownOutletId": "nuvo",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nuvo--lisa-r-gauthier-mitchison.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors/article_048f8795-126c-4284-ad80-aa81ba797ab6.html"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -306776,44 +307128,118 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 298,
         "byReason": {
+          "non-review-host": 25,
+          "not-http-url": 52,
+          "aggregator-internal-nav": 215,
+          "aggregator-section-root": 4,
           "stored-date-before-production": 2
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-SHOP-OF-HORRORS-20240311",
+          "publishDate": "2024-03-11"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
+      "weIngestBlocked": [
         {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
+          "url": "https://www.nytimes.com/2019/10/17/theater/little-shop-of-horrors-review-jonathan-groff-feeds-the-beast.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
         },
         {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2/",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago",
+          "url": "https://www.timeout.com/newyork/theater/little-shop-of-horrors-review-revival-jonathan-groff-tammy-blanchard-christian-borle",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://deadline.com/2019/10/little-shop-of-horrors-review-jonathan-groff-tammy-blanchard-off-broadway-classic-1202762354/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2019/legit/reviews/little-shop-of-horrors-review-jonathan-groff-1203370043/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2019/oct/17/little-shop-of-horrors-review-musical-off-broadway",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/little-shop-of-horrors-theater-review-once-christian-borle-jonathan-groff-tammy-blanchard/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/news/general-news/little-shop-horrors-theater-review-1248089/",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2019/10/17/little-shop-of-horrors-review-jonathan-groff-tammy-blanchard-get-real/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2019/10/17/little-shop-of-horrors-be-careful-what-you-wish-for/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2019/10/17/little-shop-of-horrors-a-bloody-good-time/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ny1.com/nyc/all-boroughs/theater-reviews/2019/10/17/theater-review---little-shop-of-horrors-",
+          "host": "ny1.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [
+        {
+          "url": "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors",
+          "host": "nuvo.net",
+          "outletId": "nuvo",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/little-shop-of-horrors-biograph-regional-2026/around-the-town-chicago--unknown.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "little-shop-of-horrors-biograph-regional-2026: https://www.nuvo.net/arts/review-atis-little-shop-of-horrors has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         },
         {
           "url": "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-3",
@@ -306828,22 +307254,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/little-shop-of-horrors-biograph-regional-2026/around-the-town-chicago--unknown.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
-        },
-        {
-          "url": "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors",
-          "host": "nuvo.net",
-          "outletId": "nuvo",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=nuvo.net): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=nuvo.net): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\n\n❌ Refusing to ingest — collis"
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--unknown.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2019-03-11\",\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-3\",\n  \"incomingPublishDate\": \"2018-09-14\"\n}\n\nManual remediation required: rename or clear the existing file."
         }
       ],
       "ingestSkippedByCap": [],
@@ -306851,25 +307262,11 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "around-the-town-chicago",
-            "outlet": "around-the-town-chicago",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2"
-          },
-          {
             "outletId": "nuvo",
             "outlet": "nuvo",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors"
-          },
-          {
-            "outletId": "around-the-town-chicago",
-            "outlet": "around-the-town-chicago",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2/"
           },
           {
             "outletId": "around-the-town-chicago",
@@ -306936,28 +307333,8 @@
             "firstSeenAt": "2026-11-29T09:43:59.702Z"
           },
           {
-            "url": "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors/article_048f8795-126c-4284-ad80-aa81ba797ab6.html",
-            "outletId": "nuvo.net",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T00:00:43.130Z"
-          },
-          {
-            "url": "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2",
-            "outletId": "around-the-town-chicago",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-24T12:52:33.165Z"
-          },
-          {
             "url": "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors",
             "outletId": "nuvo",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-25T18:03:25.887Z"
-          },
-          {
-            "url": "https://aroundthetownchicago.com/theatre-reviews/little-shop-of-horrors-2/",
-            "outletId": "around-the-town-chicago",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-25T18:03:25.887Z"
@@ -306971,11 +307348,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 9,
-        "candidateCount": 11
+        "excluded": [
+          {
+            "url": "https://www.nuvo.net/arts/review-atis-little-shop-of-horrors/article_048f8795-126c-4284-ad80-aa81ba797ab6.html",
+            "host": "nuvo.net",
+            "reason": "collected-and-excluded"
+          }
+        ],
+        "liveCount": 8,
+        "candidateCount": 10
       },
-      "computedAt": "2026-12-08T07:38:18.873Z"
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "little-shop-of-horrors-crucible-regional-2025",
@@ -341177,7 +341560,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-12T23:58:53.838Z"
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "millions-world-premiere-musical-regional-2025",
@@ -341780,12 +342163,14 @@
       "previewsStartDate": "2026-12-02",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.thereviewshub.com/miss-bennet-christmas-at-pemberley-park-theatre-london/",
+        "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley",
+        "https://www.londonbornandbred.co.uk/post/review-of-miss-bennet-christmas-at-pemberley",
         "https://thespyinthestalls.com/2026/12/miss-bennet-christmas-at-pemberley",
         "https://www.timeout.com/london/miss-bennet-christmas-at-pemberley-review",
         "https://www.harrytheatrelife.co.uk/post/review-miss-bennet-christmas-at-pemberley-park-theatre-london",
         "https://everything-theatre.co.uk/2026/12/review-miss-bennet-christmas-at-pemberley-park-theatre/",
         "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley",
-        "https://www.thereviewshub.com/miss-bennet-christmas-at-pemberley-park-theatre-london/",
         "https://loureviews.blog/2026/12/10/play-review-miss-bennet-christmas-at-pemberley-at-park-theatre/",
         "https://www.whatsonstage.com/news/miss-bennet-christmas-at-pemberley-at-park-theatre-review_1739289/",
         "https://www.londonboxoffice.co.uk/news/post/miss-bennet-christmas-at-pemberley-park-theatre-review",
@@ -341814,15 +342199,7 @@
           "count": 1
         },
         {
-          "host": "londonbornandbred.co.uk",
-          "count": 1
-        },
-        {
           "host": "londonlivinglarge.com",
-          "count": 1
-        },
-        {
-          "host": "musicaltheatremusings.co.uk",
           "count": 1
         },
         {
@@ -341859,7 +342236,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -341898,13 +342276,63 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Miss Bennet: Christmas at Pemberley\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Miss Bennet: Christmas at Pemberley\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Miss Bennet: Christmas at Pemberley Park Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Miss Bennet: Christmas at Pemberley Park Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Miss Bennet: Christmas at Pemberley Park Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 7,
         "byReason": {
-          "write-path-blocked": 2
+          "non-review-host": 2,
+          "write-path-blocked": 3,
+          "tag-index-page": 1,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
@@ -341915,6 +342343,24 @@
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.thereviewshub.com/miss-bennet-christmas-at-pemberley-park-theatre-london/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-14T17:49:34.458Z"
+          },
+          {
+            "url": "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley",
+            "outletId": "musicaltheatremusings.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T01:24:20.470Z"
+          },
+          {
+            "url": "https://www.londonbornandbred.co.uk/post/review-of-miss-bennet-christmas-at-pemberley",
+            "outletId": "londonbornandbred.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T01:24:20.470Z"
+          },
           {
             "url": "https://thespyinthestalls.com/2026/12/miss-bennet-christmas-at-pemberley",
             "outletId": "thespyinthestalls.com",
@@ -341944,12 +342390,6 @@
             "outletId": "timeout.com",
             "state": "live",
             "firstSeenAt": "2026-12-12T16:53:58.339Z"
-          },
-          {
-            "url": "https://www.thereviewshub.com/miss-bennet-christmas-at-pemberley-park-theatre-london/",
-            "outletId": "thereviewshub.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-14T17:49:34.458Z"
           },
           {
             "url": "https://loureviews.blog/2026/12/10/play-review-miss-bennet-christmas-at-pemberley-at-park-theatre/",
@@ -342032,10 +342472,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 16,
-        "candidateCount": 16
+        "liveCount": 18,
+        "candidateCount": 18
       },
-      "computedAt": "2026-12-19T03:51:50.771Z"
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -429041,6 +429481,7 @@
         "https://www.vulture.com/article/review-feeding-emotions-in-imitation-of-life-and-saigon.html",
         "https://www.newyorktheatreguide.com/reviews/saigon-off-broadway-review",
         "https://www.offoffonline.com/offoffonline/2026/12/5/saigon",
+        "http://www.lightingandsoundamerica.com/news/story.asp?ID=TQ3SIE",
         "https://www.theatermania.com/news/review-saigon-a-vietnamese-french-melodrama-at-st-anns-warehouse_1861537/",
         "https://www.nytimes.com/theater/saigon-review-caroline-guiela-nguyen"
       ],
@@ -429055,10 +429496,6 @@
         },
         {
           "host": "thefrontrowcenter.com",
-          "count": 1
-        },
-        {
-          "host": "lightingandsoundamerica.com",
           "count": 1
         },
         {
@@ -429100,17 +429537,86 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Saigon\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Saigon\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Saigon\" review warehouse",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Saigon\" Nguyen review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Saigon St. Ann's Warehouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Saigon St. Ann's Warehouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Saigon St. Ann's Warehouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 293,
+        "count": 300,
         "byReason": {
-          "non-review-host": 26,
-          "aggregator-internal-nav": 205,
+          "non-review-host": 31,
           "not-http-url": 56,
+          "aggregator-internal-nav": 205,
           "aggregator-section-root": 4,
-          "roundup-page": 2
+          "roundup-page": 2,
+          "production-database-listing": 1,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
@@ -429154,6 +429660,12 @@
             "firstSeenAt": "2026-12-15T17:08:44.296Z"
           },
           {
+            "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TQ3SIE",
+            "outletId": "lightingandsoundamerica.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T01:24:20.470Z"
+          },
+          {
             "url": "https://www.theatermania.com/news/review-saigon-a-vietnamese-french-melodrama-at-st-anns-warehouse_1861537/",
             "outletId": "theatermania.com",
             "state": "live",
@@ -429169,10 +429681,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 5,
-        "candidateCount": 6
+        "liveCount": 6,
+        "candidateCount": 7
       },
-      "computedAt": "2026-12-19T03:51:50.771Z"
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "saint-joan-citizens-regional-2026",
@@ -432692,6 +433204,45 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-09T05:03:03.885Z"
+    },
+    {
+      "showId": "scrooge-cirque-extravaganza-off-west-end-2026",
+      "title": "Scrooge: Cirque Extravaganza",
+      "openingDate": null,
+      "status": "upcoming",
+      "category": "off-west-end",
+      "previewsStartDate": "2026-12-23",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -497908,8 +498459,13 @@
           "venue": "American Irish Historical Society"
         }
       ],
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+      ],
       "aggregatorListedUrls": [
+        "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
+        "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
+        "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
         "https://talkinbroadway.com/page/ob/12_01_26.html",
         "https://pagesonstages.com/2026/12/01/the-dead-1904/",
         "http://www.nytimes.com/2016/12/08/theater/the-dead-1904-review.html",
@@ -497920,12 +498476,9 @@
         "http://www.theatermania.com/off-broadway/reviews/the-dead-1904_83329.html",
         "https://www.theatermania.com/off-broadway/reviews/a-holiday-party-turns-political-in-the-dead-1904_87180.html",
         "http://www.talkinbroadway.com/page/ob/12_09_16.html",
-        "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
         "http://nystagereview.com/2018/11/29/the-dead-1904-dubliner-sisters-invite-you-to-an-immersive-christmas-dinner/",
-        "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
         "https://stagebuddy.com/theater/theater-review/review-dead-1904",
         "https://cititour.com/NYC_Broadway/The-Dead-1904/924",
-        "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
         "http://www.northjersey.com/story/entertainment/theater/2016/12/09/theater-review-home-dead/95105558/",
         "https://www.theepochtimes.com/theater-review-the-dead-1904_2377184.html",
         "http://www.adriandimanlig.com/the-hangover-report-irish-reps-immersive-the-dead-1904-gently-and-richly-engages-all-the-senses/",
@@ -497933,10 +498486,11 @@
         "http://www.villagevoice.com/arts/better-off-read-immersive-theater-and-joyce-make-for-odd-bedfellows-9453852",
         "https://www.metro.us/things-to-do/new-york/review-the-dead-1904-immersive-theater",
         "https://noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review-8147d416e517",
+        "https://www.talkinbroadway.com/page/ob/12_01_26.html",
         "https://www.timeout.com/newyork/theater/the-dead-1904",
         "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
-        "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
         "https://airmail.news/arts-intel/events/the-dead-1904",
+        "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
         "https://thefrontrowcenter.com/2026/12/the-dead-1904",
         "https://stephenkearley.substack.com/tony-marinelli-reviews-the-dead-1904",
         "https://stephenkearley.substack.com/p/tony-marinelli-reviews-the-dead-1904",
@@ -498223,9 +498777,9 @@
           ]
         },
         {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
+          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
+          "host": "airmail.news",
+          "knownOutletId": "airmail",
           "serpCensus": true,
           "sources": [
             {
@@ -498235,9 +498789,9 @@
           ]
         },
         {
-          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-          "host": "airmail.news",
-          "knownOutletId": "airmail",
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
           "serpCensus": true,
           "sources": [
             {
@@ -498359,6 +498913,10 @@
           ],
           "sources": [
             {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+            },
+            {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
             },
@@ -498367,6 +498925,8 @@
               "sourceUrl": null
             }
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         },
         {
@@ -498391,10 +498951,16 @@
           ],
           "sources": [
             {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+            },
+            {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
             }
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         },
         {
@@ -498419,10 +498985,16 @@
           ],
           "sources": [
             {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+            },
+            {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
             }
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         },
         {
@@ -498468,7 +499040,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -498478,8 +499050,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -498488,7 +499060,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -498498,7 +499070,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -498508,7 +499080,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 5,
             "accepted": 2,
             "error": null
           },
@@ -498518,27 +499090,33 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 6,
             "accepted": 3,
             "error": null
           }
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 6,
+        "resultCount": 7,
         "error": null
       },
       "candidatesRejected": {
-        "count": 14,
+        "count": 297,
         "byReason": {
-          "non-review-host": 8,
-          "show-listing-page": 1,
-          "event-listing": 1,
-          "news-roundup-site": 2,
-          "show-hub": 2
+          "non-review-host": 32,
+          "not-http-url": 48,
+          "aggregator-internal-nav": 212,
+          "aggregator-section-root": 4,
+          "show-listing-page": 1
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127",
+          "publishDate": "2024-11-27"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -498678,64 +499256,64 @@
       ],
       "ingestResults": [
         {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
-        },
-        {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
-        },
-        {
-          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json → quarantined to _pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json (2871d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
-          "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter",
+          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
+          "host": "airmail.news",
+          "outletId": "airmail",
           "provisional": false,
           "ok": false,
           "noop": true,
           "conflict": false,
           "conflictReason": null,
           "expected": true,
-          "expectedReason": "pre-opening-non-review",
+          "expectedReason": "publish-date-unresolved",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-dead-1904-off-broadway-2026: https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/ is dated before this show's opening on a review outlet and its URL has no review/critic word, so it was read as a pre-opening news, feature or interview page (BRO-6588, non-review-url-patterns.js preOpeningNonReviewReason). Expected rejection; if it IS an early-published review, ingest it with --allow-non-review-url."
+          "reason": "the-dead-1904-off-broadway-2026: https://airmail.news/arts-intel/events/the-dead-1904 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
+        {
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
+          "host": "newyorker.com",
+          "outletId": "newyorker",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--david-kortava.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json (2900d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json"
+        },
+        {
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
+          "host": "newyorker.com",
+          "outletId": "newyorker",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json (3635d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json"
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
+          "host": "didtheylikeit.com",
+          "outletId": "dtli",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/dtli--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/dtli--unknown.json (3634d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/dtli--unknown.json"
         },
         {
           "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
@@ -498755,24 +499333,24 @@
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-          "host": "airmail.news",
-          "outletId": "airmail"
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
         },
         {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
-          "host": "newyorker.com",
-          "outletId": "newyorker"
+          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine"
         },
         {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-          "host": "newyorker.com",
-          "outletId": "newyorker"
+          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
+          "host": "hollywoodreporter.com",
+          "outletId": "hollywood-reporter"
         },
         {
-          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-          "host": "didtheylikeit.com",
-          "outletId": "dtli"
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
         }
       ],
       "censusVerdict": {
@@ -498786,18 +499364,18 @@
             "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670"
           },
           {
-            "outletId": "culturesauce",
-            "outlet": "culturesauce",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep"
-          },
-          {
             "outletId": "airmail",
             "outlet": "airmail",
             "critic": "Unknown",
             "stars": null,
             "url": "https://airmail.news/arts-intel/events/the-dead-1904"
+          },
+          {
+            "outletId": "culturesauce",
+            "outlet": "culturesauce",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep"
           },
           {
             "outletId": "exeunt-magazine",
@@ -498865,6 +499443,12 @@
             "firstSeenAt": "2026-12-02T12:48:43.523Z"
           },
           {
+            "url": "https://www.talkinbroadway.com/page/ob/12_01_26.html",
+            "outletId": "talkinbroadway.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T01:24:20.470Z"
+          },
+          {
             "url": "https://thefrontrowcenter.com/2026/12/the-dead-1904",
             "outletId": "thefrontrowcenter.com",
             "state": "live",
@@ -498908,18 +499492,18 @@
             "firstSeenAt": "2026-11-25T20:52:54.376Z"
           },
           {
-            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-            "outletId": "culturesauce",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-24T13:27:11.233Z"
-          },
-          {
             "url": "https://airmail.news/arts-intel/events/the-dead-1904",
             "outletId": "airmail",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-24T03:07:43.280Z"
+          },
+          {
+            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+            "outletId": "culturesauce",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-24T13:27:11.233Z"
           },
           {
             "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
@@ -498974,21 +499558,6 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
-            "host": "nystagereview.com",
-            "reason": "collected-and-excluded"
-          },
-          {
-            "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
-            "host": "nystagereview.com",
-            "reason": "collected-and-excluded"
-          },
-          {
-            "url": "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
-            "host": "culturesauce.com",
-            "reason": "collected-and-excluded"
-          },
-          {
             "url": "https://www.timeout.com/newyork/theater/the-dead-1904",
             "host": "timeout.com",
             "reason": "collected-and-excluded"
@@ -498997,7 +499566,7 @@
         "liveCount": 5,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-19T12:24:06.383Z"
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "the-death-of-meyerhold-regional-2026",
@@ -532363,7 +532932,6 @@
         "https://www.thestage.co.uk/reviews/ballo-arthur-pita-the-little-match-girl-review",
         "https://www.liftedleg.com/2026/12/ballo-arthur-pita-the-little-match-girl-review",
         "https://thespyinthestalls.com/2026/12/the-little-match-girl",
-        "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
         "https://theatreandtonic.co.uk/blog/the-little-match-girl-wiltons-music-hall-london-review",
         "https://www.london-unattached.com/the-little-match-girl-wiltons-music-hall/",
         "https://closeupculture.com/2026/12/07/the-little-match-girl-theatre-review",
@@ -532377,6 +532945,7 @@
         "https://www.seeingdance.com/arthur-pita-the-little-match-girl-020416/",
         "https://www.seeingdance.com/arthur-pita-little-match-girl-261206/",
         "https://whatsgoodtodo.com/the-little-match-girl-at-wiltons-music-hall-review",
+        "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
         "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
         "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
         "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
@@ -532517,7 +533086,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -532552,73 +533122,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Little Match Girl\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Little Match Girl\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Little Match Girl\" review wilton",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Little Match Girl Wilton's Music Hall review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Little Match Girl Wilton's Music Hall review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Little Match Girl Wilton's Music Hall review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 8,
-          "ticketing-reseller": 1,
-          "write-path-blocked": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -532646,7 +533155,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
@@ -532661,7 +533170,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
@@ -532676,7 +533185,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
@@ -532691,7 +533200,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
@@ -532914,7 +533423,7 @@
         "liveCount": 11,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-19T12:24:06.383Z"
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -543828,6 +544337,45 @@
         "candidateCount": 0
       },
       "computedAt": "2026-12-19T19:45:37.626Z"
+    },
+    {
+      "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
+      "title": "The Nutcracker Suite: Dorrance Dance",
+      "openingDate": null,
+      "status": "upcoming",
+      "category": "off-broadway",
+      "previewsStartDate": "2026-12-23",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -635059,30 +635607,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-20T00:05:12.249Z",
+    "at": "2026-12-20T01:24:20.470Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "when-we-were-young-and-unafraid-regional-2026",
-      "memoriam-off-west-end-2026",
-      "peter-pan-goes-wrong-regional-2026",
-      "annie-regional-2026-drury-lane-oakbrook",
-      "potus-off-broadway-2026",
-      "moonrise-a-theatrical-dinner-experience-at-paradise-club-off-broadway-2026",
-      "acclaimed-director-boyd-j-belmont-iii-presents-a-christmas-carol-performed-by-the-turtle-springs-community-players-regional-2026",
-      "the-death-of-meyerhold-regional-2026"
+      "fourteen-again-off-west-end-2026",
+      "little-shop-of-horrors-biograph-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "nutty-nattys-magic-puppet-show-off-broadway-2026",
-      "julius-caesar-globe-off-west-end-2026",
-      "its-a-wonderful-life-a-live-radio-play-regional-2025",
-      "other-bodies-off-broadway-2026"
+      "scrooge-cirque-extravaganza-off-west-end-2026"
     ],
-    "neverAuditedDueAtStart": 0,
+    "neverAuditedDueAtStart": 2,
     "oldestDueRowAtStart": {
-      "showId": "when-we-were-young-and-unafraid-regional-2026",
-      "computedAt": "2026-12-05T23:30:17.345Z",
-      "ageHours": 336.2
+      "showId": "little-shop-of-horrors-biograph-regional-2026",
+      "computedAt": "2026-12-08T07:38:18.873Z",
+      "ageHours": 281.6
     },
     "oldestDueRowAfterRun": null
   }
