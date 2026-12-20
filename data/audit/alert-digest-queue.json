@@ -517,5 +517,100 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-20T16:53:35.019Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:app-health-watch.yml",
+    "title": "app-health-watch.yml is running 10% of the time it should",
+    "description": "In the last 14 days GitHub started 32 runs (scheduled or redispatched) of app-health-watch.yml. Its cron (7,37 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "32 / 336 (10%)"
+      }
+    ],
+    "queuedAt": "2026-12-20T17:29:14.623Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:money-signup-notify.yml",
+    "title": "money-signup-notify.yml is running 31% of the time it should",
+    "description": "In the last 14 days GitHub started 104 runs (scheduled or redispatched) of money-signup-notify.yml. Its cron (7,22,37,52 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "104 / 336 (31%)"
+      }
+    ],
+    "queuedAt": "2026-12-20T17:29:14.670Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:process-feedback.yml",
+    "title": "process-feedback.yml is running 31% of the time it should",
+    "description": "In the last 14 days GitHub started 105 runs (scheduled or redispatched) of process-feedback.yml. Its cron (*/10 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "105 / 336 (31%)"
+      }
+    ],
+    "queuedAt": "2026-12-20T17:29:14.733Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:analyze-traffic-sources.yml",
+    "title": "analyze-traffic-sources.yml is running 50% of the time it should",
+    "description": "In the last 14 days GitHub started 2 scheduled runs of analyze-traffic-sources.yml where its cron (30 9 * * 1, 30 13 * * 1) calls for 4. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "2 / 4 (50%)"
+      }
+    ],
+    "queuedAt": "2026-12-20T17:29:14.819Z"
+  },
+  {
+    "conditionKey": "cron-cancelled:scrape-new-aggregators.yml",
+    "title": "scrape-new-aggregators.yml: 5 of its 15 runs were cancelled",
+    "description": "Cancelled runs skip failure notification (`if: always()` does not run on cancel), so a workflow killed at its timeout cap or by a concurrency group is silent. 5 of 15 runs in the last 14 days were cancelled.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Cancelled / scheduled runs",
+        "value": "5 / 15"
+      }
+    ],
+    "queuedAt": "2026-12-20T17:29:16.745Z"
   }
 ]
