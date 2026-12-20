@@ -1071,16 +1071,22 @@ function selectBestExcerpt(data, showTitle) {
       if (snapped && !startsAsFragment(snapped) && !startsWithPageChrome(snapped) && !hasCopyrightChrome(snapped)
           && !isPromoTeaser(snapped) && !hasListingChrome(snapped) && !stopsMidSentence(snapped, contiguitySource)) {
         stats.midSentenceExcerptsSnapped = (stats.midSentenceExcerptsSnapped || 0) + 1;
-        excerpt = snapped;
-      } else {
-        stats.midSentenceExcerptsDeferred = (stats.midSentenceExcerptsDeferred || 0) + 1;
-        pendingDeferral = 'source-truncated';
+        // The added words never met the earlier layers (former cast, other
+        // show, junk): screen the repaired text from the top. It ends a source
+        // sentence, so this block does not fire again.
+        return (!isJunkExcerpt(snapped) && !isGenericQuote(snapped)) ? validateExcerpt(snapped, source, rank) : null;
       }
+      stats.midSentenceExcerptsDeferred = (stats.midSentenceExcerptsDeferred || 0) + 1;
+      // Not fallback-only: the 2026-12-20 corpus run made it fallback-only and
+      // all 23 changed reviews fell to raw body slices (subscribe prompts, plot
+      // summary). A clipped critic verdict still beats those (BRO-6631 tier).
+      pendingDeferral = 'source-truncated';
     }
     if (!pendingDeferral && isSetupSentence(excerpt)) {
       const paid = contiguitySource && extendThroughPayoff(excerpt, contiguitySource);
-      if (paid) excerpt = paid;
-      else pendingDeferral = 'setup-sentence';
+      // Same rescreen for the appended payoff sentence (it is no longer a setup).
+      if (paid) return (!isJunkExcerpt(paid) && !isGenericQuote(paid)) ? validateExcerpt(paid, source, rank) : null;
+      pendingDeferral = 'setup-sentence';
     }
 
     // Layer 2h: Overlong — no sentence end within the display limit to cut at

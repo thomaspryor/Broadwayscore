@@ -1113,6 +1113,9 @@ function stopsMidSentence(excerpt, fullText) {
   if (!excerpt || !fullText || typeof excerpt !== 'string' || typeof fullText !== 'string') return false;
   const raw = excerpt.trim();
   if (/[.!?…]["'”’)\]]*$/.test(raw)) return false;
+  // A leading "..." marks an editor's deliberate trim ("...Job is the rare work
+  // that genuinely rewards repeat attendance"): left alone. Judging those too
+  // (2026-12-20 corpus run) swapped 5 clean verdicts for plot sentences.
   const q = normalizeForContiguity(raw).replace(/^['"(\[\s]+/, '').replace(/['")\]\s]+$/, '');
   if (q.length < 25) return false;
   const { breaks, hay } = contiguityViews(fullText);

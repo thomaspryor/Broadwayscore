@@ -87,3 +87,11 @@ describe('stopsMidSentence', () => {
     assert.strictEqual(stopsMidSentence('Something the critic never wrote anywhere at all', text), false);
   });
 });
+
+describe('stopsMidSentence leaves editor-trimmed quotes alone', () => {
+  const { stopsMidSentence } = require('../../scripts/lib/pull-quote-guards.js');
+  const text = 'The evening offers plenty of musical charm, with a hard-working cast vainly trying to lift a thin book. It never quite lands.';
+  test('a quote opening with an ellipsis is a deliberate trim, not judged', () => {
+    assert.strictEqual(stopsMidSentence('…with a hard-working cast vainly trying', text), false);
+  });
+});
