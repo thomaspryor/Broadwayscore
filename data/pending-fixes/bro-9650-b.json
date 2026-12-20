@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9650-b",
   "planId": "9ceddaa4-fcad-4492-a545-14f38eb0f190",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-20T02:39:58.588880Z",
   "submitter": {
     "name": null,
@@ -112,5 +112,79 @@
         "description": "BRO-9650: re-ingest variety.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-20T02:51:11.994Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted encores-the-wild-party-off-broadway-2026/one-minute-critic--matthew-wexler.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted gotta-dance-off-broadway-2026/one-minute-critic--matthew-wexler.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted john-proctor-is-the-villain-2025/one-minute-critic--jude-cramer.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted pirates-the-penzance-musical-2025/one-minute-critic--matthew-wexler.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted urinetown-2001/variety--charles-isherwood-bway.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted schmigadoon-2026/josh-at-the-movies--joshua-m-hayes.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted schmigadoon-2026/purewow--philip-mutz.json"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
