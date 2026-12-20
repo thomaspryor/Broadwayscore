@@ -769,7 +769,7 @@ function showRow(show, opts = {}) {
   // BRO-9681: a show back for a new wave of reviews says why it is here again.
   const fresh = _freshReturns.get(show.id);
   // Only on an opening card (markOpening runs before the rows render), never a closing or casting row.
-  const freshNote = fresh && !inWeek(show.openingDate) && _openingShowRefs.some(r => r.id === show.id) ? freshReturnNote(fresh) : '';
+  const freshNote = fresh && fresh.oldCount > 0 && !inWeek(show.openingDate) && _openingShowRefs.some(r => r.id === show.id) ? freshReturnNote(fresh) : '';
   const scoreCol = score != null
     ? `<td valign="middle" width="${SCORE_COL_W}" style="padding:12px 10px 12px 0;text-align:center;">
         ${tierLabel(score, getTierMarket(show))}
@@ -3495,18 +3495,20 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     seen.add(s.id); use(s);
     const where = isOperaShow(s) ? 'opera (secondary section)' : (IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadway']).includes(s.category) ? MKT[s.category] : `${MKT[s.category] || s.category} (secondary section)`;
     const fresh = !isWeekNews(s) && _freshReturns.get(s.id);
+    // oldCount 0: the earlier link was a pre-review mention, so nothing to say about it.
     const when = !s.openingDate ? 'opened recently'
       : inWeek(s.openingDate) ? `opened this week, on ${DAY(s.openingDate)}`
       : isWeekNews(s) ? `opened on ${DAY(s.openingDate)}, too late for last week's email, so its reviews are this week's news and it counts as one of this week's openings`
       : `opened recently, on ${DAY(s.openingDate)}`;
-    const freshBit = fresh ? ` It was in an earlier email on ${fresh.oldCount} reviews; ${fresh.newCount} more came out since${fresh.tier1Outlets.length ? `, including ${fresh.tier1Outlets.join(' and ')}` : ''}. It is back for those reviews: supporting news, not one of this week's openings.` : '';
+    const freshBit = fresh && fresh.oldCount > 0 ? ` It was in an earlier email on ${fresh.oldCount} reviews; ${fresh.newCount} more came out since${fresh.tier1Outlets.length ? `, including ${fresh.tier1Outlets.join(' and ')}` : ''}. It is back for those reviews: supporting news, not one of this week's openings.` : '';
     if (_editorialOverrides.some(o => o.waiveFreshRunGate && o.showId === s.id)) {
       // Moved production (owner-approved override): never an "opening" to the writer.
       lines.push(`Transfer, not a new opening: ${s.title} is a transferred production. Do not call it an opening, do not lead with it, and do not name its theatres. The email adds its own sentence about the transfer, so do not repeat its score.`);
       continue;
     }
     lines.push(`Opening: ${s.title}, ${where}${s.type ? `, ${s.type}` : ''}${s.venue ? ` at ${s.venue}` : ''}, ${when}. ${scoreBit(s, a)}.${freshBit}${closingNote(s)}`);
-    const fame = isWeekNews(s) ? earlierProductionsLine(s) : null;
+    // Fame lines only for this edition's lead-eligible openings (primary market, enough critics to name).
+    const fame = isWeekNews(s) && (IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadway']).includes(s.category) && !isOperaShow(s) && a.count >= 10 ? earlierProductionsLine(s) : null;
     if (fame) lines.push(fame);
   }
   const closing = shows.filter(s => isPrimaryMarket(s) && !isOperaShow(s) && s.status === 'open' && s.closingDate && s.closingDate > weekEndStr && s.closingDate <= horizon7Str && !seen.has(s.id))
