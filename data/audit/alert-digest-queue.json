@@ -848,5 +848,32 @@
       }
     ],
     "queuedAt": "2026-12-20T19:17:21.852Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/collection-tally.test.mjs::best-of-2026: points and list counts on the real data [testCodeFailure]",
+    "title": "Test red on main: best-of-2026: points and list counts on the real data [testCodeFailure]",
+    "description": "scripts/lib/collection-tally.test.mjs::best-of-2026: points and list counts on the real data [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9578-app-promo-3. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50669251171",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/collection-tally.test.mjs::best-of-2026: points and list counts on the real data [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50669251171"
+      }
+    ],
+    "queuedAt": "2026-12-20T19:47:32.264Z"
   }
 ]
