@@ -19558,7 +19558,7 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-20T16:32:42.793Z",
+      "lastSeen": "2026-12-20T18:40:58.320Z",
       "lastNotifiedAt": "2026-12-20T11:17:50.615Z",
       "lastSurfacedAt": null,
       "notifyCount": 110,
@@ -19598,7 +19598,7 @@
         "private-jones-off-west-end-2026",
         "cirque-alice-west-end-2026"
       ],
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -61733,7 +61733,7 @@
       "resolvedAt": "2026-12-16T02:04:41.171Z"
     },
     "review-gap:opening-window:13-going-on-30-toronto-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"13 Going on 30\" missing 1 cited review(s)",
       "firstSeen": "2026-12-16T04:56:57.706Z",
@@ -61744,7 +61744,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-20T18:40:58.110Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "outlet-ground-truth:cinderella-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/": {
       "status": "open",
@@ -63062,13 +63064,13 @@
       "title": "Live show has ZERO critic reviews on site: Fly, You Fools!",
       "firstSeen": "2026-12-19T12:26:09.269Z",
       "incidentOpenedAt": "2026-12-19T12:26:09.269Z",
-      "lastSeen": "2026-12-20T16:34:35.848Z",
+      "lastSeen": "2026-12-20T18:42:33.589Z",
       "lastNotifiedAt": "2026-12-19T12:26:09.269Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9618",
-      "silentRefires": 23
+      "silentRefires": 24
     },
     "land:land/bro-9577-sitelinks": {
       "status": "resolved",
@@ -63553,12 +63555,13 @@
       "title": "Review gap — \"Cirque Alice\" missing 3 cited review(s)",
       "firstSeen": "2026-12-20T16:32:42.674Z",
       "incidentOpenedAt": "2026-12-20T16:32:42.674Z",
-      "lastSeen": "2026-12-20T16:32:42.674Z",
+      "lastSeen": "2026-12-20T18:40:58.179Z",
       "lastNotifiedAt": "2026-12-20T16:32:42.674Z",
       "lastSurfacedAt": "2026-12-20T16:32:42.674Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "cron-health-failed:Promote West End Aggregator Candidates": {
       "status": "open",

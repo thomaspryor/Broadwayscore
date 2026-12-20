@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T16:35:47.806Z",
+  "generatedAt": "2026-12-20T18:43:56.743Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -104,14 +104,10 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1368,
-  "matchedGaps": 7,
+  "itemsScanned": 1380,
+  "matchedGaps": 8,
   "possibleGaps": 1,
   "gaps": [
     {
@@ -176,6 +172,15 @@
       "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
       "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
       "publishDate": "2026-12-17"
+    },
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "level": "matched",
+      "outletId": "pages-on-stages",
+      "url": "https://pagesonstages.com/2026/12/20/wild-rose/",
+      "headline": "Boots on the Ground",
+      "publishDate": "2026-12-20"
     },
     {
       "showId": "cinderella-west-end-2026",
