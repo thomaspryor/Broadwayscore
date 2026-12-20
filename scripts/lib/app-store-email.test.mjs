@@ -26,7 +26,34 @@ test('every reader email template carries the App Store badge (class guard)', ()
     welcome: W.buildWelcomeEmailHtml({ displayName: 'Alex', email: 'a@b.com' }),
   };
   for (const [name, html] of Object.entries(emails)) assert.ok(html.includes('app-store-badge-email.png'), `${name} lost the badge`);
-  for (const f of ['scripts/newsletter/generate.mjs', 'scripts/fantasy-weekly-email.js', 'scripts/money-monthly/render.js']) {
+  for (const f of ['scripts/newsletter/generate.mjs', 'scripts/fantasy-weekly-email.js', 'scripts/money-monthly/render.js', 'scripts/lib/show-updates-email.js']) {
     assert.ok(fs.readFileSync(f, 'utf8').includes('buildAppStoreBadgeHtml('), `${f} lost the badge`);
   }
+});
+
+// Scan guard: any script that builds a full HTML email (DOCTYPE) with an unsubscribe/prefs footer must carry
+// the badge or be listed here with the reason it is left out. A new reader template fails this until decided.
+const NO_BADGE = {
+  'scripts/lib/list-welcome.js': 'one-to-one note in Tom\'s voice (BRO-9313)',
+  'scripts/lib/welcome-series-templates.js': 'getting-started notes in Tom\'s voice (BRO-9316)',
+  'scripts/email/profitability-launch.mjs': 'one-off launch email, already sent',
+  'scripts/send-btc-results.js': 'Beat the Critics results, one-off past event',
+  'scripts/send-opening-digest.js': 'owner-only digest',
+  'scripts/lib/email-templates.js': 'covered through its footer helpers (checked above)',
+  'scripts/lib/app-store-email.js': 'the helper itself',
+};
+test('no reader email builder is left undecided', () => {
+  const out = [];
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = `${d}/${e.name}`;
+    if (e.isDirectory()) { if (!['node_modules', 'fixtures'].includes(e.name)) walk(p); }
+    else if (/\.(js|mjs)$/.test(e.name) && !/\.test\./.test(e.name)) out.push(p);
+  } };
+  walk('scripts');
+  const undecided = out.filter((f) => {
+    const s = fs.readFileSync(f, 'utf8');
+    return /<!DOCTYPE html/i.test(s) && /unsubscribe|unfollow|Choose which emails/i.test(s)
+      && !s.includes('buildAppStore') && !NO_BADGE[f];
+  });
+  assert.deepEqual(undecided, [], 'add the App Store badge or list the file in NO_BADGE with a reason');
 });
