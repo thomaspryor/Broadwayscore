@@ -20,5 +20,5 @@ test('appCommitsResolve needs the exact marker in an app commit message', () => 
 });
 
 test('card notes tell the worker to put the marker in the app commit', () => {
-  assert.match(ap.cardNotes(group), /app commit message/);
+  assert.match(ap.cardNotes(group), /APP-PARITY-WEB BRO9475/);
 });

@@ -144,7 +144,7 @@ function cardNotes(g) {
     '',
     `Website files: ${g.files.join(', ')}.`,
     '',
-    'Port the same visible change to thomaspryor/BroadwayScorecard-app (show page: app/show/[slug].tsx and components/show-page/; badges: components/show-cards/), show a phone-width side-by-side of app vs live website, then ship once per round. Put "${parityMarker(g.key)}" in the app commit message; the check below finds it. If the change shows nothing in the app, close this card with the reason.',
+    `Port the same visible change to thomaspryor/BroadwayScorecard-app (show page: app/show/[slug].tsx and components/show-page/; badges: components/show-cards/), show a phone-width side-by-side of app vs live website, then ship once per round. Put "${parityMarker(g.key)}" in the app commit message; the check below finds it. If the change shows nothing in the app, close this card with the reason.`,
     '',
     'Why this card exists: BRO-9475 (the Dec 15 score panels reached the website but not the app).',
     '',

@@ -19,7 +19,7 @@ if (!key) { console.error('check-app-parity-resolved: --key=<card key, e.g. BRO9
 
 const r = spawnSync('gh', ['api', `repos/${repo}/commits?sha=main&per_page=100`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 60e3 });
 if (r.status !== 0) { console.error(`check-app-parity-resolved: gh api failed: ${(r.stderr || r.error || '').toString().trim()}`); process.exit(2); }
-const messages = JSON.parse(r.stdout).map((c) => c.commit.message);
+const messages = (() => { try { return JSON.parse(r.stdout); } catch (e) { console.error("check-app-parity-resolved: unreadable gh output"); process.exit(2); } })().map((c) => c.commit.message);
 if (ap.appCommitsResolve(messages, key)) { console.log(`PASS: an app commit carries "${ap.parityMarker(key)}"`); process.exit(0); }
 console.log(`FAIL: none of the last ${messages.length} app commits on main carries "${ap.parityMarker(key)}"`);
 process.exit(1);
