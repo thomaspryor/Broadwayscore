@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/outlet-registry.json (the registered muddystilettos alias is the thing under test); runs in check-corpus-drift.yml.
 // BRO-9575: a regional edition subdomain of a registered outlet must validate
 // (surrey.muddystilettos.co.uk was refused as domain-mismatch against london.muddystilettos.co.uk).
 // Class guard: every outlet whose registered domain is a regional subdomain of a multi-edition
