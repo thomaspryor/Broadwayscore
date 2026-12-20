@@ -396,7 +396,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-9656: theatre-south-east had no listing strategy (SERP-only, skipped in opening-window runs) and the first
   // pass missed It's a Wonderful Life, One Day and Sherlock's Last Tape (found days later by audit-aggregator-gap).
   // Its WP feed carries every review; the slug ends in -review (listings/round-ups/features do not).
-  'theatre-south-east':      { strategy: 'rss', url: 'https://theatresoutheast.com/feed/', urlFilter: /-review\/?(\?|$)/ },
+  'theatre-south-east':      { strategy: 'rss', url: 'https://theatresoutheast.com/feed/', urlFilter: /-reviews?(-\d+)?\/?(\?|$)/ },
   // BRO-8509: London Living Large (Blogger) posts press-night reviews days late and SERP never
   // surfaced them (Desire Under the Elms, Eurotrash, The Afronauts all arrived via audit-aggregator-gap).
   // The Blogger Atom feed lists every post with the show and star rating in the title.
