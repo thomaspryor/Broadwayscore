@@ -999,5 +999,36 @@
       }
     ],
     "queuedAt": "2026-12-20T22:02:12.747Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9682-badge-cache",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9682-badge-cache",
+    "description": "land.yml did not land land/bro-9682-badge-cache: the unit-tests-node gate went red at 3122d1aafa. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50685712956",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9682-badge-cache"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "3122d1aafa53c835f9bce9b551a7f91989972dcb"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50685712956"
+      }
+    ],
+    "queuedAt": "2026-12-20T22:28:32.749Z"
   }
 ]
