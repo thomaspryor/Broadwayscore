@@ -142,14 +142,14 @@ function findCssRanges(text) {
       let bg = t;
       while (bg > 0 && !/[\s{}]/.test(text[bg - 1])) bg--;
       // A caption's last word glued to an emotion class ("Attractions.css-1akm6h5-Paragraph{...}"): the selector starts at the dot.
-      const glued = text.slice(bg, t).search(/[A-Za-z’'.,)]\.css-[\w-]+(?=\s*\{)/);
+      const glued = /[\/@]/.test(text.slice(bg, t)) ? -1 : text.slice(bg, t).search(/[A-Za-z’'.,)]\.css-[\w-]+$/);
       if (glued >= 0) bg += glued + 1;
       const tok = text.slice(bg, t);
       if (!tok || hops >= 8 || m.index - bg > 240) break;
       const bare = tok.replace(/,$/, '');
       const prevTok = (() => { let q = bg; while (q > 0 && /\s/.test(text[q - 1])) q--; let r = q; while (r > 0 && !/[\s{}]/.test(text[r - 1])) r--; return text.slice(r, q); })();
       const atRuleName = /^[\w-]+$/.test(bare) && /^@(?:page|font-face|keyframes)$/.test(prevTok);
-      const ok = atRuleName || SEL_START.test(bare) || /^(?:[a-z]+\.(?:Mso|css-)[\w-]*|style\[data-emotion\])$/i.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
+      const ok = atRuleName || SEL_START.test(bare) || (decls >= 3 || bare.startsWith('style[')) && /^(?:[a-z]+\.(?:Mso|css-)[\w-]*|style\[data-emotion\])$/i.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
       if (!ok) break;
       start = bg;
       hops++;
@@ -321,7 +321,7 @@ function stripScriptResidue(text) {
     // CSS-only residue (a Word "Style Definitions" block, a WSJ emotion style tag) carries 1-2 markers (BRO-9650).
     if (CSS_RULE_HINT.test(text)) {
       const css = unionRanges(findCssRanges(text));
-      if (css.length) return cutRanges(text, css);
+      if (css.length) text = cutRanges(text, css);
     }
     const t = stripMetroWeeklyTail(text); return t === text ? text : t;
   }

@@ -153,3 +153,10 @@ test('BRO-9650: prose with a CSS-shaped brace pair is untouched, a URL with ".cs
   const p2 = `${REVIEW}\n\nSee example.com/a.css-foo{margin:0;padding:0;} for the program.`;
   assert.equal(stripScriptResidue(p2), p2);
 });
+
+test('BRO-9650: the glued caption word survives, and a prose mention of p.MsoNormal{...} is untouched', () => {
+  const out = stripScriptResidue(`${WSJ_CSS}\n\n${REVIEW}`);
+  assert.ok(out.includes('Photo: Someone'), out.slice(0, 80));
+  const p = `${REVIEW}\n\nThe designer wrote p.MsoNormal{color:red; margin:0;} in the program.`;
+  assert.equal(stripScriptResidue(p), p);
+});
