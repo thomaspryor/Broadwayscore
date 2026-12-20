@@ -86,7 +86,7 @@ test('a featured show is not flagged as missing', () => {
 test('Dec 20: subject on Wild Rose (60) over A View from the Bridge (86, as many reviews) is flagged', () => {
   const notes = subjectLeadFindings({ meta, reviews, shows, scoreOf });
   assert.equal(notes.length, 1);
-  assert.match(notes[0], /leads with "Wild Rose".*"A View from the Bridge" got 16 reviews this week and scored 86/);
+  assert.match(notes[0], /^Subject leads with "Wild Rose".*"A View from the Bridge" got 16 reviews this week and scored 86/);
 });
 
 test('a subject on the strongest story passes', () => {
@@ -134,4 +134,47 @@ test('timestamped Sunday reviews count; unscored and flagged rows do not', () =>
 test('a subject show with no critic score says the check could not run', () => {
   const none = (id) => (id === 'wild-rose' ? null : scoreOf(id));
   assert.match(subjectLeadFindings({ meta, reviews, shows, scoreOf: none }).join(' '), /could not run for "Wild Rose"/);
+});
+
+test('Dec 20: generic subject, but the intro still leads with Wild Rose (60) over Bridge (86): flagged as the intro', () => {
+  const m = { ...meta, subject: "How NYC's three openings scored this week, from 59 to 87", lede: 'A quieter week in New York, with four openings. Wild Rose opens at 60/100.' };
+  const notes = subjectLeadFindings({ meta: m, reviews, shows, scoreOf });
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /^The intro leads with "Wild Rose"/);
+});
+
+test('subject on Bridge but the intro opens on Wild Rose: the intro is flagged against Bridge', () => {
+  const m = { ...meta, subject: 'A View from the Bridge earns 86/100',
+    lede: 'Wild Rose opens at 60/100, and A View from the Bridge earns 86.',
+    ledeShows: [{ id: 'view-bridge', title: 'A View from the Bridge' }, { id: 'wild-rose', title: 'Wild Rose' }] };
+  const notes = subjectLeadFindings({ meta: m, reviews, shows, scoreOf });
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /^The intro leads with "Wild Rose".*"A View from the Bridge"/);
+});
+
+test('intro order comes from the intro text, not the ledeShows list order', () => {
+  const m = { ...meta, subject: "How NYC's openings scored",
+    lede: 'A View from the Bridge earns 86, and Wild Rose lands at 60.',
+    ledeShows: [{ id: 'wild-rose', title: 'Wild Rose' }, { id: 'view-bridge', title: 'A View from the Bridge' }] };
+  assert.deepEqual(subjectLeadFindings({ meta: m, reviews, shows, scoreOf }), []);
+});
+
+test('subject names both shows but the intro opens on Wild Rose: one note, for subject and intro', () => {
+  const m = { ...meta, subject: 'Wild Rose and A View from the Bridge open',
+    lede: 'Wild Rose opens at 60/100. A View from the Bridge earns 86.',
+    ledeShows: [{ id: 'wild-rose', title: 'Wild Rose' }, { id: 'view-bridge', title: 'A View from the Bridge' }] };
+  const notes = subjectLeadFindings({ meta: m, reviews, shows, scoreOf });
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /^The subject and intro lead with "Wild Rose"/);
+});
+
+test('a show the intro names that is not an opening (closing or recoup line) is not the intro lead', () => {
+  const m = { ...meta, subject: "How NYC's openings scored", lede: 'Old Hit posts its closing notice.',
+    ledeShows: [{ id: 'old-hit', title: 'Old Hit' }] };
+  assert.deepEqual(subjectLeadFindings({ meta: m, reviews, shows, scoreOf }), []);
+});
+
+test('no lede text: the intro check is skipped, not guessed from list order', () => {
+  const m = { ...meta, subject: "How NYC's openings scored", lede: undefined };
+  assert.deepEqual(subjectLeadFindings({ meta: m, reviews, shows, scoreOf }), []);
 });

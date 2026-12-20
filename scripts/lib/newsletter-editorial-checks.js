@@ -187,26 +187,56 @@ function subjectLeadFindings({ meta, reviews, shows, scoreOf, minScoreGap = 10 }
     }
     return [...names].filter(Boolean);
   };
-  const inSubject = (meta.ledeShows || []).filter((r) => r && namesFor(r).some((n) => subj.includes(` ${n} `)));
-  if (!inSubject.length) return [];
+  // A weaker show leading the intro is the same miss as leading the subject
+  // (Dec 20: the subject was fixed but the intro still opened on Wild Rose at
+  // 60 over A View from the Bridge at 87).
+  const inSubjectIds = new Set((meta.ledeShows || [])
+    .filter((r) => r && namesFor(r).some((n) => subj.includes(` ${n} `))).map((r) => r.id));
   const markets = editionMarkets(meta.edition);
-  const named = new Set(inSubject.map((r) => r.id));
-  const rivals = (meta.openingShows || []).filter((r) => r && !named.has(r.id)
-    && markets.includes((byId.get(r.id) || r).category));
+  const inMarket = (r) => markets.includes((byId.get(r.id) || r).category);
+  // The intro lead is the in-market opening named first in the intro text
+  // itself (meta.lede). ledeShows is a coverage list, not in reading order, so
+  // its position says nothing about which show leads. No lede text: skip.
+  const lede = ` ${norm(meta.lede || '')} `;
+  let introLead = null;
+  if (lede.trim()) {
+    let best = Infinity;
+    for (const r of meta.openingShows || []) {
+      if (!r || !r.id || !inMarket(r)) continue;
+      for (const n of namesFor(r)) {
+        const i = lede.indexOf(` ${n} `);
+        if (i >= 0 && i < best) { best = i; introLead = r; }
+      }
+    }
+  }
+  // The intro lead is checked against every other opening even when the
+  // subject also names it (a subject naming both Wild Rose and Bridge does
+  // not excuse an intro that opens on Wild Rose); it gets one note, not two.
+  const introId = introLead ? introLead.id : null;
+  const inSubject = (meta.ledeShows || []).filter((r) => r && r.id && inSubjectIds.has(r.id) && r.id !== introId);
+  if (introLead) inSubject.push(introLead);
+  if (!inSubject.length) return [];
+  // A subject that names two shows has chosen both, so neither is the other's
+  // rival. The intro lead is measured against every other opening, including
+  // shows the subject names.
+  const rivalsFor = (lead) => (meta.openingShows || []).filter((r) => r && r.id !== lead.id && inMarket(r)
+    && (lead.id === introId || !inSubjectIds.has(r.id)));
   const notes = [];
   for (const lead of inSubject) {
     const ls = scoreOf(lead.id);
     const ln = counts.get(lead.id) || 0;
     if (ls == null) {
-      notes.push(`Subject-lead check could not run for "${escapeHtml(titleOf(lead))}": no critic score found. Check the subject by eye.`);
+      notes.push(`Subject-lead check could not run for "${escapeHtml(titleOf(lead))}": no critic score found. Check the subject and intro by eye.`);
       continue;
     }
-    const better = rivals
+    const better = rivalsFor(lead)
       .map((r) => ({ r, s: scoreOf(r.id), n: counts.get(r.id) || 0 }))
       .filter((x) => x.s != null && x.n >= ln && x.s - ls >= minScoreGap)
       .sort((a, b) => b.n - a.n || b.s - a.s)[0];
     if (better) {
-      notes.push(`Subject leads with "${escapeHtml(titleOf(lead))}" (${Math.round(ls)}/100, ${ln} reviews this week), but "${escapeHtml(titleOf(better.r))}" got ${better.n} reviews this week and scored ${Math.round(better.s)}. Lead with the bigger story, or say why not.`);
+      const where = lead.id !== introId ? 'Subject leads'
+        : (inSubjectIds.has(lead.id) ? 'The subject and intro lead' : 'The intro leads');
+      notes.push(`${where} with "${escapeHtml(titleOf(lead))}" (${Math.round(ls)}/100, ${ln} reviews this week), but "${escapeHtml(titleOf(better.r))}" got ${better.n} reviews this week and scored ${Math.round(better.s)}. Lead with the bigger story, or say why not.`);
     }
   }
   return notes;
