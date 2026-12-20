@@ -1,0 +1,58 @@
+{
+  "issueNumber": "bro-9442",
+  "planId": "31bdbcc5-19a9-4e44-ad19-5168afa723c0",
+  "status": "pending",
+  "createdAt": "2026-12-20T01:00:17.854Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct San Francisco opening dates using venue and production listings: https://themarsh.org/past-runs/ and https://www.therhino.org/la-cage",
+    "steps": [
+      "shows.json: takes-all-kinds-marsh-regional-2026.openingDate",
+      "shows.json: takes-all-kinds-marsh-regional-2026.openingDateSource",
+      "shows.json: la-cage-aux-folles-regional-2026.openingDate",
+      "shows.json: la-cage-aux-folles-regional-2026.openingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "takes-all-kinds-marsh-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-05-02",
+        "newValue": "2026-01-10",
+        "description": "shows.json: takes-all-kinds-marsh-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "takes-all-kinds-marsh-regional-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "https://themarsh.org/past-runs/",
+        "description": "shows.json: takes-all-kinds-marsh-regional-2026.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "la-cage-aux-folles-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-05-11",
+        "newValue": "2026-05-14",
+        "description": "shows.json: la-cage-aux-folles-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "la-cage-aux-folles-regional-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "https://www.therhino.org/la-cage",
+        "description": "shows.json: la-cage-aux-folles-regional-2026.openingDateSource"
+      }
+    ]
+  }
+}
