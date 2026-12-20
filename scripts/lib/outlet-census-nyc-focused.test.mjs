@@ -14,6 +14,9 @@ test('nycFocused review with no market word is a catalog gap', () => {
   const r = census.bucketItem(item({ nycFocused: true }), ctx);
   assert.equal(r.bucket, 'catalog-gap');
 });
+test('an inferred gap carries its reason', () => {
+  assert.equal(census.bucketItem(item({ nycFocused: true }), ctx).classifyReason, 'nyc-focused-outlet-inferred');
+});
 test('the same item from a multi-market outlet stays not-review', () => {
   assert.equal(census.bucketItem(item({ nycFocused: false }), ctx).bucket, 'not-review');
 });

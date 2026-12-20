@@ -682,6 +682,7 @@ function bucketItem(item, ctx) {
   const asGap = (home || nycOnly) && !regionalOutletMiss;
   out.bucket = asGap ? 'catalog-gap' : sig === 'other-market' ? otherBucket : 'not-review';
   if (!asGap) out.classifyReason = sig === 'other-market' ? 'other-market' : 'no-nyc-signal';
+  else if (nycOnly && !home) out.classifyReason = 'nyc-focused-outlet-inferred';
   if (market !== 'nyc' && (out.bucket === 'catalog-gap' || out.bucket === 'other-market-review')) Object.assign(out, itemMarket(item));
   return out;
 }
