@@ -1139,5 +1139,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-20T07:35:47.977Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-9647",
+    "title": "Landing blocked: lint-workflows red on land/codex-bro-9647",
+    "description": "land.yml did not land land/codex-bro-9647: the lint-workflows gate went red at 310d90400e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50596552169",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-9647"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "310d90400e404d4d481280b662321f203c29cd48"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50596552169"
+      }
+    ],
+    "queuedAt": "2026-12-20T07:54:41.903Z"
   }
 ]
