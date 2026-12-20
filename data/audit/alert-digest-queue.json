@@ -475,5 +475,33 @@
       }
     ],
     "queuedAt": "2026-12-20T16:39:12.538Z"
+  },
+  {
+    "conditionKey": "opening-night-fulltext-mentions-show:short:cirque-alice-west-end-2026",
+    "title": "Shipped review too short to verify on Cirque Alice",
+    "description": "everything-theatre/Unknown (everything-theatre--unknown.json) SHIPPED with fullText too short to assess title mention (0 chars — paywall stub?): https://everything-theatre.co.uk/2026/12/review-cirque-alice-royal-festival-hall/",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-20T16:53:34.987Z"
+  },
+  {
+    "conditionKey": "opening-night-placeholder-synopsis-cirque-alice-west-end-2026",
+    "title": "Placeholder synopsis on Cirque Alice",
+    "description": "synopsis for cirque-alice-west-end-2026 is too thin (110 chars, min 120) — write a specific 2-3 sentence synopsis from the show's press materials",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-20T16:53:35.019Z"
   }
 ]
