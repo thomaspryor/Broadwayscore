@@ -1,31 +1,36 @@
 {
-  "generatedAt": "2026-12-19T08:14:08.882Z",
-  "bannerText": "122/133 Done(14d) verified on main · 2 FAILED · 0 vacuous · 10 stuck-but-done · 5 mis-armed, needs re-arming (BRO-9521, BRO-9359, BRO-9319, +2 more)",
+  "generatedAt": "2026-12-20T08:16:47.671Z",
+  "bannerText": "137/148 Done(14d) verified on main · 2 FAILED · 0 vacuous · 7 stuck-but-done · 4 mis-armed, needs re-arming (BRO-8769, BRO-9521, BRO-9359, +1 more)",
   "items": [
     {
-      "title": "FAILED BRO-9129 — BSC Daily: Progress watch: needsRescore queue (unblocked) stalled",
-      "detail": "[check-health-row-absent] FAIL: \"Progress watch: needsRescore queue (unblocked) stalled\" still listed in the 2026-12-19T08:00:15.516Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9129/bsc-daily-progress-watch-needsrescore-queue-unblocked-stalled"
+      "title": "FAILED BRO-5532 — T1 Coverage — new gaps past 24h",
+      "detail": "[check-alert-condition-absent] FAIL: \"t1-coverage:new-gaps-24h\" still firing — open, last fired 2026-12-15T03:02:51.125Z (125.2h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-5532/t1-coverage-new-gaps-past-24h"
     },
     {
-      "title": "FAILED BRO-5532 — T1 Coverage — new gaps past 24h",
-      "detail": "[check-alert-condition-absent] FAIL: \"t1-coverage:new-gaps-24h\" still firing — open, last fired 2026-12-15T03:02:51.125Z (101.3h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5532/t1-coverage-new-gaps-past-24h"
+      "title": "FAILED BRO-9590 — Backfill wrong publish dates on existing LSA reviews and 'unknown' critic names on Cititour/theater-scene files (BRO-9575 follow-up)",
+      "detail": "FAIL cititour-2026: show missing; scored reviews 0 < 1 PASS the-imaginary-invalid-2026: 35 scored reviews",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9590/backfill-wrong-publish-dates-on-existing-lsa-reviews-and-unknown"
+    },
+    {
+      "title": "STUCK BRO-9142 — Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9142/default-critic-diversity-1-outlet-credit-blank-bylines-to-one-of"
+    },
+    {
+      "title": "STUCK BRO-8632 — P2: ~22 recovered review texts lost and reopened per night; find and fix what overwrites them",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8632/p2-22-recovered-review-texts-lost-and-reopened-per-night-find-and-fix"
+    },
+    {
+      "title": "STUCK BRO-4053 — Daily Mail reviews not found since November: fix discovery (0 of 14 big West End openings)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-4053/daily-mail-reviews-not-found-since-november-fix-discovery-0-of-14-big"
     },
     {
       "title": "STUCK BRO-9543 — BSC Daily: Quality: coverageExpectation drift",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9543/bsc-daily-quality-coverageexpectation-drift"
-    },
-    {
-      "title": "STUCK BRO-9539 — scrape-new-aggregators.yml: last 5 scheduled runs (12-13..12-17) cancelled at the job timeout",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9539/scrape-new-aggregatorsyml-last-5-scheduled-runs-12-1312-17-cancelled"
-    },
-    {
-      "title": "STUCK BRO-9530 — Fold the daily inbox check into the morning digest",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9530/fold-the-daily-inbox-check-into-the-morning-digest"
     },
     {
       "title": "STUCK BRO-9484 — Re-extract Theatre Record texts for rejected run-on files after the BRO-9443 parser fix",
@@ -36,12 +41,7 @@
       "title": "STUCK BRO-9418 — Strip leaked image markup (srcset/data-*) from 283 stored review bodies across ~20 outlets",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9418/strip-leaked-image-markup-srcsetdata-from-283-stored-review-bodies"
-    },
-    {
-      "title": "STUCK BRO-9274 — Newsletter Critics' Take showed literal markdown asterisks (*Saigon*)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9274/newsletter-critics-take-showed-literal-markdown-asterisks-saigon"
     }
   ],
-  "moreCount": 4
+  "moreCount": 1
 }
