@@ -302,6 +302,13 @@ async function buildCoreShard(ctx: DateContext): Promise<MetadataRoute.Sitemap> 
     changeFrequency: 'weekly' as const,
     priority: 0.85,
   });
+  // New This Week (BRO-9645): static route, rebuilt with the site.
+  browsePages.push({
+    url: `${BASE_URL}/browse/new-this-week`,
+    lastModified: ctx.latestDate,
+    changeFrequency: 'weekly' as const,
+    priority: 0.8,
+  });
   // Day landing pages (BRO-9597): each weekday and tonight.
   for (const slug of [...WEEKDAYS, 'tonight']) {
     browsePages.push({

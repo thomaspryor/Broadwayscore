@@ -27,6 +27,8 @@ const PAGES: Array<{ path: string; kind: Kind }> = [
   { path: '/lists/audience-gold-off-west-end/2026-2027', kind: 'card' },
   { path: '/lists/audience-gold-off-west-end/all-time', kind: 'card' },
   { path: '/biz/biggest-flops', kind: 'biz' },
+  // New This Week (BRO-9645): a one-line title, then the first section's cards.
+  { path: '/browse/new-this-week', kind: 'card' },
 ];
 
 for (const width of [390, 375, 360]) {
@@ -144,5 +146,44 @@ for (const path of ['/audience-buzz', '/west-end/audience-buzz']) {
     expect(m.square, 'every row shows the square audience grade').toBe(m.cards);
     expect(m.tables, 'no table inside the list').toBe(0);
     expect(m.sideways, 'no sideways scroll').toBe(false);
+  });
+}
+
+// New This Week (BRO-9645): small uppercase section headings, standard show
+// cards, no instruction text, and the SEO copy and counts after the last card.
+for (const width of [390, 1280]) {
+  test(`new this week: headings, cards and footer copy in order at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const res = await page.goto('/browse/new-this-week', { waitUntil: 'domcontentloaded' });
+    expect(res?.status()).toBe(200);
+    await page.waitForTimeout(800);
+    const m = await page.evaluate(() => {
+      const main = document.querySelector('main') || document.body;
+      const headings = [...main.querySelectorAll('[data-testid="new-this-week-heading"]')];
+      const cards = [...main.querySelectorAll('a[href^="/show/"]')].filter(a => a.getBoundingClientRect().width > 150 && a.getBoundingClientRect().height > 60);
+      const h1 = main.querySelector('h1');
+      const footer = [...main.querySelectorAll('p')].filter(p => /What changed in New York theater/.test(p.textContent || ''))[0];
+      const firstSectionTop = headings[0]?.getBoundingClientRect().top ?? 0;
+      const lastCardBottom = cards.length ? cards[cards.length - 1].getBoundingClientRect().bottom : 0;
+      return {
+        headings: headings.length,
+        cards: cards.length,
+        h1Text: h1?.textContent?.trim(),
+        // Nothing but the title (and breadcrumb) sits between the title and the first section heading.
+        betweenTitleAndFirstHeading: h1 && headings[0] ? [...main.querySelectorAll('p')].filter(p => p.getBoundingClientRect().top > h1.getBoundingClientRect().bottom && p.getBoundingClientRect().top < firstSectionTop).length : -1,
+        headingStyle: headings.every(h => getComputedStyle(h).textTransform === 'uppercase' && parseFloat(getComputedStyle(h).fontSize) <= 13),
+        footerAfterCards: !!footer && footer.getBoundingClientRect().top >= lastCardBottom,
+        instructions: /\b(tap|click|swipe|scroll)\b/i.test(main.innerText || ''),
+        sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
+    });
+    expect(m.h1Text).toBe('New This Week');
+    expect(m.headings, 'at least one section (the page 404s or is empty otherwise)').toBeGreaterThan(0);
+    expect(m.cards).toBeGreaterThan(0);
+    expect(m.betweenTitleAndFirstHeading, 'no intro paragraph above the list').toBe(0);
+    expect(m.headingStyle, 'section headings are small uppercase like the day headings').toBe(true);
+    expect(m.footerAfterCards, 'SEO copy and counts follow the last card').toBe(true);
+    expect(m.instructions, 'no text telling the reader what to do').toBe(false);
+    expect(m.sideways).toBe(false);
   });
 }

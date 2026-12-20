@@ -15,7 +15,7 @@ import { test, expect } from './helpers/test';
  */
 
 // Plain lists: the first list card must fit on the first screen.
-const PAGES = ['upcoming-off-broadway-shows', 'upcoming-broadway-shows', 'best-off-broadway-shows'];
+const PAGES = ['upcoming-off-broadway-shows', 'upcoming-broadway-shows', 'best-off-broadway-shows', 'new-this-week'];
 // Hub pages put a poster shelf above the controls (and add a city or status
 // row), so there the first screen must show a whole shelf poster. beyond-london
 // is behind the regional flag: a local build without the flag 404s it and is skipped.
