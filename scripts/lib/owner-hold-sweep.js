@@ -105,7 +105,10 @@ function releaseComment(now = new Date()) {
 const OWNER_ANSWER_LINE_RE = /^\s*(?:\*\*)?OWNER ANSWER\s*:/im;
 /** PURE. answerDeferral() of the card's newest owner answer (description counts as oldest), or null. */
 function newestOwnerAnswerDeferral(issue) {
-  const isAnswer = (t) => ANSWERED_RE.test(t) || OWNER_ANSWER_LINE_RE.test(t);
+  const isAnswer = (t) => {
+    const clean = String(t).replace(/\\([\\`*_{}[\]()#+\-.!<>~|:])/g, '$1');
+    return ANSWERED_RE.test(clean) || OWNER_ANSWER_LINE_RE.test(clean);
+  };
   const answers = [String(issue.description || ''), ...commentBodies(issue).map((c) => String(c.body || ''))].filter(isAnswer);
   return answers.length ? answerDeferral(answers[answers.length - 1]) : null;
 }

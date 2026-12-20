@@ -480,7 +480,7 @@ const OPEN_BOARD_QUERY = `query OpenBoard($teamKey: String!, $after: String) {
   issues(filter: { team: { key: { eq: $teamKey } }, state: { type: { nin: ${TERMINAL_STATE_TYPES_GQL} } } }, first: 100, after: $after) {
     pageInfo { hasNextPage endCursor }
     nodes { id identifier title description priority url createdAt updatedAt state { name type } labels { nodes { name } }
-      comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } }
+      comments(first: 100, orderBy: createdAt) { nodes { body createdAt } pageInfo { hasNextPage endCursor } } }
   }
 }`;
 const MAX_PAGES = 15;
@@ -493,11 +493,34 @@ async function fetchOpenBoard({ graphql, teamKey = 'BRO', maxPages = MAX_PAGES }
     const data = await graphql(OPEN_BOARD_QUERY, { teamKey, after });
     const conn = data && data.issues;
     if (!conn || !Array.isArray(conn.nodes)) throw new Error('Linear returned no issues connection for the open board');
+    for (const issue of conn.nodes) {
+      if (issue.comments && issue.comments.pageInfo && issue.comments.pageInfo.hasNextPage) {
+        issue.comments = await fetchIssueComments({ graphql, id: issue.identifier, initial: issue.comments });
+      }
+    }
     out.push(...conn.nodes);
     if (!conn.pageInfo || !conn.pageInfo.hasNextPage) return out;
     after = conn.pageInfo.endCursor;
   }
   throw new Error(`more than ${maxPages * 100} open cards; refusing to report a partial board`);
+}
+
+// Refuse incomplete comment histories: missing a newer answer can release an owner hold.
+async function fetchIssueComments({ graphql, id, initial = null }) {
+  const nodes = initial ? [...initial.nodes] : [];
+  let pageInfo = initial ? initial.pageInfo : { hasNextPage: true, endCursor: null };
+  for (let page = 0; page < 100 && pageInfo && pageInfo.hasNextPage; page++) {
+    const data = await graphql(`query($id: String!, $after: String) { issue(id: $id) {
+      comments(first: 100, after: $after, orderBy: createdAt) { nodes { body createdAt } pageInfo { hasNextPage endCursor } }
+    } }`, { id, after: pageInfo.endCursor });
+    const conn = data && data.issue && data.issue.comments;
+    if (!conn || !Array.isArray(conn.nodes) || !conn.pageInfo) throw new Error(`Incomplete comments for ${id}`);
+    if (conn.pageInfo.hasNextPage && (!conn.pageInfo.endCursor || conn.pageInfo.endCursor === pageInfo.endCursor)) throw new Error(`Invalid comment cursor for ${id}`);
+    nodes.push(...conn.nodes);
+    pageInfo = conn.pageInfo;
+  }
+  if (pageInfo && pageInfo.hasNextPage) throw new Error(`Too many comments for ${id}`);
+  return { nodes };
 }
 
 async function fetchFlowWindow({ graphql, now = new Date(), windowDays = 1 } = {}) {
@@ -531,5 +554,5 @@ module.exports = {
   CATEGORIES, GROUPS, groupBoard, REAL_BLOCK_RE, lastRecheckStatuses, readRecheckLedgerStatuses, readDoneHeldLine,
   cardTraits, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
   countUncategorizable, flowLine, formatMarkdown, formatCompareMarkdown, parseReportArgs,
-  fetchOpenBoard, fetchFlow24h, fetchFlowWindow,
+  fetchOpenBoard, fetchIssueComments, fetchFlow24h, fetchFlowWindow,
 };

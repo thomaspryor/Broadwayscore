@@ -20,7 +20,7 @@ function fake(issues) {
   const byId = new Map(issues.map((i) => [i.identifier, i]));
   return {
     log,
-    graphql: async () => ({ issues: { nodes: issues, pageInfo: { hasNextPage: false } } }),
+    graphql: async (query, vars) => !vars || !vars.id ? ({ issues: { nodes: issues, pageInfo: { hasNextPage: false } } }) : ({ issue: { comments: { nodes: byId.get(vars.id).comments.nodes, pageInfo: { hasNextPage: false } } } }),
     getIssue: async (id) => byId.get(id),
     getTeam: async () => ({ states: { nodes: [{ id: 's-todo', name: 'Todo', type: 'unstarted' }] } }),
     updateIssue: async (id, input) => { log.updates.push({ id, input }); },
@@ -59,6 +59,18 @@ test('dry run writes nothing; apply releases, asks, and leaves the board rows em
   const rep = bc.categorizeBoard(after, { now: NOW });
   const row = (k) => rep.categories.find((c) => c.key === k).exclusive;
   assert.equal(row('parked-owner-wording') + row('owner-gated-no-question'), 0);
+});
+
+test('a deferral arriving after the board read prevents release', async () => {
+  const card = mk(31, 'needs owner judgment on the wording');
+  const client = fake([card]);
+  const original = client.graphql;
+  client.graphql = async (query, vars) => vars && vars.id === 'BRO-31'
+    ? { issue: { comments: { nodes: [{ body: '**Owner decision** (answered by the owner through the email link, 2026-11-02 UTC)\n\nChose: Not now', createdAt: NOW.toISOString() }], pageInfo: { hasNextPage: false } } } }
+    : original(query, vars);
+  const result = await quiet(() => main(['--apply', '--json'], { linear: client, graphql: client.graphql, now: NOW }));
+  assert.deepEqual(result.summary.done.changed, ['BRO-31']);
+  assert.equal(client.log.updates.length, 0);
 });
 
 test('a card edited after the read is left alone', async () => {
@@ -239,7 +251,7 @@ test('real-block cards (cap turned on): at most 3 keep-or-close questions a run,
   const late = fake(issues);
   const g0 = late.graphql;
   late.graphql = async (q, v) => (/comments\(first: 100/.test(q) && v && v.id === 'BRO-11'
-    ? { issue: { comments: { nodes: [{ body: 'Claimed by https://claude.ai/code/session_y', createdAt: fresh }] } } } : g0(q, v));
+    ? { issue: { comments: { nodes: [{ body: 'Claimed by https://claude.ai/code/session_y', createdAt: fresh }], pageInfo: { hasNextPage: false } } } } : g0(q, v));
   await quiet(() => main(['--apply', '--real-block-cap', '3'], { linear: late, graphql: late.graphql, now: NOW }));
   assert.ok(!late.log.updates.some((u) => u.id === 'uuid-11'), 'late claim leaves the card alone');
   assert.equal(late.log.updates.length, 2);

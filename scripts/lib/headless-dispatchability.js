@@ -404,11 +404,11 @@ function commentClearsOwnerGate(comments, description = '') {
   const stillAsking = !!findDecisionQuestion(description) || OWNER_DECISION_RES.some((re) => re.test(live));
   const list = Array.isArray(comments) ? comments : [];
   for (let i = list.length - 1; i >= 0; i--) {
-    const body = String(list[i] || '');
+    const body = String(list[i] || '').replace(/\\([\\`*_{}[\]()#+\-.!<>~|:])/g, '$1');
     // A comment that both clears and re-asserts an owner pattern stays gated.
     if (OWNER_DECISION_RES.some((re) => re.test(body))) return false;
-    if (OWNER_CLEAR_COMMENT_RE.test(body) || OWNER_FIRST_LINE_CLEAR_RE.test(body)) return true;
-    if (!stillAsking && OWNER_ANSWERED_COMMENT_RE.test(body)) return true;
+    if (OWNER_CLEAR_COMMENT_RE.test(body) || OWNER_FIRST_LINE_CLEAR_RE.test(body)) return !require('./card-not-before.js').answerDeferral(body);
+    if (OWNER_ANSWERED_COMMENT_RE.test(body)) return !stillAsking && !require('./card-not-before.js').answerDeferral(body);
   }
   return false;
 }

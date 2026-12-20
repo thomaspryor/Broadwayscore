@@ -202,7 +202,7 @@ const TEMPLATE = [
   'DECISION NEEDED: Ship the paywall now?',
   'Why this is your call: it changes what readers pay.',
   'Option A — Ship now: revenue starts today / some readers may bounce',
-  'Option B — Wait a month: safer launch / revenue slips',
+  'Option B — Keep current approach: safer launch / revenue slips',
   'My recommendation: A because the test was clean.',
   'Default: nothing ships until you answer.',
 ].join('\n');
@@ -211,7 +211,7 @@ test('parseDecisionBlock reads the CLAUDE.md template; answerChoices falls back 
   const b = link.parseDecisionBlock(TEMPLATE);
   assert.deepEqual(b.options.map((o) => [o.key, o.name, o.upside, o.downside]), [
     ['a', 'Ship now', 'revenue starts today', 'some readers may bounce'],
-    ['b', 'Wait a month', 'safer launch', 'revenue slips'],
+    ['b', 'Keep current approach', 'safer launch', 'revenue slips'],
   ]);
   assert.match(b.recommendation, /^A because/);
   assert.match(b.defaultText, /nothing ships/);
@@ -264,7 +264,7 @@ test('recordAnswer: comment, fixed ANSWERED line, label removed, Backlog to Todo
   const { card, graphql, log } = fakeLinear();
   const r = await link.recordAnswer({ graphql, id: 'BRO-12', hash: HASH, secret: SECRET, choiceKey: 'b', text: '' });
   assert.equal(r.status, 'recorded');
-  assert.match(card.comments.nodes[0].body.replace(/\\/g, ''), /Chose: Option B: Wait a month/);
+  assert.match(card.comments.nodes[0].body.replace(/\\/g, ''), /Chose: Option B: Keep current approach/);
   assert.equal(findOwnerDecisions([card]).length, 0, 'DECISION NEEDED line is gone');
   assert.match(card.description, /ANSWERED by the owner/);
   assert.ok(card.description.includes('Option A'), 'rest of the card is untouched');
@@ -273,7 +273,7 @@ test('recordAnswer: comment, fixed ANSWERED line, label removed, Backlog to Todo
   const writes = log.length;
   const again = await link.recordAnswer({ graphql, id: 'BRO-12', hash: HASH, secret: SECRET, choiceKey: 'a', text: '' });
   assert.equal(again.status, 'answered');
-  assert.match(again.recorded, /Option B: Wait a month/);
+  assert.match(again.recorded, /Option B: Keep current approach/);
   assert.equal(card.comments.nodes.length, 1);
   assert.equal(log.length, writes + 1, 'replay only reads');
 });
