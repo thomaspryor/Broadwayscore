@@ -1,12 +1,15 @@
 {
   "processed": [
-    "cirque-alice-west-end-2026/everything-theatre--unknown.json"
+    "private-jones-off-west-end-2026/british-theatre--unknown.json"
+  ],
+  "failed": [
+    "private-jones-off-west-end-2026/plays-to-see--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "cirque-alice-west-end-2026/everything-theatre--unknown.json"
+      "private-jones-off-west-end-2026/british-theatre--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -14,10 +17,12 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/private-jones-off-west-end-2026/plays-to-see--unknown.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-20T17:03:52.140Z",
-  "lastProcessed": "cirque-alice-west-end-2026/everything-theatre--unknown.json",
+  "startTime": "2026-12-20T17:04:14.394Z",
+  "lastProcessed": "private-jones-off-west-end-2026/plays-to-see--unknown.json",
   "log": []
 }
