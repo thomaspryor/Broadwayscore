@@ -17,7 +17,7 @@ const BEYOND_NYC_MAX = 5;
 import { pickAudienceSnapshot } from './audience-snapshot-pick.mjs';
 import { hasFreshRunReview, freshCutoffFor } from './fresh-run-reviews.mjs';
 import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix } from './editorial-overrides.mjs';
-import { createCompositeScoreLoader, createReviewScoresLoader } from './composite-score.mjs';
+import { createCompositeScoreLoader, createReviewScoresLoader, createPublishedReviewsLoader } from './composite-score.mjs';
 
 // Path setup: `repo` resolves to the repo root via __dirname so the generator
 // runs identically on macOS local dev, Linux CI, and from a git worktree.
@@ -196,8 +196,24 @@ const lastFeaturedIds = new Set(_priorIssues.filter(i => i.weekStart >= _feature
 // Grace-window catch-ups ask a narrower question: was this show's OPENING
 // already covered? A link in an issue whose week ended before the show opened
 // (Coming Up, casting) does not count. See grace-window.mjs (BRO-8520).
-const { makeOpeningCoveredCheck } = await import('./grace-window.mjs');
-const openingAlreadyCovered = makeOpeningCoveredCheck(_priorIssues, _featuredCutoff);
+const { makeOpeningCoveredCheck, makeOpeningCoverageEnd, freshReviewReturn, isWeekNewsOpening } = await import('./grace-window.mjs');
+const _openingCoveredRaw = makeOpeningCoveredCheck(_priorIssues, _featuredCutoff);
+const _openingCoverageEnd = makeOpeningCoverageEnd(_priorIssues, _featuredCutoff);
+// BRO-9681: a covered opening comes back when a real wave of reviews landed
+// after the issue that covered it (Penelope: 3 reviews in the Dec 13 email,
+// then 4 more including The New York Times). Filled lazily per show; read by
+// showRow (the "new reviews" note) and buildSubjectFacts (the fact line).
+const _freshReturns = new Map();
+function freshReturnFor(s) {
+  if (!s || !s.id) return null;
+  if (_freshReturns.has(s.id)) return _freshReturns.get(s.id);
+  const end = _openingCoverageEnd(s);
+  const r = end ? freshReviewReturn(publishedReviews(s.id), end) : null;
+  _freshReturns.set(s.id, r ? { ...r, coveredEnd: end } : null);
+  return _freshReturns.get(s.id);
+}
+// Every grace-window gate asks this: covered, and nothing new since.
+const openingAlreadyCovered = (s) => _openingCoveredRaw(s) && !freshReturnFor(s);
 // Award Score Movers dedup: _priorIssues is sorted most-recent-first, so [0] is
 // last issue's own row. If the snapshot cron misses a Saturday, the "two most
 // recent snapshots" latestMovers() picks are UNCHANGED from last issue — same
@@ -311,6 +327,7 @@ const aggregateScore = createCompositeScoreLoader(
 );
 // The reviews behind each published Critic Score, for the Reception facts.
 const publishedReviewScores = createReviewScoresLoader(_testCompositesDir || path.join(repo, 'public/data/shows'));
+const publishedReviews = createPublishedReviewsLoader(_testCompositesDir || path.join(repo, 'public/data/shows'));
 
 function minReviews(category) {
   // Match the site: OB/OWE shows display a Critic Score at 3+ reviews, so a
@@ -749,6 +766,9 @@ function showRow(show, opts = {}) {
   const metaDate = opts.metaDate ?? `${eventVerb} ${dayOf(eventDate)} ${fmt(eventDate)}`;
   const metaVenue = opts.metaVenue ?? venue;
   const audChip = audienceChip(show.id);
+  // BRO-9681: a show back for a new wave of reviews says why it is here again.
+  const fresh = _freshReturns.get(show.id);
+  const freshNote = fresh && !inWeek(show.openingDate) ? freshReturnNote(fresh) : '';
   const scoreCol = score != null
     ? `<td valign="middle" width="${SCORE_COL_W}" style="padding:12px 10px 12px 0;text-align:center;">
         ${tierLabel(score, getTierMarket(show))}
@@ -770,11 +790,20 @@ function showRow(show, opts = {}) {
         <div style="font-size:${cardTitleFontSize(cardTitle(show))}px;font-weight:700;color:#fff;line-height:1.25;">${showLink(show, cardTitle(show))}</div>
         <div style="margin-top:5px;line-height:1.75;">${marketTag}${formatPill}${revivalPill}${reopenPill}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:4px;line-height:1.35;">${metaDate}</div>
-        <div style="font-size:13px;color:#9ca3af;margin-top:1px;line-height:1.35;">${metaVenue}</div>`,
+        <div style="font-size:13px;color:#9ca3af;margin-top:1px;line-height:1.35;">${metaVenue}</div>${freshNote ? `
+        <div style="font-size:13px;color:#d4a574;margin-top:4px;line-height:1.35;">${escapeHtmlText(freshNote)}</div>` : ''}`,
     scoreColHtml: scoreCol,
     takeHtml,
   });
 }
+
+// "4 new reviews since last week's email, including The New York Times".
+function freshReturnNote(f) {
+  const when = f.coveredEnd === _daysBefore(1) ? "last week's email" : `our ${fmt(f.coveredEnd)} email`;
+  const t1 = f.tier1Outlets.length ? `, including ${f.tier1Outlets.slice(0, 2).join(' and ')}` : '';
+  return `${f.newCount} new reviews since ${when}${t1}`;
+}
+function escapeHtmlText(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 function sectionHeading(title, countNote, opts = {}) {
   // opts.href makes the heading title a link (e.g. Box Office heading → /box-office).
@@ -3398,6 +3427,31 @@ for (const o of _editorialOverrides.filter(x => x.waiveFreshRunGate)) {
 // Facts for the subject writer: only what this email renders, as plain true
 // sentences. Includes every well-reviewed primary-market show closing in the
 // closing window, whatever week it opened (owner, 2026-11-08).
+// This week's opening news (BRO-9681): opened this week, OR opened last
+// Saturday/Sunday too late for last week's email (no scored reviews when it went
+// out, so it never covered them). A View from the Bridge and Spring Awakening
+// opened Sunday Dec 13, hours after the Dec 13 email; their reviews were the
+// Dec 20 email's news, yet only Wild Rose (Mon Dec 14) was allowed to lead.
+// Earlier weekdays stay "opened recently": calling a Wednesday opening one of
+// this week's would make the week's opening count untrue.
+function isWeekNews(s) {
+  return !!s && isWeekNewsOpening(s.openingDate, weekStartStr, weekEndStr, _openingCoveredRaw(s));
+}
+
+// A revival of a title readers know (owner, 2026-12-20: "Spring Awakening is
+// the most well-known of all of these"). Facts only: earlier productions of the
+// same title in our records, Broadway and West End first.
+function earlierProductionsLine(s) {
+  if (!s || !(s.isRevival || (s.tags || []).includes('revival'))) return null;
+  const MK = { 'broadway': 'Broadway', 'west-end': 'the West End', 'off-broadway': 'Off-Broadway', 'off-west-end': 'Off West End' };
+  const prior = shows.filter(x => x && x.id !== s.id && x.title === s.title && MK[x.category] && x.openingDate && x.openingDate < (s.openingDate || weekStartStr))
+    .sort((a, b) => (['broadway', 'west-end'].includes(b.category) - ['broadway', 'west-end'].includes(a.category)) || a.openingDate.localeCompare(b.openingDate))
+    .slice(0, 3);
+  if (!prior.length) return null;
+  const list = prior.map(x => `${MK[x.category]} in ${x.openingDate.slice(0, 4)}`).join(', ');
+  return `Well-known title: ${s.title} is a revival; earlier productions in our records include ${list}. A famous title is a good name to put in the subject next to the Lead opening.`;
+}
+
 function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STILL_ON }) {
   const body = sectionOrder.join('');
   const inBody = (t) => !!t && (body.includes(t) || body.includes(t.replace(/&/g, '&amp;')));
@@ -3435,13 +3489,20 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     if (!s || !a || !inBody(s.title)) continue;
     seen.add(s.id); use(s);
     const where = isOperaShow(s) ? 'opera (secondary section)' : (IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadway']).includes(s.category) ? MKT[s.category] : `${MKT[s.category] || s.category} (secondary section)`;
-    const when = s.openingDate ? `${inWeek(s.openingDate) ? 'opened this week' : 'opened recently'}, on ${DAY(s.openingDate)}` : 'opened recently';
+    const fresh = !isWeekNews(s) && _freshReturns.get(s.id);
+    const when = !s.openingDate ? 'opened recently'
+      : inWeek(s.openingDate) ? `opened this week, on ${DAY(s.openingDate)}`
+      : isWeekNews(s) ? `opened on ${DAY(s.openingDate)}, too late for last week's email, so its reviews are this week's news and it counts as one of this week's openings`
+      : `opened recently, on ${DAY(s.openingDate)}`;
+    const freshBit = fresh ? ` It was in an earlier email on ${fresh.oldCount} reviews; ${fresh.newCount} more came out since${fresh.tier1Outlets.length ? `, including ${fresh.tier1Outlets.join(' and ')}` : ''}. It is back for those reviews: supporting news, not one of this week's openings.` : '';
     if (_editorialOverrides.some(o => o.waiveFreshRunGate && o.showId === s.id)) {
       // Moved production (owner-approved override): never an "opening" to the writer.
       lines.push(`Transfer, not a new opening: ${s.title} is a transferred production. Do not call it an opening, do not lead with it, and do not name its theatres. The email adds its own sentence about the transfer, so do not repeat its score.`);
       continue;
     }
-    lines.push(`Opening: ${s.title}, ${where}${s.type ? `, ${s.type}` : ''}${s.venue ? ` at ${s.venue}` : ''}, ${when}. ${scoreBit(s, a)}.${closingNote(s)}`);
+    lines.push(`Opening: ${s.title}, ${where}${s.type ? `, ${s.type}` : ''}${s.venue ? ` at ${s.venue}` : ''}, ${when}. ${scoreBit(s, a)}.${freshBit}${closingNote(s)}`);
+    const fame = isWeekNews(s) ? earlierProductionsLine(s) : null;
+    if (fame) lines.push(fame);
   }
   const closing = shows.filter(s => isPrimaryMarket(s) && !isOperaShow(s) && s.status === 'open' && s.closingDate && s.closingDate > weekEndStr && s.closingDate <= horizon7Str && !seen.has(s.id))
     .map(s => ({ s, a: aggregateScore(s.id) }))
@@ -3479,7 +3540,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
   // Count only the in-week openings this email shows, so the count matches
   // the cards the reader sees (review, 2026-11-08: sheet said 9, body had 7).
   const nNow = [...seen].map(id => shows.find(x => x.id === id))
-    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && inWeek(s.openingDate) && !waivesFreshRunGate(_editorialOverrides, s.id)).length;
+    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && isWeekNews(s) && !waivesFreshRunGate(_editorialOverrides, s.id)).length;
   const typical = _typicalWeekly(s => primaryCats.includes(s.category) && scored(s));
   if (typical > 0) lines.push(`Week size: ${nNow} new ${IS_WE ? 'London' : 'New York'} productions opened this week with enough reviews for a Critic Score; a typical recent week has about ${Math.round(typical)}.`);
   if (!IS_WE && box) {
@@ -3500,12 +3561,12 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     .map(s => s.title).filter(Boolean);
   // This week's openings in this edition's own market: the roundup's lead story.
   const leadTitles = [...seen].map(id => shows.find(x => x.id === id))
-    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && inWeek(s.openingDate)).map(s => s.title);
+    .filter(s => s && primaryCats.includes(s.category) && !isOperaShow(s) && isWeekNews(s)).map(s => s.title);
   // The edition's main market (Broadway / West End) outranks its off market:
   // when any of those opened, the lede leads with one (owner, 2026-11-15).
   const mainCat = IS_WE ? 'west-end' : 'broadway';
   const topLeadTitles = [...seen].map(id => shows.find(x => x.id === id))
-    .filter(s => s && s.category === mainCat && !isOperaShow(s) && inWeek(s.openingDate) && !waivesFreshRunGate(_editorialOverrides, s.id)).map(s => s.title);
+    .filter(s => s && s.category === mainCat && !isOperaShow(s) && isWeekNews(s) && !waivesFreshRunGate(_editorialOverrides, s.id)).map(s => s.title);
   return { edition: EDITION, lines, titles: [...titles.values()], knownTitles, leadTitles, topLeadTitles, reception };
 }
 

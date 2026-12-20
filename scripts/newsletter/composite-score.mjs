@@ -33,3 +33,16 @@ export function createReviewScoresLoader(showsDir) {
     } catch { return []; }
   };
 }
+
+// The published reviews themselves (date, outlet, tier) from the slim file's
+// `rv`, for "did enough new reviews arrive since a show was last in the email?"
+// (BRO-9681). Empty when the file is missing.
+export function createPublishedReviewsLoader(showsDir) {
+  return function publishedReviews(showId) {
+    try {
+      const slim = JSON.parse(fs.readFileSync(path.join(showsDir, `${showId}.json`), 'utf8'));
+      return (Array.isArray(slim.rv) ? slim.rv : []).filter(Boolean)
+        .map(r => ({ date: typeof r.d === 'string' ? r.d.slice(0, 10) : null, outlet: r.o || null, tier: typeof r.t === 'number' ? r.t : null }));
+    } catch { return []; }
+  };
+}

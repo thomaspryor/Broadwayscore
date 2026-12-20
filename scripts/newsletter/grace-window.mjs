@@ -28,6 +28,24 @@ const addDays = (ymd, n) => {
  * @returns {(show:{id:string, openingDate?:string|null}) => boolean}
  */
 export function makeOpeningCoveredCheck(priorIssues, cutoff) {
+  const coveredEnd = makeOpeningCoverageEnd(priorIssues, cutoff);
+  return (show) => {
+    if (!show) return false;
+    const end = coveredEnd.lastLinked(show.id);
+    if (!end) return false;
+    // No openingDate: we cannot tell, keep the old (suppressing) behaviour.
+    if (!show.openingDate) return true;
+    return end >= show.openingDate;
+  };
+}
+
+/**
+ * The week-end date of the latest recent issue that covered a show's opening,
+ * or null when none did (BRO-9681). Reviews published after that date are news
+ * the readers have not seen yet. lastLinked(id) is the latest linking issue's
+ * week-end regardless of opening date.
+ */
+export function makeOpeningCoverageEnd(priorIssues, cutoff) {
   // id -> latest week-end among recent issues that linked it
   const lastWeekEnd = new Map();
   for (const i of priorIssues || []) {
@@ -37,13 +55,14 @@ export function makeOpeningCoveredCheck(priorIssues, cutoff) {
       if (!lastWeekEnd.has(id) || lastWeekEnd.get(id) < end) lastWeekEnd.set(id, end);
     }
   }
-  return (show) => {
+  const fn = (show) => {
     const end = show && lastWeekEnd.get(show.id);
-    if (!end) return false;
-    // No openingDate: we cannot tell, keep the old (suppressing) behaviour.
-    if (!show.openingDate) return true;
-    return end >= show.openingDate;
+    if (!end) return null;
+    if (!show.openingDate) return end;
+    return end >= show.openingDate ? end : null;
   };
+  fn.lastLinked = (id) => lastWeekEnd.get(id) || null;
+  return fn;
 }
 
 // Known residual (reviewed 2026-11-29): a non-opening link to a show in the
@@ -51,3 +70,43 @@ export function makeOpeningCoveredCheck(priorIssues, cutoff) {
 // still counts as coverage. Coming Up looks ahead from weekEnd, so the common
 // Desire-shaped case is closed; a per-issue openingShowIds field would close
 // the rest if it ever shows up.
+
+// A show whose opening an earlier issue already covered comes back once its
+// reviews have really moved on (owner, 2026-12-20, BRO-9681): Penelope was in
+// the Dec 13 email on 3 reviews, then drew 4 more including The New York Times,
+// and the roundup left it out. It returns when at least FRESH_RETURN_MIN reviews
+// came out after that issue's week ended AND they at least match the count it
+// had then (its review total at least doubled). A Tier 1 review alone is not
+// enough: HOLE! led the Dec 13 email on 12 reviews and adding The New Yorker
+// and three more is not a reason to run it again. Once is enough: the
+// returning issue becomes the new coverage date, so it cannot repeat weekly
+// unless another wave of reviews lands.
+export const FRESH_RETURN_MIN = 3;
+
+/**
+ * @param {Array<{date:string|null, outlet:string|null, tier:number|null}>} reviews published reviews
+ * @param {string|null} coveredEnd YYYY-MM-DD week-end of the issue that covered it
+ * @returns {null | {newCount:number, oldCount:number, tier1Outlets:string[]}}
+ */
+export function freshReviewReturn(reviews, coveredEnd) {
+  if (!coveredEnd) return null;
+  const dated = (reviews || []).filter(r => r && r.date);
+  const fresh = dated.filter(r => r.date > coveredEnd);
+  const oldCount = dated.length - fresh.length;
+  const tier1Outlets = [...new Set(fresh.filter(r => r.tier === 1 && r.outlet).map(r => r.outlet))];
+  if (fresh.length < FRESH_RETURN_MIN) return null;
+  if (fresh.length < oldCount) return null;
+  return { newCount: fresh.length, oldCount, tier1Outlets };
+}
+
+/**
+ * Is this opening part of THIS issue's opening news? (BRO-9681)
+ * Opened Monday..Sunday of the issue week, or last Saturday/Sunday too late for
+ * last week's email (that email never covered it). Earlier weekdays are
+ * "opened recently", so the week's opening count stays true.
+ */
+export function isWeekNewsOpening(openingDate, weekStart, weekEnd, coveredBefore) {
+  if (!openingDate) return false;
+  if (openingDate >= weekStart && openingDate <= weekEnd) return true;
+  return openingDate >= addDays(weekStart, -2) && openingDate < weekStart && !coveredBefore;
+}
