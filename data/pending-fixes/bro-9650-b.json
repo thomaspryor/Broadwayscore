@@ -1,0 +1,116 @@
+{
+  "issueNumber": "bro-9650-b",
+  "planId": "9ceddaa4-fcad-4492-a545-14f38eb0f190",
+  "status": "pending",
+  "createdAt": "2026-12-20T02:39:58.588880Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9650: delete 7 raw-HTML-dump / nav-chrome review files and re-create them from their URLs",
+    "steps": [
+      "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL.",
+      "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL.",
+      "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL.",
+      "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL.",
+      "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL.",
+      "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL.",
+      "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL.",
+      "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest joshatthemovies.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest www.purewow.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text).",
+      "BRO-9650: re-ingest variety.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "encores-the-wild-party-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+        "description": "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "gotta-dance-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+        "description": "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "john-proctor-is-the-villain-2025/one-minute-critic--jude-cramer.json",
+        "description": "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "pirates-the-penzance-musical-2025/one-minute-critic--matthew-wexler.json",
+        "description": "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "urinetown-2001/variety--charles-isherwood-bway.json",
+        "description": "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "schmigadoon-2026/josh-at-the-movies--joshua-m-hayes.json",
+        "description": "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "schmigadoon-2026/purewow--philip-mutz.json",
+        "description": "BRO-9650: stored raw HTML dump / nav-chrome text; the first re-ingest merged into it without replacing the text, so it is removed and re-created clean from the same URL."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=encores-the-wild-party-off-broadway-2026 --url=https://1minutecritic.com/the-wild-party-encores-review/",
+        "description": "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=gotta-dance-off-broadway-2026 --url=https://1minutecritic.com/gotta-dance-york-theatre-review/",
+        "description": "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=john-proctor-is-the-villain-2025 --url=https://1minutecritic.com/john-proctor-is-the-villain-broadway-review/",
+        "description": "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=pirates-the-penzance-musical-2025 --url=https://1minutecritic.com/pirates-a-penzance-musical-broadway-review/",
+        "description": "BRO-9650: re-ingest 1minutecritic.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=schmigadoon-2026 --url=https://joshatthemovies.com/2026/04/20/theater-review-schmigadoon/",
+        "description": "BRO-9650: re-ingest joshatthemovies.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=schmigadoon-2026 --url=https://www.purewow.com/entertainment/schmigadoon-broadway-review",
+        "description": "BRO-9650: re-ingest www.purewow.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      },
+      {
+        "type": "run-script",
+        "script": "ingest-review-from-url.js",
+        "args": "--show=urinetown-2001 --url=https://variety.com/2001/legit/reviews/urinetown-2-1200469859/",
+        "description": "BRO-9650: re-ingest variety.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
+      }
+    ]
+  }
+}
