@@ -33,6 +33,7 @@ const STOP = new Set(('the a an and of in on at to for with by from as is are be
   'theatre theater new york nyc city play musical production opens open show shows his her its it their our your you who ' +
   'what when where why how not no or but into out up one two world premiere').split(' '));
 // A headline about something other than a staged production: the census 'catalog-gap' bucket still contains them.
+const NOT_A_TITLE_RE = /[\u201C\u201D"]\s*[^\u201C\u201D"]{25,}|\b(?:tickets and listings|listings|best (?:off-broadway )?(?:shows|plays|musicals)|things to do)\b/i;
 const NON_PRODUCTION_RE = /\b(?:in concert|concert|recital|symphony|orchestra|philharmonic|chorale|oratorio|quintet|sextet|quartet|trio|jazz|ballet|dance company|awards?|gala|benefit|festival|reading|cabaret|podcast|interview|obituary|tribute|masterclass|lecture|exhibit(?:ion)?|film|movie|album|book review|tour(?:ing)?|diary)\b/i;
 const PLACE_PHRASES = new Set(['carnegie hall', 'lincoln center', 'west end', 'west end theatre', 'park avenue', 'lucille lortel', 'classic stage', 'stage company', 'under the radar', 'at the 92nd street y', 'new york city']);
 
@@ -142,6 +143,7 @@ function proposeCatalogGapShows(reports, shows, options = {}) {
       if (!g || !g.url || !g.publishDate) continue;
       if (o.sinceDate && g.publishDate < o.sinceDate) continue;
       if (NON_PRODUCTION_RE.test(`${g.headline || ''}`)) continue;
+      if (NOT_A_TITLE_RE.test(g.headline || '') || String(g.headline || '').split(/\s+/).length > 22) continue; // a quoted sentence or a listings page, not a review title
       items.push({ outletId: r.outletId, url: g.url, headline: g.headline || '', publishDate: g.publishDate, tokens: itemTokens(g) });
     }
   }

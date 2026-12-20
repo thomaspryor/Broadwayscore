@@ -232,3 +232,11 @@ test('report age is only checked when asked: a quiet week with unchanged reports
   assert.equal(weekly.buildPlan(weekly.parseArgs(base)).health.ok, true);
   assert.equal(weekly.buildPlan(weekly.parseArgs([...base, '--max-age-days=9'])).health.ok, false);
 });
+
+test('a quoted sentence or a listings page is not a review title (live 2026-W51 "Can See" false candidate)', () => {
+  const items = [
+    { outletId: 'frontmezzjunkies', url: 'https://f.example/1', headline: 'Antonio says, \u201CWell done! I can see your career rise in the east like the sun.\u201D*', publishDate: '2026-09-08' },
+    { outletId: 'timeout', url: 'https://t.example/2', headline: 'Off-Broadway shows: New York theater reviews, tickets and listings', publishDate: '2026-09-10' },
+  ];
+  assert.equal(proposeCatalogGapShows(asReports(items), [], {}).candidates.length, 0);
+});
