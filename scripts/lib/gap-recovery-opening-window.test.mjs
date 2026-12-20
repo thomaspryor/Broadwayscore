@@ -151,7 +151,7 @@ test('BRO-8731 review: the launcher keeps going past one bad show and turns paid
 // BRO-8491: class guard. The window job must run under a per-run accept ceiling, so a day whose
 // backlog sweeps already hit the daily ceiling (44 >= 40 on 2026-12-16) cannot starve opening-night
 // Times/Telegraph/FT recovery (the-kings-ransom-off-west-end-2026, cloud-9, jungle-book, fourteen-again).
-test('window driver env uses a per-run ceiling, so the daily ceiling cannot starve it (BRO-8491)', () => {
+test('window driver env uses a per-run ceiling, so the daily ceiling cannot starve it (BRO-8491)', (t) => {
   const { windowDriverEnv, WINDOW_RUN_CEILING } = require('./gap-recovery-opening-window.js');
   const L = require('./gap-recovery-ledger.js');
   const env = windowDriverEnv({ PATH: '/bin' });
@@ -159,8 +159,8 @@ test('window driver env uses a per-run ceiling, so the daily ceiling cannot star
   assert.equal(env.GAP_RECOVERY_DISABLE_PAID, '1');
   assert.equal(L.runCeiling(env), WINDOW_RUN_CEILING); // driver takes run mode, not dailyCeiling()
   // the ledger state of 2026-12-16: 44 accepted today. Run mode ignores it; daily mode would stop at once.
-  const os = require('os');
-  const ledger = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bro8491-')), 'attempts.jsonl');
+  const { makeTmpDir } = require('./tmpdir-for-tests.js');
+  const ledger = path.join(makeTmpDir(t, 'bro8491-'), 'attempts.jsonl');
   const now = Date.now();
   fs.writeFileSync(ledger, Array.from({ length: 44 }, (_, i) => JSON.stringify({ ts: new Date(now).toISOString(), reviewKey: `s/r${i}.json`, outcome: 'recovered' })).join('\n') + '\n');
   assert.equal(L.ceilingReachedNow({ file: ledger, ceiling: L.dailyCeiling({}), nowMs: now }), true); // daily mode: starved
