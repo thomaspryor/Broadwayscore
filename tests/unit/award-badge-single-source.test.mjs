@@ -39,7 +39,7 @@ test('every shared ring parses for the PNG renderer', () => {
 // when BADGE_VERSION does. A medal color change without a version bump would
 // leave readers on old pixels, so pin the style file to the version.
 test('changing medal styles requires a BADGE_VERSION bump', () => {
-  const PINNED = { '3': 'b2c58f88ef48199d' };
+  const PINNED = { '4': 'b2c58f88ef48199d' };
   const version = read('scripts/newsletter/badge-render.mjs').match(/BADGE_VERSION = '(\d+)'/)[1];
   const hash = crypto.createHash('sha256').update(read('src/lib/award-badge-styles.ts')).digest('hex').slice(0, 16);
   assert.equal(PINNED[version], hash,
@@ -70,4 +70,13 @@ test('shared table covers every TierBadge', () => {
   const tiers = [...read('src/lib/awards-scoring.ts').match(/export type TierBadge =([^;]+);/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
   const styles = read('src/lib/award-badge-styles.ts');
   for (const t of tiers) assert.match(styles, new RegExp(`(^|\\s)'?${t}'?: \\{`, 'm'), `missing medal style for ${t}`);
+});
+
+// BRO-9682 follow-up: the route only lets the CDN cache the version it
+// renders, so the two version constants must move together.
+test('route render version equals the newsletter BADGE_VERSION', () => {
+  const route = read('src/lib/newsletter-badge-version.ts').match(/BADGE_RENDER_VERSION = '(\d+)'/);
+  const nl = read('scripts/newsletter/badge-render.mjs').match(/BADGE_VERSION = '(\d+)'/);
+  assert.ok(route && nl, 'version constants not found');
+  assert.equal(route[1], nl[1], 'bump BADGE_RENDER_VERSION in the route with BADGE_VERSION');
 });

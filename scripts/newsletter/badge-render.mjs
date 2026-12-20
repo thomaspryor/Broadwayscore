@@ -31,7 +31,10 @@ const BADGE_ENDPOINT = 'https://broadwayscorecard.com/api/newsletter-badge';
 // fails until you do (it pins the style file's hash to this version).
 //   v2 — 2026-09-20: render in Inter, score badge weight 800 -> 700.
 //   v3 — 2026-12-20: award medal reads the site's medal colors (BRO-9682).
-export const BADGE_VERSION = '3';
+//   v4 — 2026-12-20: v3 URLs were fetched before the deploy and cached the
+//        old disc; the route now serves any version but its own uncached
+//        (BADGE_RENDER_VERSION in the route; keep the two equal).
+export const BADGE_VERSION = '4';
 
 // The route is a public, unauthenticated endpoint, so it takes a `tier` ID
 // (gold/rec/worth/skip/miss) rather than raw color strings — colors live in

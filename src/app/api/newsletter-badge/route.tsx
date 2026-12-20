@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og';
 import { interFontOption } from '@/lib/og-fonts';
 import { NextRequest } from 'next/server';
 import { awardMedalStyle, isAwardTierId, parseAwardRing } from '@/lib/award-badge-styles';
+import { BADGE_RENDER_VERSION } from '@/lib/newsletter-badge-version';
 
 export const runtime = 'edge';
 
@@ -73,7 +74,26 @@ function clampInt(raw: string | null, fallback: number, min: number, max: number
   return Math.min(max, Math.max(min, n));
 }
 
+// A badge URL asking for a newer version was built by newsletter code ahead
+// of this deployment, e.g. a draft generated in the ~10
+// minutes before a deploy goes live. Caching that response would pin the
+// wrong pixels under that URL for a year (BRO-9682, Dec 20 2026: v=3 medal
+// URLs fetched from the pre-deploy route cached the old grey disc), so it is
+// served uncached and the next fetch after the deploy gets the right image.
+// BADGE_RENDER_VERSION lives in src/lib/newsletter-badge-version.ts.
 export async function GET(request: NextRequest) {
+  const res = await renderBadge(request);
+  // Only a NEWER version than this deployment is unsafe to cache. Missing or
+  // older versions (unversioned email-components URLs, old emails) keep the
+  // normal year-long cache, as before.
+  const v = Number(new URL(request.url).searchParams.get('v'));
+  if (!(Number.isFinite(v) && v > Number(BADGE_RENDER_VERSION))) return res;
+  const headers = new Headers(res.headers);
+  headers.set('cache-control', 'no-store');
+  return new Response(res.body, { status: res.status, headers });
+}
+
+async function renderBadge(request: NextRequest): Promise<Response> {
   const sp = new URL(request.url).searchParams;
   const kind = sp.get('kind');
 
