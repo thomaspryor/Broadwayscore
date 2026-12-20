@@ -25,6 +25,19 @@ function remoteLandRefs() {
   return refs;
 }
 
+// BRO-9555: branch -> landed time, newest per branch, from land.yml's ledger.
+// card-landings.readLandings prefers origin/main's copy (the job's checkout can be
+// behind a land that finished since). Any read error only disables this check.
+function landedBranchTimes() {
+  const out = new Map();
+  let rows = [];
+  try { rows = require('./lib/card-landings.js').readLandings(ROOT) || []; }
+  catch (err) { console.log(`landings ledger unreadable (${err.message}); superseded-ref check skipped`); return out; }
+  if (!rows.length) console.log('landings ledger empty or unavailable; superseded-ref check skipped');
+  for (const r of rows) if (r && typeof r.branch === 'string' && r.ts) out.set(r.branch, r.ts);
+  return out;
+}
+
 async function main() {
   const apply = process.argv.includes('--apply');
   // Read through the router so the rows decided on are the rows it writes (ALERT_LEDGER_PATH).
@@ -32,6 +45,7 @@ async function main() {
   const ledger = router.loadLedger();
   const alerts = openLandAlerts(ledger.conditions);
   const remoteRefs = remoteLandRefs();
+  const landedBranches = landedBranchTimes();
   const now = Date.now();
   let linear = null;
   try { if (process.env.LINEAR_API_KEY) linear = require('./lib/linear-client.js'); } catch { linear = null; }
@@ -47,7 +61,7 @@ async function main() {
       }
       cardStateType = cardState.get(a.card);
     }
-    const d = decideLandAlert(a, { remoteRefs, cardStateType, now });
+    const d = decideLandAlert(a, { remoteRefs, cardStateType, now, landedBranches });
     if (!d.resolve) { kept++; console.log(`left open: ${a.ref} (${d.reason})`); continue; }
     if (apply) {
       // A land run may have re-fired this alert while the sweep looked things up: re-read before resolving.

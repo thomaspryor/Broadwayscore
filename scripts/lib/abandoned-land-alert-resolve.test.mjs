@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { refOfKey, cardOfRef, openLandAlerts, decideLandAlert } = require('./abandoned-land-alert-resolve.js');
+const { refOfKey, cardOfRef, refVersion, supersedingLanding, openLandAlerts, decideLandAlert } = require('./abandoned-land-alert-resolve.js');
 
 const NOW = Date.parse('2026-12-18T16:00:00Z');
 const hoursAgo = h => new Date(NOW - h * 3600e3).toISOString();
@@ -54,4 +54,35 @@ test('a live ref resolves only when its card finished a day ago or more', () => 
 
 test('nothing resolves when the origin ref list could not be read', () => {
   assert.equal(decideLandAlert({ ref: 'land/x', lastSeen: hoursAgo(100) }, { remoteRefs: null, cardStateType: 'completed', now: NOW }).resolve, false);
+});
+
+// BRO-9555: land/codex-bro-7560 failed Dec 16 22:03, its work landed as -v2 on Dec 17 06:04,
+// card BRO-7560 stayed Paused for other work, so the alert held BRO-9555 open for 7 days.
+test('a ref whose later -vN retry landed after its failure resolves while its card is open', () => {
+  const ref = 'land/codex-bro-7560';
+  const refs = new Set([ref]);
+  const lastSeen = '2026-12-16T22:03:52.711Z';
+  const now = Date.parse('2026-12-20T08:00:00Z');
+  const landed = new Map([['land/codex-bro-7560-v2', '2026-12-17T06:04:51.470Z']]);
+  const d = decideLandAlert({ ref, lastSeen }, { remoteRefs: refs, cardStateType: 'started', now, landedBranches: landed });
+  assert.equal(d.resolve, true);
+  assert.match(d.reason, /superseded: land\/codex-bro-7560-v2/);
+  // Without the landing ledger it stays open (the old behaviour).
+  assert.equal(decideLandAlert({ ref, lastSeen }, { remoteRefs: refs, cardStateType: 'started', now }).resolve, false);
+});
+
+test('a retry that landed BEFORE the failure, a lower version, or another ref does not supersede', () => {
+  const lastSeen = '2026-12-16T22:03:52.711Z';
+  assert.equal(supersedingLanding('land/codex-bro-7560', lastSeen, new Map([['land/codex-bro-7560-v2', '2026-12-16T10:00:00Z']])), null);
+  assert.equal(supersedingLanding('land/codex-bro-7560-v3', lastSeen, new Map([['land/codex-bro-7560-v2', '2026-12-17T10:00:00Z']])), null);
+  assert.equal(supersedingLanding('land/codex-bro-7560', lastSeen, new Map([['land/codex-bro-75600-v2', '2026-12-17T10:00:00Z']])), null);
+  assert.equal(supersedingLanding('land/codex-bro-7560-v2', lastSeen, new Map([['land/codex-bro-7560-v3', '2026-12-17T10:00:00Z']])), 'land/codex-bro-7560-v3');
+  assert.deepEqual(refVersion('land/bro-9-x-v12'), { base: 'land/bro-9-x', n: 12 });
+  assert.deepEqual(refVersion('land/bro-9-x'), { base: 'land/bro-9-x', n: 1 });
+});
+
+test('a superseded ref still waits out the 2h settle window', () => {
+  const ref = 'land/bro-1-x';
+  const d = decideLandAlert({ ref, lastSeen: hoursAgo(1) }, { remoteRefs: new Set([ref]), cardStateType: 'started', now: NOW, landedBranches: new Map([['land/bro-1-x-v2', hoursAgo(0.5)]]) });
+  assert.equal(d.resolve, false);
 });

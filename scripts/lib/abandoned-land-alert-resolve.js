@@ -34,6 +34,43 @@ function cardOfRef(ref) {
   return m ? `BRO-${m[1]}` : null;
 }
 
+/**
+ * The base name a land ref's -vN retries share: land/codex-bro-7560-v2 and
+ * land/codex-bro-7560 both give land/codex-bro-7560. Returns { base, n } with
+ * n = 1 for the unsuffixed ref.
+ */
+function refVersion(ref) {
+  const m = /^(.*)-v(\d{1,3})$/.exec(String(ref || ''));
+  return m ? { base: m[1], n: Number(m[2]) } : { base: String(ref || ''), n: 1 };
+}
+
+/**
+ * BRO-9555: a later -vN retry of this ref (the "squash onto fresh main and push
+ * a NEW -v2 ref" recovery) that landed after the alert's last failure. Then the
+ * ref's work is on main and the ref itself never lands, even while its card
+ * stays open for other work. Matching is by name and time only: the -vN
+ * convention is the squash-retry of the same work (CLOUD.md Landing), and a
+ * new push to the old ref re-fires and reopens the alert, so a wrong resolve
+ * corrects itself (a red run opens a new incident with a newer lastSeen, which
+ * no earlier landing can supersede; a green run deletes the ref). Accepted
+ * risk: a retry that carried only part of the ref's work also resolves it.
+ * landedBranches: Map(branch -> landed ISO time)
+ * from data/audit/landings.jsonl. Returns the superseding branch or null.
+ */
+function supersedingLanding(ref, lastSeen, landedBranches) {
+  if (!landedBranches || typeof landedBranches.get !== 'function') return null;
+  const seen = Date.parse(lastSeen || '');
+  if (!Number.isFinite(seen)) return null;
+  const { base, n } = refVersion(ref);
+  for (const [branch, ts] of landedBranches) {
+    const v = refVersion(branch);
+    if (v.base !== base || v.n <= n) continue;
+    const t = Date.parse(ts || '');
+    if (Number.isFinite(t) && t >= seen) return branch;
+  }
+  return null;
+}
+
 /** Open land:<ref> conditions: [{ key, ref, card, lastSeen }]. */
 function openLandAlerts(conditions) {
   const out = [];
@@ -51,9 +88,10 @@ function openLandAlerts(conditions) {
  * ctx.remoteRefs: Set of land/* branch names on origin, or null when the list
  *   could not be read (then nothing resolves).
  * ctx.cardStateType: Linear state.type of the card the ref names, or null/undefined.
+ * ctx.landedBranches: optional Map(branch -> landed ISO time) from landings.jsonl.
  * @returns {{resolve:boolean, reason:string}}
  */
-function decideLandAlert(alert, { remoteRefs, cardStateType, now }) {
+function decideLandAlert(alert, { remoteRefs, cardStateType, now, landedBranches }) {
   if (!remoteRefs) return { resolve: false, reason: 'origin ref list unavailable' };
   const seen = Date.parse(alert.lastSeen || '');
   if (!Number.isFinite(seen)) return { resolve: false, reason: 'no last-seen time' };
@@ -63,6 +101,10 @@ function decideLandAlert(alert, { remoteRefs, cardStateType, now }) {
       ? { resolve: true, reason: `branch ${alert.ref} no longer exists on origin` }
       : { resolve: false, reason: 'branch gone but last failure is too recent' };
   }
+  const sup = supersedingLanding(alert.ref, alert.lastSeen, landedBranches);
+  if (sup && ageH >= GONE_MIN_AGE_H) {
+    return { resolve: true, reason: `superseded: ${sup} landed after this ref's last failure` };
+  }
   if (isTerminalStateType(cardStateType)) {
     return ageH >= DONE_CARD_MIN_AGE_H
       ? { resolve: true, reason: `card ${cardOfRef(alert.ref)} is ${cardStateType}; the branch was left behind` }
@@ -71,4 +113,4 @@ function decideLandAlert(alert, { remoteRefs, cardStateType, now }) {
   return { resolve: false, reason: cardStateType ? `card still ${cardStateType}` : 'branch still live, no finished card' };
 }
 
-module.exports = { PREFIX, GONE_MIN_AGE_H, DONE_CARD_MIN_AGE_H, refOfKey, cardOfRef, openLandAlerts, decideLandAlert };
+module.exports = { PREFIX, GONE_MIN_AGE_H, DONE_CARD_MIN_AGE_H, refOfKey, cardOfRef, refVersion, supersedingLanding, openLandAlerts, decideLandAlert };
