@@ -1,7 +1,7 @@
 {
   "system": "improvement",
   "status": "pass",
-  "lastChecked": "2026-12-19T08:00:05.313Z",
+  "lastChecked": "2026-12-20T08:10:25.839Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Improvement: root-cause share",
       "status": "pass",
-      "message": "Fixes that held: 23 of 71 fixes old enough to judge (3 to 4 weeks since they landed). 48 came back. No reading from last week yet. 88 more are too new to judge. Fixing causes: 70% of the 293 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 66%). 93 problems keep coming back; 93 have a card to fix the cause."
+      "message": "Fixes that held: 23 of 72 fixes old enough to judge (3 to 4 weeks since they landed). 49 came back. No reading from last week yet. 88 more are too new to judge. Fixing causes: 69% of the 309 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 69%). 89 problems keep coming back; 89 have a card to fix the cause."
     },
     {
       "name": "Improvement: done claims that held",
       "status": "pass",
-      "message": "Done cards whose own test still passes: 92% (1029 of 1122) over 30 days, 84% (185 of 219) over 7 days; 13 more could not be checked on the recheck machine. On the first independent check: 88% (988 of 1128)."
+      "message": "Done cards whose own test still passes: 92% (1024 of 1117) over 30 days, 86% (188 of 219) over 7 days; 13 more could not be checked on the recheck machine. On the first independent check: 88% (983 of 1123)."
     }
   ]
 }

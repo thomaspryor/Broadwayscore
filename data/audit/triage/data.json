@@ -1,7 +1,7 @@
 {
   "system": "data",
-  "status": "warn",
-  "lastChecked": "2026-12-19T08:00:05.311Z",
+  "status": "error",
+  "lastChecked": "2026-12-20T08:10:25.838Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -68,13 +68,8 @@
     },
     {
       "name": "Data: live show with zero critic reviews on site",
-      "status": "pass",
-      "message": "No live show is missing every discovered critic review"
-    },
-    {
-      "name": "Data: uncollected live review strands",
-      "status": "pass",
-      "message": "Every discovered review URL for live shows was fetched"
+      "status": "error",
+      "message": "1 live show(s) have discovered review URL(s) but NOTHING collected. First: fly-you-fools-off-broadway-2026"
     },
     {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -84,32 +79,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "14 of 316 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9442 City hub audit san-francisco-ca 2026-W51: 2 new finding(s)"
+      "message": "14 of 327 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9442 City hub audit san-francisco-ca 2026-W51: 2 new finding(s)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-18"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-19"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 6 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 24 with a blocked URL (0 published on the site), across 884 current shows"
+      "message": "Unexplained: 7 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 24 with a blocked URL (0 published on the site), across 890 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (55389 checked)"
+      "message": "No published review score contradicts the critic's rating (55501 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "2 early publish date(s) awaiting recheck (limit 40); 279 already attempted and not yet confirmed"
+      "message": "3 early publish date(s) awaiting recheck (limit 40); 279 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 7491 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 7509 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,12 +114,12 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 598 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 601 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
       "status": "warn",
-      "message": "2 aggregator-reviewed show(s) not in the catalogue. Oldest: \"Cirque Alice\" (wet-roundup — missing 1d)"
+      "message": "2 aggregator-reviewed show(s) not in the catalogue. Oldest: \"Cirque Alice\" (wet-roundup — missing 2d)"
     }
   ]
 }
