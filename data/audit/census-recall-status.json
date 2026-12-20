@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-20T01:18:35.898Z",
+  "generatedAt": "2026-12-20T06:24:56.197Z",
   "verdict": "regressed",
-  "reason": "naive: recall 0.084 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.251 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold",
+  "reason": "naive: recall 0.065 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.27 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold",
   "regressions": [
     {
       "level": "families",
       "arm": "naive",
       "baseline": 0.335,
-      "current": 0.084,
-      "drop": 0.251,
+      "current": 0.065,
+      "drop": 0.27,
       "rule": "slow-drift",
-      "reason": "recall 0.084 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.251 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold"
+      "reason": "recall 0.065 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.27 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold"
     }
   ],
   "dips": [],
@@ -18,7 +18,7 @@
   "trendEntries": 20,
   "latest": {
     "date": "2026-12-20",
-    "generatedAt": "2026-12-20T01:18:35.898Z",
+    "generatedAt": "2026-12-20T06:24:56.197Z",
     "naivePages": 2,
     "shows": 5,
     "informativeShows": 4,
@@ -27,31 +27,31 @@
     },
     "truthUrls": 104,
     "onDiskUrls": 97,
-    "newFromNaive": 5,
+    "newFromNaive": 3,
     "families": {
-      "naive": 0.125,
+      "naive": 0.087,
       "onDisk": 0.933,
-      "scoped": 0.058
+      "scoped": 0.077
     },
     "arms": {
-      "naive-p0": 0.087,
-      "naive-p1": 0.038,
+      "naive-p0": 0.067,
+      "naive-p1": 0.019,
       "onDisk": 0.933,
-      "scoped-q0": 0.029,
-      "scoped-q1": 0.038
+      "scoped-q0": 0.019,
+      "scoped-q1": 0.058
     },
-    "combinedRecall": 0.952,
+    "combinedRecall": 0.971,
     "familyYield": {
-      "naive": 2.6,
+      "naive": 1.8,
       "onDisk": 19.4,
-      "scoped": 1.2
+      "scoped": 1.6
     },
     "armYield": {
-      "naive-p0": 1.8,
-      "naive-p1": 0.8,
+      "naive-p0": 1.4,
+      "naive-p1": 0.4,
       "onDisk": 19.4,
-      "scoped-q0": 0.6,
-      "scoped-q1": 0.8
+      "scoped-q0": 0.4,
+      "scoped-q1": 1.2
     },
     "armsFailed": {
       "naive-p0": 0,
@@ -68,16 +68,16 @@
         "families": {
           "naive": 0,
           "onDisk": 1,
-          "scoped": 0
+          "scoped": 0.5
         }
       },
       "off-west-end": {
         "shows": 2,
-        "truthUrls": 34,
+        "truthUrls": 35,
         "families": {
-          "naive": 0.265,
-          "onDisk": 0.882,
-          "scoped": 0.176
+          "naive": 0.2,
+          "onDisk": 0.857,
+          "scoped": 0.143
         }
       },
       "regional": {
@@ -91,11 +91,11 @@
       },
       "west-end": {
         "shows": 1,
-        "truthUrls": 68,
+        "truthUrls": 67,
         "families": {
-          "naive": 0.059,
-          "onDisk": 0.956,
-          "scoped": 0
+          "naive": 0.03,
+          "onDisk": 0.97,
+          "scoped": 0.03
         }
       }
     },
