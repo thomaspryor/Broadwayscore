@@ -121,6 +121,59 @@ For each edition that has a draft, read the generated HTML file and check:
   call; if you genuinely can't collect a cited review, say which outlets are
   missing in your summary email so the owner decides.
 
+## 3b. Look at it and read it the way Tom does (editorial pass)
+
+Everything in step 3 checks that the draft is TRUE. A true draft can still be a
+bad issue. Born 2026-12-20 (BRO-9685): the review said "Broadway is ready to
+send" and "nothing else needs you", and Tom then found, in two minutes on his
+phone: a Rave quote cut off mid-thought ("This is not merely one of the finest
+productions of A View From the Bridge I have seen." with no "but..."), a Pan
+quote that was mostly the show's own publicity in nested quotes, Penelope (4
+new reviews that week) left out, a subject on Wild Rose (60) when A View from
+the Bridge scored 86 from as many reviews and Spring Awakening is the best-known
+title, Award Score badges drawn as dark circles that read as off-design critic
+scores, and the day's West End opening (Cirque Alice) going out as its own
+email instead of leading the roundup. Every one of those was visible in the
+draft you had. A draft is ready to send only when this pass is clean too.
+
+1. **Look at it on a phone.** For each edition:
+   `NEWSLETTER_EDITION=<edition> node scripts/newsletter/review-screenshots.mjs <weekStart> --edition=<edition>`
+   prints phone-width PNG pieces (it uses the per-edition copy
+   `A-<weekStart>.<edition>.html` that refresh-drafts.sh keeps, and refuses a
+   draft of the other edition). Open EVERY piece with Read and look at it.
+   Do not judge the design from the HTML source.
+2. **Badges, pills, tiles, colours.** Every score badge, medal, pill and poster
+   tile must look like what a reader knows from the site's show pages (critic
+   scores are the rounded-square ScoreBadge in tier colours; see
+   `memory/design-system.md` and `memory/email-design.md`). Compare any section
+   that looks different from last week's sent issue, or that you have not seen
+   before, against the site (`https://broadwayscorecard.com/show/<id>`). If a
+   reader could mistake one kind of score for another, or a shape or colour
+   matches nothing on the site, that is a finding even if it came out of the
+   shared kit. Tom's rule: everything stays inside the existing design system.
+3. **Every quote, read as a reader.** Each featured quote must be one complete
+   thought, in the critic's own words, and worth featuring: it says something
+   about this show a reader would want to know. Cut off, mid-sentence, a set-up
+   with no payoff, mostly someone else's words, or bland: pick a better line
+   from the same review's text, or the next-best review.
+4. **The lead.** Would Tom pick this subject and top story? Weigh, in this
+   order: the show this edition's market is talking about most this week (new
+   reviews), the higher score, and the better-known title. A show that opens on
+   the send day, or that drew a pile of new reviews, belongs at the top of the
+   roundup, not in a separate email and not only in Trending. If an
+   opening-night draft exists in Resend for a show this roundup covers, say so
+   in line 2: the roundup should carry it.
+5. **Missing stories.** List every show in this edition's markets with new
+   reviews this week (`data/reviews.json`, publishDate in weekStart..weekEnd)
+   and confirm each is featured, or that leaving it out is the right call.
+
+`pre-send-check.mjs` now raises the mechanical part of 3, 4 and 5 as banner
+notes (cut-off quotes, a well-reviewed show not featured, a subject on a weaker
+show). Those are a floor, not the pass: the banner can be empty and the issue
+still not be one Tom would send. Each finding here is a work item exactly like
+a banner note: fix it at the cause (step 4) or, for a pure editorial call the
+generator cannot make, put the concrete choice in line 3 of your email.
+
 ## 4. Apply fixes through sanctioned lanes only
 
 - **Data fixes** (wrong score displayed, stale recoupment %, wrong show
@@ -231,7 +284,8 @@ minimal HTML, subject like `Sunday newsletter review — <weekStart>`. Body:
 exactly 3 lines, plain English, no jargon:
 
 1. What you checked (both editions / just Broadway / just West End) and
-   whether the drafts are ready to send as-is.
+   whether the drafts are ready to send as-is. "Ready" means step 3 (facts)
+   AND step 3b (looked at it, quotes, lead, missing stories) came out clean.
 2. What you found and fixed (or "nothing wrong found" — say so plainly, don't
    pad). For each fix, say in plain words whether the cause is also fixed (the
    thing that produced the bad value, so it cannot come back) or only the
