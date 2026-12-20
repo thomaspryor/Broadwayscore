@@ -98,6 +98,7 @@ const PREBUILD_OUTPUTS = {
   'public/data/browse/': 'scripts/generate-mobile-collections.js',
   'public/data/gold/': 'scripts/generate-mobile-collections.js',
   'public/data/theaters/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 1
+  'public/data/follow-membership.json': 'scripts/generate-follow-membership.js', // BRO-9678
   'public/data/tours/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 1
   'public/data/biz/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
   'public/data/people-index/': 'scripts/generate-mobile-collections.js', // BRO-9116 Round 2
