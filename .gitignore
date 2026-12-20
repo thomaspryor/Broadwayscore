@@ -466,6 +466,7 @@ BroadwayScorecard/data/theatr-refresh-token.tmp
 # PARENT directory is itself excluded, so a blanket `/docs/` would make
 # `!/docs/experiments/` a no-op (git never traverses into an excluded dir).
 /docs/*
+!/docs/user-star-ratings-analysis.md
 !/docs/bro-9588-big-feelings.md
 !/docs/bro-8710-publish-dates.md
 !/docs/bro-9063-opening-night-2026-12-08.md
