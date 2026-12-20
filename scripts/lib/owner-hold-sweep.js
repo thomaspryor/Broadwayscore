@@ -28,6 +28,7 @@ const { cardTraits, CATEGORIES } = require('./board-categories.js');
 const hd = require('./headless-dispatchability.js');
 const { findOwnerDecisions } = require('./owner-decision-notify.js');
 const { unparkDescription } = require('./linear-drain-parked.js');
+const { answerDeferral } = require('./card-not-before.js');
 
 const SWEEP_TAG = 'BRO-6852 owner-hold sweep';
 const DEFAULT_RELEASE_CAP = 25;
@@ -99,12 +100,31 @@ function releaseComment(now = new Date()) {
     + 'Nothing here needs a login, money or a taste call, so it moves to Todo; if a real choice turns up while working it, write a plain DECISION NEEDED question on the card.';
 }
 
+// An owner answer in any recorded form: the answer path's "Owner decision (...)" / "ANSWERED by the
+// owner" lines, or a session's "OWNER ANSWER: ..." line.
+const OWNER_ANSWER_LINE_RE = /^\s*(?:\*\*)?OWNER ANSWER\s*:/im;
+/** PURE. answerDeferral() of the card's newest owner answer (description counts as oldest), or null. */
+function newestOwnerAnswerDeferral(issue) {
+  const isAnswer = (t) => ANSWERED_RE.test(t) || OWNER_ANSWER_LINE_RE.test(t);
+  const answers = [String(issue.description || ''), ...commentBodies(issue).map((c) => String(c.body || ''))].filter(isAnswer);
+  return answers.length ? answerDeferral(answers[answers.length - 1]) : null;
+}
+
 /**
  * PURE. What to do with one held card -> { action: 'release'|'owner-question'|'leave', why }.
  */
 function classifyHold(issue, { now = new Date(), secret = null } = {}) {
   const reasons = parkReasons(issue.description).map((r) => hd.neutralizeParkReason ? hd.neutralizeParkReason(r, now) : r);
   const text = reasons.join(' ; ');
+  // BRO-9669: the newest owner answer DEFERS ("not now, ask again in January"). That is the owner
+  // keeping the call: never a release to a worker and never a new question from here, before or
+  // after the date (re-asking is the asking thread's job). BRO-6915 was released and re-asked the
+  // next day. Checked first: a card released once already (BRO-6915) must not fall to 're-held'.
+  const deferral = newestOwnerAnswerDeferral(issue);
+  if (deferral) {
+    const until = deferral.untilMs ? new Date(deferral.untilMs).toISOString().slice(0, 10) : 'no date';
+    return { action: 'leave', why: `owner-deferred (${until})` };
+  }
   // Released before and held again: a person or session put the hold back on purpose.
   if (commentBodies(issue).some((c) => SWEPT_COMMENT_RE.test(String(c.body || '')))) {
     return { action: 'owner-question', why: 're-held-after-release' };
@@ -303,7 +323,7 @@ function withQuestion(description, question) {
 
 module.exports = {
   SWEEP_TAG, DEFAULT_RELEASE_CAP, DEFAULT_QUESTION_CAP, SWEPT_COMMENT_RE,
-  selectHolds, classifyHold, planSweep, releasedView, releaseComment, validQuestion, withQuestion,
+  selectHolds, classifyHold, newestOwnerAnswerDeferral, planSweep, releasedView, releaseComment, validQuestion, withQuestion,
   sanitizeModelQuestion, planModelQuestions, CONSENT_MARKER_RE, CONSENT_PHRASE_RE,
   REAL_BLOCK_QUESTION_CAP, REAL_BLOCK_TAG, realBlockQuestion, planRealBlockQuestions,
 };
