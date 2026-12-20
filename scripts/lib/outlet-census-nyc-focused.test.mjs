@@ -36,3 +36,13 @@ test('the census CLI passes the flag onto each item', async () => {
   const text = fs.readFileSync(new URL('../outlet-census.js', import.meta.url), 'utf8');
   assert.match(text, /nycFocused: !!src\.nycFocused/);
 });
+test('a market-bearing headline is a gap by its own signal, without the inferred reason', () => {
+  const r = census.bucketItem(item({ nycFocused: true, headline: 'The Bald Soprano off-Broadway' }), ctx);
+  assert.equal(r.bucket, 'catalog-gap');
+  assert.notEqual(r.classifyReason, 'nyc-focused-outlet-inferred');
+});
+test('the flag is ignored for the London census', () => {
+  const r = census.bucketItem(item({ nycFocused: true }), { ...ctx, market: 'london' });
+  assert.notEqual(r.classifyReason, 'nyc-focused-outlet-inferred');
+  assert.notEqual(r.bucket, 'catalog-gap');
+});
