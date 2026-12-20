@@ -367,5 +367,32 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-20T14:00:50.446Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best#d40ab846b8",
+    "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
+    "description": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/worktree-fix-newsletter-title-daterange. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50635325943",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50635325943"
+      }
+    ],
+    "queuedAt": "2026-12-20T14:32:09.082Z"
   }
 ]
