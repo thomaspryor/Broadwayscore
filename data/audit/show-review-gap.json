@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-20T22:52:12.039Z",
+  "generatedAt": "2026-12-20T23:11:46.719Z",
   "windowDays": 1095,
-  "targets": 19,
-  "auditedThisRun": 19,
-  "carriedForward": 3223,
+  "targets": 20,
+  "auditedThisRun": 20,
+  "carriedForward": 3222,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 721,
-    "missingCurrentRun": 1866,
+    "missingCurrentRun": 1865,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 882,
     "totalRecoverable": 42,
     "totalRecovered": 120,
     "humanExcluded": 62,
-    "automatedExcluded": 929,
+    "automatedExcluded": 926,
     "automatedExcludedListed": 715,
-    "priorProductionCitations": 9731
+    "priorProductionCitations": 9750
   },
   "results": [
     {
@@ -59998,7 +59998,7 @@
         "liveCount": 9,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "antigone-regional-2024",
@@ -111891,8 +111891,13 @@
       ],
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://playsinternational.org.uk/christmas-carol-goes-wrong-apollo-theatre/",
+        "https://www.manchester-theatre.co.uk/reviews/customer-reviews/christmas-carol-goes-wrong",
         "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
-        "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
+        "https://ayoungishperspective.co.uk/2026/02/22/review-christmas-carol-goes-wrong/",
+        "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
+        "https://enjoy-things.com/christmas-carol-goes-wrong-uk-tour-review",
+        "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
         "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
         "https://firstnightmagazine.com/2025/12/15/review-of-christmas-carol-goes-wrong-last-instalment-in-mischiefs-saga-is-a-creative-scrooge/",
         "https://www.timeout.com/london/theatre/a-christmas-carol-goes-wrong-review",
@@ -111920,21 +111925,9 @@
       "inReviewsJson": 16,
       "missing": [
         {
-          "url": "https://ayoungishperspective.co.uk/2026/02/13/review-a-christmas-carol-goes-wrong/",
-          "host": "ayoungishperspective.co.uk",
-          "knownOutletId": "a-youngish-perspective",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
-          "host": "raysofadventure.com",
-          "knownOutletId": "raysofadventure",
+          "url": "https://www.manchester-theatre.co.uk/reviews/customer-reviews/christmas-carol-goes-wrong",
+          "host": "manchester-theatre.co.uk",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -112164,8 +112157,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 2,
+            "results": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -112174,8 +112167,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 6,
-            "accepted": 3,
+            "results": 3,
+            "accepted": 1,
             "error": null
           },
           {
@@ -112185,7 +112178,7 @@
             "geo": "gb",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 1,
             "error": null
           },
           {
@@ -112195,7 +112188,7 @@
             "geo": "gb",
             "ok": true,
             "results": 5,
-            "accepted": 4,
+            "accepted": 3,
             "error": null
           },
           {
@@ -112204,68 +112197,45 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 6,
-            "accepted": 3,
+            "results": 5,
+            "accepted": 1,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 12,
+        "resultCount": 7,
         "error": null
       },
       "candidatesRejected": {
         "count": 15,
         "byReason": {
-          "non-review-host": 4,
-          "write-path-blocked": 4,
+          "non-review-host": 5,
+          "no-review-evidence": 1,
           "venue-production-page": 1,
           "ticketing-listing": 1,
           "ugc-platform": 1,
+          "write-path-blocked": 2,
           "roundup-page": 4
         }
       },
       "dedupedVariants": [],
       "nonReviewCandidates": [
         {
-          "url": "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
-          "host": "matineemouse.substack.com",
-          "knownOutletId": "matineemouse",
+          "url": "https://playsinternational.org.uk/christmas-carol-goes-wrong-apollo-theatre/",
+          "host": "playsinternational.org.uk",
+          "knownOutletId": "plays-international",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-12-17"
+          "nonReviewDetail": "2025-12-16"
         },
         {
-          "url": "https://firstnightmagazine.com/2025/12/15/review-of-christmas-carol-goes-wrong-last-instalment-in-mischiefs-saga-is-a-creative-scrooge/",
-          "host": "firstnightmagazine.com",
-          "knownOutletId": "firstnightmagazine",
+          "url": "https://ayoungishperspective.co.uk/2026/02/22/review-christmas-carol-goes-wrong/",
+          "host": "ayoungishperspective.co.uk",
+          "knownOutletId": "a-youngish-perspective",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-12-15"
-        },
-        {
-          "url": "https://katmasterson.com/2026/02/christmas-carol-goes-wrong-review-the-marlowe-theatre.html",
-          "host": "katmasterson.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-02-26"
-        },
-        {
-          "url": "https://www.elementaltheatre.com/post/christmas-carol-goes-wrong",
-          "host": "elementaltheatre.com",
-          "knownOutletId": "elementaltheatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-01-30"
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/christmas-carol-goes-wrong-apollo-theatre-review",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-12-15"
+          "nonReviewDetail": "2026-02-22"
         },
         {
           "url": "https://enjoy-things.com/christmas-carol-goes-wrong-uk-tour-review",
@@ -112274,11 +112244,26 @@
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
           "nonReviewDetail": "2026-11-11"
+        },
+        {
+          "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+          "host": "raysofadventure.com",
+          "knownOutletId": "raysofadventure",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-11-17"
         }
       ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.manchester-theatre.co.uk/reviews/customer-reviews/christmas-carol-goes-wrong",
+          "host": "manchester-theatre.co.uk",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong/",
           "host": "thesecretbookreview.co.uk",
@@ -112345,18 +112330,11 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "a-youngish-perspective",
-            "outlet": "a-youngish-perspective",
+            "outletId": "manchester-theatre.co.uk",
+            "outlet": "manchester-theatre.co.uk",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://ayoungishperspective.co.uk/2026/02/13/review-a-christmas-carol-goes-wrong/"
-          },
-          {
-            "outletId": "raysofadventure",
-            "outlet": "raysofadventure",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review"
+            "url": "https://www.manchester-theatre.co.uk/reviews/customer-reviews/christmas-carol-goes-wrong"
           },
           {
             "outletId": "thesecretbookreview.co.uk",
@@ -112459,18 +112437,11 @@
             "firstSeenAt": "2026-12-18T11:24:03.405Z"
           },
           {
-            "url": "https://ayoungishperspective.co.uk/2026/02/13/review-a-christmas-carol-goes-wrong/",
-            "outletId": "a-youngish-perspective",
+            "url": "https://www.manchester-theatre.co.uk/reviews/customer-reviews/christmas-carol-goes-wrong",
+            "outletId": "manchester-theatre.co.uk",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
-            "firstSeenAt": "2026-12-20T22:52:12.039Z"
-          },
-          {
-            "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
-            "outletId": "raysofadventure",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-20T22:52:12.039Z"
+            "firstSeenAt": "2026-12-20T23:11:46.719Z"
           },
           {
             "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong/",
@@ -112525,40 +112496,30 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
-            "host": "matineemouse.substack.com",
+            "url": "https://playsinternational.org.uk/christmas-carol-goes-wrong-apollo-theatre/",
+            "host": "playsinternational.org.uk",
             "reason": "page-date-before-run"
           },
           {
-            "url": "https://firstnightmagazine.com/2025/12/15/review-of-christmas-carol-goes-wrong-last-instalment-in-mischiefs-saga-is-a-creative-scrooge/",
-            "host": "firstnightmagazine.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://katmasterson.com/2026/02/christmas-carol-goes-wrong-review-the-marlowe-theatre.html",
-            "host": "katmasterson.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.elementaltheatre.com/post/christmas-carol-goes-wrong",
-            "host": "elementaltheatre.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/christmas-carol-goes-wrong-apollo-theatre-review",
-            "host": "theatreandtonic.co.uk",
+            "url": "https://ayoungishperspective.co.uk/2026/02/22/review-christmas-carol-goes-wrong/",
+            "host": "ayoungishperspective.co.uk",
             "reason": "page-date-before-run"
           },
           {
             "url": "https://enjoy-things.com/christmas-carol-goes-wrong-uk-tour-review",
             "host": "enjoy-things.com",
             "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+            "host": "raysofadventure.com",
+            "reason": "page-date-before-run"
           }
         ],
         "liveCount": 8,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "christmas-with-elvis-regional-2023",
@@ -130116,7 +130077,7 @@
             "geo": "us",
             "ok": true,
             "results": 2,
-            "accepted": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -130125,7 +130086,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -130135,7 +130096,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -130152,15 +130113,19 @@
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 2,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
-        "count": 8,
+        "count": 12,
         "byReason": {
-          "non-review-host": 6,
-          "news-roundup-site": 1,
-          "non-stage-review": 1
+          "non-review-host": 3,
+          "write-path-blocked": 1,
+          "roundup-page": 1,
+          "aggregator-internal-nav": 1,
+          "show-hub": 1,
+          "census-junk-host": 1,
+          "news-roundup-site": 4
         }
       },
       "dedupedVariants": [],
@@ -130195,7 +130160,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "crime-and-punishment-regional-2026",
@@ -154199,8 +154164,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 3,
+            "results": 6,
+            "accepted": 0,
             "error": null
           },
           {
@@ -154209,7 +154174,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -154219,24 +154184,22 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 5,
-            "accepted": 1,
+            "results": 4,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 4,
         "queriesTotal": 4,
-        "resultCount": 4,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 7,
         "byReason": {
-          "non-review-host": 1,
-          "bare-host": 1,
-          "census-junk-host": 1,
-          "non-review-path": 1,
-          "show-hub": 1
+          "non-review-host": 3,
+          "bare-host": 3,
+          "non-review-path": 1
         }
       },
       "dedupedVariants": [],
@@ -154319,7 +154282,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -180621,7 +180584,7 @@
         "liveCount": 6,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "farewell-mister-haffmann-off-west-end-2025",
@@ -189247,7 +189210,7 @@
         "liveCount": 0,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -266858,11 +266821,7 @@
       "previewsStartDate": "2026-11-21",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.thefamilystage.co.uk/2026/12/10/review-jack-and-the-beanstalk-greenwich-theatre/",
-        "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-mercury-theatre-colchester-review",
-        "https://www.whatsonstage.com/news/jack-and-the-beanstalk-at-hackney-empire-review-an-excellent-community-affair-of-a-production_55464/",
         "https://www.londontheatre1.com/reviews/jack-and-the-beanstalk-hackney-empire/",
-        "https://www.thisisallthings.com/reviews/jack-and-the-beanstalk",
         "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-hackney-empire-review",
         "https://www.jonathanbaz.com/2026/12/jack-and-beanstalk-review",
         "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4",
@@ -266885,6 +266844,8 @@
         "https://www.thereviewshub.com/jack-and-the-beanstalk-hackney-empire-london-2/",
         "https://hackneycitizen.co.uk/2026/12/07/jack-and-the-beanstalk-review-hackney-empire-2026",
         "https://www.timeout.com/london/theatre/jack-and-the-beanstalk-review-4",
+        "https://www.thefamilystage.co.uk/2026/12/10/review-jack-and-the-beanstalk-greenwich-theatre/",
+        "https://www.thisisallthings.com/reviews/jack-and-the-beanstalk",
         "https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-greenwich-theatre-anthony-spargo",
         "https://leftlion.co.uk/features/2026/11/theatre-review-jack-and-the-beanstalk-pantomime-at-the-theatre-royal/",
         "https://www.theguardian.com/stage/dec/jack-beanstalk-hackney-empire-review",
@@ -266901,7 +266862,7 @@
         "https://www.telegraph.co.uk/theatre/what-to-see/jack-beanstalk-london-palladium-review-panto-formula-has-grown/",
         "https://www.dailymail.co.uk/tvshowbiz/article-11544195/I-say-bean-sauced-panto-right-treat-VERONICA-LEE-reviews-Jack-Beanstalk.html"
       ],
-      "dirFiles": 75,
+      "dirFiles": 76,
       "dirClean": 20,
       "inReviewsJson": 18,
       "missing": [
@@ -267119,39 +267080,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-mercury-theatre-colchester-review",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatreandtonic--jenna.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-mercury-theatre-colchester-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "ensemble-3-agree"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://thespyinthestalls.com/2026/11/jack-and-the-beanstalk-2",
           "host": "thespyinthestalls.com",
           "knownOutletId": "the-spy-in-the-stalls",
@@ -267267,85 +267195,16 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Jack and The Beanstalk\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Jack and The Beanstalk\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Jack and The Beanstalk\" review hackney",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Jack and The Beanstalk Hackney Empire review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Jack and The Beanstalk Hackney Empire review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Jack and The Beanstalk Hackney Empire review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
+        "count": 1,
         "byReason": {
-          "non-review-host": 4,
-          "write-path-blocked": 1,
-          "bare-host": 1
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.whatsonstage.com/news/jack-and-the-beanstalk-at-hackney-empire-review-an-excellent-community-affair-of-a-production_55464/",
-          "host": "whatsonstage.com",
-          "knownOutletId": "whatsonstage",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-12-03"
-        }
-      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
@@ -267471,7 +267330,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://loureviews.blog/2026/11/18/yshee-black-on-the-all-drag-panto-jack-and-the-beanstalk-at-emerald-theatre/",
@@ -267790,22 +267649,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.whatsonstage.com/news/jack-and-the-beanstalk-at-hackney-empire-review-an-excellent-community-affair-of-a-production_55464/",
-            "host": "whatsonstage.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-mercury-theatre-colchester-review",
-            "host": "theatreandtonic.co.uk",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 16,
         "candidateCount": 26
       },
-      "computedAt": "2026-12-20T11:17:49.786Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "jack-and-the-beanstalk-theatre-on-kew-off-west-end-2026",
@@ -344108,7 +343956,7 @@
         "liveCount": 18,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -367662,7 +367510,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "noises-off-regional-2026",
@@ -403664,7 +403512,7 @@
         "liveCount": 8,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -409331,9 +409179,8 @@
       "previewsStartDate": "2026-12-14",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.harrytheatrelife.co.uk/post/review-private-jones-southwark-playhouse-elephant-london",
-        "https://www.londontheatre.co.uk/reviews/private-jones-review-southwark-playhouse",
-        "https://www.allthatdazzles.co.uk/post/review-private-jones-southwark-playhouse-elephant",
+        "https://www.broadwayworld.com/translate/pt/Review-PRIVATE-JONES-Southwark-Playhouse-Elephant-20261219",
+        "https://thespyinthestalls.com/2026/12/private-jones/",
         "https://theatreandtonic.co.uk/blog/private-jones-southwark-playhouse-elephant-review",
         "https://musicaltheatrereview.com/private-jones-southwark-playhouse-elephant",
         "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant",
@@ -409346,7 +409193,6 @@
         "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant/",
         "https://liamodell.com/2026/12/18/private-jones-review-southwark-playhouse-elephant-gomer-james-spence-rose-ayling-ellis-bronwyn-james-deaf-marshall-pailet-first-world-war-one/",
         "https://www.londontheatre1.com/reviews/private-jones-southwark-playhouse-elephant/",
-        "https://thespyinthestalls.com/2026/12/private-jones/",
         "https://playstosee.com/reviews/private-jones/",
         "https://www.whatsonstage.com/news/private-jones-musical-at-southwark-playhouse-elephant-review_1740208/",
         "https://southlondon.co.uk/lifestyle/review-private-jones-southwark-playhouse/",
@@ -409488,7 +409334,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -409508,8 +409354,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 3,
+            "results": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -409518,8 +409364,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
+            "results": 1,
+            "accepted": 1,
             "error": null
           },
           {
@@ -409535,14 +409381,14 @@
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 3,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
         "count": 5,
         "byReason": {
           "non-review-host": 4,
-          "static-asset": 1
+          "show-hub": 1
         }
       },
       "dedupedVariants": [],
@@ -409580,22 +409426,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.harrytheatrelife.co.uk/post/review-private-jones-southwark-playhouse-elephant-london",
-            "outletId": "harrytheatrelife.co.uk",
+            "url": "https://www.broadwayworld.com/translate/pt/Review-PRIVATE-JONES-Southwark-Playhouse-Elephant-20261219",
+            "outletId": "broadwayworld.com",
             "state": "live",
-            "firstSeenAt": "2026-12-20T22:52:12.039Z"
+            "firstSeenAt": "2026-12-20T23:11:46.719Z"
           },
           {
-            "url": "https://www.londontheatre.co.uk/reviews/private-jones-review-southwark-playhouse",
-            "outletId": "londontheatre.co.uk",
+            "url": "https://thespyinthestalls.com/2026/12/private-jones/",
+            "outletId": "thespyinthestalls.com",
             "state": "live",
-            "firstSeenAt": "2026-12-19T02:10:25.228Z"
-          },
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/review-private-jones-southwark-playhouse-elephant",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T09:09:04.901Z"
+            "firstSeenAt": "2026-12-19T10:45:09.987Z"
           },
           {
             "url": "https://theatreandtonic.co.uk/blog/private-jones-southwark-playhouse-elephant-review",
@@ -409670,12 +409510,6 @@
             "firstSeenAt": "2026-12-19T10:45:09.987Z"
           },
           {
-            "url": "https://thespyinthestalls.com/2026/12/private-jones/",
-            "outletId": "thespyinthestalls.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T10:45:09.987Z"
-          },
-          {
             "url": "https://playstosee.com/reviews/private-jones/",
             "outletId": "playstosee.com",
             "state": "live",
@@ -409737,7 +409571,7 @@
         "liveCount": 19,
         "candidateCount": 21
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "private-lives-2025",
@@ -429408,7 +429242,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -429429,7 +429263,7 @@
             "geo": "us",
             "ok": true,
             "results": 2,
-            "accepted": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -429438,8 +429272,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -429448,24 +429282,23 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 2,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 9,
         "byReason": {
-          "non-review-host": 7,
-          "ticketing-listing": 2,
-          "aggregator-internal-nav": 2,
-          "no-review-evidence": 1,
-          "merch-store": 1
+          "non-review-host": 6,
+          "ticketing-listing": 1,
+          "aggregator-internal-nav": 1,
+          "show-hub": 1
         }
       },
       "dedupedVariants": [],
@@ -429519,7 +429352,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "russian-troll-farm-a-workplace-comedy-off-broadway-2024",
@@ -430349,13 +430182,13 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 289,
+        "count": 293,
         "byReason": {
-          "non-review-host": 27,
-          "roundup-page": 5,
-          "aggregator-internal-nav": 202,
-          "aggregator-section-root": 4,
-          "not-http-url": 51
+          "non-review-host": 26,
+          "roundup-page": 2,
+          "aggregator-internal-nav": 205,
+          "not-http-url": 56,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -430417,7 +430250,7 @@
         "liveCount": 5,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "saint-joan-citizens-regional-2026",
@@ -430826,13 +430659,8 @@
           "inheritReviews": false
         }
       ],
-      "aggregatorArticles": [
-        "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2018/09/25/arts/music/review-met-opera-samson-dalila.html",
-        "https://observer.com/2018/09/samson-et-dalila-review-met-orgy-still-boring/",
-        "http://operawire.com/metropolitan-opera-2018-19-review-samson-et-dalila/",
         "https://newyorkclassicalreview.com/2026/11/powerful-singing-visual-spectacle-overcomes-staging-lapses-in-mets-samson-et-dalila-revival/",
         "https://www.broadwayworld.com/bwwopera/article/Review-Big-Voices-Raise-Temperature-of-Mets-SAMSON-ET-DALILA-20261129",
         "https://bachtrack.com/review-samson-dalila-hilley-akhmetshina-metropolitan-opera-new-york-november-2026",
@@ -430850,32 +430678,6 @@
       "dirClean": 7,
       "inReviewsJson": 7,
       "missing": [
-        {
-          "url": "https://www.nytimes.com/2018/09/25/arts/music/review-met-opera-samson-dalila.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila"
-            }
-          ]
-        },
-        {
-          "url": "https://observer.com/2018/09/samson-et-dalila-review-met-orgy-still-boring/",
-          "host": "observer.com",
-          "knownOutletId": "observer",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila"
-            }
-          ]
-        },
         {
           "url": "https://groups.io/g/crusting-pipe/topic/samson_et_dalila_review_a/119342693",
           "host": "groups.io",
@@ -431015,40 +430817,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 111,
-        "byReason": {
-          "non-review-host": 23,
-          "aggregator-internal-nav": 61,
-          "aggregator-section-root": 4,
-          "not-http-url": 9,
-          "non-stage-review": 2,
-          "production-database-listing": 12
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila",
-          "publishDate": "2018-09-25"
-        }
-      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
-        {
-          "url": "https://www.nytimes.com/2018/09/25/arts/music/review-met-opera-samson-dalila.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://observer.com/2018/09/samson-et-dalila-review-met-orgy-still-boring/",
-          "host": "observer.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
         {
           "url": "https://groups.io/g/crusting-pipe/topic/samson_et_dalila_review_a/119342693",
           "host": "groups.io",
@@ -431130,12 +430905,6 @@
         ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "http://operawire.com/metropolitan-opera-2018-19-review-samson-et-dalila/",
-            "outletId": "operawire.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T07:02:19.777Z"
-          },
           {
             "url": "https://newyorkclassicalreview.com/2026/11/powerful-singing-visual-spectacle-overcomes-staging-lapses-in-mets-samson-et-dalila-revival/",
             "outletId": "newyorkclassicalreview.com",
@@ -431220,7 +430989,7 @@
         "liveCount": 5,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "sandra-off-broadway-2022",
@@ -452158,9 +451927,10 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.broadwayworld.com/chicago/article/Review-SOUVENIR-at-Theo-Ubique-Cabaret-Theatre-20261207",
+        "https://aroundthetownchicago.com/theatre-reviews/souvenir-reviewed-by-al-bresloff-curtain-call-chicagoand-a-second-review-by-paul-lisnek/",
         "https://chicago.suntimes.com/theater/2026/12/08/review-souvenir-theo-ubique",
         "https://www.chicagotribune.com/2026/12/08",
+        "https://www.broadwayworld.com/chicago/article/Review-SOUVENIR-at-Theo-Ubique-Cabaret-Theatre-20261207",
         "https://evanstonroundtable.com/2026/12/11/off-key-and-unforgettable-theos-souvenir-honors-florence-foster-jenkins/",
         "https://aroundthetownchicago.com/theatre-reviews/souvenir-reviewed-by-al-bresloff-curtain-call-chicagoand-a-second-review-by-paul-lisnek/",
         "https://www.chicagotribune.com/2026/12/08/review-souvenir-florence-foster-jenkins-theo/",
@@ -452211,8 +451981,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 3,
+            "results": 3,
+            "accepted": 1,
             "error": null
           },
           {
@@ -452231,7 +452001,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -452242,7 +452012,7 @@
             "geo": "us",
             "ok": true,
             "results": 4,
-            "accepted": 1,
+            "accepted": 2,
             "error": null
           },
           {
@@ -452251,22 +452021,21 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 1,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
         "count": 5,
         "byReason": {
-          "non-review-host": 2,
-          "bare-host": 1,
-          "census-junk-host": 2
+          "non-review-host": 4,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
@@ -452286,7 +452055,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -452304,16 +452073,22 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.broadwayworld.com/chicago/article/Review-SOUVENIR-at-Theo-Ubique-Cabaret-Theatre-20261207",
-            "outletId": "broadwayworld.com",
+            "url": "https://aroundthetownchicago.com/theatre-reviews/souvenir-reviewed-by-al-bresloff-curtain-call-chicagoand-a-second-review-by-paul-lisnek/",
+            "outletId": "aroundthetownchicago.com",
             "state": "live",
-            "firstSeenAt": "2026-12-13T16:01:58.800Z"
+            "firstSeenAt": "2026-12-11T13:30:41.403Z"
           },
           {
             "url": "https://chicago.suntimes.com/theater/2026/12/08/review-souvenir-theo-ubique",
             "outletId": "chicago.suntimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-11T13:30:41.403Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/chicago/article/Review-SOUVENIR-at-Theo-Ubique-Cabaret-Theatre-20261207",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-13T16:01:58.800Z"
           },
           {
             "url": "https://evanstonroundtable.com/2026/12/11/off-key-and-unforgettable-theos-souvenir-honors-florence-foster-jenkins/",
@@ -452344,7 +452119,7 @@
             "outletId": "chicagotribune",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-20T22:52:12.039Z"
+            "firstSeenAt": "2026-12-20T23:11:46.719Z"
           }
         ],
         "censusSchema": 4,
@@ -452352,7 +452127,7 @@
         "liveCount": 6,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "space-dogs-off-west-end-2026",
@@ -476066,6 +475841,7 @@
       "previewsStartDate": "2026-12-17",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://5thingstodotoday.com/2026/12/01/glitter-burlesque-and-reworked-carols-taylor-macs-holiday-sauce-in-walthamstow/",
         "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
         "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review",
         "https://rolandcat.substack.com/review-taylor-mac-holiday-sauce-soho",
@@ -476077,7 +475853,20 @@
       "dirFiles": 5,
       "dirClean": 4,
       "inReviewsJson": 4,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://5thingstodotoday.com/2026/12/01/glitter-burlesque-and-reworked-carols-taylor-macs-holiday-sauce-in-walthamstow/",
+          "host": "5thingstodotoday.com",
+          "knownOutletId": "5thingstodotoday",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
@@ -476137,8 +475926,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 3,
+            "results": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -476147,7 +475936,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -476158,7 +475947,7 @@
             "geo": "gb",
             "ok": true,
             "results": 5,
-            "accepted": 0,
+            "accepted": 1,
             "error": null
           },
           {
@@ -476167,8 +475956,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 5,
-            "accepted": 0,
+            "results": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -476177,31 +475966,58 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 4,
+            "results": 5,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 3,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 9,
         "byReason": {
-          "non-review-host": 1,
-          "write-path-blocked": 1,
-          "venue-production-page": 1,
-          "bare-host": 2
+          "non-review-host": 5,
+          "no-review-evidence": 1,
+          "aggregator-internal-nav": 1,
+          "census-junk-host": 1,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://5thingstodotoday.com/2026/12/01/glitter-burlesque-and-reworked-carols-taylor-macs-holiday-sauce-in-walthamstow/",
+          "host": "5thingstodotoday.com",
+          "outletId": "5thingstodotoday",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "5thingstodotoday",
+            "outlet": "5thingstodotoday",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://5thingstodotoday.com/2026/12/01/glitter-burlesque-and-reworked-carols-taylor-macs-holiday-sauce-in-walthamstow/"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -476245,14 +476061,21 @@
             "outletId": "theguardian.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T19:47:42.691Z"
+          },
+          {
+            "url": "https://5thingstodotoday.com/2026/12/01/glitter-burlesque-and-reworked-carols-taylor-macs-holiday-sauce-in-walthamstow/",
+            "outletId": "5thingstodotoday",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-20T23:11:46.719Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 4,
-        "candidateCount": 4
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "ted-talks-and-talks-regional-2026",
@@ -519247,7 +519070,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -519257,7 +519080,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -519267,8 +519090,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 2,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -519294,15 +519117,15 @@
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 2,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 10,
+        "count": 8,
         "byReason": {
-          "non-review-host": 7,
-          "no-review-evidence": 1,
-          "census-junk-host": 2
+          "non-review-host": 5,
+          "census-junk-host": 2,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -519370,7 +519193,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "the-hulahoopin-queen-the-musical-off-broadway-2026",
@@ -565803,7 +565626,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -565813,7 +565636,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -565823,7 +565646,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -565833,8 +565656,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 9,
-            "accepted": 0,
+            "results": 6,
+            "accepted": 1,
             "error": null
           },
           {
@@ -565843,23 +565666,23 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 2,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 0,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
-        "count": 10,
+        "count": 9,
         "byReason": {
-          "non-review-host": 5,
-          "venue-production-page": 2,
-          "no-review-evidence": 2,
-          "tag-index-page": 1
+          "non-review-host": 6,
+          "no-review-evidence": 1,
+          "aggregator-internal-nav": 1,
+          "review-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -565902,7 +565725,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "the-secret-garden-regional-2024",
@@ -617260,14 +617083,348 @@
       "category": "tour",
       "venue": "North American Tour",
       "market": "tour",
-      "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
-      "missing": [],
-      "dirOnly": [],
-      "flaggedMisses": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425",
+        "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-THE-MUSICAL-LIVE-ON-BROADWAY-Premieres-at-Tribeca-Film-Festival-20230614"
+      ],
+      "aggregatorListedUrls": [
+        "http://www.nytimes.com/2016/04/25/theater/review-jessie-mueller-serves-a-slice-of-life-with-pie-in-sara-bareilless-waitress.html",
+        "http://variety.com/2016/legit/reviews/waitress-review-broadway-musical-1201759570/",
+        "http://www.timeout.com/newyork/theater/waitress",
+        "http://www.nbcnewyork.com/entertainment/the-scene/Review-Waitress-Mueller-Bareilles-376843041.html",
+        "http://www.chicagotribune.com/entertainment/theater/broadway/sc-waitress-broadway-musical-review-0424-20160424-column.html",
+        "http://www.latimes.com/entertainment/arts/la-et-cm-waitress-musical-review-20160426-column.html",
+        "http://www.hollywoodreporter.com/review/sara-bareilles-waitress-theater-review-887182",
+        "https://www.thewrap.com/waitress-broadway-review-sara-bareilles-jessie-mueller-bake-up-a-musical-storm/",
+        "http://deadline.com/2016/04/waitress-sara-barreilles-jessie-mueller-broadway-review-1201742828/",
+        "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2016/04/24/ingredients-of-waitress-sara-bareilles-show-tunes-and-syrup/",
+        "http://www.newsday.com/entertainment/theater/waitress-review-too-sweet-but-mueller-keeps-things-real-1.11721691",
+        "http://www.usatoday.com/story/life/theater/2016/04/24/waitress-serves-sweetness-broadway/83335790/",
+        "http://www.nj.com/entertainment/index.ssf/2016/04/the_musical_waitress_is_cloying_annoying_and_way_t.html",
+        "https://www.theguardian.com/stage/2016/apr/25/waitress-review-adrienne-shelly-sara-bareilles-musical",
+        "http://www.nydailynews.com/entertainment/theater-arts/jessie-mueller-star-turn-baked-perfection-waitress-article-1.2610433",
+        "http://abcnews.go.com/Entertainment/wireStory/review-broadways-waitress-recipe-success-38642316",
+        "http://www.ew.com/article/2016/04/24/waitress-broadway-review",
+        "http://www.vulture.com/2016/04/theater-review-waitress.html",
+        "https://deadline.com/2023/06/waitress-the-musical-live-on-broadway-review-a-heartfelt-reimagining-of-adrienne-shelly-film-1235417235/",
+        "https://geekvibesnation.com/waitress-the-musical-live-on-broadway-review-tribeca-2023/",
+        "https://www.thedailybeast.com/obsessed/sara-bareilles-waitress-musical-movie-review-not-the-real-thing"
+      ],
+      "dirFiles": 15,
+      "dirClean": 6,
+      "inReviewsJson": 6,
+      "missing": [
+        {
+          "url": "http://www.nytimes.com/2016/04/25/theater/review-jessie-mueller-serves-a-slice-of-life-with-pie-in-sara-bareilless-waitress.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://variety.com/2016/legit/reviews/waitress-review-broadway-musical-1201759570/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/waitress",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/the-scene/Review-Waitress-Mueller-Bareilles-376843041.html",
+          "host": "nbcnewyork.com",
+          "knownOutletId": "nbcny",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/broadway/sc-waitress-broadway-musical-review-0424-20160424-column.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.latimes.com/entertainment/arts/la-et-cm-waitress-musical-review-20160426-column.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/sara-bareilles-waitress-theater-review-887182",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/waitress-broadway-review-sara-bareilles-jessie-mueller-bake-up-a-musical-storm/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://deadline.com/2016/04/waitress-sara-barreilles-jessie-mueller-broadway-review-1201742828/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2016/04/24/ingredients-of-waitress-sara-bareilles-show-tunes-and-syrup/",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/waitress-review-too-sweet-but-mueller-keeps-things-real-1.11721691",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/theater/2016/04/24/waitress-serves-sweetness-broadway/83335790/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://www.nj.com/entertainment/index.ssf/2016/04/the_musical_waitress_is_cloying_annoying_and_way_t.html",
+          "host": "nj.com",
+          "knownOutletId": "njcom",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2016/apr/25/waitress-review-adrienne-shelly-sara-bareilles-musical",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://abcnews.go.com/Entertainment/wireStory/review-broadways-waitress-recipe-success-38642316",
+          "host": "go.com",
+          "knownOutletId": "abc-news",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://www.ew.com/article/2016/04/24/waitress-broadway-review",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ]
+        },
+        {
+          "url": "http://www.vulture.com/2016/04/theater-review-waitress.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://deadline.com/2023/06/waitress-the-musical-live-on-broadway-review-a-heartfelt-reimagining-of-adrienne-shelly-film-1235417235/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-THE-MUSICAL-LIVE-ON-BROADWAY-Premieres-at-Tribeca-Film-Festival-20230614"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://geekvibesnation.com/waitress-the-musical-live-on-broadway-review-tribeca-2023/",
+          "host": "geekvibesnation.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-THE-MUSICAL-LIVE-ON-BROADWAY-Premieres-at-Tribeca-Film-Festival-20230614"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thedailybeast.com/obsessed/sara-bareilles-waitress-musical-movie-review-not-the-real-thing",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-THE-MUSICAL-LIVE-ON-BROADWAY-Premieres-at-Tribeca-Film-Festival-20230614"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "austin101magazine.com",
+          "count": 1
+        },
+        {
+          "host": "broadwayworld.com",
+          "count": 3
+        },
+        {
+          "host": "featurepresentationvideo.substack.com",
+          "count": 1
+        },
+        {
+          "host": "manchestertheatres.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/jessie-mueller-star-turn-baked-perfection-waitress-article-1.2610433",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nydailynews--joe-dziemianowicz.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.nydailynews.com/entertainment/theater-arts/jessie-mueller-star-turn-baked-perfection-waitress-article-1.2610433"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-WAITRESS-Opens-on-Broadway-All-the-Reviews-20160425"
+            }
+          ],
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -617275,8 +617432,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 591,
+        "byReason": {
+          "non-review-host": 51,
+          "aggregator-internal-nav": 424,
+          "bare-host": 1,
+          "not-http-url": 107,
+          "aggregator-section-root": 8
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -617290,7 +617453,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "walk-on-through-confessions-of-a-museum-novice-off-broadway-2023",
@@ -622241,7 +622404,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -622261,8 +622424,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 5,
+            "accepted": 0,
             "error": null
           },
           {
@@ -622271,7 +622434,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -622288,16 +622451,17 @@
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 1,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 10,
+        "count": 12,
         "byReason": {
-          "non-review-host": 6,
-          "show-listing-page": 1,
-          "ticket-seller-product-page": 2,
-          "aggregator-section-root": 1
+          "non-review-host": 5,
+          "no-review-evidence": 3,
+          "write-path-blocked": 1,
+          "tag-index-page": 2,
+          "ticket-seller-product-page": 1
         }
       },
       "dedupedVariants": [],
@@ -622329,7 +622493,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-20T22:52:12.039Z"
+      "computedAt": "2026-12-20T23:11:46.719Z"
     },
     {
       "showId": "west-side-story-regional-2026",
@@ -636798,23 +636962,23 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-20T22:52:12.039Z",
+    "at": "2026-12-20T23:11:46.719Z",
     "reserveEvery": 4,
     "reservedAttempted": [
       "potted-panto-west-end-2026",
-      "antigone-exits-chichester-regional-2026",
-      "souvenir-regional-2026"
+      "jack-and-the-beanstalk-off-west-end-2026",
+      "antigone-exits-chichester-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
       "waitress-tour-2026",
-      "fantasma-off-broadway-2026"
+      "samson-et-dalila-off-broadway-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
       "showId": "waitress-tour-2026",
       "computedAt": "2026-12-13T22:27:40.268Z",
-      "ageHours": 168.2
+      "ageHours": 168.6
     },
     "oldestDueRowAfterRun": null
   }

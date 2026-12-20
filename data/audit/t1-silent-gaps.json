@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T22:53:06.369Z",
+  "generatedAt": "2026-12-20T23:12:50.163Z",
   "windowDays": 45,
   "showsScanned": 302,
   "gaps": [
@@ -18,10 +18,34 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 999.8487136111111,
+      "fileAgeHours": 1000.1770705555556,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 977.3005744444445,
+      "nonTerminalAgeHours": 977.6294063888889,
       "needsManualRecovery": true
+    },
+    {
+      "showId": "cirque-alice-west-end-2026",
+      "title": "Cirque Alice",
+      "openingDate": "2026-12-15",
+      "file": "times-uk--clive-davis.json",
+      "outletId": "times-uk",
+      "tier": 1,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.thetimes.com/culture/theatre-dance/article/cirque-alice-review-southbank-fr6j2rz80",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=cirque-alice-west-end-2026 --url=https://www.thetimes.com/culture/theatre-dance/article/cirque-alice-review-southbank-fr6j2rz80 --outlet=times-uk --critic=\"Clive Davis\"   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2026-12-20T21:43:40.676Z",
+      "fileAgeHours": 1.4859683333333333,
+      "gapSeenAt": "2026-12-20T23:12:50.163Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
     }
   ],
   "contradictions": []
