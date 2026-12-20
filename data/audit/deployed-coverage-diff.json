@@ -1,50 +1,32 @@
 {
-  "generatedAt": "2026-12-20T22:00:47.128Z",
+  "generatedAt": "2026-12-20T22:54:17.839Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 395,
-  "clean": 393,
-  "defective": 2,
+  "clean": 394,
+  "defective": 1,
   "byType": {
-    "score-drift": 1,
     "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "cirque-alice-west-end-2026",
-      "title": "Cirque Alice",
-      "openingDate": "2026-12-15",
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
+      "openingDate": "2026-12-10",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: thereviewshub, theupcoming"
+          "detail": "1 scored outlet(s) absent from the deployed payload: musical-theatre-review"
         }
       ],
       "missingFromProd": [
-        "thereviewshub",
-        "theupcoming"
+        "musical-theatre-review"
       ],
-      "localCount": 21,
-      "deployedCount": 19,
-      "firstDefectAt": "2026-12-20T22:00:41.462Z"
-    },
-    {
-      "showId": "the-lion-king-1997",
-      "title": "The Lion King",
-      "openingDate": "1997-11-13",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85.8 vs local 85.72 (Δ0.08)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 23,
-      "deployedCount": 24,
-      "firstDefectAt": "2026-12-20T21:06:46.056Z"
+      "localCount": 24,
+      "deployedCount": 23,
+      "firstDefectAt": "2026-12-20T22:54:10.224Z"
     }
   ],
   "persistentDefective": 0,
