@@ -141,6 +141,11 @@ function cardNotes(g) {
     '',
     'Port the same visible change to thomaspryor/BroadwayScorecard-app (show page: app/show/[slug].tsx and components/show-page/; badges: components/show-cards/), show a phone-width side-by-side of app vs live website, then ship once per round. If the change shows nothing in the app, close this card with the reason.',
     '',
+    `APP-PARITY-FILING: ${shortSha(g.commits[0].sha)}`,
+    '## Acceptance criteria',
+    'After shipping, add an APP-PARITY-RESOLUTION: ported: comment describing the phone-width comparison (at least 30 characters), plus PR-EVIDENCE: merged deployed checked with the BroadwayScorecard-app commit URL; the landed commit must name this card. If no port is needed, add an APP-PARITY-RESOLUTION: noise: comment explaining what you compared and why the app is unaffected (at least 30 characters). Description instructions do not count as resolution evidence.',
+    `VERIFY: node scripts/lib/app-parity-resolution.js --key=${shortSha(g.commits[0].sha)}`,
+    '',
     'Why this card exists: BRO-9475 (the Dec 15 score panels reached the website but not the app).',
   ].join('\n');
 }

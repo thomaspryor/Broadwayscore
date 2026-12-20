@@ -73,6 +73,7 @@ const { evaluateDoneTransition, isMergedDeployedChecked, VERDICTS } = require('.
 const { extractPrRef } = require('./linear-pr-evidence.js');
 const uxResolution = require('./ux-walkthrough-resolution.js');
 const inboxResolution = require('./inbox-review-resolution.js');
+const appParityResolution = require('./app-parity-resolution.js');
 
 /**
  * A VERIFY_CMD_RECORDED verdict from evaluateDoneTransition only proves the
@@ -113,7 +114,7 @@ function applyCmdExecution(result, verifyCmdEvidence) {
     ...result,
     allowed: false,
     verdict: (execResult && execResult.verdict) || 'verify-cmd-failed',
-    reason: neverRan || (execResult && execResult.verdict && (/^(?:ux|inbox)-resolution-/.test(execResult.verdict)))
+    reason: neverRan || (execResult && execResult.verdict && (/^(?:ux|inbox|app-parity)-resolution-/.test(execResult.verdict)))
       ? execResult.reason
       : `recorded acceptance command \`${result.cmd}\` was executed against a fresh origin/main checkout and did not pass: ` +
         `${(execResult && execResult.reason) || 'no result from the execution verifier'}`,
@@ -158,6 +159,9 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
     verifyCmdEvidence = (cmd) => runVerifyCmd(cmd, { repo: 'app' });
   }
   const checks = [
+    { re: /^node scripts\/lib\/app-parity-resolution\.js --key=([a-f0-9]{10})$/, name: 'app-parity',
+      valid: key => appParityResolution.matchesIssue(key, { title, description }),
+      invalid: 'the finding key is not on this app parity card', resolve: issue => appParityResolution.resolutionForIssue(issue, verifyEvidence) },
     { re: /^node scripts\/lib\/ux-walkthrough-resolution\.js --key=([a-f0-9]{32})$/, name: 'ux',
       valid: key => /^UX audit:/.test(title) && description.split('\n').includes(`UX-FINDING: ${key}`),
       invalid: 'the finding key is not on this UX walkthrough card', resolve: uxResolution.resolutionForIssue },
@@ -227,6 +231,11 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
         verification,
         ...(viaCmd.cmdExecution ? { cmdExecution: viaCmd.cmdExecution } : {}),
       };
+    }
+    // App parity still needs its comparison report when the app commit has landed.
+    const acceptance = evaluateDoneTransition({ prRef: null, notes: description, comments });
+    if (acceptance.cmd?.startsWith('node scripts/lib/app-parity-resolution.js ')) {
+      return { gated: true, ...execute(acceptance), verification };
     }
     const result = evaluateDoneTransition({ prRef, notes: description, comments });
     return { gated: true, ...result, verification };
