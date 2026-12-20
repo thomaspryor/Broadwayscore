@@ -8,6 +8,8 @@ import FooterMarketContent from '@/components/FooterMarketContent';
 import { isCategoryEnabled } from '@/lib/markets';
 import FooterExploreCards from '@/components/FooterExploreCards';
 import FooterBranding from '@/components/FooterBranding';
+import AppPromoStrip from '@/components/AppPromoStrip';
+import { APP_STORE_META_CONTENT } from '@/config/app-store';
 import { generateOrganizationSchema, generateWebSiteSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { siteRobots } from '@/lib/indexable-deploy';
 import { getSiteStats, getMarketStats, getUkRegionalShows, getAuRegionalShows } from '@/lib/data-core';
@@ -94,6 +96,10 @@ export default function RootLayout({
         {/* Remembers an email link to the owner's list on any page, so the
             Profitability Scorecard opens without sign-up later (BRO-6772). */}
         <script dangerouslySetInnerHTML={{ __html: MONEY_LIST_LINK_CAPTURE_SCRIPT }} />
+        {/* Apple's own smart banner in iPhone Safari (BRO-9578). A raw tag, not
+            metadata.other, so a page's own `other` cannot drop it. Other
+            browsers ignore it. */}
+        <meta name="apple-itunes-app" content={APP_STORE_META_CONTENT} />
         <link
           rel="preload"
           href={INTER_LATIN_WOFF2}
@@ -173,6 +179,7 @@ export default function RootLayout({
                 scroll was a no-op too — activating it changed nothing. Making the
                 landmark focusable is the canonical skip-link pattern: focus moves
                 even when there is nothing to scroll. */}
+            <AppPromoStrip />
             <main
               id="main-content"
               tabIndex={-1}
