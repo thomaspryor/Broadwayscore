@@ -455,13 +455,6 @@
       "addedAt": "2026-09-20"
     }
   },
-  "nystagereview.com": {
-    "archive-cdx": {
-      "skip": true,
-      "reason": "3 failures, 0 successes",
-      "addedAt": "2026-07-30"
-    }
-  },
   "nytimes.com": {
     "direct-cookies": {
       "skip": true,
@@ -564,6 +557,13 @@
       "skip": true,
       "reason": "migrated from legacy array format (Scraping v2 Sprint 1 T10) — no per-tier failure detail retained",
       "addedAt": "2026-07-30"
+    }
+  },
+  "sfchronicle.com": {
+    "playwright": {
+      "skip": true,
+      "reason": "4 failures, 0 successes",
+      "addedAt": "2026-12-20"
     }
   },
   "sfgate.com": {
@@ -686,7 +686,7 @@
   "theaternewsonline.com": {
     "playwright": {
       "skip": true,
-      "reason": "39 failures, 0 successes",
+      "reason": "27 failures, 0 successes",
       "addedAt": "2026-07-30"
     }
   },
@@ -742,7 +742,7 @@
   "thedailybeast.com": {
     "playwright": {
       "skip": true,
-      "reason": "36 failures, 0 successes",
+      "reason": "35 failures, 0 successes",
       "addedAt": "2026-07-30"
     }
   },
