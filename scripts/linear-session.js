@@ -48,6 +48,7 @@ const linear = require('./lib/linear-client');
 const { parseArgs: parseCliArgs } = require('./lib/cli-args.js');
 const { createLinearIssue } = require('./lib/linear-issue-create');
 const lsr = require('./lib/linear-session-reporting');
+const { checkReportSummary } = require('./lib/report-summary-guard');
 const chg = require('./lib/claim-holder-guard');
 const { checkHiddenOwnerQuestion, promotedDecisionDescription } = require('./lib/report-owner-question-guard');
 const { classifyPauseReport, ADVISORY_MARKER: PAUSE_GUARD_MARKER } = require('./lib/pause-report-guard');
@@ -325,6 +326,9 @@ async function cmdReport(args, deps = {}) {
       `report: unknown --status "${args.status}" — expected one of ${[...lsr.VALID_STATUSES].join(', ')}\n\n${USAGE}`
     );
   }
+
+  const summaryCheck = checkReportSummary({ status: args.status, summary: args.summary });
+  if (!summaryCheck.valid) throw new Error(summaryCheck.reason);
 
   const issue = await linear.getIssue(args.issue);
   if (!issue) throw new Error(`No Linear issue found for "${args.issue}"`);
