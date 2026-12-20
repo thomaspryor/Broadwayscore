@@ -24,6 +24,8 @@
  *   6. one summary row (gap-recovery-nightly.buildNightlyRow) and publish both
  *      ledgers to origin/main by plumbing (gap-recovery-publish), never by
  *      writing the shared checkout.
+ *   7. release the whole-run lock, THEN the Wayback prefix lane (BRO-8827, up to 120 min): no
+ *      browser, own lane.lock, so the 20-min opening-window job can run beside it (BRO-8215)
  *
  * Usage:
  *   node scripts/gap-recovery-nightly.js            # the real run
@@ -73,6 +75,21 @@ function driver(args, env, timeoutMin) {
 }
 
 /** True when the nightly's TIME_BUDGET_MIN is already used up (the pending drain is skipped then). */
+/**
+ * The nightly's Wayback prefix lane (BRO-8827), its own budget, not leftover time: a driver that uses the whole night
+ * must not starve it (ship-check 2026-12-06). BRO-9462: 120 min/night clears the queue in ~11d; exits early when empty.
+ * Called only after releaseRunLock() (BRO-8215; guarded by scripts/lib/gap-nightly-lane-unlocked.test.mjs).
+ */
+function runWaybackLane(env) {
+  const laneMin = Math.max(1, Number(process.env.WAYBACK_LANE_MIN || 120));
+  log(`wayback prefix lane (nightly): ${laneMin} min`); // start line: the forecast measures each run's real duration (BRO-9462)
+  const wl = spawnSync(process.execPath, [path.join(__dirname, 'wayback-prefix-lane.js'), `--budget-min=${laneMin}`], {
+    // BRO-9244: the URL_FIND depth cap is for the driver's pool only, never the prefix lane.
+    cwd: ROOT, env: require('./lib/archive-rate-limiter').withoutUrlFindQueueCap({ ...process.env, ...env }), encoding: 'utf8', timeout: (laneMin + 3) * 60000, killSignal: 'SIGTERM',
+  });
+  log(`wayback prefix lane: exit ${wl.status === null ? 'killed' : wl.status}; ${String(wl.stdout || '').trim().split('\n').join(' | ').slice(0, 500)}${wl.status ? ` ${String(wl.stderr || '').slice(-300)}` : ''}`);
+}
+
 function timeBudgetSpent(startedAt, budgetMin) { return Date.now() - startedAt >= budgetMin * 60000; }
 
 function publish(nightlyPath, ledgerPath) {
@@ -274,19 +291,6 @@ function main() {
     log(`push retry: exit ${retryExit}, ${pushRetried.landed} review(s) landed`);
     if (retryExit === 0) { runExit = 0; summary.pushFailed = false; summary.pushRetried = pushRetried; summary.landed = (summary.landed || 0) + pushRetried.landed; }
   }
-  // BRO-8827: drain the Wayback prefix queue the run filled (prefix queries never run inside a review's budget);
-  // the cached answers serve those reviews on the next pass. Never fails the night.
-  // BRO-9462: 25 min/night drained ~13 calls/day against a 658-call queue (50d forecast); 120 min clears it in ~11d. The lane exits early on an empty queue.
-  // Its own budget, not leftover time: a driver that uses the whole night must not starve the lane (ship-check 2026-12-06).
-  if (!DRY) {
-    const laneMin = Math.max(1, Number(process.env.WAYBACK_LANE_MIN || 120));
-    log(`wayback prefix lane (nightly): ${laneMin} min`); // start line: the forecast measures each run's real duration (BRO-9462)
-    const wl = spawnSync(process.execPath, [path.join(__dirname, 'wayback-prefix-lane.js'), `--budget-min=${laneMin}`], {
-      // BRO-9244: the URL_FIND depth cap is for the driver's pool only, never the prefix lane.
-      cwd: ROOT, env: require('./lib/archive-rate-limiter').withoutUrlFindQueueCap({ ...process.env, ...env }), encoding: 'utf8', timeout: (laneMin + 3) * 60000, killSignal: 'SIGTERM',
-    });
-    log(`wayback prefix lane: exit ${wl.status === null ? 'killed' : wl.status}; ${String(wl.stdout || '').trim().split('\n').join(' | ').slice(0, 500)}${wl.status ? ` ${String(wl.stderr || '').slice(-300)}` : ''}`);
-  }
   // BRO-8580: paywalled _pending stubs the paid scraper cannot read. Never fails the night.
   if (!DRY && !timeBudgetSpent(startedAt, budget)) {
     log('recover-pending-subscriber-browser.js');
@@ -335,6 +339,16 @@ function main() {
     log(rep.status === 0 ? `backlog report: ${String(rep.stdout || '').trim().split('\n').pop()}` : `backlog report FAILED (exit ${rep.status}${rep.error ? `, ${rep.error.message}` : ''}): ${String(rep.stderr || '').slice(-300)}`);
   }
   if (DRY) { try { fs.unlinkSync(runLedger); } catch { /* none */ } }
+  // BRO-8827 / BRO-9462: drain the Wayback prefix queue the run filled (prefix queries never run inside a review's
+  // budget); the cached answers serve those reviews on the next pass. Never fails the night, never changes its exit.
+  // BRO-8215: it runs LAST, after the whole-run lock is released. The lane needs no browser and no ledger write and
+  // has its own lane.lock (wayback-query-plan drainPrefixQueue), like gap-url-find-sweep's lock-released gaps
+  // (BRO-8866). Held under the run lock, its 120 min kept the 20-min opening-window job (subscriber text for
+  // tonight's openings: The Stage, NYT, ...) refused with exit 3 until ~10:05Z every day from 2026-12-17.
+  if (!DRY) {
+    require('./lib/recovery-run-lock').releaseRunLock();
+    runWaybackLane(env);
+  }
   return status === 'failed' ? 1 : code;
 }
 
