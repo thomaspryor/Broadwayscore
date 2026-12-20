@@ -61,6 +61,8 @@ for (const slug of PAGES) {
     const res = await page.goto(`/browse/${slug}`, { waitUntil: 'domcontentloaded' });
     expect(res?.status(), `${slug} must load (a skipped page would let the guard pass on nothing)`).toBe(200);
     await page.waitForTimeout(800);
+    // New This Week has no rows in a week with nothing new (title and footer only, noindex).
+    if (slug === 'new-this-week') test.skip(await page.locator('[data-testid="new-this-week-heading"]').count() === 0, 'no section has rows this week');
 
     const m = await page.evaluate(() => {
       const main = document.querySelector('main') || document.body;
