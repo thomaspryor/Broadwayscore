@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T17:30:23.028Z",
+  "generatedAt": "2026-12-20T19:15:09.804Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -586,17 +586,17 @@
       "status": "open",
       "slug": "private-jones-off-west-end",
       "thumbnail": "/images/shows/private-jones-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 79.6,
-      "liveScore": 80,
-      "scoreDrift": 0.4000000000000057,
+      "siteScore": 79.26,
+      "liveScore": 79,
+      "scoreDrift": -0.2600000000000051,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 20,
+      "total": 21,
       "t1": 1,
-      "t2": 5,
+      "t2": 6,
       "t3": 14,
-      "positive": 17,
+      "positive": 18,
       "mixed": 3,
       "negative": 0,
       "readiness": {
@@ -604,7 +604,7 @@
         "reasons": [
           "T1:1/3"
         ],
-        "highConfidence": 20,
+        "highConfidence": 21,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -825,6 +825,18 @@
           "t2": 5,
           "t3": 14,
           "p": 17,
+          "m": 3,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-20T19:15:09.804Z",
+          "rc": 21,
+          "s": 79.26,
+          "t1": 1,
+          "t2": 6,
+          "t3": 14,
+          "p": 18,
           "m": 3,
           "n": 0,
           "bc": "waiting"
