@@ -1,13 +1,12 @@
 'use client';
 
-// Past-week showtimes (BRO-6877). The live schedule (show-schedules.json,
-// bundled) only covers this week onward; older weeks live in
+// Past-week showtimes (BRO-6877). The live schedule (fetched per show) only covers this week onward; older weeks live in
 // /data/show-schedule-history.json, fetched on demand by the diary form so
 // pages that never open it don't pay for it.
 
 import { useEffect, useState } from 'react';
 import type { ShowSchedule } from './data-types';
-import { needsScheduleHistory } from './data-showtimes';
+import { createShowtimeCalculations } from './showtime-calculations';
 
 interface HistoryFile {
   firstWeek: string | null;
@@ -39,8 +38,8 @@ export function loadScheduleHistory(): Promise<HistoryFile | null> {
  * undefined while loading, when not needed, or when the archive has nothing
  * for the show; `loading` is true only while a needed fetch is in flight.
  */
-export function useScheduleHistory(showId: string, date: string): { schedule?: ShowSchedule; loading: boolean } {
-  const needed = needsScheduleHistory(showId, date);
+export function useScheduleHistory(showId: string, date: string, schedule?: ShowSchedule, currentMonday = ''): { schedule?: ShowSchedule; loading: boolean } {
+  const needed = !!currentMonday && createShowtimeCalculations(schedule, currentMonday).needsScheduleHistory(showId, date);
   const [history, setHistory] = useState<{ showId: string; schedule?: ShowSchedule } | null>(null);
   useEffect(() => {
     if (!needed) return;
