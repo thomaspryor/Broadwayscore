@@ -1410,8 +1410,16 @@
         {
           "at": "2026-12-19T15:13:17.972Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-20T15:30:11.593Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-20T15:30:11.593Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theatermania for other-bodies-off-broadway-2026 found no review (2026-12-18, 2026-12-19, 2026-12-20)"
+      }
     },
     "iphigenie-en-tauride-english-national-opera-west-end-2026::times-uk": {
       "showId": "iphigenie-en-tauride-english-national-opera-west-end-2026",
@@ -1769,7 +1777,19 @@
         "ackedAt": "2026-12-18T15:58:45.460Z",
         "note": "auto (BRO-7312): 3 targeted searches of theatermania for a-christmas-carol-off-broadway-2026 found no review (2026-12-16, 2026-12-17, 2026-12-18)"
       }
+    },
+    "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026::theatermania": {
+      "showId": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
+      "outletId": "theatermania",
+      "openingDate": "2026-12-02",
+      "firstSeenMissingAt": "2026-12-20T15:29:59.828Z",
+      "attempts": [
+        {
+          "at": "2026-12-20T15:30:05.784Z",
+          "outcome": "no_evidence"
+        }
+      ]
     }
   },
-  "lastSyncAt": "2026-12-19T15:13:12.754Z"
+  "lastSyncAt": "2026-12-20T15:29:59.828Z"
 }
