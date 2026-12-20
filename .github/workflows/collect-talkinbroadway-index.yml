@@ -142,6 +142,22 @@ jobs:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: 'data: Update from collect-talkinbroadway-index'
 
+      # BRO-9655: the unmatched list entries (titles, URLs, dates; no review text) the collector keeps for the weekly census.
+      # Own step (not the shared ledger action) so the ~50 workflows using that action are untouched. Single writer: the concurrency group above.
+      - name: Commit unmatched index
+        # Not continue-on-error: a failed push must reach Notify on failure, or the census reads a frozen file.
+        if: always() && inputs.dry_run != true && vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          if [ -f data/audit/tb-unmatched-index.json ]; then git add data/audit/tb-unmatched-index.json; fi
+          if git diff --staged --quiet; then
+            echo "No unmatched-index changes to commit"
+          else
+            git commit -m "chore: Update Talkin' Broadway unmatched index [skip ci]"
+            bash scripts/lib/push-with-retry.sh
+          fi
+
       - name: Commit scraper-spend ledger
         if: always() && vars.TB_INDEX_COLLECTOR_DISABLED != 'true'
         continue-on-error: true

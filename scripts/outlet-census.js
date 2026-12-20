@@ -509,10 +509,16 @@ function emitItems(outletId, payload) {
   for (let i = 0; i < n; i++) console.log(`${ITEMS_TAG} ${outletId} ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`);
 }
 
+// BRO-9655: a list a collector keeps in the repo (data/audit/tb-unmatched-index.json); logic in scripts/lib/tb-unmatched-index.js.
+async function enumerateCommittedFile(src) {
+  return require('./lib/tb-unmatched-index').enumerateFromFile(path.join(__dirname, '..', src.file), (f) => fs.readFileSync(f, 'utf8'));
+}
+
 async function enumerateOutlet(outletId, src, o) {
   if (src.kind === 'wp-json') return enumerateWpJson(src, o.since);
   if (src.kind === 'guardian-api') return enumerateGuardian(src, o.since, o.until);
   if (src.kind === 'lsa-listing') return enumerateLsaListing(src, o.since, o.until);
+  if (src.kind === 'committed-file') return enumerateCommittedFile(src);
   if (src.kind === 'unreadable') return { items: [], notes: [`unreadable: ${src.reason}`] };
   if (src.kind === 'cdx') return enumerateCdx(src, o.since, o.until);
   if (src.kind === 'serp') return enumerateSerp(src, o.since, o);

@@ -10,6 +10,7 @@ const { WP_SEARCH_SOURCES } = require('./outlet-ground-truth');
  * those filters drop.
  *
  * kinds:
+ *   committed-file a JSON list a collector keeps in the repo (BRO-9655)...
  *   wp-json        WordPress REST posts, optionally one category and a link filter;
  *                  headline/date in the API.
  *   sitemap-years  one sitemap per year, fetched through the poller's fetchViaSitemap;
@@ -200,6 +201,11 @@ const SOURCES = {
   guardian: unreadable('robots.txt lists only a news-window sitemap (theguardian.com/sitemaps/news.xml); the Content API lists the archive but needs GUARDIAN_API_KEY (the public test key answers HTTP 401, probed 2026-11-21) and the census job holds none'),
   latimes: unreadable('sitemap index lists 622 numbered sitemaps (sitemap-191412.xml) with no date or section in the names; a Los Angeles paper with few NYC reviews (80 corpus rows)'),
   talkinbroadway: unreadable('Cloudflare managed challenge (HTTP 403 "Just a moment...") on every path a plain client asks for: /, /sitemap.xml, /rss.xml, /page/ob/ (re-probed 2026-12-19, BRO-9595), and every fetchPage tier fails it. Its reviews are listed only by collect-talkinbroadway-index.js (Browserbase), which hands over pages, not a census listing. No feed or aggregator route found; the challenge is not circumvented here.'),
+  // BRO-9655: the collector's own read of Talkin' Broadway's past-reviews lists (Browserbase, once a day) keeps the
+  // entries that matched no tracked show in a committed file; this reads it. Gap-only: it lists no held review, so it
+  // has its own outlet id and the 'talkinbroadway' row above keeps its honest unreadable accounting. The collector's
+  // world list is its Broadway list (SECTION_CATEGORY), so both sections are New York.
+  'talkinbroadway-unmatched': { kind: 'committed-file', file: 'data/audit/tb-unmatched-index.json', sourceSaysReview: true, nycFocused: true },
   cititour: unreadable('Cloudflare managed challenge (HTTP 403 "Just a moment...") on / and /NYC_Broadway for a plain client (re-probed 2026-12-19, BRO-9595); earlier probes found no sitemap (robots.txt lists none) so show pages under /NYC_Broadway are reachable only by following links. The challenge is not circumvented here.'),
   'new-york-sun': unreadable('yearly article sitemaps (/news/articles/sitemap/YYYY/N.xml, 500 URLs a page, about 10 pages a year) read through the proxy chain, but the index lists only page 0 per year and URLs (/article/<slug>) carry no section'),
   'times-square-chronicles': unreadable('sitemap (t2conline.com/sitemap.xml, read direct) lists about 1.2k URLs with no section, a fraction of the archive'),
