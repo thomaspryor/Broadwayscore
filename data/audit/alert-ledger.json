@@ -60187,13 +60187,13 @@
       "title": "Test red on main: real active target-outlet critics have author-page overrides [testCodeFailure]",
       "firstSeen": "2026-12-14T00:58:43.146Z",
       "incidentOpenedAt": "2026-12-19T16:04:16.229Z",
-      "lastSeen": "2026-12-20T00:52:37.320Z",
+      "lastSeen": "2026-12-20T01:10:17.746Z",
       "lastNotifiedAt": "2026-12-19T16:04:16.229Z",
       "lastSurfacedAt": "2026-12-19T16:04:16.229Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 33
+      "silentRefires": 34
     },
     "theater-newsletter-facts:6cf85c58775f2623": {
       "status": "open",
@@ -63278,7 +63278,7 @@
       "resolvedAt": "2026-12-19T23:30:17.163Z"
     },
     "land:land/bro-9644-catalog-gap-weekly": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9644-catalog-gap-weekly",
       "firstSeen": "2026-12-19T23:35:04.166Z",
@@ -63289,7 +63289,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-20T01:10:17.596Z"
     },
     "live-data-test:scripts/lib/landed-change-proof-cli.live.test.mjs::CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0": {
       "status": "open",
@@ -63325,13 +63326,13 @@
       "title": "Test red on main: one Mail+ review per show and outlet: a second printing never swaps the filed url [testCodeFailure]",
       "firstSeen": "2026-12-20T00:17:15.173Z",
       "incidentOpenedAt": "2026-12-20T00:17:15.173Z",
-      "lastSeen": "2026-12-20T00:52:37.361Z",
+      "lastSeen": "2026-12-20T01:10:17.785Z",
       "lastNotifiedAt": "2026-12-20T00:17:15.173Z",
       "lastSurfacedAt": "2026-12-20T00:17:15.173Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 2
     }
   }
 }
