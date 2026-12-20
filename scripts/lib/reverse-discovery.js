@@ -862,6 +862,15 @@ function findUnmatchedCandidates(items, index, opts = {}) {
   return items.filter((it) => it && it.title && !titleMatchesIndex(it.title, index, opts));
 }
 
+// An already stored roundup URL identifies the production even when its
+// headline is too editorial to match the catalogue title. Ambiguous URLs and
+// closed shows cannot safely attach current review evidence.
+function resolveBwwRoundupUrlShowId(item, shows) {
+  if (!item || item.source !== 'bww-roundup' || !item.url) return null;
+  const matches = shows.filter(s => s.id && s.status && s.status !== 'closed' && s.bwwRoundupUrl === item.url);
+  return matches.length === 1 ? matches[0].id : null;
+}
+
 /**
  * BWW roundups are all filed as market 'nyc', but BWW also reviews West End
  * transfers and North American tour launches (Hay Fever at Wyndham's, Jersey
@@ -916,6 +925,7 @@ module.exports = {
   buildShowTitleIndex,
   titleMatchesIndex,
   findUnmatchedCandidates,
+  resolveBwwRoundupUrlShowId,
   bwwRoundupCataloguedElsewhere,
   candidateKey,
 };
