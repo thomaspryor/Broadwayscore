@@ -408,6 +408,18 @@ function groupRootCauses(reviewed) {
 const READER_GENERATORS = new Set(['reader-reply-draft', 'reader-feedback-status', 'reader-reply-notice']);
 // Emails that can carry a reader's or subscriber's details, or that no generator claims: no quotes on cards.
 const NO_QUOTE_GENERATORS = new Set([...READER_GENERATORS, 'money-signup', 'private-tracker', 'unknown']);
+
+// RULE21 BRO-9559: a tracker finding sent workers to commercial.json even
+// though the report's stored fields belong to the private tracker.
+function fixLocationNotes(generator) {
+  if (generator.key !== 'private-tracker') return [];
+  return [
+    'Fix location: the private tracker that produced this report. Trace its stored field and writer using the original report and cited source before changing data.',
+    'A missing entry in Broadway Scorecard data/commercial.json does not establish the cause of a private tracker field being blank. That public scorecard covers Broadway productions only; check the production and its category before proposing any commercial-data change.',
+    "Keep producers' private figures out of public data, plans and logs. Use the producers' letter in the private tracker; public commercial claims require a public source for the same production.",
+    'Verify the stored field and the next generated tracker report before recording resolution. If the private tracker or source is inaccessible, keep the finding unresolved and name the missing access; changing this card or a public scorecard entry alone is not verification.',
+  ];
+}
 const EMAIL_ADDR = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
 const redact = (s) => String(s || '').replace(EMAIL_ADDR, '<email>');
 
@@ -450,6 +462,7 @@ function cardFor(group, { cameBack = null } = {}) {
     '',
     `Problem: ${rule.text}`,
     `What good looks like: ${rule.fix}`,
+    ...fixLocationNotes(group.generator),
     'Owner rules: docs/owner-email-guidelines.md.',
     '',
     'Examples:',
@@ -739,6 +752,7 @@ function issueCardFor(found, { cameBack = null } = {}) {
     ...(!noQuote && found.quote ? [`It says: "${redact(found.quote)}"`] : []),
     '',
     'What to do: find the cause and fix it at the root (CLAUDE.md rule 21). If the system is fine and the report is wrong (a bad baseline, missing data shown as a real drop), fix the report so it stops raising false alarms.',
+    ...fixLocationNotes(gen),
     '',
     '## Acceptance criteria',
     '- The cause is named in the Outcome comment, with the numbers that show it.',
