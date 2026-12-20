@@ -124,6 +124,11 @@ function appendNotes(g) {
   return ['', `Later website commits (${parityMarker(g.key)}):`, ...g.commits.map((c) => `- ${shortSha(c.sha)} ${c.subject}`), `Files: ${g.files.join(', ')}.`].join('\n');
 }
 
+/** True when any app-repo commit message carries this key's marker (the proof a parity card is done). */
+function appCommitsResolve(messages, key) {
+  return (messages || []).some((m) => describesKey(m, key));
+}
+
 function cardTitle(g) {
   const last = g.commits[g.commits.length - 1];
   const subject = String(last.subject || '').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -139,10 +144,13 @@ function cardNotes(g) {
     '',
     `Website files: ${g.files.join(', ')}.`,
     '',
-    'Port the same visible change to thomaspryor/BroadwayScorecard-app (show page: app/show/[slug].tsx and components/show-page/; badges: components/show-cards/), show a phone-width side-by-side of app vs live website, then ship once per round. If the change shows nothing in the app, close this card with the reason.',
+    'Port the same visible change to thomaspryor/BroadwayScorecard-app (show page: app/show/[slug].tsx and components/show-page/; badges: components/show-cards/), show a phone-width side-by-side of app vs live website, then ship once per round. Put "${parityMarker(g.key)}" in the app commit message; the check below finds it. If the change shows nothing in the app, close this card with the reason.',
     '',
     'Why this card exists: BRO-9475 (the Dec 15 score panels reached the website but not the app).',
+    '',
+    '## Acceptance criteria',
+    `VERIFY: node scripts/check-app-parity-resolved.js --key=${markerKey(g.key)}`,
   ].join('\n');
 }
 
-module.exports = { MIRRORED_PATHS, WATCH_START, commitsNeedingAppPort, mirroredFilesIn, groupForCards, parityMarker, describesKey, planActions, appendNotes, cardTitle, cardNotes };
+module.exports = { MIRRORED_PATHS, WATCH_START, commitsNeedingAppPort, mirroredFilesIn, groupForCards, parityMarker, describesKey, appCommitsResolve, markerKey, planActions, appendNotes, cardTitle, cardNotes };
