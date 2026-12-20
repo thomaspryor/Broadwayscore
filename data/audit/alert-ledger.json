@@ -48793,13 +48793,13 @@
       "title": "Test red on main: every shows.json id suffix matches its category [testCodeFailure]",
       "firstSeen": "2026-11-22T09:41:14.867Z",
       "incidentOpenedAt": "2026-12-20T18:50:50.882Z",
-      "lastSeen": "2026-12-20T19:47:32.230Z",
+      "lastSeen": "2026-12-20T20:03:26.159Z",
       "lastNotifiedAt": "2026-12-20T18:50:50.882Z",
       "lastSurfacedAt": "2026-12-20T18:50:50.882Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land-preexisting:scripts/newsletter/featured-state-persist-order.test.mjs::broadway edition persists every opening it#31ea20cf8f": {
       "status": "resolved",
@@ -53754,13 +53754,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-12-20T18:50:50.858Z",
-      "lastSeen": "2026-12-20T19:47:32.200Z",
+      "lastSeen": "2026-12-20T20:03:26.140Z",
       "lastNotifiedAt": "2026-12-20T18:50:50.858Z",
       "lastSurfacedAt": "2026-12-20T18:50:50.858Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -63508,13 +63508,13 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-20T14:32:09.081Z",
-      "lastSeen": "2026-12-20T19:47:32.166Z",
+      "lastSeen": "2026-12-20T20:03:26.115Z",
       "lastNotifiedAt": "2026-12-20T14:32:09.081Z",
       "lastSurfacedAt": "2026-12-20T14:32:09.081Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "open",
@@ -63651,7 +63651,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9678-follow-events": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9678-follow-events",
       "firstSeen": "2026-12-20T19:08:35.092Z",
@@ -63661,7 +63661,8 @@
       "lastSurfacedAt": "2026-12-20T19:08:35.092Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T20:03:26.018Z"
     },
     "land-preexisting:scripts/lib/collection-tally.test.mjs::best-of-2026: points and list counts on the real data [testCodeFailure]": {
       "status": "open",
@@ -63669,12 +63670,13 @@
       "title": "Test red on main: best-of-2026: points and list counts on the real data [testCodeFailure]",
       "firstSeen": "2026-12-20T19:47:32.259Z",
       "incidentOpenedAt": "2026-12-20T19:47:32.259Z",
-      "lastSeen": "2026-12-20T19:47:32.259Z",
+      "lastSeen": "2026-12-20T20:03:26.177Z",
       "lastNotifiedAt": "2026-12-20T19:47:32.259Z",
       "lastSurfacedAt": "2026-12-20T19:47:32.259Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     }
   }
 }
