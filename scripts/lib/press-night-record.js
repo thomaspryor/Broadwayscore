@@ -895,6 +895,28 @@ function evaluateCheck(rec, opts = {}) {
   return { ...(useObserved ? observed : result), release: { ...rel, verdictUses: useObserved ? 'observed' : 'assumed', observed } };
 }
 
+// BRO-9662: a lane discovery proves an outlet published the night's review only if it is not (a) found more than
+// 30 min before the embargo (an older post, e.g. a 2016 Stage Buddy review of a past run) and (b) from an outlet whose
+// every file for this show is excluded (wrongProduction, anticipatory, dateless revival). Fly, You Fools! graded FAIL
+// on two such stale discoveries when no critic had written the night up.
+function laneDiscoveryIsEvidence(rec, embMs) {
+  const ls = rec && rec.laneShadow;
+  if (!ls || !ls.firstDiscoveredAt) return false;
+  const byOutlet = ls.discoveredByOutlet && typeof ls.discoveredByOutlet === 'object' ? ls.discoveredByOutlet : null;
+  if (!byOutlet || !Object.keys(byOutlet).length) return true; // no per-outlet detail: keep the old conservative reading
+  const files = (rec.fileState && Array.isArray(rec.fileState.files)) ? rec.fileState.files : [];
+  const excludedOnly = (outletId) => {
+    const mine = files.filter((f) => f.outletId === outletId);
+    return mine.length > 0 && mine.every((f) => f.includable === false);
+  };
+  return Object.entries(byOutlet).some(([outletId, at]) => {
+    const ms = toMs(at);
+    if (ms == null) return true;
+    if (embMs != null && ms < embMs - 30 * MIN) return false;
+    return !excludedOnly(outletId);
+  });
+}
+
 function gradeNight(rec, g) {
   const gates = [];
   if (!rec) {
@@ -919,7 +941,7 @@ function gradeNight(rec, g) {
     // Only a rebuilt reference (method 'timeline', judged on today's files) can overrule a snapshot kept from the night.
     const laterExcluded = new Set(refs.flatMap((r) => (r && r.method === 'timeline' && Array.isArray(r.excluded) ? r.excluded.map((e) => e.outletId) : [])));
     const allSinceExcluded = (r) => r.method !== 'timeline' && !r.covered && Array.isArray(r.missing) && r.missing.length === r.count && r.missing.every((o) => laterExcluded.has(o));
-    const published = refs.some((r) => r && r.count > 0 && !allSinceExcluded(r)) || !!(rec.laneShadow && rec.laneShadow.firstDiscoveredAt);
+    const published = refs.some((r) => r && r.count > 0 && !allSinceExcluded(r)) || laneDiscoveryIsEvidence(rec, embMs);
     if (waited != null && waited > g.firstLiveWithinMin && !published) {
       gates.push(gate('first-live', 'unknown', `no review of the night live ${waited} min after the embargo, and no census or lane discovery shows any outlet published`));
     } else if (waited != null && waited > g.firstLiveWithinMin) {
