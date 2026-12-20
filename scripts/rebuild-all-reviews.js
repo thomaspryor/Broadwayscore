@@ -77,6 +77,7 @@ const {
   phraseContradictsScore, EXCERPT_SOURCE_RANK, RAW_SOURCE_RANK, pickExcerptCandidate,
   isClippedAggregatorBlurb, startsAsFragment, stripLeadingParenAside, stripCaptionChrome, PAREN_ASIDE_START_RE,
   combinedColumnQuoteLacksOwnShow, quoteFromOtherShowPassage, hasBodyFurniture,
+  extendThroughPayoff,
 } = require('./lib/pull-quote-guards');
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
 const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
@@ -1152,7 +1153,9 @@ function selectBestExcerpt(data, showTitle) {
   // 0. Try dedicated LLM pull quote (highest quality — focused extraction prompt)
   //    Quality gate: reject generic/scene-setting, trim mid-sentence cutoffs
   if (data.llmPullQuote && data.llmPullQuote.length > 30) {
-    const trimmed = trimToCompleteSentence(data.llmPullQuote);
+    // BRO-9684: a setup sentence ships with the critic's own next sentence (its payoff).
+    const llmQuote = (data.fullText && extendThroughPayoff(data.llmPullQuote, data.fullText)) || data.llmPullQuote;
+    const trimmed = trimToCompleteSentence(llmQuote);
     const cleaned = cleanExcerpt(trimmed);
     if (cleaned && !isJunkExcerpt(cleaned) && !isGenericQuote(cleaned)) {
       const validated = validateExcerpt(cleaned, 'llmPullQuote');

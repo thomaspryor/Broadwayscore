@@ -774,7 +774,9 @@ function hasUsableLlmQuote(data) {
     && !quoteOutsideTargetSection(data.llmPullQuote, data)
     && !quoteFromOtherShowPassage(data.llmPullQuote, data)
     && (data.llmPullQuoteContextCheckedAt || (!isContextDependentQuote(data.llmPullQuote, { showTitle: data.showTitle })
-      && !startsMidClause(data.llmPullQuote, data.fullText))));
+      && !startsMidClause(data.llmPullQuote, data.fullText)
+      // BRO-9684: a setup sentence whose point is in the next sentence.
+      && !isSetupSentence(data.llmPullQuote))));
 }
 
 /**
@@ -1053,6 +1055,83 @@ function expandToSentenceStart(quote, fullText, { maxLen = MAX_QUOTE_LENGTH } = 
   return raw;
 }
 
+
+// BRO-9684: a "setup" sentence: complete grammar, but its point is in the NEXT
+// sentence. The Broadway Sunday roundup draft (2026-12-20) featured two:
+//   "This is not merely one of the finest productions of A View From the Bridge
+//    I have seen." (the critic goes on: "It ranks among the finest theatrical
+//    experiences of my life.")
+//   "This production's publicity promised Wedekind's "raw force," "feral,
+//    honest, compassionate, and unflinching."" (a 22 pan; next sentence: "It is
+//    about as erotic as a cockroach in a lingerie drawer.")
+// The first reads as unfinished, the second says the opposite of the review.
+// BRO-6631's context check only looks BACK (a sentence leaning on the one
+// before); nothing looked FORWARD. Two shapes, both judged on the quote alone
+// so callers without the review text (the newsletter) can use it:
+// - "X is not merely/just/only Y." with no "but"/"also" payoff in the quote,
+//   or a "Not only ..." lead with no second clause.
+// - What the show was promised/billed/supposed to be, with no contrast or
+//   verdict word in the quote ("delivers what it promises" is a verdict).
+const NOT_MERELY_PRED_RE = /\b(?:is|was|are|were|be|been|remains|'s|’s)\s+not\s+(?:merely|just|only|simply)\b/i;
+const NOT_ONLY_LEAD_RE = /^["“‘']?not\s+(?:merely|just|only|simply)\b/i;
+// The payoff can be a comma splice too: "is not just a play, it's an event."
+const NOT_MERELY_PAYOFF_RE = /\b(?:but|also|as well|too|rather|instead)\b|[;:\u2014\u2013]|\s-\s|,\s+[^,]*\b(?:is|are|was|were|will|has|have|had|does|did|remains|becomes|'s|’s|'re|’re)\b/i;
+const EXPECTATION_RE = /\b(?:publicity|press (?:materials|release|notes)|marketing (?:copy|blurb|material)|tagline|the poster|(?:is|was|were|are) billed as|bills? itself as|billed itself as|(?:is|was|were|are) (?:marketed|advertised|pitched) as)\b[^.!?]*\b(?:promised|promises|promising|calls?|called|describes?|described|claims?|claimed|vows?|vowed)\b|\b(?:promised|promises)\b[^.!?]*[“"][^”"]+[”"]/i;
+const EXPECTATION_VERDICT_RE = /\b(?:but|yet|instead|though|although|however|than|only to|fails?|failed|falls?|fell|short|delivers?|delivered|deliver|lives?|lived|succeeds?|succeeded|achieves?|achieved|keeps?|kept|fulfil+s?|fulfil+ed|honou?rs?|honou?red|does|did|doesn['’]t|didn['’]t|isn['’]t|wasn['’]t|aren['’]t|weren['’]t|not|never|no)\b/i;
+const SETUP_SERVICE_LINE_RE = /\b(?:tickets?|box office|running time|runs? (?:through|until)|plays? (?:through|until)|is (?:at|playing at) the|through (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d)/i;
+function setupSentenceReason(quote) {
+  if (!quote || typeof quote !== 'string') return null;
+  const whole = quote.trim();
+  if (/:["'”’)\]]*$/.test(whole)) return 'ends-with-colon';
+  // Only the last sentence can be a setup: an earlier one is paid off by the
+  // sentence after it inside the quote ("This is not merely X. It ranks ...").
+  const parts = whole.split(SOURCE_SENTENCE_SPLIT_RE).filter(x => x && x.trim());
+  const q = (parts[parts.length - 1] || whole).trim();
+  const pred = q.match(NOT_MERELY_PRED_RE);
+  // "it's not just about cats." / "not just limited to Hogwarts" already make
+  // their point (it is about more): no payoff is owed.
+  if (pred && !NOT_MERELY_PAYOFF_RE.test(q.slice(pred.index + pred[0].length))
+      && !/^\s+(?:about|limited|confined|restricted|happening)\b/i.test(q.slice(pred.index + pred[0].length))) return 'not-merely-without-payoff';
+  const lead = q.match(NOT_ONLY_LEAD_RE);
+  if (lead) {
+    const rest = q.slice(lead[0].length);
+    if (!/,/.test(rest) && !NOT_MERELY_PAYOFF_RE.test(rest)) return 'not-merely-without-payoff';
+  }
+  if (EXPECTATION_RE.test(q) && !EXPECTATION_VERDICT_RE.test(q.replace(EXPECTATION_RE, ' '))) return 'expectation-without-verdict';
+  return null;
+}
+function isSetupSentence(quote) {
+  return setupSentenceReason(quote) != null;
+}
+
+// BRO-9684: the free repair for a setup sentence: the critic's own next
+// sentence appended, when the quote ends where its source sentence ends, the
+// pair fits a pull quote and is no longer a setup. "This is not merely one of
+// the finest productions of A View From the Bridge I have seen. It ranks among
+// the finest theatrical experiences of my life." Verbatim, so verifyInText
+// passes. Null when the quote is not found once, or the pair does not fit.
+function extendThroughPayoff(quote, fullText, { maxLen = MAX_QUOTE_LENGTH } = {}) {
+  if (!quote || !fullText || !isSetupSentence(quote)) return null;
+  const q = normalizeForContiguity(quote).replace(/^['(\[\s]+/, '').replace(/['")\]\s]+$/, '');
+  if (q.length < 20) return null;
+  const { list, joined } = sourceSentences(contiguityViews(fullText));
+  const at = joined.indexOf(q);
+  if (at === -1 || joined.indexOf(q, at + 1) !== -1) return null;
+  const si = sentenceIndexAt(list, at);
+  const sentence = list[si];
+  const next = list[si + 1];
+  if (!next) return null;
+  if (at - sentence.start + q.length > sentence.norm.length) return null;
+  const tail = sentence.norm.slice(at - sentence.start + q.length);
+  if (!/^['")\]]*$/.test(tail)) return null;
+  const nextRaw = next.raw.trim();
+  if (!/[.!?]["'”’)\]]*$/.test(nextRaw) || SNAP_CHROME_RE.test(nextRaw)) return null;
+  // Never append run dates / venue / ticket lines ("Cats is at PAC NYC through July 28.").
+  if (hasListingChrome(nextRaw) || RUN_DATES_RE.test(nextRaw) || SETUP_SERVICE_LINE_RE.test(nextRaw)) return null;
+  const combined = `${quote.trim()} ${nextRaw}`;
+  if (combined.length > maxLen || isSetupSentence(combined)) return null;
+  return combined;
+}
 
 // BRO-8678: the LLM quote is still over MAX_QUOTE_LENGTH after the length-hint retry
 // (20+ files, negative-cached as "too-long", so the review shipped a heuristic
@@ -1637,6 +1716,9 @@ module.exports = {
   PAREN_ASIDE_START_RE,
   stripLeadingParenAside,
   expandToSentenceStart,
+  setupSentenceReason,
+  isSetupSentence,
+  extendThroughPayoff,
   shortenToEvaluativeSentence,
   fittingSourceSentences,
   endsWithSourceEllipsis,

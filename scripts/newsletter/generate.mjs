@@ -43,6 +43,7 @@ const { weekTotal, priorYearWeekKey } = cjsRequire('../lib/grosses-aggregate.js'
 // pills agree with the site and the digest emails — `special` is EVENT, not
 // a raw uppercased type string.
 const { resolveShowFormatForShow } = cjsRequire('../lib/show-format.js');
+const { isSetupSentence } = cjsRequire('../lib/pull-quote-guards.js'); // BRO-9684
 // Tier thresholds + display labels (market-aware Gold) shared with the site's score-buckets.ts.
 const { getScoreTierId, SCORE_TIER_LABELS } = cjsRequire('../lib/score-tiers.js');
 const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml, buildPreferenceLinksHtml } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
@@ -1538,7 +1539,10 @@ function pickReviewQuote(r) {
 }
 
 function truncateAtSentence(source) {
-  let clean = source.replace(/['’]/g, "'").replace(/[“”]/g, '"');
+  // Every caller wraps the result in &ldquo;...&rdquo;, so a quotation inside
+  // the quote takes single marks: 'raw force,' not "raw force," (BRO-9684: the
+  // Pan card rendered "...unflinching."" with doubled marks).
+  let clean = source.replace(/['’‘]/g, "'").replace(/[“”"]/g, "'");
   if (clean.length > 200) {
     const w = clean.slice(0, 200);
     const lastBoundary = Math.max(w.lastIndexOf('. '), w.lastIndexOf('! '), w.lastIndexOf('? '));
@@ -1654,7 +1658,10 @@ function _findWeekRavePan() {
   const pick = (arr) => {
     for (const r of arr) {
       const q = pickReviewQuote(r);
-      if (q && q.length >= 30) return { review: r, quote: q, show: shows.find(s => s.id === r.showId) };
+      // BRO-9684: never feature a setup sentence whose point is in the next
+      // sentence ("This is not merely one of the finest productions ... I have
+      // seen."); the next-best review is picked instead.
+      if (q && q.length >= 30 && !isSetupSentence(q)) return { review: r, quote: q, show: shows.find(s => s.id === r.showId) };
     }
     return null;
   };
