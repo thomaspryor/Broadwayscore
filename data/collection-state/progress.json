@@ -95,7 +95,21 @@
     "a-life-in-the-theatre-2010/backstage--unknown.json",
     "jersey-boys-2005/nytimes--unknown.json",
     "the-pushover-by-john-patrick-shanley-off-broadway-2026/theater-scene--unknown.json",
-    "beetlejuice-2022/theatermania--unknown.json"
+    "beetlejuice-2022/theatermania--unknown.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "hole-off-broadway-2026/the-100-word-review--unknown.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
   ],
   "failed": [
     "the-book-of-mormon-west-end-2024/talkinbroadway--unknown.json",
@@ -174,7 +188,8 @@
     "jesus-christ-superstar-2012/stageandcinema--jonas-schwartz.json",
     "the-waverly-gallery-2018/nypost--johnny-oleksinski.json",
     "jesa-off-broadway-2026/vulture--unknown.json",
-    "la-traviata-off-broadway-2026/bachtrack--unknown.json"
+    "la-traviata-off-broadway-2026/bachtrack--unknown.json",
+    "fly-you-fools-off-broadway-2026/off-off-online--ray-morgovan.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -251,10 +266,19 @@
       "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
       "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
       "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
-      "beetlejuice-2022/theatermania--unknown.json"
+      "beetlejuice-2022/theatermania--unknown.json",
+      "hole-off-broadway-2026/the-100-word-review--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [
       "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json",
       "operation-mincemeat-west-end-2024/mail-on-sunday--neil-armstrong.json"
@@ -263,7 +287,10 @@
       "lear-off-west-end-2026/the-jewish-chronicle--john-nathan.json",
       "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
       "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
-      "the-pushover-by-john-patrick-shanley-off-broadway-2026/theater-scene--unknown.json"
+      "the-pushover-by-john-patrick-shanley-off-broadway-2026/theater-scene--unknown.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
     ],
     "scrapingbee": [],
     "brightdata": [
@@ -293,11 +320,15 @@
       "derren-brown-only-human-off-west-end-2026/lbc--johnny-jenkins.json",
       "stranger-things-the-first-shadow-west-end-2023/times-uk--clive-davis.json",
       "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
-      "jersey-boys-2005/nytimes--unknown.json"
+      "jersey-boys-2005/nytimes--unknown.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
     ]
   },
   "startTime": "2026-12-20T14:57:11.894Z",
-  "lastProcessed": "inherit-the-wind-2007/nypost--clive-barnes.json",
+  "lastProcessed": "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
   "log": [
     {
       "t": "2026-12-20T15:52:32.082Z",
@@ -310,6 +341,12 @@
       "event": "bb-session",
       "session": "790ad9ef",
       "url": "https://bachtrack.com/review-traviata-muller-boyd-leonard-palchykov-wood-garsing"
+    },
+    {
+      "t": "2026-12-20T16:14:27.235Z",
+      "event": "bb-session",
+      "session": "ab399a91",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
