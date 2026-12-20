@@ -74,7 +74,12 @@ function titleVariants(title) {
  * New York show of the collection's year carries that title; two productions
  * of "Othello" stay unmatched rather than guessed.
  */
-function matchShowId(title, shows, year) {
+/**
+ * asOf (YYYY-MM-DD, the list's publishedDate or the day we read it): a run that had not
+ * begun performances by then cannot be on the list. BRO-9069: a TodayTix stub for a later
+ * Degenerates run (previews Dec 22) made every critic's Dec Degenerates ambiguous.
+ */
+function matchShowId(title, shows, year, asOf) {
   const want = new Set(titleVariants(title));
   const to = `${year}-12-31`;
   const nyc = new Set(['broadway', 'off-broadway']);
@@ -86,7 +91,10 @@ function matchShowId(title, shows, year) {
     if (!(d && d <= to && closing >= `${year}-01-01`)) return false;
     return titleVariants(s.title).some(v => want.has(v));
   });
-  return hits.length === 1 ? hits[0].id : null;
+  if (hits.length === 1) return hits[0].id;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf || '')) return null;
+  const begun = hits.filter(s => (s.previewsStartDate || s.openingDate) <= asOf);
+  return begun.length === 1 ? begun[0].id : null;
 }
 
 /**
@@ -243,7 +251,8 @@ function mergeExtracted(collection, extracted, shows, today) {
       const k = normalizeTitle(t);
       if (seen.has(k)) continue;
       seen.add(k);
-      entries.push({ title: t.trim(), showId: matchShowId(t, shows, collection.year) });
+      const asOf = /^\d{4}-\d{2}-\d{2}$/.test(raw.publishedDate || '') ? raw.publishedDate : today;
+      entries.push({ title: t.trim(), showId: matchShowId(t, shows, collection.year, asOf) });
     }
     // Mostly-unknown shows means a wrong year, a non-NYC list, or a bad read: keep it off the page.
     if (entries.filter(e => e.showId).length / entries.length < MIN_MATCHED_SHOWS) {

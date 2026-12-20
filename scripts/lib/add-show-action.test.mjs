@@ -290,3 +290,28 @@ test('BRO-8968: the predicate reads the REAL applyAddShow refusals (a reworded m
   assert.equal(addShowRowIsPresent(show, slugHeld), false, 'slug held by another row: id never written');
   assert.equal(addShowRowIsPresent(show, applyAddShow([], { show })), true, 'fresh add');
 });
+
+// BRO-9069: validate-data rewrites a London category from the venue on every CI run but never
+// the id. cirque-alice-west-end-2026 was added as west-end at the Royal Festival Hall (an
+// off-West-End venue), flipped to off-west-end, and broke show-id-market-suffix on main.
+{
+  const { applyAddShow } = __cr6114(import.meta.url)('./add-show-action.js');
+  const { settledLondonCategory } = __cr6114(import.meta.url)('./london-category.js');
+  const base = { title: 'Example Circus', venue: 'Royal Festival Hall', openingDate: '2026-12-15', status: 'open', market: 'west-end', type: 'play', tags: [] };
+  test('BRO-9069: add-show refuses a west-end row at an off-West-End venue', () => {
+    const r = applyAddShow([], { show: { ...base, id: 'example-circus-west-end-2026', slug: 'example-circus-west-end-2026', category: 'west-end' } });
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /would be rewritten to "off-west-end"/);
+  });
+  test('BRO-9069: add-show accepts it as off-west-end with a matching id', () => {
+    const r = applyAddShow([], { show: { ...base, id: 'example-circus-off-west-end-2026', slug: 'example-circus-off-west-end-2026', category: 'off-west-end' } });
+    assert.equal(r.ok, true, r.reason);
+  });
+  test('BRO-9069: settledLondonCategory mirrors validate-data (venue both ways, genre wins)', () => {
+    assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Royal Festival Hall' }).category, 'off-west-end');
+    assert.equal(settledLondonCategory({ category: 'off-west-end', venue: 'Lyceum Theatre' }).category, 'west-end');
+    assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Lyceum Theatre' }).reason, null);
+    assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Lyceum Theatre', genre: 'dance' }).category, 'off-west-end');
+    assert.equal(settledLondonCategory({ category: 'broadway', venue: 'Royal Festival Hall' }).category, 'broadway');
+  });
+}

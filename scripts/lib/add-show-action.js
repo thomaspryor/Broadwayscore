@@ -14,6 +14,7 @@
 const { sanitizeVenueForWrite, isBroadwayCategory } = require('./venue-classification');
 const { MARKET_BEFORE_TOUR_RE } = require('./tour-family');
 const { marketSuffixMismatch } = require('./show-id-market-suffix');
+const { settledLondonCategory } = require('./london-category');
 const { setSynopsis, SYNOPSIS_SOURCES } = require('./synopsis-source');
 const { isCrossCountryShowPair } = require('./prior-run-market');
 const { isShoutedTitle, isExemptFromTitleCase } = require('./title-display-case');
@@ -55,6 +56,11 @@ function marketShapeProblem(shows, show) {
   // main red after the row lands (BRO-6114, yentl-west-end-2026 as off-west-end).
   const idMismatch = marketSuffixMismatch(show);
   if (idMismatch) return `add-show: id "${show.id}" disagrees with category "${show.category}" (${idMismatch.reason})`;
+  // validate-data.js rewrites a London category from venue/genre on every CI run but never the id
+  // (BRO-9069: cirque-alice-west-end-2026 at the Royal Festival Hall became off-west-end and broke
+  // main). Refuse a row whose category would be rewritten, so the id matches where it ends up.
+  const settled = settledLondonCategory(show);
+  if (settled.category !== show.category) return `add-show: category "${show.category}" would be rewritten to "${settled.category}" by validate-data (${settled.reason}); add it as "${settled.category}" with a matching id`;
   if (show.category !== 'tour' && TOUR_ONLY.some(f => show[f] !== undefined)) {
     return `add-show: ${TOUR_ONLY.join('/')} only belong on category "tour"`;
   }

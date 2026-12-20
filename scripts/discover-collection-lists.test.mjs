@@ -65,7 +65,7 @@ test('the matcher agrees with every hand-checked match in best-of-2026', () => {
   const c = require('../data/collections.json').collections['best-of-2026'];
   for (const l of c.lists) for (const e of l.entries) {
     if (!e.showId) continue;
-    const got = matchShowId(e.title, shows, 2026);
+    const got = matchShowId(e.title, shows, 2026, l.publishedDate || l.addedAt);
     // A title the matcher leaves ambiguous (null) may be matched by hand, but only with a matchNote saying how.
     if (got === null && e.matchNote) continue;
     assert.equal(got, e.showId, e.title);
@@ -267,4 +267,16 @@ test('a two-writer byline is checked name by name against the page (BRO-9471)', 
   const list = { outlet: 'The A.V. Club', critic: 'Drew Gillis and Saloni Gajjar', url: 'https://www.avclub.com/x', entries: ['Downstate', 'Othello', 'The Wild Party'] };
   assert.equal(invalidReason(list, page), null);
   assert.equal(invalidReason({ ...list, critic: 'Drew Gillis and Made Up' }, page), 'critic not named on the page');
+});
+
+test('BRO-9069: a run that had not begun by the list date does not make the title ambiguous', () => {
+  const shows = [
+    { id: 'degenerates-off-broadway-2026', title: 'Degenerates', category: 'off-broadway', openingDate: '2026-09-29', closingDate: '2026-11-01' },
+    { id: 'degenerates-dec-jan-off-broadway-2026', title: 'Degenerates', category: 'off-broadway', openingDate: null, previewsStartDate: '2026-12-22' },
+  ];
+  assert.equal(matchShowId('Degenerates', shows, 2026, '2026-12-09'), 'degenerates-off-broadway-2026');
+  // A list published after the second run began could mean either: stay ambiguous.
+  assert.equal(matchShowId('Degenerates', shows, 2026, '2026-12-28'), null);
+  // No list date: no tiebreak.
+  assert.equal(matchShowId('Degenerates', shows, 2026), null);
 });

@@ -66,6 +66,8 @@ const EXTRA_VENUES = [
   { name: 'The Yard Theatre', url: 'https://www.theyardtheatre.co.uk/' },
   // Tristan and Yseult (2027) is listed at the Alexandra Palace Theatre; the closed Malory Towers run says just "Alexandra Palace" (BRO-9069).
   { name: 'Alexandra Palace Theatre', coversVenues: ['Alexandra Palace'], url: 'https://www.alexandrapalace.com/whats-on/' },
+  // Cirque Alice (Dec 2026) plays the Southbank Centre's Royal Festival Hall (BRO-9069).
+  { name: 'Royal Festival Hall', coversVenues: ['Southbank Centre', 'Royal Festival Hall, Southbank Centre'], url: 'https://www.southbankcentre.co.uk/whats-on/' },
 ];
 
 function isLondonShow(show) {

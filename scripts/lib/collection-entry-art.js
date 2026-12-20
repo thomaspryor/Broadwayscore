@@ -26,7 +26,7 @@ function rematchEntries(lists, matchShowId, shows, year) {
   for (const l of lists || []) {
     for (const e of l.entries || []) {
       if (e.showId) continue;
-      const id = matchShowId(e.title, shows, year);
+      const id = matchShowId(e.title, shows, year, l.publishedDate || l.addedAt);
       if (id) { e.showId = id; delete e.image; delete e.imageSource; linked++; }
     }
   }

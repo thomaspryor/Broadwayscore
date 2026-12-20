@@ -93,7 +93,6 @@ const { checkAwardClaims, findSharedSentences, loadAwardsByShow, ledeTitleMismat
 const { openingDateSourceHint, venuePageDomainSourceProblem } = require('./lib/opening-date-sources');
 const { needsOpeningDate, loadBaselineIds, findStaleBaselineIds } = require('./lib/opening-date-required');
 const MISSING_OPENING_BASELINE = loadBaselineIds();
-const { isNonTheatricalGenre, applyGenreCategoryOverride } = require('./lib/genre-classification');
 const { looksLikeUrlCriticName } = require('./lib/byline-normalization');
 const { hasUndecodedHtmlEntities, hasJsonLdArtifact } = require('./lib/text-cleaning');
 const { isBlockedOfficialUrl, officialUrlOffMarketCity } = require('./lib/official-url-discovery');
@@ -181,7 +180,8 @@ function autoFixVerb() {
 const { classifyPendingGapsByAge, DEFAULT_STUCK_PENDING_DAYS } = require('./lib/pending-gap-classification');
 
 // Import deduplication module for duplicate detection
-const { isLondonMarket, isWestEndVenue, isOffWestEndVenue } = require('./lib/venue-classification');
+const { isLondonMarket } = require('./lib/venue-classification');
+const { settledLondonCategory } = require('./lib/london-category');
 const { VENUE_ADDRESSES } = require('./lib/venue-addresses');
 const { reportVenueNameTypos, lowercaseVenues } = require('./lib/venue-typo-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -1355,29 +1355,14 @@ function validateVenueCategory(shows) {
     // GENRE OVERRIDES VENUE. A non-theatrical show (dance/magic/comedy/cabaret/
     // concert/circus) belongs on the Off-West End hub even when it plays a West
     // End venue (e.g. dance at Sadler's Wells). Without this, the venue→category
-    // auto-fix below silently reverted these to west-end every CI run — the §6
-    // "category reverts" bug. Handle both directions: force off-west-end, and
-    // exempt them from the off-west-end→west-end venue flip.
-    if (isNonTheatricalGenre(show.genre)) {
-      const fixed = applyGenreCategoryOverride(show.category, show.genre);
-      if (fixed !== show.category) {
-        show.category = fixed;
-        autoFixed++;
-        info(`Auto-fixed "${show.title}" (${show.id}): west-end → off-west-end (genre: ${show.genre} overrides venue)`);
-      }
-      continue;
-    }
-
-    if (!show.venue || show.venue === 'TBA' || !isLondonMarket(show.category)) continue;
-
-    if (show.category === 'off-west-end' && isWestEndVenue(show.venue)) {
-      show.category = 'west-end';
+    // auto-fix silently reverted these to west-end every CI run — the §6
+    // "category reverts" bug. The rule lives in scripts/lib/london-category.js so
+    // add-show-action.js mints ids for the category this pass settles on (BRO-9069).
+    const { category: fixed, reason } = settledLondonCategory(show);
+    if (fixed !== show.category) {
+      info(`Auto-fixed "${show.title}" (${show.id}): ${show.category} → ${fixed} (${reason})`);
+      show.category = fixed;
       autoFixed++;
-      info(`Auto-fixed "${show.title}" (${show.id}): off-west-end → west-end (venue: "${show.venue}")`);
-    } else if (show.category === 'west-end' && isOffWestEndVenue(show.venue)) {
-      show.category = 'off-west-end';
-      autoFixed++;
-      info(`Auto-fixed "${show.title}" (${show.id}): west-end → off-west-end (venue: "${show.venue}")`);
     }
   }
 
