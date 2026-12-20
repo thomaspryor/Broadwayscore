@@ -13,6 +13,8 @@ function leases(t, rows) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'job-limit-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [taskId, lease] of Object.entries(rows)) {
+    // CI's ext4 stamps folders at ~4 ms steps (APFS: ns); keep the order distinct.
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
     fs.mkdirSync(path.join(root, taskId));
     if (lease) fs.writeFileSync(path.join(root, taskId, 'lease.json'), JSON.stringify(lease));
   }
