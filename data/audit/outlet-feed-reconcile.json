@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T02:49:06.320Z",
+  "generatedAt": "2026-12-20T04:01:55.487Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -72,36 +72,12 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
-      "outletId": "thereviewshub",
-      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
-    },
-    {
       "outletId": "theater-life",
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
-    },
-    {
-      "outletId": "london-theatre-reviews",
-      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "seeing-dance",
-      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
-    },
-    {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
-    },
-    {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -118,27 +94,11 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "exeunt-magazine",
-      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "everything-theatre",
-      "error": "All scraping methods failed"
-    },
-    {
-      "outletId": "theatre-weekly",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1184,
-  "matchedGaps": 4,
-  "possibleGaps": 0,
+  "itemsScanned": 1394,
+  "matchedGaps": 5,
+  "possibleGaps": 1,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -168,6 +128,15 @@
       "publishDate": "2026-12-18"
     },
     {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/cinderella-in-boots-bishop-monkton-village-hall/",
+      "headline": "Cinderella in Boots – Bishop Monkton Village Hall",
+      "publishDate": "2026-12-19"
+    },
+    {
       "showId": "private-jones-off-west-end-2026",
       "title": "Private Jones",
       "level": "matched",
@@ -175,6 +144,15 @@
       "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
       "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
       "publishDate": "2026-12-17"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
+      "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
+      "publishDate": "2026-12-16"
     }
   ]
 }
