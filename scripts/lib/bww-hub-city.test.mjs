@@ -145,6 +145,7 @@ test('country-code domains match their own country and stay silent elsewhere', (
   assert.equal(hubCityMatchesShow('https://www.theage.com.au/x', { market: 'regional', venue: 'Her Majesty\'s Theatre' }).verdict, 'unknown');
   assert.equal(hubCityMatchesShow('https://12thnight.ca/x', { ...cottage, market: 'tour', category: 'tour' }).verdict, 'unknown');
   assert.equal(h.urlCountryTld('not a url'), null);
+  assert.equal(hubCityMatchesShow('https://www.theamerican.co.uk/pr/ft-The-Last-Victorian-at-Washington-Stage-Guild', { market: 'regional', city: 'washington-dc', venue: 'Washington Stage Guild, Washington, DC' }).verdict, 'unknown');
 });
 test('corpus: the six confirmed wrong productions (BRO-9440 dry run) trip the country-domain guard', () => {
   const R = (() => { try { return JSON.parse(fs.readFileSync(new URL('../../data/reviews.json', import.meta.url), 'utf8')); } catch { return null; } })();

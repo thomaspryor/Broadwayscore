@@ -76,10 +76,15 @@ const CCTLD_REGIONS = Object.freeze({
   ca: [...CA_PROVINCES, 'WA', 'NY', 'MI'], uk: ['GB'], au: ['AU'], nz: ['NZ'], ie: ['IE', 'GB'],
 });
 
+// Country-code outlets that cover US productions on purpose (a magazine for Americans in Britain wrote up The Last
+// Victorian at Washington Stage Guild): no country verdict. Found by the BRO-9440 dry run over all regional files.
+const US_COVERAGE_CCTLD_HOSTS = new Set(['theamerican.co.uk']);
+
 /** The country-code TLD of a review URL ("ca", "uk"), or null. */
 function urlCountryTld(url) {
   let host;
   try { host = new URL(String(url || '').trim()).hostname.toLowerCase(); } catch { return null; }
+  if (US_COVERAGE_CCTLD_HOSTS.has(host.replace(/^www\./, ''))) return null;
   const m = /\.([a-z]{2})$/.exec(host);
   return m && CCTLD_REGIONS[m[1]] ? m[1] : null;
 }
