@@ -119,3 +119,36 @@ test('a /germany/ review on a Delaware or Boston regional show is a mismatch, ne
   const flagged = { url: G, wrongProduction: true, wrongProductionReason: h.WRONG_CITY_HUB_REASON };
   assert.equal(h.shouldReleaseWrongCityHub(flagged, { market: 'regional', city: 'wilmington-de' }), false);
 });
+
+// BRO-9440: country-code outlet domains are a second "where was this published" source.
+const cottage = { id: 'the-cottage-regional-2026', market: 'regional', category: 'regional', city: 'san-diego-ca', venue: 'North Coast Repertory Theatre, Solana Beach, CA' };
+test('a .ca / .co.uk outlet on a US regional show is a mismatch (12thNight Teatro Live!, Telegraph RSC)', () => {
+  const v = hubCityMatchesShow('https://12thnight.ca/2026/11/15/the-cottage-opens-the-teatro-live-season-a-review/', cottage);
+  assert.equal(v.verdict, 'mismatch');
+  assert.equal(v.source, 'country-domain');
+  assert.equal(hubCityMatchesShow('https://www.telegraph.co.uk/theatre/what-to-see/julius-caesar-rsc-review/', { market: 'regional', city: 'san-francisco-ca', venue: 'Marin Shakespeare Company, San Rafael, CA' }).verdict, 'mismatch');
+  const f = h.shouldFlagWrongCityHub({ url: 'https://colinthomas.ca/wonderful-life' }, { market: 'regional', city: 'los-angeles-ca', venue: 'Ruskin Group Theatre, Santa Monica, CA' });
+  assert.equal(f.flag, true);
+  assert.match(f.detail, /^Outlet domain \.ca publishes from AB\//);
+});
+test('country-code domains match their own country and stay silent elsewhere', () => {
+  assert.equal(hubCityMatchesShow('https://nextmag.ca/review', { market: 'regional', city: 'toronto-on' }).verdict, 'match');
+  assert.equal(hubCityMatchesShow('https://www.telegraph.co.uk/theatre/x', { market: 'regional', city: 'glasgow-uk' }).verdict, 'match');
+  // California (state code CA) is not Canada.
+  assert.equal(hubCityMatchesShow('https://example.ca/x', { market: 'regional', city: 'toronto-on' }).verdict, 'match');
+  assert.equal(hubCityMatchesShow('https://www.latimes.com/x', cottage).verdict, 'unknown');
+  assert.equal(hubCityMatchesShow('https://example.us/x', cottage).verdict, 'unknown');
+  assert.equal(hubCityMatchesShow('https://www.theage.com.au/x', { market: 'regional', venue: 'Her Majesty\'s Theatre' }).verdict, 'unknown');
+  assert.equal(hubCityMatchesShow('https://12thnight.ca/x', { ...cottage, market: 'tour', category: 'tour' }).verdict, 'unknown');
+  assert.equal(h.urlCountryTld('not a url'), null);
+});
+test('corpus: the six confirmed wrong productions (BRO-9440 dry run) trip the country-domain guard', () => {
+  const R = (() => { try { return JSON.parse(fs.readFileSync(new URL('../../data/reviews.json', import.meta.url), 'utf8')); } catch { return null; } })();
+  const S = (() => { try { return JSON.parse(fs.readFileSync(new URL('../../data/shows.json', import.meta.url), 'utf8')); } catch { return null; } })();
+  if (!R || !S) return; // data repo absent (fresh CI checkout)
+  const byId = new Map((S.shows || S).map((s) => [s.id, s]));
+  const KNOWN = new Set(['the-cottage-regional-2026', 'a-wonderful-life-regional-2026', 'alice-in-wonderland-regional-2026', 'julius-caesar-regional-2026', 'dear-evan-hansen-la-regional-2026', 'the-complete-works-of-jane-austen-abridged-regional-2026']);
+  // Each confirmed wrong production still trips the guard (new hits are expected and are not a test failure).
+  const hit = new Set((R.reviews || R).filter((r) => h.urlCountryTld(r.url) && hubCityMatchesShow(r.url, byId.get(r.showId)).verdict === 'mismatch').map((r) => r.showId));
+  for (const id of KNOWN) if (byId.has(id) && (R.reviews || R).some((r) => r.showId === id && h.urlCountryTld(r.url))) assert.ok(hit.has(id), `${id} no longer flagged`);
+});

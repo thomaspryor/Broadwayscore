@@ -66,6 +66,22 @@ function bwwHubCity(url) {
   return m ? m[1].toLowerCase() : null;
 }
 
+// BRO-9440: a country-code domain is where the outlet publishes from. A regional show in a US state holding a
+// 12thnight.ca (Edmonton) or telegraph.co.uk (RSC Stratford) review is holding another production's review: the
+// six such rows in the corpus (2026-12-19) were all wrong productions. Same verdict rules as a BWW hub: only a
+// show whose region is known and outside the domain's country flags. .us/.com/.org and others give no verdict.
+const CCTLD_REGIONS = Object.freeze({
+  ca: [...CA_PROVINCES], uk: ['GB'], au: ['AU'], nz: ['NZ'], ie: ['IE', 'GB'],
+});
+
+/** The country-code TLD of a review URL ("ca", "uk"), or null. */
+function urlCountryTld(url) {
+  let host;
+  try { host = new URL(String(url || '').trim()).hostname.toLowerCase(); } catch { return null; }
+  const m = /\.([a-z]{2})$/.exec(host);
+  return m && CCTLD_REGIONS[m[1]] ? m[1] : null;
+}
+
 /** Every region code the show's city slug and venue text name (they can disagree: slug washington-dc, venue Arlington, VA). */
 function showRegionCodes(show) {
   const out = [];
@@ -92,10 +108,12 @@ const isRegional = (show) => !!show && (show.market === 'regional' || show.categ
  * @returns {{ verdict: 'match'|'mismatch'|'unknown', hub: string|null, hubRegions: string[]|null, showRegion: string|null }}
  */
 function hubCityMatchesShow(url, show) {
-  const hub = bwwHubCity(url);
-  const out = { verdict: 'unknown', hub, hubRegions: null, showRegion: null };
+  const bwwHub = bwwHubCity(url);
+  const tld = bwwHub ? null : urlCountryTld(url);
+  const hub = bwwHub || (tld ? `.${tld}` : null);
+  const out = { verdict: 'unknown', hub, hubRegions: null, showRegion: null, source: bwwHub ? 'bww-hub' : tld ? 'country-domain' : null };
   if (!hub || !isRegional(show) || TOPICAL_HUBS.has(hub)) return out;
-  const regions = HUB_REGIONS[hub];
+  const regions = bwwHub ? HUB_REGIONS[bwwHub] : CCTLD_REGIONS[tld];
   const codes = showRegionCodes(show);
   if (!regions || !codes.length) return out;
   out.hubRegions = regions.slice();
@@ -120,7 +138,8 @@ function shouldFlagWrongCityHub(d, show) {
   if (!d || isHumanCleared(d) || d.wrongProduction === true) return { flag: false };
   const v = hubCityMatchesShow(d.url, show);
   if (v.verdict !== 'mismatch') return { flag: false };
-  return { flag: true, hub: v.hub, detail: `BroadwayWorld ${v.hub} hub covers ${v.hubRegions.join('/')}, the show is staged in ${v.showRegion}` };
+  const where = v.source === 'country-domain' ? `Outlet domain ${v.hub} publishes from` : `BroadwayWorld ${v.hub} hub covers`;
+  return { flag: true, hub: v.hub, detail: `${where} ${v.hubRegions.join('/')}, the show is staged in ${v.showRegion}` };
 }
 
 /** Lift our own flag once the hub and the show's region agree again (a corrected show city). Human decisions never. */
@@ -144,12 +163,12 @@ function auditHubMismatches(rows, shows, guarded = (r) => !!(r.excluded || r.wro
   return out;
 }
 
-module.exports = { WRONG_CITY_HUB_REASON, HUB_REGIONS, TOPICAL_HUBS, bwwHubCity, showRegionCode, showRegionCodes, hubCityMatchesShow, shouldFlagWrongCityHub, shouldReleaseWrongCityHub, auditHubMismatches };
+module.exports = { WRONG_CITY_HUB_REASON, HUB_REGIONS, CCTLD_REGIONS, TOPICAL_HUBS, bwwHubCity, urlCountryTld, showRegionCode, showRegionCodes, hubCityMatchesShow, shouldFlagWrongCityHub, shouldReleaseWrongCityHub, auditHubMismatches };
 
 if (require.main === module) {
   const path = require('path');
   const fs = require('fs');
-  if (process.argv.includes('--help')) { console.log('node scripts/lib/bww-hub-city.js [--reviews=<reviews.json>] [--shows=<shows.json>]\nLists included regional reviews whose BWW hub region differs from the show region. Exit 1 when any.'); process.exit(0); }
+  if (process.argv.includes('--help')) { console.log('node scripts/lib/bww-hub-city.js [--reviews=<reviews.json>] [--shows=<shows.json>]\nLists included regional reviews whose BWW hub region (or country-code outlet domain) differs from the show region. Exit 1 when any.'); process.exit(0); }
   const arg = (n, d) => { const h = process.argv.slice(2).find((a) => a.startsWith(`--${n}=`)); return h ? h.split('=').slice(1).join('=') : d; };
   const root = path.join(__dirname, '..', '..');
   const readJson = (f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
