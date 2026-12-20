@@ -379,3 +379,9 @@ test('busy keys are never folded into other, and prototype names are plain keys'
   N.bumpStrategyOutcome(b2, 'ARCHIVE', { outcome: 'non_evidence', reason: 'archive_unavailable: constructor' });
   assert.equal(b2.ARCHIVE.unavailableReasons.constructor, 1);
 });
+
+test('BRO-9663: alert texts never embed an email address (public-repo PII lint)', () => {
+  const alerts = N.decideAlerts({ archiveBlocked: true, runFailed: true, runError: 'x', pushFailed: true, reopened: 1, timeBudgetHit: true });
+  assert.ok(alerts.some((a) => a.key === 'archive_blocked'));
+  for (const a of alerts) assert.doesNotMatch(a.text, /[\w.+-]+@[\w-]+\.[\w.]+/, a.key);
+});

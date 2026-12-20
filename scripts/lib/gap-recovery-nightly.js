@@ -395,7 +395,7 @@ function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets
     const who = methodErrorRates.map((b) => `${b.method}${b.failureLabel ? ` [${b.failureLabel}]` : ''} (${b.errored} of ${b.runs} lookups failed${b.partial ? `, ${b.partial} more partly answered` : ''}${b.lastError ? `: ${String(b.lastError).slice(0, 60)}` : ''})`).join('; ');
     out.push({ key: 'url_find_method_failing', text: `a link-finding route is failing most of the time, so those reviews are not being searched: ${who}` });
   }
-  if (archiveBlocked) out.push({ key: 'archive_blocked', text: 'the Internet Archive is blocking this Mac from reading saved pages (it suspects a bot), so reviews that need a saved copy are not being recovered until the archive lifts the block (info@archive.org)' });
+  if (archiveBlocked) out.push({ key: 'archive_blocked', text: 'the Internet Archive is blocking this Mac from reading saved pages (it suspects a bot), so reviews that need a saved copy are not being recovered until the archive lifts the block' });
   if (urlFindStarved) out.push(urlFindStarved);
   if (runFailed) out.push({ key: 'run_failed', text: `the nightly run stopped with an error${runError ? ` (${String(runError).slice(0, 80)})` : ''}` });
   return out;
