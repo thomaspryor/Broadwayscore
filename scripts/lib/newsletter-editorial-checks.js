@@ -18,6 +18,8 @@
  * Kill switch: NEWSLETTER_EDITORIAL_CHECKS_DISABLED=1 (in pre-send-check).
  */
 
+const { foldDiacritics } = require('./title-match');
+
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const decode = (s) => String(s)
@@ -157,7 +159,8 @@ function addDays(ymd, n) {
   return d.toISOString().slice(0, 10);
 }
 
-const norm = (s) => decode(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+// Fold accents first so "Les Misérables" in a subject matches its title.
+const norm = (s) => foldDiacritics(decode(s)).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 /**
  * The subject leads with a show while another featured opening drew at least
