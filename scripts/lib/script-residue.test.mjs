@@ -160,3 +160,15 @@ test('BRO-9650: the glued caption word survives, and a prose mention of p.MsoNor
   const p = `${REVIEW}\n\nThe designer wrote p.MsoNormal{color:red; margin:0;} in the program.`;
   assert.equal(stripScriptResidue(p), p);
 });
+
+test('prose between two ad calls survives, a bare prose word before braces is not a selector, a capitalised lede is not a fragment', () => {
+  const ad = "blogherads.adq.push(function () { blogherads .defineSlot( 'a', 'b' ) .setTargeting( 'pos', 'x' ) ; });";
+  const verdict = 'The acting is magnificent, but the production itself is a complete failure.';
+  const out = stripScriptResidue(`${ad} ${verdict} ${ad}\n\n${REVIEW}\n\n${ad}`);
+  assert.ok(out.includes(verdict), 'one-sentence paragraph between ad calls kept');
+  const css = findCssRanges('The program lists color {shade: black; font-size: 12px;} as a joke about its design in the long run.');
+  assert.deepEqual(css, [], 'plain prose word + braces is not a CSS rule');
+  const lede = 'Well, (the acting) is wonderful; (the production) is a complete disaster, despite the undeniable strength of its talented cast.';
+  const out2 = stripScriptResidue(`${lede}\n\n${ad}\n\n${REVIEW}\n\n${ad}\n\n${ad}`);
+  assert.ok(out2.includes('is a complete disaster'), 'real opening verdict kept');
+});

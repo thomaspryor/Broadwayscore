@@ -108,12 +108,37 @@ function findCodeRanges(text) {
   for (const r of merged) {
     const prev = near[near.length - 1];
     const gap = prev ? text.slice(prev[1], r[0]) : '';
-    if (prev && gap.length <= 120 && !/[a-z]{3,}[.!?]["'”’)]?\s+[A-Z]/.test(gap)) prev[1] = r[1];
+    if (prev && gap.length <= 120 && !/[a-z]{3,}[.!?]["'”’)]?\s+[A-Z]/.test(gap) && !PROSE_RUN.test(gap)) prev[1] = r[1];
     else near.push([r[0], r[1]]);
   }
   // A code range needs real evidence: 2+ strong markers and some length.
   const real = near.filter(([s, e]) => e - s >= 80 && countScriptMarkers(text.slice(s, e)) >= 2);
-  return fillCodeLines(text, real);
+  return carveProse(text, fillCodeLines(text, real));
+}
+
+// Five plain words in a row: a sentence, never the argument list of an ad call.
+const PROSE_RUN = /(?:\b[A-Za-z’']{2,}\s+){4}[A-Za-z’']{2,}/;
+const CSS_BARE_SELECTOR = /^(?:html|body|a|p|div|span|img|ul|ol|li|h[1-6]|table|td|th|tr|blockquote|em|strong|b|i|u|font|center|figure|figcaption|button|input|svg|path|label|form|nav|header|footer|section|article|aside|main)$|[-_\d]/i;
+// A bare sentence (no quote or code character around it) inside a code range is review prose that the windows swallowed.
+const BARE_SENTENCE = /(?<=^|[\s.;)}])[A-Z][A-Za-z’',:;\- ]{35,}?[.!?](?=\s|$)/g;
+function carveProse(text, ranges) {
+  const out = [];
+  for (const [s, e] of ranges) {
+    let at = s;
+    const seg = text.slice(s, e);
+    BARE_SENTENCE.lastIndex = 0;
+    let m;
+    while ((m = BARE_SENTENCE.exec(seg))) {
+      if (!PROSE_RUN.test(m[0])) continue;
+      const a = s + m.index;
+      const before = text[a - 1];
+      if (before === '"' || before === "'" || before === '`') continue;
+      if (a > at) out.push([at, a]);
+      at = a + m[0].length;
+    }
+    if (at < e) out.push([at, e]);
+  }
+  return out;
 }
 
 const CSS_VALUEISH = /(?:^|[;\s])[a-z]+-[a-z-]+\s*:|:\s*(?:-?\d*\.?\d+(?:px|em|rem|%|pt|vh|vw)|#[0-9a-f]{3,8}|var\(|rgba?\(|none|auto|inherit)/i;
@@ -149,7 +174,7 @@ function findCssRanges(text) {
       const bare = tok.replace(/,$/, '');
       const prevTok = (() => { let q = bg; while (q > 0 && /\s/.test(text[q - 1])) q--; let r = q; while (r > 0 && !/[\s{}]/.test(text[r - 1])) r--; return text.slice(r, q); })();
       const atRuleName = /^[\w-]+$/.test(bare) && /^@(?:page|font-face|keyframes)$/.test(prevTok);
-      const ok = atRuleName || SEL_START.test(bare) || (decls >= 3 || bare.startsWith('style[')) && /^(?:[a-z]+\.(?:Mso|css-)[\w-]*|style\[data-emotion\])$/i.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
+      const ok = atRuleName || SEL_START.test(bare) || (decls >= 3 || bare.startsWith('style[')) && /^(?:[a-z]+\.(?:Mso|css-)[\w-]*|style\[data-emotion\])$/i.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_BARE_SELECTOR.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
       if (!ok) break;
       start = bg;
       hops++;
@@ -332,7 +357,7 @@ function stripScriptResidue(text) {
   // A page that starts mid-style leaves a short code fragment before the first range.
   if (ranges.length && ranges[0][0] > 0 && ranges[0][0] <= 600) {
     const head = text.slice(0, ranges[0][0]);
-    if (!/[a-z]{3,}[.!?]["'”’)]?\s+[A-Z]/.test(head) && (head.match(SYNTAX_CHAR) || []).length >= 3 && /^[\s]*[^A-Z\s]*[\w-]*\s*[,;:)}]|^[\s]*(?:[a-z-]+,\s*)+[a-z]/.test(head) && !/\b[A-Z][a-z]+ [a-z]+ [a-z]+ [a-z]+/.test(head)) ranges[0][0] = 0;
+    if (/^\s*[^A-Z\s]/.test(head) && !/(?:\b[A-Za-z’']{2,}\s+){2}[A-Za-z’']{2,}/.test(head) && !/[a-z]{3,}[.!?]["'”’)]?\s+[A-Z]/.test(head) && (head.match(SYNTAX_CHAR) || []).length >= 3 && /^[\s]*[^A-Z\s]*[\w-]*\s*[,;:)}]|^[\s]*(?:[a-z-]+,\s*)+[a-z]/.test(head) && !/\b[A-Z][a-z]+ [a-z]+ [a-z]+ [a-z]+/.test(head)) ranges[0][0] = 0;
   }
   let out = text;
   if (ranges.length) {
