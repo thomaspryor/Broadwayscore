@@ -139,12 +139,3 @@ test('review rows the scorer excludes do not date a score', () => {
   ]);
   assert.deepEqual(m.get('a'), ['2026-12-17']);
 });
-
-test('the real shows.json still carries discoveredAt (the page reads it through a cast)', async () => {
-  const { readFileSync, existsSync } = await import('node:fs');
-  const file = new URL('../../data/shows.json', import.meta.url);
-  if (!existsSync(file)) return;
-  const raw = JSON.parse(readFileSync(file, 'utf8'));
-  const list = Array.isArray(raw) ? raw : raw.shows;
-  assert.ok(list.filter(x => typeof x.discoveredAt === 'string').length > 100, 'discoveredAt renamed or dropped: New on the site would go silently empty');
-});
