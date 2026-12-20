@@ -66,7 +66,8 @@ function bwwHubCity(url) {
   return m ? m[1].toLowerCase() : null;
 }
 
-// BRO-9440: a country-code domain is where the outlet publishes from. A regional show in a US state holding a
+// BRO-9440: a country-code domain is where the outlet publishes from. A regional show in a US state (only US-staged
+// shows are judged, see hubCityMatchesShow) holding a
 // 12thnight.ca (Edmonton) or telegraph.co.uk (RSC Stratford) review is holding another production's review: the
 // six such rows in the corpus (2026-12-19) were all wrong productions. Same verdict rules as a BWW hub: only a
 // show whose region is known and outside the domain's country flags. .us/.com/.org and others give no verdict.
@@ -115,7 +116,9 @@ function hubCityMatchesShow(url, show) {
   const out = { verdict: 'unknown', hub, hubRegions: null, showRegion: null, source: bwwHub ? 'bww-hub' : tld ? 'country-domain' : null };
   if (!hub || !isRegional(show) || TOPICAL_HUBS.has(hub)) return out;
   const regions = bwwHub ? HUB_REGIONS[bwwHub] : CCTLD_REGIONS[tld];
-  const codes = showRegionCodes(show);
+  // A country domain only judges a US-staged show: a UK critic at a Toronto or Sydney production is ordinary
+  // travel writing, and those markets have their own local press to cross-check (BRO-9440 review).
+  const codes = bwwHub ? showRegionCodes(show) : showRegionCodes(show).filter((c) => US_STATES.has(c));
   if (!regions || !codes.length) return out;
   out.hubRegions = regions.slice();
   out.showRegion = codes.join('/');
