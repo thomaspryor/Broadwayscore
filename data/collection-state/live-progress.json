@@ -1,38 +1,21 @@
 {
-  "updatedAt": "2026-12-20T00:24:21.738Z",
-  "processed": 318,
-  "failed": 135,
-  "successRate": "70.2%",
+  "updatedAt": "2026-12-20T00:37:53.538Z",
+  "processed": 342,
+  "failed": 151,
+  "successRate": "69.4%",
   "tierBreakdown": {
-    "playwright": 203,
+    "playwright": 217,
     "amp": 0,
-    "browserbase": 7,
+    "browserbase": 8,
     "directCookies": 3,
-    "scrapingdog": 22,
+    "scrapingdog": 24,
     "scrapingbee": 0,
-    "brightdata": 16,
-    "archiveToday": 25,
-    "archive": 74
+    "brightdata": 17,
+    "archiveToday": 28,
+    "archive": 81
   },
-  "browserbaseSessions": 8,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-19T22:32:16.746Z",
-      "event": "bb-session",
-      "session": "12c28a89",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-19T22:32:16.853Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-19T22:32:28.746Z",
-      "event": "bb-session",
-      "session": "3b226f05",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
-    },
     {
       "t": "2026-12-19T22:32:55.723Z",
       "event": "bb-session",
@@ -130,6 +113,23 @@
       "event": "bb-session",
       "session": "cfe99e8e",
       "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-20T00:28:17.381Z",
+      "event": "bb-session",
+      "session": "a6df1d32",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-20T00:28:18.307Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-20T00:36:42.928Z",
+      "event": "bb-session",
+      "session": "4bac4404",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
