@@ -240,3 +240,21 @@ test('a quoted sentence or a listings page is not a review title (live 2026-W51 
   ];
   assert.equal(proposeCatalogGapShows(asReports(items), [], {}).candidates.length, 0);
 });
+
+test('missing, invalid and NaN publish dates are skipped or unlinked, never thrown on', () => {
+  const bad = [
+    { outletId: 'c', url: 'https://c.example/1', headline: 'Mountain Girl', publishDate: 'not-a-date' },
+    { outletId: 'd', url: 'https://d.example/2', headline: 'Mountain Girl', publishDate: '' },
+    { outletId: 'e', url: 'https://e.example/3', headline: 'Mountain Girl' },
+    { outletId: 'f', url: 'https://f.example/4', headline: 'Mountain Girl', publishDate: NaN },
+  ];
+  const r = proposeCatalogGapShows(asReports([...MG.slice(0, 1), ...bad]), []);
+  assert.equal(r.candidates.length, 0, 'an undated or unparseable item must not link to a real one');
+  const ok = proposeCatalogGapShows(asReports([...MG, ...bad]), []);
+  assert.equal(ok.candidates.length, 1, 'the two valid items still link');
+});
+test('gapHealthVerdict tolerates a missing or NaN report age', () => {
+  assert.equal(gapHealthVerdict({ reportsRead: 5, reportsExpected: 5, newestReportAgeDays: NaN, candidateCount: 2 }).ok, true);
+  assert.equal(gapHealthVerdict({ reportsRead: 5, reportsExpected: 5, candidateCount: 2 }).ok, true);
+  assert.equal(gapHealthVerdict({ reportsRead: 5, reportsExpected: 5, newestReportAgeDays: 20, candidateCount: 2 }).ok, false);
+});
