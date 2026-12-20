@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9650",
   "planId": "f98309ca-2ab3-45af-b28c-331134a50a86",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-20T02:13:18.946554Z",
   "submitter": {
     "name": null,
@@ -77,5 +77,58 @@
         "description": "BRO-9650: re-ingest variety.com page that was stored as a raw HTML dump / nav chrome (dry run gave clean text)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-20T02:25:24.084Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran strip-script-residue.js successfully"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted hells-kitchen-2024/one-minute-critic--matthew-wexler.json"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": false,
+      "reason": "Script ingest-review-from-url.js failed: Command failed: node scripts/ingest-review-from-url.js --show=gotta-dance-off-broadway-2026 --url=https://1minutecritic.com/gotta-dance-york-theatre-review/"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully; review is on file but held out of the site by rejectionReason",
+      "heldOut": {
+        "showId": "urinetown-2001",
+        "filepath": "/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/urinetown-2001/variety--charles-isherwood-bway.json"
+      }
+    }
+  ],
+  "executedIn": "ci"
 }
