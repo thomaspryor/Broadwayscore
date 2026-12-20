@@ -1,28 +1,26 @@
 {
-  "generatedAt": "2026-12-19T06:22:32.012Z",
+  "generatedAt": "2026-12-20T00:38:36.762Z",
   "night": "2026-12-18",
   "counts": {
     "total": 2,
     "passed": 0,
-    "failed": 1,
-    "notGraded": 1
+    "failed": 0,
+    "notGraded": 2
   },
   "lines": [
     {
-      "verdict": "FAIL",
-      "line": "Taylor Mac: Holiday Sauce: published by the regular pipeline; 4 of 4 reviews live by 6:00pm. Failed."
+      "verdict": "UNKNOWN",
+      "line": "Private Jones: published by the regular pipeline; 7 of 7 reviews live by 6:00pm. Not graded: could not check the critics list at the 2-hour mark or which reviews came in that night."
     },
     {
       "verdict": "UNKNOWN",
-      "line": "Private Jones: published by the regular pipeline; 7 of 7 reviews live by 6:00pm. Not graded: could not check the critics list at the 2-hour mark or which reviews came in that night."
+      "line": "Taylor Mac: Holiday Sauce: published by the regular pipeline; 4 of 4 reviews live by 6:00pm. Not graded: could not check the critics list at the 2-hour mark or which reviews came in that night."
     }
   ],
   "scoreboard": {
-    "graded": 35,
+    "graded": 34,
     "passed": 8,
     "passedOnOwn": 5
   },
-  "missFirstSeen": {
-    "taylor-mac-holiday-sauce-off-west-end-2026|2026-12-18|review:other": "2026-12-19T06:22:32.012Z"
-  }
+  "missFirstSeen": {}
 }
