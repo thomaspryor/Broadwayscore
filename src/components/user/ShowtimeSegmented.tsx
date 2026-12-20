@@ -2,12 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import DatePickerButton from './DatePickerButton';
-import {
-  isKnownDarkForSlot,
-  onlyPerformanceSlot,
-  resolveShowtimeDefault,
-  scheduledShowtime,
-} from '@/lib/data-showtimes';
+import { createShowtimeCalculations } from '@/lib/showtime-calculations';
+import { useShowSchedule } from '@/lib/use-show-schedule';
 import { useScheduleHistory } from '@/lib/schedule-history';
 import { formatTime } from '@/lib/calendar/format';
 import type { ShowSchedule } from '@/lib/data-types';
@@ -50,7 +46,10 @@ export default function ShowtimeSegmented({
   const [moreOpen, setMoreOpen] = useState(value.time_slot === 'custom');
   const slot = value.time_slot;
   // Past dates (before the live window) read the lazily fetched archive (BRO-6877).
-  const { schedule: history, loading: historyLoading } = useScheduleHistory(showId, date);
+  const { data: scheduleData, loading: scheduleLoading } = useShowSchedule(showId);
+  const liveSchedule = scheduleData?.schedule ?? undefined;
+  const { isKnownDarkForSlot, onlyPerformanceSlot, resolveShowtimeDefault, scheduledShowtime } = createShowtimeCalculations(liveSchedule, scheduleData?.currentMonday ?? '');
+  const { schedule: history, loading: historyLoading } = useScheduleHistory(showId, date, liveSchedule, scheduleData?.currentMonday);
 
   const timeFor = (s: 'matinee' | 'evening'): string | null =>
     genericFallback ? resolveShowtimeDefault(showId, date, s, history) : scheduledShowtime(showId, date, s, history);
@@ -62,6 +61,7 @@ export default function ShowtimeSegmented({
   const prevDate = useRef<string | null>(null);
   const valueAtLastDate = useRef(value);
   useEffect(() => {
+    if (scheduleLoading) return;
     const isMount = prevDate.current === null || prevDate.current === date;
     const dateChanged = prevDate.current !== null && prevDate.current !== date;
     prevDate.current = date;
@@ -78,7 +78,7 @@ export default function ShowtimeSegmented({
     if (dateChanged) setMoreOpen(false);
     // Only a date change should re-run this; value/onChange are read fresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, showId]);
+  }, [date, showId, scheduleLoading]);
 
   useEffect(() => { valueAtLastDate.current = value; }, [value]);
 
@@ -108,7 +108,7 @@ export default function ShowtimeSegmented({
         type="button"
         role="radio"
         aria-checked={selected}
-        disabled={disabled || dark}
+        disabled={disabled || dark || scheduleLoading}
         onClick={() => pick(s)}
         data-testid={`showtime-${s}`}
         title={dark ? `No ${s === 'matinee' ? 'matinee' : 'evening show'} that day` : undefined}
@@ -125,7 +125,7 @@ export default function ShowtimeSegmented({
     );
   };
 
-  const caption = captionFor(showId, date, value, genericFallback, history, historyLoading);
+  const caption = captionFor(showId, date, value, genericFallback, liveSchedule, history, historyLoading);
 
   return (
     <div data-testid="showtime-segmented">
@@ -167,7 +167,8 @@ function toDbTime(hhmm: string | null): string | null {
   return hhmm ? `${hhmm}:00` : null;
 }
 
-function captionFor(showId: string, date: string, v: Value, genericFallback: boolean, history?: ShowSchedule, historyLoading = false): string {
+function captionFor(showId: string, date: string, v: Value, genericFallback: boolean, liveSchedule?: ShowSchedule, history?: ShowSchedule, historyLoading = false): string {
+  const { scheduledShowtime, isKnownDarkForSlot } = createShowtimeCalculations(liveSchedule, '');
   const time = v.curtain_time ? formatTime(v.curtain_time.slice(0, 5)) : null;
   if (v.time_slot === 'custom') return time ? `Curtain ${time}` : 'Pick a time';
   if (v.time_slot === 'matinee' || v.time_slot === 'evening') {

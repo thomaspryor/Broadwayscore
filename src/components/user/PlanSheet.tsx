@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { Modal, ModalCloseButton } from '@/components/show-cards';
 import DatePickerButton from './DatePickerButton';
 import AddToCalendarButtons from './AddToCalendarButtons';
-import { resolveShowtimeDefault, isKnownDarkForSlot } from '@/lib/data-showtimes';
+import { createShowtimeCalculations } from '@/lib/showtime-calculations';
+import { useShowSchedule } from '@/lib/use-show-schedule';
 import { formatTime } from '@/lib/calendar/format';
 import type { WatchlistPlanCardProps } from './WatchlistPlanCard';
 
@@ -17,6 +18,8 @@ export default function PlanSheet({ showId, showTitle, entry, event, onDateChang
   // One write at a time: rapid Matinee→Evening taps would otherwise race
   // (ship-check 2026-08-17). Every control in the sheet honours it.
   const [saving, setSaving] = useState(false);
+  const { data: scheduleData, loading: scheduleLoading } = useShowSchedule(showId);
+  const { resolveShowtimeDefault, isKnownDarkForSlot } = createShowtimeCalculations(scheduleData?.schedule ?? undefined, scheduleData?.currentMonday ?? '');
   const guarded = (fn: () => Promise<unknown>) => async () => {
     if (saving) return;
     setSaving(true);
@@ -35,7 +38,7 @@ export default function PlanSheet({ showId, showTitle, entry, event, onDateChang
     return (
       <button
         type="button"
-        disabled={!date || dark || saving}
+        disabled={!date || dark || saving || scheduleLoading}
         aria-pressed={selected}
         onClick={guarded(() => onShowtimeChange({ time_slot: key, curtain_time: `${scheduleTime}:00` }))}
         className={slotClass(selected, !date || dark)}
