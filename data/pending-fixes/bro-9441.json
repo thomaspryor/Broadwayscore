@@ -1,0 +1,63 @@
+{
+  "issueNumber": "bro-9441",
+  "planId": "264ee24f-e5e6-4950-9898-62685d0480b5",
+  "status": "pending",
+  "createdAt": "2026-12-20T00:07:30.189Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9441: correct three Boston Globe bylines verified against their source articles: Christmas for the Birds to Chris Vognar, The Getaway Driver and The Sound of Music to Don Aucoin. Exclude the Heritage Theatre Utah Frozen review from the Boston production. Stage and Cinema matches the Boston production and is triaged separately.",
+    "steps": [
+      "BRO-9441: Boston Globe source credits Chris Vognar. https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds/",
+      "BRO-9441: source reviews Heritage Theatre in Utah, not the Boston hub production. https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review/",
+      "frozen-regional-2026/rachelsreviewstheatre--unknown.json: wrongProductionReason",
+      "BRO-9441 cousin: source article credits Don Aucoin, checked 2026-12-20. https://www.bostonglobe.com/2026/11/03/arts/the-getaway-driver-central-square-theater/",
+      "BRO-9441 cousin: source article credits Don Aucoin, checked 2026-12-20. https://www.bostonglobe.com/2026/01/08/arts/sound-of-music-broadway-in-boston/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-for-the-birds-regional-2026/boston-globe--joanne-chang.json",
+        "field": "criticName",
+        "oldValue": "Joanne Chang",
+        "newValue": "Chris Vognar",
+        "description": "BRO-9441: Boston Globe source credits Chris Vognar. https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-regional-2026/rachelsreviewstheatre--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9441: source reviews Heritage Theatre in Utah, not the Boston hub production. https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-regional-2026/rachelsreviewstheatre--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-9441: Heritage Theatre in Northern Utah, directed by Alyn Bone. Our Frozen is The Company Theatre, Norwell MA. Source checked 2026-12-20: https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review/",
+        "description": "frozen-regional-2026/rachelsreviewstheatre--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-getaway-driver-central-regional-2026/boston-globe--joanne-chang.json",
+        "field": "criticName",
+        "oldValue": "Joanne Chang",
+        "newValue": "Don Aucoin",
+        "description": "BRO-9441 cousin: source article credits Don Aucoin, checked 2026-12-20. https://www.bostonglobe.com/2026/11/03/arts/the-getaway-driver-central-square-theater/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-sound-of-music-tour-2025/boston-globe--joanne-chang.json",
+        "field": "criticName",
+        "oldValue": "Joanne Chang",
+        "newValue": "Don Aucoin",
+        "description": "BRO-9441 cousin: source article credits Don Aucoin, checked 2026-12-20. https://www.bostonglobe.com/2026/01/08/arts/sound-of-music-broadway-in-boston/"
+      }
+    ]
+  }
+}
