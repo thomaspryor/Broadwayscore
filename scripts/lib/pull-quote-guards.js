@@ -1104,6 +1104,23 @@ function isSetupSentence(quote) {
   return setupSentenceReason(quote) != null;
 }
 
+// BRO-9684: a quote with no closing punctuation that the review continues past
+// mid-sentence ("...with a hard-working cast vainly trying" where the critic
+// went on "to..."): an unfinished quote on the site. A quote followed in the
+// source by a line break is a headline / standfirst and is complete. Errs
+// toward false: not found, found twice, or ending in terminal punctuation.
+function stopsMidSentence(excerpt, fullText) {
+  if (!excerpt || !fullText || typeof excerpt !== 'string' || typeof fullText !== 'string') return false;
+  const raw = excerpt.trim();
+  if (/[.!?…]["'”’)\]]*$/.test(raw)) return false;
+  const q = normalizeForContiguity(raw).replace(/^['"(\[\s]+/, '').replace(/['")\]\s]+$/, '');
+  if (q.length < 25) return false;
+  const { breaks, hay } = contiguityViews(fullText);
+  const at = hay.indexOf(q);
+  if (at === -1 || hay.indexOf(q, at + 1) !== -1) return false;
+  return !sourceEndsSentenceAt(breaks, at + q.length);
+}
+
 // BRO-9684: the free repair for a setup sentence: the critic's own next
 // sentence appended, when the quote ends where its source sentence ends, the
 // pair fits a pull quote and is no longer a setup. "This is not merely one of
@@ -1717,6 +1734,7 @@ module.exports = {
   stripLeadingParenAside,
   expandToSentenceStart,
   setupSentenceReason,
+  stopsMidSentence,
   isSetupSentence,
   extendThroughPayoff,
   shortenToEvaluativeSentence,

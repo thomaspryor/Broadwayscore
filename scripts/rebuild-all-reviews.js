@@ -77,7 +77,7 @@ const {
   phraseContradictsScore, EXCERPT_SOURCE_RANK, RAW_SOURCE_RANK, pickExcerptCandidate,
   isClippedAggregatorBlurb, startsAsFragment, stripLeadingParenAside, stripCaptionChrome, PAREN_ASIDE_START_RE,
   combinedColumnQuoteLacksOwnShow, quoteFromOtherShowPassage, hasBodyFurniture,
-  extendThroughPayoff, isSetupSentence,
+  extendThroughPayoff, isSetupSentence, stopsMidSentence, MAX_QUOTE_LENGTH,
 } = require('./lib/pull-quote-guards');
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
 const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
@@ -1057,6 +1057,30 @@ function selectBestExcerpt(data, showTitle) {
         stats.nonContiguousExcerptsDeferred = (stats.nonContiguousExcerptsDeferred || 0) + 1;
         pendingDeferral = 'non-contiguous';
       }
+    }
+
+    // Layer 2g2 (BRO-9684): unfinished quotes. A candidate with no closing
+    // punctuation that the review continues past mid-sentence ("...a
+    // hard-working cast vainly trying") ships as the whole source sentence when
+    // it fits; otherwise it is deferred so a complete candidate wins. A setup
+    // sentence (its point is in the next sentence) gets that next sentence, or
+    // is deferred as a last resort.
+    if (!pendingDeferral && contiguitySource && stopsMidSentence(excerpt, contiguitySource)) {
+      const whole = snapToSourceSpan(excerpt, contiguitySource, { maxLen: MAX_QUOTE_LENGTH });
+      const snapped = whole && stripLeadingParenAside(stripCaptionChrome(whole));
+      if (snapped && !startsAsFragment(snapped) && !startsWithPageChrome(snapped) && !hasCopyrightChrome(snapped)
+          && !isPromoTeaser(snapped) && !hasListingChrome(snapped) && !stopsMidSentence(snapped, contiguitySource)) {
+        stats.midSentenceExcerptsSnapped = (stats.midSentenceExcerptsSnapped || 0) + 1;
+        excerpt = snapped;
+      } else {
+        stats.midSentenceExcerptsDeferred = (stats.midSentenceExcerptsDeferred || 0) + 1;
+        pendingDeferral = 'source-truncated';
+      }
+    }
+    if (!pendingDeferral && isSetupSentence(excerpt)) {
+      const paid = contiguitySource && extendThroughPayoff(excerpt, contiguitySource);
+      if (paid) excerpt = paid;
+      else pendingDeferral = 'setup-sentence';
     }
 
     // Layer 2h: Overlong — no sentence end within the display limit to cut at

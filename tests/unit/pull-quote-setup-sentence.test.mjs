@@ -72,3 +72,18 @@ describe('extendThroughPayoff never appends listing lines', () => {
   });
 });
 
+
+describe('stopsMidSentence', () => {
+  const { stopsMidSentence } = require('../../scripts/lib/pull-quote-guards.js');
+  const text = 'A Show That Knows Its Audience\nThe evening offers plenty of musical charm, with a hard-working cast vainly trying to lift a thin book. It never quite lands.';
+  test('flags a quote the review continues past mid-sentence', () => {
+    assert.strictEqual(stopsMidSentence('The evening offers plenty of musical charm, with a hard-working cast vainly trying', text), true);
+  });
+  test('a headline followed by a line break is complete', () => {
+    assert.strictEqual(stopsMidSentence('A Show That Knows Its Audience', text), false);
+  });
+  test('a quote ending in terminal punctuation or not in the text is not judged', () => {
+    assert.strictEqual(stopsMidSentence('It never quite lands.', text), false);
+    assert.strictEqual(stopsMidSentence('Something the critic never wrote anywhere at all', text), false);
+  });
+});
