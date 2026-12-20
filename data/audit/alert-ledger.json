@@ -4386,7 +4386,7 @@
       "title": "main test.yml red: Lint Workflows / Audit — no submitter PII in committed data/audit files",
       "firstSeen": "2026-09-20T19:22:49.867Z",
       "incidentOpenedAt": "2026-12-20T09:45:45.084Z",
-      "lastSeen": "2026-12-20T09:45:45.084Z",
+      "lastSeen": "2026-12-20T10:50:55.840Z",
       "lastNotifiedAt": "2026-12-20T09:45:45.084Z",
       "lastSurfacedAt": null,
       "notifyCount": 10,
@@ -4397,7 +4397,8 @@
         "mode": "dispatch-at-filing",
         "runId": "50607970440",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50607970440"
-      }
+      },
+      "silentRefires": 1
     },
     "test-yml:red:Data Validation:9e7c89b2": {
       "status": "resolved",
