@@ -159,7 +159,12 @@ test('window driver env uses a per-run ceiling, so the daily ceiling cannot star
   assert.equal(env.GAP_RECOVERY_DISABLE_PAID, '1');
   assert.equal(L.runCeiling(env), WINDOW_RUN_CEILING); // driver takes run mode, not dailyCeiling()
   // the ledger state of 2026-12-16: 44 accepted today. Run mode ignores it; daily mode would stop at once.
-  assert.equal(L.ceilingReachedNow({ file: '/nonexistent', ceiling: L.runCeiling(env), runMode: true, acceptedThisRun: 0 }), false);
+  const os = require('os');
+  const ledger = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bro8491-')), 'attempts.jsonl');
+  const now = Date.now();
+  fs.writeFileSync(ledger, Array.from({ length: 44 }, (_, i) => JSON.stringify({ ts: new Date(now).toISOString(), reviewKey: `s/r${i}.json`, outcome: 'recovered' })).join('\n') + '\n');
+  assert.equal(L.ceilingReachedNow({ file: ledger, ceiling: L.dailyCeiling({}), nowMs: now }), true); // daily mode: starved
+  assert.equal(L.ceilingReachedNow({ file: ledger, ceiling: L.runCeiling(env), runMode: true, acceptedThisRun: 0, nowMs: now }), false);
   assert.equal(windowDriverEnv({ GAP_RECOVERY_RUN_CEILING: '5' }).GAP_RECOVERY_RUN_CEILING, '5');
   assert.equal(windowDriverEnv({ GAP_RECOVERY_RUN_CEILING: 'abc' }).GAP_RECOVERY_RUN_CEILING, String(WINDOW_RUN_CEILING));
 });
