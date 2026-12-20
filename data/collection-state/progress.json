@@ -13,9 +13,30 @@
     "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
     "inter-alia-2026/new-york-city-theatre--unknown.json",
     "inter-alia-2026/the-100-word-review--unknown.json",
-    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "on-your-feet-2015/nytg--tulis-mccall.json"
   ],
-  "failed": [],
+  "failed": [
+    "tammy-faye-2024/stageandcinema--mike-mineo.json",
+    "inherit-the-wind-2007/nypost--clive-barnes.json",
+    "the-hills-of-california-2024/times-uk--ann-treneman.json",
+    "the-lieutenant-of-inishmore-2006/nypost--clive-barnes.json",
+    "is-he-dead-2007/nypost--clive-barnes.json",
+    "mary-jane-2024/ew--joey-nolfi.json",
+    "the-whos-tommy-2024/hollywood-reporter--angie-han.json",
+    "rodgers-hammersteins-cinderella-2013/vulture--jesse-green.json",
+    "escape-to-margaritaville-2018/vulture--jesse-green.json",
+    "yellow-face-2024/nypost--johnny-oleksinski.json",
+    "grey-house-2023/stageandcinema--simi-horwitz.json",
+    "the-nap-2018/nypost--johnny-oleksinski.json",
+    "suffs-2024/guardian--adrian-horton.json",
+    "rodgers-hammersteins-cinderella-2013/stageandcinema--jonas-schwartz.json",
+    "the-little-mermaid-2008/nypost--clive-barnes.json",
+    "jesus-christ-superstar-2012/stageandcinema--jonas-schwartz.json",
+    "the-waverly-gallery-2018/nypost--johnny-oleksinski.json",
+    "people-places-and-things-west-end-2015/times-uk--dominic-maxwell.json",
+    "bloody-bloody-andrew-jackson-2010/variety--unknown.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
@@ -26,7 +47,9 @@
       "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
       "inter-alia-2026/the-100-word-review--unknown.json"
     ],
-    "amp": [],
+    "amp": [
+      "data/review-texts/bloody-bloody-andrew-jackson-2010/variety--unknown.json"
+    ],
     "browserbase": [
       "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
       "the-conversation-off-broadway-2026/deadline--katie-campione.json"
@@ -39,16 +62,19 @@
     ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/people-places-and-things-west-end-2015/times-uk--dominic-maxwell.json"
+    ],
     "archive": [
       "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
       "galileo-2026/one-minute-critic--matthew-wexler.json",
       "galileo-2026/onstage-blog--chris-peterson.json",
-      "inter-alia-2026/new-york-city-theatre--unknown.json"
+      "inter-alia-2026/new-york-city-theatre--unknown.json",
+      "on-your-feet-2015/nytg--tulis-mccall.json"
     ]
   },
   "startTime": "2026-12-20T09:11:02.115Z",
-  "lastProcessed": "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+  "lastProcessed": "bloody-bloody-andrew-jackson-2010/variety--unknown.json",
   "log": [
     {
       "t": "2026-12-20T09:27:55.589Z",
