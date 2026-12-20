@@ -56,7 +56,7 @@ const SOURCES = {
   // BRO-9575: Theater Scene also publishes on theaterscene.com, where reviews are a custom post type ("reviews",
   // /reviews/<slug>/), invisible to /posts. BRO-7435 added the .com feed to the poller in Nov 2026 but nothing
   // backfilled May-Nov, so the census reads both hosts.
-  'theater-scene': { kind: 'composite', parts: [
+  'theater-scene': { kind: 'composite', nycFocused: true, parts: [
     wp('https://www.theaterscene.net/wp-json/wp/v2/posts'),
     wp('https://theaterscene.com/wp-json/wp/v2/reviews', { linkFilter: /theaterscene\.com\/reviews\//, sourceSaysReview: true }),
   ] },
@@ -94,7 +94,10 @@ const SOURCES = {
   // WordPress.com-hosted blogs: no /wp-json on the site, but the public WP.com REST mirror lists every post.
   'pages-on-stages': wp('https://public-api.wordpress.com/wp/v2/sites/pagesonstages.com/posts', { sourceSaysReview: true }), // a reviews-only blog,
   frontmezzjunkies: wp('https://public-api.wordpress.com/wp/v2/sites/frontmezzjunkies.com/posts', { categories: [42035, 42036], sourceSaysReview: true }), // broadway, off broadway,
-  'off-off-online': { kind: 'sitemap', url: 'https://www.offoffonline.com/sitemap.xml', urlFilter: /offoffonline\.com\/offoffonline\/20\d\d\/\d{1,2}\/\d{1,2}\/[^/]+$/, needsMeta: true, sourceSaysReview: true },
+  // BRO-9648: a plain public WP REST feed that carried a second review of a small off-off show (Public Record) and had
+  // no census reader. New York only, so nycFocused; its theater category only.
+  tvandcity: wp('https://tvandcity.com/wp-json/wp/v2/posts', { categories: [14694], sourceSaysReview: true, nycFocused: true }),
+  'off-off-online': { kind: 'sitemap', url: 'https://www.offoffonline.com/sitemap.xml', nycFocused: true, urlFilter: /offoffonline\.com\/offoffonline\/20\d\d\/\d{1,2}\/\d{1,2}\/[^/]+$/, needsMeta: true, sourceSaysReview: true },
   // Slant's sitemaps, wp-json, feeds and section pages all 403 a direct client (probed 2026-10-30,
   // BRO-6514), but the Yoast sitemap index and its post-sitemap children read fine through the
   // poller's proxy chain (BRO-7812, probed 2026-11-19: 33 children, 238 /theater/ URLs). Google
@@ -154,7 +157,7 @@ const SOURCES = {
   // the Yoast post sitemaps (fullCoverage: they list the whole archive, so a blocked API leaves an ordinary partial run).
   // A review blog, so every post counts. If a client is challenged on both routes the outlet run fails and the previous
   // report stays on disk; if only the API route is, the sitemap's items replace it as an incomplete report.
-  'front-row-center': { kind: 'composite', parts: [
+  'front-row-center': { kind: 'composite', nycFocused: true, parts: [
     wp('https://thefrontrowcenter.com/wp-json/wp/v2/posts', { sourceSaysReview: true }),
     { kind: 'sitemap', url: 'https://thefrontrowcenter.com/sitemap_index.xml', childFilter: (c) => /\/post-sitemap\d*\.xml$/.test(c),
       urlFilter: /thefrontrowcenter\.com\/20\d\d\/\d\d\/[^/]+\/?$/, headlineFromSlug: true, sourceSaysReview: true, fullCoverage: true },

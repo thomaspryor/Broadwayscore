@@ -588,7 +588,7 @@ async function runOutlet(outletId, o, shared) {
     const aliasKey = idm ? heldById.get(idm[1]) : undefined;
     // requireReviewAuthor: the source path mixes reviews with listings; only a page naming its critic counts.
     const sourceSaysReview = (!!src.sourceSaysReview || it.partSaysReview === true) && it.sourceSaysReview !== false && (!src.requireReviewAuthor || !!it.reviewAuthor);
-    const full = { ...it, aliasKey, outletId, sourceSaysReview, requireNycSignal: !!src.requireNycSignal };
+    const full = { ...it, aliasKey, outletId, sourceSaysReview, requireNycSignal: !!src.requireNycSignal, nycFocused: !!src.nycFocused };
     return { ...full, ...census.bucketItem(full, ctx) };
   });
   // Sitemap-only outlets (Slant) carry no page date, so every revival of a title matched. Read the

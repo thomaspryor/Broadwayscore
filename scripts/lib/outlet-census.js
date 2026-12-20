@@ -675,8 +675,13 @@ function bucketItem(item, ctx) {
   // A London item naming a regional venue is an other-market review, whatever a same-titled
   // West End show's dates say ("Calendar Girls at New Wolsey Theatre").
   if (out.outOfWindowIds.length > 0 && !(market !== 'nyc' && sig === 'other-market')) { out.bucket = 'out-of-window'; return out; }
-  out.bucket = home && !regionalOutletMiss ? 'catalog-gap' : sig === 'other-market' ? otherBucket : 'not-review';
-  if (!home) out.classifyReason = sig === 'other-market' ? 'other-market' : 'no-nyc-signal';
+  // BRO-9648: an outlet that covers only New York files a review with no market word, no other-market
+  // word and no show match as a catalog gap: a production missing from shows.json is the likely reason.
+  // Without this, small off-off shows never reached the weekly catalogue-gap step.
+  const nycOnly = market === 'nyc' && item.nycFocused === true && sig === 'unknown';
+  const asGap = (home || nycOnly) && !regionalOutletMiss;
+  out.bucket = asGap ? 'catalog-gap' : sig === 'other-market' ? otherBucket : 'not-review';
+  if (!asGap) out.classifyReason = sig === 'other-market' ? 'other-market' : 'no-nyc-signal';
   if (market !== 'nyc' && (out.bucket === 'catalog-gap' || out.bucket === 'other-market-review')) Object.assign(out, itemMarket(item));
   return out;
 }
