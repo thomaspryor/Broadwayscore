@@ -1,19 +1,37 @@
 {
-  "updatedAt": "2026-12-20T05:53:55.341Z",
-  "processed": 0,
-  "failed": 19,
-  "successRate": "0%",
+  "updatedAt": "2026-12-20T05:56:23.538Z",
+  "processed": 13,
+  "failed": 20,
+  "successRate": "39.4%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 5,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 3,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 1,
-    "archive": 0
+    "archive": 4
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-20T05:51:28.877Z",
+      "event": "bb-session",
+      "session": "7f33383a",
+      "url": "https://www.newyorker.com/magazine/2027/01/04/spring-awakening-theatre-review-ho"
+    },
+    {
+      "t": "2026-12-20T05:51:29.692Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-20T05:52:24.555Z",
+      "event": "bb-session",
+      "session": "047454ec",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
