@@ -113,6 +113,12 @@ jobs:
             test-results/
           retention-days: 7
 
+      # BRO-9564: the build above regenerated tracked public/ files (public/data/shows/*.json); the tests are done and
+      # only tests/e2e/__screenshots__ and alert state are committed, so drop them before either push.
+      - name: Discard build byproducts (BRO-9564)
+        if: always()
+        run: git checkout -- public/ 2>/dev/null || true
+
       - name: Commit updated snapshots
         continue-on-error: true # a failed push shows red but does not fail the job; was `|| echo` (BRO-4730)
         if: always() && github.event.inputs.update_snapshots == 'true'

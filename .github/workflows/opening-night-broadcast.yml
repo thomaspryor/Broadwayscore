@@ -1486,6 +1486,13 @@ jobs:
           READY_SHOWS: ${{ steps.time_gate.outputs.early_draft != 'true' && steps.readiness_gate.outputs.ready_shows || '' }}
         run: node scripts/dispatch-reviews-in-push.js --ready="$READY_SHOWS" --budget-sec=180
 
+      # BRO-9564: generate-mobile-artifacts.sh rewrote public/data/shows/*.json, mobile-shows.json and the stats files for the
+      # email steps above; nothing in this job commits public/, so drop them before the push steps below
+      # (their autostash restore conflicted with upstream's copy, e.g. stats-reviews.json 2026-12-14).
+      - name: Discard build byproducts (BRO-9564)
+        if: always()
+        run: git checkout -- public/ 2>/dev/null || true
+
       # BRO-2455 (2026-08-26): this used to be one "Commit data" step
       # bundling orphan-rescore-requeue-state.json (single-writer,
       # apiFallbackSafe) with 3 disqualifying multi-writer files in one

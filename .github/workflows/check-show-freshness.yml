@@ -148,6 +148,12 @@ jobs:
           NEXT_PUBLIC_SANITY_DATASET: production
           NEXT_PUBLIC_SANITY_API_VERSION: '2024-10-01'
 
+      # BRO-9564: the verify build regenerates public/data/shows/*.json and other tracked public/ files;
+      # this job commits only data/, so drop them before push-with-retry.sh's autostash has to merge them.
+      - name: Discard build byproducts (BRO-9564)
+        if: always()
+        run: git checkout -- public/ 2>/dev/null || true
+
       # Push core data (shows.json etc) to private repo
       - name: Push core data to private repo
         if: always() && steps.changes.outputs.has_changes == 'true'
