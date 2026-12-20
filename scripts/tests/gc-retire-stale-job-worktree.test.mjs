@@ -39,11 +39,13 @@ function backdate(dir) {
  *   job-stale-clean   — idle, clean                     -> retire (plain remove)
  *   job-stale-audit   — idle, only data/audit/ dirty    -> retire (--force)
  *   job-stale-edit    — idle, real src edit dirty       -> keep
+ *   job-stale-deleted — idle, a tracked file deleted, unmerged branch -> keep
+ *                       (BRO-9661: unlanded intent, unlike a merged tree)
  *   job-fresh         — recently touched, clean         -> keep
  *   wt-stale-nonjob   — idle, clean, not a job worktree -> keep
  */
 const RETIRED = ['job-stale-clean', 'job-stale-audit'];
-const KEPT = ['job-stale-edit', 'job-fresh', 'wt-stale-nonjob'];
+const KEPT = ['job-stale-edit', 'job-stale-deleted', 'job-fresh', 'wt-stale-nonjob'];
 
 function buildFixture() {
   const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gc-retire-')));
@@ -75,7 +77,8 @@ function buildFixture() {
   }
   fs.appendFileSync(path.join(wtRoot, 'job-stale-audit/data/audit/churn.json'), '{"n":1}\n');
   fs.appendFileSync(path.join(wtRoot, 'job-stale-edit/src/real.ts'), 'export const b = 2;\n');
-  for (const name of ['job-stale-clean', 'job-stale-audit', 'job-stale-edit', 'wt-stale-nonjob']) {
+  fs.rmSync(path.join(wtRoot, 'job-stale-deleted/src/real.ts'));
+  for (const name of ['job-stale-clean', 'job-stale-audit', 'job-stale-edit', 'job-stale-deleted', 'wt-stale-nonjob']) {
     backdate(path.join(wtRoot, name));
   }
   return { tmp, repo, wtRoot };

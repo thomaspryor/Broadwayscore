@@ -337,22 +337,25 @@ is_committed_copy() {
   [ -n "$(gc_probe 15 git -C "$GC_CORE_DATA_DIR" log --branches --remotes -1 --format=%H --find-object="$h" -- "${f#data/}")" ]
 }
 is_safe_dirty() {
-  local p="$1" status line f
+  local p="$1" deletions_ok=1 status line f
+  # The retire arm (unmerged job branch) passes no-deletions: there an
+  # uncommitted deletion is unlanded intent, not disposable noise.
+  [ "${2:-}" = "no-deletions" ] && deletions_ok=0
   status=$(gc_probe 15 git --no-optional-locks -C "$p" status --porcelain) || return 1
   [ -z "$status" ] && return 1
   while IFS= read -r line; do
     [ -z "$line" ] && continue
     f="${line:3}"
     # BRO-9661: a deleted TRACKED file (" D" unstaged, "D " staged) holds no
-    # bytes the commit does not: callers only get here once HEAD is on
-    # origin/main, so the content is still there. One merged worktree with
+    # bytes the commit does not: on the merged and detached-landed paths HEAD
+    # is on origin/main or a kept merged branch, so the content is still there. One merged worktree with
     # 7,842 such deletions and nothing else held 1.8GB on 2026-12-20 while app
     # simulator tests were refused for disk. "AD"/"MD" stay unsafe (the index
     # may hold the only copy of a staged blob). Renames carry R/C codes, never
     # these two, and the path is not read, so git's quoting of non-ASCII names
     # (one such file kept that worktree) does not matter here.
     case "${line:0:2}" in
-      ' D'|'D ') continue ;;
+      ' D'|'D ') [ "$deletions_ok" = "1" ] && continue; return 1 ;;
     esac
     case "$f" in
       *' -> '*) return 1 ;;
@@ -755,7 +758,7 @@ retire_stale_job_worktree() {
   pin=$(gc_pin "$wt") || return 1
   [ "$pin" = "none" ] || return 1
   if is_worktree_clean "$wt"; then how="clean"
-  elif is_safe_dirty "$wt"; then how="generated churn only"
+  elif is_safe_dirty "$wt" no-deletions; then how="generated churn only"
   else return 1
   fi
   worktree_inputs_safe "$wt" || return 1
