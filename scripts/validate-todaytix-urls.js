@@ -22,22 +22,13 @@ const { findDeadTodayTixId } = require('./lib/todaytix-stale-id');
 const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
 
 // Valid TodayTix URL pattern: must have numeric ID — supports NYC and London
-const VALID_TODAYTIX_PATTERN = /todaytix\.com\/(nyc|london)\/shows\/(\d+)-/;
+const { isValidTodayTixUrl } = require('./lib/todaytix-url-format');
 
 // Invalid pattern: search query URLs
-const SEARCH_URL_PATTERN = /todaytix\.com\/(nyc|london)\/shows\?q=/;
+const SEARCH_URL_PATTERN = /todaytix\.com\/[a-z][a-z-]*\/shows\?q=/;
 
 function loadShows() {
   return JSON.parse(fs.readFileSync(SHOWS_FILE, 'utf8'));
-}
-
-function isValidTodayTixUrl(url) {
-  if (!url) return false;
-
-  // Must match the valid pattern (has numeric ID)
-  if (VALID_TODAYTIX_PATTERN.test(url)) return true;
-
-  return false;
 }
 
 function isSearchUrl(url) {
@@ -209,7 +200,8 @@ async function main() {
       if (verbose) console.log(`  OK: ${show.title}`);
 
       // API verification: cross-check stored ID against TodayTix API
-      if (apiVerify) {
+      // The API maps cover NYC and London only: other cities have no map to check against.
+      if (apiVerify && /todaytix\.com\/(nyc|london)\//.test(url)) {
         const isLondon = url.includes('/london/');
         const apiShows = isLondon ? londonShows : nycShows;
         const titleKey = normalizeShowName(show.title);
@@ -217,7 +209,7 @@ async function main() {
 
         if (apiMatch) {
           // Extract stored ID from URL
-          const urlIdMatch = url.match(/\/shows\/(\d+)-/);
+          const urlIdMatch = url.match(/\/shows\/(\d+)/);
           const storedId = urlIdMatch ? parseInt(urlIdMatch[1]) : null;
           if (storedId && storedId !== apiMatch.id) {
             results.idMismatch = results.idMismatch || [];
