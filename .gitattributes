@@ -523,8 +523,6 @@ public/data/mobile-shows.json autostash=regenerated
 public/data/stats-reviews.json autostash=regenerated
 public/data/stats-canon.json autostash=regenerated
 public/data/off-broadway-archive.json autostash=regenerated
-# BRO-9564: verify-all-scored.js rewrites each per-show marker in full from the current corpus (or deletes it).
-data/audit/orphan-unscored-*.json autostash=regenerated
 # BRO-9564: audit-non-reviews.js writes the whole report (generatedAt, flagged) each full run; --gate writes nothing.
 data/audit/non-review-audit.json autostash=regenerated
 # BRO-7595: capped append-only array logs (writers push rows, trim the oldest).

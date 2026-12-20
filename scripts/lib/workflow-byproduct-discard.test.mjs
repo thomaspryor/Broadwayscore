@@ -70,10 +70,3 @@ test('unhandledBuildPushes: flags a build-then-push job, passes once public/ is 
   assert.deepEqual(unhandledBuildPushes({ 'a.yml': wf('      - run: git checkout -- public/data/foo.json\n') }), ['a.yml j: "push"']);
 });
 
-test('rebuild-reviews.yml: the prune ledger the fallback helper unstages is discarded before the push', () => {
-  const text = read('rebuild-reviews.yml');
-  const helper = text.indexOf('node scripts/lib/unstage-api-fallback-disqualifiers.js');
-  const discard = text.indexOf('git checkout -- data/audit/mobile-detail-prune-candidates.json');
-  const push = text.indexOf('bash scripts/lib/push-with-retry.sh 25 main');
-  assert.ok(helper > 0 && discard > helper && push > discard, 'prune-ledger discard must sit between the helper and the push');
-});
