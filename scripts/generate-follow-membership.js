@@ -10,16 +10,18 @@
  *   public/data/people/cast-*.json      (generate-people-mobile.js)
  * The logic is the pure buildFollowMembership in scripts/lib/follow-membership.js.
  *
- * Output is gitignored. Optional feed: any failure warns and keeps the previous
- * file, never fails the site build. A new set with under half the previous
- * file's pairs is not written (missing private data, a failed upstream step).
+ * Output is gitignored. Optional feed: any failure warns, never fails the site build.
+ * A set that fails validateMembership's floors (missing private data, a failed
+ * upstream step) is not written, so the deploy ships no file and the daily writer
+ * fails loudly instead of diffing a partial set. On a local rebuild a set with
+ * under half the previous file's pairs is refused too (CI builds start clean).
  *
  * Usage: node scripts/generate-follow-membership.js [--root=<dir>] [--out=<file>]
  */
 
 const fs = require('fs');
 const path = require('path');
-const { buildFollowMembership, membershipPairs } = require('./lib/follow-membership');
+const { buildFollowMembership, membershipPairs, validateMembership } = require('./lib/follow-membership');
 
 function arg(name) {
   const hit = process.argv.slice(2).find(a => a.startsWith(`--${name}=`));
@@ -30,7 +32,7 @@ const ROOT = arg('root') || path.join(__dirname, '..', 'public', 'data');
 const OUT = arg('out') || path.join(ROOT, 'follow-membership.json');
 
 function warn(msg) {
-  console.log(`::warning::[follow-membership] ${msg}; previous file kept`);
+  console.log(`::warning::[follow-membership] ${msg}; not written`);
 }
 
 function readJson(file) {
@@ -52,6 +54,8 @@ function main() {
 
   const membership = buildFollowMembership({ feedShows: feed.shows || [], theaters, people });
   const pairs = membershipPairs(membership).length;
+  const invalid = validateMembership(membership);
+  if (invalid) return warn(`set looks incomplete: ${invalid}`);
   if (fs.existsSync(OUT)) {
     try {
       const prev = membershipPairs(readJson(OUT)).length;

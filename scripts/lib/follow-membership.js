@@ -29,6 +29,7 @@ const isNycCategory = cat => cat === undefined || cat === null || cat === 'broad
 
 /** Cast credit types from the people files: o opening, r replacement, c current. */
 const CREDITS = new Set(['o', 'r', 'c']);
+const CREDIT_RANK = { o: 3, r: 2, c: 2, '': 1 };
 
 /**
  * @param {object} input
@@ -69,8 +70,9 @@ function buildFollowMembership({ feedShows, theaters, people, generatedAt = new 
     for (const c of p.c) {
       if (!c || typeof c.i !== 'string' || !shows[c.i]) continue;
       const k = CREDITS.has(c.k) ? c.k : '';
-      // One entry per show; an opening credit wins over a later replacement row.
-      if (!byShow.has(c.i) || k === 'o') byShow.set(c.i, k);
+      // One entry per show: opening beats replacement/current, which beat an unknown type.
+      const prev = byShow.get(c.i);
+      if (prev === undefined || CREDIT_RANK[k] > CREDIT_RANK[prev]) byShow.set(c.i, k);
     }
     if (byShow.size === 0) continue;
     members[key] = [...byShow.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([id, k]) => (k ? [id, k] : id));
@@ -99,6 +101,49 @@ const MAX_ALERTS_PER_KEY = 5;
 const MAX_JOINS_PER_SHOW = 8;
 /** More alerting rows than this in one run reads as a data glitch. */
 const MAX_ALERTS_PER_RUN = 300;
+/** A not-yet-opened or newly listed show getting its full cast list at once is normal; more than this is a backfill. */
+const MAX_CAST_PER_FRESH_SHOW = 40;
+/**
+ * A show stays "fresh" this long after the site first lists it: its theater and cast
+ * usually arrive days or weeks after the title, and those are the announcements
+ * followers want.
+ */
+const FRESH_DAYS = 60;
+/** Statuses before opening night: cast and venue news on these is always fresh. */
+const PRE_OPENING = new Set(['announced', 'upcoming', 'previews']);
+/**
+ * Written as (site, BASELINE_SHOW) after every other first-run row. Until it exists
+ * every run is a first run, so a first run that died midway (even inside its site
+ * rows) seeds everything again instead of reading the past as news.
+ */
+const BASELINE_SHOW = '__baseline__';
+/** Floors for a complete membership file; below them a build lost data. */
+const MIN_SITE_SHOWS = 100;
+const MIN_THEATERS = 50;
+const MIN_PEOPLE = 1000;
+
+/**
+ * Checks a membership file looks complete before anything is diffed against it.
+ * A partial file would make later recoveries read as news (old cast credits).
+ *
+ * @param {object} membership  buildFollowMembership output
+ * @param {{existingSiteShows?: number}} [opts]  shows already recorded in follow_events
+ * @returns {string|null}  why it is rejected, or null when it looks complete
+ */
+function validateMembership(membership, { existingSiteShows = 0 } = {}) {
+  const members = membership?.members || {};
+  const keys = Object.keys(members);
+  const site = (members.site || []).length;
+  const theaters = keys.filter(k => k.startsWith('theater:')).length;
+  const people = keys.filter(k => k.startsWith('person:')).length;
+  if (site < MIN_SITE_SHOWS) return `only ${site} shows listed (need ${MIN_SITE_SHOWS}+)`;
+  if (theaters < MIN_THEATERS) return `only ${theaters} theaters listed (need ${MIN_THEATERS}+)`;
+  if (people < MIN_PEOPLE) return `only ${people} performers listed (need ${MIN_PEOPLE}+)`;
+  if (existingSiteShows > 0 && site < existingSiteShows / 2) {
+    return `lists ${site} shows, under half of the ${existingSiteShows} already recorded`;
+  }
+  return null;
+}
 
 /**
  * Decides which newly seen (key, show) pairs are news.
@@ -106,42 +151,50 @@ const MAX_ALERTS_PER_RUN = 300;
  * @param {object} input
  * @param {Iterable<string>} input.existingPairs  `${key}|${showId}` already in follow_events
  * @param {object} input.membership  buildFollowMembership output
+ * @param {Map<string,number>} [input.siteSeenAt]  showId -> when its site row was recorded (ms)
+ * @param {number} [input.now]  ms, for the freshness window (default Date.now())
  * @returns {{rows:Array<{key:string,show_id:string,label:string|null,show_title:string|null,credit:string|null,seeded:boolean}>,
  *            alerting:number, firstRun:boolean, warnings:string[]}}
  *
  * Rules (a row that breaks none is news, seeded=false):
- * - First run (no site rows yet): everything seeded, so the past never reads as news.
+ * - First run (no baseline marker yet): everything seeded, so the past never reads as news.
  * - Closed shows are never news.
- * - theater: only a show the site has never seen before (the `site` key), so a venue
- *   correction on an existing show stays quiet.
- * - person: a show new to the site, or a replacement/current credit on a show already
- *   running ("joins"). A late-added opening credit on an old show stays quiet, and so
- *   does a renamed slug (its shows are not new to the site and its credits are mostly 'o').
+ * - A show is fresh when the site has not listed it before, first listed it under
+ *   FRESH_DAYS ago, or it has not opened yet.
+ * - theater: only a fresh show, so a venue correction on a long-running show stays quiet.
+ * - person: a fresh show, or a replacement/current credit on any running show ("joins").
+ *   A late-added opening credit on an old show stays quiet, and so does a renamed slug
+ *   (its shows are old and its credits are mostly 'o').
  * - tag:nyt-pick: any not-closed show newly tagged.
- * - Brakes: a key gaining more than MAX_ALERTS_PER_KEY alerting rows, a running show gaining
- *   more than MAX_JOINS_PER_SHOW "joins" rows, or a run with more
- *   than MAX_ALERTS_PER_RUN, is recorded seeded with a warning.
+ * - Brakes: a key gaining more than MAX_ALERTS_PER_KEY alerting rows, a stale show gaining
+ *   more than MAX_JOINS_PER_SHOW joins, a fresh show more than MAX_CAST_PER_FRESH_SHOW cast,
+ *   or a run with more than MAX_ALERTS_PER_RUN, is recorded seeded with a warning.
  */
-function planFollowEvents({ existingPairs, membership }) {
+function planFollowEvents({ existingPairs, membership, siteSeenAt = new Map(), now = Date.now() }) {
   const existing = existingPairs instanceof Set ? existingPairs : new Set(existingPairs || []);
   const seenShows = new Set();
   for (const p of existing) {
-    if (p.startsWith('site|')) seenShows.add(p.slice(5));
+    if (p.startsWith('site|') && p !== `site|${BASELINE_SHOW}`) seenShows.add(p.slice(5));
   }
-  // The site rows are written last (write-follow-events.js), so a first run that died
-  // midway still counts as the first run and seeds the rest.
-  const firstRun = seenShows.size === 0;
+  const firstRun = !existing.has(`site|${BASELINE_SHOW}`);
   const shows = membership.shows || {};
   const labels = membership.labels || {};
   const warnings = [];
+  const freshMs = FRESH_DAYS * 24 * 60 * 60 * 1000;
+  const fresh = (showId) => {
+    if (!seenShows.has(showId)) return true;
+    if (PRE_OPENING.has(shows[showId]?.st)) return true;
+    const at = siteSeenAt.get(showId);
+    return typeof at === 'number' && now - at <= freshMs;
+  };
 
   const rows = [];
   for (const { key, showId, credit } of membershipPairs(membership)) {
     if (existing.has(`${key}|${showId}`)) continue;
     const show = shows[showId];
     let news = !firstRun && key !== 'site' && !!show && show.st !== 'closed';
-    if (news && key.startsWith('theater:')) news = !seenShows.has(showId);
-    if (news && key.startsWith('person:')) news = !seenShows.has(showId) || credit === 'r' || credit === 'c';
+    if (news && key.startsWith('theater:')) news = fresh(showId);
+    if (news && key.startsWith('person:')) news = fresh(showId) || credit === 'r' || credit === 'c';
     rows.push({
       key,
       show_id: showId,
@@ -151,6 +204,9 @@ function planFollowEvents({ existingPairs, membership }) {
       seeded: !news,
     });
   }
+  if (firstRun) {
+    rows.push({ key: 'site', show_id: BASELINE_SHOW, label: null, show_title: null, credit: null, seeded: true });
+  }
 
   const perKey = new Map();
   for (const r of rows) if (!r.seeded) perKey.set(r.key, (perKey.get(r.key) || 0) + 1);
@@ -159,14 +215,15 @@ function planFollowEvents({ existingPairs, membership }) {
     warnings.push(`${key} gained ${n} shows in one run; recorded as seeded (slug change or backfill?)`);
     for (const r of rows) if (r.key === key) r.seeded = true;
   }
-  const joins = new Map();
+  const cast = new Map();
   for (const r of rows) {
-    if (!r.seeded && r.key.startsWith('person:') && seenShows.has(r.show_id)) joins.set(r.show_id, (joins.get(r.show_id) || 0) + 1);
+    if (!r.seeded && r.key.startsWith('person:')) cast.set(r.show_id, (cast.get(r.show_id) || 0) + 1);
   }
-  for (const [showId, n] of joins) {
-    if (n <= MAX_JOINS_PER_SHOW) continue;
+  for (const [showId, n] of cast) {
+    const cap = fresh(showId) ? MAX_CAST_PER_FRESH_SHOW : MAX_JOINS_PER_SHOW;
+    if (n <= cap) continue;
     warnings.push(`${showId} gained ${n} cast credits in one run; recorded as seeded (cast list backfill?)`);
-    for (const r of rows) if (r.show_id === showId && r.key.startsWith('person:') && seenShows.has(r.show_id)) r.seeded = true;
+    for (const r of rows) if (r.show_id === showId && r.key.startsWith('person:')) r.seeded = true;
   }
   let alerting = rows.filter(r => !r.seeded).length;
   if (alerting > MAX_ALERTS_PER_RUN) {
@@ -182,7 +239,11 @@ module.exports = {
   MAX_ALERTS_PER_KEY,
   MAX_ALERTS_PER_RUN,
   MAX_JOINS_PER_SHOW,
+  MAX_CAST_PER_FRESH_SHOW,
+  FRESH_DAYS,
+  BASELINE_SHOW,
   isFollowKey,
+  validateMembership,
   buildFollowMembership,
   membershipPairs,
   planFollowEvents,
