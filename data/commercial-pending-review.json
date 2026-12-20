@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T21:30:45.272Z",
+  "generatedAt": "2026-12-20T12:43:55.638Z",
   "shows": {
     "downstate": {
       "designation": "TBD",
@@ -836,6 +836,49 @@
       "sources": [],
       "confidence": "low",
       "researchedAt": "2026-12-19T21:00:58.761Z"
+    },
+    "all-my-sons": {
+      "capitalization": 8500000,
+      "capitalizationSource": "SEC Form D (Dec 10, 2026): \"Total offering amount: $8,500,000.\" https://www.sec.gov/Archives/edgar/data/2168382/000149315226056161/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Twenty One Apples LLC's SEC offering totals $8.5 million, and the official show's terms identify Twenty-One Apples LLC as the production website entity. The 13-week limited engagement begins March 30, 2027, so weekly costs and recoupment status are not yet publicly established.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2168382/000149315226056161/xslFormDX01/primary_doc.xml",
+          "date": "2026-12-10"
+        },
+        {
+          "type": "manual",
+          "url": "https://allmysonsbroadway.com/terms-conditions/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://broadwaydirect.com/bryan-cranston-marianne-jean-baptiste-to-star-in-broadways-all-my-sons/",
+          "date": "2026-11-16"
+        },
+        {
+          "type": "manual",
+          "url": "https://wessexgrove.com/production/all-my-sons-broadway/",
+          "date": null
+        }
+      ],
+      "title": "All My Sons",
+      "slug": "all-my-sons",
+      "openingDate": null,
+      "status": "announced",
+      "researchedAt": "2026-12-20T12:43:55.638Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
     }
   },
   "lastUpdated": "2026-12-19T21:35:20.420Z"
