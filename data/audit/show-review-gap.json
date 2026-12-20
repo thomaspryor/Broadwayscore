@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-20T01:53:16.575Z",
+  "generatedAt": "2026-12-20T02:47:37.854Z",
   "windowDays": 1095,
-  "targets": 20,
-  "auditedThisRun": 20,
-  "carriedForward": 3218,
+  "targets": 15,
+  "auditedThisRun": 15,
+  "carriedForward": 3223,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 720,
-    "missingCurrentRun": 1858,
+    "missingCurrentRun": 1859,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 883,
+    "totalFlaggedMisses": 880,
     "totalRecoverable": 42,
     "totalRecovered": 116,
-    "humanExcluded": 63,
+    "humanExcluded": 60,
     "automatedExcluded": 922,
     "automatedExcludedListed": 713,
-    "priorProductionCitations": 9747
+    "priorProductionCitations": 9750
   },
   "results": [
     {
@@ -83975,22 +83975,22 @@
       ],
       "ingestResults": [
         {
-          "url": "https://stagebuddy.com/theater/review-big-apple-circus-grand-tour",
+          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus",
           "host": "stagebuddy.com",
           "outletId": "stagebuddy",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com."
+          "reason": "big-apple-circus-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-big-apple-circus dated 2014-10-29, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://www.timeout.com/newyork/big-apple-circus-at-lincoln-center",
+          "url": "https://www.timeout.com/new-york-kids/things-to-do/big-apple-circus",
           "host": "timeout.com",
           "outletId": "timeout",
           "provisional": false,
@@ -83999,82 +83999,82 @@
           "conflict": false,
           "conflictReason": null,
           "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://www.timeout.com/newyork/big-apple-circus-at-lincoln-center has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/",
-          "host": "motherhoodlater.com",
-          "outletId": "motherhood-later",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/ dated 2019-11-01, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some",
-          "host": "picturethispost.com",
-          "outletId": "picture-this-post",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some dated 2025-01-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review",
-          "host": "phindie.com",
-          "outletId": "phindie",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review dated 2022-11-21, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus",
-          "host": "stagebuddy.com",
-          "outletId": "stagebuddy"
-        },
-        {
-          "url": "https://www.timeout.com/new-york-kids/things-to-do/big-apple-circus",
-          "host": "timeout.com",
-          "outletId": "timeout"
+          "reason": "big-apple-circus-off-broadway-2026: https://www.timeout.com/new-york-kids/things-to-do/big-apple-circus dated 2015-09-14, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://theaterscene.com/reviews/big-apple-circus",
           "host": "theaterscene.com",
-          "outletId": "theater-scene"
+          "outletId": "theater-scene",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "big-apple-circus-off-broadway-2026: https://theaterscene.com/reviews/big-apple-circus dated 2017-11-09, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://patch.com/new-jersey/ridgewood/bp--big-apple-circus-review",
           "host": "patch.com",
-          "outletId": "patch"
+          "outletId": "patch",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "big-apple-circus-off-broadway-2026: https://patch.com/new-jersey/ridgewood/bp--big-apple-circus-review dated 2012-12-12, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour",
           "host": "stagebuddy.com",
+          "outletId": "stagebuddy",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "big-apple-circus-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour dated 2015-10-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://stagebuddy.com/theater/review-big-apple-circus-grand-tour",
+          "host": "stagebuddy.com",
           "outletId": "stagebuddy"
+        },
+        {
+          "url": "https://www.timeout.com/newyork/big-apple-circus-at-lincoln-center",
+          "host": "timeout.com",
+          "outletId": "timeout"
+        },
+        {
+          "url": "https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/",
+          "host": "motherhoodlater.com",
+          "outletId": "motherhood-later"
+        },
+        {
+          "url": "https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some",
+          "host": "picturethispost.com",
+          "outletId": "picture-this-post"
+        },
+        {
+          "url": "https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review",
+          "host": "phindie.com",
+          "outletId": "phindie"
         }
       ],
       "censusVerdict": {
@@ -84501,7 +84501,7 @@
         "liveCount": 1,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-19T13:38:06.694Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "big-feelings-off-broadway-2026",
@@ -86003,7 +86003,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -86095,7 +86096,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -86215,7 +86216,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "bill-w-and-dr-bob-regional-2024",
@@ -150831,7 +150832,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -156194,10 +156195,8 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 1,
-        "byReason": {
-          "stored-date-before-production": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -156239,7 +156238,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-13T02:56:15.201Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "dr-seusss-how-the-grinch-stole-christmas-regional-2026",
@@ -185825,7 +185824,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-20T01:53:16.575Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -216933,7 +216932,7 @@
         "https://www.hollywoodreporter.com/review/hamilton-theater-1069614",
         "https://www.broadwayworld.com/article/Review-HAMILTON-at-The-Fisher-Theatre-20260505"
       ],
-      "dirFiles": 78,
+      "dirFiles": 79,
       "dirClean": 48,
       "inReviewsJson": 47,
       "missing": [
@@ -217406,15 +217405,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 119,
+        "count": 117,
         "byReason": {
-          "aggregator-internal-nav": 71,
           "not-http-url": 6,
           "production-database-listing": 15,
           "aggregator-section-root": 4,
+          "aggregator-internal-nav": 67,
           "non-review-host": 21,
-          "non-stage-review": 1,
-          "live-under-other-show": 1
+          "non-stage-review": 4
         }
       },
       "dedupedVariants": [],
@@ -217747,7 +217745,7 @@
         "liveCount": 18,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-13T02:56:15.201Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "hamilton-tour-2024",
@@ -247112,7 +247110,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "hugo-marchand-artists-at-the-center-off-broadway-2026",
@@ -266019,74 +266017,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Jacob Mosley: One Night\" review reverie",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "no-review-evidence": 1,
-          "show-hub": 1,
-          "census-junk-host": 1,
-          "non-review-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -266100,7 +266036,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -368558,7 +368494,7 @@
       ],
       "dirFiles": 21,
       "dirClean": 12,
-      "inReviewsJson": 11,
+      "inReviewsJson": 12,
       "missing": [
         {
           "url": "https://www.voicemag.uk/review/nutcracker-ballet-review",
@@ -368744,7 +368680,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -368861,7 +368798,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.theguardian.com/stage/dec/nutcracker-review-london-coliseum",
@@ -368968,7 +368905,7 @@
         "liveCount": 4,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
@@ -433370,45 +433307,6 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-20T01:53:16.575Z"
-    },
-    {
-      "showId": "scrooge-cirque-extravaganza-off-west-end-2026",
-      "title": "Scrooge: Cirque Extravaganza",
-      "openingDate": null,
-      "status": "upcoming",
-      "category": "off-west-end",
-      "previewsStartDate": "2026-12-23",
-      "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
-      "missing": [],
-      "dirOnly": [],
-      "flaggedMisses": [],
-      "citedNoUrl": [],
-      "weReference": null,
-      "serpCensus": {
-        "ran": false,
-        "reason": "out-of-window"
-      },
-      "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
-      },
-      "dedupedVariants": [],
-      "unextractable": [],
-      "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
-        "suppressedMissing": [],
-        "candidates": [],
-        "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 0
-      },
       "computedAt": "2026-12-20T01:24:20.470Z"
     },
     {
@@ -438760,7 +438658,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -438927,7 +438826,7 @@
         "liveCount": 15,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -455670,7 +455569,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "stargazers-off-broadway-2024",
@@ -524473,7 +524372,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -524605,7 +524505,7 @@
         "liveCount": 12,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "the-knight-of-the-burning-pestle-off-broadway-2023",
@@ -563441,7 +563341,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "the-saviors-off-broadway-2026",
@@ -577921,7 +577821,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
@@ -630102,19 +630002,19 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-24",
       "aggregatorArticles": [
-        "https://playbill.com/article/what-are-reviews-for-wild-rose-musical-off-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-WILD-ROSE-Opens-at-New-York-Theatre-Workshop-20261214"
+        "https://www.broadwayworld.com/article/Review-Roundup-WILD-ROSE-Opens-at-New-York-Theatre-Workshop-20261214",
+        "https://playbill.com/article/what-are-reviews-for-wild-rose-musical-off-broadway"
       ],
       "aggregatorListedUrls": [
         "https://1minutecritic.com/wild-rose-off-broadway-review-madeline-brewer/",
-        "https://culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical/",
-        "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
-        "https://newyorknotebook.substack.com/p/wild-rose",
-        "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
-        "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
         "https://www.newyorktheatreguide.com/reviews/wild-rose-off-broadway-review-madeline-brewer",
         "https://www.talkinbroadway.com/page/ob/12_14_26d.html",
         "https://www.theatermania.com/news/review-wild-rose-the-scottish-nashville-jukebox-musical_1862049/",
+        "https://culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical/",
+        "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
+        "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
+        "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
+        "https://newyorknotebook.substack.com/p/wild-rose",
         "https://www.vulture.com/article/review-wild-rose-theater-nicole-taylor.html",
         "https://www.nytimes.com/2026/12/16/theater/wild-rose-review-madeline-brewer.html",
         "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream",
@@ -630227,11 +630127,11 @@
       "candidatesRejected": {
         "count": 391,
         "byReason": {
-          "non-review-host": 47,
           "not-http-url": 75,
           "production-database-listing": 8,
           "aggregator-section-root": 9,
           "aggregator-internal-nav": 248,
+          "non-review-host": 47,
           "non-stage-review": 2,
           "roundup-page": 2
         }
@@ -630329,36 +630229,6 @@
             "firstSeenAt": "2026-12-15T03:01:13.495Z"
           },
           {
-            "url": "https://culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T03:01:13.495Z"
-          },
-          {
-            "url": "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
-            "outletId": "exeuntnyc.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T03:01:13.495Z"
-          },
-          {
-            "url": "https://newyorknotebook.substack.com/p/wild-rose",
-            "outletId": "newyorknotebook.substack.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T17:08:44.296Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T03:01:13.495Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T03:01:13.495Z"
-          },
-          {
             "url": "https://www.newyorktheatreguide.com/reviews/wild-rose-off-broadway-review-madeline-brewer",
             "outletId": "newyorktheatreguide.com",
             "state": "live",
@@ -630375,6 +630245,36 @@
             "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
+            "url": "https://culturesauce.com/wild-rose-madeline-brewer-off-broadway-musical/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
+            "url": "https://exeuntnyc.com/reviews/review-wild-rose-at-new-york-theatre-workshop/",
+            "outletId": "exeuntnyc.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/14/wild-rose-country-jukebox-musical-will-make-you-kick-up-your-heels/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/14/wild-rose-she-dreams-a-dream/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
+            "url": "https://newyorknotebook.substack.com/p/wild-rose",
+            "outletId": "newyorknotebook.substack.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T17:08:44.296Z"
           },
           {
             "url": "https://www.vulture.com/article/review-wild-rose-theater-nicole-taylor.html",
@@ -630458,7 +630358,7 @@
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-19T22:45:02.085Z"
+      "computedAt": "2026-12-20T02:47:37.854Z"
     },
     {
       "showId": "wilderness-generation-regional-2026",
@@ -635842,23 +635742,22 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-20T01:53:16.575Z",
+    "at": "2026-12-20T02:47:37.854Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "fourteen-again-off-west-end-2026",
-      "little-shop-of-horrors-biograph-regional-2026",
-      "million-dollar-quartet-regional-2024"
+      "dr-seuss-how-the-grinch-stole-christmas-tour-2026",
+      "big-apple-circus-off-broadway-2026",
+      "sherlocks-last-tape-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "scrooge-cirque-extravaganza-off-west-end-2026",
-      "dick-whittington-adults-only-off-west-end-2026"
+      "hamilton-2015"
     ],
-    "neverAuditedDueAtStart": 2,
+    "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "little-shop-of-horrors-biograph-regional-2026",
-      "computedAt": "2026-12-08T07:38:18.873Z",
-      "ageHours": 281.9
+      "showId": "dr-seuss-how-the-grinch-stole-christmas-tour-2026",
+      "computedAt": "2026-12-13T02:56:15.201Z",
+      "ageHours": 167.8
     },
     "oldestDueRowAfterRun": null
   }

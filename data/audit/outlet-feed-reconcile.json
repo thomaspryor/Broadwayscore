@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T01:58:34.399Z",
+  "generatedAt": "2026-12-20T02:49:06.320Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -72,6 +72,22 @@
   "feedsChecked": 105,
   "feedsFailed": [
     {
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
+    },
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
+    },
+    {
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -120,9 +136,9 @@
       "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1401,
-  "matchedGaps": 5,
-  "possibleGaps": 1,
+  "itemsScanned": 1184,
+  "matchedGaps": 4,
+  "possibleGaps": 0,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
