@@ -423,5 +423,43 @@
     "testId": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026",
     "fields": [],
     "queuedAt": "2026-12-20T15:15:51.422Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Promote West End Aggregator Candidates",
+    "title": "Cron's latest run failed (not yet stale): Promote West End Aggregator Candidates",
+    "description": "Promote West End Aggregator Candidates: Latest run failed (last success 45h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50651313551",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/50651313551)"
+      }
+    ],
+    "queuedAt": "2026-12-20T16:39:12.494Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Commercial Weekly Orchestrator",
+    "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator",
+    "description": "Commercial Weekly Orchestrator: Latest run failed (last success 71h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50651313551",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/50651313551)"
+      }
+    ],
+    "queuedAt": "2026-12-20T16:39:12.538Z"
   }
 ]

@@ -21030,13 +21030,12 @@
       "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator",
       "firstSeen": "2026-10-18T15:12:15.173Z",
       "incidentOpenedAt": "2026-12-14T03:02:23.827Z",
-      "lastSeen": "2026-12-16T20:41:47.662Z",
-      "lastNotifiedAt": "2026-12-16T05:29:15.692Z",
-      "lastSurfacedAt": "2026-12-16T05:29:15.692Z",
-      "notifyCount": 5,
+      "lastSeen": "2026-12-20T16:39:12.537Z",
+      "lastNotifiedAt": "2026-12-20T16:39:12.537Z",
+      "lastSurfacedAt": "2026-12-20T16:39:12.537Z",
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2
+      "linearIdentifier": null
     },
     "cron-health-failed:Account Metrics": {
       "status": "resolved",
@@ -63544,6 +63543,19 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9674"
+    },
+    "cron-health-failed:Promote West End Aggregator Candidates": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Promote West End Aggregator Candidates",
+      "firstSeen": "2026-12-20T16:39:12.492Z",
+      "incidentOpenedAt": "2026-12-20T16:39:12.492Z",
+      "lastSeen": "2026-12-20T16:39:12.492Z",
+      "lastNotifiedAt": "2026-12-20T16:39:12.492Z",
+      "lastSurfacedAt": "2026-12-20T16:39:12.492Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
