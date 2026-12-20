@@ -61,7 +61,7 @@ build_critics_mobile() {
 # person and mobile-show files written above, so it runs after them. Warn-only.
 build_follow_membership() {
   node scripts/generate-follow-membership.js \
-    || echo '::warning::[follow-membership] generator failed; previous file kept.'
+    || echo '::warning::[follow-membership] generator failed; no file this build.'
 }
 
 pin_parity_snapshot() {
