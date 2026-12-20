@@ -47,6 +47,18 @@ jobs:
           [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
           node scripts/write-show-events.js "${args[@]}"
 
+      # Followed collections (BRO-9678): who joined each NYT pick / theater / performer list.
+      # Reads follow-membership.json from the live site (built at prebuild, needs private data).
+      - name: Record follow events
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=()
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          node scripts/write-follow-events.js "${args[@]}"
+
       - name: Notify on failure
         if: failure()
         uses: ./.github/actions/notify-failure
