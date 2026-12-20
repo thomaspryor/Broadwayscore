@@ -95,9 +95,9 @@ function readLedger() {
 // twice (scraper-spend-local-flush.js plus a sync-audit-checkout.sh recovery
 // push of the same working-tree ledger); counting it twice would overstate
 // attribution and hide a real gap. Same identity trimLedgerLines uses.
-function readCallLedger() {
+function readCallLedger(ledgerPath = CALL_LEDGER_PATH) {
   let lines;
-  try { lines = [...new Set(fs.readFileSync(CALL_LEDGER_PATH, 'utf8').split('\n').filter(Boolean))]; }
+  try { lines = [...new Set(fs.readFileSync(ledgerPath, 'utf8').split('\n').filter(Boolean))]; }
   catch { return []; }
   const records = [];
   for (const line of lines) {
@@ -584,4 +584,5 @@ function resolveClearedBudgetConditions(series, thresholds, day, resolveConditio
 module.exports = {
   resolveClearedBudgetConditions, runAllowanceExpiryAlerts, ALLOWANCE_KEY_PREFIX,
   ledgerFreshnessHours, missingLedgerDays, STALE_HOURS_THRESHOLD, CONTINUITY_WINDOW_DAYS,
+  readCallLedger,
 };

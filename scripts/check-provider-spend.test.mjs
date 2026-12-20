@@ -231,3 +231,22 @@ test('sessionAlertClears: no session rows in the window never clears; priced row
   assert.equal(sessionAlertClears(llmSessionBreach([{ ts: '2026-11-23T01:00:00Z', kind: 'session', costUsd: 99 }], '2026-11-23', 25)), false);
   assert.equal(sessionAlertClears(null), false);
 });
+
+// BRO-8511: a Mac row can reach origin twice (local flush + sync recovery push);
+// exact duplicate lines must count once in the attribution numerator.
+test('readCallLedger counts an exact duplicate ledger line once (BRO-8511)', async () => {
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  const { readCallLedger } = req('./check-provider-spend.js');
+  const fsm = await import('node:fs'); const osm = await import('node:os'); const pathm = await import('node:path');
+  const dir = fsm.mkdtempSync(pathm.join(osm.tmpdir(), 'cps-dedupe-'));
+  const p = pathm.join(dir, 'ledger.jsonl');
+  const a = JSON.stringify({ ts: '2026-12-11T17:37:11.821Z', provider: 'scrapingbee', script: 'gap-recovery-driver.js', credits: 1 });
+  const b = JSON.stringify({ ts: '2026-12-11T17:37:12.000Z', provider: 'scrapingbee', script: 'gap-recovery-driver.js', credits: 1 });
+  fsm.writeFileSync(p, `${a}\n${b}\n${a}\n`);
+  try {
+    const rows = readCallLedger(p);
+    assert.equal(rows.length, 2);
+    assert.equal(rows.reduce((s, r) => s + r.credits, 0), 2);
+  } finally { fsm.rmSync(dir, { recursive: true, force: true }); }
+});
