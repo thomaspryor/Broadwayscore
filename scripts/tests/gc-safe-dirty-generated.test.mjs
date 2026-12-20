@@ -72,6 +72,7 @@ function buildFixture() {
   fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
   fs.mkdirSync(path.join(repo, 'scripts/__pycache__'), { recursive: true });
   fs.writeFileSync(path.join(repo, 'src/real.ts'), 'export const a = 1;\n');
+  fs.writeFileSync(path.join(repo, 'src/espa\u00f1ol.json'), '{}\n');
   fs.writeFileSync(path.join(repo, 'data/audit/churn.json'), '{}\n');
   // An older lbo version committed first, so wt-lbo-old can match repo history.
   fs.writeFileSync(path.join(repo, 'data/audience-reviews-lbo.json'), LBO_V0);
@@ -121,6 +122,7 @@ function buildFixture() {
   // BRO-9661: deletions of tracked files lose nothing once HEAD is on main.
   fs.rmSync(w('wt-deleted', 'src/real.ts'));
   fs.rmSync(w('wt-deleted', 'data/awards.json'));
+  fs.rmSync(w('wt-deleted', 'src/espa\u00f1ol.json')); // git quotes non-ASCII paths
   git(path.join(wtRoot, 'wt-del-staged'), 'rm', '-q', 'src/real.ts');
   fs.rmSync(w('wt-del-mixed', 'data/awards.json'));
   fs.appendFileSync(w('wt-del-mixed', 'src/real.ts'), 'export const c = 3;\n');

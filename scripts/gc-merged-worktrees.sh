@@ -348,9 +348,11 @@ is_safe_dirty() {
     # origin/main, so the content is still there. One merged worktree with
     # 7,842 such deletions and nothing else held 1.8GB on 2026-12-20 while app
     # simulator tests were refused for disk. "AD"/"MD" stay unsafe (the index
-    # may hold the only copy of a staged blob); renames fall through below.
+    # may hold the only copy of a staged blob). Renames carry R/C codes, never
+    # these two, and the path is not read, so git's quoting of non-ASCII names
+    # (one such file kept that worktree) does not matter here.
     case "${line:0:2}" in
-      ' D'|'D ') case "$f" in *' -> '*|\"*) return 1 ;; *) continue ;; esac ;;
+      ' D'|'D ') continue ;;
     esac
     case "$f" in
       *' -> '*) return 1 ;;
