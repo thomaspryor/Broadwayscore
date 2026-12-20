@@ -437,7 +437,7 @@ async function main() {
 
   // Shows this run works on: recently opened ones, or (--update-unsent-draft)
   // the shows of unsent drafts, whatever their opening date (BRO-7386).
-  const { lateDatedOpenings, wasCoveredBySentWeeklyRoundup} = require('./lib/roundup-covered-drafts');
+  const { lateDatedOpenings, wasCoveredBySentWeeklyRoundup, pendingInUnsentWeeklyRoundup } = require('./lib/roundup-covered-drafts');
   const newsletterIssues = (loadJSON(path.join(DATA_DIR, 'newsletter-state.json')) || {}).issues || [];
   const lateIds = (ALLOWED_SHOW_IDS && !UPDATE_UNSENT)
     ? new Set(lateDatedOpenings({ shows: showsList, sentShows: sentData.shows, issues: newsletterIssues, reviews: reviewsArr, lookbackDays: LOOKBACK_DAYS }))
@@ -476,6 +476,15 @@ async function main() {
     // 2026-12-15). Not for --recreate-draft, which an owner asks for by name.
     if (!RECREATE_DRAFT && isLondonMarket(MARKET) && coveredBySentRoundup(s)) {
       console.log(`  Skipping ${s.title} — already went out in a sent West End weekly roundup`);
+      return false;
+    }
+    // BRO-9683: that week's roundup is drafted, unsent and already features
+    // the show, so it goes out there, not as a same-day one-off (owner
+    // 2026-12-20). New drafts only; an owner's force/recreate/preview run and
+    // number updates to an existing draft still go through.
+    if (!RECREATE_DRAFT && !UPDATE_UNSENT && !FORCE_CREATE_DRAFT && !SEND_TO && isLondonMarket(MARKET)
+      && pendingInUnsentWeeklyRoundup(newsletterIssues, showId, s.openingDate)) {
+      console.log(`  Skipping ${s.title} — it is in this week's West End roundup (drafted, not sent yet)`);
       return false;
     }
     if (UPDATE_UNSENT) {

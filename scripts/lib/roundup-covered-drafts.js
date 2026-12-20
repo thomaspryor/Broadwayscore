@@ -22,6 +22,7 @@ const { wasCoveredByWeeklyRoundup } = require('./missed-broadcasts');
 const { unsentDraftRecords } = require('./broadcast-refresh');
 
 const { evaluateBroadcastReadiness } = require('./broadcast-readiness');
+const { isLondonMarket } = require('./venue-classification');
 
 const LATE_OPENING_MAX_AGE_DAYS = 10;
 const MS_PER_DAY = 86_400_000;
@@ -59,6 +60,23 @@ function wasCoveredBySentWeeklyRoundup(issues, showId, openingDate) {
 }
 
 /**
+ * BRO-9683: the West End roundup for the show's opening week is drafted, not
+ * yet sent, and already features the show (generate.mjs/the Sunday refresh
+ * put it there). A one-off opening-night email would then go out the same day
+ * as the roundup (owner, 2026-12-20, Cirque Alice: "It doesn't make sense to
+ * send out an opening night email ... and then also send out the Sunday
+ * roundup"). Requires the show to be featured, the same test the deadline and
+ * missed-broadcast sweeps use (wasCoveredByWeeklyRoundup), so a held show is
+ * never paged as missed and a roundup that left it out never swallows it.
+ */
+function pendingInUnsentWeeklyRoundup(issues, showId, openingDate) {
+  if (typeof openingDate !== 'string' || !showId) return false;
+  return issuesForOpeningWeek(issues, openingDate)
+    .some((i) => i.edition === 'west-end' && !i.sentAt
+      && Array.isArray(i.featuredShowIds) && i.featuredShowIds.includes(showId));
+}
+
+/**
  * Unsent West End drafts whose every show went out in a sent roundup.
  * @param {object} sentShows   opening-night-sent.json `shows`
  * @param {object[]} issues    newsletter-state.json `issues`
@@ -71,7 +89,8 @@ function roundupCoveredDrafts(sentShows, issues, showsById) {
     if (e.market !== 'west-end' || !e.ids.length) continue;
     const covered = e.ids.every((id) => {
       const s = showsById.get(id);
-      return s && s.category === 'west-end' && wasCoveredBySentWeeklyRoundup(issues, id, s.openingDate);
+      // Off-West-End shows draft under the west-end market too (BRO-9683).
+      return s && isLondonMarket(s.category) && wasCoveredBySentWeeklyRoundup(issues, id, s.openingDate);
     });
     if (covered) out.push({ broadcastKey: e.broadcastKey, draftId: e.record.draftId, ids: e.ids });
   }
@@ -142,6 +161,6 @@ function lateDatedOpenings({ shows, sentShows, issues, reviews, lookbackDays, no
 
 module.exports = {
   LATE_OPENING_MAX_AGE_DAYS,
-  wasCoveredBySentWeeklyRoundup, roundupCoveredDrafts, hasTrackerRecord,
+  wasCoveredBySentWeeklyRoundup, pendingInUnsentWeeklyRoundup, roundupCoveredDrafts, hasTrackerRecord,
   lateDatedOpenings,
 };

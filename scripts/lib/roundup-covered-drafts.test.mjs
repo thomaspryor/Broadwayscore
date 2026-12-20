@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  wasCoveredBySentWeeklyRoundup, roundupCoveredDrafts, lateDatedOpenings, hasTrackerRecord,
+  wasCoveredBySentWeeklyRoundup, pendingInUnsentWeeklyRoundup, roundupCoveredDrafts, lateDatedOpenings, hasTrackerRecord,
 } = require('./roundup-covered-drafts.js');
 
 // The real 2026-12-07 West End issue (sent 2026-12-14) that covered Little
@@ -82,4 +82,28 @@ test('an overdue-alert stub is not a tracker record (the show stays retryable)',
   assert.equal(hasTrackerRecord({ x: { lastOverdueAlertAt: '2026-12-15T00:00:00Z' } }, 'x'), false);
   assert.equal(hasTrackerRecord({ 'push:x': { pushedAt: 'now', method: 'push' } }, 'x'), false);
   assert.equal(hasTrackerRecord({ x: { draftId: 'd' } }, 'x'), true);
+});
+
+// BRO-9683: Cirque Alice (Off West End, opened Tue 2026-12-15) got a one-off
+// draft on Sunday 2026-12-20 while that week's roundup sat drafted, unsent.
+test('an unsent roundup featuring the show holds back a new one-off', () => {
+  const issue = { weekStart: '2026-12-14', edition: 'west-end', featuredShowIds: ['cirque-alice-west-end-2026'] };
+  assert.equal(pendingInUnsentWeeklyRoundup([issue], 'cirque-alice-west-end-2026', '2026-12-15'), true);
+});
+
+test('no hold when the roundup left the show out, was sent, is another week or Broadway', () => {
+  const base = { weekStart: '2026-12-14', edition: 'west-end', featuredShowIds: ['cirque-alice-west-end-2026'] };
+  const id = 'cirque-alice-west-end-2026';
+  assert.equal(pendingInUnsentWeeklyRoundup([{ ...base, featuredShowIds: ['private-jones-off-west-end-2026'] }], id, '2026-12-15'), false);
+  assert.equal(pendingInUnsentWeeklyRoundup([{ ...base, sentAt: '2026-12-21 05:00:00+00' }], id, '2026-12-15'), false);
+  assert.equal(pendingInUnsentWeeklyRoundup([base], id, '2026-12-22'), false);
+  assert.equal(pendingInUnsentWeeklyRoundup([{ ...base, edition: 'broadway' }], id, '2026-12-15'), false);
+  assert.equal(pendingInUnsentWeeklyRoundup([base], id, null), false);
+});
+
+test('an Off West End draft is discarded once a sent roundup covers it', () => {
+  const sent = { weekStart: '2026-12-14', edition: 'west-end', featuredShowIds: ['cirque-alice-west-end-2026'], sentAt: '2026-12-21 05:00:00+00' };
+  const sentShows = { 'west-end:cirque-alice-west-end-2026': draft('c2f9') };
+  const shows = new Map([['cirque-alice-west-end-2026', we('cirque-alice-west-end-2026', '2026-12-15', { category: 'off-west-end' })]]);
+  assert.deepEqual(roundupCoveredDrafts(sentShows, [sent], shows).map((d) => d.draftId), ['c2f9']);
 });
