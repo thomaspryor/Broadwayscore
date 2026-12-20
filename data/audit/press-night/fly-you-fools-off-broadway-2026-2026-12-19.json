@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "showId": "fly-you-fools-off-broadway-2026",
+  "night": "2026-12-19",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-20T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-20T02:30:04.560Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-20T04:55:34.067Z",
+    "lastOkSampleAt": "2026-12-20T04:55:34.067Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-20T04:00:22.661Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-20T05:00:31.865Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-50562936585",
+    "stoodDownSeenAt": "2026-12-20T05:00:31.944Z",
+    "checks": [
+      {
+        "at": "2026-12-20T05:00:31.944Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-50562936585 holds fly-you-fools-off-broadway-2026 2026-12-19",
+        "holder": "gha-50562936585"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-20T05:00:33.706Z",
+    "files": [
+      {
+        "file": "off-off-online--ray-morgovan.json",
+        "outletId": "off-off-online",
+        "outlet": "Off Off Online",
+        "critic": "Ray Morgovan",
+        "firstSeenAt": "2026-12-19T04:20:18.706Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "offoffonline.com?p=20992",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "stagebuddy--tami-shaloum.json",
+        "outletId": "stagebuddy",
+        "outlet": "Stage Buddy",
+        "critic": "Tami Shaloum",
+        "firstSeenAt": "2026-12-19T04:20:17.522Z",
+        "scoredAt": null,
+        "publishDate": "2016-06-30",
+        "url": "stagebuddy.com/reviews/review-fly-fools",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true
+      },
+      {
+        "file": "west-end-best-friend--unknown.json",
+        "outletId": "west-end-best-friend",
+        "outlet": "West End Best Friend",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-08-27T20:53:12.348Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "westendbestfriend.co.uk/news/fringe-review-fly-you-fools-beyond-at-pleasance-courtyard",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
