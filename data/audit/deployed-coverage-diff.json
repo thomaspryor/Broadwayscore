@@ -1,14 +1,12 @@
 {
-  "generatedAt": "2026-12-20T14:01:31.166Z",
+  "generatedAt": "2026-12-20T15:35:00.240Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 390,
-  "clean": 387,
-  "defective": 3,
+  "checked": 391,
+  "clean": 389,
+  "defective": 2,
   "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 1,
     "unreachable": 2
   },
   "shows": [
@@ -42,28 +40,6 @@
       "missingFromProd": [],
       "localCount": 0,
       "deployedCount": null,
-      "firstDefectAt": "2026-12-20T14:01:25.425Z"
-    },
-    {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "openingDate": "2026-12-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: loureviews"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 56.94 vs local 57.77 (Δ0.83)"
-        }
-      ],
-      "missingFromProd": [
-        "loureviews"
-      ],
-      "localCount": 26,
-      "deployedCount": 25,
       "firstDefectAt": "2026-12-20T14:01:25.425Z"
     }
   ],
