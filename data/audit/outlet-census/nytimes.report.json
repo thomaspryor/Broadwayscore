@@ -1,7 +1,7 @@
 {
   "outletId": "nytimes",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:51:48.718Z",
+  "generatedAt": "2026-12-20T01:47:50.951Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -47,28 +47,18 @@
       "not-review": 395,
       "held-unmatched": 10,
       "out-of-window": 18,
+      "catalog-gap": 1,
       "held-other-market": 11,
-      "gap": 1,
-      "catalog-gap": 1
+      "gap": 1
     },
     "2025-26": {
       "held": 111,
       "not-review": 365,
-      "held-other-market": 9,
-      "out-of-window": 3,
-      "held-unmatched": 8,
       "gap": 2,
+      "held-other-market": 9,
+      "held-unmatched": 8,
+      "out-of-window": 3,
       "catalog-gap": 1
-    },
-    "2023-24": {
-      "not-review": 426,
-      "held": 86,
-      "held-unmatched": 3,
-      "out-of-window": 14,
-      "catalog-gap": 4,
-      "held-other-market": 11,
-      "misfile": 1,
-      "held-alt-url": 1
     },
     "2021-22": {
       "not-review": 594,
@@ -81,13 +71,23 @@
       "held-alt-url": 1
     },
     "2022-23": {
-      "not-review": 525,
       "held": 82,
+      "not-review": 525,
+      "held-other-market": 6,
       "held-unmatched": 3,
       "out-of-window": 38,
-      "held-other-market": 6,
       "held-alt-url": 4,
       "catalog-gap": 5
+    },
+    "2023-24": {
+      "not-review": 426,
+      "held": 86,
+      "held-unmatched": 3,
+      "out-of-window": 14,
+      "catalog-gap": 4,
+      "held-other-market": 11,
+      "misfile": 1,
+      "held-alt-url": 1
     },
     "2020-21": {
       "out-of-window": 6,
@@ -418,44 +418,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.nytimes.com/2026/10/29/theater/few-good-men-review-whitford-blyth-sorkin.html",
-      "headline": "few good men review whitford blyth sorkin",
-      "publishDate": "2026-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "a-few-good-men-2026"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2026/10/21/theater/860-review-billy-crystal.html",
-      "headline": "860 review billy crystal",
-      "publishDate": "2026-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "billy-crystal-860-2026"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2026/10/16/theater/ghost-in-your-ear-4th-witch.html",
-      "headline": "ghost in your ear 4th witch",
-      "publishDate": "2026-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "a-ghost-in-your-ear-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "ghost-the-musical-2012"
-      ]
-    },
-    {
       "url": "https://www.nytimes.com/2025/03/11/theater/streetcar-named-desire-review-mescal-ferran.html",
       "headline": "streetcar named desire review mescal ferran",
       "publishDate": "2025-03-01",
@@ -463,18 +425,6 @@
       "via": null,
       "held": [
         "a-streetcar-named-desire-off-broadway-2025"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2025/10/09/theater/least-problematic-woman-review-dylan-mulvaney.html",
-      "headline": "least problematic woman review dylan mulvaney",
-      "publishDate": "2025-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "the-least-problematic-woman-in-the-world-off-broadway-2025"
       ],
       "matched": [],
       "outOfWindow": []
@@ -540,6 +490,56 @@
       ],
       "matched": [],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2025/10/09/theater/least-problematic-woman-review-dylan-mulvaney.html",
+      "headline": "least problematic woman review dylan mulvaney",
+      "publishDate": "2025-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-least-problematic-woman-in-the-world-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2026/10/29/theater/few-good-men-review-whitford-blyth-sorkin.html",
+      "headline": "few good men review whitford blyth sorkin",
+      "publishDate": "2026-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "a-few-good-men-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2026/10/21/theater/860-review-billy-crystal.html",
+      "headline": "860 review billy crystal",
+      "publishDate": "2026-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "billy-crystal-860-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2026/10/16/theater/ghost-in-your-ear-4th-witch.html",
+      "headline": "ghost in your ear 4th witch",
+      "publishDate": "2026-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "a-ghost-in-your-ear-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "ghost-the-musical-2012"
+      ]
     },
     {
       "url": "https://www.nytimes.com/2026/05/29/theater/girls-girls-chance-chance-music-music-review-eisa-davis.html",
@@ -841,6 +841,16 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.nytimes.com/2024/10/16/theater/vladimir-russia-journalism-review-mtc.html",
+      "headline": "vladimir russia journalism review mtc",
+      "publishDate": "2024-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.nytimes.com/2026/04/30/theater/moby-dick-review-robert-wilsons-bam.html",
       "headline": "moby dick review robert wilsons bam",
       "publishDate": "2026-05-01",
@@ -864,16 +874,6 @@
       "url": "https://www.nytimes.com/2022/07/28/theater/oresteia-review-park-avenue-armory.html",
       "headline": "oresteia review park avenue armory",
       "publishDate": "2022-07-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2024/10/16/theater/vladimir-russia-journalism-review-mtc.html",
-      "headline": "vladimir russia journalism review mtc",
-      "publishDate": "2024-10-01",
       "dateSoft": true,
       "via": null,
       "held": [],
@@ -1027,18 +1027,6 @@
       ]
     },
     {
-      "url": "https://www.nytimes.com/2025/10/13/theater/are-the-bennet-girls-ok-review-bedlam.html",
-      "headline": "are the bennet girls ok review bedlam",
-      "publishDate": "2025-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "are-the-bennet-girls-ok-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.nytimes.com/2022/02/15/theater/merchant-of-venice-theater-for-a-new-audience-review.html",
       "headline": "merchant of venice theater for a new audience review",
       "publishDate": "2022-02-01",
@@ -1089,6 +1077,45 @@
         "cyrano-de-bergerac-2012",
         "cyrano-de-bergerac-2007",
         "cyrano-de-bergerac-1984"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2024/10/31/theater/ragtime-review-city-center.html",
+      "headline": "ragtime review city center",
+      "publishDate": "2024-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "ragtime-2025",
+        "ragtime-2009",
+        "ragtime-1998"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2024/10/23/theater/woman-among-women-review-bushwick-starr.html",
+      "headline": "woman among women review bushwick starr",
+      "publishDate": "2024-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-women-2001",
+        "the-women-1973"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2025/10/13/theater/are-the-bennet-girls-ok-review-bedlam.html",
+      "headline": "are the bennet girls ok review bedlam",
+      "publishDate": "2025-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "are-the-bennet-girls-ok-off-broadway-2026"
       ]
     },
     {
@@ -1511,33 +1538,6 @@
       "matched": [],
       "outOfWindow": [
         "counting-and-cracking-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2024/10/31/theater/ragtime-review-city-center.html",
-      "headline": "ragtime review city center",
-      "publishDate": "2024-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "ragtime-2025",
-        "ragtime-2009",
-        "ragtime-1998"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2024/10/23/theater/woman-among-women-review-bushwick-starr.html",
-      "headline": "woman among women review bushwick starr",
-      "publishDate": "2024-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-women-2001",
-        "the-women-1973"
       ]
     },
     {

@@ -1,23 +1,23 @@
 {
   "outletId": "usatoday",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:37:59.442Z",
+  "generatedAt": "2026-12-20T01:49:33.363Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 316,
-    "inWindow": 316,
+    "enumerated": 314,
+    "inWindow": 314,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 289,
       "held": 21,
+      "not-review": 287,
       "held-unmatched": 4,
       "out-of-window": 2
     },
@@ -27,8 +27,8 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 21,
-      "held": 5
+      "held": 5,
+      "not-review": 19
     },
     "2025-26": {
       "not-review": 70,

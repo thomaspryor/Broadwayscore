@@ -1,37 +1,37 @@
 {
   "outletId": "theater-life",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:33:36.589Z",
+  "generatedAt": "2026-12-20T01:29:36.915Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "incomplete",
     "notes": [
-      "page 4: HTTP 403"
+      "page 7: HTTP 403"
     ],
     "incomplete": true,
-    "enumerated": 300,
-    "inWindow": 300,
+    "enumerated": 600,
+    "inWindow": 600,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 191,
-      "gap": 3,
-      "not-review": 52,
-      "out-of-window": 14,
-      "held-unmatched": 4,
-      "held-alt-url": 21,
-      "catalog-gap": 15
+      "held": 380,
+      "gap": 4,
+      "not-review": 107,
+      "out-of-window": 31,
+      "held-unmatched": 10,
+      "held-alt-url": 34,
+      "catalog-gap": 34
     },
     "viaTitleVariant": {
-      "held": 12,
-      "held-alt-url": 2
+      "held": 21,
+      "held-alt-url": 4
     },
-    "recall": 0.986,
-    "recallWithCatalog": 0.922
+    "recall": 0.99,
+    "recallWithCatalog": 0.916
   },
   "seasons": {
     "2026-27": {
@@ -51,18 +51,34 @@
       "held-unmatched": 1
     },
     "2024-25": {
-      "catalog-gap": 7,
-      "not-review": 24,
-      "out-of-window": 4,
-      "held": 52,
+      "catalog-gap": 9,
+      "not-review": 36,
+      "out-of-window": 8,
+      "held": 92,
       "held-unmatched": 2,
-      "held-alt-url": 10
+      "held-alt-url": 12
+    },
+    "2023-24": {
+      "held": 92,
+      "held-unmatched": 6,
+      "catalog-gap": 11,
+      "not-review": 31,
+      "out-of-window": 10,
+      "held-alt-url": 7,
+      "gap": 1
+    },
+    "2022-23": {
+      "held": 57,
+      "catalog-gap": 6,
+      "out-of-window": 3,
+      "held-alt-url": 4,
+      "not-review": 12
     }
   },
   "corpusSide": {
     "rowsInWindow": 869,
     "heldExcludedRows": 0,
-    "notEnumerated": 287,
+    "notEnumerated": 90,
     "noUrl": 1,
     "samples": [
       {
@@ -90,57 +106,9 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "a-dolls-house-2023",
-        "url": "https://theaterlife.com/a-dolls-house-the-best-we-could-a-family-tragedy/",
-        "publishDate": "2023-03-11",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-dolls-house-2023",
-        "url": "https://theaterlife.com/a-dolls-house-1-2/",
-        "publishDate": "2023-03-17",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-good-day-to-me-not-to-you-off-broadway-2023",
-        "url": "https://theaterlife.com/a-good-day-to-me-not-to-you-1-2/",
-        "publishDate": "2023-11-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-guide-for-the-homesick-off-broadway-2024",
-        "url": "https://theaterlife.com/a-guide-for-the-homesick/",
-        "publishDate": "2025-01-31",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-knock-on-the-roof-off-broadway-2025",
-        "url": "https://theaterlife.com/a-knock-on-the-roof/",
-        "publishDate": "2025-02-08",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-sign-of-the-times-off-broadway-2024",
-        "url": "https://theaterlife.com/a-sign-of-the-times-1-2/",
-        "publishDate": "2024-02-23",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "aint-done-bad-off-broadway-2024",
-        "url": "https://theaterlife.com/aint-done-bad/",
-        "publishDate": "2024-07-14",
-        "why": "not-enumerated"
-      },
-      {
         "showId": "aint-no-mo-2022",
         "url": "https://theaterlife.com/aint-no-mo-2/",
         "publishDate": "2022-12-05",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "all-in-comedy-about-love-2024",
-        "url": "https://theaterlife.com/all-in-comedy-about-love/",
-        "publishDate": "2025-01-24",
         "why": "not-enumerated"
       },
       {
@@ -168,12 +136,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "an-enemy-of-the-people-2024",
-        "url": "https://theaterlife.com/an-enemy-of-the-people-fish/",
-        "publishDate": "2024-04-02",
-        "why": "not-enumerated"
-      },
-      {
         "showId": "and-juliet-2022",
         "url": "https://theaterlife.com/juliet/",
         "publishDate": "2022-11-23",
@@ -189,60 +151,6 @@
         "showId": "angry-alan-off-broadway-2025",
         "url": "https://theaterlife.com/five-reasons-why-angry-alan-should-transfer-to-broadway/",
         "publishDate": "2025-07-24",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "another-shot-off-broadway-2024",
-        "url": "https://theaterlife.com/another-shot/",
-        "publishDate": "2024-10-29",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "appropriate-2023",
-        "url": "https://theaterlife.com/appropriate/",
-        "publishDate": "2023-12-18",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "appropriate-2023",
-        "url": "https://theaterlife.com/appropriate-1-2-2/",
-        "publishDate": "2024-02-14",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "appropriate-2023",
-        "url": "https://theaterlife.com/appropriate-1-2-3/",
-        "publishDate": "2024-02-05",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "appropriate-2023",
-        "url": "https://theaterlife.com/appropriate-1-2/",
-        "publishDate": "2024-01-10",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "arcadia-off-broadway-2023",
-        "url": "https://theaterlife.com/arcadia/",
-        "publishDate": "2023-11-12",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "arms-and-the-man-off-broadway-2023",
-        "url": "https://theaterlife.com/arms-and-the-man/",
-        "publishDate": "2023-11-04",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "back-to-the-future-2023",
-        "url": "https://theaterlife.com/the-shark-is-broken-back-to-the-future-the-musical/",
-        "publishDate": "2023-08-12",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "bad-cinderella-2023",
-        "url": "https://theaterlife.com/sweeney-todd-the-demon-barber-of-fleet-street-bad-cinderella/",
-        "publishDate": "2023-04-03",
         "why": "not-enumerated"
       },
       {
@@ -270,39 +178,147 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "bob-fosses-dancin-2023",
-        "url": "https://theaterlife.com/bob-fosses-dancin-1-2/",
-        "publishDate": "2023-03-30",
+        "showId": "caroline-or-change-2021",
+        "url": "https://theaterlife.com/caroline-or-change-fire-shut-up-in-my-bones/",
+        "publishDate": "2021-10-30",
         "why": "not-enumerated"
       },
       {
-        "showId": "bob-fosses-dancin-2023",
-        "url": "https://theaterlife.com/bob-fosses-dancin/",
-        "publishDate": "2023-03-24",
+        "showId": "chester-bailey-off-broadway-2022",
+        "url": "https://theaterlife.com/chester-bailey/",
+        "publishDate": "2022-11-01",
         "why": "not-enumerated"
       },
       {
-        "showId": "bob-fosses-dancin-2023",
-        "url": "https://theaterlife.com/bob-fosses-dancin-1-2-2/",
-        "publishDate": "2023-04-05",
+        "showId": "chicken-and-biscuits-2021",
+        "url": "https://theaterlife.com/chicken-biscuits/",
+        "publishDate": "2021-10-14",
         "why": "not-enumerated"
       },
       {
-        "showId": "buena-vista-social-club-off-broadway-2023",
-        "url": "https://theaterlife.com/buena-vista-social-club-3/",
-        "publishDate": "2023-12-23",
+        "showId": "clydes-2021",
+        "url": "https://theaterlife.com/clydes-1-2/",
+        "publishDate": "2021-12-06",
         "why": "not-enumerated"
       },
       {
-        "showId": "cabaret-2024",
-        "url": "https://theaterlife.com/cabaret-at-the-kit-kat-club-1-2/",
-        "publishDate": "2024-05-03",
+        "showId": "coal-country-off-broadway-2022",
+        "url": "https://theaterlife.com/coal-country/",
+        "publishDate": "2022-03-13",
         "why": "not-enumerated"
       },
       {
-        "showId": "cabaret-2024",
-        "url": "https://theaterlife.com/cabaret-at-the-kit-kat-club-1-2-2/",
-        "publishDate": "2024-05-09",
+        "showId": "confederates-off-broadway-2022",
+        "url": "https://theaterlife.com/confederates/",
+        "publishDate": "2022-03-27",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "dana-h-2021",
+        "url": "https://theaterlife.com/is-this-a-room-dana-h-lackawanna-blues-the-lehman-trilogy-letters-of-suresh/",
+        "publishDate": "2021-10-23",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "death-of-a-salesman-2022",
+        "url": "https://theaterlife.com/death-of-a-salesman-5/",
+        "publishDate": "2022-12-30",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "death-of-a-salesman-2022",
+        "url": "https://theaterlife.com/death-of-a-salesman-4/",
+        "publishDate": "2022-10-16",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "diana-the-musical-2021",
+        "url": "https://theaterlife.com/diana-the-musical/",
+        "publishDate": "2021-10-07",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "english-off-broadway-2022",
+        "url": "https://theaterlife.com/english-the-hang/",
+        "publishDate": "2022-02-27",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "flying-over-sunset-2021",
+        "url": "https://theaterlife.com/flying-over-sunset-1-2/",
+        "publishDate": "2021-12-24",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
+        "url": "https://theaterlife.com/for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-birthday-candles/",
+        "publishDate": "2022-04-22",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
+        "url": "https://theaterlife.com/for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf/",
+        "publishDate": "2022-04-28",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "funny-girl-2022",
+        "url": "https://theaterlife.com/funny-girl/",
+        "publishDate": "2022-04-29",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "hangmen-2022",
+        "url": "https://theaterlife.com/hangmen-the-minutes/",
+        "publishDate": "2022-04-24",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "harmony-off-broadway-2022",
+        "url": "https://theaterlife.com/harmony-1-2/",
+        "publishDate": "2022-04-17",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "holiday-inn-the-new-irving-berlin-musical-2016",
+        "url": "https://www.theaterlife.com/node/16150",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "how-i-learned-to-drive-2022",
+        "url": "https://theaterlife.com/how-i-learned-to-drive-american-buffalo/",
+        "publishDate": "2022-05-10",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "into-the-woods-2022",
+        "url": "https://theaterlife.com/into-the-woods-2/",
+        "publishDate": "2022-07-15",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "into-the-woods-2022",
+        "url": "https://theaterlife.com/into-the-woods/",
+        "publishDate": "2022-07-14",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "kimberly-akimbo-off-broadway-2021",
+        "url": "https://theaterlife.com/company-kimberly-akimbo/",
+        "publishDate": "2021-12-18",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "lackawanna-blues-2021",
+        "url": "https://theaterlife.com/lackawanna-blues-1-2/",
+        "publishDate": "2021-10-24",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "leopoldstadt-2022",
+        "url": "https://theaterlife.com/leopoldstadt-2/",
+        "publishDate": "2023-01-08",
         "why": "not-enumerated"
       }
     ]
@@ -341,6 +357,23 @@
       ],
       "outOfWindow": [
         "well-ill-let-you-go-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/munich-meda-happy-family/",
+      "headline": "Munich Medea: Happy Family ***",
+      "publishDate": "2024-02-16",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "medea-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "medea-2002",
+        "medea-1994",
+        "medea-1973",
+        "medea-1982",
+        "medea-off-broadway-2026"
       ]
     }
   ],
@@ -582,6 +615,156 @@
         "https://theaterlife.com/redwood-2/",
         "https://theaterlife.com/redwood-1-2/"
       ]
+    },
+    {
+      "url": "https://theaterlife.com/romeo-juliet-1-2/",
+      "headline": "Romeo & Juliet ***1/2",
+      "publishDate": "2024-10-31",
+      "matched": [
+        "romeo-juliet-2024"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/romeo-juliet-1-2-2/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/sunset-boulevard-2/",
+      "headline": "Sunset Boulevard **",
+      "publishDate": "2024-10-25",
+      "matched": [
+        "sunset-boulevard-2024"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/sunset-boulevard-3/",
+        "https://theaterlife.com/sunset-blvd/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/the-outsiders/",
+      "headline": "The Outsiders ***",
+      "publishDate": "2024-04-11",
+      "matched": [
+        "the-outsiders-2024"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/the-outsiders-2/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/the-whos-tommy-1-2/",
+      "headline": "The Who’s Tommy ****1/2",
+      "publishDate": "2024-04-05",
+      "matched": [
+        "the-whos-tommy-2024"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/the-whos-tommy/",
+        "https://theaterlife.com/the-whos-tommy-2/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/water-for-elephants/",
+      "headline": "Water For Elephants *****",
+      "publishDate": "2024-03-31",
+      "matched": [
+        "water-for-elephants-2024"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/water-for-elephants-2/",
+        "https://theaterlife.com/water-for-elephants-3/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/how-to-dance-in-ohio-2/",
+      "headline": "How To Dance In Ohio ****",
+      "publishDate": "2023-12-19",
+      "matched": [
+        "how-to-dance-in-ohio-2023"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/how-to-dance-in-ohio-buena-vista-social-club-i-can-get-it-for-you-wholesale/",
+        "https://theaterlife.com/how-to-dance-in-ohio-1-2/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/buena-vista-social-club-2/",
+      "headline": "Buena Vista Social Club *****",
+      "publishDate": "2023-12-18",
+      "matched": [
+        "buena-vista-social-club-off-broadway-2023"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/buena-vista-social-club-3/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/how-to-dance-in-ohio/",
+      "headline": "How To Dance In Ohio ***",
+      "publishDate": "2023-12-15",
+      "matched": [
+        "how-to-dance-in-ohio-2023"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/how-to-dance-in-ohio-buena-vista-social-club-i-can-get-it-for-you-wholesale/",
+        "https://theaterlife.com/how-to-dance-in-ohio-1-2/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/buena-vista-social-club/",
+      "headline": "Buena Vista Social Club ***",
+      "publishDate": "2023-12-15",
+      "matched": [
+        "buena-vista-social-club-off-broadway-2023"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/buena-vista-social-club-3/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/the-cottage-1-2/",
+      "headline": "The Cottage **1/2",
+      "publishDate": "2023-07-29",
+      "matched": [
+        "the-cottage-2023"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/the-cottage/",
+        "https://theaterlife.com/the-cottage-1-2-2/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/romeo-and-juliet-2/",
+      "headline": "Romeo and Juliet **",
+      "publishDate": "2023-05-14",
+      "matched": [
+        "and-juliet-2022"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/juliet/",
+        "https://theaterlife.com/juliet-1-2/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/good-night-oscar/",
+      "headline": "Good Night, Oscar *****",
+      "publishDate": "2023-04-30",
+      "matched": [
+        "good-night-oscar-2023"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/goodnight-oscar/"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/a-beautiful-noise-1-2/",
+      "headline": "A Beautiful Noise **1/2",
+      "publishDate": "2023-02-06",
+      "matched": [
+        "a-beautiful-noise-the-neil-diamond-musical-2022"
+      ],
+      "heldUrls": [
+        "https://theaterlife.com/a-beautiful-noise/"
+      ]
     }
   ],
   "misfiles": [],
@@ -629,6 +812,80 @@
       ],
       "matched": [],
       "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/the-job/",
+      "headline": "Job ****",
+      "publishDate": "2024-08-04",
+      "via": null,
+      "held": [
+        "job-2024"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/job/",
+      "headline": "Job ****",
+      "publishDate": "2024-07-30",
+      "via": null,
+      "held": [
+        "job-2024"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/n-a-1-2-2/",
+      "headline": "N/A ***1/2",
+      "publishDate": "2024-06-29",
+      "via": null,
+      "held": [
+        "n-a-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "n-a-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/n-a-2/",
+      "headline": "N/A *****",
+      "publishDate": "2024-06-29",
+      "via": null,
+      "held": [
+        "n-a-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "n-a-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/n-a/",
+      "headline": "N/A *****",
+      "publishDate": "2024-06-28",
+      "via": null,
+      "held": [
+        "n-a-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "n-a-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/n-a-1-2/",
+      "headline": "N/A ****1/2",
+      "publishDate": "2024-06-27",
+      "via": null,
+      "held": [
+        "n-a-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "n-a-off-broadway-2024"
+      ]
     }
   ],
   "ambiguous": [],
@@ -763,6 +1020,177 @@
       "url": "https://theaterlife.com/dakar-2000/",
       "headline": "Dakar 2000 **",
       "publishDate": "2025-03-04",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/safety-not-guaranteed/",
+      "headline": "Safety Not Guaranteed ****",
+      "publishDate": "2024-10-04",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/our-class-2/",
+      "headline": "Our Class ****",
+      "publishDate": "2024-09-19",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/job-2/",
+      "headline": "Job ***",
+      "publishDate": "2024-08-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/sally-and-tom-1-2/",
+      "headline": "Sally and Tom ***1/2",
+      "publishDate": "2024-05-02",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/sally-tom/",
+      "headline": "Sally & Tom ****",
+      "publishDate": "2024-04-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/the-sorcerer-trial-by-jury-1-2/",
+      "headline": "The Sorcerer & Trial By Jury ****1/2",
+      "publishDate": "2024-04-09",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/melba-moore-54-below-1-2/",
+      "headline": "Melba Moore @ 54 Below ****1/2",
+      "publishDate": "2024-03-16",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/the-ally/",
+      "headline": "The Ally ****",
+      "publishDate": "2024-02-27",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/our-class-1-2/",
+      "headline": "Our Class ****1/2",
+      "publishDate": "2024-01-22",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/the-sweet-spot-1-2/",
+      "headline": "The Sweet Spot **1/2",
+      "publishDate": "2024-01-15",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/brandon-victor-dixon-54-below/",
+      "headline": "Brandon Victor Dixon @ 54 Below ****",
+      "publishDate": "2023-12-06",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/poor-yella-rednecks-1-2-2/",
+      "headline": "Poor Yella Rednecks ****1/2",
+      "publishDate": "2023-11-30",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/poor-yellow-rednecks/",
+      "headline": "Poor Yella Rednecks ****",
+      "publishDate": "2023-11-06",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/rock-and-roll-man/",
+      "headline": "Rock and Roll Man ***",
+      "publishDate": "2023-08-15",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/chanteuse-a-survival-musical/",
+      "headline": "Chanteuse: A Survival Musical ****",
+      "publishDate": "2023-07-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/senior-living/",
+      "headline": "Senior Living ****",
+      "publishDate": "2023-05-04",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/vanities-the-musical/",
+      "headline": "Vanities – the Musical ***",
+      "publishDate": "2023-04-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/the-best-we-could/",
+      "headline": "The Best We Could ****",
+      "publishDate": "2023-03-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterlife.com/jennifer-holliday-54-below/",
+      "headline": "Jennifer Holliday @ 54 Below",
+      "publishDate": "2023-02-27",
       "via": null,
       "held": [],
       "matched": [],
@@ -931,6 +1359,210 @@
       "matched": [],
       "outOfWindow": [
         "music-city-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/show-boat-a-river/",
+      "headline": "Show/Boat: A River ***",
+      "publishDate": "2025-01-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-river-2014",
+        "show-boat-1994",
+        "show-boat-1983"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/sumpn-like-wings-1-2/",
+      "headline": "Sump’n Like Wings **1/2",
+      "publishDate": "2024-10-19",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "wings-1979"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/medea-re-versed/",
+      "headline": "Medea Re-Versed *****",
+      "publishDate": "2024-10-14",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "medea-2002",
+        "medea-1994",
+        "medea-1973",
+        "medea-1982",
+        "medea-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/counting-and-cracking-1-2/",
+      "headline": "Counting and Cracking ****1/2",
+      "publishDate": "2024-09-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "counting-and-cracking-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/master-class-bay-street-1-2/",
+      "headline": "Master Class @ Bay Street ****1/2",
+      "publishDate": "2024-06-30",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "master-class-2011",
+        "master-class-1995"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/titanic-1-2/",
+      "headline": "Titanic ****1/2",
+      "publishDate": "2024-06-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "titanic-1997"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/here-there-are-blueberries-2/",
+      "headline": "Here There Are Blueberries ****",
+      "publishDate": "2024-05-24",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/here-there-are-blueberries/",
+      "headline": "Here There Are Blueberries ****",
+      "publishDate": "2024-05-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/ibsens-ghost-2/",
+      "headline": "Ibsen’s Ghost ****",
+      "publishDate": "2024-04-11",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "ghost-the-musical-2012"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/ibsens-ghost/",
+      "headline": "Ibsen’s Ghost ****",
+      "publishDate": "2024-03-31",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "ghost-the-musical-2012"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/women-on-fire-fair-is-foul/",
+      "headline": "Women on Fire: Fair Is Foul! ****",
+      "publishDate": "2024-01-22",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-women-2001",
+        "the-women-1973"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/the-night-of-the-iguana/",
+      "headline": "The Night of the Iguana **",
+      "publishDate": "2023-12-28",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-night-of-the-iguana-1988",
+        "the-night-of-the-iguana-1976"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/hells-kitchen-1-2/",
+      "headline": "Hell’s Kitchen ***1/2",
+      "publishDate": "2023-11-27",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "hells-kitchen-2024"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/young-frankenstein-2/",
+      "headline": "Young Frankenstein *****",
+      "publishDate": "2023-10-27",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "young-frankenstein-2007"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/uncle-vanya/",
+      "headline": "Uncle Vanya ****",
+      "publishDate": "2023-08-13",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "uncle-vanya-2024",
+        "uncle-vanya-1995",
+        "uncle-vanya-1973",
+        "uncle-vanya-2000"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/cat-on-a-hot-tin-roof-5/",
+      "headline": "Cat On A Hot Tin Roof ***",
+      "publishDate": "2023-03-06",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "cat-on-a-hot-tin-roof-2013",
+        "cat-on-a-hot-tin-roof-2008",
+        "cat-on-a-hot-tin-roof-1990",
+        "cat-on-a-hot-tin-roof-1974",
+        "cat-on-a-hot-tin-roof-2003",
+        "cat-on-a-hot-tin-roof-2027"
+      ]
+    },
+    {
+      "url": "https://theaterlife.com/endgame/",
+      "headline": "Endgame ***",
+      "publishDate": "2023-02-06",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "endgame-off-broadway-2025"
       ]
     }
   ],

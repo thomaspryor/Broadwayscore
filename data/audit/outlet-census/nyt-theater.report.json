@@ -1,41 +1,41 @@
 {
   "outletId": "nyt-theater",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:42:14.385Z",
+  "generatedAt": "2026-12-20T01:37:32.692Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 673,
-    "inWindow": 673,
+    "enumerated": 676,
+    "inWindow": 676,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 361,
-      "not-review": 156,
+      "held": 356,
+      "not-review": 160,
       "held-unmatched": 22,
-      "catalog-gap": 50,
-      "out-of-window": 74,
-      "held-alt-url": 1,
+      "catalog-gap": 52,
+      "out-of-window": 75,
+      "held-alt-url": 2,
       "held-other-market": 1,
       "gap": 7,
       "ambiguous": 1
     },
     "viaTitleVariant": {
-      "held": 21,
+      "held": 20,
       "gap": 1
     },
     "recall": 0.981,
-    "recallWithCatalog": 0.864
+    "recallWithCatalog": 0.859
   },
   "seasons": {
     "2026-27": {
-      "held": 38,
+      "held": 39,
       "not-review": 3,
       "held-unmatched": 2,
       "catalog-gap": 1,
@@ -48,57 +48,52 @@
       "not-review": 21,
       "catalog-gap": 4,
       "gap": 5,
-      "held": 92,
+      "held": 90,
       "held-unmatched": 3
     },
     "2024-25": {
       "out-of-window": 12,
-      "catalog-gap": 7,
-      "not-review": 23,
+      "catalog-gap": 8,
+      "not-review": 24,
       "held": 61,
+      "held-alt-url": 1,
       "held-unmatched": 4
     },
     "2023-24": {
       "not-review": 35,
       "catalog-gap": 7,
       "gap": 2,
-      "held": 56,
+      "held": 55,
       "held-unmatched": 11,
       "out-of-window": 16
     },
     "2022-23": {
       "out-of-window": 13,
-      "catalog-gap": 11,
-      "held": 63,
+      "catalog-gap": 12,
+      "held": 62,
       "not-review": 24,
       "ambiguous": 1
     },
     "2021-22": {
       "not-review": 34,
       "out-of-window": 18,
-      "held": 50,
+      "held": 48,
       "held-unmatched": 2,
       "catalog-gap": 14
     },
     "2020-21": {
-      "not-review": 16,
+      "not-review": 19,
       "held": 1,
       "catalog-gap": 6,
-      "out-of-window": 7
+      "out-of-window": 8
     }
   },
   "corpusSide": {
     "rowsInWindow": 575,
     "heldExcludedRows": 0,
-    "notEnumerated": 21,
+    "notEnumerated": 19,
     "noUrl": 3,
     "samples": [
-      {
-        "showId": "america-who-hurt-you-off-broadway-2026",
-        "url": "https://newyorktheater.me/2026/09/17/america-who-hurt-you-review/",
-        "publishDate": "2026-09-17",
-        "why": "not-enumerated"
-      },
       {
         "showId": "dead-outlaw-2025",
         "url": "https://newyorktheater.me/2025/04/27/dead-outlaw-opens-on-broadway/",
@@ -157,12 +152,6 @@
         "showId": "in-the-heights-off-broadway-2026",
         "url": "https://newyorktheater.me/2026/10/30/in-the-heights-at-new-york-city-center/",
         "publishDate": "2026-10-30",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "lowcountry-off-broadway-2025",
-        "url": "https://newyorktheater.me/2025/06/25/lowcountry-review-an-exasperating-first-date/",
-        "publishDate": "2025-06-25",
         "why": "not-enumerated"
       },
       {
@@ -340,6 +329,17 @@
       ],
       "heldUrls": [
         "https://newyorktheater.me/2026/10/18/other-desert-cities-broadway-review-julia-louis-dreyfus-spars/"
+      ]
+    },
+    {
+      "url": "https://newyorktheater.me/2025/06/24/duke-roya-review-repercussions-from-american-involvement-in-a-foreign-war/",
+      "headline": "Duke & Roya Review. Repercussions from American Involvement in a Foreign War",
+      "publishDate": "2025-06-24",
+      "matched": [
+        "duke-and-roya-off-broadway-2025"
+      ],
+      "heldUrls": [
+        "https://newyorktheater.me/2025/06/24/duke-roya-review-reper"
       ]
     }
   ],
@@ -704,6 +704,15 @@
       "outOfWindow": []
     },
     {
+      "url": "https://newyorktheater.me/2025/06/27/beau-the-musical-review/",
+      "headline": "Beau the Musical Review. Coming of Age, and Coming Out, in Tennessee.",
+      "publishDate": "2025-06-27",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://newyorktheater.me/2025/05/18/creditors-review/",
       "headline": "Creditors Review",
       "publishDate": "2025-05-18",
@@ -869,6 +878,15 @@
       "url": "https://newyorktheater.me/2023/01/02/broadway-2023-is-a-question-2022-in-review-stageworthy-news/",
       "headline": "Broadway 2023: What’s Ahead? 2022 in Review. #Stageworthy News",
       "publishDate": "2023-01-02",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://newyorktheater.me/2022/11/06/my-broken-language-off-broadway-review-quiara-alegria-hudes-stages-her-memoir/",
+      "headline": "My Broken Language Off Broadway Review: Quiara Alegría Hudes Stages Her Memoir",
+      "publishDate": "2022-11-06",
       "via": null,
       "held": [],
       "matched": [],
@@ -1856,6 +1874,17 @@
       "outOfWindow": [
         "the-women-2001",
         "the-women-1973"
+      ]
+    },
+    {
+      "url": "https://newyorktheater.me/2021/08/18/alma-baya-review-life-as-a-hybrid-in-outer-and-other-space/",
+      "headline": "Alma Baya Review. Life as a Hybrid in Outer (and Other) Space",
+      "publishDate": "2021-08-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "other-off-broadway-2025"
       ]
     },
     {

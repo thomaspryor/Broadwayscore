@@ -1,23 +1,23 @@
 {
   "outletId": "pages-on-stages",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:44:40.221Z",
+  "generatedAt": "2026-12-20T01:39:55.307Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 372,
-    "inWindow": 372,
+    "enumerated": 373,
+    "inWindow": 373,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "gap": 11,
       "held": 155,
-      "gap": 10,
       "not-review": 79,
       "catalog-gap": 23,
       "held-unmatched": 24,
@@ -27,13 +27,13 @@
     "viaTitleVariant": {
       "held-alt-url": 1
     },
-    "recall": 0.953,
-    "recallWithCatalog": 0.86
+    "recall": 0.948,
+    "recallWithCatalog": 0.856
   },
   "seasons": {
     "2026-27": {
+      "gap": 3,
       "held": 23,
-      "gap": 2,
       "not-review": 1,
       "catalog-gap": 1,
       "held-unmatched": 3,
@@ -325,6 +325,17 @@
     ]
   },
   "gaps": [
+    {
+      "url": "https://pagesonstages.com/2026/12/19/galileo/",
+      "headline": "Tortured by the Inquisition",
+      "publishDate": "2026-12-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "galileo-2026"
+      ],
+      "outOfWindow": []
+    },
     {
       "url": "https://pagesonstages.com/2026/11/29/much-ado-about-nothing/",
       "headline": "An Exercise in Production Value",

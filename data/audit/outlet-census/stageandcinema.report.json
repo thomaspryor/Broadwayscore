@@ -1,27 +1,27 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:39:09.126Z",
+  "generatedAt": "2026-12-20T01:35:19.340Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2212,
-    "inWindow": 2212,
+    "enumerated": 2215,
+    "inWindow": 2215,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "not-review": 977,
       "held": 141,
       "catalog-gap": 88,
       "held-other-market": 265,
-      "not-review": 975,
       "out-of-window": 720,
-      "gap": 17,
+      "gap": 18,
       "held-unmatched": 3,
       "held-alt-url": 3
     },
@@ -30,15 +30,15 @@
       "not-review": 75,
       "held": 9
     },
-    "recall": 0.894,
-    "recallWithCatalog": 0.578
+    "recall": 0.889,
+    "recallWithCatalog": 0.576
   },
   "seasons": {
     "2026-27": {
+      "not-review": 81,
       "held": 40,
       "catalog-gap": 6,
       "held-other-market": 85,
-      "not-review": 79,
       "out-of-window": 39,
       "gap": 1,
       "held-unmatched": 2
@@ -59,7 +59,7 @@
       "not-review": 261,
       "catalog-gap": 28,
       "held": 16,
-      "gap": 9
+      "gap": 10
     },
     "2023-24": {
       "not-review": 158,
@@ -431,6 +431,17 @@
       "outOfWindow": [
         "the-play-that-goes-wrong-2017"
       ]
+    },
+    {
+      "url": "https://stageandcinema.com/2024/11/14/maybe-happy-ending-belasco-bway/",
+      "headline": "Broadway Review: MAYBE HAPPY ENDING (Belasco)",
+      "publishDate": "2024-11-14",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "maybe-happy-ending-2024"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://stageandcinema.com/2024/10/02/good-bones-public-theater/",
