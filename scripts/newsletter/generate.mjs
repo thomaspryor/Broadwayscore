@@ -1312,16 +1312,15 @@ function biggestMoverSection() {
 // movers.js, shared with the award-score-movers.js CLI). Each edition reads
 // its own market's snapshots.
 //
-// Round "medal" circle mirrors AwardScoreBadge.tsx's tier treatment (flat
-// colors, not the site's gradient/shimmer — email clients don't render
-// those reliably) so a subscriber who's seen the /award-score leaderboard
-// recognizes the same gold/silver/bronze language here.
+// Round "medal" circle is the site's AwardScoreBadge look, baked into a PNG
+// from the same color table (src/lib/award-badge-styles.ts, BRO-9682), so a
+// subscriber who's seen the /award-score leaderboard recognizes the same
+// gold/silver/bronze medals here.
 // BRO-3555 — award ring now renders as a flat PNG (badgeImg pattern from
 // BRO-1392), not a styled <div>: Gmail iOS dark mode flips the div's `color`
 // against a `background` it can't invert, breaking the same contrast bug as
-// the score badges. `awardTierId` maps to a fixed color row on the route
-// (AWARD_RING_COLORS in src/app/api/newsletter-badge/route.tsx) — kept in
-// sync by id, same contract as scoreTier()/TIER_COLORS.
+// the score badges. `awardTierId` names a row of the shared medal table
+// (src/lib/award-badge-styles.ts) that the route renders.
 function awardTierId(badge) {
   if (badge === 'sweeper') return 'sweeper';
   if (badge === 'decorated') return 'decorated';
@@ -1330,9 +1329,9 @@ function awardTierId(badge) {
   if (badge === 'nominated') return 'nominated';
   return 'eligible'; // eligible / unknown
 }
-function awardBadgeBox(score, badge, size = 40) {
+function awardBadgeBox(score, badge, inProgress = false, size = 40) {
   const fontSize = Math.round(size * 0.36);
-  return awardBadgeImg({ tierId: awardTierId(badge), score, size, fontSize });
+  return awardBadgeImg({ tierId: awardTierId(badge), score, size, fontSize, inProgress });
 }
 function awardScoreMoversSection(market) {
   const { latestMovers } = cjsRequire(path.join(repo, 'scripts/lib/award-score-movers.js'));
@@ -1392,9 +1391,9 @@ function awardScoreMoversSection(market) {
       </td>
       <td valign="middle" width="120" align="center" style="padding:10px 16px 10px 4px;${border}">
         <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto;"><tr>
-          <td align="center" valign="middle">${awardBadgeBox(m.before, m.beforeBadge)}</td>
+          <td align="center" valign="middle">${awardBadgeBox(m.before, m.beforeBadge, m.beforeInProgress)}</td>
           <td valign="middle" style="padding:0 3px;color:#6b7280;font-size:14px;">→</td>
-          <td align="center" valign="middle">${awardBadgeBox(m.after, m.afterBadge)}</td>
+          <td align="center" valign="middle">${awardBadgeBox(m.after, m.afterBadge, m.afterInProgress)}</td>
         </tr></table>
         <div style="font-size:11px;color:${dirColor};margin-top:6px;font-weight:700;">${dirArrow} ${dirWord} ${pluralize(pts, 'pt')}</div>
       </td>

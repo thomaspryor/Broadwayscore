@@ -39,7 +39,17 @@ for (const [name, qs] of Object.entries(CASES)) {
 
 // The newsletter score/rank badge is the other @vercel/og route with no
 // network dependency; same empty-200 failure mode.
-for (const [name, qs] of Object.entries({ 'badge score': 'score=82', 'badge rank': 'kind=rank&tier=gold&pos=3' })) {
+for (const [name, qs] of Object.entries({
+  'badge score': 'score=82',
+  'badge rank': 'kind=rank&tier=gold&pos=3',
+  // Award medals (BRO-9682): gradient medal, translucent tier, dashed ring,
+  // pre-ceremony outline, and the zero-score dash.
+  'award decorated': 'kind=award&tier=decorated&score=75',
+  'award sweeper': 'kind=award&tier=sweeper&score=92',
+  'award in-the-hunt': 'kind=award&tier=in-the-hunt&score=50',
+  'award eligible zero': 'kind=award&tier=eligible&score=0',
+  'award pre-ceremony': 'kind=award&tier=decorated&score=75&pre=1',
+})) {
   test(`/api/newsletter-badge ${name} renders a non-empty PNG`, async () => {
     const { GET } = await badgeP;
     const res = await GET(new NextRequest(`https://broadwayscorecard.com/api/newsletter-badge?${qs}`));
