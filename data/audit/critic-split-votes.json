@@ -1,0 +1,94 @@
+{
+  "pairs": {
+    "libby-purves|libby-purves-and-friends": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "distinct"
+    },
+    "holly-o-mahoney|holly-o-mahony": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "retry",
+      "last": "split: unsure/same/same"
+    },
+    "ambassador-named-lyman-with-michael-arditti|michael-arditti": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "distinct"
+    },
+    "david-fox|sara-holdren-and-jesse-david-fox": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "distinct"
+    },
+    "bruce-smith|g-bruce-smith": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "retry",
+      "last": "split: unsure/different/unsure"
+    },
+    "simon-thompson|simon-thomson": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "retry",
+      "last": "split: unsure/unsure/unsure"
+    },
+    "jim-compton|jim-compton-hall": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "merged"
+    },
+    "irenie-forshaw-the-week-uk|the-week-uk": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "retry",
+      "last": "split: joint/joint/same"
+    },
+    "leslie-katz|leslie-katz-bay-city-news": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "merged"
+    },
+    "jean-schiffman|jean-schiffman-bay-city-news": {
+      "attempts": 1,
+      "lastAt": "2026-12-20T14:39:40.118Z",
+      "triedAt": "2026-12-20T14:39:40.118Z",
+      "result": "merged"
+    }
+  },
+  "merges": [
+    {
+      "at": "2026-12-20T14:39:40.118Z",
+      "variant": "jim-compton",
+      "canonical": "jim-compton-hall",
+      "spellings": [
+        "Jim Compton"
+      ]
+    },
+    {
+      "at": "2026-12-20T14:39:40.118Z",
+      "variant": "leslie-katz",
+      "canonical": "leslie-katz-bay-city-news",
+      "spellings": [
+        "Leslie Katz"
+      ]
+    },
+    {
+      "at": "2026-12-20T14:39:40.118Z",
+      "variant": "jean-schiffman",
+      "canonical": "jean-schiffman-bay-city-news",
+      "spellings": [
+        "Jean Schiffman"
+      ]
+    }
+  ]
+}
