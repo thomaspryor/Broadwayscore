@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T10:00:50.877Z",
+  "generatedAt": "2026-12-19T19:10:15.104Z",
   "promoted": [],
   "rejected": [
     {
@@ -403,12 +403,12 @@
       "reason": "already in shows.json as mtfestuk-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Garry Starr: Classic Penguins",
+      "title": "Feeling Afraid As If Something Terrible is Going to Happen",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
+      "reason": "already in shows.json as feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Main Theatre\"))"
     },
     {
       "title": "A Homo Alone 2: Yikes, We Did It Again!",
@@ -419,12 +419,12 @@
       "reason": "already in shows.json as a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Studio\"))"
     },
     {
-      "title": "Feeling Afraid As If Something Terrible is Going to Happen",
+      "title": "Garry Starr: Classic Penguins",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Main Theatre\"))"
+      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
     },
     {
       "title": "An Evening With...",
@@ -449,6 +449,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as an-ode-to-the-casting-director-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "One Last Dance (Rehearsed Reading)",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as one-last-dance-rehearsed-reading-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "The Little Frog Who Couldn't Jump Too Good",
@@ -739,14 +747,6 @@
       "reason": "already in shows.json as until-i-find-you-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "Quartet in Autumn",
-      "venue": "Arcola Theatre",
-      "source": "venue-page:arcola-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as quartet-in-autumn-off-west-end-2026 (normalized-equal)"
-    },
-    {
       "title": "The Ugly One",
       "venue": "Arcola Theatre",
       "source": "venue-page:arcola-theatre",
@@ -817,6 +817,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as private-peaceful-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Quartet in Autumn",
+      "venue": "Arcola Theatre",
+      "source": "venue-page:arcola-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as quartet-in-autumn-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Shadow World",
@@ -1203,14 +1211,6 @@
       "reason": "already in shows.json as la-distance-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "The Pelicot Trial",
-      "venue": "Young Vic",
-      "source": "venue-page:young-vic",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "\"The Pelicot Trial\" @ Young Vic fails the London ingest gate (isNonTheaterContent: festival/panel/screening/one-off title or non-theatre venue)"
-    },
-    {
       "title": "What's the F**King Point?",
       "venue": "Young Vic",
       "source": "venue-page:young-vic",
@@ -1547,46 +1547,6 @@
       "reason": "venue's dated listing does not confirm a run: only 4 performance(s) listed — a short booking, not a run"
     },
     {
-      "title": "Steam",
-      "venue": "Waterloo East Theatre",
-      "source": "venue-page:waterloo-east-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as steam-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "Turing's Law",
-      "venue": "Waterloo East Theatre",
-      "source": "venue-page:waterloo-east-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as turings-law-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "High School Musical",
-      "venue": "Troubadour Wembley Park Theatre",
-      "source": "venue-page:troubadour-wembley-park-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as high-school-musical-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Now You See Me Live",
-      "venue": "Troubadour Wembley Park Theatre",
-      "source": "venue-page:troubadour-wembley-park-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as now-you-see-me-live-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "One Last Dance (Rehearsed Reading)",
-      "venue": "The Other Palace",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as one-last-dance-rehearsed-reading-off-west-end-2026 (normalized-equal)"
-    },
-    {
       "title": "Everybody",
       "venue": "Jermyn Street Theatre",
       "source": "venue-page:jermyn-street-theatre",
@@ -1633,6 +1593,46 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as theres-something-about-adam-black-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Steam",
+      "venue": "Waterloo East Theatre",
+      "source": "venue-page:waterloo-east-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as steam-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Turing's Law",
+      "venue": "Waterloo East Theatre",
+      "source": "venue-page:waterloo-east-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as turings-law-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "High School Musical",
+      "venue": "Troubadour Wembley Park Theatre",
+      "source": "venue-page:troubadour-wembley-park-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as high-school-musical-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Now You See Me Live",
+      "venue": "Troubadour Wembley Park Theatre",
+      "source": "venue-page:troubadour-wembley-park-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as now-you-see-me-live-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Ukrainian Social Club",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-10))"
     }
   ]
 }

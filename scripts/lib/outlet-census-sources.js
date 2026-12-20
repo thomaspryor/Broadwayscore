@@ -10,6 +10,7 @@ const { WP_SEARCH_SOURCES } = require('./outlet-ground-truth');
  * those filters drop.
  *
  * kinds:
+ *   committed-file a JSON list a collector keeps in the repo (BRO-9655)...
  *   wp-json        WordPress REST posts, optionally one category and a link filter;
  *                  headline/date in the API.
  *   sitemap-years  one sitemap per year, fetched through the poller's fetchViaSitemap;
@@ -17,6 +18,7 @@ const { WP_SEARCH_SOURCES } = require('./outlet-ground-truth');
  *   sitemap        one sitemap (or index) with a URL filter; needsMeta.
  *   serp           site-scoped Google per quarter (paid, ScrapingDog first); title, snippet
  *                  and a URL/snippet/window date. For sites that refuse the census client.
+ *   lsa-listing    Lighting & Sound America's paged Theatre in Review listing (BRO-9575).
  *   unreadable     no listing this census can read; the report records why.
  */
 
@@ -55,12 +57,13 @@ const SOURCES = {
   // BRO-9575: Theater Scene also publishes on theaterscene.com, where reviews are a custom post type ("reviews",
   // /reviews/<slug>/), invisible to /posts. BRO-7435 added the .com feed to the poller in Nov 2026 but nothing
   // backfilled May-Nov, so the census reads both hosts.
-  'theater-scene': { kind: 'composite', parts: [
+  'theater-scene': { kind: 'composite', nycFocused: true, parts: [
     wp('https://www.theaterscene.net/wp-json/wp/v2/posts'),
     wp('https://theaterscene.com/wp-json/wp/v2/reviews', { linkFilter: /theaterscene\.com\/reviews\//, sourceSaysReview: true }),
   ] },
   'theater-life': wp('https://theaterlife.com/wp-json/wp/v2/posts', { categories: [2], sourceSaysReview: true }),
-  culturesauce: wp('https://culturesauce.net/wp-json/wp/v2/posts', { categories: [14694] }),
+  // BRO-9595: the site moved to culturesauce.com (culturesauce.net now answers 429 and its old slugs redirect); same category.
+  culturesauce: wp('https://culturesauce.com/wp-json/wp/v2/posts', { categories: [14694] }),
   thewrap: wp('https://www.thewrap.com/wp-json/wp/v2/posts', { categories: [284237] }),
   // Exeunt NYC reviews are a custom post type the REST API does not expose.
   'exeunt-magazine': { kind: 'sitemap', url: 'https://exeuntnyc.com/sitemap_index.xml', urlFilter: /exeuntnyc\.com\/reviews\/[^/]+\/?$/, needsMeta: true, sourceSaysReview: true },
@@ -92,7 +95,10 @@ const SOURCES = {
   // WordPress.com-hosted blogs: no /wp-json on the site, but the public WP.com REST mirror lists every post.
   'pages-on-stages': wp('https://public-api.wordpress.com/wp/v2/sites/pagesonstages.com/posts', { sourceSaysReview: true }), // a reviews-only blog,
   frontmezzjunkies: wp('https://public-api.wordpress.com/wp/v2/sites/frontmezzjunkies.com/posts', { categories: [42035, 42036], sourceSaysReview: true }), // broadway, off broadway,
-  'off-off-online': { kind: 'sitemap', url: 'https://www.offoffonline.com/sitemap.xml', urlFilter: /offoffonline\.com\/offoffonline\/20\d\d\/\d{1,2}\/\d{1,2}\/[^/]+$/, needsMeta: true, sourceSaysReview: true },
+  // BRO-9648: a plain public WP REST feed that carried a second review of a small off-off show (Public Record) and had
+  // no census reader. New York only, so nycFocused; its theater category only.
+  tvandcity: wp('https://tvandcity.com/wp-json/wp/v2/posts', { categories: [14694], sourceSaysReview: true, nycFocused: true, corpusOutletIds: ['tv-and-city'] }),
+  'off-off-online': { kind: 'sitemap', url: 'https://www.offoffonline.com/sitemap.xml', nycFocused: true, urlFilter: /offoffonline\.com\/offoffonline\/20\d\d\/\d{1,2}\/\d{1,2}\/[^/]+$/, needsMeta: true, sourceSaysReview: true },
   // Slant's sitemaps, wp-json, feeds and section pages all 403 a direct client (probed 2026-10-30,
   // BRO-6514), but the Yoast sitemap index and its post-sitemap children read fine through the
   // poller's proxy chain (BRO-7812, probed 2026-11-19: 33 children, 238 /theater/ URLs). Google
@@ -146,12 +152,17 @@ const SOURCES = {
   theatrely: { kind: 'sitemap', url: 'https://www.theatrely.com/sitemap.xml', urlFilter: /theatrely\.com\/post\/[^/]+$/, headlineFromSlug: true },
   // Broadway & Me: a Blogger review blog; its two sitemap pages list every post back to 2012. Reads direct.
   'broadway-and-me': { kind: 'sitemap', url: 'https://broadwayandme.blogspot.com/sitemap.xml', urlFilter: /broadwayandme\.blogspot\.com\/20\d\d\/\d\d\/[^/]+\.html$/, headlineFromSlug: true, sourceSaysReview: true },
-  // Front Row Center: direct fetches get an sgcaptcha challenge; the proxy chain reads the 4 child sitemaps
-  // (about 4k URLs, /YYYY/MM/slug/). A review blog, so every post counts.
-  'front-row-center': {
-    kind: 'sitemap', url: 'http://thefrontrowcenter.com/sitemap-index-1.xml', proxyRetry: true,
-    urlFilter: /thefrontrowcenter\.com\/20\d\d\/\d\d\/[^/]+\/?$/, headlineFromSlug: true, sourceSaysReview: true,
-  },
+  // Front Row Center (BRO-9595): the old sitemap-index-1.xml now answers 404 (the site moved to Yoast sitemaps), and
+  // the proxy chain the old source used is gone on purpose: the site serves an sgcaptcha challenge to some clients and
+  // the census never routes around it. Reads only what answers a plain request: the public WordPress API first, then
+  // the Yoast post sitemaps (fullCoverage: they list the whole archive, so a blocked API leaves an ordinary partial run).
+  // A review blog, so every post counts. If a client is challenged on both routes the outlet run fails and the previous
+  // report stays on disk; if only the API route is, the sitemap's items replace it as an incomplete report.
+  'front-row-center': { kind: 'composite', nycFocused: true, parts: [
+    wp('https://thefrontrowcenter.com/wp-json/wp/v2/posts', { sourceSaysReview: true }),
+    { kind: 'sitemap', url: 'https://thefrontrowcenter.com/sitemap_index.xml', childFilter: (c) => /\/post-sitemap\d*\.xml$/.test(c),
+      urlFilter: /thefrontrowcenter\.com\/20\d\d\/\d\d\/[^/]+\/?$/, headlineFromSlug: true, sourceSaysReview: true, fullCoverage: true },
+  ] },
   // WSJ (PARTIAL: about 6% of corpus rows have a slug with no review/theater word and are not listed): monthly sitemaps (sitemap_wsj_en_m<M>_<YYYY>.xml, about 2.7k URLs, 1MB). Reviews are /articles/<slug>-review-...-<hex>
   // or /arts-culture/theater/; the slug is the headline.
   wsj: {
@@ -189,14 +200,20 @@ const SOURCES = {
   chicagotribune: unreadable('sitemap index lists daily sitemaps (10k days since 1999, one paid proxy fetch each); the Chicago paper reviews Broadway touring productions only'),
   guardian: unreadable('robots.txt lists only a news-window sitemap (theguardian.com/sitemaps/news.xml); the Content API lists the archive but needs GUARDIAN_API_KEY (the public test key answers HTTP 401, probed 2026-11-21) and the census job holds none'),
   latimes: unreadable('sitemap index lists 622 numbered sitemaps (sitemap-191412.xml) with no date or section in the names; a Los Angeles paper with few NYC reviews (80 corpus rows)'),
-  talkinbroadway: unreadable('Cloudflare challenge on /sitemap.xml that every fetchPage tier fails (probed 2026-11-19), and robots.txt lists no sitemap'),
-  cititour: unreadable('no sitemap (robots.txt lists none, /sitemap.xml answers 404); show pages under /NYC_Broadway are reached only by following links'),
+  talkinbroadway: unreadable('Cloudflare managed challenge (HTTP 403 "Just a moment...") on every path a plain client asks for: /, /sitemap.xml, /rss.xml, /page/ob/ (re-probed 2026-12-19, BRO-9595), and every fetchPage tier fails it. Its reviews are listed only by collect-talkinbroadway-index.js (Browserbase), which hands over pages, not a census listing. No feed or aggregator route found; the challenge is not circumvented here.'),
+  // BRO-9655: the collector's own read of Talkin' Broadway's past-reviews lists (Browserbase, once a day) keeps the
+  // entries that matched no tracked show in a committed file; this reads it. Gap-only: it lists no held review, so it
+  // has its own outlet id and the 'talkinbroadway' row above keeps its honest unreadable accounting. The collector's
+  // world list is its Broadway list (SECTION_CATEGORY), so both sections are New York.
+  'talkinbroadway-unmatched': { kind: 'committed-file', file: 'data/audit/tb-unmatched-index.json', sourceSaysReview: true, nycFocused: true },
+  cititour: unreadable('Cloudflare managed challenge (HTTP 403 "Just a moment...") on / and /NYC_Broadway for a plain client (re-probed 2026-12-19, BRO-9595); earlier probes found no sitemap (robots.txt lists none) so show pages under /NYC_Broadway are reachable only by following links. The challenge is not circumvented here.'),
   'new-york-sun': unreadable('yearly article sitemaps (/news/articles/sitemap/YYYY/N.xml, 500 URLs a page, about 10 pages a year) read through the proxy chain, but the index lists only page 0 per year and URLs (/article/<slug>) carry no section'),
   'times-square-chronicles': unreadable('sitemap (t2conline.com/sitemap.xml, read direct) lists about 1.2k URLs with no section, a fraction of the archive'),
   'la-voce-di-new-york': serp(['site:lavocedinewyork.com/en broadway review'], /lavocedinewyork\.com\/en\//),
   queerty: serp(['site:queerty.com broadway review'], /queerty\.com\//),
   // Its sitemap lists 8.8k opaque story.asp?ID= pages with no section, date or title (probed 2026-11-19).
-  'lighting-and-sound-america': unreadable('sitemap lists 8.8k opaque story.asp?ID= pages with no section, date or title, all lastmod 2008-02-26'),
+  // BRO-9575: the sitemap is opaque, but the site's own Theatre in Review listing carries headline and date per story.
+  'lighting-and-sound-america': { kind: 'lsa-listing', sourceSaysReview: true },
 };
 
 /**

@@ -11,7 +11,7 @@ Check, with evidence (file:line, or a command you ran and its output):
 1. Does it fix what the card asks, at the root cause (the real writer or caller), or only a symptom?
 2. Blast radius on real data: would it misclassify, drop or change real records the card did not intend? Try it on real data where you can.
 3. Is new code wired in (called by a workflow or existing caller), or dead?
-4. Cost or quota risk (paid fetches, LLM or API calls per run), silent failure paths, tests that copy logic instead of requiring the real function, edits to shared infrastructure (CLAUDE.md section 18) or .github/workflows/**.
+4. Cost or quota risk (paid fetches, LLM or API calls per run), silent failure paths, tests that copy logic instead of requiring the real function, edits to shared infrastructure (CLAUDE.md section 18) or anything under .github/ (workflows and shared actions).
 5. Was it already fixed on main before this change? If the change is empty, is Codex's claim that nothing was needed actually true? An empty change with card items still undone on main is a REJECT (there is nothing to land); the blocking line names the item. A live-check item (a count, a comment, a Sentry event, a CI run) counts as done when the "Live look-ups Codex ran" section below shows the runner-recorded answer that backs Codex's claim; a live claim with no recorded answer is unverified.
 6. Does the card's own acceptance command pass on this change? If it cannot pass from here (needs live scraping, credentials or the private data repos), say so and judge the change on the evidence you can get.
 

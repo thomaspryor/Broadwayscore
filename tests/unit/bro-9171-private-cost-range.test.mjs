@@ -79,9 +79,9 @@ test('a fix plan may set a well-formed range and nothing else', () => {
   assert.match(planOnlyValueProblem('weeklyRunningCostRange', undefined, 540000), /low, high/);
 });
 
-test('Dec 18 audit: advisory warnings for a private-source single figure and a Form D ceiling stored as sold', () => {
-  const { commercialRecordWarnings } = require('../../scripts/lib/commercial-record-checks.js');
-  const priv = commercialRecordWarnings('w', { designation: 'TBD', weeklyRunningCost: 512345, weeklyRunningCostSource: 'Industry source: weekly operating budget' });
+test('BRO-9565: a private-source single figure is an error; a Form D ceiling stored as sold still warns', () => {
+  const { commercialRecordWarnings, commercialRecordErrors } = require('../../scripts/lib/commercial-record-checks.js');
+  const priv = commercialRecordErrors('w', { designation: 'TBD', weeklyRunningCost: 512345, weeklyRunningCostSource: 'Industry source: weekly operating budget' });
   assert.ok(priv.some((m) => /private industry source/.test(m)));
   assert.ok(!priv.some((m) => /512/.test(m)), 'the warning never repeats the figure');
   const odc = commercialRecordWarnings('o', { designation: 'TBD', capitalization: 6500000, capitalizationBasis: 'sold', capitalizationSource: 'SEC Form D: offering up to $6,500,000, $6,200,000 sold to 113 investors.' });

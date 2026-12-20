@@ -28,7 +28,7 @@ const RAN = [
   { command: 'node scripts/failing-drill.js --live', ok: false },
   { command: 'grep -n RECHECK scripts/lib/recheck-stamp.js', ok: true },
   { command: 'node -e "console.log(\'drill passed ok\')"', ok: true },
-  { command: 'node scripts/linear-session.js report --issue=BRO-1 --status=paused --summary="x"', ok: true },
+  { command: 'node scripts/linear-session.js report --issue=BRO-1 --status=paused --summary="Waiting for the deployment to finish."', ok: true },
 ];
 const classify = (text, now, extra = {}) => classifyDeferral({ text, nowMs: at(now), shows: SHOWS, sessionCommands: RAN, runsSomething, ...extra });
 const kinds = (r) => r.flags.map((f) => f.kind).sort();

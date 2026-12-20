@@ -156,9 +156,10 @@ async function writeDraft(facts, examples = []) {
       const res = lib.lintDraft(parseJsonBlock(text, stopReason), facts);
       // BRO-9413: length and stock-phrase checks apply to new drafts only; the last try keeps a
       // the last voiced draft that only fails them rather than falling back to the template.
-      const voice = res.ok ? lib.voiceProblems(res.draft) : [];
+      const tone = res.ok ? lib.toneProblems(res.draft) : [];
+      const voice = res.ok ? [...lib.voiceProblems(res.draft), ...tone] : [];
       if (res.ok && !voice.length) return { draft: res.draft, source: model, problems: [] };
-      if (res.ok) lastVoiced = { draft: res.draft, source: model, problems: [] };
+      if (res.ok && !tone.length) lastVoiced = { draft: res.draft, source: model, problems: [] };
       problems = res.ok ? voice : res.problems;
       user = `${lib.buildUserPrompt(facts, examples)}\n\nYour previous draft had these problems, fix them: ${problems.join('; ')}`;
     } catch (e) {

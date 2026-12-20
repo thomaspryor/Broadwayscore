@@ -1,9 +1,9 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-18T12:38:00.362Z",
+    "lastUpdated": "2026-12-19T21:04:58.187Z",
     "version": "2.1.0",
-    "lastChange": "BRO-6610: coverageExpectation re-decided latimes"
+    "lastChange": "BRO-9223: added brooklyn-rail (BRO-9589: The Brooklyn Rail (arts and culture monthly) published a review of Mano A Mano (La MaMa, Feb 2026); outlet was)"
   },
   "outlets": {
     "seniors-in-melbourne": {
@@ -16730,6 +16730,18 @@
         "by": "regional-outlet-onboarding",
         "bro": "BRO-9306"
       }
+    },
+    "brooklyn-rail": {
+      "displayName": "The Brooklyn Rail",
+      "tier": 3,
+      "aliases": [
+        "the brooklyn rail",
+        "brooklyn-rail",
+        "brooklyn rail",
+        "brooklynrail"
+      ],
+      "accessModel": "free",
+      "starScale": 5
     }
   },
   "_aliasIndex": {
@@ -17552,7 +17564,11 @@
     "wbez": "wbez",
     "wbez.org": "wbez",
     "american theatre": "americantheatre",
-    "americantheatre.org": "americantheatre"
+    "americantheatre.org": "americantheatre",
+    "the brooklyn rail": "brooklyn-rail",
+    "brooklyn-rail": "brooklyn-rail",
+    "brooklyn rail": "brooklyn-rail",
+    "brooklynrail": "brooklyn-rail"
   },
   "lastUpdated": "2026-12-14T20:52:45.214Z",
   "lastChange": "BRO-9306: auto-onboarded americantheatre (tier 4) by unanimous model vote"

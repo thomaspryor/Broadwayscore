@@ -14,7 +14,15 @@ import { showsMarketBadge, searchPillMarket } from '../../scripts/lib/market-bad
 import {
   mergeSearchResults, suggestCloseMatches, createSuggestionIndex, withHeaderSearchExtra, HEADER_FUSE_OPTIONS,
 } from '../../scripts/lib/show-search-match';
+import { usePeopleIndex } from '@/hooks/usePeopleIndex';
+import { composeResults, defaultEnterIndex } from '../../scripts/lib/header-search-nav';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+
+/** Critic rows [name, slug, primaryOutlet, reviewCount]; outlet rows [name, slug, reviewCount] (BRO-9577). */
+
+
+/** One keyboard-navigable result: a show, a critic page or a publication page. */
+type NavItem = { key: string; href: string; kind: 'show' | 'critic' | 'outlet'; slug: string };
 
 interface Show {
   id: string;
@@ -69,6 +77,7 @@ export default function HeaderSearch() {
   const fuseRef = useRef<Fuse<Show> | null>(null);
   const suggestionIndexRef = useRef<ReturnType<typeof createSuggestionIndex> | null>(null);
   const [dataReady, setDataReady] = useState(false);
+  const { people, settled: peopleSettled, load: loadPeople } = usePeopleIndex();
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [isOpen, setIsOpen] = useState(false);
@@ -79,10 +88,11 @@ export default function HeaderSearch() {
   const router = useRouter();
   const marketId = useCurrentMarket();
   const browseHref = marketId === 'west-end' ? '/west-end' : marketId === 'off-west-end' ? '/off-west-end' : marketId === 'off-broadway' ? '/off-broadway' : '/';
-  const searchLabel = marketId === 'west-end' || marketId === 'off-west-end' ? 'Search West End shows' : marketId === 'off-broadway' ? 'Search Off-Broadway shows' : 'Search Broadway shows';
+  const searchLabel = marketId === 'west-end' || marketId === 'off-west-end' ? 'Search West End shows, critics and publications' : marketId === 'off-broadway' ? 'Search Off-Broadway shows, critics and publications' : 'Search Broadway shows, critics and publications';
 
   // Fetch search data + Fuse.js on first interaction (both lazy-loaded)
   const ensureData = useCallback(async () => {
+    const peoplePromise = loadPeople();
     if (fetchedRef.current) return;
     fetchedRef.current = true;
     setIsLoading(true);
@@ -111,9 +121,10 @@ export default function HeaderSearch() {
     } catch {
       fetchedRef.current = false; // allow retry on next interaction
     } finally {
+      await peoplePromise; // never rejects; keeps the spinner until critics are in too
       setIsLoading(false);
     }
-  }, []);
+  }, [loadPeople]);
 
   // Filter shows based on deferred query — keeps typing responsive while search catches up
   const filteredShows = useMemo(() => {
@@ -127,6 +138,23 @@ export default function HeaderSearch() {
       ? suggestCloseMatches(suggestionIndexRef.current, deferredQuery, 3) : []);
     return mergeSearchResults(shows, deferredQuery, fuseResults, 8, closeMatches) as Show[] & { confident?: boolean };
   }, [deferredQuery, dataReady, shows]);
+
+  // Shows, critics and publications for the query, in render order. A critic or
+  // publication the query names leads when the shows are only fuzzy guesses;
+  // see header-search-nav.js (shared with the unit test).
+  const confident = !!filteredShows.confident;
+  const composed = useMemo(
+    () => composeResults(filteredShows, confident, people, deferredQuery),
+    [filteredShows, confident, people, deferredQuery],
+  );
+  const visibleShows = composed.visibleShows as Show[];
+  const matchedPeople = composed.matchedPeople as { critics: [string, string, string, number][]; outlets: [string, string, number][] };
+  const { hasPeople, peopleFirst, peopleCount, outletsFirst } = composed;
+  const showOffset = peopleFirst ? peopleCount : 0;
+  const navItems = composed.navItems as NavItem[];
+  // A highlight index points at a row; when the rows change (critics arrive,
+  // the fuzzy cap flips) it must not silently move to a different one.
+  useEffect(() => { setSelectedIndex(-1); }, [navItems]);
 
   const closeSearch = useCallback(() => { setIsOpen(false); setIsMobileOpen(false); }, []);
   useClickOutside(containerRef, closeSearch);
@@ -144,30 +172,31 @@ export default function HeaderSearch() {
   useEffect(() => {
     if (query.length < 2) return;
     const timer = setTimeout(() => {
-      const hasResults = filteredShows.length > 0;
-      const missed = dataReady && query === deferredQuery && !filteredShows.confident;
+      const hasResults = filteredShows.length > 0 || hasPeople;
+      // A critic or publication hit is not a miss: its query text stays unlogged.
+      const missed = dataReady && peopleSettled && query === deferredQuery && !filteredShows.confident && !hasPeople;
       captureEvent('search_performed', {
-        results_count: filteredShows.length,
+        results_count: navItems.length,
         has_results: hasResults,
         ...(missed && hasResults ? { fuzzy_only: true } : {}),
         ...(missed ? { query: query.trim().slice(0, 120) } : {}),
       });
       // Keep free-text queries out of GA4: visitors can type contact details.
       gaEvent('search_performed', {
-        results_count: filteredShows.length,
+        results_count: navItems.length,
         has_results: hasResults,
         ...(missed && hasResults ? { fuzzy_only: true } : {}),
       });
     }, 1000);
     return () => clearTimeout(timer);
-  }, [query, deferredQuery, filteredShows, dataReady]);
+  }, [query, deferredQuery, filteredShows, dataReady, hasPeople, peopleSettled, navItems.length]);
 
   // Handle keyboard navigation — guard Enter against stale deferred results
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (!isOpen || filteredShows.length === 0) {
+    if (!isOpen || navItems.length === 0) {
       if (e.key === 'Enter' && query.length > 0 && query === deferredQuery) {
-        if (filteredShows.length > 0) {
-          router.push(`/show/${filteredShows[0].slug}`);
+        if (navItems.length > 0) {
+          router.push(navItems[defaultEnterIndex(navItems)].href);
           setIsOpen(false);
           setQuery('');
         }
@@ -179,7 +208,7 @@ export default function HeaderSearch() {
       case 'ArrowDown':
         e.preventDefault();
         setSelectedIndex(prev =>
-          prev < filteredShows.length - 1 ? prev + 1 : prev
+          prev < navItems.length - 1 ? prev + 1 : prev
         );
         break;
       case 'ArrowUp':
@@ -189,13 +218,13 @@ export default function HeaderSearch() {
       case 'Enter':
         e.preventDefault();
         if (query !== deferredQuery) break; // wait for results to catch up
-        if (selectedIndex >= 0 && selectedIndex < filteredShows.length) {
-          router.push(`/show/${filteredShows[selectedIndex].slug}`);
+        if (selectedIndex >= 0 && selectedIndex < navItems.length) {
+          router.push(navItems[selectedIndex].href);
           setIsOpen(false);
           setQuery('');
           setSelectedIndex(-1);
-        } else if (filteredShows.length > 0) {
-          router.push(`/show/${filteredShows[0].slug}`);
+        } else if (navItems.length > 0) {
+          router.push(navItems[defaultEnterIndex(navItems)].href);
           setIsOpen(false);
           setQuery('');
         }
@@ -205,20 +234,25 @@ export default function HeaderSearch() {
         setSelectedIndex(-1);
         break;
     }
-  }, [isOpen, filteredShows, selectedIndex, router, query, deferredQuery]);
+  }, [isOpen, navItems, selectedIndex, router, query, deferredQuery]);
 
   // selectedIndex is reset inline in onChange handlers to avoid a second render per keystroke
 
-  const handleResultClick = (slug: string) => {
-    captureEvent('search_selected', {
-      show_id: slug,
-      results_count: filteredShows.length,
-    });
-    gaEvent('search_selected', {
-      show_id: slug,
-      results_count: filteredShows.length,
-    });
-    router.push(`/show/${slug}`);
+  const handleResultClick = (slug: string, kind: NavItem['kind'] = 'show') => {
+    if (kind === 'show') {
+      captureEvent('search_selected', {
+        show_id: slug,
+        results_count: filteredShows.length,
+      });
+      gaEvent('search_selected', {
+        show_id: slug,
+        results_count: filteredShows.length,
+      });
+    } else {
+      captureEvent('search_selected', { result_kind: kind, results_count: navItems.length });
+      gaEvent('search_selected', { result_kind: kind, results_count: navItems.length });
+    }
+    router.push(kind === 'critic' ? `/critics/${slug}` : kind === 'outlet' ? `/critics/outlets/${slug}` : `/show/${slug}`);
     setIsOpen(false);
     setIsMobileOpen(false);
     setQuery('');
@@ -241,14 +275,14 @@ export default function HeaderSearch() {
             }}
             onFocus={() => { ensureData(); query.length >= 1 && setIsOpen(true); }}
             onKeyDown={handleKeyDown}
-            placeholder="Search shows..."
+            placeholder="Search shows, critics..."
             className="w-56 px-3 py-1.5 pl-9 text-sm bg-white/5 border border-white/10 rounded-lg
                        text-white placeholder-fg-placeholder
                        focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand/50
                        transition-all duration-200"
             aria-label={searchLabel}
             role="combobox"
-            aria-expanded={isOpen && filteredShows.length > 0}
+            aria-expanded={isOpen && navItems.length > 0}
             aria-haspopup="listbox"
             aria-controls="search-results"
             aria-autocomplete="list"
@@ -284,14 +318,19 @@ export default function HeaderSearch() {
         </div>
 
         {/* Desktop dropdown */}
-        {isOpen && filteredShows.length > 0 && (
+        {isOpen && navItems.length > 0 && (
           <div
             id="search-results"
             role="listbox"
             data-popover
             className="absolute top-full right-0 mt-2 w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl overflow-hidden z-[80]"
           >
-            {filteredShows.map((show, index) => {
+            {peopleFirst && (
+              <PeopleResults outletsFirst={outletsFirst} people={matchedPeople} offset={0} selectedIndex={selectedIndex} onSelect={handleResultClick} />
+            )}
+            {hasPeople && visibleShows.length > 0 && <ResultHeading>Shows</ResultHeading>}
+            {visibleShows.map((show, showIdx) => {
+              const index = showIdx + showOffset;
               const market = searchPillMarket(show.category, show.type === 'opera');
               return (
               <button
@@ -346,11 +385,20 @@ export default function HeaderSearch() {
               </button>
             );
             })}
+            {!peopleFirst && (
+              <PeopleResults
+                outletsFirst={outletsFirst}
+                people={matchedPeople}
+                offset={visibleShows.length}
+                selectedIndex={selectedIndex}
+                onSelect={handleResultClick}
+              />
+            )}
           </div>
         )}
 
         {/* No results message */}
-        {isOpen && deferredQuery.length >= 1 && filteredShows.length === 0 && (
+        {isOpen && deferredQuery.length >= 1 && navItems.length === 0 && (
           <div data-popover className="absolute top-full right-0 mt-2 w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl p-4 z-[80]">
             {isLoading ? (
               <p className="text-sm text-gray-400 text-center">Loading...</p>
@@ -365,7 +413,7 @@ export default function HeaderSearch() {
       <button
         onClick={() => { ensureData(); setIsMobileOpen(true); }}
         className="lg:hidden p-1.5 text-gray-400 hover:text-white transition-colors"
-        aria-label="Search shows"
+        aria-label="Search shows, critics and publications"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -414,9 +462,13 @@ export default function HeaderSearch() {
 
             {/* Mobile results */}
             <div className="flex-1 overflow-y-auto">
-              {filteredShows.length > 0 ? (
+              {navItems.length > 0 ? (
                 <div className="divide-y divide-white/5">
-                  {filteredShows.map((show) => (
+                  {peopleFirst && (
+                    <PeopleResults outletsFirst={outletsFirst} people={matchedPeople} offset={0} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
+                  )}
+                  {hasPeople && visibleShows.length > 0 && <ResultHeading large>Shows</ResultHeading>}
+                  {visibleShows.map((show) => (
                     <button
                       key={show.id}
                       onClick={() => handleResultClick(show.slug)}
@@ -461,6 +513,9 @@ export default function HeaderSearch() {
                       </svg>
                     </button>
                   ))}
+                  {!peopleFirst && (
+                    <PeopleResults outletsFirst={outletsFirst} people={matchedPeople} offset={visibleShows.length} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
+                  )}
                 </div>
               ) : deferredQuery.length >= 1 ? (
                 <div className="p-6">
@@ -472,7 +527,7 @@ export default function HeaderSearch() {
                 </div>
               ) : (
                 <div className="p-8 text-center">
-                  <p className="text-gray-400">Type to search for shows</p>
+                  <p className="text-gray-400">Type to search for shows, critics and publications</p>
                 </div>
               )}
             </div>
@@ -481,6 +536,55 @@ export default function HeaderSearch() {
       )}
     </div>
   );
+}
+
+function ResultHeading({ children, large = false }: { children: React.ReactNode; large?: boolean }) {
+  return (
+    <div role="presentation" className={`${large ? 'px-4 pt-3 pb-1 text-xs' : 'px-3 pt-2 pb-0.5 text-[10px]'} font-semibold uppercase tracking-wider text-fg-muted`}>
+      {children}
+    </div>
+  );
+}
+
+/** Critic and publication rows: one text line each, no poster, so the list stays short. */
+function PeopleResults({ people, offset, selectedIndex, onSelect, outletsFirst = false, large = false }: {
+  people: { critics: [string, string, string, number][]; outlets: [string, string, number][] };
+  offset: number;
+  selectedIndex: number;
+  onSelect: (slug: string, kind: NavItem['kind']) => void;
+  outletsFirst?: boolean;
+  large?: boolean;
+}) {
+  const reviews = (n: number) => `${n} review${n === 1 ? '' : 's'}`;
+  const row = (index: number, kind: 'critic' | 'outlet', slug: string, name: string, sub: string) => (
+    <button
+      key={`${kind}:${slug}`}
+      role="option"
+      aria-selected={index === selectedIndex}
+      onClick={() => onSelect(slug, kind)}
+      className={`w-full flex items-baseline gap-2 text-left transition-colors ${large ? 'px-4 py-3' : 'px-3 py-1.5'}
+                 ${index === selectedIndex ? 'bg-white/10' : 'hover:bg-white/5'}`}
+    >
+      <span className={`${large ? 'text-base' : 'text-sm'} font-medium text-white truncate max-w-[65%] flex-shrink-0`}>{name}</span>
+      <span className={`${large ? 'text-sm' : 'text-xs'} text-gray-400 truncate min-w-0`}>{sub}</span>
+    </button>
+  );
+  // Row indexes follow render order: the group that renders first starts at `offset`.
+  const criticStart = outletsFirst ? offset + people.outlets.length : offset;
+  const outletStart = outletsFirst ? offset : offset + people.critics.length;
+  const criticRows = people.critics.length > 0 && (
+    <>
+      <ResultHeading large={large}>Critics</ResultHeading>
+      {people.critics.map((c, n) => row(criticStart + n, 'critic', c[1], c[0], c[2]))}
+    </>
+  );
+  const outletRows = people.outlets.length > 0 && (
+    <>
+      <ResultHeading large={large}>Publications</ResultHeading>
+      {people.outlets.map((o, n) => row(outletStart + n, 'outlet', o[1], o[0], reviews(o[2])))}
+    </>
+  );
+  return outletsFirst ? <>{outletRows}{criticRows}</> : <>{criticRows}{outletRows}</>;
 }
 
 /** Zero-result state: a way forward instead of a dead end (BRO-3628). */
@@ -493,9 +597,9 @@ function NoResults({ query, onLink, browseHref, large = false }: {
   const text = large ? 'text-base' : 'text-sm';
   return (
     <div className={text}>
-      <p className="text-gray-400 text-center">No shows found for &ldquo;{query}&rdquo;</p>
+      <p className="text-gray-400 text-center">No results for &ldquo;{query}&rdquo;</p>
       <p className="mt-3 text-xs text-gray-400 text-center">
-        Try a show title or a performer&rsquo;s name, or{' '}
+        Try a show title, a performer, a critic or a publication, or{' '}
         <Link href={browseHref} onClick={onLink} className="text-brand hover:text-brand-hover">browse all shows</Link>.
         {' '}Missing a show?{' '}
         <Link href="/feedback" onClick={onLink} className="text-brand hover:text-brand-hover">Tell us</Link>.

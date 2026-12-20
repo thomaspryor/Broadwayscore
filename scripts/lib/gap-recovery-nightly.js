@@ -365,7 +365,7 @@ function renewOkOutlets(renewState, nowMs = Date.now()) {
   }).sort();
 }
 
-function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets = [], renewOk = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, ceilingAuto = null, ceilingAtMax = false, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [] }) {
+function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets = [], renewOk = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, ceilingAuto = null, ceilingAtMax = false, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [], archiveBlocked = false }) {
   const out = [];
   if (authFailedStreak >= AUTH_STREAK_ALERT) {
     // BRO-9283: an outlet the login keeper saw logged in is our probe failing, not a lost login (agent work).
@@ -395,6 +395,7 @@ function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets
     const who = methodErrorRates.map((b) => `${b.method}${b.failureLabel ? ` [${b.failureLabel}]` : ''} (${b.errored} of ${b.runs} lookups failed${b.partial ? `, ${b.partial} more partly answered` : ''}${b.lastError ? `: ${String(b.lastError).slice(0, 60)}` : ''})`).join('; ');
     out.push({ key: 'url_find_method_failing', text: `a link-finding route is failing most of the time, so those reviews are not being searched: ${who}` });
   }
+  if (archiveBlocked) out.push({ key: 'archive_blocked', text: 'the Internet Archive is blocking this Mac from reading saved pages (it suspects a bot), so reviews that need a saved copy are not being recovered until the archive lifts the block (info@archive.org)' });
   if (urlFindStarved) out.push(urlFindStarved);
   if (runFailed) out.push({ key: 'run_failed', text: `the nightly run stopped with an error${runError ? ` (${String(runError).slice(0, 80)})` : ''}` });
   return out;
@@ -488,7 +489,8 @@ function buildNightlyRow({ renewState = null, runId, status, summary, counts, re
   row.urlFindMethodErrors = status === 'ran' ? require('./url-find-method-health').urlFindMethodErrorRates(ledgerRows, { nowMs }) : [];
   row.alerts = status === 'dry_run' || status === 'disabled' ? [] : decideAlerts({
     urlFindStarved: status === 'ran' ? urlFindStarvedAlert({ planned: row.urlFindPlanned, attempted: ((row.byStrategy || {}).URL_FIND || {}).attempted, ceilingHit: row.ceilingHit, timeBudgetHit: row.timeBudgetHit, stoppedEarly: !!s.killSwitchStop }) : null,
-    timeBudgetHit: row.timeBudgetHit, zeroStrategies: row.zeroYieldStrategies,
+    timeBudgetHit: row.timeBudgetHit, zeroStrategies: archiveWasBlocked(row) ? row.zeroYieldStrategies.filter((s) => s !== 'ARCHIVE') : row.zeroYieldStrategies, // the block line already says why
+    archiveBlocked: archiveWasBlocked(row),
     authFailedStreak, authOutlets: authFailedOutlets, renewOk: renewOkOutlets(renewState, nowMs), pendingStuck, pushFailed: row.pushFailed,
     methodErrorRates: row.urlFindMethodErrors, reopened: Math.max(0, reopened - superseded - removed), ceilingHit: row.ceilingHit, ceiling, ceilingAuto, ceilingAtMax: ceilingAtMax && row.ceilingHit ? ceilingAtMax : false, runFailed, runError: s.error,
   });
@@ -641,7 +643,13 @@ function outletFloorLine(f) {
  */
 const MAX_UNAVAILABLE_KEYS = 20;
 const ARCHIVE_BUSY_HTTP_RE = /^(cdx_)?http_(429|503)$/;
-const isArchiveBusyKey = (k) => k === 'rate_limited' || ARCHIVE_BUSY_HTTP_RE.test(k);
+const isArchiveBusyKey = (k) => k === 'rate_limited' || k === 'archive_blocked' || ARCHIVE_BUSY_HTTP_RE.test(k);
+
+/** BRO-9244: true when the archive answered tonight's ARCHIVE strategy with its bot block. Pure. */
+function archiveWasBlocked(row) {
+  const a = ((row && row.byStrategy) || {}).ARCHIVE;
+  return !!(a && a.unavailableReasons && a.unavailableReasons.archive_blocked > 0);
+}
 
 function archiveUnavailableSubtype(reason) {
   const parts = String(reason || '').split(':').map((x) => x.trim());
@@ -685,7 +693,7 @@ function bumpStrategyOutcome(byStrategy, strategy, extra = {}) {
 function archiveBusyShare(row) {
   const a = ((row && row.byStrategy) || {}).ARCHIVE;
   if (!a || !a.unavailableReasons || !a.attempted) return null;
-  // "Busy" = our limiter refused (rate_limited) OR the archive itself said 429/503
+  // "Busy" = our limiter refused (rate_limited) OR the archive itself said 429/503 or blocked us
   // (CDX HTTP 429 alone is ~450 past attempts). Counting only rate_limited would
   // let raw overload pass the goal.
   const busy = Object.entries(a.unavailableReasons)
@@ -695,7 +703,7 @@ function archiveBusyShare(row) {
 }
 
 module.exports = {
-  archiveUnavailableSubtype, bumpStrategyOutcome, archiveBusyShare,
+  archiveWasBlocked, archiveUnavailableSubtype, bumpStrategyOutcome, archiveBusyShare,
   paidFetchQueue, paidFetchBudget, PAID_FETCH_K, PAID_TARGET_NIGHTS, DEFAULT_PAID_BUDGET_MAX,
   urlFindStarvedAlert, URL_FIND_STARVED_MIN_PLANNED,
   zeroYieldStrategies,

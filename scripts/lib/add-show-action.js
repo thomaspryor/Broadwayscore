@@ -135,6 +135,8 @@ function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
   if (!CATEGORIES.includes(show.category)) return { ok: false, reason: `add-show: bad category "${show.category}"` };
   const shape = marketShapeProblem(shows, show);
   if (shape) return { ok: false, reason: shape };
+  // engine.ts ORs the "revival" tag in, so isRevival:false next to it is contradictory; validate-data errors on it after landing (BRO-9589).
+  if (Array.isArray(show.tags) && show.tags.includes('revival') && show.isRevival !== true) return { ok: false, reason: `add-show: "${show.id}" has the "revival" tag but isRevival is not true; set isRevival:true or drop the tag` };
   if (!venueTbd && sanitizeVenueForWrite(show.venue) === null) return { ok: false, reason: `add-show: venue "${show.venue}" is a placeholder` };
   if (shows.some(s => s.id === show.id)) return { ok: false, reason: `add-show: id "${show.id}" already exists` };
   // A retired id comes back only after an explicit unretire (BRO-5557: promoters re-minted retired rows).

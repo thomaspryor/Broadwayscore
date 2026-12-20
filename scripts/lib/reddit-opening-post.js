@@ -653,7 +653,8 @@ WHAT GOT HIM DOWNVOTED OR PILED ON:
   up, but the post is about the show, never the site.
 
 VOICE:
-- Warm, curious, a bit nerdy about the data, genuinely into theater.
+- Warm, curious, and interested in theater and the data.
+- Write as one person: use I for Tom, not a corporate we. Avoid hollow intensifiers and corporate phrasing.
 - Short paragraphs. 60-110 words in the body (Tom found longer drafts too long
   to use, Dec 2026). Contractions. Casual, first
   person, like someone who read all the reviews and is telling friends.
@@ -944,6 +945,20 @@ function claimProblems(draft, facts) {
   return out;
 }
 
+// Check generated copy, leaving quoted critic text intact.
+function toneProblems(draft) {
+  const patterns = [/\bnot\s+(?!sure\b)[^.!?\n,]{1,80},?\s+but\b/i, /\b(?:truly|genuinely|delve|robust|leverage|landscape)\b/i, /\bwe\s+(?:think|believe|found|built|created|recommend|analyzed|analysed)\b/i];
+  const texts = [draft.title, draft.body, draft.expectedPushback, draft.suggestedReply, ...(draft.personalLines || [])];
+  return texts.flatMap(text => {
+    let unquoted = String(text || '');
+    for (const q of quotedSpans(unquoted)) unquoted = unquoted.replace(q.text, ' ');
+    return patterns.flatMap(re => {
+      const match = unquoted.match(re);
+      return match ? [`rewrite in Tom's voice: "${match[0].trim()}"`] : [];
+    });
+  });
+}
+
 /**
  * BRO-9413: voice checks for a NEW model draft only (the retry loop in
  * draft-reddit-opening-posts.js). Not part of lintDraft, which also re-checks
@@ -1232,6 +1247,7 @@ module.exports = {
   pickRecentExamples,
   lintDraft,
   voiceProblems,
+  toneProblems,
   MAX_BODY_WORDS,
   stripDashes,
   quotedSpans,

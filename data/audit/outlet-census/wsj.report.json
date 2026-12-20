@@ -1,28 +1,28 @@
 {
   "outletId": "wsj",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:22:13.029Z",
+  "generatedAt": "2026-12-19T05:37:37.410Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1501,
-    "inWindow": 1426,
+    "enumerated": 1505,
+    "inWindow": 1430,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-unmatched": 194,
+      "held-unmatched": 197,
+      "not-review": 1002,
       "gap": 8,
-      "not-review": 1001,
       "held": 26,
       "held-other-market": 5,
-      "out-of-window": 162,
-      "catalog-gap": 25,
+      "out-of-window": 163,
+      "catalog-gap": 24,
       "misfile": 2,
       "ambiguous": 1,
       "held-alt-url": 2
@@ -34,13 +34,13 @@
       "held-alt-url": 1
     },
     "recall": 0.737,
-    "recallWithCatalog": 0.444
+    "recallWithCatalog": 0.452
   },
   "seasons": {
     "2025-26": {
-      "held-unmatched": 59,
+      "held-unmatched": 62,
+      "not-review": 41,
       "gap": 1,
-      "not-review": 40,
       "held": 9,
       "held-other-market": 2,
       "out-of-window": 6,
@@ -65,10 +65,10 @@
       "held": 7
     },
     "2022-23": {
-      "out-of-window": 58,
+      "out-of-window": 59,
       "not-review": 394,
       "held-unmatched": 36,
-      "catalog-gap": 9,
+      "catalog-gap": 8,
       "misfile": 1,
       "gap": 2,
       "held": 4,
@@ -86,9 +86,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 517,
+    "rowsInWindow": 518,
     "heldExcludedRows": 0,
-    "notEnumerated": 37,
+    "notEnumerated": 35,
     "noUrl": 1,
     "samples": [
       {
@@ -254,12 +254,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "promises-promises-2010",
-        "url": "http://online.wsj.com/article/SB10001424052748703709804575202242514792712.html",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "relatively-speaking-2011",
         "url": "https://online.wsj.com/article/SB10001424052970204618704576642713524340194.html",
         "publishDate": null,
@@ -304,12 +298,6 @@
       {
         "showId": "tina-2019",
         "url": "https://www.wsj.com/articles/tina-review-another-jukebox-musical-rolls-on-the-river-of-broadway-11573182000?gaa_at=eafs&gaa_n=AWEtsqdpk1Ay_n1S_F_k0hi8FJ3SLjHulKlgULDmshObifUKB5oKboUkt8zV&gaa_ts=698b9708&gaa_sig=wokVTmusAdFgBII6uR2nuMliWecVRfWmrff7-QmL70v_-otiF9Sn-PibVayyYhfEiuZGLEVDa2jlaMfXORIKOg%3D%3D",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "wolf-hall-parts-one-and-two-2015",
-        "url": "http://www.wsj.com/articles/review-of-wolf-hall-now-on-broadway-1428631502",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -375,7 +363,8 @@
         "tosca-off-broadway-2017"
       ],
       "outOfWindow": [
-        "tosca-off-broadway-2026"
+        "tosca-off-broadway-2026",
+        "rusalka-off-broadway-2027"
       ]
     },
     {
@@ -493,6 +482,51 @@
     }
   ],
   "heldUnmatched": [
+    {
+      "url": "https://www.wsj.com/articles/a-view-from-the-bridge-review-sam-rockwell-stars-in-a-tragedy-16b50bcf",
+      "headline": "a view from the bridge review sam rockwell stars in a tragedy 16b50bcf",
+      "publishDate": "2026-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "a-view-from-the-bridge-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "a-view-from-the-bridge-2015",
+        "a-view-from-the-bridge-2010",
+        "a-view-from-the-bridge-1983",
+        "a-view-from-the-bridge-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://www.wsj.com/articles/imitation-of-life-review-john-legends-musical-melodrama-6901dd2d",
+      "headline": "imitation of life review john legends musical melodrama 6901dd2d",
+      "publishDate": "2026-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "imitation-of-life-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "imitation-of-life-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://www.wsj.com/articles/galileo-review-astronomically-flawed-aad8acce",
+      "headline": "galileo review astronomically flawed aad8acce",
+      "publishDate": "2026-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "galileo-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "galileo-2026"
+      ]
+    },
     {
       "url": "https://www.wsj.com/articles/inter-alia-review-rosamund-pikes-dilemma-of-law-and-morality-4bd69863",
       "headline": "inter alia review rosamund pikes dilemma of law and morality 4bd69863",
@@ -1839,7 +1873,9 @@
         "stephen-sondheims-old-friends-2025"
       ],
       "matched": [],
-      "outOfWindow": []
+      "outOfWindow": [
+        "stephen-sondheims-old-friends-2025"
+      ]
     },
     {
       "url": "https://www.wsj.com/articles/good-night-and-good-luck-review-george-clooneys-broadway-retread-a88a24f2",
@@ -3529,16 +3565,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.wsj.com/articles/edward-hoppers-new-york-review-whitney-museum-of-american-art-early-sunday-morning-11673042868",
-      "headline": "edward hoppers new york review whitney museum of american art early sunday morning 11673042868",
-      "publishDate": "2023-01-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.wsj.com/articles/great-expectations-review-eddie-izzard-charles-dickens-greenwich-house-theater-11672352892",
       "headline": "great expectations review eddie izzard charles dickens greenwich house theater 11672352892",
       "publishDate": "2022-01-01",
@@ -3766,7 +3792,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -4359,7 +4386,8 @@
       "matched": [],
       "outOfWindow": [
         "small-off-broadway-2026",
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -4444,7 +4472,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -4822,6 +4851,18 @@
       ]
     },
     {
+      "url": "https://www.wsj.com/articles/edward-hoppers-new-york-review-whitney-museum-of-american-art-early-sunday-morning-11673042868",
+      "headline": "edward hoppers new york review whitney museum of american art early sunday morning 11673042868",
+      "publishDate": "2023-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "edward-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://www.wsj.com/articles/the-contagion-of-liberty-review-at-the-start-of-the-spread-11672872736",
       "headline": "the contagion of liberty review at the start of the spread 11672872736",
       "publishDate": "2023-01-01",
@@ -4952,7 +4993,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -5655,7 +5697,8 @@
         "whos-afraid-of-virginia-woolf-2012",
         "whos-afraid-of-virginia-woolf-2020",
         "whos-afraid-of-virginia-woolf-1976",
-        "whos-afraid-of-virginia-woolf-2005"
+        "whos-afraid-of-virginia-woolf-2005",
+        "edward-off-broadway-2026"
       ]
     },
     {
@@ -5669,7 +5712,8 @@
       "outOfWindow": [
         "ivanov-1997",
         "swan-lake-1998",
-        "swan-lake-off-broadway-2026"
+        "swan-lake-off-broadway-2026",
+        "ivanov-off-broadway-2026"
       ]
     },
     {

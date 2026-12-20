@@ -82,11 +82,21 @@ const REPLAYABLE_OPENING_NIGHT_CHECKS = [
     load: () => require('./lib/opening-night-checks/fulltext-mentions-show.check.js') },
 ];
 
-// Checks whose remediation key is `<check>:<showId>` (opening-night-remediation.js escalates with
-// `opening-night-remediation-exhausted-<check>:<showId>`). Same contract as the list above.
+// Remediation keys of the form `<remediationKey>:<showId>` (opening-night-remediation.js escalates with
+// `opening-night-remediation-exhausted-<remediationKey>:<showId>`). `name` is the REMEDIATION key, which can
+// differ from the check name (t1-outlets-scored emits t1-missing and t1-unscored). Firing = the check still
+// fails AND still declares that remediation key for this show (BRO-9068, again for t1-missing).
 const EXHAUSTED_REPLAYS = [
   { name: 'empty-cast', load: () => require('./lib/opening-night-checks/empty-cast.check.js') },
+  { name: 't1-missing', load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
+  { name: 't1-unscored', load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
 ];
+
+function declaresRemediation(result, remediationKey) {
+  const raw = result && result.details && result.details.remediation;
+  const specs = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  return specs.some(sp => sp && sp.key === remediationKey);
+}
 
 function replayTarget(key) {
   // BRO-9068: the remediation loop escalates a check that kept failing under
@@ -95,7 +105,7 @@ function replayTarget(key) {
   // so the card read "still firing" for 168h. The condition is the check itself: re-run it.
   for (const c of EXHAUSTED_REPLAYS) {
     const prefix = `opening-night-remediation-exhausted-${c.name}:`;
-    if (key.startsWith(prefix) && key.length > prefix.length) return { ...c, showId: key.slice(prefix.length), firing: r => !r.ok };
+    if (key.startsWith(prefix) && key.length > prefix.length) { const showId = key.slice(prefix.length); return { ...c, showId, firing: r => !r.ok && declaresRemediation(r, `${c.name}:${showId}`) }; }
   }
   for (const c of REPLAYABLE_OPENING_NIGHT_CHECKS) {
     const prefix = c.keyPrefix || `opening-night-${c.name}-`;

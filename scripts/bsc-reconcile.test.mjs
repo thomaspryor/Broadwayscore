@@ -595,6 +595,19 @@ test('continueEndedJobs: low disk defers WITHOUT writing job-retried (BRO-8455 n
   assert.ok(h.reports.some((r) => r.kind === 'continuation-deferred-disk'), JSON.stringify(h.reports));
 });
 
+test('continueEndedJobs: the Mac job limit defers WITHOUT writing job-retried, and hands out one per slot (BRO-9649)', async () => {
+  const entries = [spawned(7, 'j1'), timedOut(7, 'j1'), spawned(8, 'k1'), timedOut(8, 'k1')];
+  const full = contHarness(entries, { freeJobSlotsFn: () => 0 });
+  await full.run();
+  assert.equal(full.appended.length, 0);
+  assert.equal(full.spawned.length, 0);
+  assert.ok(full.reports.some((r) => r.kind === 'continuation-deferred-slot'), JSON.stringify(full.reports));
+  const one = contHarness(entries, { freeJobSlotsFn: () => 1 });
+  await one.run();
+  assert.equal(one.spawned.length, 1);
+  assert.equal(one.appended.length, 1);
+});
+
 test('continueEndedJobs: closed card, unknown card and live lease all defer visibly', async () => {
   for (const [over, kind] of [
     [{ cardClosedFn: async () => true }, 'continuation-skipped-closed'],

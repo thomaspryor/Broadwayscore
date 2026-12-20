@@ -1308,6 +1308,21 @@ test('runAutofix: concurrency at cap — stops dispatching regardless of remaini
   assert.equal(out[0].state, 'queued');
 });
 
+test('runAutofix: no free Mac job slot leaves the row queued, with no dispatch (BRO-9649)', () => {
+  for (const [slots, expected] of [[0, 0], [1, 1]]) {
+    const calls = [];
+    const plan = [{ name: 'Bar failing', message: 'm', title: 'BSC Daily: Bar failing', state: 'queued', taskId: 912, conditionKey: 'k:bar' }];
+    const out = runAutofix({
+      plan, dryRun: false, freeJobSlotsFn: () => slots,
+      loadTasksFn: () => [{ id: 912, status: 'pending', subject: 'BSC Daily: Bar failing' }],
+      ledgerPath: tmpLedgerPath(), dispatchLedgerEntriesFn: () => [],
+      dispatchFn: (...args) => calls.push(args),
+    });
+    assert.equal(calls.length, expected);
+    if (!slots) assert.equal(out[0].state, 'queued');
+  }
+});
+
 test('runAutofix: guard computation failure fails CLOSED — zero dispatches, never silently open', () => {
   const ledgerPath = tmpLedgerPath();
   const dispatchCalls = [];

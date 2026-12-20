@@ -1,25 +1,25 @@
 {
   "outletId": "broadwaynews",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:09:32.734Z",
+  "generatedAt": "2026-12-19T05:29:00.382Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 298,
-    "inWindow": 176,
+    "enumerated": 299,
+    "inWindow": 177,
     "undated": 0,
     "meta": {
-      "fetched": 298,
+      "fetched": 299,
       "failed": 0
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 41,
+      "not-review": 42,
       "out-of-window": 1,
       "held": 61,
       "held-alt-url": 52,
@@ -37,15 +37,15 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 6
+      "not-review": 7
     },
     "2025-26": {
       "out-of-window": 1,
       "not-review": 4
     },
     "2024-25": {
-      "held": 26,
-      "gap": 9,
+      "held": 25,
+      "gap": 10,
       "catalog-gap": 1,
       "not-review": 3,
       "held-alt-url": 1
@@ -59,9 +59,8 @@
     "2022-23": {
       "not-review": 9,
       "catalog-gap": 2,
-      "held": 7,
-      "held-alt-url": 18,
-      "gap": 1
+      "held": 8,
+      "held-alt-url": 18
     },
     "2023-24": {
       "not-review": 11,
@@ -76,10 +75,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 230,
+    "rowsInWindow": 231,
     "heldExcludedRows": 0,
     "notEnumerated": 75,
-    "noUrl": 3,
+    "noUrl": 2,
     "samples": [
       {
         "showId": "1776-2022",
@@ -164,12 +163,6 @@
         "url": "https://broadwaynews.com/2023/03/19/review-bob-fosses-dancin-is-eight-counts-of-wonderful/",
         "publishDate": "2023-03-19",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "camelot-2023",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
       },
       {
         "showId": "camelot-2023",
@@ -320,6 +313,12 @@
         "url": "https://broadwaynews.com/2023/03/30/review-life-of-pi-earns-its-stripes-as-a-complex-dramedy-balancing-the-real-and-surreal/",
         "publishDate": "2023-03-30",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "macbeth-2022",
+        "url": "https://broadwaynews.com/2022/04/29/review-an-evasive-macbeth-strains-for-coherence/",
+        "publishDate": "2022-04-29",
+        "why": "not-enumerated"
       }
     ]
   },
@@ -421,6 +420,17 @@
       ]
     },
     {
+      "url": "https://www.broadwaynews.com/the-broadway-review-redwood-is-a-good-natured-but-mundane-musical/",
+      "headline": "The Broadway Review: ‘Redwood’ is a good-natured but mundane musical",
+      "publishDate": "2025-02-14",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "redwood-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.broadwaynews.com/the-broadway-review-yellow-face-is-the-only-valid-reason-to-perform-race/",
       "headline": "The Broadway Review: ‘Yellow Face’ is the only valid reason to perform race",
       "publishDate": "2024-10-02",
@@ -439,17 +449,6 @@
       "held": [],
       "matched": [
         "home-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.broadwaynews.com/review/",
-      "headline": "Review: ‘Summer, 1976’ longs for dramatic heat",
-      "publishDate": "2023-04-26",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "summer-1976-2023"
       ],
       "outOfWindow": []
     }
@@ -970,7 +969,6 @@
         "camelot-2023"
       ],
       "heldUrls": [
-        "(no url)",
         "https://www.broadwaynews.com/2023/04/13/review-aaron-sorkins-revival-of-camelot-trades-wizardly-magic-for-moralism/"
       ]
     },

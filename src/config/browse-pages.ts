@@ -131,6 +131,7 @@ export function isAnnouncedCurrent(show: ComputedShow): boolean {
   if (show.status !== 'announced') return false;
   const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local
   const past = (d: string | null | undefined) => !!d && d < today;
+  if (!show.openingDate && !show.previewsStartDate && past(show.announcedRunWindow?.end)) return false; // BRO-9596: undated show whose sourced season window has ended
   return !past(show.previewsStartDate) && !past(show.openingDate);
 }
 

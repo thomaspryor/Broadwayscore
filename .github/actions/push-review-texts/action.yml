@@ -230,6 +230,8 @@ runs:
             'rescoreBlockedHadExcerpt',
             // BRO-9129: no-usable-text fingerprint; without it the restored block compares undefined to a hash and unblocks (re-scored every drain).
             'rescoreBlockedTextHash',
+            // BRO-9129: hallucinated_score refusal memory (one object); dropped on rebase, the count never reaches the park threshold.
+            'hallucinationRefusal',
             // BRO-5047: the sticky not_a_review fingerprint. Losing it on
             // rebase costs one extra paid rejection; a stale value is harmless
             // (it compares against the current text and simply mismatches).

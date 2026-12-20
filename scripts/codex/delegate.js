@@ -16,7 +16,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { hasHelpFlag } = require('../lib/cli-help.js');
-const { weeklyPctFromSessions, scrubEnv } = require('../lib/codex-runner.js');
+const { weeklyPctFromSessions, scrubEnv, WEEKLY_CAP_PCT } = require('../lib/codex-runner.js');
 const PF = require('../lib/codex-sandbox-preflight.js');
 const D = require('../lib/codex-delegate.js');
 
@@ -38,7 +38,7 @@ function main() {
   const status = git('status', '--porcelain', '--untracked-files=all');
   if (status.status !== 0) { console.error(`CODEX-DELEGATE: ${output(status).trim()}`); return 3; }
   const weeklyPct = weeklyPctFromSessions(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'));
-  const cap = process.env.CODEX_DELEGATE_MAX_WEEKLY_PCT === undefined ? 60 : Number(process.env.CODEX_DELEGATE_MAX_WEEKLY_PCT);
+  const cap = process.env.CODEX_DELEGATE_MAX_WEEKLY_PCT === undefined ? WEEKLY_CAP_PCT.delegate : Number(process.env.CODEX_DELEGATE_MAX_WEEKLY_PCT);
   if (!Number.isFinite(cap) || cap < 0 || cap > 100) { console.error('CODEX-DELEGATE: invalid CODEX_DELEGATE_MAX_WEEKLY_PCT'); return 3; }
   const reason = D.refusal({ disabled: process.env.CODEX_DELEGATE_DISABLED === '1', weeklyPct, maxWeeklyPct: cap, dirty: !!status.stdout, briefText });
   if (reason) { console.error(`CODEX-DELEGATE: refused: ${reason}`); return 3; }

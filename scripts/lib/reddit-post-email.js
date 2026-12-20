@@ -88,7 +88,7 @@ function afterSend(entry, stamps) {
  * the live page and the text comes from the repo's data, so a deploy that
  * lags the data commit would pair new text with old screenshots (BRO-5879).
  * Returns 'match', 'stale' (still behind after the retries) or 'unknown' (the
- * check itself failed: take the screenshots as before). fetchJson and sleep
+ * check itself failed: hold the email). fetchJson and sleep
  * are injectable for tests.
  */
 async function liveMatchesDraft(draft, { fetchJson = defaultFetchJson, sleep = ms => new Promise(r => setTimeout(r, ms)), attempts = 3, waitMs = 45000 } = {}) {
@@ -99,7 +99,7 @@ async function liveMatchesDraft(draft, { fetchJson = defaultFetchJson, sleep = m
     } catch {
       return 'unknown';
     }
-    const rc = live && (live.rc ?? (live.rv || []).length);
+    const rc = live && (live.rc ?? (Array.isArray(live.rv) ? live.rv.length : undefined));
     if (!live || !Number.isFinite(live.cs) || !Number.isFinite(rc)) return 'unknown';
     if (Math.round(live.cs) === draft.score && rc === draft.reviewCount) return 'match';
     if (i < attempts - 1) await sleep(waitMs);
@@ -133,18 +133,15 @@ function textBlock(s) {
  * send-reddit-post-email.js). Shown inline so they can be long-pressed and
  * saved straight to Photos for the Reddit post.
  */
-function buildHtml(d, kind, images = [], { siteBehind = false } = {}) {
-  // Only when both old numbers are known: an older draft without them would
-  // print "was undefined".
-  const known = [d.previousReviewCount, d.previousScore, d.reviewCount, d.score].every(Number.isFinite);
-  const moved = (kind === 'reminder' || kind === 'update') && d.refreshedAt && known && (d.previousReviewCount !== d.reviewCount || d.previousScore !== d.score)
-    ? `now ${esc(d.reviewCount)} reviews and ${esc(d.score)}/100 (was ${esc(d.previousReviewCount)} and ${esc(d.previousScore)})`
-    : '';
+function buildHtml(d, kind, images = []) {
+  const changed = Number.isFinite(d.previousScore) && Number.isFinite(d.previousReviewCount)
+    && (d.previousScore !== d.score || d.previousReviewCount !== d.reviewCount);
+  const previous = changed ? ` (was ${esc(d.previousReviewCount)} ${d.previousReviewCount === 1 ? 'review' : 'reviews'} and ${esc(d.previousScore)}/100)` : '';
   const intro = kind === 'update'
-    ? `The numbers for ${esc(d.showTitle)} moved since the last email${moved ? `: ${moved}` : ''}. I redrafted the post and retook the screenshots below, so use this one and skip the earlier email.`
+    ? `The numbers moved since the last email${previous}. Use this draft instead of the one in the earlier email.`
     : kind === 'reminder'
-      ? `Reviews for ${esc(d.showTitle)} are still fresh. Here's the draft again in case yesterday got away from you.${moved ? ` The numbers moved since the first email, so I updated them: ${moved}.` : ''} This is the last nudge for this one.`
-      : `Reviews are in for ${esc(d.showTitle)}. Tap the button, give it a read, hit Post. These stop once your post shows up on Reddit.`;
+      ? `Here is the draft again${previous}. This is the last reminder.`
+      : `Reviews are in for ${esc(d.showTitle)}. Read the draft below, then open Reddit to post it.`;
   const shots = images.length
     ? `<div style="margin-top:18px;">
       <div style="color:${TOKENS.text};font-size:14px;font-weight:700;">Screenshots for the post</div>
@@ -152,9 +149,7 @@ function buildHtml(d, kind, images = [], { siteBehind = false } = {}) {
       ${[...new Set(images.map(im => im.note).filter(Boolean))].map(n => `<div style="color:${TOKENS.text};font-size:13px;line-height:1.5;margin:0 0 10px 0;"><strong>Heads up:</strong> ${esc(n)}</div>`).join('')}
       ${images.map(im => `<div style="margin:0 0 12px 0;"><img src="cid:${esc(im.cid)}" alt="${esc(im.label)}" width="320" style="display:block;width:320px;max-width:100%;height:auto;border-radius:8px;border:1px solid ${TOKENS.borderSubtle};"></div>`).join('\n      ')}
     </div>`
-    : siteBehind
-      ? `<div style="margin-top:18px;color:${TOKENS.textMuted};font-size:13px;line-height:1.5;"><strong style="color:${TOKENS.text};">No screenshots this time.</strong> The live page doesn't show the same numbers as this draft yet, so a picture would contradict the text. Open the show page in a few minutes and screenshot from there.</div>`
-      : '';
+    : '';
   const note = (label, text) => text
     ? `<div style="margin-top:12px;color:${TOKENS.textMuted};font-size:14px;line-height:1.5;"><strong style="color:${TOKENS.text};">${label}</strong> ${text}</div>`
     : '';
@@ -188,11 +183,17 @@ function buildHtml(d, kind, images = [], { siteBehind = false } = {}) {
       <div style="margin-top:10px;color:${TOKENS.text};font-size:15px;line-height:1.55;">${textBlock(d.body)}</div>
     </div>
     ${shots}${reviewsChecked}
-    ${note('Why it should land:', esc(d.why))}
     ${pushback}
     ${personal}
   </div>
 </body></html>`;
 }
 
-module.exports = { SUBJECT_LEADS, SHOW_HEADER, liveMatchesDraft, stampsFor, afterSend, resendEmails, dueEmails, buildSubject, buildHtml, REMIND_AFTER_HOURS };
+// The post text and its prefilled URLs can contain the old numbers too. Hold the
+// whole email until a freshly drafted post agrees with the public source.
+async function prepareFreshEmail(draft, kind, images = [], options = {}) {
+  if (await liveMatchesDraft(draft, options) !== 'match') return null;
+  return { subject: buildSubject(draft, kind), html: buildHtml(draft, kind, images) };
+}
+
+module.exports = { SUBJECT_LEADS, SHOW_HEADER, liveMatchesDraft, prepareFreshEmail, stampsFor, afterSend, resendEmails, dueEmails, buildSubject, buildHtml, REMIND_AFTER_HOURS };

@@ -1,34 +1,26 @@
 {
-  "generatedAt": "2026-12-18T08:32:03.233Z",
+  "generatedAt": "2026-12-20T08:19:12.296Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-18T08:27:20.338Z",
+  "auditGeneratedAt": "2026-12-20T08:16:47.671Z",
   "counts": {
-    "bounce:no-auto-worker": 3,
     "bounce:recheck-after-pending": 5,
-    "no-commit-naming-card-touched-test": 2,
-    "recent-activity": 5,
+    "bounce:no-auto-worker": 2,
+    "bounce:recent-activity": 1,
+    "bounced": 1,
     "landing-evidence-needs-in-review": 1,
     "gate-refused": 2,
+    "closed": 1,
+    "no-commit-naming-card-touched-test": 2,
+    "recent-activity": 1,
     "sweep:eligible": 0,
-    "backlog:skip:not-a-single-test-file": 1,
-    "backlog:skip:test-shared-with-another-card": 2,
-    "backlog:state-Paused": 1,
-    "backlog:recent-activity": 4,
-    "backlog:recheck-stamped": 1
+    "backlog:skip:not-a-single-test-file": 3,
+    "backlog:skip:test-shared-with-another-card": 3,
+    "backlog:state-Paused": 2,
+    "backlog:recheck-stamped": 1,
+    "backlog:no-commit-finishing-card-touched-test": 1,
+    "backlog:recent-activity": 1
   },
   "rows": [
-    {
-      "id": "BRO-9356",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "no-auto-worker"
-    },
-    {
-      "id": "BRO-9139",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "no-auto-worker"
-    },
     {
       "id": "BRO-8971",
       "state": "In Review",
@@ -66,28 +58,27 @@
       "reason": "no-auto-worker"
     },
     {
-      "id": "BRO-9274",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "no-commit-naming-card-touched-test"
-    },
-    {
-      "id": "BRO-9273",
+      "id": "BRO-9632",
       "state": "In Review",
       "action": "leave",
       "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9564",
+      "state": "In Review",
+      "action": "bounced"
+    },
+    {
+      "id": "BRO-9356",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "no-auto-worker"
     },
     {
       "id": "BRO-9142",
       "state": "In Progress",
       "action": "leave",
       "reason": "landing-evidence-needs-in-review"
-    },
-    {
-      "id": "BRO-9012",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "no-commit-naming-card-touched-test"
     },
     {
       "id": "BRO-8632",
@@ -98,35 +89,47 @@
     {
       "id": "BRO-4053",
       "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
+      "action": "gate-refused",
+      "reason": "❌ REFUSED (data-effect-unmeasured) — BRO-4053 not moved to Done BRO-4053 is about a data count (\"119 shows currently missing\"), and a passing test does not show that count moved. Done needs an EFFECT line on the close comment, measured just now, e.g."
     },
     {
-      "id": "BRO-9539",
+      "id": "BRO-9543",
       "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9503",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
+      "action": "closed",
+      "sha": "0872f33856bd45226dd4821255303832b9713921"
     },
     {
       "id": "BRO-9484",
-      "state": "In Progress",
+      "state": "In Review",
       "action": "leave",
-      "reason": "recent-activity"
+      "reason": "no-commit-naming-card-touched-test"
     },
     {
       "id": "BRO-9418",
       "state": "In Review",
-      "action": "gate-refused",
-      "reason": "❌ REFUSED (data-effect-unmeasured) — BRO-9418 not moved to Done BRO-9418 is about a data count (\"283 stored review\"), and a passing test does not show that count moved. Done needs an EFFECT line on the close comment, measured just now, e.g."
+      "action": "leave",
+      "reason": "recent-activity"
     },
     {
-      "id": "BRO-9500",
+      "id": "BRO-9274",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "no-commit-naming-card-touched-test"
+    },
+    {
+      "id": "BRO-9641",
+      "state": "Paused",
+      "action": "backlog-leave",
+      "reason": "state-Paused"
+    },
+    {
+      "id": "BRO-9633",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recheck-stamped"
+    },
+    {
+      "id": "BRO-9596",
       "state": "Paused",
       "action": "backlog-leave",
       "reason": "state-Paused"
@@ -135,32 +138,14 @@
       "id": "BRO-9493",
       "state": "Todo",
       "action": "backlog-leave",
-      "reason": "recent-activity"
+      "reason": "no-commit-finishing-card-touched-test"
     },
     {
       "id": "BRO-9488",
       "state": "Backlog",
       "action": "backlog-leave",
       "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9477",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9427",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "recheck-stamped"
-    },
-    {
-      "id": "BRO-9388",
-      "state": "Backlog",
-      "action": "backlog-leave",
-      "reason": "recent-activity"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-18T08:27:12.603Z"
+  "backlogSweepGeneratedAt": "2026-12-20T08:16:41.441Z"
 }

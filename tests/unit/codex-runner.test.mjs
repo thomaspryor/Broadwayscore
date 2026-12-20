@@ -4,13 +4,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import fs, { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+import fs, { readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 // BRO-6303: codexCardFit's defaults read the committed trust ladder. Pin them to the pre-ladder
@@ -176,6 +176,18 @@ test('fillPrompt fills every placeholder, repeatedly, and never expands one insi
   for (const f of ['scripts/codex/runner-prompt.md', 'scripts/codex/check-prompt.md']) {
     const left = r.fillPrompt(readFileSync(join(ROOT, f), 'utf8'), { id: 'BRO-1', title: 't', body: 'b', extra: 'e', data: 'd', worktree: '/w' });
     assert.doesNotMatch(left, /\{\{[A-Z]+\}\}/, f);
+  }
+});
+
+test('weekly allowance caps: one shared setting, cross-check yields before the runner, the runner before hand-overs (BRO-9517)', () => {
+  const caps = r.WEEKLY_CAP_PCT;
+  assert.ok(caps.crossCheck < caps.runner && caps.runner < caps.delegate && caps.delegate < 100, 'order keeps room for landing reviews');
+  assert.equal(caps.runner, 85, 'owner raised the runner cap after the plan upgrade (2026-12-19)');
+  assert.equal(r.stopReason({ startedMs: 0, nowMs: 1, maxMinutes: 300, weeklyPct: caps.runner - 1, maxWeeklyPct: caps.runner, rejectStreak: 0, doneRefusals: 0 }), null);
+  const root = new URL('../../', import.meta.url);
+  for (const [file, key] of [['scripts/codex/daily-runner.js', 'runner'], ['scripts/codex/delegate.js', 'delegate'], ['scripts/codex/check-claude.js', 'crossCheck']]) {
+    const src = fs.readFileSync(new URL(file, root), 'utf8');
+    assert.match(src, new RegExp(`WEEKLY_CAP_PCT\\.${key}\\b`), `${file} reads its cap from the shared setting`);
   }
 });
 
@@ -1496,6 +1508,70 @@ test('BRO-6260 retry note: lifts the bounces before it once, the picker and fit 
   assert.equal(r.codexBouncedRecently([rejected(8), claim(7)], now), true);
   assert.equal(r.codexBouncedRecently([rejected(30), rejected(8)], now), true);
   assert.equal(r.codexBouncedRecently([structural(20)], now), true, 'structural holds are unchanged');
+});
+
+// BRO-9517: the block covered only .github/workflows/, so Codex landed two edits to shared actions
+// (notify-failure, checkout-review-texts) in October 2026. Every path under .github/ is barred now.
+test('neverLandBlock: the runner lands nothing under .github/ (workflows, shared actions, dependabot); the bounce is structural', () => {
+  // The two real October commits' file lists.
+  const oct18 = ['.github/actions/notify-failure/action.yml', 'scripts/lib/notify-failure-streak.js', 'tests/unit/notify-failure-streak.test.mjs'];
+  const oct11 = ['.github/actions/checkout-review-texts/action.yml', 'scripts/lib/review-validation-scope.js', 'scripts/validate-data.js'];
+  for (const names of [oct18, oct11]) {
+    const why = r.neverLandBlock(names);
+    assert.equal(why, 'Codex edited .github/actions/**, which the runner never lands');
+    assert.equal(r.classifyBounce({ blocked: why }), 'forbidden-files');
+  }
+  assert.equal(r.neverLandBlock(['scripts/a.js', '.github/workflows/test.yml']), 'Codex edited .github/workflows/**, which the runner never lands');
+  for (const f of ['.github/dependabot.yml', '.github/freeze-audit-exempt.txt', '.github/ISSUE_TEMPLATE/bug.md', '.github/some-new-folder/x.yml']) {
+    const why = r.neverLandBlock([f]);
+    assert.equal(why, 'Codex edited .github/**, which the runner never lands', f);
+    assert.equal(r.classifyBounce({ blocked: why }), 'forbidden-files', f);
+  }
+  // Ordinary code is untouched, including paths that only look similar.
+  for (const names of [[], null, ['scripts/lib/codex-runner.js', 'src/app/page.tsx'], ['docs/.github/x.md'], ['scripts/github/actions.js'], ['.githubx/workflows/a.yml']]) assert.equal(r.neverLandBlock(names), null, JSON.stringify(names));
+  // The runner uses the helper, not its own prefix test, and the prompts tell Codex and its reviewer the same rule.
+  const runner = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
+  assert.match(runner, /const barred = R\.neverLandBlock\(names\);/);
+  assert.match(runner, /if \(barred\) return \{ hasDiff: true, blocked: barred \};/);
+  assert.doesNotMatch(runner, /startsWith\('\.github\/workflows\/'\)/);
+  assert.match(readFileSync(join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8'), /edit anything under \.github\//);
+  assert.match(readFileSync(join(ROOT, 'scripts/codex/check-prompt.md'), 'utf8'), /anything under \.github\//);
+  // Only the runner's own block phrase (or a workflows path) is structural: a land-check message that merely names another .github file is not.
+  assert.equal(r.classifyBounce({ blocked: 'Blocked before landing: see .github/freeze-audit-exempt.txt for the exemption list' }), 'genuine-failure');
+  assert.equal(r.classifyBounce({ report: 'The alert lives in a shared action. Shared action edits are not allowed here.' }), 'forbidden-files');
+  assert.equal(r.classifyBounce({ report: 'Editing .github/actions/notify-failure/action.yml is forbidden for this worker.' }), 'forbidden-files');
+  assert.equal(r.classifyBounce({ report: 'Checked the rules: .github/dependabot.yml is not forbidden, so I updated it.' }), 'genuine-failure');
+  for (const d of ['Delete .github/actions/old/action.yml.', 'Remove the stale entry from .github/freeze-audit-exempt.txt.', 'Update .github/dependabot.yml to weekly.']) {
+    assert.equal(r.codexCardFit({ title: 'Tidy', description: d, verify: 'node --test tests/unit/x.test.mjs' }).skip, 'workflow-edit', d);
+  }
+  assert.equal(r.codexCardFit({ title: 'Alert streak', description: 'Read how .github/actions/notify-failure/action.yml calls the script, then fix scripts/lib/notify-failure-streak.js.', verify: 'node --test tests/unit/x.test.mjs' }).skip, null, 'reading a shared action is not editing it');
+  // The last gate before a land/ push judges the whole branch, not only what one attempt staged.
+  assert.match(runner, /const branchNames = R\.parseNameList\(git\(\['diff', \.\.\.R\.NAME_LIST_FLAGS, 'origin\/main\.\.\.HEAD'\]\)\);\n[^\n]*\n[^\n]*\n  const barred = R\.neverLandBlock\(branchNames\)/);
+  assert.match(runner, /const names = R\.parseNameList\(git\(\['diff', '--cached', \.\.\.R\.NAME_LIST_FLAGS\]\)\);/);
+  assert.doesNotMatch(runner, /'--name-only', '--no-renames'/, 'every changed-path list goes through NAME_LIST_FLAGS (-z)');
+  // A card that asks for a shared-action edit never starts on Codex, like a workflow edit.
+  const fit = r.codexCardFit({ title: 'Alert streak', description: 'Then edit .github/actions/notify-failure/action.yml.', verify: 'node --test tests/unit/x.test.mjs' });
+  assert.equal(fit.skip, 'workflow-edit');
+});
+
+// Real git, not hand-written names: without -z git quotes a path with a non-ASCII byte, and the quoted form slips past any prefix test.
+test('neverLandBlock sees a barred path whatever its name: the runner lists paths with -z (BRO-9517)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'never-land-'));
+  try {
+    const g = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8' });
+    g('init', '-q');
+    for (const f of ['.github/actions/caf\u00e9/action.yml', '.github/actions/tab\there/action.yml', 'scripts/ok.js']) {
+      mkdirSync(join(dir, f, '..'), { recursive: true });
+      writeFileSync(join(dir, f), 'x\n');
+    }
+    g('add', '-A');
+    const quoted = g('diff', '--cached', '--name-only', '--no-renames').split('\n').filter(Boolean);
+    assert.ok(quoted.some((n) => n.startsWith('"')), 'git quotes these names by default');
+    const names = r.parseNameList(g('diff', '--cached', ...r.NAME_LIST_FLAGS).trim());
+    assert.deepEqual([...names].sort(), ['.github/actions/caf\u00e9/action.yml', '.github/actions/tab\there/action.yml', 'scripts/ok.js'].sort());
+    assert.equal(r.neverLandBlock(names), 'Codex edited .github/actions/**, which the runner never lands');
+    assert.equal(r.neverLandBlock(r.parseNameList(g('diff', '--cached', ...r.NAME_LIST_FLAGS, '--', 'scripts').trim())), null);
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 // BRO-6144: route by bounce reason. Texts below are the 2026-10-24 live-run bounce notes.

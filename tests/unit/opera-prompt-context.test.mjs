@@ -127,3 +127,14 @@ test('BRO-6799: Met prompt keeps PRIOR MET header, unfiltered revivals and origi
   assert.match(p, /parsifal-off-west-end-2018/);
   assert.match(p, /Michael Mayer staging" when the filed run is a 2026 Yannick/);
 });
+
+test('getOperaHouse: independent company at another NYC venue is not the Met (BRO-9589)', async () => {
+  const { createRequire } = await import('node:module');
+  const c = createRequire(import.meta.url)('../../scripts/lib/opera-prompt-context');
+  const h = c.getOperaHouse({ type: 'opera', venue: 'HERE' });
+  assert.equal(h.full, 'HERE');
+  assert.doesNotMatch(c.getOperaWrongProductionContext({ type: 'opera', venue: 'HERE' }), /at the Metropolitan Opera\b/);
+  assert.equal(c.getOperaHouse({ venue: 'Metropolitan Opera House' }).short, 'Met');
+  assert.equal(c.getOperaHouse(null).short, 'Met');
+  assert.equal(c.getOperaHouse({ venue: '   ' }).short, 'Met');
+});

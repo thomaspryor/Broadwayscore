@@ -401,7 +401,7 @@ test('BRO-6634 remindersDue: every 6h while unsent, at most 3', () => {
 test('BRO-6634 buildReminder links the draft and shows the current numbers', () => {
   const [entry] = refresh.remindersDue(trackerWith(unsentDraft()), T0 + 7 * H);
   const { subject, html } = buildReminder(entry, { [AFGM]: 'A Few Good Men' }, { [AFGM]: n(60, 22) }, 1);
-  assert.match(subject, /^\[Reminder\] Broadway .*A Few Good Men/);
+  assert.match(subject, /^\[Reminder 1 of 3\] Broadway .*A Few Good Men/);
   assert.match(html, /resend\.com\/broadcasts\/draft_afgm/);
   assert.match(html, /60\/100, 22 reviews/);
   assert.doesNotMatch(html, /\/send/);
@@ -514,4 +514,13 @@ test('BRO-9388 owner draft-update subjects differ when the numbers differ (no id
   assert.notEqual(a, b);
   assert.match(a, /Made Up Show \(now 60\/100, 22 reviews\)/);
   assert.doesNotMatch(a, /with new numbers/);
+});
+
+test('BRO-9388 each unsent-draft reminder for one draft has its own subject', () => {
+  const { buildReminder } = require('./remind-unsent-broadcast-draft.js');
+  const entry = { ids: ['made-up-show'], market: 'broadway', record: { draftId: 'draft_x' }, draftAgeHours: 7 };
+  const titles = { 'made-up-show': 'Made Up Show' };
+  const numbers = { 'made-up-show': { score: 70, reviewCount: 12 } };
+  const subjects = [1, 2, 3].map(k => buildReminder(entry, titles, numbers, k).subject);
+  assert.equal(new Set(subjects).size, 3);
 });

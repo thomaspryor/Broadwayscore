@@ -10,6 +10,7 @@
  */
 
 const { stripOutletTrailer, stripFourthWalshInfoBlock, trailerFixesEnabled } = require('./trailer-signatures');
+const { stripScriptResidue } = require('./script-residue');
 const { stripPageFurniture, pageFurnitureEnabled } = require('./page-furniture');
 
 /**
@@ -263,6 +264,8 @@ const TRAILING_JUNK_PATTERNS = [
 const SITE_FOOTER_PATTERNS = [
   // stageandcinema.com share bar, comment form and donate box
   /\s*Share on Facebook\s+(?:𝕏\s+)?Share on X[\s\S]*SUPPORT STAGE & CINEMA\s+DONATE\s*$/i,
+  // variety.com page footer after the article (BRO-9650)
+  /\s*A Variety and iHeartRadio Podcast\s+Variety The Business of Entertainment\s*$/,
 ];
 
 // High-confidence patterns — definitively junk, bypass back-half guard.
@@ -305,6 +308,9 @@ const LEADING_SITE_NAV_PATTERNS = [
   /^(?:[^\S\n]*[A-Za-z][^\n]{0,60}\n\s*icon-chevron-right\s*){2,8}[^\n]{1,80}\n/,
   // Duke Chronicle (and sister college-paper CMS) search drawer: "Toggle Search ... Need more options? Try advanced search." (BRO-5875)
   /^Toggle Search\b[\s\S]{0,600}?Need more options\? Try advanced search\.\s*/,
+  // Variety mega-menu captured ahead of the review (BRO-9650): "Variety Plus Icon Click to expand the Mega Menu ...
+  // Read Next: <headline> Home <Section> <Mon D, YYYY h:mmam PT> <Title> ..." ends at the dateline, the title follows.
+  /^Variety\s+Plus Icon Click to expand the Mega Menu[\s\S]{0,1500}?\bHome\s+[A-Za-z&' ]{2,40}?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}\s+\d{1,2}:\d{2}\s*[apAP][mM]\s+[A-Z]{2,4}\s+/,
 ];
 const MENU_LINE_MAX = 40;
 const MENU_MIN_LINES = 5;
@@ -388,6 +394,8 @@ function stripSiteChrome(text) {
  */
 function stripTrailingJunk(text, outletId) {
   if (!text) return text;
+  // Page JavaScript / CSS saved as article text (BRO-9639): cut before any other rule reads it as prose.
+  text = stripScriptResidue(text);
   // Furniture first: a mid-article "Related Stories" run removed as a block
   // can no longer anchor the cut-to-end Related Stories pattern below and
   // take the rest of the review with it (BRO-7171 Stage 5).

@@ -11,6 +11,7 @@
 const { buildShowTitleVariants, normalizeForMention, countVariant, findVariantSpans, textMentionsTitle, textMentionsShortTitle, textMentionsNumericTitle, countNumericTitleMentions, isNumericTitle, numericTitleHits } = require('./show-title-variants');
 const { hasExcerpt: hasAnyExcerpt, getLongestExcerpt } = require('./excerpt-fields');
 const { stripKnownTrailers, trailerFixesEnabled } = require('./trailer-signatures');
+const { stripScriptResidue, countScriptMarkers } = require('./script-residue');
 
 /**
  * Patterns that indicate ad blocker messages
@@ -1530,6 +1531,18 @@ function stripLeadingCookieConsentBlock(text) {
 }
 
 /**
+ * BRO-9639: stored or fetched text that carries page script/CSS. `removable` is true when
+ * stripScriptResidue() can cut it (the review survives); false means the text is script
+ * all the way down (or a raw HTML dump) and needs a refetch.
+ */
+function detectScriptResidue(text) {
+  const markers = countScriptMarkers(text);
+  if (typeof text !== 'string' || markers < 6) return { detected: false, markers, removable: false };
+  const stripped = stripScriptResidue(text);
+  return { detected: true, markers, removable: stripped !== text && stripped.trim().length >= 100, cleanedLength: stripped.length };
+}
+
+/**
  * Main function to check if content is garbage/invalid
  *
  * @param {string} text - The fullText content to check
@@ -1579,6 +1592,16 @@ function isGarbageContent(text) {
 
   // BRO-5684: known mid-article publisher chrome blocks are not review prose.
   text = stripMidTextChromeBlocks(text);
+
+  // BRO-9639: page JavaScript/CSS saved as text. Judge the article around it; a page of script with
+  // nothing readable behind it is garbage.
+  if (typeof text === 'string' && countScriptMarkers(text) >= 6) {
+    const stripped = stripScriptResidue(text);
+    if (stripped !== text) text = stripped;
+    else if (countScriptMarkers(text) >= 10 && countScriptMarkers(text) * 400 > text.length) {
+      return { isGarbage: true, reason: 'Page script or style code with no article text behind it' };
+    }
+  }
 
   // Empty or whitespace-only
   const trimmed = (typeof text === 'string') ? text.trim() : '';
@@ -4677,7 +4700,7 @@ function validateContentMentionsShow(text, html, showTitle, showId, opts = {}) {
   };
 }
 
-module.exports = { outletBylineOverride, withPrintedCredit, extractTheRecsByline, isSiteWideAuthorSource, isSiteWideAuthorAccount,
+module.exports = { detectScriptResidue, outletBylineOverride, withPrintedCredit, extractTheRecsByline, isSiteWideAuthorSource, isSiteWideAuthorAccount,
   PROMO_BOOKING_COPY_PATTERNS,
   PROMO_BOOKING_COPY_STRONG_PATTERNS,
   PROMO_BOOKING_COPY_WEAK_PATTERNS,

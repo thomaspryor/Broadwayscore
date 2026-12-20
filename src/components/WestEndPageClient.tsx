@@ -25,6 +25,7 @@ import { creativeTeamSearchText } from '@/lib/creative-team-search';
 import { useHydrationSafeNow } from '@/hooks/useHydrationSafeNow';
 import { diversifyShelves } from '../../scripts/lib/shelf-diversity';
 import { PANEL_SORT_CHIP_KEY, comparePanelSort, isPanelSort, withPanelSortChip } from '@/lib/panel-sorts';
+import PeopleSearchStrip from '@/components/PeopleSearchStrip';
 
 // Serialized show data passed from server component
 export interface WestEndShow {
@@ -778,6 +779,8 @@ function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotter
         />
       </div>
 
+      {/* Critics and publications the search names, as the first results (BRO-9577) */}
+      <PeopleSearchStrip query={searchQuery} />
       {/* Show List */}
       <h2 className="sr-only">West End Shows</h2>
       <WindowedShowCardList shows={panel.filteredShows} hideStatus={shouldHideStatus} scoreMode={scoreMode} ariaLabel="West End shows" />

@@ -12,7 +12,7 @@
  * REJECT or SHIP-WITH-FIXES -> one comment on the card. Shadow mode: it never
  * moves the card, and it ALWAYS exits 0, so a failure here can never stop the
  * worker closing the card. It is skipped while the Codex weekly allowance is at
- * or above --max-weekly-pct (default 70) or unknown, so the daily Codex runner
+ * or above --max-weekly-pct (default 75) or unknown, so the daily Codex runner
  * keeps its headroom.
  */
 
@@ -38,13 +38,13 @@ function parseArgs(argv) {
   return {
     card: card && /^[A-Z]+-\d+$/.test(card) ? card : null,
     commit: commit && /^[0-9a-f]{7,40}$/i.test(commit) ? commit : null,
-    maxWeeklyPct: Number.isFinite(pct) && pct > 0 ? pct : 70,
+    maxWeeklyPct: Number.isFinite(pct) && pct > 0 ? pct : R.WEEKLY_CAP_PCT.crossCheck,
     dryRun: argv.includes('--dry-run'),
   };
 }
 
 /** Why the check must not run on this allowance reading, or null to run it. Unknown counts as too high. */
-function quotaSkipReason(weeklyPct, maxWeeklyPct = 70) {
+function quotaSkipReason(weeklyPct, maxWeeklyPct = R.WEEKLY_CAP_PCT.crossCheck) {
   if (weeklyPct == null || !Number.isFinite(Number(weeklyPct))) return 'Codex weekly allowance unknown';
   if (Number(weeklyPct) >= maxWeeklyPct) return `Codex weekly allowance at ${weeklyPct}% (cap ${maxWeeklyPct}%)`;
   return null;

@@ -23,8 +23,8 @@ test('open ledger families never claim explicit resolution is impossible', () =>
 
 test('unknown cadence is distinct from a scheduled or quiet window', () => {
   const now = Date.parse('2026-11-30T12:00:00Z');
-  const conditions = { 'coverage-holes:example': { status: 'open', lastSeen: new Date(now).toISOString() } };
-  const result = earliestPass([{ path: 'fixture', conditions }], 'coverage-holes:example', now);
+  const conditions = { 'push-ledger-revert:example': { status: 'open', lastSeen: new Date(now).toISOString() } };
+  const result = earliestPass([{ path: 'fixture', conditions }], 'push-ledger-revert:example', now);
   assert.equal(result.atMs, null);
   assert.equal(result.never, undefined);
   assert.match(result.why, /cadence.*unknown/i);

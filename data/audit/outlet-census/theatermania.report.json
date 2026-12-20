@@ -1,72 +1,72 @@
 {
   "outletId": "theatermania",
   "market": "nyc",
-  "generatedAt": "2026-12-08T00:53:12.068Z",
+  "generatedAt": "2026-12-19T17:25:12.646Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1430,
-    "inWindow": 1430,
+    "enumerated": 1443,
+    "inWindow": 1443,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 555,
-      "catalog-gap": 293,
-      "out-of-window": 280,
-      "held-other-market": 25,
-      "held-unmatched": 24,
-      "not-review": 160,
-      "held-alt-url": 88,
-      "gap": 5
+      "not-review": 161,
+      "out-of-window": 276,
+      "held": 573,
+      "held-other-market": 26,
+      "catalog-gap": 290,
+      "held-unmatched": 21,
+      "held-alt-url": 87,
+      "gap": 9
     },
     "viaTitleVariant": {
+      "held": 31,
       "held-other-market": 1,
-      "held": 30,
       "held-alt-url": 12,
       "not-review": 2
     },
-    "recall": 0.992,
-    "recallWithCatalog": 0.683
+    "recall": 0.987,
+    "recallWithCatalog": 0.688
   },
   "seasons": {
     "2026-27": {
-      "held": 75,
+      "not-review": 3,
+      "out-of-window": 3,
+      "held": 85,
+      "held-other-market": 8,
       "catalog-gap": 3,
-      "out-of-window": 2,
-      "held-other-market": 7,
-      "held-unmatched": 7,
-      "not-review": 2
+      "held-unmatched": 7
     },
     "2025-26": {
-      "held": 185,
-      "catalog-gap": 40,
-      "held-alt-url": 5,
+      "held": 189,
+      "held-alt-url": 4,
       "not-review": 15,
-      "gap": 2,
+      "catalog-gap": 38,
+      "gap": 4,
       "held-other-market": 13,
-      "out-of-window": 34,
-      "held-unmatched": 6
+      "out-of-window": 32,
+      "held-unmatched": 5
     },
     "2024-25": {
-      "out-of-window": 62,
+      "out-of-window": 58,
       "catalog-gap": 68,
-      "held": 123,
-      "held-unmatched": 6,
+      "held": 127,
+      "held-unmatched": 4,
       "not-review": 23,
-      "held-alt-url": 2,
+      "gap": 3,
       "held-other-market": 2,
-      "gap": 1
+      "held-alt-url": 2
     },
     "2023-24": {
       "not-review": 22,
-      "catalog-gap": 62,
-      "out-of-window": 53,
+      "catalog-gap": 61,
+      "out-of-window": 54,
       "held": 106,
       "held-unmatched": 4,
       "held-other-market": 2,
@@ -97,9 +97,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1074,
+    "rowsInWindow": 1093,
     "heldExcludedRows": 0,
-    "notEnumerated": 109,
+    "notEnumerated": 102,
     "noUrl": 1,
     "samples": [
       {
@@ -145,12 +145,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "a-streetcar-named-desire-off-broadway-2025",
-        "url": "http://www.theatermania.com/off-broadway/reviews/a-streetcar-named-desire_76914.html",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "aint-no-mo-2022",
         "url": "https://www.theatermania.com/broadway/reviews/aint-no-mo_94613.html",
         "publishDate": "2022-12-04",
@@ -166,12 +160,6 @@
         "showId": "american-buffalo-2022",
         "url": "https://www.theatermania.com/broadway/reviews/review-american-buffalo_93652.html",
         "publishDate": "2022-04-14",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "anastasia-2017",
-        "url": "http://www.theatermania.com/broadway/reviews/anastasia_80837.html",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -223,6 +211,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "chicago-1996",
+        "url": "https://www.theatermania.com/broadway/reviews/review-chicago-broadway-jinkx-monsoon_94821.html",
+        "publishDate": "2023-01-31",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "chinglish-2011",
         "url": "https://www.theatermania.com/broadway/reviews/10-2011/chinglish_43496.html",
         "publishDate": null,
@@ -256,12 +250,6 @@
         "showId": "crumbs-from-the-table-of-joy-off-broadway-2023",
         "url": "https://www.theatermania.com/off-broadway-theater/reviews/review-crumbs-from-the-table-of-joy-looks-at-one-black-family-s-experience-of-the-1950s-nbsp_94943.html",
         "publishDate": "2023-03-20",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "cyrano-de-bergerac-2007",
-        "url": "https://www.theatermania.com/news/cyrano-de-bergerac_11953/",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -341,6 +329,18 @@
         "url": "https://www.theatermania.com/broadway/reviews/review-flying-over-sunset_93118.html",
         "publishDate": "2021-12-13",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
+        "url": "https://www.theatermania.com/broadway/news/review-for-colored-girls-broadway-revival_93677.html",
+        "publishDate": "2022-04-20",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "friends-the-musical-parody-off-broadway-2022",
+        "url": "http://www.theatermania.com/off-broadway/reviews/friends-the-musical-parody_82972.html",
+        "publishDate": "2022-06-29",
+        "why": "not-enumerated"
       }
     ]
   },
@@ -357,6 +357,19 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.theatermania.com/news/review-rarely-revived-ivanov-gets-the-boring-knocked-out-of-it_1828915/",
+      "headline": "Review: Rarely Revived Ivanov Gets the Boring Knocked Out of It",
+      "publishDate": "2026-03-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "ivanov-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "ivanov-1997"
+      ]
+    },
+    {
       "url": "https://www.theatermania.com/news/review-night-side-songs-the-sing-along-cancer-musical_1826273/",
       "headline": "Review: Night Side Songs, the Sing-Along Cancer Musical",
       "publishDate": "2026-03-02",
@@ -366,6 +379,47 @@
         "night-side-songs-off-broadway-2026"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-what-to-wear-richard-foreman-and-michael-gordons-avant-garde-beauty-pageant_1819240/",
+      "headline": "Review: What to wear, Richard Foreman and Michael Gordon’s Avant-Garde Beauty Pageant",
+      "publishDate": "2026-01-16",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "what-to-wear-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-wonderful-town-an-encores-revival-of-an-encores-revival_1775887/",
+      "headline": "Review: Wonderful Town, an Encores! Revival of an Encores! Revival",
+      "publishDate": "2025-05-01",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "wonderful-town-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "wonderful-town-2003"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-paul-mescal-led-a-streetcar-named-desire-violently-crashes-into-2025_1767057/",
+      "headline": "Review: Paul Mescal-led A Streetcar Named Desire Violently Crashes into 2025",
+      "publishDate": "2025-03-11",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "a-streetcar-named-desire-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "a-streetcar-named-desire-2012",
+        "a-streetcar-named-desire-1992",
+        "a-streetcar-named-desire-1988",
+        "a-streetcar-named-desire-1973",
+        "a-streetcar-named-desire-2005"
+      ]
     },
     {
       "url": "https://www.theatermania.com/news/we-asked-chatgpt-to-review-robert-downey-jr-s-broadway-debut-in-the-ai-drama-mcneal_1751655/",
@@ -429,17 +483,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-maybe-happy-ending-a-reminder-that-broadway-can-be-great_1846292/",
-      "headline": "Review: Maybe Happy Ending, a Reminder That Broadway Can Be Great",
-      "publishDate": "2026-07-17",
-      "matched": [
-        "maybe-happy-ending-2024"
-      ],
-      "heldUrls": [
-        "https://www.theatermania.com/news/review-maybe-happy-ending-with-darren-criss-and-helen-j-shen-a-balm-for-trying-times_1755342/"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-hamlet-in-spanish-starring-actors-with-down-syndrome_1830805/",
       "headline": "Review: Hamlet in Spanish, Starring Actors with Down Syndrome",
       "publishDate": "2026-03-30",
@@ -462,14 +505,14 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-paul-mescal-led-a-streetcar-named-desire-violently-crashes-into-2025_1767057/",
-      "headline": "Review: Paul Mescal-led A Streetcar Named Desire Violently Crashes into 2025",
-      "publishDate": "2025-03-11",
+      "url": "https://www.theatermania.com/news/review-music-city-a-heartwarming-country-musical-off-broadway_1755734/",
+      "headline": "Review: Music City, a Heartwarming Country Musical off-Broadway",
+      "publishDate": "2024-11-17",
       "matched": [
-        "a-streetcar-named-desire-off-broadway-2025"
+        "music-city-off-broadway-2026"
       ],
       "heldUrls": [
-        "http://www.theatermania.com/off-broadway/reviews/a-streetcar-named-desire_76914.html"
+        "https://www.theatermania.com/news/review-music-city-returns-better-than-ever_1843039/"
       ]
     },
     {
@@ -612,7 +655,7 @@
         "chicago-1996"
       ],
       "heldUrls": [
-        "http://www.theatermania.com/content/news.cfm/story/8978"
+        "https://www.theatermania.com/broadway/reviews/review-chicago-broadway-jinkx-monsoon_94821.html"
       ]
     },
     {
@@ -898,7 +941,7 @@
         "little-shop-of-horrors-off-broadway-2019"
       ],
       "heldUrls": [
-        "https://www.theatermania.com/off-broadway/reviews/review-little-shop-of-horrors-rob-mcclure_94396.html"
+        "https://www.theatermania.com/off-broadway/reviews/little-shop-of-horrors-groff-borle-blanchard_89991.html"
       ]
     },
     {
@@ -1065,6 +1108,17 @@
       "heldUrls": [
         "https://www.theatermania.com/broadway/reviews/review-a-strange-loop-michael-r-jackson-broadway_93704.html"
       ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-a-new-jersey-family-survives-an-ice-age-and-more-in-the-skin-of-our-teeth_93694/",
+      "headline": "Review: A New Jersey Family Survives an Ice Age and More in The Skin of Our Teeth",
+      "publishDate": "2022-04-25",
+      "matched": [
+        "the-skin-of-our-teeth-2022"
+      ],
+      "heldUrls": [
+        "https://www.theatermania.com/broadway/reviews/the-skin-of-our-teeth_93694.html"
+      ]
     }
   ],
   "misfiles": [],
@@ -1212,19 +1266,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
-      "headline": "Review: Mexodus, a Hip-Hop Musical About an Enslaved Person’s Journey South to Freedom",
-      "publishDate": "2025-09-18",
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-jamie-allans-amaze-will-wow-kids-and-their-gen-xer-parents-too_1795840/",
       "headline": "Review: Jamie Allan’s Amaze Will Wow Kids—and Their Gen-Xer Parents Too",
       "publishDate": "2025-08-13",
@@ -1234,32 +1275,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-sexual-misconduct-of-the-middle-classes-hugh-jackmans-metoo-affair_1780970/",
-      "headline": "Review: Sexual Misconduct of the Middle Classes, Hugh Jackman’s MeToo Affair",
-      "publishDate": "2025-05-27",
-      "via": null,
-      "held": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-rheology-a-theatrical-experiment-of-death-and-sand_1771113/",
-      "headline": "Review: Rheology, a Theatrical Experiment of Death and Sand",
-      "publishDate": "2025-04-21",
-      "via": null,
-      "held": [
-        "rheology-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "rheology-off-broadway-2026"
-      ]
     },
     {
       "url": "https://www.theatermania.com/news/review-new-sports-drama-sumo-waxes-on-off-broadway_1766503/",
@@ -1392,15 +1407,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.theatermania.com/news/review-to-have-and-to-hold-is-taming-of-the-shrew-with-a-liberal-arts-degree_1851169/",
-      "headline": "Review: To Have and To Hold Is Taming of the Shrew With a Liberal Arts Degree",
-      "publishDate": "2026-08-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.theatermania.com/news/review-how-to-put-down-the-weight-of-your-past-the-theater-of-self-help_1847134/",
       "headline": "Review: How to Put Down the Weight of Your Past, the Theater of Self-Help",
       "publishDate": "2026-07-27",
@@ -1494,15 +1500,6 @@
       "url": "https://www.theatermania.com/news/review-stories-of-childhood-told-through-dance-in-black-girl-linguistic-play_1822246/",
       "headline": "Review: Stories of Childhood Told Through Dance in BLACK GIRL: Linguistic Play",
       "publishDate": "2026-01-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-what-to-wear-richard-foreman-and-michael-gordons-avant-garde-beauty-pageant_1819240/",
-      "headline": "Review: What to wear, Richard Foreman and Michael Gordon’s Avant-Garde Beauty Pageant",
-      "publishDate": "2026-01-16",
       "via": null,
       "held": [],
       "matched": [],
@@ -2664,15 +2661,6 @@
       "url": "https://www.theatermania.com/news/review-our-class-20th-century-poland-in-14-lessons-and-10-students_1726707/",
       "headline": "Review: Our Class, 20th-Century Poland in 14 lessons and 10 Students",
       "publishDate": "2024-01-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-prototype-festival-2024-terce-a-practical-breviary_1725979/",
-      "headline": "Review: Prototype Festival 2024: Terce: A Practical Breviary",
-      "publishDate": "2024-01-16",
       "via": null,
       "held": [],
       "matched": [],
@@ -4005,6 +3993,17 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
+      "url": "https://www.theatermania.com/news/review-signature-theatres-the-secret-garden-nurtured-for-growth_1862455/",
+      "headline": "Review: Signature Theatre’s The Secret Garden, Nurtured for Growth",
+      "publishDate": "2026-12-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-secret-garden-1991"
+      ]
+    },
+    {
       "url": "https://www.theatermania.com/news/review-grim-is-too-dark-for-kids-too-tame-for-grown-ups_1860633/",
       "headline": "Review: Grim Is Too Dark for Kids, Too Tame for Grown-Ups",
       "publishDate": "2026-11-23",
@@ -4024,17 +4023,6 @@
       "matched": [],
       "outOfWindow": [
         "dirty-dancing-2027"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-big-feelings-delivers-a-chilling-day-of-elementary-school_1844390/",
-      "headline": "Review: Big Feelings Delivers a Chilling Day of Elementary School",
-      "publishDate": "2026-07-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "big-feelings-off-broadway-2026"
       ]
     },
     {
@@ -4097,7 +4085,8 @@
         "master-haroldand-the-boys-2003",
         "master-haroldand-the-boys-1982",
         "still-off-broadway-2024",
-        "master-harold-and-the-boys-off-broadway-2016"
+        "master-harold-and-the-boys-off-broadway-2016",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -4120,17 +4109,6 @@
       "matched": [],
       "outOfWindow": [
         "other-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-rarely-revived-ivanov-gets-the-boring-knocked-out-of-it_1828915/",
-      "headline": "Review: Rarely Revived Ivanov Gets the Boring Knocked Out of It",
-      "publishDate": "2026-03-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "ivanov-1997"
       ]
     },
     {
@@ -4457,7 +4435,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -4674,17 +4653,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-wonderful-town-an-encores-revival-of-an-encores-revival_1775887/",
-      "headline": "Review: Wonderful Town, an Encores! Revival of an Encores! Revival",
-      "publishDate": "2025-05-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wonderful-town-2003"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-two-cousins-find-hope-in-each-other-despite-their-differences-in-furloughs-paradise_1774325/",
       "headline": "Review: Two Cousins Find Hope in Each Other Despite Their Differences in Furlough’s Paradise",
       "publishDate": "2025-04-28",
@@ -4815,28 +4783,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-in-still-boomer-lovers-reunite-hook-up-and-regret_1762932/",
-      "headline": "Review: In Still, Boomer Lovers Reunite, Hook Up, and Regret",
-      "publishDate": "2025-02-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "still-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-encores-brings-urinetown-back-with-a-soft-edged-all-star-revival_1763210/",
-      "headline": "Review: Encores! Brings Urinetown Back With a Soft-Edged All-Star Revival",
-      "publishDate": "2025-02-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-schmigadoon-finds-new-life-as-part-of-kennedy-centers-broadway-center-stage-series_1762764/",
       "headline": "Review: Schmigadoon! Finds New Life as Part of Kennedy Center’s Broadway Center Stage Series",
       "publishDate": "2025-02-03",
@@ -4956,17 +4902,6 @@
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
         "the-merchant-of-venice-1973"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-music-city-a-heartwarming-country-musical-off-broadway_1755734/",
-      "headline": "Review: Music City, a Heartwarming Country Musical off-Broadway",
-      "publishDate": "2024-11-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "music-city-off-broadway-2026"
       ]
     },
     {
@@ -5515,7 +5450,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -5561,6 +5497,17 @@
       "matched": [],
       "outOfWindow": [
         "titanic-1997"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-prototype-festival-2024-terce-a-practical-breviary_1725979/",
+      "headline": "Review: Prototype Festival 2024: Terce: A Practical Breviary",
+      "publishDate": "2024-01-16",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "terce-a-practical-breviary-off-broadway-2027"
       ]
     },
     {
@@ -5758,7 +5705,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -6425,7 +6373,8 @@
       "matched": [],
       "outOfWindow": [
         "the-notebook-2024",
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -6566,7 +6515,8 @@
         "ragtime-2009",
         "ragtime-1998",
         "voices-1972",
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -6604,7 +6554,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -6640,7 +6591,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -6705,7 +6657,8 @@
       "matched": [],
       "outOfWindow": [
         "the-dinner-party-2000",
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -7002,7 +6955,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -7094,7 +7048,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -7120,7 +7075,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -7243,7 +7199,8 @@
       "outOfWindow": [
         "mrs-warrens-profession-2010",
         "mrs-warrens-profession-1976",
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {

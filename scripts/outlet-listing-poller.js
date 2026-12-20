@@ -393,6 +393,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // /blog?format=rss lists every review; the filter keeps reviews only (interviews/features dropped). Headline OR
   // slug: "Are You Even Indian? at Riverside Studios Review" has a slug with no "review" (/are-you-even-indian-at-riverside-studios).
   theatreandtonic:           { strategy: 'rss', url: 'https://theatreandtonic.co.uk/blog?format=rss', extraUrls: squarespaceDeepPages('https://theatreandtonic.co.uk/blog?format=rss'), titleOrUrlFilter: /\breviews?\b/i }, // BRO-8828: 20 items = 1.5 days, read ?page=2..4
+  // BRO-9656: theatre-south-east had no listing strategy (SERP-only, skipped in opening-window runs) and the first
+  // pass missed It's a Wonderful Life, One Day and Sherlock's Last Tape (found days later by audit-aggregator-gap).
+  // Its WP feed carries every review; the slug ends in -review (listings/round-ups/features do not).
+  'theatre-south-east':      { strategy: 'rss', url: 'https://theatresoutheast.com/feed/', urlFilter: /-reviews?(-\d+)?\/?(\?|$)/ },
   // BRO-8509: London Living Large (Blogger) posts press-night reviews days late and SERP never
   // surfaced them (Desire Under the Elms, Eurotrash, The Afronauts all arrived via audit-aggregator-gap).
   // The Blogger Atom feed lists every post with the show and star rating in the title.

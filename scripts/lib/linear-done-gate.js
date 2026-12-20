@@ -71,7 +71,8 @@
 
 const { evaluateDoneTransition, isMergedDeployedChecked, VERDICTS } = require('./done-semantics-gate.js');
 const { extractPrRef } = require('./linear-pr-evidence.js');
-const { resolutionForIssue } = require('./ux-walkthrough-resolution.js');
+const uxResolution = require('./ux-walkthrough-resolution.js');
+const inboxResolution = require('./inbox-review-resolution.js');
 
 /**
  * A VERIFY_CMD_RECORDED verdict from evaluateDoneTransition only proves the
@@ -112,7 +113,7 @@ function applyCmdExecution(result, verifyCmdEvidence) {
     ...result,
     allowed: false,
     verdict: (execResult && execResult.verdict) || 'verify-cmd-failed',
-    reason: neverRan || (execResult && execResult.verdict && execResult.verdict.startsWith('ux-resolution-'))
+    reason: neverRan || (execResult && execResult.verdict && (/^(?:ux|inbox)-resolution-/.test(execResult.verdict)))
       ? execResult.reason
       : `recorded acceptance command \`${result.cmd}\` was executed against a fresh origin/main checkout and did not pass: ` +
         `${(execResult && execResult.reason) || 'no result from the execution verifier'}`,
@@ -156,18 +157,26 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
     const runVerifyCmd = verifyCmdEvidence;
     verifyCmdEvidence = (cmd) => runVerifyCmd(cmd, { repo: 'app' });
   }
+  const checks = [
+    { re: /^node scripts\/lib\/ux-walkthrough-resolution\.js --key=([a-f0-9]{32})$/, name: 'ux',
+      valid: key => /^UX audit:/.test(title) && description.split('\n').includes(`UX-FINDING: ${key}`),
+      invalid: 'the finding key is not on this UX walkthrough card', resolve: uxResolution.resolutionForIssue },
+    { re: /^node scripts\/lib\/inbox-review-resolution\.js --key=([a-z0-9][a-z0-9-]{0,159})$/, name: 'inbox',
+      valid: key => { try { return /^From the inbox:/.test(title) && description.split('\n').includes(inboxResolution.keyFromSlug(key)); } catch { return false; } },
+      invalid: 'the finding key is not on this inbox card', resolve: inboxResolution.resolutionForIssue },
+  ];
   const verifyWithIssue = (cmd) => {
-    const match = /^node scripts\/lib\/ux-walkthrough-resolution\.js --key=([a-f0-9]{32})$/.exec(cmd);
-    if (!match) return typeof verifyCmdEvidence === 'function' ? verifyCmdEvidence(cmd) : null;
-    if (!/^UX audit:/.test(title) || !description.split('\n').includes(`UX-FINDING: ${match[1]}`)) {
-      return { allowed: false, verdict: 'ux-resolution-invalid-card', reason: 'the finding key is not on this UX walkthrough card' };
+    for (const check of checks) {
+      const match = check.re.exec(cmd);
+      if (!match) continue;
+      if (!check.valid(match[1])) return { allowed: false, verdict: `${check.name}-resolution-invalid-card`, reason: check.invalid };
+      const resolution = check.resolve({ description, comments: { nodes: comments.map((body, i) => ({ body, createdAt: new Date(i).toISOString() })) } });
+      return { allowed: resolution.ok, verdict: `${check.name}-resolution-${resolution.ok ? 'passed' : 'missing'}`, reason: resolution.reason };
     }
-    const resolution = resolutionForIssue({ description, comments: { nodes: comments.map((body, i) => ({ body, createdAt: new Date(i).toISOString() })) } });
-    return { allowed: resolution.ok, verdict: resolution.ok ? 'ux-resolution-passed' : 'ux-resolution-missing', reason: resolution.reason };
+    return typeof verifyCmdEvidence === 'function' ? verifyCmdEvidence(cmd) : null;
   };
   const execute = (result) => applyCmdExecution(result,
-    /^node scripts\/lib\/ux-walkthrough-resolution\.js --key=[a-f0-9]{32}$/.test(result.cmd || '')
-      ? verifyWithIssue : verifyCmdEvidence);
+    checks.some(check => check.re.test(result.cmd || '')) ? verifyWithIssue : verifyCmdEvidence);
   const combinedText = [description, ...comments].filter(Boolean).join('\n');
   const prRef = extractPrRef(combinedText);
 

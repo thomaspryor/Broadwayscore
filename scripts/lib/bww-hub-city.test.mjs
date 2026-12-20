@@ -119,3 +119,31 @@ test('a /germany/ review on a Delaware or Boston regional show is a mismatch, ne
   const flagged = { url: G, wrongProduction: true, wrongProductionReason: h.WRONG_CITY_HUB_REASON };
   assert.equal(h.shouldReleaseWrongCityHub(flagged, { market: 'regional', city: 'wilmington-de' }), false);
 });
+
+// BRO-9440: country-code outlet domains are a second "where was this published" source.
+const cottage = { id: 'the-cottage-regional-2026', market: 'regional', category: 'regional', city: 'san-diego-ca', venue: 'North Coast Repertory Theatre, Solana Beach, CA' };
+test('a .ca / .co.uk outlet on a US regional show is a mismatch (12thNight Teatro Live!, Telegraph RSC)', () => {
+  const v = hubCityMatchesShow('https://12thnight.ca/2026/11/15/the-cottage-opens-the-teatro-live-season-a-review/', cottage);
+  assert.equal(v.verdict, 'mismatch');
+  assert.equal(v.source, 'country-domain');
+  assert.equal(hubCityMatchesShow('https://www.telegraph.co.uk/theatre/what-to-see/julius-caesar-rsc-review/', { market: 'regional', city: 'san-francisco-ca', venue: 'Marin Shakespeare Company, San Rafael, CA' }).verdict, 'mismatch');
+  const f = h.shouldFlagWrongCityHub({ url: 'https://colinthomas.ca/wonderful-life' }, { market: 'regional', city: 'los-angeles-ca', venue: 'Ruskin Group Theatre, Santa Monica, CA' });
+  assert.equal(f.flag, true);
+  assert.match(f.detail, /^Outlet domain \.ca publishes from AB\//);
+});
+test('country-code domains match their own country and stay silent elsewhere', () => {
+    // Border metros: a Canadian critic at a Seattle or Buffalo show is no verdict against them.
+  assert.equal(hubCityMatchesShow('https://example.ca/x', { market: 'regional', city: 'seattle-wa' }).verdict, 'match');
+  assert.equal(hubCityMatchesShow('https://example.ca/x', { market: 'regional', city: 'buffalo-ny' }).verdict, 'match');
+  // California (state code CA) is not Canada.
+  assert.equal(hubCityMatchesShow('https://example.ca/x', { market: 'regional', city: 'oakland-ca' }).verdict, 'mismatch');
+  assert.equal(hubCityMatchesShow('https://www.latimes.com/x', cottage).verdict, 'unknown');
+  assert.equal(hubCityMatchesShow('https://example.us/x', cottage).verdict, 'unknown');
+  // Non-US shows get no country-domain verdict (a UK critic in Toronto, a Canadian critic in Glasgow).
+  assert.equal(hubCityMatchesShow('https://www.telegraph.co.uk/x', { market: 'regional', city: 'toronto-on' }).verdict, 'unknown');
+  assert.equal(hubCityMatchesShow('https://example.ca/x', { market: 'regional', city: 'glasgow-uk' }).verdict, 'unknown');
+  assert.equal(hubCityMatchesShow('https://www.theage.com.au/x', { market: 'regional', venue: 'Her Majesty\'s Theatre' }).verdict, 'unknown');
+  assert.equal(hubCityMatchesShow('https://12thnight.ca/x', { ...cottage, market: 'tour', category: 'tour' }).verdict, 'unknown');
+  assert.equal(h.urlCountryTld('not a url'), null);
+  assert.equal(hubCityMatchesShow('https://www.theamerican.co.uk/pr/ft-The-Last-Victorian-at-Washington-Stage-Guild', { market: 'regional', city: 'washington-dc', venue: 'Washington Stage Guild, Washington, DC' }).verdict, 'unknown');
+});

@@ -75,6 +75,8 @@ const RULE_KEYS = Object.keys(RULES);
 // Generators that scheduled-email-count-rules.js does not know (event emails, previews,
 // drafts). First match wins after classifySubject. Each names where the fix goes.
 const EXTRA_GENERATORS = [
+  // This report is produced by the private tracker.
+  { key: 'private-tracker', label: 'Tracker update', location: 'the private tracker', pattern: /^Broadway tracker updated\b/i },
   { key: 'owner-decision-email', label: 'Decision emails', script: 'scripts/send-owner-decision-emails.js', pattern: /^(?:Decision needed:|\d+ decisions? (?:are|is) (?:still )?waiting on you)/i },
   { key: 'traffic-report', label: 'Weekly traffic email', script: 'scripts/email-traffic-report.js', pattern: /^Your traffic, week of/i },
   { key: 'money-monthly', label: 'Money Scorecard monthly email', script: 'scripts/money-monthly/lib.js', pattern: /Money Scorecard,/i },
@@ -97,7 +99,7 @@ function generatorFor(email) {
   const s = classifySubject(subject);
   if (s) return { key: s.key, label: s.label, script: s.script };
   const x = EXTRA_GENERATORS.find((g) => g.pattern.test(subject));
-  if (x) return { key: x.key, label: x.label, script: x.script };
+  if (x) return { key: x.key, label: x.label, script: x.script, ...(x.location ? { location: x.location } : {}) };
   return { key: 'unknown', label: 'Other automated email', script: null };
 }
 
@@ -405,7 +407,19 @@ function groupRootCauses(reviewed) {
 
 const READER_GENERATORS = new Set(['reader-reply-draft', 'reader-feedback-status', 'reader-reply-notice']);
 // Emails that can carry a reader's or subscriber's details, or that no generator claims: no quotes on cards.
-const NO_QUOTE_GENERATORS = new Set([...READER_GENERATORS, 'money-signup', 'unknown']);
+const NO_QUOTE_GENERATORS = new Set([...READER_GENERATORS, 'money-signup', 'private-tracker', 'unknown']);
+
+// RULE21 BRO-9559: a tracker finding sent workers to commercial.json even
+// though the report's stored fields belong to the private tracker.
+function fixLocationNotes(generator) {
+  if (generator.key !== 'private-tracker') return [];
+  return [
+    'Fix location: the private tracker that produced this report. Trace its stored field and writer using the original report and cited source before changing data.',
+    'A missing entry in Broadway Scorecard data/commercial.json does not establish the cause of a private tracker field being blank. That public scorecard covers Broadway productions only; check the production and its category before proposing any commercial-data change.',
+    "Keep producers' private figures out of public data, plans and logs. Use the producers' letter in the private tracker; public commercial claims require a public source for the same production.",
+    'Verify the stored field and the next generated tracker report before recording resolution. If the private tracker or source is inaccessible, keep the finding unresolved and name the missing access; changing this card or a public scorecard entry alone is not verification.',
+  ];
+}
 const EMAIL_ADDR = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
 const redact = (s) => String(s || '').replace(EMAIL_ADDR, '<email>');
 
@@ -438,7 +452,7 @@ function filingDecision(issues, key, { nowMs = Date.now(), coolDays = 3, maxRefi
 /** Title and notes for the worker card that fixes one root cause. PURE. */
 function cardFor(group, { cameBack = null } = {}) {
   const rule = RULES[group.rule];
-  const where = group.generator.script ? `\`${group.generator.script}\`` : 'the script that sends it (find it by the subject line)';
+  const where = group.generator.script ? `\`${group.generator.script}\`` : group.generator.location || 'the script that sends it (find it by the subject line)';
   const title = `Owner emails: fix "${group.rule}" in ${group.generator.label}`;
   const notes = [
     `${KEY_PREFIX}-key: ${group.key}`,
@@ -448,6 +462,7 @@ function cardFor(group, { cameBack = null } = {}) {
     '',
     `Problem: ${rule.text}`,
     `What good looks like: ${rule.fix}`,
+    ...fixLocationNotes(group.generator),
     'Owner rules: docs/owner-email-guidelines.md.',
     '',
     'Examples:',
@@ -712,12 +727,20 @@ function isIssueCard(issue) {
   return new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test((issue && issue.description) || '');
 }
 
+/** BRO-9642: a card holds one of the open-card slots only while unstarted or started; a Paused (backlog) card is not being worked. PURE. */
+function holdsSlot(issue) {
+  return ['unstarted', 'started'].includes(issue?.state?.type);
+}
+
 /** Title and notes for the card that fixes one reported problem. found: {issue, quote, area, title, key, email}. PURE. */
 function issueCardFor(found, { cameBack = null } = {}) {
   const gen = generatorFor(found.email);
   const date = new Date(found.email.at || 0).toISOString().slice(0, 10);
   const noQuote = NO_QUOTE_GENERATORS.has(gen.key);
   const title = `From the inbox: ${scrubForModels(redact(found.title || found.issue))}`.slice(0, 120);
+  const slug = String(found.key || '').startsWith(ISSUE_PREFIX) ? found.key.slice(ISSUE_PREFIX.length) : '';
+  const validSlug = /^[a-z0-9][a-z0-9-]{0,159}$/.test(slug) && slug !== 'unnamed';
+  const command = `node scripts/lib/inbox-review-resolution.js --key=${slug}`;
   const notes = [
     `${KEY_PREFIX}-key: ${found.key}`,
     '',
@@ -725,15 +748,17 @@ function issueCardFor(found, { cameBack = null } = {}) {
     `The daily inbox reviewer (scripts/inbox-review.js) read the owner's automated emails and found a problem they report. He should not have to spot it himself or ask a session about it.`,
     '',
     `Problem: ${redact(found.issue)}`,
-    `Where it showed up: ${noQuote ? `an email from ${date}` : `"${redact(found.email.subject).slice(0, 120)}" (${date})`}${gen.script ? `, sent by \`${gen.script}\`` : ''}`,
+    `Where it showed up: ${noQuote ? `an email from ${date}` : `"${redact(found.email.subject).slice(0, 120)}" (${date})`}${gen.script ? `, sent by \`${gen.script}\`` : gen.location ? `, sent by ${gen.location}` : ''}`,
     ...(!noQuote && found.quote ? [`It says: "${redact(found.quote)}"`] : []),
     '',
     'What to do: find the cause and fix it at the root (CLAUDE.md rule 21). If the system is fine and the report is wrong (a bad baseline, missing data shown as a real drop), fix the report so it stops raising false alarms.',
+    ...fixLocationNotes(gen),
     '',
     '## Acceptance criteria',
     '- The cause is named in the Outcome comment, with the numbers that show it.',
     '- The underlying problem is fixed, or the report is fixed so it no longer shows it falsely.',
     '- The daily inbox reviewer reads the next reports; if the problem shows up again after this card is Done it files a new card naming this one.',
+    ...(validSlug ? [`- \`${command}\` passes: the close comment has an \`INBOX-RESOLUTION:\` line naming the cause and the fix (or why the report was a false alarm).`, '', `VERIFY: ${command}`] : []),
   ].join('\n');
   return { title, notes };
 }
@@ -797,7 +822,7 @@ module.exports = {
   knownTopics,
   htmlToLines,
   ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
-  issueKey, isIssueCard, issueCardFor, problemLine, reportNote,
+  issueKey, isIssueCard, issueCardFor, holdsSlot, problemLine, reportNote,
   KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
   OWN_NOTE, cardsForKey, filingDecision,
   generatorFor, isAutomated, visibleText, ownWords, scrubForModels, deterministicChecks,

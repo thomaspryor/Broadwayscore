@@ -875,7 +875,12 @@ jobs:
         if: always() && steps.check-changes.outputs.has_changes == 'true'
         env:
           INPUT_SHOW_ID: ${{ github.event.inputs.show_id }}
+          INPUT_SHARD: ${{ github.event.inputs.shard }}
         run: |
+          # BRO-9632: parallel shards all push bookkeeping to main within seconds
+          # and lose every race; wait shard*30s (cap 300) so they land one by one.
+          source scripts/lib/push-stagger.sh
+          push_stagger_sleep "${INPUT_SHARD}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 

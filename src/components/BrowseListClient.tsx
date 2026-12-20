@@ -2,13 +2,15 @@
 
 import { useState, useMemo, useEffect, startTransition, type ReactNode } from 'react';
 import { audienceSortScore } from '@/lib/audience-grade-utils';
-import { SCORE_TIERS, ToggleBar, ScoreToggle, ShowListCard } from '@/components/show-cards';
+import { SCORE_TIERS, ToggleBar, ScoreToggle, ShowListCard, DateTile } from '@/components/show-cards';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import { createSortToggle } from '@/lib/sort-toggle';
 import { compareScore } from '@/lib/browse-sort';
 import { sectionLabelsContiguous } from '@/lib/browse-sections';
+import { headingKeysContiguous, dayHeadingShown, calendarDay } from '@/lib/upcoming-day-headings';
 import { sameTitleShowIds } from '@/lib/same-title-shows';
+import { showsDateTile, upcomingListHeading, compareUpcoming } from '@/lib/upcoming-date-tile';
 import TourCityPicker, { type TourCityOption } from '@/components/TourCityPicker';
 import TicketGlyph from '@/components/TicketGlyph';
 
@@ -19,6 +21,7 @@ export interface BrowseShow {
   title: string;
   venue: string;
   openingDate: string;
+  previewsStartDate?: string;
   closingDate?: string;
   status: string;
   type: string;
@@ -85,6 +88,11 @@ interface BrowseListClientProps {
   /** Upcoming-shows pages: relabel the opening-date sorts to "Soonest"/"Latest"
    *  since every show is in the future — "Oldest"/"Newest" reads as past tense. */
   upcomingContext?: boolean;
+  /** Upcoming pages: draw a heading per opening day for the next two weeks, then
+   *  per month (src/lib/upcoming-day-headings.js). `today` is the build's day in
+   *  `timeZone`, so server and first client render agree; the browser then
+   *  switches to the reader's own day. */
+  dayHeadings?: { today: string; timeZone: string };
   /** Server-render only this many cards; the full list renders right after hydration.
    *  Keeps 700-show pages under Googlebot's 2MB fetch limit (BRO-5968). The server
    *  page lists the remaining shows as plain links so they stay crawlable. */
@@ -97,6 +105,10 @@ interface BrowseListClientProps {
   /** Server-rendered content placed between the city picker and the controls
    *  (the tours hub's Top Touring Shows shelf). */
   beforeControls?: ReactNode;
+  /** Pick-a-date page (BRO-9584): replaces a card's date line, keyed by show id. */
+  metaSlots?: Record<string, ReactNode>;
+  /** Replaces the "No Shows Match" card when the list is empty. */
+  emptyState?: ReactNode;
 }
 
 type StatusBucket = 'road' | 'soon' | 'all' | 'closed';
@@ -129,13 +141,30 @@ export default function BrowseListClient({
   subtitle,
   sectionLabels,
   upcomingContext,
+  dayHeadings,
   initialRenderLimit,
   statusFilter,
   tourCities,
   beforeControls,
+  metaSlots,
+  emptyState,
 }: BrowseListClientProps) {
   const [fullListReady, setFullListReady] = useState(initialRenderLimit === undefined);
   useEffect(() => setFullListReady(true), []);
+  // The static page can be a day older than the visit: start from the build's
+  // day (matches the server HTML), then use the reader's day.
+  const [today, setToday] = useState(dayHeadings?.today);
+  const headingZone = dayHeadings?.timeZone;
+  useEffect(() => {
+    if (!headingZone) return;
+    // Keep the build's day if this browser cannot name the day (calendarDay -> null).
+    const refresh = () => setToday(prev => calendarDay(new Date(), headingZone) ?? prev);
+    refresh();
+    // A tab left open overnight: "Tomorrow" must not go stale when it is looked at again.
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [headingZone]);
   // On upcoming pages, opening-date sorts read as future-facing: "Soonest"
   // (opens first) / "Latest" (opens last), not "Oldest"/"Newest".
   const sortLabels: Record<SortOption, string> = upcomingContext
@@ -210,12 +239,15 @@ export default function BrowseListClient({
         case 'alpha_desc':
           return b.title.localeCompare(a.title);
         case 'newest':
+          // Upcoming lists go by the date on the card's tile (BRO-9611).
+          if (upcomingContext) return compareUpcoming(a, b, today, 'desc');
           // Shows without openingDate sort to the end
           if (!a.openingDate && !b.openingDate) return 0;
           if (!a.openingDate) return 1;
           if (!b.openingDate) return -1;
           return new Date(b.openingDate).getTime() - new Date(a.openingDate).getTime();
         case 'oldest':
+          if (upcomingContext) return compareUpcoming(a, b, today, 'asc');
           if (!a.openingDate && !b.openingDate) return 0;
           if (!a.openingDate) return 1;
           if (!b.openingDate) return -1;
@@ -236,7 +268,7 @@ export default function BrowseListClient({
     });
 
     return result;
-  }, [initialShows, typeFilter, cityFilter, sort, scoreMode, statusFilter, status]);
+  }, [initialShows, typeFilter, cityFilter, sort, scoreMode, statusFilter, status, upcomingContext, today]);
   // Rows that share a title with another visible row get a venue line (BRO-4309).
   const sameTitleIds = useMemo(() => sameTitleShowIds(filteredAndSorted), [filteredAndSorted]);
 
@@ -248,10 +280,26 @@ export default function BrowseListClient({
     return sectionLabelsContiguous(filteredAndSorted.map(s => sectionLabels[indexOf.get(s)!]));
   }, [sectionLabels, filteredAndSorted, initialShows]);
 
+  // Day/month headings (upcoming pages): one per row, drawn only while the list is
+  // in opening-date order, i.e. each heading is a single run on screen.
+  const dayHeads = useMemo(() => {
+    if (!today) return null;
+    const heads = filteredAndSorted.map(s => upcomingListHeading(s, today));
+    return headingKeysContiguous(heads.map(h => h.key)) ? heads : null;
+  }, [today, filteredAndSorted]);
+
   const showControls = availableSorts.length > 1 || showTypeFilter || statusOptions.length > 1 || !!cityFilterOptions || (showScoreToggle && hasAnyAudienceData);
   // score_asc (reversed Critics) would otherwise label the lowest-scored show
   // "#1" — misleading on a page that advertises itself as ranked by critic score.
   const showRankNumbers = showRanks && sort !== 'score_asc';
+
+  const scoreToggle = showScoreToggle && hasAnyAudienceData ? (
+    <ScoreToggle
+      value={scoreMode}
+      onChange={(v) => startTransition(() => setScoreMode(v))}
+      className="flex-shrink-0 ml-auto"
+    />
+  ) : null;
 
   return (
     <>
@@ -260,7 +308,7 @@ export default function BrowseListClient({
 
       {/* Controls */}
       {showControls && (
-        <div className={availableSorts.length > 1 || showTypeFilter || cityFilterOptions ? 'mb-5 space-y-2.5' : '-mt-4 mb-4'}>
+        <div className={availableSorts.length > 1 || showTypeFilter || cityFilterOptions ? 'mb-5 space-y-2.5' : 'sm:-mt-4 mb-4'}>
           {cityFilterOptions && (
             <ToggleBar
               variant="pill"
@@ -273,16 +321,23 @@ export default function BrowseListClient({
             />
           )}
 
-          {/* Type filter row (only if mixed types) */}
+          {/* Type filter row (only if mixed types). The Critics/Audience switch
+              sits on this row, as on the homepage: beside the sort options it
+              pushed them onto a second line on phones (BRO-9598). If the row is
+              too narrow for both, the switch moves down whole. */}
           {showTypeFilter && (
-            <ToggleBar
-              variant="pill"
-              size="compact"
-              options={[{ value: 'all' as const, label: 'All' }, { value: 'musical' as const, label: 'Musicals' }, { value: 'play' as const, label: 'Plays' }]}
-              value={typeFilter}
-              onChange={setTypeFilter}
-              ariaLabel="Filter by show type"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+              <ToggleBar
+                variant="pill"
+                size="compact"
+                tightOnPhones
+                options={[{ value: 'all' as const, label: 'All' }, { value: 'musical' as const, label: 'Musicals' }, { value: 'play' as const, label: 'Plays' }]}
+                value={typeFilter}
+                onChange={setTypeFilter}
+                ariaLabel="Filter by show type"
+              />
+              {scoreToggle}
+            </div>
           )}
 
           {statusOptions.length > 1 && (
@@ -295,8 +350,9 @@ export default function BrowseListClient({
             />
           )}
 
-          {/* Sort + Toggle row (all on one line) */}
-          <div className="flex items-center justify-between gap-1">
+          {/* Sort row. With no type row above, the Critics/Audience switch shares
+              it and drops below as one piece when the two do not fit. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-2">
             {availableSorts.length > 1 ? (
               <ToggleBar
                 label="Sort:"
@@ -322,14 +378,7 @@ export default function BrowseListClient({
               <span className="text-fg-muted text-sm">{subtitle}</span>
             ) : <div />}
 
-            {/* Score mode toggle */}
-            {showScoreToggle && hasAnyAudienceData && (
-              <ScoreToggle
-                value={scoreMode}
-                onChange={(v) => startTransition(() => setScoreMode(v))}
-                className="flex-shrink-0"
-              />
-            )}
+            {!showTypeFilter && scoreToggle}
           </div>
           <p role="status" className="text-xs text-fg-muted empty:hidden">{sortFeedback}</p>
         </div>
@@ -347,6 +396,10 @@ export default function BrowseListClient({
             const prevOriginalIndex = prevShow ? initialShows.indexOf(prevShow) : -1;
             const prevLabel = prevShow && headingsOk ? sectionLabels![prevOriginalIndex] : undefined;
             const showSectionHeader = label && label !== prevLabel;
+            const dayHead = dayHeads?.[index];
+            // Upcoming lists: a show that cannot be scored yet shows its date where the score would be (BRO-9611).
+            const dateTile = !!upcomingContext && showsDateTile(show);
+            const showDayHeader = dayHeadingShown(dayHead, dayHeads?.[index - 1], !!showSectionHeader);
 
             return (
               <div key={show.id}>
@@ -355,7 +408,19 @@ export default function BrowseListClient({
                     {label}
                   </h2>
                 )}
+                {showDayHeader && dayHead && (
+                  // h2 like the section headings and the card titles below it.
+                  <h2
+                    data-testid="day-heading"
+                    className={`text-xs font-semibold uppercase tracking-wider ${dayHead.near ? 'text-brand' : 'text-fg-muted'} ${index > 0 && !showSectionHeader ? 'mt-6 mb-2' : 'mb-2'}`}
+                  >
+                    {dayHead.label}
+                  </h2>
+                )}
                 <ShowListCard
+                  // The date tile (or a day heading) already says the date, so the card's own line carries the venue.
+                  openingDayInHeading={!!dayHead?.near || dateTile}
+                  scoreSlot={dateTile ? <DateTile show={show} today={today} /> : undefined}
                   show={show}
                   index={index}
                   priorityFirstImage
@@ -368,12 +433,13 @@ export default function BrowseListClient({
                   showReviewCount
                   showTicketLink
                   showVenue={sameTitleIds.has(show.id)}
+                  metaSlot={metaSlots?.[show.id]}
                 />
               </div>
             );
           })}
         </div>
-      ) : (
+      ) : emptyState ?? (
         <div className="card p-6 sm:p-8 text-center">
           <div className="text-3xl sm:text-4xl mb-4"><TicketGlyph /></div>
           <h2 className="text-lg sm:text-xl font-bold text-white mb-2">No Shows Match</h2>

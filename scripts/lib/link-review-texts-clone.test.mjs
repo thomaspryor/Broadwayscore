@@ -169,3 +169,28 @@ test('an earlier backup is never overwritten', () => {
   assert.ok(fs.existsSync(path.join(data, fresh[0], 'y', 'newer.json')));
   assert.match(out, new RegExp(`moved to data/${fresh[0].replace(/\./g, '\\.')}`));
 });
+
+test('BRO-9627: the archive copy is complete and private, with or without cp -c', () => {
+  for (const noClone of [false, true]) {
+    const { root, clone, data } = fixture();
+    const env = {};
+    if (noClone) {
+      const bin = path.join(root, 'bin');
+      fs.mkdirSync(bin);
+      fs.writeFileSync(path.join(bin, 'cp'), '#!/bin/sh\n[ "$1" = -ac ] && exit 1\nexec /bin/cp "$@"\n', { mode: 0o755 });
+      env.PATH = `${bin}:${process.env.PATH}`;
+    }
+    const src = path.join(clone, 'aggregator-archive', 'dtli', 'hamilton.html');
+    const dst = path.join(data, 'aggregator-archive', 'dtli', 'hamilton.html');
+    fs.mkdirSync(path.join(data, 'aggregator-archive'), { recursive: true });
+    fs.writeFileSync(path.join(data, 'aggregator-archive', 'local.html'), 'local scrape\n');
+    assert.equal(run(data, clone, env).code, 0);
+    assert.equal(fs.readFileSync(dst, 'utf8'), '<html></html>\n');
+    fs.writeFileSync(dst, 'edited here\n');
+    assert.equal(fs.readFileSync(src, 'utf8'), '<html></html>\n', 'the clone is untouched');
+    fs.writeFileSync(src, 'updated upstream\n');
+    assert.equal(run(data, clone, env).code, 0);
+    assert.equal(fs.readFileSync(dst, 'utf8'), 'updated upstream\n', 'a re-run still refreshes');
+    assert.equal(fs.readFileSync(path.join(data, 'aggregator-archive', 'local.html'), 'utf8'), 'local scrape\n');
+  }
+});

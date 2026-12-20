@@ -31,7 +31,6 @@ test('scripts/lib/audience-grade.js mirror matches', () => {
 });
 
 const COPIES = [
-  'src/components/SortableAudienceBuzzTable.tsx',
   'src/app/methodology/page.tsx',
   'src/app/west-end/methodology/page.tsx',
   'src/app/audience-buzz/page.tsx',

@@ -25,3 +25,17 @@ test('every BWW hub in the review corpus has a HUB_REGIONS row or is topical', (
   const missing = [...hubs].filter((h) => !HUB_REGIONS[h] && !TOPICAL_HUBS.has(h)).sort();
   assert.deepEqual(missing, [], `BWW hubs with no region row (add to HUB_REGIONS or TOPICAL_HUBS): ${missing.join(', ')}`);
 });
+
+// BRO-9440: country-code outlet domains on US regional shows.
+const h = require('./bww-hub-city.js');
+const fsC = require('fs');
+test('corpus: the six confirmed wrong productions (BRO-9440 dry run) trip the country-domain guard', () => {
+  const R = (() => { try { return JSON.parse(fsC.readFileSync(new URL('../../data/reviews.json', import.meta.url), 'utf8')); } catch { return null; } })();
+  const S = (() => { try { return JSON.parse(fsC.readFileSync(new URL('../../data/shows.json', import.meta.url), 'utf8')); } catch { return null; } })();
+  if (!R || !S) return; // data repo absent (fresh CI checkout)
+  const byId = new Map((S.shows || S).map((s) => [s.id, s]));
+  const KNOWN = new Set(['the-cottage-regional-2026', 'a-wonderful-life-regional-2026', 'alice-in-wonderland-regional-2026', 'julius-caesar-regional-2026', 'dear-evan-hansen-la-regional-2026', 'the-complete-works-of-jane-austen-abridged-regional-2026']);
+  // Each confirmed wrong production still trips the guard (new hits are expected and are not a test failure).
+  const hit = new Set((R.reviews || R).filter((r) => h.urlCountryTld(r.url) && h.hubCityMatchesShow(r.url, byId.get(r.showId)).verdict === 'mismatch').map((r) => r.showId));
+  for (const id of KNOWN) if (byId.has(id) && (R.reviews || R).some((r) => r.showId === id && h.urlCountryTld(r.url))) assert.ok(hit.has(id), `${id} no longer flagged`);
+});

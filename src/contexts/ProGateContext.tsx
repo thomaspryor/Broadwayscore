@@ -28,11 +28,15 @@ import {
   isPassiveTrigger,
   dismissStartsCooldown,
   MOBILE_GATE_FLAG,
+  POPUP_ACCOUNT_FLAG,
+  passiveAskVariant,
+  popupArmLabel,
   COPY_VERSION,
 } from '@/lib/gate-logic';
 import { isFormspreeSubscribed } from '@/hooks/useFormspreeSubscribed';
 import { useCurrentMarket } from '@/hooks/useCurrentMarket';
 import { useAuth } from '@/contexts/AuthContext';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
 
 const EmailCaptureModal = dynamic(() => import('@/components/EmailCaptureModal'), { ssr: false });
@@ -106,7 +110,10 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
   // devices where localStorage has no subscribed flag yet (owner, 2026-07-13).
   // Safe when the userAccounts flag is off — useAuth falls back to
   // isAuthenticated:false defaults outside an AuthProvider.
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, showSignIn, signInModalOpen } = useAuth();
+  // Pop-up A/B (BRO-9366): account box vs email form at the passive moments.
+  // Unresolved or missing flag = email, so this is off until the flag exists.
+  const popupAskFlag = usePostHogFlag(POPUP_ACCOUNT_FLAG, market === 'broadway');
 
   // Initialize hasEmail synchronously from the CURRENT market's subscription, so an
   // already-subscribed user is never transiently treated as hasEmail=false on the
@@ -232,6 +239,9 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
     if (isAuthenticated) return false; // Signed-in users are auto-subscribed — never nag
     if (hasEmail) return false; // Don't show if already have email
     if (modalOpen) return false; // Don't stack modals
+    // Nor over a sign-in box someone opened (rating, watchlist, menu): the
+    // account arm would replace its context and pending action (BRO-9366).
+    if (signInModalOpen) return false;
     // Don't trigger on excluded pages (feedback, submit-review, etc.)
     if (emailCaptureConfig.excludedPaths.some(p => window.location.pathname.startsWith(p))) return false;
     const blocking = isBlockingTrigger(trigger);
@@ -259,8 +269,42 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
         )) return false;
       } catch { /* localStorage unavailable — fail open, show the modal */ }
     }
-    setGateFireMeta({
+    const askVariant = passiveAskVariant({
+      flagValue: popupAskFlag,
+      isWestEnd: market === 'west-end',
+      signInAvailable: isSupabaseConfigured(),
+      trigger,
+    });
+    const fireMeta = {
       ...meta,
+      pageViewCount: sessionPageViewsRef.current,
+      minPageViewsForPassiveGate: emailCaptureConfig.minPageViewsForPassiveGate,
+      // Which arm the visitor is in, stamped only on test-eligible asks
+      // (Broadway, passive) so downloads, page-view gates and West End never
+      // enter either arm. 'unresolved' = flag never loaded (excluded).
+      ...(market === 'broadway' && isPassiveTrigger(trigger)
+        ? { ask_variant: popupArmLabel(popupAskFlag, askVariant) }
+        : {}),
+    };
+    if (askVariant === 'account') {
+      // Same moments, same 14-day pause; the sign-in box replaces the form.
+      // gate_modal_shown/dismissed keep firing so both arms share one funnel;
+      // a completed sign-in is counted from sign_in_completed (source popup_*).
+      captureEvent('gate_modal_shown', { trigger, copyVersion: COPY_VERSION, ...fireMeta });
+      gaEvent('gate_modal_shown', { trigger, copyVersion: COPY_VERSION, ...fireMeta });
+      showSignIn('popup', `popup_${trigger}`, {
+        onDismiss: () => {
+          try {
+            localStorage.setItem(GATE_DISMISSED_KEY, String(Date.now()));
+          } catch { /* localStorage unavailable — cooldown just won't persist */ }
+          captureEvent('gate_modal_dismissed', { trigger, copyVersion: COPY_VERSION, ...fireMeta });
+          gaEvent('gate_modal_dismissed', { trigger, copyVersion: COPY_VERSION, ...fireMeta });
+        },
+      });
+      return true;
+    }
+    setGateFireMeta({
+      ...fireMeta,
       pageViewCount: sessionPageViewsRef.current,
       minPageViewsForPassiveGate: emailCaptureConfig.minPageViewsForPassiveGate,
     });
@@ -268,7 +312,7 @@ export function ProGateProvider({ children, pageViewThreshold = emailCaptureConf
     setModalBlocking(blocking);
     setModalOpen(true);
     return true;
-  }, [isAuthenticated, hasEmail, modalOpen]);
+  }, [isAuthenticated, hasEmail, modalOpen, signInModalOpen, popupAskFlag, market, showSignIn]);
 
   const handleModalClose = useCallback(() => {
     if (modalBlocking) return; // Can't close blocking modals

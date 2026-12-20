@@ -411,6 +411,8 @@ function diskPressureInputs() {
     diskFloorGB: runner.parseDispatchFloorGB(process.env.BSC_DISPATCH_DISK_FLOOR_GB),
     // BRO-8167: same verdict bsc-runner's admission check uses.
     memoryPressure: runner.shouldRefuseForMemory(runner.currentMemoryVerdict()),
+    // BRO-9649: the Mac-wide job limit runJob enforces.
+    jobSlots: require('./lib/mac-job-limit.js').freeJobSlots(),
   };
 }
 

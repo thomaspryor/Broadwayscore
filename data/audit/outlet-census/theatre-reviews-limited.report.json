@@ -1,47 +1,47 @@
 {
   "outletId": "theatre-reviews-limited",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:07:03.707Z",
+  "generatedAt": "2026-12-19T17:38:24.473Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 310,
-    "inWindow": 310,
+    "enumerated": 313,
+    "inWindow": 313,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "gap": 5,
-      "held": 206,
+      "gap": 6,
+      "held": 209,
       "not-review": 55,
       "out-of-window": 11,
-      "held-unmatched": 3,
+      "held-unmatched": 2,
       "catalog-gap": 30
     },
     "viaTitleVariant": {
       "gap": 2,
-      "held": 8
+      "held": 9
     },
-    "recall": 0.976,
-    "recallWithCatalog": 0.855
+    "recall": 0.972,
+    "recallWithCatalog": 0.853
   },
   "seasons": {
     "2026-27": {
       "gap": 1,
-      "held": 14,
+      "held": 17,
       "not-review": 1
     },
     "2025-26": {
       "held": 56,
       "out-of-window": 2,
       "not-review": 12,
-      "held-unmatched": 2,
-      "gap": 1,
+      "held-unmatched": 1,
+      "gap": 2,
       "catalog-gap": 2
     },
     "2024-25": {
@@ -76,9 +76,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 312,
+    "rowsInWindow": 315,
     "heldExcludedRows": 0,
-    "notEnumerated": 11,
+    "notEnumerated": 1,
     "noUrl": 0,
     "samples": [
       {
@@ -86,78 +86,18 @@
         "url": "http://www.theatrereviews.com/broadway-review-indecent-shatters-the-comfort-of-safety-at-the-cort-theatre/",
         "publishDate": null,
         "why": "not-enumerated"
-      },
-      {
-        "showId": "my-fair-lady-2018",
-        "url": "https://www.theatrereviews.com/broadway-review-my-fair-lady-at-lincoln-center-theaters-vivian-beaumont-theater/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "natasha-pierre-and-the-great-comet-of-1812-2016",
-        "url": "https://www.theatrereviews.com/broadway-review-natasha-pierre-the-great-comet-of-1812-sparkles-at-the-imperial-theatre/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "network-2018",
-        "url": "https://www.theatrereviews.com/broadway-review-network-at-the-belasco-theatre/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "oklahoma-2019",
-        "url": "https://www.theatrereviews.com/broadway-review-oklahoma-fails-to-measure-up-at-circle-in-the-square/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "on-your-feet-2015",
-        "url": "https://www.theatrereviews.com/review-on-your-feet-at-the-marquis-theatre/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "six-degrees-of-separation-2017",
-        "url": "http://www.theatrereviews.com/broadway-review-six-degrees-of-separation-at-the-ethel-barrymore-theatre/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-crucible-2016",
-        "url": "https://www.theatrereviews.com/review-the-crucible-relives-a-horrific-time-at-the-walter-kerr-theatre/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-father-2016",
-        "url": "https://www.theatrereviews.com/review-the-father-at-the-samuel-j-friedman-theatre/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-ferryman-2018",
-        "url": "https://www.theatrereviews.com/broadway-review-the-ferryman-at-the-bernard-b-jacobs-theatre/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-sound-inside-2019",
-        "url": "https://www.theatrereviews.com/broadway-review-the-sound-inside-at-studio-54/",
-        "publishDate": null,
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
     {
-      "url": "https://www.theatrereviews.com/off-broadway-review-rope-at-the-theater-at-st-clements-through-sunday-december-20-2026/",
-      "headline": "Off-Broadway Review: “Rope” at the Theater at St. Clements (Through Sunday, December 20, 2026)",
-      "publishDate": "2026-12-06",
+      "url": "https://www.theatrereviews.com/broadway-review-wanted-at-the-james-earl-jones-theatre-currently-on/",
+      "headline": "Broadway Review: “Wanted” at the James Earl Jones Theatre (Currently On)",
+      "publishDate": "2026-12-18",
       "via": "title-variant",
       "held": [],
       "matched": [
-        "rope-off-broadway-2026"
+        "wanted-2022"
       ],
       "outOfWindow": []
     },
@@ -169,6 +109,17 @@
       "held": [],
       "matched": [
         "the-monsters-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatrereviews.com/off-broadway-review-mexodus-at-the-minetta-lane-theatre-through-saturday-october-18-2025/",
+      "headline": "Off-Broadway Review: “Mexodus” at the Minetta Lane Theatre (Closed Saturday, November 1, 2025)",
+      "publishDate": "2025-09-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "mexodus-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -221,19 +172,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatrereviews.com/off-broadway-review-mexodus-at-the-minetta-lane-theatre-through-saturday-october-18-2025/",
-      "headline": "Off-Broadway Review: “Mexodus” at the Minetta Lane Theatre (Closed Saturday, November 1, 2025)",
-      "publishDate": "2025-09-19",
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
-      ]
     },
     {
       "url": "https://www.theatrereviews.com/broadway-review-job-at-the-helen-hayes-theater-through-sunday-september-29-2024/",

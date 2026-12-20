@@ -44,6 +44,7 @@ const path = require('path');
 const https = require('https');
 
 const { predictReviewCount } = require('./predict-review-count');
+const { digestPrediction, predictionExplanation } = require('./lib/opening-digest-predictions');
 const { getTier } = require('./lib/outlet-tiers');
 const { getMarketMinReviews, hasEnoughReviews } = require('./lib/min-reviews');
 const { scoreGateArg } = require('./lib/should-hide-reviews');
@@ -354,10 +355,9 @@ function buildRows(shows, reviewMap, audienceBuzz, sentData, importantSet, exclu
       const q = scoreQualifies(reviews, market);
       const audience = getAudience(audienceBuzz, s.id, s);
       const excluded = excludedMap.has(s.id);
-      const prediction = excluded
-        ? { expected: null, p25: null, p75: null, cohort: null, n: 0 }
-        : predictReviewCount({ market, type: s.type, isRevival: s.isRevival === true });
       const important = !excluded && isImportant(s, importantSet);
+      const prediction = digestPrediction(important, excluded,
+        () => predictReviewCount({ market, type: s.type, isRevival: s.isRevival === true }));
       const broadcastEligible = !excluded && isBroadcastEligible(s, importantSet);
       const broadcastSent = broadcastEligible ? isBroadcastSent(sentData, market, s.id) : null;
       // BRO-2935: a draft deleted unsent on purpose is settled, not "ready to send".
@@ -655,7 +655,7 @@ function renderCompactRow(row, kind) {
   if (kind === 'upcoming') {
     if (row.expected) status = `expects ~${row.expected} reviews`;
     else if (row.excluded) status = 'excluded from predictions';
-    else status = 'expected reviews TBD';
+    else status = row.important ? 'expected reviews TBD' : 'no reliable review estimate';
   } else {
     const n = `${row.reviewCount} review${row.reviewCount === 1 ? '' : 's'}`;
     if (row.broadcastSent === true) status = `${n} · ✓ broadcast sent`;
@@ -832,8 +832,8 @@ function buildHtml({ needsHelp, broadcastReady, comingUp, otherRecent, otherUpco
     <hr style="border:none;border-top:1px solid ${TOKENS.border};margin:36px 0 14px 0;">
     <div style="color:${TOKENS.textDim};font-size:11px;line-height:1.6;">
       Importance: Broadway + West End by default, plus shows in <code style="color:${TOKENS.textMuted};">data/digest-important-shows.json</code>.
-      Predictions: cohort median by (market, type, revival) over the last 24 months — not a trained model. Variety/revue shows that share a cohort with real openings are excluded via <code style="color:${TOKENS.textMuted};">data/digest-excluded-shows.json</code>.
-      Needs-help triggers: opened ≥2 days with &lt;50% of expected reviews, or opened ≥3 days with &lt;2 T1.
+      Predictions for important shows: cohort median by (market, type, revival) over the last 24 months, not a trained model. Other shows have no reliable estimate. Variety/revue shows are excluded via <code style="color:${TOKENS.textMuted};">data/digest-excluded-shows.json</code>.
+      ${esc(predictionExplanation)}
     </div>
   </div></body></html>`;
 }

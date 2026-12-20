@@ -37,6 +37,7 @@ on:
       - 'scripts/mark-ask-in-chat.js' # BRO-9470: tests/unit/owner-ask-chat-first.test.mjs covers it
       - 'scripts/check-orphan-clusters-researched.js' # BRO-7959: scripts/check-orphan-clusters-researched.test.mjs covers it
       - 'scripts/check-creative-credits.js' # BRO-9119: scripts/check-creative-credits.test.mjs covers it
+      - 'scripts/check-private-industry-costs.js' # BRO-9565: scripts/check-private-industry-costs.test.mjs covers it
       - 'scripts/check-asks-settled.js' # BRO-9290: scripts/lib/ask-settled-elsewhere.test.mjs covers it
       - 'scripts/audit-creative-team.js' # BRO-9119: scripts/audit-creative-team.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
@@ -208,6 +209,8 @@ on:
       # BRO-4315: tests/unit/collection-coverage-market.test.mjs requires it (getMarket).
       - 'scripts/collection-coverage-dashboard.js'
       # BRO-6488: scripts/lib/outlet-census-london.test.mjs requires it (readEmittedItems, cdxItems).
+      # BRO-9644: tests/unit/catalog-gap-promote.test.mjs requires it (buildPlan, fileWeeklyCard).
+      - 'scripts/catalog-gap-weekly.js'
       - 'scripts/outlet-census.js'
       # BRO-6391: scripts/lib/cost-report-alerts.test.mjs requires it (routeLines, renderActionHtml).
       - 'scripts/route-cost-report-alerts.js'
@@ -2804,6 +2807,7 @@ on:
       # BRO-5301: generated churn (pyc, auto-fix-results, committed core-data copies) is safe-dirty.
       # BRO-4815: salvage of landed untracked-notes-only worktrees (lib + colocated test).
       - 'scripts/lib/worktree-gc-salvage.js'
+      - 'scripts/check-mac-disk-free.js' # BRO-9627: scripts/lib/low-disk-card.test.mjs requires it
       - 'tests/unit/worktree-gc-salvage.test.mjs'
       # The GC lock test had NO paths entry and no run step, so it ran in ZERO
       # CI. It guards the mutual exclusion that stops two GCs deleting

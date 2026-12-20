@@ -8752,7 +8752,60 @@
       "archivedAt": "2026-12-18T13:30:41.213Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "research confidence low and no capitalization or weekly cost a page could confirm"
+    },
+    "a-few-good-men": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": true,
+      "recoupedDate": "2026-12",
+      "recoupedSource": "OFFSCRIPT Theatricals producer page (accessed Dec 15, 2026): “Recouped its Broadway capitalization, December 2026.” https://parakeet-apple-5gmg.squarespace.com/portfolio/a-few-good-men",
+      "estimatedRecoupmentPct": null,
+      "designation": "Nonprofit",
+      "notes": "Lincoln Center Theater nonprofit production. A credited producer reports December 2026 recoupment, but neither the capitalization amount nor a verified weekly running cost was publicly disclosed.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://parakeet-apple-5gmg.squarespace.com/portfolio/a-few-good-men",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwaynews.com/a-few-good-men-and-the-sound-of-music-set-for-lincoln-center-theaters-2026-2027-broadway-season/",
+          "date": "2026-06-23"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/a-few-good-men-547369",
+          "date": null
+        }
+      ],
+      "_recoupedClaim": true,
+      "_recoupedNote": "AI claimed recouped — requires human verification with citation before applying",
+      "title": "A Few Good Men",
+      "slug": "a-few-good-men",
+      "openingDate": "2026-10-29",
+      "status": "open",
+      "researchedAt": "2026-12-15T22:13:29.651Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "partyCheck": {
+        "at": "2026-12-15T22:30:19.444Z",
+        "reason": "no reported capitalization to compare the grosses with",
+        "round": 1
+      },
+      "verifyAttempts": 2,
+      "lastVerifyAttemptAt": "2026-12-19T01:18:03.204Z",
+      "archivedAt": "2026-12-19T21:35:20.419Z",
+      "archivedReason": "rejected-recouped-claim",
+      "archivedDetail": "unverified: 2 searches of the trusted outlets found no article confirming it, and the apply pass could not publish it from its own source (BRO-9400)",
+      "rejectedSources": [
+        "https://parakeet-apple-5gmg.squarespace.com/portfolio/a-few-good-men"
+      ]
     }
   },
-  "lastUpdated": "2026-12-18T13:30:41.213Z"
+  "lastUpdated": "2026-12-19T21:35:20.420Z"
 }

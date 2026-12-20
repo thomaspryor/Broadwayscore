@@ -53,10 +53,14 @@ export interface ShowListCardProps {
   overrideHref?: string;
   /** Show the venue under the title. Lists set it only for rows that share a title with another row (BRO-4309). */
   showVenue?: boolean;
-  /** Replaces the right-hand score box (default variant). Pages whose number is not a Critic Score (admin forecasts) pass their own labelled box. */
+  /** Replaces the right-hand score column (both variants). Pages whose number is not a Critic Score (admin forecasts) pass their own labelled box; upcoming lists pass a DateTile (BRO-9611). */
   scoreSlot?: ReactNode;
-  /** Replaces the date line under the title (default variant). */
+  /** Replaces the date line under the title (an inline span in the compact variant). */
   metaSlot?: ReactNode;
+  /** Compact variant, upcoming lists: the heading above this row, or the date
+   *  tile in its score column, already names the day, so the date line shows
+   *  the theater instead (BRO-9579, BRO-9611). */
+  openingDayInHeading?: boolean;
 }
 
 function RankBadge({ rank }: { rank: number }) {
@@ -90,6 +94,7 @@ const ShowListCard = memo(function ShowListCard({
   showVenue = false,
   scoreSlot,
   metaSlot,
+  openingDayInHeading = false,
 }: ShowListCardProps) {
   const isRevival = show.isRevival === true;
   const category = show.category ?? 'broadway';
@@ -224,8 +229,8 @@ const ShowListCard = memo(function ShowListCard({
         {isRevival && <ProductionPill isRevival={true} />}
         {show.offOffBroadway && <OffOffBroadwayPill />}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-fg-muted">
-        {showPerformances && show.performances ? (
+      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-fg-muted empty:hidden">
+        {metaSlot ? metaSlot : showPerformances && show.performances ? (
           <span className="text-emerald-400">{show.performances.toLocaleString()} performances</span>
         ) : (
           <>
@@ -242,16 +247,26 @@ const ShowListCard = memo(function ShowListCard({
               </span>
             )}
             {(show.status === 'previews' || show.status === 'upcoming' || show.status === 'announced') && show.openingDate && (
-              <span className="text-purple-400">
-                Opens {formatShowDate(show.openingDate)}
-              </span>
+              openingDayInHeading
+                // The row already shows its date (heading or date tile); no theatre name either (owner, BRO-9611).
+                ? null
+                : (
+                  <span className="text-purple-400">
+                    Opens {formatShowDate(show.openingDate)}
+                  </span>
+                )
             )}
             {(show.status === 'announced' || show.status === 'upcoming' || show.status === 'previews') && !show.openingDate && (
-              <span className="text-blue-400">
-                {show.previewsStartDate
-                  ? `Previews ${formatShowDate(show.previewsStartDate)}`
-                  : show.status === 'announced' ? 'Announced, dates TBA' : null}
-              </span>
+              openingDayInHeading
+                // The date is shown elsewhere on the row (the date tile).
+                ? null
+                : (
+                  <span className="text-blue-400">
+                    {show.previewsStartDate
+                      ? `Previews ${formatShowDate(show.previewsStartDate)}`
+                      : show.status === 'announced' ? 'Announced, dates TBA' : null}
+                  </span>
+                )
             )}
           </>
         )}

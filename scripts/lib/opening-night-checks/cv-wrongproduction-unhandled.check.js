@@ -122,12 +122,29 @@ function isCorroboratedTemporalOverride(data, show) {
  * Only the lifetime sweep sets these aside (context.setAsideHandled); the
  * opening-night checklist's ±2-day run still reports every one for a human.
  */
+/**
+ * BRO-9511: a current live-vote verdict (bound to this url + body, before its recheck date) where every model that
+ * answered, at least 2, said "review of this production". A split, a flag verdict or a single voter is not one.
+ */
+function unanimousLiveKeep(data) {
+  const { liveSettlement } = require('../live-wrong-production-settlement');
+  const s = liveSettlement(data);
+  // Only 'review' says "a review of this production"; not_review leaves that question to other guards (ship-check).
+  if (!s || s.verdict !== 'review') return false;
+  const votes = s.votes && typeof s.votes === 'object' ? s.votes : {};
+  const keys = Object.keys(votes).filter((k) => Number(votes[k]) > 0);
+  return keys.length === 1 && keys[0] === s.verdict && Number(votes[s.verdict]) >= 2;
+}
+
 function handledReason(data, show, filePath, opts = {}) {
   const cv = data.contentVerification || {};
   const mc = data.wrongProductionManualClear;
   if (typeof mc === 'string' && mc.trim().length >= 12 && !NOT_A_CLEAR_RE.test(mc.trim())) return 'manual-clear-reason';
   if (shouldSkipWrongProductionAudit(data)) return 'rebuild-skip-audit';
   if (data.wrongProductionSelfHealed === true && data.wrongProduction === false) return 'self-healed';
+  // BRO-9511: the live wrong-production vote (settle-live-wrong-production.js, BRO-9286) already ruled on this body.
+  // Every answering model (2+) said it is a review of this production, so the rebuild keeps it live on purpose.
+  if (unanimousLiveKeep(data)) return 'live-vote-kept';
   // BRO-9094: ANY rebuild exclusion counts, not only 'wrongProduction'. A same-url twin
   // flagged wrongProduction + isPreviewPlaceholder reports 'previewPlaceholder' first,
   // yet the shipped row it matched is its sibling's all the same.
@@ -144,7 +161,8 @@ function handledReason(data, show, filePath, opts = {}) {
     let target = null;
     try { target = JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), data.duplicateOf), 'utf8')); } catch { /* missing/unreadable */ }
     if (target && (target.contentVerification
-        || CLEAR_FLAGS.some((f) => target[f] === true) || shouldSkipWrongProductionAudit(target))) {
+        || CLEAR_FLAGS.some((f) => target[f] === true) || shouldSkipWrongProductionAudit(target)
+        || unanimousLiveKeep(target))) {
       return 'duplicate-not-shipped';
     }
   }
@@ -335,4 +353,4 @@ function run(show, context) {
   };
 }
 
-module.exports = { name, description, run, handledReason, isCorroboratedTemporalOverride, CLEAR_FLAGS };
+module.exports = { name, description, run, handledReason, isCorroboratedTemporalOverride, unanimousLiveKeep, CLEAR_FLAGS };

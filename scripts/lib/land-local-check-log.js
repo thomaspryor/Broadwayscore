@@ -17,7 +17,7 @@ const { spawnSync } = require('child_process');
 
 const LOG_NAME = 'land-local-check.jsonl';
 // land-local-check.js exit code -> recorded verdict. 2 (bad usage) and --help are not checks.
-const VERDICT_BY_EXIT = { 0: 'clean', 1: 'new-failures', 3: 'not-ready', 4: 'skipped' };
+const VERDICT_BY_EXIT = { 0: 'clean', 1: 'new-failures', 3: 'not-ready', 4: 'skipped', 124: 'timed-out' };
 const READ_TAIL_BYTES = 256 * 1024;
 
 function gitOut(cwd, args) {
@@ -33,20 +33,43 @@ function logPath(cwd) {
 }
 
 /** Append the verdict for `head` (the commit the check judged; default the HEAD `cwd` has checked out now). Unknown exit codes are not recorded. */
-function recordVerdict(cwd, exitCode, { file = logPath(cwd), now = new Date(), head: judgedHead } = {}) {
-  const verdict = VERDICT_BY_EXIT[exitCode];
+function recordEntry(cwd, verdict, { file = logPath(cwd), now = new Date(), head: judgedHead, durationMs, budgetMs, mode, pid } = {}) {
   if (!verdict || !file) return null;
   try {
     const head = judgedHead || gitOut(cwd, ['rev-parse', 'HEAD']);
     const tree = head ? gitOut(cwd, ['rev-parse', `${head}^{tree}`]) : null;
     if (!head) return null;
-    const entry = { ts: now.toISOString(), head, tree, verdict };
+    const entry = { ts: now.toISOString(), head, tree, verdict, durationMs, budgetMs, mode, pid };
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.appendFileSync(file, JSON.stringify(entry) + '\n');
     return entry;
   } catch {
     return null;
   }
+}
+
+function recordVerdict(cwd, exitCode, options = {}) {
+  return recordEntry(cwd, VERDICT_BY_EXIT[exitCode], options);
+}
+
+// Persist before the worker starts: even SIGKILL leaves evidence that it ran.
+function recordStart(cwd, options = {}) {
+  return recordEntry(cwd, 'running', { ...options, pid: process.pid });
+}
+
+function processAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+
+function resolveRunning(entry, now = Date.now(), alive = processAlive) {
+  if (entry.verdict !== 'running') return entry;
+  // A dead supervisor left no finish timestamp. Time since it started is NOT
+  // its runtime (the next push might be days later), so do not invent one.
+  if (!alive(entry.pid)) return { ...entry, verdict: 'interrupted' };
+  const durationMs = Math.max(0, now - Date.parse(entry.ts));
+  if (durationMs >= entry.budgetMs) return { ...entry, verdict: 'timed-out', durationMs };
+  return { ...entry, durationMs };
 }
 
 /**
@@ -68,10 +91,10 @@ function latestVerdict({ sha, tree, file }) {
       let e;
       try { e = JSON.parse(line); } catch { continue; }
       if (!e || !e.verdict) continue;
-      if (sha && e.head === sha) return e;
+      if (sha && e.head === sha) return resolveRunning(e);
       if (!byTree && tree && e.tree === tree) byTree = e;
     }
-    return byTree;
+    return byTree ? resolveRunning(byTree) : null;
   } catch {
     return null;
   }
@@ -88,4 +111,4 @@ function verdictForRef(cwd, ref = 'HEAD') {
   return { status: rec ? rec.verdict : 'none', sha };
 }
 
-module.exports = { LOG_NAME, VERDICT_BY_EXIT, logPath, recordVerdict, latestVerdict, verdictForRef };
+module.exports = { LOG_NAME, VERDICT_BY_EXIT, logPath, recordStart, recordVerdict, resolveRunning, latestVerdict, verdictForRef };

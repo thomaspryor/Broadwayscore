@@ -156,6 +156,8 @@ function applySample(rec, sample) {
         key,
         outlet: r.outlet || null,
         critic: r.critic || null,
+        // Public article identity lets later audits distinguish byline changes from real losses.
+        ...(r.url ? { url: r.url } : {}),
         tier: tierNum(r.tier),
         publishAt: r.date || null,
         publishPrecision: publishPrecision(r.date),
@@ -168,6 +170,7 @@ function applySample(rec, sample) {
       rec.perReview.push(p);
     } else {
       p.liveNow = true;
+      if (!p.url && r.url) p.url = r.url;
       // Keep the most precise publish time seen (a rebuild can upgrade date-only to a timestamp).
       const prec = publishPrecision(r.date);
       if (prec === 'exact' && p.publishPrecision !== 'exact') { p.publishAt = r.date; p.publishPrecision = prec; }
@@ -197,6 +200,7 @@ function applySample(rec, sample) {
       q.key = np.key;
       q.outlet = np.outlet;
       q.critic = np.critic;
+      if (np.url) q.url = np.url;
       q.liveNow = true;
       if (np.publishPrecision === 'exact' && q.publishPrecision !== 'exact') { q.publishAt = np.publishAt; q.publishPrecision = np.publishPrecision; }
       rec.perReview.splice(rec.perReview.indexOf(np), 1);
@@ -211,7 +215,7 @@ function applySample(rec, sample) {
       if (open) open.restoredAt = at;
     } else if (p.liveNow) {
       p.liveNow = false;
-      rec.dropped.push({ key: p.key, outlet: p.outlet, critic: p.critic, firstLiveAt: p.firstLiveAt, droppedAt: at, restoredAt: null });
+      rec.dropped.push({ key: p.key, outlet: p.outlet, critic: p.critic, ...(p.url ? { url: p.url } : {}), firstLiveAt: p.firstLiveAt, droppedAt: at, restoredAt: null });
     }
   }
 
@@ -317,7 +321,52 @@ function isRelabelDrop(rec, d, { requireLiveNow = false } = {}) {
     && (!requireLiveNow || p.liveNow)
     && String(p.critic || '').toLowerCase() === critic && outletIdentity(p.outlet) === outlet);
 }
-const isLiveUnderNewLabel = (rec, d) => isRelabelDrop(rec, d, { requireLiveNow: true });
+/**
+ * BRO-9600: true when an unbylined row dropped because the site caught up with the byline of the same review,
+ * which was already live under its named key (stale static "Guardian / Unknown" next to the overlay's
+ * "Guardian / Brian Logan"; the next deploy keeps only the named row). No new key appears in the drop
+ * sample, so isRelabelDrop cannot see it. Proof that the two rows are one article, either:
+ *   - both rows carry a URL and the URLs normalise equal, or
+ *   - the file snapshot lists exactly one review file for that outlet, its critic is the named row's, and both
+ *     rows show the same publish date and tier.
+ * The named row must have been live at or before the drop and still be live (or, with asOfMs, not
+ * dropped by then). An outlet with two files, or no proof, stays a drop.
+ */
+function isSupersededUnbylinedDrop(rec, d, { asOfMs = null } = {}) {
+  const lc = (x) => String(x || '').trim().toLowerCase();
+  if (lc(d.critic) && lc(d.critic) !== 'unknown') return false;
+  const outlet = outletIdentity(d.outlet);
+  const dropMs = toMs(d.droppedAt);
+  if (!outlet || dropMs == null) return false;
+  const files = ((rec.fileState && rec.fileState.files) || []).filter((f) => f.outletId && outletIdentity(f.outletId) === outlet);
+  const soleFileCritic = files.length === 1 ? lc(files[0].critic) : null;
+  const dropRow = (rec.perReview || []).find((p) => p.key === d.key) || {};
+  const dUrl = d.url || dropRow.url || null;
+  let normUrl = null;
+  const norm = (u) => {
+    if (!normUrl) normUrl = require('./review-normalization').normalizeUrl;
+    return normUrl(String(u));
+  };
+  const stillLive = (p) => {
+    if (asOfMs == null) return p.liveNow === true;
+    return !(rec.dropped || []).some((x) => x.key === p.key && toMs(x.droppedAt) <= asOfMs && (!x.restoredAt || toMs(x.restoredAt) > asOfMs));
+  };
+  return (rec.perReview || []).some((p) => {
+    if (p.key === d.key) return false;
+    const c = lc(p.critic);
+    if (!c || c === 'unknown' || outletIdentity(p.outlet) !== outlet) return false;
+    const liveMs = toMs(p.firstLiveAt);
+    if (liveMs == null || liveMs > dropMs || !stillLive(p)) return false;
+    if (dUrl && p.url) return norm(dUrl) === norm(p.url);
+    // No URLs: the sole file proves the outlet has one review, and the twin must agree on what readers saw
+    // (publish date, tier), so a different article that happened to be deleted is not waved through.
+    return soleFileCritic != null && soleFileCritic === c
+      && (dropRow.publishAt || null) === (p.publishAt || null) && (dropRow.tier ?? null) === (p.tier ?? null);
+  });
+}
+const isLiveUnderNewLabel = (rec, d) => isRelabelDrop(rec, d, { requireLiveNow: true }) || isSupersededUnbylinedDrop(rec, d);
+/** A drop that is not a loss as of asOfMs (relabel or superseded unbylined twin). One predicate for every timeline reader. */
+const isRelabelAsOf = (rec, d, asOfMs) => isRelabelDrop(rec, d) || isSupersededUnbylinedDrop(rec, d, { asOfMs });
 
 /**
  * Outlets whose only review files the rebuild excludes (wrong-show / wrong-production / syndicated copy),
@@ -550,7 +599,7 @@ function coverageAt(rec, census, asOfMs, { fetchedAt = null, excluded = [], defe
     const ms = toMs(p.firstLiveAt);
     if (ms == null || ms > asOfMs) continue;
     const oid = outletIdOf(p.outlet);
-    const gone = rec.dropped.find((d) => d.key === p.key && toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelDrop(rec, d));
+    const gone = rec.dropped.find((d) => d.key === p.key && toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelAsOf(rec, d, asOfMs));
     if (gone) { if (oid) droppedNow.add(oid); continue; }
     if (oid) liveSet.add(oid);
   }
@@ -950,7 +999,7 @@ function gradeNight(rec, g) {
     const flapped = rec.dropped.length - open.length;
     const note = excused.length ? ` (${excused.length} drop(s) of excluded review(s) not counted: ${excused.map((d) => d.outlet).join(', ')})` : '';
     if (stuck.length) gates.push(gate('stability', 'fail', `${stuck.length} review(s) dropped after going live and not restored: ${stuck.map((d) => d.outlet).join(', ')}${note}`));
-    else gates.push(gate('stability', 'pass', (flapped ? `${flapped} drop(s), all restored` : (excused.length ? 'no counted drops' : 'no review dropped after going live')) + note));
+    else gates.push(gate('stability', 'pass', (flapped ? `${flapped} drop(s), all restored or still live under a corrected byline` : (excused.length ? 'no counted drops' : 'no review dropped after going live')) + note));
   }
 
   // coverage-end (informational)
@@ -1167,7 +1216,7 @@ function observedCoverage2h(rec, obsMs) {
   if (!ref2 || ref2.coverage == null || !Array.isArray(ref2.missing)) return null;
   const asOfMs = obsMs + 2 * HOUR;
   if (toMs(ref2.asOf || ref2.fetchedAt) == null || toMs(ref2.asOf || ref2.fetchedAt) > asOfMs) return null;
-  const openDrop = (rec.dropped || []).some((d) => toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelDrop(rec, d));
+  const openDrop = (rec.dropped || []).some((d) => toMs(d.droppedAt) <= asOfMs && (!d.restoredAt || toMs(d.restoredAt) > asOfMs) && !isRelabelAsOf(rec, d, asOfMs));
   if (openDrop) return null;
   const ids = [...new Set([...ref2.missing, ...(ref2.suppressedMissing || []), ...(ref2.deferredToLateRule || [])])];
   const base = { ...ref2, asOf: new Date(asOfMs).toISOString(), method: 'timeline', derivedFrom: `the +2h census as of ${ref2.asOf || ref2.fetchedAt}` };

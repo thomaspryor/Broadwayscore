@@ -455,6 +455,25 @@ test('BRO-6430: disk under the dispatch floor is a global hold — nothing claim
   assert.equal(unknown.toDispatch.length, 1);
 });
 
+test('BRO-9649: no free Mac job slot is a global hold and a known policy pause, never a stall', () => {
+  const entries = [
+    { ts: T(60), event: 'launch', taskId: 'linear:BRO-10', subject: 's', workspaceRef: 'workspace:5' },
+    { ts: T(30), event: 'dead', taskId: 'linear:BRO-10', workspaceRef: 'workspace:5' },
+  ];
+  const tasks = new Map([lin('BRO-10', 'pending')]);
+  const sweep = (jobSlots) => core.planSweep(entries, tasks, { now: NOW, liveTitles: LIVE, jobSlots });
+  assert.equal(sweep(undefined).toDispatch.length, 1);
+  assert.equal(sweep(1).toDispatch.length, 1);
+  assert.equal(sweep(1).budgets.globalHoldFlags.jobSlots, false);
+  const held = sweep(0);
+  assert.equal(held.toDispatch.length, 0);
+  assert.equal(held.retryable.length, 1);
+  assert.equal(held.budgets.globalHoldFlags.jobSlots, true);
+  assert.equal(held.budgets.pausedByPolicy, true);
+  const withOutage = { ...held, budgets: { ...held.budgets, globalHoldFlags: { ...held.budgets.globalHoldFlags, claimOutage: true } } };
+  assert.equal(core.stallDetectionDepth(withOutage, { now: NOW, staleSlotMs: 6 * 3600 * 1000 }), 0);
+});
+
 test('tab title carries counts and the upd HH:MM freshness cue', () => {
   const plan = core.planSweep([], new Map(), { now: NOW, liveTitles: LIVE });
   const title = core.tabTitle(plan);

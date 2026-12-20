@@ -604,7 +604,11 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     }
     // Budget = the smallest of: candidates (already <= DISPATCH_CAP), free
     // concurrency slots, and what is left of the rolling 24h cap.
-    budget = breaker.halt ? 0 : Math.min(candidates.length, Math.max(0, concurrencyCap - concurrency.alive), dailyLeft);
+    // BRO-9649: and what the Mac-wide job limit leaves, checked here so a job
+    // that would be refused does not cost a 6h cooldown and a daily slot.
+    const jobSlots = (deps.freeJobSlots || require('./lib/mac-job-limit.js').freeJobSlots)();
+    if (jobSlots <= 0) log('[linear-drain-parked] Mac job limit reached, another job is running: nothing dispatched this run');
+    budget = breaker.halt ? 0 : Math.min(candidates.length, Math.max(0, concurrencyCap - concurrency.alive), dailyLeft, jobSlots);
   }
 
   const dispatched = [];

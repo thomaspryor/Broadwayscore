@@ -36,9 +36,9 @@ test('round trip through the Linear document keeps every field', () => {
 test('digest section: names, what is being done, links to the card', () => {
   const html = H.renderInboxCheckBlock(run(), { esc, now: MORNING });
   assert.match(html, /Nut\/Cracked, LifeView/);
-  assert.match(html, /Fix started today\./);
+  assert.match(html, /Filed today; waiting for a worker to pick it up\./);
   assert.match(html, /Queued: the fix starts when/);
-  assert.match(html, /1 other problem in those reports already had a fix under way\./);
+  assert.match(html, /1 other problem in those reports already had a card open\./);
   assert.doesNotMatch(html, /Sign-up totals disagree/);
   assert.match(html, /issue\/BRO-9529/);
   assert.match(html, /Fixed since the check before/);
@@ -51,7 +51,7 @@ test('digest section: names, what is being done, links to the card', () => {
 
 test('a run from yesterday says "on Wednesday", never "today"', () => {
   const html = H.renderInboxCheckBlock(run(), { esc, now: new Date('2026-12-18T12:50:00Z') });
-  assert.match(html, /Fix started on Thursday\./);
+  assert.match(html, /Filed on Thursday; waiting for a worker to pick it up\./);
   assert.doesNotMatch(html, /started today/);
 });
 
@@ -198,4 +198,50 @@ test('every owner email names its own sender; there is no shared "BWSC Growth" d
   let sent;
   await sendOwnerEmail({ fromName: 'BWSC Scraper Costs', subject: 's', html: 'h', to: 'a@b.c', keyPrefix: 'k', weekKey: 'w', apiKey: 'x', post: async (_u, body) => { sent = body; return { id: '1' }; } });
   assert.equal(sent.from, 'BWSC Scraper Costs <updates@broadwayscorecard.com>');
+});
+
+// BRO-9530 (Dec 19 digest): the same recoupment mismatch was listed twice in different words, and
+// Friday's carried findings still said "Tom needs to decide/set".
+test('digest section collapses reworded duplicates and never shows an owner ask, even from older saved runs', () => {
+  const a = 'The summary table at the top of the profitability report says 2 shows recouped this season, but the report itself lists 3 recoupments, Buena Vista Social Club, Other Desert Cities, and Paranormal Activity. One of those two numbers is wrong.';
+  const b = 'The season summary table says 2 shows have recouped their costs in 2026-27, but the report lists three recoupments this season: Buena Vista Social Club, Other Desert Cities, and Paranormal Activity. One of the two numbers is wrong.';
+  const crash = 'The iPhone app crashed 5 times in about 35 minutes just after midnight on Dec 19, each time while it was opening.';
+  const funded = 'The tracker still shows Spring Awakening as funded at $2.8M, but the producers own letter says the show is fully funded at $3M. Tom needs to decide which number is correct and update the tracker.';
+  const ret = 'The tracker has no return estimate set for Spring Awakening, even though the producers now expect to recoup by late summer 2027. Tom needs to set that number himself.';
+  assert.equal(H.sameProblem(a, b), true);
+  assert.equal(H.sameProblem(a, crash), false);
+  assert.equal(H.sameProblem(funded, ret), false, 'two different Spring Awakening findings stay separate');
+  assert.equal(H.sameProblem('Hamilton recoupment is wrong', 'Wicked recoupment is wrong'), false, 'short texts differing by one name stay separate');
+  assert.equal(H.sameProblem('Wicked grosses missing for week 12', 'Wicked grosses missing for week 13'), false);
+  assert.equal(H.sameProblem('Gross feed is down', 'The gross feed is down for the Hamilton page since Tuesday and shows stale numbers'), false, 'a vague line does not swallow a detailed one');
+  assert.equal(H.sameProblem('Reviews are missing for Spring Awakening from AM New York and Cititour.', 'Reviews are missing for Spring Awakening from AM New York and Cititour'), true, 'a trailing dot does not split a word');
+  const kept = H.dedupeProblems([{ text: a, status: 'held' }, { text: b, status: 'filed', card: 'BRO-1' }]);
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].card, 'BRO-1', 'the copy with a fix card wins');
+  const now = new Date('2026-12-19T12:50:00Z');
+  const data = {
+    v: 1, at: '2026-12-19T09:03:00Z', checked: { reports: 9 }, waiting: [], drafts: [], fixed: [], unjudged: 0, inboxChecked: true, capped: false,
+    problems: [{ text: crash, status: 'filed' }, { text: a, status: 'held' }, { text: b, status: 'held' }],
+    earlier: { v: 1, at: '2026-12-18T13:39:00Z', checked: { reports: 5 }, waiting: [], drafts: [], fixed: [], unjudged: 0, inboxChecked: true, capped: false,
+      problems: [{ text: funded, status: 'filed' }, { text: ret, status: 'filed' }, { text: b, status: 'held' }] },
+  };
+  const html = H.renderInboxCheckBlock(data, { esc, now });
+  assert.equal((html.match(/Buena Vista Social Club/g) || []).length, 1, 'duplicate shown once, and not again under earlier');
+  assert.doesNotMatch(html, /Tom needs to/);
+  assert.match(html, /funded at \$2\.8M/);
+  assert.match(html, /late summer 2027\./);
+});
+
+
+test('live card states replace filing status in current and earlier findings', () => {
+  const data = run();
+  const plain = H.renderInboxCheckBlock(data, { esc, now: MORNING });
+  assert.match(plain, /waiting for a worker/);
+  assert.doesNotMatch(plain, /Fix started/);
+  assert.match(H.renderInboxCheckBlock(data, { esc, now: MORNING, cardStates: { 'BRO-9529': 'started' } }), /A worker is fixing it now\./);
+  assert.match(H.renderInboxCheckBlock(data, { esc, now: MORNING, cardStates: { 'BRO-9529': 'completed' } }), /Its card has been closed as done\./);
+  data.earlier = { at: '2026-12-16T13:00:00Z', problems: [{ text: 'Different previous issue about five specific missing Broadway shows', status: 'filed', card: 'BRO-3' }], fixed: [] };
+  assert.match(H.renderInboxCheckBlock(data, { esc, now: MORNING, cardStates: { 'BRO-3': 'started' } }), /A worker is fixing it now\./);
+  assert.match(H.renderInboxCheckBlock(data, { esc, now: MORNING, cardStates: { 'BRO-9529': 'backlog' } }), /Its card is paused for now\./);
+  assert.match(H.renderInboxCheckBlock(data, { esc, now: MORNING, cardStates: { 'BRO-9529': 'canceled' } }), /closed without a fix\./);
 });

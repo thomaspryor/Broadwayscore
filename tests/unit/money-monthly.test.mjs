@@ -1143,3 +1143,46 @@ test('Dec 18 review: the swing finding states a ticket change only when every we
   const html = renderHtml(L.buildIssue({ commercial: {}, shows, snapshot: null, window: W, grossesWeeks: weeks }));
   assert.doesNotMatch(html, /Stay alone[^<]*<\/b> <span[^>]*>[^<]*tickets/);
 });
+
+test('BRO-9513 owner rule no-repeats: a show with a new-filing card and a watch-list entry is carded once, and the guard accepts the draft', () => {
+  const OR = require('../../scripts/money-monthly/owner-rules.js');
+  const shows = [show({ slug: 'x', title: 'Xylophone', openingDate: '2026-02-01' }), show({ slug: 'z', title: 'Zebra', openingDate: '2026-02-01' })];
+  const commercial = { x: { designation: 'TBD' }, z: { designation: 'TBD' } };
+  const watch = { atRisk: [{ slug: 'x', avgWeeklyGross: 500000, breakEven: 800000 }, { slug: 'z', avgWeeklyGross: 500000, breakEven: 800000 }], closingUnrecouped: [], closing: [{ slug: 'x', avgWeeklyGross: 700000, breakEven: 800000 }] };
+  const issue = L.buildIssue({ commercial, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), watch });
+  issue.sections.figures = [{ slug: 'x', title: 'Xylophone', url: 'https://broadwayscorecard.com/show/x', cap: null, nut: null, outlets: [], move: { from: 26, to: 30 } }];
+  const html = renderHtml(issue);
+  const sectionText = (title) => html.split(`>${title}</a></h2>`)[1].split('<h2')[0];
+  assert.doesNotMatch(sectionText('At Risk'), /Xylophone/);
+  assert.match(sectionText('At Risk'), /Zebra/);
+  assert.equal(html.includes('>Closing Watch</a></h2>'), false, 'x was the only Closing Watch show and is carded under New filings');
+  const rule = OR.RULES.find((r) => r.id === 'no-repeats');
+  assert.ok(rule, 'owner rule no-repeats exists');
+  assert.deepEqual(rule.check(html), []);
+});
+
+test('BRO-9513 cousin: a show that closed or recouped in the window is not carded again under New filings', () => {
+  const OR = require('../../scripts/money-monthly/owner-rules.js');
+  const shows = [show({ slug: 'c', title: 'Closer', openingDate: '2026-02-01' })];
+  const issue = L.buildIssue({ commercial: { c: { designation: 'TBD' } }, shows, snapshot: null, window: L.resolveWindow({ today: '2026-12-15', since: '2026-11-01' }), watch: null });
+  issue.sections.closings = [{ slug: 'c', title: 'Closer', url: 'https://broadwayscorecard.com/show/c', final: true }];
+  issue.sections.figures = [{ slug: 'c', title: 'Closer', url: 'https://broadwayscorecard.com/show/c', cap: null, nut: null, outlets: [], move: { from: 26, to: 30 } }];
+  const html = renderHtml(issue);
+  assert.equal(html.includes('New filings and reported figures'), false);
+  assert.deepEqual(OR.RULES.find((r) => r.id === 'no-repeats').check(html), []);
+});
+
+test('BRO-9513 cousin (lib): buildIssue drops a figure row for a show that closed in the window, and the totals follow', () => {
+  const commercial = { mm: {
+    designation: 'Flop', capitalization: 12e6, capitalizationBasis: 'reported', capitalizationSource: 'Broadway Journal (Nov 23, 2026): $12 million capitalization.',
+    weeklyRunningCost: 7e5, costMethodology: 'trade-reported', weeklyRunningCostSource: 'Broadway Journal (Nov 23, 2026): roughly $700,000 in weekly expenses.',
+    modelRecoupmentPct: [-79, -3, 68], firstAdded: '2026-04-20',
+  } };
+  const snapshot = { mm: { pct: 26, cap: 14.5e6, capUpTo: true, nut: 5.6e5, method: 'trade-reported' } };
+  const open = L.buildIssue({ commercial, shows: [show({ slug: 'mm', title: 'Operation Mincemeat' })], snapshot, window: NOV });
+  assert.equal(open.sections.figures.length, 1, 'a running show keeps its filing card');
+  const closed = L.buildIssue({ commercial, shows: [show({ slug: 'mm', title: 'Operation Mincemeat', status: 'closed', closingDate: '2026-11-15' })], snapshot, window: NOV });
+  assert.equal(closed.sections.closings.length, 1);
+  assert.equal(closed.sections.figures.length, 0, 'the closed show is carded under Closed only');
+  assert.equal(closed.totals.figures, 0);
+});

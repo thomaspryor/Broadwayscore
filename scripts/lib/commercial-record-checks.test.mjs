@@ -520,3 +520,12 @@ test('ourEstimateRangePct sizes a model-estimate Fizzle/Flop like the analyst ra
   assert.equal(w({ designation: 'Flop', ourEstimateRangePct: [30, 50] }), 1);
   assert.equal(w({ designation: 'Fizzle', ourEstimateRangePct: [30, 50] }), 0);
 });
+
+// BRO-9565: a private industry source with a single weeklyRunningCost figure is an ERROR (was advisory).
+test('private industry weeklyRunningCost figure is an error; range-only form passes', () => {
+  const src = 'Industry source: weekly operating budget (Oct 2026)';
+  const bad = commercialRecordErrors('k', { weeklyRunningCost: 700000, weeklyRunningCostSource: src });
+  assert.ok(bad.some((m) => m.includes('private industry source')));
+  const ok = commercialRecordErrors('k', { weeklyRunningCost: null, weeklyRunningCostRange: { low: 670000, high: 740000 }, weeklyRunningCostSource: src });
+  assert.ok(!ok.some((m) => m.includes('private industry source')));
+});

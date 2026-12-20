@@ -182,21 +182,18 @@
       "silentRefires": 4
     },
     "health-check:Sync: baseline drift": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "BSC Daily: Sync: baseline drift",
       "firstSeen": "2026-07-24T07:50:35.775Z",
-      "incidentOpenedAt": "2026-12-09T14:20:25.216Z",
+      "incidentOpenedAt": "2026-12-19T08:00:05.433Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-09T16:01:51.993Z",
-      "lastNotifiedAt": "2026-12-09T14:20:25.216Z",
-      "lastSurfacedAt": "2026-12-09T14:20:25.216Z",
-      "notifyCount": 15,
+      "lastSeen": "2026-12-19T08:00:05.433Z",
+      "lastNotifiedAt": "2026-12-19T08:00:05.433Z",
+      "lastSurfacedAt": "2026-12-19T08:00:05.433Z",
+      "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-9081",
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-13T16:03:31.456Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": "BRO-9607"
     },
     "health-check:Quality: corpus drift": {
       "status": "resolved",
@@ -421,7 +418,7 @@
       "notifyCountAtRelease": 51
     },
     "ux-walkthrough:high-priority": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "UX walkthrough: high-priority finding(s) filed",
       "firstSeen": "2026-07-30T14:31:18.008Z",
@@ -431,7 +428,9 @@
       "lastSurfacedAt": "2026-11-18T21:40:57.377Z",
       "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "provider-spend:overspend": {
       "status": "resolved",
@@ -500,22 +499,20 @@
       "resolveReason": "absent"
     },
     "health-check:Coverage: SERP census recall": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "BSC Daily: Coverage: SERP census recall",
       "firstSeen": "2026-08-03T07:58:02.691Z",
-      "incidentOpenedAt": "2026-12-01T15:54:05.846Z",
+      "incidentOpenedAt": "2026-12-20T08:10:25.906Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T04:10:01.791Z",
-      "lastNotifiedAt": "2026-12-04T04:10:01.791Z",
-      "lastSurfacedAt": "2026-12-04T04:10:01.791Z",
-      "notifyCount": 11,
+      "lastSeen": "2026-12-20T08:10:25.906Z",
+      "lastNotifiedAt": "2026-12-20T08:10:25.906Z",
+      "lastSurfacedAt": "2026-12-20T08:10:25.906Z",
+      "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "resolvedAt": "2026-12-08T04:34:50.615Z",
-      "resolveReason": "health-check row passing",
-      "sweptTracker": "BRO-8752",
-      "notifyCountAtRelease": 11
+      "notifyCountAtRelease": 11,
+      "sweptTracker": "BRO-8752"
     },
     "health-check:Cron failed: Test Suite": {
       "status": "resolved",
@@ -800,13 +797,13 @@
       "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5)",
       "firstSeen": "2026-08-08T11:39:46.729Z",
       "incidentOpenedAt": "2026-10-27T08:11:38.216Z",
-      "lastSeen": "2026-12-18T08:38:03.635Z",
+      "lastSeen": "2026-12-20T08:24:20.365Z",
       "lastNotifiedAt": "2026-12-17T08:49:02.308Z",
       "lastSurfacedAt": "2026-12-17T08:49:02.308Z",
       "notifyCount": 19,
       "cardId": null,
       "linearIdentifier": "BRO-7661",
-      "silentRefires": 1
+      "silentRefires": 3
     },
     "affiliate:bot-divergence": {
       "status": "resolved",
@@ -839,7 +836,7 @@
       "resolveReason": "health-check row passing"
     },
     "health-check:Cron failed: Reverse Discovery": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Cron failed: Reverse Discovery",
       "firstSeen": "2026-08-09T07:42:46.978Z",
@@ -850,7 +847,9 @@
       "lastSurfacedAt": "2026-12-14T17:28:22.072Z",
       "notifyCount": 4,
       "cardId": "3b7637c5-416f-815c-b1db-dfcdfd60023d",
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-stale-upcoming-tag-isla-off-broadway-2026": {
       "status": "resolved",
@@ -1373,18 +1372,17 @@
       "resolveReason": "absent"
     },
     "arm-yield:outlet:nypost": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
-      "title": "New York Post (reviews collected) has stopped updating (8 days)",
+      "title": "New York Post (reviews collected) has stopped updating (6 days)",
       "firstSeen": "2026-08-15T13:04:25.661Z",
-      "lastSeen": "2026-09-28T19:44:44.552Z",
-      "lastNotifiedAt": "2026-09-25T17:20:35.172Z",
-      "lastSurfacedAt": "2026-09-25T17:20:35.172Z",
-      "notifyCount": 3,
+      "incidentOpenedAt": "2026-12-19T17:15:49.773Z",
+      "lastSeen": "2026-12-19T17:15:49.773Z",
+      "lastNotifiedAt": "2026-12-19T17:15:49.773Z",
+      "lastSurfacedAt": "2026-12-19T17:15:49.773Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3,
-      "resolvedAt": "2026-09-29T18:09:52.499Z"
+      "linearIdentifier": null
     },
     "tier-skip-drift": {
       "status": "open",
@@ -1617,17 +1615,16 @@
     },
     "arm-yield:outlet:newsday": {
       "status": "open",
-      "disposition": "digest",
-      "title": "Newsday (reviews collected) has stopped updating (4 days)",
+      "disposition": "auto",
+      "title": "Newsday (reviews collected) has stopped updating (11 days)",
       "firstSeen": "2026-08-18T13:14:46.580Z",
       "incidentOpenedAt": "2026-12-12T06:00:40.141Z",
-      "lastSeen": "2026-12-18T17:50:27.370Z",
-      "lastNotifiedAt": "2026-12-12T06:00:40.141Z",
-      "lastSurfacedAt": "2026-12-12T06:00:40.141Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-19T17:15:49.817Z",
+      "lastNotifiedAt": "2026-12-19T17:15:49.817Z",
+      "lastSurfacedAt": "2026-12-19T17:15:49.817Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 7
+      "linearIdentifier": "BRO-9629"
     },
     "feedback-outcomes:2026-08-18T13:13:20.604143+00:00": {
       "status": "resolved",
@@ -3725,13 +3722,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-18T14:24:12.411Z",
-      "lastNotifiedAt": "2026-12-18T09:30:04.343Z",
+      "lastSeen": "2026-12-20T11:36:30.443Z",
+      "lastNotifiedAt": "2026-12-20T10:35:20.352Z",
       "lastSurfacedAt": "2026-12-15T22:56:15.708Z",
-      "notifyCount": 82,
+      "notifyCount": 84,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 3
+      "silentRefires": 1
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4385,26 +4382,24 @@
       "resolveReason": "absent"
     },
     "test-yml:red:Lint Workflows:1ff49e04": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "main test.yml red: Lint Workflows / Audit — no submitter PII in committed data/audit files",
       "firstSeen": "2026-09-20T19:22:49.867Z",
-      "incidentOpenedAt": "2026-12-10T05:58:57.750Z",
-      "lastSeen": "2026-12-10T07:07:58.488Z",
-      "lastNotifiedAt": "2026-12-10T05:58:57.750Z",
+      "incidentOpenedAt": "2026-12-20T09:45:45.084Z",
+      "lastSeen": "2026-12-20T11:58:17.542Z",
+      "lastNotifiedAt": "2026-12-20T09:45:45.084Z",
       "lastSurfacedAt": null,
-      "notifyCount": 9,
+      "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": "BRO-9050",
+      "linearIdentifier": "BRO-9663",
       "dispatch": {
-        "requestedAt": "2026-12-10T05:58:57.750Z",
+        "requestedAt": "2026-12-20T09:45:45.084Z",
         "mode": "dispatch-at-filing",
-        "runId": "48481587731",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48481587731"
+        "runId": "50607970440",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50607970440"
       },
-      "silentRefires": 3,
-      "resolvedAt": "2026-12-10T07:17:10.391Z",
-      "resolveReason": "job-green"
+      "silentRefires": 2
     },
     "test-yml:red:Data Validation:9e7c89b2": {
       "status": "resolved",
@@ -4506,13 +4501,13 @@
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
       "incidentOpenedAt": "2026-12-16T04:50:41.794Z",
-      "lastSeen": "2026-12-18T14:24:12.367Z",
-      "lastNotifiedAt": "2026-12-18T09:30:04.117Z",
+      "lastSeen": "2026-12-20T11:36:30.413Z",
+      "lastNotifiedAt": "2026-12-20T10:35:19.734Z",
       "lastSurfacedAt": "2026-12-13T20:40:28.229Z",
-      "notifyCount": 77,
+      "notifyCount": 79,
       "cardId": null,
       "linearIdentifier": "BRO-4795",
-      "silentRefires": 3
+      "silentRefires": 1
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4923,13 +4918,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-18T14:24:12.318Z",
-      "lastNotifiedAt": "2026-12-18T09:30:03.931Z",
+      "lastSeen": "2026-12-20T11:36:30.378Z",
+      "lastNotifiedAt": "2026-12-20T10:35:19.593Z",
       "lastSurfacedAt": "2026-12-18T09:30:03.931Z",
-      "notifyCount": 54,
+      "notifyCount": 56,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 3
+      "silentRefires": 1
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6690,13 +6685,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-09T18:07:27.312Z",
-      "lastSeen": "2026-12-18T14:24:12.196Z",
-      "lastNotifiedAt": "2026-12-18T09:30:03.574Z",
+      "lastSeen": "2026-12-20T11:36:30.289Z",
+      "lastNotifiedAt": "2026-12-20T10:35:19.199Z",
       "lastSurfacedAt": "2026-12-14T21:06:04.086Z",
-      "notifyCount": 70,
+      "notifyCount": 72,
       "cardId": null,
       "linearIdentifier": "BRO-9345",
-      "silentRefires": 3
+      "silentRefires": 1
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -10002,13 +9997,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 23 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 26 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-18T08:21:08.386Z",
-      "lastNotifiedAt": "2026-12-18T08:21:08.386Z",
+      "lastSeen": "2026-12-20T08:12:48.463Z",
+      "lastNotifiedAt": "2026-12-20T08:12:48.463Z",
       "lastSurfacedAt": "2026-12-17T08:33:07.898Z",
-      "notifyCount": 74,
+      "notifyCount": 76,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -13413,7 +13408,7 @@
       "resolveReason": "absent"
     },
     "broadcast:deadline-draft:into-the-woods-noel-coward-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Opening-night draft created past deadline: check these before you press Send",
       "firstSeen": "2026-10-08T14:17:30.021Z",
@@ -13423,7 +13418,9 @@
       "lastSurfacedAt": "2026-10-08T14:17:30.021Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-4859-gather-queue-eviction": {
       "status": "resolved",
@@ -14620,7 +14617,7 @@
       "resolveReason": "absent"
     },
     "broadcast:deadline-draft:from-the-heart-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Opening-night draft created past deadline: check these before you press Send",
       "firstSeen": "2026-10-10T14:41:02.745Z",
@@ -14630,7 +14627,9 @@
       "lastSurfacedAt": "2026-10-10T14:41:02.745Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-3139-lt-stars": {
       "status": "resolved",
@@ -17066,18 +17065,17 @@
     },
     "health-check:Data quality: cv-wrongproduction lifetime sweep": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "BSC Daily: Data quality: cv-wrongproduction lifetime sweep",
       "firstSeen": "2026-10-13T09:28:34.744Z",
       "incidentOpenedAt": "2026-12-17T08:30:33.433Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T08:19:01.569Z",
-      "lastNotifiedAt": "2026-12-17T08:30:33.433Z",
-      "lastSurfacedAt": "2026-12-17T08:30:33.433Z",
-      "notifyCount": 11,
+      "lastSeen": "2026-12-20T08:10:26.126Z",
+      "lastNotifiedAt": "2026-12-20T08:10:26.126Z",
+      "lastSurfacedAt": "2026-12-20T08:10:26.126Z",
+      "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": "BRO-9511"
     },
     "health-check:Data quality: fulltext-mentions-show lifetime sweep": {
       "status": "resolved",
@@ -17151,7 +17149,7 @@
       "resolveReason": "health-check row passing"
     },
     "health-check:Data quality: stale announced shows": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "BSC Daily: Data quality: stale announced shows",
       "firstSeen": "2026-10-13T09:28:34.785Z",
@@ -17162,10 +17160,12 @@
       "lastSurfacedAt": "2026-12-15T19:54:11.944Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": "BRO-9384"
+      "linearIdentifier": "BRO-9384",
+      "resolvedAt": "2026-12-20T08:10:25.878Z",
+      "resolveReason": "health-check row passing"
     },
     "health-check:Coverage: adversarial probe": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "BSC Daily: Coverage: adversarial probe",
       "firstSeen": "2026-10-13T09:28:34.795Z",
@@ -17179,7 +17179,9 @@
       "linearIdentifier": "BRO-8753",
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-309",
-      "silentRefires": 11
+      "silentRefires": 11,
+      "resolvedAt": "2026-12-19T08:00:05.384Z",
+      "resolveReason": "health-check row passing"
     },
     "health-check:Data: OB shows no closing signal can detect": {
       "status": "resolved",
@@ -17247,7 +17249,7 @@
       "resolveReason": "health-check row passing"
     },
     "health-check:Stuck pipeline items": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Stuck pipeline items",
       "firstSeen": "2026-10-13T09:28:34.834Z",
@@ -17258,7 +17260,9 @@
       "lastSurfacedAt": "2026-12-14T17:28:22.540Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "health-check:Data freshness: shows missing poster/synopsis/tickets": {
       "status": "open",
@@ -17267,13 +17271,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T08:19:01.593Z",
+      "lastSeen": "2026-12-20T08:10:27.109Z",
       "lastNotifiedAt": "2026-12-15T19:54:12.705Z",
       "lastSurfacedAt": "2026-12-15T19:54:12.705Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-7976",
-      "silentRefires": 4
+      "silentRefires": 6
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "resolved",
@@ -17310,7 +17314,7 @@
       "resolveReason": "absent"
     },
     "health-check:Data: uncollected live review strands": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Data: uncollected live review strands",
       "firstSeen": "2026-10-13T09:28:34.867Z",
@@ -17322,7 +17326,9 @@
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "health-check:Data: reviewed shows missing from shows.json": {
       "status": "open",
@@ -17331,12 +17337,13 @@
       "firstSeen": "2026-10-13T09:28:34.875Z",
       "incidentOpenedAt": "2026-12-18T08:19:01.730Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T08:19:01.730Z",
+      "lastSeen": "2026-12-20T08:10:27.278Z",
       "lastNotifiedAt": "2026-12-18T08:19:01.730Z",
       "lastSurfacedAt": "2026-12-18T08:19:01.730Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 2
     },
     "coverage-holes:franz-and-marie-west-end-2026": {
       "status": "resolved",
@@ -17783,7 +17790,7 @@
       "resolvedAt": "2026-10-14T03:36:20.654Z"
     },
     "health-check:Quality: opening date vs review dates": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "BSC Daily: Quality: opening date vs review dates",
       "firstSeen": "2026-10-14T02:45:33.530Z",
@@ -17794,7 +17801,9 @@
       "lastSurfacedAt": "2026-12-14T17:28:17.139Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": "BRO-9324"
+      "linearIdentifier": "BRO-9324",
+      "resolvedAt": "2026-12-19T08:00:05.384Z",
+      "resolveReason": "health-check row passing"
     },
     "health-check:Quality: standingCoverage drift": {
       "status": "resolved",
@@ -17869,13 +17878,13 @@
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
       "incidentOpenedAt": "2026-12-16T13:41:56.080Z",
-      "lastSeen": "2026-12-18T08:24:17.803Z",
+      "lastSeen": "2026-12-20T08:15:31.510Z",
       "lastNotifiedAt": "2026-12-16T13:41:56.080Z",
       "lastSurfacedAt": "2026-12-16T13:41:56.080Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8305",
-      "silentRefires": 2
+      "silentRefires": 4
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -19546,10 +19555,10 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-17T15:02:53.599Z",
-      "lastNotifiedAt": "2026-12-17T12:51:16.043Z",
+      "lastSeen": "2026-12-20T11:17:50.615Z",
+      "lastNotifiedAt": "2026-12-20T11:17:50.615Z",
       "lastSurfacedAt": null,
-      "notifyCount": 109,
+      "notifyCount": 110,
       "cardId": null,
       "linearIdentifier": "BRO-7756",
       "rollupMembers": [
@@ -19582,9 +19591,9 @@
         "spring-awakening-off-broadway-2026",
         "a-view-from-the-bridge-off-broadway-2026",
         "the-rise-and-fall-of-little-voice-west-end-2026",
-        "penelope-an-epic-new-musical-off-broadway-2026"
-      ],
-      "silentRefires": 2
+        "penelope-an-epic-new-musical-off-broadway-2026",
+        "private-jones-off-west-end-2026"
+      ]
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -19814,15 +19823,15 @@
       "resolvedAt": "2026-10-16T19:45:39.755Z"
     },
     "imageless-scored-show:still-imageless:all": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "1 show(s) still have no image after repeated self-heal attempts",
       "firstSeen": "2026-10-16T19:08:17.110Z",
-      "incidentOpenedAt": "2026-12-15T17:44:22.181Z",
-      "lastSeen": "2026-12-16T09:04:51.080Z",
-      "lastNotifiedAt": "2026-12-15T17:44:22.181Z",
+      "incidentOpenedAt": "2026-12-19T22:53:43.587Z",
+      "lastSeen": "2026-12-20T04:14:30.985Z",
+      "lastNotifiedAt": "2026-12-19T22:53:43.587Z",
       "lastSurfacedAt": null,
-      "notifyCount": 14,
+      "notifyCount": 15,
       "cardId": null,
       "linearIdentifier": "BRO-7560",
       "rollupMembers": [
@@ -19840,11 +19849,10 @@
         "marie-and-rosetta-west-end-2025",
         "rosa-regional-2026",
         "little-shop-of-horrors-regional-2026-la-mirada-theatre-for-the-performing-arts",
-        "absolutely-science-fiction-regional-2026"
+        "absolutely-science-fiction-regional-2026",
+        "people-places-and-things-west-end-2015"
       ],
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-18T09:12:47.967Z",
-      "resolveReason": "no imageless show in this state"
+      "silentRefires": 1
     },
     "review-gap:opening-window:jane-eyre-rose-kingston-off-west-end-2026": {
       "status": "resolved",
@@ -20062,7 +20070,7 @@
       "resolveReason": "health-check row passing"
     },
     "coverage-holes:the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026: 1 review(s) need a decision (rejected real review or score outside the critic's rating)",
       "firstSeen": "2026-10-17T07:00:59.962Z",
@@ -20072,7 +20080,9 @@
       "lastSurfacedAt": "2026-10-24T07:21:15.053Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-5520-research-batch": {
       "status": "resolved",
@@ -20089,7 +20099,7 @@
       "resolvedAt": "2026-10-17T07:37:10.486Z"
     },
     "auto-fix-first:escalation:BRO-5494": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "opening-night-poller is still failing (automatic fix did not work)",
       "firstSeen": "2026-10-17T07:56:15.387Z",
@@ -20099,7 +20109,9 @@
       "lastSurfacedAt": "2026-10-17T07:56:15.387Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-5223-star-chrome": {
       "status": "resolved",
@@ -21723,7 +21735,7 @@
       "resolveReason": "absent"
     },
     "broadcast:deadline-draft:other-desert-cities-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Opening-night draft created past deadline: check these before you press Send",
       "firstSeen": "2026-10-19T14:16:07.821Z",
@@ -21733,7 +21745,9 @@
       "lastSurfacedAt": "2026-10-19T14:16:07.821Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/dtli-enrich-wrong-production-v2": {
       "status": "resolved",
@@ -22213,7 +22227,7 @@
       "resolveReason": "absent"
     },
     "auto-fix-first:escalation:BRO-5716": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "The opening-night review poller is failing and no automatic fix has started",
       "firstSeen": "2026-10-20T00:10:20.355Z",
@@ -22223,7 +22237,9 @@
       "lastSurfacedAt": "2026-10-20T00:10:20.355Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-5731-cloud-secrets-withheld": {
       "status": "resolved",
@@ -22874,17 +22890,17 @@
       "disposition": "digest",
       "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
       "firstSeen": "2026-10-20T21:59:17.665Z",
-      "incidentOpenedAt": "2026-11-28T17:32:45.591Z",
+      "incidentOpenedAt": "2026-12-19T16:20:15.411Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-28T17:32:45.591Z",
-      "lastNotifiedAt": "2026-11-28T17:32:45.591Z",
-      "lastSurfacedAt": "2026-11-28T17:32:45.591Z",
-      "notifyCount": 20,
+      "lastSeen": "2026-12-19T16:20:15.411Z",
+      "lastNotifiedAt": "2026-12-19T16:20:15.411Z",
+      "lastSurfacedAt": "2026-12-19T16:20:15.411Z",
+      "notifyCount": 21,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 13,
       "sweptTracker": "BRO-7012",
-      "resolvedAt": "2026-11-28T18:11:10.398Z",
+      "resolvedAt": "2026-12-19T17:54:13.540Z",
       "resolveReason": "live-data test green"
     },
     "land:land/bro-5776-commercial-coverage": {
@@ -24063,7 +24079,7 @@
       "resolveReason": "no rejected-but-verified review and no unqueued out-of-band score"
     },
     "coverage-holes:the-pianist-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "the-pianist-off-west-end-2026: 1 review(s) need a decision (rejected real review or score outside the critic's rating)",
       "firstSeen": "2026-10-22T07:38:11.543Z",
@@ -24073,7 +24089,9 @@
       "lastSurfacedAt": "2026-11-04T09:19:36.617Z",
       "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-5887-probe": {
       "status": "resolved",
@@ -24217,13 +24235,13 @@
       "firstSeen": "2026-10-22T11:49:37.833Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.385Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T14:48:36.373Z",
-      "lastNotifiedAt": "2026-12-18T12:17:01.842Z",
+      "lastSeen": "2026-12-20T11:52:37.859Z",
+      "lastNotifiedAt": "2026-12-19T13:06:08.704Z",
       "lastSurfacedAt": "2026-12-17T12:02:50.788Z",
-      "notifyCount": 16,
+      "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9499",
-      "silentRefires": 1
+      "silentRefires": 10
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -24407,7 +24425,7 @@
       "resolveReason": "absent"
     },
     "broadcast:deadline-draft:billy-crystal-860-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Opening-night draft created past deadline: check these before you press Send",
       "firstSeen": "2026-10-22T14:16:11.683Z",
@@ -24417,7 +24435,9 @@
       "lastSurfacedAt": "2026-10-22T14:16:11.683Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-5338-bound-run-out-the-clock": {
       "status": "resolved",
@@ -24843,7 +24863,7 @@
       "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, show past its opening window (or closed) with only SERP-census gaps, or show id retired"
     },
     "coverage-holes:stories-the-tap-dance-sensation-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "stories-the-tap-dance-sensation-west-end-2026: 1 review(s) need a decision (rejected real review or score outside the critic's rating)",
       "firstSeen": "2026-10-22T18:21:15.099Z",
@@ -24853,10 +24873,12 @@
       "lastSurfacedAt": "2026-10-29T09:06:41.390Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "coverage-holes:fences-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "fences-off-west-end-2026: 1 review(s) need a decision (rejected real review or score outside the critic's rating)",
       "firstSeen": "2026-10-22T18:21:15.157Z",
@@ -24867,10 +24889,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "coverage-holes:billy-crystal-860-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "billy-crystal-860-2026: 2 review(s) need a decision (rejected real review or score outside the critic's rating)",
       "firstSeen": "2026-10-22T18:21:15.185Z",
@@ -24880,7 +24904,9 @@
       "lastSurfacedAt": "2026-11-03T09:36:24.539Z",
       "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "coverage-holes:queeney-todd-the-demon-bottom-of-fleet-street-off-broadway-2026": {
       "status": "resolved",
@@ -24898,7 +24924,7 @@
       "resolveReason": "no rejected-but-verified review and no unqueued out-of-band score"
     },
     "coverage-holes:nina-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "nina-off-west-end-2026: 1 review(s) need a decision (rejected real review or score outside the critic's rating)",
       "firstSeen": "2026-10-22T18:21:15.398Z",
@@ -24909,7 +24935,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-2427-withtimeout": {
       "status": "resolved",
@@ -26366,21 +26394,19 @@
       "resolveReason": "job-green"
     },
     "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)",
       "firstSeen": "2026-10-24T13:07:31.042Z",
-      "incidentOpenedAt": "2026-12-11T21:04:29.061Z",
+      "incidentOpenedAt": "2026-12-19T16:20:14.007Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-13T00:46:28.961Z",
-      "lastNotifiedAt": "2026-12-12T22:07:09.997Z",
-      "lastSurfacedAt": "2026-12-12T22:07:09.997Z",
-      "notifyCount": 13,
+      "lastSeen": "2026-12-20T11:52:37.430Z",
+      "lastNotifiedAt": "2026-12-19T16:20:14.007Z",
+      "lastSurfacedAt": "2026-12-19T16:20:14.007Z",
+      "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-13T14:43:05.879Z",
-      "resolveReason": "live-data test green"
+      "silentRefires": 6
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -27089,7 +27115,7 @@
       "resolveReason": "absent"
     },
     "coverage-holes:harry-potter-and-the-cursed-child-one-part-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "harry-potter-and-the-cursed-child-one-part-west-end-2026: 1 review(s) need a decision (rejected real review or score outside the critic's rating)",
       "firstSeen": "2026-10-25T07:39:27.517Z",
@@ -27099,7 +27125,9 @@
       "lastSurfacedAt": "2026-11-03T09:36:24.668Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "live-data-test:tests/unit/sound-of-music-synopsis.test.mjs::the-sound-of-music-1998 has a synopsis of at least 40 characters": {
       "status": "resolved",
@@ -32967,7 +32995,7 @@
       "resolveReason": "absent"
     },
     "health-check:Workflow repeat-failure: Test Suite / Test Summary / Check results": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "BSC Daily: Workflow repeat-failure: Test Suite / Test Summary / Check results",
       "firstSeen": "2026-10-30T08:41:11.503Z",
@@ -32978,7 +33006,9 @@
       "lastSurfacedAt": "2026-12-15T19:54:08.122Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-9423"
+      "linearIdentifier": "BRO-9423",
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "health-check:Workflow repeat-failure: Check Performance Budget / Bundle Size Check / Build and check bundle sizes": {
       "status": "resolved",
@@ -35261,7 +35291,7 @@
       "linearIdentifier": null
     },
     "coverage-holes:a-few-good-men-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "a-few-good-men-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-11-01T09:18:39.554Z",
@@ -35272,10 +35302,12 @@
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "coverage-holes:the-moth-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "the-moth-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-11-01T09:18:39.622Z",
@@ -35285,7 +35317,9 @@
       "lastSurfacedAt": "2026-11-12T09:59:27.079Z",
       "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/job/linear-BRO-6736-mvxsck8q": {
       "status": "resolved",
@@ -36056,7 +36090,7 @@
       "resolveReason": "absent"
     },
     "health-check:Workflow repeat-failure: Secret Scan (gitleaks) / scan / Scan working tree (code paths)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Workflow repeat-failure: Secret Scan (gitleaks) / scan / Scan working tree (code paths)",
       "firstSeen": "2026-11-02T09:31:20.898Z",
@@ -36068,7 +36102,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "health-check:Workflow repeat-failure: Secret Scan (gitleaks) / scan / Checkout for notify action": {
       "status": "resolved",
@@ -38189,13 +38225,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T14:48:36.514Z",
-      "lastNotifiedAt": "2026-12-18T12:17:01.993Z",
+      "lastSeen": "2026-12-20T11:52:37.999Z",
+      "lastNotifiedAt": "2026-12-19T13:06:08.807Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
-      "notifyCount": 26,
+      "notifyCount": 27,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 1
+      "silentRefires": 10
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -39461,18 +39497,17 @@
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
-      "incidentOpenedAt": "2026-12-17T12:02:50.358Z",
+      "incidentOpenedAt": "2026-12-20T10:54:48.638Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T11:30:46.172Z",
-      "lastNotifiedAt": "2026-12-17T12:02:50.358Z",
-      "lastSurfacedAt": "2026-12-17T12:02:50.358Z",
-      "notifyCount": 21,
+      "lastSeen": "2026-12-20T10:54:48.638Z",
+      "lastNotifiedAt": "2026-12-20T10:54:48.638Z",
+      "lastSurfacedAt": "2026-12-20T10:54:48.638Z",
+      "notifyCount": 23,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
       "sweptTracker": "BRO-8639",
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-18T12:17:02.502Z",
+      "resolvedAt": "2026-12-20T11:52:38.927Z",
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
@@ -40038,17 +40073,18 @@
       "disposition": "digest",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
-      "incidentOpenedAt": "2026-12-16T16:58:03.409Z",
+      "incidentOpenedAt": "2026-12-19T10:42:04.838Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T17:23:55.725Z",
-      "lastNotifiedAt": "2026-12-16T16:58:03.409Z",
-      "lastSurfacedAt": "2026-12-16T16:58:03.409Z",
-      "notifyCount": 29,
+      "lastSeen": "2026-12-19T22:19:39.196Z",
+      "lastNotifiedAt": "2026-12-19T10:42:04.838Z",
+      "lastSurfacedAt": "2026-12-19T10:42:04.838Z",
+      "notifyCount": 30,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "resolvedAt": "2026-12-16T17:29:22.998Z",
+      "silentRefires": 20,
+      "resolvedAt": "2026-12-19T22:23:33.929Z",
       "resolveReason": "step passed"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
@@ -40127,7 +40163,7 @@
       "resolvedAt": "2026-11-09T03:55:57.088Z"
     },
     "lane-live-timeout:wanted-2022:2026-11-08": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Lane publish for wanted-2022 not live after 20 min",
       "firstSeen": "2026-11-09T03:33:16.387Z",
@@ -40137,7 +40173,9 @@
       "lastSurfacedAt": "2026-11-09T03:33:16.387Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-lane-summary:wanted-2022:2026-11-08": {
       "status": "resolved",
@@ -40465,10 +40503,10 @@
       "title": "Same-critic outlet pairs: 22 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-18T08:21:26.732Z",
-      "lastNotifiedAt": "2026-12-18T08:21:26.732Z",
+      "lastSeen": "2026-12-20T08:13:01.466Z",
+      "lastNotifiedAt": "2026-12-20T08:13:01.466Z",
       "lastSurfacedAt": null,
-      "notifyCount": 36,
+      "notifyCount": 38,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
@@ -40762,25 +40800,21 @@
       "resolvedAt": "2026-11-09T18:54:18.217Z"
     },
     "test-yml:data-validation-red:audit-review-contamination": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "Data audit failing: Audit review contamination",
       "firstSeen": "2026-11-09T20:22:26.713Z",
-      "incidentOpenedAt": "2026-12-11T12:53:31.342Z",
+      "incidentOpenedAt": "2026-12-19T16:46:00.139Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-13T13:25:20.129Z",
-      "lastNotifiedAt": "2026-12-12T14:40:05.289Z",
-      "lastSurfacedAt": "2026-12-12T14:40:05.289Z",
-      "notifyCount": 11,
+      "lastSeen": "2026-12-20T11:53:47.641Z",
+      "lastNotifiedAt": "2026-12-19T16:46:00.139Z",
+      "lastSurfacedAt": "2026-12-19T16:46:00.139Z",
+      "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": "BRO-9237",
+      "linearIdentifier": null,
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-7500",
-      "silentRefires": 34,
-      "escalatedAt": "2026-12-13T13:25:20.482Z",
-      "escalationLane": "cloud-start-now",
-      "resolvedAt": "2026-12-13T13:53:09.197Z",
-      "resolveReason": "step passed"
+      "silentRefires": 40
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
@@ -41524,7 +41558,7 @@
       "resolveReason": "absent"
     },
     "broadcast:deadline-draft:here-there-are-blueberries-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Opening-night draft created past deadline: check these before you press Send",
       "firstSeen": "2026-11-10T14:11:32.712Z",
@@ -41534,7 +41568,9 @@
       "lastSurfacedAt": "2026-11-10T14:11:32.712Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-7293": {
       "status": "resolved",
@@ -42657,7 +42693,7 @@
       "resolvedAt": "2026-11-11T16:07:15.822Z"
     },
     "broadcast:deadline-draft:cloud-9-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Cloud 9 email draft is ready in Resend: check 2 things before you send",
       "firstSeen": "2026-11-11T16:51:28.018Z",
@@ -42667,7 +42703,9 @@
       "lastSurfacedAt": "2026-11-11T16:51:28.018Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-fulltext-mentions-show:cloud-9-west-end-2026": {
       "status": "resolved",
@@ -43408,20 +43446,18 @@
       "resolveReason": "absent"
     },
     "health-check:Data: live show with zero critic reviews on site": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "BSC Daily: Data: live show with zero critic reviews on site",
       "firstSeen": "2026-11-13T09:36:21.225Z",
-      "incidentOpenedAt": "2026-11-19T10:31:14.844Z",
+      "incidentOpenedAt": "2026-12-20T08:10:26.109Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-19T10:31:14.844Z",
-      "lastNotifiedAt": "2026-11-19T10:31:14.844Z",
-      "lastSurfacedAt": "2026-11-19T10:31:14.844Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-20T08:10:26.109Z",
+      "lastNotifiedAt": "2026-12-20T08:10:26.109Z",
+      "lastSurfacedAt": "2026-12-20T08:10:26.109Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-7825",
-      "resolvedAt": "2026-11-23T10:54:33.263Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "abandoned-review-rescue:midnight-off-broadway-2026": {
       "status": "resolved",
@@ -43473,7 +43509,7 @@
       "resolveReason": "absent"
     },
     "aggregator-health:bww-roundups:workflow-stale:scrape-new-aggregators.yml": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BroadwayWorld roundups (London): scrape-new-aggregators.yml last succeeded 6 days ago",
       "firstSeen": "2026-11-13T10:00:19.199Z",
@@ -43483,7 +43519,9 @@
       "lastSurfacedAt": "2026-12-18T08:34:35.458Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:24:07.377Z",
+      "resolveReason": "finding cleared"
     },
     "broadcast:never-sent:cloud-9-west-end-2026": {
       "status": "resolved",
@@ -44785,7 +44823,7 @@
       "resolvedAt": "2026-11-16T16:01:03.108Z"
     },
     "broadcast:deadline-draft:downstate-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Downstate email draft is ready in Resend: check one thing before you send",
       "firstSeen": "2026-11-16T16:08:43.995Z",
@@ -44795,7 +44833,9 @@
       "lastSurfacedAt": "2026-11-16T16:08:43.995Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-7606": {
       "status": "resolved",
@@ -45931,16 +45971,16 @@
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-18T13:11:44.559Z",
-      "incidentOpenedAt": "2026-12-17T12:02:50.395Z",
+      "incidentOpenedAt": "2026-12-19T15:24:44.473Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-17T14:17:45.310Z",
-      "lastNotifiedAt": "2026-12-17T12:02:50.395Z",
-      "lastSurfacedAt": "2026-12-17T12:02:50.395Z",
-      "notifyCount": 11,
+      "lastSeen": "2026-12-19T16:20:13.969Z",
+      "lastNotifiedAt": "2026-12-19T15:24:44.473Z",
+      "lastSurfacedAt": "2026-12-19T15:24:44.473Z",
+      "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
       "silentRefires": 1,
-      "resolvedAt": "2026-12-18T12:17:02.531Z",
+      "resolvedAt": "2026-12-19T17:54:13.558Z",
       "resolveReason": "live-data test green"
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
@@ -46580,26 +46620,24 @@
       "resolvedAt": "2026-11-19T13:02:34.319Z"
     },
     "workflow-alert:bundle-size-red-on-main": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Bundle Size Check is red on main",
       "firstSeen": "2026-11-19T11:59:56.789Z",
-      "incidentOpenedAt": "2026-12-11T08:04:49.765Z",
-      "lastSeen": "2026-12-12T17:18:10.381Z",
-      "lastNotifiedAt": "2026-12-12T16:22:24.390Z",
+      "incidentOpenedAt": "2026-12-19T14:31:58.691Z",
+      "lastSeen": "2026-12-20T06:28:49.722Z",
+      "lastNotifiedAt": "2026-12-19T14:31:58.691Z",
       "lastSurfacedAt": null,
-      "notifyCount": 10,
+      "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": "BRO-9120",
+      "linearIdentifier": "BRO-9628",
       "dispatch": {
-        "requestedAt": "2026-12-11T08:04:49.765Z",
+        "requestedAt": "2026-12-19T14:31:58.691Z",
         "mode": "dispatch-at-filing",
-        "runId": "48740579088",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48740579088"
+        "runId": "50498355703",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50498355703"
       },
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-12T17:27:11.164Z",
-      "resolveReason": "clear in latest run"
+      "silentRefires": 3
     },
     "opening-night-remediation-exhausted-empty-cast:the-snowman-off-west-end-2026": {
       "status": "resolved",
@@ -47145,18 +47183,18 @@
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "Live-data test failing: audit-aggregator-archive-integrity.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T14:48:36.304Z",
-      "lastNotifiedAt": "2026-12-18T11:30:46.529Z",
+      "lastSeen": "2026-12-20T11:52:37.456Z",
+      "lastNotifiedAt": "2026-12-19T13:06:08.550Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
-      "notifyCount": 11,
+      "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 2
+      "silentRefires": 10
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -47918,7 +47956,7 @@
       "resolveReason": "preflight pf3 clean"
     },
     "press-night:preflight:cinderella-lyric-hammersmith-off-west-end-2026:2026-11-21:pf3": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Press night in 3 hours: cinderella-lyric-hammersmith-off-west-end-2026 has 1 broken key(s)",
       "firstSeen": "2026-11-21T18:02:22.992Z",
@@ -47928,7 +47966,9 @@
       "lastSurfacedAt": "2026-11-21T18:02:22.992Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-publish-date-pre-opening:the-snowman-off-west-end-2026": {
       "status": "resolved",
@@ -48047,14 +48087,15 @@
       "title": "process-feedback.yml is running 23% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.086Z",
       "incidentOpenedAt": "2026-12-16T21:19:12.288Z",
-      "lastSeen": "2026-12-18T17:51:44.554Z",
+      "lastSeen": "2026-12-19T17:17:29.819Z",
       "lastNotifiedAt": "2026-12-18T17:51:44.554Z",
       "lastSurfacedAt": "2026-12-18T17:51:44.554Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 6,
-      "sweptTracker": "BRO-8513"
+      "sweptTracker": "BRO-8513",
+      "silentRefires": 1
     },
     "cron-fire-rate:send-welcome-emails.yml": {
       "status": "open",
@@ -48062,12 +48103,13 @@
       "title": "send-welcome-emails.yml is running 26% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.122Z",
       "incidentOpenedAt": "2026-12-15T10:14:55.115Z",
-      "lastSeen": "2026-12-18T17:51:44.588Z",
+      "lastSeen": "2026-12-19T17:17:29.876Z",
       "lastNotifiedAt": "2026-12-18T17:51:44.588Z",
       "lastSurfacedAt": "2026-12-15T10:14:55.115Z",
       "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": "BRO-8514"
+      "linearIdentifier": "BRO-8514",
+      "silentRefires": 1
     },
     "cron-fire-rate:opening-night-completeness-check.yml": {
       "status": "resolved",
@@ -48223,16 +48265,15 @@
     "cron-cancelled:scrape-new-aggregators.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "scrape-new-aggregators.yml: 4 of its 9 scheduled runs were cancelled",
+      "title": "scrape-new-aggregators.yml: 5 of its 15 runs were cancelled",
       "firstSeen": "2026-11-21T19:35:58.734Z",
       "incidentOpenedAt": "2026-12-16T06:05:04.529Z",
-      "lastSeen": "2026-12-18T17:51:46.135Z",
-      "lastNotifiedAt": "2026-12-17T18:02:45.016Z",
-      "lastSurfacedAt": "2026-12-17T18:02:45.016Z",
-      "notifyCount": 6,
+      "lastSeen": "2026-12-19T17:17:32.574Z",
+      "lastNotifiedAt": "2026-12-19T17:17:32.574Z",
+      "lastSurfacedAt": "2026-12-19T17:17:32.574Z",
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
     },
     "cron-cancelled:opening-night-orchestrator.yml": {
       "status": "resolved",
@@ -49604,11 +49645,11 @@
       "disposition": "auto",
       "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
-      "incidentOpenedAt": "2026-12-12T17:04:46.850Z",
-      "lastSeen": "2026-12-18T08:22:07.058Z",
-      "lastNotifiedAt": "2026-12-18T08:22:07.058Z",
+      "incidentOpenedAt": "2026-12-20T08:13:40.222Z",
+      "lastSeen": "2026-12-20T08:13:40.222Z",
+      "lastNotifiedAt": "2026-12-20T08:13:40.222Z",
       "lastSurfacedAt": null,
-      "notifyCount": 16,
+      "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9251"
     },
@@ -50609,7 +50650,7 @@
       "resolvedAt": "2026-11-24T06:36:56.941Z"
     },
     "land-preexisting:scripts/newsletter/editorial-overrides.generate.test.mjs::the same week in the Broadway edition does#54f27d9304": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: the same week in the Broadway edition does not get the West End exception [testCodeFailure]",
       "firstSeen": "2026-11-24T07:28:53.020Z",
@@ -50620,7 +50661,9 @@
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 22,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "live-data-test:scripts/newsletter/editorial-overrides.generate.test.mjs::the same week in the Broadway edition does not get the West End exception": {
       "status": "resolved",
@@ -51580,13 +51623,13 @@
       "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
       "firstSeen": "2026-11-25T16:51:13.630Z",
       "incidentOpenedAt": "2026-12-15T22:56:15.433Z",
-      "lastSeen": "2026-12-18T14:24:12.253Z",
-      "lastNotifiedAt": "2026-12-18T09:30:03.859Z",
-      "lastSurfacedAt": "2026-12-18T09:30:03.859Z",
-      "notifyCount": 14,
+      "lastSeen": "2026-12-20T11:36:30.329Z",
+      "lastNotifiedAt": "2026-12-20T10:35:19.438Z",
+      "lastSurfacedAt": "2026-12-19T10:26:04.679Z",
+      "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3
+      "linearIdentifier": "BRO-9615",
+      "silentRefires": 1
     },
     "opening-night-cv-wrongproduction-unhandled-a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -51968,13 +52011,13 @@
       "firstSeen": "2026-11-26T11:05:47.950Z",
       "incidentOpenedAt": "2026-11-26T11:05:47.950Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T08:18:56.581Z",
+      "lastSeen": "2026-12-20T08:10:25.924Z",
       "lastNotifiedAt": "2026-12-13T16:03:34.399Z",
       "lastSurfacedAt": "2026-12-13T16:03:34.399Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-8432",
-      "silentRefires": 6
+      "silentRefires": 8
     },
     "express-retry-still-thin:hole-off-broadway-2026": {
       "status": "resolved",
@@ -52761,7 +52804,7 @@
       "resolveReason": "live-data test green"
     },
     "land-preexisting:scripts/newsletter/editorial-overrides.generate.test.mjs::West End 2026-11-09 features Pride under i#b49374cb83": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: West End 2026-11-09 features Pride under its plain title with a \"moved\" editorial note [testCodeFailure]",
       "firstSeen": "2026-11-28T17:23:41.458Z",
@@ -52772,7 +52815,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 80
+      "silentRefires": 80,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "dependabot-pr:1207": {
       "status": "resolved",
@@ -53575,7 +53620,7 @@
       "resolveReason": "absent"
     },
     "url-place-included:unjudged": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "6 included reviews whose url names another place have no fresh content verdict",
       "firstSeen": "2026-11-30T11:45:07.860Z",
@@ -53587,22 +53632,22 @@
       "cardId": null,
       "linearIdentifier": "BRO-9277",
       "notifyCountAtRelease": 3,
-      "sweptTracker": "BRO-8553"
+      "sweptTracker": "BRO-8553",
+      "resolvedAt": "2026-12-19T07:55:50.762Z",
+      "resolveReason": "every url-place hit has a fresh verdict"
     },
     "url-place-included:contradicted": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "3 included reviews judged \"right production\" while the url names another place",
+      "title": "8 included reviews whose url names another place need a person's look",
       "firstSeen": "2026-11-30T11:45:11.173Z",
-      "incidentOpenedAt": "2026-11-30T11:45:11.173Z",
-      "lastSeen": "2026-12-08T13:14:02.308Z",
-      "lastNotifiedAt": "2026-12-08T13:14:02.308Z",
+      "incidentOpenedAt": "2026-12-19T07:55:50.792Z",
+      "lastSeen": "2026-12-20T08:06:34.651Z",
+      "lastNotifiedAt": "2026-12-20T08:06:34.651Z",
       "lastSurfacedAt": null,
-      "notifyCount": 8,
+      "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": "BRO-8554",
-      "resolvedAt": "2026-12-09T14:15:23.088Z",
-      "resolveReason": "no included url-place review contradicts its verdict"
+      "linearIdentifier": "BRO-9606"
     },
     "land:land/bro-8561-newsletter-owner-edits": {
       "status": "resolved",
@@ -53648,7 +53693,7 @@
       "resolveReason": "latest run no longer failing"
     },
     "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
       "firstSeen": "2026-11-30T21:59:24.931Z",
@@ -53660,7 +53705,9 @@
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T10:39:59.549Z",
+      "resolveReason": "live-data test green"
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -54142,7 +54189,7 @@
       "resolveReason": "absent"
     },
     "lane-live-timeout:inter-alia-2026:2026-12-01": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Lane publish for inter-alia-2026 not live after 30 min",
       "firstSeen": "2026-12-02T05:10:46.382Z",
@@ -54152,7 +54199,9 @@
       "lastSurfacedAt": "2026-12-02T05:10:46.382Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-lane-summary:inter-alia-2026:2026-12-01": {
       "status": "resolved",
@@ -54332,7 +54381,7 @@
       "resolveReason": "checklist gate passed for inter-alia-2026"
     },
     "opening-night-fulltext-mentions-show:short:the-jungle-book-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Shipped review too short to verify on The Jungle Book",
       "firstSeen": "2026-12-02T07:17:24.508Z",
@@ -54343,7 +54392,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-9189",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "opening-night-revival-unverified-the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -55313,7 +55364,7 @@
       "resolveReason": "no rejected-but-verified review, no unqueued out-of-band score and no double-counted teaser"
     },
     "slug-misroute:2c53a20730eb": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "191 new slug-misroute finding(s)",
       "firstSeen": "2026-12-04T02:59:12.431Z",
@@ -55323,7 +55374,9 @@
       "lastSurfacedAt": "2026-12-12T17:09:04.555Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "opening-night-lane-auto-fallback:imitation-of-life-off-broadway-2026:2026-12-03": {
       "status": "resolved",
@@ -55366,13 +55419,13 @@
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
-      "lastSeen": "2026-12-19T00:03:36.290Z",
+      "lastSeen": "2026-12-20T08:31:46.075Z",
       "lastNotifiedAt": "2026-12-18T17:38:13.673Z",
       "lastSurfacedAt": "2026-12-18T17:38:13.673Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-9206",
-      "silentRefires": 1
+      "silentRefires": 6
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "resolved",
@@ -55629,7 +55682,7 @@
       "resolvedAt": "2026-12-05T08:13:02.747Z"
     },
     "press-night:preflight:to-the-playground-off-broadway-2026:2026-12-04:pf3": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Press night in 3 hours: to-the-playground-off-broadway-2026 has 1 problem(s) with keys or credits",
       "firstSeen": "2026-12-05T00:02:12.565Z",
@@ -55639,7 +55692,9 @@
       "lastSurfacedAt": "2026-12-05T00:02:12.565Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-lane-summary:to-the-playground-off-broadway-2026:2026-12-04": {
       "status": "resolved",
@@ -55767,17 +55822,17 @@
     },
     "limbo-refetch-stuck": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "7 review file(s) routed to refetch 14+ days ago still have no scorable text",
       "firstSeen": "2026-12-05T13:51:09.305Z",
       "incidentOpenedAt": "2026-12-05T13:51:09.305Z",
-      "lastSeen": "2026-12-19T01:51:27.864Z",
-      "lastNotifiedAt": "2026-12-16T05:09:33.495Z",
+      "lastSeen": "2026-12-20T10:46:45.377Z",
+      "lastNotifiedAt": "2026-12-19T10:39:16.374Z",
       "lastSurfacedAt": "2026-12-16T05:09:33.495Z",
-      "notifyCount": 4,
+      "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-9452",
-      "silentRefires": 8
+      "silentRefires": 5
     },
     "feedback-outcomes:2026-12-05T14:33:37.761522+00:00": {
       "status": "resolved",
@@ -56266,13 +56321,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-14T00:22:27.155Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T14:48:35.909Z",
-      "lastNotifiedAt": "2026-12-18T11:30:46.210Z",
+      "lastSeen": "2026-12-19T22:08:32.457Z",
+      "lastNotifiedAt": "2026-12-19T13:06:08.327Z",
       "lastSurfacedAt": "2026-12-16T16:11:54.570Z",
-      "notifyCount": 6,
+      "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": "BRO-9478",
-      "silentRefires": 2
+      "silentRefires": 6
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -56881,18 +56936,17 @@
     },
     "health-check:Progress watch: needsRescore queue (unblocked) stalled": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "BSC Daily: Progress watch: needsRescore queue (unblocked) stalled",
       "firstSeen": "2026-12-07T22:16:39.547Z",
       "incidentOpenedAt": "2026-12-07T22:16:39.547Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-15T21:44:29.894Z",
-      "lastNotifiedAt": "2026-12-10T16:57:46.108Z",
-      "lastSurfacedAt": "2026-12-10T16:57:46.108Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-19T08:00:15.334Z",
+      "lastNotifiedAt": "2026-12-19T08:00:15.334Z",
+      "lastSurfacedAt": "2026-12-19T08:00:15.334Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-9129",
-      "silentRefires": 4
+      "linearIdentifier": "BRO-9129"
     },
     "land:land/bro-8909-publish-speed": {
       "status": "resolved",
@@ -57047,7 +57101,7 @@
       "resolveReason": "absent"
     },
     "opening-night-placeholder-synopsis-mexodus-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Placeholder synopsis on Mexodus",
       "firstSeen": "2026-12-08T01:07:40.524Z",
@@ -57058,7 +57112,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 31
+      "silentRefires": 31,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-lane-summary:the-conversation-off-broadway-2026:2026-12-07": {
       "status": "resolved",
@@ -57076,7 +57132,7 @@
       "resolveReason": "absent"
     },
     "opening-night-placeholder-synopsis-the-little-mermaid-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Placeholder synopsis on The Little Mermaid",
       "firstSeen": "2026-12-08T01:07:41.696Z",
@@ -57087,7 +57143,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 31
+      "silentRefires": 31,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "feedback-outcomes:2026-12-08T02:01:32.805020+00:00": {
       "status": "resolved",
@@ -57752,17 +57810,20 @@
       "resolvedAt": "2026-12-08T18:52:43.754Z"
     },
     "404-watch:null-slug": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Visitors may be landing on missing pages from broken links",
       "firstSeen": "2026-12-08T19:31:55.026Z",
       "incidentOpenedAt": "2026-12-18T09:13:04.519Z",
-      "lastSeen": "2026-12-18T09:13:04.519Z",
+      "lastSeen": "2026-12-19T03:14:13.820Z",
       "lastNotifiedAt": "2026-12-18T09:13:04.519Z",
       "lastSurfacedAt": "2026-12-18T09:13:04.519Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T23:37:18.961Z",
+      "resolveReason": "404 watch saw no null-slug paths"
     },
     "land:land/bro-9017-commercial": {
       "status": "resolved",
@@ -57802,10 +57863,10 @@
       "title": "A burst of missing pages in one section of the site",
       "firstSeen": "2026-12-08T20:09:41.703Z",
       "incidentOpenedAt": "2026-12-08T20:09:41.703Z",
-      "lastSeen": "2026-12-18T09:13:04.572Z",
-      "lastNotifiedAt": "2026-12-18T09:13:04.572Z",
+      "lastSeen": "2026-12-19T23:37:19.001Z",
+      "lastNotifiedAt": "2026-12-19T23:37:19.001Z",
       "lastSurfacedAt": "2026-12-17T09:13:43.487Z",
-      "notifyCount": 9,
+      "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-9498"
     },
@@ -57920,7 +57981,7 @@
       "resolvedAt": "2026-12-09T01:45:38.235Z"
     },
     "opening-night-placeholder-synopsis-penelope-an-epic-new-musical-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Placeholder synopsis on Penelope: An Epic New Musical",
       "firstSeen": "2026-12-09T00:58:47.833Z",
@@ -57931,10 +57992,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 18,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-placeholder-synopsis-king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Placeholder synopsis on King Philip's Head Is Still On That Pike Just Down The Road",
       "firstSeen": "2026-12-09T00:58:50.840Z",
@@ -57945,7 +58008,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 29
+      "silentRefires": 29,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-5123-star-deal-hold": {
       "status": "resolved",
@@ -57996,14 +58061,14 @@
       "disposition": "digest",
       "title": "Test red on main: lint-committed-pii",
       "firstSeen": "2026-12-09T02:35:48.311Z",
-      "incidentOpenedAt": "2026-12-09T02:35:48.311Z",
-      "lastSeen": "2026-12-10T07:18:14.976Z",
-      "lastNotifiedAt": "2026-12-10T03:50:01.709Z",
-      "lastSurfacedAt": "2026-12-10T03:50:01.709Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-20T10:17:43.368Z",
+      "lastSeen": "2026-12-20T11:25:14.875Z",
+      "lastNotifiedAt": "2026-12-20T10:17:43.368Z",
+      "lastSurfacedAt": "2026-12-20T10:17:43.368Z",
+      "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 2
     },
     "land:land/bro-9035-close": {
       "status": "resolved",
@@ -58244,7 +58309,7 @@
       "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-empty-cast:king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
       "firstSeen": "2026-12-09T10:57:14.924Z",
@@ -58255,7 +58320,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 17,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9060-dangling-quote": {
       "status": "resolved",
@@ -58966,7 +59033,7 @@
       "resolvedAt": "2026-12-11T02:55:41.817Z"
     },
     "opening-night-placeholder-synopsis-charles-dickens-a-christmas-carol-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Placeholder synopsis on Charles Dickens’ “A Christmas Carol”",
       "firstSeen": "2026-12-11T02:49:26.280Z",
@@ -58977,7 +59044,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9117-hook-video": {
       "status": "resolved",
@@ -59023,7 +59092,7 @@
       "resolvedAt": "2026-12-11T04:15:58.120Z"
     },
     "outlet-ground-truth:cinderella-lyric-hammersmith-off-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Missing review from a tracked outlet: cinderella-lyric-hammersmith-off-west-end-2026 — whatsonstage",
       "firstSeen": "2026-12-11T05:40:52.251Z",
@@ -59034,7 +59103,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9163-collections": {
       "status": "resolved",
@@ -59112,7 +59183,7 @@
       "resolvedAt": "2026-12-11T06:55:15.386Z"
     },
     "workflow-alert:ugc-tests-red-on-main": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "UGC tests are red on main",
       "firstSeen": "2026-12-11T04:55:31.435Z",
@@ -59129,7 +59200,9 @@
         "runId": "48715675221",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715675221"
       },
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T05:23:03.290Z",
+      "resolveReason": "clear in latest run"
     },
     "land:land/bro-9170-top10": {
       "status": "resolved",
@@ -59163,7 +59236,7 @@
       "resolveReason": "absent"
     },
     "opening-night-publish-date-pre-opening:missing:the-jungle-book-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Shipped review missing publishDate on The Jungle Book",
       "firstSeen": "2026-12-11T05:57:37.111Z",
@@ -59174,7 +59247,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "arm-yield:workflow:collect-outlet-reviews": {
       "status": "resolved",
@@ -59300,7 +59375,7 @@
       "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-empty-cast:a-view-from-the-bridge-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on a-view-from-the-bridge-off-broadway-2026",
       "firstSeen": "2026-12-11T10:21:08.583Z",
@@ -59311,10 +59386,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-empty-cast:charles-dickens-a-christmas-carol-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on charles-dickens-a-christmas-carol-regional-2026",
       "firstSeen": "2026-12-11T10:21:08.645Z",
@@ -59325,7 +59402,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9181-footer-cleanup": {
       "status": "resolved",
@@ -59415,7 +59494,7 @@
       "resolvedAt": "2026-12-12T17:26:48.311Z"
     },
     "express-retry-still-thin:seven-in-one-blow-or-the-brave-little-kid-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Express retry still found thin review coverage for seven-in-one-blow-or-the-brave-little-kid-off-broadway-2026",
       "firstSeen": "2026-12-11T20:10:08.119Z",
@@ -59425,10 +59504,12 @@
       "lastSurfacedAt": "2026-12-11T20:10:08.119Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "express-retry-still-thin:we-are-happy-to-serve-you-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Express retry still found thin review coverage for we-are-happy-to-serve-you-off-broadway-2026",
       "firstSeen": "2026-12-11T20:03:32.446Z",
@@ -59438,10 +59519,12 @@
       "lastSurfacedAt": "2026-12-11T20:03:32.446Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "express-retry-still-thin:old-fools-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Express retry still found thin review coverage for old-fools-off-broadway-2026",
       "firstSeen": "2026-12-11T20:03:05.487Z",
@@ -59451,10 +59534,12 @@
       "lastSurfacedAt": "2026-12-11T20:03:05.487Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "express-retry-still-thin:the-little-mermaid-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Express retry still found thin review coverage for the-little-mermaid-regional-2026",
       "firstSeen": "2026-12-11T19:50:19.215Z",
@@ -59464,10 +59549,12 @@
       "lastSurfacedAt": "2026-12-11T19:50:19.215Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "express-retry-still-thin:king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Express retry still found thin review coverage for king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
       "firstSeen": "2026-12-11T19:39:57.044Z",
@@ -59477,10 +59564,12 @@
       "lastSurfacedAt": "2026-12-11T19:39:57.044Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-t1-missing:that-tap-dance-show-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on that-tap-dance-show-off-broadway-2026",
       "firstSeen": "2026-12-11T19:15:02.259Z",
@@ -59491,7 +59580,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/codex-bro-9203": {
       "status": "resolved",
@@ -59523,7 +59614,7 @@
       "resolvedAt": "2026-12-11T20:36:25.311Z"
     },
     "broadcast:deadline-draft:the-rise-and-fall-of-little-voice-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "The Rise and Fall of Little Voice email draft is ready in Resend: check one thing before you send",
       "firstSeen": "2026-12-11T20:48:20.875Z",
@@ -59533,7 +59624,9 @@
       "lastSurfacedAt": "2026-12-11T20:48:20.875Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9220-visual-approval-once": {
       "status": "resolved",
@@ -59628,17 +59721,16 @@
     },
     "arm-yield:workflow:fetch-guardian-reviews": {
       "status": "open",
-      "disposition": "digest",
-      "title": "fetch-guardian-reviews has stopped updating (9 days)",
+      "disposition": "auto",
+      "title": "fetch-guardian-reviews has stopped updating (16 days)",
       "firstSeen": "2026-12-12T06:00:40.200Z",
       "incidentOpenedAt": "2026-12-12T06:00:40.200Z",
-      "lastSeen": "2026-12-18T17:50:27.398Z",
-      "lastNotifiedAt": "2026-12-12T06:00:40.200Z",
-      "lastSurfacedAt": "2026-12-12T06:00:40.200Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-19T17:15:51.987Z",
+      "lastNotifiedAt": "2026-12-19T17:15:51.987Z",
+      "lastSurfacedAt": "2026-12-19T17:15:51.987Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 7
+      "linearIdentifier": "BRO-9630"
     },
     "cron-fire-rate:discover-collection-lists.yml": {
       "status": "resolved",
@@ -59688,7 +59780,7 @@
       "resolveReason": "fire rate 79%"
     },
     "we-aggregator-go-live:monument-upstairs-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Monument Upstairs @ royal court — West End show live and scoring",
       "firstSeen": "2026-12-12T07:14:07.647Z",
@@ -59698,10 +59790,12 @@
       "lastSurfacedAt": "2026-12-12T07:14:07.647Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "opening-night-placeholder-synopsis-rent-san-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Placeholder synopsis on Rent",
       "firstSeen": "2026-12-12T07:44:49.203Z",
@@ -59712,7 +59806,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "review-gap:opening-window:a-christmas-carol-regional-2026-paramount-theatre": {
       "status": "resolved",
@@ -59731,7 +59827,7 @@
       "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "opening-night-remediation-exhausted-t1-missing:the-rise-and-fall-of-little-voice-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on the-rise-and-fall-of-little-voice-west-end-2026",
       "firstSeen": "2026-12-12T13:34:34.370Z",
@@ -59742,7 +59838,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9223-registry-add": {
       "status": "resolved",
@@ -59759,7 +59857,7 @@
       "resolvedAt": "2026-12-12T16:44:41.343Z"
     },
     "opening-night-remediation-exhausted-empty-cast:wild-rose-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on wild-rose-off-broadway-2026",
       "firstSeen": "2026-12-12T16:25:01.001Z",
@@ -59770,7 +59868,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9209-ob-archive": {
       "status": "resolved",
@@ -59817,7 +59917,7 @@
       "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "express-retry-still-thin:sacrilegious-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Express retry still found thin review coverage for sacrilegious-off-west-end-2026",
       "firstSeen": "2026-12-12T18:30:22.400Z",
@@ -59827,7 +59927,9 @@
       "lastSurfacedAt": "2026-12-12T18:30:22.400Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9255-ga-first-interaction": {
       "status": "resolved",
@@ -59844,7 +59946,7 @@
       "resolvedAt": "2026-12-12T19:46:57.307Z"
     },
     "opening-night-remediation-exhausted-empty-cast:rent-san-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on rent-san-regional-2026",
       "firstSeen": "2026-12-12T19:50:55.767Z",
@@ -59855,7 +59957,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/codex-bro-9248": {
       "status": "resolved",
@@ -59886,7 +59990,7 @@
       "resolvedAt": "2026-12-12T20:34:18.758Z"
     },
     "land:land/review-queue-after-answer": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/review-queue-after-answer",
       "firstSeen": "2026-12-12T21:38:25.902Z",
@@ -59896,10 +60000,12 @@
       "lastSurfacedAt": "2026-12-12T21:38:25.902Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-t1-missing:penelope-an-epic-new-musical-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on penelope-an-epic-new-musical-off-broadway-2026",
       "firstSeen": "2026-12-12T23:29:57.358Z",
@@ -59909,7 +60015,9 @@
       "lastSurfacedAt": "2026-12-12T23:29:57.358Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "feedback-outcomes:2026-12-13T02:39:02.449514+00:00": {
       "status": "resolved",
@@ -60010,34 +60118,38 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::other productions' reviews and junk rows stay out of older pages": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: other productions' reviews and junk rows stay out of older pages (tests/unit/revival-promo-older-broadway.test.mjs)",
       "firstSeen": "2026-12-13T20:58:19.898Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.898Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T14:48:36.704Z",
-      "lastNotifiedAt": "2026-12-18T11:30:52.450Z",
+      "lastSeen": "2026-12-19T23:59:07.119Z",
+      "lastNotifiedAt": "2026-12-19T13:06:08.907Z",
       "lastSurfacedAt": "2026-12-16T16:11:59.721Z",
-      "notifyCount": 5,
+      "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-9479",
-      "silentRefires": 2
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-20T05:59:58.379Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::BRO-5839 rehomes exactly five National Theatre reviews through the real writers": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: BRO-5839 rehomes exactly five National Theatre reviews through the real writers (tests/unit/revival-promo-older-broadway.test.mjs)",
       "firstSeen": "2026-12-13T20:58:19.922Z",
       "incidentOpenedAt": "2026-12-13T20:58:19.922Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T14:48:36.819Z",
-      "lastNotifiedAt": "2026-12-18T11:30:52.565Z",
+      "lastSeen": "2026-12-19T23:59:07.242Z",
+      "lastNotifiedAt": "2026-12-19T13:06:09.006Z",
       "lastSurfacedAt": "2026-12-16T16:12:02.789Z",
-      "notifyCount": 5,
+      "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-9480",
-      "silentRefires": 2
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-20T05:59:58.413Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/codex-bro-9034": {
       "status": "resolved",
@@ -60098,20 +60210,18 @@
       "silentRefires": 33
     },
     "land-preexisting:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page#1b9c708a3d": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Test red on main: real active target-outlet critics have author-page overrides [testCodeFailure]",
       "firstSeen": "2026-12-14T00:58:43.146Z",
-      "incidentOpenedAt": "2026-12-14T00:58:43.146Z",
-      "lastSeen": "2026-12-14T06:29:56.837Z",
-      "lastNotifiedAt": "2026-12-14T00:58:43.146Z",
-      "lastSurfacedAt": "2026-12-14T00:58:43.146Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-19T16:04:16.229Z",
+      "lastSeen": "2026-12-20T09:31:57.233Z",
+      "lastNotifiedAt": "2026-12-19T16:04:16.229Z",
+      "lastSurfacedAt": "2026-12-19T16:04:16.229Z",
+      "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12,
-      "resolvedAt": "2026-12-17T21:55:51.628Z",
-      "resolveReason": "test file passes on main (BRO-9069)"
+      "silentRefires": 54
     },
     "theater-newsletter-facts:6cf85c58775f2623": {
       "status": "open",
@@ -60169,13 +60279,13 @@
       "title": "scrape-wp-blogs has stopped updating (8 days)",
       "firstSeen": "2026-12-14T03:55:07.267Z",
       "incidentOpenedAt": "2026-12-14T03:55:07.267Z",
-      "lastSeen": "2026-12-18T17:50:27.459Z",
+      "lastSeen": "2026-12-19T17:15:53.691Z",
       "lastNotifiedAt": "2026-12-14T03:55:07.267Z",
       "lastSurfacedAt": "2026-12-14T03:55:07.267Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "live-data-test:scripts/lib/build-aggregator-truth.live.test.mjs::scripts/lib/build-aggregator-truth.live.test.mjs": {
       "status": "resolved",
@@ -60411,7 +60521,7 @@
       "resolvedAt": "2026-12-14T17:41:41.021Z"
     },
     "feedback-outcomes:2026-12-14T15:22:14.536820+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 submission(s), all handled automatically",
@@ -60422,7 +60532,9 @@
       "lastSurfacedAt": "2026-12-14T15:26:50.339Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9318-show-updates": {
       "status": "resolved",
@@ -60441,7 +60553,7 @@
       "resolveReason": "card BRO-9318 is completed; the branch was left behind (BRO-9066)"
     },
     "feedback-outcomes:2026-12-14T15:48:44.088716+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 submission(s), all handled automatically",
@@ -60452,7 +60564,9 @@
       "lastSurfacedAt": "2026-12-14T15:52:25.855Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:00:15.518Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9319-land-speed": {
       "status": "resolved",
@@ -60755,7 +60869,7 @@
       "linearIdentifier": null
     },
     "review-gap:opening-window:a-view-from-the-bridge-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"A View from the Bridge\" missing 1 cited review(s)",
       "firstSeen": "2026-12-14T22:11:45.014Z",
@@ -60766,7 +60880,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-19T05:43:28.049Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "land:land/bro-7116-sibling-run-article": {
       "status": "resolved",
@@ -61062,7 +61178,7 @@
       "silentRefires": 25
     },
     "review-gap:opening-window:mrs-doubtfire-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"Mrs. Doubtfire\" missing 1 cited review(s)",
       "firstSeen": "2026-12-15T08:38:23.008Z",
@@ -61073,7 +61189,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-19T19:45:38.422Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "opening-night-fulltext-mentions-show:short:monument-west-end-2026": {
       "status": "open",
@@ -61109,12 +61227,13 @@
       "title": "analyze-traffic-sources.yml is running 50% of the time it should",
       "firstSeen": "2026-12-15T10:14:55.219Z",
       "incidentOpenedAt": "2026-12-15T10:14:55.219Z",
-      "lastSeen": "2026-12-18T17:51:44.654Z",
+      "lastSeen": "2026-12-19T17:17:29.928Z",
       "lastNotifiedAt": "2026-12-18T17:51:44.654Z",
       "lastSurfacedAt": "2026-12-18T17:51:44.654Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "cron-fire-rate:collect-outlet-reviews.yml": {
       "status": "resolved",
@@ -61422,7 +61541,7 @@
       "resolvedAt": "2026-12-15T20:44:47.613Z"
     },
     "health-check:Workflow repeat-failure: Test Suite / Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Workflow repeat-failure: Test Suite / Unit Tests / Run scraper-cookie-wiring tests (direct exec, no --test wrapper)",
       "firstSeen": "2026-12-15T19:54:08.092Z",
@@ -61433,7 +61552,9 @@
       "lastSurfacedAt": "2026-12-15T19:54:08.092Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9199-unlanded-closed": {
       "status": "resolved",
@@ -61451,17 +61572,19 @@
       "resolvedAt": "2026-12-15T23:36:33.696Z"
     },
     "gemini-retirement:input-missing": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Gemini shutdown check could not read the deprecations page (input missing)",
       "firstSeen": "2026-12-15T19:57:50.216Z",
       "incidentOpenedAt": "2026-12-15T19:57:50.216Z",
-      "lastSeen": "2026-12-18T08:21:29.384Z",
-      "lastNotifiedAt": "2026-12-18T08:21:29.384Z",
+      "lastSeen": "2026-12-19T08:03:03.613Z",
+      "lastNotifiedAt": "2026-12-19T08:03:03.613Z",
       "lastSurfacedAt": null,
-      "notifyCount": 3,
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": "BRO-9426"
+      "linearIdentifier": "BRO-9426",
+      "resolvedAt": "2026-12-20T08:13:04.347Z",
+      "resolveReason": "deprecations page parsed"
     },
     "land:land/bro-9400-guard": {
       "status": "resolved",
@@ -61536,7 +61659,7 @@
       "linearIdentifier": null
     },
     "feedback-outcomes:2026-12-15T22:19:38.338589+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 submission(s), all handled automatically",
@@ -61547,7 +61670,9 @@
       "lastSurfacedAt": "2026-12-15T22:22:54.787Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/job-linear-BRO-9430-mxpcrekl": {
       "status": "resolved",
@@ -61564,7 +61689,7 @@
       "resolvedAt": "2026-12-16T01:02:42.798Z"
     },
     "feedback-outcomes:2026-12-16T00:44:03.691370+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 submission(s), all handled automatically",
@@ -61575,7 +61700,9 @@
       "lastSurfacedAt": "2026-12-16T00:46:36.694Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:10:27.290Z",
+      "resolveReason": "absent"
     },
     "land:land/job/linear-BRO-8968-mxpclu0i": {
       "status": "resolved",
@@ -61625,13 +61752,13 @@
       "title": "Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
       "firstSeen": "2026-12-16T05:01:24.302Z",
       "incidentOpenedAt": "2026-12-16T05:01:24.302Z",
-      "lastSeen": "2026-12-19T00:03:36.341Z",
+      "lastSeen": "2026-12-20T08:31:46.099Z",
       "lastNotifiedAt": "2026-12-16T05:01:24.302Z",
       "lastSurfacedAt": "2026-12-16T05:01:24.302Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 15
     },
     "dependabot-pr:1247": {
       "status": "resolved",
@@ -61742,13 +61869,13 @@
       "firstSeen": "2026-12-16T16:11:59.583Z",
       "incidentOpenedAt": "2026-12-16T16:11:59.583Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T14:48:36.341Z",
-      "lastNotifiedAt": "2026-12-18T11:30:52.095Z",
-      "lastSurfacedAt": "2026-12-18T11:30:52.095Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-20T11:52:37.732Z",
+      "lastNotifiedAt": "2026-12-20T10:54:49.090Z",
+      "lastSurfacedAt": "2026-12-19T10:39:55.625Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2
+      "linearIdentifier": "BRO-9616",
+      "silentRefires": 1
     },
     "land:land/bro-9171-money-email-v8": {
       "status": "resolved",
@@ -61855,12 +61982,13 @@
       "title": "money-signup-notify.yml is running 18% of the time it should",
       "firstSeen": "2026-12-16T21:19:12.249Z",
       "incidentOpenedAt": "2026-12-16T21:19:12.249Z",
-      "lastSeen": "2026-12-18T17:51:44.518Z",
+      "lastSeen": "2026-12-19T17:17:29.764Z",
       "lastNotifiedAt": "2026-12-18T17:51:44.518Z",
       "lastSurfacedAt": "2026-12-18T17:51:44.518Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "express-retry-still-thin:how-to-write-a-holiday-regional-2026": {
       "status": "open",
@@ -62224,13 +62352,13 @@
       "title": "Land Dependabot PR #1249: chore(deps): Bump the all-updates group across 1 directory with 14 updates",
       "firstSeen": "2026-12-17T16:55:41.770Z",
       "incidentOpenedAt": "2026-12-17T16:55:41.770Z",
-      "lastSeen": "2026-12-18T16:30:15.528Z",
+      "lastSeen": "2026-12-19T15:36:29.560Z",
       "lastNotifiedAt": "2026-12-17T16:55:41.770Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9526",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-9525-mailplus-reader": {
       "status": "resolved",
@@ -62274,7 +62402,7 @@
       "linearIdentifier": null
     },
     "arm-yield:workflow:scrape-new-aggregators": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "scrape-new-aggregators has stopped updating (5 days)",
       "firstSeen": "2026-12-17T18:01:27.058Z",
@@ -62285,7 +62413,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T17:15:55.807Z"
     },
     "arm-yield:workflow:scrape-thestage-roundups": {
       "status": "open",
@@ -62293,13 +62422,13 @@
       "title": "scrape-thestage-roundups has stopped updating (15 days)",
       "firstSeen": "2026-12-17T18:01:27.078Z",
       "incidentOpenedAt": "2026-12-17T18:01:27.078Z",
-      "lastSeen": "2026-12-18T17:50:27.440Z",
+      "lastSeen": "2026-12-19T17:15:53.653Z",
       "lastNotifiedAt": "2026-12-17T18:01:27.078Z",
       "lastSurfacedAt": "2026-12-17T18:01:27.078Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-cv-wrongproduction-unhandled-bill-bailey-vaudevillean-off-west-end-2026": {
       "status": "open",
@@ -62330,7 +62459,7 @@
       "silentRefires": 2
     },
     "land:land/job/linear-BRO-9533-mxs10njl": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/job/linear-BRO-9533-mxs10njl",
       "firstSeen": "2026-12-17T21:55:22.044Z",
@@ -62340,7 +62469,9 @@
       "lastSurfacedAt": "2026-12-17T21:55:22.044Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:06:15.039Z",
+      "resolveReason": "card BRO-9533 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-9069-preexisting-resolve": {
       "status": "resolved",
@@ -62370,7 +62501,7 @@
       "linearIdentifier": null
     },
     "land:land/codex-bro-9503": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-9503",
       "firstSeen": "2026-12-18T04:21:37.761Z",
@@ -62380,7 +62511,9 @@
       "lastSurfacedAt": "2026-12-18T04:21:37.761Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:06:15.209Z",
+      "resolveReason": "card BRO-9503 is completed; the branch was left behind (BRO-9066)"
     },
     "opening-night-lane-auto-fallback:jacob-mosley-one-night-off-broadway-2026:2026-12-17": {
       "status": "open",
@@ -62396,7 +62529,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9509-rebuild-caps": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-9509-rebuild-caps",
       "firstSeen": "2026-12-18T06:04:49.125Z",
@@ -62406,7 +62539,9 @@
       "lastSurfacedAt": "2026-12-18T06:04:49.125Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T19:12:25.750Z",
+      "resolveReason": "card BRO-9509 is completed; the branch was left behind (BRO-9066)"
     },
     "express-retry-still-thin:jacob-mosley-one-night-off-broadway-2026": {
       "status": "open",
@@ -62463,7 +62598,7 @@
       "silentRefires": 4
     },
     "live-data-test:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms) (scripts/closing-watch-breakeven.test.mjs)",
       "firstSeen": "2026-12-18T11:30:52.686Z",
@@ -62475,7 +62610,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T10:39:59.567Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/job/linear-BRO-9540-mxswveqz": {
       "status": "resolved",
@@ -62563,7 +62700,7 @@
       "resolvedAt": "2026-12-18T17:44:04.152Z"
     },
     "land:land/bro-9066-abandoned-land-alerts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9066-abandoned-land-alerts",
       "firstSeen": "2026-12-18T17:06:49.485Z",
@@ -62574,7 +62711,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T19:12:25.948Z",
+      "resolveReason": "card BRO-9066 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-9550-holds4": {
       "status": "resolved",
@@ -62591,7 +62730,7 @@
       "resolvedAt": "2026-12-18T18:06:37.053Z"
     },
     "cron-fire-rate:inbox-review.yml": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "inbox-review.yml is running 32% of the time it should",
       "firstSeen": "2026-12-18T17:51:44.622Z",
@@ -62601,10 +62740,12 @@
       "lastSurfacedAt": "2026-12-18T17:51:44.622Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T17:17:30.011Z",
+      "resolveReason": "fire rate 52%"
     },
     "land:land/bro-9516-wayback-invalid": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-9516-wayback-invalid",
       "firstSeen": "2026-12-18T17:55:15.048Z",
@@ -62614,7 +62755,9 @@
       "lastSurfacedAt": "2026-12-18T17:55:15.048Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T19:12:26.538Z",
+      "resolveReason": "card BRO-9516 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-9516-wayback-invalid-v2": {
       "status": "resolved",
@@ -62645,7 +62788,7 @@
       "resolvedAt": "2026-12-18T19:19:44.053Z"
     },
     "land:land/codex-bro-9548": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-9548",
       "firstSeen": "2026-12-18T19:46:30.091Z",
@@ -62655,7 +62798,9 @@
       "lastSurfacedAt": "2026-12-18T19:46:30.091Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:14:08.084Z",
+      "resolveReason": "card BRO-9548 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-8432-stale-staging": {
       "status": "resolved",
@@ -62672,7 +62817,7 @@
       "resolvedAt": "2026-12-18T21:03:44.933Z"
     },
     "land-preexisting:scripts/lib/landed-change-proof-cli.live.test.mjs::CLI smoke: a dry run over no matching commits rea#17fe19d6cf": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0 [testCodeFailure]",
       "firstSeen": "2026-12-18T20:14:40.512Z",
@@ -62682,7 +62827,9 @@
       "lastSurfacedAt": "2026-12-18T20:14:40.512Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T08:06:13.135Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "opening-night-remediation-exhausted-empty-cast:private-jones-off-west-end-2026": {
       "status": "open",
@@ -62690,13 +62837,13 @@
       "title": "Auto-remediation gave up on private-jones-off-west-end-2026",
       "firstSeen": "2026-12-18T21:14:15.144Z",
       "incidentOpenedAt": "2026-12-18T21:14:15.144Z",
-      "lastSeen": "2026-12-19T00:37:43.740Z",
+      "lastSeen": "2026-12-19T17:47:26.345Z",
       "lastNotifiedAt": "2026-12-18T21:14:15.144Z",
       "lastSurfacedAt": "2026-12-18T21:14:15.144Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 6
     },
     "land:land/bro-9516-tno-nonreview": {
       "status": "resolved",
@@ -62728,7 +62875,7 @@
       "resolvedAt": "2026-12-19T01:17:14.900Z"
     },
     "land:land/bro-9516-price-nonreview": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: git-timeout red on land/bro-9516-price-nonreview",
       "firstSeen": "2026-12-19T01:10:59.251Z",
@@ -62738,10 +62885,12 @@
       "lastSurfacedAt": "2026-12-19T01:10:59.251Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:14:08.372Z",
+      "resolveReason": "card BRO-9516 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/job/linear-BRO-9574-mxtr7zyi": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/job/linear-BRO-9574-mxtr7zyi",
       "firstSeen": "2026-12-19T02:28:59.096Z",
@@ -62749,6 +62898,595 @@
       "lastSeen": "2026-12-19T02:28:59.096Z",
       "lastNotifiedAt": "2026-12-19T02:28:59.096Z",
       "lastSurfacedAt": "2026-12-19T02:28:59.096Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T03:08:39.585Z"
+    },
+    "test-yml:red:E2E Tests:1c2d1dc7": {
+      "status": "resolved",
+      "disposition": "auto",
+      "title": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/biz-dashboard.spec.ts › /biz Dashboard - Basic Tests › designation chips sit in the header and link to the guide\"",
+      "firstSeen": "2026-12-19T03:35:13.595Z",
+      "incidentOpenedAt": "2026-12-19T03:35:13.595Z",
+      "lastSeen": "2026-12-19T05:44:42.786Z",
+      "lastNotifiedAt": "2026-12-19T03:35:13.595Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9591",
+      "dispatch": {
+        "requestedAt": "2026-12-19T03:35:13.595Z",
+        "mode": "dispatch-at-filing",
+        "runId": "50435956206",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50435956206"
+      },
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-19T05:57:44.739Z",
+      "resolveReason": "job-green"
+    },
+    "pending-unrecoverable:hole-off-broadway-2026": {
+      "status": "resolved",
+      "disposition": "digest",
+      "requestedDisposition": "human",
+      "title": "1 review(s) for hole-off-broadway-2026 stuck in _pending with no text and no byline",
+      "firstSeen": "2026-12-19T03:46:55.506Z",
+      "incidentOpenedAt": "2026-12-19T03:46:55.506Z",
+      "lastSeen": "2026-12-19T05:30:48.053Z",
+      "lastNotifiedAt": "2026-12-19T03:46:55.506Z",
+      "lastSurfacedAt": "2026-12-19T03:46:55.506Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T05:55:46.625Z",
+      "resolveReason": "no unrecoverable _pending stubs on a complete scan"
+    },
+    "land:land/bro-9575-census-lsa": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9575-census-lsa",
+      "firstSeen": "2026-12-19T04:14:01.780Z",
+      "incidentOpenedAt": "2026-12-19T04:14:01.780Z",
+      "lastSeen": "2026-12-19T04:14:01.780Z",
+      "lastNotifiedAt": "2026-12-19T04:14:01.780Z",
+      "lastSurfacedAt": "2026-12-19T04:14:01.780Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T04:43:25.709Z"
+    },
+    "land:land/bro-9584-whats-playing": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9584-whats-playing",
+      "firstSeen": "2026-12-19T04:45:27.551Z",
+      "incidentOpenedAt": "2026-12-19T04:45:27.551Z",
+      "lastSeen": "2026-12-19T04:45:27.551Z",
+      "lastNotifiedAt": "2026-12-19T04:45:27.551Z",
+      "lastSurfacedAt": "2026-12-19T04:45:27.551Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T05:41:26.798Z"
+    },
+    "express-retry-still-thin:montgomery-an-american-musical-off-broadway-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Opening Night Express retry still found thin review coverage for montgomery-an-american-musical-off-broadway-2026",
+      "firstSeen": "2026-12-19T06:03:42.203Z",
+      "incidentOpenedAt": "2026-12-19T06:03:42.203Z",
+      "lastSeen": "2026-12-19T06:03:42.203Z",
+      "lastNotifiedAt": "2026-12-19T06:03:42.203Z",
+      "lastSurfacedAt": "2026-12-19T06:03:42.203Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "opening-night-remediation-exhausted-empty-cast:taylor-mac-holiday-sauce-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Auto-remediation gave up on taylor-mac-holiday-sauce-off-west-end-2026",
+      "firstSeen": "2026-12-19T06:22:06.970Z",
+      "incidentOpenedAt": "2026-12-19T06:22:06.970Z",
+      "lastSeen": "2026-12-19T21:28:29.257Z",
+      "lastNotifiedAt": "2026-12-19T06:22:06.970Z",
+      "lastSurfacedAt": "2026-12-19T06:22:06.970Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 5
+    },
+    "opening-night-sla:pages-stuck:fly-you-fools-off-broadway-2026": {
+      "status": "resolved",
+      "disposition": "auto",
+      "title": "Opening-night reviews stuck ≥60 min: fly-you-fools-off-broadway-2026 (2)",
+      "firstSeen": "2026-12-19T06:22:07.672Z",
+      "incidentOpenedAt": "2026-12-19T06:22:07.672Z",
+      "lastSeen": "2026-12-19T10:18:21.397Z",
+      "lastNotifiedAt": "2026-12-19T06:22:07.672Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9599",
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T13:20:33.535Z"
+    },
+    "land:land/bro-9597-day-link": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-tsx red on land/bro-9597-day-link",
+      "firstSeen": "2026-12-19T07:02:42.336Z",
+      "incidentOpenedAt": "2026-12-19T07:02:42.336Z",
+      "lastSeen": "2026-12-19T07:02:42.336Z",
+      "lastNotifiedAt": "2026-12-19T07:02:42.336Z",
+      "lastSurfacedAt": "2026-12-19T07:02:42.336Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T08:14:08.523Z",
+      "resolveReason": "card BRO-9597 is completed; the branch was left behind (BRO-9066)"
+    },
+    "land:land/codex-bro-9588": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-9588",
+      "firstSeen": "2026-12-19T09:54:51.434Z",
+      "incidentOpenedAt": "2026-12-19T09:54:51.434Z",
+      "lastSeen": "2026-12-19T09:54:51.434Z",
+      "lastNotifiedAt": "2026-12-19T09:54:51.434Z",
+      "lastSurfacedAt": "2026-12-19T09:54:51.434Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T10:32:47.139Z"
+    },
+    "land:land/bro-9605-owner-judgment-question": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9605-owner-judgment-question",
+      "firstSeen": "2026-12-19T10:00:41.194Z",
+      "incidentOpenedAt": "2026-12-19T10:00:41.194Z",
+      "lastSeen": "2026-12-19T10:00:41.194Z",
+      "lastNotifiedAt": "2026-12-19T10:00:41.194Z",
+      "lastSurfacedAt": "2026-12-19T10:00:41.194Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T10:31:09.788Z"
+    },
+    "uncollected-blackout:fly-you-fools-off-broadway-2026": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Live show has ZERO critic reviews on site: Fly, You Fools!",
+      "firstSeen": "2026-12-19T12:26:09.269Z",
+      "incidentOpenedAt": "2026-12-19T12:26:09.269Z",
+      "lastSeen": "2026-12-20T11:19:22.766Z",
+      "lastNotifiedAt": "2026-12-19T12:26:09.269Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9618",
+      "silentRefires": 18
+    },
+    "land:land/bro-9577-sitelinks": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9577-sitelinks",
+      "firstSeen": "2026-12-19T12:20:03.154Z",
+      "incidentOpenedAt": "2026-12-19T12:20:03.154Z",
+      "lastSeen": "2026-12-19T12:20:03.154Z",
+      "lastNotifiedAt": "2026-12-19T12:20:03.154Z",
+      "lastSurfacedAt": "2026-12-19T12:20:03.154Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9614-four-designs": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9614-four-designs",
+      "firstSeen": "2026-12-19T12:59:47.504Z",
+      "incidentOpenedAt": "2026-12-19T12:59:47.504Z",
+      "lastSeen": "2026-12-19T13:37:32.724Z",
+      "lastNotifiedAt": "2026-12-19T12:59:47.504Z",
+      "lastSurfacedAt": "2026-12-19T12:59:47.504Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T14:22:09.867Z"
+    },
+    "land:land/bro-9624": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9624",
+      "firstSeen": "2026-12-19T13:14:21.780Z",
+      "incidentOpenedAt": "2026-12-19T13:14:21.780Z",
+      "lastSeen": "2026-12-19T13:14:21.780Z",
+      "lastNotifiedAt": "2026-12-19T13:14:21.780Z",
+      "lastSurfacedAt": "2026-12-19T13:14:21.780Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/job/linear-BRO-9565-mxuem0k2": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: scripts-lib-tests red on land/job/linear-BRO-9565-mxuem0k2",
+      "firstSeen": "2026-12-19T13:13:12.216Z",
+      "incidentOpenedAt": "2026-12-19T13:13:12.216Z",
+      "lastSeen": "2026-12-19T13:50:11.689Z",
+      "lastNotifiedAt": "2026-12-19T13:13:12.216Z",
+      "lastSurfacedAt": "2026-12-19T13:13:12.216Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-19T14:34:07.134Z"
+    },
+    "audit-reverse-discovery:validate-failed": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Reverse Discovery Audit: core-data validation failed, date backfill not pushed",
+      "firstSeen": "2026-12-19T15:33:06.947Z",
+      "incidentOpenedAt": "2026-12-19T15:33:06.947Z",
+      "lastSeen": "2026-12-19T19:56:43.189Z",
+      "lastNotifiedAt": "2026-12-19T15:33:06.947Z",
+      "lastSurfacedAt": "2026-12-19T15:33:06.947Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1
+    },
+    "live-data-test:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page overrides": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Live-data test failing: real active target-outlet critics have author-page overrides (tests/unit/critic-author-page-discovery.test.mjs)",
+      "firstSeen": "2026-12-19T16:20:14.915Z",
+      "incidentOpenedAt": "2026-12-19T16:20:14.915Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-20T05:59:57.978Z",
+      "lastNotifiedAt": "2026-12-19T16:20:14.915Z",
+      "lastSurfacedAt": "2026-12-19T16:20:14.915Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-20T10:54:49.839Z",
+      "resolveReason": "live-data test green"
+    },
+    "land-preexisting:tests/unit/undated-show-guard.test.mjs::rollout warns only for the two existing upcoming offenders; #d4dd40451e": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Test red on main: rollout warns only for the two existing upcoming offenders; new offenders still fail [testCodeFailure]",
+      "firstSeen": "2026-12-19T16:04:16.258Z",
+      "incidentOpenedAt": "2026-12-19T16:04:16.258Z",
+      "lastSeen": "2026-12-19T18:05:21.338Z",
+      "lastNotifiedAt": "2026-12-19T16:04:16.258Z",
+      "lastSurfacedAt": "2026-12-19T16:04:16.258Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-20T08:14:06.152Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
+    },
+    "cron-health-failed:Deep Research Commercial (daily gaps)": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Deep Research Commercial (daily gaps)",
+      "firstSeen": "2026-12-19T16:23:32.133Z",
+      "incidentOpenedAt": "2026-12-19T16:23:32.133Z",
+      "lastSeen": "2026-12-19T16:23:32.133Z",
+      "lastNotifiedAt": "2026-12-19T16:23:32.133Z",
+      "lastSurfacedAt": "2026-12-19T16:23:32.133Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "test-yml:red:Unit Test Shard:64d9cbed": {
+      "status": "resolved",
+      "disposition": "auto",
+      "title": "main test.yml red: Unit Test Shard (2) / Run unit tests (node batch shard) — \"rollout warns only for the two existing upcoming offenders; new offenders still fail\"",
+      "firstSeen": "2026-12-19T17:22:48.225Z",
+      "incidentOpenedAt": "2026-12-19T17:22:48.225Z",
+      "lastSeen": "2026-12-19T18:39:42.086Z",
+      "lastNotifiedAt": "2026-12-19T17:22:48.225Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9631",
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T19:01:38.417Z",
+      "resolveReason": "job-green"
+    },
+    "land:land/bro-9511-live-vote-handled": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/bro-9511-live-vote-handled",
+      "firstSeen": "2026-12-19T17:10:03.060Z",
+      "incidentOpenedAt": "2026-12-19T17:10:03.060Z",
+      "lastSeen": "2026-12-19T17:10:03.060Z",
+      "lastNotifiedAt": "2026-12-19T17:10:03.060Z",
+      "lastSurfacedAt": "2026-12-19T17:10:03.060Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T17:42:11.661Z"
+    },
+    "cron-fire-rate:app-health-watch.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "app-health-watch.yml is running 3% of the time it should",
+      "firstSeen": "2026-12-19T17:17:29.705Z",
+      "incidentOpenedAt": "2026-12-19T17:17:29.705Z",
+      "lastSeen": "2026-12-19T17:17:29.705Z",
+      "lastNotifiedAt": "2026-12-19T17:17:29.705Z",
+      "lastSurfacedAt": "2026-12-19T17:17:29.705Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "tour-candidate:page:a-christmas-carol-1:2026-11-29": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Tour candidate: Charles Dickens' A Christmas Carol national tour",
+      "firstSeen": "2026-12-19T18:51:25.165Z",
+      "incidentOpenedAt": "2026-12-19T18:51:25.165Z",
+      "lastSeen": "2026-12-19T18:51:25.165Z",
+      "lastNotifiedAt": "2026-12-19T18:51:25.165Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9634"
+    },
+    "land:land/bro-9596-recheck": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9596-recheck",
+      "firstSeen": "2026-12-19T19:12:03.116Z",
+      "incidentOpenedAt": "2026-12-19T19:12:03.116Z",
+      "lastSeen": "2026-12-19T19:12:03.116Z",
+      "lastNotifiedAt": "2026-12-19T19:12:03.116Z",
+      "lastSurfacedAt": "2026-12-19T19:12:03.116Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9596-recheck2": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9596-recheck2",
+      "firstSeen": "2026-12-19T19:26:53.267Z",
+      "incidentOpenedAt": "2026-12-19T19:26:53.267Z",
+      "lastSeen": "2026-12-19T19:26:53.267Z",
+      "lastNotifiedAt": "2026-12-19T19:26:53.267Z",
+      "lastSurfacedAt": "2026-12-19T19:26:53.267Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9366-popup-account-ab": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9366-popup-account-ab",
+      "firstSeen": "2026-12-19T20:47:28.219Z",
+      "incidentOpenedAt": "2026-12-19T20:47:28.219Z",
+      "lastSeen": "2026-12-19T20:47:28.219Z",
+      "lastNotifiedAt": "2026-12-19T20:47:28.219Z",
+      "lastSurfacedAt": "2026-12-19T20:47:28.219Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T21:26:55.282Z"
+    },
+    "land:land/bro-9640-closeout-deadlock": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9640-closeout-deadlock",
+      "firstSeen": "2026-12-19T21:04:36.236Z",
+      "incidentOpenedAt": "2026-12-19T21:04:36.236Z",
+      "lastSeen": "2026-12-19T22:12:42.091Z",
+      "lastNotifiedAt": "2026-12-19T21:04:36.236Z",
+      "lastSurfacedAt": "2026-12-19T21:04:36.236Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-19T22:46:11.273Z"
+    },
+    "land:land/codex-bro-9452": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-9452",
+      "firstSeen": "2026-12-19T22:42:51.685Z",
+      "incidentOpenedAt": "2026-12-19T22:42:51.685Z",
+      "lastSeen": "2026-12-19T22:42:51.685Z",
+      "lastNotifiedAt": "2026-12-19T22:42:51.685Z",
+      "lastSurfacedAt": "2026-12-19T22:42:51.685Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9627-old-data-copies": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9627-old-data-copies",
+      "firstSeen": "2026-12-19T22:49:34.533Z",
+      "incidentOpenedAt": "2026-12-19T22:49:34.533Z",
+      "lastSeen": "2026-12-19T22:49:34.533Z",
+      "lastNotifiedAt": "2026-12-19T22:49:34.533Z",
+      "lastSurfacedAt": "2026-12-19T22:49:34.533Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-19T23:30:17.163Z"
+    },
+    "land:land/bro-9644-catalog-gap-weekly": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9644-catalog-gap-weekly",
+      "firstSeen": "2026-12-19T23:35:04.166Z",
+      "incidentOpenedAt": "2026-12-19T23:35:04.166Z",
+      "lastSeen": "2026-12-20T00:17:14.953Z",
+      "lastNotifiedAt": "2026-12-19T23:35:04.166Z",
+      "lastSurfacedAt": "2026-12-19T23:35:04.166Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-20T01:10:17.596Z"
+    },
+    "live-data-test:scripts/lib/landed-change-proof-cli.live.test.mjs::CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Live-data test failing: CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0 (scripts/lib/landed-change-proof-cli.live.test.mjs)",
+      "firstSeen": "2026-12-19T23:59:06.354Z",
+      "incidentOpenedAt": "2026-12-19T23:59:06.354Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-19T23:59:06.354Z",
+      "lastNotifiedAt": "2026-12-19T23:59:06.354Z",
+      "lastSurfacedAt": "2026-12-19T23:59:06.354Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T05:59:58.448Z",
+      "resolveReason": "live-data test green"
+    },
+    "test-yml:red:Unit Test Shard:04c4afcc": {
+      "status": "resolved",
+      "disposition": "auto",
+      "title": "main test.yml red: Unit Test Shard (1) / Run unit tests (node batch shard) — \"one Mail+ review per show and outlet: a second printing never swaps the filed url\"",
+      "firstSeen": "2026-12-20T00:49:30.597Z",
+      "incidentOpenedAt": "2026-12-20T00:49:30.597Z",
+      "lastSeen": "2026-12-20T02:11:43.142Z",
+      "lastNotifiedAt": "2026-12-20T00:49:30.597Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9651",
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-20T02:47:02.334Z",
+      "resolveReason": "job-green"
+    },
+    "land-preexisting:tests/unit/mailplus-reader.test.mjs::one Mail+ review per show and outlet: a second printing never s#adc8d9b679": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Test red on main: one Mail+ review per show and outlet: a second printing never swaps the filed url [testCodeFailure]",
+      "firstSeen": "2026-12-20T00:17:15.173Z",
+      "incidentOpenedAt": "2026-12-20T00:17:15.173Z",
+      "lastSeen": "2026-12-20T02:03:53.139Z",
+      "lastNotifiedAt": "2026-12-20T00:17:15.173Z",
+      "lastSurfacedAt": "2026-12-20T00:17:15.173Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-20T08:14:06.508Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
+    },
+    "opening-night-lane-summary:fly-you-fools-off-broadway-2026:2026-12-19": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Opening-night lane for fly-you-fools-off-broadway-2026: 0 unpublished, 2 failed, 57 errors",
+      "firstSeen": "2026-12-20T05:54:48.572Z",
+      "incidentOpenedAt": "2026-12-20T05:54:48.572Z",
+      "lastSeen": "2026-12-20T05:54:48.572Z",
+      "lastNotifiedAt": "2026-12-20T05:54:48.572Z",
+      "lastSurfacedAt": "2026-12-20T05:54:48.572Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/codex-bro-9442": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: rebase red on land/codex-bro-9442",
+      "firstSeen": "2026-12-20T02:03:52.979Z",
+      "incidentOpenedAt": "2026-12-20T02:03:52.979Z",
+      "lastSeen": "2026-12-20T02:03:52.979Z",
+      "lastNotifiedAt": "2026-12-20T02:03:52.979Z",
+      "lastSurfacedAt": "2026-12-20T02:03:52.979Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/codex-bro-9441": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-9441",
+      "firstSeen": "2026-12-20T02:36:39.797Z",
+      "incidentOpenedAt": "2026-12-20T02:36:39.797Z",
+      "lastSeen": "2026-12-20T02:36:39.797Z",
+      "lastNotifiedAt": "2026-12-20T02:36:39.797Z",
+      "lastSurfacedAt": "2026-12-20T02:36:39.797Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "express-retry-still-thin:finn-off-broadway-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Opening Night Express retry still found thin review coverage for finn-off-broadway-2026",
+      "firstSeen": "2026-12-20T05:21:00.863Z",
+      "incidentOpenedAt": "2026-12-20T05:21:00.863Z",
+      "lastSeen": "2026-12-20T05:21:00.863Z",
+      "lastNotifiedAt": "2026-12-20T05:21:00.863Z",
+      "lastSurfacedAt": "2026-12-20T05:21:00.863Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "express-retry-still-thin:father-christmas-needs-a-wee-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Opening Night Express retry still found thin review coverage for father-christmas-needs-a-wee-off-west-end-2026",
+      "firstSeen": "2026-12-20T04:58:25.458Z",
+      "incidentOpenedAt": "2026-12-20T04:58:25.458Z",
+      "lastSeen": "2026-12-20T04:58:25.458Z",
+      "lastNotifiedAt": "2026-12-20T04:58:25.458Z",
+      "lastSurfacedAt": "2026-12-20T04:58:25.458Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-9649-one-mac-job": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: scripts-lib-tests red on land/bro-9649-one-mac-job",
+      "firstSeen": "2026-12-20T06:12:31.488Z",
+      "incidentOpenedAt": "2026-12-20T06:12:31.488Z",
+      "lastSeen": "2026-12-20T06:12:31.488Z",
+      "lastNotifiedAt": "2026-12-20T06:12:31.488Z",
+      "lastSurfacedAt": "2026-12-20T06:12:31.488Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-20T06:48:39.424Z"
+    },
+    "express-retry-still-thin:fly-you-fools-off-broadway-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Opening Night Express retry still found thin review coverage for fly-you-fools-off-broadway-2026",
+      "firstSeen": "2026-12-20T07:51:44.376Z",
+      "incidentOpenedAt": "2026-12-20T07:51:44.376Z",
+      "lastSeen": "2026-12-20T07:51:44.376Z",
+      "lastNotifiedAt": "2026-12-20T07:51:44.376Z",
+      "lastSurfacedAt": "2026-12-20T07:51:44.376Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/codex-bro-9647": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-9647",
+      "firstSeen": "2026-12-20T07:54:41.902Z",
+      "incidentOpenedAt": "2026-12-20T07:54:41.902Z",
+      "lastSeen": "2026-12-20T07:54:41.902Z",
+      "lastNotifiedAt": "2026-12-20T07:54:41.902Z",
+      "lastSurfacedAt": "2026-12-20T07:54:41.902Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

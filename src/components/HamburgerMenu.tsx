@@ -220,6 +220,8 @@ export default function HamburgerMenu({
               <MenuLink href="/reviews" onClick={close}>Reviews</MenuLink>
               <MenuLink href="/guides" onClick={close}>Guides</MenuLink>
               <MenuLink href="/app" onClick={() => { trackPromoClick('menu_item', { destination: 'app_page' }); close(); }}>iPhone app</MenuLink>
+              <MenuLink href="/browse/whats-playing" onClick={close}>What&rsquo;s Playing</MenuLink>
+              <MenuLink href="/browse/new-this-week" onClick={close}>New This Week</MenuLink>
 
               {/* Sign out */}
               {featureFlags.userAccounts && isAuthenticated && (

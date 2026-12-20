@@ -291,6 +291,8 @@ test('BRO-9129 class guard: every rescoreBlocked* field the stamp writes survive
   stampTerminalScoringFailure(f, 'Review text too short or missing');
   for (const k of Object.keys(f)) if (k.startsWith('rescoreBlocked')) stamped.add(k);
   assert.ok(stamped.has('rescoreBlockedTextHash'), 'sanity: the no-usable-text stamp writes the hash');
+  // BRO-9129: refusal memory is one object field; losing it on rebase resets the count forever.
+  stamped.add('hallucinationRefusal');
   const files = {
     'push action rebase list': fs.readFileSync(path.join(REPO, '.github/actions/push-review-texts/action.yml'), 'utf8'),
     'breadcrumb audit list': fs.readFileSync(path.join(REPO, 'scripts/audit-same-job-breadcrumb-coverage.js'), 'utf8'),
@@ -299,4 +301,74 @@ test('BRO-9129 class guard: every rescoreBlocked* field the stamp writes survive
   for (const [name, src] of Object.entries(files)) {
     for (const k of stamped) assert.ok(src.includes(`'${k}'`), `${name} must list ${k}`);
   }
+});
+
+// BRO-9129: repeated hallucinated_score refusals used to write nothing, so a file the models
+// refuse was re-sent to three vendors on every drain and pinned the progress watch.
+const { recordHallucinationRefusal, isHallucinationRefusal, applyScoringFailureMemory, isHallucinationRefusalHold, HALLUCINATION_PARK_AFTER } = require(path.join(REPO, 'scripts/lib/rescore-lifecycle.js'));
+const H = 3600 * 1000; const DAY = 24 * H;
+const ERR = 'hallucinated_score: LLM admitted scoring non-review content';
+const refusedFile = () => ({ needsRescore: true, rescoreFlaggedAt: '2026-12-16T06:50:24.000Z', fullText: 'x'.repeat(2534) });
+const iso = (ms) => new Date(ms).toISOString();
+const refuseNightly = (f, n, startMs) => { for (let i = 0; i < n; i++) applyScoringFailureMemory(f, ERR, iso(startMs + i * DAY)); return f; };
+
+test('BRO-9129 class guard: the scorer refusal error is recorded and saved by maybeStampBlockedRescore', () => {
+  const src = fs.readFileSync(path.join(REPO, 'scripts/llm-scoring/ensemble-scorer.ts'), 'utf8');
+  const m = src.match(/error: `(hallucinated_score:[^`]*)`/);
+  assert.ok(m, 'ensemble-scorer.ts must still return the hallucinated_score error');
+  assert.equal(isHallucinationRefusal(m[1]), true);
+  assert.equal(isDeterministicTextGateFailure(m[1]), false, 'a single refusal stays retryable');
+  const idx = fs.readFileSync(path.join(REPO, 'scripts/llm-scoring/index.ts'), 'utf8');
+  const fn = idx.slice(idx.indexOf('function maybeStampBlockedRescore'));
+  const body = fn.slice(0, fn.indexOf('\n}\n'));
+  assert.match(body, /if \(applyScoringFailureMemory\(fileData, error\)\) saveReviewFile\(filePath, fileData\)/, 'failure memory must be saved');
+  const f = refusedFile();
+  assert.equal(applyScoringFailureMemory(f, m[1], '2026-12-16T15:46:46.000Z'), true);
+  assert.equal(f.hallucinationRefusal.count, 1);
+  assert.equal(applyScoringFailureMemory(f, 'ECONNRESET'), false, 'transient API errors leave no memory');
+  assert.equal(applyScoringFailureMemory({ fullText: 'x' }, 'input_validation_failed:body_too_short'), true);
+});
+
+test('BRO-9129: a refusal holds the file ~a day (no same-day re-pay); three nights park it 14 days', () => {
+  const t0 = Date.parse('2026-12-16T15:46:46.000Z');
+  const f = refuseNightly(refusedFile(), 1, t0);
+  assert.equal(isHallucinationRefusalHold(f, t0 + 3 * H), true, 'later drains the same day skip it');
+  assert.equal(isBlockedFromRescore({ ...f, hallucinationRefusal: { ...f.hallucinationRefusal, lastAt: iso(Date.now()) } }), true, 'selector honours the hold');
+  assert.equal(isHallucinationRefusalHold(f, t0 + 21 * H), false, 'next night it is retried');
+  refuseNightly(f, HALLUCINATION_PARK_AFTER - 1, t0 + DAY);
+  const last = t0 + (HALLUCINATION_PARK_AFTER - 1) * DAY;
+  assert.equal(f.hallucinationRefusal.count, HALLUCINATION_PARK_AFTER);
+  assert.equal(isHallucinationRefusalHold(f, last + 10 * DAY), true, 'parked');
+  assert.equal(isHallucinationRefusalHold(f, last + 15 * DAY), false, 'park expires: periodic retry');
+  assert.equal(f.needsRescore, true, 'held, not done');
+  assert.equal(f.rescoreBlockedReason, undefined, 'never a terminal stamp: old code ignores the hold (safe rollback)');
+});
+
+test('BRO-9129: a new episode (text, excerpt, voiding flag, re-flag, prompt) lifts the hold and restarts the count', () => {
+  const t0 = Date.parse('2026-12-16T15:46:46.000Z');
+  const parked = () => refuseNightly(refusedFile(), HALLUCINATION_PARK_AFTER, t0);
+  const now = t0 + 3 * DAY;
+  assert.equal(isHallucinationRefusalHold(parked(), now), true);
+  const a = parked(); a.fullText = a.fullText.slice(0, -1) + 'y';
+  assert.equal(isHallucinationRefusalHold(a, now), false, 'changed text');
+  const b = parked(); b.showScoreExcerpt = 'an aggregator excerpt arrived';
+  assert.equal(isHallucinationRefusalHold(b, now), false, 'new excerpt');
+  const c = parked(); c.wrongShow = true;
+  assert.equal(isHallucinationRefusalHold(c, now), false, 'voiding flag changed');
+  const d = parked(); d.rescoreFlaggedAt = '2026-12-20T00:00:00.000Z';
+  assert.equal(isHallucinationRefusalHold(d, now), false, 're-flag');
+  recordHallucinationRefusal(d, iso(now));
+  assert.equal(d.hallucinationRefusal.count, 1, 'new episode starts a fresh count');
+  const e = parked(); e.hallucinationRefusal = { ...e.hallucinationRefusal, promptVersion: '0.0.0-old' };
+  assert.equal(isHallucinationRefusalHold(e, now), false, 'prompt changed');
+});
+
+test('BRO-9129: a success then re-flag with a resurrected stale count is a new episode', () => {
+  // push-review-texts restores protected fields from HEAD, so a success cannot rely on deleting memory.
+  const t0 = Date.parse('2026-12-16T15:46:46.000Z');
+  const f = refuseNightly(refusedFile(), HALLUCINATION_PARK_AFTER - 1, t0);
+  markRescoreComplete(f);
+  f.needsRescore = true; f.rescoreFlaggedAt = '2026-12-25T00:00:00.000Z';
+  applyScoringFailureMemory(f, ERR, '2026-12-25T12:00:00.000Z');
+  assert.equal(f.hallucinationRefusal.count, 1, 'one refusal after a re-flag never parks');
 });

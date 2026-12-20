@@ -110,6 +110,7 @@ const ACTION_EXTRA_PROTECTED = [
   'rescoreBlockedTextLength',
   'rescoreBlockedHadExcerpt',
   'rescoreBlockedTextHash',
+  'hallucinationRefusal',
   'rejectedTextHash',
   'ingestOrigin',
   'ingestOriginBy',

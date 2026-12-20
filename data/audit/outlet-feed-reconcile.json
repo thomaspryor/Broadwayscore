@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T02:57:30.756Z",
+  "generatedAt": "2026-12-20T11:20:34.271Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -14,11 +14,6 @@
       "openingDate": "2026-12-17"
     },
     {
-      "id": "a-view-from-the-bridge-off-broadway-2026",
-      "title": "A View from the Bridge",
-      "openingDate": "2026-12-13"
-    },
-    {
       "id": "the-kings-ransom-off-west-end-2026",
       "title": "The King’s Ransom",
       "openingDate": "2026-12-16"
@@ -29,9 +24,9 @@
       "openingDate": "2026-12-18"
     },
     {
-      "id": "spring-awakening-off-broadway-2026",
-      "title": "Spring Awakening",
-      "openingDate": "2026-12-13"
+      "id": "fly-you-fools-off-broadway-2026",
+      "title": "Fly, You Fools!",
+      "openingDate": "2026-12-19"
     },
     {
       "id": "wild-rose-off-broadway-2026",
@@ -54,19 +49,9 @@
       "openingDate": "2026-12-17"
     },
     {
-      "id": "charles-dickens-a-christmas-carol-regional-2026",
-      "title": "Charles Dickens’ “A Christmas Carol”",
-      "openingDate": "2026-12-13"
-    },
-    {
       "id": "taylor-mac-holiday-sauce-off-west-end-2026",
       "title": "Taylor Mac: Holiday Sauce",
       "openingDate": "2026-12-18"
-    },
-    {
-      "id": "tituba-regional-2026",
-      "title": "Tituba",
-      "openingDate": "2026-12-13"
     },
     {
       "id": "the-santa-switch-regional-2026",
@@ -84,15 +69,11 @@
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 105,
+  "feedsChecked": 106,
   "feedsFailed": [
     {
       "outletId": "theater-life",
       "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
-      "outletId": "british-theatre",
-      "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
     },
     {
       "outletId": "cote-notices",
@@ -113,11 +94,15 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1356,
+  "itemsScanned": 1374,
   "matchedGaps": 5,
-  "possibleGaps": 3,
+  "possibleGaps": 1,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -132,10 +117,28 @@
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",
       "level": "matched",
+      "outletId": "readaboutstuff",
+      "url": "https://readaboutstuff.com/2026/12/19/review-cinderella-orchard-theatre-dartford/",
+      "headline": "Review: Cinderella – Orchard Theatre, Dartford",
+      "publishDate": "2026-12-19"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
       "outletId": "theatreandtonic",
       "url": "https://theatreandtonic.co.uk/blog/cinderella-at-orchard-theatre-dartford-review",
       "headline": "Cinderella at Orchard Theatre, Dartford Review",
       "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/cinderella-in-boots-bishop-monkton-village-hall/",
+      "headline": "Cinderella in Boots – Bishop Monkton Village Hall",
+      "publishDate": "2026-12-19"
     },
     {
       "showId": "private-jones-off-west-end-2026",
@@ -145,42 +148,6 @@
       "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
       "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
       "publishDate": "2026-12-17"
-    },
-    {
-      "showId": "spring-awakening-off-broadway-2026",
-      "title": "Spring Awakening",
-      "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/spring-awakening-at-studio-seaview-the-hottest-ticket-off-broadway/",
-      "headline": "Spring Awakening at Studio Seaview: The Hottest Ticket Off-Broadway",
-      "publishDate": "2026-12-10"
-    },
-    {
-      "showId": "tituba-regional-2026",
-      "title": "Tituba",
-      "level": "matched",
-      "outletId": "stageandcinema",
-      "url": "https://stageandcinema.com/2026/12/15/tituba-court-theatre-review/",
-      "headline": "Theater Review: TITUBA (Court Theatre / Rockefeller Memorial Chapel in Hyde Park / Chicago)",
-      "publishDate": "2026-12-15"
-    },
-    {
-      "showId": "charles-dickens-a-christmas-carol-regional-2026",
-      "title": "Charles Dickens’ “A Christmas Carol”",
-      "level": "possible",
-      "outletId": "theatreandtonic",
-      "url": "https://theatreandtonic.co.uk/blog/scrooge-the-musical-at-sec-armadillo-glasgow-review",
-      "headline": "Scrooge The Musical at SEC Armadillo, Glasgow Review",
-      "publishDate": "2026-12-18"
-    },
-    {
-      "showId": "charles-dickens-a-christmas-carol-regional-2026",
-      "title": "Charles Dickens’ “A Christmas Carol”",
-      "level": "possible",
-      "outletId": "whatsonstage",
-      "url": "https://www.whatsonstage.com/news/scrooge-the-musical-review-marti-pellow-at-the-sec-armadillo_1740203/",
-      "headline": "Scrooge the Musical review – Marti Pellow at the SEC Armadillo",
-      "publishDate": "2026-12-18"
     },
     {
       "showId": "cinderella-west-end-2026",

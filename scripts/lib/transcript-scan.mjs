@@ -27,7 +27,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir, homedir } from 'node:os';
 import { isMainModule } from './is-main-module.mjs';
-import { classifyOwnerReply, classifyOwnerReplyTier } from './owner-reply-classifier.mjs';
+import { classifyOwnerReply, classifyOwnerReplyTier, isAskOnlyComplaint, isAckOnly } from './owner-reply-classifier.mjs';
 import { shownVisuals } from './thread-visual-show-gate.mjs';
 
 // This file lives at <root>/scripts/lib/, so the checkout root is two levels
@@ -162,11 +162,20 @@ function rejectedByShape(text) {
   // A question about approval is not approval: "did my yes get recorded?", "is it approved?".
   if (/^\s*(?:did|is|was|does|do|has|have|can|will|should|are|what|why|when|where|which)\b[^]*\?\s*$/i.test(text)) return true;
   if (/\?\s*$/.test(text.trim()) && !/\b(?:yes|yep|yup|yeah|approved?)\b/i.test(text)) return true;
+  // A rhetorical question with no question mark ("Why should I approve a layout this cramped") is not a yes either.
+  if (/^\s*(?:why|how come|should i|would i)\b/i.test(text) && !/\b(?:yes|yep|yup|yeah)\b/i.test(text)) return true;
   return false;
 }
 
+// Talking about being asked to approve ("I keep getting asked to approve screenshots that are stale") is not approving,
+// unless the rest of the message is a yes on its own ("approved, I asked you to approve it, ship it").
+const ASKED_TO_APPROVE_RE = /\bask(?:s|ed|ing)?\b[^.?!\n]{0,80}?\bto\s+approv\w*/gi;
 function isPlainApproval(text) {
   if (rejectedByShape(text)) return false;
+  if (typeof text === 'string' && text.search(ASKED_TO_APPROVE_RE) !== -1) {
+    const rest = text.replace(ASKED_TO_APPROVE_RE, ' ');
+    if (!(classifyOwnerReply(rest) === 'approve' && classifyOwnerReplyTier(rest) === 'hard-approve')) return false;
+  }
   // "don't ship", "not yet", "yes but wait" etc. stay stops. BRO-7873: a weak yes plus other content ("nice. one thing, ...") is
   // gray, not a rules approval, so the judge (or the owner) reads the rest.
   return classifyOwnerReply(text) === 'approve' && classifyOwnerReplyTier(text) === 'hard-approve';
@@ -206,14 +215,14 @@ function attrOf(attrs, name) {
 // card keeps the whole sentence (question included), which no rule reads as a plain yes, so a tap meant for something
 // else cannot clear the visual gate.
 // BRO-9402: "Put the moved critics loved/gripes block live?" missed the old "put (it )?live" wording, so the owner's tap
-// read as unclear and he was asked twice. "put ... live" may now have a few words between; bare "land"/"ship" stay out
-// (a "Land the backfill?" card must not clear the visual gate).
-const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|design|layout|page|go live|ship (?:it|this)|put (?:it|this|them|these) live)\b/i;
-// "Put X live?" / "Ship these?" count only when X names something on screen.
-const GO_LIVE_RE = /\b(?:(?:put|ship|take|make)\b[^?.!]{0,60}?\blive|goes live|ship (?:these|them|both|all))\b/i;
-const VISUAL_NOUN_RE = /\b(?:blocks?|sections?|cards?|pages?|layouts?|designs?|screens?|footers?|headers?|banners?|buttons?|badges?|tweaks?|redesign|look|styles?|colou?rs?|fonts?|icons?|posters?|hero|menus?|tabs?|lists?|moves?|moved|scorecard)\b/i;
+// read as unclear and he was asked twice. Shipping a named visual item also counts; unrelated cards remain excluded.
+const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|design|layout|page|go live|ship (?:it|this)|put (?:it|this|them|these) live|work(?:s)? well on mobile)\b/i;
+// "Put X live?" / "Ship X?" count only when X names something on screen.
+const GO_LIVE_RE = /\b(?:(?:put|ship|take|make)\b[^?.!]{0,60}?\blive|goes live|ship\b)/i;
+const VISUAL_NOUN_RE = /\b(?:blocks?|sections?|cards?|pages?|layouts?|designs?|screens?|footers?|headers?|banners?|buttons?|badges?|tweaks?|fix(?:es)?|mobile|redesign|look|styles?|colou?rs?|fonts?|icons?|posters?|hero|menus?|tabs?|lists?|moves?|moved|scorecard)\b/i;
 // A card about something other than how a change looks keeps its question even if it says "put ... live".
 const NON_VISUAL_CARD_RE = /\b(?:migrations?|backfill|scripts?|cron|workflows?|broadcasts?|secrets?|database|spend|budget|pric(?:e|es|ing)|payments?|stripe|delete|data fix)\b|\$\d/i;
+const CARD_PICK_RE = /^Chose "([^"]+)" on the decision card asking "([\s\S]*)"\s*$/;
 function unescapeXml(s) {
   return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&#(\d{1,7});/g, (m, n) => { const c = Number(n); return c <= 0x10ffff ? String.fromCodePoint(c) : m; }).replace(/&amp;/g, '&');
@@ -232,7 +241,7 @@ export function ownerWakeText(r, text) {
     const body = unescapeXml(m[2]).trim();
     // A tapped decision-card option arrives as: Chose "<label>" on the decision card asking "<question>". The label is
     // the owner's answer (the platform verifies the tap came from the owner's own client), so it is what gets judged.
-    const pick = /^Chose "([^"]+)" on the decision card asking "([\s\S]*)"\s*$/.exec(body);
+    const pick = CARD_PICK_RE.exec(body);
     const q = pick && pick[2];
     const visual = q && !NON_VISUAL_CARD_RE.test(q) && (VISUAL_CARD_QUESTION_RE.test(q) || (GO_LIVE_RE.test(q) && VISUAL_NOUN_RE.test(q)));
     parts.push(visual ? pick[1] : body);
@@ -493,9 +502,20 @@ export function queryApprovalOf(events, hash, { after = null, shot = null } = {}
   // (compaction summaries, hook feedback, notifications, peer messages).
   // BRO-7295: after compaction the last user_text was the auto summary, so the
   // owner's real "yes" was never read.
+  // BRO-9366 follow-up: a later owner message that only thanks us or only complains about being asked again does not
+  // take back an earlier yes. Skip up to 3 such messages and judge the one before (every bound below applies to it).
+  // A new question put to the owner after the yes ends the walk-back: a later "ok" may answer that question instead.
+  let skips = 0;
+  let newQuestionAfterYes = false;
   for (let i = events.length - 1; i >= 0; i--) {
     const e = events[i];
+    if (skips > 0 && e.kind === 'assistant_tool_use' && /request_decision|AskUserQuestion|post_widget/.test(String(e.name || ''))) newQuestionAfterYes = true;
     if (e.kind === 'user_text' && !e.synthetic) {
+      // An unrecognized card question cannot approve through rules or the judge.
+      if (e.threadOwner && CARD_PICK_RE.test(e.text)) return { approved: false, via: null, lastUserText: e.text.slice(0, 200), matchedHash: hash, tier: 'hard-stop', reason: 'decision card is not a visual approval' };
+      if (newQuestionAfterYes) return { approved: false, via: null, lastUserText: String(e.text).slice(0, 200), matchedHash: hash, tier: 'hard-stop', reason: 'a new question was asked after this reply' };
+      if (skips < 3 && process.env.ASK_COMPLAINT_SKIP_DISABLED !== '1' && !re.test(e.text) && !isPlainApproval(e.text)
+          && (isAskOnlyComplaint(e.text) || isAckOnly(e.text))) { skips++; continue; }
       const exact = re.test(e.text);
       const plain = isPlainApproval(e.text);
       const viaLetter = !exact && !plain && optionLetterApproves(events, i, after);

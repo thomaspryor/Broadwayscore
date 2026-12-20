@@ -1,64 +1,65 @@
 {
   "outletId": "operawire",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:09:18.719Z",
+  "generatedAt": "2026-12-20T01:36:57.923Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1528,
-    "inWindow": 1528,
+    "enumerated": 1548,
+    "inWindow": 1548,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1177,
-      "held": 29,
-      "catalog-gap": 60,
-      "out-of-window": 259,
+      "not-review": 1186,
+      "out-of-window": 269,
+      "held": 30,
+      "catalog-gap": 59,
       "held-other-market": 2,
-      "gap": 1
+      "gap": 2
     },
     "viaTitleVariant": {
       "not-review": 6,
       "held": 1
     },
-    "recall": 0.967,
-    "recallWithCatalog": 0.322
+    "recall": 0.938,
+    "recallWithCatalog": 0.33
   },
   "seasons": {
     "2026-27": {
-      "not-review": 92,
-      "held": 9,
+      "not-review": 108,
+      "out-of-window": 21,
+      "held": 10,
       "catalog-gap": 6,
-      "out-of-window": 18,
       "held-other-market": 2
     },
     "2025-26": {
-      "not-review": 286,
-      "out-of-window": 53,
-      "catalog-gap": 9,
-      "held": 16
+      "not-review": 284,
+      "out-of-window": 55,
+      "catalog-gap": 8,
+      "held": 16,
+      "gap": 1
     },
     "2024-25": {
-      "not-review": 228,
-      "out-of-window": 54,
+      "not-review": 225,
+      "out-of-window": 57,
       "gap": 1,
       "catalog-gap": 7,
       "held": 2
     },
     "2023-24": {
-      "not-review": 198,
-      "out-of-window": 43,
+      "not-review": 197,
+      "out-of-window": 44,
       "catalog-gap": 15
     },
     "2022-23": {
-      "not-review": 191,
-      "out-of-window": 52,
+      "not-review": 190,
+      "out-of-window": 53,
       "catalog-gap": 11,
       "held": 2
     },
@@ -74,13 +75,24 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 34,
+    "rowsInWindow": 35,
     "heldExcludedRows": 0,
     "notEnumerated": 0,
     "noUrl": 0,
     "samples": []
   },
   "gaps": [
+    {
+      "url": "https://operawire.com/the-brooklyn-academy-of-music-bam-prototype-by-beth-morrison-projects-bmp-2026-review-what-to-wear/",
+      "headline": "The Brooklyn Academy of Music (BAM) & Prototype by Beth Morrison Projects (BMP) 2026 Review: What to wear",
+      "publishDate": "2026-01-26",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "what-to-wear-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
     {
       "url": "https://operawire.com/bayreuth-festival-2025-review-parsifal/",
       "headline": "Bayreuth Festival 2025 Review: Parsifal",
@@ -194,15 +206,6 @@
       "url": "https://operawire.com/death-of-classical-prototype-festival-2026-review-tiergarten/",
       "headline": "Death of Classical & Prototype Festival 2026 Review: Tiergarten",
       "publishDate": "2026-01-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://operawire.com/the-brooklyn-academy-of-music-bam-prototype-by-beth-morrison-projects-bmp-2026-review-what-to-wear/",
-      "headline": "The Brooklyn Academy of Music (BAM) & Prototype by Beth Morrison Projects (BMP) 2026 Review: What to wear",
-      "publishDate": "2026-01-26",
       "via": null,
       "held": [],
       "matched": [],
@@ -644,6 +647,41 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
+      "url": "https://operawire.com/opera-de-paris-2026-27-review-turandot/",
+      "headline": "Opéra de Paris 2026-27 Review: Turandot",
+      "publishDate": "2026-12-15",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "turandot-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://operawire.com/komische-oper-berlin-2026-27-review-madama-butterfly/",
+      "headline": "Komische Oper Berlin 2026-27 Review: Madama Butterfly",
+      "publishDate": "2026-12-13",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "madama-butterfly-off-broadway-2026",
+        "madama-butterfly-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://operawire.com/wiener-staatsoper-2026-2027-review-madama-butterfly/",
+      "headline": "Wiener Staatsoper 2026-2027 Review: Madama Butterfly",
+      "publishDate": "2026-12-10",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "madama-butterfly-off-broadway-2026",
+        "madama-butterfly-off-broadway-2024"
+      ]
+    },
+    {
       "url": "https://operawire.com/polish-national-opera-2026-27-review-salome/",
       "headline": "Polish National Opera 2026-27 Review: Salome",
       "publishDate": "2026-11-29",
@@ -890,6 +928,17 @@
       ]
     },
     {
+      "url": "https://operawire.com/bayerische-staatsoper-2025-26-review-rusalka/",
+      "headline": "Bayerische Staatsoper 2025-26 Review: Rusalka",
+      "publishDate": "2026-08-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "rusalka-off-broadway-2027"
+      ]
+    },
+    {
       "url": "https://operawire.com/teatro-nuovo-2026-review-il-don-giovanni/",
       "headline": "Teatro Nuovo 2026 Review: Il Don Giovanni",
       "publishDate": "2026-07-17",
@@ -1066,6 +1115,17 @@
         "west-side-story-2020",
         "west-side-story-2009",
         "west-side-story-1980"
+      ]
+    },
+    {
+      "url": "https://operawire.com/opera-national-de-paris-2025-26-review-rusalka/",
+      "headline": "Opéra National de Paris 2025-26 Review: Rusalka",
+      "publishDate": "2026-05-16",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "rusalka-off-broadway-2027"
       ]
     },
     {
@@ -1535,6 +1595,17 @@
       ]
     },
     {
+      "url": "https://operawire.com/opera-australia-2025-review-rusalka/",
+      "headline": "Opera Australia 2025 Review: Rusalka",
+      "publishDate": "2025-07-30",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "rusalka-off-broadway-2027"
+      ]
+    },
+    {
       "url": "https://operawire.com/baltic-opera-festival-2025-review-krzysztof-pendereckis-st-luke-passion/",
       "headline": "Baltic Opera Festival 2025 Review: Krzysztof Penderecki’s ‘St Luke Passion’",
       "publishDate": "2025-07-27",
@@ -1910,6 +1981,17 @@
       ]
     },
     {
+      "url": "https://operawire.com/staatsoper-unter-den-linden-2024-25-review-rusalka/",
+      "headline": "Staatsoper Unter den Linden 2024-25 Review: Rusalka",
+      "publishDate": "2025-02-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "rusalka-off-broadway-2027"
+      ]
+    },
+    {
       "url": "https://operawire.com/royal-ballet-and-opera-2024-25-review-festen/",
       "headline": "Royal Ballet and Opera 2024-25 Review: Festen",
       "publishDate": "2025-02-19",
@@ -2007,6 +2089,17 @@
       "outOfWindow": [
         "porgy-and-bess-1976",
         "porgy-and-bess-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://operawire.com/janacek-brno-festival-2024-review-rusalka/",
+      "headline": "Janáček Brno Festival 2024 Review: Rusalka",
+      "publishDate": "2024-12-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "rusalka-off-broadway-2027"
       ]
     },
     {
@@ -2498,6 +2591,17 @@
       ]
     },
     {
+      "url": "https://operawire.com/opera-de-nice-cote-dazur-2024-review-rusalka/",
+      "headline": "Opéra de Nice Côte d’Azur 2023-24 Review: Rusalka",
+      "publishDate": "2024-02-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "rusalka-off-broadway-2027"
+      ]
+    },
+    {
       "url": "https://operawire.com/carnegie-hall-2023-24-review-lady-macbeth-of-mtsensk/",
       "headline": "Carnegie Hall 2023-24 Review: Lady Macbeth of Mtsensk",
       "publishDate": "2024-01-31",
@@ -2796,6 +2900,17 @@
       "matched": [],
       "outOfWindow": [
         "tristan-und-isolde-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://operawire.com/dutch-national-opera-2022-23-review-rusalka/",
+      "headline": "Dutch National Opera 2022-23 Review: Rusalka",
+      "publishDate": "2023-06-09",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "rusalka-off-broadway-2027"
       ]
     },
     {
@@ -3686,7 +3801,8 @@
       "matched": [],
       "outOfWindow": [
         "the-pirates-of-penzance-1981",
-        "the-pirates-of-penzance-1976"
+        "the-pirates-of-penzance-1976",
+        "the-pirates-of-penzance-off-broadway-2027"
       ]
     },
     {
@@ -3730,7 +3846,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "wonderful-town-2003"
+        "wonderful-town-2003",
+        "wonderful-town-off-broadway-2025"
       ]
     },
     {

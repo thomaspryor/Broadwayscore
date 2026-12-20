@@ -104,7 +104,7 @@ test('cmdReport with skipOwnerQuestionGuard posts the comment instead of exiting
   const origLog = console.log; console.log = () => {};
   try {
     const { cmdReport } = require('../../scripts/linear-session.js');
-    await cmdReport({ issue: 'BRO-1', status: 'blocked', summary: 'Owner must decide.' }, { skipOwnerQuestionGuard: true });
+    await cmdReport({ issue: 'BRO-1', status: 'blocked', summary: 'Owner must decide the venue.' }, { skipOwnerQuestionGuard: true });
     assert.deepEqual(calls, ['comment']);
   } finally {
     process.exit = origExit; console.log = origLog; Object.assign(linear, orig);
@@ -146,4 +146,20 @@ test('BRO-8199 review: a clear report cannot hide an unclear hand-written block 
   const r = checkHiddenOwnerQuestion({ status: 'paused', summary: BLOCK, description: desc });
   assert.equal(r.hidden, true);
   assert.match(r.reason, /card's own DECISION NEEDED/);
+});
+
+test('cmdReport rejects placeholder pauses before reading or writing Linear', async () => {
+  const linear = require('../../scripts/lib/linear-client');
+  const { cmdReport } = require('../../scripts/linear-session.js');
+  const getIssue = linear.getIssue;
+  let reads = 0;
+  linear.getIssue = async () => { reads++; throw new Error('unexpected Linear read'); };
+  try {
+    for (const status of ['paused', 'blocked']) {
+      await assert.rejects(cmdReport({ issue: 'BRO-9511', status, summary: 'x' }), /summary.*blocker/i);
+    }
+    assert.equal(reads, 0);
+  } finally {
+    linear.getIssue = getIssue;
+  }
 });

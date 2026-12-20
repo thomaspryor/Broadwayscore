@@ -1,8 +1,9 @@
 /**
  * Builds the data the app's quiz onboarding ships/fetches (BRO-6579):
  *   public/data/onboarding-cities.json  city picker (nyc, london, UK regional, touring)
- *   public/data/onboarding-hits.json    per city: the longest-running titles of the last 10 years;
- *                                       per touring city also `want` (tours booked there, BRO-6734)
+ *   public/data/onboarding-hits.json    per city: its biggest titles; New York and London over the last
+ *                                       HOME_YEARS (New York by tickets sold, BRO-9583), other cities by
+ *                                       days played over YEARS; per touring city also `want` (BRO-6734)
  *
  * Every row derives from mobile-shows.json / uk-regional-venues.json / tour data; nothing is typed in.
  * Run: npx tsx scripts/generate-onboarding-data.ts
@@ -13,27 +14,31 @@ import sharp from 'sharp';
 import { getTourCities } from '../src/lib/data-tour-cities';
 import { getAllShows } from '../src/lib/data-core';
 import { getTourSchedule } from '../src/lib/data-tour-schedule';
-import { cityLists, isLetterboxed, nationalTopTours, type TitleArt, type TourIn, type WantRow } from './lib/onboarding-tour-lists';
+import { attendanceSince, cityLists, compareHits, isLetterboxed, nationalTopTours, type TitleArt, type TourIn, type WantRow } from './lib/onboarding-tour-lists';
 
 const ROOT = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'public', 'data');
 const YEARS = 10;
+// New York and London: the shows people there most likely saw recently (owner 2026-12-19, BRO-9583: "the most
+// seen shows from the last 2 or 3 years"). The app's subtitle reads this as "of the last 3 years".
+const HOME_YEARS = 3;
+const LONDON_FULL_SHARE = 0.9;
 const TOP = 16;
 const DAY = 86400000;
 
 type Show = {
-  id: string; t: string; v?: string; ty?: string; st: string; cat?: string; od?: string; cd?: string;
+  id: string; t: string; s?: string; v?: string; ty?: string; st: string; cat?: string; od?: string; cd?: string;
   cs?: number; img?: { po?: string; th?: string };
 };
 const shows: Show[] = JSON.parse(fs.readFileSync(path.join(OUT_DIR, 'mobile-shows.json'), 'utf8')).shows;
 const today = new Date();
-const windowStart = new Date(today.getTime() - YEARS * 365.25 * DAY);
+const yearsAgo = (years: number) => new Date(today.getTime() - years * 365.25 * DAY);
 
 const norm = (t: string) => t.toLowerCase().replace(/[:\-–]\s*(both|one|two)\s+parts?$/, '').replace(/\s+(both|one|two)\s+parts?$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 // Broadway was dark 2020-03-12 to 2021-09-14: those days are not days played.
 const DARK_START = new Date('2020-03-12').getTime();
 const DARK_END = new Date('2021-09-14').getTime();
-const daysInWindow = (s: Show) => {
+const daysInWindow = (s: Show, windowStart: Date = yearsAgo(YEARS)) => {
   if (!s.od) return 0;
   // Closed with no closing date: the run length is unknown, so it earns no days (never counted to today).
   if (s.st === 'closed' && !s.cd) return 0;
@@ -54,7 +59,29 @@ const daysInWindow = (s: Show) => {
 const badPosters = new Set<string>();
 const isBad = (poster: string | undefined) => !!poster && (badPosters.has(poster) || badPosters.has(poster.split('?')[0]));
 
-function hitsFor(match: (s: Show) => boolean) {
+function loadAttendance(since: string): Map<string, number> | null {
+  const file = path.join(ROOT, 'data', 'grosses-history.json');
+  if (!fs.existsSync(file)) {
+    console.warn('::warning::data/grosses-history.json missing: the New York onboarding list ranks by days played');
+    return null;
+  }
+  const sold = attendanceSince(JSON.parse(fs.readFileSync(file, 'utf8')).weeks || {}, since);
+  // A grosses key no production owns (a renamed slug) drops its tickets silently: name the big ones.
+  const owned = new Set(shows.flatMap(s => [s.s, s.id]).filter(Boolean));
+  const orphans = [...sold].filter(([k, n]) => !owned.has(k) && n >= 50000).map(([k, n]) => `${k} (${n})`);
+  if (orphans.length) console.log(`grosses keys with no show row (tickets not counted): ${orphans.join(', ')}`);
+  return sold;
+}
+
+function hitsFor(match: (s: Show) => boolean, opts: { years?: number; attendance?: Map<string, number> | null; fullShare?: number } = {}) {
+  const windowStart = yearsAgo(opts.years ?? YEARS);
+  // With fullShare, a title that played that share of the window counts as having played all of it: London's
+  // long-runners all fill 3 years, and a month's gap between versions (Harry Potter, 2026) must not drop one.
+  const fullDays = opts.fullShare ? Math.round((opts.years ?? YEARS) * 365.25 * opts.fullShare) : Infinity;
+  const days = (p: Show) => daysInWindow(p, windowStart);
+  const sold = opts.attendance;
+  // Total days played since opening, used only to order ties; kept out of the file.
+  const runOf = new Map<string, number>();
   const byTitle = new Map<string, Show[]>();
   for (const s of shows) {
     if (!match(s) || !s.od) continue;
@@ -62,24 +89,36 @@ function hitsFor(match: (s: Show) => boolean) {
     byTitle.set(k, [...(byTitle.get(k) || []), s]);
   }
   const rows = [...byTitle.values()].map(prods => {
-    const days = prods.reduce((n, p) => n + daysInWindow(p), 0);
-    // Newest production with art is the current one; poster comes from any production that has it.
-    const lead = [...prods].sort((a, b) => daysInWindow(b) - daysInWindow(a))[0];
+    const played = prods.reduce((n, p) => n + days(p), 0);
+    const runDays = prods.reduce((n, p) => n + daysInWindow(p, new Date(0)), 0);
+    // Same key resolution as scripts/lib/grosses-lookup.js: the row's slug, else a legacy id key.
+    const keyOf = (p: Show) => (p.s && sold?.has(p.s) ? p.s : sold?.has(p.id) ? p.id : null);
+    const attendance = sold ? prods.reduce((n, p) => { const k = keyOf(p); return n + (k ? sold.get(k) || 0 : 0); }, 0) : undefined;
+    // The production that played most in the window is the lead; poster comes from the newest production with art.
+    const lead = [...prods].sort((a, b) => days(b) - days(a))[0];
     const art = [...prods].sort((a, b) => (a.od! < b.od! ? 1 : -1)).find(p => (p.img?.po || p.img?.th) && !isBad(p.img?.po || p.img?.th));
     if (!art) return null;
+    runOf.set(lead.id, runDays);
     return {
       title: lead.t,
       showId: lead.id,
       poster: art.img!.po || art.img!.th,
-      days,
+      days: played,
+      ...(attendance !== undefined ? { attendance } : {}),
       score: lead.cs ?? null,
       productions: prods
-        .filter(p => daysInWindow(p) > 0)
+        .filter(p => days(p) > 0)
         .sort((a, b) => (a.od! < b.od! ? -1 : 1))
         .map(p => ({ showId: p.id, opened: p.od, closed: p.cd ?? null })),
     };
   }).filter((r): r is NonNullable<typeof r> => r !== null);
-  return rows.filter(r => r.days > 0).sort((a, b) => b.days - a.days || (b.score ?? 0) - (a.score ?? 0)).slice(0, TOP);
+  return rows
+    .filter(r => r.days > 0)
+    .sort((a, b) => compareHits(
+      { ...a, days: Math.min(a.days, fullDays), runDays: runOf.get(a.showId) },
+      { ...b, days: Math.min(b.days, fullDays), runDays: runOf.get(b.showId) },
+    ))
+    .slice(0, TOP);
 }
 
 async function main() {
@@ -123,8 +162,12 @@ async function main() {
     { id: 'london', name: 'London', kind: 'home', market: 'london' },
   ];
   const hits: Record<string, any[]> = {
-    nyc: hitsFor(s => s.cat === undefined || s.cat === 'broadway'),
-    london: hitsFor(s => s.cat === 'west-end'),
+    nyc: hitsFor(s => s.cat === undefined || s.cat === 'broadway', {
+      years: HOME_YEARS,
+      attendance: loadAttendance(yearsAgo(HOME_YEARS).toISOString().slice(0, 10)),
+    }),
+    // No public ticket counts for the West End: days played over the same recent window.
+    london: hitsFor(s => s.cat === 'west-end', { years: HOME_YEARS, fullShare: LONDON_FULL_SHARE }),
   };
 
   // A city gets its own hit list only with this many distinct titles that played in the window and have
@@ -198,7 +241,7 @@ async function main() {
     if (!clean) return null;
     return { poster: clean, showId: base?.showId ?? '', days: base?.days ?? 0 };
   };
-  const tourInput = { tours, art: artFor, badPoster: isBad, today: ymd(today), windowStart: ymd(windowStart) };
+  const tourInput = { tours, art: artFor, badPoster: isBad, today: ymd(today), windowStart: ymd(yearsAgo(YEARS)) };
   const topUp = nationalTopTours(tourInput);
   const want: Record<string, WantRow[]> = {};
   const chicagoLocalWant: WantRow[] = shows
@@ -234,8 +277,10 @@ async function main() {
     console.log(`${name}: written`);
   };
   writeIfChanged('onboarding-cities.json', { cities });
-  writeIfChanged('onboarding-hits.json', { windowYears: YEARS, minCityHits: MIN_CITY_HITS, hits, fallback, want });
-  for (const [k, v] of Object.entries(hits)) console.log(k, v.length, v.slice(0, 5).map(h => `${h.title}(${h.days}d)`).join(', '));
+  // windowYears describes the New York and London lists (and UK regions, which use London's). Touring cities'
+  // own lists use YEARS but their subtitle never quotes a window (app lib/quiz-onboarding/touring.ts seenSubtitle).
+  writeIfChanged('onboarding-hits.json', { windowYears: HOME_YEARS, minCityHits: MIN_CITY_HITS, hits, fallback, want });
+  for (const [k, v] of Object.entries(hits)) console.log(k, v.length, v.slice(0, 5).map(h => `${h.title}(${h.attendance != null ? `${h.attendance} sold` : `${h.days}d`})`).join(', '));
   console.log('cities', cities.length, 'own lists', Object.keys(hits).length, 'fallback', Object.keys(fallback).length);
   console.log('fallback', Object.entries(fallback).map(([k, v]) => `${k}->${v}`).join(' '));
 }

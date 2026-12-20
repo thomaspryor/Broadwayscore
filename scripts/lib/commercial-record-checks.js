@@ -112,6 +112,12 @@ function uncitedEstimateSource(src) {
 
 function commercialRecordErrors(showId, show, ctx = {}) {
   const out = [];
+  // BRO-9171/BRO-9565 (owner rule): a cost quoted from the owner's private industry documents is stored
+  // only as weeklyRunningCostRange bounds (costRange) with weeklyRunningCost null. A single figure with
+  // such a source reached the email and the site. Error (promoted from advisory, BRO-9565).
+  if (show.weeklyRunningCost != null && /\bindustry source\b/i.test(String(show.weeklyRunningCostSource || ''))) {
+    out.push(`commercial.json: "${showId}" has a weeklyRunningCost figure from a private industry source; store only weeklyRunningCostRange bounds (costRange) and set weeklyRunningCost to null`);
+  }
   const validProductionTypes = VALID_PRODUCTION_TYPES;
 
   // Validate productionType. null means unset, like a missing key: a plan's
@@ -446,13 +452,6 @@ const { saysRecoupmentUnannounced, saysRecoupmentDateIsEstimate, publicSourceTex
  */
 function commercialRecordWarnings(showId, show, ctx = {}) {
   const out = [];
-  // BRO-9171 (Dec 18): a cost quoted from the owner's private industry documents is stored only as
-  // weeklyRunningCostRange bounds. A single figure with such a source reached the email and the site
-  // (two shows printed an exact private figure). Advisory first (CLAUDE.md 19); the
-  // bro-9171-private-cost-ranges plan moves both to ranges.
-  if (show.weeklyRunningCost != null && /\bindustry source\b/i.test(String(show.weeklyRunningCostSource || ''))) {
-    out.push(`commercial.json: "${showId}" has a weeklyRunningCost figure from a private industry source; store only weeklyRunningCostRange bounds (costRange) and set weeklyRunningCost to null`);
-  }
   // BRO-9171 (Dec 18): a Form D source that gives both figures ("offering up to $6,500,000, $6,200,000
   // sold") with basis "sold" must store the sold amount. Other Desert Cities stored the ceiling, so the
   // email and its paid-back total used $6.5M. Advisory first (CLAUDE.md 19).

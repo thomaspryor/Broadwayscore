@@ -1,66 +1,65 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:09:55.698Z",
+  "generatedAt": "2026-12-19T17:41:56.486Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1306,
-    "inWindow": 1306,
+    "enumerated": 1321,
+    "inWindow": 1321,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 796,
-      "ambiguous": 1,
+      "held": 817,
+      "not-review": 250,
       "held-other-market": 9,
       "catalog-gap": 44,
-      "held-unmatched": 28,
-      "out-of-window": 166,
-      "held-alt-url": 10,
-      "not-review": 250,
-      "gap": 2
+      "held-unmatched": 24,
+      "out-of-window": 161,
+      "held-alt-url": 12,
+      "gap": 4
     },
     "viaTitleVariant": {
+      "held": 60,
       "held-other-market": 1,
-      "held": 59,
       "held-alt-url": 4
     },
-    "recall": 0.998,
-    "recallWithCatalog": 0.946
+    "recall": 0.995,
+    "recallWithCatalog": 0.945
   },
   "seasons": {
     "2026-27": {
-      "held": 74,
-      "ambiguous": 1,
+      "held": 89,
+      "not-review": 1,
       "held-other-market": 1,
       "catalog-gap": 1,
       "held-unmatched": 6,
       "out-of-window": 1
     },
     "2025-26": {
-      "held": 193,
+      "held": 195,
       "held-other-market": 6,
       "catalog-gap": 5,
       "held-alt-url": 2,
-      "held-unmatched": 5,
+      "held-unmatched": 3,
       "out-of-window": 9,
       "not-review": 21
     },
     "2024-25": {
-      "out-of-window": 32,
+      "out-of-window": 26,
       "catalog-gap": 11,
-      "held": 169,
-      "gap": 1,
-      "held-unmatched": 7,
+      "held": 173,
+      "gap": 3,
+      "held-unmatched": 5,
       "not-review": 41,
       "held-other-market": 2,
-      "held-alt-url": 1
+      "held-alt-url": 3
     },
     "2023-24": {
       "held": 139,
@@ -87,13 +86,13 @@
       "held-alt-url": 1
     },
     "2020-21": {
-      "not-review": 10,
+      "not-review": 9,
       "held": 2,
-      "out-of-window": 3
+      "out-of-window": 4
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1024,
+    "rowsInWindow": 1041,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 2,
@@ -129,7 +128,7 @@
       "url": "https://nystagereview.com/2025/08/07/well-ill-let-you-go-piecing-a-poignant-puzzle/",
       "headline": "Well, I’ll Let You Go: Piecing a poignant puzzle",
       "publishDate": "2025-08-07",
-      "via": "poller-matcher",
+      "via": "date-resolved",
       "held": [],
       "matched": [
         "well-ill-let-you-go-off-broadway-2025"
@@ -137,6 +136,28 @@
       "outOfWindow": [
         "well-ill-let-you-go-off-broadway-2026"
       ]
+    },
+    {
+      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
+      "headline": "The Dead, 1904: James Joyce and The Living, 2024",
+      "publishDate": "2024-11-26",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-dead-1904-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
+      "headline": "The Dead, 1904: Irish Rep Brings James Joyce Adaptation Home (to New York) for the Holidays",
+      "publishDate": "2024-11-26",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-dead-1904-off-broadway-2026"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://nystagereview.com/2022/07/11/between-the-lines-targeting-that-wicked-audience/",
@@ -175,6 +196,28 @@
       "heldUrls": [
         "https://nystagereview.com/2025/04/26/just-in-time-a-bio-musical-blast/",
         "https://nystagereview.com/2025/04/26/just-in-time-hello-bobby-darin-gets-a-splashy-broadway-tribute/"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2025/05/01/wonderful-town-bernstein-comden-green-musical-in-not-so-wonderful-revival/",
+      "headline": "Wonderful Town: Bernstein-Comden-Green Musical in Not So Wonderful Revival",
+      "publishDate": "2025-05-01",
+      "matched": [
+        "wonderful-town-off-broadway-2025"
+      ],
+      "heldUrls": [
+        "https://nystagereview.com/2025/05/01/wonderful-town-not-as-good-as-it-sounds/"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2025/02/06/urinetown-the-once-startling-musical-handily-revived/",
+      "headline": "Urinetown: The Once-Startling Musical Handily Revived",
+      "publishDate": "2025-02-06",
+      "matched": [
+        "urinetown-off-broadway-2025"
+      ],
+      "heldUrls": [
+        "https://nystagereview.com/2025/02/06/urinetown-encores-musical-minds-its-pees-cues/"
       ]
     },
     {
@@ -363,25 +406,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://nystagereview.com/2026/05/07/othello-bedlams-four-actor-version-a-palpable-hit/",
-      "headline": "Othello: Bedlam’s Four-Actor Version a Palpable Hit",
-      "publishDate": "2026-05-07",
-      "via": null,
-      "held": [
-        "bedlams-othello-off-broadway-2026",
-        "othello-bedlam-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "othello-2025",
-        "othello-1970",
-        "othello-1982",
-        "othello-bedlam-off-broadway-2026",
-        "othello-off-broadway-2026",
-        "othello-off-broadway-2016"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2025/11/06/44-the-musical-the-obama-years-satirized-with-four-letter-words/",
       "headline": "44 The Musical: The Obama Years, Satirized with Four-Letter Words",
       "publishDate": "2025-11-06",
@@ -392,19 +416,6 @@
       "matched": [],
       "outOfWindow": [
         "the-years-de-jaren-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/09/18/mexodus-significant-take-on-todays-immigrant-situation/",
-      "headline": "Mexodus: Significant Take on Today’s Immigrant Situation",
-      "publishDate": "2025-09-18",
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
       ]
     },
     {
@@ -429,32 +440,6 @@
       "matched": [],
       "outOfWindow": [
         "the-present-2017"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/05/08/sexual-misconduct-of-the-middle-classes-lets-hear-it-from-the-boy/",
-      "headline": "Sexual Misconduct of the Middle Classes: Let’s Hear It From the Boy",
-      "publishDate": "2025-05-08",
-      "via": null,
-      "held": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/05/08/sexual-misconduct-of-the-middle-classes-star-power-up-close/",
-      "headline": "Sexual Misconduct of the Middle Classes: Star Power Up Close",
-      "publishDate": "2025-05-08",
-      "via": null,
-      "held": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
       ]
     },
     {
@@ -613,26 +598,7 @@
       ]
     }
   ],
-  "ambiguous": [
-    {
-      "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
-      "headline": "A Christmas Carol: Not Entirely Faithful But Festive Entertainment for Family Audiences",
-      "publishDate": "2026-12-03",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "a-christmas-carol-off-broadway-2026",
-        "a-christmas-carol-the-musical-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "a-christmas-carol-2022",
-        "a-christmas-carol-2019",
-        "a-christmas-carol-2001",
-        "a-christmas-carol-1994",
-        "a-christmas-carol-1991"
-      ]
-    }
-  ],
+  "ambiguous": [],
   "catalogGaps": [
     {
       "url": "https://nystagereview.com/2026/11/16/the-2026-christmas-spectacular-ringing-in-the-holidays-with-the-rockettes/",
@@ -1163,7 +1129,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1176,7 +1143,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -1258,28 +1226,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2025/05/01/wonderful-town-not-as-good-as-it-sounds/",
-      "headline": "Wonderful Town: Not As Good As it Sounds",
-      "publishDate": "2025-05-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wonderful-town-2003"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/05/01/wonderful-town-bernstein-comden-green-musical-in-not-so-wonderful-revival/",
-      "headline": "Wonderful Town: Bernstein-Comden-Green Musical in Not So Wonderful Revival",
-      "publishDate": "2025-05-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wonderful-town-2003"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2025/04/09/take-the-lead-new-musical-dances-its-heart-out/",
       "headline": "Take The Lead: New Musical Dances Its Heart Out",
       "publishDate": "2025-04-09",
@@ -1287,7 +1233,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -1325,28 +1272,6 @@
       "outOfWindow": [
         "touch-off-broadway-2026",
         "venus-off-broadway-2017"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/02/06/urinetown-encores-musical-minds-its-pees-cues/",
-      "headline": "Urinetown: Encores Musical Minds Its Pees (& Cues)",
-      "publishDate": "2025-02-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/02/06/urinetown-the-once-startling-musical-handily-revived/",
-      "headline": "Urinetown: The Once-Startling Musical Handily Revived",
-      "publishDate": "2025-02-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001"
       ]
     },
     {
@@ -1406,28 +1331,6 @@
       "matched": [],
       "outOfWindow": [
         "straight-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
-      "headline": "The Dead, 1904: James Joyce and The Living, 2024",
-      "publishDate": "2024-11-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-dead-1904-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
-      "headline": "The Dead, 1904: Irish Rep Brings James Joyce Adaptation Home (to New York) for the Holidays",
-      "publishDate": "2024-11-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-dead-1904-off-broadway-2026"
       ]
     },
     {
@@ -1949,7 +1852,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -1991,7 +1895,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2177,7 +2082,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {
@@ -2336,7 +2242,8 @@
       "outOfWindow": [
         "a-delicate-balance-2014",
         "a-delicate-balance-1996",
-        "play-on-1997"
+        "play-on-1997",
+        "edward-off-broadway-2026"
       ]
     },
     {
@@ -2824,7 +2731,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -2928,7 +2836,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -2974,6 +2883,17 @@
       "matched": [],
       "outOfWindow": [
         "the-tempest-1995"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2021/07/23/feingold-on-old-movies-for-theater-lovers-edward-f-clines-million-dollar-legs/",
+      "headline": "Feingold on Old Movies for Theater Lovers: Edward F. Cline’s ‘Million Dollar Legs’",
+      "publishDate": "2021-07-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "edward-off-broadway-2026"
       ]
     },
     {

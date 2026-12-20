@@ -1,14 +1,10 @@
 {
-  "updatedAt": "2026-12-18T08:34:44.096Z",
-  "scanned": 5246,
+  "updatedAt": "2026-12-20T08:21:45.266Z",
+  "scanned": 5265,
   "showsWithViolations": 508,
-  "totalViolations": 687,
-  "newSinceLastRun": 3,
-  "newViolationKeys": [
-    "the-kings-ransom-off-west-end-2026::financialtimes--unknown.json",
-    "jitney-west-end-2022::mail-on-sunday--robert-gore-langton.json",
-    "the-kid-stays-in-the-picture-west-end-2017::london-theatre--unknown.json"
-  ],
+  "totalViolations": 689,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -155,7 +151,6 @@
     "la-bete-2010::hollywood-reporter--david-rooney.json",
     "a-life-in-the-theatre-2010::bloomberg--john-simon.json",
     "brief-encounter-2010::newyorker--uncredited.json",
-    "everyday-rapture-2010::ew--thom-geier.json",
     "collected-stories-2010::bloomberg--jeremy-gerard.json",
     "collected-stories-2010::variety--charles-isherwood.json",
     "enron-2010::bloomberg--john-simon.json",
@@ -173,6 +168,7 @@
     "god-of-carnage-2009::ny1--roma-torre.json",
     "hedda-gabler-2009::ap--michael-kuchwara.json",
     "13-2008::nytimes--ben-brantley.json",
+    "13-2008::talkinbroadway--matthew-murray.json",
     "in-the-heights-2008::newyorker--hilton-als.json",
     "grease-2007::metro-us--michelle-murphy.json",
     "grease-2007::newsday--linda-winer.json",
@@ -213,6 +209,7 @@
     "sweetmeats-off-west-end-2026::guardian--anya-ryan.json",
     "sweetmeats-off-west-end-2026::thestage--holly-omahony.json",
     "sting-off-west-end-2026::thestage--sam-marlowe.json",
+    "please-please-me-off-west-end-2026::standard--nick-curtis.json",
     "please-please-me-off-west-end-2026::thestage--sam-marlowe.json",
     "the-playboy-of-the-western-world-west-end-2025::guardian--arifa-akbar.json",
     "the-playboy-of-the-western-world-west-end-2025::thestage--dave-fargnoli.json",
@@ -273,6 +270,7 @@
     "a-midsummer-nights-dream-off-west-end-2026::guardian--arifa-akbar.json",
     "whos-afraid-of-virginia-woolf-west-end-2026::the-jewish-chronicle--john-nathan.json",
     "whos-afraid-of-virginia-woolf-west-end-2026::thestage--dave-fargnoli.json",
+    "the-car-man-off-west-end-2026::nowthenmagazine--unknown.json",
     "a-dolls-house-off-west-end-2026::guardian--arifa-akbar.json",
     "a-dolls-house-off-west-end-2026::standard--nick-curtis.json",
     "a-dolls-house-off-west-end-2026::whatsonstage--sarah-crompton.json",
@@ -3636,30 +3634,6 @@
       ]
     },
     {
-      "showId": "everyday-rapture-2010",
-      "title": "Everyday Rapture",
-      "openingDate": "2010-04-29",
-      "message": "ew/Thom Geier (ew--thom-geier.json) SHIPPED but fullText never mentions 'Everyday Rapture' (303 chars): http://www.ew.com/ew/article/0,,20364394_20365032,00.html",
-      "violations": [
-        {
-          "filename": "ew--thom-geier.json",
-          "url": "http://www.ew.com/ew/article/0,,20364394_20365032,00.html",
-          "outletId": "ew",
-          "criticName": "Thom Geier",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "collected-stories-2010",
       "title": "Collected Stories",
       "openingDate": "2010-04-28",
@@ -4031,7 +4005,7 @@
       "showId": "13-2008",
       "title": "13",
       "openingDate": "2008-10-05",
-      "message": "nytimes/Ben Brantley (nytimes--ben-brantley.json) SHIPPED but fullText never mentions '13' (6713 chars, textIssues flag set): http://theater.nytimes.com/2008/10/06/theater/reviews/06bran.html",
+      "message": "nytimes/Ben Brantley (nytimes--ben-brantley.json) SHIPPED but fullText never mentions '13' (6713 chars, textIssues flag set): http://theater.nytimes.com/2008/10/06/theater/reviews/06bran.html\ntalkinbroadway/Matthew Murray (talkinbroadway--matthew-murray.json) SHIPPED but fullText never mentions '13' (364 chars, textIssues flag set): https://www.talkinbroadway.com/world/13.html",
       "violations": [
         {
           "filename": "nytimes--ben-brantley.json",
@@ -4039,6 +4013,22 @@
           "outletId": "nytimes",
           "criticName": "Ben Brantley",
           "haystackLength": 6713,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "talkinbroadway--matthew-murray.json",
+          "url": "https://www.talkinbroadway.com/world/13.html",
+          "outletId": "talkinbroadway",
+          "criticName": "Matthew Murray",
+          "haystackLength": 364,
           "textIssuesFlag": true,
           "triage": {
             "bucket": "unresolved",
@@ -4919,8 +4909,24 @@
       "showId": "please-please-me-off-west-end-2026",
       "title": "Please Please Me",
       "openingDate": "2026-04-22",
-      "message": "thestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'Please Please Me' (3743 chars): https://www.thestage.co.uk/reviews/please-please-me-review-kiln-theatre-london-tom-wright",
+      "message": "standard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'Please Please Me' (4722 chars, textIssues flag set): https://standard.co.uk/culture/theatre/please-please-me-review-b1279849.html\nthestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'Please Please Me' (3743 chars): https://www.thestage.co.uk/reviews/please-please-me-review-kiln-theatre-london-tom-wright",
       "violations": [
+        {
+          "filename": "standard--nick-curtis.json",
+          "url": "https://standard.co.uk/culture/theatre/please-please-me-review-b1279849.html",
+          "outletId": "standard",
+          "criticName": "Nick Curtis",
+          "haystackLength": 4722,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
         {
           "filename": "thestage--sam-marlowe.json",
           "url": "https://www.thestage.co.uk/reviews/please-please-me-review-kiln-theatre-london-tom-wright",
@@ -6140,6 +6146,30 @@
       ]
     },
     {
+      "showId": "the-car-man-off-west-end-2026",
+      "title": "The Car Man",
+      "openingDate": "2026-07-28",
+      "message": "nowthenmagazine/Unknown (nowthenmagazine--unknown.json) SHIPPED but fullText never mentions 'The Car Man' (309 chars): https://nowthenmagazine.com/live-reviews/2026/a-phenomenal-piece-of-theatre-matthew-bournes-the-car-man-at-the-lyceum",
+      "violations": [
+        {
+          "filename": "nowthenmagazine--unknown.json",
+          "url": "https://nowthenmagazine.com/live-reviews/2026/a-phenomenal-piece-of-theatre-matthew-bournes-the-car-man-at-the-lyceum",
+          "outletId": "nowthenmagazine",
+          "criticName": "Unknown",
+          "haystackLength": 309,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "a-dolls-house-off-west-end-2026",
       "title": "A Doll's House",
       "openingDate": "2026-04-09",
@@ -7279,14 +7309,14 @@
       "showId": "children-of-the-night-off-west-end-2026",
       "title": "Children of the Night",
       "openingDate": "2026-03-11",
-      "message": "londonpubtheatres/Chris Lilly (londonpubtheatres--chris-lilly.json) SHIPPED but fullText never mentions 'Children of the Night' (2008 chars, textIssues flag set): https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
+      "message": "londonpubtheatres/Chris Lilly (londonpubtheatres--chris-lilly.json) SHIPPED but fullText never mentions 'Children of the Night' (2234 chars, textIssues flag set): https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
       "violations": [
         {
           "filename": "londonpubtheatres--chris-lilly.json",
           "url": "https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
           "outletId": "londonpubtheatres",
           "criticName": "Chris Lilly",
-          "haystackLength": 2008,
+          "haystackLength": 2234,
           "textIssuesFlag": true,
           "triage": {
             "bucket": "truncated",
@@ -14326,7 +14356,7 @@
     {
       "showId": "the-bands-visit-regional-2024",
       "title": "The Band's Visit",
-      "openingDate": "2024-02-18",
+      "openingDate": "2024-02-17",
       "message": "chicago-theatre-review/Colin Douglas (chicago-theatre-review--colin-douglas.json) SHIPPED but fullText never mentions 'The Band's Visit' (6141 chars): https://www.chicagotheatrereview.com/2024/02/welcome-to-nowhere/",
       "violations": [
         {
@@ -15773,12 +15803,12 @@
     }
   ],
   "triage": {
-    "total": 687,
+    "total": 689,
     "counts": {
-      "excerpt": 114,
+      "excerpt": 113,
       "wrong-production": 9,
-      "unresolved": 532,
-      "truncated": 32
+      "unresolved": 534,
+      "truncated": 33
     },
     "outletPlans": [
       {
@@ -16901,9 +16931,9 @@
       },
       {
         "outletId": "ew",
-        "total": 6,
+        "total": 5,
         "counts": {
-          "excerpt": 6
+          "excerpt": 5
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -16927,15 +16957,6 @@
           },
           {
             "file": "disgraced-2014/ew--thom-geier.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "everyday-rapture-2010/ew--thom-geier.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -19339,6 +19360,25 @@
         ]
       },
       {
+        "outletId": "nowthenmagazine",
+        "total": 1,
+        "counts": {
+          "truncated": 1
+        },
+        "requiresArticleReview": true,
+        "candidates": [
+          {
+            "file": "the-car-man-off-west-end-2026/nowthenmagazine--unknown.json",
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        ]
+      },
+      {
         "outletId": "ny1",
         "total": 6,
         "counts": {
@@ -20032,9 +20072,9 @@
       },
       {
         "outletId": "standard",
-        "total": 34,
+        "total": 35,
         "counts": {
-          "unresolved": 32,
+          "unresolved": 33,
           "truncated": 2
         },
         "requiresArticleReview": true,
@@ -20194,6 +20234,15 @@
           },
           {
             "file": "phaedra-west-end-2023/standard--nick-curtis.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "please-please-me-off-west-end-2026/standard--nick-curtis.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -20414,12 +20463,21 @@
       },
       {
         "outletId": "talkinbroadway",
-        "total": 1,
+        "total": 2,
         "counts": {
-          "unresolved": 1
+          "unresolved": 2
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "13-2008/talkinbroadway--matthew-murray.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
           {
             "file": "illinoise-2024/talkinbroadway--matthew-murray.json",
             "bucket": "unresolved",

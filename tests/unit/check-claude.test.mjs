@@ -17,19 +17,19 @@ const R = require('../../scripts/lib/codex-runner.js');
 test('quota gate: unknown or at/above the cap skips, below runs', () => {
   assert.match(C.quotaSkipReason(null), /unknown/);
   assert.match(C.quotaSkipReason(undefined), /unknown/);
-  assert.match(C.quotaSkipReason(70), /70%/);
+  assert.match(C.quotaSkipReason(75), /75%/);
   assert.match(C.quotaSkipReason(93, 70), /cap 70%/);
-  assert.equal(C.quotaSkipReason(69.9), null);
+  assert.equal(C.quotaSkipReason(74.9), null);
   assert.equal(C.quotaSkipReason(0), null);
   assert.match(C.quotaSkipReason(50, 40), /cap 40%/);
 });
 
-test('args: card and commit validated, cap defaults to 70', () => {
-  assert.deepEqual(C.parseArgs(['--card', 'BRO-12', '--commit', 'abc1234']), { card: 'BRO-12', commit: 'abc1234', maxWeeklyPct: 70, dryRun: false });
+test('args: card and commit validated, cap defaults to 75', () => {
+  assert.deepEqual(C.parseArgs(['--card', 'BRO-12', '--commit', 'abc1234']), { card: 'BRO-12', commit: 'abc1234', maxWeeklyPct: 75, dryRun: false });
   const bad = C.parseArgs(['--card', 'x; rm', '--commit', 'HEAD~1', '--max-weekly-pct', 'nope', '--dry-run']);
   assert.equal(bad.card, null);
   assert.equal(bad.commit, null);
-  assert.equal(bad.maxWeeklyPct, 70);
+  assert.equal(bad.maxWeeklyPct, R.WEEKLY_CAP_PCT.crossCheck);
   assert.equal(bad.dryRun, true);
   assert.equal(C.parseArgs(['--card', '--commit', 'abc1234']).card, null);
   assert.equal(C.parseArgs(['--max-weekly-pct', '55']).maxWeeklyPct, 55);

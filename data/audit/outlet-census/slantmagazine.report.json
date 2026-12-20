@@ -1,7 +1,7 @@
 {
   "outletId": "slantmagazine",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:14:29.874Z",
+  "generatedAt": "2026-12-19T05:33:25.096Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -19,13 +19,13 @@
       "not-review": 80,
       "ambiguous": 8,
       "held": 82,
-      "catalog-gap": 10,
-      "gap": 7,
+      "catalog-gap": 9,
+      "gap": 8,
       "held-unmatched": 6,
       "held-alt-url": 1
     },
     "viaTitleVariant": {},
-    "recall": 0.922,
+    "recall": 0.912,
     "recallWithCatalog": 0.83
   },
   "seasons": {
@@ -33,8 +33,8 @@
       "not-review": 80,
       "ambiguous": 8,
       "held": 82,
-      "catalog-gap": 10,
-      "gap": 7,
+      "catalog-gap": 9,
+      "gap": 8,
       "held-unmatched": 6,
       "held-alt-url": 1
     }
@@ -79,6 +79,16 @@
       "held": [],
       "matched": [
         "the-island-1974"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.slantmagazine.com/theater/theater-review-edward-albees-at-home-at-the-zoo-at-the-signature-theatre/",
+      "headline": "theater review edward albees at home at the zoo at the signature theatre",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "edward-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -393,14 +403,6 @@
     {
       "url": "https://www.slantmagazine.com/theater/sanctuary-city-review-martyna-majok-nytw/",
       "headline": "sanctuary city review martyna majok nytw",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.slantmagazine.com/theater/theater-review-edward-albees-at-home-at-the-zoo-at-the-signature-theatre/",
-      "headline": "theater review edward albees at home at the zoo at the signature theatre",
       "via": null,
       "held": [],
       "matched": [],

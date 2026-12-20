@@ -47,7 +47,7 @@ function buildReminder(entry, titles, numbers, nth) {
     const line = n ? `${n.score != null ? `${n.score}/100` : 'no score yet'}, ${n.reviewCount} reviews` : 'numbers unavailable';
     return `<tr><td style="padding:4px 12px 4px 0;color:#666">${esc(titles[id] || id)}</td><td><strong>${esc(line)}</strong></td></tr>`;
   }).join('');
-  const subject = `[Reminder] ${market} opening-night email not sent yet: ${names.join(', ')}`;
+  const subject = `[Reminder ${nth} of ${MAX_REMINDERS}] ${market} opening-night email not sent yet: ${names.join(', ')}`;
   const html = `
 <p>The opening-night email for <strong>${esc(names.join(', '))}</strong> is still a draft in Resend${entry.draftAgeHours != null ? ` (made ${Math.round(entry.draftAgeHours)} hours ago)` : ''}. Subscribers have not received it.</p>
 <table style="margin:16px 0;border-collapse:collapse;">${rows}</table>

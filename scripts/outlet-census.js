@@ -127,6 +127,24 @@ async function enumerateWpJson(src, since) {
   return { items, notes };
 }
 
+// BRO-9575: Lighting & Sound America lists every "Theatre in Review" on its own paged listing (20 a page, newest
+// first, headline and date per entry). Its sitemap is opaque (8.8k story.asp?ID= pages, one lastmod), so the old
+// 'unreadable' source enumerated nothing and 15 of the 108 benchmark misses were LSA reviews.
+async function enumerateLsaListing(src, since, until) {
+  const { walkLsaListing } = require('./lib/lsa-listing-date');
+  const fetchHtml = async (url) => {
+    let status = 0, body = '', err = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await new Promise((r) => setTimeout(r, 2000 * attempt));
+      try { ({ status, body } = await get(url)); err = null; } catch (e) { err = e; status = 0; }
+      if (!census.isTransientFetch(status, err)) break;
+    }
+    if (err) return { status: 0, error: err };
+    return { status, body };
+  };
+  return walkLsaListing(fetchHtml, { since, until: until || undefined, maxPages: src.maxPages });
+}
+
 // Guardian Content API (BRO-6488): section stage, reviews tone, one month per window so
 // no query passes the API's page cap. Guardian and Observer share the stream and split on
 // fields.publication; the month results are cached so a run asking for both pays once.
@@ -491,22 +509,30 @@ function emitItems(outletId, payload) {
   for (let i = 0; i < n; i++) console.log(`${ITEMS_TAG} ${outletId} ${i + 1}/${n} ${b64.slice(i * size, (i + 1) * size)}`);
 }
 
+// BRO-9655: a list a collector keeps in the repo (data/audit/tb-unmatched-index.json); logic in scripts/lib/tb-unmatched-index.js.
+async function enumerateCommittedFile(src) {
+  return require('./lib/tb-unmatched-index').enumerateFromFile(path.join(__dirname, '..', src.file), (f) => fs.readFileSync(f, 'utf8'));
+}
+
 async function enumerateOutlet(outletId, src, o) {
   if (src.kind === 'wp-json') return enumerateWpJson(src, o.since);
   if (src.kind === 'guardian-api') return enumerateGuardian(src, o.since, o.until);
+  if (src.kind === 'lsa-listing') return enumerateLsaListing(src, o.since, o.until);
+  if (src.kind === 'committed-file') return enumerateCommittedFile(src);
   if (src.kind === 'unreadable') return { items: [], notes: [`unreadable: ${src.reason}`] };
   if (src.kind === 'cdx') return enumerateCdx(src, o.since, o.until);
   if (src.kind === 'serp') return enumerateSerp(src, o.since, o);
   if (src.kind === 'composite') {
     // Several sources for one outlet (sitemap + Wayback for the years the sitemap lacks);
     // the first source to list a URL wins, so live sitemap dates beat capture dates.
-    const seen = new Set(); const items = []; const notes = [];
+    const results = [];
     for (const part of src.parts) {
-      const got = await enumerateOutlet(outletId, { ...src, ...part, parts: undefined }, o);
-      notes.push(...got.notes.map((n) => `${part.kind}: ${n}`));
-      for (const it of got.items) { const k = urlKey(it.url); if (!seen.has(k)) { seen.add(k); items.push(part.sourceSaysReview ? { ...it, partSaysReview: true } : it); } } // BRO-9575: a part's own review flag survives the merge
+      let got; let threw = null;
+      // BRO-9595: a part that throws (first page unreachable) no longer sinks the other routes; mergeCompositeParts notes it like any failed page.
+      try { got = await enumerateOutlet(outletId, { ...src, ...part, parts: undefined }, o); } catch (e) { threw = e; }
+      results.push({ part, got, threw });
     }
-    return { items, notes };
+    return census.mergeCompositeParts(results);
   }
   return enumerateSitemap({ ...src, until: o.until }, o.since);
 }
@@ -539,7 +565,7 @@ async function runOutlet(outletId, o, shared) {
   }
   fs.mkdirSync(CACHE_DIR, { recursive: true });
   // BRO-7816: a run that listed nothing because every request failed must not overwrite the last good items cache.
-  const failedEmpty = enumerated.items.length === 0 && census.isIncompleteEnumeration(enumerated.notes);
+  const failedEmpty = (enumerated.items.length === 0 || enumerated.primaryFailed === true) && census.isIncompleteEnumeration(enumerated.notes);
   if (!o.fromCache && !failedEmpty) fs.writeFileSync(itemsPath, JSON.stringify(enumerated));
   if (o.emitItems) emitItems(outletId, enumerated);
   if (o.enumerateOnly) return { outletId, enumerated: enumerated.items.length };
@@ -568,7 +594,7 @@ async function runOutlet(outletId, o, shared) {
     const aliasKey = idm ? heldById.get(idm[1]) : undefined;
     // requireReviewAuthor: the source path mixes reviews with listings; only a page naming its critic counts.
     const sourceSaysReview = (!!src.sourceSaysReview || it.partSaysReview === true) && it.sourceSaysReview !== false && (!src.requireReviewAuthor || !!it.reviewAuthor);
-    const full = { ...it, aliasKey, outletId, sourceSaysReview, requireNycSignal: !!src.requireNycSignal };
+    const full = { ...it, aliasKey, outletId, sourceSaysReview, requireNycSignal: !!src.requireNycSignal, nycFocused: !!src.nycFocused };
     return { ...full, ...census.bucketItem(full, ctx) };
   });
   // Sitemap-only outlets (Slant) carry no page date, so every revival of a title matched. Read the
@@ -615,7 +641,7 @@ async function runOutlet(outletId, o, shared) {
     // status: 'unreadable' (no listing read: zero counts mean nothing), 'incomplete' (a walk stopped
     // part way) or 'complete'. Consumers must not read an unreadable outlet's empty buckets as full coverage.
     source: { kind: src.kind, status: census.enumerationStatus(src, enumerated.notes), reason: src.kind === 'unreadable' ? src.reason : undefined,
-      notes: enumerated.notes, incomplete: census.isIncompleteEnumeration(enumerated.notes), enumerated: enumerated.items.length, inWindow: items.length, undated, meta: enumerated.meta || null },
+      notes: enumerated.notes, incomplete: census.isIncompleteEnumeration(enumerated.notes), primaryFailed: enumerated.primaryFailed === true ? true : undefined, enumerated: enumerated.items.length, inWindow: items.length, undated, meta: enumerated.meta || null },
     corpus: shared.corpus.kind,
     summary,
     seasons,
@@ -705,6 +731,17 @@ function blindOutletTable() {
     ...blind.map((b) => `| ${b.outletId} | ${b.kind} | ${b.rows} | ${b.why.replace(/\|/g, '/')} |`)].join('\n');
 }
 
+/** BRO-9595: every outlet the census cannot list, with its corpus-review count and the probed reason. Empty string when none. */
+function knownUnreachableTable() {
+  const files = fs.readdirSync(OUT_DIR).filter((f) => f.endsWith('.report.json'));
+  const reports = files.flatMap((f) => { try { return [JSON.parse(fs.readFileSync(path.join(OUT_DIR, f), 'utf8'))]; } catch { return []; } });
+  const list = census.knownUnreachable(reports, OUT_DIR === BASE_OUT_DIR ? SOURCES : LONDON_SOURCES, { market: OUT_DIR === BASE_OUT_DIR ? 'nyc' : 'london' });
+  if (!list.length) return '';
+  const total = list.reduce((n, b) => n + (b.rows || 0), 0);
+  return [`Known unreachable: ${list.length} outlets, ${total} corpus reviews the census cannot check (a gap here is invisible, not absent):`, '', '| Outlet | Source | Corpus rows | Why |', '|---|---|---|---|',
+    ...list.map((b) => `| ${b.outletId} | ${b.kind} | ${b.rows == null ? 'no report' : b.rows} | ${b.why.replace(/\|/g, '/')} |`)].join('\n');
+}
+
 /** Per outlet and season: published (every review item), held, gap, misfile, catalog gap, ambiguous. */
 function seasonTable() {
   const lines = ['| Outlet | Season | Reviews listed | Held | Gap | Misfile | Ambiguous | Catalog gap | Other market |', '|---|---|---|---|---|---|---|---|---|'];
@@ -753,6 +790,22 @@ async function main() {
     console.log(summaryTable(o.market));
     const blind = blindOutletTable();
     if (blind) console.log(`\n${blind}`);
+    const unreachable = knownUnreachableTable();
+    if (unreachable) console.log(`\n${unreachable}`);
+    if (o.market !== 'london') {
+      // BRO-9575: NYC shows that tracked outlets review but shows.json lacks, matched to the diary catalog (advisory).
+      try {
+        const reps = fs.readdirSync(OUT_DIR).filter((f) => f.endsWith('.report.json')).map((f) => JSON.parse(fs.readFileSync(path.join(OUT_DIR, f), 'utf8')));
+        const partial = reps.filter((r) => r.source && r.source.status !== 'complete').map((r) => r.outletId);
+        const sj = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
+        const dj = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'diary-shows.json'), 'utf8'));
+        const found = require('./lib/catalog-gap-diary').promotableDiaryShows(reps, dj.shows || dj, Array.isArray(sj) ? sj : sj.shows);
+        console.log(`\n### Diary-catalog shows reviewed by tracked outlets but missing from shows.json (${found.length})`);
+        if (partial.length) console.log(`(${partial.length} outlet reports are partial or unreadable, so counts here can be low: ${partial.join(', ')})`);
+        if (found.length > 25) console.log(`(showing 25 of ${found.length})`);
+        for (const e of found.slice(0, 25)) console.log(`- ${e.title} (${e.venue}, opened ${e.openingDate}): ${e.reviews} reviews from ${e.outlets.join(', ')}`);
+      } catch (e) { console.log(`\n(diary-catalog promotion check skipped: ${e.message})`); }
+    }
     if (o.market === 'london') {
       console.log(`\n${seasonTable()}`);
       const g = catalogGapSummary();

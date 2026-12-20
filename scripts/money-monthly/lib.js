@@ -893,6 +893,12 @@ function buildIssue({ commercial, shows, snapshot, window: w, grossesWeeks = nul
   const why = yoy ? boxOfficeWhy(grossesWeeks, w, showOfBw) : null;
   const seasonBox = why ? seasonToDate(grossesWeeks, w, showOfBw) : null;
 
+  // Owner rule no-repeats (BRO-9513): a show is carded once, so a watch list skips a show an earlier card holds.
+  // render.js applies the same rule; doing it here keeps the counts in the meta file true.
+  const closedOrRecouped = new Set([...recoupments, ...closings].map((x) => x.slug).filter(Boolean));
+  for (let i = figures.length - 1; i >= 0; i--) if (figures[i].slug && closedOrRecouped.has(figures[i].slug)) figures.splice(i, 1);
+  const carded = new Set([...recoupments, ...closings, ...figures].map((x) => x.slug).filter(Boolean));
+  for (const list of [closingWatch, closingUnrecouped, atRisk]) { const keep = list.filter((x) => { if (x.slug && carded.has(x.slug)) return false; if (x.slug) carded.add(x.slug); return true; }); list.splice(0, list.length, ...keep); }
   const totals = { recoupments: recoupments.length, closings: closings.length, figures: figures.length, moves: moves.length, estimates: estimates.length };
   const sections = {
     recoupments,

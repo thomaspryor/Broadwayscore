@@ -604,6 +604,16 @@ if (!show) {
   });
   let publishDate = resolvedDate.publishDate;
   let fallbackDateSource = null;
+  // BRO-9575: an LSA review page prints no date; the site's own "Theatre in Review" listing does. Prefer it over
+  // the opening-night guess (BRO-6742 venue fallback), which dated reviews days to weeks early. Live pages only.
+  let lsaListingDate = null;
+  if ((!publishDate || resolvedDate.from === 'venue') && !viaArchiveSnapshot && !archiveSnapshotArg && /lightingandsoundamerica\.com/i.test(url)) {
+    lsaListingDate = await require('./lib/lsa-listing-date').lsaListingDate(url, {
+      fetchHtml: async (u) => { const r = await fetchPage(u, { source: 'process-review-submission' }); return (r && r.format !== 'markdown' && r.content) || ''; },
+    }).catch((e) => { console.log(`  → LSA listing date lookup failed (${e.message}); keeping the opening-night date`); return null; });
+    if (!lsaListingDate) console.log('  → LSA listing date not found; keeping the opening-night date');
+    if (lsaListingDate) { publishDate = lsaListingDate; console.log(`  → Dated from LSA's own Theatre in Review listing: ${publishDate}`); }
+  }
   // BRO-8710: a WordPress page that prints no date anywhere (Around the Town Chicago) is dated
   // from the post's own REST record named in its <head>. Live pages only (archive copies rewrite it).
   if (!publishDate && html && !viaArchiveSnapshot && !archiveSnapshotArg && resolvedDate.reason !== 'body-url-conflict') {
@@ -632,7 +642,7 @@ if (!show) {
     console.log(`  → Extracted publishDate from page metadata: ${publishDate}`);
   } else if (resolvedDate.from === 'text') {
     console.log(`  → Extracted publishDate from the byline text: ${publishDate}`);
-  } else if (resolvedDate.from === 'venue') {
+  } else if (resolvedDate.from === 'venue' && !lsaListingDate) {
     console.log(`  → No article date; the headline names this production's theatre, dated to its opening: ${publishDate}`);
   } else if (resolvedDate.from === 'listing') {
     console.log(`  → No article date; the listing's run block names this production's opening: ${publishDate}`);
@@ -740,7 +750,7 @@ if (!show) {
     isStalePublishDate({ existingPublishDate: preExisting.data.publishDate, show })
   ) {
     // BRO-6742: a venue-inferred date is not evidence; never let it replace a stored date.
-    const correctedValue = (resolvedDate.from === 'venue' || fallbackDateSource) ? null : (publishDate || null);
+    const correctedValue = ((resolvedDate.from === 'venue' && !lsaListingDate) || fallbackDateSource) ? null : (publishDate || null);
     console.warn(`  ⚠️  Existing publishDate "${preExisting.data.publishDate}" fails the date guard for this show's window — ${correctedValue ? `correcting to "${correctedValue}"` : 'clearing (no fresh date recovered)'}`);
     if (!dryRun) {
       const updated = {
@@ -772,6 +782,7 @@ if (!show) {
   });
   if (viaArchiveSnapshot) fields.archiveSnapshot = viaArchiveSnapshot;
   if (fallbackDateSource) fields.dateSource = fallbackDateSource;
+  else if (lsaListingDate) fields.dateSource = 'lsa-listing'; // trusted: the site's own listing date, not the venue guess
   else if (resolvedDate.dateSource) fields.dateSource = resolvedDate.dateSource;
   else if (viaArchiveSnapshot && resolvedDate.from === 'page') fields.dateSource = 'html-archive'; // not trusted over a live page date
   // Which pipeline asked for this ingest (BRO-6588). The source stays

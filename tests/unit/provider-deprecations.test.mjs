@@ -91,6 +91,18 @@ describe('Gemini parser', () => {
   it('finds quoted gemini ids', () => {
     assert.deepEqual([...D.referencedGeminiIds(`m='gemini-2.5-flash'; n="gemini-2.5-flash-lite-preview-09-2025"; o='claude-x1'`)].sort(), ['gemini-2.5-flash', 'gemini-2.5-flash-lite-preview-09-2025']);
   });
+  it('reads current HTML tables with header cells, data cells and code-formatted model ids', () => {
+    const html = `<table><thead><tr><th>Model</th><th>Release date</th><th>Shutdown date</th><th>Recommended replacement</th></tr></thead><tbody>
+<tr><th>\`gemini-4-argon\`</th><th>October 13, 2026</th><th>December 15, 2026</th><th>\`gemini-4-carbon\` (routes automatically)</th></tr>
+<tr><td><code>gemini-2.5-flash</code></td><td>June 17, 2025</td><td>December 1, 2026</td><td><code>gemini-3.5-flash-lite</code></td></tr>
+<tr><td>\`gemini-3.8-flash\`</td><td>September 2, 2026</td><td>No shutdown date announced</td><td></td></tr>
+</tbody></table>`;
+    assert.deepEqual(D.parseGeminiDeprecations(html), [
+      { shutdown: '2026-12-15', ids: ['gemini-4-argon'], replacement: 'gemini-4-carbon' },
+      { shutdown: '2026-12-01', ids: ['gemini-2.5-flash'], replacement: 'gemini-3.5-flash-lite' },
+    ]);
+    assert.equal(D.countGeminiModelRows(html), 2);
+  });
 });
 
 describe('drift through the shared driftReport', () => {

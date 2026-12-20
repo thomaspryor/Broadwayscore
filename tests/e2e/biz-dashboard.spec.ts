@@ -50,17 +50,20 @@ test.describe('/biz Dashboard - Basic Tests', () => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(320 - 16);
   });
 
-  // BRO-6405: the verdict chips from the share card sit in the header, above the fold.
-  test('designation chips sit in the header and link to the guide', async ({ page }) => {
+  // BRO-6405 put the verdict chips in the header; BRO-9568 (owner-approved, Dec 19) moved them, with the
+  // intro, below the season sections, so the season table now leads and the chips follow it.
+  test('designation chips sit in the intro below the season table and link to the guide', async ({ page }) => {
     const chips = page.getByTestId('biz-designation-chips');
     await expect(chips).toBeVisible();
     for (const name of ['Miracle', 'Windfall', 'Easy Winner', 'Trickle', 'Fizzle', 'Flop']) {
       await expect(chips.getByText(name, { exact: true })).toBeVisible();
     }
     const stats = await page.getByTestId('biz-hero-stats').boundingBox();
+    const seasonTable = await page.getByTestId('biz-season-table').boundingBox();
     const row = await chips.boundingBox();
     expect(row!.y).toBeGreaterThan(stats!.y);
-    expect(row!.y).toBeLessThan(page.viewportSize()!.height);
+    expect(row!.y).toBeGreaterThan(seasonTable!.y);
+    await expect(page.getByTestId('biz-intro').getByTestId('biz-designation-chips')).toBeVisible();
     await chips.getByText('Miracle', { exact: true }).click();
     await expect(page).toHaveURL(/#designation-guide$/);
   });

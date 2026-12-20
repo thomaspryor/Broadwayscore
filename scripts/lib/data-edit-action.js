@@ -66,6 +66,10 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // BRO-6268: a West End row's season cohort (the season audit filters on it). Plan-only; the value
   // must be the season of the row's own opening (else previews) date, checked below.
   'season',
+  // BRO-9596: sourced announcement envelope, not a performance date. Used by
+  // validate-data to triage expired seasons and later occupants of the venue.
+  'announcedRunWindow',
+  'cancelledBeforeOpening',
   'localOnly', 'reviewEmbargoAt'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
@@ -253,6 +257,14 @@ function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOStri
     }
     if (field === 'statusBackfillSource') {
       if (typeof newValue !== 'string' || newValue.length <= 50) return { ok: false, reason: 'statusBackfillSource: needs a substantive (51+ char) source string' };
+    }
+    if (field === 'announcedRunWindow') {
+      const problem = require('./undated-show-guard').announcedRunWindowProblem(newValue);
+      if (problem) return { ok: false, reason: problem };
+    }
+    if (field === 'cancelledBeforeOpening' && (typeof newValue !== 'boolean'
+      || (newValue && shows[idx].status !== 'closed'))) {
+      return { ok: false, reason: 'cancelledBeforeOpening: expected a boolean; a cancelled run must have status closed' };
     }
 
     if (field === 'rejectedImageUrls') {

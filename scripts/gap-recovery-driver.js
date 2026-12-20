@@ -889,7 +889,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
         if (archiveBreaker.isOpen()) { archiveBreaker.noteSkipped(); stats.attempted--; continue; } // fallback-reached ARCHIVE obeys the breaker too
         got = await S.archive(c);
         archiveBreaker.record(got);
-        if (archiveBreaker.isOpen() && archiveBreaker.stats().skipped === 0) console.log(`  ARCHIVE breaker open: ${archiveBreaker.stats().limit} consecutive rate_limited tries; skipping ARCHIVE for the rest of this run`);
+        if (archiveBreaker.isOpen() && archiveBreaker.stats().skipped === 0) console.log(`  ARCHIVE breaker open: ${archiveBreaker.stats().blocked ? 'the archive blocks our snapshot reads' : `${archiveBreaker.stats().limit} consecutive rate_limited tries`}; skipping ARCHIVE for the rest of this run`);
       }
       else if (strategy === 'URL_REDISCOVER') got = await S.urlRediscover(c, serpKeys);
       else if (strategy === 'PAID_FETCH') got = await S.paidFetch(c);

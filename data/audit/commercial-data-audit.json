@@ -1,14 +1,14 @@
 {
   "_meta": {
     "description": "Commercial data audit report",
-    "generatedAt": "2026-12-17T18:27:16.257Z",
+    "generatedAt": "2026-12-19T21:35:21.443Z",
     "scriptVersion": "1.0.0"
   },
   "summary": {
-    "totalEntries": 485,
-    "totalShowsInShowsJson": 6502,
+    "totalEntries": 484,
+    "totalShowsInShowsJson": 6532,
     "matchStats": {
-      "matchedBySlug": 485,
+      "matchedBySlug": 484,
       "matchedById": 0,
       "orphaned": 0
     },
@@ -19,7 +19,7 @@
       "Wait & See": 1,
       "Flop": 185,
       "Fizzle": 42,
-      "TBD": 47,
+      "TBD": 46,
       "Nonprofit": 96,
       "Tour Stop": 2,
       "Easy Winner": 30,
@@ -28,7 +28,7 @@
     },
     "recoupmentStats": {
       "recouped": 100,
-      "notRecouped": 232,
+      "notRecouped": 231,
       "nullOrMissing": 153
     },
     "modelFalseNegatives": {
@@ -56,28 +56,28 @@
       "staleExplanations": []
     },
     "dataCompleteness": {
-      "hasCapitalization": 310,
-      "hasWeeklyRunningCost": 120,
-      "hasCostMethodology": 164,
-      "hasSources": 437,
+      "hasCapitalization": 309,
+      "hasWeeklyRunningCost": 118,
+      "hasCostMethodology": 165,
+      "hasSources": 436,
       "hasDeepResearch": 161
     },
     "openShowCoverage": {
-      "totalTrackedStatusShows": 66,
-      "withCommercialData": 66,
+      "totalTrackedStatusShows": 65,
+      "withCommercialData": 65,
       "withoutCommercialData": 0,
       "coveragePct": 100
     },
     "issuesSummary": {
-      "total": 336,
+      "total": 335,
       "bySeverity": {
         "high": 2,
         "medium": 9,
-        "low": 325
+        "low": 324
       },
       "byType": {
         "designation-logic": 3,
-        "source-quality": 261,
+        "source-quality": 260,
         "methodology": 23,
         "stale-data": 2,
         "no-data-placeholder-note": 4,
@@ -674,6 +674,12 @@
     {
       "type": "source-quality",
       "severity": "low",
+      "showId": "here-there-are-blueberries",
+      "detail": "sources[6] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
       "showId": "small-mouth-sounds",
       "detail": "sources[0] missing date."
     },
@@ -1107,12 +1113,6 @@
       "type": "source-quality",
       "severity": "low",
       "showId": "three-days-of-rain",
-      "detail": "sources[1] missing date."
-    },
-    {
-      "type": "source-quality",
-      "severity": "low",
-      "showId": "three-days-of-rain",
       "detail": "sources[2] missing date."
     },
     {
@@ -1120,6 +1120,12 @@
       "severity": "low",
       "showId": "three-days-of-rain",
       "detail": "sources[3] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "three-days-of-rain",
+      "detail": "sources[4] missing date."
     },
     {
       "type": "source-quality",
@@ -1662,18 +1668,6 @@
       "detail": "Has financial data (capitalization/weeklyRunningCost) but no structured sources array."
     },
     {
-      "type": "source-quality",
-      "severity": "low",
-      "showId": "evita-2027",
-      "detail": "sources[2] missing date."
-    },
-    {
-      "type": "source-quality",
-      "severity": "low",
-      "showId": "evita-2027",
-      "detail": "sources[5] missing date."
-    },
-    {
       "type": "methodology",
       "severity": "low",
       "showId": "hells-kitchen",
@@ -1815,13 +1809,13 @@
       "type": "stale-data",
       "severity": "low",
       "showId": "the-great-gatsby",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (323 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (325 days ago)."
     },
     {
       "type": "stale-data",
       "severity": "low",
       "showId": "buena-vista-social-club",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (302 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (304 days ago)."
     },
     {
       "type": "no-data-placeholder-note",
@@ -1851,25 +1845,25 @@
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "two-strangers",
-      "detail": "Show is closed (closed 18 days ago on 2026-11-29) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 20 days ago on 2026-11-29) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "parade-2023",
-      "detail": "Show is closed (closed 1229 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 1231 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "indecent-2017",
-      "detail": "Show is closed (closed 3420 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 3422 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "medium",
       "showId": "springsteen-on-broadway-2021",
-      "detail": "Show is closed (closed 1930 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
+      "detail": "Show is closed (closed 1932 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
     },
     {
       "type": "nonprofit-classification",

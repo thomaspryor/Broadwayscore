@@ -799,6 +799,10 @@ const LISTING_PAGE_URL_PATTERNS = [
   // Talkin' Broadway's review index pages (/page/world/index.html and any
   // other .../index.html). Its reviews are /page/<section>/<slug>.html.
   { host: /(^|\.)talkinbroadway\.com$/, path: /\/index\.html$/i, reason: 'review-index-page' },
+  // BRO-9639: DC Theatre Scene /show/<slug>/ is a production listing page (no byline, "Unknown" critic).
+  // audit-show-review-gap ingested one as Madama Butterfly's DC Theatre Scene review and the ensemble
+  // rejected it as wrong_production. Its reviews live at /<year>/<month>/<day>/<slug>/ and /reviews/.
+  { host: /(^|\.)dctheatrescene\.com$/, path: /^\/show\/[^/]+\/?$/i, reason: 'show-listing-page' },
   // London Theatre Hub /shows/<slug>/ show pages ("Editorial Team" byline).
   { host: /(^|\.)londontheatrehub\.co\.uk$/, path: /^\/shows\//i, reason: 'show-listing-page' },
   // WhatsOnStage /shows/<region>/<area>/<slug>_<id>/ show pages; reviews /reviews/.

@@ -201,6 +201,16 @@ function parseVerdict(text) {
 }
 
 /**
+ * Shares of the weekly ChatGPT Codex allowance each caller may use. The reading is the 7-day
+ * usage window Codex itself reports (used_percent of the owner's ChatGPT plan), so the same
+ * percentage is more work on a bigger plan. Owner raised the card runner from 60 on 2026-12-19
+ * after moving to the top ChatGPT plan (BRO-9517). The order is the point: the shadow
+ * cross-check yields first, then the card runner, then thread hand-overs, and the last 5%
+ * stays free for the Codex review every landing runs.
+ */
+const WEEKLY_CAP_PCT = Object.freeze({ crossCheck: 75, runner: 85, delegate: 95 });
+
+/**
  * Newest weekly allowance reading in the Codex rollouts under <codexHome>/sessions, or null.
  * Shared by the daily runner and the Claude cross-check (scripts/codex/check-claude.js), so
  * neither has to require the other. The newest rollout can be one that has not logged a
@@ -476,7 +486,7 @@ const BOUNCE_NEG_AFTER_RE = /^[^.\n]{0,12}\b(?:none|not (?:needed|required)|n\/a
 const BOUNCE_CRED_RE = /\b(?:missing|unset|lacks?)\s+(?:the\s+)?(?:\w+\s+)?credentials?\b|\bcredentials?\s+(?:are\s+|is\s+)?(?:missing|unavailable|not (?:set|available))|\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:ID|KEY|TOKEN|SECRET)\b[^.\n]{0,40}\b(?:unset|missing|not set)/;
 const BOUNCE_MAC_RE = /\bowner'?s Mac\b|\bMac[- ](?:only|host)\b|\bprivate hook\b|\breal dispatch ledger\b/i;
 const BOUNCE_OWNER_RE = /\bowner (?:decision|approval|call|judg(?:e)?ment)\b|\bneeds? (?:an? |the )?owner\b|\bACTION NEEDED FROM YOU\b|\bDECISION NEEDED\b|\bpending (?:an? |the )?owner\b/i;
-const BOUNCE_FORBIDDEN_RE = /\bworkflow (?:edits?|files?|changes?) (?:were |are |is )?(?:forbidden|not allowed|off[- ]limits)|\b(?:edit(?:s|ing)?|chang(?:e|es|ing)|modif(?:y|ies|ying))\b[^.\n]{0,60}\bworkflows?\b[^.\n]{0,80}\b(?:forbid|prohibit|not allowed|off[- ]limits|expressly|which your instructions)|\.github\/workflows[^.\n]{0,60}\b(?:forbidden|not allowed|off[- ]limits)/i;
+const BOUNCE_FORBIDDEN_RE = /\b(?:workflow|(?:shared|composite)[- ]action) (?:edits?|files?|changes?) (?:were |are |is )?(?:forbidden|not allowed|off[- ]limits)|\b(?:edit(?:s|ing)?|chang(?:e|es|ing)|modif(?:y|ies|ying))\b[^.\n]{0,60}\bworkflows?\b[^.\n]{0,80}\b(?:forbid|prohibit|not allowed|off[- ]limits|expressly|which your instructions)|\.github\/[\w./*-]*[^.\n]{0,60}\b(?:(?<!\bnot )forbidden|not allowed|(?<!\bnot )off[- ]limits)/i;
 // The report's verdict says the change is already there; a bare "no files changed" also describes a
 // run that found the work undoable, so it does not count (BRO-6144 backtest: 11 of 24 first matches were that).
 const BOUNCE_ALREADY_RE = /\balready (?:fixed|implemented|on (?:`?origin\/)?main|met)\b/i;
@@ -497,6 +507,28 @@ function bounceSays(re, text, { needVerb = false } = {}) {
   return false;
 }
 
+// How the runner lists changed paths before judging them. -z: git prints paths raw and NUL-separated;
+// without it a name with a non-ASCII byte, tab or quote comes back as "\".github/actions/caf\\303\\251/action.yml\"",
+// which no prefix test recognises.
+const NAME_LIST_FLAGS = ['--name-only', '--no-renames', '-z'];
+const parseNameList = (out) => String(out || '').split('\0').filter(Boolean);
+
+/**
+ * Paths the runner never lands, whatever the card says. Everything under .github/ is the
+ * automation itself: the scheduled jobs, the shared actions every job calls (they run inside
+ * every workflow, with its secrets), dependabot and the freeze exemptions. The block used to
+ * cover only .github/workflows/, so a Codex edit to a shared action landed after the ordinary
+ * check, twice in October 2026 (BRO-9517). Fail closed: a new folder under .github/ is barred
+ * until someone decides otherwise. -> the block reason, or null when no path is barred.
+ */
+const NEVER_LAND_PREFIX = '.github/';
+function neverLandBlock(names) {
+  const hit = (names || []).map((n) => String(n || '')).find((n) => n.startsWith(NEVER_LAND_PREFIX));
+  if (!hit) return null;
+  const scope = hit.startsWith('.github/workflows/') ? '.github/workflows/**' : hit.startsWith('.github/actions/') ? '.github/actions/**' : '.github/**';
+  return `Codex edited ${scope}, which the runner never lands`;
+}
+
 /**
  * Why a card Codex handed back could not be worked, from the runner's own signals: the
  * ENVIRONMENT-BLOCKED line, the pre-review block, the reviewer's REMAINING lines and the head of
@@ -511,7 +543,7 @@ function classifyBounce({ envBlocked = null, blocked = null, remaining = [], rep
   const text = [envBlocked, blocked, ...(Array.isArray(remaining) ? remaining : []), String(report || '').slice(0, 700)]
     .filter(Boolean).join('\n');
   // A pre-review block is Codex's own slip unless it touched workflows (a symlink or token material is not structural).
-  if (/\.github\/workflows|trust ladder/.test(String(blocked || '')) || bounceSays(BOUNCE_FORBIDDEN_RE, text)) return 'forbidden-files';
+  if (/\.github\/workflows|Codex edited \.github\/|trust ladder/.test(String(blocked || '')) || bounceSays(BOUNCE_FORBIDDEN_RE, text)) return 'forbidden-files';
   if (BOUNCE_FAILING_RE.test(text)) return 'genuine-failure';
   if (bounceSays(BOUNCE_CRED_RE, text, { needVerb: true })) return 'missing-credential';
   if (bounceSays(BOUNCE_MAC_RE, text)) return 'mac-or-private';
@@ -805,7 +837,7 @@ function reviewTextsPlan({ ladder, reviewTexts } = {}) {
 // ...but reading those logs is Mac work: an action verb before 'launchd log' keeps the card on the Mac.
 const CODEX_MAC_RE = /\b(?:launchd(?!\s+logs?\b)|(?:read|inspect|check|tail|look at|open|grep)\s+(?:the\s+)?launchd\s+logs?|launchctl|LaunchAgents?|cmux|Keychain|Mac[- ]only|on the Mac|Mac launcher|~\/Library)\b/i;
 const CODEX_PENALTIES = [
-  [/\.github\/workflows\/|\b(?:new|weekly|daily|nightly) (?:cron|workflow)\b|\bwire\b[^.\n]{0,60}\b(?:cron|workflow)\b/i, 4, 'workflow'],
+  [/\.github\/(?:workflows|actions)\/|\b(?:new|weekly|daily|nightly) (?:cron|workflow)\b|\bwire\b[^.\n]{0,60}\b(?:cron|workflow)\b/i, 4, 'workflow'],
   [/\bcredentials?\b|\bcredits\b|\bAPI key\b|\bsecrets?\b/i, 3, 'credentials'],
   [/\bbackfill\b|corpus[- ]wide|\bevery (?:show|review)\b|\blifetime sweep\b|\bre-?scrape\b/i, 3, 'bulk-data'],
   [new RegExp(`\\blive (?:site|page|pages|scrape|fetch)\\b|\\bprivate (?:data|repo)\\b|${CODEX_REVIEW_TEXTS_RE.source}|core-data\\b`, 'i'), 3, 'private-or-live-data'],
@@ -827,10 +859,10 @@ const APP_REPO_TARGET_RE = new RegExp(
 // Work the runner cannot finish however small the card (BRO-5384: 12 of 24 cards rejected on
 // 2026-10-13/15; BRO-3475 needed a workflow step, BRO-4299 land/ pushes, BRO-4427 and BRO-4855
 // hundreds of shipped reviews, BRO-5223 a data repair). The runner never lands
-// .github/workflows/**, cannot move land/ refs or write the private data repos, and a data fix
+// .github/** (neverLandBlock), cannot move land/ refs or write the private data repos, and a data fix
 // needs an approved-fix plan run after landing. These go to the Claude lane.
 const CODEX_HARD_SKIPS = [
-  ['workflow-edit', /\b(?:edit|change|modify|patch|add|update|wire|move|bump)\b[^.\n]{0,80}\.github\/workflows\/|\.github\/workflows\/[\w.-]+\.ya?ml\b[^.\n]{0,40}\b(?:step|job|cron|schedule|inputs?|env)\b|\bworkflow(?:'s)?\s+(?:\w+\s+)?(?:step|job)s?\b|\b(?:edit|change|modify|patch)\b[^.\n]{0,30}\b[\w-]+\.ya?ml\b|\bworkflow_dispatch\b[^.\n]{0,20}\binputs?\b|\b(?:delet|retir)\w*\b[^\n]{0,120}\b(?:workflows?|automation jobs?)\b|\b(?:workflows?|automation jobs?)\b[^\n]{0,120}\b(?:delet|retir)\w*/i],
+  ['workflow-edit', /\b(?:edit|change|modify|patch|add|update|wire|move|bump|delete|remove|rename)\b[^.\n]{0,80}\.github\/|\.github\/workflows\/[\w.-]+\.ya?ml\b[^.\n]{0,40}\b(?:step|job|cron|schedule|inputs?|env)\b|\bworkflow(?:'s)?\s+(?:\w+\s+)?(?:step|job)s?\b|\b(?:edit|change|modify|patch)\b[^.\n]{0,30}\b[\w-]+\.ya?ml\b|\bworkflow_dispatch\b[^.\n]{0,20}\binputs?\b|\b(?:delet|retir)\w*\b[^\n]{0,120}\b(?:workflows?|automation jobs?)\b|\b(?:workflows?|automation jobs?)\b[^\n]{0,120}\b(?:delet|retir)\w*/i],
   ['land-ref', /\bland\/\*|\b(?:stranded|refused|evicted)\s+land(?:ing)?s?\b|\bland(?:ing)?\s+refs?\b|\brebas\w*\b[^.\n]{0,40}\bland\b/i],
   ['private-repo-write', /\bbroadway-(?:review-texts|scorecard-data)\b|\bpending-fixes\b|\bexecute-approved-fix\b|\bapproved-fix\s+plan\b|\bdata repair\b/i, 'data-route'],
   // BRO-6129: 6 of the 69 "not landed" bounces were "nothing needed landing, items still open": work that waits on a date,
@@ -2319,6 +2351,7 @@ module.exports = {
   runnerLockBody,
   orphanStopDetails,
   weeklyPctFromSessions,
+  WEEKLY_CAP_PCT,
   emptyBatchVerdict,
   parseCheckOutput,
   lockMessage,
@@ -2404,6 +2437,7 @@ module.exports = {
   AUTH_MARKER,
   BOUNCED_MARKER,
   classifyBounce,
+  neverLandBlock, NEVER_LAND_PREFIX, NAME_LIST_FLAGS, parseNameList,
   bounceClassFor,
   bounceClassLine,
   bounceTodoNote,

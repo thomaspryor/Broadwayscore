@@ -54,7 +54,9 @@ const MKDTEMP_RE = /[-_.]([A-Za-z0-9]{6})$/;
 const KEEP_NAME_RE = /^(?:\.|claude|com\.apple|launch|tmux-|ssh-|powerlog|KSOutOfProcessFetcher|MozillaUpdateLock|boost_interprocess)/i;
 // Bounded walk. Hitting the cap means "unknown": the entry is kept unless it
 // is itself a git checkout with no local work (tracked content is on a remote).
-const WALK_LIMIT = 50000;
+// Must stay well above one review-texts export (~125k files): at 50k, eight
+// `git archive | tar -x` copies in /tmp (20GB) were kept forever (BRO-9627).
+const WALK_LIMIT = 1000000;
 const PRUNE_DIRS = new Set(['node_modules', 'objects']);
 // No index refresh write (would reset the idle clock); drop inherited repo
 // pointers so `git -C` always inspects the checkout it is given.
@@ -304,6 +306,8 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
       // Fresh lsof right before deleting: the scan may be minutes old.
       const fresh = openTopNames(snapshotFn({ excludePid: process.pid }), real);
       for (const d of batch) {
+        // One big tree can take minutes to unlink; stop between deletes, the next run continues.
+        if (Date.now() - started > budgetMs) { summary.kept['budget spent before delete'] = (summary.kept['budget spent before delete'] || 0) + 1; summary.skipped = `budget ${budgetMs}ms spent`; continue; }
         if (fresh === null || fresh.has(path.basename(d.path))) { summary.kept['opened since scan'] = (summary.kept['opened since scan'] || 0) + 1; continue; }
         // Touched (not held open) since the scan: keep.
         let now2; try { now2 = fs.lstatSync(d.path).mtimeMs; } catch { continue; }
@@ -344,7 +348,7 @@ function formatSummary(s, dryRun) {
   return `STALE-TMP-REAP scanned=${s.scanned} ${dryRun ? 'would_remove' : 'removed'}=${s.removed} freed=${gb}GB (${Math.round(s.freedKb / 1024)}MB)${s.skipped ? ` skipped=${s.skipped}` : ''} kept: ${kept || 'none'}`;
 }
 
-module.exports = { hasNetworkRemote, DEFAULT_ROOT, MAX_AGE_H, SHORT_AGE_H, LONG_AGE_H, ageTierH, gitHasLocalWork, gitLocalWork, findGitRepos, walkAge, isProtectedName, openTopNames, touchedSince, decideEntry, reapStaleTmp, formatSummary };
+module.exports = { WALK_LIMIT, hasNetworkRemote, DEFAULT_ROOT, MAX_AGE_H, SHORT_AGE_H, LONG_AGE_H, ageTierH, gitHasLocalWork, gitLocalWork, findGitRepos, walkAge, isProtectedName, openTopNames, touchedSince, decideEntry, reapStaleTmp, formatSummary };
 
 // CLI: node scripts/lib/reap-stale-tmp.js [--dry-run] [--root DIR] [--max-age-h N] [--budget-min N] [--no-measure]
 if (require.main === module) {

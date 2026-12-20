@@ -539,12 +539,7 @@ function renderAutofixBlock(autofixRows, loopDeadMessage = null) {
   rows = [...seen.values()];
   const lines = rows.map(r => {
     const [icon, label] = AUTOFIX_STATE_LABEL[r.state] || ['\u23f3', 'queued'];
-    // Linear-tracked rows ('linear:BRO-287') render the board identifier the
-    // owner can actually find ('BRO-287'); legacy numeric ids keep '#N'.
-    const rawId = r.taskId ? String(r.taskId) : null;
-    const displayId = rawId ? (rawId.startsWith('linear:') ? rawId.slice(7) : `#${rawId}`) : null;
-    const ref = displayId ? ` <span style="color:#bbb;">(${esc(displayId)})</span>` : '';
-    const attemptNote = r.state === 'dispatched' && r.attempt > 1 ? ` \u2014 attempt ${r.attempt}${r.model ? ` (${esc(r.model)})` : ''}` : '';
+    const attemptNote = r.state === 'dispatched' && r.attempt > 1 ? ` (attempt ${r.attempt})` : '';
     // BRO-3427: a folded row's r.name is just the FIRST affected show \u2014 show
     // the condition (r.title, minus the "BSC Daily: " prefix) plus the fold
     // count instead, so the owner sees "N shows", not one arbitrary show
@@ -554,11 +549,11 @@ function renderAutofixBlock(autofixRows, loopDeadMessage = null) {
       ? `${plainHealthLine(r.title && r.title.startsWith(BSC_DAILY_TITLE_PREFIX) ? r.title.slice(BSC_DAILY_TITLE_PREFIX.length) : r.name)} (${foldedCount} ${r.affectedNoun || 'shows'})`
       : plainHealthLine(r.name);
     return `<div style="margin:0 0 6px;">
-      <div style="font-size:13px;color:#333;">${icon} ${esc(displayName)}${r.dupCount ? ` (\u00d7${r.dupCount})` : ''}${ref}</div>
+      <div style="font-size:13px;color:#333;">${icon} ${esc(displayName)}${r.dupCount ? ` (\u00d7${r.dupCount})` : ''}</div>
       <div style="font-size:11px;color:#999;margin:1px 0 0 22px;">${esc(label)}${attemptNote}</div>
     </div>`;
   }).join('');
-  // Header claims exactly what is proven: trackers exist (identifiers shown)
+  // Header claims exactly what is proven: trackers exist
   // and launches were attempted; whether they RAN is verified by tomorrow's
   // throughput/canary rows \u2014 never "nothing for you to do" on faith (#1311).
   // Task #1220/BRO-230: that promise is only honest when the fleet-wide

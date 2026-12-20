@@ -36,6 +36,7 @@ const jobMemCap = require('./job-memory-cap.js'); // BRO-8167
 // Hardcoded for the same reason as dispatch-ledger.js: callers routinely run
 // from inside worktrees, and leases/logs must be one canonical set.
 const { MAIN_REPO_ROOT: REPO } = require('./repo-root');
+const { jobToWaitFor } = require('./mac-job-limit.js');
 const LEASE_ROOT = path.join(REPO, 'data', 'audit', 'job-leases');
 const LOG_ROOT = path.join(os.homedir(), 'Library', 'Logs', 'bsc-jobs');
 
@@ -261,7 +262,9 @@ function freeDiskGB(repoPath) {
 // artifacts across both web and iOS repos, including an initial backlog
 // (BRO-2553). Keep the wait bounded so dispatch can still refuse safely.
 function selfHealDiskPressure() {
-  try { execFileSync('bash', [GC_SCRIPT], { stdio: 'ignore', timeout: 10 * 60 * 1000 }); } catch { /* best-effort */ }
+  // BRO-9627: a dispatch waits on this run, so skip its end-of-run GitHub lookup.
+  const env = { ...process.env, WORKTREE_GC_ASK_GITHUB: '0' };
+  try { execFileSync('bash', [GC_SCRIPT], { env, stdio: 'ignore', timeout: 10 * 60 * 1000 }); } catch { /* best-effort */ }
 }
 
 // Cooldown so a fleet-wide low-disk window pages the owner once per
@@ -446,7 +449,7 @@ async function runJob(opts) {
     // lease-held case below.
     try { ledger.appendEntry({ event: ledger.JOB_EVENTS.ABANDONED, taskId, jobId, subject, reason: `disk-pressure: ${detail}` }); } catch (e) { console.error(`[bsc-runner] ledger write failed (non-fatal): ${e.message}`); }
     if (alert) routeDiskPressureAlert(detail);
-    return { ok: false, jobId, stage: 'disk-pressure', sessionId: null, resultText: '', logFile: null, cwd: null, keptWorktree: false };
+    return { ok: false, jobId, stage: 'disk-pressure', detail, sessionId: null, resultText: '', logFile: null, cwd: null, keptWorktree: false };
   }
 
   // BRO-8167: memory admission. The kernel's own pressure verdict (never raw
@@ -494,6 +497,10 @@ async function runJob(opts) {
   let releaseStorage = () => {};
   let out = null; // returned object; finally patches keptWorktree onto it
   try {
+    // BRO-9649: one web job at a time while the owner is away. Checked with our
+    // own lease already claimed, so two simultaneous starts give one winner.
+    const ahead = (opts.jobToWaitForFn || jobToWaitFor)(taskId);
+    if (ahead) return deferForDisk(`Mac job limit: ${ahead.jobId || ahead.taskId} is already running (scripts/lib/mac-job-limit.js)`, false);
     try {
       releaseStorage = acquireStorage({
         directory: cwd,

@@ -132,10 +132,12 @@ test('BRO-8526: tracked STATE.md edit (+ audit churn) or deletion is salvaged, n
   const fx = fixture();
   const dry = runGc(fx, true);
   assert.match(decision(dry, 'wt-state'), /WOULD-SALVAGE-REMOVE/);
-  assert.match(decision(dry, 'wt-statedel'), /WOULD-SALVAGE-REMOVE/);
+  // BRO-9661: a deleted tracked file is disposable dirt on a merged tree, so
+  // wt-statedel now goes by the force-remove arm; nothing to salvage either way.
+  assert.match(decision(dry, 'wt-statedel'), /WOULD-FORCE-REMOVE/);
   const out = runGc(fx, false);
   assert.match(decision(out, 'wt-state'), /SALVAGE-REMOVE/);
-  assert.match(decision(out, 'wt-statedel'), /SALVAGE-REMOVE/);
+  assert.match(decision(out, 'wt-statedel'), /FORCE-REMOVE/);
   assert.ok(!fs.existsSync(fx.wt('wt-state')) && !fs.existsSync(fx.wt('wt-statedel')));
   const day = path.join(fx.salvage, fs.readdirSync(fx.salvage)[0]);
   assert.equal(fs.readFileSync(path.join(day, 'wt-state--STATE.md'), 'utf8'), 'job resume note\n');

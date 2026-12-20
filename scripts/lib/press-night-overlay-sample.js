@@ -45,14 +45,40 @@ function overlayReviews({ showId, kill, pointer, payload, nowMs = Date.now() }) 
   }
 }
 
-/** Union by outlet|critic identity, static first (the overlay only ever adds). */
+/** Union by outlet|critic identity, static first; reconcile bylines only for the same article. */
 function mergeReviews(staticReviews, extra) {
+  const { normalizeUrl, normalizeOutlet } = require('./review-normalization');
+  const critic = (r) => String(r.critic || '').trim().toLowerCase();
+  const named = (r) => critic(r) && critic(r) !== 'unknown';
+  const article = (r) => r.url && r.outlet
+    ? `${normalizeOutlet(r.outlet) || r.outlet.toLowerCase()}|${normalizeUrl(r.url)}` : null;
+  // BRO-9600: a stale static copy can lack the overlay's byline. Counting both manufactures
+  // a drop when the static data catches up. URL equality identifies the article, not metadata.
+  // Inspect both complete inputs first: two named critics sharing a URL are ambiguous.
+  const bylines = new Map();
+  for (const r of [...staticReviews, ...extra]) {
+    const a = article(r);
+    if (!a) continue;
+    if (!bylines.has(a)) bylines.set(a, new Set());
+    if (named(r)) bylines.get(a).add(critic(r));
+  }
   const key = (r) => `${String(r.outlet || 'unknown').toLowerCase()}|${String(r.critic || 'unknown').toLowerCase()}`;
   const seen = new Set(staticReviews.map(key));
   const out = staticReviews.slice();
   for (const r of extra) {
     const k = key(r);
     if (seen.has(k)) continue;
+    const a = article(r);
+    const i = a && bylines.get(a).size <= 1 ? out.findIndex((s) => article(s) === a) : -1;
+    if (i >= 0) {
+      if (!named(out[i]) && named(r)) {
+        seen.delete(key(out[i]));
+        out[i] = { ...out[i], critic: r.critic };
+        seen.add(key(out[i]));
+      }
+      seen.add(k);
+      continue;
+    }
     seen.add(k);
     out.push(r);
   }

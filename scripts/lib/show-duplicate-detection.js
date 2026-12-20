@@ -252,6 +252,19 @@ function isPerformerPrefixTitle(shortTitle, longTitle) {
   return longWords.slice(0, 2).every((w) => NAME_WORD_RE.test(w) && !NOT_NAME_WORDS.has(w.toLowerCase()));
 }
 
+// BRO-9529: "Monument Upstairs" minted from a LBO roundup beside "Monument" (both
+// Royal Court, the reviews all say "Royal Court Upstairs"). The room name was
+// read as part of the title, and a one-word title is under the >=2-token subset
+// rule below. The short title must be the long one minus a trailing "Upstairs" /
+// "Downstairs" and at least 4 characters; the caller still requires the same
+// venue and overlapping dates.
+function isRoomQualifierTitle(a, b) {
+  const [short, long] = titleKey(a.title).length <= titleKey(b.title).length ? [a, b] : [b, a];
+  const shortKey = titleKey(short.title);
+  const m = titleKey(long.title).match(/^(.+) (?:upstairs|downstairs)$/);
+  return shortKey.length >= 4 && !!m && m[1] === shortKey;
+}
+
 // True when one show's significant raw-title tokens are a STRICT subset of the
 // other's (fragment relationship), not merely overlapping (siblings).
 function isStrictTitleSubset(a, b) {
@@ -278,7 +291,8 @@ function findTitleFragmentDupes(shows) {
       const v = canonicalVenue(a);
       if (!sameVenueOrRoom(v, canonicalVenue(b))) continue;
       if (!datesOverlap(a, b) && !undatedStray(a, b)) continue;
-      if (isStrictTitleSubset(a, b)) {
+      // Detector only: retire-show-action also uses isStrictTitleSubset and must not widen (BRO-9529 review).
+      if (isStrictTitleSubset(a, b) || isRoomQualifierTitle(a, b)) {
         dupes.push({
           a: a.id,
           b: b.id,
