@@ -80,3 +80,19 @@ test('route render version equals the newsletter BADGE_VERSION', () => {
   assert.ok(route && nl, 'version constants not found');
   assert.equal(route[1], nl[1], 'bump BADGE_RENDER_VERSION in the route with BADGE_VERSION');
 });
+
+// Cousin (BRO-9682 what-else): the email's square critic badge colors are a
+// copy of the site's score classes in globals.css. Each email fill must still
+// exist on the site, so a site recolor fails here instead of drifting silently
+// the way the award medal did.
+test('newsletter critic badge fills match a site score class', () => {
+  const route = read('src/app/api/newsletter-badge/route.tsx');
+  const table = route.slice(route.indexOf('const TIER_COLORS'), route.indexOf('const TBD_COLORS'));
+  const fills = [...table.matchAll(/bg: '([^']+)'/g)].map((m) => m[1]);
+  assert.ok(fills.length >= 5, `expected 5 critic tiers, found ${fills.length}`);
+  const css = read('src/app/globals.css').replace(/\s+/g, '').toLowerCase();
+  for (const f of fills) {
+    const needle = f.startsWith('linear-gradient') ? f.replace(/\s+/g, '').toLowerCase() : `background-color:${f.toLowerCase()}`;
+    assert.ok(css.includes(needle), `email critic badge fill ${f} is not a site score color in globals.css`);
+  }
+});
