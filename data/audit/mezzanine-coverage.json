@@ -1,13 +1,13 @@
 {
-  "lastUpdated": "2026-12-14T04:21:18.162Z",
+  "lastUpdated": "2026-12-20T17:43:40.012Z",
   "ratingThreshold": 20,
   "jaccardThreshold": 0.6,
-  "count": 10,
+  "count": 11,
   "flagged": [
     {
       "mezzName": "The Wild Party (LaChiusa Musical)",
       "theater": "New York City Center - Mainstage",
-      "ratingsCount": 542,
+      "ratingsCount": 544,
       "mYear": 2026,
       "sourceClosed": null,
       "sourceMarket": "nyc",
@@ -29,6 +29,19 @@
       "ourYear": 2022,
       "jaccard": 0.67,
       "objectId": "Fs93GjFz1x"
+    },
+    {
+      "mezzName": "Machinal",
+      "theater": "New York City Center - Stage II",
+      "ratingsCount": 72,
+      "mYear": 2025,
+      "sourceClosed": "2025-07-13T04:00:00.000Z",
+      "sourceMarket": "nyc",
+      "ourShowId": "machinal-off-broadway-2026",
+      "ourTitle": "Machinal",
+      "ourYear": null,
+      "jaccard": 1,
+      "objectId": "NonAjDxqJi"
     },
     {
       "mezzName": "Rachel Bloom: Death, Let Me Do My Show",
@@ -98,7 +111,7 @@
     {
       "mezzName": "Legally Blonde",
       "theater": "London Coliseum",
-      "ratingsCount": 50,
+      "ratingsCount": 51,
       "mYear": 2027,
       "sourceClosed": null,
       "sourceMarket": "london",
@@ -124,7 +137,7 @@
     {
       "mezzName": "Miss Saigon",
       "theater": "Prince Edward Theatre",
-      "ratingsCount": 26,
+      "ratingsCount": 27,
       "mYear": 2027,
       "sourceClosed": null,
       "sourceMarket": "london",
