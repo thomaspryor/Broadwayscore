@@ -1,15 +1,10 @@
 {
-  "updatedAt": "2026-12-19T08:24:16.750Z",
-  "scanned": 5247,
-  "showsWithViolations": 510,
-  "totalViolations": 691,
-  "newSinceLastRun": 4,
-  "newViolationKeys": [
-    "13-2008::talkinbroadway--matthew-murray.json",
-    "please-please-me-off-west-end-2026::standard--nick-curtis.json",
-    "a-christmas-carol-west-end-2026::stagetopage--unknown.json",
-    "the-car-man-off-west-end-2026::nowthenmagazine--unknown.json"
-  ],
+  "updatedAt": "2026-12-20T08:21:45.266Z",
+  "scanned": 5265,
+  "showsWithViolations": 508,
+  "totalViolations": 689,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -156,7 +151,6 @@
     "la-bete-2010::hollywood-reporter--david-rooney.json",
     "a-life-in-the-theatre-2010::bloomberg--john-simon.json",
     "brief-encounter-2010::newyorker--uncredited.json",
-    "everyday-rapture-2010::ew--thom-geier.json",
     "collected-stories-2010::bloomberg--jeremy-gerard.json",
     "collected-stories-2010::variety--charles-isherwood.json",
     "enron-2010::bloomberg--john-simon.json",
@@ -263,7 +257,6 @@
     "the-authenticator-west-end-2026::thestage--tom-wicker.json",
     "mass-off-west-end-2026::thestage--sam-marlowe.json",
     "mass-off-west-end-2026::times-uk--clive-davis.json",
-    "a-christmas-carol-west-end-2026::stagetopage--unknown.json",
     "a-month-in-the-country-off-west-end-2026::guardian--arifa-akbar.json",
     "a-month-in-the-country-off-west-end-2026::standard--nick-curtis.json",
     "a-month-in-the-country-off-west-end-2026::whatsonstage--alex-wood.json",
@@ -3641,30 +3634,6 @@
       ]
     },
     {
-      "showId": "everyday-rapture-2010",
-      "title": "Everyday Rapture",
-      "openingDate": "2010-04-29",
-      "message": "ew/Thom Geier (ew--thom-geier.json) SHIPPED but fullText never mentions 'Everyday Rapture' (303 chars): http://www.ew.com/ew/article/0,,20364394_20365032,00.html",
-      "violations": [
-        {
-          "filename": "ew--thom-geier.json",
-          "url": "http://www.ew.com/ew/article/0,,20364394_20365032,00.html",
-          "outletId": "ew",
-          "criticName": "Thom Geier",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "collected-stories-2010",
       "title": "Collected Stories",
       "openingDate": "2010-04-28",
@@ -5901,30 +5870,6 @@
           "criticName": "Clive Davis",
           "haystackLength": 2396,
           "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "a-christmas-carol-west-end-2026",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-11-24",
-      "message": "stagetopage/Unknown (stagetopage--unknown.json) SHIPPED but fullText never mentions 'A Christmas Carol' (18096 chars, textIssues flag set): http://www.stagetopage.co.uk/2026/11/a-christmas-carol-review.html",
-      "violations": [
-        {
-          "filename": "stagetopage--unknown.json",
-          "url": "http://www.stagetopage.co.uk/2026/11/a-christmas-carol-review.html",
-          "outletId": "stagetopage",
-          "criticName": "Unknown",
-          "haystackLength": 18096,
-          "textIssuesFlag": true,
           "triage": {
             "bucket": "unresolved",
             "evidence": [
@@ -15858,11 +15803,11 @@
     }
   ],
   "triage": {
-    "total": 691,
+    "total": 689,
     "counts": {
-      "excerpt": 114,
+      "excerpt": 113,
       "wrong-production": 9,
-      "unresolved": 535,
+      "unresolved": 534,
       "truncated": 33
     },
     "outletPlans": [
@@ -16986,9 +16931,9 @@
       },
       {
         "outletId": "ew",
-        "total": 6,
+        "total": 5,
         "counts": {
-          "excerpt": 6
+          "excerpt": 5
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -17012,15 +16957,6 @@
           },
           {
             "file": "disgraced-2014/ew--thom-geier.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "everyday-rapture-2010/ew--thom-geier.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -20106,25 +20042,6 @@
         "candidates": [
           {
             "file": "44-off-broadway-2025/stageandcinema--gregory-bernard.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        ]
-      },
-      {
-        "outletId": "stagetopage",
-        "total": 1,
-        "counts": {
-          "unresolved": 1
-        },
-        "requiresArticleReview": true,
-        "candidates": [
-          {
-            "file": "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
