@@ -1,78 +1,34 @@
 {
-  "generatedAt": "2026-12-20T21:06:56.640Z",
+  "generatedAt": "2026-12-20T22:00:47.128Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 395,
-  "clean": 390,
-  "defective": 5,
+  "clean": 393,
+  "defective": 2,
   "byType": {
-    "score-drift": 5
+    "score-drift": 1,
+    "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "a-christmas-carol-regional-2026-goodman-theatre",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-11-23",
+      "showId": "cirque-alice-west-end-2026",
+      "title": "Cirque Alice",
+      "openingDate": "2026-12-15",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 88.15 vs local 85.3 (Δ2.85)"
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: thereviewshub, theupcoming"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 9,
-      "deployedCount": 9,
-      "firstDefectAt": "2026-12-20T21:06:46.056Z"
-    },
-    {
-      "showId": "a-christmas-carol-regional-2026-paramount-theatre",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-11-22",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 87.35 vs local 86.7 (Δ0.65)"
-        }
+      "missingFromProd": [
+        "thereviewshub",
+        "theupcoming"
       ],
-      "missingFromProd": [],
-      "localCount": 8,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-20T21:06:46.056Z"
-    },
-    {
-      "showId": "maybe-happy-ending-tour-2026",
-      "title": "Maybe Happy Ending",
-      "openingDate": "2026-09-13",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 86 vs local 85.7 (Δ0.3)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 13,
-      "deployedCount": 13,
-      "firstDefectAt": "2026-12-20T21:06:46.056Z"
-    },
-    {
-      "showId": "hamilton-tour-2024",
-      "title": "Hamilton",
-      "openingDate": "2024-08-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85.26 vs local 86.36 (Δ1.1)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 51,
-      "deployedCount": 51,
-      "firstDefectAt": "2026-12-20T21:06:46.056Z"
+      "localCount": 21,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-20T22:00:41.462Z"
     },
     {
       "showId": "the-lion-king-1997",
@@ -86,7 +42,7 @@
         }
       ],
       "missingFromProd": [],
-      "localCount": 24,
+      "localCount": 23,
       "deployedCount": 24,
       "firstDefectAt": "2026-12-20T21:06:46.056Z"
     }

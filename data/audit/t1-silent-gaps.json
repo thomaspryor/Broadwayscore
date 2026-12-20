@@ -1,31 +1,8 @@
 {
-  "generatedAt": "2026-12-20T21:06:10.362Z",
+  "generatedAt": "2026-12-20T21:56:17.402Z",
   "windowDays": 45,
   "showsScanned": 302,
   "gaps": [
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-12-17",
-      "file": "thereviewshub--jennie-eyres.json",
-      "outletId": "thereviewshub",
-      "tier": 2,
-      "type": "unscored",
-      "dispatchable": true,
-      "skipReason": null,
-      "fetchAbandoned": false,
-      "recoverable": false,
-      "url": "https://www.thereviewshub.com/cinderella-in-boots-bishop-monkton-village-hall/",
-      "recovery": null,
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "gh workflow run \"LLM Ensemble Score Reviews\" -f show_id=cinderella-west-end-2026",
-      "firstSeen": "2026-12-20T20:28:39.435Z",
-      "fileAgeHours": 0.6249294444444444,
-      "gapSeenAt": "2026-12-20T21:06:10.362Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
-    },
     {
       "showId": "msblackforpresident-off-broadway-2026",
       "title": "Ms. Blakk for President",
@@ -41,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 998.0667227777777,
+      "fileAgeHours": 998.9019972222222,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 975.5183505555556,
+      "nonTerminalAgeHours": 976.3536394444444,
       "needsManualRecovery": true
     }
   ],

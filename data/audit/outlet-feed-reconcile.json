@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T21:07:07.720Z",
+  "generatedAt": "2026-12-20T22:00:59.049Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -100,6 +100,14 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
+      "outletId": "stagetopage",
+      "error": "Timeout fetching https://www.stagetopage.co.uk/feeds/posts/default"
+    },
+    {
+      "outletId": "monstagigz",
+      "error": "HTTP 502 for https://monstagigz.com/feed/"
+    },
+    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -114,10 +122,14 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "partially-obstructed-view",
+      "error": "Timeout fetching https://partially-obstructed-view.blogspot.com/feeds/posts/default"
     }
   ],
-  "itemsScanned": 1401,
-  "matchedGaps": 27,
+  "itemsScanned": 1379,
+  "matchedGaps": 26,
   "possibleGaps": 8,
   "gaps": [
     {
@@ -335,15 +347,6 @@
       "url": "https://theatreandtonic.co.uk/blog/cinderella-at-orchard-theatre-dartford-review",
       "headline": "Cinderella at Orchard Theatre, Dartford Review",
       "publishDate": "2026-12-18"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "londontheatre1",
-      "url": "https://www.londontheatre1.com/reviews/cinderella-devonshire-park-theatre/",
-      "headline": "Cinderella | Devonshire Park Theatre",
-      "publishDate": "2026-12-20"
     },
     {
       "showId": "private-jones-off-west-end-2026",
