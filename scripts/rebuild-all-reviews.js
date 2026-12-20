@@ -77,7 +77,7 @@ const {
   phraseContradictsScore, EXCERPT_SOURCE_RANK, RAW_SOURCE_RANK, pickExcerptCandidate,
   isClippedAggregatorBlurb, startsAsFragment, stripLeadingParenAside, stripCaptionChrome, PAREN_ASIDE_START_RE,
   combinedColumnQuoteLacksOwnShow, quoteFromOtherShowPassage, hasBodyFurniture,
-  extendThroughPayoff,
+  extendThroughPayoff, isSetupSentence,
 } = require('./lib/pull-quote-guards');
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
 const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
@@ -1157,7 +1157,11 @@ function selectBestExcerpt(data, showTitle) {
     const llmQuote = (data.fullText && extendThroughPayoff(data.llmPullQuote, data.fullText)) || data.llmPullQuote;
     const trimmed = trimToCompleteSentence(llmQuote);
     const cleaned = cleanExcerpt(trimmed);
-    if (cleaned && !isJunkExcerpt(cleaned) && !isGenericQuote(cleaned)) {
+    // A setup that could not be extended is a last-resort fallback only: any
+    // accepted candidate from a later source beats it.
+    if (cleaned && isSetupSentence(cleaned)) {
+      deferred.push({ rank: EXCERPT_SOURCE_RANK.llmPullQuote, excerpt: hardCutExcerpt(cleaned), reason: 'setup-sentence', source: 'llmPullQuote' });
+    } else if (cleaned && !isJunkExcerpt(cleaned) && !isGenericQuote(cleaned)) {
       const validated = validateExcerpt(cleaned, 'llmPullQuote');
       if (validated) return finish({ rank: EXCERPT_SOURCE_RANK.llmPullQuote, excerpt: validated });
     }

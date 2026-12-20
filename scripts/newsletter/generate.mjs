@@ -1661,7 +1661,9 @@ function _findWeekRavePan() {
       // BRO-9684: never feature a setup sentence whose point is in the next
       // sentence ("This is not merely one of the finest productions ... I have
       // seen."); the next-best review is picked instead.
-      if (q && q.length >= 30 && !isSetupSentence(q)) return { review: r, quote: q, show: shows.find(s => s.id === r.showId) };
+      // Judged on the raw text too: truncateAtSentence rewrites quote marks.
+      const raw = r.quote || r.summary || r.pullQuote || '';
+      if (q && q.length >= 30 && !isSetupSentence(q) && !isSetupSentence(raw)) return { review: r, quote: q, show: shows.find(s => s.id === r.showId) };
     }
     return null;
   };

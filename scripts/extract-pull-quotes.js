@@ -796,6 +796,21 @@ async function processReview(entry) {
     return;
   }
 
+  // BRO-9684: one last setup check on the quote that will be written; the
+  // mid-clause expansion, shortening, pick-list and snap paths above can all
+  // replace the model's quote after the in-loop setup check ran.
+  if (setupSentenceReason(quote)) {
+    const paid = extendThroughPayoff(quote, sourceText);
+    if (paid && !isBadCandidateLength(paid) && verifyInText(paid, sourceText)) {
+      quote = paid;
+    } else {
+      stats.setupRejected = (stats.setupRejected || 0) + 1;
+      if (VERBOSE) console.log(`  SETUP (final check): "${quote.slice(0, 80)}..." — ${path.basename(filePath)}`);
+      reject('setup-sentence');
+      return;
+    }
+  }
+
   // Subset of the hard guards audit-pull-quotes.js applies to shipped quotes (BRO-5789): internal notes and mid-word truncation.
   const hardReject = llmQuoteHardRejectReason(quote, sourceText);
   if (hardReject) {
