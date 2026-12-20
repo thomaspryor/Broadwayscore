@@ -452088,28 +452088,34 @@
     "logKeepsSince": "2026-12-19T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-20T12:23:12.309Z",
-    "completedAt": "2026-12-20T12:23:17.519Z",
-    "totalReviews": 7,
+    "startedAt": "2026-12-20T12:23:38.409Z",
+    "completedAt": "2026-12-20T12:23:43.964Z",
+    "totalReviews": 14,
     "processed": 1,
-    "skipped": 6,
-    "errors": 0,
+    "skipped": 12,
+    "errors": 1,
     "tokensUsed": {
-      "input": 5167,
-      "output": 316,
-      "cacheRead": 0,
-      "cacheWrite": 3807,
-      "total": 13885
+      "input": 6033,
+      "output": 332,
+      "cacheRead": 3807,
+      "cacheWrite": 0,
+      "total": 15161
     },
-    "costUsd": 0.02256615,
-    "runId": "50624267918",
+    "costUsd": 0.0110444,
+    "runId": "50624266112",
     "source": "index",
-    "errorDetails": [],
+    "errorDetails": [
+      {
+        "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+        "outletId": "picture-this-post",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
     "logKeepsSince": "2026-12-19T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-20T12:28:14.524Z",
-    "completedAt": "2026-12-20T12:28:14.527Z",
+    "startedAt": "2026-12-20T12:28:41.498Z",
+    "completedAt": "2026-12-20T12:28:41.501Z",
     "totalReviews": 0,
     "processed": 0,
     "skipped": 0,
@@ -452122,7 +452128,7 @@
       "total": 0
     },
     "costUsd": 0,
-    "runId": "50624267918",
+    "runId": "50624266112",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-19T00:00:00.000Z"
