@@ -25,6 +25,7 @@
 require('./lib/llm-usage-install'); // LLM spend meter: before any client is built (BRO-5043)
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { getExcerpts } = require('./lib/excerpt-fields');
+const { writeNonReviewReport } = require('./lib/non-review-report');
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
@@ -321,7 +322,6 @@ async function main() {
   }
 
   // Write audit report
-  if (!fs.existsSync(AUDIT_DIR)) fs.mkdirSync(AUDIT_DIR, { recursive: true });
   const reportPath = path.join(AUDIT_DIR, 'non-review-audit.json');
   const report = {
     _meta: {
@@ -336,8 +336,9 @@ async function main() {
   for (const f of flagged) {
     report._meta.byType[f.type] = (report._meta.byType[f.type] || 0) + 1;
   }
-  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
-  console.log(`\nAudit report: ${reportPath}`);
+  if (writeNonReviewReport(reportPath, report, { gate: GATE })) {
+    console.log(`\nAudit report: ${reportPath}`);
+  }
 
   // FAIL LOUD on an empty corpus. review-texts is a private-repo checkout; when
   // it is missing or empty, `shows` is [] and every downstream check reports a
