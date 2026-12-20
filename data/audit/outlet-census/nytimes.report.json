@@ -1,7 +1,7 @@
 {
   "outletId": "nytimes",
   "market": "nyc",
-  "generatedAt": "2026-12-20T01:47:50.951Z",
+  "generatedAt": "2026-12-20T06:57:01.667Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -54,30 +54,30 @@
     "2025-26": {
       "held": 111,
       "not-review": 365,
-      "gap": 2,
       "held-other-market": 9,
       "held-unmatched": 8,
+      "gap": 2,
       "out-of-window": 3,
       "catalog-gap": 1
+    },
+    "2022-23": {
+      "not-review": 525,
+      "held": 82,
+      "held-unmatched": 3,
+      "out-of-window": 38,
+      "held-other-market": 6,
+      "held-alt-url": 4,
+      "catalog-gap": 5
     },
     "2021-22": {
       "not-review": 594,
       "held": 57,
-      "catalog-gap": 6,
-      "out-of-window": 28,
       "held-other-market": 7,
       "held-unmatched": 3,
+      "out-of-window": 28,
+      "catalog-gap": 6,
       "gap": 1,
       "held-alt-url": 1
-    },
-    "2022-23": {
-      "held": 82,
-      "not-review": 525,
-      "held-other-market": 6,
-      "held-unmatched": 3,
-      "out-of-window": 38,
-      "held-alt-url": 4,
-      "catalog-gap": 5
     },
     "2023-24": {
       "not-review": 426,
@@ -430,6 +430,46 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.nytimes.com/2025/11/20/theater/two-strangers-carry-cake-review.html",
+      "headline": "two strangers carry cake review",
+      "publishDate": "2025-11-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "two-strangers-bway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "two-strangers-bway-2025"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2025/08/08/theater/cul-let-go-review.html",
+      "headline": "cul let go review",
+      "publishDate": "2025-08-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "well-ill-let-you-go-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2023/07/14/theater/the-saviour-theater-review.html",
+      "headline": "the saviour theater review",
+      "publishDate": "2023-07-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-saviour-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-saviour-off-broadway-2023"
+      ]
+    },
+    {
       "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
       "headline": "its a wonderful life blue man group now you see me review",
       "publishDate": "2026-11-01",
@@ -456,18 +496,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.nytimes.com/2022/02/01/theater/mj-musical-review.html",
-      "headline": "mj musical review",
-      "publishDate": "2022-02-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "mj-2022"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.nytimes.com/2022/04/20/theater/for-colored-girls-review-ntozake-shange.html",
       "headline": "for colored girls review ntozake shange",
       "publishDate": "2022-04-01",
@@ -480,25 +508,13 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.nytimes.com/2026/08/13/theater/american-daughter-review-wendy-wasserstein.html",
-      "headline": "american daughter review wendy wasserstein",
-      "publishDate": "2026-08-01",
+      "url": "https://www.nytimes.com/2022/02/01/theater/mj-musical-review.html",
+      "headline": "mj musical review",
+      "publishDate": "2022-02-01",
       "dateSoft": true,
       "via": null,
       "held": [
-        "an-american-daughter-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2025/10/09/theater/least-problematic-woman-review-dylan-mulvaney.html",
-      "headline": "least problematic woman review dylan mulvaney",
-      "publishDate": "2025-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "the-least-problematic-woman-in-the-world-off-broadway-2025"
+        "mj-2022"
       ],
       "matched": [],
       "outOfWindow": []
@@ -540,6 +556,30 @@
       "outOfWindow": [
         "ghost-the-musical-2012"
       ]
+    },
+    {
+      "url": "https://www.nytimes.com/2026/08/13/theater/american-daughter-review-wendy-wasserstein.html",
+      "headline": "american daughter review wendy wasserstein",
+      "publishDate": "2026-08-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "an-american-daughter-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2025/10/09/theater/least-problematic-woman-review-dylan-mulvaney.html",
+      "headline": "least problematic woman review dylan mulvaney",
+      "publishDate": "2025-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-least-problematic-woman-in-the-world-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
     },
     {
       "url": "https://www.nytimes.com/2026/05/29/theater/girls-girls-chance-chance-music-music-review-eisa-davis.html",
@@ -593,46 +633,6 @@
       "matched": [],
       "outOfWindow": [
         "amid-falling-walls-tsvishn-falndike-vent-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2025/11/20/theater/two-strangers-carry-cake-review.html",
-      "headline": "two strangers carry cake review",
-      "publishDate": "2025-11-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "two-strangers-bway-2025"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "two-strangers-bway-2025"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2025/08/08/theater/cul-let-go-review.html",
-      "headline": "cul let go review",
-      "publishDate": "2025-08-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "well-ill-let-you-go-off-broadway-2025"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2023/07/14/theater/the-saviour-theater-review.html",
-      "headline": "the saviour theater review",
-      "publishDate": "2023-07-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "the-saviour-off-broadway-2023"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "the-saviour-off-broadway-2023"
       ]
     },
     {
@@ -1027,6 +1027,50 @@
       ]
     },
     {
+      "url": "https://www.nytimes.com/2025/08/21/theater/twelfth-night-review-lupita-nyongo-in-illyria.html",
+      "headline": "twelfth night review lupita nyongo in illyria",
+      "publishDate": "2025-08-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "twelfth-night-2013",
+        "twelfth-night-1998",
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2023/07/06/theater/uncle-vanya-review.html",
+      "headline": "uncle vanya review",
+      "publishDate": "2023-07-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "uncle-vanya-2024",
+        "uncle-vanya-1995",
+        "uncle-vanya-1973",
+        "uncle-vanya-2000"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2022/04/14/theater/cyrano-de-bergerac-review.html",
+      "headline": "cyrano de bergerac review",
+      "publishDate": "2022-04-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "cyrano-de-bergerac-2012",
+        "cyrano-de-bergerac-2007",
+        "cyrano-de-bergerac-1984"
+      ]
+    },
+    {
       "url": "https://www.nytimes.com/2022/02/15/theater/merchant-of-venice-theater-for-a-new-audience-review.html",
       "headline": "merchant of venice theater for a new audience review",
       "publishDate": "2022-02-01",
@@ -1063,20 +1107,6 @@
       "matched": [],
       "outOfWindow": [
         "prayer-for-the-french-republic-2024"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2022/04/14/theater/cyrano-de-bergerac-review.html",
-      "headline": "cyrano de bergerac review",
-      "publishDate": "2022-04-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "cyrano-de-bergerac-2012",
-        "cyrano-de-bergerac-2007",
-        "cyrano-de-bergerac-1984"
       ]
     },
     {
@@ -1312,36 +1342,6 @@
       "matched": [],
       "outOfWindow": [
         "richard-iii-2013"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2025/08/21/theater/twelfth-night-review-lupita-nyongo-in-illyria.html",
-      "headline": "twelfth night review lupita nyongo in illyria",
-      "publishDate": "2025-08-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2023/07/06/theater/uncle-vanya-review.html",
-      "headline": "uncle vanya review",
-      "publishDate": "2023-07-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "uncle-vanya-2024",
-        "uncle-vanya-1995",
-        "uncle-vanya-1973",
-        "uncle-vanya-2000"
       ]
     },
     {

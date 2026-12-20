@@ -1,26 +1,26 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:33:32.906Z",
+  "generatedAt": "2026-12-20T06:36:37.560Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1927,
-    "inWindow": 1927,
+    "enumerated": 1929,
+    "inWindow": 1929,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1103,
+      "not-review": 1083,
       "held": 553,
       "held-unmatched": 12,
       "gap": 54,
-      "catalog-gap": 28,
+      "catalog-gap": 50,
       "held-alt-url": 160,
       "out-of-window": 17
     },
@@ -31,11 +31,11 @@
       "not-review": 1
     },
     "recall": 0.93,
-    "recallWithCatalog": 0.897
+    "recallWithCatalog": 0.873
   },
   "seasons": {
     "2026-27": {
-      "not-review": 95,
+      "not-review": 97,
       "held": 107,
       "held-unmatched": 2,
       "gap": 2,
@@ -45,44 +45,44 @@
     "2025-26": {
       "held": 171,
       "held-unmatched": 2,
-      "not-review": 159,
+      "not-review": 157,
       "gap": 25,
-      "catalog-gap": 10,
+      "catalog-gap": 12,
       "out-of-window": 2,
       "held-alt-url": 42
     },
     "2024-25": {
-      "not-review": 188,
+      "not-review": 185,
       "held-unmatched": 3,
       "held": 93,
-      "catalog-gap": 5,
+      "catalog-gap": 8,
       "gap": 15,
       "held-alt-url": 47,
       "out-of-window": 3
     },
     "2023-24": {
-      "not-review": 203,
+      "not-review": 198,
       "held": 76,
       "held-unmatched": 2,
       "held-alt-url": 27,
-      "catalog-gap": 5,
+      "catalog-gap": 10,
       "out-of-window": 5,
       "gap": 9
     },
     "2022-23": {
-      "not-review": 217,
+      "not-review": 210,
       "held": 71,
       "held-unmatched": 1,
       "held-alt-url": 31,
       "gap": 3,
       "out-of-window": 6,
-      "catalog-gap": 4
+      "catalog-gap": 11
     },
     "2021-22": {
-      "not-review": 209,
+      "not-review": 204,
       "held": 35,
       "held-unmatched": 2,
-      "catalog-gap": 1,
+      "catalog-gap": 6,
       "held-alt-url": 6
     },
     "2020-21": {
@@ -1849,6 +1849,15 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterscene.com/reviews/pilobolus-trips/",
+      "headline": "Pilobolus: Trips",
+      "publishDate": "2026-06-29",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/recent-book-releases/",
       "headline": "Recent Book Releases",
       "publishDate": "2026-06-26",
@@ -1888,6 +1897,15 @@
       "url": "https://theaterscene.com/reviews/alvin-ailey-american-dance-theater/",
       "headline": "Alvin Ailey American Dance Theater",
       "publishDate": "2026-01-06",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/initiative/",
+      "headline": "Initiative",
+      "publishDate": "2025-12-02",
       "via": null,
       "held": [],
       "matched": [],
@@ -1948,6 +1966,24 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterscene.com/reviews/lunar-eclipse/",
+      "headline": "Lunar Eclipse",
+      "publishDate": "2025-06-12",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/we-had-a-world/",
+      "headline": "We Had a World",
+      "publishDate": "2025-04-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/dakar-2000/",
       "headline": "Dakar 2000",
       "publishDate": "2025-03-07",
@@ -1960,6 +1996,15 @@
       "url": "https://theaterscene.com/reviews/broadwaycon/",
       "headline": "BroadwayCon",
       "publishDate": "2025-02-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/cockeyed-optimist-where-hammerstein-found-his-hope/",
+      "headline": "Cockeyed Optimist: Where Hammerstein Found His Hope",
+      "publishDate": "2024-11-06",
       "via": null,
       "held": [],
       "matched": [],
@@ -1993,6 +2038,24 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterscene.com/reviews/the-comedy-of-errors/",
+      "headline": "The Comedy of Errors",
+      "publishDate": "2024-07-02",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/wonder-of-wonders-celebrating-sheldon-harnick/",
+      "headline": "Wonder of Wonders: Celebrating Sheldon Harnick",
+      "publishDate": "2024-06-14",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/sally-and-tom/",
       "headline": "Sally and Tom",
       "publishDate": "2024-04-23",
@@ -2011,6 +2074,15 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterscene.com/reviews/sabbath-s-theater/",
+      "headline": "Sabbath’s Theater",
+      "publishDate": "2023-11-20",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/all-the-devils-are-here/",
       "headline": "All the Devils are Here",
       "publishDate": "2023-10-30",
@@ -2020,9 +2092,54 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterscene.com/reviews/anne-being-frank/",
+      "headline": "Anne Being Frank",
+      "publishDate": "2023-10-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/dig/",
+      "headline": "Dig",
+      "publishDate": "2023-09-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/rock-and-roll-man/",
       "headline": "Rock and Roll Man",
       "publishDate": "2023-07-08",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/goodnight-oscar/",
+      "headline": "Goodnight, Oscar",
+      "publishDate": "2023-05-02",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/regretfully-so-the-birds-are/",
+      "headline": "Regretfully, So The Birds Are",
+      "publishDate": "2023-04-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/dear-world/",
+      "headline": "Dear World",
+      "publishDate": "2023-04-06",
       "via": null,
       "held": [],
       "matched": [],
@@ -2047,6 +2164,24 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterscene.com/reviews/the-ally/",
+      "headline": "The Ally",
+      "publishDate": "2023-03-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/warrior-sisters-of-wu/",
+      "headline": "Warrior Sisters of Wu",
+      "publishDate": "2023-02-14",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/the-far-country/",
       "headline": "The Far Country",
       "publishDate": "2022-12-16",
@@ -2056,9 +2191,72 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterscene.com/reviews/the-rat-trap/",
+      "headline": "The Rat Trap",
+      "publishDate": "2022-11-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/the-fall/",
+      "headline": "The Fall",
+      "publishDate": "2022-10-31",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/between-the-lines/",
+      "headline": "Between the Lines",
+      "publishDate": "2022-08-28",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/the-butcher-boy/",
+      "headline": "The Butcher Boy",
+      "publishDate": "2022-08-14",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/oresteia/",
       "headline": "Oresteia",
       "publishDate": "2022-08-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/epiphany/",
+      "headline": "Epiphany",
+      "publishDate": "2022-07-13",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/the-orchard/",
+      "headline": "The Orchard",
+      "publishDate": "2022-06-22",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://theaterscene.com/reviews/anyone-can-whistle/",
+      "headline": "Anyone Can Whistle",
+      "publishDate": "2022-03-28",
       "via": null,
       "held": [],
       "matched": [],
