@@ -2452,7 +2452,7 @@ function inLondonOpeningWindow(s) {
 function weOpeningStories() {
   const ranked = shows
     .filter(s => (s.category === 'west-end' || s.category === 'off-west-end') && !isOperaShow(s) && inLondonOpeningWindow(s) && !excludedShowIds.has(s.id))
-    .map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !inWeek(s.openingDate) }))
+    .map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !isWeekNews(s) }))
     .filter(x => x.agg && x.agg.count >= minReviews(x.s.category) && hasFreshRunCoverage(x.s) && (IS_WE || quietBroadwayWeek || x.agg.avg >= 75))
     // Genuine in-week openings always outrank a grace-window catch-up show
     // (openingDate outside this week — see inLondonOpeningWindow()), however
@@ -2475,7 +2475,7 @@ function londonSection() {
   // Opera Openings section lower down, in both editions.
   const list = shows.filter(s => (s.category === 'west-end' || s.category === 'off-west-end') && !isOperaShow(s) && inLondonOpeningWindow(s) && !excludedShowIds.has(s.id));
   if (!list.length) return null;
-  const withScore = list.map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !inWeek(s.openingDate) })).filter(x => x.agg && x.agg.count >= minReviews(x.s.category) && hasFreshRunCoverage(x.s));
+  const withScore = list.map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !isWeekNews(s) })).filter(x => x.agg && x.agg.count >= minReviews(x.s.category) && hasFreshRunCoverage(x.s));
   if (!withScore.length) return null;
   // Sort: genuine in-week openings before grace-window catch-up shows (see
   // weOpeningStories()), then West End before Off West End (see weTierRank),
@@ -2610,7 +2610,7 @@ function weBroadwaySection() {
   const list = shows.filter(s => isBroadwayCategory(s) && inBroadwayOpeningWindowForWE(s) && notFeatured(s.id));
   if (!list.length) return { html: null, list: [] };
   const withScore = list
-    .map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !inWeek(s.openingDate) }))
+    .map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !isWeekNews(s) }))
     .filter(x => x.agg && x.agg.count >= minReviews('broadway') && hasFreshRunCoverage(x.s));
   if (!withScore.length) return { html: null, list: [] };
   // Sort: genuine in-week openings before grace-window catch-up shows, then
@@ -3153,7 +3153,8 @@ function _typicalWeekly(pred) {
   counts.sort((x, y) => x - y);
   return (counts[3] + counts[4]) / 2;
 }
-const _calendarOpenings = (cat) => openingEventsForWeek(cat).filter(e => !excludedShowIds.has(e.show.id)).length;
+// lateWeekend: count last Sat/Sun openings the prior email missed, like the lead (BRO-9681).
+const _calendarOpenings = (cat) => openingEventsForWeek(cat, { lateWeekend: true }).filter(e => !excludedShowIds.has(e.show.id)).length;
 // Broadway openings that already had their own opening-night email: the
 // voice leads with Off Broadway instead of repeating them (owner, 2026-11-02).
 const _announcedIds = announcedShowIds(loadSentShows(repo), bwEvents.map(e => e.show.id), 'broadway');
@@ -3163,7 +3164,9 @@ const _weekVoice = (!IS_WE && process.env.NEWSLETTER_VOICE !== 'legacy' && _NYC_
     announcedIds: _announcedIds,
     notableIds: _notableObIds,
     bw: _dropSet.has('broadway-openings') ? [] : bwEvents.map(e => ({ show: e.show, agg: aggregateScore(e.show.id), isReopening: !!e.isReopening })),
-    ob: _dropSet.has('offbroadway-openings') ? [] : obEvents.filter(e => inWeek(e.show.openingDate)).map(e => ({ show: e.show, agg: aggregateScore(e.show.id) })),
+    // isWeekNews, not inWeek (BRO-9681): the template lede led with Wild Rose (60) over
+    // A View from the Bridge (86, more reviews), which opened Sunday too late for last week's email.
+    ob: _dropSet.has('offbroadway-openings') ? [] : obEvents.filter(e => isWeekNews(e.show)).map(e => ({ show: e.show, agg: aggregateScore(e.show.id) })),
     counts: { bw: _calendarOpenings('broadway'), ob: _calendarOpenings('off-broadway') },
     typical: {
       // Intentionally NOT isBroadwayCategory: strict categories, matching openingEventsForWeek()'s counts.
