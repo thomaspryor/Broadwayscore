@@ -534,15 +534,17 @@ function validateNoDuplicates(shows) {
   for (const s of disjointCast) error(`Show "${s.title}" (${s.id}): cast array has zero overlap with its Playbill castBilling (wrong-production cast)`);
   if (disjointCast.length === 0) ok('Every cast array overlaps its Playbill billing');
 
-  // Market-specific slug validation
-  const weShowsMissing = shows.filter(s => s.category === 'west-end' && !s.slug.includes('west-end'));
-  const oweShowsMissing = shows.filter(s => s.category === 'off-west-end' && !s.slug.includes('off-west-end'));
+  // Use the market-expansion validator's legacy-slug policy (BRO-9660).
+  // Stable West End URLs do not imply a West End production category.
+  const { findSlugMarkerMisses } = require('./lib/market-expansion-validator');
+  const weShowsMissing = findSlugMarkerMisses(shows.filter(s => s.category === 'west-end'), 'west-end');
+  const oweShowsMissing = findSlugMarkerMisses(shows.filter(s => s.category === 'off-west-end'), 'off-west-end');
   if (oweShowsMissing.length > 0) {
-    warn(`${oweShowsMissing.length} Off-West End shows missing "off-west-end" in slug: ${oweShowsMissing.slice(0, 3).map(s => s.slug).join(', ')}${oweShowsMissing.length > 3 ? '...' : ''}`);
+    warn(`${oweShowsMissing.length} Off-West End shows missing "west-end" in slug (legacy slugs accepted): ${oweShowsMissing.slice(0, 3).map(s => s.slug).join(', ')}${oweShowsMissing.length > 3 ? '...' : ''}`);
   } else {
-    ok('All Off-West End slugs contain "off-west-end"');
+    ok('All Off-West End slugs contain "off-west-end" or legacy "west-end"');
   }
-  const obShowsMissing = shows.filter(s => s.category === 'off-broadway' && !s.slug.includes('off-broadway'));
+  const obShowsMissing = findSlugMarkerMisses(shows.filter(s => s.category === 'off-broadway'), 'off-broadway');
   if (weShowsMissing.length > 0) {
     warn(`${weShowsMissing.length} West End shows missing "west-end" in slug: ${weShowsMissing.slice(0, 3).map(s => s.slug).join(', ')}${weShowsMissing.length > 3 ? '...' : ''}`);
   } else {

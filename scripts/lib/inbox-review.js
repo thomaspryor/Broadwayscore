@@ -600,6 +600,14 @@ const AREAS = ['money', 'traffic', 'data', 'jobs', 'site', 'reviews', 'email', '
 const NOT_REPORTS = new Set(['reader-reply-draft', 'reader-reply-notice', 'opening-broadcast-draft', 'reddit-post-ready']);
 const PREVIEW_SUBJECT = /^\s*\[(?:test|preview|draft)\b/i;
 
+// RULE21 BRO-9660: both active review stages need this evidence boundary.
+// The old wording panel's EXPECTED rules do not reach either stage.
+const MARKET_EVIDENCE = [
+  'Never infer show metadata (market, category, title or dates) from URLs or slugs. Link paths are stable identifiers and may retain an older or broader market name; use explicit report text or supplied authoritative facts.',
+  'A production category off-west-end can belong to the broader market west-end, and a production category off-broadway can belong to the broader market broadway. These are not conflicting classifications.',
+  'Broad regional or brand headings are not production-category claims: London includes West End and Off-West-End, NYC includes Broadway and Off-Broadway, and West End Scorecard is a brand. An explicitly exclusive category heading (for example "West End productions only") is category evidence. Flag conflicting explicit production-category labels for the same show, or an explicit category that contradicts supplied authoritative facts; a URL or a broader heading alone is not evidence of a mismatch.',
+].join('\n');
+
 /** True for an email that reports on the site, data, jobs or business (not a draft or preview). PURE. */
 function isReport(email) {
   if (email.kind === 'reader-draft') return false;
@@ -617,6 +625,7 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     'Do not count: how the email is written (wording, layout, jargon, length); normal patterns (shows get visits during previews before their official opening; show pages spike at opening night and fall off after; quiet holiday weeks); a problem the report itself says is already fixed; something the report simply does not mention (judge only what it says).',
     'Also never a problem, because Tom does these himself on purpose: reply drafts to readers waiting in Gmail Drafts for him to read and send; Reddit posts he is asked to post; newsletter and opening-night drafts he sends from Resend; decisions the email asks him to make (those are tracked separately).',
     '<name>, <email>, <phone> and <redacted> are privacy placeholders. Links show without their query strings.',
+    MARKET_EVIDENCE,
     factsNote ? `Live facts as of now:\n${factsNote}` : '',
     '',
     `REPORT (${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
@@ -657,6 +666,7 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     factsNote ? `Live facts as of now:\n${factsNote}` : '',
     '',
     'Use the original report context to judge the candidate. Do not turn a hypothetical future risk in a decision request, or a problem already resolved, into an observed current failure. A reported current queue delay, quota exhaustion or other actual capacity problem still warrants investigation.',
+    MARKET_EVIDENCE,
     '1. real: should someone look into this? Never for: a reader reply draft waiting for Tom to send, a Reddit post or Resend draft waiting for him, a decision the email asks him to make, or something a report merely does not mention. Tom wants a fix card for anything he would otherwise have to notice and ask about himself. "yes" for: a drop or jump of 25% or more in money, sales, conversions, sign-ups or traffic (the card finds the cause; it may turn out to be fine); anything failed, broken, missing, late, stale or partial; numbers that disagree; work stuck for a long time. "no" only for: visits during previews before an official opening, the normal falloff of a show page in the weeks after its opening, wording or layout complaints, a small wobble under 25%, or a claim the report does not support.',
     '2. handledBy: is one of these open work items already about this same problem? Give its id, or null.',
     openWork.length ? openWork.slice(0, 250).map((w) => `- ${w.id}: ${scrubForModels(w.title)}`).join('\n') : '(no open work listed)',
