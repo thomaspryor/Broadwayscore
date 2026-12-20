@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-20T08:27:37.108Z",
+  "generatedAt": "2026-12-20T09:35:54.013Z",
   "windowDays": 1095,
-  "targets": 13,
-  "auditedThisRun": 13,
-  "carriedForward": 3225,
+  "targets": 18,
+  "auditedThisRun": 18,
+  "carriedForward": 3220,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 718,
-    "missingCurrentRun": 1855,
+    "withGap": 715,
+    "missingCurrentRun": 1852,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 881,
+    "totalFlaggedMisses": 884,
     "totalRecoverable": 42,
     "totalRecovered": 117,
-    "humanExcluded": 60,
-    "automatedExcluded": 925,
-    "automatedExcludedListed": 716,
-    "priorProductionCitations": 9737
+    "humanExcluded": 61,
+    "automatedExcluded": 928,
+    "automatedExcludedListed": 718,
+    "priorProductionCitations": 9738
   },
   "results": [
     {
@@ -126836,91 +126836,25 @@
         "https://thefrontrowcenter.com/2026/12/creation-story-in-search-of-meaning/"
       ],
       "dirFiles": 3,
-      "dirClean": 2,
-      "inReviewsJson": 1,
+      "dirClean": 3,
+      "inReviewsJson": 3,
       "missing": [],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "talkinbroadway.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Creation Story\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Creation Story\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Creation Story\" review teatro",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Creation Story\" Chavez-Richmond review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Creation Story Teatro Círculo review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Creation Story Teatro Círculo review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Creation Story Teatro Círculo review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 6,
-          "show-hub": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -126954,7 +126888,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-19T13:38:06.694Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "crime-and-punishment-regional-2026",
@@ -150719,28 +150653,16 @@
       "previewsStartDate": "2026-12-15",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
-        "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review",
         "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre",
         "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre/",
-        "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/"
+        "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
+        "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/",
+        "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review"
       ],
-      "dirFiles": 3,
-      "dirClean": 2,
-      "inReviewsJson": 2,
+      "dirFiles": 4,
+      "dirClean": 3,
+      "inReviewsJson": 3,
       "missing": [
-        {
-          "url": "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
-          "host": "everything-theatre.co.uk",
-          "knownOutletId": "everything-theatre",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/",
           "host": "theatrebythelake.com",
@@ -150838,63 +150760,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Dickens of a Christmas\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Dickens of a Christmas\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "non-review-host": 2,
-          "census-junk-host": 1,
-          "guide-article": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -150908,34 +150779,11 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
-          "host": "everything-theatre.co.uk",
-          "outletId": "everything-theatre",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "everything-theatre",
-            "outlet": "everything-theatre",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/"
-          },
           {
             "outletId": "theatrebythelake.com",
             "outlet": "theatrebythelake.com",
@@ -150967,9 +150815,8 @@
           },
           {
             "url": "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
-            "outletId": "everything-theatre",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "outletId": "everything-theatre.co.uk",
+            "state": "live",
             "firstSeenAt": "2026-12-20T06:48:46.860Z"
           },
           {
@@ -150989,10 +150836,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 1,
+        "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-20T06:48:46.860Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -152149,10 +151996,11 @@
       "aggregatorListedUrls": [
         "https://joshatthemovies.com/2026/12/08/theater-review-divine-beyond-the-flamingos/",
         "https://www.theatermania.com/news/review-eureka-ohara-stars-in-divine-beyond-the-flamingos_1861550/",
+        "https://theaterpizzazz.com/divine-beyond-the-flamingos-opens-off-broadway",
+        "https://www.timeout.com/newyork/theater/divine-beyond-the-flamingos",
         "https://theaterscene.com/reviews/divine-beyond-the-flamingos",
         "https://theaterscene.com/reviews/divine-beyond-the-flamingos/",
-        "https://queerguru.com/eureka-ohara-stars-in-divine-beyond-the-flamingos",
-        "https://theaterpizzazz.com/divine-beyond-the-flamingos-opens-off-broadway"
+        "https://queerguru.com/eureka-ohara-stars-in-divine-beyond-the-flamingos"
       ],
       "dirFiles": 11,
       "dirClean": 8,
@@ -152222,21 +152070,114 @@
           ],
           "serpCensus": true,
           "reverify": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/divine-beyond-the-flamingos",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "timeout--unknown.json",
+              "flag": "clean",
+              "urlInDir": "https://www.timeout.com/newyork/theater/divine-beyond-the-flamingos"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Divine Beyond The Flamingos\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Divine Beyond The Flamingos\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Divine Beyond The Flamingos\" review marjorie",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Divine Beyond The Flamingos The Marjorie S. Deane Little Theater at The West Side YMCA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Divine Beyond The Flamingos The Marjorie S. Deane Little Theater at The West Side YMCA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Divine Beyond The Flamingos The Marjorie S. Deane Little Theater at The West Side YMCA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 287,
+        "count": 296,
         "byReason": {
-          "not-http-url": 49,
           "aggregator-internal-nav": 208,
+          "non-review-host": 32,
+          "no-review-evidence": 1,
+          "not-http-url": 49,
           "aggregator-section-root": 4,
-          "non-review-host": 26
+          "roundup-page": 1,
+          "production-database-listing": 1
         }
       },
       "dedupedVariants": [],
@@ -152313,11 +152254,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/newyork/theater/divine-beyond-the-flamingos",
+            "host": "timeout.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 3,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "dizzy-sheffield-regional-2024",
@@ -177229,7 +177176,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -177307,7 +177254,7 @@
         "liveCount": 6,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "farewell-mister-haffmann-off-west-end-2025",
@@ -186002,7 +185949,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-20T08:27:37.108Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -203807,18 +203754,18 @@
         "https://www.standard.co.uk/culture/theatre/global-majority-review-bush-theatre-b1307654.html",
         "https://www.thestage.co.uk/reviews/global-majority-review-bush-theatre-london",
         "https://www.timeout.com/london/theatre/global-majority-review",
-        "https://www.theguardian.com/2026/dec/global-majority-bush-theatre-london",
-        "https://redbuslondinium.uk/2026/12/04/review-global-majority-bush-theatre",
-        "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
-        "https://everything-theatre.co.uk/2026/12/review-global-majority-bush-theatre/",
         "https://www.theguardian.com/stage/2026/dec/06/global-majority-bush-theatre-london",
+        "https://redbuslondinium.uk/2026/12/04/review-global-majority-bush-theatre",
+        "https://everything-theatre.co.uk/2026/12/review-global-majority-bush-theatre/",
+        "https://www.theguardian.com/stage/dec/global-majority-bush-theatre-london",
         "https://www.allthatdazzles.co.uk/post/review-global-majority-bush-theatre",
+        "https://www.theguardian.com/2026/dec/global-majority-bush-theatre-london",
+        "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
         "https://ayoungishperspective.co.uk/2026/12/12/review-global-majority",
         "https://www.thereviewshub.com/global-majority-bush-theatre-london/",
         "https://www.timeout.com/london/theatre/global-majority",
         "https://liamodell.com/2026/12/07/global-majority-review-bush-theatre-london-chris-fung/",
         "https://onceaweektheatre.com/global-majority-at-the-bush-theatre",
-        "https://www.theguardian.com/stage/dec/global-majority-bush-theatre-london",
         "https://chiswickcalendar.co.uk/global-majority-bush-theatre-review/",
         "https://www.theartsdispatch.com/global-majority-review-bush-theatre",
         "https://chiswickcalendar.co.uk/global-majority-bush-theatre-review",
@@ -203931,7 +203878,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -203970,12 +203918,74 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Global Majority\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Global Majority\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Global Majority\" review bush",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Global Majority Bush Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Global Majority Bush Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Global Majority Bush Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 2,
+          "non-review-path": 1,
+          "census-junk-host": 1,
+          "ticketing-listing": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -204024,7 +204034,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -204094,10 +204104,10 @@
             "firstSeenAt": "2026-12-05T08:55:14.441Z"
           },
           {
-            "url": "https://www.theguardian.com/2026/dec/global-majority-bush-theatre-london",
+            "url": "https://www.theguardian.com/stage/2026/dec/06/global-majority-bush-theatre-london",
             "outletId": "theguardian.com",
             "state": "live",
-            "firstSeenAt": "2026-12-16T02:04:21.336Z"
+            "firstSeenAt": "2026-12-06T11:10:49.481Z"
           },
           {
             "url": "https://redbuslondinium.uk/2026/12/04/review-global-majority-bush-theatre",
@@ -204106,26 +204116,32 @@
             "firstSeenAt": "2026-12-17T03:59:47.427Z"
           },
           {
-            "url": "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
-            "outletId": "theatreandtonic.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T08:55:14.441Z"
-          },
-          {
             "url": "https://everything-theatre.co.uk/2026/12/review-global-majority-bush-theatre/",
             "outletId": "everything-theatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-06T11:10:49.481Z"
           },
           {
-            "url": "https://www.theguardian.com/stage/2026/dec/06/global-majority-bush-theatre-london",
+            "url": "https://www.theguardian.com/stage/dec/global-majority-bush-theatre-london",
             "outletId": "theguardian.com",
             "state": "live",
-            "firstSeenAt": "2026-12-06T11:10:49.481Z"
+            "firstSeenAt": "2026-12-13T20:46:02.233Z"
           },
           {
             "url": "https://www.allthatdazzles.co.uk/post/review-global-majority-bush-theatre",
             "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T08:55:14.441Z"
+          },
+          {
+            "url": "https://www.theguardian.com/2026/dec/global-majority-bush-theatre-london",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T02:04:21.336Z"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
+            "outletId": "theatreandtonic.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-05T08:55:14.441Z"
           },
@@ -204158,12 +204174,6 @@
             "outletId": "onceaweektheatre.com",
             "state": "live",
             "firstSeenAt": "2026-12-05T19:33:31.694Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/dec/global-majority-bush-theatre-london",
-            "outletId": "theguardian.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-13T20:46:02.233Z"
           },
           {
             "url": "https://chiswickcalendar.co.uk/global-majority-bush-theatre-review/",
@@ -204290,7 +204300,7 @@
         "liveCount": 24,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "glorious-hope-mill-regional-2025",
@@ -323110,9 +323120,10 @@
         "https://www.broadwayworld.com/bwwopera/article/Review-Oropesa-and-Meade-Are-at-the-Conniving-Heart-of-Donizettis-MARIA-STUARDA-at-the-Met-20261207",
         "https://newyorkclassicalreview.com/2026/12/vocal-sparks-fly-at-met-in-a-rare-maria-stuarda-revival/",
         "https://operawire.com/metropolitan-opera-2026-27-review-maria-stuarda/",
+        "https://www.telegraph.co.uk/culture/music/classicalcdreviews/10953432/Donizetti-Maria-Stuarda-Metropolitan-Opera-review-dazzling.html",
+        "https://www.opera-now.com/content/reviews/donizetti-maria-stuarda-at-metropolitan-opera-live-review",
         "https://bachtrack.com/review-maria-stuarda-met-opera-oropesa-meade-new-york-december-2026",
         "https://www.gramophone.co.uk/reviews/donizetti-maria-stuarda-in-english",
-        "https://www.opera-now.com/content/reviews/donizetti-maria-stuarda-at-metropolitan-opera-live-review",
         "https://stagebuddy.com/theater/review-maria-stuarda-metropolitan-opera",
         "https://www.britishtheatreguide.info/maria-stuarda-metropolitan-op-19470",
         "https://thecatskillchronicle.com/music-and-opera/music-reviews/music-review-archives/two-queens-beats-three-jacks-a-review-of-donizettis-maria-stuarda/",
@@ -323127,10 +323138,13 @@
       "inReviewsJson": 7,
       "missing": [
         {
-          "url": "https://www.gramophone.co.uk/reviews/donizetti-maria-stuarda-in-english",
-          "host": "gramophone.co.uk",
-          "knownOutletId": null,
+          "url": "https://www.telegraph.co.uk/culture/music/classicalcdreviews/10953432/Donizetti-Maria-Stuarda-Metropolitan-Opera-review-dazzling.html",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "publishDate": "2014-07-09",
           "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "pending-file-date:2014-07-09",
           "sources": [
             {
               "source": "serp-census",
@@ -323141,6 +323155,18 @@
         {
           "url": "https://www.opera-now.com/content/reviews/donizetti-maria-stuarda-at-metropolitan-opera-live-review",
           "host": "opera-now.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.gramophone.co.uk/reviews/donizetti-maria-stuarda-in-english",
+          "host": "gramophone.co.uk",
           "knownOutletId": null,
           "serpCensus": true,
           "sources": [
@@ -323265,27 +323291,97 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Maria Stuarda\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Maria Stuarda\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Maria Stuarda\" review metropolitan",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Maria Stuarda Metropolitan Opera House review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Maria Stuarda Metropolitan Opera House review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Maria Stuarda Metropolitan Opera House review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 5,
+          "bare-host": 1,
+          "stored-date-before-production": 1,
+          "non-stage-review": 2,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.gramophone.co.uk/reviews/donizetti-maria-stuarda-in-english",
-          "host": "gramophone.co.uk",
-          "priorRun": false,
-          "reason": "unregistered-host",
+          "url": "https://www.telegraph.co.uk/culture/music/classicalcdreviews/10953432/Donizetti-Maria-Stuarda-Metropolitan-Opera-review-dazzling.html",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
           "censusGateOn": true
         },
         {
           "url": "https://www.opera-now.com/content/reviews/donizetti-maria-stuarda-at-metropolitan-opera-live-review",
           "host": "opera-now.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.gramophone.co.uk/reviews/donizetti-maria-stuarda-in-english",
+          "host": "gramophone.co.uk",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
@@ -323386,18 +323482,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "gramophone.co.uk",
-            "outlet": "gramophone.co.uk",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.gramophone.co.uk/reviews/donizetti-maria-stuarda-in-english"
-          },
-          {
             "outletId": "opera-now.com",
             "outlet": "opera-now.com",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.opera-now.com/content/reviews/donizetti-maria-stuarda-at-metropolitan-opera-live-review"
+          },
+          {
+            "outletId": "gramophone.co.uk",
+            "outlet": "gramophone.co.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.gramophone.co.uk/reviews/donizetti-maria-stuarda-in-english"
           },
           {
             "outletId": "stagebuddy",
@@ -323483,18 +323579,18 @@
             "firstSeenAt": "2026-12-10T20:13:00.901Z"
           },
           {
-            "url": "https://www.gramophone.co.uk/reviews/donizetti-maria-stuarda-in-english",
-            "outletId": "gramophone.co.uk",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-08T07:38:18.873Z"
-          },
-          {
             "url": "https://www.opera-now.com/content/reviews/donizetti-maria-stuarda-at-metropolitan-opera-live-review",
             "outletId": "opera-now.com",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-17T02:28:07.201Z"
+          },
+          {
+            "url": "https://www.gramophone.co.uk/reviews/donizetti-maria-stuarda-in-english",
+            "outletId": "gramophone.co.uk",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-08T07:38:18.873Z"
           },
           {
             "url": "https://stagebuddy.com/theater/review-maria-stuarda-metropolitan-opera",
@@ -323558,7 +323654,7 @@
         "liveCount": 4,
         "candidateCount": 13
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "marie-and-rosetta-off-broadway-2016",
@@ -328415,6 +328511,13 @@
       "previewsStartDate": "2026-12-01",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review",
+        "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
+        "https://www.britishtheatreguide.info/matthew-bourne-the-lowry-salf-26239",
+        "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
+        "https://www.thereviewshub.com/matthew-bournes-cinderella-sadlers-wells-london/",
+        "https://www.timeout.com/london/dance/matthew-bournes-cinderella-review-1",
+        "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/",
         "https://www.theguardian.com/stage/2026/dec/11/matthew-bourne-cinderella-blitz-hollywood-glamour-foot-fetish-sadlers-wells-london",
         "https://bachtrack.com/review-cinderella-matthew-bourne-new-adventures-first-cast-sadlers-wells-london-december-2026",
         "https://www.thetimes.com/culture/theatre-dance/article/cinderella-review-matthew-bourne-3bm383sln",
@@ -328428,13 +328531,10 @@
         "https://www.allthatdazzles.co.uk/post/review-matthew-bournes-cinderella-sadlers-wells",
         "https://www.londonboxoffice.co.uk/news/post/cinderella-sadlers-wells-review",
         "https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/",
-        "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
         "https://www.gramilano.com/2026/12/review-matthew-bournes-cinderella/",
-        "https://www.timeout.com/london/dance/matthew-bournes-cinderella-review-1",
         "https://www.theupcoming.co.uk/2026/12/11/cinderella-at-sadlers-wells-theatre-review/",
         "https://theqr.co.uk/2026/12/11/matthew-bournes-cinderella-review-sadlers-wells-london/",
         "https://www.jonathanbaz.com/2026/12/cinderella-review.html",
-        "https://www.thereviewshub.com/matthew-bournes-cinderella-sadlers-wells-london/",
         "https://theartsdesk.com/dance/matthew-bournes-cinderella-sadlers-wells-review-rhinestones-amid-rubble",
         "https://www.london-unattached.com/matthew-bournes-cinderella/",
         "https://www.liftedleg.com/2026/12/matthew-bournes-new-adventures-cinderella-2026-review",
@@ -328449,6 +328549,18 @@
       "dirClean": 28,
       "inReviewsJson": 27,
       "missing": [
+        {
+          "url": "https://www.britishtheatreguide.info/matthew-bourne-the-lowry-salf-26239",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.theguardian.com/dec/matthew-bourne-cinderella-observer-review",
           "host": "theguardian.com",
@@ -328505,6 +328617,93 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review",
+          "host": "allabouttheatreuk.com",
+          "knownOutletId": "allabouttheatreuk",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "allabouttheatreuk--sarah-monaghan.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
+          "url": "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
+          "host": "jadar.uk",
+          "knownOutletId": "jadar",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "jadar--jay-darcy.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/",
+          "host": "ayoungishperspective.co.uk",
+          "knownOutletId": "a-youngish-perspective",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "a-youngish-perspective--lucy-c.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
         {
           "url": "https://www.pinkprincetheatre.com/post/review-matthew-bourne-s-cinderella-theatre-royal-plymouth",
           "host": "pinkprincetheatre.com",
@@ -328580,8 +328779,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -328616,15 +328814,84 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Matthew Bourne's Cinderella\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Matthew Bourne's Cinderella\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Matthew Bourne's Cinderella\" review sadler",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Matthew Bourne's Cinderella\" Bourne review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "non-review-host": 4
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 2,
+      "automatedExcludedListed": 4,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -328636,6 +328903,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://www.britishtheatreguide.info/matthew-bourne-the-lowry-salf-26239",
+          "host": "britishtheatreguide.info",
+          "outletId": "british-theatre",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        },
         {
           "url": "https://www.theguardian.com/dec/matthew-bourne-cinderella-observer-review",
           "host": "theguardian.com",
@@ -328672,6 +328954,13 @@
         "verdict": "incomplete",
         "missing": [
           {
+            "outletId": "british-theatre",
+            "outlet": "british-theatre",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.britishtheatreguide.info/matthew-bourne-the-lowry-salf-26239"
+          },
+          {
             "outletId": "guardian",
             "outlet": "guardian",
             "critic": "Unknown",
@@ -328693,6 +328982,20 @@
             "url": "https://theartsdesk.com/dance/cinderella-sadlers-wells-review-matthew-bourne-puts-cinderella-through-blitz"
           },
           {
+            "outletId": "allabouttheatreuk",
+            "outlet": "allabouttheatreuk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review"
+          },
+          {
+            "outletId": "a-youngish-perspective",
+            "outlet": "a-youngish-perspective",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/"
+          },
+          {
             "outletId": "pinkprincetheatre",
             "outlet": "pinkprincetheatre",
             "critic": "Unknown",
@@ -328709,6 +329012,24 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
+            "outletId": "londontheatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T11:06:19.644Z"
+          },
+          {
+            "url": "https://www.thereviewshub.com/matthew-bournes-cinderella-sadlers-wells-london/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T18:04:11.110Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/dance/matthew-bournes-cinderella-review-1",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-14T13:38:10.260Z"
+          },
           {
             "url": "https://www.theguardian.com/stage/2026/dec/11/matthew-bourne-cinderella-blitz-hollywood-glamour-foot-fetish-sadlers-wells-london",
             "outletId": "theguardian.com",
@@ -328758,22 +329079,10 @@
             "firstSeenAt": "2026-12-11T11:06:19.644Z"
           },
           {
-            "url": "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
-            "outletId": "londontheatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T11:06:19.644Z"
-          },
-          {
             "url": "https://www.gramilano.com/2026/12/review-matthew-bournes-cinderella/",
             "outletId": "gramilano.com",
             "state": "live",
             "firstSeenAt": "2026-12-12T18:04:11.110Z"
-          },
-          {
-            "url": "https://www.timeout.com/london/dance/matthew-bournes-cinderella-review-1",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-14T13:38:10.260Z"
           },
           {
             "url": "https://www.theupcoming.co.uk/2026/12/11/cinderella-at-sadlers-wells-theatre-review/",
@@ -328792,12 +329101,6 @@
             "outletId": "jonathanbaz.com",
             "state": "live",
             "firstSeenAt": "2026-12-16T11:00:42.634Z"
-          },
-          {
-            "url": "https://www.thereviewshub.com/matthew-bournes-cinderella-sadlers-wells-london/",
-            "outletId": "thereviewshub.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-12T18:04:11.110Z"
           },
           {
             "url": "https://theartsdesk.com/dance/matthew-bournes-cinderella-sadlers-wells-review-rhinestones-amid-rubble",
@@ -328854,6 +329157,13 @@
             "firstSeenAt": "2026-12-12T18:04:11.110Z"
           },
           {
+            "url": "https://www.britishtheatreguide.info/matthew-bourne-the-lowry-salf-26239",
+            "outletId": "british-theatre",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-20T09:35:54.013Z"
+          },
+          {
             "url": "https://www.theguardian.com/dec/matthew-bourne-cinderella-observer-review",
             "outletId": "guardian",
             "state": "GAP",
@@ -328875,6 +329185,20 @@
             "firstSeenAt": "2026-12-06T18:40:25.196Z"
           },
           {
+            "url": "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review",
+            "outletId": "allabouttheatreuk",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-20T09:35:54.013Z"
+          },
+          {
+            "url": "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/",
+            "outletId": "a-youngish-perspective",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-20T09:35:54.013Z"
+          },
+          {
             "url": "https://www.pinkprincetheatre.com/post/review-matthew-bourne-s-cinderella-theatre-royal-plymouth",
             "outletId": "pinkprincetheatre",
             "state": "GAP",
@@ -328890,11 +329214,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
+            "host": "jadar.uk",
+            "reason": "collected-and-excluded"
+          }
+        ],
         "liveCount": 24,
-        "candidateCount": 29
+        "candidateCount": 32
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "maybe-happy-ending-2024",
@@ -366076,7 +366406,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -366142,7 +366473,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "noises-off-regional-2026",
@@ -372089,14 +372420,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 324,
+        "count": 325,
         "byReason": {
-          "non-review-host": 31,
-          "aggregator-internal-nav": 202,
-          "not-http-url": 72,
-          "aggregator-section-root": 4,
-          "roundup-page": 3,
-          "podcast-episode": 12
+          "aggregator-internal-nav": 217,
+          "non-review-host": 28,
+          "not-http-url": 76,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -372167,7 +372496,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "ingest no-op — exit 0 but no file with this URL landed in this show dir (no-changes)"
+          "reason": "ingest no-op — exit 0 but no file with this URL landed in this show dir"
         }
       ],
       "ingestSkippedByCap": [],
@@ -372315,7 +372644,7 @@
         "liveCount": 12,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-06T08:37:59.547Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "oh-mary-tour-2026",
@@ -401867,8 +402196,11 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.allthatdazzles.co.uk/post/review-potted-panto-apollo-theatre",
-        "https://thespyinthestalls.com/2026/12/potted-panto-7",
         "https://www.londonbornandbred.co.uk/post/review-of-potted-panto",
+        "https://www.timeout.com/london/theatre/potted-panto",
+        "https://www.ayoungertheatre.com/review-potted-panto-garrick-theatre",
+        "https://www.thestage.co.uk/reviews/potted-panto",
+        "https://thespyinthestalls.com/2026/12/potted-panto-7",
         "https://number9reviews.blogspot.com/2026/12/theatre-review-potted-panto-at-apollo.html",
         "https://www.theupcoming.co.uk/2026/12/08/potted-panto-at-apollo-theatre-theatre-review/",
         "https://ayoungishperspective.co.uk/2026/12/09/review-potted-panto-2/",
@@ -401994,8 +402326,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -402030,14 +402361,113 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Potted Panto\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Potted Panto\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Potted Panto\" review apollo",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Potted Panto\" Clarkson review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Potted Panto Apollo Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Potted Panto Apollo Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Potted Panto Apollo Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 2,
+          "write-path-blocked": 1,
+          "non-review-path": 1,
+          "no-review-evidence": 1,
+          "roundup-page": 2,
+          "ugc-platform": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/theatre/potted-panto",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
+        },
+        {
+          "url": "https://www.ayoungertheatre.com/review-potted-panto-garrick-theatre",
+          "host": "ayoungertheatre.com",
+          "knownOutletId": "a-younger-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2016-12-21"
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/potted-panto",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2020-12-07"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
@@ -402069,7 +402499,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         }
       ],
       "ingestSkippedByCap": [],
@@ -402101,16 +402531,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://thespyinthestalls.com/2026/12/potted-panto-7",
-            "outletId": "thespyinthestalls.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T12:16:09.432Z"
-          },
-          {
             "url": "https://www.londonbornandbred.co.uk/post/review-of-potted-panto",
             "outletId": "londonbornandbred.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-16T02:04:21.336Z"
+          },
+          {
+            "url": "https://thespyinthestalls.com/2026/12/potted-panto-7",
+            "outletId": "thespyinthestalls.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T12:16:09.432Z"
           },
           {
             "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-potted-panto-at-apollo.html",
@@ -402189,11 +402619,27 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/theatre/potted-panto",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          },
+          {
+            "url": "https://www.ayoungertheatre.com/review-potted-panto-garrick-theatre",
+            "host": "ayoungertheatre.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/potted-panto",
+            "host": "thestage.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 8,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -429605,13 +430051,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 108,
+        "count": 111,
         "byReason": {
-          "not-http-url": 9,
           "aggregator-internal-nav": 61,
-          "aggregator-section-root": 4,
-          "non-review-host": 20,
+          "non-review-host": 23,
           "non-stage-review": 2,
+          "not-http-url": 9,
+          "aggregator-section-root": 4,
           "production-database-listing": 12
         }
       },
@@ -429810,7 +430256,7 @@
         "liveCount": 5,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "sandra-off-broadway-2022",
@@ -450731,7 +451177,6 @@
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/chicago/article/Review-SOUVENIR-at-Theo-Ubique-Cabaret-Theatre-20261207",
         "https://chicago.suntimes.com/theater/2026/12/08/review-souvenir-theo-ubique",
-        "https://www.chicagotribune.com/2026/12/08",
         "https://aroundthetownchicago.com/theatre-reviews/souvenir-reviewed-by-al-bresloff-curtain-call-chicagoand-a-second-review-by-paul-lisnek/",
         "https://evanstonroundtable.com/2026/12/11/off-key-and-unforgettable-theos-souvenir-honors-florence-foster-jenkins/",
         "https://www.chicagotribune.com/2026/12/08/review-souvenir-florence-foster-jenkins-theo/",
@@ -450740,20 +451185,7 @@
       "dirFiles": 9,
       "dirClean": 8,
       "inReviewsJson": 8,
-      "missing": [
-        {
-          "url": "https://www.chicagotribune.com/2026/12/08",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "chicagotheatrereview.com",
@@ -450768,105 +451200,19 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Souvenir\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Souvenir\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Souvenir\" review fred",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Souvenir The Fred Anzevino Theatre, Evanston, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Souvenir The Fred Anzevino Theatre, Evanston, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Souvenir The Fred Anzevino Theatre, Evanston, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "non-review-host": 3,
-          "non-review-path": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://www.chicagotribune.com/2026/12/08",
-          "host": "chicagotribune.com",
-          "outletId": "chicagotribune",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/08"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -450904,21 +451250,14 @@
             "outletId": "chicagoreader.com",
             "state": "live",
             "firstSeenAt": "2026-12-16T06:19:10.399Z"
-          },
-          {
-            "url": "https://www.chicagotribune.com/2026/12/08",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-19T20:28:51.363Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 6,
-        "candidateCount": 7
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "space-dogs-off-west-end-2026",
@@ -517512,131 +517851,30 @@
       "aggregatorListedUrls": [
         "https://aroundthetownchicago.com/theatre-reviews/the-house-without-a-christmas-tree/",
         "https://chicagoreader.com/performing-arts/theater/theater-review/house-without-a-christmas-tree-griffin-theatre-2026/",
-        "https://www.chicagotribune.com/2026/12/11",
         "https://www.chicagotribune.com/2026/12/11/review-house-without-christmas-tree/"
       ],
       "dirFiles": 3,
       "dirClean": 3,
       "inReviewsJson": 3,
-      "missing": [
-        {
-          "url": "https://www.chicagotribune.com/2026/12/11",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The House Without A Christmas Tree\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The House Without A Christmas Tree\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The House Without A Christmas Tree\" review chicago",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The House Without A Christmas Tree Theater Wit, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The House Without A Christmas Tree Theater Wit, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The House Without A Christmas Tree Theater Wit, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 4,
-          "non-stage-review": 1,
-          "census-junk-host": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://www.chicagotribune.com/2026/12/11",
-          "host": "chicagotribune.com",
-          "outletId": "chicagotribune",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/11"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -517656,21 +517894,14 @@
             "outletId": "chicagotribune.com",
             "state": "live",
             "firstSeenAt": "2026-12-12T08:11:06.951Z"
-          },
-          {
-            "url": "https://www.chicagotribune.com/2026/12/11",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-19T20:28:51.363Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 3,
-        "candidateCount": 4
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "the-hulahoopin-queen-the-musical-off-broadway-2026",
@@ -562572,73 +562803,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Santa Switch\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Santa Switch\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Santa Switch\" review portal",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Santa Switch El Portal Theatre, North Hollywood, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Santa Switch El Portal Theatre, North Hollywood, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Santa Switch El Portal Theatre, North Hollywood, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 5,
-          "no-review-evidence": 1,
-          "review-index-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -562660,7 +562830,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-20T06:48:46.860Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "the-saviors-off-broadway-2026",
@@ -587096,73 +587266,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Tilt! An '80s Circus Thrill Ride\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Tilt! An '80s Circus Thrill Ride\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Tilt! An '80s Circus Thrill Ride\" review victory",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
-        "byReason": {
-          "non-review-host": 11,
-          "no-review-evidence": 1,
-          "bare-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -587210,7 +587319,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "tim-and-scrooge-off-broadway-2026",
@@ -607644,132 +607753,30 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening/",
-        "https://abc7ny.com/videoClip/20162262/",
         "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening"
       ],
-      "dirFiles": 1,
+      "dirFiles": 3,
       "dirClean": 1,
       "inReviewsJson": 1,
-      "missing": [
-        {
-          "url": "https://abc7ny.com/videoClip/20162262/",
-          "host": "abc7ny.com",
-          "knownOutletId": "abc-new-york",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Two Women, Two Lifetimes, One Evening\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Two Women, Two Lifetimes, One Evening\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Two Women, Two Lifetimes, One Evening\" Gaffney review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Two Women, Two Lifetimes, One Evening NFT@WP Theater review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Two Women, Two Lifetimes, One Evening NFT@WP Theater review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Two Women, Two Lifetimes, One Evening NFT@WP Theater review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "non-review-host": 4,
-          "show-hub": 3,
-          "venue-production-page": 1,
-          "aggregator-internal-nav": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://abc7ny.com/videoClip/20162262/",
-          "host": "abc7ny.com",
-          "outletId": "abc-new-york",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "abc-new-york",
-            "outlet": "abc-new-york",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://abc7ny.com/videoClip/20162262/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -607783,21 +607790,14 @@
             "outletId": "thefrontrowcenter.com",
             "state": "live",
             "firstSeenAt": "2026-12-19T13:38:06.694Z"
-          },
-          {
-            "url": "https://abc7ny.com/videoClip/20162262/",
-            "outletId": "abc-new-york",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-19T13:38:06.694Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 2
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-19T13:38:06.694Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "ugly-lies-the-bone-regional-2025",
@@ -619051,12 +619051,77 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"We Are Happy to Serve You\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"We Are Happy to Serve You\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"We Are Happy to Serve You\" review players",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "We Are Happy to Serve You The Players Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "We Are Happy to Serve You The Players Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "We Are Happy to Serve You The Players Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 13,
+        "byReason": {
+          "venue-production-page": 1,
+          "aggregator-internal-nav": 3,
+          "non-review-host": 5,
+          "show-listing-page": 1,
+          "write-path-blocked": 1,
+          "non-review-path": 1,
+          "bare-host": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -619192,7 +619257,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-19T20:28:51.363Z"
+      "computedAt": "2026-12-20T09:35:54.013Z"
     },
     {
       "showId": "we-are-your-robots-off-broadway-2024",
@@ -635431,21 +635496,23 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-20T08:27:37.108Z",
+    "at": "2026-12-20T09:35:54.013Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "that-tap-dance-show-off-broadway-2026",
-      "peter-pan-off-west-end-2026"
+      "we-are-happy-to-serve-you-off-broadway-2026",
+      "matthew-bournes-cinderella-off-west-end-2026",
+      "creation-story-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "a-christmas-carol-regional-2026-goodman-theatre"
+      "oh-mary-off-broadway-2024",
+      "noel-cowards-sirocco-off-west-end-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "a-christmas-carol-regional-2026-goodman-theatre",
-      "computedAt": "2026-12-19T19:06:51.551Z",
-      "ageHours": 13
+      "showId": "oh-mary-off-broadway-2024",
+      "computedAt": "2026-12-06T08:37:59.547Z",
+      "ageHours": 336.8
     },
     "oldestDueRowAfterRun": null
   }

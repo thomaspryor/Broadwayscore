@@ -197,20 +197,6 @@
     "queuedAt": "2026-12-20T07:54:41.903Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-20.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-20T08:28:02.133Z"
-  },
-  {
     "conditionKey": "health-check:Coverage: SERP census recall",
     "title": "BSC Daily: Coverage: SERP census recall",
     "description": "Review coverage dropped — a plain Google search now finds 7% vs 34% recently (across 5 recent opening(s); 104 review pages any of our searches could find). New shows may be going live with published reviews missing.\n\nRun `node scripts/audit-serp-census-recall.js --sample=10` and compare per-arm recall; a dead query slot or a provider outage is the usual cause.",
@@ -280,5 +266,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-20T07:51:44.378Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-20.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-20T09:36:33.639Z"
   }
 ]
