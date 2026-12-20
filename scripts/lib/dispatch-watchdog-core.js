@@ -787,7 +787,9 @@ const ABANDONED_BACKOFF_MS = 30 * 60 * 1000;
 // outcomes are all machine-wide (disk/memory) refusals and the newest is inside the backoff window, hold
 // the whole sweep: one probe launch per window, not one per card per sweep.
 const REFUSAL_STREAK_N = 3;
-const MACHINE_REFUSAL_RE = /^(disk-pressure|memory-pressure):/;
+// Not the Mac job limit (BRO-9649): that is a short queue, and this hold pages
+// the owner to free disk.
+const MACHINE_REFUSAL_RE = /^(disk-pressure|memory-pressure):(?! Mac job limit)/;
 
 /** PURE. {reason, ts} when the last n launch outcomes were all refusals inside the window, else null. */
 function launchRefusalStreak(entries, { now = Date.now(), n = REFUSAL_STREAK_N, windowMs = ABANDONED_BACKOFF_MS } = {}) {
