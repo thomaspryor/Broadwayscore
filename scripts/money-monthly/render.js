@@ -4,6 +4,7 @@
 // ~/.claude/anti-slop-rules.md: no em dashes, no filler openers.
 const { TOKENS, esc, sitePill, thumbImg, wordmark, button, sectionHeading, sectionCard, sectionWrap } = require('../lib/email-components');
 const { applyUtm } = require('../lib/email-utm');
+const { buildAppStoreBadgeHtml } = require('../lib/app-store-email');
 const L = require('./lib');
 const { usd, fmtDay } = L;
 const { costRangeText } = require('../lib/cost-range');
@@ -304,6 +305,7 @@ function renderHtml(issue, { unsubscribeUrl = '{{{RESEND_UNSUBSCRIBE_URL}}}', ca
 ${parts.join('\n')}
 ${personalNote}
 <tr><td align="center" style="padding:28px 4px 4px">${button('Open the Profitability Scorecard', BIZ)}</td></tr>
+<tr><td align="center" style="padding:28px 4px 0"><div style="font-size:13px;color:#9ca3af;margin:0 0 8px">Broadway Scorecard is on iPhone.</div>${buildAppStoreBadgeHtml('money_monthly')}</td></tr>
 <tr><td align="center" style="padding:32px 4px 8px"><div style="border-top:1px solid rgba(255,255,255,0.05);padding-top:24px">
 <div>${wordmark({ size: 18, href: SITE })}</div>
 <div style="font-size:13px;color:#9ca3af;margin-top:10px;line-height:1.5">You signed up for the Profitability Scorecard.</div>

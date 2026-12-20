@@ -29,6 +29,7 @@ const fs = require('fs');
 const path = require('path');
 const { postJSON, buildReplyToAddress, buildPreferenceLinksHtml } = require('./lib/email-templates');
 const { applyUtm } = require('./lib/email-utm');
+const { buildAppStoreBadgeHtml } = require('./lib/app-store-email');
 const { acquireSendLock, releaseSendLock } = require('./lib/send-lock');
 const { upsertBroadcastDraft, makeResendRequest } = require('./lib/resend-draft-upsert');
 const { fetchFantasyEntries, computeLeaderboard, computeWeeklyMovers, isValidLeaderboardEntry } = require('./lib/fantasy-helpers');
@@ -196,6 +197,7 @@ function buildEmailHtml(leaderboard) {
     </a>
   </div>
 
+  <div style="text-align:center;margin-top:28px;"><div style="font-size:13px;color:#9ca3af;margin:0 0 8px;">Broadway Scorecard is on iPhone.</div>${buildAppStoreBadgeHtml('fantasy')}</div>
   <p style="text-align:center;color:#3f3f46;font-size:11px;margin-top:24px;">
     Broadway Fantasy League by Broadway Scorecard<br>
     <a href="https://broadwayscorecard.com/fantasy" style="color:#3f3f46;">broadwayscorecard.com/fantasy</a>

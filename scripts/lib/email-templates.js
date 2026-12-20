@@ -8,6 +8,7 @@
  */
 
 const https = require('https');
+const { buildAppStoreFooterRowHtml } = require('./app-store-email');
 const { isLondonMarket } = require('./venue-classification');
 const BRAND = require('./brand-colors');
 const { FOOTER_PREFS_LABEL } = require('../../src/lib/email-topics.js');
@@ -271,7 +272,7 @@ function buildFooterHtml(showTitle, showId, email, market) {
   const isWE = isLondonMarket(market);
   const siteName = siteNameForMarket(market);
   const siteUrl = isWE ? 'https://broadwayscorecard.com/west-end' : 'https://broadwayscorecard.com';
-  return `<tr><td style="padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
+  return `${buildAppStoreFooterRowHtml('follow_update', { font: FONT })}<tr><td style="padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
     <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6;font-family:${FONT};">
       You're receiving this because you asked for email updates about ${escapeHtml(showTitle)} on <a href="${siteUrl}" style="color:#d4a574;">${siteName}</a>.<br>
       <a href="${escapeHtml(unfollowUrl)}" style="color:rgba(255,255,255,0.75);">Stop emails about this show</a>
@@ -338,7 +339,7 @@ function buildBroadcastFooterHtml(email, market) {
   const isWE = isLondonMarket(market);
   const siteName = siteNameForMarket(market);
   const siteUrl = isWE ? 'https://broadwayscorecard.com/west-end' : 'https://broadwayscorecard.com';
-  return `<tr><td style="padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
+  return `${buildAppStoreFooterRowHtml('opening_night', { font: FONT })}<tr><td style="padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
     <p style="margin:0 0 12px;font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6;font-family:${FONT};">
       ${buildAccountCtaHtml(market, 'opening_night')}
     </p>

@@ -46,6 +46,7 @@ const { resolveShowFormatForShow } = cjsRequire('../lib/show-format.js');
 // Tier thresholds + display labels (market-aware Gold) shared with the site's score-buckets.ts.
 const { getScoreTierId, SCORE_TIER_LABELS } = cjsRequire('../lib/score-tiers.js');
 const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml, buildPreferenceLinksHtml } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
+const { buildAppStoreBadgeHtml } = cjsRequire(path.join(repo, 'scripts/lib/app-store-email'));
 const { reconcileClosure, reconcileClosureDateWithClosingDate } = cjsRequire(path.join(repo, 'scripts/lib/cast-changes-filters'));
 const { compareOpeningStories } = cjsRequire(path.join(repo, 'scripts/lib/opening-story-order'));
 const { toPlainProse } = cjsRequire(path.join(repo, 'scripts/lib/strip-inline-markdown'));
@@ -3732,6 +3733,10 @@ const html = `<!DOCTYPE html>
 </td></tr>
 <tr><td align="center" style="padding:0 4px 8px;">
   <div style="font-size:13px;color:#9ca3af;">Weekly Round-up · ${fmt(weekStartStr)} – ${fmt(weekEndStr)}, ${yearForFooter}</div>
+</td></tr>
+<tr><td align="center" style="padding:2px 4px 14px;">
+  <div style="font-size:13px;line-height:1.5;color:#d1d5db;margin:0 0 8px;">Broadway Scorecard is now on iPhone.</div>
+  ${buildAppStoreBadgeHtml('newsletter')}
 </td></tr>
 ${ledeText ? `<tr><td style="padding:6px 4px 20px;">
   <div>

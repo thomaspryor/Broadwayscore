@@ -17,6 +17,7 @@ const {
   FONT, escapeHtml, siteNameForMarket, buildSocialRowHtml,
 } = require('./email-templates');
 const { classifyResendResponse } = require('./discord-notify');
+const { buildAppStoreFooterRowHtml } = require('./app-store-email');
 
 // ── THE ON/OFF SWITCH ──────────────────────────────────────────────────────
 // null = sending OFF (nothing is sent, the cron run exits immediately).
@@ -130,6 +131,7 @@ function buildWelcomeEmailHtml({ displayName, email }) {
     <p style="margin:0;font-size:15px;color:#ffffff;line-height:1.5;font-family:${FONT};">${escapeHtml(SIGNATURE)}</p>
     <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.6);line-height:1.5;font-family:${FONT};">${escapeHtml(siteNameForMarket(market))}</p>
   </td></tr>
+  ${buildAppStoreFooterRowHtml('welcome', { font: FONT })}
   ${buildSocialRowHtml(market)}
   <tr><td style="padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
     <p style="margin:0;font-size:12px;color:rgba(255,255,255,0.55);line-height:1.6;font-family:${FONT};">${escapeHtml(footerText(email))}</p>
