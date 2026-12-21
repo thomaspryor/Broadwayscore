@@ -207,14 +207,19 @@ jobs:
             exit 1
           fi
 
-      # BRO-9632: the per-show sweep unstages stage-latency.jsonl (it disqualifies
-      # the API push fallback); it goes out here, non-fatally, as in collect-review-texts.
-      - name: Commit stage-latency log
+      # BRO-9632: the per-show sweep now unstages the collection reports (they
+      # disqualify the API push fallback); keep them as an artifact, as
+      # collect-review-texts.yml does.
+      - name: Upload collection report
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
-        continue-on-error: true
-        uses: ./.github/actions/commit-stage-latency
         with:
-          workflow-name: overnight-collect
+          name: overnight-collection-report
+          path: |
+            data/audit/validation/collection-report-*.json
+            data/collection-state/progress.json
+          retention-days: 30
+          if-no-files-found: ignore
 
       - name: Push review-texts to private repo
         id: push-review-texts
@@ -245,5 +250,15 @@ jobs:
         if: always()
         continue-on-error: true
         uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: overnight-collect
+
+      # BRO-9632: the per-show sweep unstages stage-latency.jsonl (it disqualifies
+      # the API push fallback); it goes out here, last and non-fatally, so a slow
+      # telemetry push never delays the review-texts flush or the rebuild dispatch.
+      - name: Commit stage-latency log
+        if: always()
+        continue-on-error: true
+        uses: ./.github/actions/commit-stage-latency
         with:
           workflow-name: overnight-collect

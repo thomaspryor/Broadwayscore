@@ -910,10 +910,15 @@ jobs:
           # out the default budget (retries-exhausted(deadline), attempt 3-4 of 5)
           # in the 05:40Z storm on 2026-10-14/15, discarding 3 committed score
           # files each. Headroom: timeout-minutes 350 vs a 120-min batch poll.
-          PUSH_DEADLINE_SEC=600 bash scripts/lib/push-with-retry.sh 5 "HEAD:${{ github.ref_name }}"
+          # BRO-9632: capture the rc so the pop below runs even when the push fails;
+          # otherwise stage-latency.jsonl (unstaged above) stays in the stash and
+          # the final "Commit stage-latency log" step finds nothing to commit.
+          PUSH_RC=0
+          PUSH_DEADLINE_SEC=600 bash scripts/lib/push-with-retry.sh 5 "HEAD:${{ github.ref_name }}" || PUSH_RC=$?
 
           # Restore stashed changes (review-texts files for downstream steps)
           git stash pop --quiet 2>/dev/null || true
+          exit "$PUSH_RC"
 
       - name: Push core data to private repo
         if: always() && github.event.inputs.dry_run != 'true'
