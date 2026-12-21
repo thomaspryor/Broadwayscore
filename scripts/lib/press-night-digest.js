@@ -454,19 +454,18 @@ function listedMisses(texts) {
   return out;
 }
 
-// BRO-9662: review misses that name no review (a gate failed: first-live, a short census, review:other) are a
-// grade of the record, and the record re-grades under today's code, so a grading fix turns them green. The card
-// is armed with that re-grade (--reviews: exit 0 once the night's line names no miss). Only a named late or missing
-// review is history no fix can re-grade; that card stays unarmed and closes with PR-EVIDENCE. Unarmed, the
-// acceptance enricher once drafted `press-night-record.js --check` for the Fly, You Fools! card: a night with no
-// review grades UNKNOWN (exit 1) forever, so the nightly re-check reopened a fixed card.
-const GATE_REVIEW_MISS_KEYS = new Set(['review:other', 'review:first-live']);
+// BRO-9662: any review miss is a fact of a past night (a late or missing review, a late first review, a dropped
+// review, a short census): fixing the cause for the next opening does not re-grade it, so a check over the night's
+// record can stay red forever after a real fix. Such a card stays unarmed here and closes with PR-EVIDENCE for the
+// fix and its regression test; the acceptance enricher refuses to arm it with a night re-grade
+// (enrich-card-acceptance.js guardPressNightHistoryCheck). When the fix was a grading bug, the worker may name
+// `produce-press-night-digest-snapshot.js --night=D --check=SHOW --reviews` itself. Email misses re-grade green
+// once the draft is fixed, so an email-only card keeps its VERIFY.
 function cardAcceptance(entry, misses) {
-  const review = misses.filter((m) => m.kind === 'review');
-  if (review.some((m) => !GATE_REVIEW_MISS_KEYS.has(m.key))) {
-    return ['- The press-night record is history: its --check keeps failing after the fix. Close with PR-EVIDENCE (merged deployed checked) for the fix and its test.'];
+  if (misses.some((m) => m.kind === 'review')) {
+    return [`- The press-night record is history: its --check keeps failing after the fix. Close with PR-EVIDENCE (merged deployed checked) for the fix and its regression test (a VERIFY naming that test is the check). Only when the fix was a grading bug does a re-grade turn green: node scripts/produce-press-night-digest-snapshot.js --night=${entry.night} --check=${entry.showId} --reviews`];
   }
-  return [`VERIFY: node scripts/produce-press-night-digest-snapshot.js --night=${entry.night} --check=${entry.showId}${review.length ? ' --reviews' : ''}`];
+  return [`VERIFY: node scripts/produce-press-night-digest-snapshot.js --night=${entry.night} --check=${entry.showId}`];
 }
 
 function cardNotes(entry, misses) {
@@ -529,6 +528,9 @@ async function fileFixCards({ section, lookupCards, createCard, commentCard }) {
         ...fresh.map((m) => `- ${m.text}`),
         '',
         `Line in the email now: ${entry.line}`,
+        ...(fresh.some((m) => m.kind === 'review') && /^VERIFY:/m.test(card.description || '')
+          ? ['', 'VERIFY: retracted', '(BRO-9662: the VERIFY above checks the emails only; a review miss is history, so name the regression test of its fix as the new VERIFY, or close with PR-EVIDENCE.)']
+          : []),
         '',
         ...fresh.map((m) => `${MISS_LINE_PREFIX}${slug(m.key)}`),
       ].join('\n'));
