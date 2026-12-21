@@ -5,14 +5,17 @@ import { createRequire } from 'node:module';
 const v = createRequire(import.meta.url)('./venue-classification.js');
 
 test('comma-inverted Theatre Royal Haymarket is West End', () => {
-  for (const name of ['Theatre Royal Haymarket', 'Haymarket, Theatre Royal', 'Theatre Royal, Haymarket']) {
+  for (const name of ['Theatre Royal Haymarket', 'Haymarket, Theatre Royal', 'Theatre Royal, Haymarket', 'Theatre Royal, Haymarket, London']) {
     assert.strictEqual(v.isWestEndVenue(name), true, name);
     assert.strictEqual(v.isOffWestEndVenue(name), false, name);
   }
 });
 
 test('comma variants do not invent West End matches', () => {
-  for (const name of ['Theatre Royal, Bath', 'Almeida, Islington', 'Haymarket, Basingstoke', 'Young Vic']) {
+  // Locality suffixes must not concatenate into a listed house (ship-check BRO-9671).
+  for (const name of ['Theatre Royal, Bath', 'Almeida, Islington', 'Haymarket, Basingstoke', 'Young Vic',
+    'Apollo, Victoria', 'Lyric Theatre, (Hammersmith)', 'Palace Theatre, (Manchester)', 'Lyric, Hammersmith',
+    'Theatre Royal, Haymarket, Leicester']) {
     assert.strictEqual(v.isWestEndVenue(name), false, name);
   }
 });
@@ -27,8 +30,8 @@ test('sanitizeVenueForWrite canonicalises inverted known venues only', () => {
 test('isKnownOffBroadwayVenue keeps comma-bearing list keys; 3-part strings untouched', () => {
   assert.strictEqual(v.isKnownOffBroadwayVenue('Theatre Row, Theatre 5'), true);
   assert.strictEqual(v.isKnownOffBroadwayVenue('Theatre Row Theatre 5'), false); // list key keeps its comma
-  const three = 'Theatre Royal, Haymarket, London';
-  assert.strictEqual(v.sanitizeVenueForWrite(three), three);
+  assert.strictEqual(v.sanitizeVenueForWrite('Theatre Royal, Haymarket, London'), 'Theatre Royal Haymarket');
+  assert.strictEqual(v.sanitizeVenueForWrite('Apollo, Victoria'), 'Apollo, Victoria');
   assert.strictEqual(v.sanitizeVenueForWrite('Shubert Theatre, New Haven, CT'), 'Shubert Theatre, New Haven, CT');
 });
 

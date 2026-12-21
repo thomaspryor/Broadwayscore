@@ -12,14 +12,24 @@ export { isLondonMarket, isOffMarket, getMarketMinReviews, getMarketCountry, get
 
 const WEST_END_VENUES = new Set(venueList as string[]);
 
-// BRO-9671: a two-part "A, B" name ("Haymarket, Theatre Royal") also matches
-// via its comma-stripped "A B" and flipped "B A" forms. Mirrors
-// scripts/lib/venue-classification.js matchVenueInSet.
+// BRO-9671: comma-inverted names ("Haymarket, Theatre Royal") also match via
+// their comma-stripped and flipped forms, only in the inversion shape (one part
+// a bare "Theatre"/"Theatre Royal", no parentheses, optional trailing
+// ", London"). Mirrors commaVariants in scripts/lib/venue-classification.js;
+// parity: tests/unit/venue-classification-comma-parity.test.ts.
+const THEATRE_HEAD_RE = /^(the\s+)?theat(re|er)(\s+royal)?$/i;
+export function commaVariants(venue: string): string[] {
+  if (/[()]/.test(venue)) return [];
+  let parts = venue.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length === 3 && /^london$/i.test(parts[2])) parts = parts.slice(0, 2);
+  if (parts.length !== 2) return [];
+  if (!parts.some((p) => THEATRE_HEAD_RE.test(p))) return [];
+  return [`${parts[0]} ${parts[1]}`, `${parts[1]} ${parts[0]}`];
+}
+
 function isListedWestEndVenue(venue: string): boolean {
   if (WEST_END_VENUES.has(normalizeVenueKey(venue))) return true;
-  const parts = venue.split(',').map((p) => p.trim()).filter(Boolean);
-  if (parts.length !== 2) return false;
-  return [`${parts[0]} ${parts[1]}`, `${parts[1]} ${parts[0]}`].some((v) => WEST_END_VENUES.has(normalizeVenueKey(v)));
+  return commaVariants(venue).some((v) => WEST_END_VENUES.has(normalizeVenueKey(v)));
 }
 
 export function isOffWestEndVenue(venue?: string): boolean {
