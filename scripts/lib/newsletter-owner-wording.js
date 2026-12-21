@@ -42,6 +42,7 @@ function cleanField(field, raw) {
   if (v === CLEAR) return { clear: true };
   // All three render as one line / one paragraph.
   v = v.replace(/\s*\n\s*/g, ' ').replace(/ {2,}/g, ' ');
+  if (/[<>]/.test(v)) return { error: `${field} has a < or > character, which would be read as HTML in the email` };
   if (/[\u2014\u2013]/.test(v)) return { error: `${field} has a long dash; use a comma, period or parentheses (reader-facing text has no dashes)` };
   if (field === 'subject' && /^scorecard weekly:/i.test(v)) return { error: 'subject uses the banned "Scorecard Weekly:" prefix' };
   if (v.length > LIMITS[field]) return { error: `${field} is ${v.length} characters (limit ${LIMITS[field]})` };
@@ -95,17 +96,35 @@ function resolveOwnerWording(ownerWording, current, resendSubject) {
   const pending = new Set(Array.isArray(ow.pending) ? ow.pending : []);
   if (ow.subject) {
     if (resendSubject && !pending.has('subject') && resendSubject !== ow.subject) {
-      // Tom retyped the subject in Resend after our edit: his wins from now on.
+      // Tom retyped the subject in Resend after our edit: his wins from now on
+      // (used here too, so it holds even when the AI subject writer is off).
       delete ow.subject;
       out.subject = resendSubject;
+      out.used.subject = true;
     } else {
       out.subject = ow.subject;
       out.used.subject = true;
     }
   }
-  if (ow.preheader) { out.preheader = ow.preheader; out.used.preheader = true; }
   if (ow.lede) { out.lede = ow.lede; out.used.lede = true; }
+  // The inbox preview must match the opening: with a new opening and no
+  // preview line of the owner's own, preview its first two sentences (the
+  // same rule LEDE_OVERRIDE uses in generate.mjs).
+  if (ow.preheader) { out.preheader = ow.preheader; out.used.preheader = true; }
+  else if (ow.lede) { out.preheader = preheaderFromLede(ow.lede); out.used.preheader = true; }
   return { ...out, next: ow };
+}
+
+function preheaderFromLede(lede) {
+  return String(lede || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').replace(/[*_]/g, '');
+}
+
+// Newer of two stored ownerWording objects (by updatedAt); either may be absent.
+// Used by the ledger merge so an older copy can never overwrite a newer edit.
+function newerOwnerWording(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  return String(b.updatedAt || '') > String(a.updatedAt || '') ? b : a;
 }
 
 // After the draft PATCH succeeded: the request is no longer newer than the
@@ -117,4 +136,4 @@ function markOwnerWordingApplied(state, weekStart, edition) {
   return true;
 }
 
-module.exports = { FIELDS, CLEAR, LIMITS, findIssue, cleanField, setOwnerWording, resolveOwnerWording, markOwnerWordingApplied };
+module.exports = { FIELDS, CLEAR, LIMITS, findIssue, cleanField, setOwnerWording, resolveOwnerWording, markOwnerWordingApplied, preheaderFromLede, newerOwnerWording };

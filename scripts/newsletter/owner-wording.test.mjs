@@ -41,6 +41,7 @@ test('setOwnerWording refuses bad requests with a plain reason', () => {
   assert.throws(() => W.setOwnerWording(s, { weekStart: '2026-12-14', edition: 'broadway', subject: 'A \u2014 B' }), /long dash/);
   assert.throws(() => W.setOwnerWording(s, { weekStart: '2026-12-14', edition: 'broadway', subject: 'Scorecard Weekly: hi' }), /banned/);
   assert.throws(() => W.setOwnerWording(s, { weekStart: '2026-12-14', edition: 'broadway', subject: 'x'.repeat(151) }), /limit 150/);
+  assert.throws(() => W.setOwnerWording(s, { weekStart: '2026-12-14', edition: 'broadway', preheader: 'I <3 it' }), /HTML/);
   assert.equal(s.issues[0].ownerWording, undefined, 'a refused request changes nothing');
 });
 
@@ -61,18 +62,37 @@ test('resolveOwnerWording: stored words win; a pending subject beats a Resend ha
   const r = W.resolveOwnerWording({ subject: 'Mine', lede: 'My lede.', pending: ['subject'] }, cur, 'Typed in Resend');
   assert.equal(r.subject, 'Mine');
   assert.equal(r.lede, 'My lede.');
-  assert.deepEqual(r.used, { subject: true, lede: true });
+  assert.deepEqual(r.used, { subject: true, lede: true, preheader: true });
   assert.deepEqual(r.next.pending, ['subject'], 'generate never clears pending; --applied does');
 });
 
 test('resolveOwnerWording: once applied, a subject Tom types in Resend wins and drops ours', () => {
   const r = W.resolveOwnerWording({ subject: 'Mine', updatedAt: 't' }, { subject: null, preheader: null, lede: 'L' }, 'Tom typed this');
   assert.equal(r.subject, 'Tom typed this');
-  assert.equal(r.used.subject, undefined);
+  assert.equal(r.used.subject, true, 'his subject is used even when the AI writer is off');
   assert.equal(r.next.subject, undefined);
   // Same subject in Resend as ours (the normal case): ours stays.
   const same = W.resolveOwnerWording({ subject: 'Mine' }, { subject: null, preheader: null, lede: 'L' }, null);
   assert.equal(same.subject, 'Mine');
+});
+
+test('a new opening without its own preview line previews its first two sentences', () => {
+  const r = W.resolveOwnerWording({ lede: 'One *big* week. Two openings. Three closings.' }, { subject: null, preheader: null, lede: 'Old.' }, null);
+  assert.equal(r.preheader, 'One big week. Two openings.');
+  assert.equal(r.used.preheader, true);
+  const own = W.resolveOwnerWording({ lede: 'A. B. C.', preheader: 'Mine' }, { subject: null, preheader: null, lede: 'Old.' }, null);
+  assert.equal(own.preheader, 'Mine');
+});
+
+test('a racing older copy of the wording never beats a newer edit or clear', () => {
+  const older = { subject: 'Old words', updatedAt: '2026-12-21T01:00:00Z' };
+  const cleared = { updatedAt: '2026-12-21T02:00:00Z' };
+  assert.deepEqual(carrySentFields({ ownerWording: older }, { ownerWording: cleared }).ownerWording, cleared);
+  assert.deepEqual(carrySentFields({ ownerWording: cleared }, { ownerWording: older }).ownerWording, cleared);
+  const ours = { issues: [{ weekStart: '2026-12-14', edition: 'broadway', featuredShowIds: ['a'], ownerWording: older }] };
+  const theirs = { issues: [{ weekStart: '2026-12-14', edition: 'broadway', featuredShowIds: [], ownerWording: cleared }] };
+  const m = mergeNewsletterState(ours, theirs, null);
+  assert.deepEqual((m.doc || m.merged || m).issues[0].ownerWording, cleared);
 });
 
 test('ownerWording survives the generator rebuild and a ledger merge', () => {
