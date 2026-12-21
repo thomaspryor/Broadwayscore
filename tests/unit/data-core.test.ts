@@ -20,6 +20,7 @@ import {
   isBroadwayShow,
   isOffBroadwayShow,
   getWestEndShows,
+  getLondonEventShows,
   getOffWestEndShows,
   getOffBroadwayShows,
   getOperaShows,
@@ -232,9 +233,9 @@ describe('market partitioning', () => {
     // a hologram concert, not theatre — is in the data set but excluded from
     // every market hub via HIDDEN_LONDON_IDS in src/lib/data-core.ts).
     //
-    // getOffWestEndShows() MUST be part of this union: genre routing excludes
+    // getOffWestEndShows() and getLondonEventShows() MUST be part of this union: genre routing excludes
     // non-theatrical London shows (dance/magic/comedy) from getWestEndShows()
-    // and surfaces them via getOffWestEndShows() instead. Omitting it lets a
+    // and surfaces them via getLondonEventShows() instead (BRO-9731). Omitting it lets a
     // genre-routed show fall through every partition (the 2026-06 regression).
     //
     // We check the partition by IDs, not just counts: if any non-hidden show
@@ -246,6 +247,7 @@ describe('market partitioning', () => {
     for (const s of getBroadwayShows()) partitioned.add(s.id);
     for (const s of getWestEndShows()) partitioned.add(s.id);
     for (const s of getOffWestEndShows()) partitioned.add(s.id);
+    for (const s of getLondonEventShows()) partitioned.add(s.id);
     for (const s of getOffBroadwayShows()) partitioned.add(s.id);
     for (const s of getOperaShows()) partitioned.add(s.id);
     // National tours (BRO-4211) are their own flag-gated partition.
@@ -267,21 +269,22 @@ describe('market partitioning', () => {
     );
   });
 
-  test('genre routing invariant: west-end ∪ off-west-end === all London shows', () => {
-    // getWestEndShows() (theatrical only) and getOffWestEndShows() (off-west-end
-    // category + non-theatrical genres) must together cover every London show
+  test('genre routing invariant: west-end ∪ off-west-end ∪ events === all London shows', () => {
+    // getWestEndShows() (theatrical only), getOffWestEndShows() (off-west-end
+    // category) and getLondonEventShows() (comedy, dance and events) must together cover every London show
     // that getAllLondonShows() returns — no more, no less. If a genre-routed
     // show is dropped from getWestEndShows() without being picked up by
-    // getOffWestEndShows(), it vanishes from both London hubs (the OWE-render
+    // getLondonEventShows(), it vanishes from every London hub (the OWE-render
     // gap that shipped alongside the 2026-06 partition regression).
     const londonUnion = new Set<string>();
     for (const s of getWestEndShows()) londonUnion.add(s.id);
     for (const s of getOffWestEndShows()) londonUnion.add(s.id);
+    for (const s of getLondonEventShows()) londonUnion.add(s.id);
     const allLondon = new Set(getAllLondonShows().map(s => s.id));
     const droppedFromHubs = Array.from(allLondon).filter(id => !londonUnion.has(id));
     assert.deepStrictEqual(
       droppedFromHubs, [],
-      `London shows present in getAllLondonShows() but missing from BOTH getWestEndShows() and getOffWestEndShows(): ${droppedFromHubs.join(', ')}`
+      `London shows present in getAllLondonShows() but missing from the West End, Off-West End and events hubs: ${droppedFromHubs.join(', ')}`
     );
     const leakedBeyondLondon = Array.from(londonUnion).filter(id => !allLondon.has(id));
     assert.deepStrictEqual(
