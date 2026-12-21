@@ -44,3 +44,12 @@ test('board and reread follow comment pages, and refuse a missing page', async (
   assert.equal((await fetchIssueComments({ graphql, id: 'BRO-7' })).nodes.length, 2);
   await assert.rejects(fetchIssueComments({ graphql: async () => ({}), id: 'BRO-7' }), /Incomplete comments/);
 });
+
+// BRO-9670 review fixes: own-words replies and the headless gate ordering.
+import { answerDeferral as __ad } from './card-not-before.js';
+test('own-words reply: deferral on a later quoted line is read', () => {
+  assert.ok(__ad('Chose: Own words\n> Thanks!\n> Not now, ask me in January'));
+});
+test('own-words reply: an approval that mentions "not yet" later is not a deferral', () => {
+  assert.equal(__ad('Chose: Own words\n> Approved, go ahead. Items not yet shipped can wait'), null);
+});

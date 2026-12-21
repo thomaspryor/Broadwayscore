@@ -37,6 +37,15 @@ function firstSentence(text) {
   return (m ? m[0] : String(text)).trim();
 }
 
+// An own-words reply: its first sentence, unless a later sentence is itself a plain deferral
+// ("Thanks! Not now, ask me in January"). A later sentence that merely mentions waiting inside an
+// approval ("Approved, go ahead. Items not yet shipped can wait") is not read.
+function firstSentenceOrDeferral(text) {
+  const parts = String(text).split(/(?:[.!?;])\s+/).map((x) => x.trim()).filter(Boolean);
+  const hit = parts.find((x) => /^(?:not now|not yet|ask (?:me )?again|defer|postpone|later|wait\b|hold off)/i.test(x));
+  return hit || firstSentence(text);
+}
+
 function parseValue(raw) {
   const v = String(raw || '').trim().replace(/^(\d{4}-\d{2}-\d{2})[ \t]+(?=\d)/, '$1T');
   if (!ACCEPTED_RE.test(v)) return NaN;
@@ -120,8 +129,9 @@ function decisionClause(body) {
   const chose = b.match(/^\s*Chose:\s*(.+)$/im);
   if (chose) {
     if (/^own words$/i.test(chose[1].trim())) {
-      const own = String(body || '').match(/^\s*>\s*(.+)$/m);
-      return own ? own[1].trim() : '';
+      // Every quoted line is the owner's reply (a deferral can sit on line 2: "Thanks!" / "not now").
+      const own = String(body || '').split('\n').filter((l) => /^\s*>/.test(l)).map((l) => l.replace(/^\s*>\s*/, '').trim()).filter(Boolean).join(' ');
+      return firstSentenceOrDeferral(own);
     }
     return chose[1].trim();
   }

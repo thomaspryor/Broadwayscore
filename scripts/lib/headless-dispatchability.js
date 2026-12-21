@@ -408,7 +408,7 @@ function commentClearsOwnerGate(comments, description = '') {
     // A comment that both clears and re-asserts an owner pattern stays gated.
     if (OWNER_DECISION_RES.some((re) => re.test(body))) return false;
     if (OWNER_CLEAR_COMMENT_RE.test(body) || OWNER_FIRST_LINE_CLEAR_RE.test(body)) return !require('./card-not-before.js').answerDeferral(body);
-    if (OWNER_ANSWERED_COMMENT_RE.test(body)) return !stillAsking && !require('./card-not-before.js').answerDeferral(body);
+    if (!stillAsking && OWNER_ANSWERED_COMMENT_RE.test(body)) return !require('./card-not-before.js').answerDeferral(body);
   }
   return false;
 }
