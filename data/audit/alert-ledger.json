@@ -58069,7 +58069,7 @@
       "resolveReason": "absent"
     },
     "land-preexisting:lint-workflows::lint-committed-pii": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: lint-committed-pii",
       "firstSeen": "2026-12-09T02:35:48.311Z",
@@ -58080,7 +58080,9 @@
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-21T19:10:55.624Z",
+      "resolveReason": "lint passes on main (BRO-9069)"
     },
     "land:land/bro-9035-close": {
       "status": "resolved",
