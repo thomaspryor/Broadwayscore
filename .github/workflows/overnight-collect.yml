@@ -173,6 +173,13 @@ jobs:
               FAILED_SHOWS="${FAILED_SHOWS}${show} "
             fi
 
+            # BRO-9632: each run rewrites the same date-named collection report and the
+            # sweep below no longer commits it, so keep a per-show copy for the artifact.
+            mkdir -p "${RUNNER_TEMP}/overnight-reports"
+            for r in data/audit/validation/collection-report-*.json; do
+              if [ -f "$r" ]; then cp "$r" "${RUNNER_TEMP}/overnight-reports/${show}-$(basename "$r")" || true; fi
+            done
+
             # Commit after each show (git-add-existing.sh skips a missing path
             # instead of failing the whole add)
             bash scripts/lib/git-add-existing.sh data/archives/ data/collection-state/ data/audit/
@@ -216,7 +223,7 @@ jobs:
         with:
           name: overnight-collection-report
           path: |
-            data/audit/validation/collection-report-*.json
+            ${{ runner.temp }}/overnight-reports/
             data/collection-state/progress.json
           retention-days: 30
           if-no-files-found: ignore

@@ -27,9 +27,23 @@ test('tolerates both sides trimming the 100-row cap', () => {
   assert.deepEqual(ids(mergeLlmScoringRuns([...base.slice(1), row(4)], [...base.slice(1), row(5)], base).merged), [2, 3, 5, 4]);
 });
 
-test('refuses (throws) on a non-append divergence or a missing base', () => {
-  assert.throws(() => mergeLlmScoringRuns([row(9)], [...base, row(5)], base));
+test('refuses (throws) on a rewritten run or a missing base', () => {
+  // ours corrected run 2 (e.g. show-id rename) while remote appended: keeping both versions double-counts.
+  const fixed = { ...row(2), processed: 99 };
+  assert.throws(() => mergeLlmScoringRuns([row(1), fixed, row(3)], [...base, row(5)], base), /double-count/);
   assert.throws(() => mergeLlmScoringRuns([...base, row(4)], [...base, row(5)], null));
+});
+
+test('our interior retention prunes are not replayed and never conflict', () => {
+  // ours pruned run 2 (interior, retention cutoff) and appended 4; remote appended 5.
+  assert.deepEqual(ids(mergeLlmScoringRuns([row(1), row(3), row(4)], [...base, row(5)], base).merged), [1, 2, 3, 5, 4]);
+  // remote pruned run 1; it stays pruned.
+  assert.deepEqual(ids(mergeLlmScoringRuns([...base, row(4)], [row(2), row(3), row(5)], base).merged), [2, 3, 5, 4]);
+});
+
+test('re-merge after an amended retry adds nothing twice', () => {
+  const once = mergeLlmScoringRuns([...base, row(4)], [...base, row(5)], base).merged;
+  assert.deepEqual(ids(mergeLlmScoringRuns(once, [...once, row(6)], base).merged), [1, 2, 3, 5, 4, 6]);
 });
 
 test('an absent side stands in for nothing; identical sides need no base', () => {
