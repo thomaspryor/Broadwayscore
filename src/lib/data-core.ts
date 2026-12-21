@@ -1487,8 +1487,9 @@ export function getBrowseList(slug: string): BrowseList | undefined {
     filteredShows = config.customSort(filteredShows, ctx);
   } else if (config.sort === 'score') {
     filteredShows = filteredShows.sort((a, b) => {
-      const aScore = a.criticScore?.score;
-      const bScore = b.criticScore?.score;
+      // A score the badge hides (too few reviews) must not outrank one it shows, as in BrowseListClient.
+      const aScore = displaysCriticScore(a) ? a.criticScore?.score : null;
+      const bScore = displaysCriticScore(b) ? b.criticScore?.score : null;
       if (aScore != null && bScore == null) return -1;
       if (aScore == null && bScore != null) return 1;
       if (aScore == null && bScore == null) return 0;

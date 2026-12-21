@@ -673,7 +673,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                 {show.category && showsMarketBadge(show.category, isOpera) && (
                   <span className={show.offOffBroadway ? 'text-indigo-300' : show.category === 'west-end' ? 'text-teal-400' : show.category === 'off-west-end' ? 'text-violet-400' : show.category === 'regional' ? 'text-emerald-400' : show.category === 'tour' ? 'text-sky-400' : 'text-indigo-400'}>{show.category === 'west-end' ? 'West End' : show.category === 'off-west-end' ? 'Off-West End' : show.category === 'regional' ? 'Regional' : show.category === 'tour' ? 'Tour' : show.offOffBroadway ? 'Off-Off-Bway' : 'Off-Bway'}</span>
                 )}
-                <span className={isOpera ? 'text-indigo-400' : showFormatTextClass(show.type)}>{isOpera ? 'Opera' : showFormatTitle(show.type)}</span>
+                <span className={isOpera ? 'text-indigo-400' : isNonTheatricalGenre(show.genre) ? 'text-amber-400' : showFormatTextClass(show.type)}>{isOpera ? 'Opera' : isNonTheatricalGenre(show.genre) ? show.genre : showFormatTitle(show.type)}</span>
                 <span className={show.isRevival ? 'text-gray-400' : 'text-amber-400'}>{show.isRevival ? 'Revival' : 'Original'}</span>
                 {show.limitedRun && <span className="text-red-400">Limited</span>}
               </div>

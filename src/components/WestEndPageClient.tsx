@@ -25,6 +25,7 @@ import { creativeTeamSearchText } from '@/lib/creative-team-search';
 import { useHydrationSafeNow } from '@/hooks/useHydrationSafeNow';
 import { diversifyShelves } from '../../scripts/lib/shelf-diversity';
 import { PANEL_SORT_CHIP_KEY, comparePanelSort, isPanelSort, withPanelSortChip } from '@/lib/panel-sorts';
+import { isNonTheatricalGenre } from '@/lib/genre';
 import PeopleSearchStrip from '@/components/PeopleSearchStrip';
 
 // Serialized show data passed from server component
@@ -268,8 +269,16 @@ function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotter
   const allShows = useMemo(() => {
     if (!archiveShows) return shows;
     const ids = new Set(shows.map(s => s.id));
-    return [...shows, ...archiveShows.filter(s => !ids.has(s.id))];
+    // The archive carries closed events too, for search; the list itself is plays and musicals.
+    return [...shows, ...archiveShows.filter(s => !ids.has(s.id) && !isNonTheatricalGenre(s.genre))];
   }, [shows, archiveShows]);
+
+  // Search finds comedy, dance and events as well: a reader typing "Nutcracker" here expects it.
+  const searchPool = useMemo(() => {
+    const ids = new Set(allShows.map(s => s.id));
+    return [...allShows, ...[...eventShows, ...(archiveShows ?? []).filter(s => isNonTheatricalGenre(s.genre))]
+      .filter(s => !ids.has(s.id) && ids.add(s.id))];
+  }, [allShows, eventShows, archiveShows]);
 
   useEffect(() => {
     if (statusFilter === 'all' || statusFilter === 'closed' || searchQuery || scoreMode === 'audience') {
@@ -279,8 +288,8 @@ function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotter
 
   // Fuse.js — lazy-loaded on first search keystroke to reduce initial bundle
   const fuseRef = useRef<Fuse<WestEndShow> | null>(null);
-  const fuseDataRef = useRef(allShows);
-  fuseDataRef.current = allShows;
+  const fuseDataRef = useRef(searchPool);
+  fuseDataRef.current = searchPool;
 
   // Rebuild the Fuse index once the archive lands so search includes closed shows
   useEffect(() => {
