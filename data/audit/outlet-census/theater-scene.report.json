@@ -1,28 +1,28 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-12-20T06:36:37.560Z",
+  "generatedAt": "2026-12-21T20:42:02.389Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1929,
-    "inWindow": 1929,
+    "enumerated": 1941,
+    "inWindow": 1941,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1083,
-      "held": 553,
+      "not-review": 1093,
+      "held": 555,
       "held-unmatched": 12,
       "gap": 54,
-      "catalog-gap": 50,
+      "catalog-gap": 49,
       "held-alt-url": 160,
-      "out-of-window": 17
+      "out-of-window": 18
     },
     "viaTitleVariant": {
       "held": 26,
@@ -31,21 +31,21 @@
       "not-review": 1
     },
     "recall": 0.93,
-    "recallWithCatalog": 0.873
+    "recallWithCatalog": 0.874
   },
   "seasons": {
     "2026-27": {
-      "not-review": 97,
-      "held": 107,
+      "not-review": 108,
+      "held": 108,
       "held-unmatched": 2,
       "gap": 2,
       "catalog-gap": 3,
       "held-alt-url": 7
     },
     "2025-26": {
-      "held": 171,
+      "held": 173,
       "held-unmatched": 2,
-      "not-review": 157,
+      "not-review": 155,
       "gap": 25,
       "catalog-gap": 12,
       "out-of-window": 2,
@@ -55,14 +55,14 @@
       "not-review": 185,
       "held-unmatched": 3,
       "held": 93,
-      "catalog-gap": 8,
+      "catalog-gap": 7,
       "gap": 15,
       "held-alt-url": 47,
-      "out-of-window": 3
+      "out-of-window": 4
     },
     "2023-24": {
-      "not-review": 198,
-      "held": 76,
+      "not-review": 199,
+      "held": 75,
       "held-unmatched": 2,
       "held-alt-url": 27,
       "catalog-gap": 10,
@@ -91,9 +91,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 911,
+    "rowsInWindow": 914,
     "heldExcludedRows": 0,
-    "notEnumerated": 111,
+    "notEnumerated": 112,
     "noUrl": 0,
     "samples": [
       {
@@ -313,6 +313,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "high-spirits-off-broadway-2026",
+        "url": "https://www.theaterscene.net/musicals/offbway/high-spirits/tony-marinelli/",
+        "publishDate": "2026-02-11",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "hillary-and-clinton-2019",
         "url": "http://theaterscene.com/Hillary_and_Clinton.html",
         "publishDate": null,
@@ -328,12 +334,6 @@
         "showId": "how-i-learned-to-drive-2022",
         "url": "https://www.theaterscene.net/plays/broadway-plays/how-i-learned-to-drive/darryl-reilly/",
         "publishDate": "2022-04-22",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "hughie-2016",
-        "url": "https://theaterscene.com/broadway-review-of-HUGHIE.html",
-        "publishDate": null,
         "why": "not-enumerated"
       }
     ]
@@ -2011,15 +2011,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://theaterscene.com/reviews/our-class/",
-      "headline": "Our Class",
-      "publishDate": "2024-10-02",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://theaterscene.com/reviews/the-sabbath-girl/",
       "headline": "The Sabbath Girl",
       "publishDate": "2024-08-20",
@@ -2325,6 +2316,17 @@
       "matched": [],
       "outOfWindow": [
         "wings-1979"
+      ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/our-class/",
+      "headline": "Our Class",
+      "publishDate": "2024-10-02",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {

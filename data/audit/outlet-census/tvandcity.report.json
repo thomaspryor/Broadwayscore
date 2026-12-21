@@ -1,36 +1,37 @@
 {
   "outletId": "tvandcity",
   "market": "nyc",
-  "generatedAt": "2026-12-20T06:49:49.240Z",
+  "generatedAt": "2026-12-21T20:56:16.806Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 77,
-    "inWindow": 77,
+    "enumerated": 79,
+    "inWindow": 79,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "gap": 30,
       "held": 2,
-      "gap": 28,
-      "catalog-gap": 26,
-      "out-of-window": 14,
+      "catalog-gap": 24,
+      "out-of-window": 16,
       "not-review": 6,
       "ambiguous": 1
     },
     "viaTitleVariant": {
       "gap": 1
     },
-    "recall": 0.067,
+    "recall": 0.063,
     "recallWithCatalog": 0.036
   },
   "seasons": {
     "2026-27": {
+      "gap": 2,
       "held": 2
     },
     "2025-26": {
@@ -46,14 +47,15 @@
       "ambiguous": 1
     },
     "2023-24": {
-      "catalog-gap": 5,
+      "catalog-gap": 4,
       "gap": 7,
+      "out-of-window": 1,
       "not-review": 1
     },
     "2022-23": {
-      "out-of-window": 6,
+      "out-of-window": 7,
       "gap": 3,
-      "catalog-gap": 10,
+      "catalog-gap": 9,
       "not-review": 4
     },
     "2021-22": {
@@ -70,6 +72,31 @@
     "samples": []
   },
   "gaps": [
+    {
+      "url": "https://tvandcity.com/2026/12/21/slam-frank-review-orpheum-theatre-jewish/",
+      "headline": "Slam Frank Is Still Stuck in My Head",
+      "publishDate": "2026-12-21",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "slam-frank-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://tvandcity.com/2026/12/21/the-curious-case-of-benjamin-button-public-theater-review/",
+      "headline": "The Curious Case of Benjamin Button at The Public Theater",
+      "publishDate": "2026-12-21",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-curious-case-of-benjamin-button-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
     {
       "url": "https://tvandcity.com/2026/08/13/the-winters-tale-shakespeare-in-the-park-review/",
       "headline": "The Winter’s Tale – Shakespeare in the Park",
@@ -509,15 +536,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://tvandcity.com/2024/01/25/our-class/",
-      "headline": "Our Class",
-      "publishDate": "2024-01-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://tvandcity.com/2023/10/19/best-friends-stav-festival/",
       "headline": "Best Friends – Stav Festival",
       "publishDate": "2023-10-19",
@@ -556,15 +574,6 @@
     {
       "url": "https://tvandcity.com/2023/01/18/otto-frank-under-the-radar-2023/",
       "headline": "Otto Frank [Under the Radar 2023]",
-      "publishDate": "2023-01-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://tvandcity.com/2023/01/18/moby-dick-under-the-radar-2023/",
-      "headline": "Moby Dick [Under the Radar 2023]",
       "publishDate": "2023-01-18",
       "via": null,
       "held": [],
@@ -693,6 +702,17 @@
       ]
     },
     {
+      "url": "https://tvandcity.com/2024/01/25/our-class/",
+      "headline": "Our Class",
+      "publishDate": "2024-01-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://tvandcity.com/2023/07/05/hamlet-shakespeare-in-the-park/",
       "headline": "Hamlet – Shakespeare in the Park",
       "publishDate": "2023-07-05",
@@ -725,6 +745,17 @@
         "othello-bedlam-off-broadway-2026",
         "othello-off-broadway-2026",
         "othello-off-broadway-2016"
+      ]
+    },
+    {
+      "url": "https://tvandcity.com/2023/01/18/moby-dick-under-the-radar-2023/",
+      "headline": "Moby Dick [Under the Radar 2023]",
+      "publishDate": "2023-01-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "moby-dick-off-broadway-2026"
       ]
     },
     {

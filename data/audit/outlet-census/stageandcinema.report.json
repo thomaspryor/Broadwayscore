@@ -1,27 +1,27 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-12-20T06:43:01.253Z",
+  "generatedAt": "2026-12-21T20:49:18.059Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2216,
-    "inWindow": 2216,
+    "enumerated": 2217,
+    "inWindow": 2217,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 978,
+      "not-review": 977,
       "held": 141,
-      "catalog-gap": 88,
+      "catalog-gap": 86,
       "held-other-market": 265,
-      "out-of-window": 720,
-      "gap": 18,
+      "out-of-window": 722,
+      "gap": 20,
       "held-unmatched": 3,
       "held-alt-url": 3
     },
@@ -30,27 +30,27 @@
       "not-review": 75,
       "held": 9
     },
-    "recall": 0.889,
+    "recall": 0.878,
     "recallWithCatalog": 0.576
   },
   "seasons": {
     "2026-27": {
-      "not-review": 82,
+      "not-review": 83,
       "held": 40,
-      "catalog-gap": 6,
+      "catalog-gap": 5,
       "held-other-market": 85,
       "out-of-window": 39,
-      "gap": 1,
+      "gap": 2,
       "held-unmatched": 2
     },
     "2025-26": {
-      "not-review": 294,
+      "not-review": 293,
       "held-other-market": 127,
       "held": 81,
-      "catalog-gap": 34,
+      "catalog-gap": 33,
       "held-alt-url": 3,
-      "out-of-window": 176,
-      "gap": 2,
+      "out-of-window": 177,
+      "gap": 3,
       "held-unmatched": 1
     },
     "2024-25": {
@@ -62,8 +62,8 @@
       "gap": 10
     },
     "2023-24": {
-      "not-review": 158,
-      "out-of-window": 159,
+      "not-review": 157,
+      "out-of-window": 160,
       "held-other-market": 10,
       "catalog-gap": 10,
       "held": 2,
@@ -315,6 +315,28 @@
       "held": [],
       "matched": [
         "here-there-are-blueberries-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://stageandcinema.com/2026/11/11/class-ear-out-playhouse-review/",
+      "headline": "Off-Off-Broadway Review: CLASS (Ear Out Playhouse / Ear Inn)",
+      "publishDate": "2026-11-11",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "class-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://stageandcinema.com/2026/07/13/the-taming-of-the-shrew-review-lamama/",
+      "headline": "Off-Off-Broadway Review: THE TAMING OF THE SHREW (Shakespeare, Entirely / La MaMa)",
+      "publishDate": "2026-07-13",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-taming-of-the-shrew-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -622,15 +644,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://stageandcinema.com/2026/11/11/class-ear-out-playhouse-review/",
-      "headline": "Off-Off-Broadway Review: CLASS (Ear Out Playhouse / Ear Inn)",
-      "publishDate": "2026-11-11",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://stageandcinema.com/2026/11/02/waiting-for-lefty-classic-stage-company-review/",
       "headline": "Off-Broadway Review: WAITING FOR LEFTY (Classic Stage Company)",
       "publishDate": "2026-11-02",
@@ -670,15 +683,6 @@
       "url": "https://stageandcinema.com/2026/07/19/cafe-dautomatique-review-chain-theatre/",
       "headline": "Off-Broadway Review: CAFÉ D’AUTOMATIQUE (The Chain Theatre Summer One-Act Festival)",
       "publishDate": "2026-07-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://stageandcinema.com/2026/07/13/the-taming-of-the-shrew-review-lamama/",
-      "headline": "Off-Off-Broadway Review: THE TAMING OF THE SHREW (Shakespeare, Entirely / La MaMa)",
-      "publishDate": "2026-07-13",
       "via": null,
       "held": [],
       "matched": [],
@@ -3149,6 +3153,17 @@
       ]
     },
     {
+      "url": "https://stageandcinema.com/2025/12/05/theater-review-the-taming-of-the-shrew-court-theatre/",
+      "headline": "Theater Review: THE TAMING OF THE SHREW (Court Theatre)",
+      "publishDate": "2025-12-05",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-taming-of-the-shrew-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://stageandcinema.com/2025/12/05/a-christmas-carol-pac-nyc-review/",
       "headline": "Off-Broadway Review: A CHRISTMAS CAROL (Perelman Performing Arts Center)",
       "publishDate": "2025-12-05",
@@ -4927,18 +4942,6 @@
       "matched": [],
       "outOfWindow": [
         "what-the-constitution-means-to-me-2019"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/18/curtains-coronado-playhouse/",
-      "headline": "Theater Review: CURTAINS (Coronado Playhouse, San Diego)",
-      "publishDate": "2025-03-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "curtains-2007",
-        "curtains-off-broadway-2026"
       ]
     }
   ],

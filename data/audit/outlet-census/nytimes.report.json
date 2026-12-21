@@ -1,30 +1,30 @@
 {
   "outletId": "nytimes",
   "market": "nyc",
-  "generatedAt": "2026-12-20T06:57:01.667Z",
+  "generatedAt": "2026-12-21T21:01:32.195Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 3233,
-    "inWindow": 3233,
+    "enumerated": 3236,
+    "inWindow": 3236,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2549,
-      "held": 463,
+      "not-review": 2550,
+      "held": 465,
       "held-other-market": 52,
       "held-unmatched": 33,
-      "out-of-window": 107,
+      "out-of-window": 108,
       "gap": 4,
-      "catalog-gap": 18,
-      "misfile": 1,
-      "held-alt-url": 6
+      "catalog-gap": 17,
+      "held-alt-url": 6,
+      "misfile": 1
     },
     "viaTitleVariant": {
       "held": 36,
@@ -33,11 +33,11 @@
       "held-alt-url": 2
     },
     "recall": 0.989,
-    "recallWithCatalog": 0.953
+    "recallWithCatalog": 0.955
   },
   "seasons": {
     "2026-27": {
-      "not-review": 93,
+      "not-review": 96,
       "held": 46,
       "held-other-market": 7,
       "held-unmatched": 6
@@ -52,22 +52,12 @@
       "gap": 1
     },
     "2025-26": {
-      "held": 111,
-      "not-review": 365,
-      "held-other-market": 9,
-      "held-unmatched": 8,
-      "gap": 2,
+      "not-review": 364,
       "out-of-window": 3,
-      "catalog-gap": 1
-    },
-    "2022-23": {
-      "not-review": 525,
-      "held": 82,
-      "held-unmatched": 3,
-      "out-of-window": 38,
-      "held-other-market": 6,
-      "held-alt-url": 4,
-      "catalog-gap": 5
+      "held-unmatched": 8,
+      "held": 113,
+      "held-other-market": 9,
+      "gap": 2
     },
     "2021-22": {
       "not-review": 594,
@@ -80,14 +70,14 @@
       "held-alt-url": 1
     },
     "2023-24": {
-      "not-review": 426,
+      "not-review": 425,
       "held": 86,
-      "held-unmatched": 3,
-      "out-of-window": 14,
-      "catalog-gap": 4,
+      "out-of-window": 15,
       "held-other-market": 11,
-      "misfile": 1,
-      "held-alt-url": 1
+      "held-alt-url": 1,
+      "held-unmatched": 3,
+      "catalog-gap": 4,
+      "misfile": 1
     },
     "2020-21": {
       "out-of-window": 6,
@@ -95,10 +85,19 @@
       "catalog-gap": 1,
       "held-other-market": 1,
       "held": 1
+    },
+    "2022-23": {
+      "not-review": 525,
+      "held": 82,
+      "held-unmatched": 3,
+      "out-of-window": 38,
+      "held-other-market": 6,
+      "held-alt-url": 4,
+      "catalog-gap": 5
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1284,
+    "rowsInWindow": 1286,
     "heldExcludedRows": 0,
     "notEnumerated": 26,
     "noUrl": 0,
@@ -418,108 +417,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.nytimes.com/2025/03/11/theater/streetcar-named-desire-review-mescal-ferran.html",
-      "headline": "streetcar named desire review mescal ferran",
-      "publishDate": "2025-03-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "a-streetcar-named-desire-off-broadway-2025"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2025/11/20/theater/two-strangers-carry-cake-review.html",
-      "headline": "two strangers carry cake review",
-      "publishDate": "2025-11-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "two-strangers-bway-2025"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "two-strangers-bway-2025"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2025/08/08/theater/cul-let-go-review.html",
-      "headline": "cul let go review",
-      "publishDate": "2025-08-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "well-ill-let-you-go-off-broadway-2025"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2023/07/14/theater/the-saviour-theater-review.html",
-      "headline": "the saviour theater review",
-      "publishDate": "2023-07-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "the-saviour-off-broadway-2023"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "the-saviour-off-broadway-2023"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-      "headline": "its a wonderful life blue man group now you see me review",
-      "publishDate": "2026-11-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "blue-man-group-a-new-holiday-surprise-2026",
-        "its-a-wonderful-life-a-live-radio-play-2026",
-        "now-you-see-me-live-2026"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2026/11/03/theater/waiting-for-lefty-review-odets-pasquale.html",
-      "headline": "waiting for lefty review odets pasquale",
-      "publishDate": "2026-11-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "clifford-odets-waiting-for-lefty-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2022/04/20/theater/for-colored-girls-review-ntozake-shange.html",
-      "headline": "for colored girls review ntozake shange",
-      "publishDate": "2022-04-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2022/02/01/theater/mj-musical-review.html",
-      "headline": "mj musical review",
-      "publishDate": "2022-02-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "mj-2022"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.nytimes.com/2026/10/29/theater/few-good-men-review-whitford-blyth-sorkin.html",
       "headline": "few good men review whitford blyth sorkin",
       "publishDate": "2026-10-01",
@@ -558,25 +455,13 @@
       ]
     },
     {
-      "url": "https://www.nytimes.com/2026/08/13/theater/american-daughter-review-wendy-wasserstein.html",
-      "headline": "american daughter review wendy wasserstein",
-      "publishDate": "2026-08-01",
+      "url": "https://www.nytimes.com/2025/03/11/theater/streetcar-named-desire-review-mescal-ferran.html",
+      "headline": "streetcar named desire review mescal ferran",
+      "publishDate": "2025-03-01",
       "dateSoft": true,
       "via": null,
       "held": [
-        "an-american-daughter-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2025/10/09/theater/least-problematic-woman-review-dylan-mulvaney.html",
-      "headline": "least problematic woman review dylan mulvaney",
-      "publishDate": "2025-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "the-least-problematic-woman-in-the-world-off-broadway-2025"
+        "a-streetcar-named-desire-off-broadway-2025"
       ],
       "matched": [],
       "outOfWindow": []
@@ -622,6 +507,68 @@
       ]
     },
     {
+      "url": "https://www.nytimes.com/2022/04/20/theater/for-colored-girls-review-ntozake-shange.html",
+      "headline": "for colored girls review ntozake shange",
+      "publishDate": "2022-04-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2022/02/01/theater/mj-musical-review.html",
+      "headline": "mj musical review",
+      "publishDate": "2022-02-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "mj-2022"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
+      "headline": "its a wonderful life blue man group now you see me review",
+      "publishDate": "2026-11-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "blue-man-group-a-new-holiday-surprise-2026",
+        "its-a-wonderful-life-a-live-radio-play-2026",
+        "now-you-see-me-live-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2026/11/03/theater/waiting-for-lefty-review-odets-pasquale.html",
+      "headline": "waiting for lefty review odets pasquale",
+      "publishDate": "2026-11-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "clifford-odets-waiting-for-lefty-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2025/10/09/theater/least-problematic-woman-review-dylan-mulvaney.html",
+      "headline": "least problematic woman review dylan mulvaney",
+      "publishDate": "2025-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-least-problematic-woman-in-the-world-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.nytimes.com/2023/11/28/theater/amid-falling-walls-review.html",
       "headline": "amid falling walls review",
       "publishDate": "2023-11-01",
@@ -633,6 +580,73 @@
       "matched": [],
       "outOfWindow": [
         "amid-falling-walls-tsvishn-falndike-vent-off-broadway-2023"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2026/08/13/theater/american-daughter-review-wendy-wasserstein.html",
+      "headline": "american daughter review wendy wasserstein",
+      "publishDate": "2026-08-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "an-american-daughter-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2025/08/08/theater/cul-let-go-review.html",
+      "headline": "cul let go review",
+      "publishDate": "2025-08-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "well-ill-let-you-go-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.nytimes.com/2025/11/20/theater/two-strangers-carry-cake-review.html",
+      "headline": "two strangers carry cake review",
+      "publishDate": "2025-11-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "two-strangers-bway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "two-strangers-bway-2025"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2023/07/14/theater/the-saviour-theater-review.html",
+      "headline": "the saviour theater review",
+      "publishDate": "2023-07-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-saviour-off-broadway-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-saviour-off-broadway-2023"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2026/03/12/theater/antigone-review-shalhoub-keenan-bolger.html",
+      "headline": "antigone review shalhoub keenan bolger",
+      "publishDate": "2026-03-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "antigone-this-play-i-read-in-high-school-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "antigone-1971",
+        "antigone-this-play-i-read-in-high-school-off-broadway-2026"
       ]
     },
     {
@@ -672,21 +686,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2026/03/12/theater/antigone-review-shalhoub-keenan-bolger.html",
-      "headline": "antigone review shalhoub keenan bolger",
-      "publishDate": "2026-03-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "antigone-this-play-i-read-in-high-school-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "antigone-1971",
-        "antigone-this-play-i-read-in-high-school-off-broadway-2026"
-      ]
     },
     {
       "url": "https://www.nytimes.com/2025/06/24/theater/duke-roya-review-jay-ellis.html",
@@ -841,6 +840,16 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.nytimes.com/2023/11/07/theater/snatch-adams-tainty-mccracken-review-soho-rep.html",
+      "headline": "snatch adams tainty mccracken review soho rep",
+      "publishDate": "2023-11-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.nytimes.com/2024/10/16/theater/vladimir-russia-journalism-review-mtc.html",
       "headline": "vladimir russia journalism review mtc",
       "publishDate": "2024-10-01",
@@ -851,9 +860,9 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.nytimes.com/2026/04/30/theater/moby-dick-review-robert-wilsons-bam.html",
-      "headline": "moby dick review robert wilsons bam",
-      "publishDate": "2026-05-01",
+      "url": "https://www.nytimes.com/2021/06/25/theater/off-broadway-review.html",
+      "headline": "off broadway review",
+      "publishDate": "2021-06-01",
       "dateSoft": true,
       "via": null,
       "held": [],
@@ -861,9 +870,9 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.nytimes.com/2023/11/07/theater/snatch-adams-tainty-mccracken-review-soho-rep.html",
-      "headline": "snatch adams tainty mccracken review soho rep",
-      "publishDate": "2023-11-01",
+      "url": "https://www.nytimes.com/2023/10/18/theater/helen-review-la-mama.html",
+      "headline": "helen review la mama",
+      "publishDate": "2023-10-01",
       "dateSoft": true,
       "via": null,
       "held": [],
@@ -891,29 +900,9 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.nytimes.com/2023/10/18/theater/helen-review-la-mama.html",
-      "headline": "helen review la mama",
-      "publishDate": "2023-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.nytimes.com/2021/10/19/theater/autumn-royal-review-irish-repertory-theater.html",
       "headline": "autumn royal review irish repertory theater",
       "publishDate": "2021-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.nytimes.com/2021/06/25/theater/off-broadway-review.html",
-      "headline": "off broadway review",
-      "publishDate": "2021-06-01",
       "dateSoft": true,
       "via": null,
       "held": [],
@@ -1027,33 +1016,32 @@
       ]
     },
     {
-      "url": "https://www.nytimes.com/2025/08/21/theater/twelfth-night-review-lupita-nyongo-in-illyria.html",
-      "headline": "twelfth night review lupita nyongo in illyria",
-      "publishDate": "2025-08-01",
+      "url": "https://www.nytimes.com/2026/05/31/theater/othello-review-wendell-pierce.html",
+      "headline": "othello review wendell pierce",
+      "publishDate": "2026-05-01",
       "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "twelfth-night-2013",
-        "twelfth-night-1998",
-        "twelfth-night-1972",
-        "twelfth-night-off-broadway-2027"
+        "othello-2025",
+        "othello-1970",
+        "othello-1982",
+        "othello-bedlam-off-broadway-2026",
+        "othello-off-broadway-2026",
+        "othello-off-broadway-2016"
       ]
     },
     {
-      "url": "https://www.nytimes.com/2023/07/06/theater/uncle-vanya-review.html",
-      "headline": "uncle vanya review",
-      "publishDate": "2023-07-01",
+      "url": "https://www.nytimes.com/2025/09/16/theater/galas-review-little-island.html",
+      "headline": "galas review little island",
+      "publishDate": "2025-09-01",
       "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "uncle-vanya-2024",
-        "uncle-vanya-1995",
-        "uncle-vanya-1973",
-        "uncle-vanya-2000"
+        "the-island-1974"
       ]
     },
     {
@@ -1068,6 +1056,18 @@
         "cyrano-de-bergerac-2012",
         "cyrano-de-bergerac-2007",
         "cyrano-de-bergerac-1984"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2024/01/19/theater/our-class-review.html",
+      "headline": "our class review",
+      "publishDate": "2024-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {
@@ -1110,33 +1110,6 @@
       ]
     },
     {
-      "url": "https://www.nytimes.com/2024/10/31/theater/ragtime-review-city-center.html",
-      "headline": "ragtime review city center",
-      "publishDate": "2024-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "ragtime-2025",
-        "ragtime-2009",
-        "ragtime-1998"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2024/10/23/theater/woman-among-women-review-bushwick-starr.html",
-      "headline": "woman among women review bushwick starr",
-      "publishDate": "2024-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-women-2001",
-        "the-women-1973"
-      ]
-    },
-    {
       "url": "https://www.nytimes.com/2025/10/13/theater/are-the-bennet-girls-ok-review-bedlam.html",
       "headline": "are the bennet girls ok review bedlam",
       "publishDate": "2025-10-01",
@@ -1149,32 +1122,15 @@
       ]
     },
     {
-      "url": "https://www.nytimes.com/2026/05/31/theater/othello-review-wendell-pierce.html",
-      "headline": "othello review wendell pierce",
-      "publishDate": "2026-05-01",
+      "url": "https://www.nytimes.com/2024/02/22/theater/jellys-last-jam-review.html",
+      "headline": "jellys last jam review",
+      "publishDate": "2024-02-01",
       "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "othello-2025",
-        "othello-1970",
-        "othello-1982",
-        "othello-bedlam-off-broadway-2026",
-        "othello-off-broadway-2026",
-        "othello-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2025/09/16/theater/galas-review-little-island.html",
-      "headline": "galas review little island",
-      "publishDate": "2025-09-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-island-1974"
+        "jellys-last-jam-1992"
       ]
     },
     {
@@ -1215,39 +1171,92 @@
       ]
     },
     {
-      "url": "https://www.nytimes.com/2024/05/29/theater/molly-sweeney-review.html",
-      "headline": "molly sweeney review",
-      "publishDate": "2024-05-01",
+      "url": "https://www.nytimes.com/2024/10/31/theater/ragtime-review-city-center.html",
+      "headline": "ragtime review city center",
+      "publishDate": "2024-10-01",
       "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "molly-sweeney-off-broadway-2019"
+        "ragtime-2025",
+        "ragtime-2009",
+        "ragtime-1998"
       ]
     },
     {
-      "url": "https://www.nytimes.com/2024/05/13/theater/here-there-are-blueberries-review.html",
-      "headline": "here there are blueberries review",
-      "publishDate": "2024-05-01",
+      "url": "https://www.nytimes.com/2024/10/23/theater/woman-among-women-review-bushwick-starr.html",
+      "headline": "woman among women review bushwick starr",
+      "publishDate": "2024-10-01",
       "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "here-there-are-blueberries-2026"
+        "the-women-2001",
+        "the-women-1973"
       ]
     },
     {
-      "url": "https://www.nytimes.com/2024/05/03/theater/the-miser-review-brooklyn.html",
-      "headline": "the miser review brooklyn",
-      "publishDate": "2024-05-01",
+      "url": "https://www.nytimes.com/2021/06/25/theater/chester-bailey-review.html",
+      "headline": "chester bailey review",
+      "publishDate": "2021-06-01",
       "dateSoft": true,
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-miser-1990"
+        "chester-bailey-off-broadway-2022"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2021/06/13/theater/thousand-ways-encounter-review.html",
+      "headline": "thousand ways encounter review",
+      "publishDate": "2021-06-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-encounter-2016"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2021/06/04/theater/communion-review.html",
+      "headline": "communion review",
+      "publishDate": "2021-06-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "communion-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2023/10/31/theater/review-kenneth-branaghs-short-shallow-king-lear.html",
+      "headline": "review kenneth branaghs short shallow king lear",
+      "publishDate": "2023-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "king-lear-2019",
+        "king-lear-2004",
+        "king-lear-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html",
+      "headline": "great gatsby musical review",
+      "publishDate": "2023-10-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-great-gatsby-2024"
       ]
     },
     {
@@ -1345,6 +1354,36 @@
       ]
     },
     {
+      "url": "https://www.nytimes.com/2025/08/21/theater/twelfth-night-review-lupita-nyongo-in-illyria.html",
+      "headline": "twelfth night review lupita nyongo in illyria",
+      "publishDate": "2025-08-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "twelfth-night-2013",
+        "twelfth-night-1998",
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2023/07/06/theater/uncle-vanya-review.html",
+      "headline": "uncle vanya review",
+      "publishDate": "2023-07-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "uncle-vanya-2024",
+        "uncle-vanya-1995",
+        "uncle-vanya-1973",
+        "uncle-vanya-2000"
+      ]
+    },
+    {
       "url": "https://www.nytimes.com/2024/08/03/theater/gatsby-queen-of-versailles-review.html",
       "headline": "gatsby queen of versailles review",
       "publishDate": "2024-08-01",
@@ -1354,6 +1393,42 @@
       "matched": [],
       "outOfWindow": [
         "queen-versailles-2025"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2024/05/29/theater/molly-sweeney-review.html",
+      "headline": "molly sweeney review",
+      "publishDate": "2024-05-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "molly-sweeney-off-broadway-2019"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2024/05/13/theater/here-there-are-blueberries-review.html",
+      "headline": "here there are blueberries review",
+      "publishDate": "2024-05-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
+    },
+    {
+      "url": "https://www.nytimes.com/2024/05/03/theater/the-miser-review-brooklyn.html",
+      "headline": "the miser review brooklyn",
+      "publishDate": "2024-05-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-miser-1990"
       ]
     },
     {
@@ -1578,18 +1653,6 @@
       ]
     },
     {
-      "url": "https://www.nytimes.com/2024/02/22/theater/jellys-last-jam-review.html",
-      "headline": "jellys last jam review",
-      "publishDate": "2024-02-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jellys-last-jam-1992"
-      ]
-    },
-    {
       "url": "https://www.nytimes.com/2023/12/26/theater/the-night-of-the-iguana-review.html",
       "headline": "the night of the iguana review",
       "publishDate": "2023-12-01",
@@ -1600,32 +1663,6 @@
       "outOfWindow": [
         "the-night-of-the-iguana-1988",
         "the-night-of-the-iguana-1976"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2023/10/31/theater/review-kenneth-branaghs-short-shallow-king-lear.html",
-      "headline": "review kenneth branaghs short shallow king lear",
-      "publishDate": "2023-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "king-lear-2019",
-        "king-lear-2004",
-        "king-lear-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html",
-      "headline": "great gatsby musical review",
-      "publishDate": "2023-10-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-great-gatsby-2024"
       ]
     },
     {
@@ -1725,42 +1762,6 @@
       "outOfWindow": [
         "love-letters-2014",
         "love-letters-1989"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2021/06/25/theater/chester-bailey-review.html",
-      "headline": "chester bailey review",
-      "publishDate": "2021-06-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "chester-bailey-off-broadway-2022"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2021/06/13/theater/thousand-ways-encounter-review.html",
-      "headline": "thousand ways encounter review",
-      "publishDate": "2021-06-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-encounter-2016"
-      ]
-    },
-    {
-      "url": "https://www.nytimes.com/2021/06/04/theater/communion-review.html",
-      "headline": "communion review",
-      "publishDate": "2021-06-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "communion-off-broadway-2024"
       ]
     },
     {

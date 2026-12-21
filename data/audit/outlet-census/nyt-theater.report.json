@@ -1,7 +1,7 @@
 {
   "outletId": "nyt-theater",
   "market": "nyc",
-  "generatedAt": "2026-12-20T01:37:32.692Z",
+  "generatedAt": "2026-12-21T20:53:42.884Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,10 +17,10 @@
   "summary": {
     "counts": {
       "held": 356,
-      "not-review": 160,
+      "not-review": 158,
       "held-unmatched": 22,
       "catalog-gap": 52,
-      "out-of-window": 75,
+      "out-of-window": 77,
       "held-alt-url": 2,
       "held-other-market": 1,
       "gap": 7,
@@ -52,9 +52,9 @@
       "held-unmatched": 3
     },
     "2024-25": {
-      "out-of-window": 12,
+      "out-of-window": 13,
       "catalog-gap": 8,
-      "not-review": 24,
+      "not-review": 23,
       "held": 61,
       "held-alt-url": 1,
       "held-unmatched": 4
@@ -68,10 +68,10 @@
       "out-of-window": 16
     },
     "2022-23": {
-      "out-of-window": 13,
+      "out-of-window": 14,
       "catalog-gap": 12,
       "held": 62,
-      "not-review": 24,
+      "not-review": 23,
       "ambiguous": 1
     },
     "2021-22": {
@@ -89,9 +89,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 575,
+    "rowsInWindow": 576,
     "heldExcludedRows": 0,
-    "notEnumerated": 19,
+    "notEnumerated": 20,
     "noUrl": 3,
     "samples": [
       {
@@ -212,6 +212,12 @@
         "showId": "triumph-off-broadway-2026",
         "url": "https://newyorktheater.me/2026/10/11/triumph-by-caryl-churchill-at-the-public/",
         "publishDate": "2026-10-11",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "waitress-2021",
+        "url": "https://newyorktheater.me/2021/09/02/waitress-back-on-broadway-2021-sara-bareilles-bittersweet-treat-of-a-musical/",
+        "publishDate": "2021-09-02",
         "why": "not-enumerated"
       },
       {
@@ -1327,6 +1333,17 @@
       ]
     },
     {
+      "url": "https://newyorktheater.me/2024/09/17/our-class-review/",
+      "headline": "Our Class Review. From playmates to murderers, a chilling history lesson",
+      "publishDate": "2024-09-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://newyorktheater.me/2024/09/14/counting-and-cracking-review-a-multigenerational-saga-demanding-and-rewarding/",
       "headline": "Counting and Cracking Review. A Multigenerational Saga, Demanding and Rewarding",
       "publishDate": "2024-09-14",
@@ -1588,6 +1605,17 @@
       "outOfWindow": [
         "the-sign-in-sidney-brusteins-window-2023",
         "the-sign-in-sidney-brusteins-window-1972"
+      ]
+    },
+    {
+      "url": "https://newyorktheater.me/2023/02/11/lucy-review-motherhood-as-bleak-class-struggle/",
+      "headline": "Lucy Review. Motherhood as Bleak Class Struggle",
+      "publishDate": "2023-02-11",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {

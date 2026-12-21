@@ -1,7 +1,7 @@
 {
   "outletId": "broadway-and-me",
   "market": "nyc",
-  "generatedAt": "2026-12-20T01:48:34.932Z",
+  "generatedAt": "2026-12-21T21:02:35.642Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -16,11 +16,11 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 82,
+      "not-review": 81,
       "gap": 2,
       "held": 39,
       "held-unmatched": 17,
-      "out-of-window": 12,
+      "out-of-window": 13,
       "catalog-gap": 3,
       "misfile": 1
     },
@@ -50,10 +50,10 @@
       "out-of-window": 2
     },
     "2023-24": {
-      "not-review": 13,
+      "not-review": 12,
       "catalog-gap": 2,
       "held": 7,
-      "out-of-window": 3,
+      "out-of-window": 4,
       "held-unmatched": 3
     },
     "2022-23": {
@@ -417,7 +417,8 @@
       "matched": [],
       "outOfWindow": [
         "still-off-broadway-2024",
-        "still-off-broadway-2025"
+        "still-off-broadway-2025",
+        "class-off-broadway-2026"
       ]
     },
     {
@@ -458,6 +459,18 @@
       "outOfWindow": [
         "the-visit-2015",
         "the-visit-1973"
+      ]
+    },
+    {
+      "url": "https://broadwayandme.blogspot.com/2023/09/a-labor-day-salute-to-working-class.html",
+      "headline": "a labor day salute to working class",
+      "publishDate": "2023-09-02",
+      "dateSoft": true,
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {

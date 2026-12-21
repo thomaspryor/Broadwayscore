@@ -1,39 +1,39 @@
 {
   "outletId": "pages-on-stages",
   "market": "nyc",
-  "generatedAt": "2026-12-20T01:39:55.307Z",
+  "generatedAt": "2026-12-21T20:55:51.186Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 373,
-    "inWindow": 373,
+    "enumerated": 374,
+    "inWindow": 374,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "held": 156,
       "gap": 11,
-      "held": 155,
-      "not-review": 79,
+      "not-review": 78,
       "catalog-gap": 23,
       "held-unmatched": 24,
-      "out-of-window": 34,
+      "out-of-window": 35,
       "held-alt-url": 47
     },
     "viaTitleVariant": {
       "held-alt-url": 1
     },
-    "recall": 0.948,
-    "recallWithCatalog": 0.856
+    "recall": 0.949,
+    "recallWithCatalog": 0.857
   },
   "seasons": {
     "2026-27": {
+      "held": 24,
       "gap": 3,
-      "held": 23,
       "not-review": 1,
       "catalog-gap": 1,
       "held-unmatched": 3,
@@ -49,11 +49,11 @@
       "catalog-gap": 3
     },
     "2024-25": {
-      "out-of-window": 18,
+      "out-of-window": 19,
       "held-unmatched": 12,
       "held": 53,
       "catalog-gap": 7,
-      "not-review": 44,
+      "not-review": 43,
       "gap": 3,
       "held-alt-url": 9
     },
@@ -77,7 +77,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 236,
+    "rowsInWindow": 237,
     "heldExcludedRows": 0,
     "notEnumerated": 57,
     "noUrl": 0,
@@ -1753,6 +1753,17 @@
       "matched": [],
       "outOfWindow": [
         "the-first-1981"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2024/09/17/our-class/",
+      "headline": "Unmatched",
+      "publishDate": "2024-09-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {

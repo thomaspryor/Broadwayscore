@@ -1,24 +1,24 @@
 {
   "outletId": "dc-theater-arts",
   "market": "nyc",
-  "generatedAt": "2026-12-20T06:45:33.177Z",
+  "generatedAt": "2026-12-21T20:51:49.067Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1800,
-    "inWindow": 1800,
+    "enumerated": 1802,
+    "inWindow": 1802,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1045,
+      "out-of-window": 655,
+      "not-review": 1043,
       "held-other-market": 67,
-      "out-of-window": 651,
       "catalog-gap": 35,
       "gap": 2
     },
@@ -30,9 +30,9 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 50,
+      "out-of-window": 33,
+      "not-review": 51,
       "held-other-market": 28,
-      "out-of-window": 32,
       "catalog-gap": 2
     },
     "2025-26": {
@@ -42,8 +42,8 @@
       "catalog-gap": 6
     },
     "2024-25": {
-      "not-review": 204,
-      "out-of-window": 130,
+      "not-review": 202,
+      "out-of-window": 132,
       "held-other-market": 10,
       "catalog-gap": 5,
       "gap": 1
@@ -55,8 +55,8 @@
       "held-other-market": 1
     },
     "2022-23": {
-      "not-review": 237,
-      "out-of-window": 139,
+      "not-review": 236,
+      "out-of-window": 140,
       "catalog-gap": 8,
       "gap": 1
     },
@@ -659,6 +659,19 @@
   ],
   "otherMarketReviews": [],
   "outOfWindow": [
+    {
+      "url": "https://dctheaterarts.org/2026/12/21/an-intimate-interpretation-revisits-camelot-at-workhouse-arts-center/",
+      "headline": "An intimate interpretation revisits ‘Camelot’ at Workhouse Arts Center",
+      "publishDate": "2026-12-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "camelot-2023",
+        "camelot-1993",
+        "camelot-1981"
+      ]
+    },
     {
       "url": "https://dctheaterarts.org/2026/12/17/see-an-exquisite-new-secret-garden-at-signature-theatre/",
       "headline": "See an exquisite new ‘Secret Garden’ at Signature Theatre",
@@ -2626,6 +2639,17 @@
       ]
     },
     {
+      "url": "https://dctheaterarts.org/2025/07/29/the-taming-of-the-shrew-from-stc-academy-is-virtuoso-shakespeare/",
+      "headline": "‘The Taming of the Shrew’ from STC Academy is virtuoso Shakespeare",
+      "publishDate": "2025-07-29",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-taming-of-the-shrew-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://dctheaterarts.org/2025/07/28/with-a-deaf-protagonist-a-strange-loop-finds-more-resonance-and-dissonance/",
       "headline": "With a Deaf protagonist, ‘A Strange Loop’ finds more resonance and dissonance",
       "publishDate": "2025-07-28",
@@ -2812,6 +2836,17 @@
       "outOfWindow": [
         "porgy-and-bess-1976",
         "porgy-and-bess-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2025/05/24/olneys-new-musical-senior-class-features-a-talented-cast-but-needs-work/",
+      "headline": "Olney’s new musical ‘Senior Class’ features a talented cast but needs work",
+      "publishDate": "2025-05-24",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {
@@ -4225,49 +4260,6 @@
       "outOfWindow": [
         "the-importance-of-being-earnest-2011",
         "the-importance-of-being-earnest-1977"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2024/07/25/faction-of-fools-mounts-spectacularly-original-the-moors-by-jen-silverman/",
-      "headline": "Faction of Fools mounts spectacularly original ‘The Moors’ by Jen Silverman",
-      "publishDate": "2024-07-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "fools-1981",
-        "the-moors-off-broadway-2017"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2024/07/23/a-macbeth-for-our-moment-at-american-shakespeare-center/",
-      "headline": "A ‘Macbeth’ for our moment at American Shakespeare Center",
-      "publishDate": "2024-07-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "macbeth-2022",
-        "macbeth-2013",
-        "macbeth-2008",
-        "macbeth-1988",
-        "macbeth-1981",
-        "macbeth-2000",
-        "macbeth-1982",
-        "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2024/07/23/hot-in-the-heights-excites-at-montgomery-college-summer-dinner-theatre/",
-      "headline": "‘In the Heights’ excites at Montgomery College Summer Dinner Theatre",
-      "publishDate": "2024-07-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "in-the-heights-2008",
-        "in-the-heights-off-broadway-2026"
       ]
     }
   ],

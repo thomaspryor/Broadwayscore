@@ -1,24 +1,24 @@
 {
   "outletId": "frontmezzjunkies",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:44:54.978Z",
+  "generatedAt": "2026-12-21T20:56:13.706Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 561,
-    "inWindow": 561,
+    "enumerated": 562,
+    "inWindow": 562,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "gap": 36,
       "ambiguous": 13,
       "out-of-window": 69,
-      "gap": 35,
       "held": 240,
       "catalog-gap": 115,
       "held-alt-url": 24,
@@ -30,14 +30,14 @@
       "held": 15,
       "held-alt-url": 5
     },
-    "recall": 0.883,
-    "recallWithCatalog": 0.638
+    "recall": 0.88,
+    "recallWithCatalog": 0.636
   },
   "seasons": {
     "2026-27": {
+      "gap": 8,
       "ambiguous": 1,
       "out-of-window": 1,
-      "gap": 7,
       "held": 11,
       "catalog-gap": 4,
       "held-alt-url": 1
@@ -94,9 +94,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 401,
+    "rowsInWindow": 402,
     "heldExcludedRows": 0,
-    "notEnumerated": 7,
+    "notEnumerated": 8,
     "noUrl": 0,
     "samples": [
       {
@@ -130,6 +130,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "much-ado-about-nothing-2026",
+        "url": "https://frontmezzjunkies.com/2026/12/19/much-ado-about-nothing-throws-a-pink-petalled-party-on-broadway/",
+        "publishDate": "2026-12-19",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "schmigadoon-2026",
         "url": "https://frontmezzjunkies.com/2026/05/01/schmigadoon-kicks-its-way-into-joy-on-broadway/",
         "publishDate": "2026-05-01",
@@ -144,6 +150,17 @@
     ]
   },
   "gaps": [
+    {
+      "url": "https://frontmezzjunkies.com/2026/12/20/slam-frank-takes-a-sharp-tongued-rap-battle-into-the-secret-annex/",
+      "headline": "“Slam Frank” Takes a Sharp-Tongued Rap Battle into the Secret Annex",
+      "publishDate": "2026-12-20",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "slam-frank-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
     {
       "url": "https://frontmezzjunkies.com/2026/11/28/wanted-rides-on-a-wave-of-magnificent-voices/",
       "headline": "“Wanted” Rides on a Wave of Magnificent Voices",
@@ -2609,7 +2626,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "players-1978"
+        "players-1978",
+        "class-off-broadway-2026"
       ]
     },
     {

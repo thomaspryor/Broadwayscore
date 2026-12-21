@@ -1,7 +1,7 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:41:56.486Z",
+  "generatedAt": "2026-12-21T20:53:27.146Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,12 +16,12 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 817,
-      "not-review": 250,
+      "held": 819,
+      "not-review": 247,
       "held-other-market": 9,
-      "catalog-gap": 44,
+      "catalog-gap": 43,
       "held-unmatched": 24,
-      "out-of-window": 161,
+      "out-of-window": 163,
       "held-alt-url": 12,
       "gap": 4
     },
@@ -31,7 +31,7 @@
       "held-alt-url": 4
     },
     "recall": 0.995,
-    "recallWithCatalog": 0.945
+    "recallWithCatalog": 0.946
   },
   "seasons": {
     "2026-27": {
@@ -43,21 +43,21 @@
       "out-of-window": 1
     },
     "2025-26": {
-      "held": 195,
+      "held": 197,
       "held-other-market": 6,
       "catalog-gap": 5,
       "held-alt-url": 2,
       "held-unmatched": 3,
       "out-of-window": 9,
-      "not-review": 21
+      "not-review": 19
     },
     "2024-25": {
-      "out-of-window": 26,
+      "out-of-window": 27,
       "catalog-gap": 11,
       "held": 173,
       "gap": 3,
       "held-unmatched": 5,
-      "not-review": 41,
+      "not-review": 40,
       "held-other-market": 2,
       "held-alt-url": 3
     },
@@ -65,8 +65,8 @@
       "held": 139,
       "not-review": 30,
       "held-unmatched": 6,
-      "out-of-window": 33,
-      "catalog-gap": 13,
+      "out-of-window": 34,
+      "catalog-gap": 12,
       "held-alt-url": 3
     },
     "2022-23": {
@@ -92,7 +92,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1041,
+    "rowsInWindow": 1043,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 2,
@@ -817,15 +817,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://nystagereview.com/2024/01/18/our-class-harrowing-history-lessons-from-the-polish-front/",
-      "headline": "Our Class: Harrowing History Lessons From the Polish Front",
-      "publishDate": "2024-01-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://nystagereview.com/2023/12/05/manahatta-a-smart-focus-on-who-really-owns-manhattan/",
       "headline": "Manahatta: A Smart Focus on Who Really Owns Manhattan",
       "publishDate": "2023-12-05",
@@ -1436,6 +1427,17 @@
       ]
     },
     {
+      "url": "https://nystagereview.com/2024/09/17/our-class-an-artful-holocaust-history-lesson/",
+      "headline": "Our Class: An Artful Holocaust History Lesson",
+      "publishDate": "2024-09-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://nystagereview.com/2024/07/26/from-maine-a-little-night-music-big-smiles-of-a-summer-night/",
       "headline": "From Maine: A Little Night Music, Big Smiles of a Summer Night",
       "publishDate": "2024-07-26",
@@ -1685,6 +1687,17 @@
         "pacific-overtures-1976",
         "pacific-overtures-2004",
         "pacific-overtures-off-broadway-2017"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2024/01/18/our-class-harrowing-history-lessons-from-the-polish-front/",
+      "headline": "Our Class: Harrowing History Lessons From the Polish Front",
+      "publishDate": "2024-01-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {

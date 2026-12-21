@@ -1,7 +1,7 @@
 {
   "outletId": "theatermania",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:25:12.646Z",
+  "generatedAt": "2026-12-21T20:34:22.650Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,14 +16,14 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 161,
-      "out-of-window": 276,
-      "held": 573,
+      "not-review": 160,
+      "out-of-window": 280,
+      "held": 575,
       "held-other-market": 26,
-      "catalog-gap": 290,
+      "catalog-gap": 284,
       "held-unmatched": 21,
-      "held-alt-url": 87,
-      "gap": 9
+      "gap": 10,
+      "held-alt-url": 87
     },
     "viaTitleVariant": {
       "held": 31,
@@ -31,8 +31,8 @@
       "held-alt-url": 12,
       "not-review": 2
     },
-    "recall": 0.987,
-    "recallWithCatalog": 0.688
+    "recall": 0.985,
+    "recallWithCatalog": 0.692
   },
   "seasons": {
     "2026-27": {
@@ -40,22 +40,23 @@
       "out-of-window": 3,
       "held": 85,
       "held-other-market": 8,
-      "catalog-gap": 3,
-      "held-unmatched": 7
+      "catalog-gap": 2,
+      "held-unmatched": 7,
+      "gap": 1
     },
     "2025-26": {
-      "held": 189,
+      "held": 191,
       "held-alt-url": 4,
       "not-review": 15,
-      "catalog-gap": 38,
       "gap": 4,
+      "catalog-gap": 36,
       "held-other-market": 13,
       "out-of-window": 32,
       "held-unmatched": 5
     },
     "2024-25": {
-      "out-of-window": 58,
-      "catalog-gap": 68,
+      "out-of-window": 59,
+      "catalog-gap": 67,
       "held": 127,
       "held-unmatched": 4,
       "not-review": 23,
@@ -65,8 +66,8 @@
     },
     "2023-24": {
       "not-review": 22,
-      "catalog-gap": 61,
-      "out-of-window": 54,
+      "catalog-gap": 60,
+      "out-of-window": 55,
       "held": 106,
       "held-unmatched": 4,
       "held-other-market": 2,
@@ -74,17 +75,17 @@
       "held-alt-url": 2
     },
     "2022-23": {
-      "out-of-window": 62,
+      "out-of-window": 63,
       "not-review": 40,
-      "catalog-gap": 67,
+      "catalog-gap": 66,
       "held": 48,
       "held-other-market": 1,
       "held-alt-url": 40,
       "held-unmatched": 1
     },
     "2021-22": {
-      "not-review": 52,
-      "out-of-window": 63,
+      "not-review": 51,
+      "out-of-window": 64,
       "held": 18,
       "catalog-gap": 48,
       "held-alt-url": 37
@@ -97,7 +98,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1093,
+    "rowsInWindow": 1095,
     "heldExcludedRows": 0,
     "notEnumerated": 102,
     "noUrl": 1,
@@ -346,6 +347,28 @@
   },
   "gaps": [
     {
+      "url": "https://www.theatermania.com/news/review-show-trial-a-czechoslovakian-communist-spectacular_1857498/",
+      "headline": "Review: Show Trial, a Czechoslovakian Communist Spectacular",
+      "publishDate": "2026-10-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "show-trial-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-how-to-put-down-the-weight-of-your-past-the-theater-of-self-help_1847134/",
+      "headline": "Review: How to Put Down the Weight of Your Past, the Theater of Self-Help",
+      "publishDate": "2026-07-27",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "how-to-put-down-the-weight-of-your-past-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.theatermania.com/news/review-the-betrothed-a-pleasing-romp-for-a-hot-summer-night_1846633/",
       "headline": "Review: The Betrothed, a Pleasing Romp for a Hot Summer Night",
       "publishDate": "2026-07-21",
@@ -377,17 +400,6 @@
       "held": [],
       "matched": [
         "night-side-songs-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-what-to-wear-richard-foreman-and-michael-gordons-avant-garde-beauty-pageant_1819240/",
-      "headline": "Review: What to wear, Richard Foreman and Michael Gordon’s Avant-Garde Beauty Pageant",
-      "publishDate": "2026-01-16",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "what-to-wear-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -1389,27 +1401,9 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.theatermania.com/news/review-show-trial-a-czechoslovakian-communist-spectacular_1857498/",
-      "headline": "Review: Show Trial, a Czechoslovakian Communist Spectacular",
-      "publishDate": "2026-10-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.theatermania.com/news/review-layla-khoshnoudi-fuses-personal-and-international-in-im-not-even-half_1857002/",
       "headline": "Review: Layla Khoshnoudi Fuses Personal and International in I’m Not Even Half",
       "publishDate": "2026-10-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-how-to-put-down-the-weight-of-your-past-the-theater-of-self-help_1847134/",
-      "headline": "Review: How to Put Down the Weight of Your Past, the Theater of Self-Help",
-      "publishDate": "2026-07-27",
       "via": null,
       "held": [],
       "matched": [],
@@ -1482,15 +1476,6 @@
       "url": "https://www.theatermania.com/news/review-the-leveret-and-midwest-porn-and-catholicism-and-you_1823574/",
       "headline": "Review: The Leveret and Midwest Porn and Catholicism and You",
       "publishDate": "2026-02-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-high-spirits-a-deliriously-charming-musical-seance-for-the-old-encores_1823234/",
-      "headline": "Review: High Spirits, a Deliriously Charming Musical Séance for the Old Encores!",
-      "publishDate": "2026-02-05",
       "via": null,
       "held": [],
       "matched": [],
@@ -2343,15 +2328,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.theatermania.com/news/review-our-class-a-story-of-the-holocaust-and-communist-poland-at-classic-stage-company_1750421/",
-      "headline": "Review: Our Class, a Story of the Holocaust and Communist Poland, at Classic Stage Company",
-      "publishDate": "2024-09-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.theatermania.com/news/review-the-ask-examines-the-ideological-crack-up-on-the-left_1749369/",
       "headline": "Review: The Ask Examines the Ideological Crack-Up on the Left",
       "publishDate": "2024-09-09",
@@ -2652,15 +2628,6 @@
       "url": "https://www.theatermania.com/news/review-you-wont-get-your-kicks-during-the-greatest-hits-down-route-66_1727354/",
       "headline": "Review: You Won’t Get Your Kicks During The Greatest Hits Down Route 66",
       "publishDate": "2024-01-26",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-our-class-20th-century-poland-in-14-lessons-and-10-students_1726707/",
-      "headline": "Review: Our Class, 20th-Century Poland in 14 lessons and 10 Students",
-      "publishDate": "2024-01-22",
       "via": null,
       "held": [],
       "matched": [],
@@ -3300,15 +3267,6 @@
       "url": "https://www.theatermania.com/news/review-finding-the-humanity-in-a-seemingly-inhumane-situation-in-wolf-play_94868/",
       "headline": "Review: Finding the Humanity in a Seemingly Inhumane Situation in Wolf Play",
       "publishDate": "2023-02-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-lucy-is-a-rich-moms-libel-against-the-working-class_94842/",
-      "headline": "Review: Lucy is a Rich Mom's Libel Against the Working Class",
-      "publishDate": "2023-02-06",
       "via": null,
       "held": [],
       "matched": [],
@@ -5081,6 +5039,17 @@
       ]
     },
     {
+      "url": "https://www.theatermania.com/news/review-our-class-a-story-of-the-holocaust-and-communist-poland-at-classic-stage-company_1750421/",
+      "headline": "Review: Our Class, a Story of the Holocaust and Communist Poland, at Classic Stage Company",
+      "publishDate": "2024-09-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://www.theatermania.com/news/review-counting-and-cracking-presents-the-post-independence-story-of-sri-lanka-through-one-family_1749632/",
       "headline": "Review: Counting and Cracking Presents the Post-Independence Story of Sri Lanka Through One Family",
       "publishDate": "2024-09-12",
@@ -5497,6 +5466,17 @@
       "matched": [],
       "outOfWindow": [
         "titanic-1997"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-our-class-20th-century-poland-in-14-lessons-and-10-students_1726707/",
+      "headline": "Review: Our Class, 20th-Century Poland in 14 lessons and 10 Students",
+      "publishDate": "2024-01-22",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {
@@ -6143,6 +6123,17 @@
       ]
     },
     {
+      "url": "https://www.theatermania.com/news/review-lucy-is-a-rich-moms-libel-against-the-working-class_94842/",
+      "headline": "Review: Lucy is a Rich Mom's Libel Against the Working Class",
+      "publishDate": "2023-02-06",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://www.theatermania.com/news/review-the-apocalypse-is-funnier-than-youd-expect-in-samuel-becketts-endgame_94822/",
       "headline": "Review: The Apocalypse Is Funnier Than You'd Expect in Samuel Beckett's Endgame",
       "publishDate": "2023-02-02",
@@ -6714,7 +6705,8 @@
       "matched": [],
       "outOfWindow": [
         "the-father-2016",
-        "the-father-1981"
+        "the-father-1981",
+        "class-off-broadway-2026"
       ]
     },
     {
@@ -6982,6 +6974,17 @@
         "the-merchant-of-venice-2010",
         "the-merchant-of-venice-1989",
         "the-merchant-of-venice-1973"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-barococo-sends-up-a-ruling-class-that-is-all-style-and-no-substance_93362/",
+      "headline": "Review: Barococo Sends Up a Ruling Class That Is All Style and No Substance",
+      "publishDate": "2022-02-14",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {

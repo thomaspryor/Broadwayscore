@@ -1,26 +1,26 @@
 {
   "outletId": "front-row-center",
   "market": "nyc",
-  "generatedAt": "2026-12-20T06:58:25.174Z",
+  "generatedAt": "2026-12-21T21:03:38.705Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1949,
-    "inWindow": 1949,
+    "enumerated": 1952,
+    "inWindow": 1952,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "catalog-gap": 1064,
+      "held": 521,
       "held-alt-url": 27,
-      "catalog-gap": 1071,
-      "held": 519,
-      "out-of-window": 241,
-      "gap": 39,
+      "out-of-window": 244,
+      "gap": 44,
       "held-unmatched": 18,
       "not-review": 32,
       "held-other-market": 2
@@ -30,31 +30,31 @@
       "held": 24,
       "gap": 5
     },
-    "recall": 0.933,
-    "recallWithCatalog": 0.33
+    "recall": 0.926,
+    "recallWithCatalog": 0.331
   },
   "seasons": {
     "2026-27": {
+      "catalog-gap": 40,
+      "held": 73,
       "held-alt-url": 3,
-      "catalog-gap": 41,
-      "held": 71,
       "out-of-window": 9,
-      "gap": 7,
+      "gap": 9,
       "held-unmatched": 3
     },
     "2025-26": {
       "out-of-window": 45,
-      "gap": 12,
+      "gap": 15,
       "held": 152,
-      "catalog-gap": 149,
+      "catalog-gap": 146,
       "held-alt-url": 7,
       "held-unmatched": 5,
       "not-review": 6,
       "held-other-market": 1
     },
     "2024-25": {
-      "out-of-window": 45,
-      "catalog-gap": 171,
+      "out-of-window": 47,
+      "catalog-gap": 169,
       "held": 91,
       "held-unmatched": 2,
       "not-review": 6,
@@ -62,9 +62,9 @@
       "held-alt-url": 1
     },
     "2023-24": {
-      "catalog-gap": 288,
+      "catalog-gap": 287,
       "not-review": 3,
-      "out-of-window": 58,
+      "out-of-window": 59,
       "held": 88,
       "held-unmatched": 4,
       "held-alt-url": 2,
@@ -96,7 +96,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 771,
+    "rowsInWindow": 772,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 0,
@@ -128,6 +128,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://thefrontrowcenter.com/2026/11/class/",
+      "headline": "Class",
+      "publishDate": "2026-11-11",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "class-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://thefrontrowcenter.com/2026/11/kate-allie-and-the-86-mets/",
       "headline": "KATE, ALLIE AND THE ’86 METS",
       "publishDate": "2026-11-09",
@@ -135,6 +146,17 @@
       "held": [],
       "matched": [
         "kate-allie-and-the-86-mets-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2026/10/show-trial/",
+      "headline": "Show Trial",
+      "publishDate": "2026-10-20",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "show-trial-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -235,6 +257,17 @@
       ]
     },
     {
+      "url": "https://thefrontrowcenter.com/2026/07/how-to-put-down-the-weight-of-your-past/",
+      "headline": "How to Put Down the Weight of Your Past",
+      "publishDate": "2026-07-25",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "how-to-put-down-the-weight-of-your-past-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://thefrontrowcenter.com/2026/07/the-potluck/",
       "headline": "The Potluck",
       "publishDate": "2026-07-17",
@@ -242,6 +275,17 @@
       "held": [],
       "matched": [
         "the-potluck-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2026/06/the-taming-of-the-shrew-2/",
+      "headline": "The Taming of the Shrew",
+      "publishDate": "2026-06-22",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-taming-of-the-shrew-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -292,6 +336,17 @@
       "held": [],
       "matched": [
         "gobstopper-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2026/02/high-spirits/",
+      "headline": "High Spirits",
+      "publishDate": "2026-02-10",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "high-spirits-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -1108,6 +1163,15 @@
   "ambiguous": [],
   "catalogGaps": [
     {
+      "url": "https://thefrontrowcenter.com/2026/12/musica-sacra-at-carnegie-hall-a-ceremony-of-carols/",
+      "headline": "Musica Sacra at Carnegie Hall: A Ceremony of Carols",
+      "publishDate": "2026-12-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://thefrontrowcenter.com/2026/12/mastervoices-celebrating-handel-at-carnegie-hall/",
       "headline": "MasterVoices Celebrating Handel at Carnegie Hall",
       "publishDate": "2026-12-16",
@@ -1243,15 +1307,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://thefrontrowcenter.com/2026/11/class/",
-      "headline": "Class",
-      "publishDate": "2026-11-11",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2026/11/oratorio-society-of-new-york-at-carnegie-hall-faure-and-more-under-kent-tritle/",
       "headline": "Oratorio Society of New York at Carnegie Hall: Fauré and More Under Kent Tritle",
       "publishDate": "2026-11-11",
@@ -1309,15 +1364,6 @@
       "url": "https://thefrontrowcenter.com/2026/10/enlightenment-by-the-american-classical-orchestra/",
       "headline": "Enlightenment by the American Classical Orchestra",
       "publishDate": "2026-10-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/10/show-trial/",
-      "headline": "Show Trial",
-      "publishDate": "2026-10-20",
       "via": null,
       "held": [],
       "matched": [],
@@ -1549,15 +1595,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://thefrontrowcenter.com/2026/07/how-to-put-down-the-weight-of-your-past/",
-      "headline": "How to Put Down the Weight of Your Past",
-      "publishDate": "2026-07-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2026/07/kitty-daddy/",
       "headline": "Kitty Daddy",
       "publishDate": "2026-07-24",
@@ -1641,15 +1678,6 @@
     {
       "url": "https://thefrontrowcenter.com/2026/06/15th-annual-off-broadway-alliance-awards/",
       "headline": "15th Annual Off-Broadway Alliance Awards",
-      "publishDate": "2026-06-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/06/the-taming-of-the-shrew-2/",
-      "headline": "The Taming of the Shrew",
       "publishDate": "2026-06-22",
       "via": null,
       "held": [],
@@ -2091,15 +2119,6 @@
     {
       "url": "https://thefrontrowcenter.com/2026/02/riven-productions-presents-five-short-films-spilled-milk-canvasback-selin-a-tight-squeeze-and-please-call-dad/",
       "headline": "Riven Productions presents five short films: Spilled Milk, Canvasback, Selin, A Tight Squeeze, and Please Call Dad",
-      "publishDate": "2026-02-10",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/02/high-spirits/",
-      "headline": "High Spirits",
       "publishDate": "2026-02-10",
       "via": null,
       "held": [],
@@ -3601,15 +3620,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://thefrontrowcenter.com/2025/03/taming-of-the-shrew/",
-      "headline": "Taming of the Shrew",
-      "publishDate": "2025-03-11",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2025/03/urban-stages-dynamic-duo-one-act-winners-the-audit-and-the-american-dream/",
       "headline": "Urban Stages Dynamic Duo one-act winners – The Audit and The American Dream",
       "publishDate": "2025-03-06",
@@ -4270,15 +4280,6 @@
       "url": "https://thefrontrowcenter.com/2024/09/see-what-i-wanna-see/",
       "headline": "SEE WHAT I WANNA SEE",
       "publishDate": "2024-09-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2024/09/our-class-3/",
-      "headline": "Our Class",
-      "publishDate": "2024-09-17",
       "via": null,
       "held": [],
       "matched": [],
@@ -5692,15 +5693,6 @@
       "url": "https://thefrontrowcenter.com/2024/01/richard-c-walter-at-chelsea-table-and-stage/",
       "headline": "Richard C. Walter at Chelsea Table and Stage",
       "publishDate": "2024-01-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2024/01/our-class/",
-      "headline": "Our Class",
-      "publishDate": "2024-01-18",
       "via": null,
       "held": [],
       "matched": [],
@@ -11690,6 +11682,17 @@
       ]
     },
     {
+      "url": "https://thefrontrowcenter.com/2025/03/taming-of-the-shrew/",
+      "headline": "Taming of the Shrew",
+      "publishDate": "2025-03-11",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-taming-of-the-shrew-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://thefrontrowcenter.com/2025/03/kinan-azmeh-and-cityband-present-live-in-berlin/",
       "headline": "Kinan Azmeh and CityBand present Live in Berlin",
       "publishDate": "2025-03-04",
@@ -11956,6 +11959,17 @@
         "medea-1973",
         "medea-1982",
         "medea-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2024/09/our-class-3/",
+      "headline": "Our Class",
+      "publishDate": "2024-09-17",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {
@@ -12296,6 +12310,17 @@
       "matched": [],
       "outOfWindow": [
         "eugene-onegin-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://thefrontrowcenter.com/2024/01/our-class/",
+      "headline": "Our Class",
+      "publishDate": "2024-01-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "class-off-broadway-2026"
       ]
     },
     {
