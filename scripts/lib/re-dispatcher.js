@@ -130,7 +130,13 @@ function decideRedispatches({ entries, lastRuns, workflowYaml, states = {}, now 
     if (!Number.isFinite(ts)) { skip('unparseable created_at'); continue; }
     const hoursSince = (now - ts) / 3600000;
     const band = redispatchBandHours(yaml, e.maxHours);
-    if (hoursSince <= band) continue;
+    // Feedback has a one-hour delivery target. Waiting the full hour before
+    // checking misses that target by up to another sweep, even when the
+    // dispatcher is healthy. Start looking one sweep earlier (BRO-9716).
+    const dispatchAfter = e.workflow === 'process-feedback.yml'
+      ? Math.min(band, DEFAULT_SWEEP_BUCKET_MIN / 60)
+      : band;
+    if (hoursSince <= dispatchAfter) continue;
     due.push({ workflow: e.workflow, name: e.name, hoursSince: Math.round(hoursSince * 10) / 10, maxHours: band });
   }
   // Most overdue (relative to its own band) first; cap the burst so a GitHub

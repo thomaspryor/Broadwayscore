@@ -71,6 +71,18 @@ test('does not dispatch inside the band (the re-dispatched run itself resets the
   assert.equal(dispatch.length, 0);
 });
 
+test('feedback gets a sweep of lead time before its one-hour deadline', () => {
+  const entries = [entry('process-feedback.yml', 13), entry('other.yml', 13)];
+  const yaml = DISPATCHABLE + '# redispatch-after-hours: 1\n';
+  const { dispatch } = decideRedispatches({
+    entries,
+    lastRuns: Object.fromEntries(entries.map(e => [e.workflow, { lastCreatedAt: hoursAgo(0.75) }])),
+    workflowYaml: Object.fromEntries(entries.map(e => [e.workflow, yaml])),
+    now: NOW,
+  });
+  assert.deepEqual(dispatch.map(d => d.workflow), ['process-feedback.yml']);
+});
+
 test('a failed run query is unknown, never stale', () => {
   const { dispatch, skipped } = decideRedispatches({
     entries: [entry('a.yml', 3)],
