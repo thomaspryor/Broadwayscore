@@ -18,55 +18,6 @@
       "autoApplyBlocked": "held for review: needs a person to edit commercial.json",
       "autoApplyBlockedAt": "2026-12-18T13:30:34.046Z"
     },
-    "maybe-happy-ending": {
-      "capitalization": 16000000,
-      "capitalizationSource": "SEC Form D/A (Jan 22, 2025): \"Maximum capitalization was $18,250,000/Minimum capitalization was $16,000,000/Offering capitalized at $16,000,000.\" https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/xslFormDX01/primary_doc.xml",
-      "weeklyRunningCost": 765000,
-      "weeklyRunningCostSource": "The New York Times via Yonkers Observer reprint (Jun 10, 2025): \"Weekly grosses were under $300,000, which is well below the show’s $765,000 weekly running costs.\" https://yonkersobserver.com/how-maybe-happy-ending-overcame-a-shaky-start-and-won-big-at-the-tonys/",
-      "costMethodology": "trade-reported",
-      "recouped": null,
-      "recoupedDate": null,
-      "recoupedSource": "BroadwayWorld (Jun 5, 2026) said Maybe Happy Ending was \"still playing on the main stem working towards its recoupment.\" No newer verified recoupment announcement was found. https://www.broadwayworld.com/article/How-Much-Does-a-Tony-Award-Boost-Ticket-Sales-20260A05",
-      "estimatedRecoupmentPct": null,
-      "designation": "TBD",
-      "notes": "SEC-confirmed capitalization is $16 million, not the $18.25 million maximum offering. Reported weekly running costs were $765,000; Broadway Journal separately reported an approximately $820,000 weekly published-gross break-even based on an early production document. The show later received the capped $3 million New York tax credit. Recoupment has not been publicly verified.",
-      "confidence": "medium",
-      "sources": [
-        {
-          "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/xslFormDX01/primary_doc.xml",
-          "date": "2025-01-22"
-        },
-        {
-          "type": "trade",
-          "url": "https://yonkersobserver.com/how-maybe-happy-ending-overcame-a-shaky-start-and-won-big-at-the-tonys/",
-          "date": "2025-06-10"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadwayjournal.com/p/intimate-maybe-happy-ending-engineers-turnaround",
-          "date": "2025-06-09"
-        },
-        {
-          "type": "trade",
-          "url": "https://news.bloombergtax.com/health-law-and-business/broadway-shows-backed-by-disney-billionaires-nab-ny-tax-credits",
-          "date": "2026-06-02"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadwayworld.com/article/How-Much-Does-a-Tony-Award-Boost-Ticket-Sales-20260A05",
-          "date": "2026-06-05"
-        }
-      ],
-      "title": "Maybe Happy Ending",
-      "slug": "maybe-happy-ending",
-      "openingDate": "2024-11-12",
-      "status": "open",
-      "researchedAt": "2026-12-19T21:21:10.615Z",
-      "model": "gpt-5.6-sol",
-      "researchTrigger": "backlog",
-      "sourceVerifyAttempts": 2
-    },
     "buena-vista-social-club": {
       "capitalization": 17000000,
       "capitalizationSource": "SEC Form D (Jun 14, 2024): “Total Offering Amount $17,000,000” for BVSC Broadway LLC. https://www.sec.gov/Archives/edgar/data/2026887/000202688724000001/xslFormDX01/primary_doc.xml. BroadwayWorld’s Equity notice identifies BVSC Broadway LLC as the producer of Buena Vista Social Club: https://www.broadwayworld.com/equity-audition/BUENA-VISTA-SOCIAL-CLUB-BVSC-Broadway-LLC-2026-51703",
@@ -118,5 +69,5 @@
       }
     }
   },
-  "lastUpdated": "2026-12-20T15:20:24.300Z"
+  "lastUpdated": "2026-12-21T16:08:20.724Z"
 }

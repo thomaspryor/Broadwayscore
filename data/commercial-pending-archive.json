@@ -938,30 +938,41 @@
     },
     "unverified:maybe-happy-ending": {
       "capitalization": 16000000,
-      "capitalizationSource": "SEC D/A filing (Jan. 22, 2025): \"Offering capitalized at $16,000,000.\" https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/primary_doc.xml",
+      "capitalizationSource": "SEC Form D/A (Jan 22, 2025): \"Maximum capitalization was $18,250,000/Minimum capitalization was $16,000,000/Offering capitalized at $16,000,000.\" https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/xslFormDX01/primary_doc.xml",
       "weeklyRunningCost": 765000,
+      "weeklyRunningCostSource": "The New York Times via Yonkers Observer reprint (Jun 10, 2025): \"Weekly grosses were under $300,000, which is well below the show’s $765,000 weekly running costs.\" https://yonkersobserver.com/how-maybe-happy-ending-overcame-a-shaky-start-and-won-big-at-the-tonys/",
       "costMethodology": "trade-reported",
       "recouped": null,
       "recoupedDate": null,
-      "recoupedSource": "BroadwayWorld (Jun. 5, 2026): \"Maybe Happy Ending is still playing on the main stem working towards its recoupment.\" https://www.broadwayworld.com/article/How-Much-Does-a-Tony-Award-Boost-Ticket-Sales-20260605",
+      "recoupedSource": "BroadwayWorld (Jun 5, 2026) said Maybe Happy Ending was \"still playing on the main stem working towards its recoupment.\" No newer verified recoupment announcement was found. https://www.broadwayworld.com/article/How-Much-Does-a-Tony-Award-Boost-Ticket-Sales-20260A05",
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Public SEC filing shows a $16M capitalization (with a $18.25M maximum). BroadwayWorld reported a $765K weekly running cost. I did not find a public recoupment announcement; the latest trade coverage I found still described it as working toward recoupment.",
+      "notes": "SEC-confirmed capitalization is $16 million, not the $18.25 million maximum offering. Reported weekly running costs were $765,000; Broadway Journal separately reported an approximately $820,000 weekly published-gross break-even based on an early production document. The show later received the capped $3 million New York tax credit. Recoupment has not been publicly verified.",
       "confidence": "medium",
       "sources": [
         {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/primary_doc.xml",
+          "url": "https://www.sec.gov/Archives/edgar/data/2021672/000202167225000001/xslFormDX01/primary_doc.xml",
           "date": "2025-01-22"
         },
         {
           "type": "trade",
-          "url": "https://www.broadwayworld.com/article/The-Art-of-Recasting-20250801",
-          "date": "2025-08-01"
+          "url": "https://yonkersobserver.com/how-maybe-happy-ending-overcame-a-shaky-start-and-won-big-at-the-tonys/",
+          "date": "2025-06-10"
         },
         {
           "type": "trade",
-          "url": "https://www.broadwayworld.com/article/How-Much-Does-a-Tony-Award-Boost-Ticket-Sales-20260605",
+          "url": "https://www.broadwayjournal.com/p/intimate-maybe-happy-ending-engineers-turnaround",
+          "date": "2025-06-09"
+        },
+        {
+          "type": "trade",
+          "url": "https://news.bloombergtax.com/health-law-and-business/broadway-shows-backed-by-disney-billionaires-nab-ny-tax-credits",
+          "date": "2026-06-02"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/article/How-Much-Does-a-Tony-Award-Boost-Ticket-Sales-20260A05",
           "date": "2026-06-05"
         }
       ],
@@ -969,13 +980,14 @@
       "slug": "maybe-happy-ending",
       "openingDate": "2024-11-12",
       "status": "open",
-      "researchedAt": "2026-11-07T22:17:05.017Z",
-      "model": "gpt-5.4-mini",
+      "researchedAt": "2026-12-19T21:21:10.615Z",
+      "model": "gpt-5.6-sol",
       "researchTrigger": "backlog",
+      "sourceVerifyAttempts": 2,
       "pendingKey": "maybe-happy-ending",
-      "archivedAt": "2026-11-12T10:01:11.457Z",
+      "archivedAt": "2026-12-21T16:08:20.722Z",
       "archivedReason": "unverified-figure",
-      "archivedDetail": "no trusted cited page states the weeklyRunningCost figure"
+      "archivedDetail": "a cited page could not be fetched on 3 runs (capitalization, weeklyRunningCost unchecked)"
     },
     "superseded:cats-the-jellicle-ball": {
       "capitalization": 18000000,
@@ -9001,5 +9013,5 @@
       "archivedDetail": "no trusted cited page states the capitalization figure"
     }
   },
-  "lastUpdated": "2026-12-20T12:56:18.072Z"
+  "lastUpdated": "2026-12-21T16:08:20.722Z"
 }
