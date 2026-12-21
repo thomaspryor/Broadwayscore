@@ -57,6 +57,7 @@ const {
   openingsPreserved,
 } = require_('../lib/newsletter-preflight.js');
 const { renderInvariantFailures } = require_('../lib/newsletter-render-invariants.js');
+const { buildNewsletterPreSendReport } = require_('../lib/newsletter-retry-hard-fail.js');
 const { loadAcks, isAcked, addAck, saveAcks, cellKey } = require_('../lib/t1-scoreboard.js');
 const { resolveNewsletterEdition } = require_('../lib/email-templates.js');
 const { hasNoAccessSection, noAccessSections } = await import('./section-credential-guard.mjs');
@@ -125,6 +126,9 @@ const outDir = process.env.NEWSLETTER_OUT_DIR
   || path.join(process.env.HOME || '', 'Documents/claude-outputs/newsletter-mocks');
 const htmlPath = path.join(outDir, `A-${weekStart}.html`);
 const metaPath = path.join(outDir, `A-${weekStart}.meta.json`);
+const reportPath = path.join(outDir, `A-${weekStart}.pre-send.json`);
+// Even an early read/parse failure must not leave a previous retry candidate.
+fs.rmSync(reportPath, { force: true });
 
 if (!fs.existsSync(htmlPath) || !fs.existsSync(metaPath)) {
   console.error(`pre-send-check: missing HTML or meta for week ${weekStart}`);
@@ -450,6 +454,15 @@ if (!hasOpening) softIssues.push('No opening section fired — newsletter has no
 if (!html.includes('display:none !important') || !html.includes('max-height:0')) {
   softIssues.push('Preheader hidden div appears missing — inbox preview text will be wrong');
 }
+
+// BRO-9686: retain structured image failures before exiting. The workflow
+// still fails closed; this report alone neither fetches images nor dispatches
+// a refresh. Its consumer must recheck the live draft status before acting.
+fs.writeFileSync(reportPath, JSON.stringify(buildNewsletterPreSendReport({
+  meta, weekStart, hardFailures,
+  expectedEdition: process.env.NEWSLETTER_EDITION
+    ? resolveNewsletterEdition(process.env.NEWSLETTER_EDITION) : undefined,
+}), null, 2) + '\n');
 
 // ── Hard fail: stop the workflow ──────────────────────────────────────────────
 if (hardFailures.length > 0) {
