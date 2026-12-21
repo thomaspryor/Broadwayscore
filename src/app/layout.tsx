@@ -12,7 +12,7 @@ import AppPromoStrip from '@/components/AppPromoStrip';
 import { APP_STORE_META_CONTENT } from '@/config/app-store';
 import { generateOrganizationSchema, generateWebSiteSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { siteRobots } from '@/lib/indexable-deploy';
-import { getSiteStats, getMarketStats, getUkRegionalShows, getAuRegionalShows } from '@/lib/data-core';
+import { getSiteStats, getMarketStats, getAllLondonShows, getUkRegionalShows, getAuRegionalShows } from '@/lib/data-core';
 import { getEffectiveMarket, type EffectiveMarket } from '@/lib/show-market';
 import { ShowMarketProvider } from '@/hooks/useCurrentMarket';
 import MarketNav from '@/components/MarketNav';
@@ -85,6 +85,9 @@ export default function RootLayout({
     ...getUkRegionalShows().map(show => [show.slug, getEffectiveMarket(show)] as const),
     // Australian productions mark the Australia menu row, not Pre-Broadway (BRO-8411).
     ...getAuRegionalShows().map(show => [show.slug, 'au-regional'] as const),
+    // West End shows whose older address still says off-west-end (BRO-9731).
+    ...getAllLondonShows().filter(show => show.category === 'west-end' && show.slug.includes('-off-west-end'))
+      .map(show => [show.slug, 'west-end'] as const),
   ]);
 
   return (

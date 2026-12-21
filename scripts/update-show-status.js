@@ -1030,15 +1030,13 @@ async function updateShowStatuses() {
     }
 
     // Check 2f (BRO-8446): an already-open/closed show whose openingDate is null or a review-derived guess
-    // is fixed from its press wave. Status-neutral: it never sets changes.status, so it cannot reach
-    // opening-night automation (splitOpenedShows only counts status flips) and never calls Resend.
+    // is fixed from its press wave. Status-neutral: it never sets changes.status, and
+    // splitOpenedShows only counts status flips. The date can make an opening-night draft, never a send.
     if (!changes.status && !changes.openingDate && (show.status === 'open' || show.status === 'closed')
         && (!show.openingDate || REVIEW_DERIVED_SOURCES.has(show.openingDateSource))) {
       const entry = reviewCounts[show.id];
       const items = [...((entry && entry.dayOutlets) || []), ...dayOutletsFromDiscoveredReviews(loadDiscoveredReviews(show.id), show)];
-      // Broadcast lookback is 2 days; keep a day of margin (see openingDateFixForOpenShow).
-      const safeBefore = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
-      const fix = openingDateFixForOpenShow(show, items, isDateReached, { broadcastSafeBefore: safeBefore });
+      const fix = openingDateFixForOpenShow(show, items, isDateReached);
       if (fix) {
         changes.openingDate = { from: show.openingDate || 'null', to: fix.date };
         changes.note = `${fix.kind === 'fill' ? 'press wave fills missing' : 'press wave of ' + fix.outlets + ' outlets contradicts review-derived'} openingDate (${fix.outlets} outlets on ${fix.date})`;

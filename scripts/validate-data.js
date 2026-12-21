@@ -1352,11 +1352,7 @@ function validateVenueCategory(shows) {
   let autoFixed = 0;
 
   for (const show of shows) {
-    // GENRE OVERRIDES VENUE. A non-theatrical show (dance/magic/comedy/cabaret/
-    // concert/circus) belongs on the Off-West End hub even when it plays a West
-    // End venue (e.g. dance at Sadler's Wells). Without this, the venue→category
-    // auto-fix silently reverted these to west-end every CI run — the §6
-    // "category reverts" bug. The rule lives in scripts/lib/london-category.js so
+    // The venue decides, whatever the genre (owner, 2026-12-21). The rule lives in scripts/lib/london-category.js so
     // add-show-action.js mints ids for the category this pass settles on (BRO-9069).
     const { category: fixed, reason } = settledLondonCategory(show);
     if (fixed !== show.category) {

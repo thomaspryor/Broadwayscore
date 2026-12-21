@@ -73,6 +73,8 @@ interface WestEndPageClientProps {
   beyondLondonShows?: WestEndShow[];
   /** ENO + Royal Opera House productions: own section, never in the West End list (owner, 2026-11-08). */
   operaShows?: WestEndShow[];
+  /** London comedy, dance, magic, cabaret and circus: own section (owner, 2026-12-21). */
+  eventShows?: WestEndShow[];
   /** Open-show counts for the market pills */
   marketOpenCounts: { westEnd: number; offWestEnd: number };
   awardWinnerSets?: AwardWinnerSets;
@@ -165,7 +167,7 @@ function filtersFromParams(initialSearchParams: URLSearchParams) {
 }
 
 // Inner component that uses searchParams
-function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotteryShows = [], rushShows = [], beyondLondonShows = [], operaShows = [], marketOpenCounts, awardWinnerSets, archiveHash, skipAboveFold = false, renderedAt }: WestEndPageClientProps) {
+function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotteryShows = [], rushShows = [], beyondLondonShows = [], operaShows = [], eventShows = [], marketOpenCounts, awardWinnerSets, archiveHash, skipAboveFold = false, renderedAt }: WestEndPageClientProps) {
   const nowMs = useHydrationSafeNow(renderedAt);
 
   const [filters, setFilters] = useState(() => filtersFromParams(new URLSearchParams()));
@@ -426,6 +428,7 @@ function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotter
     { title: 'Top Musicals', subtitle: '', shows: topMusicals, minCount: 1 },
     { title: 'Top Plays', subtitle: 'Ranked by critical consensus', shows: topPlays },
     { title: 'Best Off-West End', subtitle: 'Top-rated shows outside the West End proper', shows: bestOffWestEnd },
+    { title: 'Comedy, Dance & Events', subtitle: 'Stand-up, dance, magic and more on London stages', shows: eventShows, minCount: 1, viewAllHref: '/browse/london-comedy-dance-events' },
     // Opera has its own section, as on the Broadway homepage (below Best Off-Broadway).
     { title: 'Opera in London', subtitle: 'English National Opera and the Royal Opera House', shows: operaShows, minCount: 1, viewAllHref: '/opera' },
     { title: 'Beyond London', subtitle: 'Major UK productions outside the capital', shows: beyondLondonShows, minCount: 1, viewAllHref: '/browse/beyond-london' },
@@ -439,7 +442,7 @@ function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotter
     { title: 'Perfect for Date Night', subtitle: 'Romantic shows to see with someone special', shows: dateNightShows, diversify: true },
     { title: 'Jukebox Musicals', subtitle: 'Shows built around classic pop and rock catalogues', shows: jukeboxMusicals, diversify: true },
     { title: 'Closing Soon', subtitle: 'Last chance: these shows end within 90 days', shows: closingSoonShows },
-  ], { maxVisible: SHELF_MAX_ITEMS }).slice(1), [topMusicals, topPlays, bestOffWestEnd, operaShows, beyondLondonShows, olivierWinners, lotteryShows, rushShows, inPreviewsShows, upcomingSoon, upcomingLater, kidsShows, dateNightShows, jukeboxMusicals, closingSoonShows]);
+  ], { maxVisible: SHELF_MAX_ITEMS }).slice(1), [topMusicals, topPlays, bestOffWestEnd, eventShows, operaShows, beyondLondonShows, olivierWinners, lotteryShows, rushShows, inPreviewsShows, upcomingSoon, upcomingLater, kidsShows, dateNightShows, jukeboxMusicals, closingSoonShows]);
 
   const filteredAndSortedShows = useMemo(() => {
     // fuseResults is null while Fuse.js loads — fall through to normal filtering (avoids empty flash)

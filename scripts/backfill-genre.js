@@ -1,16 +1,14 @@
 #!/usr/bin/env node
 /**
- * backfill-genre.js — one-time + re-runnable backfill of the `genre` field and
- * the off-west-end category for non-theatrical London shows (dance/magic/comedy/
+ * backfill-genre.js — one-time + re-runnable backfill of the `genre` field
+ * for non-theatrical London shows (dance/magic/comedy/
  * cabaret/concert/circus). Mirrors what discover-new-shows.js now does for new
  * shows. See src/lib/genre.ts for the policy.
  *
  * For each West End / Off-West End show:
  *   1. If it has no `genre`, run the conservative classifier; set a non-theatrical
  *      genre only when a venue/title signal is unambiguous.
- *   2. If it has a non-theatrical genre but category 'west-end', flip category to
- *      'off-west-end' so market counts match where it renders (routing already
- *      keys off genre).
+ * The category is never touched: the venue decides it (scripts/lib/london-category.js).
  *
  * Usage: node scripts/backfill-genre.js [--dry-run]
  */
@@ -18,12 +16,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { classifyGenre, isNonTheatricalGenre, applyGenreCategoryOverride } = require('./lib/genre-classification');
+const { classifyGenre, isNonTheatricalGenre } = require('./lib/genre-classification');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
-const USAGE = `backfill-genre.js — one-time + re-runnable backfill of the 'genre' field and.
+const USAGE = `backfill-genre.js — one-time + re-runnable backfill of the 'genre' field.
 
 Usage:
   node scripts/backfill-genre.js [options]
@@ -39,7 +37,6 @@ const data = loadShows();
 const shows = data.shows;
 
 let genreSet = 0;
-let categoryFixed = 0;
 const changes = [];
 
 for (const show of shows) {
@@ -54,18 +51,12 @@ for (const show of shows) {
     }
   }
 
-  const fixedCategory = applyGenreCategoryOverride(show.category, show.genre);
-  if (fixedCategory !== show.category) {
-    changes.push(`  category: ${show.id} (genre ${show.genre}) west-end → off-west-end`);
-    show.category = fixedCategory;
-    categoryFixed++;
-  }
 }
 
 console.log(changes.join('\n') || '  (no changes)');
-console.log(`\nGenre set: ${genreSet}, Category fixed: ${categoryFixed}`);
+console.log(`\nGenre set: ${genreSet}`);
 
-if (!dryRun && (genreSet > 0 || categoryFixed > 0)) {
+if (!dryRun && genreSet > 0) {
   saveShows(data);
   console.log('Wrote shows.json');
 } else if (dryRun) {

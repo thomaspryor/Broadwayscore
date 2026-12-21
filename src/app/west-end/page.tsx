@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import fs from 'fs';
 import crypto from 'crypto';
 import path from 'path';
-import { getWestEndShows, getUkRegionalShows, getOperaShows, getMarketStats } from '@/lib/data-core';
+import { getWestEndShows, getLondonEventShows, getUkRegionalShows, getOperaShows, getMarketStats } from '@/lib/data-core';
 import { getOperaMarketLabel } from '@/lib/show-market';
 import { SHELF_MAX_ITEMS } from '@/lib/market-list-window';
 import { getAwardWinnerSets } from '@/lib/data-awards';
@@ -154,6 +154,22 @@ export default function WestEndPage() {
       subtitleColor: 'text-gray-400',
     }));
 
+  // Comedy, Dance & Events (owner, 2026-12-21): not plays or musicals, so they
+  // get a section of their own, each card naming its theatre. Running first, best score first.
+  const startOf = (s: { previewsStartDate?: string | null; openingDate?: string | null }) =>
+    s.previewsStartDate || s.openingDate || '9999-12-31';
+  const londonEventsShelf = getLondonEventShows()
+    .filter(s => s.status === 'open' || s.status === 'previews' || s.status === 'upcoming')
+    .sort((a, b) => Number(a.status === 'upcoming') - Number(b.status === 'upcoming')
+      || (a.status === 'upcoming' ? 0 : (b.criticScore?.score ?? -1) - (a.criticScore?.score ?? -1))
+      || startOf(a).localeCompare(startOf(b)))
+    .slice(0, SHELF_MAX_ITEMS)
+    .map(s => ({
+      ...serializeShow(s),
+      subtitle: s.venue,
+      subtitleColor: 'text-gray-400',
+    }));
+
   // WE Lottery/Rush shelves
   const lotteryShowsList = shows
     .filter(s => (s.status === 'open' || s.status === 'previews') && lrShows[s.id]?.lottery)
@@ -246,6 +262,7 @@ export default function WestEndPage() {
           rushShows={rushShowsList}
           beyondLondonShows={beyondLondonShelf}
           operaShows={londonOperaShelf}
+          eventShows={londonEventsShelf}
           marketOpenCounts={marketOpenCounts}
           awardWinnerSets={getAwardWinnerSets()}
           archiveHash={archiveHash}

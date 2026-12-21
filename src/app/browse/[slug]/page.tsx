@@ -35,6 +35,7 @@ const HOW_IT_WORKS_BY_SOURCE: Partial<Record<string, string>> = {
 };
 HOW_IT_WORKS_BY_SOURCE['off-broadway'] = HOW_IT_WORKS_BY_SOURCE.broadway;
 HOW_IT_WORKS_BY_SOURCE['off-west-end'] = HOW_IT_WORKS_BY_SOURCE['west-end'];
+HOW_IT_WORKS_BY_SOURCE['london-events'] = HOW_IT_WORKS_BY_SOURCE['west-end'];
 
 export function generateStaticParams() {
   return getAllBrowseSlugs().map((slug) => ({ slug }));

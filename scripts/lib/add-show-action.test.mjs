@@ -307,11 +307,13 @@ test('BRO-8968: the predicate reads the REAL applyAddShow refusals (a reworded m
     const r = applyAddShow([], { show: { ...base, id: 'example-circus-off-west-end-2026', slug: 'example-circus-off-west-end-2026', category: 'off-west-end' } });
     assert.equal(r.ok, true, r.reason);
   });
-  test('BRO-9069: settledLondonCategory mirrors validate-data (venue both ways, genre wins)', () => {
+  test('BRO-9069: settledLondonCategory mirrors validate-data (venue both ways, genre never matters)', () => {
     assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Royal Festival Hall' }).category, 'off-west-end');
     assert.equal(settledLondonCategory({ category: 'off-west-end', venue: 'Lyceum Theatre' }).category, 'west-end');
     assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Lyceum Theatre' }).reason, null);
-    assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Lyceum Theatre', genre: 'dance' }).category, 'off-west-end');
+    assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Lyceum Theatre', genre: 'dance' }).category, 'west-end');
+    assert.equal(settledLondonCategory({ category: 'off-west-end', venue: 'Theatre Royal Haymarket', genre: 'comedy' }).category, 'west-end');
+    assert.equal(settledLondonCategory({ category: 'west-end', venue: 'Royal Festival Hall', genre: 'circus' }).category, 'off-west-end');
     assert.equal(settledLondonCategory({ category: 'broadway', venue: 'Royal Festival Hall' }).category, 'broadway');
   });
 }

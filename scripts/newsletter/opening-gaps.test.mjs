@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fillOpeningDatesFromReviews, emailMarket } from './opening-gaps.mjs';
+import { fillOpeningDatesFromReviews } from './opening-gaps.mjs';
 import { checkCandidate } from './subject-writer.mjs';
 
 const nutcracker = () => ({ id: 'n', status: 'open', category: 'west-end', venue: 'London Coliseum', openingDate: null, previewsStartDate: '2026-12-17', closingDate: '2027-01-10' });
@@ -23,13 +23,6 @@ test('no guess from a lone review, an earlier run, flagged reviews, a dated show
   assert.equal(run({ openingDate: '2026-12-17' }, wave), '2026-12-17');
   assert.equal(run({ status: 'previews' }, wave), null);
   assert.equal(run({}, [rv('a', '2026-12-22'), rv('b', '2026-12-22')]), null, 'after the issue week');
-});
-
-test('emails label stand-up in a West End theatre as West End; other rows keep their category', () => {
-  assert.equal(emailMarket({ category: 'off-west-end', genre: 'comedy', venue: 'Theatre Royal Haymarket' }), 'west-end');
-  assert.equal(emailMarket({ category: 'off-west-end', genre: 'dance', venue: "Sadler's Wells" }), 'off-west-end');
-  assert.equal(emailMarket({ category: 'off-west-end', venue: 'Charing Cross Theatre' }), 'off-west-end');
-  assert.equal(emailMarket({ category: 'broadway', genre: 'magic', venue: 'Lyceum Theatre' }), 'broadway');
 });
 
 test('copy may not claim a market had no openings', () => {

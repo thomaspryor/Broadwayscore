@@ -69,7 +69,7 @@ export const guideCollectionSlug = (slug: string): string => `guide-${slug}`;
 
 /** London for West End / Off-West End lists, New York for Broadway, Off-Broadway and tours; null (left out) otherwise. */
 export function collectionMarketForSource(source: string | undefined): CollectionMarket | null {
-  if (source === 'west-end' || source === 'off-west-end') return 'london';
+  if (source === 'west-end' || source === 'off-west-end' || source === 'london-events') return 'london';
   if (!source || source === 'broadway' || source === 'off-broadway' || source === 'tour') return 'nyc';
   return null;
 }

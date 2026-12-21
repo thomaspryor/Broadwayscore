@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import {
   belongsOnWestEndListing,
   belongsOnOffWestEndHub,
+  belongsInLondonEvents,
   NON_THEATRICAL_GENRES,
 } from '../../src/lib/genre';
 
@@ -28,18 +29,19 @@ test('Off-West End theatrical show: on BOTH hubs (by design — /west-end toggle
   assert.equal(belongsOnOffWestEndHub(s), true);
 });
 
-test('Non-theatrical show at a West-End-category venue: OWE hub only, never the WE listing', () => {
-  // This is the launch bug: dance at Sadler's Wells (a West End venue) must NOT
-  // show on the West End listing even though its category is west-end.
-  const s = { category: 'west-end', genre: 'dance' };
+test('Comedy or dance in a West End theatre: events section only, never labelled Off-West End', () => {
+  // Owner, 2026-12-21: "if it's West End we should label it West End, not off West End".
+  const s = { category: 'west-end', genre: 'comedy' };
   assert.equal(belongsOnWestEndListing(s), false);
-  assert.equal(belongsOnOffWestEndHub(s), true);
+  assert.equal(belongsOnOffWestEndHub(s), false);
+  assert.equal(belongsInLondonEvents(s), true);
 });
 
-test('Non-theatrical show with off-west-end category: OWE hub only', () => {
+test('Magic at an Off-West End venue: events section and the OWE hub', () => {
   const s = { category: 'off-west-end', genre: 'magic' };
   assert.equal(belongsOnWestEndListing(s), false);
   assert.equal(belongsOnOffWestEndHub(s), true);
+  assert.equal(belongsInLondonEvents(s), true);
 });
 
 test('Non-London category (broadway): on neither London hub', () => {
@@ -47,6 +49,7 @@ test('Non-London category (broadway): on neither London hub', () => {
     const s = { category, genre: undefined };
     assert.equal(belongsOnWestEndListing(s), false, `WE for ${category}`);
     assert.equal(belongsOnOffWestEndHub(s), false, `OWE for ${category}`);
+    assert.equal(belongsInLondonEvents({ ...s, genre: 'comedy' }), false, `events for ${category}`);
   }
 });
 
@@ -64,26 +67,26 @@ test('INVARIANT: no non-theatrical show is ever on the West End listing', () => 
   }
 });
 
-test('INVARIANT: every non-theatrical London show is on the Off-West End hub', () => {
+test('INVARIANT: every non-theatrical London show is in the events section', () => {
   for (const genre of NON_THEATRICAL_GENRES) {
     for (const category of ['west-end', 'off-west-end']) {
       assert.equal(
-        belongsOnOffWestEndHub({ category, genre }),
+        belongsInLondonEvents({ category, genre }),
         true,
-        `${genre} @ ${category} missing from the Off-West End hub`,
+        `${genre} @ ${category} missing from the events section`,
       );
     }
   }
 });
 
-test('INVARIANT: every London-category show lands on at least one hub (no orphans)', () => {
+test('INVARIANT: every London-category show lands on at least one page (no orphans)', () => {
   const genres = [undefined, 'play', 'musical', ...NON_THEATRICAL_GENRES];
   for (const category of ['west-end', 'off-west-end']) {
     for (const genre of genres) {
       const s = { category, genre: genre as string | undefined };
       assert.ok(
-        belongsOnWestEndListing(s) || belongsOnOffWestEndHub(s),
-        `${genre ?? 'no-genre'} @ ${category} is orphaned (on neither hub)`,
+        belongsOnWestEndListing(s) || belongsOnOffWestEndHub(s) || belongsInLondonEvents(s),
+        `${genre ?? 'no-genre'} @ ${category} is orphaned (on no London page)`,
       );
     }
   }
@@ -99,6 +102,7 @@ test('INVARIANT: an unknown genre is treated as theatrical (not auto-hidden)', (
 test('INVARIANT: opera (Royal Opera House) never routes to a London hub', () => {
   for (const category of ['west-end', 'off-west-end']) {
     const s = { category, genre: null, type: 'opera' };
+    assert.equal(belongsInLondonEvents({ ...s, genre: 'dance' }), false);
     assert.equal(belongsOnWestEndListing(s), false);
     assert.equal(belongsOnOffWestEndHub(s), false);
   }
