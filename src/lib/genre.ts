@@ -38,6 +38,15 @@ export function isNonTheatricalGenre(genre?: string | null): boolean {
   return !!genre && NON_THEATRICAL_SET.has(genre);
 }
 
+/**
+ * A show that belongs under Comedy, Dance & Events: a non-theatrical genre, or type 'special' (the EVENT pill:
+ * concert stagings, holiday shows, immersive experiences). Script twin: isEventShow in
+ * scripts/lib/genre-classification.js.
+ */
+export function isEventShow(show: { genre?: string | null; type?: string }): boolean {
+  return show.type !== 'opera' && (isNonTheatricalGenre(show.genre) || show.type === 'special');
+}
+
 /** Minimal shape the London-hub routing predicates need. */
 type LondonRoutable = { category?: string; genre?: string | null; type?: string };
 
@@ -65,7 +74,7 @@ function isLondonCategory(category?: string): boolean {
 export function belongsOnWestEndListing(show: LondonRoutable): boolean {
   // Opera (Royal Opera House) has its own /opera hub, like Met opera is kept off /off-broadway.
   if (show.type === 'opera') return false;
-  return isLondonCategory(show.category) && !isNonTheatricalGenre(show.genre);
+  return isLondonCategory(show.category) && !isEventShow(show);
 }
 
 export function belongsOnOffWestEndHub(show: LondonRoutable): boolean {
@@ -75,6 +84,5 @@ export function belongsOnOffWestEndHub(show: LondonRoutable): boolean {
 
 /** The London "Comedy, Dance & Events" section: West End and Off-West End alike. */
 export function belongsInLondonEvents(show: LondonRoutable): boolean {
-  if (show.type === 'opera') return false;
-  return isLondonCategory(show.category) && isNonTheatricalGenre(show.genre);
+  return isLondonCategory(show.category) && isEventShow(show);
 }

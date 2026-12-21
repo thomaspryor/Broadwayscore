@@ -101,7 +101,7 @@ const weekStartStr = argDate;
 const weekEndDate = new Date(argDate + 'T12:00:00'); weekEndDate.setDate(weekEndDate.getDate() + 6);
 const weekEndStr = weekEndDate.toISOString().slice(0, 10);
 // Openings the data has not dated yet (BRO-9727): in memory only.
-const { classifyGenre, isNonTheatricalGenre } = cjsRequire(path.join(repo, 'scripts/lib/genre-classification'));
+const { classifyGenre, isEventShow } = cjsRequire(path.join(repo, 'scripts/lib/genre-classification'));
 for (const s of shows) if (s.status !== 'closed' && !s.genre && (s.category === 'west-end' || s.category === 'off-west-end') && classifyGenre(s) === 'dance') s.genre = 'dance'; // so a ballet is not tagged PLAY
 const { fillOpeningDatesFromReviews } = await import('./opening-gaps.mjs');
 for (const f of fillOpeningDatesFromReviews(shows, reviews, weekEndStr)) console.error(`[newsletter] ${f.id}: no openingDate on file, using ${f.date} from ${f.outlets} same-day reviews`);
@@ -2566,7 +2566,7 @@ function londonSection() {
   // Comedy, dance, magic... are not plays or musicals, so they get a section of their own (owner,
   // 2026-12-21). It follows the theatre cards unless the lede show is one of them: the subject's
   // show must stay the first card.
-  const isEvent = (x) => isNonTheatricalGenre(x.s.genre);
+  const isEvent = (x) => isEventShow(x.s);
   const events = IS_WE ? fresh.filter(isEvent) : [];
   const theatre = IS_WE ? fresh.filter(x => !isEvent(x)) : fresh;
   const _cats = new Set(theatre.map(x => x.s.category));
