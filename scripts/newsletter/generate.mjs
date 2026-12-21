@@ -1880,8 +1880,8 @@ function closingSection() {
     return `<tr><td style="padding:14px 16px 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#d4a574;">${label}</td></tr>
       <tr><td style="padding:0 16px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows}</table></td></tr>`;
   };
-  const bw = list.filter(s => s.category === PRIMARY[0]);
-  const ob = list.filter(s => s.category === PRIMARY[1]);
+  const bw = list.filter(s => emailMarket(s) === PRIMARY[0]);
+  const ob = list.filter(s => emailMarket(s) === PRIMARY[1]);
   const divider = (bw.length && ob.length)
     ? '<tr><td style="padding:6px 16px;"><div style="border-top:1px solid rgba(255,255,255,0.08);"></div></td></tr>'
     : '';
@@ -2737,7 +2737,7 @@ function mostReadSection(climberList) {
     <td valign="middle" width="68" style="padding:7px 10px 7px 0;${border}">${thumb(it.show, 56)}</td>
     <td valign="middle" style="padding:7px 0;${border}">
       <a href="${SITE}/show/${it.slug}" style="text-decoration:none;display:block;">
-        <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.3;">${it.title} ${marketPill(emailMarket(it))}</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.3;">${it.title} ${marketPill(emailMarket(it.show))}</div>
         <div style="font-size:11px;color:#22c55e;margin-top:2px;font-weight:600;">${fmtGrowth(it.growth)}</div>
       </a>
     </td>

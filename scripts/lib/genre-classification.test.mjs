@@ -112,5 +112,7 @@ test('a repertory ballet at the Coliseum is dance; the same title elsewhere and 
   assert.equal(classifyGenre({ title: 'Nutcracker', venue: 'London Coliseum' }), 'dance');
   assert.equal(classifyGenre({ title: 'Swan Lake', venue: 'London Coliseum' }), 'dance');
   assert.equal(classifyGenre({ title: 'The Nutcracker And The Mouse King', venue: 'Soho Theatre Walthamstow' }), null);
+  assert.equal(classifyGenre({ title: 'Nutcracker: The Musical', venue: 'London Coliseum' }), null);
+  assert.equal(classifyGenre({ title: 'Sleeping Beauty', venue: 'Oldham Coliseum' }), null);
   assert.equal(classifyGenre({ title: 'My Neighbour Totoro', venue: 'London Coliseum' }), null);
 });

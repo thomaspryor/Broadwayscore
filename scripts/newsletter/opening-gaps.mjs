@@ -8,7 +8,7 @@
 // the Sunday draft was built, and the roundup skipped it.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { openingDateFixForOpenShow } = require('../lib/opening-signal.js');
+const { openingDateFixForOpenShow, dayOutletsFromDiscoveredReviews } = require('../lib/opening-signal.js');
 const { isNonTheatricalGenre } = require('../lib/genre-classification.js');
 const { isWestEndVenue } = require('../lib/venue-classification.js');
 
@@ -20,18 +20,15 @@ const { isWestEndVenue } = require('../lib/venue-classification.js');
 export function fillOpeningDatesFromReviews(shows, reviews, asOf) {
   const undated = new Map((shows || []).filter(s => s && s.status === 'open' && !s.openingDate && s.previewsStartDate).map(s => [s.id, s]));
   if (!undated.size) return [];
-  const items = new Map();
+  const byShow = new Map();
   for (const r of reviews || []) {
-    if (!r || !undated.has(r.showId) || r.wrongProduction || r.wrongShow) continue;
-    const date = /^\d{4}-\d{2}-\d{2}/.test(r.publishDate || '') ? r.publishDate.slice(0, 10) : null;
-    const outlet = r.outletId || r.outlet;
-    if (!date || !outlet) continue;
-    if (!items.has(r.showId)) items.set(r.showId, []);
-    items.get(r.showId).push({ date, outlet: String(outlet).toLowerCase() });
+    if (!r || !undated.has(r.showId)) continue;
+    if (!byShow.has(r.showId)) byShow.set(r.showId, []);
+    byShow.get(r.showId).push(r);
   }
   const filled = [];
   for (const [id, s] of undated) {
-    const fix = openingDateFixForOpenShow(s, items.get(id) || [], d => d <= asOf);
+    const fix = openingDateFixForOpenShow(s, dayOutletsFromDiscoveredReviews(byShow.get(id), s), d => d <= asOf);
     if (!fix) continue;
     s.openingDate = fix.date;
     s.openingDateSource = 'review-derived-press-night';

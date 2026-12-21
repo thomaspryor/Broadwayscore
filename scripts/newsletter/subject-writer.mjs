@@ -107,6 +107,13 @@ export const SPLIT_RE = new RegExp([
 ].join('|'), 'i');
 
 // Phrasing the template used, plus AI tells. Any hit rejects the candidate.
+const MKT_SRC = '(?:(?:Off[- ])?(?:West End|Broadway)|London|New York)';
+const NO_OPENINGS_RE = new RegExp([
+  `\\b(?:no|zero|without(?: an?| any| one)?|not (?:an?|one))(?: (?:single|new|other|major|big))* ${MKT_SRC} open(?:ings?|ers?)\\b`,
+  `\\b(?:no|zero|without(?: an?| any)?|not (?:an?|one))(?: (?:single|new|other|major|big))* (?:openings?|openers?|shows? opened|productions? opened) (?:in|on|across) (?:the )?${MKT_SRC}\\b`,
+  `\\bnothing (?:new )?opened (?:in|on) (?:the )?${MKT_SRC}\\b`,
+  `\\b(?:all|every|each)\\b[^.]{0,40}\\bopen(?:ings?|ers?)\\b[^.]{0,30}\\b(?:are|is|was|were) (?:all )?(?:in the |on )?(?:Off[- ])?(?:West End|Broadway)(?=\\s*(?:[.,;:]|$))`,
+].join('|'), 'i');
 const BANNED = [
   [/[–—]|\s-\s|--/, 'a dash used as punctuation'],
   [/\p{Extended_Pictographic}/u, 'an emoji'],
@@ -136,7 +143,7 @@ const BANNED = [
   [/\bhearings?\b/i, 'the odd word "hearing" for how critics received a show (say reception, or how critics felt)'],
   // The sheet only lists openings with enough reviews, so "without a single West
   // End opening" was false (owner, 2026-12-21: Google listed four, BRO-9727).
-  [/\b(?:no|zero|without (?:an? |any |one )?(?:single )?|not (?:an? |one )(?:single )?)(?:new )?[^.]{0,30}?\b(?:West End|Broadway|London|New York)\b[^.]{0,12}\bopen(?:ing|ings|ed|s)?\b|\b(?:all|every|each)\b[^.]{0,40}\bopen(?:ing|ings|ers?)\b[^.]{0,40}\b(?:are|is|was|were)\b[^.]{0,10}\bOff[- ](?:West End|Broadway)\b/i, 'a claim that a market had no openings, or that every opening was in one market (openings without enough reviews are not in the facts)'],
+  [NO_OPENINGS_RE, 'a claim that a market had no openings, or that every opening was in one market (openings without enough reviews are not in the facts)'],
   // The send day moves (late owner sends, recovery runs): name the weekday.
   [/\b(?:today|tonight|tomorrow|yesterday|this weekend|next weekend|this morning|this evening)\b/i, 'a relative date (name the weekday instead)'],
 ];

@@ -96,7 +96,7 @@ function classifyGenre(show) {
   // The Coliseum programmes opera and musicals too, so the venue alone says
   // nothing, but a repertory ballet title there is the ballet (English National
   // Ballet's Nutcracker sat on the site as a play, BRO-9727).
-  if (/\bcoliseum\b/.test(venue) && BALLET_TITLES.test(show.title || '')) return 'dance';
+  if (/^london coliseum\b/.test(venue) && BALLET_TITLES.test(show.title || '') && !NOT_DANCE_DESPITE_VENUE.test(hay)) return 'dance';
   if (DANCE_VENUES.has(venue) && !NOT_DANCE_DESPITE_VENUE.test(hay)) return 'dance';
 
   return null;
