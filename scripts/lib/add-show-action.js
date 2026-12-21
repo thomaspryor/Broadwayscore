@@ -150,6 +150,7 @@ function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
   if (retired) return { ok: false, reason: `add-show: id "${show.id}" is in the retired-show registry (data/retired-show-ids.json); unretire it first if this is a deliberate re-add` };
   // BRO-9687: a retired show re-added under a NEW id (cirque-alice-west-end-2026 vs retired cirque-alice-off-west-end-2026)
   // slipped past the id check. Match on title + venue, folding "X - Southbank Centre" / "X, City" to "X". Opt-out: action.unretireOf.
+  // venue-write-guard-ok: retired-registry comparison objects, never written to shows.json
   if (!action.unretireOf && show.title && show.venue) {
     const rs = require('./retired-show-ids');
     const fold = (v) => String(v).split(/\s+[-–—]\s+|,/)[0];
