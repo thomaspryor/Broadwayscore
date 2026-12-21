@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-21T12:39:25.110Z",
-    "totalFlagged": 23,
+    "generatedAt": "2026-12-21T12:38:31.639Z",
+    "totalFlagged": 31,
     "reasons": {
-      "originalScore-llm-conflict": 7,
+      "originalScore-llm-conflict": 15,
       "venue-url-mismatch": 9,
       "aggregatorStars-excerpt-mismatch": 2,
       "possible-tour-fulltext": 1,
@@ -25,7 +25,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:34:07.679Z"
+      "flaggedAt": "2026-12-21T12:27:15.722Z"
     },
     {
       "showId": "blackbird-2016",
@@ -39,7 +39,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:35:47.905Z"
+      "flaggedAt": "2026-12-21T12:28:27.704Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -53,7 +53,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-21T10:36:23.528Z"
+      "flaggedAt": "2026-12-21T12:28:52.791Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -67,7 +67,63 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-21T10:36:23.690Z"
+      "flaggedAt": "2026-12-21T12:28:52.915Z"
+    },
+    {
+      "showId": "cleansed-west-end-2016",
+      "outletId": "times-uk",
+      "criticName": "Ann Treneman",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"1/5 stars\" (=20, bucket=negative) vs LLM 71 (bucket=positive, conf=medium) [HIGH-reliability: unicode-stars — kept]",
+      "llmScore": 71,
+      "llmBucket": "Positive",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-21T12:29:04.795Z"
+    },
+    {
+      "showId": "collaborators-west-end-2012",
+      "outletId": "daily-mail",
+      "criticName": "Quentin Letts",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 71 (bucket=positive, conf=medium) [HIGH-reliability: word-stars — kept]",
+      "llmScore": 71,
+      "llmBucket": "Positive",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-21T12:29:08.565Z"
+    },
+    {
+      "showId": "crazy-for-you-west-end-2011",
+      "outletId": "thestage",
+      "criticName": "Mark Shenton",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 93 (bucket=positive, conf=high) [HIGH-reliability: stage-star-svg — kept]",
+      "llmScore": 93,
+      "llmBucket": "Rave",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-21T12:29:15.902Z"
+    },
+    {
+      "showId": "daytona-west-end-2014",
+      "outletId": "standard",
+      "criticName": "Henry Hitchings",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"4/5 stars\" (=80, bucket=positive) vs LLM 37 (bucket=negative, conf=high) [HIGH-reliability: unicode-stars — kept]",
+      "llmScore": 37,
+      "llmBucket": "Negative",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-21T12:29:24.555Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -81,7 +137,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:37:38.334Z"
+      "flaggedAt": "2026-12-21T12:29:44.133Z"
+    },
+    {
+      "showId": "driving-miss-daisy-west-end-2011",
+      "outletId": "daily-mail",
+      "criticName": "Quentin Letts",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 76 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 76,
+      "llmBucket": "Positive",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-21T12:29:45.377Z"
     },
     {
       "showId": "east-is-east-west-end-2021",
@@ -95,7 +165,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:37:41.569Z"
+      "flaggedAt": "2026-12-21T12:29:46.275Z"
     },
     {
       "showId": "les-miserables-west-end-2021",
@@ -109,7 +179,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:41:10.445Z"
+      "flaggedAt": "2026-12-21T12:32:13.033Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -123,7 +193,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:42:50.272Z"
+      "flaggedAt": "2026-12-21T12:33:21.234Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -137,7 +207,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:42:56.676Z"
+      "flaggedAt": "2026-12-21T12:33:25.525Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -151,7 +221,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:44:03.995Z"
+      "flaggedAt": "2026-12-21T12:34:10.732Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -165,7 +235,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:44:04.018Z"
+      "flaggedAt": "2026-12-21T12:34:10.747Z"
     },
     {
       "showId": "romeo-juliet-2024",
@@ -179,7 +249,7 @@
       "dtliThumb": "Up",
       "bwwThumb": "Up",
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:44:28.885Z"
+      "flaggedAt": "2026-12-21T12:34:26.560Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -193,7 +263,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:44:30.917Z"
+      "flaggedAt": "2026-12-21T12:34:27.826Z"
     },
     {
       "showId": "skylight-west-end-2014",
@@ -207,7 +277,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:45:01.873Z"
+      "flaggedAt": "2026-12-21T12:34:48.394Z"
     },
     {
       "showId": "something-rotten-2015",
@@ -221,7 +291,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:45:10.321Z"
+      "flaggedAt": "2026-12-21T12:34:54.056Z"
     },
     {
       "showId": "sting-off-west-end-2026",
@@ -235,7 +305,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:45:27.680Z"
+      "flaggedAt": "2026-12-21T12:35:05.403Z"
     },
     {
       "showId": "sweat-2017",
@@ -249,7 +319,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:45:42.844Z"
+      "flaggedAt": "2026-12-21T12:35:15.594Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -263,7 +333,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:46:39.222Z"
+      "flaggedAt": "2026-12-21T12:35:52.128Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -277,7 +347,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-21T10:47:07.425Z"
+      "flaggedAt": "2026-12-21T12:36:10.328Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -291,7 +361,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T12:38:59.941Z"
+      "flaggedAt": "2026-12-21T12:36:47.193Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -305,7 +375,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:48:11.420Z"
+      "flaggedAt": "2026-12-21T12:36:51.371Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -319,7 +389,49 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:48:22.493Z"
+      "flaggedAt": "2026-12-21T12:36:58.460Z"
+    },
+    {
+      "showId": "the-village-bike-west-end-2011",
+      "outletId": "thestage",
+      "criticName": "Alexandra Coghlan",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 89 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 89,
+      "llmBucket": "Rave",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-21T12:37:22.942Z"
+    },
+    {
+      "showId": "three-days-in-may-west-end-2011",
+      "outletId": "daily-mail",
+      "criticName": "Quentin Letts",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 77 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 77,
+      "llmBucket": "Positive",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-21T12:37:34.719Z"
+    },
+    {
+      "showId": "twelfth-night-west-end-2012",
+      "outletId": "thestage",
+      "criticName": "Ben Dowell",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 88 (bucket=positive, conf=medium) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 88,
+      "llmBucket": "Rave",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-21T12:37:52.008Z"
     },
     {
       "showId": "wit-2012",
@@ -333,7 +445,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-21T10:50:33.884Z"
+      "flaggedAt": "2026-12-21T12:38:18.538Z"
     }
   ]
 }
