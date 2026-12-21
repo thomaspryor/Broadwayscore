@@ -163,13 +163,13 @@ export default function FantasyGuidePage() {
           shows={obShows}
         />
 
-        {/* CTA */}
+        {/* CTA: after the draft closes, point at the race, not a closed draft page. */}
         <div className="text-center">
           <a
-            href="/fantasy/draft"
+            href={isDraftClosed(new Date()) ? '/fantasy/leaderboard' : '/fantasy/draft'}
             className="inline-block px-8 py-3 bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
           >
-            Start Your Draft
+            {isDraftClosed(new Date()) ? 'See the Leaderboard' : 'Start Your Draft'}
           </a>
         </div>
       </div>

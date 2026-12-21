@@ -32,7 +32,7 @@ const { applyUtm } = require('./lib/email-utm');
 const { buildAppStoreBadgeHtml } = require('./lib/app-store-email');
 const { acquireSendLock, releaseSendLock } = require('./lib/send-lock');
 const { upsertBroadcastDraft, makeResendRequest } = require('./lib/resend-draft-upsert');
-const { fetchFantasyEntries, computeLeaderboard, computeWeeklyMovers, isValidLeaderboardEntry } = require('./lib/fantasy-helpers');
+const { fetchFantasyEntries, computeLeaderboard, computeWeeklyMovers, rankCatalogShows, isValidLeaderboardEntry } = require('./lib/fantasy-helpers');
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const { topicIdFor } = require('../src/lib/email-topics.js');
@@ -84,14 +84,7 @@ const prevScoresData = prevScoresDataRaw?._meta?.season === scoresData._meta.sea
 // ── Build email content ─────────────────────────────────────────────
 function buildEmailHtml(leaderboard) {
   const weekEnding = scoresData._meta.weekEnding;
-  const shows = Object.entries(scoresData.showScores)
-    .map(([id, score]) => ({
-      id,
-      title: leagueData.shows[id]?.title || id,
-      price: leagueData.shows[id]?.price || 0,
-      ...score,
-    }))
-    .sort((a, b) => b.totalPoints - a.totalPoints);
+  const shows = rankCatalogShows(scoresData.showScores, leagueData.shows);
 
   const top10Shows = shows.slice(0, 10);
 
@@ -159,7 +152,7 @@ function buildEmailHtml(leaderboard) {
 <body style="background:#09090b;color:#e4e4e7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:24px;max-width:600px;margin:0 auto;">
   <div style="text-align:center;margin-bottom:24px;">
     <h1 style="margin:0;"><img src="https://broadwayscorecard.com/images/fantasy/marquee-wide.png" width="280" height="74" alt="Broadway Fantasy League" style="display:inline-block;border:0;width:280px;height:auto;"></h1>
-    <p style="color:#71717a;font-size:14px;">Weekly Update &middot; Week of ${weekEnding}</p>
+    <p style="color:#71717a;font-size:14px;">Weekly standings &middot; Week ending ${formatWeekEnding(weekEnding)}</p>
   </div>
 
   <h2 style="color:white;font-size:18px;border-bottom:1px solid #27272a;padding-bottom:8px;">Top Shows by Fantasy Points</h2>
@@ -185,8 +178,8 @@ function buildEmailHtml(leaderboard) {
 
   <div style="margin-top:24px;padding:16px;background:#18181b;border-radius:8px;">
     <p style="color:#71717a;font-size:12px;margin:0;">
-      Points from: CriticScore + AudienceGrade + Box Office + Awards<br>
-      Scores update weekly. Final standings on Tony night.
+      Shows earn points from critic reviews, audience grades, box office and awards.<br>
+      Scores update every week. Final standings come on Tony night.
     </p>
   </div>
 
@@ -205,6 +198,15 @@ function buildEmailHtml(leaderboard) {
   ${unsubscribeHtml}
 </body>
 </html>`;
+}
+
+// "2026-12-13" -> "Sunday, Dec 13" (weekEnding is the Sunday that closes the
+// box-office week). Players saw the raw ISO date before (Dec 2026 BFL check).
+function formatWeekEnding(iso, { withWeekday = true } = {}) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  const opts = { month: 'short', day: 'numeric', timeZone: 'UTC' };
+  if (withWeekday) opts.weekday = 'long';
+  return d.toLocaleDateString('en-US', opts);
 }
 
 function escapeHtml(str) {
@@ -236,7 +238,7 @@ async function main() {
   const weekEnding = scoresData._meta.weekEnding;
   // Tag first-party links for GA4/PostHog attribution (idempotent — see scripts/lib/email-utm.js).
   const html = applyUtm(buildEmailHtml(leaderboard), { source: 'fantasy', campaign: `fantasy-${weekEnding}` });
-  const subject = `BFL Week ${weekEnding} — Score Update`;
+  const subject = `Your Broadway Fantasy League standings, week ending ${formatWeekEnding(weekEnding, { withWeekday: false })}`;
 
   if (isDryRun) {
     console.log(html);

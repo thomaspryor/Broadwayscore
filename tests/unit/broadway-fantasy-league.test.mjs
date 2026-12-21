@@ -17,6 +17,7 @@ const {
   computeAwardsPoints,
   computeLeaderboard,
   computeWeeklyMovers,
+  rankCatalogShows,
   maskEmail,
   nominationCount,
   fantasyJobWindow,
@@ -216,6 +217,33 @@ describe('computeWeeklyMovers', () => {
     const { events } = computeWeeklyMovers(prev, curr, shows);
     assert.equal(events.filter(e => e.reason === 'Tony: 1 win').length, 1);
     assert.equal(events.filter(e => e.reason === 'Tony: 3 noms').length, 0);
+  });
+});
+
+describe('weekly email leaves out shows outside the catalog', () => {
+  const shows = { 'show-a': { title: 'Show A', price: 8 } };
+  const scores = {
+    'show-a': { totalPoints: 10, breakdown: {} },
+    'gone-show-2026': { totalPoints: 70, breakdown: { criticTier: 'Critical Gold' } },
+  };
+
+  test('points table lists only catalog shows, with real titles and prices', () => {
+    const ranked = rankCatalogShows(scores, shows);
+    assert.deepEqual(ranked.map(s => [s.id, s.title, s.price]), [['show-a', 'Show A', 8]]);
+  });
+
+  test('movers and events skip shows outside the catalog', () => {
+    const prev = { 'gone-show-2026': { totalPoints: 0, breakdown: {} }, 'show-a': { totalPoints: 5, breakdown: {} } };
+    const { movers, events } = computeWeeklyMovers(prev, scores, shows);
+    assert.deepEqual(movers.map(m => m.showId), ['show-a']);
+    assert.ok(events.every(e => e.showId === 'show-a'));
+  });
+
+  test('event wording is plain English for players', () => {
+    const prev = { 'show-a': { totalPoints: 0, breakdown: { criticTier: 'Worth Seeing', audienceGrade: 'B' } } };
+    const curr = { 'show-a': { totalPoints: 9, breakdown: { criticTier: 'Critical Gold', audienceGrade: 'A' } } };
+    const { events } = computeWeeklyMovers(prev, curr, shows);
+    for (const e of events) assert.ok(!/CriticScore|AudienceGrade|→/.test(e.reason), e.reason);
   });
 });
 

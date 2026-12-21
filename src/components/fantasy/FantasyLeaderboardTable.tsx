@@ -5,7 +5,7 @@ import type { LeaderboardEntry } from '@/config/fantasy';
 
 const EMAIL_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function FantasyLeaderboardTable() {
+export default function FantasyLeaderboardTable({ draftClosed = false }: { draftClosed?: boolean }) {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -156,13 +156,19 @@ export default function FantasyLeaderboardTable() {
           ) : (
             <>
               <p className="text-gray-400 text-lg mb-2">No entries yet</p>
-              <p className="text-fg-muted text-sm mb-6">Be the first to draft a team!</p>
-              <a
-                href="/fantasy/draft"
-                className="px-6 py-2.5 bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
-              >
-                Draft Now
-              </a>
+              {draftClosed ? (
+                <p className="text-fg-muted text-sm">The draft is closed for this season.</p>
+              ) : (
+                <>
+                  <p className="text-fg-muted text-sm mb-6">Be the first to draft a team!</p>
+                  <a
+                    href="/fantasy/draft"
+                    className="px-6 py-2.5 bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
+                  >
+                    Draft Now
+                  </a>
+                </>
+              )}
             </>
           )}
         </div>

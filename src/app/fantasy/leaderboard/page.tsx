@@ -3,7 +3,7 @@ import { BASE_URL } from '@/lib/seo';
 import { fantasySocial } from '@/config/fantasy-social';
 import FantasyLeaderboardTable from '@/components/fantasy/FantasyLeaderboardTable';
 import { getFantasySeasonInfo } from '@/lib/data-fantasy';
-import { hasLateEntry } from '@/config/fantasy';
+import { hasLateEntry, isDraftClosed } from '@/config/fantasy';
 
 export const metadata: Metadata = {
   title: 'Fantasy League Leaderboard',
@@ -60,12 +60,12 @@ export default function FantasyLeaderboardPage() {
         )}
 
         {/* Leaderboard */}
-        <FantasyLeaderboardTable />
+        <FantasyLeaderboardTable draftClosed={isDraftClosed(new Date())} />
 
         {/* Footer */}
         <div className="mt-8 text-center space-y-2">
           <p className="text-sm text-gray-400">
-            Points: CriticScore + AudienceGrade + Box Office + Awards. {hasLateEntry()
+            Points come from critic reviews, audience grades, box office and awards. {hasLateEntry()
               ? 'Each team scores box office from the week it drafted.'
               : `Box office counts for every team from ${longDate(seasonInfo.scoringStart)}.`}
           </p>
@@ -73,12 +73,12 @@ export default function FantasyLeaderboardPage() {
             Last scored: {seasonInfo.lastScored ? new Date(seasonInfo.lastScored).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
           </p>
           <div className="flex gap-4 justify-center mt-4">
-            <a
+            {!isDraftClosed(new Date()) && <a
               href="/fantasy/draft"
               className="text-sm text-brand/70 hover:text-brand transition-colors"
             >
               Draft a Team
-            </a>
+            </a>}
             <a
               href="/fantasy/guide"
               className="text-sm text-brand/70 hover:text-brand transition-colors"

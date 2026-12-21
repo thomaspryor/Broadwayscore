@@ -550,8 +550,11 @@ function computeWeeklyMovers(prevShowScores, currShowScores, shows, limit = 5) {
   const events = [];
 
   for (const [showId, curr] of Object.entries(currShowScores)) {
+    // A show outside this season's catalog can't be on anyone's team, and has
+    // no title to show (players saw raw slugs, Dec 2026 BFL check).
+    if (!shows[showId]) continue;
     const prev = prevShowScores[showId];
-    const title = shows[showId]?.title ?? showId;
+    const title = shows[showId].title ?? showId;
     const deltaPoints = Math.round(((curr.totalPoints ?? 0) - (prev?.totalPoints ?? 0)) * 100) / 100;
 
     if (deltaPoints !== 0) {
@@ -569,10 +572,10 @@ function computeWeeklyMovers(prevShowScores, currShowScores, shows, limit = 5) {
       events.push({ showId, title, reason: `new grosses posted (${currBreak.boxOfficeTotal ?? 'updated'})` });
     }
     if (currBreak.criticTier && currBreak.criticTier !== prevBreak.criticTier) {
-      events.push({ showId, title, reason: `CriticScore tier moved: ${prevBreak.criticTier ?? 'unscored'} → ${currBreak.criticTier}` });
+      events.push({ showId, title, reason: `critics' rating moved from ${prevBreak.criticTier ?? 'unrated'} to ${currBreak.criticTier}` });
     }
     if (currBreak.audienceGrade && currBreak.audienceGrade !== prevBreak.audienceGrade) {
-      events.push({ showId, title, reason: `AudienceGrade changed: ${prevBreak.audienceGrade ?? 'ungraded'} → ${currBreak.audienceGrade}` });
+      events.push({ showId, title, reason: `audience grade moved from ${prevBreak.audienceGrade ?? 'ungraded'} to ${currBreak.audienceGrade}` });
     }
     const prevAwards = new Set(prevBreak.awards || []);
     const newAwards = (currBreak.awards || []).filter(a => !prevAwards.has(a));
@@ -584,6 +587,19 @@ function computeWeeklyMovers(prevShowScores, currShowScores, shows, limit = 5) {
   deltas.sort((a, b) => Math.abs(b.deltaPoints) - Math.abs(a.deltaPoints));
 
   return { movers: deltas.slice(0, limit), events };
+}
+
+/**
+ * Shows for the weekly email's points table: only this season's draftable
+ * catalog (fantasy-league.json shows), highest points first. Scores for shows
+ * outside the catalog (closed, or from an earlier catalog) are left out, since
+ * no team can hold them and they have no title or price to print.
+ */
+function rankCatalogShows(showScores, shows) {
+  return Object.entries(showScores || {})
+    .filter(([id]) => shows && shows[id])
+    .map(([id, score]) => ({ id, title: shows[id].title || id, price: shows[id].price || 0, ...score }))
+    .sort((a, b) => (b.totalPoints ?? 0) - (a.totalPoints ?? 0));
 }
 
 /** Mask email for public display: tom@gmail.com → t***@gmail.com */
@@ -788,6 +804,7 @@ module.exports = {
   fetchFantasyEntries,
   computeLeaderboard,
   computeWeeklyMovers,
+  rankCatalogShows,
   maskEmail,
   criticLabelForScore,
   audienceGradeForScore,

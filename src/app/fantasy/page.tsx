@@ -119,6 +119,12 @@ export default function FantasyLandingPage() {
     : isDraftOpen(now)
       ? ['The draft is open.', `Picks are due ${longDate(deadlineDate)} at 11:59pm ET.`, ...(lateEntry ? ['Box office counts from the week you draft, so get in early.'] : [])]
       : [`Draft opens ${longDate(DRAFT_OPENS)}.`, `Picks are due ${longDate(deadlineDate)}.`, ...(lateEntry ? ['Box office counts from the week you draft, so get in early.'] : [])];
+  // Once the draft closes, "Draft Your Team" led to a closed page (Dec 2026
+  // BFL check), so the main button points at the race instead.
+  const draftClosed = isDraftClosed(now);
+  const mainCta = draftClosed
+    ? { href: '/fantasy/leaderboard', label: 'See the Leaderboard' }
+    : { href: '/fantasy/draft', label: 'Draft Your Team' };
 
   return (
     <div className="min-h-screen bg-surface text-white">
@@ -150,20 +156,20 @@ export default function FantasyLandingPage() {
         </div>
         <div className="mb-3">
           <a
-            href="/fantasy/draft"
+            href={mainCta.href}
             className="inline-block px-10 py-4 bg-cta text-white text-shadow-cta font-bold rounded-xl hover:bg-cta-hover transition-all text-lg shadow-lg shadow-brand/20 hover:shadow-brand/40 hover:-translate-y-0.5"
           >
-            Draft Your Team
+            {mainCta.label}
           </a>
         </div>
-        <div>
+        {!draftClosed && <div>
           <a
             href="/fantasy/leaderboard"
             className="text-gray-400 font-medium hover:text-white transition-colors text-sm"
           >
             View Leaderboard &rarr;
           </a>
-        </div>
+        </div>}
       </section>
 
       {/* Season calendar, right under the hero (owner 2026-10-17) */}
@@ -367,7 +373,7 @@ export default function FantasyLandingPage() {
               q: 'When can I draft?',
               a: lateEntry
                 ? `From ${longDate(DRAFT_OPENS)} until ${longDate(deadlineDate)} at 11:59pm ET, then the draft is closed for the season. Draft early: box office counts from the week you draft (Monday to Sunday weeks, starting ${longDate(info.scoringStart)}), so every week you wait costs your shows a week of grosses. Critic and audience points count only for shows that had not opened yet when you picked them.${earlyBird ? ` Draft by ${longDate(earlyBird)} and your box office counts from the season start.` : ''}`
-                : `From ${longDate(DRAFT_OPENS)} until ${longDate(deadlineDate)} at 11:59pm ET. After that the draft is closed for the season. Box office counts for every team from ${longDate(info.scoringStart)}, whenever in the window you draft. Critic and audience points count only for shows that had not opened yet when you picked them, so drafting before a November opening night can pay off.`,
+                : `From ${longDate(DRAFT_OPENS)} until ${longDate(deadlineDate)} at 11:59pm ET. After that the draft is closed for the season. Box office counts for every team from ${longDate(info.scoringStart)}, whenever in the window you draft. Critic and audience points count only for shows that had not opened yet when you picked them, so drafting before a show's opening night can pay off.`,
             },
             {
               q: 'Can I pick a show that has already opened?',
@@ -434,10 +440,10 @@ export default function FantasyLandingPage() {
         <p className="text-gray-400 mb-4">Ready to play?</p>
         <div className="mb-3">
           <a
-            href="/fantasy/draft"
+            href={mainCta.href}
             className="inline-block px-10 py-4 bg-cta text-white text-shadow-cta font-bold rounded-xl hover:bg-cta-hover transition-all text-lg shadow-lg shadow-brand/20 hover:shadow-brand/40 hover:-translate-y-0.5"
           >
-            Draft Your Team
+            {mainCta.label}
           </a>
         </div>
         <div>
