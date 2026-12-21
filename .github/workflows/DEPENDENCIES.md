@@ -389,7 +389,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `GMAIL_CLIENT_ID` | 3 cross-repo writers (of 8 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
 | `GMAIL_CLIENT_SECRET` | 3 cross-repo writers (of 7 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
 | `GMAIL_REFRESH_TOKEN` | 3 cross-repo writers (of 6 workflows using it): `auto-fix-feedback-bug.yml`, `process-feedback.yml`, `reddit-engagement-digest.yml` |
-| `GOOGLE_INDEXING_KEY` | 2 cross-repo writers (of 7 workflows using it): `opening-night-broadcast.yml`, `update-show-status.yml` |
+| `GOOGLE_INDEXING_KEY` | 2 cross-repo writers (of 8 workflows using it): `opening-night-broadcast.yml`, `update-show-status.yml` |
 | `GUARDIAN_API_KEY` | 12 cross-repo writers (of 14 workflows using it) |
 | `HTML_HANDOFF_PRIVATE_KEY` | 1 cross-repo writers (of 2 workflows using it): `execute-approved-fix.yml` |
 | `IMPACT_ACCOUNT_SID` | 1 cross-repo writers (of 6 workflows using it): `data-health-check.yml` |
