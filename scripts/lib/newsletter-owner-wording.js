@@ -89,7 +89,7 @@ function setOwnerWording(state, req, nowIso) {
 // Returns { subject, preheader, lede, used, next }: `next` is the ownerWording
 // to store back (subject dropped when Tom's own Resend edit superseded it), or
 // undefined when the issue had none.
-function resolveOwnerWording(ownerWording, current, resendSubject) {
+function resolveOwnerWording(ownerWording, current, resendSubject, nowIso) {
   const out = { subject: current.subject, preheader: current.preheader, lede: current.lede, used: {} };
   if (!ownerWording || typeof ownerWording !== 'object') return { ...out, next: undefined };
   const ow = { ...ownerWording };
@@ -99,6 +99,8 @@ function resolveOwnerWording(ownerWording, current, resendSubject) {
       // Tom retyped the subject in Resend after our edit: his wins from now on
       // (used here too, so it holds even when the AI subject writer is off).
       delete ow.subject;
+      // Newer stamp, so a racing older copy that still has our subject loses the merge.
+      ow.updatedAt = nowIso || new Date().toISOString();
       out.subject = resendSubject;
       out.used.subject = true;
     } else {
@@ -111,7 +113,7 @@ function resolveOwnerWording(ownerWording, current, resendSubject) {
   // preview line of the owner's own, preview its first two sentences (the
   // same rule LEDE_OVERRIDE uses in generate.mjs).
   if (ow.preheader) { out.preheader = ow.preheader; out.used.preheader = true; }
-  else if (ow.lede) { out.preheader = preheaderFromLede(ow.lede); out.used.preheader = true; }
+  else if (ow.lede) { out.preheader = preheaderFromLede(ow.lede); out.used.preheader = true; out.derivedPreheader = true; }
   return { ...out, next: ow };
 }
 
@@ -130,7 +132,10 @@ function newerOwnerWording(a, b) {
 // After the draft PATCH succeeded: the request is no longer newer than the
 // draft. Returns true when something changed.
 function markOwnerWordingApplied(state, weekStart, edition) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(weekStart || ''))) throw new Error(`weekStart must be YYYY-MM-DD (got "${weekStart}")`);
+  if (!['broadway', 'west-end'].includes(edition)) throw new Error(`edition must be broadway or west-end (got "${edition}")`);
   const issue = findIssue(state, weekStart, edition);
+  if (!issue) throw new Error(`no ${edition} issue for ${weekStart} in the newsletter ledger`);
   if (!issue || !issue.ownerWording || !issue.ownerWording.pending) return false;
   delete issue.ownerWording.pending;
   return true;

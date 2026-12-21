@@ -31,6 +31,8 @@ test('setOwnerWording stores the words on the right issue, pending until applied
   assert.equal(W.markOwnerWordingApplied(s, '2026-12-14', 'broadway'), true);
   assert.equal(s.issues[0].ownerWording.pending, undefined);
   assert.equal(W.markOwnerWordingApplied(s, '2026-12-14', 'broadway'), false);
+  assert.throws(() => W.markOwnerWordingApplied(s, '2026-12-14', 'both'), /edition/);
+  assert.throws(() => W.markOwnerWordingApplied(s, '2026-12-07', 'broadway'), /no broadway issue/);
 });
 
 test('setOwnerWording refuses bad requests with a plain reason', () => {
@@ -67,7 +69,8 @@ test('resolveOwnerWording: stored words win; a pending subject beats a Resend ha
 });
 
 test('resolveOwnerWording: once applied, a subject Tom types in Resend wins and drops ours', () => {
-  const r = W.resolveOwnerWording({ subject: 'Mine', updatedAt: 't' }, { subject: null, preheader: null, lede: 'L' }, 'Tom typed this');
+  const r = W.resolveOwnerWording({ subject: 'Mine', updatedAt: '2026-12-21T01:00:00Z' }, { subject: null, preheader: null, lede: 'L' }, 'Tom typed this', '2026-12-21T05:00:00Z');
+  assert.equal(r.next.updatedAt, '2026-12-21T05:00:00Z', 'newer stamp so a stale copy with our subject loses a merge');
   assert.equal(r.subject, 'Tom typed this');
   assert.equal(r.used.subject, true, 'his subject is used even when the AI writer is off');
   assert.equal(r.next.subject, undefined);
@@ -80,6 +83,7 @@ test('a new opening without its own preview line previews its first two sentence
   const r = W.resolveOwnerWording({ lede: 'One *big* week. Two openings. Three closings.' }, { subject: null, preheader: null, lede: 'Old.' }, null);
   assert.equal(r.preheader, 'One big week. Two openings.');
   assert.equal(r.used.preheader, true);
+  assert.equal(r.derivedPreheader, true, 'generate.mjs drops a derived preview when LEDE_OVERRIDE wins');
   const own = W.resolveOwnerWording({ lede: 'A. B. C.', preheader: 'Mine' }, { subject: null, preheader: null, lede: 'Old.' }, null);
   assert.equal(own.preheader, 'Mine');
 });
@@ -131,6 +135,7 @@ test('generate.mjs applies the stored wording to subject, preview and opening, a
   assert.match(g, /const ledePlain = _ownerWording\.used\.preheader \?/);
   assert.match(g, /if \(_ownerWording\.used\.lede\) \{\s*ledeText = _ownerWording\.lede;/);
   assert.match(g, /_e\.ownerWording = _ownerWording\.next/);
+  assert.match(g, /LEDE_OVERRIDE && _ownerWording\.used\.lede\) \{ _ownerWording\.used\.lede = false; if \(_ownerWording\.derivedPreheader\) _ownerWording\.used\.preheader = false;/);
   // The opening rule runs after the editorial-note loop (owner's words exactly as written).
   assert.ok(g.indexOf('_ownerWordingLib.resolveOwnerWording(') > g.indexOf('waiveFreshRunGate)) {'));
 });

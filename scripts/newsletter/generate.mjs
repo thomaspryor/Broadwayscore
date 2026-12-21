@@ -3477,9 +3477,10 @@ const _ownerWording = _ownerWordingLib.resolveOwnerWording(
   _prevIssueThisWeek && _prevIssueThisWeek.ownerWording,
   { subject: null, preheader: null, lede: ledeText },
   _ownerSubject,
+  new Date().toISOString(),
 );
 if (process.env.SUBJECT_OVERRIDE && _ownerWording.used.subject) { _ownerWording.used.subject = false; process.stderr.write('[newsletter] SUBJECT_OVERRIDE beats the stored owner subject for this run\n'); }
-if (process.env.LEDE_OVERRIDE && _ownerWording.used.lede) { _ownerWording.used.lede = false; process.stderr.write('[newsletter] LEDE_OVERRIDE beats the stored owner opening for this run\n'); }
+if (process.env.LEDE_OVERRIDE && _ownerWording.used.lede) { _ownerWording.used.lede = false; if (_ownerWording.derivedPreheader) _ownerWording.used.preheader = false; process.stderr.write('[newsletter] LEDE_OVERRIDE beats the stored owner opening for this run\n'); }
 if (_ownerWording.used.lede) {
   ledeText = _ownerWording.lede;
   ledeSecondaryText = '';

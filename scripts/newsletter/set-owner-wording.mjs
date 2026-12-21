@@ -58,7 +58,8 @@ let state;
 try { state = JSON.parse(fs.readFileSync(statePath, 'utf8')); } catch (e) { fail(`cannot read ${statePath}: ${e.message}`); }
 
 if (flags.applied) {
-  const changed = markOwnerWordingApplied(state, weekStart, edition);
+  let changed;
+  try { changed = markOwnerWordingApplied(state, weekStart, edition); } catch (e) { fail(e.message); }
   if (changed) fs.writeFileSync(statePath, JSON.stringify(state, null, 2) + '\n');
   console.log(changed ? `owner wording for ${edition} ${weekStart} marked applied` : 'nothing pending');
 } else {
