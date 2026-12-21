@@ -170,9 +170,12 @@ function editDiffReport(pairs, edition) {
 // Also read by scripts/lib/merge-newsletter-state.js, which keeps them when it
 // picks one side's copy of an issue.
 const SENT_FIELDS = ['sentSubject', 'sentLede', 'sentBroadcastId', 'sentAt', 'sentDraftSubject', 'sentDraftLede'];
+// Also carried across a rebuild or ledger merge: the owner's wording for an
+// unsent draft (BRO-9699, scripts/lib/newsletter-owner-wording.js).
+const CARRY_FIELDS = [...SENT_FIELDS, 'ownerWording'];
 function carrySentFields(from, to) {
   if (!from || !to) return to;
-  for (const k of SENT_FIELDS) if (from[k] != null && to[k] == null) to[k] = from[k];
+  for (const k of CARRY_FIELDS) if (from[k] != null && to[k] == null) to[k] = from[k];
   return to;
 }
 

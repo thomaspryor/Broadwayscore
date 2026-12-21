@@ -36,6 +36,7 @@ const repo = path.resolve(__dirname, '..', '..');
 const cjsRequire = createRequire(import.meta.url);
 const emailComponents = cjsRequire('../lib/email-components.js');
 const _sentEdits = cjsRequire('../lib/newsletter-sent-edits.js'); // owner's draft-vs-sent edits (BRO-8561)
+const _ownerWordingLib = cjsRequire('../lib/newsletter-owner-wording.js'); // owner's wording for an unsent draft (BRO-9699)
 const AUDIENCE_GRADE_CONFIG = cjsRequire('../../src/config/audience-grade.json');
 const { grossesWeekLabel } = cjsRequire('../lib/grosses-week-label.js');
 const { weekTotal, priorYearWeekKey } = cjsRequire('../lib/grosses-aggregate.js'); // shared with the money email (BRO-9015)
@@ -3384,6 +3385,13 @@ if (_weekVoice && !process.env.LEDE_OVERRIDE) {
 // the survivors; runners-up go to meta.subjectAlternates for the owner's
 // [DRAFT] preview. Any failure keeps the template subject/lede above.
 let _ai = null, _aiOff = null, _weekSubject = null;
+// This issue's ledger entry from before this run, and a subject the owner
+// typed into its Resend draft (null when none). Read here, outside the AI
+// block, because the owner-wording step below needs them too (BRO-9699).
+const _prevIssueThisWeek = (_priorState.issues || []).find(i => i && i.weekStart === weekStartStr && _issueEdition(i) === EDITION);
+let _ownerSubject = null;
+try { _ownerSubject = await ownerEditedSubject(_prevIssueThisWeek); }
+catch (e) { process.stderr.write(`[newsletter] could not read the draft's subject: ${String(e.message || e).slice(0, 160)}\n`); }
 // The whole block is best-effort: any error keeps the template subject.
 try {
   const _sw = await import('./subject-writer.mjs');
@@ -3406,8 +3414,7 @@ try {
     // refresh, recovery) keeps the subject the owner previewed while it still
     // checks out against today's facts, and keeps a subject the owner typed
     // into the Resend draft themselves.
-    const _prev = (_priorState.issues || []).find(i => i && i.weekStart === weekStartStr && _issueEdition(i) === EDITION);
-    const _ownerSubject = await ownerEditedSubject(_prev);
+    const _prev = _prevIssueThisWeek;
     _ai = reusable(_prev && _prev.ai, _facts, recentLedes());
     // writerSubject = what the writer itself produced, kept apart from any
     // subject the owner typed into the draft, so the draft-vs-sent pairs
@@ -3456,6 +3463,29 @@ for (const o of _editorialOverrides.filter(x => x.waiveFreshRunGate)) {
   if (!ledeText || ledeText.includes(note)) continue;
   ledeText = `${ledeText} ${note}`;
   if (!ledeShowRefs.some(r => r && r.id === sh.id)) ledeShowRefs = ledeShowRefs.concat([{ id: sh.id, slug: sh.slug, title: sh.title }]);
+}
+
+// Owner wording (BRO-9699): words the owner asked for on this unsent draft
+// (subject, preview line, opening paragraph), stored on the issue by
+// set-owner-wording.mjs from a newsletter-draft-refresh.yml dispatch. They
+// win over the writer's and template's words on every run for this issue, so
+// a refresh never brings the old wording back. Applied after every other
+// opening rule: the owner's paragraph is used exactly as written.
+// A manual run's SUBJECT_OVERRIDE / LEDE_OVERRIDE is the newer, explicit ask
+// for that run, so it beats the stored wording for that field.
+const _ownerWording = _ownerWordingLib.resolveOwnerWording(
+  _prevIssueThisWeek && _prevIssueThisWeek.ownerWording,
+  { subject: null, preheader: null, lede: ledeText },
+  _ownerSubject,
+);
+if (process.env.SUBJECT_OVERRIDE && _ownerWording.used.subject) { _ownerWording.used.subject = false; process.stderr.write('[newsletter] SUBJECT_OVERRIDE beats the stored owner subject for this run\n'); }
+if (process.env.LEDE_OVERRIDE && _ownerWording.used.lede) { _ownerWording.used.lede = false; process.stderr.write('[newsletter] LEDE_OVERRIDE beats the stored owner opening for this run\n'); }
+if (_ownerWording.used.lede) {
+  ledeText = _ownerWording.lede;
+  ledeSecondaryText = '';
+  // Hand-written copy: the lede-⊆-body gate can't parse it (same as LEDE_OVERRIDE).
+  ledeShowRefs = [];
+  process.stderr.write(`[newsletter] opening paragraph: owner wording\n`);
 }
 
 // Facts for the subject writer: only what this email renders, as plain true
@@ -3646,7 +3676,9 @@ async function recentSubjects() {
 
 // Subject is plain text in every inbox — strip any *emphasis* markers an editor
 // (or a future marker-aware scorer) left in, so they never render literally.
-const subjectLine = stripEmphasisMarkers(_ai ? _ai.subject : (!process.env.SUBJECT_OVERRIDE && _weekSubject) || _subjectRaw);
+const subjectLine = stripEmphasisMarkers(_ownerWording.used.subject ? _ownerWording.subject
+  : _ai ? _ai.subject : (!process.env.SUBJECT_OVERRIDE && _weekSubject) || _subjectRaw);
+if (_ownerWording.used.subject) process.stderr.write(`[newsletter] subject: owner wording: ${subjectLine}\n`);
 
 // Show titles to italicize in the editorial lede. Bounded to currently-running
 // or recently-opened shows so a common-word title (Pride, Camping) can't match
@@ -3673,7 +3705,8 @@ const ledeBulletsHtml = ledeBullets.length ? ledeBullets.map(b =>
 const _preheaderSentences = process.env.LEDE_OVERRIDE
   ? (ledeText || '').split(/(?<=[.!?])\s+/)
   : (_weekVoice ? _weekVoice.sentences : _ledeParts.sentences);
-const ledePlain = _ai ? _ai.preheader : stripEmphasisMarkers(_preheaderSentences.slice(0, 2).join(' ') || ledeText);
+const ledePlain = _ownerWording.used.preheader ? stripEmphasisMarkers(_ownerWording.preheader)
+  : _ai ? _ai.preheader : stripEmphasisMarkers(_preheaderSentences.slice(0, 2).join(' ') || ledeText);
 
 const yearForFooter = weekEndDate.getFullYear();
 
@@ -3878,6 +3911,8 @@ try {
     if (_ai) _e.ai = { subject: _ai.subject, writerSubject: _ai.writerSubject || _ai.subject, preheader: _ai.preheader, lede: _ai.lede, angle: _ai.angle, alternates: _ai.alternates || [] };
     // The opening paragraph as drafted, plain text: compared with the sent one (BRO-8561).
     _e.draftLede = _sentEdits.normalizeLede(ledeText);
+    // Owner wording stays on the issue for later runs (BRO-9699).
+    if (_ownerWording.next !== undefined) _e.ownerWording = _ownerWording.next;
     fs.writeFileSync(STATE_PATH, JSON.stringify(_st, null, 2) + '\n');
   }
 } catch (e) { process.stderr.write('[newsletter] subject ledger write failed: ' + e.message + '\n'); }

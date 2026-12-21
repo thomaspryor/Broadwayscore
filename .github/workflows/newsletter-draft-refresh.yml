@@ -32,9 +32,19 @@ name: Newsletter Draft Refresh (Sunday)
 # regenerate path does NOT thread through any workflow_dispatch editorial
 # overrides (subjectOverride, ledeOverride, obLead, dropSections) the owner
 # may have hand-applied via a manual newsletter-draft.yml run after Saturday
-# — a Sunday refresh would silently regenerate over those. Rare in practice
-# (overrides aren't persisted anywhere for a refresh to pick up). The "none"
+# — a Sunday refresh would silently regenerate over those. The "none"
 # recovery dispatch below has the same limitation for the same reason.
+#
+# Owner wording (BRO-9699): the fast, persisted way to change an unsent
+# draft's subject, preview line or opening paragraph. Dispatch with
+# edition=broadway|west-end plus any of subject / preheader / lede (about 5
+# minutes, no land):
+#   gh api -X POST repos/thomaspryor/Broadwayscore/actions/workflows/newsletter-draft-refresh.yml/dispatches \
+#     -f ref=main -f 'inputs[edition]=broadway' -f 'inputs[subject]=New subject'
+# set-owner-wording.mjs stores the words on the issue in
+# data/newsletter-state.json; generate.mjs uses them on this run and every
+# later run for the issue (this refresh, recovery, refresh-drafts.sh), so a
+# refresh never brings the old wording back. "(clear)" removes one. Never sends.
 
 # BRO-6775: owner wants fresh [DRAFT] preview emails Sunday 9am ET. GitHub
 # runs the cron below 3 to 5h late and cron is UTC only (9am ET moves between
@@ -47,7 +57,9 @@ name: Newsletter Draft Refresh (Sunday)
 # happened in the last 12h (fallback if the scheduled task ever stops firing).
 # Previews are transactional sends to the owner (send-test.mjs), never a
 # broadcast, never /send.
-run-name: Newsletter Draft Refresh (Sunday)${{ github.event.inputs.sendPreview == '1' && ' (preview)' || '' }}
+# " (wording)" sits before " (preview)": the preview fallback below matches on
+# a title that ENDS with "(preview)".
+run-name: Newsletter Draft Refresh (Sunday)${{ (github.event.inputs.subject || github.event.inputs.preheader || github.event.inputs.lede) && ' (wording)' || '' }}${{ github.event.inputs.sendPreview == '1' && ' (preview)' || '' }}
 
 on:
   schedule:
@@ -79,6 +91,25 @@ on:
         description: "Set to 1 to email the owner a [DRAFT] preview of the refreshed draft (transactional, one email per edition). Empty = silent refresh."
         required: false
         default: ''
+      # BRO-9699 owner wording. A choice, never free text: it becomes
+      # matrix.edition, which is inlined into run: scripts below.
+      edition:
+        description: 'Which draft to refresh. Must be one edition when changing wording.'
+        type: choice
+        options: [both, broadway, west-end]
+        default: both
+      subject:
+        description: 'New subject for the unsent draft (kept on later refreshes). "(clear)" = back to the generated one. Needs a single edition.'
+        required: false
+        default: ''
+      preheader:
+        description: 'New inbox preview line (kept on later refreshes). "(clear)" = back to the generated one. Needs a single edition.'
+        required: false
+        default: ''
+      lede:
+        description: 'New opening paragraph, used exactly as written (kept on later refreshes). "(clear)" = back to the generated one. Needs a single edition.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -99,7 +130,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [broadway, west-end]
+        # Schedule runs have no inputs (null), so they fall through to both.
+        edition: ${{ fromJSON((github.event.inputs.edition == 'broadway' && '["broadway"]') || (github.event.inputs.edition == 'west-end' && '["west-end"]') || '["broadway","west-end"]') }}
 
     # Job-level so EVERY step that touches the draft sees the same generator
     # environment — including pre-send-check.mjs, which re-invokes generate.mjs
@@ -212,6 +244,31 @@ jobs:
         run: |
           node scripts/newsletter/verify-sent-vs-state.mjs --fix --edition="${{ matrix.edition }}"
 
+      # BRO-9699: store the owner's new wording on the issue before generating.
+      # Only this runner's copy of the ledger changes here; the commit step
+      # below persists it, and only after the draft PATCH succeeded.
+      - name: Store owner wording
+        id: wording
+        if: github.event.inputs.subject != '' || github.event.inputs.preheader != '' || github.event.inputs.lede != ''
+        env:
+          INPUT_EDITION: ${{ github.event.inputs.edition }}
+          DRAFT_STATUS: ${{ steps.status.outputs.status }}
+          WEEK_START: ${{ steps.week.outputs.weekStart }}
+          OWNER_WORDING_SUBJECT: ${{ github.event.inputs.subject }}
+          OWNER_WORDING_PREHEADER: ${{ github.event.inputs.preheader }}
+          OWNER_WORDING_LEDE: ${{ github.event.inputs.lede }}
+        run: |
+          if [ "${INPUT_EDITION}" != "broadway" ] && [ "${INPUT_EDITION}" != "west-end" ]; then
+            echo "::error::Wording changes need edition=broadway or edition=west-end (got '${INPUT_EDITION}')."
+            exit 1
+          fi
+          if [ "${DRAFT_STATUS}" != "draft" ]; then
+            echo "::error::No unsent ${INPUT_EDITION} draft for ${WEEK_START} (status=${DRAFT_STATUS}). Wording not changed."
+            exit 1
+          fi
+          node scripts/newsletter/set-owner-wording.mjs "${WEEK_START}" --edition="${INPUT_EDITION}"
+          echo "used=1" >> "$GITHUB_OUTPUT"
+
       - name: Generate newsletter HTML + meta.json
         if: steps.status.outputs.status == 'draft'
         env:
@@ -240,6 +297,20 @@ jobs:
         run: |
           node scripts/newsletter/create-broadcast-draft.mjs "${{ steps.week.outputs.weekStart }}" \
             --create --audience="${{ matrix.edition == 'west-end' && 'west-end' || 'general' }}"
+
+      # BRO-9699: the draft now carries the wording, so it is no longer newer
+      # than a subject the owner types into Resend later (that one wins next).
+      - name: Mark owner wording applied
+        if: success() && steps.wording.outputs.used == '1'
+        env:
+          WEEK_START: ${{ steps.week.outputs.weekStart }}
+          INPUT_EDITION: ${{ github.event.inputs.edition }}
+        run: |
+          node scripts/newsletter/set-owner-wording.mjs "${WEEK_START}" --edition="${INPUT_EDITION}" --applied
+          {
+            echo "### Owner wording applied (${INPUT_EDITION} ${WEEK_START})"
+            node -e 'const s=require("./data/newsletter-state.json");const i=s.issues.find(x=>x.weekStart===process.argv[1]&&(x.edition||"broadway")===process.argv[2]);const w=(i&&i.ownerWording)||{};for(const k of ["subject","preheader","lede"])if(w[k])console.log("- "+k+": "+w[k]);' "${WEEK_START}" "${INPUT_EDITION}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # Recovery path: Saturday's newsletter-draft.yml never reached "Create
       # Resend broadcast draft" (e.g. the data-freshness gate blocked it, or
@@ -295,7 +366,12 @@ jobs:
           fi
           git commit -m "chore(newsletter): update de-dup state for ${{ steps.week.outputs.weekStart }} (Sunday refresh)"
           # BRO-5509: the other matrix job pushes this file in parallel.
-          PUSH_RECONCILE_MERGED_JSON=1 bash scripts/lib/push-with-retry.sh 5 main || { echo "::warning::newsletter-state push failed"; exit 1; }
+          PUSH_RECONCILE_MERGED_JSON=1 bash scripts/lib/push-with-retry.sh 5 main || {
+            echo "::warning::newsletter-state push failed"
+            # BRO-9699: the draft already has the new wording but main does not, so the next refresh would undo it.
+            if [ "${{ steps.wording.outputs.used }}" = "1" ]; then echo "::error::Draft has the new wording but it was not saved to main; re-dispatch the same wording or the next refresh reverts it."; fi
+            exit 1
+          }
 
       # BRO-6775: decide whether this run emails the owner a preview. Yes when
       # dispatched with sendPreview=1 (the Sunday 9am ET scheduled task). On the
