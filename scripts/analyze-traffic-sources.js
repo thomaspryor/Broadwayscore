@@ -40,7 +40,9 @@ const path = require('path');
 
 require('./lib/load-env').loadEnv();
 const { getGaClient, hasGaCredentials } = require('./lib/ga4-client');
-const { phQuery, REAL_USERS_WHERE } = require('./lib/posthog-query');
+const { phQuery, realUsersWhere } = require('./lib/posthog-query');
+// BRO-9736: the lens for this run, with bot devices detected this week added in main().
+let REAL_USERS_WHERE = realUsersWhere();
 const { cutoverWeeks, cutoversAffecting } = require('./lib/analytics-cutovers');
 
 // GA4 runReport returns at most 250k rows per call; rowCount is the size of
@@ -694,6 +696,27 @@ async function main() {
   const range = { startDate, endDate };
 
   console.log(`Range ${startDate}..${endDate} (${weeks.length} weeks, current ${currentWeek})`);
+  // BRO-9736: drop bot devices seen in any recent week (data-centre crawlers in ordinary
+  // countries), on top of the known list, before any visit is counted.
+  // Every bot device ever detected is kept in the history store (botFingerprints), so an old
+  // crawler never comes back in. Detection looks back 6 weeks, the same span the history
+  // refresh re-counts, so a crawler is caught in its first week and removed from every week
+  // it touched. Only one that stayed under 150 visits a week for 6+ weeks would leave traces
+  // in older stored weeks.
+  let storedBots = [];
+  try {
+    if (typeof args.history === 'string' && fs.existsSync(args.history)) storedBots = JSON.parse(fs.readFileSync(args.history, 'utf8')).botFingerprints || [];
+  } catch { /* the history step below reports an unreadable store */ }
+  let detectedBots = fromRaw ? fromRaw.detectedBots || [] : [];
+  if (!fromRaw && process.env.POSTHOG_PERSONAL_API_KEY) {
+    try {
+      detectedBots = await withRetry(() => require('./lib/posthog-geo-bots').detectBotFingerprints(phQuery, 42));
+      console.log(`Bot devices excluded this run: ${detectedBots.map((f) => `${f.browser}/${f.os}/${f.viewportWidth}px (${f.sessions})`).join(', ') || 'none beyond the known list'}`);
+    } catch (e) { console.error(`Bot device detection failed, known list only: ${e.message}`); }
+  }
+  const keyOf = (f) => `${f.os}|${f.browser}|${f.viewportWidth}`;
+  const allBots = [...new Map([...storedBots, ...detectedBots].map((f) => [keyOf(f), { os: f.os, browser: f.browser, viewportWidth: f.viewportWidth }])).values()];
+  REAL_USERS_WHERE = realUsersWhere(allBots);
   const [ga, ph] = fromRaw ? [fromRaw.ga, fromRaw.ph] : await Promise.all([
     fetchGa4(range).catch((e) => ({ skipped: `GA4 error: ${e.message}` })),
     fetchPostHog(range).catch((e) => ({ skipped: `PostHog error: ${e.message}` })),
@@ -742,6 +765,7 @@ async function main() {
         // A failed refresh must not feed stale weeks into the tiles: fall back
         // to the 13-week rows (metrics mark what they cannot compute as "—").
         history = r.refreshed ? r.store : null;
+        if (history) history.botFingerprints = allBots;
         console.log(`History: ${r.refreshed ? `refreshed from ${r.from}, ${r.store.daily.length} days stored` : `NOT refreshed — ${JSON.stringify(r.errors)}`}`);
       }
     }
@@ -773,7 +797,7 @@ async function main() {
     console.log('Wrote traffic-history.json; dashboard NOT rewritten (a page/referrer/country query failed)');
   }
 
-  fs.writeFileSync(path.join(outDir, 'traffic-sources-raw.json'), JSON.stringify({ startDate: sd, endDate: ed, weeks, currentWeek: cw, spikes, ga, ph, history, historyErrors }, null, 1));
+  fs.writeFileSync(path.join(outDir, 'traffic-sources-raw.json'), JSON.stringify({ startDate: sd, endDate: ed, weeks, currentWeek: cw, spikes, ga, ph, history, historyErrors, detectedBots }, null, 1));
   console.log(`Wrote ${path.join(outDir, 'traffic-sources-report.md')} (${md.length} chars, ${spikes.length} spikes) + traffic-sources-summary.md (${summary.length} chars) + traffic-metrics.json`);
   // History failures are reported apart from `problems` so the email subject
   // does not say "partial data" when only the tiles/charts history failed,

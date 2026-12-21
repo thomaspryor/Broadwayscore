@@ -115,3 +115,18 @@ test('the shared Real Users lens excludes every known bot fingerprint', () => {
   for (const f of BOT_FINGERPRINTS) assert.ok(REAL_USERS_WHERE.includes(`= ${f.viewportWidth})`), `lens misses ${f.viewportWidth}`);
   assert.match(REAL_USERS_WHERE, /AND NOT \(/);
 });
+
+test('a newly detected bot device is excluded by the lens without editing the known list', async () => {
+  const { detectBotFingerprints } = require('./posthog-geo-bots.js');
+  const { realUsersWhere } = require('./posthog-query.js');
+  const fake = async () => [
+    ['Mac OS X', 'Chrome', 1111, 400, 400, 400, '2026-12-14'], // new crawler
+    ['iOS', 'Mobile Safari', 390, 1100, 820, 3900, '2026-12-14'],
+  ];
+  const found = await detectBotFingerprints(fake, 42);
+  assert.deepEqual(found.map((f) => f.viewportWidth), [1111]);
+  assert.ok(realUsersWhere(found).includes('= 1111)'));
+  assert.ok(!realUsersWhere().includes('= 1111)'));
+  // Junk from the query can never be spliced into SQL.
+  assert.ok(!realUsersWhere([{ os: "x' OR 1=1 --", browser: 'Chrome', viewportWidth: 5 }]).includes('OR 1=1'));
+});

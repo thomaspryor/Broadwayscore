@@ -162,9 +162,9 @@ function buildPosthogFingerprintQuery(days = 7) {
     LIMIT ${ROW_LIMIT}`;
 }
 
-function parsePosthogFingerprintRows(rows) {
+function parsePosthogFingerprintRows(rows, limit = ROW_LIMIT) {
   const list = Array.isArray(rows) ? rows : [];
-  if (list.length >= ROW_LIMIT) throw new Error(`PostHog fingerprint query hit the ${ROW_LIMIT}-row limit`);
+  if (list.length >= limit) throw new Error(`PostHog fingerprint query hit the ${ROW_LIMIT}-row limit`);
   return list.map(([os, browser, vw, sessions, users, pageviews]) => {
     const s = Number(sessions) || 0; const u = Number(users) || 0; const pv = Number(pageviews) || 0;
     return { os: String(os || ''), browser: String(browser || ''), viewportWidth: Number(vw) || 0, sessions: s, users: u, pageviews: pv,
@@ -193,7 +193,39 @@ function buildFingerprintAlerts(rows, known) {
   }));
 }
 
+/**
+ * Bot device fingerprints seen in any single week of the last `days` (BRO-9736).
+ * The Monday email excludes these on top of BOT_FINGERPRINTS, so a new crawler
+ * is removed the week it appears. `phQuery` is injected.
+ */
+const DETECT_ROW_LIMIT = 10000;
+async function detectBotFingerprints(phQuery, days = 42) {
+  const d = Math.max(7, Math.floor(Number(days) || 42));
+  const rows = await phQuery(`
+    SELECT properties.$os AS os, properties.$browser AS browser,
+           JSONExtractInt(properties,'$viewport_width') AS vw,
+           count(DISTINCT $session_id) AS sessions, count(DISTINCT person_id) AS users, count() AS pageviews,
+           toStartOfWeek(toDate(timestamp), 1) AS wk
+    FROM events
+    WHERE event = '$pageview' AND timestamp >= now() - interval ${d} day AND $session_id != ''
+      AND properties.$host = 'broadwayscorecard.com'
+      AND coalesce(JSONExtractString(properties,'is_owner'),'') != 'true'
+    GROUP BY os, browser, vw, wk
+    HAVING sessions >= ${FINGERPRINT_MIN_SESSIONS}
+    LIMIT ${DETECT_ROW_LIMIT}`);
+  const found = new Map();
+  // Rows are device x week; 150+ visits in one week keeps this to a few dozen, far under the limit.
+  for (const r of parsePosthogFingerprintRows(rows, DETECT_ROW_LIMIT)) {
+    if (!isPosthogBotFingerprint(r)) continue;
+    const k = fingerprintKey(r);
+    const prev = found.get(k);
+    found.set(k, { os: r.os, browser: r.browser, viewportWidth: r.viewportWidth, sessions: (prev ? prev.sessions : 0) + r.sessions });
+  }
+  return [...found.values()];
+}
+
 module.exports = {
+  detectBotFingerprints,
   FINGERPRINT_MIN_SESSIONS,
   buildPosthogFingerprintQuery,
   parsePosthogFingerprintRows,

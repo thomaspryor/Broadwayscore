@@ -91,11 +91,25 @@ const BOT_FINGERPRINTS = [
   { os: 'Linux', browser: 'Chrome', viewportWidth: 1366, since: '2026-11' },
 ];
 const fingerprintClause = (f) => `(JSONExtractString(properties,'$os') = '${f.os}' AND JSONExtractString(properties,'$browser') = '${f.browser}' AND JSONExtractInt(properties,'$viewport_width') = ${Number(f.viewportWidth)})`;
-const REAL_USERS_WHERE = `
+/**
+ * The lens, plus any bot fingerprints a caller detected this run (the Monday
+ * email detects them each week: lib/posthog-geo-bots.js detectBotFingerprints),
+ * so a new crawler drops out without anyone editing BOT_FINGERPRINTS first.
+ */
+function realUsersWhere(extraFingerprints = []) {
+  const seen = new Set();
+  const all = [...BOT_FINGERPRINTS, ...extraFingerprints].filter((f) => {
+    const k = `${f.os}|${f.browser}|${f.viewportWidth}`;
+    if (!/^[A-Za-z0-9 ._-]+$/.test(`${f.os}${f.browser}`) || !Number.isFinite(Number(f.viewportWidth)) || seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  return `
   (JSONExtractString(properties,'$geoip_country_code') NOT IN ('SG','CN','VN','HK')
    OR JSONExtractString(properties,'$geoip_country_code') = '')
   AND coalesce(JSONExtractString(properties,'is_owner'),'') != 'true'
-  AND NOT (${BOT_FINGERPRINTS.map(fingerprintClause).join(' OR ')})`;
+  AND NOT (${all.map(fingerprintClause).join(' OR ')})`;
+}
+const REAL_USERS_WHERE = realUsersWhere();
 
 async function authCheck() {
   const res = await fetch(`${API_BASE}/api/projects/${PROJECT_ID}/`, {
@@ -283,6 +297,7 @@ async function getPromoClicks() {
 
 module.exports = {
   BOT_FINGERPRINTS,
+  realUsersWhere,
   phQuery,
   phQueryFull,
   REAL_USERS_WHERE,
