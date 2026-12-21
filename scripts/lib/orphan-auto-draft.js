@@ -18,6 +18,7 @@
  *             A vote never invents a venue: a draft with no real host venue can only be parked, never added.
  */
 
+const { foldDiacritics } = require('./title-match');
 const { slugify } = require('./deduplication');
 const { normTitle, parseDate, DAY, COVER_SLACK_DAYS } = require('./orphan-production-clusters');
 
@@ -70,7 +71,7 @@ const VENUE_STOPWORDS = new Set(('the a an of at and on in theatre theater theat
   + 'street square park road lane place grand little old main upstairs downstairs space room rep repertory festival '
   + 'chicago london boston washington los angeles san francisco').split(' '));
 const MIN_NEEDLE_LEN = 6;
-const tokens = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const tokens = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 /**
  * The distinctive word(s) of a venue name a review would print, or null: "Lifeline Theatre, Chicago, IL" -> "lifeline".
