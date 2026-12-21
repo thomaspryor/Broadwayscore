@@ -118,7 +118,7 @@ export default function ShowPageAddToListButton({ showId, variant = 'default', s
       } else {
         await addToList(listId, showId);
         const listName = lists.find(l => l.id === listId)?.name || 'list';
-        showToast?.(<>Added to <a href={`/my-shows?tab=lists&list=${listId}`} className="underline hover:text-white/90">{listName}</a></>, 'success');
+        showToast?.(<>Added to <a href={`/my-shows?tab=lists&list=${listId}`} className="underline text-toast-action hover:opacity-80">{listName}</a></>, 'success');
       }
     } catch {
       showToast?.('Failed to update list', 'error');
@@ -135,7 +135,7 @@ export default function ShowPageAddToListButton({ showId, variant = 'default', s
       const newList = await createList(trimmed);
       if (newList) {
         await addToList(newList.id, showId);
-        showToast?.(<>Added to <a href={`/my-shows?tab=lists&list=${newList.id}`} className="underline hover:text-white/90">{trimmed}</a></>, 'success');
+        showToast?.(<>Added to <a href={`/my-shows?tab=lists&list=${newList.id}`} className="underline text-toast-action hover:opacity-80">{trimmed}</a></>, 'success');
         setCreating(false);
         setNewName('');
       } else {
