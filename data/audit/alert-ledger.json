@@ -63562,13 +63562,13 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-21T18:20:40.405Z",
-      "lastSeen": "2026-12-21T23:08:29.960Z",
+      "lastSeen": "2026-12-21T23:14:50.213Z",
       "lastNotifiedAt": "2026-12-21T18:20:40.405Z",
       "lastSurfacedAt": "2026-12-21T18:20:40.405Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "open",
@@ -64195,13 +64195,13 @@
       "title": "Test red on main: every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read [testCodeFailure]",
       "firstSeen": "2026-12-21T21:30:37.556Z",
       "incidentOpenedAt": "2026-12-21T21:30:37.556Z",
-      "lastSeen": "2026-12-21T23:08:29.992Z",
+      "lastSeen": "2026-12-21T23:14:50.324Z",
       "lastNotifiedAt": "2026-12-21T21:30:37.556Z",
       "lastSurfacedAt": "2026-12-21T21:30:37.556Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-9728-cover-every-case": {
       "status": "open",
@@ -64268,6 +64268,19 @@
       "lastSeen": "2026-12-21T22:04:47.036Z",
       "lastNotifiedAt": "2026-12-21T22:04:47.036Z",
       "lastSurfacedAt": "2026-12-21T22:04:47.036Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/we-events-section": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-e2e red on land/we-events-section",
+      "firstSeen": "2026-12-21T23:14:49.912Z",
+      "incidentOpenedAt": "2026-12-21T23:14:49.912Z",
+      "lastSeen": "2026-12-21T23:14:49.912Z",
+      "lastNotifiedAt": "2026-12-21T23:14:49.912Z",
+      "lastSurfacedAt": "2026-12-21T23:14:49.912Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
