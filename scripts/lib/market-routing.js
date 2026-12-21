@@ -859,6 +859,7 @@ function resolveWriteTarget(args) {
 }
 
 module.exports = {
+  isStrictlyUkUrl,
   classifyMarketRouting,
   resolveWriteTarget,
   isAdjudicatedRecord,

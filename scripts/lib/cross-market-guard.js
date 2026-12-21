@@ -889,6 +889,7 @@ function evaluateLateDualMarketUkOnBroadway({ show, publishDate, outletIsUkRegio
 }
 
 module.exports = {
+  inheritingPriorRuns,
   evaluateLateDualMarketUkOnBroadway,
   UK_SIDE_REGIONS,
   UK_SELF_HEAL_REGIONS,

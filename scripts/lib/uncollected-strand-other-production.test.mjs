@@ -74,6 +74,46 @@ test('non-tour: LLM-only wrongProduction still counts (wrongly flagged real set 
   assert.equal(r.totalBlackout, true);
 });
 
+// BRO-9665: fly-you-fools-off-broadway-2026 paged over a 2016 review, an Edinburgh Fringe review and one undated file.
+const flyShow = { id: 'fly', status: 'open', openingDate: '2026-12-19', previewsStartDate: null, market: 'broadway', category: 'off-broadway' };
+const flyNow = Date.parse('2026-12-21T20:00:00Z');
+const old2016 = { url: 'http://stagebuddy.com/reviews/review-fly-fools', wrongProduction: true, publishDate: '2016-06-30',
+  wrongProductionReason: 'anticipatory_pre_opening_post', incompleteDetail: 'anticipatory_pre_opening_post', contentTierReason: 'Wrong production' };
+const fringe = { url: 'https://www.westendbestfriend.co.uk/news/fringe-review', wrongProduction: true, publishDate: null,
+  wrongProductionNote: 'Cross-market: London outlet "west-end-best-friend" reviewing off-broadway show' };
+const undated = { url: 'http://offoffonline.com/?p=20992', wrongProduction: true, wrongProductionReason: 'dateless-revival',
+  wrongProductionNote: 'Dateless revival guard: no publishDate on multi-production title' };
+
+test('non-tour: reviews of an earlier run and of a UK run are not a blackout on a return engagement', () => {
+  const r = assessShow(flyShow, files(old2016, fringe, undated), { nowMs: flyNow, siteCount: 0 });
+  assert.equal(r.discovered, 1); // the undated file proves nothing, so it still counts
+  assert.equal(r.totalBlackout, false);
+});
+
+test('non-tour: near-opening, unflagged, prior-run and undated files still page', () => {
+  const pages = (show, ...rs) => assessShow(show, files(...rs), { nowMs: flyNow, siteCount: 0 }).totalBlackout;
+  assert.equal(pages(flyShow, { ...old2016, publishDate: '2026-12-18' }, undated), true);
+  assert.equal(pages(flyShow, { ...old2016, publishDate: '2026-10-01' }, undated), true); // 79 days
+  assert.equal(pages(flyShow, { ...old2016, wrongProduction: false }, undated), true);
+  assert.equal(pages(flyShow, undated, { ...undated, url: 'https://b.test' }), true);
+  const withRun = { ...flyShow, priorRuns: [{ venue: 'Peoples Improv Theater', openingDate: '2016-06-01', closingDate: '2016-08-01' }] };
+  assert.equal(pages(withRun, old2016, undated), true);
+  assert.equal(pages({ ...withRun, priorRuns: [{ ...withRun.priorRuns[0], inheritReviews: false }] }, old2016, undated), false);
+  // an old date on an LLM-only flag may be a misread date on a real review
+  assert.equal(pages(flyShow, { ...old2016, wrongProductionReason: undefined, wrongProductionNote: 'Collector LLM: wrong production (high)' }, undated), true);
+  assert.equal(pages(flyShow, { ...old2016, publishDate: null }, undated), true); // date-gate flag, no date
+  // misread old date, but Theatre Record places the review inside this run
+  assert.equal(pages(flyShow, { ...old2016, theatreRecordUrl: 'https://www.theatrerecord.com/archive/2026/12/1-fly' }, undated), true);
+  // no show dates to compare with: nothing is discounted
+  assert.equal(assessShow({ ...flyShow, openingDate: null }, files(old2016, undated), { nowMs: flyNow, siteCount: 0 }).discovered, 2);
+  assert.equal(pages(withRun, fringe, undated), true); // a UK review may belong to an inherited prior run
+  // UK critics travel to Broadway openings, so the flag proves nothing there
+  assert.equal(pages({ ...flyShow, category: 'broadway' }, fringe, undated), true);
+  assert.equal(pages(flyShow, { ...fringe, url: 'https://www.theguardian.com/stage/2026/dec/20/fly' }, undated), true);
+  // a US outlet mis-stamped London carries the same note on a non-UK host
+  assert.equal(pages(flyShow, { ...fringe, url: 'https://observer.com/review' }, undated), true);
+});
+
 test('unflagged discovered URLs on a tour still count', () => {
   const r = assessShow(tour, files({ url: 'https://a.test', fullText: '' }, { url: 'https://b.test', fullText: '' }), { nowMs });
   assert.equal(r.totalBlackout, true);
