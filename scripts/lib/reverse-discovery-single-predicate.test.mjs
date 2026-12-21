@@ -9,14 +9,18 @@ const rd = require('./reverse-discovery');
 const ukGuardian = require('./uk-regional-guardian');
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 
 test('audit and health row both call isCandidateStillMissing, neither inlines matcher chain', () => {
-  const audit = read('../audit-reverse-discovery.js');
+  const audit = stripComments(read('../audit-reverse-discovery.js'));
   const health = read('../health-check.js');
-  const fn = health.slice(health.indexOf('function buildStillMissingPredicate'), health.indexOf('function reverseDiscoveryBacklogResults'));
+  assert.ok(health.includes('function reverseDiscoveryBacklogResults') && health.includes('function buildStillMissingPredicate'), 'anchor functions renamed; update this test');
+  const fn = stripComments(health.slice(health.indexOf('function buildStillMissingPredicate'), health.indexOf('function reverseDiscoveryBacklogResults')));
+  // The audit legitimately calls resolveMatchedShowId / resolveBwwRoundupUrlShowId for evidence recording.
+  const BAN = { audit: /findUnmatchedCandidates|bwwRoundupCataloguedElsewhere|venueTailShowId|titleMatchesIndex/, health: /findUnmatchedCandidates|bwwRoundupCataloguedElsewhere|venueTailShowId|titleMatchesIndex|resolveMatchedShowId|resolveBwwRoundupUrlShowId/ };
   for (const [name, src] of [['audit', audit], ['health', fn]]) {
     assert.match(src, /isCandidateStillMissing/, `${name} must use the shared predicate`);
-    assert.doesNotMatch(src, /findUnmatchedCandidates|bwwRoundupCataloguedElsewhere|venueTailShowId/, `${name} inlines the matcher chain`);
+    assert.doesNotMatch(src, BAN[name], `${name} inlines the matcher chain`);
   }
 });
 
@@ -59,4 +63,14 @@ test('real candidates report: row-mode result is a subset of audit-mode', () => 
   for (const c of JSON.parse(fs.readFileSync(p, 'utf8')).candidates) {
     assert.ok(!rd.isCandidateStillMissing(c, c2, { rowOnly: true }) || rd.isCandidateStillMissing(c, c2), c.title);
   }
+});
+
+test('branch coverage: closed bww revival, west-end index, uk-regional, untitled', () => {
+  assert.equal(rd.isCandidateStillMissing(mk({ title: 'Old Show' }), ctx), true, 'bww roundup for an all-closed title is a missing revival');
+  assert.equal(rd.isCandidateStillMissing(mk({ title: 'Old Show', source: 'nyt-theater' }), ctx), false, 'closed match is catalogued for every source');
+  assert.equal(rd.isCandidateStillMissing(mk({ title: 'Penelope', market: 'west-end', source: 'wet-roundup' }), ctx), true, 'NYC show must not hide a West End candidate');
+  const uk = { id: 'u', title: 'Ukshow' };
+  assert.equal(rd.isCandidateStillMissing({ market: 'uk-regional', title: 'Ukshow', source: 'guardian-review' }, { ...ctx, ukShows: [uk], isSameProduction: () => true }), false);
+  assert.equal(rd.isCandidateStillMissing({ market: 'uk-regional', title: 'Ukshow', source: 'guardian-review' }, ctx), true);
+  assert.equal(rd.isCandidateStillMissing({ ...mk({}), title: undefined }, ctx), false);
 });

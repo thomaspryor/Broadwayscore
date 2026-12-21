@@ -911,11 +911,10 @@ function candidateKey(c) {
  * in either (reverse-discovery-single-predicate.test.mjs enforces it).
  *
  * ctx: { shows, nycIndex, weIndex, ukShows, isSameProduction }
- * opts.rowOnly: extra health-row-only proofs (title resolution to a non-closed
- *   show, venue-tail match) that are too loose to suppress the audit itself.
+ * opts.rowOnly: extra health-row-only proof (venue-tail match) too loose to suppress the audit itself.
  */
 function isCandidateStillMissing(c, ctx, opts = {}) {
-  if (!c) return false;
+  if (!c || !c.title) return false; // untitled items were never candidates (findUnmatchedCandidates filtered them)
   const { shows, nycIndex, weIndex, ukShows, isSameProduction } = ctx;
   if (c.market === 'uk-regional') return !ukShows.some((s) => isSameProduction(c, s));
   if (c.market && c.market !== 'west-end' && c.market !== 'nyc') return false; // missing market = nyc (legacy report rows)
@@ -926,7 +925,6 @@ function isCandidateStillMissing(c, ctx, opts = {}) {
   // BWW files West End / tour roundups as 'nyc' (see bwwRoundupCataloguedElsewhere).
   if (c.source === 'bww-roundup' && bwwRoundupCataloguedElsewhere(c.title, shows, c.date)) return false;
   if (opts.rowOnly) {
-    if (resolveMatchedShowId(c.title, index)) return false;
     // BRO-8149: "SHOW at Venue" roundup titles, proven by the catalogued venue.
     if (c.source === 'bww-roundup' && venueTailShowId(c.title, index)) return false;
   }

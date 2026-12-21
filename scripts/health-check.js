@@ -4894,7 +4894,7 @@ function checkCloudMemoryDrift() {
 // "missing" means; hand-rolled title matching gets this wrong (verified).
 function buildStillMissingPredicate() {
   try {
-    const { buildShowTitleIndex, resolveMatchedShowId } = require('./lib/reverse-discovery');
+    const { buildShowTitleIndex } = require('./lib/reverse-discovery');
     const shows = JSON.parse(
       fs.readFileSync(path.join(__dirname, '../data/shows.json'), 'utf8')
     ).shows;
