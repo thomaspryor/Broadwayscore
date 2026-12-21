@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T20:14:09.049Z",
+  "generatedAt": "2026-12-21T21:48:04.452Z",
   "windowDays": 45,
   "showsScanned": 298,
   "gaps": [
@@ -18,10 +18,34 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 1021.1994480555555,
+      "fileAgeHours": 1022.7469730555556,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 998.6513191666667,
+      "nonTerminalAgeHours": 1000.2167088888889,
       "needsManualRecovery": true
+    },
+    {
+      "showId": "a-view-from-the-bridge-regional-2026",
+      "title": "A View from the Bridge",
+      "openingDate": "2026-12-06",
+      "file": "wsj--unknown.json",
+      "outletId": "wsj",
+      "tier": 1,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.wsj.com/articles/a-view-from-the-bridge-review-sam-rockwell-stars-in-a-tragedy-16b50bcf?eafs_enabled=false",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 50 cookies for wsj.com from bundle\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=a-view-from-the-bridge-regional-2026 --url=https://www.wsj.com/articles/a-view-from-the-bridge-review-sam-rockwell-stars-in-a-tragedy-16b50bcf?eafs_enabled=false --outlet=wsj   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2026-12-21T20:11:38.792Z",
+      "fileAgeHours": 1.6020205555555556,
+      "gapSeenAt": "2026-12-21T21:48:04.452Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
     }
   ],
   "contradictions": []

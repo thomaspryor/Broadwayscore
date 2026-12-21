@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T20:15:45.046Z",
+  "generatedAt": "2026-12-21T21:49:25.525Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -92,8 +92,12 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "this-week-in-new-york",
-      "error": "connect ECONNREFUSED 162.241.218.46:443"
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -110,10 +114,18 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1377,
-  "matchedGaps": 4,
+  "itemsScanned": 1313,
+  "matchedGaps": 5,
   "possibleGaps": 1,
   "gaps": [
     {
@@ -133,6 +145,15 @@
       "url": "https://readaboutstuff.com/2026/12/19/review-cinderella-orchard-theatre-dartford/",
       "headline": "Review: Cinderella – Orchard Theatre, Dartford",
       "publishDate": "2026-12-19"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
+      "outletId": "rhombus-rota",
+      "url": "https://rhombusrota.co.uk/2026/12/21/cinderella-at-the-cut-arts-centre-halesworth-review/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=cinderella-at-the-cut-arts-centre-halesworth-review",
+      "headline": "Cinderella at The Cut Arts Centre Halesworth Review",
+      "publishDate": "2026-12-21"
     },
     {
       "showId": "cinderella-west-end-2026",
