@@ -69,7 +69,8 @@ function entryFrom(s, takenSlugs = new Set()) {
     cast: [],
     creativeTeam: [],
     category: west ? (s.category || 'off-west-end') : (s.category || 'off-broadway'),
-    market: west ? 'west-end' : 'broadway',
+    // BRO-9657: a regional or touring return engagement keeps its own market (was forced to broadway).
+    market: west ? 'west-end' : (s.market === 'regional' || s.market === 'tour' ? s.market : 'broadway'),
     season: s.season || null,
     openingDateSource: s.openingDateSource || 'orphan-cluster-bro-7929',
     discoverySource: 'orphan-cluster-bro-7929',
@@ -78,6 +79,9 @@ function entryFrom(s, takenSlugs = new Set()) {
     provisional: true,
     // BRO-7959: a transfer of the same title (new venue, later dates) trips the duplicate-row guard; name the sibling run.
     ...(s.distinctFrom && s.distinctFrom.length ? { distinctFrom: s.distinctFrom } : {}),
+    // BRO-9657: a return engagement names its earlier run (validate-data's duplicate-row guard reads it).
+    ...(s.priorRunOf ? { priorRunOf: s.priorRunOf } : {}),
+    ...(s.discoverySource ? { discoverySource: s.discoverySource } : {}),
   };
 }
 

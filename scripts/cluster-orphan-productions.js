@@ -103,7 +103,16 @@ if (UPDATE) {
 }
 
 console.log(`orphan wrongProduction reviews: ${summary.orphanReviews}; clusters: ${summary.clusters}; clusters >=${MIN}: ${summary.clustersAtLeastMin} (${summary.reviewsInGatedClusters} reviews)`);
-if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ summary, proposals: gated.map((c) => ({ id: c.id, ...L.proposeEntry(c, EXISTING_IDS) })) }, null, 2));
+// BRO-9657: key, review span, the review files and the gate's failing keys feed scripts/auto-draft-orphan-productions.js.
+let gateBase = null;
+if (GATE) { try { gateBase = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')).clusters || {}; } catch { gateBase = null; } }
+if (JSON_OUT) {
+  fs.writeFileSync(JSON_OUT, JSON.stringify({
+    summary,
+    failures: gateBase ? L.gateFailures(keyTotals, gateBase).map((b) => b.key) : null,
+    proposals: gated.map((c) => ({ id: c.id, key: c.key, firstMs: c.firstMs, lastMs: c.lastMs, reviews: c.items.map((o) => ({ hostId: o.hostId, file: o.file })), ...L.proposeEntry(c, EXISTING_IDS) })),
+  }, null, 2));
+}
 if (!GATE) {
   for (const c of gated.slice(0, TOP)) {
     const p = L.proposeEntry(c, EXISTING_IDS);
