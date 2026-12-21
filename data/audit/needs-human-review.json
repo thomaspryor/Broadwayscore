@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-20T23:49:25.596Z",
-    "totalFlagged": 23,
+    "generatedAt": "2026-12-21T00:00:50.227Z",
+    "totalFlagged": 27,
     "reasons": {
-      "originalScore-llm-conflict": 7,
+      "originalScore-llm-conflict": 11,
       "venue-url-mismatch": 9,
       "aggregatorStars-excerpt-mismatch": 2,
       "possible-tour-fulltext": 1,
@@ -70,6 +70,62 @@
       "flaggedAt": "2026-12-20T23:40:39.428Z"
     },
     {
+      "showId": "cleansed-west-end-2016",
+      "outletId": "times-uk",
+      "criticName": "Ann Treneman",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"1/5 stars\" (=20, bucket=negative) vs LLM 71 (bucket=positive, conf=medium) [HIGH-reliability: unicode-stars — kept]",
+      "llmScore": 71,
+      "llmBucket": "Positive",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-20T23:57:44.821Z"
+    },
+    {
+      "showId": "collaborators-west-end-2012",
+      "outletId": "daily-mail",
+      "criticName": "Quentin Letts",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 71 (bucket=positive, conf=medium) [HIGH-reliability: word-stars — kept]",
+      "llmScore": 71,
+      "llmBucket": "Positive",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-20T23:57:45.396Z"
+    },
+    {
+      "showId": "crazy-for-you-west-end-2011",
+      "outletId": "thestage",
+      "criticName": "Mark Shenton",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 93 (bucket=positive, conf=high) [HIGH-reliability: stage-star-svg — kept]",
+      "llmScore": 93,
+      "llmBucket": "Rave",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-20T23:57:45.811Z"
+    },
+    {
+      "showId": "daytona-west-end-2014",
+      "outletId": "standard",
+      "criticName": "Henry Hitchings",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"4/5 stars\" (=80, bucket=positive) vs LLM 37 (bucket=negative, conf=high) [HIGH-reliability: unicode-stars — kept]",
+      "llmScore": 37,
+      "llmBucket": "Negative",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-20T23:57:47.841Z"
+    },
+    {
       "showId": "dracula-west-end-2025",
       "outletId": "broadwayworld",
       "criticName": "Cindy Marcolina",
@@ -109,7 +165,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-20T23:43:28.141Z"
+      "flaggedAt": "2026-12-20T23:59:22.701Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -179,7 +235,7 @@
       "dtliThumb": "Up",
       "bwwThumb": "Up",
       "bwwScore": null,
-      "flaggedAt": "2026-12-20T23:45:30.849Z"
+      "flaggedAt": "2026-12-21T00:00:09.738Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -263,7 +319,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-20T23:46:47.468Z"
+      "flaggedAt": "2026-12-21T00:00:21.863Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -291,7 +347,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-20T23:47:38.224Z"
+      "flaggedAt": "2026-12-21T00:00:26.657Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -305,7 +361,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-20T23:47:42.066Z"
+      "flaggedAt": "2026-12-21T00:00:27.681Z"
     },
     {
       "showId": "the-producers-west-end-2025",
