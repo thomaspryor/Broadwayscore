@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const D = require('./orphan-auto-draft.js');
 
 const NOW = Date.parse('2026-12-21');
@@ -102,8 +103,8 @@ test('absorbBaselineKey adds only that key and never shrinks it', () => {
   assert.deepEqual(D.absorbBaselineKey({ x: 4 }, 'x', 2), { x: 4 });
 });
 
-test('apply-orphan-production --add keeps a regional market and priorRunOf (was forced to broadway)', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oad-'));
+test('apply-orphan-production --add keeps a regional market and priorRunOf (was forced to broadway)', (t) => {
+  const dir = makeTmpDir(t, 'oad-');
   const showsFile = path.join(dir, 'shows.json');
   fs.writeFileSync(showsFile, JSON.stringify({ shows: [{ ...host, slug: 'jacob-marleys-christmas-carol-regional' }] }, null, 2));
   const d = D.returnEngagementDraft(cluster, [host], evidence, new Set([host.id]), NOW);
@@ -214,8 +215,8 @@ test('entryFrom (apply-orphan-production --add row): market passthrough, priorRu
   assert.equal(entryFrom(base, new Set(['x-regional']), now).slug, 'x-regional-2026', 'taken year-stripped slug keeps the id');
 });
 
-test('clearOwnSentinel removes only a sentinel this check created', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oad-sentinel-'));
+test('clearOwnSentinel removes only a sentinel this check created', (t) => {
+  const dir = makeTmpDir(t, 'oad-sentinel-');
   const s = path.join(dir, '.skip-push-core-data');
   assert.equal(D.clearOwnSentinel(s, false), false, 'nothing to clear');
   fs.writeFileSync(s, 'validate-data failed');
