@@ -1,26 +1,59 @@
 {
-  "updatedAt": "2026-12-21T02:55:00.424Z",
-  "processed": 29,
-  "failed": 4,
-  "successRate": "87.9%",
+  "updatedAt": "2026-12-21T03:01:30.914Z",
+  "processed": 14,
+  "failed": 2,
+  "successRate": "87.5%",
   "tierBreakdown": {
-    "playwright": 25,
+    "playwright": 5,
     "amp": 0,
-    "browserbase": 1,
+    "browserbase": 6,
     "directCookies": 0,
     "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
+    "brightdata": 2,
+    "archiveToday": 1,
     "archive": 3
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
-      "t": "2026-12-21T02:54:34.008Z",
+      "t": "2026-12-21T02:55:04.723Z",
       "event": "bb-session",
-      "session": "f133cba7",
-      "url": "https://littlelondonwhispers.substack.com/p/one-day"
+      "session": "0955f33e",
+      "url": "https://www.nytimes.com/2026/04/30/theater/moby-dick-review-robert-wilsons-bam.h"
+    },
+    {
+      "t": "2026-12-21T02:55:05.466Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-21T02:56:38.715Z",
+      "event": "bb-session",
+      "session": "774fd886",
+      "url": "https://www.nytimes.com/2026/02/06/theater/high-spirits-review-a-ghostly-delight"
+    },
+    {
+      "t": "2026-12-21T02:56:39.424Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-21T02:57:18.105Z",
+      "event": "bb-session",
+      "session": "cbfa64a8",
+      "url": "https://www.nytimes.com/2026/02/06/theater/high-spirits-review-a-ghostly-delight"
+    },
+    {
+      "t": "2026-12-21T02:57:18.720Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-21T03:01:06.064Z",
+      "event": "bb-session",
+      "session": "e0553c96",
+      "url": "https://www.theaterscene.net/musicals/offbway/high-spirits/tony-marinelli/"
     }
   ]
 }
