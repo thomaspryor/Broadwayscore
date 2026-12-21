@@ -84,15 +84,15 @@ function loadEvidence(dir, p) {
 const SENTINEL = path.join(process.env.RUNNER_TEMP || os.tmpdir(), '.skip-push-core-data');
 
 /**
- * validate-data.js on the data as it is now -> its error lines. Clears the push-refusal sentinel it leaves if this
+ * validate-data.js on the data as it is now -> {errs, crashed}. Clears the push-refusal sentinel it leaves if this
  * check created it. BRO-9723: errors already present are not a draft's fault, so callers compare sets, not exit codes.
  */
-function validateDataErrors() {
+function validateDataRun() {
   const before = fs.existsSync(SENTINEL);
   const v = node([path.join(__dirname, 'validate-data.js')]);
-  const errs = D.validateErrorSet(v.status, v.stdout + v.stderr);
-  if (errs.length) D.clearOwnSentinel(SENTINEL, before);
-  return errs;
+  const run = D.validateRun(v.status, `${v.stdout || ''}\n${v.stderr || ''}`);
+  if (v.status !== 0) D.clearOwnSentinel(SENTINEL, before);
+  return run;
 }
 
 /** Errors validate-data already reported before this run's first add (refreshed after each clean add). */
@@ -128,13 +128,15 @@ function addAndRehome(spec) {
   if (APPLY) {
     // Same check every bot runs before push-core-data, but only errors the add introduces count (BRO-9723: an
     // unrelated pre-existing error must not block a clean draft): undo the add if it brought a NEW error.
-    const fresh = D.newErrors(knownErrs, validateDataErrors());
-    if (fresh.length) {
+    const run = validateDataRun();
+    const verdict = D.draftVerdict(run, knownErrs, spec.id);
+    if (verdict.undo) {
       fs.copyFileSync(backup, target); dropSpec();
-      const errs = fresh.slice(0, 3).join(' | ').slice(0, 300);
+      const errs = verdict.errors.slice(0, 3).join(' | ').slice(0, 300);
       console.log(`::warning::orphan auto-draft: draft added new validate-data error(s); add undone: ${errs}`);
       return { ok: false, note: `validate-data failed after add, add undone: ${errs}` };
     }
+    knownErrs = run.errs; // clean add: whatever is still reported is pre-existing
   }
   const re = node([apply, specPath, '--rehome', ...(APPLY ? [] : ['--dry-run'])], { SHOWS_FILE: target });
   process.stdout.write(re.stdout || ''); process.stderr.write(re.stderr || '');
@@ -182,7 +184,9 @@ async function main() {
   // Snapshot validate-data's existing errors (BRO-9723): the run proceeds with them, and an add is undone only if it
   // introduces an error outside this set.
   if (APPLY) {
-    knownErrs = validateDataErrors();
+    const snap = validateDataRun();
+    if (snap.crashed) { console.log(`::warning::orphan auto-draft: validate-data crashed (exit ${snap.status}) before any add; skipping this run`); return; }
+    knownErrs = snap.errs;
     if (knownErrs.length) console.log(`::warning::orphan auto-draft: ${knownErrs.length} pre-existing validate-data error(s), not blocking: ${knownErrs[0].slice(0, 200)}`);
   }
   // An add that started but whose rehome never finished: the gate no longer fails on it (the entry covers its dates),

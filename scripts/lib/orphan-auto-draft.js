@@ -313,19 +313,35 @@ function clearOwnSentinel(sentinelPath, existedBefore, fsImpl = require('fs')) {
 }
 
 /**
- * BRO-9723: the error lines validate-data.js printed ("❌ ERROR: ..."), de-duplicated. A non-zero exit that printed no
- * error line (crash) yields one synthetic entry so it still counts as a failure. Exit 0 -> [].
+ * BRO-9723: classify one validate-data.js run. errs = its "❌ ERROR:" lines (shared parser with the other set-diff
+ * gates, validation-setdiff.js). crashed = it exited non-zero without printing its "❌ FAILED:" summary (uncaught
+ * exception, OOM, kill): a crash is never evidence of "no new errors", even when pre-existing error lines were printed.
  */
-function validateErrorSet(status, output) {
-  if (status === 0) return [];
-  const lines = [...new Set(String(output || '').split('\n').filter((l) => /❌ ERROR:/.test(l)).map((l) => l.trim()))];
-  return lines.length ? lines : [`validate-data exited ${status} without an error line`];
+function validateRun(status, output) {
+  const text = String(output || '');
+  const errs = [...new Set(require('./validation-setdiff').parseErrorLines(text))];
+  const crashed = status !== 0 && !/❌ FAILED:/.test(text);
+  return { status, errs, crashed };
 }
 
-/** Errors in `after` that were not already in `before` (the draft's own, as opposed to pre-existing ones). */
-function newErrors(before, after) {
-  const known = new Set(before || []);
-  return (after || []).filter((e) => !known.has(e));
+/** Identity of an error line for before/after comparison: digit runs dropped, because messages embed live counts (shows.length, orphan counts). */
+const errorKey = (line) => String(line).replace(/\d+/g, '#');
+
+/**
+ * Errors in `after` that were not already in `before` (the draft's own, as opposed to pre-existing ones), plus any
+ * error that names `ownId` (the draft's show id: on a retry of an interrupted add the draft is already in the
+ * snapshot, so its own errors would otherwise look pre-existing).
+ */
+function newErrors(before, after, ownId) {
+  const known = new Set((before || []).map(errorKey));
+  return (after || []).filter((e) => !known.has(errorKey(e)) || (ownId && String(e).includes(ownId)));
+}
+
+/** Decision after an add: undo (with the offending errors) or keep. A crashed validate-data run always undoes. */
+function draftVerdict(run, knownErrs, ownId) {
+  if (run.crashed) return { undo: true, errors: [`validate-data crashed (exit ${run.status}) without its summary; cannot tell what the add changed`] };
+  const errors = newErrors(knownErrs, run.errs, ownId);
+  return { undo: errors.length > 0, errors };
 }
 
 /**
@@ -351,6 +367,6 @@ function demoteUnpushedAdds(rows, rowsBefore, specPathOf) {
 
 module.exports = {
   pendingClusters, unfinishedAdds, rowsFor, baselineTotalForKey, venueNeedle, hasNeedle, freeId, returnEngagementDraft, playbillMarket, playbillDraft, validationDecision, voteCanAdd,
-  parseVote, buildVotePrompt, settleHeld, absorbBaselineKey, addStartedRow, upsertHeldRow, rehomeOutcome, clearOwnSentinel, validateErrorSet, newErrors, demoteUnpushedAdds,
+  parseVote, buildVotePrompt, settleHeld, absorbBaselineKey, addStartedRow, upsertHeldRow, rehomeOutcome, clearOwnSentinel, validateRun, newErrors, draftVerdict, errorKey, demoteUnpushedAdds,
   SETTLED_STATUSES, HELD_STATUS, MAX_VOTE_TRIES, VOTE_RETRY_DAYS, FULL_PANEL,
 };
