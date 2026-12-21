@@ -1,40 +1,58 @@
 {
   "processed": [
-    "carmen-jones-1943/musical-theatre-review--unknown.json"
+    "wild-rose-off-broadway-2026/pages-on-stages--mason-pilevsky.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
   ],
-  "failed": [
-    "carmen-jones-1943/nytimes--unknown.json",
-    "carmen-jones-1943/theater-life--unknown.json"
-  ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "wild-rose-off-broadway-2026/pages-on-stages--mason-pilevsky.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json"
+    ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
-      "carmen-jones-1943/musical-theatre-review--unknown.json"
+      "the-conversation-off-broadway-2026/smh--callum-godde.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
     ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [
-      "data/review-texts/carmen-jones-1943/nytimes--unknown.json"
-    ],
-    "archive": []
+    "archiveToday": [],
+    "archive": [
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
+    ]
   },
-  "startTime": "2026-12-21T18:50:24.553Z",
-  "lastProcessed": "carmen-jones-1943/theater-life--unknown.json",
+  "startTime": "2026-12-21T18:53:22.328Z",
+  "lastProcessed": "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
   "log": [
     {
-      "t": "2026-12-21T18:50:41.161Z",
+      "t": "2026-12-21T18:54:27.721Z",
       "event": "bb-session",
-      "session": "5c6895d2",
-      "url": "https://www.nytimes.com/review-carmen-jones-anika-noni-rose-john-doyle"
-    },
-    {
-      "t": "2026-12-21T18:50:42.147Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "session": "91c89127",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
