@@ -63562,7 +63562,7 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-21T18:20:40.405Z",
-      "lastSeen": "2026-12-21T23:44:19.810Z",
+      "lastSeen": "2026-12-21T23:47:16.756Z",
       "lastNotifiedAt": "2026-12-21T18:20:40.405Z",
       "lastSurfacedAt": "2026-12-21T18:20:40.405Z",
       "notifyCount": 2,
@@ -64195,7 +64195,7 @@
       "title": "Test red on main: every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read [testCodeFailure]",
       "firstSeen": "2026-12-21T21:30:37.556Z",
       "incidentOpenedAt": "2026-12-21T21:30:37.556Z",
-      "lastSeen": "2026-12-21T23:44:19.909Z",
+      "lastSeen": "2026-12-21T23:47:16.793Z",
       "lastNotifiedAt": "2026-12-21T21:30:37.556Z",
       "lastSurfacedAt": "2026-12-21T21:30:37.556Z",
       "notifyCount": 1,
@@ -64273,7 +64273,7 @@
       "linearIdentifier": null
     },
     "land:land/we-events-section": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-e2e red on land/we-events-section",
       "firstSeen": "2026-12-21T23:14:49.912Z",
@@ -64283,7 +64283,8 @@
       "lastSurfacedAt": "2026-12-21T23:14:49.912Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T23:47:16.628Z"
     },
     "land:land/bro-9733-scraper-dupes": {
       "status": "open",
