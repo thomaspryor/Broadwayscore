@@ -81,6 +81,22 @@ test('a retry that landed BEFORE the failure, a lower version, or another ref do
   assert.deepEqual(refVersion('land/bro-9-x'), { base: 'land/bro-9-x', n: 1 });
 });
 
+test('BRO-9201: a bare -N retry supersedes too, but a card number is never read as a version', () => {
+  const lastSeen = '2026-12-20T13:08:34.884Z';
+  assert.equal(supersedingLanding('land/bro-9578-app-promo', lastSeen, new Map([['land/bro-9578-app-promo-3', '2026-12-20T19:47:30.592Z']])), 'land/bro-9578-app-promo-3');
+  assert.equal(supersedingLanding('land/bro-9578-app-promo-2', lastSeen, new Map([['land/bro-9578-app-promo-3', '2026-12-20T19:47:30.592Z']])), 'land/bro-9578-app-promo-3');
+  assert.deepEqual(refVersion('land/bro-9578-app-promo-3'), { base: 'land/bro-9578-app-promo', n: 3 });
+  assert.deepEqual(refVersion('land/bro-9578-2'), { base: 'land/bro-9578', n: 2 });
+  assert.deepEqual(refVersion('land/bro-134'), { base: 'land/bro-134', n: 1 });
+  assert.deepEqual(refVersion('land/bro-12'), { base: 'land/bro-12', n: 1 });
+  // land/bro-134 must not be superseded by an unrelated land/bro-135 landing
+  assert.equal(supersedingLanding('land/bro-134', lastSeen, new Map([['land/bro-135', '2026-12-21T10:00:00Z']])), null);
+  const d = decideLandAlert({ key: 'land:land/bro-9578-app-promo', ref: 'land/bro-9578-app-promo', card: 'BRO-9578', lastSeen },
+    { remoteRefs: new Set(['land/bro-9578-app-promo']), cardStateType: 'started', now: Date.parse('2026-12-21T02:15:00Z'), landedBranches: new Map([['land/bro-9578-app-promo-3', '2026-12-20T19:47:30.592Z']]) });
+  assert.equal(d.resolve, true);
+  assert.match(d.reason, /superseded: land\/bro-9578-app-promo-3/);
+});
+
 test('a superseded ref still waits out the 2h settle window', () => {
   const ref = 'land/bro-1-x';
   const d = decideLandAlert({ ref, lastSeen: hoursAgo(1) }, { remoteRefs: new Set([ref]), cardStateType: 'started', now: NOW, landedBranches: new Map([['land/bro-1-x-v2', hoursAgo(0.5)]]) });

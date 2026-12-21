@@ -38,10 +38,17 @@ function cardOfRef(ref) {
  * The base name a land ref's -vN retries share: land/codex-bro-7560-v2 and
  * land/codex-bro-7560 both give land/codex-bro-7560. Returns { base, n } with
  * n = 1 for the unsuffixed ref.
+ * BRO-9201: sessions also name the retry with a bare -N (land/bro-9578-app-promo
+ * landed as land/bro-9578-app-promo-3), so -N counts too, but only when the base
+ * left over still names a card (land/bro-134 is card BRO-134, not "land/bro" v134).
  */
 function refVersion(ref) {
-  const m = /^(.*)-v(\d{1,3})$/.exec(String(ref || ''));
-  return m ? { base: m[1], n: Number(m[2]) } : { base: String(ref || ''), n: 1 };
+  const s = String(ref || '');
+  const v = /^(.*)-v(\d{1,3})$/.exec(s);
+  if (v) return { base: v[1], n: Number(v[2]) };
+  const bare = /^(.*)-(\d{1,2})$/.exec(s);
+  if (bare && cardOfRef(bare[1])) return { base: bare[1], n: Number(bare[2]) };
+  return { base: s, n: 1 };
 }
 
 /**
