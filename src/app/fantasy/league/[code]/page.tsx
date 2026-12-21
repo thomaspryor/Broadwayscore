@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, use } from 'react';
 import Link from 'next/link';
-import type { LeaderboardEntry } from '@/config/fantasy';
+import { isDraftClosed, type LeaderboardEntry } from '@/config/fantasy';
 
 type LeagueMeta = { code: string; name: string; created_at: string | null; member_count: number };
 
@@ -110,12 +110,13 @@ export default function LeaguePage(props: { params: Promise<{ code: string }> })
 
         <div className="flex flex-wrap gap-3 mb-8">
           <CopyLinkButton code={code} />
-          <Link
+          {/* No draft link once the draft closes (it led to a closed page). */}
+          {!isDraftClosed(new Date()) && <Link
             href={`/fantasy/draft?league=${encodeURIComponent(code)}`}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-raised border border-white/10 text-sm font-semibold hover:bg-surface-overlay transition-all"
           >
             Draft your team →
-          </Link>
+          </Link>}
         </div>
 
         {hidden && hidden.teams.length > 0 ? (
