@@ -9997,13 +9997,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 2 P0 older than 24h, 26 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 5 P0 older than 24h, 29 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-20T08:12:48.463Z",
-      "lastNotifiedAt": "2026-12-20T08:12:48.463Z",
+      "lastSeen": "2026-12-21T08:59:55.267Z",
+      "lastNotifiedAt": "2026-12-21T08:59:55.267Z",
       "lastSurfacedAt": "2026-12-17T08:33:07.898Z",
-      "notifyCount": 76,
+      "notifyCount": 77,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -17878,13 +17878,13 @@
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
       "incidentOpenedAt": "2026-12-16T13:41:56.080Z",
-      "lastSeen": "2026-12-20T08:15:31.510Z",
+      "lastSeen": "2026-12-21T09:02:53.194Z",
       "lastNotifiedAt": "2026-12-16T13:41:56.080Z",
       "lastSurfacedAt": "2026-12-16T13:41:56.080Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8305",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -40506,13 +40506,13 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 22 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 23 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-20T08:13:01.466Z",
-      "lastNotifiedAt": "2026-12-20T08:13:01.466Z",
+      "lastSeen": "2026-12-21T09:00:09.870Z",
+      "lastNotifiedAt": "2026-12-21T09:00:09.870Z",
       "lastSurfacedAt": null,
-      "notifyCount": 38,
+      "notifyCount": 39,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
@@ -48797,7 +48797,7 @@
       "resolveReason": "absent"
     },
     "land-preexisting:tests/unit/show-id-market-suffix.test.mjs::every shows.json id suffix matches its category [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: every shows.json id suffix matches its category [testCodeFailure]",
       "firstSeen": "2026-11-22T09:41:14.867Z",
@@ -48808,7 +48808,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-21T09:01:17.594Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/newsletter/featured-state-persist-order.test.mjs::broadway edition persists every opening it#31ea20cf8f": {
       "status": "resolved",
@@ -49652,10 +49654,10 @@
       "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
       "incidentOpenedAt": "2026-12-20T08:13:40.222Z",
-      "lastSeen": "2026-12-20T08:13:40.222Z",
-      "lastNotifiedAt": "2026-12-20T08:13:40.222Z",
+      "lastSeen": "2026-12-21T09:00:50.898Z",
+      "lastNotifiedAt": "2026-12-21T09:00:50.898Z",
       "lastSurfacedAt": null,
-      "notifyCount": 17,
+      "notifyCount": 18,
       "cardId": null,
       "linearIdentifier": "BRO-9251"
     },
@@ -53758,7 +53760,7 @@
       "resolveReason": "audit-tour-pages: no longer reported"
     },
     "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
@@ -53769,7 +53771,9 @@
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-21T09:01:18.042Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",
@@ -60221,7 +60225,7 @@
       "silentRefires": 33
     },
     "land-preexisting:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page#1b9c708a3d": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: real active target-outlet critics have author-page overrides [testCodeFailure]",
       "firstSeen": "2026-12-14T00:58:43.146Z",
@@ -60232,7 +60236,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 54
+      "silentRefires": 54,
+      "resolvedAt": "2026-12-21T09:01:18.433Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "theater-newsletter-facts:6cf85c58775f2623": {
       "status": "open",
@@ -62017,7 +62023,7 @@
       "linearIdentifier": null
     },
     "land:land/codex-bro-7560": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-7560",
       "firstSeen": "2026-12-16T22:03:52.711Z",
@@ -62027,7 +62033,9 @@
       "lastSurfacedAt": "2026-12-16T22:03:52.711Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T09:01:37.144Z",
+      "resolveReason": "superseded: land/codex-bro-7560-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-2487-breaker-recheck": {
       "status": "resolved",
@@ -63419,7 +63427,7 @@
       "linearIdentifier": null
     },
     "land:land/codex-bro-9442": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/codex-bro-9442",
       "firstSeen": "2026-12-20T02:03:52.979Z",
@@ -63429,10 +63437,12 @@
       "lastSurfacedAt": "2026-12-20T02:03:52.979Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T09:01:37.659Z",
+      "resolveReason": "superseded: land/codex-bro-9442-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/codex-bro-9441": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-9441",
       "firstSeen": "2026-12-20T02:36:39.797Z",
@@ -63442,7 +63452,9 @@
       "lastSurfacedAt": "2026-12-20T02:36:39.797Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T09:01:37.839Z",
+      "resolveReason": "card BRO-9441 is completed; the branch was left behind (BRO-9066)"
     },
     "express-retry-still-thin:finn-off-broadway-2026": {
       "status": "open",
@@ -63498,7 +63510,7 @@
       "linearIdentifier": null
     },
     "land:land/codex-bro-9647": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-9647",
       "firstSeen": "2026-12-20T07:54:41.902Z",
@@ -63508,7 +63520,9 @@
       "lastSurfacedAt": "2026-12-20T07:54:41.902Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T09:01:38.076Z",
+      "resolveReason": "card BRO-9647 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-9578-app-promo": {
       "status": "open",
@@ -63524,7 +63538,7 @@
       "linearIdentifier": null
     },
     "land-preexisting:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best#d40ab846b8": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
@@ -63535,7 +63549,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 15,
+      "resolvedAt": "2026-12-21T09:01:18.858Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "resolved",
@@ -63689,7 +63705,7 @@
       "resolvedAt": "2026-12-20T20:03:26.018Z"
     },
     "land-preexisting:scripts/lib/collection-tally.test.mjs::best-of-2026: points and list counts on the real data [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: best-of-2026: points and list counts on the real data [testCodeFailure]",
       "firstSeen": "2026-12-20T19:47:32.259Z",
@@ -63700,7 +63716,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-21T09:01:18.956Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-9678-follows-migration": {
       "status": "resolved",
@@ -63717,7 +63735,7 @@
       "resolvedAt": "2026-12-20T21:54:32.033Z"
     },
     "land:land/bro-9685-sunday-review-editorial": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9685-sunday-review-editorial",
       "firstSeen": "2026-12-20T20:49:27.177Z",
@@ -63728,7 +63746,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-21T09:01:38.555Z",
+      "resolveReason": "superseded: land/bro-9685-sunday-review-editorial-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/codex-bro-9602": {
       "status": "open",
@@ -63826,7 +63846,7 @@
       "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/root-cause-close.test.mjs::linear-brain update Done on a fix card repeats the advisory a#a528af5f2e": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: linear-brain update Done on a fix card repeats the advisory as the last output line [testCodeFailure]",
       "firstSeen": "2026-12-21T00:07:19.194Z",
@@ -63837,10 +63857,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-21T09:01:20.255Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/lib/root-cause-close.test.mjs::linear-session report --status=done also repeats the advisory#089c53f829": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review) [testCodeFailure]",
       "firstSeen": "2026-12-21T00:07:19.232Z",
@@ -63851,10 +63873,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-21T09:01:20.275Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/tests/cloud-env-test-isolation.test.mjs::every Linear-driving suite gives the same result in#0cc4121a59": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: every Linear-driving suite gives the same result in a simulated cloud container as in a clean world [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.593Z",
@@ -63865,10 +63889,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-21T09:01:31.278Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/codex-retry-backfill.test.mjs::planRetry: open cards only, once, newest bounce decides, l#cc49ab4688": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: planRetry: open cards only, once, newest bounce decides, leave-alone list honoured [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.618Z",
@@ -63879,10 +63905,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-21T09:01:31.393Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: a safe-form verify command in the acceptance cr#0ffb8e4be9": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: allowed: a safe-form verify command in the acceptance criteria [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.640Z",
@@ -63893,10 +63921,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-21T09:01:35.363Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds th#8836f4b592": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorde",
       "firstSeen": "2026-12-21T00:48:21.661Z",
@@ -63907,10 +63937,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-21T09:01:35.385Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: a PR-EVIDENCE marker recording merged+deployed+#cb8a24671c": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: allowed: a PR-EVIDENCE marker recording merged+deployed+checked [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.683Z",
@@ -63921,10 +63953,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-21T09:01:35.404Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE arrives via the --comment posted in#575c4a9963": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: allowed: PR-EVIDENCE arrives via the --comment posted in the same call, not the description [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.702Z",
@@ -63935,10 +63969,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-21T09:01:35.423Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a PAST comment (no --co#15b05879a1": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: allowed: PR-EVIDENCE recorded in a PAST comment (no --comment on this call) — getIssue()'s comments(first: 20) read must",
       "firstSeen": "2026-12-21T00:48:21.722Z",
@@ -63949,10 +63985,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-21T09:01:35.442Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/linear-session-done-gate.test.mjs::allowed: a safe-form verify command in the issue descr#f267c79af8": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: allowed: a safe-form verify command in the issue description [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.743Z",
@@ -63963,10 +64001,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-21T09:01:35.674Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/linear-session-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds #474952dba3": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorde",
       "firstSeen": "2026-12-21T00:48:21.763Z",
@@ -63977,10 +64017,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-21T09:01:35.699Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/linear-session-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a past comment (not t#1ad386567b": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: allowed: PR-EVIDENCE recorded in a past comment (not the description or this report) [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.784Z",
@@ -63991,7 +64033,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-21T09:01:35.717Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "live-data-test:scripts/lib/root-cause-close.test.mjs::linear-brain update Done on a fix card repeats the advisory as the last output line": {
       "status": "resolved",
