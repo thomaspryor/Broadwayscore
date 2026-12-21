@@ -31,6 +31,12 @@ const NOT_BEFORE_RE = /^[ \t]*(?:[-*+][ \t]+)?[*_`]*NOT\\?-BEFORE[*_`]*[ \t]*:[*
 // the Mac and CI, so it is refused at filing time.
 const ACCEPTED_RE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/i;
 
+// First sentence of an answer line. No regex lookbehind: src/ ships to old Safari.
+function firstSentence(text) {
+  const m = String(text).match(/^[\s\S]*?[.!?;](?=\s)/);
+  return (m ? m[0] : String(text)).trim();
+}
+
 function parseValue(raw) {
   const v = String(raw || '').trim().replace(/^(\d{4}-\d{2}-\d{2})[ \t]+(?=\d)/, '$1T');
   if (!ACCEPTED_RE.test(v)) return NaN;
@@ -120,10 +126,10 @@ function decisionClause(body) {
     return chose[1].trim();
   }
   const ownerAnswer = b.match(/^\s*(?:\*\*)?OWNER[ -]ANSWER(?:ED)?(?:\*\*)?\s*[:\u2013-]\s*(.+)$/im);
-  if (ownerAnswer) return ownerAnswer[1].split(/(?<=[.!?;])\s/)[0].trim();
+  if (ownerAnswer) return firstSentence(ownerAnswer[1]);
   const head = b.match(ANSWER_HEAD_RE);
   if (!head) return '';
-  return head[1].split(/(?<=[.!?;])\s/)[0].trim();
+  return firstSentence(head[1]);
 }
 
 function defers(clause) {
