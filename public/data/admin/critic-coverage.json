@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-21T18:54:49.111Z",
+  "generatedAt": "2026-12-21T19:13:40.151Z",
   "current": {
-    "totalCritics": 187,
+    "totalCritics": 188,
     "totalGaps": 82,
     "gapsByBucket": {
       "A": 0,
@@ -15,30 +15,6 @@
     }
   },
   "history": [
-    {
-      "date": "2026-11-02",
-      "timestamp": "2026-11-02T19:07:45.215Z",
-      "totalCritics": 172,
-      "totalGaps": 89,
-      "gapsByBucket": {
-        "A": 0,
-        "B": 2,
-        "C": 86,
-        "D": 1,
-        "E": 0
-      },
-      "gapsBySource": {
-        "muckrack": 89
-      },
-      "perCritic": {
-        "Elysa Gardner": 73,
-        "Sara Holdren": 4,
-        "Helen Shaw": 4,
-        "Jackson McHenry": 4,
-        "Maya Phillips": 3,
-        "Laura Collins-Hughes": 1
-      }
-    },
     {
       "date": "2026-11-09",
       "timestamp": "2026-11-09T19:44:44.389Z",
@@ -288,6 +264,28 @@
         "Jackson McHenry": 4,
         "Sara Holdren": 2
       }
+    },
+    {
+      "date": "2026-12-21",
+      "timestamp": "2026-12-21T18:54:02.296Z",
+      "totalCritics": 188,
+      "totalGaps": 82,
+      "gapsByBucket": {
+        "A": 0,
+        "B": 2,
+        "C": 79,
+        "D": 1,
+        "E": 0
+      },
+      "gapsBySource": {
+        "muckrack": 82
+      },
+      "perCritic": {
+        "Elysa Gardner": 72,
+        "Helen Shaw": 4,
+        "Jackson McHenry": 4,
+        "Emily Nussbaum": 2
+      }
     }
   ],
   "topCriticsByGap": [
@@ -313,18 +311,18 @@
       "lastDate": "2026-12-14"
     },
     {
-      "name": "Sara Holdren",
-      "outlet": "vulture",
+      "name": "Emily Nussbaum",
+      "outlet": "newyorker",
       "tier": 1,
       "missingCount": 2,
-      "lastDate": "2026-12-14"
+      "lastDate": "2026-12-19"
     },
     {
       "name": "David Barbour",
       "outlet": "lighting-and-sound-america",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-12-16"
+      "lastDate": "2026-12-18"
     },
     {
       "name": "Charles Isherwood",
@@ -348,8 +346,8 @@
       "lastDate": "2026-12-13"
     },
     {
-      "name": "Matt Windman",
-      "outlet": "amny",
+      "name": "Robert Hofler",
+      "outlet": "thewrap",
       "tier": 2,
       "missingCount": 0,
       "lastDate": "2026-12-14"
