@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import { featureFlags } from '@/config/feature-flags';
 import { pickRegionalShelf } from '@/lib/regional-shelf';
-import { getBroadwayShows, getOffBroadwayShows, getWestEndShows, getOperaShows, getRegionalShows, getNYTCriticsPickShowIds, getTourShows } from '@/lib/data-core';
+import { getBroadwayShows, getOffBroadwayShows, getWestEndShows, getLondonEventShows, getOperaShows, getRegionalShows, getNYTCriticsPickShowIds, getTourShows } from '@/lib/data-core';
 import { getTourNowNextForShow } from '@/lib/data-tour-schedule';
 import { shortCity } from '@/lib/tour-schedule';
 import type { ComputedShow } from '@/lib/data-types';
@@ -44,14 +44,14 @@ export function buildHomepageExtra(): HomepageExtra {
   // ones come from the lazy public/data/west-end-archive.json
   // (scripts/generate-west-end-archive.js). Inlining closed shows let the West
   // End historical backfill grow this page by ~2.7KB per show (BRO-4872).
-  const weShows = getWestEndShows().filter(s =>
+  const activeScored = (s: ComputedShow) =>
     s.status !== 'closed' &&
     s.criticScore?.score != null && hasEnoughReviews(
       s.criticScore.reviewCount ?? 0, s.category,
       (s.criticScore.tier1Count ?? 0) + (s.criticScore.tier2Count ?? 0),
       scoreGateArg(s),
-    )
-  );
+    );
+  const weShows = getWestEndShows().filter(activeScored);
   // Opera shelf: small universe (typically 3-4 Met productions running concurrently),
   // so the reviewCount threshold is lower than OB (5) / WE (3). Currently-running
   // productions only — the /opera page shows the full archive including closed runs.
@@ -270,6 +270,7 @@ export function buildHomepageExtra(): HomepageExtra {
   return {
     featuredRows,
     offBroadwayShows: obShows.map(serializeShow),
-    westEndShows: weShows.map(serializeShow),
+    // Search only, so comedy, dance and events are in it too.
+    westEndShows: [...weShows, ...getLondonEventShows().filter(activeScored)].map(serializeShow),
   };
 }

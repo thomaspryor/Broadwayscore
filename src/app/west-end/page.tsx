@@ -20,6 +20,7 @@ import type { WestEndShow } from '@/components/WestEndPageClient';
 import FeaturedRowServer from '@/components/FeaturedRowServer';
 import { featureFlags } from '@/config/feature-flags';
 import { displaysCriticScore } from '@/lib/critic-score-display';
+import type { ComputedShow } from '@/lib/data-types';
 
 export const metadata: Metadata = {
   title: {
@@ -158,10 +159,11 @@ export default function WestEndPage() {
   // get a section of their own, each card naming its theatre. Running first, best score first.
   const startOf = (s: { previewsStartDate?: string | null; openingDate?: string | null }) =>
     s.previewsStartDate || s.openingDate || '9999-12-31';
+  const shownScore = (s: ComputedShow) => (displaysCriticScore(s) ? s.criticScore?.score ?? -1 : -1);
   const londonEventsShelf = getLondonEventShows()
     .filter(s => s.status === 'open' || s.status === 'previews' || s.status === 'upcoming')
     .sort((a, b) => Number(a.status === 'upcoming') - Number(b.status === 'upcoming')
-      || (a.status === 'upcoming' ? 0 : (b.criticScore?.score ?? -1) - (a.criticScore?.score ?? -1))
+      || (a.status === 'upcoming' ? 0 : shownScore(b) - shownScore(a))
       || startOf(a).localeCompare(startOf(b)))
     .slice(0, SHELF_MAX_ITEMS)
     .map(s => ({

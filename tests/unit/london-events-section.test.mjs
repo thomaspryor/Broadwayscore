@@ -26,9 +26,13 @@ after(() => {
 const events = core.getLondonEventShows();
 const live = events.filter(s => s.status !== 'closed' && s.status !== 'announced');
 
-test('every London event keeps the market its theatre gives it', () => {
+test('the genre never moves a London event out of the market its theatre gives it', () => {
   assert.ok(events.length > 0, 'real London events exist');
-  for (const s of events) assert.equal(settledLondonCategory(s).category, s.category, `${s.id} at ${s.venue}`);
+  for (const s of events) {
+    const byVenue = settledLondonCategory({ ...s, genre: undefined }).category;
+    assert.equal(settledLondonCategory(s).category, byVenue, `${s.id} at ${s.venue}`);
+  }
+  assert.equal(settledLondonCategory({ category: 'off-west-end', venue: 'Apollo Theatre', genre: 'magic' }).category, 'west-end');
 });
 
 test('no comedy, dance or magic in the plays and musicals list', () => {
@@ -61,4 +65,9 @@ test('every London and Off-Broadway list page wears its own market header', () =
   const pages = Object.values(BROWSE_PAGES).filter(p => want[p.source]);
   assert.ok(pages.length > 10);
   for (const p of pages) assert.equal(getMarketFromPath(`/browse/${p.slug}`), want[p.source], p.slug);
+});
+
+test('a closed West End event stays findable in the West End archive', () => {
+  const { belongsOnWestEndArchive } = require('../../scripts/lib/london-listing');
+  for (const s of events) assert.ok(belongsOnWestEndArchive(s), s.id);
 });

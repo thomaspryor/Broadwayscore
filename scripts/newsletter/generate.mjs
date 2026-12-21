@@ -2573,7 +2573,7 @@ function londonSection() {
   const weHeading = _cats.size > 1 ? 'Opened in London' : _cats.has('off-west-end') ? 'Opened Off West End' : 'Opened in the West End';
   const eventsHtml = events.length
     ? sectionWrap(sectionHeading('Comedy, Dance &amp; Events', null, { href: `${SITE}/browse/london-comedy-dance-events` }),
-      events.map(x => showRow(x.s, { showMarket: true })).join(''))
+      events.map(x => showRow(x.s, { showMarket: true })).join('') + (theatre.length || late.length ? '' : seeAllCard))
     : '';
   const mainHtml = theatre.length
     ? sectionWrap(sectionHeading(IS_WE ? weHeading : 'London Openings', null, { href: `${SITE}/west-end` }),

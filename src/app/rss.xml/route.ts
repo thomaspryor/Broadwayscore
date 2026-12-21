@@ -1,4 +1,4 @@
-import { getBroadwayShows, getWestEndShows } from '@/lib/data-core';
+import { getBroadwayShows, getWestEndShows, getLondonEventShows } from '@/lib/data-core';
 import { getAllGuideSlugs, GUIDE_PAGES } from '@/config/guide-pages';
 import { getAllBrowseSlugs, getBrowsePageConfig } from '@/config/browse-pages';
 
@@ -22,7 +22,7 @@ export function GET() {
 
   // Recent show pages (opened in last 6 months, sorted by opening date)
   const broadwayShows = getBroadwayShows();
-  const westEndShows = getWestEndShows();
+  const westEndShows = [...getWestEndShows(), ...getLondonEventShows()];
   const allShows = [...broadwayShows, ...westEndShows];
   const sixMonthsAgo = new Date();
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);

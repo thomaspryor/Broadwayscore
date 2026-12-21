@@ -2,7 +2,7 @@
 // This file helps AI systems understand our site structure
 // See: https://llmstxt.org/
 
-import { getBroadwayShows, getWestEndShows, getOffWestEndShows, getAllBrowseSlugs } from '@/lib/data-core';
+import { getBroadwayShows, getWestEndShows, getOffWestEndShows, getLondonEventShows, getAllBrowseSlugs } from '@/lib/data-core';
 import { WEEKDAYS } from '@/lib/whats-playing';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
@@ -12,7 +12,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.
 
 export async function GET() {
   const broadwayShows = getBroadwayShows();
-  const westEndShows = getWestEndShows();
+  const westEndShows = [...getWestEndShows(), ...getLondonEventShows().filter(s => s.category === 'west-end')];
   const offWestEndShows = getOffWestEndShows();
   const shows = [...broadwayShows, ...westEndShows, ...offWestEndShows];
   const browseSlugs = getAllBrowseSlugs();
