@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T18:39:35.882Z",
+  "generatedAt": "2026-12-21T19:45:38.955Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,24 +7,31 @@
   "clean": 366,
   "defective": 1,
   "byType": {
+    "missing-from-prod": 1,
     "score-drift": 1
   },
   "shows": [
     {
-      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
-      "title": "The Choir of Man",
-      "openingDate": "2026-12-16",
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "openingDate": "2026-12-14",
       "ok": false,
       "defects": [
         {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: pages-on-stages"
+        },
+        {
           "type": "score-drift",
-          "detail": "deployed cs 79.74 vs local 79.42 (Δ0.32)"
+          "detail": "deployed cs 60.26 vs local 60.97 (Δ0.71)"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 25,
-      "deployedCount": 25,
-      "firstDefectAt": "2026-12-21T18:39:32.264Z"
+      "missingFromProd": [
+        "pages-on-stages"
+      ],
+      "localCount": 16,
+      "deployedCount": 15,
+      "firstDefectAt": "2026-12-21T19:45:32.798Z"
     }
   ],
   "persistentDefective": 0,
