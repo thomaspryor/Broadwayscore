@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: spawns the real linear-brain.js CLI, which reads data/audit/landings.jsonl, recurrence-classes.json and data/shows.json. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // Tests scripts/linear-brain.js's `update --state <Done-type>` path wired to
 // scripts/lib/linear-done-gate.js / done-semantics-gate.js (BRO-457).
 // done-semantics-gate.js's evaluateDoneTransition() was built and unit-tested
