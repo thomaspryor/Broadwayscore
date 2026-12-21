@@ -119,3 +119,11 @@ test('commentClearsOwnerGate: OWNER ANSWER and Superseded comments clear it; a q
   assert.equal(commentClearsOwnerGate(['OWNER ANSWERED NOTHING so far']), false);
   assert.equal(commentClearsOwnerGate(['we were not Superseded by BRO-1 at all, see below\nSuperseded by BRO-2 maybe']), false);
 });
+
+// BRO-9670 review: a newer answered comment while the card still asks must not hide an older clearing comment.
+test('commentClearsOwnerGate: newest answered comment with a live ask falls through to an older clear', () => {
+  const desc = 'DECISION NEEDED: pick A or B';
+  const older = 'OWNER-CLEARED: technical call';
+  const newer = '**Owner decision** (answered by the owner through the email link)\n\nChose: Option A';
+  assert.equal(commentClearsOwnerGate([older, newer], desc), true);
+});
