@@ -224,6 +224,9 @@ async function validateLondonShow(show, {
   let anyQueryCompleted = false;
   let fetchFailed = false;
   let fallback = null;
+  // Same-title pages dropped as another production; surfaced like the Playbill path's
+  // rejectedWrongPage so validate-show-venue prints its "confirm venue and year" warning.
+  const rejected = [];
   const outOfTime = () => budget?.exceeded() === true;
   // Maximum three page fetches per show, including existing evidence links.
   // No LLM calls, no per-performance requests, and no Playbill cache writes.
@@ -259,9 +262,13 @@ async function validateLondonShow(show, {
       // venue AND a year or more away, BRO-7737/8915); this path never did, so a same-title
       // revival listing (August: Osage County 2008 vs a 2027 Noel Coward run, Ballad Lines
       // 2026 vs a 2027 Other Palace transfer) failed audit-provisional-venues every night.
-      const wrongPage = wrongProductionPage({ mismatches: comparison.mismatches, venueCheck: comparison.venueCheck, category: show.category });
+      // The show's own officialUrl is never rejected: if it contradicts both venue and dates,
+      // shows.json is what is wrong, and that must stay a mismatch.
+      const wrongPage = url !== show.officialUrl
+        && wrongProductionPage({ mismatches: comparison.mismatches, venueCheck: comparison.venueCheck, category: show.category });
       if (wrongPage) {
         log(`  London source rejected: describes a different production (${wrongPage} far off): ${url}`);
+        rejected.push({ url, reason: wrongPage, pageVenue: parsed.titleParse?.venue || null });
         return null;
       }
       const row = { ...base, ...comparison, parsed, sourceUrl: url, urlSource: 'london', result: classifyComparison(comparison) };
@@ -293,7 +300,12 @@ async function validateLondonShow(show, {
       if (row) return row;
     }
   }
-  return fallback || { ...base, result: outOfTime() ? 'budget-exhausted' : fetchFailed ? 'fetch-error' : anyQueryCompleted ? 'no-london-url' : 'serp-error' };
+  if (fallback) return fallback;
+  // Every page that answered described another production: the providers answered, so this is
+  // the definitive no-page outcome, not a SERP outage (rejections can fill the 3-fetch cap
+  // before any query runs).
+  if (rejected.length) return { ...base, result: 'no-london-url', rejectedWrongPage: rejected[0] };
+  return { ...base, result: outOfTime() ? 'budget-exhausted' : fetchFailed ? 'fetch-error' : anyQueryCompleted ? 'no-london-url' : 'serp-error' };
 }
 
 module.exports = { dropListingOpeningDateMismatch, isLondonShow, routeVenueValidation, londonSources, parseLondonEvidence, validateLondonShow };
