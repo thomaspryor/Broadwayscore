@@ -1,13 +1,87 @@
 {
-  "generatedAt": "2026-12-21T12:15:35.050Z",
+  "generatedAt": "2026-12-21T14:12:21.618Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 394,
-  "clean": 394,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 390,
+  "defective": 4,
+  "byType": {
+    "score-drift": 4,
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "openingDate": "2026-12-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: standard"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 79.5 vs local 77.55 (Δ1.95)"
+        }
+      ],
+      "missingFromProd": [
+        "standard"
+      ],
+      "localCount": 23,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-21T14:12:11.750Z"
+    },
+    {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 52.46 vs local 51.97 (Δ0.49)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 21,
+      "deployedCount": 21,
+      "firstDefectAt": "2026-12-21T14:12:11.750Z"
+    },
+    {
+      "showId": "mexodus-regional-2026",
+      "title": "Mexodus",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.92 vs local 85.32 (Δ1.6)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 5,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-21T14:12:11.750Z"
+    },
+    {
+      "showId": "quartet-in-autumn-off-west-end-2026",
+      "title": "Quartet in Autumn",
+      "openingDate": "2026-05-21",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.27 vs local 80.53 (Δ0.26)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 11,
+      "deployedCount": 11,
+      "firstDefectAt": "2026-12-21T14:12:11.750Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
