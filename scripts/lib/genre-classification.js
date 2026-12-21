@@ -24,6 +24,11 @@ function isNonTheatricalGenre(genre) {
   return !!genre && NON_THEATRICAL_SET.has(genre);
 }
 
+/** Listed under Comedy, Dance & Events: twin of isEventShow in src/lib/genre.ts. */
+function isEventShow(show) {
+  return !!show && show.type !== 'opera' && (isNonTheatricalGenre(show.genre) || show.type === 'special');
+}
+
 // Venues that are unambiguously dance houses — anything programmed here is dance
 // unless an explicit manual genre says otherwise. (Regent's Park, the Coliseum,
 // the Globe etc. are deliberately NOT here: they programme plays/musicals/opera
@@ -114,6 +119,7 @@ module.exports = {
   settledLondonGenre,
   NON_THEATRICAL_GENRES,
   isNonTheatricalGenre,
+  isEventShow,
   classifyGenre,
   DANCE_VENUES,
 };

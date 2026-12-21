@@ -25,7 +25,7 @@ import { creativeTeamSearchText } from '@/lib/creative-team-search';
 import { useHydrationSafeNow } from '@/hooks/useHydrationSafeNow';
 import { diversifyShelves } from '../../scripts/lib/shelf-diversity';
 import { PANEL_SORT_CHIP_KEY, comparePanelSort, isPanelSort, withPanelSortChip } from '@/lib/panel-sorts';
-import { isNonTheatricalGenre } from '@/lib/genre';
+import { isEventShow } from '@/lib/genre';
 import PeopleSearchStrip from '@/components/PeopleSearchStrip';
 
 // Serialized show data passed from server component
@@ -270,13 +270,13 @@ function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotter
     if (!archiveShows) return shows;
     const ids = new Set(shows.map(s => s.id));
     // The archive carries closed events too, for search; the list itself is plays and musicals.
-    return [...shows, ...archiveShows.filter(s => !ids.has(s.id) && !isNonTheatricalGenre(s.genre))];
+    return [...shows, ...archiveShows.filter(s => !ids.has(s.id) && !isEventShow(s))];
   }, [shows, archiveShows]);
 
   // Search finds comedy, dance and events as well: a reader typing "Nutcracker" here expects it.
   const searchPool = useMemo(() => {
     const ids = new Set(allShows.map(s => s.id));
-    return [...allShows, ...[...eventShows, ...(archiveShows ?? []).filter(s => isNonTheatricalGenre(s.genre))]
+    return [...allShows, ...[...eventShows, ...(archiveShows ?? []).filter(s => isEventShow(s))]
       .filter(s => !ids.has(s.id) && ids.add(s.id))];
   }, [allShows, eventShows, archiveShows]);
 
