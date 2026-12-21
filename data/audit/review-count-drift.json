@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-20T15:05:20.244Z",
+  "generatedAt": "2026-12-21T18:38:21.971Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-20T14:47:17.213Z",
-    "reviewsJsonAgeHours": 0.3,
+    "reviewsJsonLastUpdated": "2026-12-21T17:51:25.458Z",
+    "reviewsJsonAgeHours": 0.8,
     "freshnessBreach": false,
-    "showsScanned": 12,
-    "allShowsScanned": 5262,
-    "filesScanned": 90806,
+    "showsScanned": 15,
+    "allShowsScanned": 5270,
+    "filesScanned": 91053,
     "showsOverThreshold": 0,
     "newOffenders": 1,
-    "blindShows": 35,
+    "blindShows": 34,
     "orphanReviews": 2
   },
   "thresholds": {
@@ -76,7 +76,7 @@
     {
       "showDir": "cinderella-west-end-2026",
       "actual": 2,
-      "scanned": 70,
+      "scanned": 72,
       "suppressedCount": 1,
       "suppressed": [
         {
@@ -90,9 +90,17 @@
       "overThreshold": false
     },
     {
+      "showDir": "cirque-alice-west-end-2026",
+      "actual": 23,
+      "scanned": 24,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
       "showDir": "dickens-christmas-off-west-end-2026",
-      "actual": 4,
-      "scanned": 5,
+      "actual": 5,
+      "scanned": 6,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -135,41 +143,73 @@
       "overThreshold": false
     },
     {
+      "showDir": "mother-russia-off-west-end-2026",
+      "actual": 14,
+      "scanned": 17,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
       "showDir": "private-jones-off-west-end-2026",
-      "actual": 20,
-      "scanned": 29,
+      "actual": 23,
+      "scanned": 33,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "sherlocks-last-tape-off-west-end-2026",
-      "actual": 26,
+      "actual": 27,
       "scanned": 31,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "onin--caitlin-neal.json",
-          "outletId": "onin",
-          "criticName": "Caitlin Neal",
-          "publishDate": "2026-12-20",
-          "url": "https://onin.london/review-sherlocks-last-tape-at-southwark-theatre/?utm_source=rss&utm_medium=rss&utm_campaign=review-sherlocks-last-tape-at-southwark-theatre"
-        }
-      ],
-      "overThreshold": false
-    },
-    {
-      "showDir": "taylor-mac-holiday-sauce-off-west-end-2026",
-      "actual": 4,
-      "scanned": 5,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
+      "showDir": "taylor-mac-holiday-sauce-off-west-end-2026",
+      "actual": 5,
+      "scanned": 8,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "thestage--unknown.json",
+          "outletId": "thestage",
+          "criticName": "Unknown",
+          "publishDate": "2026-12-21",
+          "url": "https://thestage.co.uk/reviews/taylor-mac-holiday-sauce-review-soho-theatre-walthamstow"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
+      "showDir": "the-animals-come-to-the-table-globe-off-west-end-2026",
+      "actual": 17,
+      "scanned": 21,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "actual": 25,
+      "scanned": 38,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "all-that-dazzles-uk--unknown.json",
+          "outletId": "all-that-dazzles-uk",
+          "criticName": "Unknown",
+          "publishDate": "2026-12-17",
+          "url": "https://www.allthatdazzles.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
       "showDir": "the-kings-ransom-off-west-end-2026",
-      "actual": 19,
-      "scanned": 26,
+      "actual": 21,
+      "scanned": 28,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -183,9 +223,9 @@
       "overThreshold": false
     },
     {
-      "showDir": "wild-rose-off-broadway-2026",
-      "actual": 16,
-      "scanned": 19,
+      "showDir": "the-very-gay-christmas-prince-off-broadway-2026",
+      "actual": 1,
+      "scanned": 3,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
