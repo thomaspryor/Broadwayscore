@@ -72,6 +72,7 @@ import { savePendingAction, clearPendingAction } from '@/lib/deferred-auth';
 import { useLocalWatchlist } from '@/hooks/useLocalWatchlist';
 import { removeLocalShow } from '@/lib/local-watchlist';
 import { getWatchlistCtaLabel } from '@/lib/watchlist-cta-label';
+import { safeReplaceState } from '@/lib/safe-replace-state';
 import { usePendingRatingDraft } from '@/hooks/usePendingRatingDraft';
 import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import { saveLocalRating } from '@/lib/local-ratings';
@@ -102,6 +103,7 @@ import { scoreGateArg } from '@/config/scoring';
 import { shouldShowReviewsSyncing } from '../../../scripts/lib/show-page-provisional-state';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
 import { useLiveHeroProps, LiveHideWhenOverlay } from '@/components/show-page/LiveScoreOverlay';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 // Opens on tap only, so its chunk (editor + photo fields) stays out of the
 // show page's first-load JS (BRO-7486: /show/[slug] sat 9kB over the 330kB cap).
@@ -177,14 +179,14 @@ export default function ShowHeroRedesign(props: ShowHeroRedesignProps) {
   return <Inner {...useLiveHeroProps(props)} />;
 }
 
-type DeepLink = { rate: boolean; stars: number | null; edit: boolean };
+type DeepLink = { rate: boolean; stars: number | null; edit: boolean; save: boolean };
 
 function readDeepLink(search: string): DeepLink {
   const params = new URLSearchParams(search);
   const raw = params.get('stars') ? parseFloat(params.get('stars')!) : null;
   // Untrusted input: ?stars=abc → NaN, ?stars=99 → out of range. Drop invalid values.
   const stars = raw !== null && Number.isFinite(raw) && raw >= 0.5 && raw <= 5 ? raw : null;
-  return { rate: params.get('rate') === '1', stars, edit: params.get('edit') === '1' };
+  return { rate: params.get('rate') === '1', stars, edit: params.get('edit') === '1', save: params.get('save') === '1' };
 }
 
 // ─── Inner ───────────────────────────────────────────────────────────────
@@ -241,11 +243,13 @@ function Inner({
 
   // ?rate=1 / ?stars=N / ?edit=1 deep-link helpers (kept compatible with /my-shows entry points).
   // Read once after mount so the prerendered HTML stays server-rendered.
-  const [deepLink, setDeepLink] = useState<DeepLink>({ rate: false, stars: null, edit: false });
+  const [deepLink, setDeepLink] = useState<DeepLink>({ rate: false, stars: null, edit: false, save: false });
   useEffect(() => { setDeepLink(readDeepLink(window.location.search)); }, []);
   const autoRate = deepLink.rate;
   const autoRateStars = deepLink.stars;
   const autoEditLatest = deepLink.edit;
+  const autoSave = deepLink.save;
+  const autoSaveDone = useRef(false);
   // No rating for a show nobody could have seen yet (BRO-77): the Rate button
   // and the ?rate=1 deep link follow the same gate as the poster hover stars.
   const seeable = useCouldHaveSeenShow(show);
@@ -346,7 +350,7 @@ function Inner({
     onOtherPendingAction: (pending) => {
       if (pending.type === 'watchlist') {
         addToWatchlist(show.id)
-          .then(() => showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'success'))
+          .then(() => showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'success'))
           .catch(() => showToast?.('Couldn’t add to To See.', 'error'));
       }
     },
@@ -399,15 +403,49 @@ function Inner({
     try {
       if (onWatchlist) {
         await removeFromWatchlist(show.id);
-        showToast?.(<>Removed from <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'info');
+        showToast?.(<>Removed from <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'info');
       } else {
         await addToWatchlist(show.id);
-        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'success');
+        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'success');
       }
     } catch {
       showToast?.('Couldn’t update To See.', 'error');
     }
   }, [isAuthenticated, authLoading, onWatchlist, show.id, addToWatchlist, removeFromWatchlist, toggleLocal, showToast]);
+
+  // ?save=1: the one-tap "Save to my To See list" link in the getting-started
+  // emails (BRO-9316). Only ever adds (never the button's toggle, so the link
+  // can't remove a save), and drops the parameter so a reload after removing
+  // the show doesn't save it again.
+  useEffect(() => {
+    if (!autoSave || autoSaveDone.current || authLoading) return;
+    autoSaveDone.current = true;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('save');
+      safeReplaceState(url.pathname + url.search + url.hash, window.history.state);
+    } catch { /* keep the parameter; the save below still runs once */ }
+    const already = () => showToast?.(<>Already on your <a href="/my-shows?tab=watchlist" className="underline">To See</a> list</>, 'info');
+    void (async () => {
+      if (!isAuthenticated) {
+        if (isSavedLocally(show.id)) already();
+        else toggleLocal(show.id, 'show_want_to_see');
+        return;
+      }
+      try {
+        if ((await getWatchlist(true)).some(w => w.show_id === show.id)) { already(); return; }
+        await addToWatchlist(show.id);
+        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'success');
+      } catch {
+        // Another tab or a double tap may have saved it first (the insert then
+        // fails on the duplicate): saved is saved.
+        const saved = await getWatchlist(true).then(l => l.some(w => w.show_id === show.id), () => false);
+        if (saved) already();
+        else showToast?.('Couldn’t add to To See. Tap Want to See to try again.', 'error');
+      }
+    })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSave, authLoading, isAuthenticated]);
 
   const handleRateIt = useCallback(() => {
     // Open the editor for everyone. Unauthenticated users invest first; we gate
@@ -479,7 +517,7 @@ function Inner({
       // PostgREST returns 200 + [] when the filter matched nothing (e.g. the
       // review was deleted in another tab) — that's a failed save, not success.
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
-      showToast?.(<>Updated in <a href="/my-shows" className="underline hover:text-white/90">My Ratings &amp; Reviews</a></>, 'success');
+      showToast?.(<>Updated in <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
     } else {
       const { data: inserted, error } = await supabaseRestInsert<{ id?: string }>('reviews', {
         user_id: user.id,
@@ -490,7 +528,7 @@ function Inner({
         ...data.showtimeSeat,
       });
       if (error) throw new Error(error.message);
-      showToast?.(<>Added to <a href="/my-shows" className="underline hover:text-white/90">My Ratings &amp; Reviews</a></>, 'success');
+      showToast?.(<>Added to <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
       // Photos staged on a brand-new rating (BRO-6963, app parity): the review
       // exists now, so upload them. The rating is already saved, so a failed
       // photo is a toast, never a failed save.
@@ -648,9 +686,7 @@ function Inner({
                 sizes="144px"
                 className="w-full h-full object-cover"
                 fallback={
-                  <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                    <span className="text-4xl text-fg-muted">🎭</span>
-                  </div>
+                  <PosterPlaceholder className="bg-surface-overlay" />
                 }
               />
             </div>
@@ -708,9 +744,11 @@ function Inner({
       {preOpening ? null : !hasEnoughCriticReviews ? (
         <AwaitingCard show={show} reviewCount={reviewCount} reviewsRemaining={reviewsRemaining} noReviewsExpected={noReviewsExpected} arrivalLine={arrivalLineCentered} />
       ) : (
-        <>
+        // Label, verdict, badge and breakdown bar share one shaded panel so the
+        // "Critic Score" label reads as the badge's (owner pick 2026-12-15, BRO-9401).
+        <div className="!mt-4 rounded-lg bg-surface-overlay px-3.5 py-3" data-testid="hero-critic-panel">
         {/* Label on the left, score box on the right, no divider (owner pick 2026-12-07). */}
-        <a href="#critic-reviews" className="flex items-center gap-3 !mt-5 hover:opacity-90 transition-opacity" data-testid="hero-critic-row">
+        <a href="#critic-reviews" className="flex items-center gap-3 hover:opacity-90 transition-opacity" data-testid="hero-critic-row">
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Critic Score</p>
             {/* The verdict word gets its own large line, as on Metacritic (owner 2026-12-07: "lost, too small"). */}
@@ -719,23 +757,22 @@ function Inner({
           </div>
           <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
         </a>
-        </>
+
+        {/* Review-age caveat for long-running shows, under the critic row. */}
+        {reviewAgeNote && (
+          <p className="mt-2 text-xs text-fg-muted leading-snug" data-testid="hero-review-age-note">
+            {reviewAgeNote}
+          </p>
+        )}
+
+        {/* Distribution bar, inside the critic panel. */}
+        {criticReviewsForBar.length > 0 && (
+          <ScoreBreakdownBar reviews={criticReviewsForBar} category={getTierMarket(show)} className="mt-3" />
+        )}
+        </div>
       )}
 
       {/* No rank line in the hero (owner 2026-12-08: "confusing"). */}
-
-      {/* Review-age caveat for long-running shows, under the critic row. */}
-      {hasEnoughCriticReviews && reviewAgeNote && (
-        <p className="-mt-1 text-xs text-fg-muted leading-snug" data-testid="hero-review-age-note">
-          {reviewAgeNote}
-        </p>
-      )}
-
-
-      {/* Distribution bar — both modes; spans full width under the header. */}
-      {hasEnoughCriticReviews && criticReviewsForBar.length > 0 && (
-        <ScoreBreakdownBar reviews={criticReviewsForBar} category={getTierMarket(show)} className="max-sm:!mt-3" />
-      )}
 
       {/* Critics' Take — inline directly below the breakdown bar with NO
           card chrome. Per user feedback the rounded-card border made the
@@ -766,15 +803,16 @@ function Inner({
 
       {/* Audience grade under Critics' Take, above the buttons (owner 2026-12-11; all widths since BRO-9327). */}
       {!preOpening && hasEnoughCriticReviews && showAudienceRow && (
-        <a href="#audience" className="flex items-center gap-3 !mt-4 hover:opacity-90 transition-opacity" data-testid="hero-audience-row">
+        <a href="#audience" className="flex items-center gap-3 !mt-4 rounded-lg bg-surface-overlay px-3.5 py-3 hover:opacity-90 transition-opacity" data-testid="hero-audience-row">
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-muted leading-tight">Audience Grade</p>
             <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: audienceGrade!.color }} data-testid="hero-audience-verdict">{audienceGrade!.label}</p>
             {audienceCount > 0 && <p className="text-[13px] mt-1 leading-snug text-fg-muted">Based on <span className={COUNT_UNDERLINE}>{audienceCount.toLocaleString('en-US')} {audienceCount === 1 ? 'rating' : 'ratings'}</span>{audienceCount < FULL_CONFIDENCE_AUDIENCE_REVIEWS ? ' (small sample)' : ''}</p>}
           </div>
+          {/* A+ gets the same gradient + shimmer as the audience card and list badges (owner, 2026-12-15, BRO-9401). */}
           <div
-            className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold sm:w-20 sm:h-20"
-            style={{ background: audienceGrade!.color, color: audienceGrade!.textColor }}
+            className={`w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl font-extrabold sm:w-20 sm:h-20${audienceGrade!.grade === 'A+' ? ' audience-top-grade' : ''}`}
+            style={audienceGrade!.grade === 'A+' ? undefined : { background: audienceGrade!.color, color: audienceGrade!.textColor }}
           >
             {audienceGrade!.grade}
           </div>

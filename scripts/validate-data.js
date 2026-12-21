@@ -93,7 +93,6 @@ const { checkAwardClaims, findSharedSentences, loadAwardsByShow, ledeTitleMismat
 const { openingDateSourceHint, venuePageDomainSourceProblem } = require('./lib/opening-date-sources');
 const { needsOpeningDate, loadBaselineIds, findStaleBaselineIds } = require('./lib/opening-date-required');
 const MISSING_OPENING_BASELINE = loadBaselineIds();
-const { isNonTheatricalGenre, applyGenreCategoryOverride } = require('./lib/genre-classification');
 const { looksLikeUrlCriticName } = require('./lib/byline-normalization');
 const { hasUndecodedHtmlEntities, hasJsonLdArtifact } = require('./lib/text-cleaning');
 const { isBlockedOfficialUrl, officialUrlOffMarketCity } = require('./lib/official-url-discovery');
@@ -181,7 +180,8 @@ function autoFixVerb() {
 const { classifyPendingGapsByAge, DEFAULT_STUCK_PENDING_DAYS } = require('./lib/pending-gap-classification');
 
 // Import deduplication module for duplicate detection
-const { isLondonMarket, isWestEndVenue, isOffWestEndVenue } = require('./lib/venue-classification');
+const { isLondonMarket } = require('./lib/venue-classification');
+const { settledLondonCategory } = require('./lib/london-category');
 const { VENUE_ADDRESSES } = require('./lib/venue-addresses');
 const { reportVenueNameTypos, lowercaseVenues } = require('./lib/venue-typo-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -388,6 +388,26 @@ function validateNoDuplicates(shows) {
     ok('No duplicate IDs');
   }
 
+  // BRO-9476: one upcoming run listed twice under two houses (Evita 2027). Advisory (warn) first, CLAUDE.md 19.
+  const { findUpcomingSameTitlePairs } = require('./lib/upcoming-same-title-dupes.js');
+  const sameTitlePairs = findUpcomingSameTitlePairs(shows);
+  if (sameTitlePairs.length > 0) {
+    warn(`Upcoming same-title rows with overlapping runs (one run listed twice?): ${sameTitlePairs.map(p => p.join(' + ')).join('; ')}`);
+  } else {
+    ok('No same-title upcoming duplicates');
+  }
+
+  // gate-arm-ok: node scripts/validate-data.js on live tree prints "All show IDs valid for show-refresh store" (0 offenders of 6520)
+  // BRO-9553: every show id must be writable by the show-refresh store (a 128-char
+  // id once failed its ID_RE and broke every Publish Show Refresh run).
+  const { ID_RE: SHOW_REFRESH_ID_RE } = require('./lib/show-refresh/store.js');
+  const badStoreIds = ids.filter(id => !SHOW_REFRESH_ID_RE.test(String(id)));
+  if (badStoreIds.length > 0) {
+    error(`Show IDs rejected by the show-refresh store (lowercase a-z0-9-, max 128 chars): ${badStoreIds.join(', ')}`);
+  } else {
+    ok('All show IDs valid for show-refresh store');
+  }
+
   // Check duplicate slugs
   const slugs = shows.map(s => s.slug);
   const dupSlugs = slugs.filter((slug, i) => slugs.indexOf(slug) !== i);
@@ -514,15 +534,17 @@ function validateNoDuplicates(shows) {
   for (const s of disjointCast) error(`Show "${s.title}" (${s.id}): cast array has zero overlap with its Playbill castBilling (wrong-production cast)`);
   if (disjointCast.length === 0) ok('Every cast array overlaps its Playbill billing');
 
-  // Market-specific slug validation
-  const weShowsMissing = shows.filter(s => s.category === 'west-end' && !s.slug.includes('west-end'));
-  const oweShowsMissing = shows.filter(s => s.category === 'off-west-end' && !s.slug.includes('off-west-end'));
+  // Use the market-expansion validator's legacy-slug policy (BRO-9660).
+  // Stable West End URLs do not imply a West End production category.
+  const { findSlugMarkerMisses } = require('./lib/market-expansion-validator');
+  const weShowsMissing = findSlugMarkerMisses(shows.filter(s => s.category === 'west-end'), 'west-end');
+  const oweShowsMissing = findSlugMarkerMisses(shows.filter(s => s.category === 'off-west-end'), 'off-west-end');
   if (oweShowsMissing.length > 0) {
-    warn(`${oweShowsMissing.length} Off-West End shows missing "off-west-end" in slug: ${oweShowsMissing.slice(0, 3).map(s => s.slug).join(', ')}${oweShowsMissing.length > 3 ? '...' : ''}`);
+    warn(`${oweShowsMissing.length} Off-West End shows missing "west-end" in slug (legacy slugs accepted): ${oweShowsMissing.slice(0, 3).map(s => s.slug).join(', ')}${oweShowsMissing.length > 3 ? '...' : ''}`);
   } else {
-    ok('All Off-West End slugs contain "off-west-end"');
+    ok('All Off-West End slugs contain "off-west-end" or legacy "west-end"');
   }
-  const obShowsMissing = shows.filter(s => s.category === 'off-broadway' && !s.slug.includes('off-broadway'));
+  const obShowsMissing = findSlugMarkerMisses(shows.filter(s => s.category === 'off-broadway'), 'off-broadway');
   if (weShowsMissing.length > 0) {
     warn(`${weShowsMissing.length} West End shows missing "west-end" in slug: ${weShowsMissing.slice(0, 3).map(s => s.slug).join(', ')}${weShowsMissing.length > 3 ? '...' : ''}`);
   } else {
@@ -836,6 +858,7 @@ function validateDates(shows) {
   let issues = 0;
   let staleStatusFixes = 0;
   const flippedIds = new Set();
+  const { announcedRunWindowProblem, undatedUpcomingFinding, undatedSeasonProblems } = require('./lib/undated-show-guard');
 
   // Same-title groups for the inherited-date check (distinct productions of one title).
   const sameTitleGroups = new Map();
@@ -854,6 +877,26 @@ function validateDates(shows) {
   }
 
   for (const show of shows) {
+    // BRO-9596: no run dates means announced, including provisional NY rows.
+    // A season envelope is evidence for triage, never a fabricated run date.
+    const undatedFinding = undatedUpcomingFinding(show);
+    if (undatedFinding) {
+      const message = `Show "${show.title}" (${show.id}) ${undatedFinding.message}`;
+      if (undatedFinding.severity === 'warning') {
+        warn(`${message} (existing offender awaiting BRO-9596 repair plan)`);
+      } else {
+        error(message);
+        issues++;
+      }
+    }
+    if (show.announcedRunWindow != null) {
+      const windowProblem = announcedRunWindowProblem(show.announcedRunWindow);
+      // gate-arm-ok: BRO-9596, 2026-12-19 scan of 6,519 real shows: 0 malformed windows; pending plan's two windows pass announcedRunWindowProblem().
+      if (windowProblem) { error(`Show "${show.title}" (${show.id}) ${windowProblem}`); issues++; }
+    }
+    for (const reason of undatedSeasonProblems(show, shows, today)) {
+      warn(`Show "${show.title}" (${show.id}) ${reason}`);
+    }
     // Format + validity check (catches "TBD", "2026-13-45", non-ISO strings)
     const isValidDate = (d) => dateRegex.test(d) && !isNaN(new Date(d).getTime());
     if (show.openingDate && !isValidDate(show.openingDate)) {
@@ -1312,29 +1355,14 @@ function validateVenueCategory(shows) {
     // GENRE OVERRIDES VENUE. A non-theatrical show (dance/magic/comedy/cabaret/
     // concert/circus) belongs on the Off-West End hub even when it plays a West
     // End venue (e.g. dance at Sadler's Wells). Without this, the venue→category
-    // auto-fix below silently reverted these to west-end every CI run — the §6
-    // "category reverts" bug. Handle both directions: force off-west-end, and
-    // exempt them from the off-west-end→west-end venue flip.
-    if (isNonTheatricalGenre(show.genre)) {
-      const fixed = applyGenreCategoryOverride(show.category, show.genre);
-      if (fixed !== show.category) {
-        show.category = fixed;
-        autoFixed++;
-        info(`Auto-fixed "${show.title}" (${show.id}): west-end → off-west-end (genre: ${show.genre} overrides venue)`);
-      }
-      continue;
-    }
-
-    if (!show.venue || show.venue === 'TBA' || !isLondonMarket(show.category)) continue;
-
-    if (show.category === 'off-west-end' && isWestEndVenue(show.venue)) {
-      show.category = 'west-end';
+    // auto-fix silently reverted these to west-end every CI run — the §6
+    // "category reverts" bug. The rule lives in scripts/lib/london-category.js so
+    // add-show-action.js mints ids for the category this pass settles on (BRO-9069).
+    const { category: fixed, reason } = settledLondonCategory(show);
+    if (fixed !== show.category) {
+      info(`Auto-fixed "${show.title}" (${show.id}): ${show.category} → ${fixed} (${reason})`);
+      show.category = fixed;
       autoFixed++;
-      info(`Auto-fixed "${show.title}" (${show.id}): off-west-end → west-end (venue: "${show.venue}")`);
-    } else if (show.category === 'west-end' && isOffWestEndVenue(show.venue)) {
-      show.category = 'off-west-end';
-      autoFixed++;
-      info(`Auto-fixed "${show.title}" (${show.id}): west-end → off-west-end (venue: "${show.venue}")`);
     }
   }
 
@@ -1784,6 +1812,13 @@ function validateShowTypes(shows) {
     if (show.isRevival === false && Array.isArray(show.tags) && show.tags.includes('revival')) {
       error(`Show "${show.title}" (${show.id}) has isRevival:false but a "revival" tag — engine.ts ORs the tag in, so the flag is ignored. Remove the tag or set isRevival:true.`);
       issues++;
+    }
+
+    // BRO-9364: a title-only IBDB revival flag on a show whose own copy says it
+    // is a new work (Wild Rose 2026 vs the 1926 "The Wild Rose"). Advisory
+    // (CLAUDE.md §19): auto-fix-show-data.js clears these daily.
+    if (require('./lib/revival-cross-reference').clearNewWorkIbdbRevival({ ...show, tags: [...(show.tags || [])] })) {
+      warn(`Show "${show.title}" (${show.id}) is flagged a revival from an IBDB title match, but its own copy describes a new work. auto-fix-show-data.js clears it; check the IBDB match if it keeps coming back.`);
     }
 
     // Mirror of the check above (BRO-7080): engine.ts reads isRevival:true as a
@@ -4468,7 +4503,7 @@ function validateReviewTextQuality(shows) {
         if (kind === 'held') {
           heldDateGuard++;
           // Exhausted by scripts/resolve-date-guard-holds.js (BRO-5032): counted, no per-file daily warning.
-          if (!data.dateGuardResolveExhausted) warn(`[date-guard-held] ${showDir}/${file}: review dated ${data.publishDate} is ${verdict.daysBefore}d before the show's earliest date ${verdict.earliestDate}, HELD by flag-wrong-production-by-date (${(data.dateGuardHeld.signals || []).join(', ')}) — needs a human: verify the live page date, then correct publishDate, set wrongProduction:true, or declare a priorRun`);
+          if (!data.dateGuardResolveExhausted) warn(`[date-guard-held] ${showDir}/${file}: review dated ${data.publishDate} is ${verdict.daysBefore}d before the show's earliest date ${verdict.earliestDate}, HELD by flag-wrong-production-by-date (${(data.dateGuardHeld.signals || []).join(', ')}) — resolve-date-guard-holds.js re-checks it nightly (refetch: correct publishDate or set wrongProduction; excluded until then)`);
           // No continue: CHECK 1+ still run on a held file.
         }
         if (kind === 'error') {
@@ -4678,7 +4713,7 @@ function validateHubOpenRuns(shows) {
   if (bad.length === 0) ok('Every open city-hub run has a closing date or closingDateSource');
   else warn(`[hub-open-run-no-closing] ${bad.length} open city-hub run(s) have no closing date or closingDateSource (stuck in Now playing): ${bad.slice(0, 10).map((s) => s.id).join(', ')}${bad.length > 10 ? ', ...' : ''}`);
 }
-
+// BRO-9258 (owner rule 2026-12-12, corrected 2026-12-15): a runtime over 3.5h is checked by models, never a person.
 // BRO-9258 (owner rule 2026-12-12): a runtime over 3.5h needs a person's check.
 // shows-write-guard holds new ones (runtimeHeld); this lists held values and
 // long runtimes published without runtimeVerified. Advisory (rule 19).
@@ -4688,7 +4723,7 @@ function validateLongRuntimes(shows) {
   const rows = runtimesToCheck(shows);
   if (rows.length === 0) { ok('No runtime over 3.5h is waiting for a check'); return; }
   const list = rows.map((r) => `${r.id} (${r.runtime}${r.kind === 'held' ? ', held' : ''})`).join(', ');
-  warn(`[runtime-over-3.5h] ${rows.length} show runtime(s) over 3.5h need a check (verify, then set runtimeVerified by a fix plan): ${list}`);
+  warn(`[runtime-over-3.5h] ${rows.length} show runtime(s) over 3.5h await the daily model check (settle-long-runtimes.js; nothing waits for a person): ${list}`);
 }
 
 // BRO-9303: an Off-Broadway venue a research model put under 100 seats but with no confirmed
@@ -5959,6 +5994,7 @@ function runValidation() {
   validateLastUpdatedFormats();
   console.log('');
   validateTodayTixShowtimes(shows);
+  validateTodayTixIdTitles(shows);
   console.log('');
   validateShowOrigins(shows);
 
@@ -6175,6 +6211,19 @@ function validateLotteryRushData(shows) {
   if (issues === 0 && missingUrlErrors === 0) {
     ok('No duplicate lottery/rush entries or missing URLs detected');
   }
+}
+
+// BRO-9538: one TodayTix id = one production, so shows sharing an id must share a title.
+function validateTodayTixIdTitles(shows) {
+  console.log('--- TodayTix id title match ---');
+  const p = path.join(__dirname, '..', 'data', 'todaytix-ids.json');
+  if (!fs.existsSync(p)) return;
+  const map = JSON.parse(fs.readFileSync(p, 'utf8')).shows || {};
+  const conflicts = require('./lib/todaytix-id-guard').findTitleConflicts(map, shows);
+  for (const c of conflicts) {
+    warn(`todaytix-ids.json: id ${c.todaytixId} maps different titles: ${c.groups.map((g) => `"${g.title}" (${g.showIds.join(', ')})`).join(' vs ')}`);
+  }
+  if (!conflicts.length) console.log('  OK: no TodayTix id shared by different titles');
 }
 
 function validateTodayTixShowtimes(shows) {

@@ -53,6 +53,12 @@
    "status": "fixed",
    "item": "review:mean-girls-moonlight-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-mean-girls-at-seacoast-repertory-theatre-20260615|dan marois:wrong-production",
    "reason": "Seacoast Repertory Theatre (Portsmouth, NH) production, not Moonlight Stage Productions (Vista, CA). Flagged wrongProduction (wrong_city_hub) by the rebuild's scripts/lib/bww-hub-city.js guard once its missing /new-hampshire/ hub row was added; regional different-state CV signal (hasDifferentStateProductionSignal) added for the opening-week net. BRO-8643."
+  },
+  "review:the-cottage-regional-2026|https://12thnight.ca/2026/11/15/care-for-a-cup-of-tea-a-romantic-getaway-interrupted-with-news-the-cottage-opens-the-teatro-live-season-a-review|liz nicholls:wrong-production": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "review:the-cottage-regional-2026|https://12thnight.ca/2026/11/15/care-for-a-cup-of-tea-a-romantic-getaway-interrupted-with-news-the-cottage-opens-the-teatro-live-season-a-review|liz nicholls:wrong-production",
+   "reason": "Teatro Live! production at the Varscona Theatre, Edmonton AB (12thNight.ca), not North Coast Repertory Theatre, Solana Beach CA. Flagged wrongProduction via data/pending-fixes/bro-9440.json; scripts/lib/bww-hub-city.js now flags country-code outlet domains (.ca/.uk/.au/.ie/.nz) on US regional shows at ingest and rebuild. BRO-9440."
   }
  }
 }

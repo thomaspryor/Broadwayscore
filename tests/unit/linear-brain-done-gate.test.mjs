@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: spawns the real linear-brain.js CLI, which reads data/audit/landings.jsonl, recurrence-classes.json and data/shows.json. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // Tests scripts/linear-brain.js's `update --state <Done-type>` path wired to
 // scripts/lib/linear-done-gate.js / done-semantics-gate.js (BRO-457).
 // done-semantics-gate.js's evaluateDoneTransition() was built and unit-tested
@@ -78,7 +79,7 @@ function runUpdate({ argv, description, comments = [], updateShouldBeCalled, ver
       : "() => ({ verified: null, reason: 'stub: unknown' })";
   const script = `
     const { main } = require('./scripts/linear-brain.js');
-    const issue = ${JSON.stringify(makeIssue(description, comments))};
+    const issue = ${JSON.stringify(makeIssue(description, ['FOLLOW-UPS: none', ...comments]))};
     main(${JSON.stringify(argv)}, {
       verifyEvidence: ${verifier},
       verifyCmdEvidence: ${cmdVerifier},
@@ -215,7 +216,7 @@ function runWiringFixture(allowed) {
       };
     };
     const { main } = require('./scripts/linear-brain.js');
-    const issue = ${JSON.stringify(makeIssue('## Acceptance criteria\n- `node --test tests/unit/done-semantics-gate.test.mjs` passes'))};
+    const issue = ${JSON.stringify(makeIssue('## Acceptance criteria\n- `node --test tests/unit/done-semantics-gate.test.mjs` passes', ['FOLLOW-UPS: none']))};
     main(['update', 'BRO-9457', '--state', 'Done'], {
       getIssue: async () => issue,
       getTeam: async () => ({ states: ${JSON.stringify(TEAM_STATES)} }),

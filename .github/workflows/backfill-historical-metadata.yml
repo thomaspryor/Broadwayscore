@@ -1,12 +1,15 @@
 name: Backfill Historical Show Metadata
 
 on:
+  # BRO-9414: small daily drain of the missing-synopsis backlog, shows with reviews first.
+  schedule:
+    - cron: '41 9 * * *'
   workflow_dispatch:
     inputs:
       limit:
         description: 'Max shows to process (0 = all)'
         required: false
-        default: '100'
+        default: '15'
       shows:
         description: 'Comma-separated show IDs to target (overrides limit)'
         required: false
@@ -42,6 +45,16 @@ jobs:
         uses: ./.github/actions/checkout-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+      # BRO-9414: read-only (synopsis evidence); full checkout so review counts are real.
+      - name: Checkout review-texts (private repo)
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+      - name: Review texts present
+        run: |
+          n=$(ls data/review-texts 2>/dev/null | wc -l)
+          echo "review-text show dirs: $n"
+          [ "$n" -gt 100 ] || { echo "::error::review texts missing; the backfill would silently lose its evidence"; exit 1; }
       - name: Setup Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -65,7 +78,7 @@ jobs:
           SCRAPER_USE_SCRAPINGDOG: '1'
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SHOWS: ${{ inputs.shows }}
-          INPUT_LIMIT: ${{ inputs.limit || '100' }}
+          INPUT_LIMIT: ${{ inputs.limit || '15' }}
         run: |
           ARGS="--backfill-historical"
           LIMIT="${INPUT_LIMIT}"
@@ -78,6 +91,7 @@ jobs:
           node scripts/auto-fix-show-data.js $ARGS ${SHOWS:+"--show=$SHOWS"}
 
       - name: Validate data
+        id: validate
         run: node scripts/validate-data.js
 
       - name: Check for changes
@@ -94,7 +108,7 @@ jobs:
           fi
 
       - name: Commit and push
-        if: always() && steps.changes.outputs.changed == 'true' && inputs.dry_run != true
+        if: always() && steps.validate.outcome == 'success' && steps.changes.outputs.changed == 'true' && inputs.dry_run != true
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
@@ -116,7 +130,7 @@ jobs:
 
       - name: Push core data to private repo
         # The script has no --dry-run, so a dry run must not push its edits (BRO-6013)
-        if: always() && inputs.dry_run != true
+        if: always() && steps.validate.outcome == 'success' && inputs.dry_run != true
         uses: ./.github/actions/push-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}

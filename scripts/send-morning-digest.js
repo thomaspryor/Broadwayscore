@@ -710,6 +710,13 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
     console.error(`[digest] WARN opening-grades block failed: ${String(err.message).slice(0, 120)}`);
   }
   head.push(renderOwnerTopBlock(view, { decisionBlocksHtml, overnightLine, lastNightHtml, decisionsUnknown: !!(sections.boardWaitingUnknown || sections.decisionsReadFailed) }));
+  // BRO-9530 (Tom, Dec 17): the daily inbox check is a section here, not its own email.
+  // sections.inboxCheck undefined = not fetched (tests, kill switch): nothing renders.
+  try {
+    head.push(require('./lib/inbox-check-handoff.js').renderInboxCheckBlock(sections.inboxCheck, { esc, now, readFailed: !!sections.inboxCheckReadFailed, cardStates: sections.inboxCardStates }));
+  } catch (err) {
+    console.error(`[digest] WARN inbox check block failed: ${String(err.message).slice(0, 120)}`);
+  }
   // New tour / pre-Broadway / UK regional shows with suggested Reddit posts
   // (BRO-6542). Quiet days render nothing; a stale snapshot is flagged by the
   // freshness banner like every other digest snapshot.
@@ -1145,6 +1152,23 @@ function saveBoardTableSnapshot(report, snapshotPath = BOARD_TABLE_SNAPSHOT) {
   }
 }
 
+// Fetch each identifier separately: Linear's issues filter accepts internal IDs, not BRO identifiers.
+async function fetchInboxCardStates(data, graphql) {
+  const ids = [...new Set([...(data.problems || []), ...(data.earlier?.problems || [])]
+    .map(p => p.card).filter(id => /^BRO-\d+$/.test(id || '')))].slice(0, 12);
+  // allSettled: one failed read must not drop every other card's state.
+  const results = await Promise.allSettled(ids.map(id => graphql(`query($id: String!) {
+    issue(id: $id) { identifier state { type } }
+  }`, { id })));
+  const failed = results.filter(r => r.status === 'rejected').length;
+  // Every read failing is a Linear outage: throw so the caller logs it rather than rendering silently.
+  if (ids.length && failed === ids.length) throw results[0].reason;
+  if (failed) console.error(`[digest] WARN ${failed} of ${ids.length} inbox card state reads failed`);
+  return Object.fromEntries(results.filter(r => r.status === 'fulfilled').map(r => r.value)
+    .filter(r => r && r.issue?.identifier && r.issue.state?.type)
+    .map(r => [r.issue.identifier, r.issue.state.type]));
+}
+
 async function main() {
   // --help must never fall through to a real send (bug class #260/#263/#264).
   const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -1326,8 +1350,8 @@ async function main() {
     }
     // BRO-8969: last day's jobs that ended without landing, how many the
     // runner continued, and which it gave up on (error: the owner's to look at).
-    const { readUnlandedJobsDigest } = require('./lib/job-continuation.js');
-    const unlanded = readUnlandedJobsDigest({ root: require('./lib/repo-root').MAIN_REPO_ROOT, nowMs, isStrandedShaLanded });
+    const { readUnlandedJobsDigestResolved } = require('./lib/job-continuation.js');
+    const unlanded = await readUnlandedJobsDigestResolved({ root: require('./lib/repo-root').MAIN_REPO_ROOT, nowMs, isStrandedShaLanded });
     console.log(`[digest] ${unlanded.name}: ${unlanded.status} ${unlanded.message}`);
     if (unlanded.status !== 'ok') {
       if (!sections.health) sections.health = {};
@@ -1997,6 +2021,25 @@ async function main() {
   }
   // BRO-6442: the board category table, fail-soft. DIGEST_BOARD_TABLE_DISABLED=1 drops the block.
   const boardTable = await fetchBoardTable({ now });
+  // BRO-9530: the inbox check's latest findings (inbox-review.js writes them to a private Linear
+  // document). Fail-soft: a failed read is one plain line in the email, never a missing digest.
+  // No kill switch on purpose: inbox-review.js no longer emails, so hiding this would hide the findings.
+  try {
+    sections.inboxCheck = await withTimeout(require('./lib/inbox-check-handoff.js').readHandoff({ graphql: require('./lib/linear-client.js').graphql }), 60_000, { message: 'timed out after 60000ms' });
+  } catch (err) {
+    sections.inboxCheck = null;
+    sections.inboxCheckReadFailed = true;
+    console.error(`[digest] WARN inbox check read failed: ${String(err.message).slice(0, 120)}`);
+  }
+  if (sections.inboxCheck) {
+    try {
+      sections.inboxCardStates = await withTimeout(
+        fetchInboxCardStates(sections.inboxCheck, require('./lib/linear-client.js').graphql),
+        30_000, { message: 'timed out after 30000ms' });
+    } catch (err) {
+      console.error(`[digest] WARN inbox card state read failed: ${String(err.message).slice(0, 120)}`);
+    }
+  }
   // BRO-8964: the shared health summary, fail-soft (a failed read drops the block, never the digest).
   let boardHealth = null;
   if (boardTable.report) {
@@ -2187,4 +2230,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(`[digest] fatal: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { routeInvariantViolations, stripAttachmentClaims, decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };
+module.exports = { fetchInboxCardStates, routeInvariantViolations, stripAttachmentClaims, decisionsListLinkHtml, buildSubject, buildHtml, buildHtmlParts, buildResendPayload, REPORT_ATTACHED_NOTE, REPORT_NOT_ATTACHED_NOTE, enforceBodyTypeFloor, BODY_MIN_FONT_PX, parseArgs, composeDigestEmail, mergeNeedsYouSections, macLabelRetired, localCyrusRelayMessage, localRunnerHealthMessage, localLinearDelegationMessage, localCodexConnectionLine, retiredSyncTags, autofixShouldDryRun, DIGEST_SYNC_TAG, localDispatchWatchdogLeakMessage, macLocalSkippedLine, resendSentToday, fetchBoardTable, boardWaitingFallback, boardStartedIdle, saveBoardTableSnapshot };

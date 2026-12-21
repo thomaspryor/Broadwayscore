@@ -822,3 +822,90 @@ jobs:
         uses: ./.github/actions/commit-scraper-spend-ledger
         with:
           workflow-name: commercial-weekly-auto-apply
+
+  # BRO-9398: refit the recoupment model's data-fitted constants (the gross-
+  # multiple payback curve, the play cost prior) from this week's data, and
+  # keep the refit only if the recoupment backtest says no group got worse.
+  # Owner (Dec 15 2026): "As new data comes in it needs to automatically help
+  # calibrate our model." Output is aggregate only (public log). The guard
+  # that matters most is the refit's own (curve moves <= 15% at a year, fit no
+  # worse than on file); the backtest scores on the same reported rows, so it
+  # mainly catches a calibration that loads but breaks the model.
+  recalibrate:
+    needs: auto-apply
+    if: ${{ !cancelled() && needs.auto-apply.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
+          fetch-depth: 300
+
+      - name: Checkout core data
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - uses: ./.github/actions/setup-node
+        with:
+          configure-git: 'true'
+
+      - name: Refit and backtest
+        id: refit
+        # Not continue-on-error: a worse backtest is handled inside (refit
+        # discarded, warning); only a crash fails the step, and that should alert.
+        run: |
+          set -o pipefail
+          node scripts/refit-recoupment-calibration.js --write | tee "$RUNNER_TEMP/refit.txt"
+          if git diff --quiet -- data/recoupment-calibration.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          ok=true
+          for mode in "" "--timing"; do
+            # HEAD is main with the old calibration; the working tree has the refit.
+            if ! node scripts/backtest-recoupment-ground-truth.js --base=HEAD --strict $mode > "$RUNNER_TEMP/bt.txt" 2>&1; then ok=false; fi
+            grep -v '^::' "$RUNNER_TEMP/bt.txt" | tail -25 || true
+            # A skipped base compares nothing: never commit on it.
+            if grep -q 'backtest skipped' "$RUNNER_TEMP/bt.txt"; then ok=false; fi
+          done
+          if [ "$ok" != true ]; then
+            git checkout -- data/recoupment-calibration.json
+            echo "::warning::Recoupment refit discarded: the backtest got worse or could not compare."
+            echo "kept=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "kept=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit refit
+        if: steps.refit.outcome == 'success' && steps.refit.outputs.kept == 'true'
+        env:
+          PUSH_DEADLINE_SEC: '600'
+          GIT_NET_TIMEOUT_SEC: '30'
+        run: |
+          git add data/recoupment-calibration.json
+          if git diff --staged --quiet; then echo "No changes to commit"; exit 0; fi
+          git commit -m "data: Weekly recoupment model refit
+
+          Co-Authored-By: github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
+          bash scripts/lib/push-with-retry.sh
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Recoupment model refit"
+            sed 's/^/- /' "$RUNNER_TEMP/refit.txt" 2>/dev/null || true
+            echo "- changed: ${{ steps.refit.outputs.changed || 'unknown' }}, kept: ${{ steps.refit.outputs.kept || 'n/a' }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Recoupment model refit failed'
+          severity: 'warning'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}

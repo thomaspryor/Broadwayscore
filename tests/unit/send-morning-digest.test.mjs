@@ -97,3 +97,13 @@ test('real digest assembly reads the override, escalates broken, and stays silen
   assert.match(html, /board gate: 1 failed open \(0 unreachable, 1 erroring\), 1 broken/);
   assert.match(html, /color:#b91c1c[^>]*>⚠️ Board gate is non-functional/);
 });
+
+// BRO-9530: the inbox check section lives in the digest.
+const H = require('../../scripts/lib/inbox-check-handoff.js');
+test('morning digest renders the section only when fetched, and says so when the read failed', () => {
+  const now = new Date('2026-12-17T12:50:00Z');
+  assert.doesNotMatch(buildHtml({ now, loopDeadMsg: null }), /Inbox check/);
+  assert.match(buildHtml({ sections: { inboxCheck: H.buildHandoff({ now: new Date('2026-12-17T11:20:00Z'), checked: { reports: 1 }, problems: [{ plain: 'Nut/Cracked has no reviews.', status: 'filed', filed: 'BRO-9529' }], fixed: [], waiting: [], drafts: [] }) }, now, loopDeadMsg: null }), /Nut\/Cracked/);
+  assert.match(buildHtml({ sections: { inboxCheck: null, inboxCheckReadFailed: true }, now, loopDeadMsg: null }), /couldn't load today's inbox check/);
+});
+

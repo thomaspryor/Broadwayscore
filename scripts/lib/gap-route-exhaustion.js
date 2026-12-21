@@ -144,8 +144,16 @@ function waybackAllQueued(wq) {
   return !!wq && wq.queued > 0 && !wq.parked && !wq.overCap && !wq.refused;
 }
 /** Did archive method `k` answer on a pass with status `st` (method error `err`, Wayback breakdown `wq`)? Pure. */
+// BRO-8741 (owner Option A): Wayback 'scan_infeasible' (a prefix scan 504'd on both tries while its sibling queries
+// answered, wayback-scan-infeasible.js) counts as searched ONLY when the row's breakdown shows those scans were all that
+// was left (nothing queued, parked, refused or over the cap) and the method had no error. A real outage (siblings
+// failed too, or only one try failed) is parked/open, never this status. Only adds exhaustions: no version bump.
+function waybackScanInfeasibleAnswered(st, err, wq) {
+  return st === require('./wayback-scan-infeasible').SCAN_INFEASIBLE && !err && require('./wayback-scan-infeasible').onlyScanInfeasibleLeft(wq);
+}
 function archiveAnswered(k, st, err, wq) {
-  return ARCHIVE_ANSWERS.has(st) || (k === 'WAYBACK_CDX' && st === QUEUED_WAYBACK && !err && waybackAllQueued(wq));
+  return ARCHIVE_ANSWERS.has(st) || (k === 'WAYBACK_CDX' && st === QUEUED_WAYBACK && !err && waybackAllQueued(wq))
+    || (k === 'WAYBACK_CDX' && waybackScanInfeasibleAnswered(st, err, wq));
 }
 /** Did every archive method answer on this pass (no error; Wayback may be all-queued, BRO-9097)? Pure. */
 function archivesAnswered(methods, exempt = [], errs = {}, wq = null) {
@@ -262,7 +270,10 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
     clean++;
     if (a.current) current++;
     if (!lastCleanTs || ms(r.ts) > ms(lastCleanTs)) lastCleanTs = r.ts;
-    const queuedNote = strategy === 'URL_FIND' && urlFindLib().urlFindRowMethods(r).WAYBACK_CDX === QUEUED_WAYBACK ? ' (Wayback queued for the slow lane, not yet answered: BRO-9097)' : '';
+    const wst = strategy === 'URL_FIND' ? urlFindLib().urlFindRowMethods(r).WAYBACK_CDX : null;
+    const siTargets = ((r.detail && r.detail.waybackQueue && r.detail.waybackQueue.scanInfeasibleTargets) || []).join(', ');
+    const queuedNote = wst === QUEUED_WAYBACK ? ' (Wayback queued for the slow lane, not yet answered: BRO-9097)'
+      : wst === require('./wayback-scan-infeasible').SCAN_INFEASIBLE ? ` (Wayback scan_infeasible: ${siTargets || 'section scan'} 504'd on every try while sibling queries answered: BRO-8741)` : '';
     evidence.push(`${strategy}: ${r.outcome} (${r.reason || '?'}) ${String(r.ts || '').slice(0, 10)} run ${r.runId || '?'}${queuedNote}`);
   }
   // URL_FIND: every method must have answered on at least one of the passes. Replay of the

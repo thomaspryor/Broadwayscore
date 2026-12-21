@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// person-hold-ok-file needs-a-human-text: a trunk gate that fails red on a producer regression spike; red CI is fixed by the next session, not a parked case
 /**
  * audit-duplicate-of-url-mismatch.js
  *

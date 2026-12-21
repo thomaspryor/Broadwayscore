@@ -1,0 +1,256 @@
+{
+  "issueNumber": "bro-9652-b",
+  "planId": "d10372bd-ce6d-489c-9ef2-8e5e033df937",
+  "status": "partial",
+  "createdAt": "2026-12-21T01:56:15.437Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add five more W51 catalogue-gap titles: Show Trial, How to Put Down the Weight of Your Past, The Taming of the Shrew (La MaMa), Peter Panto, Class",
+    "steps": [
+      "Add Show Trial (The Tank, 2026) from the W51 catalogue-gap list",
+      "Add How to Put Down the Weight of Your Past (The American Mime Theatre, 2026) from the W51 catalogue-gap list",
+      "Add The Taming of the Shrew (La MaMa Club, 2026) from the W51 catalogue-gap list",
+      "Add Peter Panto (Parkside Lounge, 2026) from the W51 catalogue-gap list",
+      "Add Class (Ear Inn, 2026) from the W51 catalogue-gap list"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add Show Trial (The Tank, 2026) from the W51 catalogue-gap list",
+        "show": {
+          "id": "show-trial-off-broadway-2026",
+          "title": "Show Trial",
+          "slug": "show-trial-off-broadway-2026",
+          "venue": "The Tank",
+          "openingDate": "2026-10-15",
+          "closingDate": "2026-11-08",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "synopsis": "Laura Zlatos's world premiere is a courtroom farce built from the 1950 Czechoslovak show trial of Milada Horáková, staged at The Tank in a constructivist-style set.",
+          "openingDateSource": "tdf",
+          "discoverySource": "manual-user-request",
+          "creativeTeam": [
+            {
+              "name": "Laura Zlatos",
+              "role": "Playwright"
+            },
+            {
+              "name": "Tom Costello",
+              "role": "Director"
+            }
+          ],
+          "cast": [],
+          "ibdbRevivalChecked": true,
+          "evidenceUrls": [
+            "https://www.tdf.org/shows/23417/show-trial/",
+            "https://thetanknyc.org/calendar-1/showtrial",
+            "https://www.theatermania.com/news/review-show-trial-a-czechoslovakian-communist-spectacular_1857498/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "Add How to Put Down the Weight of Your Past (The American Mime Theatre, 2026) from the W51 catalogue-gap list",
+        "show": {
+          "id": "how-to-put-down-the-weight-of-your-past-off-broadway-2026",
+          "title": "How to Put Down the Weight of Your Past",
+          "slug": "how-to-put-down-the-weight-of-your-past-off-broadway-2026",
+          "venue": "The American Mime Theatre",
+          "openingDate": "2026-07-23",
+          "closingDate": "2026-08-09",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "synopsis": "Breaking Motion's world premiere, written by Tommy Vines, stages a self-help seminar as theater in a roughly 60 minute limited engagement.",
+          "openingDateSource": "tdf",
+          "discoverySource": "manual-user-request",
+          "creativeTeam": [
+            {
+              "name": "Tommy Vines",
+              "role": "Playwright"
+            },
+            {
+              "name": "Madeline Riddick-Seals",
+              "role": "Director"
+            }
+          ],
+          "cast": [],
+          "ibdbRevivalChecked": true,
+          "evidenceUrls": [
+            "https://www.tdf.org/shows/23341/how-to-put-down-the-weight-of-your-past/",
+            "https://www.broadwayworld.com/off-broadway/article/HOW-TO-PUT-DOWN-THE-WEIGHT-OF-YOUR-PAST-to-Make-Off-Broadway-World-Premiere-20260609",
+            "https://www.theatermania.com/news/review-how-to-put-down-the-weight-of-your-past-the-theater-of-self-help_1847134/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "Add The Taming of the Shrew (La MaMa Club, 2026) from the W51 catalogue-gap list",
+        "show": {
+          "id": "the-taming-of-the-shrew-off-broadway-2026",
+          "title": "The Taming of the Shrew",
+          "slug": "the-taming-of-the-shrew-off-broadway-2026",
+          "venue": "La MaMa Club",
+          "openingDate": "2026-07-09",
+          "closingDate": "2026-08-02",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "synopsis": "Small Boat Productions and kotto Productions open the Shakespeare, Entirely series at La MaMa with Shakespeare's comedy, directed by Karsten Otto.",
+          "openingDateSource": "tdf",
+          "discoverySource": "manual-user-request",
+          "creativeTeam": [
+            {
+              "name": "William Shakespeare",
+              "role": "Playwright"
+            },
+            {
+              "name": "Karsten Otto",
+              "role": "Director"
+            }
+          ],
+          "cast": [
+            {
+              "name": "Juan Arturo",
+              "role": "Petruchio"
+            },
+            {
+              "name": "Kate Eastman",
+              "role": "Kate"
+            },
+            {
+              "name": "McLean Peterson",
+              "role": "Bianca"
+            }
+          ],
+          "ibdbRevivalChecked": true,
+          "evidenceUrls": [
+            "https://www.tdf.org/shows/23282/the-taming-of-the-shrew/",
+            "https://www.broadwayworld.com/article/TAMING-OF-THE-SHREW-to-Launch-Complete-Shakespeare-Staging-Series-at-La-MaMa-20260603",
+            "https://stageandcinema.com/2026/07/13/the-taming-of-the-shrew-review-lamama/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "Add Peter Panto (Parkside Lounge, 2026) from the W51 catalogue-gap list",
+        "show": {
+          "id": "peter-panto-off-broadway-2026",
+          "title": "Peter Panto",
+          "slug": "peter-panto-off-broadway-2026",
+          "venue": "Parkside Lounge",
+          "openingDate": "2026-11-21",
+          "closingDate": "2026-12-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "synopsis": "NYC Panto's adults-only take on Peter Pan in the British panto tradition, with a drag character and a Neverland where growing up is optional.",
+          "openingDateSource": "tdf",
+          "discoverySource": "manual-user-request",
+          "creativeTeam": [],
+          "cast": [],
+          "ibdbRevivalChecked": true,
+          "evidenceUrls": [
+            "https://www.tdf.org/shows/23550/peter-panto/",
+            "https://www.theatermania.com/shows/new-york-city-theater/off-broadway/peter-panto_1856918/",
+            "https://stageandcinema.com/2026/12/01/peter-panto-parkside-lounge-review/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "Add Class (Ear Inn, 2026) from the W51 catalogue-gap list",
+        "show": {
+          "id": "class-off-broadway-2026",
+          "title": "Class",
+          "slug": "class-off-broadway-2026",
+          "venue": "Ear Inn",
+          "openingDate": "2026-11-10",
+          "closingDate": "2026-11-22",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "synopsis": "The New York premiere of Charles Evered's two-character play, directed by Jeffrey Meek, was the inaugural production of Ear Out Playhouse upstairs at the Ear Inn.",
+          "openingDateSource": "tdf",
+          "discoverySource": "manual-user-request",
+          "creativeTeam": [
+            {
+              "name": "Charles Evered",
+              "role": "Playwright"
+            },
+            {
+              "name": "Jeffrey Meek",
+              "role": "Director"
+            }
+          ],
+          "cast": [],
+          "ibdbRevivalChecked": true,
+          "evidenceUrls": [
+            "https://www.tdf.org/shows/23572/class/",
+            "https://www.broadwayworld.com/article/CLASS-Will-Make-NYC-Premiere-Launching-Ear-Out-Playhouse-20261002",
+            "https://stageandcinema.com/2026/11/11/class-ear-out-playhouse-review/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T02:11:12.228Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added show-trial-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added how-to-put-down-the-weight-of-your-past-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-taming-of-the-shrew-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": false,
+      "reason": "add-show: id \"peter-panto-off-broadway-2026\" is in the retired-show registry (data/retired-show-ids.json); unretire it first if this is a deliberate re-add"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added class-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

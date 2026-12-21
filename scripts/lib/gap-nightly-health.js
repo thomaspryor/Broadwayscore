@@ -89,7 +89,7 @@ const fmt = (n) => Number(n).toLocaleString('en-US');
 
 const BUCKET_LABEL = {
   openWaiting: 'waiting on a retry timer or a blocked route',
-  needsDecision: 'older reviews out of automatic options, waiting for your decision',
+  needsDecision: 'older reviews out of automatic options, no longer retried (closed nightly once the evidence rule is met)',
   reopened: 'recovered then reopened this week because the text was lost again',
   recheck_recent: 'recent-show reviews with nothing left to try',
   given_up_historic: 'older reviews with nothing left to try',

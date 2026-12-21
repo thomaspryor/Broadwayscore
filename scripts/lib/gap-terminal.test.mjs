@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([])); // BRO-9446: validateTerminal looks shows up by id; never the live file
 const GT = require('./gap-terminal.js');
 const { classifyTextGap } = require('./text-gap-classify.js');
 const { classifyIncompleteReason } = require('./incomplete-reason.js');
@@ -15,7 +17,7 @@ const { URL_DERIVED_FIELDS } = require('./url-change-invariant.js');
 const { clearFailureFlags } = require('./clear-failure-flags.js');
 
 const NOW = Date.parse('2026-11-09T00:00:00Z');
-const oldShow = { openingDate: '2012-03-01' };
+const oldShow = { status: 'closed', openingDate: '2012-03-01', closingDate: '2012-09-01' }; // BRO-9446: settled run
 const recentShow = { openingDate: '2026-03-01' };
 
 function stub(over = {}) {
@@ -196,9 +198,26 @@ test('durable across a rebase; a recorded clear is honored (three-way sync)', ()
   assert.equal(guard.isIntentionalClear('textUnrecoverable', local, committed), true);
 });
 
-test('BRO-8949: the standing approval covers group C only, and its records validate', () => {
-  assert.deepEqual([...GT.STANDING_APPROVAL.groups], ['NOT_FINDABLE']);
+test('BRO-8949/BRO-9365: the standing approval covers groups A, B and C, and its records validate', () => {
+  assert.deepEqual([...GT.STANDING_APPROVAL.groups], ['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE', 'NOT_FINDABLE']);
+  assert.deepEqual([...GT.STANDING_APPROVAL.groups].sort(), [...GT.OWNER_REASONS].sort(), 'every owner group is standing');
   assert.match(GT.STANDING_APPROVAL.approvedBy, /2026-12-03/);
+  assert.match(GT.STANDING_APPROVAL.approvedBy, /2026-12-14/);
+  for (const reason of ['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE']) {
+    const r = { outletId: 'alive', url: 'https://example.com/r' };
+    r.textUnrecoverable = GT.buildTerminalRecord({ review: r, reason, evidence: ['url dead (http_404)', 'wayback: no capture'], decidedBy: 'owner-standing', approvedBy: GT.STANDING_APPROVAL.approvedBy });
+    assert.equal(GT.validateTerminal(r, { recency: 'historic' }).valid, true, reason);
+    assert.equal(GT.validateTerminal(r, { recency: 'recent' }).valid, false, `${reason}: recent shows are never closed`);
+  }
+  assert.deepEqual(GT.ownerBatchGroups(['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE', 'NOT_FINDABLE', 'SOME_FUTURE_GROUP']), ['SOME_FUTURE_GROUP'], 'owner batch never re-asks a standing group');
+});
+
+test('BRO-9365: the standing cap is per group, so one spike never blocks the others', () => {
+  const items = (n) => Array.from({ length: n }, (_, i) => ({ row: { reviewKey: `s/${i}.json` } }));
+  assert.deepEqual(GT.standingPlan({ PAYWALL_NO_ACCESS: items(2), URL_DEAD_NO_ARCHIVE: items(301), NOT_FINDABLE: items(5) }, 300),
+    { apply: ['PAYWALL_NO_ACCESS', 'NOT_FINDABLE'], refused: [{ group: 'URL_DEAD_NO_ARCHIVE', count: 301 }] });
+  assert.deepEqual(GT.standingPlan({}, 300), { apply: [], refused: [] });
+  assert.deepEqual(GT.standingPlan({ NOT_FINDABLE: items(300) }, 300), { apply: ['NOT_FINDABLE'], refused: [] }, 'at the cap is allowed');
   const review = { outletId: 'alive', url: null };
   review.textUnrecoverable = GT.buildTerminalRecord({ review, reason: 'NOT_FINDABLE', evidence: ['SERP: no_candidates'], decidedBy: 'owner-standing', approvedBy: GT.STANDING_APPROVAL.approvedBy });
   assert.equal(GT.validateTerminal(review, { recency: 'historic' }).valid, true);

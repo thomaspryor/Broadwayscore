@@ -222,14 +222,6 @@ export default function AudienceBuzzCard({
         </div>
       </div>
 
-      {/* Loved / gripes lists sit between the grade and the source tiles. */}
-      {take && showId && (
-        <>
-          <div className="h-px bg-white/5 my-4" aria-hidden="true" />
-          <TakeLists view={take} showId={showId} />
-        </>
-      )}
-
       {/* Divider */}
       {renderedTiles.length > 0 && (
         <div className="h-px bg-white/5 my-4" aria-hidden="true" />
@@ -255,6 +247,14 @@ export default function AudienceBuzzCard({
         <p className="text-xs text-fg-muted mt-3">
           This show predates most audience rating platforms. Score based on limited sources.
         </p>
+      )}
+
+      {/* Loved / gripes lists sit under the source tiles (owner, 2026-12-15, BRO-9401). */}
+      {take && showId && (
+        <>
+          <div className="h-px bg-white/5 my-4" aria-hidden="true" />
+          <TakeLists view={take} showId={showId} />
+        </>
       )}
 
       {/* Footer link: navigate to the market's audience-buzz aggregate page.

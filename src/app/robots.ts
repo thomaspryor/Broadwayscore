@@ -19,7 +19,9 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.
 // mistake tests/unit/robots-api-disallow.test.ts exists to catch.
 const CRAWLABLE_SURFACE = {
   allow: ['/', '/api/badge/'],
-  disallow: ['/admin/', '/api/'],
+  // /auth/ is the sign-in callback flow: never a search result (BRO-9695; it
+  // served "index, follow" with the homepage canonical).
+  disallow: ['/admin/', '/api/', '/auth/'],
 };
 
 export default function robots(): MetadataRoute.Robots {

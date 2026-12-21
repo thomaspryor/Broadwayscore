@@ -29,7 +29,8 @@ function plan(shows, reviews) {
     if (!options) continue;
     const rows = by[s.id] || [];
     const dates = s.discoverySource === 'bww-local-reviews' ? distinctOutletDates(rows) : rows.map(r => r.publishDate);
-    const d = reconcileOpeningDate(s, dates, options);
+    // BRO-7895: a wide-gap move needs a cluster of distinct outlets, never same-outlet duplicates.
+    const d = reconcileOpeningDate(s, dates, { ...options, outletDates: distinctOutletDates(rows) });
     if (d.action === 'move') moves.push({ show: s, ...d });
     else if (d.action === 'manual') manual.push({ show: s, ...d });
   }

@@ -306,6 +306,8 @@ export function buildOriginFindings(
     const c = trackedRecord(s);
     if (!season || !settledSet.has(season) || !c || isExcludedFromSeasonStats(c)) continue;
     const recouped = c.recouped === true;
+    // A show still running has not failed to recoup: count only recouped or closed shows (BRO-9404).
+    if (!recouped && s.status !== 'closed') continue;
     for (const row of [routeRecoup.find((r) => r.id === route)!, sourceRecoup.find((r) => r.id === src)!]) {
       for (const cell of [row.all, isMusical ? row.musicals : row.plays]) {
         cell.total++;

@@ -8,6 +8,7 @@
  */
 
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const path = require('path');
 const { normalizeOutlet: canonicalNormalizeOutlet, getOutletDisplayName, slugify, normalizeCritic, normalizePublishDate, findExistingReviewFile, generateReviewFilename, resolveOutletFromUrl, loadOutletRegistry, outletOwnsUrlDomainIgnoringPath } = require('./lib/review-normalization');
@@ -182,8 +183,7 @@ function parseThumb(thumbAlt) {
  */
 function cleanText(text) {
   if (!text) return null;
-  return text
-    .replace(/<[^>]+>/g, '')
+  return stripTags(text, '')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -243,9 +243,7 @@ function extractReviewsFromDTLI(content, showId) {
     const criticMatch = part.match(/class="review-item-critic-name"[^>]*>(?:<a[^>]*>)?([\s\S]*?)(?:<\/a>|<\/h2>)/i);
     let criticName = null;
     if (criticMatch) {
-      const cleaned = criticMatch[1]
-        .replace(/<br\s*\/?>/gi, ' ')
-        .replace(/<[^>]+>/g, '')
+      const cleaned = stripTags(criticMatch[1].replace(/<br\s*\/?>/gi, ' '), '')
         .replace(/\s+/g, ' ')
         .trim();
       criticName = cleaned || null;

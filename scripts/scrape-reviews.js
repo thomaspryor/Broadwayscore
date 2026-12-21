@@ -1,5 +1,6 @@
 // GUARD-A-DISPOSITION (BRO-2158): dead code. No workflow, script or package.json entry invokes this file. If revived, route new review-file creation through createOrMergeReviewFile() (scripts/lib/review-file-writer.js) first.
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const path = require('path');
 const https = require('https');
 const http = require('http');
@@ -192,7 +193,7 @@ function extractText(html, outlet) {
   content = content.replace(/<br\s*\/?>/gi, '\n');
 
   // Remove all HTML tags
-  content = content.replace(/<[^>]+>/g, '');
+  content = stripTags(content, '');
 
   // Decode HTML entities
   content = content.replace(/&amp;/g, '&');

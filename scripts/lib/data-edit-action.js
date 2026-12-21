@@ -32,7 +32,7 @@ EDITABLE_DATA_FIELDS['commercial.json'].push('returnSnapshotAsOf');
 EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'noPlaybillProductionPage', 'statusBackfillSource', 'ibdbRevivalChecked', 'ibdbUrl',
   // BRO-6515: metro slug for regional/tour city hubs (scripts/lib/venue-metro.js)
   'city',
-  // BRO-9258: a person's check of a runtime over 3.5h (runtime-check-guard.js). Plans
+  // BRO-9258: a check of a runtime over 3.5h (runtime-check-guard.js). Plans
   // only: runtimeVerified is { runtime, source } for the checked value; runtimeHeld may only be cleared.
   'runtimeVerified', 'runtimeHeld',
   // BRO-8454: a duplicate merge carries the retired row's listing link (Theatre in Chicago
@@ -41,6 +41,9 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // BRO-6400: transfer links (a regional tryout, or a Broadway <-> West End
   // transfer). A plan sets both ends; validate-data checks they reciprocate.
   'transferOf', 'transferredTo',
+  // BRO-9171: announced as a limited engagement (and played one, under a year). Set by plans from a
+  // two-model web check; the money email's show groups and the site's Limited badge read it.
+  'limitedRun',
   // BRO-6725: a plan that moves a review-seeded date to an unconfirmed source clears the
   // human pin the openingDate edit stamps, so Playbill press-night dates can still refine it.
   'humanCorrectedOpeningDate',
@@ -63,6 +66,10 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // BRO-6268: a West End row's season cohort (the season audit filters on it). Plan-only; the value
   // must be the season of the row's own opening (else previews) date, checked below.
   'season',
+  // BRO-9596: sourced announcement envelope, not a performance date. Used by
+  // validate-data to triage expired seasons and later occupants of the venue.
+  'announcedRunWindow',
+  'cancelledBeforeOpening',
   'localOnly', 'reviewEmbargoAt'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
@@ -120,7 +127,7 @@ function planExtensionCountProblems(actions, shows) {
   return out;
 }
 
-function applyDataEdit(data, action, { root = ROOT } = {}) {
+function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOString().slice(0, 10) } = {}) {
   const { file, showId, field, oldValue, newValue, unreject } = action;
   const notAllowed = dataEditAllowProblem(action);
   if (notAllowed) return { ok: false, reason: notAllowed };
@@ -216,7 +223,8 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
       if (newValue !== true) return { ok: false, reason: `${field}: plans may only set true` };
     }
     // Read as a boolean by the site and syncRevivalTags; "true" would pass every other guard.
-    if ((field === 'isRevival' || field === 'revivalVerifiedNot' || field === 'localOnly') && typeof newValue !== 'boolean') {
+    if ((field === 'isRevival' || field === 'revivalVerifiedNot' || field === 'localOnly' || field === 'limitedRun') && typeof newValue !== 'boolean'
+        && !(field === 'limitedRun' && newValue === null)) {
       return { ok: false, reason: `${field}: must be true or false, got ${JSON.stringify(newValue)}` };
     }
     // BRO-6279: a wrong-production IBDB link (e.g. the 1964 page on a 2020 revival) is
@@ -249,6 +257,14 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
     }
     if (field === 'statusBackfillSource') {
       if (typeof newValue !== 'string' || newValue.length <= 50) return { ok: false, reason: 'statusBackfillSource: needs a substantive (51+ char) source string' };
+    }
+    if (field === 'announcedRunWindow') {
+      const problem = require('./undated-show-guard').announcedRunWindowProblem(newValue);
+      if (problem) return { ok: false, reason: problem };
+    }
+    if (field === 'cancelledBeforeOpening' && (typeof newValue !== 'boolean'
+      || (newValue && shows[idx].status !== 'closed'))) {
+      return { ok: false, reason: 'cancelledBeforeOpening: expected a boolean; a cancelled run must have status closed' };
     }
 
     if (field === 'rejectedImageUrls') {
@@ -310,6 +326,26 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
       const { validateNoReliableArtValue } = require('./no-reliable-art.js');
       const problem = validateNoReliableArtValue(newValue, shows[idx]);
       if (problem) return { ok: false, reason: problem };
+    }
+
+    // BRO-9532: a closing ANNOUNCEMENT is not a closing. Same rule as the plan-time
+    // premature-close-guard (BRO-9458), re-checked here because plans saved before the
+    // guard, or whose closingDate moved since, still reach apply. Closing day stays open.
+    // An already-closed row is a replay, not a new close.
+    const { isoDay, isClose } = require('./premature-close-guard.js');
+    const isClosedNow = String(shows[idx].status ?? '').trim().toLowerCase() === 'closed';
+    if (field === 'status' && !already && !isClosedNow) {
+      const closing = isClose({ type: 'data-edit', file, field, newValue }) ? isoDay(shows[idx].closingDate) : null;
+      if (closing && closing >= today) {
+        return { ok: false, reason: `status: ${showId} closes ${closing}, not before ${today}; the status pipeline closes it once the date has passed` };
+      }
+    }
+    // The reverse order (close first, future closingDate second) ends in the same state: refuse the date.
+    if (field === 'closingDate' && !already && isClosedNow) {
+      const closing = isoDay(newValue);
+      if (closing && closing >= today) {
+        return { ok: false, reason: `closingDate: ${showId} is already closed; ${closing} is not before ${today}, so the show would be closed ahead of its closing date` };
+      }
     }
 
     // An absent field that is already null stays absent (no new null key).

@@ -2,19 +2,18 @@
 /**
  * inbox-review.js (BRO-9308): pure rules for the daily inbox reviewer.
  *
- * The owner kept finding problems in his automated emails himself (digest counts with no
- * explanation, a "Stuck" line pointing at an attachment, a redundant growth brief, traffic
- * emails that read normal post-opening falloff as a problem, reader drafts in a corporate
- * voice, a money email of falsely precise numbers). scripts/inbox-review.js reads every
- * automated email and new draft the way he would, and this module holds every decision it
- * makes, so the tests require() the real rules (CLAUDE.md §15).
+ * What it is for (owner, Dec 15 2026): read what the owner's automated emails REPORT (an
+ * affiliate report showing a 46% drop with a "partial data" warning, failed or late jobs,
+ * numbers that disagree, work stalled for weeks) and get each real problem fixed, so he never
+ * has to spot it and ask a session. It does not grade how the emails are written: he called
+ * that ridiculous, the emails rarely change. The Dec 14 wording rules below (RULES,
+ * deterministicChecks, buildPanelPrompt) are no longer run; they stay for reference until removed.
  *
- * No I/O here. Two kinds of finding:
- *  - deterministic: certain from the text alone (an em dash, a card id, "1 days").
- *  - panel: a model reads the email against the owner's rubric; a finding stands only
- *    when at least two models raise the same rule on the same email (consensus), so one
- *    model's taste never files a card.
- * Facts are checked against live data by the runner, which passes them in as `facts`.
+ * Flow (runner: scripts/inbox-review.js): for each report email, one model lists the problems it
+ * shows (buildIssuePrompt). Each candidate then goes to the panel (buildVerifyPrompt): is it real
+ * and actionable, is open work already handling it, is it the same as one found earlier this run.
+ * It stands on a 2-of-3 vote. Real, unhandled problems become fix cards (issueCardFor).
+ * No I/O here, so the tests require() the real rules (CLAUDE.md section 15).
  */
 
 const { classifySubject } = require('./scheduled-email-count-rules');
@@ -76,6 +75,8 @@ const RULE_KEYS = Object.keys(RULES);
 // Generators that scheduled-email-count-rules.js does not know (event emails, previews,
 // drafts). First match wins after classifySubject. Each names where the fix goes.
 const EXTRA_GENERATORS = [
+  // This report is produced by the private tracker.
+  { key: 'private-tracker', label: 'Tracker update', location: 'the private tracker', pattern: /^Broadway tracker updated\b/i },
   { key: 'owner-decision-email', label: 'Decision emails', script: 'scripts/send-owner-decision-emails.js', pattern: /^(?:Decision needed:|\d+ decisions? (?:are|is) (?:still )?waiting on you)/i },
   { key: 'traffic-report', label: 'Weekly traffic email', script: 'scripts/email-traffic-report.js', pattern: /^Your traffic, week of/i },
   { key: 'money-monthly', label: 'Money Scorecard monthly email', script: 'scripts/money-monthly/lib.js', pattern: /Money Scorecard,/i },
@@ -98,7 +99,7 @@ function generatorFor(email) {
   const s = classifySubject(subject);
   if (s) return { key: s.key, label: s.label, script: s.script };
   const x = EXTRA_GENERATORS.find((g) => g.pattern.test(subject));
-  if (x) return { key: x.key, label: x.label, script: x.script };
+  if (x) return { key: x.key, label: x.label, script: x.script, ...(x.location ? { location: x.location } : {}) };
   return { key: 'unknown', label: 'Other automated email', script: null };
 }
 
@@ -133,7 +134,29 @@ function quoteAround(text, re) {
 
 /** The owner's own words in a reply: drops the quoted message ("On ... wrote:" and ">" lines). PURE. */
 function ownWords(text) {
-  return String(text || '').replace(/\n\s*On [^\n]+wrote:[\s\S]*$/, '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
+  // Line-anchored so a newsletter sentence like "On Friday the Times wrote:" is never cut; the marker
+  // may wrap onto a second line (Gmail wraps long headers).
+  return String(text || '').replace(/(?:^|\n)[ \t]*On [^\n]{5,200}?(?:\n[^\n]{0,120}?)? wrote:[\s\S]*$/, '').split('\n').filter((l) => !/^\s*>/.test(l)).join('\n');
+}
+
+/** HTML to text that keeps line breaks (br, p, div, li, blockquote), so signatures and lists survive. PURE. */
+function htmlToLines(html) {
+  const named = { nbsp: ' ', lt: '<', gt: '>', quot: '"', apos: "'", rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', mdash: '\u2014', ndash: '\u2013', hellip: '\u2026', trade: '\u2122', copy: '\u00a9', amp: '&' };
+  const cp = (n) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '');
+  return String(html || '')
+    // A reply's quoted message (Gmail marks it) never counts as the owner's words, marker or not.
+    .replace(/<(?:div|blockquote)\b[^>]*class="[^"]*\bgmail_(?:quote|extra)\b[\s\S]*$/i, '')
+    .replace(/<(style|script|head)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(?:p|div|li|tr|h[1-6]|blockquote|table|header|footer|section|article)\s*>/gi, '\n')
+    .replace(/<li\b[^>]*>/gi, '\n- ')
+    .replace(/<[^>]+>/g, '')
+    // One pass, so "&amp;lt;" becomes "&lt;" and is not decoded twice.
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (m, d, h, n) => (d ? cp(Number(d)) : h ? cp(parseInt(h, 16)) : (named[n.toLowerCase()] ?? m)))
+    .replace(/[ \t\r\f\v]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 /**
@@ -245,6 +268,9 @@ function checkDecisionFacts(email, facts = {}, { nowMs = Date.now(), countFreshH
 // ── The model panel ─────────────────────────────────────────────────────────
 
 const MAX_BODY = 7000;
+// A long body is cut for the models; say so, or the cut reads as a broken report (Dec 15 dry run).
+const CUT_NOTE = '\n[Shortened here for length by the reviewer. The email itself goes on; a cut-off ending is not a problem in the report.]';
+const clip = (text) => (text.length > MAX_BODY ? text.slice(0, MAX_BODY) + CUT_NOTE : text);
 
 /**
  * What may leave for the model vendors: email text with contact details and other people's
@@ -252,18 +278,48 @@ const MAX_BODY = 7000;
  * phone numbers, labelled name/contact fields and the name after a greeting. The rules the
  * models judge (tone, jargon, numbers) never need any of these. PURE.
  */
+// Broad on purpose (a missed phone number goes to three vendors); dates and ids are kept by phoneOrKeep.
+// Phone shapes, not digit runs: a digit-run rule either missed numbers after "Tel." or ","
+// or ate report figures ("$128.26\n24 conversions", tab-separated table rows) (Dec 15).
+const EXT = String.raw`(?:\s*(?:x|ext\.?|extension)\s*\d{1,5})?`;
+const PHONE_PATTERNS = [
+  // US/Canada: (212) 555-1234, 212.555.1234, 212/555/1234, 1-212-555-1234, +1 212 555 1234, 2125551234
+  new RegExp(String.raw`(?<!\d)(?:\+?1[\s.\-/]?)?\(?\d{3}\)?[\s.\-/]?\d{3}[\s.\-/]?\d{4}${EXT}(?!\d)`, 'gi'),
+  // International with a leading +: +44 20 7946 0958, +33 1 23 45 67 89
+  new RegExp(String.raw`\+\d{1,3}(?:[\s.\-]?\(?\d{1,4}\)?){2,5}${EXT}(?!\d)`, 'gi'),
+  // National numbers with a trunk 0 (UK and most of Europe): 020 7946 0958, 07700 900123
+  /(?<![\d$.,])0\d{2,4}[\s-]?\d{3,6}(?:[\s-]?\d{3,4})?(?!\d|\.\d)/g,
+  // Local seven digits with a separator: 555-1234, 555.1234
+  /(?<![\d$.,])\d{3}[-.]\d{4}(?![\d%]|\.\d)/g,
+  // Anything labelled as a phone number, whatever its shape
+  /\b(?:tel|phone|mobile|cell|fax|whatsapp|call me at|text me at)\b[\s.:#,]*\+?[\d][\d\s().\-/]{5,}\d/gi,
+];
+const scrubPhones = (t) => PHONE_PATTERNS.reduce((acc, re) => acc.replace(re, (m) => (/^\(?\d{4}-\d{2}-\d{2}/.test(m.trim()) || (/^0/.test(m) && !/^\d{10,11}$/.test(m.replace(/\D/g, ''))) ? m : m.replace(/\+?[\d(][\d\s().\-/]*\d(?:\s*(?:x|ext\.?|extension)\s*\d{1,5})?/i, '<phone>'))), t);
 function scrubForModels(text) {
-  return ownWords(String(text || ''))
+  return scrubPhones(ownWords(String(text || ''))
+    // Links: keep where they go, drop query strings (tracking noise, tokens, subscriber ids).
+    .replace(/(https?:\/\/[^\s?#)>\]]+)[?#][^\s)>\]]*/g, '$1')
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '<email>')
-    .replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, '<phone>')
     .replace(/^(\s*(?:name|full name|from|reply-to|e-?mail|phone|address|sender)\s*:).*$/gim, '$1 <redacted>')
-    .replace(/^(\s*(?:Hi|Hello|Dear|Hey))\s+[A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?/gm, '$1 <name>');
+    // The owner's own name is not private; a reader's is.
+    .replace(/^(\s*(?:Hi|Hello|Dear|Hey))\s+(?!Tom\b(?!\s+[A-Z]))[A-Z][\w'-]+(?:\s+[A-Z][\w'-]+)?/gm, '$1 <name>'));
 }
+
+/** Things that look like problems in a plain-text read but are expected (dry run Dec 14: 48 of 52 flagged). */
+const EXPECTED = [
+  '<name>, <email>, <phone> and <redacted> are privacy placeholders added before you saw the email. Never flag them.',
+  'Links are shown as bare addresses with tracking removed. A link address is not visible text: never flag what is inside one.',
+  'A subject starting [Test, [PREVIEW, [Preview] or [DRAFT] is a deliberate preview of a reader email, sent to Tom to look over. Several previews of one email are expected, not redundant. Judge the content as its readers will see it.',
+  'Score badges read as "82 Critics", "85/100" or a letter grade in plain text. That is the site\'s badge, not a number without context.',
+  'The wordmark "BroadwayScorecard\u2122" with its trademark sign is the brand. Do not flag it.',
+  'Tom posts to Reddit himself by choice. A Reddit-ready email that asks him to post, explains why the post should work, or suggests another subreddit is expected. A second email for the same show in one day can still be redundant.',
+  'Newsletter and opening-night drafts are sent by Tom himself from Resend (the email service) on purpose, as a safety rule. Naming Resend, linking the draft, or offering other subject lines is expected.',
+];
 
 /** The prompt one model answers for one email. guidelines: the owner's written rules (text). PURE. */
 function buildPanelPrompt(email, { guidelines = '', otherSubjects = [], factsNote = '' } = {}) {
   const rules = RULE_KEYS.map((k) => `- ${k}: ${RULES[k].text}`).join('\n');
-  const body = scrubForModels(email.body).slice(0, MAX_BODY);
+  const body = clip(scrubForModels(email.body));
   return [
     'You review one automated email sent to Tom, the owner of Broadway Scorecard (a theater review aggregator he runs alone).',
     'Tom is not technical and reads email on his phone. Read this email the way he would and list only problems he would object to.',
@@ -273,6 +329,9 @@ function buildPanelPrompt(email, { guidelines = '', otherSubjects = [], factsNot
     '',
     'Problem types (use these keys exactly):',
     rules,
+    '',
+    'Expected, never a problem:',
+    EXPECTED.map((x) => `- ${x}`).join('\n'),
     '',
     otherSubjects.length ? `Other automated emails he got in the same period (for spotting redundancy):\n${otherSubjects.slice(0, 40).map((s) => `- ${scrubForModels(s)}`).join('\n')}\n` : '',
     factsNote ? `Live facts as of now:\n${factsNote}\n` : '',
@@ -348,7 +407,19 @@ function groupRootCauses(reviewed) {
 
 const READER_GENERATORS = new Set(['reader-reply-draft', 'reader-feedback-status', 'reader-reply-notice']);
 // Emails that can carry a reader's or subscriber's details, or that no generator claims: no quotes on cards.
-const NO_QUOTE_GENERATORS = new Set([...READER_GENERATORS, 'money-signup', 'unknown']);
+const NO_QUOTE_GENERATORS = new Set([...READER_GENERATORS, 'money-signup', 'private-tracker', 'unknown']);
+
+// RULE21 BRO-9559: a tracker finding sent workers to commercial.json even
+// though the report's stored fields belong to the private tracker.
+function fixLocationNotes(generator) {
+  if (generator.key !== 'private-tracker') return [];
+  return [
+    'Fix location: the private tracker that produced this report. Trace its stored field and writer using the original report and cited source before changing data.',
+    'A missing entry in Broadway Scorecard data/commercial.json does not establish the cause of a private tracker field being blank. That public scorecard covers Broadway productions only; check the production and its category before proposing any commercial-data change.',
+    "Keep producers' private figures out of public data, plans and logs. Use the producers' letter in the private tracker; public commercial claims require a public source for the same production.",
+    'Verify the stored field and the next generated tracker report before recording resolution. If the private tracker or source is inaccessible, keep the finding unresolved and name the missing access; changing this card or a public scorecard entry alone is not verification.',
+  ];
+}
 const EMAIL_ADDR = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
 const redact = (s) => String(s || '').replace(EMAIL_ADDR, '<email>');
 
@@ -381,7 +452,7 @@ function filingDecision(issues, key, { nowMs = Date.now(), coolDays = 3, maxRefi
 /** Title and notes for the worker card that fixes one root cause. PURE. */
 function cardFor(group, { cameBack = null } = {}) {
   const rule = RULES[group.rule];
-  const where = group.generator.script ? `\`${group.generator.script}\`` : 'the script that sends it (find it by the subject line)';
+  const where = group.generator.script ? `\`${group.generator.script}\`` : group.generator.location || 'the script that sends it (find it by the subject line)';
   const title = `Owner emails: fix "${group.rule}" in ${group.generator.label}`;
   const notes = [
     `${KEY_PREFIX}-key: ${group.key}`,
@@ -391,6 +462,7 @@ function cardFor(group, { cameBack = null } = {}) {
     '',
     `Problem: ${rule.text}`,
     `What good looks like: ${rule.fix}`,
+    ...fixLocationNotes(group.generator),
     'Owner rules: docs/owner-email-guidelines.md.',
     '',
     'Examples:',
@@ -520,7 +592,247 @@ function fixedLine(title) {
   return `${m[2]}: ${what}`;
 }
 
+// ── What the emails report (the job since Dec 15) ───────────────────────────
+
+const ISSUE_PREFIX = `${KEY_PREFIX}:issue:`;
+const AREAS = ['money', 'traffic', 'data', 'jobs', 'site', 'reviews', 'email', 'social', 'app', 'other'];
+// Content Tom sends or posts himself, and previews of reader emails: not reports about the business.
+const NOT_REPORTS = new Set(['reader-reply-draft', 'reader-reply-notice', 'opening-broadcast-draft', 'reddit-post-ready']);
+const PREVIEW_SUBJECT = /^\s*\[(?:test|preview|draft)\b/i;
+
+// RULE21 BRO-9660: both active review stages need this evidence boundary.
+// The old wording panel's EXPECTED rules do not reach either stage.
+const MARKET_EVIDENCE = [
+  'Never infer show metadata (market, category, title or dates) from URLs or slugs. Link paths are stable identifiers and may retain an older or broader market name; use explicit report text or supplied authoritative facts.',
+  'A production category off-west-end can belong to the broader market west-end, and a production category off-broadway can belong to the broader market broadway. These are not conflicting classifications.',
+  'Broad regional or brand headings are not production-category claims: London includes West End and Off-West-End, NYC includes Broadway and Off-Broadway, and West End Scorecard is a brand. An explicitly exclusive category heading (for example "West End productions only") is category evidence. Flag conflicting explicit production-category labels for the same show, or an explicit category that contradicts supplied authoritative facts; a URL or a broader heading alone is not evidence of a mismatch.',
+].join('\n');
+
+/** True for an email that reports on the site, data, jobs or business (not a draft or preview). PURE. */
+function isReport(email) {
+  if (email.kind === 'reader-draft') return false;
+  const subject = String(email.subject || '');
+  if (OWN_NOTE.test(subject) || PREVIEW_SUBJECT.test(subject)) return false;
+  return !NOT_REPORTS.has(generatorFor(email).key);
+}
+
+/** Prompt for one model to list the problems one report shows. PURE. */
+function buildIssuePrompt(email, { factsNote = '' } = {}) {
+  return [
+    'Tom runs Broadway Scorecard (a theater review site) alone. Automated reports about the site, its data, its scheduled jobs, money and traffic arrive in his email.',
+    'He does not want to read them hunting for trouble. Your job: list every problem this report shows that someone should look into or fix.',
+    'Count: sharp drops or jumps in money, traffic, sign-ups or conversions; anything failed, broken, missing, late, stale or partial (for example a "partial data" warning); numbers that disagree with each other or with the live facts below; work or decisions stuck for a long time; errors, warnings or red flags the report raises.',
+    'Do not count: how the email is written (wording, layout, jargon, length); normal patterns (shows get visits during previews before their official opening; show pages spike at opening night and fall off after; quiet holiday weeks); a problem the report itself says is already fixed; something the report simply does not mention (judge only what it says).',
+    'Also never a problem, because Tom does these himself on purpose: reply drafts to readers waiting in Gmail Drafts for him to read and send; Reddit posts he is asked to post; newsletter and opening-night drafts he sends from Resend; decisions the email asks him to make (those are tracked separately).',
+    '<name>, <email>, <phone> and <redacted> are privacy placeholders. Links show without their query strings.',
+    MARKET_EVIDENCE,
+    factsNote ? `Live facts as of now:\n${factsNote}` : '',
+    '',
+    `REPORT (${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
+    `Subject: ${scrubForModels(email.subject)}`,
+    clip(scrubForModels(email.body)),
+    '',
+    `Answer with JSON only: {"issues":[{"issue":"<one plain sentence: what is wrong and how big, naming the shows, jobs or items the report lists (up to 4 names, then \"and N more\")>","quote":"<exact words from the report, max 120 chars>","area":"<one of ${AREAS.join('|')}>"}]}`,
+    'A report with nothing wrong gets {"issues":[]}. At most 4 issues, most important first.',
+  ].filter((x) => x !== '').join('\n');
+}
+
+/** Parse one model's issue list, or null when unreadable. PURE. */
+function parseIssues(text) {
+  const s = String(text || '');
+  const i = s.indexOf('{');
+  const j = s.lastIndexOf('}');
+  if (i < 0 || j <= i) return null;
+  let o;
+  try { o = JSON.parse(s.slice(i, j + 1)); } catch { return null; }
+  if (!o || !Array.isArray(o.issues)) return null;
+  return o.issues
+    .filter((x) => x && typeof x.issue === 'string' && x.issue.trim())
+    .slice(0, 4)
+    .map((x) => ({ issue: x.issue.trim().slice(0, 240), quote: String(x.quote || '').slice(0, 160), area: AREAS.includes(x.area) ? x.area : 'other' }));
+}
+
+/**
+ * Prompt for one panel model to judge one candidate problem. openWork: [{id, title}] of open
+ * cards; found: [{n, issue}] accepted earlier this run. PURE.
+ */
+function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [], factsNote = '', knownTopics = [] } = {}) {
+  return [
+    'Tom runs Broadway Scorecard (a theater review site) alone. A reader of his automated reports flagged a possible problem. Judge it.',
+    `Report: ${scrubForModels(subject)}`,
+    `Problem: ${scrubForModels(candidate.issue)}`,
+    candidate.quote ? `The report says: "${scrubForModels(candidate.quote)}"` : '',
+    candidate.email && candidate.email.body ? `Original report context:\n${clip(scrubForModels(candidate.email.body))}` : '',
+    factsNote ? `Live facts as of now:\n${factsNote}` : '',
+    '',
+    'Use the original report context to judge the candidate. Do not turn a hypothetical future risk in a decision request, or a problem already resolved, into an observed current failure. A reported current queue delay, quota exhaustion or other actual capacity problem still warrants investigation.',
+    MARKET_EVIDENCE,
+    '1. real: should someone look into this? Never for: a reader reply draft waiting for Tom to send, a Reddit post or Resend draft waiting for him, a decision the email asks him to make, or something a report merely does not mention. Tom wants a fix card for anything he would otherwise have to notice and ask about himself. "yes" for: a drop or jump of 25% or more in money, sales, conversions, sign-ups or traffic (the card finds the cause; it may turn out to be fine); anything failed, broken, missing, late, stale or partial; numbers that disagree; work stuck for a long time. "no" only for: visits during previews before an official opening, the normal falloff of a show page in the weeks after its opening, wording or layout complaints, a small wobble under 25%, or a claim the report does not support.',
+    '2. handledBy: is one of these open work items already about this same problem? Give its id, or null.',
+    openWork.length ? openWork.slice(0, 250).map((w) => `- ${w.id}: ${scrubForModels(w.title)}`).join('\n') : '(no open work listed)',
+    '3. duplicateOf: is it the same problem as one already found today? Give its number, or null. Several numbers from one report that move together are one problem (commission, sales and new customers all falling in the same affiliate report is one drop), so give the earlier number.',
+    found.length ? found.map((f) => `#${f.n}: ${scrubForModels(f.issue)}`).join('\n') : '(none yet)',
+    '4. title: a short title for a fix card, plain words, under 80 characters.',
+    '5. topic: 2 to 5 lowercase words naming the thing that is wrong (for example "affiliate commission drop"), the same every day it recurs.',
+    knownTopics.length ? `If it is the same thing as one of these earlier topics, give that topic exactly: ${knownTopics.slice(0, 60).map((t) => `"${t}"`).join(', ')}` : '',
+    '6. plain: one or two short sentences for Tom, who is not technical, saying what is wrong in everyday words (for example "Affiliate earnings fell by almost half last week."). Be specific: name the shows, jobs or items involved, up to 4 names then "and N more" (for example "Nut/Cracked, LifeView and I\'mPossible Holiday Wonders opened 5 to 7 days ago and still have no reviews."). Never write "several", "some" or a bare count without naming what it counts; if the report gives no names, say what kind of thing it is and where Tom would see it. No code names, file or page paths, ids, quotes or tech words (baseline, outlier, scheme, URL, API, timeout); say what it means for the site or the money instead, for example "Part of this week\'s affiliate numbers didn\'t load, so the comparison may be off." Never tell Tom to do, decide, set or check anything: the fix card does the work and nothing waits on him (Tom, Dec 15). Say what is wrong, not what he should do (not "Tom needs to decide which number is correct").',
+    '',
+    'Answer with JSON only: {"real":"yes|no","handledBy":"<id>|null","duplicateOf":<number>|null,"title":"...","topic":"...","plain":"..."}',
+  ].filter((x) => x !== '').join('\n');
+}
+
+/** Parse one panel answer, or null when unreadable. PURE. */
+function parseVerify(text) {
+  const s = String(text || '');
+  const i = s.indexOf('{');
+  const j = s.lastIndexOf('}');
+  if (i < 0 || j <= i) return null;
+  let o;
+  try { o = JSON.parse(s.slice(i, j + 1)); } catch { return null; }
+  if (!o || !/^(yes|no)$/i.test(String(o.real || ''))) return null;
+  const id = /^[A-Z]+-\d+$/.test(String(o.handledBy || '')) ? String(o.handledBy) : null;
+  const dup = Number.isInteger(o.duplicateOf) ? o.duplicateOf : (/^\d+$/.test(String(o.duplicateOf || '')) ? Number(o.duplicateOf) : null);
+  return { real: String(o.real).toLowerCase() === 'yes', handledBy: id, duplicateOf: dup, title: String(o.title || '').slice(0, 100), topic: String(o.topic || '').slice(0, 60), plain: String(o.plain || '').slice(0, 320) };
+}
+
+/**
+ * Combine panel answers for one candidate. A verdict needs `quorum` models to agree; with no
+ * quorum the candidate is dropped (a split panel files nothing). Returns null when it is not a
+ * real problem, else {handledBy, duplicateOf, title, topic}. PURE.
+ */
+function mergeVerify(answers, { quorum = 2 } = {}) {
+  const ok = (answers || []).filter(Boolean);
+  if (ok.filter((a) => a.real).length < quorum) return null;
+  const real = ok.filter((a) => a.real);
+  const most = (vals) => {
+    const c = new Map();
+    for (const v of vals) if (v != null) c.set(v, (c.get(v) || 0) + 1);
+    const top = [...c.entries()].sort((a, b) => b[1] - a[1])[0];
+    return top && top[1] >= quorum ? top[0] : null;
+  };
+  // "Already handled" also takes a quorum: one model's guess must not hide a new problem.
+  const handledBy = most(ok.map((a) => a.handledBy));
+  const duplicateOf = most(ok.map((a) => a.duplicateOf));
+  const titled = real.find((a) => a.title) || real[0];
+  const plained = real.find((a) => a.plain) || titled;
+  return { handledBy, duplicateOf, title: titled.title, plain: plained.plain || '', topic: most(real.map((a) => a.topic.toLowerCase().trim())) || titled.topic };
+}
+
+/** Stable key for a problem, from its topic words. PURE. */
+function issueKey(topic) {
+  const slug = foldDiacritics(String(topic || '')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 6).join('-');
+  return `${ISSUE_PREFIX}${slug || 'unnamed'}`;
+}
+
+/** Topics of this reviewer's earlier problem cards, so a model can reuse one and the key stays stable. PURE. */
+function knownTopics(issues) {
+  const re = new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([a-z0-9-]+)`);
+  const out = new Set();
+  for (const i of issues || []) { const m = re.exec((i && i.description) || ''); if (m && m[1] !== 'unnamed') out.add(m[1].replace(/-/g, ' ')); }
+  return [...out];
+}
+
+/** Only the cards this reviewer filed for reported problems (not the Dec 14 wording cards). PURE. */
+function isIssueCard(issue) {
+  return new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test((issue && issue.description) || '');
+}
+
+/** BRO-9642: a card holds one of the open-card slots only while unstarted or started; a Paused (backlog) card is not being worked. PURE. */
+function holdsSlot(issue) {
+  return ['unstarted', 'started'].includes(issue?.state?.type);
+}
+
+/** Title and notes for the card that fixes one reported problem. found: {issue, quote, area, title, key, email}. PURE. */
+function issueCardFor(found, { cameBack = null } = {}) {
+  const gen = generatorFor(found.email);
+  const date = new Date(found.email.at || 0).toISOString().slice(0, 10);
+  const noQuote = NO_QUOTE_GENERATORS.has(gen.key);
+  const title = `From the inbox: ${scrubForModels(redact(found.title || found.issue))}`.slice(0, 120);
+  const slug = String(found.key || '').startsWith(ISSUE_PREFIX) ? found.key.slice(ISSUE_PREFIX.length) : '';
+  const validSlug = /^[a-z0-9][a-z0-9-]{0,159}$/.test(slug) && slug !== 'unnamed';
+  const command = `node scripts/lib/inbox-review-resolution.js --key=${slug}`;
+  const notes = [
+    `${KEY_PREFIX}-key: ${found.key}`,
+    '',
+    ...(cameBack ? [`This came back after ${cameBack} was closed, so that fix did not hold. Find out why before patching again.`, ''] : []),
+    `The daily inbox reviewer (scripts/inbox-review.js) read the owner's automated emails and found a problem they report. He should not have to spot it himself or ask a session about it.`,
+    '',
+    `Problem: ${redact(found.issue)}`,
+    `Where it showed up: ${noQuote ? `an email from ${date}` : `"${redact(found.email.subject).slice(0, 120)}" (${date})`}${gen.script ? `, sent by \`${gen.script}\`` : gen.location ? `, sent by ${gen.location}` : ''}`,
+    ...(!noQuote && found.quote ? [`It says: "${redact(found.quote)}"`] : []),
+    '',
+    'What to do: find the cause and fix it at the root (CLAUDE.md rule 21). If the system is fine and the report is wrong (a bad baseline, missing data shown as a real drop), fix the report so it stops raising false alarms.',
+    ...fixLocationNotes(gen),
+    '',
+    '## Acceptance criteria',
+    '- The cause is named in the Outcome comment, with the numbers that show it.',
+    '- The underlying problem is fixed, or the report is fixed so it no longer shows it falsely.',
+    '- The daily inbox reviewer reads the next reports; if the problem shows up again after this card is Done it files a new card naming this one.',
+    ...(validSlug ? [`- \`${command}\` passes: the close comment has an \`INBOX-RESOLUTION:\` line naming the cause and the fix (or why the report was a false alarm).`, '', `VERIFY: ${command}`] : []),
+  ].join('\n');
+  return { title, notes };
+}
+
+/** One plain line about a reported problem for the owner's note. PURE. */
+/** What Tom reads for one problem: the plain sentence, else the card title. Never ids or code. PURE. */
+function problemLine(p) {
+  const text = String(p.plain || p.title || p.issue || '').replace(/\bBRO-\d+\b/g, '').replace(/\s+/g, ' ').trim();
+  return text.replace(/^\w/, (c) => c.toUpperCase());
+}
+
+/**
+ * The daily note (Tom, Dec 16: "I like being informed, but it needs to be clear"). Sent every day.
+ * It says, in plain words: does anything need him; which fixes started today and why; what got
+ * fixed. No counts of internal states, no card ids, no problems that are already handled.
+ */
+function reportNote({ checked = { reports: 0 }, problems = [], fixed = [], waiting = [], drafts = [], unjudged = 0, capped = [], inboxChecked = true }) {
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const started = problems.filter((p) => p.status === 'filed' || p.status === 'came-back');
+  const handled = (p) => p.handledBy || ['handled', 'open', 'cooling'].includes(p.status);
+  const later = problems.filter((p) => !started.includes(p) && !handled(p)); // found, but no fix started today
+  const partial = Boolean(unjudged) || !inboxChecked;
+  const needs = [];
+  if (waiting.length) needs.push(`${n(waiting.length, 'email', 'emails')} waiting on your reply`);
+  if (drafts.length) needs.push(`${n(drafts.length, 'reply draft', 'reply drafts')} to read and send`);
+  const subject = needs.length
+    ? `Inbox check: ${needs.join(' and ')}`
+    : started.length ? `Inbox check: nothing needs you, ${n(started.length, 'fix', 'fixes')} started`
+      : partial ? "Inbox check: nothing needs you, but I couldn't check everything" : 'Inbox check: all clear, nothing needs you';
+  const P = (t) => `<p style="margin:0 0 14px">${t}</p>`;
+  const lines = [];
+  lines.push(P(needs.length ? `<b>Needs you:</b> ${esc(needs.join(' and '))} (listed below).` : `<b>Nothing needs you today${partial ? ' that I could see' : ''}.</b>`));
+  if (started.length) {
+    lines.push(P(`Your automated reports showed ${started.length === 1 ? 'a problem' : 'some problems'}, so I started ${started.length === 1 ? 'a fix' : 'fixes'}. You don't need to do anything:`));
+  } else {
+    lines.push(P(`I read your automated reports from the last day. ${later.length ? 'No fix started today.' : `Nothing new needed fixing${problems.length ? ' (anything they flagged is already being handled)' : ''}.`}`));
+  }
+  const list = (title, items, render) => {
+    if (!items.length) return;
+    if (title) lines.push(`<p style="margin:14px 0 6px"><b>${title}</b></p>`);
+    lines.push('<ul style="margin:0 0 14px;padding-left:18px">');
+    for (const it of items) lines.push(`<li style="margin:0 0 8px">${render(it)}</li>`);
+    lines.push('</ul>');
+  };
+  list('', started, (p) => esc(problemLine(p)) + (p.status === 'came-back' ? ' <span style="color:#666">(this came back after an earlier fix)</span>' : ''));
+  list('Also found; the fix starts on the next run', later.filter((p) => p.status !== 'gave-up'), (p) => esc(problemLine(p)));
+  list('Keeps coming back after fixes; needs a different approach', later.filter((p) => p.status === 'gave-up'), (p) => esc(problemLine(p)));
+  list('Fixed since yesterday', fixed, esc);
+  list('Waiting on your reply', waiting, (w) => `<a href="${esc(w.url)}">${esc(w.from)}: ${esc(w.subject)}</a> (${esc(w.age)})`);
+  list('Reply drafts to read and send', drafts, (d) => `<a href="${esc(d.url)}">${esc(d.to)}</a>`);
+  const gaps = [];
+  if (unjudged) gaps.push(`I couldn't read ${n(unjudged, 'report', 'reports')} today and will try again tomorrow.`);
+  if (!inboxChecked) gaps.push("Gmail didn't let me check your inbox for unanswered mail today.");
+  if (capped.length) gaps.push('There were more automated emails than one run reads; the rest are read tomorrow.');
+  if (gaps.length) lines.push(P(esc(gaps.join(' '))));
+  const html = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:560px">${lines.join('\n')}</div>`;
+  return { subject, html, checked };
+}
+
 module.exports = {
+  knownTopics,
+  htmlToLines,
+  ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
+  issueKey, isIssueCard, issueCardFor, holdsSlot, problemLine, reportNote,
   KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
   OWN_NOTE, cardsForKey, filingDecision,
   generatorFor, isAutomated, visibleText, ownWords, scrubForModels, deterministicChecks,

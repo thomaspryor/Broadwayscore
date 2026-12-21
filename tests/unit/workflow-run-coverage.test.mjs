@@ -154,3 +154,79 @@ describe('never-run-ok exemption (BRO-8728)', () => {
     }
   });
 });
+
+// BRO-9200: GitHub prunes this repo's runs on a sliding window (oldest retained
+// run 2026-03-09 on 2026-12-14). Workflows registered before that window read
+// zero runs once their last run ages out, so the row named a new one every day
+// (discover-historical-shows, verify-existing-reviews, cleanup-multishow-flags).
+describe('run-retention horizon (BRO-9200)', () => {
+  const { findRunRetentionHorizon } = require('../../scripts/lib/workflow-run-coverage.js');
+  const HORIZON = '2026-03-10T00:00:00.000Z';
+
+  test('a 0-run workflow registered before the horizon is not flagged (runs aged out)', () => {
+    const offenders = findNeverRunWorkflows({
+      workflows: [
+        { file: 'cleanup-multishow-flags.yml', createdAt: '2026-03-08T16:03:36.000Z' },
+        { file: 'new-but-never-run.yml', createdAt: '2026-06-01T00:00:00.000Z' },
+      ],
+      runCountsByFile: {},
+      now: '2026-12-14T17:28:15.386Z',
+      minAgeDays: 30,
+      retentionHorizon: HORIZON,
+    });
+    assert.deepStrictEqual(offenders, ['new-but-never-run.yml']);
+  });
+
+  test('no horizon (lookup failed) keeps the old flag-it behavior', () => {
+    const offenders = findNeverRunWorkflows({
+      workflows: [{ file: 'cleanup-multishow-flags.yml', createdAt: '2026-03-08T16:03:36.000Z' }],
+      runCountsByFile: {},
+      now: '2026-12-14T17:28:15.386Z',
+      retentionHorizon: null,
+    });
+    assert.deepStrictEqual(offenders, ['cleanup-multishow-flags.yml']);
+  });
+
+  test('missing createdAt is still flagged even with a horizon', () => {
+    const offenders = findNeverRunWorkflows({
+      workflows: [{ file: 'mystery.yml' }],
+      runCountsByFile: {},
+      now: NOW,
+      retentionHorizon: HORIZON,
+    });
+    assert.deepStrictEqual(offenders, ['mystery.yml']);
+  });
+
+  test('binary search lands on the day after the oldest retained run', async () => {
+    const oldestRunMs = Date.parse('2026-03-09T21:26:11Z');
+    const asked = [];
+    const horizon = await findRunRetentionHorizon({
+      earliest: '2025-11-01T10:00:00Z',
+      now: '2026-12-14T17:00:00Z',
+      hasRunsBefore: async (isoDay) => { asked.push(isoDay); return Date.parse(isoDay) > oldestRunMs; },
+    });
+    assert.equal(new Date(horizon).toISOString(), HORIZON);
+    assert.ok(asked.length <= 12, `too many API calls: ${asked.length}`);
+  });
+
+  test('runs older than every workflow: horizon is the earliest day, nothing skipped', async () => {
+    const horizon = await findRunRetentionHorizon({
+      earliest: '2026-01-25T23:35:23Z',
+      now: '2026-12-14T17:00:00Z',
+      hasRunsBefore: async () => true,
+    });
+    assert.equal(new Date(horizon).toISOString(), '2026-01-25T00:00:00.000Z');
+    const offenders = findNeverRunWorkflows({
+      workflows: [{ file: 'discover-historical-shows.yml', createdAt: '2026-01-25T23:35:23Z' }],
+      runCountsByFile: {}, now: '2026-12-14T17:00:00Z', retentionHorizon: horizon,
+    });
+    assert.deepStrictEqual(offenders, ['discover-historical-shows.yml']);
+  });
+
+  test('no runs at all returns null', async () => {
+    const horizon = await findRunRetentionHorizon({
+      earliest: '2026-01-01', now: '2026-12-14', hasRunsBefore: async () => false,
+    });
+    assert.equal(horizon, null);
+  });
+});

@@ -91,9 +91,13 @@ function readLedger() {
 // The per-call attribution ledger (scripts/lib/provider-telemetry.js, task
 // #752) — separate file from the billing ledger above. Same
 // corrupt-line-tolerant read; a bad row loses one call record, never the run.
-function readCallLedger() {
+// BRO-8511: exact duplicate lines are one call. A Mac row can reach origin
+// twice (scraper-spend-local-flush.js plus a sync-audit-checkout.sh recovery
+// push of the same working-tree ledger); counting it twice would overstate
+// attribution and hide a real gap. Same identity trimLedgerLines uses.
+function readCallLedger(ledgerPath = CALL_LEDGER_PATH) {
   let lines;
-  try { lines = fs.readFileSync(CALL_LEDGER_PATH, 'utf8').split('\n').filter(Boolean); }
+  try { lines = [...new Set(fs.readFileSync(ledgerPath, 'utf8').split('\n').filter(Boolean))]; }
   catch { return []; }
   const records = [];
   for (const line of lines) {
@@ -166,7 +170,7 @@ async function main() {
     fetchBbUsageForDay(process.env.BROWSERBASE_API_KEY, process.env.BROWSERBASE_PROJECT_ID, DAY),
     fetchBdZoneCostDay('serp_api1', DAY, process.env.BRIGHTDATA_TOKEN),
     fetchBdZoneCostDay(zone, DAY, process.env.BRIGHTDATA_TOKEN),
-    fetchSbUsage(process.env.SCRAPINGBEE_USAGE_KEY || require('./lib/sb-switch').scrapingBeeKey()), // BRO-8330: usage meter is read-only, stays live when fetch key is blanked
+    fetchSbUsage(require('./lib/sb-switch').usageMeterKey()), // BRO-8330/9399: free usage meter stays live while spending is permanently off
     fetchSdAccount(process.env.SCRAPINGDOG_API_KEY),
   ]);
 
@@ -350,7 +354,7 @@ async function main() {
       // branch stays a normal auto-fix candidate (its hint is literally
       // "check the provider key/status" — a real technical investigation).
       ...(over ? {
-        decision: true,
+        decision: true, // person-hold-ok: buying credits or raising the scraping budget is a money decision
         decisionPrompt: `Scraping spend over budget: ${breaches.overspend.join('; ')}. Should I buy more credits (or raise the Bright Data line), or do you want scraping volume cut to stay within it?`,
       } : {}),
     });
@@ -376,7 +380,7 @@ async function main() {
         severity: 'warning',
         disposition: 'digest',
         cooldownHours: 20,
-        decision: true,
+        decision: true, // person-hold-ok: raising the scoring budget is a money decision
         decisionPrompt: `${title}: about $${llmVerdict.avg}/day for the last ${llmVerdict.days} days against a $${llmVerdict.threshold}/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?`,
       });
     } else if (llmVerdict) {
@@ -402,7 +406,7 @@ async function main() {
         severity: 'warning',
         disposition: 'digest',
         cooldownHours: 20,
-        decision: true,
+        decision: true, // person-hold-ok: changing the session spending budget is a money decision
         decisionPrompt: `${title}: an estimated $${sessionVerdict.worstUsd} (list prices, not the invoice) on ${sessionVerdict.worstDay} against a $${sessionVerdict.threshold}/day line. Raise the line, or switch the reviewers to a cheaper model?`,
       });
     } else if (require('./lib/provider-spend-core').sessionAlertClears(sessionVerdict)) {
@@ -580,4 +584,5 @@ function resolveClearedBudgetConditions(series, thresholds, day, resolveConditio
 module.exports = {
   resolveClearedBudgetConditions, runAllowanceExpiryAlerts, ALLOWANCE_KEY_PREFIX,
   ledgerFreshnessHours, missingLedgerDays, STALE_HOURS_THRESHOLD, CONTINUITY_WINDOW_DAYS,
+  readCallLedger,
 };

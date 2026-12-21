@@ -10,7 +10,7 @@ const fixture = () => [
 ];
 const byId = (shows, id) => shows.find(s => s.id === id);
 
-test('manifest entries are applied: previews + dates, closed + closingDate, upcoming + null opening', () => {
+test('manifest entries are applied: previews + dates, closed + closingDate, announced + no dates', () => {
   const r = runInSandbox('fix-show-statuses.js', [], fixture());
   assert.equal(r.status, 0);
   const big = byId(r.after, 'bigfoot-off-broadway-2026');
@@ -22,8 +22,21 @@ test('manifest entries are applied: previews + dates, closed + closingDate, upco
   assert.equal(eva.closingDate, '2022-12-16');
   assert.ok(eva.closingDateSource, 'closing-date guard stamps its audit trail');
   const animal = byId(r.after, 'animal-wisdom-off-broadway-2022');
-  assert.equal(animal.status, 'upcoming');
+  assert.equal(animal.status, 'announced');
   assert.equal(animal.openingDate, null);
+});
+
+test('all undated manifest cousins become announced; a real preview date keeps upcoming', () => {
+  const ids = ['animal-wisdom-off-broadway-2022', 'girls-chance-music-off-broadway-2024',
+    'indian-princesses-off-broadway-2025', 'the-emporium-off-broadway-2025',
+    'bocking-off-broadway-2026', 'imitation-of-life-off-broadway-2026', 'jackals-off-broadway-2026'];
+  const rows = ids.map(id => ({ id, title: id, category: 'off-broadway', status: 'upcoming' }));
+  const r = runInSandbox('fix-show-statuses.js', [], rows);
+  assert.equal(r.status, 0);
+  assert.ok(r.after.every(s => s.status === 'announced'));
+  const dated = runInSandbox('fix-show-statuses.js', [], [{ ...rows[4], previewsStartDate: '2027-01-15' }]);
+  assert.equal(dated.status, 0);
+  assert.equal(dated.after[0].status, 'upcoming');
 });
 
 test('shows outside the manifest are left alone and missing manifest ids are reported, not fatal', () => {

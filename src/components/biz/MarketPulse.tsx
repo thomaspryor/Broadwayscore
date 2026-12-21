@@ -1,6 +1,5 @@
 import type { getBizMarketPulse } from '@/lib/data-commercial';
 import { MarketMovers } from '@/components/box-office/MarketStories';
-import { MOVER_MIN_PCT } from '@/lib/box-office-market';
 
 type Pulse = NonNullable<ReturnType<typeof getBizMarketPulse>>;
 
@@ -23,9 +22,6 @@ export default function MarketPulse({ pulse }: { pulse: Pulse | null }) {
             Tickets sold divided by seats offered across {pulse.fill.shows} reporting shows with both figures.
           </p>
         </div>
-      )}
-      {(pulse.movers.gains.length > 0 || pulse.movers.drops.length > 0) && (
-        <p className="text-sm text-gray-400 mb-3">Ranked by the dollar change in weekly gross among shows that moved at least {MOVER_MIN_PCT}% for reasons other than a schedule change (more or fewer performances); percentages show the size of each change.</p>
       )}
       <MarketMovers movers={pulse.movers} />
     </section>

@@ -64,6 +64,10 @@ function diffSnapshots(before, after, top) {
       // BEFORE badge silently repainted with the AFTER tier's color.
       beforeBadge: (b && b.badge) || null,
       afterBadge: (a && a.badge) || (b && b.badge) || null,
+      // Pre-ceremony flag per side, so the email medal shows the same neutral
+      // outline the site shows between nominations and the ceremony (BRO-9682).
+      beforeInProgress: !!(b && b.inProgress),
+      afterInProgress: !!((a || b) && (a || b).inProgress),
       presentBefore: !!b,
       presentAfter: !!a,
     });

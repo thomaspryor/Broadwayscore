@@ -131,7 +131,7 @@ for (const showId of showDirs) {
         // Clybourne Park under the 2012 Broadway show, a Just for One Day
         // review under One Day the Musical).
         const showCheck = validateShowMentioned(fullText, showTitle, showId);
-        const guard = evaluateShowMentionGuard(data, fullText, fullTextWordCount, showCheck);
+        const guard = evaluateShowMentionGuard(data, fullText, fullTextWordCount, showCheck, show);
 
         if (guard.action === 'null-text') {
           // Unscored review whose substantive text doesn't mention the show

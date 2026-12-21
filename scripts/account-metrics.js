@@ -4,6 +4,8 @@
  * accounts alerts (BRO-4615). Run by .github/workflows/account-metrics.yml.
  *
  *   node scripts/account-metrics.js --out=account-metrics [--no-alerts] [--simulate=signin-stalled|email-code-flood]
+ *   node scripts/account-metrics.js --user-ratings
+ *     Read-only BRO-9518 analysis to stdout. No files, PostHog calls or alerts.
  *
  * Reads (never writes) Supabase with the service role key: the auth users
  * list plus user_id columns of reviews / watchlist / lists. Only counts and
@@ -66,7 +68,7 @@ async function supabaseGet(urlPath, { range } = {}) {
   if (!base || !key) throw new Error('NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set');
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
   if (range) headers.Range = range;
-  const res = await fetch(`${base}${urlPath}`, { headers, signal: AbortSignal.timeout(60000) });
+  const res = await fetch(`${base}${urlPath}`, { method: 'GET', headers, signal: AbortSignal.timeout(60000) });
   // Never echo the body: an auth-admin error page can carry request details.
   if (!res.ok) throw new Error(`Supabase ${urlPath.split('?')[0]}: HTTP ${res.status}`);
   return res.json();
@@ -103,8 +105,9 @@ const UNIQUE_ORDER = { reviews: 'id', lists: 'id', watchlist: 'user_id,show_id',
 async function fetchUserIds(table) {
   const rows = [];
   const PAGE = 1000;
+  const select = table === 'reviews' ? 'user_id,rating' : 'user_id';
   for (let from = 0; from < 2_000_000; from += PAGE) {
-    const batch = await supabaseGet(`/rest/v1/${table}?select=user_id&order=${UNIQUE_ORDER[table]}`, { range: `${from}-${from + PAGE - 1}` });
+    const batch = await supabaseGet(`/rest/v1/${table}?select=${select}&order=${UNIQUE_ORDER[table]}`, { range: `${from}-${from + PAGE - 1}` });
     rows.push(...batch);
     if (batch.length < PAGE) return rows;
   }
@@ -184,6 +187,20 @@ async function routeAlerts(alerts) {
 }
 
 async function main() {
+  if (args['user-ratings']) {
+    const { collectUserRatings } = require('./lib/count-user-ratings');
+    const readShows = (file) => {
+      const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+      if (!Array.isArray(data.shows)) throw new Error(`${file}: missing shows array`);
+      return data.shows;
+    };
+    const result = await collectUserRatings({
+      get: supabaseGet, shows: readShows('shows.json'), diaryShows: readShows('diary-shows.json'),
+      ownerEmails: [process.env.OWNER_EMAIL, ...loadOwnerEmails()].filter(Boolean),
+    });
+    console.log(JSON.stringify(result, null, 2));
+    return 0;
+  }
   fs.mkdirSync(OUT, { recursive: true });
   let accounts = null;
   let ph = {};
@@ -250,7 +267,7 @@ async function main() {
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {
-    console.log('Usage: node scripts/account-metrics.js --out=account-metrics [--no-alerts] [--simulate=signin-stalled|email-code-flood]');
+    console.log('Usage: node scripts/account-metrics.js --out=account-metrics [--no-alerts] [--simulate=signin-stalled|email-code-flood]\n       node scripts/account-metrics.js --user-ratings (read-only JSON to stdout)');
     process.exit(0);
   }
   main().then((code) => process.exit(code), (e) => {
@@ -259,4 +276,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { main };
+module.exports = { main, collectAccounts };

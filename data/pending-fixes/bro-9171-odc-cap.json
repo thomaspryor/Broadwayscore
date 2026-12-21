@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-9171-odc-cap",
+  "planId": "2acf9d4a-b3af-49f6-9274-e00ec375f3f4",
+  "status": "applied",
+  "createdAt": "2026-12-18T17:31:19.181Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9171: Other Desert Cities capitalization is the $6.2M sold (SEC Form D), not the $6.5M offering ceiling; basis already says sold",
+    "steps": [
+      "commercial.json: other-desert-cities.capitalization"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "other-desert-cities",
+        "field": "capitalization",
+        "oldValue": 6500000,
+        "newValue": 6200000,
+        "description": "commercial.json: other-desert-cities.capitalization"
+      }
+    ]
+  },
+  "executedAt": "2026-12-18T19:18:36.555Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: capitalization updated for other-desert-cities"
+    }
+  ],
+  "executedIn": "ci"
+}

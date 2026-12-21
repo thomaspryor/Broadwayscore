@@ -93,6 +93,22 @@ function bodiesOldestFirst(issue) {
 }
 
 /**
+ * PURE. While the owner's newest answer defers this card to a future date: that time in ms; else null.
+ * Card-level on purpose: a worker's re-ask after the deferral is usually reworded (BRO-6915's Dec 20
+ * re-ask shared few words with the Dec 18 question), so question matching cannot tell it from a new
+ * one. A truly new question belongs on its own card. Same scope the deferring clear had before BRO-9670.
+ */
+function ownerDeferredUntil(issue, now = Date.now()) {
+  const nowMs = now instanceof Date ? now.getTime() : now;
+  // Lazy: owner-hold-sweep requires this module at load time.
+  const deferral = require('./owner-hold-sweep.js').newestOwnerAnswerDeferral(issue);
+  if (!deferral) return null;
+  const nb = require('./card-not-before.js').parseNotBeforeMs(issue.description);
+  const until = Math.max(deferral.untilMs || 0, nb || 0);
+  return until > nowMs ? until : null;
+}
+
+/**
  * BRO-8925: why a decision found on this card is NOT open any more, or null. The one rule every
  * owner surface shares (board waiting-owner row, Call Sheet, per-card emails and roundup, morning
  * digest): before this each applied a different subset, so the board said 19 and the Call Sheet 24.
@@ -105,6 +121,13 @@ function ownerDecisionClosedReason(issue, decision, { secret = process.env.APPRO
   // Lazy: headless-dispatchability pulls in the dispatch stack, which the email-only callers do not need.
   const { commentClearsOwnerGate } = require('./headless-dispatchability.js');
   if (commentClearsOwnerGate(bodiesOldestFirst(issue), issue.description)) return 'owner-cleared';
+  // BRO-9720: the owner's newest answer put the question off to a date ("not now, ask again around
+  // Jan 18"). Since BRO-9670 a deferring clear no longer counts as cleared (right for the dispatch
+  // gate: no worker may take it), which put BRO-6915 back in front of the owner on Dec 21. On the
+  // ask surfaces the deferral closes the ask until its date (the card's NOT-BEFORE line or the date
+  // in the answer); an undated deferral stays askable, so an ask is never silenced for good.
+  // Off switch: OWNER_DEFERRED_ASK_DISABLED=1 asks deferred questions again at once.
+  if (!/^(1|true)$/i.test(String((env || {}).OWNER_DEFERRED_ASK_DISABLED || '')) && ownerDeferredUntil(issue, now) !== null) return 'owner-deferred';
   const hold = holdReason(issue, decision, { secret, now });
   if (hold && hold.reason === 'answered') return 'answered';
   // BRO-8930 recheck: a question the armed owner-escalation gate refuses is not waiting on the owner. Without this
@@ -294,6 +317,7 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
 }
 
 module.exports = {
+  ownerDeferredUntil,
   emailableOwnerDecisions,
   MAX_LISTED,
   buildDecisionsSection,

@@ -32,15 +32,16 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { normalizeSources } = require('./lib/commercial-sources');
+const { producerPageStep } = require('./lib/producer-page-research-step');
 const { createRunBudget } = require('./lib/run-budget');
 const { monthToDateSpend, monthlyRunsLeft, readCostLog } = require('./money-research-budget');
 const { MONTHLY_RESEARCH_CAP_USD } = require('./lib/research-cost');
 const { isCommercialScope, DESIGNATION_CRITERIA } = require('./lib/commercial-scope');
-const { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts } = require('./lib/commercial-gap-targets');
+const { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts, skipCompletedThisBatch, markCompletedThisBatch } = require('./lib/commercial-gap-targets');
 const nowIso = () => new Date().toISOString();
 const { researchGapGemini, mergeSecondResearcher, needsSecondResearcher } = require('./lib/commercial-gemini-gap-research');
 const { filterUncoveredClosedShows, COMMERCIAL_RESEARCH_FLOOR, staleClosuresNeedingResearch } = require('./lib/commercial-queue');
-const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim } = require('./lib/commercial-apply-gate');
+const { holdForBackfill, carryHumanReviewHold, withoutRecoupmentClaim, markSelfReferenced } = require('./lib/commercial-apply-gate');
 const { rejectedClaimSource: rejectedClaimSourceIn, rejectedClaimEvidence, designationOnlyClaim } = require('./lib/commercial-claim-triage');
 const { refuseClearedField } = require('./lib/cleared-field-guard');
 const { loadCommercial, saveCommercial } = require('./lib/commercial-write-guard');
@@ -285,9 +286,9 @@ async function researchShowWithOpenAI(show, model, maxPollMs = 1800000) {
 
 ## IMPORTANT: Be efficient. Stop searching once you have what you need. Use at most 40 web searches total. If you haven't found data after 30 searches, conclude with what you have — the data probably isn't public.
 
-## Target data (in priority order — stop early if found)
+## Target data (look for all three: having one does not mean stop)
 1. **Capitalization / production budget** (most important)
-2. **Weekly running cost / weekly nut**
+2. **Weekly running cost / weekly nut / weekly break-even**
 3. **Recoupment status** (did it recoup? when?)
 
 ## Where to search
@@ -296,11 +297,14 @@ Try these in order. Move to the next source only if the previous didn't have wha
 1. **NYC tax credits** — check https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit for the show or its production company. The 25% credit ÷ 0.25 = production costs.
 2. **Reddit** — search site:reddit.com/r/Broadway "${title}" capitalization OR budget OR "weekly nut"
 3. **BroadwayWorld forums** — search site:forum.broadwayworld.com "${title}" capitalization OR budget
-4. **SEC EDGAR** — search site:sec.gov "${title}" for Form D filings. A Form D usually names a company, not the show (an LLC such as "Make Way Broadway LLC" for Wanted): find the producing company from an Equity audition notice or producer announcement, search EDGAR for that name, and list that page in sources too (the filing only counts once a cited page names the company with the show)
+4. **SEC EDGAR** — search site:sec.gov "${title}" for Form D filings. A Form D usually names a company, not the show (an LLC such as "Make Way Broadway LLC" for Wanted): find the producing company from an Equity audition notice, a producer announcement, or the legal pages of the show's official website (terms of use, privacy or cookie notice, contest rules, the copyright line in the footer), search EDGAR full-text search (efts.sec.gov) and Form D listing sites such as equityfiling.com for that name and for the lead producers' and general manager's names (cite the sec.gov filing itself as the figure's source: a listing site only helps find it), and list that page in sources too (the filing only counts once a cited page names the company with the show). Code names are common: Celebrity Autobiography filed as "Can't Make This Stuff Up LLC", It's a Wonderful Life as "Million Dollar Hot Dog LLC", The Heart as "Mend The Living LLC"
 5. **Trade press** — "${title}" broadway capitalization OR budget OR recouped
+6. **Trade press, weekly cost** — "${title}" broadway "per week to run" OR "a week to run" OR "weekly running costs" OR "weekly nut" OR "break even" OR "breakeven". Columnists (New York Post, Broadway Journal, Variety, The New York Times) often report what a show costs a week even when the producers never say.
+7. ${producerPageStep(title)}
 
 ## Rules
 - Only report verified data. Null for anything you can't confirm.
+- A weekly cost a trade outlet reports on insiders' or budget-savvy sources' word ("costs at least $1 million per week to run, insiders say") counts: report it with costMethodology "industry-estimate", and put the outlet, its date and the exact sentence in the source. Say "at least" or "about" when the outlet does.
 - ${venue && /samuel j\. friedman|helen hayes|todd haimes|vivian beaumont/i.test(venue) ? 'This venue is a nonprofit theater — use "Nonprofit" designation.' : ''}
 - If this is a revival, only report data about THIS production, not prior ones.
 - Never use or cite broadwayscorecard.com: it publishes this same dataset, so citing it is circular.
@@ -316,6 +320,7 @@ Write a BRIEF summary (3-5 sentences max) of what you found, then a JSON block:
   "capitalization": <number in dollars or null>,
   "capitalizationSource": "<Outlet (Mon D, YYYY): short quote of the figure. URL. Put the publication date of the article the figure comes from first; the monthly money email only counts a figure as new by that date>",
   "weeklyRunningCost": <number in dollars or null>,
+  "weeklyRunningCostSource": "<Outlet (Mon D, YYYY): the exact sentence with the figure. URL. Or null>",
   "costMethodology": "<sec-filing|trade-reported|industry-estimate|null>",
   "recouped": <true|false|null>,
   "recoupedDate": "<YYYY-MM or null>",
@@ -766,7 +771,7 @@ async function main() {
       const p = JSON.parse(fs.readFileSync(PROGRESS_PATH, 'utf8'));
       const anchor = p.startedAt || p.lastRunAt;
       if (anchor && Date.now() - new Date(anchor).getTime() <= 48 * 3_600_000 && Array.isArray(p.completed)) {
-        targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !p.completed.includes(s));
+        targetSlugs = targetSlugs.filter(s => isLifecycleTrigger(queuedTriggers[s]) || !skipCompletedThisBatch(s, p, { named: namedSlugSet.has(s), force: FORCE }));
       }
     } catch (e) { /* no progress file: nothing done this batch */ }
   }
@@ -844,8 +849,10 @@ async function main() {
 
   for (const slug of targetSlugs) {
     flushCostLog(); // also catches the previous show's rows when it left the loop body early with `continue`
-    // Skip if already completed in this batch
-    if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && progress.completed.includes(slug)) {
+    // Skip if already completed in this batch. A show named with --shows is researched anyway (BRO-9171: The Heart
+    // was skipped on a deliberate re-run), unless it finished in the last two hours: re-dispatching the same list
+    // after a timeout does not pay again for the shows that already finished (skipCompletedThisBatch; --force overrides).
+    if (!isLifecycleTrigger(queuedTriggers[slug]) && !OUT_PATH && skipCompletedThisBatch(slug, progress, { named: namedSlugSet.has(slug), force: FORCE })) {
       console.log(`  ${slug} — already completed this batch`);
       continue;
     }
@@ -1066,13 +1073,10 @@ async function main() {
         analysis.sources = normalizeSources(analysis.sources.filter(s => !selfCited.includes(s)));
       }
       // An answer that read or cited our own site may have copied our figures
-      // even where it lists other sources: it is not evidence, so it never
-      // auto-applies and a blind test counts it as contaminated.
+      // even where it lists other sources, so a blind test counts it as contaminated.
       if (selfRefs.length > 0 || analysis._selfCitedDropped) {
-        console.log(`    Self-reference: answer touched broadwayscorecard.com (${selfRefs.length} url(s)); confidence -> low, held for review`);
-        analysis._selfReferenced = selfRefs.length ? selfRefs.slice(0, 5) : true;
-        analysis.confidence = 'low';
-        analysis.requiresHumanReview = true;
+        console.log(`    Self-reference: answer touched broadwayscorecard.com (${selfRefs.length} url(s)); confidence -> low, figures need a page that is not ours`);
+        markSelfReferenced(analysis, selfRefs);
       }
 
       // SAFETY: Never auto-set recouped:true — always flag for review
@@ -1135,13 +1139,13 @@ async function main() {
 
       if (OUT_PATH) {
         writeOutResult(slug, { ...analysis, _cost: costRecord });
-        progress.completed.push(slug);
+        markCompletedThisBatch(progress, slug);
         continue;
       }
 
       if (isBackfill) {
         holdForBackfill(analysis, priorPending, { reset: FORCE });
-        console.log(`    Backfill: pending review only (attempt ${analysis.researchAttempts}), held for human review; commercial.json untouched`);
+        console.log(`    Backfill: pending review only (attempt ${analysis.researchAttempts}), held for the verified pass (apply-commercial-pending releases a few a run); commercial.json untouched`);
       }
 
       let row = analysis;
@@ -1184,7 +1188,7 @@ async function main() {
       }
 
       // Checkpoint progress
-      progress.completed.push(slug);
+      markCompletedThisBatch(progress, slug);
       if (!DRY_RUN) {
         fs.writeFileSync(PROGRESS_PATH, JSON.stringify(progress, null, 2) + '\n');
       }
@@ -1212,6 +1216,7 @@ async function main() {
   if (!DRY_RUN && researchedCount > 0) {
     fs.writeFileSync(PROGRESS_PATH, JSON.stringify({
       completed: progress.completed,
+      completedAt: progress.completedAt || {},
       startedAt: progress.startedAt,
       lastRunAt: new Date().toISOString(),
       lastRunShows: researchedCount,

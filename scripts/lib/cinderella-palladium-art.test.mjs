@@ -29,12 +29,14 @@ test('Palladium Cinderella row does not record the English National Ballet art a
     assert.ok(src[k], `${k} source recorded`);
     assert.doesNotMatch(src[k], /My_First_Ballet/i, `${k} source is the ENB ballet art`);
     assert.match(src[k], /^https:\/\/ents24\.imgix\.net\/image\/000\/540\/871\//, `${k} source is the Palladium panto key art`);
+    // BRO-8666: the auto image fetch once wrote Lyric Hammersmith's panto art (TodayTix 46954) here.
+    assert.doesNotMatch(src[k], /LYRSep26/, `${k} source is the Lyric Hammersmith panto art`);
   }
 });
 
 test('Palladium Cinderella poster and thumbnail files are not the English National Ballet art', (t) => {
   const hidden = [];
-  for (const f of ['poster.jpg', 'thumbnail.jpg']) {
+  for (const f of ['poster.jpg', 'thumbnail.webp']) {
     const p = path.join(dir, f);
     // BRO-8815: a sparse job checkout omits public/images/shows/; absent-because-sparse proves nothing.
     if (isPathHiddenBySparseCheckout(p)) { hidden.push(f); continue; }
@@ -54,6 +56,7 @@ test('the cached TodayTix mapping does not pin the Sadler\'s Wells East ballet l
   const map = raw.ids || raw.shows || raw;
   const hit = JSON.stringify(map[ID] || null);
   assert.doesNotMatch(hit, /45788/, 'todaytix-ids.json still maps the row to the ballet listing');
+  assert.doesNotMatch(hit, /46954/, 'todaytix-ids.json maps the row to the Lyric Hammersmith panto listing 46954');
 });
 
 test('the English National Ballet list variants and hero are gone', () => {

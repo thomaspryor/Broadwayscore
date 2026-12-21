@@ -42,6 +42,9 @@ test('buildRohShowEntry matches the A Masked Ball row shape', () => {
   assert.equal(entry.market, 'west-end');
   assert.equal(entry.status, 'upcoming');
   assert.equal(entry.provisional, true);
+  assert.equal(entry.synopsisSource, 'venue-page');
+  const blank = roh.buildRohShowEntry({ ...p, description: '' }, '2026-11-01').entry;
+  assert.equal(blank.synopsisSource, undefined);
 });
 
 test('deriveStatus', () => {

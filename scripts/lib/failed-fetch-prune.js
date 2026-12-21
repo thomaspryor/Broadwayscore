@@ -37,4 +37,19 @@ function splitSupersededFailures(entries, readReview) {
   return { kept, removed };
 }
 
-module.exports = { splitSupersededFailures };
+/**
+ * Write the ledger atomically (temp file in the same dir, then rename) so an interrupted or failed write
+ * leaves the original file intact. `fsImpl` is injectable for the failure test.
+ */
+function writeLedgerAtomic(file, rows, fsImpl = require('fs'), { trailingNewline = false } = {}) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  try {
+    fsImpl.writeFileSync(tmp, JSON.stringify(rows, null, 2) + (trailingNewline ? '\n' : ''));
+    fsImpl.renameSync(tmp, file);
+  } catch (err) {
+    try { fsImpl.unlinkSync(tmp); } catch { /* temp may not exist */ }
+    throw err;
+  }
+}
+
+module.exports = { splitSupersededFailures, writeLedgerAtomic };

@@ -1,14 +1,19 @@
 /**
  * Broadway Season Utilities
  *
- * Broadway seasons run from July 1 through June 30.
- * Tony eligibility typically requires opening by late April.
+ * Broadway seasons follow the Broadway League: a season starts on Memorial Day
+ * (last Monday in May) and runs to the day before the next Memorial Day
+ * (owner decision 2026-12-15, BRO-9451; the rule lives in
+ * ./broadway-season-start.js). Tony eligibility typically requires opening by
+ * late April.
  *
  * Examples:
- * - 2024-2025 season: July 1, 2024 - June 30, 2025
+ * - 2024-2025 season: May 27, 2024 - May 25, 2025
  * - A show opening March 15, 2025 is in the 2024-2025 season
- * - A show opening July 15, 2025 is in the 2025-2026 season
+ * - A show opening June 12, 2025 is in the 2025-2026 season
  */
+
+const seasonRule = require('./broadway-season-start');
 
 /**
  * Get the Broadway season for a given date
@@ -16,42 +21,12 @@
  * @returns {string} Season in "YYYY-YYYY" format (e.g., "2024-2025")
  */
 function getSeasonForDate(dateInput) {
-  // Parse a plain "YYYY-MM-DD" string's components directly rather than via
-  // `new Date(str)` + local getters: `new Date("2026-07-01")` parses as UTC
-  // midnight, which reads back as "2026-06-30T20:00" in America/New_York —
-  // June, not July — silently misclassifying any show that opened exactly on
-  // the season-boundary date into the PRIOR season (ship-check finding,
-  // 2026-08-30: reproduces the exact cross-season-mix bug this file exists
-  // to prevent, just shifted one day earlier). Date objects (already in
-  // local time, no string to reparse) keep using the getters below.
-  // Also matches an ISO-datetime string with a "YYYY-MM-DD" date component
-  // ("2026-07-01T00:00:00.000Z") — second-opinion review finding, 2026-08-30:
-  // without the optional `T...` suffix, a datetime string fell through to the
-  // `new Date()` branch below and reproduced the exact bug this function
-  // exists to fix, just for a slightly different input shape.
-  const isoMatch = typeof dateInput === 'string' && /^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/.exec(dateInput);
-  let year, month;
-  if (isoMatch) {
-    const [, y, m] = isoMatch;
-    year = Number(y);
-    month = Number(m) - 1; // 0-indexed, matches Date#getMonth() below
-    if (month < 0 || month > 11) throw new Error(`Invalid date: ${dateInput}`);
-  } else {
-    const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
-    if (isNaN(date.getTime())) {
-      throw new Error(`Invalid date: ${dateInput}`);
-    }
-    year = date.getFullYear();
-    month = date.getMonth(); // 0-indexed (0 = January, 6 = July)
-  }
-
-  // July (6) through December (11) = first year of season
-  // January (0) through June (5) = second year of season
-  if (month >= 6) {
-    return `${year}-${year + 1}`;
-  } else {
-    return `${year - 1}-${year}`;
-  }
+  // "YYYY-MM-DD" strings (and ISO datetimes) are read from their own text,
+  // never through local-time getters (a UTC-midnight Date reads as the day
+  // before west of UTC, BRO-5848). Date objects use their local date.
+  const season = seasonRule.seasonOf(dateInput);
+  if (!season) throw new Error(`Invalid date: ${dateInput}`);
+  return season;
 }
 
 /**
@@ -72,9 +47,11 @@ function getSeasonDates(season) {
     throw new Error(`Invalid season: ${season}. Years must be consecutive.`);
   }
 
+  const [sy, sm, sd] = seasonRule.seasonStartIso(startYear).split('-').map(Number);
+  const [ey, em, ed] = seasonRule.seasonEndIso(startYear).split('-').map(Number);
   return {
-    start: new Date(startYear, 6, 1), // July 1
-    end: new Date(endYear, 5, 30),    // June 30
+    start: new Date(sy, sm - 1, sd), // Memorial Day
+    end: new Date(ey, em - 1, ed),   // day before the next Memorial Day
     // Tony eligibility typically late April
     tonyEligibilityCutoff: new Date(endYear, 3, 25), // April 25
   };

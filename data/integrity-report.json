@@ -1,25 +1,25 @@
 {
-  "timestamp": "2026-12-13T17:07:53.332Z",
+  "timestamp": "2026-12-20T09:07:08.803Z",
   "hasIssues": true,
   "current": {
+    "date": "2026-12-20",
+    "totalReviews": 90786,
+    "unknownOutlets": 26,
+    "duplicates": 34,
+    "syncDelta": 33066
+  },
+  "previous": {
     "date": "2026-12-13",
     "totalReviews": 88361,
     "unknownOutlets": 27,
     "duplicates": 33,
     "syncDelta": 32530
   },
-  "previous": {
-    "date": "2026-12-06",
-    "totalReviews": 87180,
-    "unknownOutlets": 30,
-    "duplicates": 29,
-    "syncDelta": 32053
-  },
   "issues": [
     {
       "type": "unknown_outlets",
       "severity": "critical",
-      "message": "27 reviews have unknown outlets",
+      "message": "26 reviews have unknown outlets",
       "examples": [
         {
           "file": "data/review-texts/afterglow-off-broadway-2017/boyculture--matthew-rettenmund.json",
@@ -76,15 +76,11 @@
     {
       "type": "duplicates",
       "severity": "critical",
-      "message": "33 duplicate reviews detected",
+      "message": "34 duplicate reviews detected",
       "examples": [
         {
           "file": "data/review-texts/affluenza-off-west-end-2026/londontheatredirect--sarah-armer.json",
           "key": "affluenza-off-west-end-2026|londontheatredirect|molly read"
-        },
-        {
-          "file": "data/review-texts/aladdin-2014/theatermania--zachary-stewart.json",
-          "key": "aladdin-2014|theatermania|zachary stewart"
         },
         {
           "file": "data/review-texts/baghdaddy-west-end-2022/times-uk--unknown.json",
@@ -115,6 +111,10 @@
           "key": "galileo-2026|cititour|brian scott lipton"
         },
         {
+          "file": "data/review-texts/good-people-2011/timeout--david-cote.json",
+          "key": "good-people-2011|timeout|adam feldman"
+        },
+        {
           "file": "data/review-texts/good-time-charlie-off-broadway-2026/cititour--brian-scott.json",
           "key": "good-time-charlie-off-broadway-2026|cititour|brian scott lipton"
         }
@@ -123,18 +123,13 @@
     {
       "type": "sync_delta",
       "severity": "critical",
-      "message": "review-texts (88361) and reviews.json (55831) are out of sync by 32530 reviews"
-    },
-    {
-      "type": "duplicates_degradation",
-      "severity": "warning",
-      "message": "Duplicates increased from 29 to 33"
+      "message": "review-texts (90786) and reviews.json (57720) are out of sync by 33066 reviews"
     }
   ],
   "summary": {
-    "totalReviews": 88361,
-    "unknownOutlets": 27,
-    "duplicates": 33,
-    "syncDelta": 32530
+    "totalReviews": 90786,
+    "unknownOutlets": 26,
+    "duplicates": 34,
+    "syncDelta": 33066
   }
 }

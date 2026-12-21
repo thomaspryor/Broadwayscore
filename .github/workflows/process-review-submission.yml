@@ -21,6 +21,12 @@ on:
         required: false
         type: boolean
         default: true
+      show_id:
+        # BRO-9449: the production three models agreed on (settle-review-submissions.js); empty on a normal run.
+        description: 'Show id agreed by the model vote (leave empty)'
+        required: false
+        type: string
+        default: ''
 
 # Per-issue group, not shared: GitHub cancels a PENDING run in a concurrency
 # group the moment a third run for that same group arrives, regardless of
@@ -113,6 +119,7 @@ jobs:
         id: validate
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUBMISSION_SHOW_ID: ${{ github.event.inputs.show_id }}
         run: |
           ISSUE_BODY="$(cat .issue-body.txt)" node scripts/validate-review-submission.js
         # continue-on-error so cleanup steps (comments, labels) still run.
@@ -166,6 +173,14 @@ jobs:
               repo: context.repo.repo,
               issue_number: issueNumber,
               name: 'needs-validation'
+            }).catch(() => {});
+            // BRO-9449: a re-run the three-model vote dispatched still carries the parked label; drop it so the
+            // card sweep and the awaiting-score sweep read the issue as approved, not parked.
+            await github.rest.issues.removeLabel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              name: 'needs-manual-review'
             }).catch(() => {});
 
       - name: Notify submitter - Approved
@@ -323,21 +338,9 @@ jobs:
               labels: ['needs-manual-review']
             });
 
-      # BRO-7606: every parked submission gets ONE dispatchable Linear card,
-      # deduped by GitHub issue number, and the issue is labelled linear-card.
-      # Before this, 13 submissions sat parked up to 8 weeks with no card.
-      # rebuild-fast.yml's card sweep backfills any this step misses.
-      - name: File dispatchable card - Needs Manual Review
-        if: steps.validate.outputs.recommendation == 'needs-manual-review'
-        continue-on-error: true
-        env:
-          ISSUE_NUMBER: ${{ steps.resolve.outputs.issue_number }}
-          SHOW_ID: ${{ steps.validate.outputs.show_id }}
-          REVIEW_URL: ${{ steps.validate.outputs.review_url }}
-          REASON: "validation could not decide (reject kind: ${{ steps.validate.outputs.reject_kind || 'none' }}); no matched show usually means the show is not in shows.json, the URL names no show, or the validator errored"
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-          GH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN || secrets.GITHUB_TOKEN }}
-        run: node scripts/file-review-submission-card.js
+      # BRO-9449: a submission the validator could not decide is settled by a three-model vote
+      # (settle-review-submissions.js, every 6 hours in enrich-reviews.yml), not a worker card that waited for
+      # the owner. Technical parks below (crash, not landed, scrape failed) still file a card.
 
       # BRO-7606: a validator crash or the job timeout (reported as cancelled,
       # which failure() misses) used to leave the issue with no label at all,
@@ -381,7 +384,7 @@ jobs:
     # Only run if validation passed
     if: needs.validate.outputs.recommendation == 'approve'
     runs-on: ubuntu-latest
-    timeout-minutes: 25  # BRO-4431: one retry + stub fallback
+    timeout-minutes: 40  # BRO-9539: 25->40 (rebuild step now ~12 min); BRO-4431: one retry + stub fallback
 
     steps:
       - name: Checkout repository
@@ -499,9 +502,9 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .cache/rebuild-fp-cache.json
-          key: rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-batch-${{ github.sha }}
+          key: rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/script-residue.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-batch-${{ github.sha }}
           restore-keys: |
-            rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-
+            rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/script-residue.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-
 
       # Stale-checkout race guard, pre-rebuild (BRO-3162): sync review-texts
       # files pushed by other jobs since this job's checkout (never files
@@ -602,7 +605,7 @@ jobs:
             const body = '## ✅ Review Successfully Added!\n\n' +
               'The review has been scraped and added to our database. ' +
               'It will appear on the site within a few minutes after the next deployment.\n\n' +
-              'Thank you for your contribution to Broadway Scorecard! 🎭\n\n' +
+              'Thank you for your contribution to Broadway Scorecard!\n\n' +
               '---\n' +
               '*Added by automated system • ' + now + '*';
             await github.rest.issues.createComment({
@@ -635,7 +638,7 @@ jobs:
             const issueNumber = parseInt(process.env.ISSUE_NUMBER);
             const body = '## ✅ Review received\n\n' +
               'The review has been added to our database and will appear on the site once it has been scored (usually within the hour).\n\n' +
-              'Thank you for your contribution to Broadway Scorecard! 🎭\n\n' +
+              'Thank you for your contribution to Broadway Scorecard!\n\n' +
               '---\n*Automated check • ' + new Date().toISOString() + '*';
             await github.rest.issues.createComment({
               owner: context.repo.owner, repo: context.repo.repo, issue_number: issueNumber, body,

@@ -110,6 +110,21 @@ test('sourceDefault reads the real schedule defaults from the scripts', () => {
   assert.equal(F.sourceDefault("Number(process.env.SWEEP_DRAIN_H === undefined || process.env.SWEEP_DRAIN_H === '' ? 336 : process.env.SWEEP_DRAIN_H)", 'SWEEP_DRAIN_H'), 336);
 });
 
+test('BRO-9462: the nightly Wayback lane default can drain a few-hundred-call queue inside the 14-day limit', () => {
+  const nightlySrc = fs.readFileSync(path.join(here, '..', 'gap-recovery-nightly.js'), 'utf8');
+  const laneMin = F.sourceDefault(nightlySrc, 'WAYBACK_LANE_MIN');
+  // measured 2026-12-16: 31 calls per lane-hour, 658 calls queued; 25 min/night forecast 50 days
+  const days = F.projectDays({ size: 658, ratePerHour: 31, phases: [nightly(laneMin)] });
+  assert.ok(days !== null && days <= 14, `lane ${laneMin} min/night empties 658 calls in ${days} days`);
+});
+
+test('BRO-9462: the nightly logs a lane start line, so a changed WAYBACK_LANE_MIN does not rewrite past run durations', () => {
+  const src = fs.readFileSync(path.join(here, '..', 'gap-recovery-nightly.js'), 'utf8');
+  assert.match(src, /wayback prefix lane \(nightly\): \$\{laneMin\} min/);
+  const ev = F.parseLaneEvents(['[gap-nightly 2026-12-17T08:00:00.000Z] wayback prefix lane (nightly): 120 min', '[gap-nightly 2026-12-17T10:00:00.000Z] wayback prefix lane: exit 0; ran 80, cached 70, 5 left'], { source: 'nightly', fallbackMin: 28 });
+  assert.equal(ev[0].hours, 2);
+});
+
 test('the sweep logs the forecast after each pass and at the final drain, advisory (try/catch)', () => {
   const src = fs.readFileSync(path.join(here, '..', 'gap-url-find-sweep.js'), 'utf8');
   const calls = src.match(/logForecast\([`'][^`']+[`']/g) || [];

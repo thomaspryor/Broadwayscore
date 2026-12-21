@@ -59,7 +59,34 @@ function alertLanded(res) {
   return !!res && res.dispatchOk !== false && !res.dispatchError;
 }
 
+// BRO-9400: untrusted-host claims (gate 'review') are written to pending, marked by detectedBy, for the
+// recoupment reconciler to corroborate against trusted outlets. They never replace a pending claim that a
+// trusted host made.
+function pendingDetectedBy(finding) {
+  return finding && finding.gate === 'review' ? 'rss-poller-untrusted' : 'rss-poller';
+}
+function keepsTrustedPriorClaim(prior, finding) {
+  if (!finding || finding.gate !== 'review' || !prior || prior._recoupedClaim !== true) return false;
+  if (prior.verifiedSourceNeedsHuman) return true; // a trusted outlet already confirmed this show's claim
+  return !!prior.sourceHost && hostGate(null, prior.sourceHost) === 'auto';
+}
+
+// BRO-9400: when a new article replaces a pending claim's source, the old source's verification state (search
+// attempts, party vote, holds) does not carry over to it.
+const SOURCE_VERIFICATION_FIELDS = ['verifyAttempts', 'lastVerifyAttemptAt', 'partyCheck', 'verifiedSourceNeedsHuman',
+  'autoApplyBlocked', 'autoApplyBlockedAt', 'claimStripped', 'claimVerifiedAt'];
+function withoutSourceVerification(prior, newUrl) {
+  if (!prior) return {};
+  if (prior.recoupedSource === newUrl) return { ...prior };
+  const out = { ...prior };
+  for (const k of SOURCE_VERIFICATION_FIELDS) delete out[k];
+  return out;
+}
+
 module.exports = {
+  withoutSourceVerification,
+  pendingDetectedBy,
+  keepsTrustedPriorClaim,
   alertLanded,
   DEAD_FEED_ERROR_THRESHOLD,
   shouldAlertDeadFeed,

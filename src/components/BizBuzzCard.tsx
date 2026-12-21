@@ -19,6 +19,7 @@ import {
   sourceTextSegments,
   sourceTextLink,
   isEstimatedRunningCost,
+  weeklyCostRangeText,
   isEstimatedCapitalization,
   isMaximumCapitalization,
   getWeeklyCostSourceLabel,
@@ -243,7 +244,8 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
   // research notes ("GPT DR Batch 3...", "deep research synthesis"), which
   // publicSourceText drops. Estimated weekly costs read "Estimate".
   const capSourceText = publicSourceText(commercial.capitalizationSource);
-  const weeklyCostSourceText = commercial.weeklyRunningCost ? getWeeklyCostSourceLabel(commercial) : null;
+  const weeklyCostRange = weeklyCostRangeText(commercial);
+  const weeklyCostSourceText = commercial.weeklyRunningCost || weeklyCostRange ? getWeeklyCostSourceLabel(commercial) : null;
   const notesText = publicNotesText(commercial);
   const hasDetails = !!(notesText || capSourceText || weeklyCostSourceText);
 
@@ -400,10 +402,10 @@ export default function BizBuzzCard({ commercial, showTitle, trend, weeklyGross,
           </div>
 
           {/* Weekly Running Cost (if available) */}
-          {commercial.weeklyRunningCost && (
+          {(weeklyCostRange || commercial.weeklyRunningCost) && (
             <div className="flex-1 min-w-[calc(50%-0.25rem)] sm:min-w-0 bg-surface-overlay rounded-lg sm:rounded-xl p-2.5 sm:p-4 text-center border border-white/5">
               <div className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
-                {formatWithEstimate(formatCurrency(commercial.weeklyRunningCost), isEstimatedRunningCost(commercial))}
+                {weeklyCostRange ?? formatWithEstimate(formatCurrency(commercial.weeklyRunningCost as number), isEstimatedRunningCost(commercial))}
               </div>
               <div className="text-[10px] sm:text-xs text-fg-muted uppercase tracking-wide mt-0.5 sm:mt-1 font-medium">
                 {weeklyCostLabel(commercial.weeklyRunningCostBasis)}

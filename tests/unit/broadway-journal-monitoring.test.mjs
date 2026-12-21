@@ -182,3 +182,51 @@ describe('alertLanded', () => {
     assert.equal(health.alertLanded({ action: 'silent' }), true);
   });
 });
+
+// BRO-9400: untrusted-host claims go to pending for the reconciler, never to a person.
+describe('BRO-9400 untrusted claims are queued for corroboration', () => {
+  const fs = require('fs');
+  it('marks untrusted findings and keeps trusted ones as before', () => {
+    assert.strictEqual(health.pendingDetectedBy({ gate: 'review' }), 'rss-poller-untrusted');
+    assert.strictEqual(health.pendingDetectedBy({ gate: 'auto' }), 'rss-poller');
+  });
+  it('an untrusted finding never replaces a trusted pending claim', () => {
+    const trustedHost = [...TRUSTED_RECOUPMENT_HOSTS][0];
+    assert.strictEqual(health.keepsTrustedPriorClaim({ _recoupedClaim: true, sourceHost: trustedHost }, { gate: 'review' }), true);
+    assert.strictEqual(health.keepsTrustedPriorClaim({ _recoupedClaim: true, sourceHost: 'broadwaynews.com' }, { gate: 'review' }), false);
+    assert.strictEqual(health.keepsTrustedPriorClaim({ _recoupedClaim: true, sourceHost: trustedHost }, { gate: 'auto' }), false);
+    assert.strictEqual(health.keepsTrustedPriorClaim(undefined, { gate: 'review' }), false);
+  });
+  it('an untrusted pending claim is never auto-applied on its own', () => {
+    assert.strictEqual(gate.isTrustedClaimSource({ sourceHost: 'broadwaynews.com', detectedBy: 'rss-poller-untrusted' }), false);
+  });
+  it('the poller writes every finding to pending and files no add-by-hand alert (wiring)', () => {
+    const src = fs.readFileSync(new URL('../../scripts/poll-trade-press-rss.js', import.meta.url), 'utf8');
+    assert.match(src, /const pendingFindings = allFindings;/);
+    assert.doesNotMatch(src, /untrustedClaimAlertOpts\(/);
+    assert.match(src, /detectedBy: pendingDetectedBy\(f\)/);
+  });
+});
+
+describe('BRO-9400 a new source starts its own verification', () => {
+  it('drops the old source verification state when the article changes', () => {
+    const prior = { recoupedSource: 'https://a', verifyAttempts: 2, partyCheck: { round: 1 }, autoApplyBlocked: 'x', capitalization: 5 };
+    const out = health.withoutSourceVerification(prior, 'https://b');
+    assert.strictEqual(out.verifyAttempts, undefined);
+    assert.strictEqual(out.partyCheck, undefined);
+    assert.strictEqual(out.autoApplyBlocked, undefined);
+    assert.strictEqual(out.capitalization, 5);
+    assert.strictEqual(health.withoutSourceVerification(prior, 'https://a').verifyAttempts, 2);
+    assert.deepStrictEqual(health.withoutSourceVerification(undefined, 'https://b'), {});
+  });
+  it('the poller skips an article already settled (wiring)', () => {
+    const src = require('fs').readFileSync(new URL('../../scripts/poll-trade-press-rss.js', import.meta.url), 'utf8');
+    assert.match(src, /isRejectedSource\(rejectedArchive, f\.show\.slug, f\.url\)/);
+  });
+});
+
+describe('BRO-9400 a trusted confirmation is never replaced', () => {
+  it('keeps a row a trusted outlet already confirmed, whatever its source host', () => {
+    assert.strictEqual(health.keepsTrustedPriorClaim({ _recoupedClaim: true, sourceHost: 'broadwaynews.com', verifiedSourceNeedsHuman: 'https://t' }, { gate: 'review' }), true);
+  });
+});

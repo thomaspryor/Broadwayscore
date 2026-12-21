@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
 
 // Use a fresh process so every module captures the subprocess spies before
 // loading. Run the real probe and assessments, with external transports offline.
@@ -22,7 +23,29 @@ function runOfflineProbe() {
   // 45MB reviews.json ~7x and shows.json ~13x (~5s idle). Under land-floor
   // load that hit the spawn timeout twice and refused good landings. None of
   // this test's assertions read the corpus, so serve empty stand-ins for it.
+  // BRO-9501: the Mac main checkout has the full review-texts corpus, and the
+  // health checks walk/read every file (~30s) and spawn corpus-audit children
+  // via spawnSync (~38s): 83s idle, past the 120s timeout under any load.
+  // Serve an empty review-texts tree and a no-op spawnSync/spawn/execFile.
+  const spawnStandinCalls = [];
+  const recordFetch = (method, command, args) => {
+    spawnStandinCalls.push(method);
+    if ((command === 'git' && Array.isArray(args) && args.includes('fetch')) ||
+        (typeof command === 'string' && /\bgit\s+(?:\S+\s+)*fetch\b/.test(command))) {
+      gitFetchCalls.push(method);
+    }
+  };
+  cp.spawnSync = (command, args) => { recordFetch('spawnSync', command, args); return { status: 0, stdout: '', stderr: '', output: [] }; };
+  cp.spawn = (command, args) => { recordFetch('spawn', command, args); throw new Error('offline probe'); };
+  cp.execFile = (command, args) => { recordFetch('execFile', command, args); throw new Error('offline probe'); };
   const fs = require('node:fs');
+  const REVIEW_TEXTS_TREE = /review-texts(?:[\\/]|$)/;
+  const realReaddirSync = fs.readdirSync;
+  let reviewTextsListings = 0;
+  fs.readdirSync = function readdirSyncWithReviewTextsStandin(dir, ...rest) {
+    if (typeof dir === 'string' && REVIEW_TEXTS_TREE.test(dir)) { reviewTextsListings++; return []; }
+    return realReaddirSync.call(fs, dir, ...rest);
+  };
   const CORPUS_STANDIN = /(?:^|[\\/])(reviews|shows)\.json$/;
   const realReadFileSync = fs.readFileSync;
   const corpusStandinReads = [];
@@ -69,7 +92,7 @@ function runOfflineProbe() {
     const name = 'Autofix: daily canary (dispatch pipeline proof)';
     const result = await probeHealthRowLive(name);
     const row = { name, verdict: result.verdict, status: result.matched?.status };
-    console.log(JSON.stringify({ gitFetchCalls, assessmentCalls, row, deadmanRows, corpusStandinReads: [...new Set(corpusStandinReads)].sort(), ms: Math.round(process.uptime() * 1000) }));
+    console.log(JSON.stringify({ gitFetchCalls, assessmentCalls, row, deadmanRows, corpusStandinReads: [...new Set(corpusStandinReads)].sort(), reviewTextsListings, ms: Math.round(process.uptime() * 1000) }));
   })();
 }
 
@@ -82,10 +105,15 @@ test('BRO-3823: the real live probe assesses the autofix canary without git fetc
     timeout: 120000,
   });
   assert.equal(result.status, 0, result.stderr || String(result.error || 'probe failed'));
-  const { gitFetchCalls, assessmentCalls, row, deadmanRows, corpusStandinReads, ms } = JSON.parse(result.stdout);
+  const { gitFetchCalls, assessmentCalls, row, deadmanRows, corpusStandinReads, reviewTextsListings, ms } = JSON.parse(result.stdout);
   // The stand-in must actually intercept, or the corpus cost (and the
   // load-dependent timeout) silently comes back.
   assert.deepEqual(corpusStandinReads, ['reviews', 'shows'], 'both corpus files must be read through the stand-in');
+  // BRO-9501: the review-texts stand-in must intercept, or ~30s/run returns on the Mac.
+  // CI and fresh worktrees have no review-texts corpus, so only assert where it exists.
+  if (existsSync(fileURLToPath(new URL('../../data/review-texts', import.meta.url)))) {
+    assert.ok(reviewTextsListings > 0, 'review-texts listings must go through the stand-in');
+  }
   assert.deepEqual(assessmentCalls, { assessCanaryRow: 1, assessThroughputRow: 1 });
   assert.ok(row.status, 'the real canary health row must be evaluated');
   t.diagnostic(JSON.stringify({ row, gitFetchCalls: gitFetchCalls.length, corpusStandinReads, ms }));

@@ -130,6 +130,27 @@ const windowExceptionKey = (showId, outletId, publishDate) => `${showId}|${outle
 // A review-text file the gather found but whose text was never fetched: it
 // can never be scored, so a season full of these fails displayable with no
 // other sign of why (2016-17: 215 such files, BRO-5851).
+const FIRST_RUN_LEAD_DAYS = 14;
+// Only date-based flags: a wrong-show, content-check or manual flag is not fixed by a run date.
+const isDateFlag = f => /^(Date guard|Pre-opening guard):/.test(String(f.wrongProductionNote || ''))
+  || /^(Date guard|Pre-opening guard):/.test(String(f.wrongProductionReason || ''))
+  || f.wrongProductionReason === 'anticipatory_pre_opening_post';
+// The declared prior run whose review window (the rebuild's own priorRunWindow, opened
+// FIRST_RUN_LEAD_DAYS earlier) holds this publish date, as its openingDate; null when none
+// does or the date is unusable.
+function firstRunFlagHit(publishDate, priorRuns) {
+  const day = String(publishDate || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Array.isArray(priorRuns)) return null;
+  const { priorRunWindow } = require('./lib/wrong-production-autoclear');
+  const at = Date.parse(day);
+  for (const r of priorRuns) {
+    if (!r || r.inheritReviews === false) continue;
+    const w = priorRunWindow(r);
+    if (w && at >= w.fromMs - FIRST_RUN_LEAD_DAYS * 86400000 && at <= w.toMs) return String(r.openingDate).slice(0, 10);
+  }
+  return null;
+}
+
 const isUnfetched = f => f && f.contentTier === 'stub' && f.incompleteReason === 'not_attempted' && !f.wrongProduction;
 
 function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheckVerdicts = [], windowExceptions = [], textFiles = {}, reference = null, gapJustifications = [], seasonSources = null }) {
@@ -202,6 +223,17 @@ function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheck
     && ![WOS_FIRST_PERFORMANCE_SOURCE, THEATRICALIA_FIRST_PERFORMANCE_SOURCE, NO_PRESS_NIGHT_FOUND_SOURCE].includes(s.openingDateSource))
     .map(s => s.id);
 
+  // BRO-9311: a flagged review dated inside, or up to 14 days before, a declared first run is
+  // most likely that run's own press review: either the run's openingDate was estimated late
+  // (a round-up date minus one day) or nothing re-checked the flag after priorRuns was added.
+  const firstRunFlagged = [];
+  for (const s of promoted) {
+    for (const f of textFiles[s.id] || []) {
+      const hit = f && f.wrongProduction === true && isDateFlag(f) && firstRunFlagHit(f.publishDate, s.priorRuns);
+      if (hit) firstRunFlagged.push({ showId: s.id, file: f.file, publishDate: String(f.publishDate).slice(0, 10), priorOpening: hit });
+    }
+  }
+
   const unfetched = promoted.map(s => ({ showId: s.id, count: (textFiles[s.id] || []).filter(isUnfetched).length }))
     .filter(r => r.count > 0);
   // Files that would not parse are named, not silently counted as fetched.
@@ -218,6 +250,7 @@ function auditSeason({ shows, reviews, season, ids, imageSources = {}, factCheck
     titles: { pass: censored.length === 0, value: censored.length, rows: censored },
     synopsis: { pass: null, value: synopsisLook.length, rows: synopsisLook, missing: noSynopsis },
     previews: { pass: null, value: previewsUnsourced.length, rows: previewsUnsourced },
+    firstRunFlags: { pass: null, value: firstRunFlagged.length, rows: firstRunFlagged },
     opening: { pass: firstPerformanceOpenings.length === 0, value: firstPerformanceOpenings.length, rows: firstPerformanceOpenings, noPressNightFound },
     unfetched: { pass: null, value: unfetched.reduce((n, r) => n + r.count, 0), rows: unfetched, unreadable },
     factCheck: { pass: null, ...seasonSummary(factCheckVerdicts, promoted.map(s => s.id)) },
@@ -278,8 +311,8 @@ function main() {
     try { names = fs.readdirSync(path.join(textsDir, s.id)).filter(n => n.endsWith('.json')); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     textFiles[s.id] = names.map(n => {
       try {
-        const { contentTier, incompleteReason, wrongProduction } = JSON.parse(fs.readFileSync(path.join(textsDir, s.id, n), 'utf8'));
-        return { contentTier, incompleteReason, wrongProduction };
+        const { contentTier, incompleteReason, wrongProduction, publishDate, wrongProductionNote, wrongProductionReason } = JSON.parse(fs.readFileSync(path.join(textsDir, s.id, n), 'utf8'));
+        return { contentTier, incompleteReason, wrongProduction, publishDate, wrongProductionNote, wrongProductionReason, file: n };
       } catch { return null; }
     });
   }
@@ -355,6 +388,7 @@ function main() {
     } else {
       console.log(`INFO completeness: no reference list for ${season} (node scripts/build-we-season-reference.js --season=${season})`);
     }
+    if (c.firstRunFlags.value) console.log(`WARN first-run flags: ${c.firstRunFlags.value} flagged review(s) dated in or just before a declared first run (the rebuild clears ones inside the window; one dated before it is worth a look: if it is that run's press review, the run's openingDate is late and new-fix-plan.js can move it up to 14 days): ${c.firstRunFlags.rows.map(r => `${r.showId}/${r.file} ${r.publishDate} (run opens ${r.priorOpening})`).join(', ')}`);
     if (c.previews.value) console.log(`INFO previews: ${c.previews.value} row(s) with a sourced press night but no sourced first preview (previews stored as the press night): ${c.previews.rows.join(', ')}`);
     const rs = c.recoverySources;
     console.log(`${mark(rs.pass)} recovery sources: ${rs.missing.length ? `never run here: ${rs.missing.join(', ')}` : 'all free sources have searched this season'}${rs.lowered ? ' (required: this season uses a lowered displayable floor)' : ''}`);
@@ -369,4 +403,5 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { auditSeason, posterProblem, synopsisNeedsLook };
+module.exports = {
+  firstRunFlagHit, isDateFlag, auditSeason, posterProblem, synopsisNeedsLook };

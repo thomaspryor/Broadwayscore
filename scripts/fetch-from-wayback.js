@@ -9,6 +9,7 @@
 // BRO-8099: --help prints usage; it used to run the script (live fetches).
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const path = require('path');
 const https = require('https');
 const http = require('http');
@@ -62,7 +63,11 @@ async function getWaybackUrl(originalUrl) {
   }
 }
 
-function extractArticleText(html) {
+function extractArticleText(html, url) {
+  const extractor = require('./lib/article-extractor');
+  if (/(?:^|\.)frontmezzjunkies\.com$/.test(extractor.effectiveHost(url))) {
+    return extractor.extractArticleText(html, url) || '';
+  }
   // Remove script and style tags
   let text = html.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
   text = text.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
@@ -95,7 +100,7 @@ function extractArticleText(html) {
   }
 
   // Remove HTML tags and decode entities
-  text = text.replace(/<[^>]+>/g, ' ');
+  text = stripTags(text);
   text = text.replace(/&nbsp;/g, ' ');
   text = text.replace(/&amp;/g, '&');
   text = text.replace(/&lt;/g, '<');
@@ -134,7 +139,7 @@ async function processReview(filePath) {
       return { status: 'error', reason: `HTTP ${response.statusCode}` };
     }
 
-    const text = extractArticleText(response.data);
+    const text = extractArticleText(response.data, review.url);
     if (text.length < 100) {
       return { status: 'skip', reason: `too short: ${text.length} chars` };
     }

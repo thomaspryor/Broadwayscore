@@ -138,7 +138,7 @@ const AUDIENCE_SOURCES: Array<{ icon: string; iconClass: string; name: string; d
   { icon: '🎟️', iconClass: 'text-sky-400', name: 'SeatPlan', desc: 'A London ticket and seating site where theatregoers rate shows.' },
   { icon: '★', iconClass: 'text-yellow-400', name: 'London Box Office', desc: 'Star ratings from theatregoers on the London Box Office ticket site.' },
   { icon: '⭐', iconClass: 'text-blue-400', name: 'London Theatre Direct', desc: 'Star ratings from theatregoers on the London Theatre Direct ticket site.' },
-  { icon: '🎭', iconClass: 'text-purple-400', name: 'Mezzanine', desc: 'A theatre fan app with star ratings and written reviews.' },
+  { icon: '🎟️', iconClass: 'text-purple-400', name: 'Mezzanine', desc: 'A theatre fan app with star ratings and written reviews.' },
   { icon: '★', iconClass: 'text-amber-300', name: 'Show Score', desc: 'A review site where theatregoers rate shows.' },
   { icon: '💬', iconClass: 'text-orange-400', name: 'Reddit (r/TheWestEnd)', desc: 'What people say after seeing a show. We only count people who actually went, so boycotts, opinions about the source material, and secondhand takes are left out. We wait until there are at least 50 comments from the last three years.' },
 ];
@@ -336,16 +336,16 @@ export default function WestEndMethodologyPage() {
             <div className="space-y-2">
               {[
                 { grade: 'A+', color: '#22c55e', desc: 'Audiences love it' },
-                { grade: 'A', color: '#16a34a', desc: 'Audiences love it' },
+                { grade: 'A', color: '#22c55e', desc: 'Audiences love it' },
                 { grade: 'A-', color: '#14b8a6', desc: 'Audiences really like it' },
-                { grade: 'B+', color: '#0ea5e9', desc: 'Audiences like it' },
-                { grade: 'B', color: '#f59e0b', desc: 'Mostly positive' },
-                { grade: 'B-', color: '#f97316', desc: 'Mixed' },
+                { grade: 'B+', color: '#14b8a6', desc: 'Audiences like it' },
+                { grade: 'B', color: '#d97706', desc: 'Mostly positive' },
+                { grade: 'B-', color: '#d97706', desc: 'Mixed' },
                 { grade: 'C+', color: '#ef4444', desc: 'More doubts than praise' },
-                { grade: 'C', color: '#dc2626', desc: 'Many people are disappointed' },
-                { grade: 'C-', color: '#b91c1c', desc: 'Most people are disappointed' },
-                { grade: 'D', color: '#991b1b', desc: 'Audiences mostly dislike it' },
-                { grade: 'F', color: '#6b7280', desc: 'Audiences dislike it' },
+                { grade: 'C', color: '#ef4444', desc: 'Many people are disappointed' },
+                { grade: 'C-', color: '#ef4444', desc: 'Most people are disappointed' },
+                { grade: 'D', color: '#ef4444', desc: 'Audiences mostly dislike it' },
+                { grade: 'F', color: '#ef4444', desc: 'Audiences dislike it' },
               ].map((g) => (
                 <div key={g.grade} className="flex items-center gap-3">
                   <span

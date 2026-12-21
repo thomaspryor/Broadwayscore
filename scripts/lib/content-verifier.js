@@ -60,7 +60,9 @@ const { applyAttributionAbsenceCarveout } = require('./attribution-absence-carve
  * @returns {string}
  */
 function resolveCvMarket(show) {
-  if (show?.type === 'opera') return 'opera';
+  // BRO-9589: the 'opera' market prompt is the Met's. An opera at another
+  // venue (HERE, La MaMa) takes its category's profile instead.
+  if (show?.type === 'opera' && (!String(show.venue || '').trim() || /metropolitan opera|\bmet opera\b/i.test(show.venue))) return 'opera';
   if (isSpecialEngagementVenue(show?.venue)) return 'special-venue';
   return show?.category || 'broadway';
 }

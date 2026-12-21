@@ -320,3 +320,19 @@ test('writeLedger excludes tour shows and purges stale tour ledger rows', () => 
     assert.deepEqual(Object.keys(run(mk('regional')).shows), [], 'regional must mint no cells and purge its stale row (BRO-5532)');
   } finally { fixture.cleanup(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('BRO-2487: recheckBreakerBeforeDispatch drops a newly tripped gap, keeps its floor breach, unions with the snapshot, and fails open to the snapshot when no fresh breaker', () => {
+  const { recheckBreakerBeforeDispatch } = require('./audit-opening-night-coverage.js');
+  const { emptyBreaker } = require('./lib/outlet-circuit-breaker.js');
+  const outlets = { nytimes: { tier: 1 }, variety: { tier: 1 } };
+  const open = (id) => ({ outlets: { [id]: { state: 'open' } } });
+  const gapX = { showId: 'x', censusMissing: ['nytimes'] };
+  const gapY = { showId: 'y', censusMissing: ['variety'] };
+  const breach = { showId: 'x', floor: true };
+  const run = (snapshot, fresh) => recheckBreakerBeforeDispatch({ toDispatch: [gapX, gapY], floorBreaches: [breach], outlets, breaker: snapshot, loadFresh: () => fresh });
+  assert.deepEqual(run(emptyBreaker(), open('nytimes')).map((g) => g.showId + (g.floor ? ':floor' : '')), ['y', 'x:floor']);
+  // tripped only in the snapshot (fresh looser) stays tripped
+  assert.deepEqual(run(open('nytimes'), emptyBreaker()).map((g) => g.showId), ['y', 'x']);
+  // no fresh breaker readable: snapshot decision stands, nothing dropped
+  assert.equal(run(emptyBreaker(), null).length, 2);
+});

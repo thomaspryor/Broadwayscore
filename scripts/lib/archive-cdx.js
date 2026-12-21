@@ -53,6 +53,22 @@ function classifyArchiveResponse(status, body) {
   return null;
 }
 
+// BRO-9244 (2026-12-19): web.archive.org answered every snapshot read from this Mac with a 429 whose page says the system
+// was flagged as "suspected abusive bot traffic", while index lookups still answered 200. That is a block on us, lifted
+// only by the Internet Archive (info@archive.org), never a speed limit that waiting longer clears.
+const ARCHIVE_BLOCKED = 'archive_blocked';
+const BOT_BLOCK_BODY_RE = /flagged\s+it\s+as\s+suspected\s+abusive\s+bot\s+traffic/i;
+/** True when a 429/403 from web.archive.org is its explicit bot block, not overload. Pure. */
+function isArchiveBotBlock(status, body) {
+  return (status === 429 || status === 403) && BOT_BLOCK_BODY_RE.test(String(body || '').slice(0, 20000));
+}
+/** The typed error for a blocked snapshot read. Not rateLimited: no shared backoff, no proxy lane. */
+function archiveBlockedError(status = 429) {
+  const e = new Error(`${ARCHIVE_BLOCKED}: the Internet Archive refuses snapshot reads as suspected bot traffic`);
+  e.kind = ARCHIVE_BLOCKED; e.archiveBlocked = true; e.status = status;
+  return e;
+}
+
 /** An Error carrying the typed kind so every caller can branch on e.kind. */
 function authRequiredError(url) {
   const e = new Error(`${ARCHIVE_AUTH_REQUIRED}: Internet Archive CDX needs authorization (${String(url).slice(0, 80)})`);
@@ -121,4 +137,4 @@ function ipBlockedError(url) {
 /** True for the typed refusal error thrown above (blocked route, not evidence). */
 function isArchiveAuthError(e) { return !!e && e.kind === ARCHIVE_AUTH_REQUIRED; }
 
-module.exports = { INDEX_IP_BLOCKED, isCcIndexUrl, isConnectRefused, ipBlockedError, iaAuthHeaders, archiveRequestHeaders, ARCHIVE_AUTH_REQUIRED, isArchiveIndexUrl, classifyArchiveResponse, authRequiredError, fetchArchiveIndex, fetchArchiveIndexText, fetchArchiveIndexJson, isArchiveAuthError };
+module.exports = { INDEX_IP_BLOCKED, isCcIndexUrl, isConnectRefused, ipBlockedError, iaAuthHeaders, archiveRequestHeaders, ARCHIVE_AUTH_REQUIRED, isArchiveIndexUrl, classifyArchiveResponse, authRequiredError, ARCHIVE_BLOCKED, isArchiveBotBlock, archiveBlockedError, fetchArchiveIndex, fetchArchiveIndexText, fetchArchiveIndexJson, isArchiveAuthError };

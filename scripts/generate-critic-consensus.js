@@ -23,6 +23,9 @@ import { createWithinShowDedup } from './lib/within-show-dedup.js';
 import reviewGuards from './lib/review-guards.js';
 const { canonicalizeUrlForDedup } = reviewGuards;
 import { requestWithRefusalRetry, REFUSAL_RETRY_EXCERPT_CHARS } from './lib/critic-consensus-refusal.js';
+import { NO_SCORE_NUMBERS_RULE, mentionsRawScore } from './lib/critics-take-text.js';
+import scoreExtractors from './lib/score-extractors.js';
+const { scoreToBucket } = scoreExtractors;
 // --shows=a,b / --show=a filter (BRO-4595). List form lets the opening-night
 // poller dispatch update-critic-consensus.yml ONCE for every polled show; its
 // concurrency group keeps a single pending run, so per-show dispatches were
@@ -31,7 +34,7 @@ import { parseShowListArg, describeShowFilter } from './lib/parse-show-list-arg.
 import reviewNormalization from './lib/review-normalization.js';
 const { normalizeOutlet } = reviewNormalization;
 import stripMd from './lib/strip-inline-markdown.js';
-const { stripInlineMarkdown } = stripMd;
+const { toPlainProse } = stripMd;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -127,6 +130,8 @@ Based on these ${reviews.length} critic reviews, write a brief summary (1-2 SHOR
 - Use present tense
 - Not mention specific critic names or outlets
 - Get straight to the point - no unnecessary words
+- Never use em dashes (—); use commas, parentheses or separate sentences
+${NO_SCORE_NUMBERS_RULE}
 
 Reviews:
 ${reviewSummaries}
@@ -332,6 +337,9 @@ async function main() {
 
     // Check if we should regenerate (multi-trigger)
     const existing = consensusData.shows[showId];
+    // BRO-9472: a stored take that quotes raw scores is never kept, even when this run
+    // fails (refusal, API error): no take beats a wrong one. A success writes a new one.
+    if (existing && mentionsRawScore(existing.text)) delete consensusData.shows[showId];
     if (existing && !force) {
       const result = shouldRegenerate(existing, reviews);
       if (!result.should) {
@@ -391,12 +399,40 @@ async function main() {
         }
       };
 
+      // Layer 5b: Output validation — raw scores (BRO-9472). One corrective retry; a take
+      // that still quotes a number is not stored, and a stored one that does is dropped.
+      if (mentionsRawScore(consensus)) {
+        console.warn(`  ⚠️  Take quotes raw scores — regenerating: "${consensus.slice(0, 80)}..."`);
+        const retryText = await correctiveRetry((excerpts) => `You are writing a "Critics' Take" for the Broadway show "${showTitle}".
+
+IMPORTANT: Do not mention any score, rating, average or number out of 100. Describe how critics responded in words only.
+
+Based on these ${reviews.length} critic reviews, write a brief summary (1-2 SHORT sentences, maximum 280 characters total). Mention 1-2 specific praised or criticized elements. Be concise, objective, and use present tense. Never use em dashes.
+
+Reviews:
+${excerpts}
+
+Write only the concise consensus (max 280 chars), nothing else.`);
+        if (retryText != null && !mentionsRawScore(retryText)) {
+          consensus = retryText;
+          console.log(`  ✅ Retry dropped the raw scores`);
+        } else {
+          console.warn(`::warning::Critics' Take for ${showId} still quotes raw scores; not stored`);
+          errorCount++;
+          continue;
+        }
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+
       // Layer 5b: Output validation — sentiment cross-check against review breakdown
       const breakdown = { positive: 0, mixed: 0, negative: 0 };
       for (const r of reviews) {
         if (r.score == null) continue;
-        if (r.score >= 61) breakdown.positive++;
-        else if (r.score >= 40) breakdown.mixed++;
+        // Same bands as the verdict word each excerpt carries (scoreToBucket), so the
+        // checks and the prompt never disagree about a 65 (BRO-9472).
+        const bucket = scoreToBucket(r.score);
+        if (bucket === 'Rave' || bucket === 'Positive') breakdown.positive++;
+        else if (bucket === 'Mixed') breakdown.mixed++;
         else breakdown.negative++;
       }
       const totalScored = breakdown.positive + breakdown.mixed + breakdown.negative;
@@ -408,9 +444,9 @@ async function main() {
         // Retry once with an explicit instruction about the breakdown
         const retryPrompt = (excerpts) => `You are writing a "Critics' Take" for the Broadway show "${showTitle}".
 
-IMPORTANT: All ${totalScored} reviews are POSITIVE (scores 61-100). Do NOT say critics are "divided", "mixed", or that "some find it less compelling." The consensus is clearly positive.
+IMPORTANT: All ${totalScored} reviews are POSITIVE. Do NOT say critics are "divided", "mixed", or that "some find it less compelling." The consensus is clearly positive.
 
-Based on these ${reviews.length} critic reviews, write a brief summary (1-2 SHORT sentences, maximum 280 characters total) that captures this positive reception. Mention 1-2 specific praised elements if space allows. Be concise, objective, and use present tense.
+Based on these ${reviews.length} critic reviews, write a brief summary (1-2 SHORT sentences, maximum 280 characters total) that captures this positive reception. Mention 1-2 specific praised elements if space allows. Be concise, objective, and use present tense. Never mention scores or numbers out of 100.
 
 Reviews:
 ${excerpts}
@@ -438,7 +474,7 @@ Write only the concise consensus (max 280 chars), nothing else.`;
 
 IMPORTANT: Reviews are mixed/negative (${breakdown.positive} positive, ${breakdown.mixed} mixed, ${breakdown.negative} negative out of ${totalScored}). Do NOT say "universal acclaim", "unanimous praise", or "critics rave." Reflect the actual divided or negative reception.
 
-Based on these ${reviews.length} critic reviews, write a brief summary (1-2 SHORT sentences, maximum 280 characters total). Be concise, objective, and use present tense.
+Based on these ${reviews.length} critic reviews, write a brief summary (1-2 SHORT sentences, maximum 280 characters total). Be concise, objective, and use present tense. Never mention scores or numbers out of 100.
 
 Reviews:
 ${excerpts}
@@ -452,10 +488,17 @@ Write only the concise consensus (max 280 chars), nothing else.`;
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
 
+      // A sentiment retry must not bring numbers back.
+      if (mentionsRawScore(consensus)) {
+        console.warn(`::warning::Critics' Take for ${showId} quotes raw scores after the sentiment retry; not stored`);
+        errorCount++;
+        continue;
+      }
+
       // Layer 5b: Output validation — length check (> 280 chars = too long)
       // Titles come back as *Title* markdown; readers that don't strip (email,
       // iOS app JSON) render the asterisks literally. Store plain text.
-      consensus = stripInlineMarkdown(consensus);
+      consensus = toPlainProse(consensus);
       let finalText = consensus;
       if (consensus.length > 280) {
         console.warn(`  ⚠️  Generated ${consensus.length} chars (max 280) — truncating at sentence boundary`);
@@ -483,7 +526,7 @@ Write only the concise consensus (max 280 chars), nothing else.`;
       await new Promise(resolve => setTimeout(resolve, 1000));
     } catch (err) {
       if (err instanceof ConsensusRefusedError) {
-        console.warn(`::warning::Critics' Take refused for ${showId}; ${existing ? 'keeping the existing take' : 'no take written'}: ${err.message}`);
+        console.warn(`::warning::Critics' Take refused for ${showId}; ${consensusData.shows[showId] ? 'keeping the existing take' : 'no take written'}: ${err.message}`);
       } else {
         console.error(`  ❌ Error: ${err.message}`);
       }

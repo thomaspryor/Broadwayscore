@@ -340,7 +340,7 @@ function main() {
     const { refreshed, skipped } = autoRefreshDecayedClaims(registry, { shows, reviews });
     if (refreshed.length) fs.writeFileSync(file, JSON.stringify(registry, null, 2));
     console.log(`auto-refresh: refreshed [${refreshed.join(', ')}]`);
-    for (const k of skipped) console.log(`  left for a human: ${k.outletId}: ${k.reason}`);
+    for (const k of skipped) console.log(`  left for a data-edit plan: ${k.outletId}: ${k.reason}`);
     process.exit(0);
   }
   if (coverageExpectationMode) {
@@ -391,8 +391,6 @@ function main() {
   process.exit(strict && drifted ? 1 : 0);
 }
 
-if (require.main === module) main();
-
 module.exports = {
   evaluateStandingCoverage,
   STANDING_MARKETS,
@@ -412,3 +410,7 @@ module.exports = {
   COVERAGE_EXPECTATION_DECAY_DAYS,
   COVERAGE_EXPECTATION_CONTRADICTION_RATE,
 };
+
+// Must stay AFTER module.exports: --auto-refresh loads lib/coverage-expectation-redecide-action,
+// which require()s this module back and needs the exports populated (BRO-9543).
+if (require.main === module) main();

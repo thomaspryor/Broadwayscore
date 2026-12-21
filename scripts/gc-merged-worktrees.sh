@@ -47,7 +47,7 @@
 #   WORKTREE_GC_RETIRE_STALE_DAYS=3 # idle job-* worktree with unlanded branch: remove worktree, keep branch (BRO-5378)
 #   WORKTREE_GC_RETIRE_STALE_JOBS=0 # turn that off
 #   WORKTREE_GC_DISK_FLOOR_GB=20    # emergency cleanup trigger
-#   WORKTREE_GC_HEADROOM_FLOOR_GB=40 # after the worktree pass, clear regenerable caches tier by tier until free >= this (BRO-8526; 0 = off)
+#   WORKTREE_GC_HEADROOM_FLOOR_GB=45 # above the 41 an app test needs beside two web workers (BRO-9649); after the worktree pass, clear regenerable caches tier by tier until free >= this (BRO-8526; 0 = off)
 #   WORKTREE_GC_DISK_REPORT_FLOOR_GB=40 # mac/disk reports LOW DISK (unthrottled) below this; separate so turning cleanup off keeps the alarm
 #   WORKTREE_GC_SCRATCHPAD_STALE_DAYS=3
 #   WORKTREE_GC_REPOS_JSON='[...]'  # override the repo set (scripts/lib/worktree-gc-repos.js)
@@ -71,7 +71,7 @@ fi
 [ "$#" -le 1 ] || { echo "too many arguments" >&2; exit 2; }
 
 STALE_DAYS="${WORKTREE_GC_STALE_DAYS:-3}"
-HEADROOM_FLOOR_GB="${WORKTREE_GC_HEADROOM_FLOOR_GB:-40}"
+HEADROOM_FLOOR_GB="${WORKTREE_GC_HEADROOM_FLOOR_GB:-45}"
 DISK_FLOOR_GB="${WORKTREE_GC_DISK_FLOOR_GB:-20}"
 SCRATCHPAD_STALE_DAYS="${WORKTREE_GC_SCRATCHPAD_STALE_DAYS:-3}"
 
@@ -337,18 +337,36 @@ is_committed_copy() {
   [ -n "$(gc_probe 15 git -C "$GC_CORE_DATA_DIR" log --branches --remotes -1 --format=%H --find-object="$h" -- "${f#data/}")" ]
 }
 is_safe_dirty() {
-  local p="$1" status line f
+  local p="$1" deletions_ok=1 status line f
+  # The retire arm (unmerged job branch) passes no-deletions: there an
+  # uncommitted deletion is unlanded intent, not disposable noise.
+  [ "${2:-}" = "no-deletions" ] && deletions_ok=0
   status=$(gc_probe 15 git --no-optional-locks -C "$p" status --porcelain) || return 1
   [ -z "$status" ] && return 1
   while IFS= read -r line; do
     [ -z "$line" ] && continue
     f="${line:3}"
+    # BRO-9661: a deleted TRACKED file (" D" unstaged, "D " staged) holds no
+    # bytes the commit does not: on the merged and detached-landed paths HEAD
+    # is on origin/main or a kept merged branch, so the content is still there. One merged worktree with
+    # 7,842 such deletions and nothing else held 1.8GB on 2026-12-20 while app
+    # simulator tests were refused for disk. "AD"/"MD" stay unsafe (the index
+    # may hold the only copy of a staged blob). Renames carry R/C codes, never
+    # these two, and the path is not read, so git's quoting of non-ASCII names
+    # (one such file kept that worktree) does not matter here.
+    case "${line:0:2}" in
+      ' D'|'D ') [ "$deletions_ok" = "1" ] && continue; return 1 ;;
+    esac
     case "$f" in
       *' -> '*) return 1 ;;
       \"*) return 1 ;;
       data/audit/*) ;;
       *.pyc|*/__pycache__/*) ;;
       data/auto-fix-results.json) ;;
+      # BRO-9646: a build/rebuild rewrites tracked public/data/*.json (e.g.
+      # diary-search.json); content is derived from data/, so a modified one
+      # is disposable. Two such merged worktrees held 7.8GB on 2026-12-19.
+      public/data/*.json) [ "${line:0:2}" = " M" ] || return 1 ;;
       data/*/*) return 1 ;;
       data/*.json) [ "${line:0:2}" = " M" ] && is_committed_copy "$p" "$f" || return 1 ;;
       *) return 1 ;;
@@ -722,7 +740,7 @@ worktree_inputs_safe() {
     LAST_INPUTS_REASON="(probe unavailable)"; return 1; }
   case "$out" in
     ok) return 0 ;;
-    "discards setup copies:"*) log "NOTE  [$CURRENT_REPO_NAME] $(basename "$wt") — $out"; return 0 ;;
+    "discards setup copies:"*|"discards copies already committed upstream:"*) log "NOTE  [$CURRENT_REPO_NAME] $(basename "$wt") — $out"; return 0 ;;
     "keeps: "*) LAST_INPUTS_REASON="(${out})"; return 1 ;;
     *) LAST_INPUTS_REASON="(probe unavailable)"; return 1 ;;
   esac
@@ -740,7 +758,7 @@ retire_stale_job_worktree() {
   pin=$(gc_pin "$wt") || return 1
   [ "$pin" = "none" ] || return 1
   if is_worktree_clean "$wt"; then how="clean"
-  elif is_safe_dirty "$wt"; then how="generated churn only"
+  elif is_safe_dirty "$wt" no-deletions; then how="generated churn only"
   else return 1
   fi
   worktree_inputs_safe "$wt" || return 1
@@ -788,13 +806,21 @@ idle_lease_clear() {
   ' "$SCRIPT_DIR/lib/worktree-live-lease-check.js" "$1" 2>/dev/null)
   [ "$out" = "lease-live=false" ]
 }
-# No process cwd pin AND no open file anywhere under the worktree (lsof +D).
-# lsof exit 1 with empty output = nothing open; a timeout/error keeps.
+# No process cwd pin AND no open file anywhere under the worktree.
+# BRO-9627: this ran `lsof -t +D` through gc_probe, but lsof exits 1 even when it
+# FINDS open files and gc_probe drops stdout on a nonzero exit, so it always read
+# as "nothing open" (as did a PATH without /usr/sbin). hasOpenHandles calls lsof
+# by absolute path and reads any error or timeout as open; only a printed
+# "open=false" clears the worktree.
 idle_nothing_open() {
-  local out rc
+  local out
   [ "$(gc_pin "$1" 2>/dev/null)" = "none" ] || return 1
-  out=$(gc_probe 60 lsof -t +D "$1" 2>/dev/null); rc=$?
-  [ -z "$out" ] && { [ "$rc" = "0" ] || [ "$rc" = "1" ]; }
+  [ -f "$SCRIPT_DIR/lib/worktree-gc-salvage.js" ] || return 1
+  out=$(gc_probe 60 node -e '
+    const { hasOpenHandles } = require(process.argv[1]);
+    console.log("open=" + hasOpenHandles(process.argv[2]));
+  ' "$SCRIPT_DIR/lib/worktree-gc-salvage.js" "$1" 2>/dev/null)
+  [ "$out" = "open=false" ]
 }
 remove_idle_unmerged_worktree() {
   local wt="$1" br="$2" head_sha tip sz
@@ -840,6 +866,87 @@ remove_idle_unmerged_worktree() {
   return 0
 }
 
+# BRO-9627: a job-* worktree left on a DETACHED HEAD was skipped forever, even
+# with its commit already on origin/main (3 on 2026-12-19, ~2.3GB). No branch
+# ref would keep its commits, so it goes ONLY when landing-verify.js proves HEAD
+# is on origin/main (unknown or missing helper = keep), it is unlocked, idle
+# > RETIRE_STALE_DAYS, unleased, nothing has it open, its tree is clean or only
+# generated churn, and its ignored inputs are disposable. The dry run takes the
+# same path up to the remove. Kill switch: WORKTREE_GC_DETACHED_JOBS=0.
+detached_head_landed() {
+  [ -f "$SCRIPT_DIR/lib/landing-verify.js" ] || return 1
+  PUSH_SKIP_UNSHALLOW=1 gc_probe 15 node "$SCRIPT_DIR/lib/landing-verify.js" --sha="$1" --branch=main --remote=origin --cwd="$REPO" >/dev/null 2>&1
+}
+# Removing a worktree deletes its HEAD reflog, which can be the only pointer to
+# commits made before HEAD moved. True only when every commit that reflog names
+# is reachable from some ref. An empty or unreadable reflog = cannot tell = keep.
+detached_reflog_reachable() {
+  local shas left
+  shas=$(gc_probe 15 git -C "$1" log -g --format=%H HEAD) || return 1
+  shas=$(printf '%s\n' "$shas" | sort -u)
+  [ -n "$shas" ] || return 1
+  # shellcheck disable=SC2086 # one sha per word, on purpose
+  left=$(cd "$REPO" && gc_probe 30 git rev-list --max-count=1 $shas --not --branches --tags --remotes) || return 1
+  [ -z "$left" ]
+}
+# A rebase, merge, cherry-pick, revert or bisect stopped halfway also detaches
+# HEAD onto landed commits; its state dir holds real work (autostash, todo).
+git_operation_in_progress() {
+  local gd f
+  gd=$(gc_probe 10 git -C "$1" rev-parse --absolute-git-dir) || return 0
+  [ -d "$gd" ] || return 0
+  for f in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD BISECT_LOG sequencer; do
+    [ -e "$gd/$f" ] && return 0
+  done
+  return 1
+}
+remove_landed_detached_job() {
+  local wt="$1" sha how sz
+  [ "${WORKTREE_GC_DETACHED_JOBS:-1}" = "0" ] && return 1
+  case "$(basename "$wt")" in job-*) ;; *) return 1 ;; esac
+  [ "$is_locked" = "1" ] && return 1
+  command -v node >/dev/null 2>&1 || return 1
+  sha=$(gc_probe 10 git -C "$wt" rev-parse --verify "HEAD^{commit}") || return 1
+  [ -n "$sha" ] && detached_head_landed "$sha" || return 1
+  git_operation_in_progress "$wt" && return 1
+  is_stale "$wt" "$RETIRE_STALE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}" || return 1
+  idle_lease_clear "$wt" || return 1
+  worktree_inputs_safe "$wt" || {
+    log "NOTE  [$CURRENT_REPO_NAME] $(basename "$wt") — detached on landed ${sha:0:10}, kept for local inputs ${LAST_INPUTS_REASON:-}"; return 1; }
+  sz=$(gc_size_kb "$wt") || return 1
+  sz=${sz:-0}
+  detached_reflog_reachable "$wt" || {
+    log "NOTE  [$CURRENT_REPO_NAME] $(basename "$wt") — detached on landed ${sha:0:10}, kept: its reflog names commits no branch holds"; return 1; }
+  # Last checks sit right before the remove: a job may have resumed, or a
+  # session elsewhere may have written an ignored file, since the first pass.
+  idle_nothing_open "$wt" || return 1
+  worktree_inputs_safe "$wt" || return 1
+  git_operation_in_progress "$wt" && return 1
+  if is_worktree_clean "$wt"; then how="clean"
+  elif is_safe_dirty "$wt"; then how="generated churn only"
+  else return 1
+  fi
+  # Exactly 1 = git ran and HEAD is detached. A timeout (124/125) = keep.
+  gc_probe 10 git -C "$wt" symbolic-ref -q HEAD >/dev/null
+  [ "$?" = "1" ] || return 1
+  [ "$sha" = "$(gc_probe 10 git -C "$wt" rev-parse --verify "HEAD^{commit}")" ] || return 1
+  detached_head_landed "$sha" || return 1
+  idle_lease_clear "$wt" || return 1
+  if [ "$DRY_RUN" = "1" ]; then
+    log "WOULD-REMOVE-DETACHED  [$CURRENT_REPO_NAME] $(basename "$wt") — detached on ${sha:0:10}, already on origin/main, idle >${RETIRE_STALE_DAYS}d, $how"
+  else
+    if [ "$how" = "clean" ]; then
+      LC_ALL=C git worktree remove "$wt" >/dev/null 2>&1 || return 1
+    else
+      LC_ALL=C git worktree remove --force "$wt" >/dev/null 2>&1 || return 1
+    fi
+    log "REMOVE-DETACHED [$CURRENT_REPO_NAME] $(basename "$wt") — detached on ${sha:0:10}, already on origin/main, idle >${RETIRE_STALE_DAYS}d, $how (BRO-9627)"
+  fi
+  removed=$((removed+1))
+  removed_freed_kb=$((removed_freed_kb + sz))
+  return 0
+}
+
 path="" branch="" is_locked=0 locked_reason=""
 flush() {
   [ -z "$path" ] && return
@@ -847,6 +954,9 @@ flush() {
   if [ "$path" = "$REPO" ]; then path="" branch=""; return; fi
   if [ -z "$branch" ]; then
     if [ "$is_locked" != "1" ] && reap_stale_tmp_checkout "$path"; then
+      path="" branch=""; return
+    fi
+    if remove_landed_detached_job "$path"; then
       path="" branch=""; return
     fi
     log "SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — detached HEAD, leaving alone"
@@ -1431,4 +1541,23 @@ if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE
     disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="${WORKTREE_GC_DISK_REPORT_FLOOR_GB:-40}" 2>&1)
   fi
   log "DISK  ${disk_post:-mac/disk post produced no output}"
+fi
+
+# BRO-9627: finished worktrees kept because the shallow core-data clone could not
+# place an old data/*.json copy queued a question; ask GitHub now, with nothing
+# left to remove, so a later run has the answer. Off: WORKTREE_GC_ASK_GITHUB=0 (a
+# push waiting on this GC sets it, scripts/lib/disk-floor-check.sh).
+if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_ASK_GITHUB:-1}" != "0" ] \
+    && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-ignored-inputs.js" ]; then
+  copies_answer=$(node "$SCRIPT_DIR/lib/worktree-ignored-inputs.js" --answer-queued 2>&1)
+  [ -n "$copies_answer" ] && log "NOTE  $copies_answer"
+fi
+
+# BRO-9627: still under ~30GB after everything above = file a Linear card
+# (still low 45+ minutes on, one open card, at most daily). Same real-run guard as the
+# mac/disk post. Off: WORKTREE_GC_LOW_DISK_CARD=0.
+if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_LOW_DISK_CARD:-1}" != "0" ] \
+    && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/low-disk-card.js" ]; then
+  low_disk=$(${TIMEOUT_BIN:+"$TIMEOUT_BIN" 300s} node "$SCRIPT_DIR/lib/low-disk-card.js" --repo="$PRIMARY_REPO" --state="$PRIMARY_REPO/.git/mac-low-disk.json" --floor-gb="${WORKTREE_GC_LOW_DISK_CARD_GB:-30}" 2>&1)
+  log "DISK  ${low_disk:-low-disk card check produced no output}"
 fi

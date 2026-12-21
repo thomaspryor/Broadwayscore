@@ -26,9 +26,15 @@ test('eligibility fine print sits below the lists, not in the header', () => {
 
 test('critics cards do not repeat the badge score as text', () => {
   assert.ok(!/Critic Score \$\{/.test(src), 'no "Critic Score N" text');
-  assert.ok(/if \(mode === 'critics'\) return null;/.test(src), 'rankedBy returns nothing for critics cards');
-  // Audience tiles show only a letter grade, so their number stays (several shows share A+).
-  assert.ok(/Audience score \$\{/.test(src), 'audience cards keep the number behind the grade');
+  assert.ok(/if \(mode !== 'overall'\) return null;/.test(src), 'rankedBy returns nothing for critics or audience cards');
+  // Audience tiles show only a letter grade and several shows share A+, so the exact number sits
+  // on a tab under the tile (Tom, Dec 15, BRO-9406) instead of in the row text.
+  assert.ok(/mode === 'audiences' && entry\.audienceScore != null[\s\S]{0,400}entry\.audienceScore\.toFixed\(1\)/.test(src), 'audience cards show the exact score on the tile tab');
+  assert.ok(!/Audience score \$\{/.test(src), 'the number is not repeated in the row text');
+});
+
+test('ranks are plain numbers, not gold vs gray circles (BRO-9406)', () => {
+  assert.ok(/<RankBadge rank=\{entry\.rank\} plain \/>/.test(src), 'Best of lists use the plain rank');
 });
 
 test('every list heading carries the year and has a share button and its own route (BRO-9211)', () => {

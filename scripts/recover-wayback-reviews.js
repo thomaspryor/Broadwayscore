@@ -25,6 +25,7 @@ const { isChromeParagraph } = require('./lib/chrome-paragraph');
 const { isolateMultiShowSectionForShowId } = require('./lib/multi-show-section-extract');
 const { filterToLiveShowIds, loadLiveShowIds } = require('./lib/live-show-ids');
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const path = require('path');
 const http = require('http');
 const https = require('https');
@@ -36,6 +37,7 @@ const { pushWithRetry } = require('./lib/push-with-retry.js');
 const { markReviewTextsPushed } = require('./lib/review-texts-pushed-marker.js'); // BRO-5308
 const { startPressNightScoring } = require('./lib/press-night-scoring-trigger'); // BRO-6886
 const { checkpointReviewTexts: checkpointRtWrites, retryPendingPushes, createWriteTracker } = require('./lib/review-texts-checkpoint'); // BRO-7171
+const { isJunkBodyInvalidRecord, clearJunkBodyNonReview } = require('./lib/wayback-invalid-garbage'); // BRO-9516
 const WL = require('./lib/wayback-ledger'); // BRO-7944: attempts + landings go in the gap-recovery ledger
 const { cleanText, stripTrailingJunk } = require('./lib/text-cleaning');
 const { extractExplicitScore } = require('./lib/llm-score-extractor');
@@ -310,10 +312,9 @@ function extractPageText(html) {
  */
 function extractBrSeparatedText(html) {
   // Strip remaining HTML tags but preserve <br> as paragraph markers
-  let text = html
+  let text = stripTags(html
     .replace(/<br\s*\/?>\s*<br\s*\/?>/gi, '\n\n')  // double br → paragraph break
-    .replace(/<br\s*\/?>/gi, '\n')                    // single br → newline
-    .replace(/<[^>]+>/g, ' ')                         // strip other tags
+    .replace(/<br\s*\/?>/gi, '\n'))                  // single br → newline; then strip other tags
     .replace(/[ \t]+/g, ' ');                         // normalize spaces
 
   text = decodeHtmlEntities(text);
@@ -528,7 +529,8 @@ function loadIncompleteCandidates() {
         const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
 
         if (data.contentTier === 'complete') { skippedComplete++; continue; }
-        if (!['truncated', 'excerpt', 'stub'].includes(data.contentTier)) continue;
+        // BRO-9516: an invalid file whose stored body is junk (dead page, 404) is a candidate too.
+        if (!['truncated', 'excerpt', 'stub'].includes(data.contentTier) && !isJunkBodyInvalidRecord(data)) continue;
         if (data.wrongShow || data.wrongProduction) { skippedFlagged++; continue; }
 
         const url = data.url;
@@ -1367,7 +1369,8 @@ async function processRecoveredText(candidate, text, html, archiveData) {
   }
 
   // Length guard for incomplete mode — only accept if meaningfully longer
-  if (CONFIG.sourceMode === 'incomplete' && data.fullText) {
+  // A junk body's length means nothing (a long 404 page), so it never blocks a real copy.
+  if (CONFIG.sourceMode === 'incomplete' && data.fullText && !isJunkBodyInvalidRecord(data)) {
     const existingLen = data.fullText.length;
     if (cleanedText.length <= existingLen || (cleanedText.length < existingLen * 1.5 && cleanedText.length < existingLen + 300)) {
       console.log(`    Archive text (${cleanedText.length}) not meaningfully longer than existing (${existingLen}), skip`);
@@ -1375,6 +1378,8 @@ async function processRecoveredText(candidate, text, html, archiveData) {
     }
     console.log(`    Upgrading: ${existingLen} -> ${cleanedText.length} chars (+${Math.round((cleanedText.length / existingLen - 1) * 100)}%)`);
   }
+  // BRO-9516: a junk-body invalid file is being repaired; decided before its body is overwritten.
+  const repairingJunkInvalid = !candidate.isNewFile && isJunkBodyInvalidRecord(data);
   // Snapshot of the stored record, for the not-an-upgrade check after tier classification below.
   const storedBefore = { fullText: data.fullText, contentTier: data.contentTier, needsRefetch: data.needsRefetch, wrongArticle: data.wrongArticle, contentVerification: data.contentVerification };
 
@@ -1411,6 +1416,29 @@ async function processRecoveredText(candidate, text, html, archiveData) {
   const tierResult = classifyContentTier(data);
   data.contentTier = tierResult.contentTier || tierResult.tier;
   data.contentTierReason = tierResult.tierReason || tierResult.reason || 'Recovered from Wayback Machine';
+
+  if (repairingJunkInvalid) {
+    // Only a complete review replaces a junk body (the review-file-writer same-url bar):
+    // a partial or wrong page at an archived url must not become the record.
+    if (data.contentTier !== 'complete') {
+      console.log(`    Junk-body repair: archive copy is ${data.contentTier}, not complete, skip`);
+      return false;
+    }
+    // An automated rejection or score made from the junk body is stale now.
+    require('./lib/stale-automated-text-verdict').voidRejectionOnBodyReplacement(data, undefined, 'wayback-junk-body-repair', { allowCvNonReview: true });
+    // A model's "not a review" call on the junk body is stale too (a person's call stands).
+    clearJunkBodyNonReview(data);
+    // Refetch requests and content checks made on the junk body are stale too: kept as a
+    // breadcrumb, cleared so the downgrade guard and verdict checks judge the new body.
+    if (data.needsRefetch === true) data.needsRefetch = false;
+    // Clear only the session subfields of a check made on the junk body; classification
+    // fields (wrongProduction, isFilmTv) stay (regression-guards.test.mjs).
+    const cv = data.contentVerification;
+    if (cv && typeof cv === 'object') {
+      data.contentVerificationBeforeJunkRepair = { ...cv };
+      for (const k of ['wrongArticle', 'verifiedAt', 'verifiedBy', 'reasoning']) delete cv[k];
+    }
+  }
 
   // Every mode (2026-12-03): a copy no longer than a stored text that is not judged wrong is not a
   // recovery, unless it is a complete copy replacing a partial one (the shared downgrade-guard policy).

@@ -1,28 +1,28 @@
 {
   "outletId": "one-minute-critic",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:06:40.917Z",
+  "generatedAt": "2026-12-19T05:25:42.143Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 259,
-    "inWindow": 259,
+    "enumerated": 266,
+    "inWindow": 266,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 156,
-      "not-review": 40,
+      "held": 163,
+      "not-review": 41,
       "held-other-market": 10,
       "held-unmatched": 9,
       "out-of-window": 23,
       "held-alt-url": 2,
-      "gap": 8,
+      "gap": 7,
       "catalog-gap": 11
     },
     "viaTitleVariant": {
@@ -30,13 +30,13 @@
       "not-review": 3,
       "held-alt-url": 1
     },
-    "recall": 0.952,
-    "recallWithCatalog": 0.893
+    "recall": 0.959,
+    "recallWithCatalog": 0.902
   },
   "seasons": {
     "2026-27": {
-      "held": 33,
-      "not-review": 2,
+      "held": 39,
+      "not-review": 3,
       "held-other-market": 6,
       "held-unmatched": 5,
       "out-of-window": 2,
@@ -44,10 +44,10 @@
     },
     "2025-26": {
       "out-of-window": 16,
-      "held": 99,
+      "held": 100,
       "held-other-market": 4,
-      "gap": 6,
       "not-review": 33,
+      "gap": 5,
       "catalog-gap": 7,
       "held-unmatched": 1,
       "held-alt-url": 1
@@ -62,7 +62,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 167,
+    "rowsInWindow": 174,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 0,
@@ -82,17 +82,6 @@
     ]
   },
   "gaps": [
-    {
-      "url": "https://1minutecritic.com/winters-tale-public-theater-central-park-review-2026/",
-      "headline": "Raúl Esparza and Lily Rabe anchor a gloriously messy ‘Winter’s Tale’",
-      "publishDate": "2026-08-22",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-winters-tale-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
     {
       "url": "https://1minutecritic.com/bryan-safi-are-you-mad-at-me-review/",
       "headline": "In ‘Are You Mad At Me??,’ Bryan Safi wants you to like him. Mission accomplished",
@@ -633,7 +622,8 @@
         "twelfth-night-2013",
         "twelfth-night-1998",
         "twelfth-night-1972",
-        "sandra-off-broadway-2022"
+        "sandra-off-broadway-2022",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {

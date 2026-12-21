@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-70-p1-n",
+  "planId": "ec49cec2-7cbe-43c9-a8a9-1ae1f586caaf",
+  "status": "applied",
+  "createdAt": "2026-12-18T05:28:07.725Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-70 free-tier publishDate backfill (live page metadata or stored text; no paid fetches), batch 1 of 3, plus auto-triage wrongProduction flags (part 14 of 24)",
+    "steps": [
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (text-regex-backfill)",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 date provenance",
+      "BRO-70 free-tier backfill (html-plain)",
+      "BRO-70 free-tier backfill (html-plain)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "every-brilliant-thing-west-end-2025/beyondthecurtain--giada-if.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "every-brilliant-thing-west-end-2025/stagetopage--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-08-08",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "everyday-rapture-2010/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2010-04-29",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "evita-2012/newyorker--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2012-04-05",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "evita-west-end-2014/bestoftheatre--phil-willmott.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2014-09-30",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "evita-west-end-2025/jonathan-baz--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-07-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "exit-the-king-2009/the-komisar-scoop--lucy-komisar.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2009-05-07",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "exit-the-king-2009/variety--david-rooney.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2009-03-26",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "faith-healer-2006/cbsnews--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2006-05-08",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "faith-hope-and-charity-west-end-2019/britishtheatrecom--julian-eaves.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-09-18",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "faith-hope-and-charity-west-end-2019/the-morning-star--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2019-09-20",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fallen-angels-2026/theatrely--joey-sims.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-19",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fanny-and-alexander-west-end-2018/britishtheatrecom--mark-ludmon.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-03-06",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fanny-and-alexander-west-end-2018/whatsonstage--sarah-crompton.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2018-03-01",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "farinelli-and-the-king-2017/talkinbroadway--howard-miller.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2017-12-17",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fat-ham-2023/culturesauce--thom-geier.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-04-12",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "father-anonymous-off-broadway-2025/theatermania--zachary-stewart.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-06-24",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fawlty-towers-west-end-2024/all-that-dazzles-uk--daz-gale.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fawlty-towers-west-end-2024/jonathan-baz--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-15",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fawlty-towers-west-end-2024/radio-times--katelyn-mensah.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-09-02",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "finding-neverland-2015/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2015-04-15",
+        "description": "BRO-70 free-tier backfill (text-regex-backfill)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiorello-off-broadway-2016/nbcny--robert-kahn.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2016-09-10",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiorello-off-broadway-2016/nbcny--robert-kahn.json",
+        "field": "dateSource",
+        "oldValue": "html-page",
+        "newValue": "html-plain",
+        "description": "BRO-70 date provenance"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fire-fire-off-west-end-2026/the-morning-star--mary-conway.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "flare-path-west-end-2011/variety--david-benedict.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2011-03-14",
+        "description": "BRO-70 free-tier backfill (html-plain)"
+      }
+    ]
+  },
+  "executedAt": "2026-12-18T06:09:29.537Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "every-brilliant-thing-west-end-2025/beyondthecurtain--giada-if.json publishDate: null -> \"2025-08-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "every-brilliant-thing-west-end-2025/stagetopage--unknown.json publishDate: null -> \"2025-08-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "everyday-rapture-2010/talkinbroadway--matthew-murray.json publishDate: null -> \"2010-04-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "evita-2012/newyorker--unknown.json publishDate: null -> \"2012-04-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "evita-west-end-2014/bestoftheatre--phil-willmott.json publishDate: null -> \"2014-09-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "evita-west-end-2025/jonathan-baz--unknown.json publishDate: null -> \"2025-07-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "exit-the-king-2009/the-komisar-scoop--lucy-komisar.json publishDate: null -> \"2009-05-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "exit-the-king-2009/variety--david-rooney.json publishDate: null -> \"2009-03-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "faith-healer-2006/cbsnews--unknown.json publishDate: null -> \"2006-05-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "faith-hope-and-charity-west-end-2019/britishtheatrecom--julian-eaves.json publishDate: null -> \"2019-09-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "faith-hope-and-charity-west-end-2019/the-morning-star--unknown.json publishDate: null -> \"2019-09-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fallen-angels-2026/theatrely--joey-sims.json publishDate: null -> \"2026-04-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fanny-and-alexander-west-end-2018/britishtheatrecom--mark-ludmon.json publishDate: null -> \"2018-03-06\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fanny-and-alexander-west-end-2018/whatsonstage--sarah-crompton.json publishDate: null -> \"2018-03-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "farinelli-and-the-king-2017/talkinbroadway--howard-miller.json publishDate: null -> \"2017-12-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fat-ham-2023/culturesauce--thom-geier.json publishDate: null -> \"2023-04-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "father-anonymous-off-broadway-2025/theatermania--zachary-stewart.json publishDate: null -> \"2025-06-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fawlty-towers-west-end-2024/all-that-dazzles-uk--daz-gale.json publishDate: null -> \"2024-05-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fawlty-towers-west-end-2024/jonathan-baz--unknown.json publishDate: null -> \"2024-05-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fawlty-towers-west-end-2024/radio-times--katelyn-mensah.json publishDate: null -> \"2024-09-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "finding-neverland-2015/talkinbroadway--matthew-murray.json publishDate: null -> \"2015-04-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiorello-off-broadway-2016/nbcny--robert-kahn.json publishDate: null -> \"2016-09-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiorello-off-broadway-2016/nbcny--robert-kahn.json dateSource: \"html-page\" -> \"html-plain\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fire-fire-off-west-end-2026/the-morning-star--mary-conway.json publishDate: null -> \"2026-09-14\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "flare-path-west-end-2011/variety--david-benedict.json publishDate: null -> \"2011-03-14\""
+    }
+  ],
+  "executedIn": "ci"
+}

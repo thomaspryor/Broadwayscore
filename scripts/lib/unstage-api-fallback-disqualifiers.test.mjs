@@ -37,7 +37,12 @@ test('every whole-directory data/audit sweep in any workflow is followed by the 
   for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.yml'))) {
     const lines = fs.readFileSync(path.join(dir, f), 'utf8').split('\n');
     lines.forEach((l, i) => {
-      if (!/^\s*git add (-u )?.*\bdata\/audit\/ /.test(l)) return;
+      // BRO-9632: the git-add-existing.sh form (trailing space or end of line)
+      // counts too. llm-ensemble-score.yml swept data/audit/ that way, slipped
+      // past this check, and stage-latency.jsonl then disqualified its push
+      // fallback (4 lost bookkeeping pushes in a week).
+      if (!/^\s*git add (-u )?.*\bdata\/audit\/ /.test(l)
+        && !/^\s*bash scripts\/lib\/git-add-existing\.sh .*\bdata\/audit\/(\s|$)/.test(l)) return;
       total++;
       assert.match(lines.slice(i + 1, i + 6).join('\n'), /unstage-api-fallback-disqualifiers\.js/, `${f} line ${i + 1}`);
     });

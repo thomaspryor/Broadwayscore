@@ -76,7 +76,21 @@ function decideCriticOutletWrite(writer, criticFiles, outletFiles, criticCount, 
   return reasons.length ? reasons.join('; ') : null;
 }
 
+// BRO-9577: the header search's critic + publication index. Independent of the
+// app feeds above: a mobile shrink-guard hold or load failure must not leave the
+// site search with a stale or missing people file. Warn-only, like the rest.
+function writeHeaderSearchPeople() {
+  try {
+    const dr = require('tsx/cjs/api').require('../src/lib/data-reviews.ts', __filename);
+    const r = require('./lib/header-search-people').writePeopleIndex(dr.getAllCritics(), dr.getAllOutlets());
+    if (r.ok) console.log(r.line); else warn(r.line);
+  } catch (e) {
+    warn(`header search people index failed (${e.message.split('\n')[0]})`);
+  }
+}
+
 function main() {
+  if (!arg('slug') && !arg('outlet')) writeHeaderSearchPeople();
   let lib, bucketLib;
   try {
     const tsx = require('tsx/cjs/api');

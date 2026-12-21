@@ -203,6 +203,17 @@ const VENUE_ALIAS_EXTRA = [
   ["Duke of York's Theatre", 'Tom Stoppard Theatre'],
   ['Harold Pinter Theatre', 'Comedy Theatre'],
   ['Soho Place', 'sohoplace'],
+  // Renamed Broadway houses critics still call by the old name (2026-12-20, reviewedVenueContradicts).
+  ['Todd Haimes Theatre', 'American Airlines Theatre'],
+  ['James Earl Jones Theatre', 'Cort Theatre'],
+  ['Lena Horne Theatre', 'Brooks Atkinson Theatre'],
+  ['Samuel J. Friedman Theatre', 'Biltmore Theatre'],
+  ['Vivian Beaumont Theater', 'Lincoln Center Theater', 'Lincoln Center'],
+  ['BAM Harvey Theater', 'Brooklyn Academy of Music', 'BAM'],
+  ['Gerald Schoenfeld Theatre', 'Plymouth Theatre'],
+  ['Atlantic Theater Company', 'Linda Gross Theater'],
+  ['Tony Kiser Theatre', 'Second Stage Theater'],
+  ['Susan & Ronald Frankel Theater', 'MCC Theater Space', 'MCC Theater'],
 ];
 function venueAliases(venue) {
   const k = normTitle(venue);
@@ -557,5 +568,5 @@ function akaTitlesValueProblem(value, show, shows, prevValue = null) {
 module.exports = {
   authorPossessiveRest, akaTitlesValueProblem, normTitle, sigWords, mainTitleSplit, mainTitleIsUnique, showNames,
   pressAkaForTitle, pressVenuesForTitle, registryShowTitles, registryShows, setPressNameShows, otherProductionCue,
-  billedTitleOtherProductionCue, wrongStagingGuardOff, isHomeHouse, textNamesOwnVenue, slugOtherStagingCue, pressPeopleForTitle, urlNamesOtherArticle,
+  billedTitleOtherProductionCue, venueAliases, wrongStagingGuardOff, isHomeHouse, textNamesOwnVenue, slugOtherStagingCue, pressPeopleForTitle, urlNamesOtherArticle,
 };

@@ -11,6 +11,7 @@
 const { buildShowTitleVariants, normalizeForMention, countVariant, findVariantSpans, textMentionsTitle, textMentionsShortTitle, textMentionsNumericTitle, countNumericTitleMentions, isNumericTitle, numericTitleHits } = require('./show-title-variants');
 const { hasExcerpt: hasAnyExcerpt, getLongestExcerpt } = require('./excerpt-fields');
 const { stripKnownTrailers, trailerFixesEnabled } = require('./trailer-signatures');
+const { stripScriptResidue, countScriptMarkers } = require('./script-residue');
 
 /**
  * Patterns that indicate ad blocker messages
@@ -1530,6 +1531,18 @@ function stripLeadingCookieConsentBlock(text) {
 }
 
 /**
+ * BRO-9639: stored or fetched text that carries page script/CSS. `removable` is true when
+ * stripScriptResidue() can cut it (the review survives); false means the text is script
+ * all the way down (or a raw HTML dump) and needs a refetch.
+ */
+function detectScriptResidue(text) {
+  const markers = countScriptMarkers(text);
+  if (typeof text !== 'string' || markers < 6) return { detected: false, markers, removable: false };
+  const stripped = stripScriptResidue(text);
+  return { detected: true, markers, removable: stripped !== text && stripped.trim().length >= 100, cleanedLength: stripped.length };
+}
+
+/**
  * Main function to check if content is garbage/invalid
  *
  * @param {string} text - The fullText content to check
@@ -1579,6 +1592,16 @@ function isGarbageContent(text) {
 
   // BRO-5684: known mid-article publisher chrome blocks are not review prose.
   text = stripMidTextChromeBlocks(text);
+
+  // BRO-9639: page JavaScript/CSS saved as text. Judge the article around it; a page of script with
+  // nothing readable behind it is garbage.
+  if (typeof text === 'string' && countScriptMarkers(text) >= 6) {
+    const stripped = stripScriptResidue(text);
+    if (stripped !== text) text = stripped;
+    else if (countScriptMarkers(text) >= 10 && countScriptMarkers(text) * 400 > text.length) {
+      return { isGarbage: true, reason: 'Page script or style code with no article text behind it' };
+    }
+  }
 
   // Empty or whitespace-only
   const trimmed = (typeof text === 'string') ? text.trim() : '';
@@ -1646,6 +1669,8 @@ function isGarbageContent(text) {
   if (paywall.detected) {
     if (hasSubstantialReviewContent && _isPatternInTrailingJunk(text, paywall.match)) {
       // Paywall prompt is trailing junk — stripExemptedChrome() removes it on the collect-review-texts.js path
+    } else if (hasSubstantialReviewContent && _isPaywallPhraseInProse(text)) {
+      // The phrase is ordinary prose in the review ("Members Only jacket"), not a wall.
     } else {
       return { isGarbage: true, reason: `Paywall/subscription prompt: "${paywall.match}"` };
     }
@@ -1703,6 +1728,8 @@ function isGarbageContent(text) {
       // Newsletter form is trailing junk — stripExemptedChrome() removes it on the collect-review-texts.js path
     } else if (hasSubstantialReviewContent && _isPatternInLeadingJunk(text, newsletter.match)) {
       // Newsletter form is leading junk (e.g., TimeOut "Thanks for subscribing!" header) — stripExemptedChrome() removes it
+    } else if (hasSubstantialReviewContent && _isEmbeddedNewsletterBox(text)) {
+      // Inline sign-up box with review prose on both sides (Queerty Girlfriend).
     } else {
       return { isGarbage: true, reason: `Newsletter form: "${newsletter.match}"` };
     }
@@ -1750,6 +1777,109 @@ function _countTheaterKeywords(text, cap = Infinity) {
     if (lower.includes(kw) && ++n >= cap) break;
   }
   return n;
+}
+
+const EMBEDDED_PROMO_SIDE_CHARS = 800;
+// Past this length a "review" is usually a whole-page dump (classifieds,
+// archive index), so neither exemption below applies.
+const EMBEDDED_PROMO_MAX_CHARS = 20000;
+const PROMO_CONTROL_RE = /\b(?:subscri(?:be|bers?|ptions?)|membership|unlimited|digital access|view plans|start your|join now|support our|sign[ -]?in|log[ -]?in|register|already have an account|free articles?|create (?:a|an) (?:free )?account|unlock|continue reading|to (?:read|access|view) (?:this|the|more|full))\b/i;
+const AFTER_CHROME_RE = /\b(?:more from this author|related (?:articles|stories|reviews|posts)|you may also like|cookies?|privacy policy|leave a reply|comments?|share this|advertisement|read more|follow us|tags:)/i;
+// Only these paywall patterns can also be ordinary words in a review. The
+// rest ("sign in to read", "subscribe to continue", "already a subscriber")
+// are wall text wherever they appear, so they are never exempted as prose.
+const PROSE_ELIGIBLE_PAYWALL = new Set([
+  String(/\bmembers?\s+only/i),
+  String(/premium\s+(content|article|access)/i),
+  String(/become\s+a\s+(member|subscriber)/i),
+  String(/free\s+trial/i),
+  String(/\bpaywall\b/i),
+  String(/with\s+a\s+\w+\s+subscription/i),
+]);
+
+/** Every occurrence of every pattern: [{ pattern, index, match }]. */
+function _allPatternHits(text, patterns) {
+  const hits = [];
+  for (const pattern of patterns) {
+    const flags = pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g';
+    const re = new RegExp(pattern.source, flags);
+    for (const m of text.matchAll(re)) {
+      if (!m[0]) continue;
+      hits.push({ pattern, index: m.index, match: m[0] });
+    }
+  }
+  return hits;
+}
+
+function _isProseHit(text, hit) {
+  if (!PROSE_ELIGIBLE_PAYWALL.has(String(hit.pattern))) return false;
+  // "with a Netflix subscription" (a brand, mid-sentence) is prose; the same
+  // pattern with a lowercase word ("with a digital subscription") is a pitch.
+  const brandSubscription = /^with\s+a\s+\p{Lu}\w*\s+subscription$/iu.test(hit.match)
+    && /^with\s+a\s+\p{Lu}/u.test(hit.match);
+  if (!brandSubscription && PROMO_CONTROL_RE.test(hit.match)) return false;
+  const before = text.slice(Math.max(0, hit.index - 150), hit.index);
+  const after = text.slice(hit.index + hit.match.length, hit.index + hit.match.length + 150);
+  const prevWord = (before.match(/([\p{L}']+)[\s,]*$/u) || [])[1] || '';
+  const nextWord = (after.match(/^[\s,]*([\p{L}']+)/u) || [])[1] || '';
+  if (!/^\p{Ll}/u.test(prevWord) || !/^\p{Ll}/u.test(nextWord)) return false;
+  return !PROMO_CONTROL_RE.test(before) && !PROMO_CONTROL_RE.test(after);
+}
+
+/**
+ * Paywall phrases used as ordinary prose inside a review ("plaid pants,
+ * lavender shirt and Members Only jacket", NYSR American Buffalo). EVERY hit of
+ * EVERY paywall pattern must be either trailing junk (past 60% of the text) or
+ * a prose-eligible phrase sitting mid-sentence (lowercase word right before and
+ * after) with no sign-in/subscribe control text within 150 chars. One real wall
+ * anywhere keeps the file garbage. Real reviews were held off the site as
+ * garbage for this (BRO-9516, Dec 2026).
+ */
+function _isPaywallPhraseInProse(text) {
+  if (typeof text !== 'string' || text.length > EMBEDDED_PROMO_MAX_CHARS) return false;
+  const hits = _allPatternHits(text, PAYWALL_PATTERNS);
+  if (!hits.length) return false;
+  let sawProse = false;
+  for (const hit of hits) {
+    if (_isProseHit(text, hit)) { sawProse = true; continue; }
+    if (hit.index > text.length * 0.6) continue;
+    return false;
+  }
+  return sawProse;
+}
+
+function _isEmbeddedNewsletterHit(text, hit) {
+  const before = text.slice(0, hit.index);
+  const after = text.slice(hit.index + hit.match.length);
+  if (before.trim().length < EMBEDDED_PROMO_SIDE_CHARS || after.trim().length < EMBEDDED_PROMO_SIDE_CHARS) return false;
+  if (_countTheaterKeywords(before, SUBSTANTIAL_KEYWORD_MIN) < SUBSTANTIAL_KEYWORD_MIN) return false;
+  if (_countTheaterKeywords(after, SUBSTANTIAL_KEYWORD_MIN) < SUBSTANTIAL_KEYWORD_MIN) return false;
+  // The box's own copy sits at the start of this window. Fine print there
+  // ("privacy policy") rejects the exemption, which errs toward garbage.
+  const head = after.slice(0, 1500);
+  if (AFTER_CHROME_RE.test(head)) return false;
+  const sentences = (head.match(/[\p{L}\d)][.!?]["”’]?\s+["“]?\p{Lu}\p{Ll}/gu) || []).length;
+  return sentences >= 5;
+}
+
+/**
+ * Inline newsletter sign-up boxes inside a review (Queerty Girlfriend). EVERY
+ * hit of EVERY newsletter pattern must be leading junk (first 20%), trailing
+ * junk (past 60%), or a box with at least EMBEDDED_PROMO_SIDE_CHARS of review
+ * text before it and review PROSE after it (sentences, with no related-article
+ * links, share bar, comments box or cookie banner in the next 1500 chars).
+ */
+function _isEmbeddedNewsletterBox(text) {
+  if (typeof text !== 'string' || text.length > EMBEDDED_PROMO_MAX_CHARS) return false;
+  const hits = _allPatternHits(text, NEWSLETTER_PATTERNS);
+  if (!hits.length) return false;
+  let sawBox = false;
+  for (const hit of hits) {
+    if (hit.index < text.length * 0.2 || hit.index > text.length * 0.6) continue;
+    if (_isEmbeddedNewsletterHit(text, hit)) { sawBox = true; continue; }
+    return false;
+  }
+  return sawBox;
 }
 
 /**
@@ -4570,7 +4700,7 @@ function validateContentMentionsShow(text, html, showTitle, showId, opts = {}) {
   };
 }
 
-module.exports = { outletBylineOverride, withPrintedCredit, extractTheRecsByline, isSiteWideAuthorSource, isSiteWideAuthorAccount,
+module.exports = { detectScriptResidue, outletBylineOverride, withPrintedCredit, extractTheRecsByline, isSiteWideAuthorSource, isSiteWideAuthorAccount,
   PROMO_BOOKING_COPY_PATTERNS,
   PROMO_BOOKING_COPY_STRONG_PATTERNS,
   PROMO_BOOKING_COPY_WEAK_PATTERNS,

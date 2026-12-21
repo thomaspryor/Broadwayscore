@@ -121,7 +121,7 @@ const { applyMultiShowFanoutToFile } = require('./lib/multi-show-review-fanout')
 const { extractExplicitScore } = require('./lib/llm-score-extractor');
 // BRO-912: shared byline-anchored extractor (article-extractor.js) — aliased
 // to avoid colliding with this file's own Playwright-DOM extractArticleText(page).
-const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, hasOutletExtractor } = require('./lib/article-extractor');
+const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, hasOutletExtractor, stripTags, stripImgTags } = require('./lib/article-extractor');
 
 // Text cleaning (entity decoding, junk stripping)
 const { cleanText, stripTrailingJunk, TRAILING_JUNK_PATTERNS, hasStrippableConsentLayer } = require('./lib/text-cleaning');
@@ -145,7 +145,7 @@ const { setExtractedScore, AGGREGATOR_SCORE_SOURCES } = require('./lib/score-rou
 const { discardNoRatingOutletScore } = require('./lib/no-rating-outlet-score');
 const { runScoreExtractorPrePass } = require('./lib/score-extractor-prepass');
 const { classifyIncompleteReason, applyIncompleteReason } = require('./lib/incomplete-reason');
-const { splitSupersededFailures } = require('./lib/failed-fetch-prune');
+const { splitSupersededFailures, writeLedgerAtomic } = require('./lib/failed-fetch-prune');
 const { isTourReviewExcerpt, tourContextForShow, isFilmTvReview } = require('./lib/excerpt-validation');
 const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
 const { shouldFlagWrongCityHub, WRONG_CITY_HUB_REASON } = require('./lib/bww-hub-city'); // BRO-8473
@@ -421,6 +421,14 @@ async function loadDependencies() {
 // Configuration
 // BRO-2691: SHOW_FILTER scope helpers (pure, unit-tested)
 const { isShowFilterActive, parseShowFilter, isInShowScope, showIdOfReviewId, summarizeRunScope } = require('./lib/show-scope.js');
+function resolveFilterAliases(set) {
+  if (!set.size) return set;
+  try {
+    const r = require('./lib/find-show-by-id').resolveShowIdAliases(JSON.parse(fs.readFileSync('data/shows.json', 'utf8')), [...set]);
+    for (const { from, to } of r.renamed) console.log(`SHOW_FILTER: ${from} was renamed to ${to}`);
+    return new Set(r.ids);
+  } catch (_) { return set; } // shows.json unreadable: keep the literal filter (fail closed to the given ids)
+}
 /** REVIEW_TIMEOUT_SEC -> ms, clamped to 30-300s; anything unset or unreadable keeps 90s. */
 function reviewTimeoutMs(raw) {
   const sec = Number(raw);
@@ -434,7 +442,8 @@ const CONFIG = {
   maxReviews: parseInt(process.env.MAX_REVIEWS || '1000'),
   priority: process.env.PRIORITY || 'all',
   showFilter: process.env.SHOW_FILTER || '',
-  showFilterSet: parseShowFilter(process.env.SHOW_FILTER),
+  // BRO-8968: a renamed show's former id (shows.json `aliases`) maps to its live id.
+  showFilterSet: resolveFilterAliases(parseShowFilter(process.env.SHOW_FILTER)),
   retryFailed: process.env.RETRY_FAILED === 'true',
   commitEvery: parseInt(process.env.COMMIT_EVERY || '10'), // Git commit after every N reviews
   // BRO-2983: throttles ONLY the public-repo push cadence (data/collection-state/),
@@ -2632,7 +2641,7 @@ async function fetchWithScrapingdogText(url) {
 }
 
 async function fetchWithScrapingBee(url, useStealth = false) {
-  if (!CONFIG.scrapingBeeKey || !axios) {
+  if (require('./lib/sb-switch').isScrapingBeeOff() || !CONFIG.scrapingBeeKey || !axios) { // BRO-9399
     throw new Error('ScrapingBee not configured');
   }
   if (_sbPageExhausted) {
@@ -2732,6 +2741,7 @@ async function fetchWithScrapingBee(url, useStealth = false) {
       };
     }
 
+    if (require('./lib/sb-switch').isScrapingBeeOff()) throw new Error('ScrapingBee is off (BRO-9399)');
     const response = await axios.get('https://app.scrapingbee.com/api/v1/', requestConfig);
 
     stats.scrapingBeePageCredits += credits;
@@ -3075,13 +3085,12 @@ async function fetchFromArchiveToday(url) {
     if (html.length < 500) throw new Error('Empty archive.today response');
 
     // Extract text from the archived HTML (strip scripts, styles, tags)
-    let text = html
+    let text = stripTags(html
       .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
       .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
       .replace(/<nav[^>]*>[\s\S]*?<\/nav>/gi, '')
       .replace(/<header[^>]*>[\s\S]*?<\/header>/gi, '')
-      .replace(/<footer[^>]*>[\s\S]*?<\/footer>/gi, '')
-      .replace(/<[^>]+>/g, ' ')
+      .replace(/<footer[^>]*>[\s\S]*?<\/footer>/gi, ''))
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')
       .replace(/&lt;/g, '<')
@@ -4356,10 +4365,10 @@ function extractNewYorkerFromHtml(html) {
   // Extract paragraphs
   const paragraphs = [];
   const pRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
+  const imgFree = stripImgTags(strippedHtml);
   let match;
-  while ((match = pRegex.exec(strippedHtml)) !== null) {
-    const pText = match[1]
-      .replace(/<[^>]+>/g, '')
+  while ((match = pRegex.exec(imgFree)) !== null) {
+    const pText = stripTags(match[1], '')
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')
       .replace(/&lt;/g, '<')
@@ -5388,11 +5397,11 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     const cleanedWordCount = data.textWordCount || 0;
     // Plain check on purpose; see backfill-review-flags.js 1A (BRO-5395 rollback).
     const showCheck = validateShowMentioned(cleanedText, showTitle, showId);
-    const guard = evaluateShowMentionGuard(data, cleanedText, cleanedWordCount, showCheck);
+    const guard = evaluateShowMentionGuard(data, cleanedText, cleanedWordCount, showCheck, showMeta);
 
     if (guard.action === 'flag-needs-review') {
       // Already-scored review whose lede doesn't mention the title.
-      // Don't destroy the score; flag for human review AND repair stale damage from prior runs.
+      // Keep the score; set flaggedForReview (informational, the review still counts) AND repair stale damage from prior runs.
       data.needsReview = true;
       data.needsReviewReason = `Heuristic: show not mentioned in text (${guard.reason}) but already scored — needs human verification`;
       console.log(`    ⚠ Heuristic: show not mentioned — but already scored, flagging for review instead of nulling`);
@@ -5714,7 +5723,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       if (contentMatch.verdict === 'confident_mismatch' && contentMatch.negativeSignalCount >= 2) {
         const alreadyScored = !!(data.assignedScore && data.assignedScore >= 1 && data.assignedScore <= 100);
         if (alreadyScored) {
-          // Don't destroy an already-scored review — flag for human review instead
+          // Keep an already-scored review; set flaggedForReview instead (informational, the review still counts)
           data.needsReview = true;
           data.needsReviewReason = `Heuristic: content mismatch (score ${contentMatch.score}: ${contentMatch.negativeSignals.join(', ')}) but already scored — needs human verification`;
           console.log(`    ⚠ Heuristic: content mismatch — but already scored, flagging for review instead of nulling`);
@@ -5782,7 +5791,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     // Bug #12 guard: never null fullText on a review that already has an assignedScore.
     // Text re-collection can fetch wrong content (paywalled, wrong page, wrong production) but
     // the LLM seeing garbage text is NOT a reason to destroy a review that was already scored.
-    // Instead: flag for human review so the bad text can be investigated without losing the score.
+    // Instead: set flaggedForReview (informational) and keep the score.
     //
     // Balusters postmortem CLASS 1: also guard if the ensemble scored this with confidence
     // (llmScore.score finite + confidence ∈ {high, medium}) even before rebuild has written
@@ -5816,7 +5825,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
         console.log(`    ⚠ LLM: "not a review" (${artType}, ${artConf}) judged on the head of a longer article — advisory, text kept`);
       } else if (artConf === 'high' && data.fullText && !laneHeld(data, 'nonReview')) {
         if (alreadyScored) {
-          // Don't destroy an already-scored review — flag for human review instead
+          // Keep an already-scored review; set flaggedForReview instead (informational, the review still counts)
           data.needsReview = true;
           data.needsReviewReason = `Collector LLM: not a review (${artType}, ${artConf} conf) but already scored — needs human verification`;
           console.log(`    ⚠ LLM: Not a review (${artType}, ${artConf} conf) — but already scored, flagging for review instead of nulling`);
@@ -5848,7 +5857,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       // (e.g. Cats article filed under Proof) must still set the top-level flag so the
       // poller re-discovers the correct review URL. Bug surfaced Proof opening night Apr 16 2026.
       if (alreadyScored) {
-        // Don't destroy an already-scored review — flag for human review instead
+        // Keep an already-scored review; set flaggedForReview instead (informational, the review still counts)
         data.needsReview = true;
         data.needsReviewReason = `Collector LLM: wrong production (${contentVerification.confidence} conf) but already scored — needs human verification`;
         console.log(`    ⚠ LLM: Wrong production (${contentVerification.confidence}) — but already scored, flagging for review instead of nulling`);
@@ -5875,7 +5884,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     // Auto-null fullText on high/medium confidence film/TV content
     if (contentVerification.isFilmTv && isHighConfidence && data.fullText && !ownShowEvidence && !laneHeld(data, 'wrongProduction')) {
       if (alreadyScored) {
-        // Don't destroy an already-scored review — flag for human review instead
+        // Keep an already-scored review; set flaggedForReview instead (informational, the review still counts)
         data.needsReview = true;
         data.needsReviewReason = `Collector LLM: film/TV content (${contentVerification.confidence} conf) but already scored — needs human verification`;
         console.log(`    ⚠ LLM: Film/TV content (${contentVerification.confidence}) — but already scored, flagging for review instead of nulling`);
@@ -5890,11 +5899,11 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       }
     }
 
-    // Flag low-confidence rejections for manual review instead of auto-acting
+    // A low-confidence rejection is not acted on: the review stays live, flaggedForReview records why (informational)
     if (!contentVerification.isValid && !isHighConfidence) {
       data.flaggedForReview = true;
       data.flagReason = `LLM verification: ${contentVerification.issues.join(', ')} (${contentVerification.confidence} confidence)`;
-      console.log(`    ⚠ LLM: Low confidence rejection — flagged for manual review`);
+      console.log(`    ⚠ LLM: Low confidence rejection, not acted on (kept live; flaggedForReview notes it)`);
     }
 
     if (contentVerification.truncated && data.fullText) {
@@ -6596,7 +6605,7 @@ function findReviewsToProcess() {
             try { return JSON.parse(fs.readFileSync(path.join(CONFIG.reviewTextsDir, rid), 'utf8')); } catch { return null; }
           });
           if (removed.length) {
-            fs.writeFileSync(failedPath, JSON.stringify(kept, null, 2));
+            writeLedgerAtomic(failedPath, kept);
             failed = kept;
             console.log(`  Pruned ${removed.length} failed-fetches rows superseded by a later successful fetch (BRO-9159)`);
           }
@@ -8807,7 +8816,7 @@ function exitIfStuckAfterMain(graceMs = 20000) {
 }
 
 module.exports = {
-  validateReviewText, reviewTimeoutMs, pushReviewTextsCheckpoint, commitChanges, extractTextFromHtml, extractTextFromHtmlGeneric, preferDedicatedText, chooseOutletOrGeneric, extractArticleText, findReviewsToProcess, dropLeasedReviews, updateReviewJson, verifyFetchedContent };
+  validateReviewText, reviewTimeoutMs, pushReviewTextsCheckpoint, commitChanges, extractTextFromHtml, extractTextFromHtmlGeneric, preferDedicatedText, chooseOutletOrGeneric, extractArticleText, findReviewsToProcess, dropLeasedReviews, updateReviewJson, verifyFetchedContent, extractNewYorkerFromHtml, fetchFromArchiveToday };
 
 // Run (guarded so scripts/collect-review-texts.test.mjs can require() this
 // file for pushReviewTextsCheckpoint() without kicking off a real collection

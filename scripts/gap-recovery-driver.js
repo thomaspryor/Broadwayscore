@@ -48,6 +48,7 @@ const path = require('path');
 
 const L = require('./lib/gap-recovery-ledger');
 const PO = require('./lib/gap-plan-order');
+const SRG = require('./lib/gap-settled-retry-gap'); // BRO-9487
 const CC = require('./lib/gap-corroborated-complete');
 const RE = require('./lib/gap-route-exhaustion');
 const { PERMANENT_SKIPS } = require('./lib/gap-open-disposition');
@@ -136,14 +137,15 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
     const facts = PO.attemptFacts(live, { review, reopenedAtMs: (ledgerIndex.get(reviewKey) || []).reduce((m, r) => (r.outcome === 'reopened' ? Math.max(m, Date.parse(r.ts) || 0) : m), 0) });
     const baseEligible = (strategy) => {
       // URL_FIND: per-method progress across nights (gap-url-find.urlFindEligibility).
-      if (strategy === 'URL_FIND') return require('./lib/gap-url-find').urlFindEligibility(live, { gapClass: row.gapClass, waybackLaneWaiting: waybackWaiting().has(`${row.showId}|${review.outletId}`), cooldownH: Number(process.env.GAP_URL_FIND_COOLDOWN_H || 20), loginReader: adapterUsable(review.outletId, { explicitOutlets: OPTS.outlets }) });
-      const e = L.strategyEligibility({ strategy, show, review, gapClass: row.gapClass, state: L.strategyState(ledgerIndex, reviewKey, strategy) });
+      if (strategy === 'URL_FIND') return require('./lib/gap-url-find').urlFindEligibility(live, { unreadableCooldownH: SRG.retryGapOpts({ closureEligible: row.closureEligible, strategy }).unreadableCooldownH, gapClass: row.gapClass, waybackLaneWaiting: waybackWaiting().has(`${row.showId}|${review.outletId}`), cooldownH: Number(process.env.GAP_URL_FIND_COOLDOWN_H || 20), loginReader: adapterUsable(review.outletId, { explicitOutlets: OPTS.outlets }) });
+      const fenv = SRG.fetchCooldownEnv({ closureEligible: row.closureEligible, strategy }); // BRO-9487: fixed gap replaces the fetch cooldown
+      const e = L.strategyEligibility({ strategy, show, review, gapClass: row.gapClass, state: L.strategyState(ledgerIndex, reviewKey, strategy), env: fenv });
       if (!e.ok) return e;
       // BRO-7944: a non-evidence outcome (soft 404, timeout) is retried, but not minutes later by the next batch round.
       const ne = L.recentNonEvidence(ledgerIndex.get(reviewKey) || [], strategy);
       if (ne) return { ok: false, reason: 'non_evidence_cooldown' };
       if (strategy === 'REFETCH_FREE' && ffEntry) {
-        const g = collectorRefetchGate(rg.shouldRetryFetch(show, L.fetchCooldownOverride(show) ? { ...review, fetchRetryAfter: null } : review, ffEntry)); // BRO-9259
+        const g = collectorRefetchGate(rg.shouldRetryFetch(show, L.fetchCooldownOverride(show, fenv) ? { ...review, fetchRetryAfter: null } : review, ffEntry)); // BRO-9259, BRO-9487
         if (!g.ok) return g;
       }
       return e;
@@ -170,11 +172,15 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       // BRO-8736: a route tried K times cleanly with nothing found is not planned again
       // (historic), or re-checked monthly (recent). Ahead of cooldowns and backoff, so an
       // exhausted route reads as exhausted, not as waiting.
-      const ex = RE.exhaustionGate(live, strategy, { recency: row.dateKnown === false ? null : row.recency, reviewUrl: review.url || null });
+      // BRO-9446: a show whose run is not settled (running, closed <90d) is never written off, so its spent
+      // routes are rechecked monthly like a recent show's (not left exhausted forever).
+      const exRecency = row.closureEligible === false && row.dateKnown !== false ? 'recent' : (row.dateKnown === false ? null : row.recency);
+      const ex = RE.exhaustionGate(live, strategy, { recency: exRecency, reviewUrl: review.url || null });
       if (!ex.ok) return ex;
       if (!e.ok) return e;
       // BRO-7942: per-review, per-strategy exponential backoff after no gain.
-      const bo = PO.backoffGate(live, strategy, { reviewUrl: review.url || null, baseH: Number(process.env.GAP_BACKOFF_BASE_H) || undefined });
+      // BRO-9487: settled closed shows wait a short fixed gap instead (gap-settled-retry-gap.js).
+      const bo = PO.backoffGate(live, strategy, { reviewUrl: review.url || null, baseH: SRG.backoffBaseOverride(), fixedGapH: SRG.retryGapOpts({ closureEligible: row.closureEligible, strategy }).fixedGapH });
       if (!bo.ok) return { ok: false, reason: bo.reason };
       return e;
     };
@@ -207,18 +213,46 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       loginUrlFirst: !!sel.loginUrlFirst, // BRO-8630: URL_FIND moved before the login read; no slot -> the browser reads instead
       reviewKey, filePath, showId: row.showId, file: row.file, outletId: review.outletId || row.outletId,
       outlet: review.outlet, criticName: review.criticName, source: review.source, url: review.url || null,
-      gapClass: row.gapClass, subclass: row.subclass, recency: row.recency, contentTier: review.contentTier || null,
+      gapClass: row.gapClass, subclass: row.subclass, recency: row.recency, runPhase: row.runPhase, closureEligible: row.closureEligible, contentTier: review.contentTier || null,
       exclusionRule: row.exclusionRule ?? null, onSite: row.onSite ?? null, ownerSkip: row.ownerSkip ?? null, // BRO-9329: gap-terminal owner batch
       showDate: (show && (show.openingDate || show.previewsStartDate)) || null,
       firstSeenMs: Date.parse(review.firstSeenAt || '') || null, // BRO-8529 intake lane (gap-plan-order.intakeFirst)
       tier: (outlets[review.outletId || row.outletId] && outlets[review.outletId || row.outletId].tier) || null,
       attempts: facts.attempts, lastTryMs: facts.lastTryMs, ledgerAttempts: facts.ledgerAttempts, legacyTries: facts.legacyTries, legacyEvidence: facts.legacyEvidence, firstFetchOnly: facts.firstFetchOnly,
       urlFindLastTryMs: L.liveRows(ledgerIndex.get(reviewKey) || []).filter((r) => r.strategy === 'URL_FIND').reduce((m, r) => Math.max(m, Date.parse(r.ts) || 0), 0),
-      show, strategy: sel.strategy, skipped: sel.skipped, bytesBefore: (review.fullText || '').length, reselect: owned ? null : reselect,
+      show, strategy: sel.strategy, skipped: sel.skipped, lowImpact: false, bytesBefore: (review.fullText || '').length, reselect: owned ? null : reselect,
     });
   }
+  stampLowImpact(out, { shows, outlets });
   out.sort(PO.intakeFirst(OPTS.freshFirst ? PO.freshFirst(compareCandidates) : compareCandidates));
   return out;
+}
+
+/**
+ * BRO-9446 R5 (owner A, 2026-12-16; on by default, GAP_LOW_IMPACT=0 turns it off): gaps whose recovery cannot change the show's displayed
+ * score (gap-low-impact.js, the canonical scorer) are parked tonight: lowImpact stamped, no strategy. Derived
+ * every run, never written anywhere. Any failure leaves every row as it was (open), never parked.
+ */
+function stampLowImpact(out, { shows, outlets }) {
+  const LI = require('./lib/gap-low-impact');
+  if (!LI.enabled()) return;
+  // The bound needs EVERY open gap of a show: a filtered or sharded plan holds only some of them, and the
+  // ones left out could move the score (ship-check). Such runs park nothing.
+  const filtered = LI.planFilterReason(OPTS);
+  if (filtered) { console.log(`  low-impact parking skipped: plan is filtered (${filtered})`); return; }
+  try {
+    // The review set the slim file's `cs` is computed from (generate-mobile-show-details.js): reviews.json + blog.
+    const all = require('./lib/load-reviews-with-blog').loadReviewsWithBlog();
+    if (!all.length) throw new Error('reviews.json unreadable');
+    const reviewsByShow = new Map();
+    for (const r of all) {
+      if (!reviewsByShow.has(r.showId)) reviewsByShow.set(r.showId, []);
+      reviewsByShow.get(r.showId).push(r);
+    }
+    const n = LI.stampRows(out, { shows, reviewsByShow, outletRegistry: outlets });
+    SUMMARY.lowImpactParked = n;
+    console.log(`  low-impact parking: ${n} gap(s) whose full text cannot change their show's score`);
+  } catch (e) { SUMMARY.lowImpactError = String(e.message).slice(0, 200); console.log(`  low-impact parking skipped: ${e.message}`); }
 }
 
 /** sha256 of the file's current fullText: lets a later round prove an uncommitted file is still OUR accepted text. */
@@ -638,6 +672,8 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   console.log(`  slots tonight: ${split.retry} retries + ${split.new} new items (of ${work.length}); URL_FIND time slice ${Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 60000)} min`);
   let urlFindSpentMs = 0;
   let urlFindSliceSkipped = 0;
+  // BRO-9500: 5 consecutive rate_limited ARCHIVE tries -> skip ARCHIVE for the rest of the run (slots go to other strategies).
+  const archiveBreaker = require('./lib/gap-archive-run-breaker').createArchiveRunBreaker();
   // BRO-8690: the slice is sized from this run's measured loop time per URL_FIND item (gap-plan-order.urlFindSliceMs).
   const ufMeasured = { items: 0, spentMs: 0 };
   sliceOpts.measured = ufMeasured;
@@ -815,6 +851,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       if (c.strategy === 'URL_FIND' && !c.urlFindFreeOnly && urlFindRuns >= URL_FIND_MAX_PER_RUN && !ufReady) continue;
       // BRO-7942: URL_FIND ran ~55 of the 85 nightly minutes for 0/96 accepted: it gets a time slice.
       if (c.strategy === 'URL_FIND' && !ufReady && PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts)) { urlFindSliceSkipped++; continue; }
+      if (c.strategy === 'ARCHIVE' && archiveBreaker.isOpen()) { archiveBreaker.noteSkipped(); continue; }
       let ufPlannedPaid = false;
       if (c.strategy === 'URL_FIND' && !c.urlFindFreeOnly && urlFindRuns < URL_FIND_MAX_PER_RUN) { urlFindRuns++; ufPlannedPaid = true; }
       // Browser preferred but no GUI: record the non-evidence row, then use the next strategy.
@@ -848,7 +885,12 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       }
       if (got) { /* browser result above */ }
       else if (strategy === 'REFETCH_FREE') got = await S.refetchFree(c);
-      else if (strategy === 'ARCHIVE') got = await S.archive(c);
+      else if (strategy === 'ARCHIVE') {
+        if (archiveBreaker.isOpen()) { archiveBreaker.noteSkipped(); stats.attempted--; continue; } // fallback-reached ARCHIVE obeys the breaker too
+        got = await S.archive(c);
+        archiveBreaker.record(got);
+        if (archiveBreaker.isOpen() && archiveBreaker.stats().skipped === 0) console.log(`  ARCHIVE breaker open: ${archiveBreaker.stats().blocked ? 'the archive blocks our snapshot reads' : `${archiveBreaker.stats().limit} consecutive rate_limited tries`}; skipping ARCHIVE for the rest of this run`);
+      }
       else if (strategy === 'URL_REDISCOVER') got = await S.urlRediscover(c, serpKeys);
       else if (strategy === 'PAID_FETCH') got = await S.paidFetch(c);
       else if (strategy === 'URL_FIND') {
@@ -1027,7 +1069,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   }
 
   recordSpend();
-  Object.assign(SUMMARY, { mode: 'live', attempted: stats.attempted, accepted: stats.accepted, landed: landedKeys.size, landedImproved: improvedKeys.size, urlFindSpentMin: Math.round(urlFindSpentMs / 6000) / 10, urlFindSliceSkipped, urlFindPlanned: ufPool.eligibleCount, urlFindSliceMin: Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 6000) / 10, urlFindPool: { ...ufPool.stats, concurrency: UFP.urlFindConcurrency(), lookahead: ufLookahead }, urlFindPaidUsed: S.urlFindPaidUsed(), byStrategy: stats.byStrategy, runId: RUN_ID });
+  Object.assign(SUMMARY, { mode: 'live', attempted: stats.attempted, accepted: stats.accepted, landed: landedKeys.size, landedImproved: improvedKeys.size, urlFindSpentMin: Math.round(urlFindSpentMs / 6000) / 10, urlFindSliceSkipped, archiveBreaker: archiveBreaker.stats(), urlFindPlanned: ufPool.eligibleCount, urlFindSliceMin: Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 6000) / 10, urlFindPool: { ...ufPool.stats, concurrency: UFP.urlFindConcurrency(), lookahead: ufLookahead }, urlFindPaidUsed: S.urlFindPaidUsed(), byStrategy: stats.byStrategy, runId: RUN_ID });
   if (runError) {
     SUMMARY.error = String(runError.message).slice(0, 300); SUMMARY.pushFailed = runError instanceof ReviewTextsPushError;
     // BRO-7702: the git/push-with-retry output was captured and dropped, so a failed night said only "exit 1".

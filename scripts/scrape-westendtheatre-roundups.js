@@ -19,6 +19,7 @@
  */
 
 const fs = require('fs');
+const { stripTags } = require('./lib/article-extractor');
 const path = require('path');
 const { matchTitleToShow, loadShows } = require('./lib/show-matching');
 const { otherProductionSignal, londonAggregatorCandidates } = require('./lib/other-production-signal');
@@ -155,8 +156,7 @@ function sleep(ms) {
  * Strip HTML tags, decode entities
  */
 function stripHtml(html) {
-  return html
-    .replace(/<[^>]+>/g, '')
+  return stripTags(html, '')
     .replace(/&#8217;/g, "'")
     .replace(/&#8216;/g, "'")
     .replace(/&#8220;/g, '"')
@@ -732,7 +732,7 @@ async function main() {
     console.log(`  New reviews:    ${stats.newReviews}`);
     console.log(`  Updated:        ${stats.updatedReviews}`);
     console.log(`  Skipped (existing): ${stats.skippedExisting}`);
-    if (stats.skippedConflict) console.log(`  ⚠️  Skipped (conflict — needs a human, see warnings above): ${stats.skippedConflict}`);
+    if (stats.skippedConflict) console.log(`  ⚠️  Skipped (conflict, see warnings above; the review-gap audit tracks cited reviews still missing): ${stats.skippedConflict}`);
   }
   if (stats.errors.length > 0) {
     console.log(`  Errors:         ${stats.errors.length}`);

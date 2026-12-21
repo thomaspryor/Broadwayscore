@@ -1020,6 +1020,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       console.error(pw.PROSE_WAIT_REFUSAL);
       process.exit(2);
     }
+    // BRO-9605: an owner-judgment marker with no question never reaches the owner (limbo health row, 3 cards in 30 days).
+    const ojp = require('./lib/owner-judgment-park.js');
+    if (ojp.ownerJudgmentParkRefused({ park: args.park, source: args.source, notes, env: process.env })) {
+      console.error(ojp.OWNER_JUDGMENT_REFUSAL);
+      process.exit(2);
+    }
     // BRO-8925: Mac work parked as an owner block sat in the owner's row with no question asked.
     const mac = require('./lib/mac-only-marker.js');
     if (mac.macParkRefused({ park: args.park, source: args.source, env: process.env })) {

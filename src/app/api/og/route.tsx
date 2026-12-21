@@ -155,11 +155,17 @@ async function generateShowOG(
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '120px',
+                  textAlign: 'center',
+                  fontSize: '44px',
+                  fontWeight: 600,
+                  lineHeight: 1.2,
+                  color: '#b8bec9',
+                  padding: '32px',
                   border: '1px solid rgba(255, 255, 255, 0.1)',
                 }}
               >
-                🎭
+                {/* Same words as PosterPlaceholder on the site: no icon for a missing poster. */}
+                Image coming soon
               </div>
             )}
           </div>

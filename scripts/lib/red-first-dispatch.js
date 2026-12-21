@@ -270,6 +270,7 @@ function defaultDeps() {
     listOpenIssues: () => linearClient.listOpenIssuesWithDescriptions(),
     getIssue: (id) => linearClient.getIssue(id),
     openJobTaskIds: openJobTaskIdsFromLedger,
+    freeJobSlots: require('./mac-job-limit.js').freeJobSlots,
     readJournal: () => readJournal(),
     appendJournal: (row) => appendJournal(row),
     readTrackedLedger: readTrackedLedgerFromOrigin,
@@ -327,7 +328,10 @@ async function runRedFirstPass({ dryRun = false, log = console.log, now = Date.n
   const sel = selectRedFirstCandidates(issues, { journal, openJobTaskIds, now });
   summary.skipped.push(...sel.skipped);
   let stagger = 0;
+  let jobSlots = d.freeJobSlots(); // BRO-9649: Mac-wide job limit
   for (const iss of sel.candidates) {
+    // No journal row: waiting must not use up the cooldown or the daily cap.
+    if (jobSlots <= 0) { log(`[red-first] Mac job limit reached, ${iss.identifier} waits for a later tick`); break; }
     const id = iss.identifier;
     // Cross-machine dedupe: a "Dispatched ..." comment this host never
     // journaled (dispatched by hand, or from another machine).
@@ -343,6 +347,7 @@ async function runRedFirstPass({ dryRun = false, log = console.log, now = Date.n
     }
     if (dryRun) { log(`[red-first] DRY-RUN would dispatch ${id} (${fresh.title})`); summary.dispatched.push(id); continue; }
     d.dispatch(id, log, stagger);
+    jobSlots--;
     stagger += DISPATCH_STAGGER_SEC;
     d.appendJournal({ event: 'dispatch', identifier: id, conditionKey: conditionKeyFromIssue(fresh) });
     summary.dispatched.push(id);

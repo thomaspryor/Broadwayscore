@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import FeedbackForm from '@/components/FeedbackForm';
+import TicketGlyph from '@/components/TicketGlyph';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 
@@ -100,7 +101,7 @@ export default function FeedbackPage() {
             </div>
 
             <div className="flex items-start gap-4">
-              <span className="text-3xl">&#x1f3ad;</span>
+              <span className="text-3xl"><TicketGlyph /></span>
               <div>
                 <h3 className="font-semibold text-white mb-1">
                   Spread the Word

@@ -5,12 +5,14 @@ const { TRUSTED_RECOUPMENT_HOSTS } = require('./trusted-recoupment-domains');
 const { VALID_DESIGNATIONS, canonicalDesignation, DESIGNATION_BASES, VALID_DESIGNATION_BASES, isLossDesignation, isUnrecoupedDesignation, lossDesignationFor, returnedEstimatePct, REPORTED_WIN_DESIGNATIONS } = require('./commercial-designations');
 const { isReportedWeeklyCost, costSourceBasis, analystCostPatch } = require('./waltz-cost-gap-fill');
 const { refuseClearedField } = require('./cleared-field-guard');
+const { isRangeOnlyCost } = require('./cost-range');
 const { checkRecoupmentProduction } = require('./recoupment-production-guard');
 const { addedPlaceholderSources } = require('./commercial-sources');
 const { capitalizationBasisFromText, retagCapitalizationBasis } = require('./public-source-text');
 
 const { carryOurRecoupEstimate, ourRecoupRangePct } = require('./our-recoup-estimate');
 const { nextResearchAttempts } = require('./commercial-gap-targets');
+const { isLifecycleTrigger } = require('./commercial-lifecycle');
 
 const CONFIDENCE_ORDER = { high: 3, medium: 2, low: 1 };
 
@@ -54,6 +56,31 @@ function carriesNoFigures(entry) {
   return !['capitalization', 'weeklyRunningCost', 'recoupedDate', 'estimatedRecoupmentPct'].some(k => has(entry[k]));
 }
 
+// BRO-9171 (Dec 14): a research row for a show that already carries a final label never changes the label, but a
+// figure the record lacks (capitalization or weekly cost) was thrown away with the rest of the row (Celebrity
+// Autobiography: $3.8M found, record still blank). This returns the row cut down to the missing figures, their
+// sources and the row's source list, or null when it fills nothing. The verified pass still checks each figure.
+const GAP_FIGURES = [['capitalization', 'capitalizationSource'], ['weeklyRunningCost', 'weeklyRunningCostSource']];
+function figuresGapFill(row, existing) {
+  if (!row || !existing) return null;
+  const has = v => v !== null && v !== undefined && v !== '';
+  const out = {};
+  for (const [f, src] of GAP_FIGURES) {
+    // "Missing" means what the gap research targets mean (missingFigureTargets): not a finite number, so a sentinel
+    // string such as "unknown" is filled too instead of being researched again and again.
+    if (!has(row[f]) || Number.isFinite(existing[f])) continue;
+    if (f === 'weeklyRunningCost' && isRangeOnlyCost(existing)) continue; // a private-source range is a known cost (BRO-9171)
+    out[f] = row[f];
+    if (has(row[src])) out[src] = row[src];
+    // The row's own estimate flag and cost method travel with the figure, so an estimate is never published as reported.
+    if (row.isEstimate && row.isEstimate[f] !== undefined) out.isEstimate = { ...out.isEstimate, [f]: row.isEstimate[f] };
+    if (f === 'weeklyRunningCost' && has(row.costMethodology)) out.costMethodology = row.costMethodology;
+  }
+  if (!Object.keys(out).length) return null;
+  for (const k of ['sources', 'confidence', 'researchedAt', 'lastResearchedAt', 'researchAttempts', '_selfReferenced']) if (row[k] !== undefined) out[k] = row[k];
+  return out;
+}
+
 // BRO-8946: the class behind "rows held for a person" (BRO-8050, 8137, 8549, 8885). A research row that only says
 // "did not recoup" (no figures) against a human-reviewed record that does not say it recouped adds nothing: the row
 // can never be applied (human review wins) and no person has anything to decide. Archive it as a duplicate instead
@@ -83,8 +110,10 @@ function isReviewHold(entry) {
 // queued) is unreviewed LLM output about shows that never had a record. It
 // must not reach live /biz in bulk (launch freeze, owner plan 2026-10-10), so
 // it applies only one show at a time via --show=SLUG, after a human checks it.
+// A legacy hold set only by the old self-reference rule no longer waits for a person (BRO-9171): the row is
+// settled by the verified pass instead (needsPageCheck, figuresOnlyInVerifiedPass).
 function requiresHumanReview(entry) {
-  return entry.requiresHumanReview === true;
+  return entry.requiresHumanReview === true && !holdCameOnlyFromSelfReference(entry);
 }
 
 const BACKFILL_TAG = 'BRO-4990';
@@ -127,6 +156,17 @@ function withoutRecoupmentClaim(entry) {
   return rest;
 }
 
+// BRO-9400: the recoupment claim of a backfill row the verified pass released automatically. Kept pending without
+// the human-review hold, so the reconciler searches the trusted outlets for it (applied or archived as unverified).
+function recoupmentClaimStub(entry) {
+  const out = {};
+  for (const k of ['title', 'slug', 'showId', 'recouped', 'recoupedDate', 'recoupedSource', '_recoupedClaim', 'sources', 'detectedBy', 'sourceHost', 'researchedAt', 'confidence']) {
+    if (entry[k] !== undefined) out[k] = entry[k];
+  }
+  if (entry.backfill) out.claimFromBackfill = entry.backfill;
+  return out;
+}
+
 // A released row fills gaps; the record's own notes stay, and so does its
 // recoupment citation while the recoupment answer is unchanged (BRO-5041).
 function keepExistingPublicText(entry, existing) {
@@ -140,6 +180,7 @@ function keepExistingPublicText(entry, existing) {
 // pending row (backfill shows have no commercial.json record to count on).
 // `reset` mirrors --force, which restarts the count like the non-backfill path.
 function holdForBackfill(entry, prior, { reset = false } = {}) {
+  // person-hold-ok: a money label hold the verified pass in apply-commercial-pending releases or archives (BRO-9400)
   entry.requiresHumanReview = true;
   entry.backfill = BACKFILL_TAG;
   entry.researchAttempts = reset ? 1 : nextResearchAttempts(prior, new Date().toISOString());
@@ -150,8 +191,41 @@ function holdForBackfill(entry, prior, { reset = false } = {}) {
 // must pass it through here, so a re-research never silently drops the hold
 // and lets the weekly bulk apply publish unreviewed backfill.
 // tests/unit/backfill-hold-coverage.test.mjs enforces this.
+// A research answer that read or cited our own site (BRO-9171, Dec 14) is low confidence, so only its figures can
+// publish, and only where the verified pass finds them on a fetched page (our own pages are dropped from its
+// sources). It is never held for a person: Tom's rule is that checks and models settle disputes, not a hand read.
+function markSelfReferenced(analysis, selfRefs) {
+  analysis._selfReferenced = selfRefs && selfRefs.length ? selfRefs.slice(0, 5) : true;
+  analysis.confidence = 'low';
+  return analysis;
+}
+
+// A hold set by the old self-reference rule (before Dec 14) and by no other writer: not backfill, not a reader
+// tip, not lifecycle research. Only such a hold is dropped when new research replaces the row.
+function holdCameOnlyFromSelfReference(prev) {
+  return Boolean(prev && prev._selfReferenced && !prev.backfill && !prev.tipIssue && !prev.truthReview
+    && !(Array.isArray(prev.tipIssues) && prev.tipIssues.length) && !isLifecycleTrigger(prev.researchTrigger)
+    && prev.detectedBy !== 'github-tip' && prev.ownerApproved !== true);
+}
+
+// A row that read our own site publishes nothing until a fetched page that is not ours confirms its figures, so
+// only the verified pass may apply it. A recoupment claim the claim verifier confirmed on its own page is exempt.
+function needsPageCheck(entry) {
+  return Boolean(entry && entry._selfReferenced && !entry.claimVerifiedAt);
+}
+
+// In the verified pass only the figures are checked against a page, so a row that is low confidence, or that read
+// our own site, publishes its figures alone: its label, recoupment and notes were never confirmed. This holds
+// whatever --min-confidence says (the daily pass runs with the default, 'all', which let them through).
+function figuresOnlyInVerifiedPass(row, minConfidence) {
+  if (needsPageCheck(row)) return true;
+  if (hasRecoupedClaim(row)) return false;
+  return row.confidence === 'low' || !meetsConfidenceThreshold(row, minConfidence);
+}
+
 function carryHumanReviewHold(prev, next) {
-  if (prev && prev.requiresHumanReview === true && next.requiresHumanReview !== true) {
+  if (prev && prev.requiresHumanReview === true && !holdCameOnlyFromSelfReference(prev) && next.requiresHumanReview !== true) {
+    // person-hold-ok: a money label hold the verified pass in apply-commercial-pending releases or archives (BRO-9400)
     next.requiresHumanReview = true;
     if (prev.backfill && !next.backfill) next.backfill = prev.backfill;
     if (prev.researchAttempts && !next.researchAttempts) next.researchAttempts = prev.researchAttempts;
@@ -178,11 +252,120 @@ function carryHumanReviewHold(prev, next) {
 // beetlejuice-2025), is never auto-applied. A claim whose show cannot be
 // resolved is refused too (manual review): the check cannot run without it,
 // and every auto-apply source (Friday scan, RSS poll) scans shows.json shows.
+// BRO-9171: a production party's own page (a producer's portfolio saying the
+// show recouped) is not trade press, so its host is never in
+// TRUSTED_RECOUPMENT_HOSTS. scripts/verify-pending-recoupment-claims.js may
+// still stamp such a row after a model vote: every voter must say the page is
+// the production's own party, quote it near the show's title, and agree on a
+// name that IBDB credits for this production (decidePartyVote in
+// pending-claim-verify.js). The stamp is only honoured as a whole: the
+// verifier's own detectedBy, a party-confirmed vote from 2+ models, a named
+// party, and a vote URL on the same host as sourceHost. A hand-written row
+// that copies part of it stays held.
+const PARTY_CONFIRMED = 'party-confirmed';
+
+function hostOf(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return null; }
+}
+
+function isTrustedClaimSource(entry) {
+  if (!entry || !entry.sourceHost) return false;
+  if (TRUSTED_RECOUPMENT_HOSTS.has(entry.sourceHost)) return true;
+  const vote = entry.claimVote;
+  if (entry.detectedBy !== 'pending-claim-verifier' || !vote || typeof vote !== 'object') return false;
+  if (vote.verdict !== PARTY_CONFIRMED) return false;
+  if (!Array.isArray(vote.models) || vote.models.length < 2) return false;
+  if (typeof vote.party !== 'string' || !vote.party.trim()) return false;
+  const host = hostOf(vote.url);
+  return !!host && host === entry.sourceHost.replace(/^www\./, '');
+}
+
+// A verified claim leaves the record's own notes in place (the claim path never publishes research prose), so a
+// note written before the recoupment ("No weekly running cost or recoupment has been reported.") would sit next to
+// recouped=true on the public page (BRO-9171, Paranormal Activity dry run). Add one dated line saying what changed.
+const NOTE_DENIES_RECOUPMENT = /\b(?:no|not|never|nor|yet to)\b[^.;]{0,80}\brecoup/i;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function noteRecoupmentReported(entry, claim) {
+  if (!entry || entry.recouped !== true || typeof entry.notes !== 'string' || !NOTE_DENIES_RECOUPMENT.test(entry.notes)) return entry;
+  const m = String(entry.recoupedDate || '').match(/^(\d{4})(?:-(0[1-9]|1[0-2])(?:-\d{2})?)?$/);
+  if (!m) return entry;
+  const when = m[2] ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : m[1];
+  const party = claim && claim.claimVote && claim.claimVote.verdict === PARTY_CONFIRMED;
+  const who = party ? "a producer's own website" : (claim && claim.sourceHost) || 'a trade report';
+  const line = `Update: ${who} reported that it recouped its Broadway capitalization (${when}).`;
+  if (!entry.notes.includes(line)) entry.notes = `${entry.notes.trim()} ${line}`;
+  return entry;
+}
+
+/** Freshness window for dating a recoupment by its article (BRO-9377): the poller's own 14-day re-surfacing guard. */
+const CLAIM_MONTH_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** YYYY-MM of a valid date in New York time (a 31 Dec 9 PM ET story is December), or null. */
+function nyMonth(d) {
+  if (!(d instanceof Date) || isNaN(d.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit' }).formatToParts(d);
+  const y = parts.find((p) => p.type === 'year');
+  const m = parts.find((p) => p.type === 'month');
+  return y && m ? `${y.value}-${m.value}` : null;
+}
+
+/** A real calendar date from YYYY-MM-DD (or a full ISO time), not in the future. */
+function parseRealDate(v, now) {
+  const t = cleanNullish(v);
+  if (!t) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if (m) {
+    const [y, mo, da] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const d = new Date(Date.UTC(y, mo - 1, da, 17)); // midday ET: the date as written stays in its month
+    if (d.getUTCFullYear() !== y || d.getUTCMonth() !== mo - 1 || d.getUTCDate() !== da) return null;
+    if (t.length > 10) { const full = new Date(t); if (!isNaN(full.getTime())) return full > now ? null : full; }
+    return d > new Date(now.getTime() + 24 * 3600 * 1000) ? null : d;
+  }
+  const d = v instanceof Date ? v : new Date(t);
+  return isNaN(d.getTime()) || d > now ? null : d;
+}
+
+/**
+ * The recoupedDate for a trade-press recoupment claim (BRO-9377). The model
+ * returns a date only when the article states one, but a recoupment
+ * announcement reports something that just happened ("producers announced
+ * December 15"), so a FRESH article's own date gives the month. Without this
+ * the row has no date, isAutoApplyableClaim refuses it, and the claim waits for
+ * a person (Buena Vista Social Club, 2026-12-15: three trusted outlets, held).
+ * Order: a stated date (YYYY, YYYY-MM, or YYYY-MM-DD cut to its month), else
+ * the article date the model read, else the feed's pubDate; the fallbacks only
+ * for an article at most 14 days old, month in New York time.
+ * @returns {string|null}
+ */
+function claimRecoupedDate(verdict, pubDate, now = new Date()) {
+  const stated = cleanNullish(verdict && verdict.recoupedDate);
+  if (stated && RECOUPED_DATE_RE.test(stated)) return stated;
+  const statedDay = stated ? parseRealDate(stated, now) : null;
+  if (statedDay && /^\d{4}-\d{2}-\d{2}/.test(stated)) return stated.slice(0, 7);
+  if (stated) return null; // a date we cannot read: leave it for the gate to refuse, never guess
+  const articleDay = parseRealDate(verdict && verdict.articleDate, now) || parseRealDate(pubDate, now);
+  if (!articleDay || now.getTime() - articleDay.getTime() > CLAIM_MONTH_MAX_AGE_MS) return null;
+  return nyMonth(articleDay);
+}
+
+/**
+ * A dateless rss-poller recoupment row written before the poller stamped the
+ * article month, dated by the month it was detected, only while that
+ * detection is at most 14 days old (BRO-9377). Returns a copy or the row.
+ */
+function withRssClaimMonth(row, now = new Date()) {
+  if (!row || row.detectedBy !== 'rss-poller' || row._recoupedClaim !== true) return row;
+  if (cleanNullish(row.recoupedDate)) return row;
+  const month = claimRecoupedDate({ recoupedDate: null }, row.detectedAt, now);
+  return month ? { ...row, recoupedDate: month } : row;
+}
+
 function isAutoApplyableClaim(entry, autoApplyClaimsFrom, show) {
   if (!Array.isArray(autoApplyClaimsFrom) || autoApplyClaimsFrom.length === 0) return false;
   if (!autoApplyClaimsFrom.includes(entry.detectedBy)) return false;
   if (entry.confidence !== 'high') return false;
-  if (!entry.sourceHost || !TRUSTED_RECOUPMENT_HOSTS.has(entry.sourceHost)) return false;
+  if (!isTrustedClaimSource(entry)) return false;
   // A recoupment claim with no parseable date can't be applied without producing
   // invalid data (recouped=true + missing/garbage recoupedDate). Require a clean
   // YYYY/YYYY-MM date; otherwise route to manual review.
@@ -204,8 +387,12 @@ function isAutoApplyableClaim(entry, autoApplyClaimsFrom, show) {
  *             the silence it was inferred from is gone, so the designation
  *             goes back to TBD for research/model to set (owner policy B,
  *             BRO-5020: a silence-based label must flip on recoupment news)
- *   'block' - a human-locked (humanReviewedDesignation) or otherwise
- *             non-inferred loss designation: a human decides, never auto
+ *   'reset' too for any other loss or not-yet-recouped label, human-reviewed
+ *             included (BRO-9400, owner 2026-12-15: a trusted outlet saying a
+ *             show recouped settles it; nothing waits for a person). The claim
+ *             only gets here verified (isAutoApplyableClaim, or the reconciler's
+ *             trusted-outlet search with the production's opening year).
+ * There is no 'block' any more: no verified recoupment waits for a person.
  */
 function recoupClaimDesignationAction(existing) {
   if (!existing) return 'keep';
@@ -216,10 +403,7 @@ function recoupClaimDesignationAction(existing) {
   if (existing.designationBasis === DESIGNATION_BASES.MODEL_ESTIMATE && existing.humanReviewedDesignation !== true
     && designation && designation !== 'TBD') return 'reset';
   if (!isUnrecoupedDesignation(designation)) return 'keep';
-  if (existing.humanReviewedDesignation === true) return 'block';
-  if (existing.classifiedBy === 'classify-stale-closures') return 'reset';
-  if (existing.designationBasis === DESIGNATION_BASES.NO_RECOUPMENT_ANNOUNCED) return 'reset';
-  return 'block';
+  return 'reset';
 }
 
 /**
@@ -364,6 +548,11 @@ function buildCommercialEntry(entry, existing, opts = {}) {
     // The inferred "closed, no recoupment found" Fizzle is contradicted by a
     // verified recoupment: drop it and its inference stamps.
     result.designation = designation || 'TBD';
+    // A reviewed loss label the verified recoupment contradicts is no longer a reviewed label (BRO-9400).
+    if (result.humanReviewedDesignation === true) {
+      delete result.humanReviewedDesignation;
+      result.designationResetBy = { reason: 'verified recoupment contradicted the reviewed loss label', from: existing.designation, at: new Date().toISOString() };
+    }
     delete result.designationBasis;
     delete result.needsLossEvidence;
     delete result.classifiedBy;
@@ -443,6 +632,18 @@ function buildCommercialEntry(entry, existing, opts = {}) {
     else delete result.isEstimate.weeklyRunningCost;
     setFigureVerifiedVia(result, 'weeklyRunningCost', existing.figureVerifiedVia?.weeklyRunningCost);
   }
+  // BRO-9171: a private-source cost range is the owner's own figure; research never replaces it
+  // (and a figure next to the range would publish what the range hides).
+  if (existing && isRangeOnlyCost(existing)) {
+    for (const field of ['weeklyRunningCost', 'weeklyRunningCostRange', 'weeklyRunningCostSource', 'weeklyRunningCostBasis', 'costMethodology']) {
+      if (Object.hasOwn(existing, field)) result[field] = existing[field];
+      else delete result[field];
+    }
+    result.isEstimate = { ...result.isEstimate };
+    if (existing.isEstimate?.weeklyRunningCost !== undefined) result.isEstimate.weeklyRunningCost = existing.isEstimate.weeklyRunningCost;
+    else delete result.isEstimate.weeklyRunningCost;
+    setFigureVerifiedVia(result, 'weeklyRunningCost', existing.figureVerifiedVia?.weeklyRunningCost);
+  }
   return result;
 }
 
@@ -482,11 +683,18 @@ function stampDesignationBasis(result, entry, existing) {
 }
 
 module.exports = {
+  claimRecoupedDate,
+  withRssClaimMonth,
   requiresHumanReview,
   BACKFILL_TAG,
   heldReleaseRefusal,
   withoutRecoupmentClaim,
   keepExistingPublicText,
+  markSelfReferenced,
+  holdCameOnlyFromSelfReference,
+  figuresOnlyInVerifiedPass,
+  figuresGapFill,
+  needsPageCheck,
   holdForBackfill,
   carryHumanReviewHold,
   applyFigureEvidence,
@@ -500,7 +708,11 @@ module.exports = {
   addsNothingToReviewedRecord,
   isReviewHold,
   isAutoApplyableClaim,
+  isTrustedClaimSource,
+  PARTY_CONFIRMED,
+  noteRecoupmentReported,
   recoupClaimDesignationAction,
+  recoupmentClaimStub,
   buildCommercialEntry,
   stampDesignationBasis,
 };

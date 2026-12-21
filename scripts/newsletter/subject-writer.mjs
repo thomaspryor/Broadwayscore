@@ -129,6 +129,11 @@ const BANNED = [
   // 2026-12-06, BRO-8855). The writer says it in its own words.
   [/\bbroadly\b/i, 'the fact sheet\'s stock phrase "broadly liked" (say how critics felt in your own words)'],
   [/!/, 'an exclamation mark'],
+  // Owner, 2026-12-21: "got a far cooler and more torn hearing, and Spring
+  // Awakening holds the lowest score in this email at 59" read as weird. The
+  // email talking about itself, and "hearing" for how critics received a show.
+  [/\b(?:in|of) this (?:email|issue|newsletter|edition)\b/i, 'the email talking about itself ("lowest score in this email"); just give the score'],
+  [/\bhearings?\b/i, 'the odd word "hearing" for how critics received a show (say reception, or how critics felt)'],
   // The send day moves (late owner sends, recovery runs): name the weekday.
   [/\b(?:today|tonight|tomorrow|yesterday|this weekend|next weekend|this morning|this evening)\b/i, 'a relative date (name the weekday instead)'],
 ];
@@ -409,7 +414,8 @@ export function buildPool(facts) {
   const derived = [];
   if (weekOpenings.length >= 2 && leadShows.length) {
     const mk = facts.edition === 'west-end' ? ['London', 'West End', 'Off West End'] : ['New York', 'Broadway', 'Off-Broadway'];
-    derived.push(`Openings this week: ${weekOpenings.length} ${mk[0]} productions opened this week (${mainOpenings.length} ${mk[1]}, ${weekOpenings.length - mainOpenings.length} ${mk[2]}). Those are the only opening counts you may state.`);
+    const late = (facts.lateLeadTitles || []).filter(t => weekOpenings.includes(t)).length;
+    derived.push(`Openings this week: ${weekOpenings.length} ${mk[0]} productions opened this week (${mainOpenings.length} ${mk[1]}, ${weekOpenings.length - mainOpenings.length} ${mk[2]})${late ? `, counting ${late === 1 ? 'one' : late} that opened last weekend, too late for last week's email` : ''}. Those are the only opening counts you may state.`);
     derived.push(`Lead opening: ${leadShows.join(' and ')}. ${leadShows.length > 1 ? 'They are' : 'It is'} the highest-scoring of this week's openings with at least ${WELL_REVIEWED_MIN} critics. A subject or opening paragraph that names a show names ${leadShows.length > 1 ? 'one of these' : 'this one'} first.`);
     if (thinTitles.length) derived.push(`Too few critics so far to single out: ${thinTitles.join('; ')}. Never name them in the subject or the first sentence.`);
   }
@@ -759,7 +765,7 @@ export function writerPrompt(pool, { recent = [], recentLedes = [], feedback = n
   const brand = pool.edition === 'west-end' ? 'West End Scorecard (London theatre)' : 'Broadway Scorecard (New York theatre)';
   return `You write the subject line, inbox preview text and opening paragraph for this week's ${brand} email newsletter. Subscribers are theatregoers deciding what to see. Never say today, tonight, tomorrow or this weekend: the send day can move, so name the weekday the facts give.
 
-This is the weekly opening-night roundup. Its main story is THIS WEEK'S OPENINGS and how critics received them.${pool.leadTitles && pool.leadTitles.length ? ` Every subject line must be about this week's openings (lines starting "Opening:" that say "opened this week" in the ${pool.edition === 'west-end' ? 'West End or Off West End' : 'Broadway or Off-Broadway'}), and the opening paragraph must start with them.` : ''} ${pool.edition === 'west-end' ? 'A West End opening outranks an Off West End one; ' : 'In New York, Broadway and Off-Broadway openings count equally here (each Broadway opening already had its own email); '}a widely reviewed show outranks a thinly reviewed one. Closings, the rave and pan, box office and what's coming next are supporting news: use them in the preview text or later in the paragraph, never as the lead${pool.leadTitles && pool.leadTitles.length ? '' : ' unless the week had no openings'}.
+This is the weekly opening-night roundup. Its main story is THIS WEEK'S OPENINGS and how critics received them.${pool.leadTitles && pool.leadTitles.length ? ` Every subject line must be about this week's openings (lines starting "Opening:" that say "opened this week" or "counts as one of this week's openings" in the ${pool.edition === 'west-end' ? 'West End or Off West End' : 'Broadway or Off-Broadway'}), and the opening paragraph must start with them.` : ''} ${pool.edition === 'west-end' ? 'A West End opening outranks an Off West End one; ' : 'In New York, Broadway and Off-Broadway openings count equally here (each Broadway opening already had its own email); '}a widely reviewed show outranks a thinly reviewed one. Closings, the rave and pan, box office and what's coming next are supporting news: use them in the preview text or later in the paragraph, never as the lead${pool.leadTitles && pool.leadTitles.length ? '' : ' unless the week had no openings'}.
 
 ${(pool.weekOpenings || []).length >= ROUNDUP_MIN ? `${pool.weekOpenings.length} shows opened this week, so every subject covers the WEEK (owner, 2026-11-22: a roundup subject about one show reads oddly): say how many opened ("Seven London openings") or name at least two of them. When a subject or opening paragraph names a show first, it is the Lead opening from the facts; never lead with a show the facts say has too few critics to single out.
 
@@ -797,7 +803,7 @@ Reply with only a JSON object: {"supported": true|false, "problems": ["<each uns
 }
 
 export function judgePrompt(pool, cands) {
-  return `You are the editor of a theatre newsletter choosing this week's subject line. This is the weekly opening-night roundup, so this week's openings are the story; prefer candidates that lead with them.${(pool.weekOpenings || []).length >= ROUNDUP_MIN ? ` ${pool.weekOpenings.length} shows opened this week: prefer a subject about the week as a whole over one about a single show, and prefer the Lead opening the facts name over thinly reviewed shows.` : ''} Rank these candidates by how likely a theatregoer is to open the email AND feel it was worth it: a clear, specific reason to open now, natural human voice, short enough for a phone, honest. Penalize anything vague, generic, mechanical or that oversells, and anything whose tone misleads about the score (a cautionary or doubtful line about a show most critics liked, or a warm one about a show they disliked).
+  return `You are the editor of a theatre newsletter choosing this week's subject line. This is the weekly opening-night roundup, so this week's openings are the story; prefer candidates that lead with them.${(pool.weekOpenings || []).length >= ROUNDUP_MIN ? ` ${pool.weekOpenings.length} shows opened this week: prefer a subject about the week as a whole over one about a single show, and prefer the Lead opening the facts name over thinly reviewed shows.` : ''}${/^- Well-known title: /m.test(pool.sheet || '') ? ' Among candidates that are otherwise as good, prefer one that names a Well-known title from the facts: readers open for a show they already know.' : ''} Rank these candidates by how likely a theatregoer is to open the email AND feel it was worth it: a clear, specific reason to open now, natural human voice, short enough for a phone, honest. Penalize anything vague, generic, mechanical or that oversells, and anything whose tone misleads about the score (a cautionary or doubtful line about a show most critics liked, or a warm one about a show they disliked).
 
 FACTS (for context):
 ${pool.sheet}

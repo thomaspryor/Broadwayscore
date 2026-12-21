@@ -1,5 +1,6 @@
 // BRO-7520: the Action's own card filing. A fresh visitor row must never reach the owner's email as
 // "no automatic fix confirmed" in the Action path; the Mac pass is no longer the only filer.
+// LIVE-DATA-LANE: digest-autofix.js loads data/audit/board-targets.jsonl (bot ledger) when required; these tests assert only on planned rows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -144,4 +145,54 @@ test('a folded visitor row whose members are all young waits like the email does
   runCloudFile({ plan, fileCardFn: f.fn, now: NOW });
   assert.equal(f.calls.length, 0);
   assert.ok(plan.every((r) => r.state === 'watching'));
+});
+
+// BRO-8986: the Mac pass files internal rows; when it is down they sat 5-22 days with no card.
+test('an internal row stuck past the uncarded-tripwire age is filed as a plain Todo card (not START-NOW); a young one still waits for the Mac', () => {
+  const { UNCARDED_BACKSTOP_DAYS } = require('../../scripts/lib/digest-autofix.js');
+  // Read as text: requiring uncarded-digest-rows.js drags in a live ledger read (live-data-lane gate).
+  const src = fs.readFileSync(path.join(ROOT, 'scripts/lib/uncarded-digest-rows.js'), 'utf8');
+  assert.equal(UNCARDED_BACKSTOP_DAYS, Number(/const UNCARDED_AFTER_DAYS = (\d+);/.exec(src)[1]));
+  const plan = planFor([
+    { name: 'Backlog forecast: Wayback archive lookups queue', message: 'FAIL: 532 left', firstSeen: ago(5) },
+    { name: 'Backlog forecast: Other queue', message: 'FAIL: 9 left', firstSeen: ago(1) },
+  ]);
+  for (const r of plan) r.fromHealth = true;
+  const f = fakeFile();
+  runCloudFile({ plan, fileCardFn: f.fn, now: NOW });
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0].title, 'BSC Daily: Backlog forecast: Wayback archive lookups queue');
+  assert.equal(f.calls[0].o.startNow, false);
+  assert.equal(plan.find((r) => /Wayback/.test(r.name)).state, 'card-filed');
+  assert.notEqual(plan.find((r) => /Other queue/.test(r.name)).state, 'card-filed');
+});
+
+test('an old owner-money row is still never filed by the Action', () => {
+  const plan = planFor([], [{ name: 'Credits: ScrapingBee', message: 'low', firstSeen: ago(20) }]);
+  const f = fakeFile();
+  runCloudFile({ plan, fileCardFn: f.fn, now: NOW });
+  assert.equal(f.calls.length, 0);
+});
+
+test('BRO-8986: internal rows stuck 5 days are filed up to the cap even when the 72h hold throttle would park them (real snapshot starved this)', () => {
+  const plan = planFor(['A', 'B', 'C', 'D', 'E', 'F'].map((x) => ({ name: `Backlog forecast: queue ${x}`, message: 'FAIL: 9 left', firstSeen: ago(5) })));
+  for (const r of plan) r.fromHealth = true;
+  const f = fakeFile();
+  runCloudFile({ plan, fileCardFn: f.fn, now: NOW });
+  assert.equal(f.calls.length, DISPATCH_CAP);
+  assert.ok(f.calls.every((c) => c.o.startNow === false));
+  assert.equal(plan.filter((r) => r.state === 'watching').length, 0);
+});
+
+test('BRO-8986: a fresh visitor row is filed before stuck internal rows use up the cap', () => {
+  const plan = planFor([
+    ...['A', 'B', 'C', 'D'].map((x) => ({ name: `Backlog forecast: queue ${x}`, message: 'FAIL: 9 left', firstSeen: ago(5) })),
+    { name: 'Test UGC Features', message: 'workflow failing', firstSeen: ago(0) },
+  ]);
+  for (const r of plan) r.fromHealth = true;
+  const f = fakeFile();
+  runCloudFile({ plan, fileCardFn: f.fn, now: NOW });
+  assert.equal(f.calls.length, DISPATCH_CAP);
+  assert.equal(f.calls[0].title, 'BSC Daily: Test UGC Features');
+  assert.equal(plan.find((r) => r.name === 'Test UGC Features').state, 'card-filed');
 });

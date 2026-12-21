@@ -208,6 +208,17 @@ jobs:
             }
           ")
 
+          # BRO-9409: an opening date filled in after the window (One Day,
+          # opened 2026-12-11, dated 2026-12-15 from its reviews) was never
+          # drafted. Add never-drafted, ready shows opened within the late
+          # window that no sent West End roundup covered. They are past their
+          # draft deadline, so the deadline override drafts them on the first
+          # run (a breached late show must not hold fresh openings' drafts).
+          LATE=$(node scripts/find-late-dated-openings.js --lookback="$LOOKBACK" || true)
+          if [ -n "$LATE" ]; then
+            SHOWS=$(printf '%s,%s' "$SHOWS" "$LATE" | tr ',' '\n' | grep -v '^$' | sort -u | paste -sd, -)
+          fi
+
           if [ -z "$SHOWS" ]; then
             echo "No recently opened shows found"
             echo "has_shows=false" >> $GITHUB_OUTPUT
@@ -1474,6 +1485,13 @@ jobs:
           # BRO-7644: an early (pre-7 AM ET) draft dispatch does not push to app users.
           READY_SHOWS: ${{ steps.time_gate.outputs.early_draft != 'true' && steps.readiness_gate.outputs.ready_shows || '' }}
         run: node scripts/dispatch-reviews-in-push.js --ready="$READY_SHOWS" --budget-sec=180
+
+      # BRO-9564: generate-mobile-artifacts.sh rewrote public/data/shows/*.json, mobile-shows.json and the stats files for the
+      # email steps above; nothing in this job commits public/, so drop them before the push steps below
+      # (their autostash restore conflicted with upstream's copy, e.g. stats-reviews.json 2026-12-14).
+      - name: Discard build byproducts (BRO-9564)
+        if: always()
+        run: git checkout -- public/ 2>/dev/null || true
 
       # BRO-2455 (2026-08-26): this used to be one "Commit data" step
       # bundling orphan-rescore-requeue-state.json (single-writer,

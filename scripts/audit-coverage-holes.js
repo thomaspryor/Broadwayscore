@@ -17,6 +17,9 @@
  * the enrich-reviews star capture) or need a URL nobody has yet. A rows (fetch abandoned) do NOT heal on their own:
  * nothing re-fetches an abandoned file. scripts/rescue-abandoned-reviews.js (BRO-7131) retries recent tier 3+ A rows
  * whose URL names the show and escalates them to a worker card; audit-t1-silent-gaps.js covers tier 1-2.
+ * BRO-5825: an A row whose own record settles it (dead URL, outlet already published, abandoned with nothing tying it
+ * to the show; holes.terminalA) is explained automatically, and a lapsed verdict on a class the settler votes on stays
+ * explained as revote-due for one settler cycle; so only rows nothing is working on reach the health row.
  *
  * Decisions ledger (BRO-4849): data/audit/coverage-holes-decisions.json records a person's verdict on a row (a B file
  * that really is a round-up, an F rating that was misread and a fix plan is in flight). A row with a live decision is
@@ -42,6 +45,8 @@ const settlement = require('./lib/coverage-hole-settlement');
 const ROOT = path.join(__dirname, '..');
 const LEDGER = path.join('data', 'audit', 'coverage-holes-decisions.json');
 const CLASSES = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+/** A lapsed settler verdict inside its re-vote grace (coverage-hole-settlement.js revoteDue). */
+const REVOTE_DUE = 'revote-due';
 const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
 // reviews.json URLs and review-file URLs differ in scheme, www, query and trailing slash.
 const excludedBy = (d, show, filePath) => require('./lib/review-guards').explainExclusion(d, show, filePath);
@@ -54,7 +59,15 @@ function loadDecisions(root = ROOT, now = Date.now()) {
   try { doc = JSON.parse(fs.readFileSync(path.join(root, LEDGER), 'utf8')); } catch { return map; } // no ledger: nothing explained
   for (const d of (doc && doc.decisions) || []) {
     if (!d || !d.class || !d.file || !d.reason) continue; // a decision without a reason explains nothing
-    if (d.recheckAfter && Date.parse(d.recheckAfter) <= now) continue;
+    if (d.recheckAfter && Date.parse(d.recheckAfter) <= now) {
+      // BRO-5825: a lapsed hand decision on a class the settler votes on (B, C, F, G) is due a vote, not a stall: it
+      // stays explained as revote-due for the settler's grace window (unsettledRows picks it up), never longer.
+      const lapsedMs = now - Date.parse(d.recheckAfter);
+      if (['B', 'C', 'F', 'G'].includes(d.class) && lapsedMs < settlement.REVOTE_GRACE_HOURS * 36e5) {
+        map.set(`${d.class}|${d.file}`, { ...d, verdict: REVOTE_DUE, reason: `hand decision lapsed (${d.verdict || 'decided'}); the settler re-votes it on its next run` });
+      }
+      continue;
+    }
     map.set(`${d.class}|${d.file}`, d);
   }
   return map;
@@ -80,6 +93,17 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
       if (r && r.showId && r.url) published.set(`${r.showId}|${normUrl(r.url)}`, r);
     }
   } catch { publishedUnreadable = true; /* none readable: published counts stay 0 */ }
+  // BRO-5825: an A row's automatic verdict (holes.terminalA) needs the show's published rows and the file's own
+  // failed-fetches.json entry (its stored page <title>). Missing either only means fewer rows are explained, never more.
+  const publishedByShow = new Map();
+  for (const r of published.values()) {
+    if (!publishedByShow.has(r.showId)) publishedByShow.set(r.showId, []);
+    publishedByShow.get(r.showId).push(r);
+  }
+  const fetchFailures = new Map();
+  try {
+    for (const f of JSON.parse(fs.readFileSync(path.join(root, 'data', 'review-texts', 'failed-fetches.json'), 'utf8'))) if (f && f.reviewId) fetchFailures.set(f.reviewId, f);
+  } catch { /* unreadable: no entries, so terminalA never calls a row unverified */ }
   const out = { shows: shows.length, files: 0, unreadable: 0, showsAffected: 0, recentShows: [], scannedShows: [], staleDecisions: [] };
   for (const k of CLASSES) out[k] = [];
   const affected = new Set();
@@ -119,13 +143,21 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
         if (g) c.G = g;
       }
       if (c.D) c.D = { ...c.D, published: !!row };
-      if (c.C) c.C = { ...c.C, scorer: scorerVerdict(d, show, filePath) };
+      if (c.C) c.C = { ...c.C, scorer: scorerVerdict(d, show, filePath), hasText: !!String(d.fullText || '').trim() };
       for (const [k, v] of Object.entries(c)) {
         const file = `${show.id}/${f}`;
         // BRO-9070: a verdict the automatic settler stamped on the file (bound to its current text) explains the row
         // exactly like a ledger decision; the ledger keeps the older verdicts sessions recorded by hand.
         const settled = settlement.liveSettlement(d, k, now);
-        const decision = decisions.get(`${k}|${file}`) || (settled ? { verdict: `settled:${settled.verdict}`, reason: settled.reason || 'settled by the automatic settler' } : null);
+        // BRO-5825: revote-due (a lapsed hand decision or settler stamp) explains a row only if the settler will pick it up.
+        const ledgerDecision = decisions.get(`${k}|${file}`);
+        const usable = (dec) => dec && (dec.verdict !== REVOTE_DUE || settlerWillTake(k, v));
+        const decision = (usable(ledgerDecision) ? ledgerDecision : null) || (settled ? { verdict: `settled:${settled.verdict}`, reason: settled.reason || 'settled by the automatic settler' } : null)
+          || holes.inFlight(k, d, v, now) // BRO-5825: automation still working on it is not a stall
+          // BRO-5825: what the A row's own stored record already proves (dead URL, outlet already published, no tie to the show)
+          || (k === 'A' ? holes.terminalA(d, show, { published: publishedByShow.get(show.id), fetchFailure: fetchFailures.get(file), bucket: v.bucket, now }) : null)
+          // BRO-5825: a settled verdict that just lapsed stays explained while the settler re-votes it (unsettledRows picks it up)
+          || (settlement.revoteDue(d, k, now) && settlerWillTake(k, v) ? { verdict: REVOTE_DUE, reason: 'settled verdict lapsed; the settler re-votes it on its next run' } : null);
         const failures = decision ? 0 : settlement.failureCount(d, k);
         out[k].push({ file, show: show.id, outletId: d.outletId || null, recent, ...v, ...(decision ? { decision: decision.verdict || 'decided', reason: decision.reason } : {}), ...(failures ? { settlerFailures: failures } : {}) });
         affected.add(show.id);
@@ -145,11 +177,29 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
  * B, unqueued F and G rows that no decision or settler verdict explains. scripts/settle-coverage-holes.js settles these
  * automatically (enrich-reviews.yml, every 6h); none of it is a person's job (owner 2026-12-13, BRO-9070).
  */
+/**
+ * BRO-5825: a decision that only says the automation is not done yet. 'revote-due' always; 'in-flight' on a C row the
+ * scorer will never pick up (any verdict but 'queued'): nothing else is working on it, so the settler votes inside
+ * the grace window instead of after it lapses (which put the row on the health row for up to a settler cycle).
+ */
+/** The settler's own row filter (unsettledRows): B and G always, F unless queued for re-score, C only with stored text. */
+function settlerWillTake(cls, row) {
+  if (cls === 'B' || cls === 'G') return true;
+  if (cls === 'F') return !(row && row.queued);
+  if (cls === 'C') return !!row && row.hasText !== false;
+  return false;
+}
+const awaitingSettler = (r, cls) => !r.decision || r.decision === REVOTE_DUE
+  || (cls === 'C' && r.decision === 'in-flight' && r.scorer !== 'queued');
+
 function unsettledRows(out, showId) {
   return [
-    ...out.B.filter((r) => r.show === showId && !r.decision).map((r) => ({ cls: 'B', ...r })),
-    ...out.F.filter((r) => r.show === showId && !r.queued && !r.decision).map((r) => ({ cls: 'F', ...r })),
-    ...out.G.filter((r) => r.show === showId && !r.decision).map((r) => ({ cls: 'G', ...r })),
+    ...out.B.filter((r) => r.show === showId && awaitingSettler(r, 'B')).map((r) => ({ cls: 'B', ...r })),
+    ...out.F.filter((r) => r.show === showId && !r.queued && awaitingSettler(r, 'F')).map((r) => ({ cls: 'F', ...r })),
+    ...out.G.filter((r) => r.show === showId && awaitingSettler(r, 'G')).map((r) => ({ cls: 'G', ...r })),
+    // BRO-5825: C rows with text get the same model vote. A row with no stored text has nothing to vote on; it stays
+    // visible on the health row instead of using up every run's limit.
+    ...(out.C || []).filter((r) => r.show === showId && awaitingSettler(r, 'C') && r.hasText !== false).map((r) => ({ cls: 'C', ...r })),
   ];
 }
 
@@ -199,7 +249,9 @@ function countsReport(out, now = Date.now()) {
  */
 // Any B/F/G row at all, queued or covered by a decision included: those are temporary states, not a fix.
 function hasAnyRow(out, showId) {
-  return ['B', 'F', 'G'].some((c) => (out[c] || []).some((r) => r.show === showId));
+  // C rows the settler can still act on count too (BRO-5825 put them in unsettledRows, so they can raise the alert).
+  return ['B', 'F', 'G'].some((c) => (out[c] || []).some((r) => r.show === showId))
+    || (out.C || []).some((r) => r.show === showId && !r.decision);
 }
 
 function agedOutResolvable(openKeys, out) {
@@ -252,7 +304,7 @@ async function alert(out, { only } = {}) {
   return raised;
 }
 
-module.exports = { alert, agedOutResolvable, sweep, summary, countsReport, settlerStuck, unsettledRows, normUrl, loadDecisions, scorerVerdict, LEDGER };
+module.exports = { REVOTE_DUE, settlerWillTake, alert, agedOutResolvable, sweep, summary, countsReport, settlerStuck, unsettledRows, normUrl, loadDecisions, scorerVerdict, LEDGER };
 
 if (require.main === module) {
   (async () => {

@@ -320,8 +320,10 @@ function resolveStaleTourCandidateConditions(openKeys, ledger, router, candidate
     const rejected = candidates.find(c => c.createOutcome === 'skip-duplicate-schedule'
       && (candidateKey(c) === id || candidateBaseKey(c) === id));
     const ambiguous = candidates.find(c => hasAmbiguousTourWork(c) && candidateKey(c) === id);
+    const limited = candidates.find(c => isLimitedRunVerdict(c) && (candidateKey(c) === id || candidateBaseKey(c) === id));
     const reason = ambiguous ? 'Tour candidate moved to a standing ambiguous-production investigation' : rejected
       ? `Tour candidate rejected: ${rejected.createReason || 'schedule duplicates another tour'}`
+      : limited ? `Not a national tour: ${limited.createReason || 'too few stops'} (re-checked daily)`
       : 'Tour candidate is settled: a tour entry now exists, or a page override in data/tour-page-classes.json decided it';
     const keys = [key, `digest-needs-you:${cond.title}`];
     router.resolveCondition(key, { reason });
@@ -413,7 +415,8 @@ function applyTourCreationResults(rows, results) {
     const outcome = result.outcome || 'suggest';
     const reason = result.skip || '';
     if (c.createOutcome === outcome && c.createReason === reason) continue;
-    if (c.createOutcome === 'skip-duplicate-schedule' && outcome !== c.createOutcome) {
+    // A rejection that is lifted (a corrected duplicate schedule, a limited run that grew) may route again.
+    if ((c.createOutcome === 'skip-duplicate-schedule' || isLimitedRunVerdict(c)) && outcome !== c.createOutcome) {
       delete c.notifiedAt;
     }
     c.createOutcome = outcome;
@@ -433,8 +436,19 @@ function applyTourCreationResults(rows, results) {
  * The create step keeps re-checking it, so corrected evidence can route again.
  * Pure.
  */
-function shouldRouteTourCandidate(c) {
-  return !!c && c.createOutcome !== 'skip-duplicate-schedule' && !(c.ended && !c.ambiguous);
+function shouldRouteTourCandidate(c, { voteSettles = false } = {}) {
+  // BRO-9550: a page nobody could classify is settled by settle-tour-pages.js (3-model vote into
+  // data/tour-page-classes.json) and files no card, but only while that vote is running with its gate open
+  // (voteSettles, from tour-page-vote.js voteSettles). Otherwise it routes as before, so a broken vote is never silent.
+  return !!c && c.createOutcome !== 'skip-duplicate-schedule' && !(c.ended && !c.ambiguous) && !isLimitedRunVerdict(c) && !(c.needsClassification && voteSettles);
+}
+
+// BRO-9400 (owner 2026-12-15: nothing waits for a person): the create step already decided a schedule this short is a
+// limited run, not a national tour (Potted Potter, 3 stops, became a card nobody needed). It re-checks every day, so a
+// run that grows into a tour is decided again; nobody is asked.
+function isLimitedRunVerdict(c) {
+  if (c && c.createOutcome === 'skip-too-few-stops') return true; // tour-create-decision.js tooFewStops
+  return /only \d+ engagements?: a regional co-production or a limited run, not a national tour/.test(String((c && c.createReason) || ''));
 }
 
 /**

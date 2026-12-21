@@ -28,7 +28,22 @@ if (!showsFile) { console.error('data/shows.json missing or unreadable'); proces
 const shows = Array.isArray(showsFile) ? showsFile : showsFile.shows;
 const todaytixIds = (readJson(path.join(data, 'todaytix-ids.json'), {}) || {}).shows || {};
 
-const picked = selectPosterUpgrades(shows, loadImageSources(), { todaytixIds, limit });
+// BRO-9583: portrait TodayTix serves now, by listing id. Advisory: a failed market leaves its rows out and the
+// selector falls back to the unsourced rotation for them.
+const { fetchLivePosters } = require('./lib/poster-drift');
+
+async function main() {
+  let livePosters = {};
+  try {
+    const r = await fetchLivePosters();
+    livePosters = r.posters;
+    for (const e of r.errors) console.error(`live poster check incomplete, ${e}`);
+  } catch (e) { console.error(`live poster check skipped: ${e.message}`); }
+  run(livePosters);
+}
+
+function run(livePosters) {
+const picked = selectPosterUpgrades(shows, loadImageSources(), { todaytixIds, limit, livePosters });
 for (const p of picked) console.error(`${p.id}: ${p.reason}`);
 const ids = picked.map((p) => p.id).join(',');
 console.log(process.argv.includes('--json') ? JSON.stringify(picked) : ids);
@@ -59,3 +74,6 @@ if (process.argv.includes('--dispatch') && ids) {
     console.error(`dispatched fetch-all-image-formats.yml for ${picked.length} show(s)`);
   });
 }
+}
+
+main();

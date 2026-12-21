@@ -156,7 +156,7 @@ async function processDocument(doc, { extract, shows, commercial, items, bump })
     const v = nf.validateFact(r, doc.citeUrl);
     if (!v.ok) { bump(v.reason); continue; }
     const match = nf.matchShow(v.fact.show, shows, commercial && commercial.shows);
-    const diff = nf.diffFact(v.fact, match && match.record);
+    const diff = nf.diffFact(v.fact, match && match.record, match && match.show);
     if (diff.status === 'known') { bump('already-in-commercial'); continue; }
     accepted++;
     items.push({ fact: v.fact, slug: match ? match.slug : null, status: diff.status, existing: diff.existing });

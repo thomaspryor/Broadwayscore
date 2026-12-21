@@ -72,6 +72,12 @@ const EXPECTED_REPEATS = [
   // (BRO-7375). "Missing show: <title>" is one card per production readers searched for and we lack.
   { re: /^\s*(?:p[0-4]:\s*)?opening[- ]night miss:/i, unless: (description) => isEmailOnlyGradeCard(description), reason: 'one grade card per press night with a miss (press-night-digest.js); review misses recur per outlet and are tracked by missed-at-first-pass classes (BRO-7375, BRO-8979)' },
   { re: /^\s*(?:p[0-4]:\s*)?missing show:/i, reason: 'one card per production readers searched for and we lack (zero-results search queue): count is queue size, not a recurring defect (BRO-8979)' },
+  // BRO-9467: process-feedback.js files one "Feedback #N: <show>" card per reader submission. A show in launch week (Galileo,
+  // opened 2026-12-06) draws several, each a DIFFERENT defect (#1223 Show Score stored 4 not 80, fixed at the scraper by BRO-8960;
+  // #1248 closing date announced; BRO-8958 a shared ibdbUrl). Count = submissions about one show, not one problem coming back; real
+  // causes are classes of their own. "Feedback #N: needs a manual check" stays a normal class. Trade-off accepted (second-opinion):
+  // a defect that recurs across different readers' reports is no longer flagged by title; its fix cards (BRO-N) are what the detector counts.
+  { re: /^\s*(?:p[0-4]:\s*)?feedback #\d+:(?!\s*needs a manual check\b)/i, reason: 'one card per reader feedback submission (process-feedback.js): a show in launch week draws several, each a different defect; count is submissions, not one problem coming back (BRO-9467)' },
   { re: /^\s*recheck \d{4}-\d{2}-\d{2}: \d+ done claims? no longer hold on main\b/i, reason: 'nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)' },
 ];
 

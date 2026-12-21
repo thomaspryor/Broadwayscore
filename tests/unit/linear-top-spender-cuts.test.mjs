@@ -63,6 +63,9 @@ test('a run of refusals holds the whole sweep, so it cannot rotate onto the next
   // lease conflicts are one card's problem, not the machine's: no global hold
   const lease = entries.map((e) => (e.event === 'job-abandoned' ? { ...e, reason: 'lease-held (held by linear:BRO-1-x)' } : e));
   assert.equal(core.launchRefusalStreak(lease, { now: NOW }), null);
+  // BRO-9649: waiting for the Mac's one job slot is not a machine fault.
+  const slot = entries.map((e) => ({ ...e, reason: 'disk-pressure: Mac job limit: linear:BRO-1-a is already running' }));
+  assert.equal(core.launchRefusalStreak(slot, { now: NOW }), null);
   // once the newest refusal is older than the window, one probe sweep may launch
   assert.equal(core.launchRefusalStreak(entries, { now: NOW + core.ABANDONED_BACKOFF_MS }), null);
 });

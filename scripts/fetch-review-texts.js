@@ -14,6 +14,7 @@ const https = require('https');
 const http = require('http');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { expandBloggerDynamicViews } = require('./lib/blogger-dynamic-views');
+const { stripTags } = require('./lib/article-extractor');
 
 const reviewTextsDir = path.join(__dirname, '../data/review-texts');
 
@@ -76,6 +77,10 @@ function fetchPage(url) {
 
 // Extract article text from HTML - simple extraction
 function extractArticleText(html, url) {
+  const extractor = require('./lib/article-extractor');
+  if (/(?:^|\.)frontmezzjunkies\.com$/.test(extractor.effectiveHost(url))) {
+    return extractor.extractArticleText(html, url) || '';
+  }
   // Remove scripts, styles, and other non-content
   let text = html
     .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
@@ -132,8 +137,7 @@ function extractArticleText(html, url) {
 }
 
 function cleanText(html) {
-  return html
-    .replace(/<[^>]+>/g, ' ')  // Remove HTML tags
+  return stripTags(html)  // Remove HTML tags (quote-aware, BRO-9435)
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')

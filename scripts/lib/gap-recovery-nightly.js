@@ -208,7 +208,7 @@ function planCounts(candidates, { terminal = null } = {}) {
   // (actionable tonight or waiting on a timer); openRecentRecheck = recent show, every route
   // spent, re-checked monthly; openAwaitingOwner = historic show, every route spent (the
   // gap-terminal owner batch material); terminal = already marked text-unrecoverable.
-  let openLive = 0; let openRecentRecheck = 0; let openAwaitingOwner = 0;
+  const ownerDispositions = []; // BRO-9446 R6: the shared owner split (gap-open-disposition.ownerSplit)
   for (const c of candidates || []) {
     const d = require('./gap-open-disposition').openDisposition(c);
     if (d.parked) parked[d.disposition] = (parked[d.disposition] || 0) + 1;
@@ -217,12 +217,12 @@ function planCounts(candidates, { terminal = null } = {}) {
     // before looking at text); 483 of them inflated openTotal. Reported on their own.
     if ((c.skipped || []).some((k) => k.strategy === 'ANY' && k.reason === 'excluded_record')) { excludedRecords++; continue; }
     openTotal++;
-    if (d.disposition === 'recheck_recent') openRecentRecheck++;
-    else if (d.disposition === 'given_up_historic') { openAwaitingOwner++; needsDecision++; }
-    else if (!d.parked) openLive++; // same rule as gap-backlog-report summarize
+    ownerDispositions.push(d.disposition);
     if (c.recency === 'recent') openRecent++;
   }
-  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, parked, openLive, openRecentRecheck, openAwaitingOwner, terminal: Number.isFinite(terminal) ? terminal : null };
+  const split = require('./gap-open-disposition').ownerSplit(ownerDispositions);
+  needsDecision = split.awaitingOwner;
+  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, parked, openLive: split.beingWorked, openRecentRecheck: split.recheckRecent, openAwaitingOwner: split.awaitingOwner, openParkedLowImpact: split.parkedLowImpact, terminal: Number.isFinite(terminal) ? terminal : null };
 }
 
 /** Reviews whose latest ledger row is pending_push and older than PENDING_STUCK_HOURS. */
@@ -365,7 +365,7 @@ function renewOkOutlets(renewState, nowMs = Date.now()) {
   }).sort();
 }
 
-function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets = [], renewOk = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, ceilingAuto = null, ceilingAtMax = false, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [] }) {
+function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets = [], renewOk = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, ceilingAuto = null, ceilingAtMax = false, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [], archiveBlocked = false }) {
   const out = [];
   if (authFailedStreak >= AUTH_STREAK_ALERT) {
     // BRO-9283: an outlet the login keeper saw logged in is our probe failing, not a lost login (agent work).
@@ -395,6 +395,7 @@ function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets
     const who = methodErrorRates.map((b) => `${b.method}${b.failureLabel ? ` [${b.failureLabel}]` : ''} (${b.errored} of ${b.runs} lookups failed${b.partial ? `, ${b.partial} more partly answered` : ''}${b.lastError ? `: ${String(b.lastError).slice(0, 60)}` : ''})`).join('; ');
     out.push({ key: 'url_find_method_failing', text: `a link-finding route is failing most of the time, so those reviews are not being searched: ${who}` });
   }
+  if (archiveBlocked) out.push({ key: 'archive_blocked', text: 'the Internet Archive is blocking this Mac from reading saved pages (it suspects a bot), so reviews that need a saved copy are not being recovered until the archive lifts the block' });
   if (urlFindStarved) out.push(urlFindStarved);
   if (runFailed) out.push({ key: 'run_failed', text: `the nightly run stopped with an error${runError ? ` (${String(runError).slice(0, 80)})` : ''}` });
   return out;
@@ -437,6 +438,8 @@ function buildNightlyRow({ renewState = null, runId, status, summary, counts, re
     openLive: counts && Number.isFinite(counts.openLive) ? counts.openLive : null,
     openRecentRecheck: counts && Number.isFinite(counts.openRecentRecheck) ? counts.openRecentRecheck : null,
     openAwaitingOwner: counts && Number.isFinite(counts.openAwaitingOwner) ? counts.openAwaitingOwner : null,
+    // BRO-9446 R6: parked because full text could not change the show's score (renderDigestLine reads it).
+    openParkedLowImpact: counts && Number.isFinite(counts.openParkedLowImpact) ? counts.openParkedLowImpact : null,
     terminal: counts && Number.isFinite(counts.terminal) ? counts.terminal : null,
     attempted: s.attempted || 0,
     accepted: s.accepted || 0,
@@ -480,12 +483,14 @@ function buildNightlyRow({ renewState = null, runId, status, summary, counts, re
   };
   if (busyHolder) row.busyHolder = busyHolder;
   if (plistDrift && plistDrift.length) row.plistDrift = plistDrift;
+  if (status === 'ran' && s.killSwitchStop) row.killSwitchStop = true; // BRO-9488: the digest must not call a stopped run uncapped
   if (row.trigger === null) delete row.trigger; // legacy callers: rowTrigger infers it from the runId
   row.zeroYieldStrategies = status === 'ran' ? zeroYieldStrategies(prevRows, row.byStrategy) : [];
   row.urlFindMethodErrors = status === 'ran' ? require('./url-find-method-health').urlFindMethodErrorRates(ledgerRows, { nowMs }) : [];
   row.alerts = status === 'dry_run' || status === 'disabled' ? [] : decideAlerts({
     urlFindStarved: status === 'ran' ? urlFindStarvedAlert({ planned: row.urlFindPlanned, attempted: ((row.byStrategy || {}).URL_FIND || {}).attempted, ceilingHit: row.ceilingHit, timeBudgetHit: row.timeBudgetHit, stoppedEarly: !!s.killSwitchStop }) : null,
-    timeBudgetHit: row.timeBudgetHit, zeroStrategies: row.zeroYieldStrategies,
+    timeBudgetHit: row.timeBudgetHit, zeroStrategies: archiveWasBlocked(row) ? row.zeroYieldStrategies.filter((s) => s !== 'ARCHIVE') : row.zeroYieldStrategies, // the block line already says why
+    archiveBlocked: archiveWasBlocked(row),
     authFailedStreak, authOutlets: authFailedOutlets, renewOk: renewOkOutlets(renewState, nowMs), pendingStuck, pushFailed: row.pushFailed,
     methodErrorRates: row.urlFindMethodErrors, reopened: Math.max(0, reopened - superseded - removed), ceilingHit: row.ceilingHit, ceiling, ceilingAuto, ceilingAtMax: ceilingAtMax && row.ceilingHit ? ceilingAtMax : false, runFailed, runError: s.error,
   });
@@ -535,6 +540,34 @@ function ownerAlertLine(row, nowMs = Date.now()) {
   return `Needs you: ${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
 }
 
+/**
+ * BRO-9488: say how much of the open backlog is only waiting, and when the run positively shows it
+ * was not capacity-bound, say capacity is not the brake. The owner learned the real brake (retry
+ * spacing) only by asking: the 2026-12-16 run tried all 349 actionable rows while 2,698 open gaps
+ * waited. "Waiting" also covers cooldowns and blocked routes (gap-open-disposition), so the count is
+ * worded neutrally; no next-try date (the driver keeps only the skip reason). Pure.
+ * @returns {string|null}
+ */
+function throttleClause(row) {
+  const r = row || {};
+  if (r.status !== 'ran') return null;
+  if (!Number.isFinite(r.openWaiting) || r.openWaiting <= 0 || !Number.isFinite(r.openTotal) || r.openTotal <= 0 || r.openWaiting > r.openTotal) return null;
+  const base = `${fmt(r.openWaiting)} of the ${fmt(r.openTotal)} still open are waiting for a later try (a gap between retries, a cooldown or a blocked route), not something tried last night`;
+  return noCapacityLimitEvidence(r) ? `${base}; last night hit no nightly limit, so those waits, not capacity, hold the backlog back` : base;
+}
+
+/** True only on affirmative evidence that nothing capped the run (ship-check: absent fields never count). Pure. */
+function noCapacityLimitEvidence(r) {
+  if (r.ceilingHit !== false || r.timeBudgetHit !== false || r.urlFindSliceSkipped !== 0) return false;
+  if (r.killSwitchStop || r.browserGate || r.pushFailed) return false;
+  if ((r.alerts || []).some((a) => a && a.key === 'url_find_starved')) return false;
+  // a spent paid/request budget turns tries into cooldowns ("waiting"), so it is a capacity limit
+  for (const b of Object.values(r.byStrategy || {})) {
+    if (Object.keys((b && b.outcomes) || {}).some((k) => /budget_capped/.test(k))) return false;
+  }
+  return true;
+}
+
 function renderDigestLine(rows, nowMs = Date.now()) {
   const real = (rows || []).filter((r) => r.status !== 'dry_run');
   if (!real.length) return null;
@@ -565,8 +598,12 @@ function renderDigestLine(rows, nowMs = Date.now()) {
   if (ob && ob.count > 0) {
     bits.push(`${fmt(ob.count)} older ones are waiting for your yes or no${ob.file ? ` (${ob.file} in your claude-outputs folder)` : ''}`);
   } else if (Number.isFinite(last.needsDecision)) {
-    bits.push(`${fmt(last.needsDecision)} older ones ${last.needsDecision === 1 ? 'has' : 'have'} run out of automatic options and will need your decision`);
+    bits.push(`${fmt(last.needsDecision)} older ones ${last.needsDecision === 1 ? 'has' : 'have'} run out of automatic options and are no longer retried (closed nightly once the evidence rule is met)`);
   }
+  // BRO-9446 R6: owner A (2026-12-16) parks older closed-show gaps whose full text cannot change the score.
+  if (Number.isFinite(last.openParkedLowImpact) && last.openParkedLowImpact > 0) bits.push(`${fmt(last.openParkedLowImpact)} older ${last.openParkedLowImpact === 1 ? 'one is' : 'ones are'} parked because ${last.openParkedLowImpact === 1 ? 'its' : 'their'} full text could not change the show's score`);
+  const tc = throttleClause(last);
+  if (tc) bits.push(tc);
   let line = `Review texts: ${bits.join('; ')}.`;
   if (last.status === 'failed' && !(last.alerts || []).some((a) => a.key === 'run_failed')) line += ' The nightly run stopped with an error.';
   const alerts = (last.alerts || []).map((a) => a.text).filter(Boolean);
@@ -606,7 +643,13 @@ function outletFloorLine(f) {
  */
 const MAX_UNAVAILABLE_KEYS = 20;
 const ARCHIVE_BUSY_HTTP_RE = /^(cdx_)?http_(429|503)$/;
-const isArchiveBusyKey = (k) => k === 'rate_limited' || ARCHIVE_BUSY_HTTP_RE.test(k);
+const isArchiveBusyKey = (k) => k === 'rate_limited' || k === 'archive_blocked' || ARCHIVE_BUSY_HTTP_RE.test(k);
+
+/** BRO-9244: true when the archive answered tonight's ARCHIVE strategy with its bot block. Pure. */
+function archiveWasBlocked(row) {
+  const a = ((row && row.byStrategy) || {}).ARCHIVE;
+  return !!(a && a.unavailableReasons && a.unavailableReasons.archive_blocked > 0);
+}
 
 function archiveUnavailableSubtype(reason) {
   const parts = String(reason || '').split(':').map((x) => x.trim());
@@ -650,7 +693,7 @@ function bumpStrategyOutcome(byStrategy, strategy, extra = {}) {
 function archiveBusyShare(row) {
   const a = ((row && row.byStrategy) || {}).ARCHIVE;
   if (!a || !a.unavailableReasons || !a.attempted) return null;
-  // "Busy" = our limiter refused (rate_limited) OR the archive itself said 429/503
+  // "Busy" = our limiter refused (rate_limited) OR the archive itself said 429/503 or blocked us
   // (CDX HTTP 429 alone is ~450 past attempts). Counting only rate_limited would
   // let raw overload pass the goal.
   const busy = Object.entries(a.unavailableReasons)
@@ -660,7 +703,7 @@ function archiveBusyShare(row) {
 }
 
 module.exports = {
-  archiveUnavailableSubtype, bumpStrategyOutcome, archiveBusyShare,
+  archiveWasBlocked, archiveUnavailableSubtype, bumpStrategyOutcome, archiveBusyShare,
   paidFetchQueue, paidFetchBudget, PAID_FETCH_K, PAID_TARGET_NIGHTS, DEFAULT_PAID_BUDGET_MAX,
   urlFindStarvedAlert, URL_FIND_STARVED_MIN_PLANNED,
   zeroYieldStrategies,
@@ -697,4 +740,5 @@ module.exports = {
   OWNER_ALERT_KEYS,
   buildNightlyRow,
   renderDigestLine,
+  throttleClause,
 };

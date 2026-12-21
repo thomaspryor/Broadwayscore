@@ -131,4 +131,4 @@ function heldMessage(identifier, d) {
   return refusalMessage(identifier, d).split('\n').filter((l) => !/--force/.test(l)).join('\n');
 }
 
-module.exports = { heldMessage, liveHolderOf, claimHolderDecision, holderLiveness, LANDING_FAILED_QUIET_MS, refusalMessage, latestClaimComment, CHILD_HANDOFF_RE, HOLDER_COMMENT_RE };
+module.exports = { heldMessage, liveHolderOf, claimHolderDecision, holderLiveness, LANDING_FAILED_QUIET_MS, refusalMessage, latestClaimComment, CHILD_HANDOFF_RE, HOLDER_COMMENT_RE, CLAIM_RE };

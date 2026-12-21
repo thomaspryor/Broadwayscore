@@ -229,14 +229,16 @@ const PLAIN_HEALTH = [
   // (BRO-232 S4) — sharing this translation makes renderAutofixBlock's own
   // seen-Map dedup (below) collapse them into one line instead of two, since
   // its key is this function's output.
-  [/^Cron failed: (.+)/, (m) => `The automated "${m[1]}" job keeps failing`],
-  [/^Workflow repeat-failure: (.+)/, (m) => `The automated "${m[1].replace(/\.json\b/g, " data")}" job keeps failing`],
+  // BRO-9530: only the workflow name ("Rebuild Reviews Data"), never its " / job / step" tail.
+  [/^Cron failed: (.+)/, (m) => `The automated "${workflowOnly(m[1])}" job keeps failing`],
+  [/^Workflow repeat-failure: (.+)/, (m) => `The automated "${workflowOnly(m[1])}" job keeps failing`],
   [/^Production page parity/, () => 'Some live show pages do not match their latest critic data'],
   [/^Audience coverage/, () => 'Some shows have audience ratings that never linked up'],
   [/^Sync: baseline drift/, () => 'The site is showing fewer shows/reviews than yesterday'],
   [/^Sync: cast coverage/, () => 'Some shows are missing cast lists'],
   [/^Quality: opening date vs review dates/, () => 'Some shows have an opening date later than their reviews, hiding those reviews'],
   [/^Quality: star-vs-score mismatch/, () => 'A few review scores contradict the critic\u2019s own star rating'],
+  [/^Quality: extractor vs hand-corrected ratings/, () => 'Our star reader still gets wrong some ratings that were already corrected once'],
   [/^Quality: corpus drift/, () => 'Some data-quality checks are drifting from their baselines'],
   [/^Commercial model drift/, () => 'The commercial (recoupment) model\u2019s estimates shifted'],
   [/^Commercial model: stored vs fresh run/, () => 'Some recoupment percentages are out of date until the model re-runs'],
@@ -336,6 +338,8 @@ const PLAIN_HEALTH = [
   [/^Pipeline: (.+)/, (m) => `The ${humanizeCheckTarget(m[1])} update did not finish cleanly`],
 ];
 
+function workflowOnly(raw) { return String(raw).split(' / ')[0].replace(/\.json\b/g, ' data').trim(); }
+
 function capFirst(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
 // "audit/same-title-confusion.json" -> "same title confusion data"; "weekly-grosses" -> "weekly grosses".
@@ -355,6 +359,33 @@ function prettyShowSlug(id) {
 // Returns null to fall back to the static line.
 function plainHealthFromMessage(name, message) {
   const msg = String(message || '');
+  // BRO-9530: name the critic and show, and the failing job, so a fix that stalls is recognisable.
+  if (/^Quality: expected critics missing/.test(name)) {
+    // "...automatically): The Times (UK) on Show A: why. TheaterMania on Show B: why."
+    const cut = msg.includes('): ') ? msg.indexOf('): ') + 3 : msg.includes(': ') ? msg.indexOf(': ') + 2 : -1;
+    const body = cut < 0 ? '' : msg.slice(cut);
+    const pairs = body ? [...body.matchAll(/(?:^|\.\s+)([A-Z][^:;]*?) on ([^;]+?):\s+(?=[a-z])/g)].map((x) => `${x[1].trim()} on ${x[2].trim()}`) : [];
+    if (!pairs.length) return null;
+    const n = Number((msg.match(/^(\d+) usual-critic/) || [])[1]) || pairs.length;
+    const named = pairs.slice(0, 2);
+    const more = n - named.length;
+    return `No review yet from ${named.join(', or ')}${more > 0 ? ` (and ${more} more like it)` : ''}`;
+  }
+  if (/^Data freshness: shows missing poster/.test(name)) {
+    const n = Number((msg.match(/^(\d+) open show/) || [])[1]);
+    return n > 1 ? `${n} open shows are missing a poster, synopsis, or ticket link` : null;
+  }
+  if (/^Data quality: cv-wrongproduction lifetime sweep/.test(name)) {
+    // Both numbers from the same "(N total across M shows)" scope.
+    const m = msg.match(/(\d+) total across (\d+) show/);
+    return m && Number(m[1]) > 1 ? `${m[1]} reviews across ${m[2]} show${m[2] === '1' ? '' : 's'} may belong to a different production` : null;
+  }
+  if (/^Cron: failing every scheduled run/.test(name)) {
+    const failing = msg.split(/\.\s+\d+ disabled on purpose/)[0];
+    const jobs = [...failing.matchAll(/([a-z0-9-]+)\.ya?ml\b/g)].map((x) => x[1].replace(/-/g, ' '));
+    if (!jobs.length) return null;
+    return jobs.length === 1 ? `The scheduled "${jobs[0]}" job has failed on every run` : `${jobs.length} scheduled jobs have failed on every run, including "${jobs[0]}"`;
+  }
   if (/^Quality: Show Score gap/.test(name)) {
     const m = msg.match(/^(\d+) opened show\(s\).*\(([^)]*)\)/);
     if (!m) return null;
@@ -508,12 +539,7 @@ function renderAutofixBlock(autofixRows, loopDeadMessage = null) {
   rows = [...seen.values()];
   const lines = rows.map(r => {
     const [icon, label] = AUTOFIX_STATE_LABEL[r.state] || ['\u23f3', 'queued'];
-    // Linear-tracked rows ('linear:BRO-287') render the board identifier the
-    // owner can actually find ('BRO-287'); legacy numeric ids keep '#N'.
-    const rawId = r.taskId ? String(r.taskId) : null;
-    const displayId = rawId ? (rawId.startsWith('linear:') ? rawId.slice(7) : `#${rawId}`) : null;
-    const ref = displayId ? ` <span style="color:#bbb;">(${esc(displayId)})</span>` : '';
-    const attemptNote = r.state === 'dispatched' && r.attempt > 1 ? ` \u2014 attempt ${r.attempt}${r.model ? ` (${esc(r.model)})` : ''}` : '';
+    const attemptNote = r.state === 'dispatched' && r.attempt > 1 ? ` (attempt ${r.attempt})` : '';
     // BRO-3427: a folded row's r.name is just the FIRST affected show \u2014 show
     // the condition (r.title, minus the "BSC Daily: " prefix) plus the fold
     // count instead, so the owner sees "N shows", not one arbitrary show
@@ -523,11 +549,11 @@ function renderAutofixBlock(autofixRows, loopDeadMessage = null) {
       ? `${plainHealthLine(r.title && r.title.startsWith(BSC_DAILY_TITLE_PREFIX) ? r.title.slice(BSC_DAILY_TITLE_PREFIX.length) : r.name)} (${foldedCount} ${r.affectedNoun || 'shows'})`
       : plainHealthLine(r.name);
     return `<div style="margin:0 0 6px;">
-      <div style="font-size:13px;color:#333;">${icon} ${esc(displayName)}${r.dupCount ? ` (\u00d7${r.dupCount})` : ''}${ref}</div>
+      <div style="font-size:13px;color:#333;">${icon} ${esc(displayName)}${r.dupCount ? ` (\u00d7${r.dupCount})` : ''}</div>
       <div style="font-size:11px;color:#999;margin:1px 0 0 22px;">${esc(label)}${attemptNote}</div>
     </div>`;
   }).join('');
-  // Header claims exactly what is proven: trackers exist (identifiers shown)
+  // Header claims exactly what is proven: trackers exist
   // and launches were attempted; whether they RAN is verified by tomorrow's
   // throughput/canary rows \u2014 never "nothing for you to do" on faith (#1311).
   // Task #1220/BRO-230: that promise is only honest when the fleet-wide
@@ -798,8 +824,12 @@ function buildOwnerView({
   // BRO-7040: a WARNING stays out of the email until it has lasted
   // SETTLE_HOURS (errors never wait; a row with no first-seen date is shown).
   let settling = 0;
+  // BRO-9530: every still-open row by its message-free line, so a row whose open text is built from
+  // its message (critic names, counts) still blocks a same-name sibling from "cleared".
+  const openStatic = new Set();
   for (const [severity, list] of [['error', split.visitors.errors], ['warn', split.visitors.warns]]) {
     for (const r of list) {
+      openStatic.add(plainHealthLine(r.name));
       if (isSettling(r, severity, nowMs)) { settling++; continue; }
       const plain = plainHealthLine(r.name, r.message);
       // BRO-5669: an expired login can only be fixed by the owner, so no
@@ -834,9 +864,9 @@ function buildOwnerView({
   const clearedNames = [];
   for (const c of reportableCleared(health && health.cleared, nowMs)) {
     if (classifyHealthCheck({ name: c.name }) !== 'visitors') continue; // machinery rows are not for the owner
-    const plain = plainHealthLine(c.name);
+    const plain = plainHealthLine(c.name, c.message);
     // Two rows can share one plain line; if the sibling is still open it is not "cleared".
-    if (byPlain.has(plain) || clearedNames.includes(plain)) continue;
+    if (byPlain.has(plain) || openStatic.has(plainHealthLine(c.name)) || clearedNames.includes(plain)) continue;
     clearedNames.push(plain);
   }
   return {
@@ -846,6 +876,9 @@ function buildOwnerView({
     isMonday: isMondayET(nowMs),
     visitorItems,
     visitorHandled: handledItems.length,
+    // BRO-9530 (Tom, Dec 18: "Are these actually getting fixed?"): the handled rows by name and age,
+    // so a problem that has sat for weeks is visible instead of hidden in a count.
+    visitorHandledItems: handledItems.map((i) => ({ plain: i.plain, since: i.since, sinceDays: i.sinceDays, kind: i.kind })),
     visitorHandledWatching: handledItems.filter((i) => i.kind === 'watching').length,
     visitorHandledAcknowledged: handledItems.filter((i) => i.kind === 'acknowledged').length,
     visitorHandledNextRun: handledItems.filter((i) => i.kind === 'nextRun').length,
@@ -895,6 +928,27 @@ function visitorHandledLine(view, { more = false } = {}) {
     ? `${n} more ${n === 1 ? 'is' : 'are'} with the automation, nothing for you to do`
     : `${n} problem${n === 1 ? '' : 's'} visitors could notice, none need you`;
   return `${lead}: ${bits.join('; ')}.`;
+}
+
+// BRO-9530: plain words for warnings still inside the hold. Most clear on their own; the 3 days
+// is when a fix starts automatically, not a deadline anyone is missing. PURE.
+function settlingLine(n) {
+  const one = n === 1;
+  return `${n} possible ${one ? 'problem' : 'problems'} showed up in the last day or two. ${one ? 'It is' : 'They are'} not listed yet because most clear on their own; any still there after 3 days gets a fix started automatically.`;
+}
+
+// BRO-9530: the problems that already have a fix ticket, one line each with how long they have
+// been there, so a fix that is not moving shows (an item there a week or more is marked "taking a while"). PURE.
+function renderHandledList(view) {
+  const all = view.visitorHandledItems || [];
+  if (!all.length) return '';
+  const old = (i) => i.sinceDays != null && i.sinceDays >= 7;
+  // Oldest first: the ones taking longest are the ones worth seeing.
+  const items = all.slice().sort((a, b) => (b.sinceDays ?? -1) - (a.sinceDays ?? -1)).slice(0, OWNER_TOP_MAX_ROWS);
+  const rest = all.length - items.length;
+  // No first-seen date means the age is unknown: say nothing rather than "today".
+  const when = (i) => (!i.since || i.sinceDays == null ? '' : i.sinceDays >= 1 ? `since ${i.since}` : 'since today');
+  return `<div style="margin:0 0 12px;">${items.map((i) => `<div style="font-size:13px;color:#333;margin:0 0 4px;">• ${esc(i.plain)}${when(i) ? ` <span style="color:${old(i) ? '#92400e' : '#555'};">(${esc(when(i))}${old(i) ? ', taking a while' : ''})</span>` : ''}</div>`).join('')}${rest > 0 ? `<div style="font-size:12px;color:#555;">+${rest} more in the attached report</div>` : ''}</div>`;
 }
 
 function renderVisitorItems(view) {
@@ -959,7 +1013,8 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
       ${renderVisitorItems(view)}
     </div>`);
   } else if (view.siteState === 'handled') {
-    parts.push(`<p style="font-size:13px;color:#444;margin:0 0 12px;">${esc(visitorHandledLine(view))}</p>`);
+    parts.push(`<p style="font-size:13px;color:#444;margin:0 0 4px;">${esc(visitorHandledLine(view))}</p>`);
+    parts.push(renderHandledList(view));
   } else if (view.siteState === 'ok') {
     parts.push(`<p style="font-size:14px;font-weight:700;color:#15803d;margin:0 0 12px;">✅ The site is working normally for visitors.</p>`);
   } else {
@@ -972,7 +1027,7 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     parts.push(`<p style="font-size:13px;color:#15803d;margin:0 0 6px;"><b>Cleared since yesterday:</b> ${esc(view.cleared.slice(0, 4).join('; '))}${view.cleared.length > 4 ? ` (+${view.cleared.length - 4} more)` : ''}.</p>`);
   }
   if (view.settling > 0) {
-    parts.push(`<p style="font-size:11px;color:#888;margin:0 0 12px;">${view.settling} new ${view.settling === 1 ? 'item is' : 'items are'} under watch. ${view.settling === 1 ? 'It shows' : 'They show'} here only if still there on day 3.</p>`);
+    parts.push(`<p style="font-size:12px;color:#555;margin:0 0 12px;">${esc(settlingLine(view.settling))}</p>`);
   }
 
   if (lastNightHtml) parts.push(lastNightHtml);
@@ -1136,12 +1191,14 @@ function chatLinkOf(it) {
     return url && m.isChatUrl(url) ? { url, live: m.isSessionUrl(url) } : null;
   } catch { return null; }
 }
-function talkLinkHtml(it, { compact = false } = {}) {
+// `secondary`: the card already has a filled signed button (one-tap answer or action link). BRO-9074 keeps
+// that as the one primary button, so the chat link is outlined, never a second filled button (BRO-9349).
+function talkLinkHtml(it, { compact = false, secondary = false } = {}) {
   const chat = chatLinkOf(it);
   if (!chat) return '';
   const label = chat.live ? 'Talk to Claude about this' : 'Chat with Claude about this';
   const note = chat.live ? "opens the chat that asked; type your question, and say 'record my answer' to save one" : 'opens a Claude chat with the question typed in; tap send';
-  return `<div style="margin:${compact ? '6px' : '10px'} 0 0;"><a href="${esc(chat.url)}" style="display:inline-block;font-size:${compact ? '13px' : '14px'};font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:${compact ? '5px 14px' : '8px 16px'};border-radius:8px;">${label}</a> <span style="font-size:11px;color:#666;">(${note})</span></div>`;
+  return `<div style="margin:${compact ? '6px' : '10px'} 0 0;"><a href="${esc(chat.url)}" style="display:inline-block;font-size:${compact ? '13px' : '14px'};font-weight:700;${secondary ? 'color:#1d4ed8;background-color:#ffffff;border:2px solid #1d4ed8;' : 'color:#ffffff;background-color:#1d4ed8;'}text-decoration:none;padding:${compact ? '5px 14px' : '8px 16px'};border-radius:8px;">${label}</a> <span style="font-size:11px;color:#666;">(${note})</span></div>`;
 }
 
 // One owner-action card (BRO-6131). A parsed DECISION NEEDED card (`it.decision`,
@@ -1219,14 +1276,14 @@ function renderActionCard(it, safeUrl, { compact = false } = {}) {
         : primary ? 'color:#ffffff;background-color:#1d4ed8;border:1px solid #1d4ed8;font-weight:700;'
           : 'color:#1d4ed8;background-color:#ffffff;border:2px solid #1d4ed8;font-weight:700;';
       return `<a href="${esc(b.url)}" style="display:block;text-align:center;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px;margin:0 0 6px;${style}">${esc(cleanOwnerText(b.label))}</a>`;
-    }).join('')}${cardHref ? `<div style="margin:2px 0 0;"><a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;">see the full card</a></div>` : ''}${talkLinkHtml(it)}</div>`
+    }).join('')}${cardHref ? `<div style="margin:2px 0 0;"><a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;">see the full card</a></div>` : ''}${talkLinkHtml(it, { secondary: true })}</div>`
     : '';
   // BRO-9074: a plain Linear link is never the big button when a Claude chat is offered.
   const linearOnly = href && /^https:\/\/linear\.app\//.test(href) && chatLinkOf(it);
   const button = answerHtml ? answerHtml : linearOnly
     ? `${talkLinkHtml(it)}<div style="margin:4px 0 0;"><a href="${esc(href)}" style="font-size:11px;color:#666;">see the card</a></div>`
     : href
-    ? `<div style="margin:8px 0 0;"><a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:7px 16px;border-radius:8px;">${esc(label)}</a>${cardHref && cardHref !== href ? ` <a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;margin-left:10px;">see the full card</a>` : ''}${talkLinkHtml(it)}</div>`
+    ? `<div style="margin:8px 0 0;"><a href="${esc(href)}" style="display:inline-block;font-size:13px;font-weight:700;color:#ffffff;background-color:#1d4ed8;text-decoration:none;padding:7px 16px;border-radius:8px;">${esc(label)}</a>${cardHref && cardHref !== href ? ` <a href="${esc(cardHref)}" style="font-size:12px;color:#1d4ed8;margin-left:10px;">see the full card</a>` : ''}${talkLinkHtml(it, { secondary: true })}</div>`
     : talkLinkHtml(it);
   return `<div style="border-left:4px solid ${accent};background-color:${bg};border-radius:6px;padding:10px 14px;margin:0 0 10px;">
     <div style="margin:0 0 3px;">${ref}${age}</div>
@@ -1531,6 +1588,7 @@ function renderEmail(data) {
 }
 
 module.exports = {
+  settlingLine, renderHandledList,
   infoLines,
   renderEmail, renderItem, renderUsageBlock, renderQueueSummary, renderAttentionBlock, renderRecheckBlock, renderSummaryLine, summarizeQueue, skipBucket, extractWhy, esc,
   attentionCountOf, actionableAttentionCountOf, digestStuckCount,

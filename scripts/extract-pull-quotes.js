@@ -28,7 +28,7 @@ const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
-const { shouldRejectAsReservation, isContextDependentQuote, isPromoTeaser, isInServiceSection, isBadCandidateLength, llmQuoteHardRejectReason, startsMidClause, expandToSentenceStart, shortenToEvaluativeSentence, fittingSourceSentences, hasUsableLlmQuote, quoteFromOtherShowPassage, pullQuoteSourceText, snapToSourceSpan, MIN_QUOTE_LENGTH, MAX_QUOTE_LENGTH } = require('./lib/pull-quote-guards');
+const { shouldRejectAsReservation, isContextDependentQuote, isPromoTeaser, isInServiceSection, isBadCandidateLength, llmQuoteHardRejectReason, startsMidClause, expandToSentenceStart, setupSentenceReason, extendThroughPayoff, shortenToEvaluativeSentence, fittingSourceSentences, hasUsableLlmQuote, quoteFromOtherShowPassage, pullQuoteSourceText, snapToSourceSpan, MIN_QUOTE_LENGTH, MAX_QUOTE_LENGTH } = require('./lib/pull-quote-guards');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { GEMINI_FLASH, GPT4O_MINI } = require('./lib/models');
@@ -110,6 +110,7 @@ AVOID:
 - Sentences that are mostly about a single actor unless the whole review focuses on that performance
 - Generic praise/criticism that could apply to any show ("It's worth seeing", "Don't miss it")
 - Sentences with parenthetical asides, em-dashes creating subclauses, or other structures that make them hard to read out of context
+- Setup sentences whose point arrives in the NEXT sentence: "This is not merely one of the finest productions I have seen." (the next sentence says what it is), or what the publicity "promised" in a pan. If the verdict needs both sentences, return both, exactly as written
 - Sentences that point back at something said earlier: "Despite this elaborate choreography, ...", "If only the rest of the production ...", "That makes ...", "This is hardly a problem ...", "Truth be told, though, ...", "the latter", "Even his ..." — a reader of the quote alone cannot tell what "this", "that" or "the rest" refers to
 - MOST IMPORTANTLY: on a POSITIVE review, any sentence that starts with But / Yet / Still / Though / Although / However / Despite / While — these are reservation markers and will misrepresent the critic's verdict.
 
@@ -632,6 +633,31 @@ async function processReview(entry) {
       return;
     }
 
+    // Setup check (BRO-9684): a complete sentence whose point is in the NEXT one
+    // ("This is not merely one of the finest productions ... I have seen." / a
+    // pan quoting what the publicity "promised"). First choice: the critic's
+    // own next sentence appended, no LLM call. Else retry once, else give up.
+    const setupWhy = setupSentenceReason(quote);
+    if (setupWhy) {
+      const paid = extendThroughPayoff(quote, sourceText);
+      if (paid && !isBadCandidateLength(paid) && !shouldRejectAsReservation(paid, score)) {
+        stats.setupExtended = (stats.setupExtended || 0) + 1;
+        if (VERBOSE) console.log(`  SETUP (${setupWhy}) extended with its payoff: "${paid.slice(0, 100)}..."`);
+        quote = paid;
+      } else if (attempt === 1) {
+        stats.setupRetried = (stats.setupRetried || 0) + 1;
+        if (VERBOSE) console.log(`  SETUP (${setupWhy}): "${quote.slice(0, 80)}..." — retrying`);
+        hint = `Your previous attempt ("${quote}") is a setup: its point only arrives in the sentence after it, so on its own it reads unfinished${setupWhy === 'expectation-without-verdict' ? ' and states what the show promised rather than the critic\'s verdict' : ''}. Return that sentence together with the next one if both are needed, or pick a DIFFERENT sentence that delivers the critic's verdict by itself.`;
+        continue;
+      } else {
+        stats.setupRejected = (stats.setupRejected || 0) + 1;
+        if (VERBOSE) console.log(`  SETUP rejected after retry: ${path.basename(filePath)}`);
+        if (!DRY_RUN) markContextChecked(filePath);
+        reject('setup-sentence');
+        return;
+      }
+    }
+
     // Length check: a too-short/too-long candidate that gives up here falls
     // through to the raw-fullText heuristic scrape, which tends to grab an
     // awkward parenthetical aside or plot-summary sentence instead of a real
@@ -660,7 +686,7 @@ async function processReview(entry) {
         // the main loop runs on the model's quote applies to a recovered sentence too).
         const passesFree = (c) => !isBadCandidateLength(c) && !isContextDependentQuote(c, { showTitle: data.showTitle })
           && !startsMidClause(c, sourceText) && !isPromoTeaser(c) && !isInServiceSection(c, sourceText)
-          && !shouldRejectAsReservation(c, score) && !quoteFromOtherShowPassage(c, data);
+          && !shouldRejectAsReservation(c, score) && !quoteFromOtherShowPassage(c, data) && !setupSentenceReason(c);
         if (short && passesFree(short)) {
           stats.shortenedToSentence = (stats.shortenedToSentence || 0) + 1;
           if (VERBOSE) console.log(`  SHORTENED (${quote.length} -> ${short.length}): "${short.slice(0, 80)}..."`);
@@ -768,6 +794,22 @@ async function processReview(entry) {
     if (VERBOSE) console.log(`  NOT IN TEXT: "${quote.slice(0, 80)}..." — ${path.basename(filePath)}`);
     reject('not-in-text');
     return;
+  }
+
+  // BRO-9684: one last setup check on the quote that will be written; the
+  // mid-clause expansion, shortening, pick-list and snap paths above can all
+  // replace the model's quote after the in-loop setup check ran.
+  if (setupSentenceReason(quote)) {
+    const paid = extendThroughPayoff(quote, sourceText);
+    if (paid && !isBadCandidateLength(paid) && verifyInText(paid, sourceText) && !shouldRejectAsReservation(paid, score)) {
+      quote = paid;
+    } else {
+      stats.setupRejected = (stats.setupRejected || 0) + 1;
+      if (VERBOSE) console.log(`  SETUP (final check): "${quote.slice(0, 80)}..." — ${path.basename(filePath)}`);
+      if (!DRY_RUN) markContextChecked(filePath);
+      reject('setup-sentence');
+      return;
+    }
   }
 
   // Subset of the hard guards audit-pull-quotes.js applies to shipped quotes (BRO-5789): internal notes and mid-word truncation.

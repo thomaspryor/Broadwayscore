@@ -219,3 +219,88 @@ describe('reconcile-recoupment-claims helpers', () => {
     });
   });
 });
+
+// BRO-9400: an unconfirmed claim never waits for a person.
+describe('BRO-9400 claims at the verify cap are settled, not held', () => {
+  const { capAction, awaitsReconciler } = require('../../scripts/lib/recoupment-reconcile-gate');
+  const fs = require('fs');
+  it('archives a claim no trusted outlet confirmed', () => {
+    assert.strictEqual(capAction({ verifyAttempts: MAX_VERIFY_ATTEMPTS }), 'archive');
+  });
+  it('BRO-9400: a legacy trusted-confirmed hold gets one more search instead of waiting for a person', () => {
+    const { legacyVerifiedHoldRetry, shouldAttemptVerification: should } = require('../../scripts/lib/recoupment-reconcile-gate');
+    const r = legacyVerifiedHoldRetry({ verifyAttempts: MAX_VERIFY_ATTEMPTS, verifiedSourceNeedsHuman: 'https://x', lastVerifyAttemptAt: '2026-12-01' });
+    assert.strictEqual(r.verifiedSourceNeedsHuman, undefined);
+    assert.strictEqual(r.verifyAttempts, 0, 'a full search budget');
+    assert.strictEqual(r.priorConfirmedUrl, 'https://x');
+    assert.strictEqual(should(r), true);
+    assert.strictEqual(capAction(r), 'archive', 'a failed retry settles as unverified, never hold');
+    const plain = { verifyAttempts: 1 };
+    assert.strictEqual(legacyVerifiedHoldRetry(plain), plain);
+    const src = fs.readFileSync('scripts/reconcile-recoupment-claims.js', 'utf8');
+    assert.match(src, /const entry = legacyVerifiedHoldRetry\(storedEntry\)/);
+    assert.doesNotMatch(src, /recoupClaimDesignationAction\(existing\) === 'block'/);
+  });
+  it('holds only a trusted-confirmed claim that contradicts a loss designation', () => {
+    assert.strictEqual(capAction({ verifyAttempts: 2, verifiedSourceNeedsHuman: 'https://x' }), 'hold');
+  });
+  it("every recouped claim is the reconciler's to settle except a trusted-confirmed one against a loss label", () => {
+    assert.strictEqual(awaitsReconciler({ verifyAttempts: 0 }), true);
+    assert.strictEqual(awaitsReconciler({}), true);
+    assert.strictEqual(awaitsReconciler({ verifyAttempts: MAX_VERIFY_ATTEMPTS }), true);
+    assert.strictEqual(awaitsReconciler({ verifyAttempts: 0, verifiedSourceNeedsHuman: 'https://x' }), false);
+    assert.strictEqual(awaitsReconciler(null), false);
+  });
+  it('the reconciler archives at the cap and apply leaves reconcilable claims unblocked (wiring)', () => {
+    const rec = fs.readFileSync(new URL('../../scripts/reconcile-recoupment-claims.js', import.meta.url), 'utf8');
+    assert.match(rec, /capAction\(entry\) === 'archive'/);
+    assert.match(rec, /recordRejection\(archive,/);
+    const apply = fs.readFileSync(new URL('../../scripts/apply-commercial-pending.js', import.meta.url), 'utf8');
+    const waitAt = apply.indexOf('&& awaitsReconciler(entry)');
+    const blockAt = apply.indexOf("noteBlocked(showId, 'recoupment claim: a person must confirm it against the cited source')");
+    assert.ok(waitAt > 0 && blockAt > waitAt, 'the reconciler branch must come before the person-must-confirm block');
+  });
+});
+
+describe('BRO-9400 the cap waits for the party-page vote', () => {
+  const { capAction } = require('../../scripts/lib/recoupment-reconcile-gate');
+  const row = { _recoupedClaim: true, recouped: true, recoupedSource: 'A co-producer: recouped. https://producer.example/show', verifyAttempts: 2 };
+  it('waits while the party vote has not read the cited page', () => {
+    assert.strictEqual(capAction(row), 'wait');
+  });
+  it('waits while a vote that lost a model is due again', () => {
+    assert.strictEqual(capAction({ ...row, partyCheck: { at: '2026-12-01', reason: 'x', round: 1, retryDays: 1 } }), 'wait');
+  });
+  it('archives once the party vote has failed', () => {
+    assert.strictEqual(capAction({ ...row, partyCheck: { at: '2026-12-01', reason: 'not-party', round: 1 } }), 'archive');
+    assert.strictEqual(capAction({ ...row, partyCheck: { at: '2026-12-01', reason: 'split', round: 2 } }), 'archive');
+  });
+});
+
+describe('BRO-9400 apply does not block a claim the party vote still owes', () => {
+  const { awaitsReconciler } = require('../../scripts/lib/recoupment-reconcile-gate');
+  it('at the cap but waiting for the party vote: not blocked for a person', () => {
+    assert.strictEqual(awaitsReconciler({ _recoupedClaim: true, recouped: true, recoupedSource: 'https://producer.example/x', verifyAttempts: 2 }), true);
+  });
+});
+
+describe('BRO-9400 review fixes', () => {
+  const { capAction, PARTY_VOTE_WAIT_DAYS } = require('../../scripts/lib/recoupment-reconcile-gate');
+  const trustedHost = [...TRUSTED_RECOUPMENT_HOSTS][0];
+  it('a claim citing a trusted outlet never waits for the party vote (it never reads trusted pages)', () => {
+    assert.strictEqual(capAction({ _recoupedClaim: true, recouped: true, recoupedSource: `https://${trustedHost}/a`, verifyAttempts: 2 }), 'archive');
+  });
+  it('the party-vote wait ends after PARTY_VOTE_WAIT_DAYS', () => {
+    const now = Date.parse('2026-12-15T00:00:00Z');
+    const row = { _recoupedClaim: true, recouped: true, recoupedSource: 'https://producer.example/x', verifyAttempts: 2 };
+    assert.strictEqual(capAction({ ...row, lastVerifyAttemptAt: '2026-12-10T00:00:00Z' }, now), 'wait');
+    assert.strictEqual(capAction({ ...row, lastVerifyAttemptAt: new Date(now - (PARTY_VOTE_WAIT_DAYS + 1) * 864e5).toISOString() }, now), 'archive');
+  });
+  it('a search outage is not an attempt, and the row keeps its other research (wiring)', () => {
+    const fs = require('fs');
+    const rec = fs.readFileSync(new URL('../../scripts/reconcile-recoupment-claims.js', import.meta.url), 'utf8');
+    assert.match(rec, /if \(searchesAnswered === 0\) return \{ searchOutage: true \};/);
+    assert.match(rec, /if \(result && result\.searchOutage\)/);
+    assert.match(rec, /gate\.carriesNoFigures\(rest\)/);
+  });
+});

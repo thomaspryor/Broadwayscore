@@ -229,7 +229,7 @@ function resolveUrgency({ urgent, alwaysShip, baselineSha, headSha, reveal, base
 // ---- git side (not pure) ----
 
 function gitOut(args, opts = {}) {
-  const r = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, timeout: GIT_TIMEOUT_MS, ...opts });
+  const r = require('./git-proc-guard.js').runGit('git', args, { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, timeout: GIT_TIMEOUT_MS, ...opts });
   if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${(r.stderr || '').trim().slice(0, 200)}`);
   return r.stdout;
 }

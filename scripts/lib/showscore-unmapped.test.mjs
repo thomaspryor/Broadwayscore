@@ -139,3 +139,14 @@ test('titlesMatch folds accents (Show Score lists Amélie as "Amelie")', () => {
   assert.equal(titlesMatch('Amelie', 'Amélie, A New Musical'), true);
   assert.equal(titlesMatch('Hamilton', 'Amélie'), false);
 });
+
+test('clean scoreless closed backfills are stamped even in the weekly run', () => {
+  const { shouldStampScorelessAttempt } = require('./showscore-gap-detector.js');
+  const base = { skipFreshHours: 0, dryRun: false, shardOutput: false, fetchFailed: false, score: null, closedBackfill: true };
+  assert.equal(shouldStampScorelessAttempt(base), true);
+  assert.equal(shouldStampScorelessAttempt({ ...base, closedBackfill: false }), false);
+  assert.equal(shouldStampScorelessAttempt({ ...base, skipFreshHours: 24, closedBackfill: false }), true);
+  for (const change of [{ fetchFailed: true }, { dryRun: true }, { shardOutput: true }, { score: 80 }]) {
+    assert.equal(shouldStampScorelessAttempt({ ...base, ...change }), false);
+  }
+});

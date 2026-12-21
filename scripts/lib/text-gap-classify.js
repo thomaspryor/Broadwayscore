@@ -32,7 +32,7 @@
 const { classifyIncompleteReason } = require('./incomplete-reason');
 const { effectiveFailureReason, isNonEvidenceFailure } = require('./failed-fetch-policy');
 const { hasExcerpt } = require('./excerpt-fields');
-const { stripKnownTrailers, TRAILER_ONLY_SIGNALS } = require('./trailer-signatures');
+const { stripKnownTrailers, TRAILER_ONLY_SIGNALS, PAYWALL_PROMPT_TAIL_RE } = require('./trailer-signatures');
 
 const GAP_CLASSES = Object.freeze([
   'EXCLUDED',
@@ -103,6 +103,83 @@ function isFalseTruncationSuspect(review) {
   return (trailerRemoved || curlyEnd) && endsLikeASentence(stripped);
 }
 
+// BRO-9446 R7 audit (2026-12-16): 6 of 6 sampled SHORT_UNVERIFIED rows were whole short reviews (EW
+// capsules, Time Out, The Stage, FT, blogs) that end with the outlet's closing line: run dates, running time,
+// a star rating or a ticket line. Text that short, ending that way, is a finished review, not a cut one.
+const SHORT_COMPLETE_MIN_WORDS = 150;
+const SHORT_COMPLETE_TAIL_CHARS = 250;
+const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?'; // whole names only: not 'mark', 'novel' (ship-check)
+const SHORT_COMPLETE_END_MARKERS = Object.freeze([
+  ['run_dates', new RegExp(`\\b(?:until|to|through|thru|runs? (?:through|until)|booking until|playing until|closes)\\s+(?:\\w+day,?\\s+)?${MONTH}\\s+\\d{1,2}\\b`, 'i')],
+  ['run_dates', new RegExp(`\\b${MONTH}\\s+\\d{1,2}\\s*(?:[-–—]|to|through)\\s*(?:${MONTH}\\s+)?\\d{1,2}\\b`, 'i')],
+  // a listing line ("Running time: 2hrs", "Run time 90 minutes"), not prose about the running time
+  ['running_time', /\brun(?:ning)?\s*time\s*(?::|\s(?:is\s+)?(?:approx\w*\.?\s+)?\d)/i],
+  ['stars', /\b(?:one|two|three|four|five|[1-5](?:\.5)?)(?:\s+and\s+a\s+half)?\s+out\s+of\s+(?:five|5)\s+stars?\b|★|⭐|(?:^|\s)\*{2,5}(?:1\/2|½)?(?=\s|$)/i],
+  ['tickets', /\btickets?\b[^.]{0,80}(?:\.com|\.org|\.co\.uk|box office|click here|\d{3}[-.]\d{3}[-.]\d{4})/i],
+]);
+// The text must also END cleanly: a sentence end, or the listing's own last token (url, phone, date, number).
+const CLEAN_LISTING_END = /(?:[a-z0-9-]+\.(?:com|org|net|co\.uk|org\.uk|uk)\/?\S*|\d[\d\s-]{5,}\d|\d{1,4}|\))\s*[.)]?$/i;
+
+// BRO-9489: a WordPress taxonomy line after the review ("Filed Under: Theatre Reviews Tagged With:", "Tags: Angela
+// Allyn Porchlight ..."): never review prose, so the clean-end test reads the text before it. Short and sentence-free.
+const TAXONOMY_TAIL = /\s(?:Filed Under|Posted In|Categories|Tagged(?: With)?|Tags)\s*:[^.!?]{0,250}$/i;
+
+/** Signals the stored tier reason names ("Truncation detected: a, b"), beside the truncationSignals array. */
+function reasonSignals(review) {
+  const m = /^Truncation detected:\s*(.+)$/i.exec(review.contentTierReason || '');
+  return m ? m[1].split(/\s*,\s*/).filter(Boolean) : [];
+}
+
+/**
+ * A truncated review (any tier reason) whose last lines carry the outlet's end-of-review line and that ends
+ * cleanly (not mid-sentence). The one end-marker test: shortCompleteMarker and the BRO-9489 branches
+ * (TRUNCATED_OTHER, GARBAGE_PAGE garbage_content, URL_WRONG_PAGE + show named) all call it. Pure.
+ * @returns {string|null} the marker name, or null
+ */
+function endMarkerComplete(review) {
+  if (!review || review.contentTier !== 'truncated') return null;
+  // any truncation signal beyond a page trailer (paywall prompt, mid-article cut) means it really is cut (ship-check)
+  const signals = [...(Array.isArray(review.truncationSignals) ? review.truncationSignals : []), ...reasonSignals(review)];
+  if (signals.some((x) => !TRAILER_ONLY_SIGNALS.has(x))) return null;
+  const raw = String(review.fullText || '').replace(/\s+/g, ' ').trim();
+  const text = raw.replace(TAXONOMY_TAIL, '').trim();
+  // taxonomy words do not count toward the review's length (ship-check)
+  if (text.split(' ').filter(Boolean).length < SHORT_COMPLETE_MIN_WORDS) return null;
+  // a "Read more" / "continue reading" prompt at the end is a cut preview, whatever the signals say; checked before
+  // and after the taxonomy strip so "Read more. Filed Under: Reviews" cannot hide it (ship-check)
+  if (PAYWALL_PROMPT_TAIL_RE.test(raw.slice(-600)) || PAYWALL_PROMPT_TAIL_RE.test(text.slice(-600))) return null;
+  // the run-info line is itself a known trailer, so the marker is read on the raw tail; the clean end on either
+  const stripped = stripKnownTrailers(text, review.outletId).trim();
+  if (!endsLikeASentence(text) && !CLEAN_LISTING_END.test(text) && !(stripped !== text && endsLikeASentence(stripped))) return null;
+  const tail = text.slice(-SHORT_COMPLETE_TAIL_CHARS);
+  for (const [name, re] of SHORT_COMPLETE_END_MARKERS) if (re.test(tail)) return name;
+  return null;
+}
+
+/** A "Short text" truncated review that passes endMarkerComplete (BRO-9446 R7). Pure. */
+function shortCompleteMarker(review) {
+  if (!review || !/^Short text/i.test(review.contentTierReason || '')) return null;
+  return endMarkerComplete(review);
+}
+
+/**
+ * BRO-9489: a URL_WRONG_PAGE or GARBAGE_PAGE row is parked as probably complete only when the text is ABOUT its own
+ * show: a genuinely wrong page can end with a run listing too (the other show's). One passing mention is not enough
+ * (another show's review that compares it once): the title must be in the opening (headline, first lines) or in
+ * both halves of the body. Uses the one identity predicate (textMentionsShowTitle: full, short and numeric titles).
+ * Pure; no show title = no.
+ */
+const OWN_SHOW_HEAD_CHARS = 400;
+function namesOwnShow(review, show) {
+  const title = show && show.title;
+  if (!title) return false;
+  const { textMentionsShowTitle } = require('./show-title-variants');
+  const text = String(review.fullText || '').replace(/\s+/g, ' ').trim();
+  if (textMentionsShowTitle(text.slice(0, OWN_SHOW_HEAD_CHARS), title, { shortMinHits: 1 })) return true;
+  const mid = Math.floor(text.length / 2);
+  return !!(textMentionsShowTitle(text.slice(0, mid), title, { shortMinHits: 1 }) && textMentionsShowTitle(text.slice(mid), title, { shortMinHits: 1 }));
+}
+
 /** A stored HTTP status that says the url's article is gone. */
 function isDeadHttpStatus(status) {
   return status === 404 || status === 410;
@@ -115,8 +192,8 @@ function noUrlSubclass(review, outletInfo) {
 
 // One validity predicate (gap-terminal.validateTerminal): a stale, unapproved,
 // url-changed or recent-show record is not terminal.
-function hasTerminalRecord(review, recency = null) {
-  return require('./gap-terminal').validateTerminal(review, { recency }).valid;
+function hasTerminalRecord(review, recency = null, closureEligible = null) {
+  return require('./gap-terminal').validateTerminal(review, { recency, closureEligible }).valid;
 }
 
 /**
@@ -166,7 +243,10 @@ function canonicalExclusion(review, ctx = {}) {
 function keepsOpenForText(rule, review) {
   const entry = TEXT_DEPENDENT_EXCLUSIONS[rule];
   if (!entry) return false;
-  if (entry.kind === 'rejection') return require('./clear-failure-flags').isTextFetchRejectionReason(review.rejectionReason);
+  if (entry.kind === 'rejection') {
+    // BRO-9536: a not_a_review verdict on a never-fetched excerpt judged the fragment; the article's text decides it.
+    return require('./clear-failure-flags').isTextFetchRejectionReason(review.rejectionReason) || require('./error-page-verdict').isVoidableVerdictOnly(review); // routing must agree with what accept can clear (no wrongFullText etc. blocking)
+  }
   return entry.kind === 'text';
 }
 
@@ -205,9 +285,11 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   if (!review || typeof review !== 'object') throw new TypeError('classifyTextGap: review object required');
   const nowMs = ctx.nowMs ?? Date.now();
   const { recency, dateKnown } = recencyOf(ctx.show, nowMs);
+  // BRO-9446: closure eligibility (run over and settled), apart from recency (age).
+  const { phase: runPhase, closureEligible } = require('./show-run-phase').showRunPhase(ctx.show, nowMs);
   let exclusionRule = null;
   const done = (gapClass, subclass = null, incompleteReason = null) => ({
-    gapClass, subclass, open: !CLOSED_CLASSES.includes(gapClass), recency, dateKnown, incompleteReason,
+    gapClass, subclass, open: !CLOSED_CLASSES.includes(gapClass), recency, dateKnown, runPhase, closureEligible, incompleteReason,
     tier: review.contentTier || null, exclusionRule,
   });
 
@@ -215,7 +297,7 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   // (Gemini "news", LLM "page not found", the BRO-4383 guard reading a 404
   // page) is a dead url: archive + url finding, verdicts voided on accept.
   if (require('./error-page-verdict').isErrorPageVerdictOnly(review) && review.url) {
-    if (hasTerminalRecord(review, dateKnown ? recency : null)) return done('TERMINAL', review.textUnrecoverable.reason);
+    if (hasTerminalRecord(review, dateKnown ? recency : null, closureEligible)) return done('TERMINAL', review.textUnrecoverable.reason);
     return done('URL_DEAD', 'saved_error_page', classifyIncompleteReason(review, ffEntry)?.incompleteReason || null);
   }
   // Not a gap: the rebuild never publishes it. One predicate (review-guards
@@ -235,7 +317,7 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   }
   // Complete is closed, but a leftover failed-fetches row is surfaced (metric.completeWithFailedFetchRow).
   if (review.contentTier === 'complete') return done('COMPLETE', ffEntry ? 'with_failed_fetch_row' : null);
-  if (hasTerminalRecord(review, dateKnown ? recency : null)) return done('TERMINAL', review.textUnrecoverable.reason);
+  if (hasTerminalRecord(review, dateKnown ? recency : null, closureEligible)) return done('TERMINAL', review.textUnrecoverable.reason);
   // The other invented rows name a plausible review (critic + outlet) at a url
   // that never served it: the real link is unknown, so they are NO_URL and go
   // to URL_FIND only (no browser or archive fetch of the invented url). An
@@ -260,9 +342,19 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   // (404)", Newsday "The page you requested is not available"): the url is
   // dead, so archive + url finding, not another fetch of the same page.
   if (review.url && require('./soft-404-body').isSoft404Body(review.fullText)) return done('URL_DEAD', 'saved_error_page', reason);
-  if (reason === 'url_content_mismatch') return done('URL_WRONG_PAGE', null, reason);
+  // BRO-9489: the BRO-9446 audit found whole reviews in these three classes (a run listing, star rating or
+  // ticket line ends them): the end-marker test parks them as probably complete; URL_WRONG_PAGE and GARBAGE_PAGE
+  // only when the text is also about its own show (namesOwnShow).
+  if (reason === 'url_content_mismatch') {
+    const marker = endMarkerComplete(review);
+    if (marker && namesOwnShow(review, ctx.show)) return done('FALSE_TRUNCATION_SUSPECT', `end_marker:${marker}`, reason);
+    return done('URL_WRONG_PAGE', null, reason);
+  }
   if (ffReason === 'garbage_content') {
-    return reason === 'paywall' ? done('PAYWALL_PAGE', null, reason) : done('GARBAGE_PAGE', 'garbage_content', reason);
+    if (reason === 'paywall') return done('PAYWALL_PAGE', null, reason);
+    const marker = endMarkerComplete(review);
+    if (marker && namesOwnShow(review, ctx.show)) return done('FALSE_TRUNCATION_SUSPECT', `end_marker:${marker}`, reason);
+    return done('GARBAGE_PAGE', 'garbage_content', reason);
   }
   if (reason === 'no_url' || !review.url) return done('NO_URL', noUrlSubclass(review, ctx.outletInfo), reason);
   // Our own spend or code decision, not evidence about the URL.
@@ -276,12 +368,17 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
   if (tier === 'invalid') return done('GARBAGE_PAGE', 'invalid_tier', reason);
   if (tier === 'truncated' || tier === 'excerpt' || tier === 'stub') {
     if (tier === 'truncated' && /^Short text/i.test(review.contentTierReason || '')) {
+      // BRO-9446 R7: a short review that ends with its outlet's closing line is whole: parked as probably complete.
+      const marker = shortCompleteMarker(review);
+      if (marker) return done('FALSE_TRUNCATION_SUSPECT', `short_end_marker:${marker}`, reason);
       return done('SHORT_UNVERIFIED', null, reason);
     }
     if (reason === 'paywall' || reason === 'bot_blocked') return done('PAYWALL_TRUNCATED', reason, reason);
     // An excerpt/stub tier holds no fetched body (every such file in the corpus
     // has an empty fullText): the URL has a page nobody has read yet.
     if (tier !== 'truncated') return done('NEVER_FETCHED', reason === 'not_attempted' ? 'never_scraped' : 'no_text_after_fetch', reason);
+    const marker = endMarkerComplete(review);
+    if (marker) return done('FALSE_TRUNCATION_SUSPECT', `end_marker:${marker}`, reason);
     return done('TRUNCATED_OTHER', tier, reason);
   }
 
@@ -290,6 +387,8 @@ function classifyTextGap(review, ffEntry = null, ctx = {}) {
 }
 
 module.exports = {
+  shortCompleteMarker,
+  endMarkerComplete,
   classifyTextGap,
   canonicalExclusion,
   canonicalTextGapExclusion,

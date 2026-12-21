@@ -35,6 +35,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { walkTranscript } from './transcript-scan.mjs';
+import { shownVisuals } from './thread-visual-show-gate.mjs';
 import { isMainModule } from './is-main-module.mjs';
 import { createRequire } from 'node:module';
 
@@ -223,11 +224,13 @@ export function screenshotSentSince(events, sinceIso, { cwd = process.cwd(), mti
   const since = Date.parse(sinceIso || '');
   const results = new Map(events.filter((e) => e.kind === 'tool_result').map((e) => [e.tool_use_id, e]));
   for (const e of events) {
-    if (e.kind !== 'assistant_tool_use' || e.name !== 'SendUserFile') continue;
+    // BRO-9402: a project thread shows the owner images with post_message/edit_message, never SendUserFile.
+    const thread = e.kind === 'assistant_tool_use' && (e.name === 'mcp__hearthbot__post_message' || e.name === 'mcp__hearthbot__edit_message');
+    if (e.kind !== 'assistant_tool_use' || (e.name !== 'SendUserFile' && !thread)) continue;
     if (!(Date.parse(e.ts || '') >= since)) continue;
     const r = results.get(e.id);
     if (!r || r.isError) continue;
-    const files = Array.isArray(e.input?.files) ? e.input.files : [];
+    const files = thread ? (() => { try { return shownVisuals(e.input || {}).files; } catch { return []; } })() : Array.isArray(e.input?.files) ? e.input.files : [];
     const abs = (f) => (/^~(?=\/|$)/.test(f) ? path.join(os.homedir(), f.slice(1)) : path.resolve(cwd, f));
     const img = files.find((f) => IMAGE_RE.test(String(f)) && mtime(abs(String(f))) >= since);
     if (img) return img;
@@ -236,7 +239,7 @@ export function screenshotSentSince(events, sinceIso, { cwd = process.cwd(), mti
 }
 
 export function screenshotHint(page) {
-  return `Wait until it is live (node scripts/check-prod-deploy.js HEAD --wait), screenshot ${page} at phone width (390) and desktop (1440) into ~/Documents/claude-outputs/ (Playwright), then show them: SendUserFile files=[...the .png paths...] display="render". Cannot (the push failed, the page is gone)? node scripts/lib/visual-small-fix.mjs waive --session=$CLAUDE_CODE_SESSION_ID --reason="<why>" (logged).`;
+  return `Wait until it is live (node scripts/check-prod-deploy.js HEAD --wait), screenshot ${page} at phone width (390) and desktop (1440) into ~/Documents/claude-outputs/ (Playwright), then show them: SendUserFile files=[...the .png paths...] display="render" (in a project thread: post_message with attached_outputs of the .png files). Cannot (the push failed, the page is gone)? node scripts/lib/visual-small-fix.mjs waive --session=$CLAUDE_CODE_SESSION_ID --reason="<why>" (logged).`;
 }
 
 /** PURE. -> { block: boolean, message?: string } */

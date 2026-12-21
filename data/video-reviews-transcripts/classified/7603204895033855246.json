@@ -10,7 +10,7 @@
   "wordCount": 215,
   "collectedAt": "2026-04-13T03:13:15.747Z",
   "fileName": "7603204895033855246.json",
-  "showId": null,
+  "showId": "high-spirits-off-broadway-2026",
   "showTitle": "High Spirits",
   "reviewType": "review",
   "classificationConfidence": "high",
@@ -19,5 +19,14 @@
   "scoreable": false,
   "rejection": "Wrong show",
   "reasoning": "The transcript is reviewing 'High Spirits' at Encores, not 'Classified'. This appears to be a case where the wrong transcript was provided for the target show.",
-  "scoredAt": "2026-04-13T13:47:14.015Z"
+  "scoredAt": "2026-04-13T13:47:14.015Z",
+  "rematch": {
+    "candidates": [
+      "high-spirits-off-broadway-2026"
+    ],
+    "result": "high-spirits-off-broadway-2026",
+    "reason": "The transcript explicitly mentions Encores series at City Center with a dress rehearsal around February 4-5, 2026, matching the listed production exactly.",
+    "checkedAt": "2026-12-21T12:05:20.256Z"
+  },
+  "showIdSource": "rematch"
 }

@@ -19,7 +19,10 @@
  *   POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID
  */
 
-const { getAffiliateStats } = require('./lib/affiliate-stats');
+const { getAffiliateStats, CI_FETCH_TIMEOUT_MS } = require('./lib/affiliate-stats');
+// CI job, not a Vercel route: give providers the health monitor's 25s rather
+// than the 8s route cap, which timed out the baseline call on 2026-12-15 and
+// put PARTIAL DATA on the owner's email (BRO-9395).
 const { buildAffiliateReportHtml, formatUsd } = require('./lib/affiliate-email');
 const { formatSurfaceText } = require('./lib/affiliate-surfaces');
 
@@ -34,7 +37,7 @@ const HTML_MODE = args.includes('--html');
 async function main() {
   // Whole Pacific days so the totals, WoW and trailing baseline cover the
   // same week no matter when the cron fires (BRO-6379).
-  const stats = await getAffiliateStats({ days: DAYS, includeWoW: true, completeDays: true, includeSurfaces: true, retry: true });
+  const stats = await getAffiliateStats({ days: DAYS, includeWoW: true, completeDays: true, includeSurfaces: true, retry: true, timeoutMs: CI_FETCH_TIMEOUT_MS });
 
   if (JSON_MODE) {
     console.log(JSON.stringify(stats, null, 2));

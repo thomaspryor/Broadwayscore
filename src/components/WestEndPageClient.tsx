@@ -25,6 +25,7 @@ import { creativeTeamSearchText } from '@/lib/creative-team-search';
 import { useHydrationSafeNow } from '@/hooks/useHydrationSafeNow';
 import { diversifyShelves } from '../../scripts/lib/shelf-diversity';
 import { PANEL_SORT_CHIP_KEY, comparePanelSort, isPanelSort, withPanelSortChip } from '@/lib/panel-sorts';
+import PeopleSearchStrip from '@/components/PeopleSearchStrip';
 
 // Serialized show data passed from server component
 export interface WestEndShow {
@@ -778,6 +779,8 @@ function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotter
         />
       </div>
 
+      {/* Critics and publications the search names, as the first results (BRO-9577) */}
+      <PeopleSearchStrip query={searchQuery} />
       {/* Show List */}
       <h2 className="sr-only">West End Shows</h2>
       <WindowedShowCardList shows={panel.filteredShows} hideStatus={shouldHideStatus} scoreMode={scoreMode} ariaLabel="West End shows" />
@@ -834,7 +837,7 @@ function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotter
             <span>A-/B+ Liking It</span>
           </div>
           <div className="flex items-center gap-1.5 cursor-help" title="Mixed audience reception">
-            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#f59e0b' }}></div>
+            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#d97706' }}></div>
             <span>B/B- Shrugging</span>
           </div>
           <div className="flex items-center gap-1.5 cursor-help" title="Below-average reception">
@@ -842,7 +845,7 @@ function WestEndPageInner({ shows, totalShows, totalReviews, scoredShows, lotter
             <span>C+/C/C- Disliking It</span>
           </div>
           <div className="flex items-center gap-1.5 cursor-help" title="Very poor reception">
-            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#991b1b' }}></div>
+            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#ef4444' }}></div>
             <span>D/F Loathing It</span>
           </div>
         </div>

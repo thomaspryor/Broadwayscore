@@ -30,6 +30,7 @@
  * Pure: no fs, no process.
  */
 
+const EXCERPT_JUDGE = 'ensemble-scoreability-check';
 const VOID_BY = 'saved-error-page-verdict-void';
 
 // wrongShow reasons that come from reading the stored body.
@@ -46,6 +47,8 @@ const FAMILIES = {
   wrongShow: ['wrongShow', 'wrongShowReason', 'wrongShowAt'],
   // BRO-7575: the detector trail dies with the flag, or the voided file is an
   // orphan (provenance, null flag, no recorded clear) the corpus audit reports.
+  // BRO-9536: a not_a_review verdict read a bare excerpt (never fetched), not the article.
+  rejection: ['rejectionReason', 'rejectedAt', 'rejectedBy', 'rejectionReasoning'],
   wrongProduction: ['wrongProduction', 'wrongProductionReason', 'wrongProductionNote', ...require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS],
 };
 
@@ -54,9 +57,21 @@ function onSavedErrorPage(d) {
   return require('./soft-404-body').isSoft404Body(d.fullText);
 }
 
+/**
+ * BRO-9536: a never-fetched stub (a 20-30 word aggregator excerpt under a real url). A model that
+ * judged it "not_a_review" judged the fragment, not the article: 76 web-search NYT/WSJ/Variety rows
+ * were hidden this way and no gap route looked at them.
+ */
+function isExcerptOnlyRejection(d) {
+  // Positive provenance: only the model check that read the stored text (a url-pattern or hand verdict is not about the text).
+  return !!d && d.rejectionReason === 'not_a_review' && d.rejectedBy === EXCERPT_JUDGE && !!d.url && !d.textFetchedAt && !d.fetchMethod && d.contentTier !== 'complete'
+    && (typeof d.fullText !== 'string' || d.fullText.length < 400) && !hasHumanOwner(d);
+}
+
 function hasHumanOwner(d) {
   if (d._locked === true || d.manualContentTier != null || d.humanReviewScore != null) return true;
   if (d.isNotReview === true) return true;
+  if ([].concat(d.rejectedBy || []).some((b) => typeof b === 'string' && /^(manual|human|audit)[-_]?/i.test(b))) return true;
   if (d.manualNonReviewSet === true) return true;
   if (typeof d.isNonReviewReason === 'string' && /^manual/i.test(d.isNonReviewReason)) return true;
   for (const k of ['wrongProductionDetectedBy', 'wrongShowSetBy', 'nonReviewSetBy']) {
@@ -75,7 +90,8 @@ function errorPageVerdictBasis(d) {
   const out = { onErrorPage: onSavedErrorPage(d), voidable: [], blocking: [] };
   if (!d || typeof d !== 'object') return out;
   const human = hasHumanOwner(d);
-  const put = (kind, bodyBased) => (bodyBased && !human ? out.voidable : out.blocking).push(kind);
+  // Only the excerpt verdict is voidable off an error page's absence; the older families need the saved error page.
+  const put = (kind, bodyBased) => (bodyBased && !human && (out.onErrorPage || kind === 'rejection') ? out.voidable : out.blocking).push(kind);
   if (d.duplicateOf) out.blocking.push('duplicateOf');
   if (d.isRoundupArticle) out.blocking.push('isRoundupArticle');
   // Verdicts about the slot or attribution, not the stored body: a new body
@@ -85,6 +101,7 @@ function errorPageVerdictBasis(d) {
   }
   // A classifier verdict (model-stamped, or reasonless) read the body; a typed
   // reason with no classifier came from a hand fix or a url sweep.
+  if (isExcerptOnlyRejection(d)) put('rejection', true);
   if (d.isNonReview === true) put('isNonReview', !d.isNonReviewReason || !!d.nonReviewClassifiedBy);
   if (d.nonReviewFlag === true) put('nonReviewFlag', true);
   if (d.wrongShow === true && !(d.wrongShowManualClear === true || d.wrongShowOverride === true)) {
@@ -102,13 +119,19 @@ function isErrorPageVerdictOnly(d) {
   return b.onErrorPage && b.voidable.length > 0 && b.blocking.length === 0;
 }
 
+/** BRO-9536: every live exclusion is voidable by new text: an error-page verdict, or a verdict on a never-fetched excerpt. */
+function isVoidableVerdictOnly(d) {
+  const b = errorPageVerdictBasis(d);
+  return b.voidable.length > 0 && b.blocking.length === 0;
+}
+
 /**
  * Move the error-page verdicts aside (null-assign, never delete) with the
  * errorPageVerdictVoid breadcrumb. Call only in the write that replaces the
  * error page with accepted text. Mutates. Returns the voided kinds ([] = no-op).
  */
 function voidErrorPageVerdicts(d, { at = new Date().toISOString(), by = VOID_BY, why = null } = {}) {
-  if (!isErrorPageVerdictOnly(d)) return [];
+  if (!isVoidableVerdictOnly(d)) return [];
   const kinds = errorPageVerdictBasis(d).voidable;
   const prior = {};
   for (const k of kinds) {
@@ -148,6 +171,8 @@ module.exports = {
   VOIDABLE_FIELDS,
   errorPageVerdictBasis,
   isErrorPageVerdictOnly,
+  isVoidableVerdictOnly,
+  isExcerptOnlyRejection,
   voidErrorPageVerdicts,
   isErrorPageVoidedField,
 };

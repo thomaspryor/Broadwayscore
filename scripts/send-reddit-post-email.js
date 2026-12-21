@@ -54,7 +54,7 @@ const USAGE = `send-reddit-post-email.js: email each new Reddit opening-post dra
   --resend=ID,ID     resend these unposted drafts (ignores age, skips identical subjects sent today)`;
 
 const os = require('os');
-const { dueEmails, resendEmails, buildSubject, buildHtml, stampsFor, afterSend, liveMatchesDraft, SHOW_HEADER } = require('./lib/reddit-post-email');
+const { dueEmails, resendEmails, buildSubject, prepareFreshEmail, stampsFor, afterSend, SHOW_HEADER } = require('./lib/reddit-post-email');
 const { captureShowImages } = require('./lib/reddit-post-screenshots');
 
 // ── Send ────────────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ function postJSON(url, body, headers = {}) {
       path: u.pathname + u.search,
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data), ...headers },
-      timeout: 45000, // two inline screenshots ride along (~350KB)
+      timeout: 120000, // idle timeout; up to 20 inline screenshots ride along (a 43-review show is ~8MB as base64, under Resend's 40MB cap)
     }, res => {
       let chunks = '';
       res.on('data', c => chunks += c);
@@ -78,7 +78,7 @@ function postJSON(url, body, headers = {}) {
         try { resolve(JSON.parse(chunks)); } catch { resolve(chunks); }
       });
     });
-    req.on('timeout', () => { req.destroy(new Error('Resend request timed out after 45s')); });
+    req.on('timeout', () => { req.destroy(new Error('Resend request timed out after 120s')); });
     req.on('error', reject);
     req.write(data);
     req.end();
@@ -119,9 +119,9 @@ async function main() {
   const started = Date.now();
   for (const { draft, kind } of due) {
     const subject = buildSubject(draft, kind);
-    const guard = DRY_RUN ? null : planScheduledSend({ sender: 'reddit-post-ready', recipient: SEND_TO, subject, history });
+    const guard = DRY_RUN ? null : planScheduledSend({ sender: 'reddit-post-ready', recipient: SEND_TO, subject, history, force: RESEND.length > 0 });
     if (guard?.alreadySent) {
-      console.log(`Skipping ${draft.showId}: this subject was already sent today (ET).`);
+      console.log(`Skipping ${draft.showId}: this show, score and subreddit were already sent today (ET).`);
       continue;
     }
     // Phone-shaped screenshots of the live page, so the owner doesn't take
@@ -132,22 +132,26 @@ async function main() {
     // its images (the job timeout allows for this; see the workflow).
     const budget = RESEND.length ? Math.max(SCREENSHOT_BUDGET_MS, RESEND.length * 90_000) : SCREENSHOT_BUDGET_MS;
     const withinBudget = Date.now() - started < budget;
-    // The live page must show the draft's numbers, or the pictures would
-    // contradict the text (a deploy can lag the data commit).
-    const siteBehind = !NO_SCREENSHOTS && withinBudget && await liveMatchesDraft(draft) === 'stale';
-    if (siteBehind) console.log(`  ${draft.showId}: live site still shows older numbers; sending without screenshots`);
-    const shots = NO_SCREENSHOTS || !withinBudget || siteBehind ? [] : await captureShowImages(draft.url, path.join(os.tmpdir(), 'reddit-post-images', draft.showId));
+    const shots = NO_SCREENSHOTS || !withinBudget ? [] : await captureShowImages(draft.url, path.join(os.tmpdir(), 'reddit-post-images', draft.showId));
     let images = [];
     let attachments = [];
     try {
-      images = shots.map((sh, i) => ({ cid: `shot${i + 1}`, label: sh.label, filename: `${draft.showId}-${sh.name}`, file: sh.file }));
+      images = shots.map((sh, i) => ({ cid: `shot${i + 1}`, label: sh.label, filename: `${draft.showId}-${sh.name}`, file: sh.file, ...(sh.note ? { note: sh.note } : {}) }));
       attachments = images.map(im => ({ filename: im.filename, content: fs.readFileSync(im.file).toString('base64'), content_id: im.cid }));
     } catch (e) {
       console.log(`  screenshots dropped for ${draft.showId} (${e.message})`);
       images = [];
       attachments = [];
     }
-    const html = require('./lib/email-type-floor.js').enforceTypeFloor(buildHtml(draft, kind, images, { siteBehind }));
+    // Check after screenshot capture, immediately before rendering and sending.
+    // An old post can embed numbers in its body and links, so do not patch just
+    // the heading or send when the live source cannot be checked.
+    const email = await prepareFreshEmail(draft, kind, images);
+    if (!email) {
+      console.log(`  ${draft.showId}: live numbers differ or are unavailable; holding email for a fresh draft`);
+      continue;
+    }
+    const html = require('./lib/email-type-floor.js').enforceTypeFloor(email.html);
     if (DRY_RUN) {
       console.log(`\nSubject: ${subject}\nRecipient: ${SEND_TO}\nImages: ${shots.map(sh => sh.file).join(', ') || 'none'}\n---HTML---\n${html}`);
       continue;

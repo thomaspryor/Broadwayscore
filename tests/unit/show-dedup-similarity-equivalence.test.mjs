@@ -72,5 +72,6 @@ test('checkForDuplicate notices an in-place venue edit and still honours live ca
   assert.equal(checkForDuplicate(b, [a]).isDuplicate, false, 'category read live: cross-market skipped');
   a.category = 'broadway';
   a.type = 'opera';
-  assert.equal(checkForDuplicate(b, [a]).isDuplicate, false, 'type read live: opera vs non-opera skipped');
+  // A typed candidate: an untyped listing row is compared with opera rows (BRO-9524).
+  assert.equal(checkForDuplicate({ ...b, type: 'play' }, [a]).isDuplicate, false, 'type read live: opera vs non-opera skipped');
 });

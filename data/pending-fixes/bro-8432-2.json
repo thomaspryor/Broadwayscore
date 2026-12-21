@@ -1,0 +1,66 @@
+{
+  "issueNumber": "bro-8432-2",
+  "planId": "dd5b5e31-0180-4706-875f-08e32a215174",
+  "status": "applied",
+  "createdAt": "2026-12-21T00:44:02.610Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Venue audit + drift job: The White Factory runs 18 Feb-2 May 2027 at Marylebone Theatre (its own production page, JSON-LD); Wicked Daily Mail (Marmion) Theatre Record review restored to its 2006-09-29 print date after a Mail+ edition ingest stamped a 2021 article date on it",
+    "steps": [
+      "shows.json: the-white-factory-off-west-end-2026.previewsStartDate",
+      "shows.json: the-white-factory-off-west-end-2026.closingDate",
+      "wicked-west-end-2021/daily-mail--patrick-marmion.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-white-factory-off-west-end-2026",
+        "field": "previewsStartDate",
+        "oldValue": null,
+        "newValue": "2027-02-18",
+        "description": "shows.json: the-white-factory-off-west-end-2026.previewsStartDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-white-factory-off-west-end-2026",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2027-05-02",
+        "description": "shows.json: the-white-factory-off-west-end-2026.closingDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-west-end-2021/daily-mail--patrick-marmion.json",
+        "field": "publishDate",
+        "oldValue": "2021-08-05",
+        "newValue": "2006-09-29",
+        "description": "wicked-west-end-2021/daily-mail--patrick-marmion.json: publishDate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T01:42:10.917Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for the-white-factory-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for the-white-factory-off-west-end-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-west-end-2021/daily-mail--patrick-marmion.json publishDate: \"2021-08-05\" -> \"2006-09-29\""
+    }
+  ],
+  "executedIn": "ci"
+}

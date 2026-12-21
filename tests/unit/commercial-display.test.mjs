@@ -533,6 +533,12 @@ test('BRO-4721: a Nonprofit production never shows a modeled % recouped (no inve
     assert.equal(getReportedReturnLine({ designation: 'Windfall', recouped: true, status: 'closed', reportedReturn: rr }), null);
     assert.equal(getReportedReturnLine({ designation: 'Nonprofit', recouped: null, status: 'closed', reportedReturn: rr }), null);
   });
+  test('BRO-9399: a running show prints its fresh reported figure, never after closing or recouping', () => {
+    const run = { lo: 0, hi: 0, outlet: 'Broadway Journal', asOf: 'Nov 2026', running: true };
+    assert.equal(getReportedReturnLine({ designation: 'TBD', recouped: false, status: 'open', reportedReturn: run }), 'No money paid back to investors yet (Broadway Journal, Nov 2026)');
+    assert.equal(getReportedReturnLine({ designation: 'TBD', recouped: false, status: 'closed', reportedReturn: run }), null);
+    assert.equal(getReportedReturnLine({ designation: 'TBD', recouped: true, status: 'open', reportedReturn: run }), null);
+  });
 }
 
 test('owner 2026-10-22: the estimate range spans the analyst and our model, rounded to 5', () => {

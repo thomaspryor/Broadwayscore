@@ -47,6 +47,8 @@ Same as step 1, using the tooling from step 2. After this the 2026 critics page 
 - **A. Critics-named shows only (recommended).** Steps 1 to 3, plus a rule that any downtown show named on a critic's list or with 2 or more reviews gets added. Roughly 50 to 100 shows a year, nearly all with posters and some reviews.
 - **B. Every Off-Off-Broadway run with fixed dates.** Adds step 4. More complete, likely several hundred shows a year, many with no reviews and some with no poster. More paid fetching for posters and reviews.
 
+Option A benchmark follow-up: [BRO-9589 candidate scope and source report](bro-9589-off-off-broadway-scope.md) records the 11 original shows and 18 comment leads, production conflicts, and outstanding validation/addition work. It does not authorize broader intake or claim the shows were added.
+
 ## Cost
 
 Steps 1 to 3: a few dollars of page fetching. Step 4: ongoing poster, review and status fetching for each added show; the dry run in step 4 reports the expected monthly figure before anything is switched on.

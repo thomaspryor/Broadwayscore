@@ -186,6 +186,7 @@ function decisionBlock({ url, exp, problem, setup = false }) {
     ? `Tap ${url} to reconnect Gmail: one setup step in Google settings, then press Allow.`
     : `Tap ${url} and press Allow to reconnect Gmail.`;
   return [
+    // person-hold-ok: a Google login only the owner can redo
     `DECISION NEEDED: ${ask}${problem ? ` (${problem})` : ''}`,
     `(Gmail renewal link, valid until ${until}. Sign in as ${OWNER_ACCOUNT} if Google asks. Google will say it lets the site read and organize your Gmail: that is what lets it archive old Reddit draft emails for you, and it only ever removes the Inbox label. After Allow, the new key is saved and the receipts and email-report job reruns by itself. Nothing else is needed.)`,
   ].join('\n');

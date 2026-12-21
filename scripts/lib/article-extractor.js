@@ -30,15 +30,37 @@ const { publishedStampToLocalDate, pageOffsetStamps } = require('./local-date');
 const { foldDiacritics } = require('./title-match');
 const { decodeBloxRot47 } = require('./blox-rot47-decode');
 
-function stripHtml(s) {
+// Quote-aware first (BRO-9418): Jetpack <img data-image-description="...<p>..."> holds a '>' inside a
+// quoted attribute; a plain <[^>]+> stops there and leaks srcset=/data-* text into the body.
+// BRO-9435: an attribute value right after '=' may hold anything (Jetpack puts '<p>' in it). A quoted run
+// anywhere else (JSON-ish data attrs) counts only if it is closed and has no '<' in it, so an unquoted
+// alt=Don't or a broken alt="x> cannot reach across later paragraphs; such a tag fails here and the
+// plain pass below removes just the tag. Every alternative starts on a distinct character, so a tag
+// parses one way only (no exponential backtracking). Comments go first: their bodies are not attributes.
+// Shared by every collector so no script re-grows its own quote-unaware stripper.
+const TAG_BODY = String.raw`(?:[^>"'=]|=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*["'])|"[^"<]*"|'[^'<]*')*>`;
+const QUOTE_AWARE_TAG_RE = new RegExp(String.raw`<[a-zA-Z\/!]` + TAG_BODY, 'g');
+function stripTags(s, replacement = ' ') {
   return (s || '')
+    .replace(/<!--[\s\S]*?-->/g, replacement)
+    .replace(QUOTE_AWARE_TAG_RE, replacement)
+    .replace(/<[^>]+>/g, replacement);
+}
+// Drop whole <img> tags (quote-aware) before a <p>…</p> split, so a "</p>" inside a Jetpack
+// data-image-description attribute cannot end the paragraph early (BRO-9307 pattern, BRO-9435).
+const QUOTE_AWARE_IMG_RE = new RegExp(String.raw`<img\b` + TAG_BODY, 'gi');
+function stripImgTags(s) {
+  return (s || '').replace(QUOTE_AWARE_IMG_RE, ' ');
+}
+
+function stripHtml(s) {
+  return stripTags((s || '')
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<noscript[\s\S]*?<\/noscript>/g, '')
     .replace(/<aside[\s\S]*?<\/aside>/g, '')
     .replace(/<figure[^>]*>[\s\S]*?<\/figure>/g, ' ')
-    .replace(/<figcaption[^>]*>[\s\S]*?<\/figcaption>/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<figcaption[^>]*>[\s\S]*?<\/figcaption>/g, ' '))
     .replace(/&nbsp;/g, ' ')
     .replace(/&#0?39;|&#x27;|&apos;/gi, "'")
     .replace(/&amp;/g, '&')
@@ -58,6 +80,11 @@ function stripHtml(s) {
  * paragraph boundary from the line-based furniture cleaner and the trailer
  * checks. Paragraph breaks only; the text inside each block is stripHtml's.
  */
+// BRO-9307: strip whole <img> tags BEFORE paragraph splitting. A Jetpack data-image-description holds "<p>..</p>", and
+// splitting on that inner </p> cut the tag in two so stripHtml could no longer see it (srcset/data-* text leaked).
+// Tokenised (a quote opens a value only after "="), values capped, so unclosed tags cannot rescan the page.
+const KEEP_PARAGRAPHS_IMG_RE = /<img\b(?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]{0,3000}"|'[^']{0,3000}'|[^\s"'>]+))?){0,60}\s*\/?>/gi;
+
 function stripHtmlKeepParagraphs(s) {
   // Kill switch (PAGE_FURNITURE_DISABLED / TRAILER_FIXES_DISABLED): the
   // pre-Stage-5 single-line stripHtml.
@@ -65,6 +92,7 @@ function stripHtmlKeepParagraphs(s) {
   const marked = String(s || '')
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '')
+    .replace(KEEP_PARAGRAPHS_IMG_RE, ' ')
     .replace(/<\/(?:p|h[1-6]|li|blockquote|div)>|<br\s*\/?>\s*<br\s*\/?>/gi, '\u0000');
   return marked.split('\u0000').map(stripHtml).filter(Boolean).join('\n\n');
 }
@@ -762,7 +790,10 @@ function extractTheatreWeeklyBody(html) {
 
 /** The articleBody div of a Daily Mail page (balanced), or null. */
 function dailyMailArticleBody(html) {
-  const open = /<div[^>]*itemprop="articleBody"[^>]*>/.exec(String(html || ''));
+  // The Mail+ e-edition (newspaper.dailymail.com, BRO-9525) prints the review in
+  // <div class="article-body"> with plain <p id> paragraphs, no articleBody itemprop.
+  const open = /<div[^>]*itemprop="articleBody"[^>]*>/.exec(String(html || '')) ||
+    /<div class="article-body"[^>]*>/.exec(String(html || ''));
   if (!open) return null;
   const start = open.index + open[0].length;
   const tagRe = /<div\b[^>]*>|<\/div>/g;
@@ -794,7 +825,12 @@ function extractDailyMailBody(html) {
   // Pre-2014 articles (BRO-6448: a 2013 Quentin Letts review) print plain <p> tags
   // in the articleBody div, no mol-para class. Returning '' there sent the caller to
   // the generic fallbacks, which read the page's anti-adblock script as the text.
-  return [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(clean).filter(Boolean).join('\n\n');
+  // Mail+ (no articleBody itemprop): a bundle may set a review's "TITLE (Venue) ★★★★☆" line
+  // as a heading tag; keep it, the star and the section split both read it.
+  if (/itemprop="articleBody"/.test(html)) {
+    return [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(clean).filter(Boolean).join('\n\n');
+  }
+  return [...body.matchAll(/<(p|h[2-4])\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => clean([m[0], m[2]])).filter(Boolean).join('\n\n');
 }
 
 const DM_WORD_STARS = { one: 1, two: 2, three: 3, four: 4, five: 5 };
@@ -1272,7 +1308,7 @@ const PATTERNS = [
 const DEDICATED_EXTRACTOR_HOSTS = [
   'wsj.com', 'variety.com', 'lavocedinewyork.com', 'thestage.co.uk',
   'thetimes.co.uk', 'thetimes.com', 'lightingandsoundamerica.com',
-  'talkinbroadway.com', 'theatreweekly.com', 'theartsdesk.com',
+  'talkinbroadway.com', 'theatreweekly.com', 'theartsdesk.com', 'frontmezzjunkies.com',
 ];
 
 const PROMO_BOILERPLATE_PATTERNS = [
@@ -1348,7 +1384,8 @@ function withStandfirst(html, text, hostname) {
 
 function extractArticleText(html, hostname, criticHint, opts = {}) {
   // The dek joins first so the Radio Times promotion guard below judges the text callers actually get.
-  const text = withStandfirst(html, extractArticleTextUnchecked(html, hostname, criticHint, opts), hostname);
+  const extracted = extractArticleTextUnchecked(html, hostname, criticHint, opts);
+  const text = /(?:^|\.)frontmezzjunkies\.com$/.test(effectiveHost(hostname)) ? extracted : withStandfirst(html, extracted, hostname);
   const host = effectiveHost(hostname);
   const isRadioTimes = host === 'radiotimes.com' || host.endsWith('.radiotimes.com');
   // Reject Radio Times promotions before any caller can save or score them.
@@ -1364,6 +1401,19 @@ function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = 
   html = decodeBloxRot47(html); // BRO-4221: BLOX CMS ROT47-scrambled paragraphs
   const host = effectiveHost(hostname);
   const isDedicatedHost = DEDICATED_EXTRACTOR_HOSTS.some((d) => host.includes(d));
+
+  // WordPress JSON-LD can contain a pingback rather than the post. Restrict
+  // extraction to the post's body and never fall back to the comment list.
+  if (/(?:^|\.)frontmezzjunkies\.com$/.test(host)) {
+    const $ = require('cheerio').load(html);
+    const body = $('article.post .entry-content').first();
+    body.find('.sharedaddy, .jp-relatedposts, #jp-post-flair, #comments, .comments-area, .comment, .pingback').remove();
+    // Jetpack <img> tags carry data-image-description/caption attributes holding markup; the tag-stripper
+    // leaks them into the text (BRO-9307, The Prom: srcset/data-* strings in the stored body). Drop media.
+    body.find('img, picture, figure, noscript, script, style, iframe').remove();
+    const text = stripHtmlKeepParagraphs(body.html() || '');
+    return text.length >= 300 ? text : null;
+  }
 
   // Talkin' Broadway: the page's only <article> tag is newsletter-signup
   // chrome, not the review (see extractTalkinBroadwayBody above) — returns
@@ -1634,7 +1684,7 @@ const OUTLET_BRANCH_HOSTS = [
   'talkinbroadway.com', 'wsj.com', 'variety.com', 'deadline.com', 'hollywoodreporter.com',
   'lavocedinewyork.com', 'nysun.com', 'broadwayworld.com', 'thestage.co.uk', 'thetimes.co.uk',
   'thetimes.com', 'newyorker.com', 'lightingandsoundamerica.com', 'curtainup.com',
-  'theatreweekly.com', 'theartsdesk.com', 'stagebuddy.com', 'dailymail.', 'britishtheatre.com',
+  'theatreweekly.com', 'theartsdesk.com', 'stagebuddy.com', 'dailymail.', 'britishtheatre.com', 'frontmezzjunkies.com',
 ];
 
 /**
@@ -1916,7 +1966,7 @@ function isExclusiveExtractorHost(urlOrHost) {
   const raw = String(urlOrHost || '').trim();
   let h = raw;
   try { h = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : `https://${raw}`).hostname; } catch { /* keep raw */ }
-  return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk)$/i.test(h);
+  return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk|frontmezzjunkies\.com)$/i.test(h);
 }
 
-module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };
+module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };

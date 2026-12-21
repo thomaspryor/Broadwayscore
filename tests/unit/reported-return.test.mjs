@@ -67,3 +67,42 @@ test('Reddit claim beside an outlet name, figures across sentences, and 100% nev
   assert.equal(r('Deadline reported it returned 100% of its investment.', [100, 100]), null);
   assert.equal(reportedReturnLabel(r('Deadline reported it returned 5% and 10% of its investment.', [5, 10])), 'Investors got back about 5-10% (Deadline)');
 });
+
+// BRO-9399: a running show's fresh trade report replaces the estimate (Operation Mincemeat, Nov 2026).
+{
+  const { runningReportedReturn, reportedReturnLabel: label, RUNNING_REPORT_MAX_AGE_DAYS } = createRequire(import.meta.url)('../../scripts/lib/reported-return.js');
+  const mince = {
+    designation: 'TBD', recouped: false, estimatedRecoupmentPct: [0, 0], estimatedRecoupmentDate: '2026-11-23',
+    estimatedRecoupmentSource: 'Broadway Journal (Nov 23, 2026): nearly two years into the run, backers have not been repaid any of the $12M capitalization; no distribution despite a $3M NY State tax credit. https://www.broadwayjournal.com/p/operation-payback',
+  };
+  const open = { status: 'open' };
+  const dec15 = new Date('2026-12-15T12:00:00Z');
+  test('BRO-9399: a fresh "not been repaid any" report on a running show prints, dated', () => {
+    const rr = runningReportedReturn(mince, open, dec15);
+    assert.deepEqual(rr, { lo: 0, hi: 0, outlet: 'Broadway Journal', asOf: 'Nov 2026', running: true });
+    assert.equal(label(rr), 'No money paid back to investors yet (Broadway Journal, Nov 2026)');
+    assert.equal(label({ ...rr, lo: 20, hi: 25 }), 'About 20-25% paid back to investors so far (Broadway Journal, Nov 2026)');
+    assert.deepEqual(reportedReturn(mince, { status: 'previews' }, dec15), rr, 'reportedReturn routes running shows here');
+  });
+  test('BRO-9399: a stale, undated, recouped, final or inferred report does not print', () => {
+    const later = new Date(Date.UTC(2026, 10, 23) + (RUNNING_REPORT_MAX_AGE_DAYS + 1) * 864e5);
+    assert.equal(runningReportedReturn(mince, open, later), null, 'past the freshness window the estimate takes over');
+    const undated = { ...mince, estimatedRecoupmentSource: 'Broadway Journal: backers have not been repaid any of the $12M capitalization.' };
+    assert.equal(runningReportedReturn(undated, open, dec15), null, 'a source with no dated lead does not print');
+    const oldLead = { ...mince, estimatedRecoupmentSource: mince.estimatedRecoupmentSource.replace('Nov 23, 2026', 'Feb 2, 2026'), estimatedRecoupmentDate: '2026-12-14' };
+    assert.equal(runningReportedReturn(oldLead, open, dec15), null, 'the stored date is rewritten on every update; the source lead decides freshness');
+    assert.equal(runningReportedReturn({ ...mince, recouped: true }, open, dec15), null);
+    assert.equal(runningReportedReturn({ ...mince, designation: 'Flop' }, open, dec15), null);
+    assert.equal(runningReportedReturn({ ...mince, estimatedRecoupmentSource: 'Estimated from grosses: no money returned yet.' }, open, dec15), null);
+    assert.equal(runningReportedReturn({ ...mince, estimatedRecoupmentPct: [20, 30] }, open, dec15), null, 'stated 0 outside the stored range');
+    assert.equal(runningReportedReturn(mince, { status: 'closed' }, dec15), null);
+  });
+  test('BRO-9399: "any" only reads as nothing when nothing came back', () => {
+    const say = (txt, pct) => runningReportedReturn({ ...mince, estimatedRecoupmentPct: pct, estimatedRecoupmentSource: `Broadway Journal (Nov 23, 2026): ${txt}` }, open, dec15);
+    assert.equal(say('backers have not been repaid any more than 40% of the capitalization.', [0, 40]), null, '"any more than 40%" is not zero');
+    assert.deepEqual([say('backers have not been repaid any of the $12M.', [0, 0])?.lo], [0]);
+    assert.equal(say('the show lost its $8 million investment, though backers got back 30%.', [0, 0]), null, 'a stated partial return is not zero');
+    assert.deepEqual([say('the show lost its $8 million investment.', [0, 0])?.hi], [0]);
+    assert.equal(say('the show lost its $8 million investment, though investors recouped 30%.', [0, 0]), null, '"recouped 30%" after a loss is not zero');
+  });
+}

@@ -7,6 +7,7 @@ import { emailCaptureConfig } from '@/config/email-capture';
 import { isMoneyGateInView } from '@/lib/money-gate';
 import { SHOW_EMAIL_COPY } from '@/config/email-list-copy';
 import { useEmailTypoHint } from '@/components/EmailTypoHint';
+import { useAuth } from '@/contexts/AuthContext';
 
 const DISMISSED_PREFIX = 'bsc_show_follow_dismissed_';
 const FOLLOW_PREFIX = 'bsc_show_follow_subscribed_';
@@ -16,10 +17,15 @@ interface ShowFollowBannerProps {
   showTitle: string;
   /** Metro slug for a local show (e.g. 'chicago-il'); tags the signup by city. */
   city?: string | null;
+  /** The show has had its opening night (open or closed): the promise is news, not the first score. */
+  hasOpened?: boolean;
 }
 
-export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollowBannerProps) {
+export default function ShowFollowBanner({ showId, showTitle, city, hasOpened = false }: ShowFollowBannerProps) {
   const bannerEnabled = emailCaptureConfig.showFollowBanner.enabled;
+  // Signed-in members already have an account email: never ask them for one (BRO-7696).
+  // The per-show email follow list stays for signed-out visitors (BRO-4897).
+  const { isAuthenticated, loading: authLoading } = useAuth();
 
   const [visible, setVisible] = useState(false);
   const [moneyGateInView, setMoneyGateInView] = useState(false);
@@ -106,7 +112,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
   // Show "Following" pill if already following this show
   if (alreadyFollowing) return null;
 
-  if (dismissed || isSubscribed || !visible || moneyGateInView) return null;
+  if (isAuthenticated || authLoading || dismissed || isSubscribed || !visible || moneyGateInView) return null;
 
   // Success state
   if (status === 'success' || status === 'already_subscribed') {
@@ -128,7 +134,7 @@ export default function ShowFollowBanner({ showId, showTitle, city }: ShowFollow
         <div className="flex items-start gap-3">
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-white leading-tight mb-2">
-              {SHOW_EMAIL_COPY.prompt(showTitle)}
+              {SHOW_EMAIL_COPY.prompt(showTitle, hasOpened)}
             </p>
             <form onSubmit={handleSubmit} className="flex gap-2">
               <label htmlFor="show-follow-email" className="sr-only">Email address</label>

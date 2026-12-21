@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-serp-'));
 process.env.SCRAPINGDOG_API_KEY = 'sd-test';
@@ -34,6 +36,10 @@ axios.post = stub;
 
 const { _serpWithChainForTests: chain } = require('./url-discovery.js');
 const caps = require('./scrapingdog-caps.js');
+// BRO-8107: the press-night cap looks the show up in shows.json; give it a fixture, not live data.
+const _showsFixture = path.join(tmp, 'shows.json');
+fs.writeFileSync(_showsFixture, JSON.stringify({ shows: [] }));
+caps._setShowsPathForTests(_showsFixture);
 const sp = require('./spend-purpose.js');
 
 const TAG = sp.pressNightPurpose('show-a-2026', '2026-10-29');

@@ -17,6 +17,9 @@ interface ToggleBarProps<T extends string> {
   size?: 'default' | 'compact';
   /** 'default' = text-style toggle; 'pill' = filled pill buttons (type filters) */
   variant?: 'default' | 'pill';
+  /** Compact pills only: narrower padding and gaps under 640px, so the pills can
+   *  share a phone-width row with the Critics/Audience switch (BRO-9598). */
+  tightOnPhones?: boolean;
   className?: string;
 }
 
@@ -28,15 +31,17 @@ export function ToggleBar<T extends string>({
   ariaLabel,
   size = 'default',
   variant = 'default',
+  tightOnPhones = false,
   className,
 }: ToggleBarProps<T>) {
   if (variant === 'pill') {
+    const tight = tightOnPhones && size === 'compact';
     const pillSize = size === 'compact'
-      ? 'px-3 py-1.5 min-h-[36px] text-xs leading-none font-semibold uppercase tracking-wider inline-flex items-center justify-center'
+      ? `${tight ? 'px-2 sm:px-3' : 'px-3'} py-1.5 min-h-[36px] text-xs leading-none font-semibold uppercase tracking-wider inline-flex items-center justify-center`
       : 'px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 text-xs sm:text-sm leading-none font-semibold inline-flex items-center justify-center';
     return (
       <div
-        className={`flex items-center gap-2${className ? ` ${className}` : ''}`}
+        className={`flex items-center ${tight ? 'gap-1 sm:gap-2' : 'gap-2'}${className ? ` ${className}` : ''}`}
         role="group"
         aria-label={ariaLabel ?? (label ? `${label} options` : 'Toggle options')}
       >

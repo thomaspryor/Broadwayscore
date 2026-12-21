@@ -209,3 +209,20 @@ test('a failing routeSkipAlert call is logged, not thrown — one bad alert must
   assert.ok(summary.skipped.some((s) => s.identifier === 'BRO-4500'));
   assert.ok(logs.some((l) => l.includes('BRO-4500') && l.includes('Linear is down')));
 });
+
+test('no free Mac job slot: the card waits with no dispatch and no journal row (BRO-9649)', async () => {
+  const cards = [9649, 9650].map((n) => redCard(n, { verify: 'VERIFY: node --test scripts/red-first-dispatch.test.mjs' }));
+  for (const [slots, expected] of [[0, 0], [1, 1]]) {
+    const dispatched = []; const journal = [];
+    await runRedFirstPass({ now: NOW, log: () => {}, deps: baseDeps({
+      listOpenIssues: async () => cards,
+      getIssue: async (id) => cards.find((c) => c.identifier === id),
+      freeJobSlots: () => slots,
+      appendJournal: (row) => journal.push(row),
+      dispatch: (id) => dispatched.push(id),
+      routeSkipAlert: async () => {},
+    }) });
+    assert.equal(dispatched.length, expected);
+    assert.equal(journal.length, expected);
+  }
+});

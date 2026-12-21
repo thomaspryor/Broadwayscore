@@ -1,6 +1,6 @@
 /**
  * Audience source configuration — single source of truth for source metadata.
- * Used by AudienceBuzzCard, SortableAudienceBuzzTable, and audience-buzz pages.
+ * Used by AudienceBuzzCard, AudienceScorecardList, and audience-buzz pages.
  *
  * Each source has a display name, volume label, icon color, and market applicability.
  * Markets: 'all' = appears everywhere, 'broadway' = BW only, 'west-end' = WE only.

@@ -1533,6 +1533,25 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     }
   }
 
+  // --- BRO-9696: a dated Theatre Record print row is one production's review ---
+  // Another article by the same critic a year+ away is a different review; merging it would
+  // swap the url and the date onto the old text. Runs after the lane redirect and the
+  // flagged/prior-run supersession above (they give such a review its own slot), and only
+  // where the write would merge into that row. The old row stays as it is.
+  if (!laneRedirected) {
+    let slot = existing && existing.data ? existing.data : null;
+    if (!slot && fs.existsSync(filepath)) { try { slot = JSON.parse(fs.readFileSync(filepath, 'utf8')); } catch { /* the normal path decides */ } }
+    const why = require('./review-slot-guards').printRowOtherYearArticle(slot, {
+      url: input.url,
+      publishDate: fields.publishDate || input.publishDate,
+      urlManualOverride: input.urlManualOverride ?? fields.urlManualOverride,
+    });
+    if (why) {
+      console.warn(`  ⊘ ${filename}: ${why}`);
+      return { action: 'skipped', reason: why, guardRefused: true };
+    }
+  }
+
   if (!laneRedirected && existing && existing.data) {
     return _mergeIntoExisting(existing.path, existing.data, { showId, outletId, input, fields, criticName, dryRun, onMerge });
   }
@@ -2265,8 +2284,14 @@ function _mergeIntoExisting(filepath, existing, ctx) {
       && !existing.manualContentTier && existing._locked !== true
       && existing.multiShowSplitParent !== true
       && (!existing.url || !input.url || require('./review-url-collision').sameArticleUrl(existing.url, input.url))
-      && require('./junk-body').isCleanReplacementForJunk(fullTextBefore, fields.fullText)) {
-    console.log(`  ↑ Replacing junk stored body (${require('./junk-body').junkBodyReason(fullTextBefore)}, ${fullTextBefore.length} chars) with a clean fetch (${fields.fullText.length} chars)`);
+      && (require('./junk-body').isCleanReplacementForJunk(fullTextBefore, fields.fullText)
+        || (existing.url && input.url && require('./review-url-collision').sameArticleUrl(existing.url, input.url)
+          && require('./junk-body').isCleanReplacementForInvalidGarbage(existing, fields.fullText)
+          && (classifyContentTier({ ...existing, fullText: fields.fullText, contentTier: undefined }) || {}).contentTier === 'complete'))) {
+    console.log(`  ↑ Replacing junk stored body (${require('./junk-body').junkBodyReason(fullTextBefore) || 'invalid garbage'}, ${fullTextBefore.length} chars) with a clean fetch (${fields.fullText.length} chars)`);
+    // The old tier reason described the junk. Overwrite rather than delete it:
+    // the write guard restores a deleted contentTierReason from disk.
+    if (existing.contentTier === 'invalid' && existing.contentTierReason) existing.contentTierReason = 'junk body replaced by a clean same-url fetch';
     existing.fullText = fields.fullText;
     existing.junkBodyReplacedAt = new Date().toISOString();
     if (fields.textFetchedAt) existing.textFetchedAt = fields.textFetchedAt;

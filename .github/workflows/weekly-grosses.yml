@@ -149,6 +149,12 @@ jobs:
           NEXT_PUBLIC_SANITY_DATASET: production
           NEXT_PUBLIC_SANITY_API_VERSION: '2024-10-01'
 
+      # BRO-9564: the verify build regenerated tracked public/ files; this job never commits public/, so drop them
+      # before the alert-state and pipeline-health pushes below.
+      - name: Discard build byproducts (BRO-9564)
+        if: always()
+        run: git checkout -- public/ 2>/dev/null || true
+
       # BRO-5033: the old "Commit and push changes" step here never `git add`ed
       # anything (grosses*.json are gitignored; push-core-data below ships
       # them), so it could only fail with "nothing to commit". Removed.

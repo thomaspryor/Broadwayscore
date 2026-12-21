@@ -787,12 +787,73 @@ function ledgerChangedSince(before, after) {
   return `the ledger changed for this ref while the verify ran (${fresh}) — re-run so the ack is judged on the current rows`;
 }
 
+/**
+ * BRO-9537 — a job-stranded tip that can never land because a LATER landed
+ * commit rewrote the same lines (BRO-9533 vs BRO-9534). Judged by content
+ * evidence from ack-landed-superseded.js computeSupersededEvidence (a
+ * merge-tree replay that must conflict; see its header), not by "a later
+ * commit touched the file". Writes the same `landed-acked` event Gate O and
+ * fanout-verified already accept, with superseded:true so it stays auditable.
+ *
+ * @param {object} input  {ref, rows, jobId, landing, checkout, verify, reason, ackedBy, evidence}
+ *   landing.sha is the --superseded-by sha (verdict LANDED on fresh origin/main).
+ *   evidence is computeSupersededEvidence's result.
+ */
+function decideSuperseded(input) {
+  const { ref, rows, jobId, landing = {}, checkout = {}, verify = {}, reason, ackedBy, evidence } = input || {};
+  const scoped = rowsForJobId(rows, jobId, ref);
+  const refusals = scoped.refusal ? [scoped.refusal] : [];
+  const pre = scoped.refusal
+    ? { refusals: [], newest: null, launch: null, launchVerifyCmd: null, stranded: null }
+    : ledgerPrecondition(scoped.rows);
+  refusals.push(...pre.refusals);
+  const { newest, launch, launchVerifyCmd, stranded } = pre;
+  if (!pre.refusals.length && !(newest && String(newest.event) === 'job-stranded' && stranded && stranded.sha)) {
+    refusals.push(`--superseded-by only applies when ${ref}'s newest ledger row is a job-stranded row with a recorded tip sha (newest is ${newest ? newest.event : '(none)'})`);
+  }
+  if (landing.verdict !== 'LANDED') {
+    refusals.push(`${landing.sha || '<sha>'} is not an ancestor of origin/main after a fresh fetch (verdict ${landing.verdict || 'missing'})`);
+  }
+  if (!evidence || !evidence.ok) {
+    refusals.push(`supersession not established: ${(evidence && evidence.error) || 'no evidence computed'}`);
+  } else {
+    if (stranded && evidence.tip !== stranded.sha && !String(evidence.tip).startsWith(String(stranded.sha)) && !String(stranded.sha).startsWith(evidence.tip)) {
+      refusals.push(`evidence was computed for ${evidence.tip}, not the ledger's stranded tip ${stranded.sha}`);
+    }
+    const supTs = Date.parse(evidence.supersededAuthorTs || '');
+    const launchTs = Date.parse((launch && launch.ts) || '');
+    if (!Number.isFinite(supTs)) refusals.push('could not read the superseding commit timestamp');
+    else if (Number.isFinite(launchTs) && supTs <= launchTs) refusals.push(`the superseding commit was authored at ${evidence.supersededAuthorTs}, BEFORE this dispatch launched (${launch.ts})`);
+  }
+  refusals.push(...checkoutRefusals(checkout));
+  refusals.push(...verifyRefusals(verify));
+  refusals.push(...reasonRefusals(reason));
+  const ok = refusals.length === 0;
+  const row = ok ? {
+    event: 'landed-acked',
+    taskId: (newest && newest.taskId) || `linear:${ref}`,
+    jobId: (newest && newest.jobId) || (launch && launch.jobId) || null,
+    workspaceRef: (launch && launch.workspaceRef) || undefined,
+    sha: landing.sha,
+    superseded: true,
+    strandedSha: stranded.sha,
+    tipPatchId: evidence.tipPatchId,
+    supersededFiles: evidence.conflictFiles,
+    verifyCmd: verify.cmd,
+    launchVerifyCmd: launchVerifyCmd || null,
+    reason: String(reason || '').trim(),
+    ackedBy: ackedBy || 'manual',
+    priorEvent: newest ? newest.event : null,
+  } : null;
+  return { ok, refusals, row, newest, launch };
+}
+
 function formatAckLine(ref, row) {
-  return `ACKED: ${ref} — ${row.sha} on ${row.repo ? `${row.repo}'s ` : ''}origin/main, ${row.verifyCmd} exit 0`;
+  return `ACKED: ${ref} — ${row.sha}${row.superseded ? ` (supersedes stranded tip ${String(row.strandedSha).slice(0, 11)})` : ''} on ${row.repo ? `${row.repo}'s ` : ''}origin/main, ${row.verifyCmd} exit 0`;
 }
 
 module.exports = {
   MIN_REASON_CHARS, COMMIT_AFTER_TERMINAL_GRACE_MS, ACKABLE_TERMINAL_EVENTS, NOTHING_TO_ACK_EVENTS,
   rowsForRef, rowsForJobId, normalizeRef, ledgerPrecondition, earliestLaunch,
-  decideAck, decideAlreadyLanded, decideLandedElsewhere, attemptWindows, isBookkeepingPath, ledgerChangedSince, formatAckLine, messageNamesRef,
+  decideAck, decideSuperseded, decideAlreadyLanded, decideLandedElsewhere, attemptWindows, isBookkeepingPath, ledgerChangedSince, formatAckLine, messageNamesRef,
 };

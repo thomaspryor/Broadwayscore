@@ -74,8 +74,8 @@ test('active claim is an ok no-op (re-dispatch / race)', () => {
 
 test('refuses a no-review claim, an outlet with no claim, and unknown or malformed ids', () => {
   const reg = registry();
-  assert.match(applyCoverageExpectationRedecide(reg, act('gone'), ctx()).reason, /human re-decision/);
-  assert.match(applyCoverageExpectationRedecide(reg, act('plain'), ctx()).reason, /human re-decision/);
+  assert.match(applyCoverageExpectationRedecide(reg, act('gone'), ctx()).reason, /re-decided by a data-edit plan/);
+  assert.match(applyCoverageExpectationRedecide(reg, act('plain'), ctx()).reason, /re-decided by a data-edit plan/);
   assert.match(applyCoverageExpectationRedecide(reg, act('nope'), ctx()).reason, /not in outlet-registry/);
   assert.match(applyCoverageExpectationRedecide(reg, act('../x'), ctx()).reason, /malformed/);
   assert.match(applyCoverageExpectationRedecide(reg, { ...act('full'), reason: 'x' }, ctx()).reason, /reason/);
@@ -121,3 +121,11 @@ test('refuses below the coverage floor and replaces its own previous note instea
     assert.notEqual(reg.outlets.full.coverageExpectationDecidedAt, '2026-10-24');
   });
 }
+
+// BRO-9543: the CLI entrypoint used to run main() before module.exports was set, so the
+// circular require in --auto-refresh saw an empty export object and crashed the daily refresh.
+test('audit-standing-coverage invokes main() only after module.exports (circular require)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../audit-standing-coverage.js', import.meta.url), 'utf8');
+  assert.match(src, /module\.exports = \{[\s\S]*\n\}\;\s*(\/\/[^\n]*\n)*\s*if \(require\.main === module\) main\(\);\s*$/);
+});

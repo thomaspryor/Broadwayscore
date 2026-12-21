@@ -11,10 +11,12 @@
  * Or via: npm run prebuild
  */
 
+const { seasonOf } = require('./lib/broadway-season-start');
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { isMaximumCapitalization } = require('./lib/public-source-text');
+const { rangeOf } = require('./lib/cost-range');
 const { modelInputBasis } = require('./lib/model-input-basis');
 const inputBasis = (data, input) => (modelInputBasis(data, null).find((b) => b.input === input) || {}).basis;
 
@@ -29,19 +31,13 @@ if (!fs.existsSync(outputDir)) {
 // Load data files
 const shows = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf-8'));
 const commercial = JSON.parse(fs.readFileSync(path.join(dataDir, 'commercial.json'), 'utf-8'));
+// BRO-9171: a private industry-source cost goes out only as its range, never the figure.
+{ const { asRangeOnlyIfPrivate } = require('./lib/cost-range'); for (const k of Object.keys(commercial.shows || {})) commercial.shows[k] = asRangeOnlyIfPrivate(commercial.shows[k]); }
 
 // Helper: Get Broadway season for a date
 function getSeason(dateString) {
-  if (!dateString) return null;
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return null;
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  if (month >= 6) {
-    return `${year}-${year + 1}`;
-  } else {
-    return `${year - 1}-${year}`;
-  }
+  // The Broadway League season, starting Memorial Day (BRO-9451).
+  return seasonOf(dateString);
 }
 
 // Build export data
@@ -92,6 +88,9 @@ for (const [slug, data] of Object.entries(commercial.shows)) {
     // A Form D maximum or "up to" figure, not an exact capitalization (BRO-5660).
     isCapitalizationMaximum: isMaximumCapitalization(data),
     weeklyRunningCost: data.weeklyRunningCost,
+    // BRO-9171: a private-source cost has no figure, only these public bounds (null otherwise).
+    weeklyRunningCostLow: rangeOf(data)?.low ?? null,
+    weeklyRunningCostHigh: rangeOf(data)?.high ?? null,
     isRunningCostEstimate: inputBasis(data, 'weeklyRunningCost') === 'estimate' || data.isEstimate?.weeklyRunningCost || false,
     runningCostBasisNote: inputBasis(data, 'weeklyRunningCost') || null,
     recouped: data.recouped,
@@ -144,6 +143,8 @@ const csvHeaders = [
   'Cap. Is Maximum',
   'Cap. Basis',
   'Weekly Running Cost',
+  'Weekly Running Cost Low',
+  'Weekly Running Cost High',
   'Running Cost Est.',
   'Running Cost Basis',
   'Recouped',
@@ -169,6 +170,8 @@ for (const show of exportData.shows) {
     show.isCapitalizationMaximum ? 'Yes' : '',
     show.capitalizationBasisNote || '',
     show.weeklyRunningCost || '',
+    show.weeklyRunningCostLow || '',
+    show.weeklyRunningCostHigh || '',
     show.isRunningCostEstimate ? 'Yes' : '',
     show.runningCostBasisNote || '',
     show.recouped === true ? 'Yes' : show.recouped === false ? 'No' : '',

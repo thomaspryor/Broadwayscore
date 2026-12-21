@@ -372,6 +372,35 @@ const TERMINAL_EXCLUSION_REASONS = new Set([
 // the file (fetchDiscoveryAbandoned); before that they mean "re-collect".
 const TERMINAL_WHEN_ABANDONED_REASONS = new Set([
   'skippedScraperGarbage', 'skippedShowNotMentioned', 'skippedCorrupted',
+  // BRO-9604: an abandoned stub has no score input and never will (BRO-8871: four
+  // theconversation.com stubs filed under a show paged as stuck for hours).
+  'skippedNoScore',
+]);
+
+// BRO-9604 class guard: every reason rebuild logs as an exclusion must be
+// classified on purpose, so a new junk reason cannot silently become a page
+// ("opening-night reviews stuck" came back 6 times in 30 days, each fixed one
+// reason). scripts/stage-latency-reason-classes.test.mjs fails on an unclassified
+// logExclusion reason. Page-worthy on purpose: a real review may sit behind these.
+const NON_TERMINAL_EXCLUSION_REASONS = new Set([
+  // same-identity dedups: the loser shares show+outlet+url with the kept file
+  // inherited-flag duplicates: the pointer can be stale and share a URL with a live sibling (review BRO-9604)
+  'skippedDuplicateOfInheritedFlag', 'skippedDuplicateTextInheritedFlag',
+  'skippedDuplicate', 'skippedDuplicateOf', 'skippedMultiCriticOutletDedup', 'skippedOutletNameDedup',
+  'skippedFinalSameUrlDedup', 'skippedDuplicateText', 'skippedDuplicateUrl', 'skippedWithinShowDupe',
+  'skippedCircularDuplicateTiebreak', 'skippedExcerptFingerprintDedup', 'skippedFingerprintDedup',
+  'skippedFingerprintDedupSwapped', 'skippedGluedBylineTwin', 'skippedPlaceholderBylineTwin',
+  'skippedSameArticleNamedTwin', 'skippedOutletAsCriticDedup', 'skippedUnknownCriticDedup',
+  'skippedUnknownOutletDedup',
+  // a real review behind bad or missing data
+  'skippedDateMismatch', 'skippedLateDateMismatch', 'skippedPreOpening', 'skippedPrematurePreOpening',
+  'heldPreOpeningCorroboration', 'skippedBodylessAggregatorScore', 'skippedCvWrongProductionHeld',
+  'skippedOutletDomainUnvalidated', 'skippedSuspectedMisattribution', 'skippedProcessingError',
+  'skippedRegionalRoundupExcerpt', 'skippedRegionalVenue', 'skippedRegistrationWallStub',
+  'skippedSubmissionRefusedUrl', 'skippedUnverifiableWebSearchRow',
+  // not per-review exclusions (show-level holds, bookkeeping)
+  'skippedOrphanDirs', 'skippedPreviewsShows', 'skippedUpcomingShows',
+  'crossMarketNullUrlRelay', 'priorRunSuperseded',
 ]);
 
 // Only reviews first seen inside the tracked window get an 'excluded' line.
@@ -616,6 +645,7 @@ module.exports = {
   shouldEmitExcludedStage,
   TERMINAL_EXCLUSION_REASONS,
   TERMINAL_WHEN_ABANDONED_REASONS,
+  NON_TERMINAL_EXCLUSION_REASONS,
   EXCLUDED_STAGE_WINDOW_MS,
   rotateIfNeeded,
   readTrackedShowIds,

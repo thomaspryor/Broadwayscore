@@ -415,6 +415,30 @@ if (process.env.NEWSLETTER_SKIP_IMAGE_FETCH !== '1' && hardFailures.length === 0
   }
 }
 
+// ── SOFT: editorial checks (BRO-9685) ────────────────────────────────────────
+// Dec 20 2026: every number in the draft was right, and Tom still found a
+// cut-off Rave and Pan, Penelope (4 new reviews) left out, and a subject on
+// Wild Rose (60) over A View from the Bridge (86). These are banner notes:
+// the Sunday review treats every banner note as a work item.
+if (process.env.NEWSLETTER_EDITORIAL_CHECKS_DISABLED !== '1') {
+  const ed = require_('../lib/newsletter-editorial-checks.js');
+  for (const v of ed.quoteCompletenessFindings(html)) softIssues.push(v);
+  try {
+    const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(repoRoot, rel), 'utf8'));
+    const rj = readJson('data/reviews.json');
+    const sj = readJson('data/shows.json');
+    const reviewsAll = Array.isArray(rj) ? rj : rj.reviews || [];
+    const showsAll = Array.isArray(sj) ? sj : sj.shows || [];
+    // Canonical critic score (CLAUDE.md rule 3): the per-show page JSON's cs.
+    const scoreOf = (id) => { try { return readJson(`public/data/shows/${id}.json`).cs ?? null; } catch { return null; } };
+    const metaForChecks = { ...meta, edition: meta.edition || resolveNewsletterEdition(process.env.NEWSLETTER_EDITION) };
+    for (const v of ed.missingStoryFindings({ meta: metaForChecks, reviews: reviewsAll, shows: showsAll, scoreOf })) softIssues.push(v);
+    for (const v of ed.subjectLeadFindings({ meta: metaForChecks, reviews: reviewsAll, shows: showsAll, scoreOf })) softIssues.push(v);
+  } catch (e) {
+    softIssues.push(`Editorial checks (missing stories, subject lead) could not run: ${String(e.message).replace(/</g, '&lt;')}`);
+  }
+}
+
 // ── SOFT: section sanity ──────────────────────────────────────────────────────
 const fired = meta.sections.filter(s => s.fired);
 if (fired.length < 6) softIssues.push(`Only ${fired.length} sections fired (expected ≥ 6)`);

@@ -65,6 +65,22 @@ test('lintDraft fixes dashes, adds the link, and refuses wrong facts', () => {
   assert.ok(lib.lintDraft({ title: '36/100', body: 'Anyone seen it? The reviews are mixed.' }, f).ok, 'a real question to the sub is fine');
 });
 
+test('voiceProblems flags stock lines from the example posts and overlong bodies, outside quotes (BRO-9413)', () => {
+  for (const body of ['A few found it thin, which I GET. Anyone been?', "I haven't seen it, and am desperate to.", 'So I remain undecided on this one.', 'Good night. Meanwhile the Times was cooler.', 'So it sounds like a fun one.']) {
+    assert.ok(lib.voiceProblems({ title: '36/100', body }).some(p => /stock phrase/.test(p)), body);
+  }
+  assert.ok(lib.voiceProblems({ title: '36/100', body: 'ok', personalLines: ['Now desperate to see it.'] }).length, 'stock line in a personal line');
+  assert.ok(lib.voiceProblems({ title: '36/100', body: 'The Times called it "thin." Meanwhile Vulture loved it.' }).some(p => /stock phrase/.test(p)), 'Meanwhile right after a quote');
+  assert.deepEqual(lib.voiceProblems({ title: '36/100', body: 'Critics found the book thin, and I see why. Anyone been?' }), [], 'fresh wording passes');
+  assert.deepEqual(lib.voiceProblems({ title: '36/100', body: 'The Times wrote "I was desperate to leave by the interval." Anyone been?' }), [], 'a real quote may say it');
+  const long = Array.from({ length: lib.MAX_BODY_WORDS + 10 }, () => 'word').join(' ');
+  assert.ok(lib.voiceProblems({ title: '36/100', body: long }).some(p => /too long/.test(p)));
+  // Stored drafts and the template fallback are re-checked by lintDraft, which must not gain these rules
+  // (it would redraft and re-email every old draft once).
+  const f = lib.buildFacts(show, slim(), []);
+  assert.ok(lib.lintDraft({ title: '36/100', body: 'A few found it thin, which I GET. Anyone been?' }, f).ok);
+});
+
 test('templateDraft always passes its own lint', () => {
   const f = lib.buildFacts(show, slim({ cs: 87.2 }), []);
   const t = lib.templateDraft(f);
@@ -443,7 +459,7 @@ test('reddit email: screenshots section and refreshed-numbers note', () => {
   const html = mail.buildHtml(d, 'reminder', [{ cid: 'shot1', label: 'Score card' }, { cid: 'shot2', label: 'Critic reviews' }]);
   assert.ok(html.includes('src="cid:shot1"') && html.includes('src="cid:shot2"'));
   assert.match(html, /phone width/);
-  assert.match(html, /now 12 reviews and 38\/100 \(was 9 and 36\)/);
+  assert.match(html, /This is the last reminder/);
   const same = mail.buildHtml({ ...d, previousReviewCount: 12, previousScore: 38 }, 'reminder');
   assert.ok(!/updated them/.test(same), 'no update note when nothing moved');
   const unknown = mail.buildHtml({ ...d, previousReviewCount: undefined }, 'reminder');
@@ -535,8 +551,8 @@ test('reddit email: update subject, heading and note; scheduled-email rules stil
   assert.equal(classifySubject(mail.buildSubject(d, 'update')).key, 'reddit-post-ready');
   const html = mail.buildHtml(d, 'update', [{ cid: 'shot1', label: 'Score card' }]);
   assert.match(html, /Reddit post updated/);
-  assert.match(html, /moved since the last email: now 18 reviews and 74\/100 \(was 12 and 70\)/);
-  assert.match(html, /skip the earlier email/);
+  assert.match(html, /numbers moved since the last email/);
+  assert.match(html, /instead of the one in the earlier email/);
   assert.ok(html.includes('src="cid:shot1"'));
   const noOld = mail.buildHtml({ ...d, previousScore: undefined }, 'update');
   assert.ok(!/undefined|\(was /.test(noOld), 'no "was" without the old numbers');
@@ -600,10 +616,8 @@ test('liveMatchesDraft: screenshots only when the live page shows the draft numb
   assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({ cs: 70, rc: 12 }, { cs: 74.2, rc: 18 }), sleep }), 'match', 'deploy lands during the retries');
   assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({ cs: 70, rc: 12 }), sleep }), 'stale', 'still behind after the retries');
   assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({ cs: 74, rc: 17 }), sleep }), 'stale', 'count behind');
-  assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq(new Error('HTTP 503')), sleep }), 'unknown', 'check failed: fail open');
-  assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({}), sleep }), 'unknown', 'unreadable payload: fail open');
-  const html = mail.buildHtml({ status: 'ready', title: 't', body: 'b', subreddit: 'Broadway', submitUrl: 'https://a', showTitle: 'X', score: 74, reviewCount: 18 }, 'update', [], { siteBehind: true });
-  assert.match(html, /No screenshots this time/);
+  assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq(new Error('HTTP 503')), sleep }), 'unknown', 'check failed: caller holds email');
+  assert.equal(await mail.liveMatchesDraft(d, { fetchJson: seq({}), sleep }), 'unknown', 'unreadable payload: caller holds email');
 });
 
 test('updateAllowed: the 3-update cap only spaces out later updates, never drops the final numbers (BRO-6634)', () => {
@@ -780,4 +794,26 @@ test('numbersMovedSince compares against the emailed numbers even for unstamped 
   assert.equal(lib.numbersMovedSince({ ...sent, reminderAt: '2026-09-29T06:00:00Z' }, { score: 71, reviewCount: 9 }), true, 'unstamped, reminded');
   assert.equal(lib.numbersMovedSince(sent, { score: 68, reviewCount: 6 }), false);
   assert.equal(lib.numbersMovedSince(undefined, { score: 1, reviewCount: 1 }), false);
+});
+
+test('failed forced redraft may reuse only a draft with current score and review count (BRO-9408)', () => {
+  const draft = { score: 70, reviewCount: 12, emailedScore: 65, emailedReviewCount: 10 };
+  assert.equal(lib.retainedDraftMatchesFacts(draft, { score: 70, reviewCount: 12 }), true);
+  assert.equal(lib.retainedDraftMatchesFacts(draft, { score: 71, reviewCount: 12 }), false);
+  assert.equal(lib.retainedDraftMatchesFacts(draft, { score: 70, reviewCount: 13 }), false);
+  assert.equal(lib.retainedDraftMatchesFacts({ score: 70 }, { score: 70 }), false);
+  assert.equal(lib.retainedDraftMatchesFacts(null, { score: 70, reviewCount: 12 }), false);
+});
+
+// BRO-9408 class guard: the resend_shows input text must describe the real
+// failed-redraft behaviour (reuse the kept draft when numbers match), not the
+// old "always fails before any email" rule.
+test('resend_shows workflow description matches the failed-redraft behaviour (BRO-9408)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const yaml = require('js-yaml');
+  const wf = yaml.load(readFileSync(new URL('../../.github/workflows/reddit-engagement-digest.yml', import.meta.url), 'utf8'));
+  const d = wf.on.workflow_dispatch.inputs.resend_shows.description;
+  assert.ok(d, 'resend_shows description exists');
+  assert.ok(!/a failed redraft fails the run before any email/.test(d), 'stale always-fails wording is gone');
+  assert.match(d, /reuses/);
 });

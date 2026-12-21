@@ -1,4 +1,5 @@
 'use strict';
+// person-hold-ok-file decision-needed: guard messages that refuse vague owner holds; they ask nothing themselves
 
 // BRO-5371: "armed for a person" is not a runnable check or an owner notification.
 // This is a report-only bucket, independent of the dispatch gate's armed/refused count.
@@ -29,6 +30,9 @@ function ownerJudgmentLimboCards(issues) {
     const gate = evaluateVerifiability(issue.description || '', sortedCommentBodies(issue));
     const unarmedHuman = !gate.armed && gate.kind !== 'retracted' && isHumanTerritory(issue);
     if ((!gate.ownerJudgment && !unarmedHuman) || gate.cmd || routed.has(issue.identifier)) return [];
+    // BRO-9544: an OWNER-CLEARED / answered comment settles the card (the owner answered; nothing is waiting on
+    // an email). The board and the emailer already honour it; the limbo count did not and kept BRO-7691 listed.
+    if (require('./headless-dispatchability.js').commentClearsOwnerGate(sortedCommentBodies(issue), issue.description)) return [];
     return [{
       id: issue.identifier, name: redactEmails(issue.title || ''),
       priority: issue.priority, url: issue.url || null, source: gate.source,

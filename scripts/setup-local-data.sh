@@ -1,5 +1,5 @@
 #!/bin/bash
-# build-deps-file: scripts/lib/core-data-clone-guard.sh, scripts/lib/clone-failure.sh, scripts/lib/merge-keyed-jsonl.js
+# build-deps-file: scripts/lib/core-data-clone-guard.sh, scripts/lib/clone-failure.sh, scripts/lib/mirror-dir.sh, scripts/lib/merge-keyed-jsonl.js
 # Setup local data files from private repos
 # Run this after cloning the public repo to get the data files needed for local dev.
 #
@@ -24,6 +24,8 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 source "$SCRIPT_DIR/lib/core-data-clone-guard.sh"
 # shellcheck source=lib/clone-failure.sh
 source "$SCRIPT_DIR/lib/clone-failure.sh"
+# shellcheck source=lib/mirror-dir.sh
+source "$SCRIPT_DIR/lib/mirror-dir.sh"
 DATA_DIR="$PROJECT_DIR/data"
 LINK_ONLY=0
 [ "${1:-}" = "--link-only" ] && LINK_ONLY=1
@@ -445,18 +447,29 @@ if [ "${1:-}" = "--all" ] && [ "$RT_LINKED" = 0 ]; then
   git -C "$TEMP_DIR/review-texts" rev-parse HEAD > "$TEMP_DIR/review-texts/.review-texts-sha" 2>/dev/null || echo unknown > "$TEMP_DIR/review-texts/.review-texts-sha"
   rm -rf "$TEMP_DIR/review-texts/.git"
 
+  # BRO-9363: delete files absent from the clone only on a cloud/CI checkout. On
+  # any other machine data/aggregator-archive, or a shared dir data/review-texts
+  # links to, may hold unpushed local writes (see lib/link-review-texts-clone.sh).
+  MIRROR_PRUNE=0
+  if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || [ "${CI:-}" = "true" ]; then MIRROR_PRUNE=1; fi
+  # Validate the clone BEFORE touching either destination: a broken clone must
+  # not replace the archive and then fail on review-texts.
+  RT_JSON=$(find "$TEMP_DIR/review-texts" -path "$TEMP_DIR/review-texts/aggregator-archive" -prune -o -type f -name '*.json' -print | wc -l | tr -d ' ')
+  if [ "$RT_JSON" -lt 1000 ]; then
+    echo "FATAL: review-texts clone has only $RT_JSON files matching *.json (need 1000) — data/ left untouched." >&2
+    exit 1
+  fi
+
   # Copy aggregator-archive to its own directory (peeled off before the main
   # copy below so it doesn't also land under data/review-texts/)
   if [ -d "$TEMP_DIR/review-texts/aggregator-archive" ]; then
-    mkdir -p "$DATA_DIR/aggregator-archive"
-    # This script runs under `set -uo pipefail` with NO -e, so an unchecked
-    # copy failure falls through to a find|wc that counts whatever was already
-    # on disk and prints a plausible "N files copied". That is the silent
-    # no-op this block is supposed to have fixed: swapping rsync for cp changed
-    # the tool, not the bug class. Check the status explicitly.
-    if ! cp -a "$TEMP_DIR/review-texts/aggregator-archive/." "$DATA_DIR/aggregator-archive/"; then
-      echo "FATAL: cp of aggregator-archive failed — refusing to report a count from stale contents." >&2
-      exit 1
+    # BRO-9363: mirror, not overlay — files deleted upstream are removed here too.
+    # mirror_dir checks every step (this script runs without -e) and leaves the
+    # old copy in place when the clone is empty or a copy fails.
+    if [ "$MIRROR_PRUNE" = 1 ]; then
+      mirror_dir "$TEMP_DIR/review-texts/aggregator-archive" "$DATA_DIR/aggregator-archive" 1 aggregator-archive || exit 1
+    else
+      overlay_dir "$TEMP_DIR/review-texts/aggregator-archive" "$DATA_DIR/aggregator-archive" aggregator-archive || exit 1
     fi
     AA_COUNT=$(find "$DATA_DIR/aggregator-archive/" -type f | wc -l | tr -d ' ')
     echo "Aggregator archive: $AA_COUNT files copied to data/aggregator-archive/"
@@ -469,35 +482,17 @@ if [ "${1:-}" = "--all" ] && [ "$RT_LINKED" = 0 ]; then
   # origin had since deleted or renamed (outlet renames, tombstones), so the
   # local copy drifted 1,396 commits of deletions behind and corpus tests
   # (timeout-london-attribution) failed on files that no longer exist. Build
-  # the fresh copy beside the old one, then swap. A symlinked review-texts
-  # (worktrees) is left alone and filled in place as before.
+  # the fresh copy beside the old one, then swap (scripts/lib/mirror-dir.sh).
   if review_texts_link_is_checkout "$DATA_DIR"; then
     echo "FATAL: data/review-texts links to a git checkout; copying into it would overwrite that clone's working tree." >&2
     echo "       Run with ~/broadway-review-texts present to keep the link, or remove the link first." >&2
     exit 1
-  elif [ -L "$DATA_DIR/review-texts" ]; then
-    if ! cp -a "$TEMP_DIR/review-texts/." "$DATA_DIR/review-texts/"; then
-      echo "FATAL: cp of review-texts failed — refusing to report a count from stale contents." >&2
-      exit 1
-    fi
-  else
-    NEW_RT="$DATA_DIR/.review-texts.new.$$"
-    rm -rf "$NEW_RT"
-    if ! cp -a "$TEMP_DIR/review-texts" "$NEW_RT"; then
-      rm -rf "$NEW_RT"
-      echo "FATAL: cp of review-texts failed — old copy left in place." >&2
-      exit 1
-    fi
-    NEW_COUNT=$(find "$NEW_RT" -name "*.json" -type f | wc -l | tr -d ' ')
-    if [ "$NEW_COUNT" -lt 1000 ]; then
-      rm -rf "$NEW_RT"
-      echo "FATAL: fresh review-texts has only $NEW_COUNT json files — refusing to swap it in." >&2
-      exit 1
-    fi
-    OLD_RT="$DATA_DIR/.review-texts.old.$$"
-    [ -d "$DATA_DIR/review-texts" ] && mv "$DATA_DIR/review-texts" "$OLD_RT"
-    mv "$NEW_RT" "$DATA_DIR/review-texts"
-    rm -rf "$OLD_RT"
+  elif [ -L "$DATA_DIR/review-texts" ] && [ "$MIRROR_PRUNE" = 0 ]; then
+    overlay_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts" review-texts || exit 1
+  elif ! mirror_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts" 1000 review-texts '*.json'; then
+    # BRO-9363: a plain copy, or a symlinked one on cloud/CI, is mirrored: files
+    # absent from the clone are deleted. A broken clone leaves the old copy.
+    exit 1
   fi
   RT_COUNT=$(find "$DATA_DIR/review-texts/" -name "*.json" -type f | wc -l | tr -d ' ')
   echo "Review texts: $RT_COUNT files copied to data/review-texts/"

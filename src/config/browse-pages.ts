@@ -2,6 +2,7 @@
 // Defines all 17+ browse/landing pages for SEO
 
 import { isRepeatedlyExtended } from '@/lib/closing-label';
+import { isDateNightShow } from '@/lib/date-night';
 import { ComputedShow } from '@/lib/engine';
 import { featureFlags } from '@/config/feature-flags';
 import type { AudienceBuzzData, ShowCommercial, ShowAwards, ShowGrosses } from '@/lib/data-types';
@@ -22,6 +23,7 @@ import { scoreGateArg } from '@/config/scoring';
 import { FIZZLE_MIN_RETURNED_PCT, isLossDesignation } from '../../scripts/lib/commercial-designations';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { getSeason } from '@/lib/commercial-metrics';
+import { seasonStartYearOf } from '../../scripts/lib/broadway-season-start';
 import { pickRegionalShelf } from '@/lib/regional-shelf';
 import { tonySeasonForCeremonyYear } from '@/lib/tony-cutoffs';
 
@@ -102,10 +104,9 @@ function parseRuntime(runtime?: string): number {
 // Current year for meta titles — evaluated at build time (static export).
 // Deploys happen multiple times per week, so this stays current.
 const CURRENT_YEAR = new Date().getFullYear();
-// Theater season label ("2026–27"): seasons turn over in late summer.
+// Theater season label ("2026–27"): the Broadway League season, from Memorial Day (BRO-9451).
 const CURRENT_SEASON = (() => {
-  const d = new Date();
-  const start = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
+  const start = seasonStartYearOf(new Date()) as number;
   return `${start}\u2013${String((start + 1) % 100).padStart(2, '0')}`;
 })();
 
@@ -130,6 +131,7 @@ export function isAnnouncedCurrent(show: ComputedShow): boolean {
   if (show.status !== 'announced') return false;
   const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local
   const past = (d: string | null | undefined) => !!d && d < today;
+  if (!show.openingDate && !show.previewsStartDate && past(show.announcedRunWindow?.end)) return false; // BRO-9596: undated show whose sourced season window has ended
   return !past(show.previewsStartDate) && !past(show.openingDate);
 }
 
@@ -163,7 +165,7 @@ function isTonyNomineeForCeremony(awards: ShowAwards | undefined, ceremonyYear: 
   return (tony.nominations ?? 0) > 0 || (tony.wins?.length ?? 0) > 0;
 }
 
-// Broadway season (Jul-Jun) from opening date: the same helper the
+// Broadway League season (from Memorial Day) by opening date: the same helper the
 // Profitability Scorecard uses, so the two can never disagree.
 function getShowSeason(show: ComputedShow): string | null {
   return getSeason(show.openingDate);
@@ -205,10 +207,8 @@ function generateDecadeBrowsePages(): Record<string, BrowsePageConfig> {
 // (2005-2006 excluded — too patchy in review coverage)
 function generateSeasonBrowsePages(): Record<string, BrowsePageConfig> {
   const pages: Record<string, BrowsePageConfig> = {};
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth();
-  const endYear = currentMonth >= 6 ? currentYear + 1 : currentYear;
+  // Last year of the season running now (Broadway League season, BRO-9451).
+  const endYear = (seasonStartYearOf(new Date()) as number) + 1;
 
   for (let secondYear = 2007; secondYear <= endYear; secondYear++) {
     const firstYear = secondYear - 1;
@@ -231,7 +231,7 @@ function generateSeasonBrowsePages(): Record<string, BrowsePageConfig> {
       h1: `${season} Broadway Season`,
       metaTitle: `${season} Broadway Season: All Shows Ranked by Critics`,
       metaDescription: `Every show from the ${season} Broadway season ranked by CriticScore. ${firstYear}\u2013${secondYear} musicals, plays, and revivals compared side by side.`,
-      intro: `Every show that opened on Broadway during the ${season} season (July ${firstYear} through June ${secondYear}), ranked by aggregated CriticScore ratings from dozens of outlets. This includes musicals, plays, and revivals, whether still running or closed.`,
+      intro: `Every show that opened on Broadway during the ${season} season (Memorial Day ${firstYear} to Memorial Day ${secondYear}), ranked by aggregated CriticScore ratings from dozens of outlets. This includes musicals, plays, and revivals, whether still running or closed.`,
       filter: (show) => getShowSeason(show) === season,
       sort: 'score',
       relatedPages: related,
@@ -270,14 +270,7 @@ export const BROWSE_PAGES: Record<string, BrowsePageConfig> = {
     metaTitle: `Broadway Date Night Shows Ranked (${CURRENT_YEAR})`,
     metaDescription: 'Romantic Broadway shows perfect for date night. From sweeping love stories to sophisticated dramas, find the ideal show for a memorable evening.',
     intro: 'Planning a romantic evening in New York? Broadway offers some of the most memorable date night experiences in the city. Whether you\'re looking for a sweeping romance, a sophisticated drama, or a spectacular musical, these shows deliver the perfect atmosphere for couples. We\'ve selected productions that combine quality storytelling with that special something that makes for an unforgettable night out together.',
-    filter: (show) => {
-      if (show.status !== 'open') return false;
-      const tags = show.tags?.map(t => t.toLowerCase()) || [];
-      const ageRec = show.ageRecommendation?.toLowerCase() || '';
-      return (tags.includes('romantic') || tags.includes('drama')) &&
-             !ageRec.includes('ages 6') &&
-             !ageRec.includes('ages 8');
-    },
+    filter: (show) => isDateNightShow(show),
     sort: 'score',
     relatedPages: ['best-broadway-dramas', 'broadway-shows-for-tourists', 'broadway-shows-closing-soon'],
   },

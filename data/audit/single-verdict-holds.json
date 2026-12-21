@@ -1,7 +1,7 @@
 {
   "_meta": {
     "issue": "BRO-7050",
-    "count": 33
+    "count": 44
   },
   "holds": [
     {
@@ -110,6 +110,32 @@
       "scored": true
     },
     {
+      "showId": "hillary-and-clinton-2019",
+      "file": "theater-news-online--david-cote.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "bwwExcerpt"
+      ],
+      "scored": true
+    },
+    {
+      "showId": "in-transit-2016",
+      "file": "theater-news-online--brian-scott-lipton.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
+      ],
+      "scored": true
+    },
+    {
       "showId": "indecent-2017",
       "file": "stagebuddy--emily-gawlak.json",
       "outletId": "stagebuddy",
@@ -132,6 +158,19 @@
       ],
       "listedBy": [
         "showScoreExcerpt"
+      ],
+      "scored": true
+    },
+    {
+      "showId": "junk-2017",
+      "file": "theater-news-online--david-cote.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "bwwExcerpt"
       ],
       "scored": true
     },
@@ -175,6 +214,19 @@
       "scored": false
     },
     {
+      "showId": "lobby-hero-2018",
+      "file": "theater-news-online--brian-scott-lipton.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
+      ],
+      "scored": true
+    },
+    {
       "showId": "macbeth-2000",
       "file": "theatrely--juan-a-ramirez.json",
       "outletId": "theatrely",
@@ -200,6 +252,20 @@
         "theatreReviewsExcerpt"
       ],
       "scored": false
+    },
+    {
+      "showId": "network-2018",
+      "file": "theater-news-online--david-cote.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "bwwExcerpt",
+        "showScoreExcerpt"
+      ],
+      "scored": true
     },
     {
       "showId": "old-times-1971",
@@ -265,6 +331,19 @@
         "bwwExcerpt"
       ],
       "scored": false
+    },
+    {
+      "showId": "saint-joan-2018",
+      "file": "theater-news-online--robert-cashill.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
+      ],
+      "scored": true
     },
     {
       "showId": "she-loves-me-2016",
@@ -346,6 +425,19 @@
       "scored": false
     },
     {
+      "showId": "the-ferryman-2018",
+      "file": "theater-news-online--jessica-branch.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
+      ],
+      "scored": true
+    },
+    {
       "showId": "the-gin-game-1977",
       "file": "ap--mark-kennedy.json",
       "outletId": "ap",
@@ -411,9 +503,48 @@
       "scored": false
     },
     {
+      "showId": "the-parisian-woman-2017",
+      "file": "theater-news-online--david-cote.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
+      ],
+      "scored": true
+    },
+    {
       "showId": "the-price-2017",
       "file": "out-magazine--michael-musto.json",
       "outletId": "out-magazine",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
+      ],
+      "scored": true
+    },
+    {
+      "showId": "the-price-2017",
+      "file": "theater-news-online--brian-scott-lipton.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
+      ],
+      "scored": true
+    },
+    {
+      "showId": "the-prom-2018",
+      "file": "theater-news-online--joe-dziemianowicz.json",
+      "outletId": "theater-news-online",
       "kind": "nonReview",
       "classifiers": [
         "gemini"
@@ -435,6 +566,19 @@
         "bwwExcerpt"
       ],
       "scored": false
+    },
+    {
+      "showId": "three-tall-women-2018",
+      "file": "theater-news-online--david-cote.json",
+      "outletId": "theater-news-online",
+      "kind": "nonReview",
+      "classifiers": [
+        "gemini"
+      ],
+      "listedBy": [
+        "showScoreExcerpt"
+      ],
+      "scored": true
     }
   ]
 }

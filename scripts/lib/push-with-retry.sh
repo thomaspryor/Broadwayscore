@@ -44,6 +44,8 @@ source "$SCRIPT_DIR/disk-floor-check.sh"
 source "$SCRIPT_DIR/heal-phantom-shallow.sh"
 # shellcheck source=scripts/lib/modify-delete-conflict.sh
 source "$SCRIPT_DIR/modify-delete-conflict.sh"   # is_modify_delete (BRO-5494)
+# shellcheck source=scripts/lib/push-api-retry-budget.sh
+source "$SCRIPT_DIR/push-api-retry-budget.sh"    # api_fallback_max_retries (BRO-4688)
 ensure_disk_floor   # task #968: self-heal low-disk before the push that needs the space
 
 # BRO-5551: the merge=ours driver for this script's own rebase, rebase
@@ -1071,8 +1073,39 @@ assert_no_orphan_commit() {
   git rev-parse --verify --quiet "origin/$PULL_BRANCH" >/dev/null 2>&1 || return 0
 
   # BRO-2370 follow-up — see assert_no_conflict_markers' identical comment above.
-  if ! _timeout 30 node "$SCRIPT_DIR/../check-orphan-commits.js" --range="origin/$PULL_BRANCH..HEAD"; then
-    echo "::error::Refusing to push: an outgoing commit has NO parent (a second repo root). See task #209 — a shallow checkout feeding a rebase/merge/reset path produced a rootless full-tree commit. Do NOT push this; investigate how HEAD became unborn."
+  local _orc=0 _orefresh=skipped
+  _timeout 30 node "$SCRIPT_DIR/../check-orphan-commits.js" --range="origin/$PULL_BRANCH..HEAD" || _orc=$?
+  # BRO-8968: exit 3 = origin/$PULL_BRANCH and HEAD share no merge-base, so the
+  # range can't be judged (it used to overflow the detector's buffer and read
+  # as an orphan). Refresh the remote-tracking ref and re-check: a stale/foreign
+  # local ref then passes; a genuinely rootless HEAD (task #209) still has no
+  # common ancestor after a SUCCESSFUL refresh and is refused as before.
+  if [ "$_orc" -eq 3 ]; then
+    echo "::warning::push-with-retry: origin/$PULL_BRANCH and HEAD share no merge-base before the orphan check; refreshing origin/$PULL_BRANCH and re-checking (BRO-8968)"
+    if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ]; then
+      # unbounded-fetch-ok: complete (non-shallow) checkout only; negotiation against local haves keeps it cheap.
+      if git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1 \
+         || { sleep 3; git_fetch origin "+refs/heads/$PULL_BRANCH:refs/remotes/origin/$PULL_BRANCH" >/dev/null 2>&1; }; then
+        _orefresh=ok
+      else
+        _orefresh=failed
+      fi
+    fi
+    _orc=0
+    _timeout 30 node "$SCRIPT_DIR/../check-orphan-commits.js" --range="origin/$PULL_BRANCH..HEAD" || _orc=$?
+    if [ "$_orc" -eq 3 ] && [ "$_orefresh" != "ok" ]; then
+      # Not proven rootless: we could not get a fresh base (shallow checkout or
+      # fetch failure). Refuse (can't verify) without the corruption reset.
+      echo "::error::Refusing to push: cannot verify HEAD's ancestry against origin/$PULL_BRANCH (no merge-base; refresh $_orefresh). Not proven to be an orphan commit — re-run the job (BRO-8968)."
+      exit 1
+    fi
+  fi
+  if [ "$_orc" -ne 0 ]; then
+    # 1 = parentless outgoing commit; 3 = no shared history even after a fresh
+    # fetch (rootless HEAD); any other exit = detector error/timeout. All refuse:
+    # guard-no-orphan-commit.yml does NOT fire for GITHUB_TOKEN bot pushes, so
+    # this is the only gate for them.
+    echo "::error::Refusing to push: an outgoing commit has NO parent (a second repo root), or HEAD shares no history with origin/$PULL_BRANCH (detector exit $_orc). See task #209 — a shallow checkout feeding a rebase/merge/reset path produced a rootless full-tree commit. Do NOT push this; investigate how HEAD became unborn."
     restore_head_if_moved "orphan-commit" 1  # force: the descendant IS the corruption (task #769 exception)
     exit 1
   fi
@@ -1337,6 +1370,16 @@ restore_autostash() {
       # fails and falls through to the conflict report below. Not for
       # autostash=regenerated files: a key-wise blend of two whole-file
       # regenerations is a snapshot no generator wrote.
+      merged=1; restored+=("$p")
+    elif ! autostash_is_regenerated "$p" \
+         && command -v node >/dev/null 2>&1 \
+         && git show "$AUTOSTASH_SHA:$p" >"$tmpd/ours.reg" 2>/dev/null \
+         && _timeout 30 node "$SCRIPT_DIR/autostash-registry-merge.js" "$p" "$base_f" "$tmpd/ours.reg" "$theirs_f" "$tmpd/merged.reg" 2>/dev/null \
+         && cp -f "$tmpd/merged.reg" "$p" 2>/dev/null; then
+      # BRO-9564: files with a purpose-built merge in core-data-merge-registry.js
+      # (alert-digest-queue.json, outlet-registry-staging.json, ...) use that same
+      # merge here instead of recording an autostash-conflict row and losing the
+      # caller's edit. Exit 1 (no registry merge, or it refused) falls through.
       merged=1; restored+=("$p")
     elif case "$(git check-attr autostash -- "$p" 2>/dev/null)" in *": autostash: latest-wins") true ;; *) false ;; esac \
          && command -v node >/dev/null 2>&1 \
@@ -3406,18 +3449,15 @@ if [ "$_api_fallback_ok" = "true" ]; then
   # backoff (defaults 5s/15s, so ≤~15s per gap, skipped entirely on the
   # last attempt) before its next retry — kept small relative to this
   # comment's ~3 * GIT_NET_TIMEOUT_SEC per-attempt cost model rather than
-  # invalidating it. Worst case is at the DEFAULT _api_max_retries_default=6
-  # below (5 gaps, ~5-19s each): roughly a minute added on top, not
-  # "well under" one — that lighter framing only holds for the scaled-down
-  # 2/4-retry paths a tight remaining deadline actually grants.
+  # invalidating it. Since BRO-4688 a roomy budget gets more attempts
+  # (api_fallback_max_retries: one per op-timeout left, 6-20), but the
+  # fallback stops at the PUSH_API_DEADLINE_SEC handed to it below, so the
+  # extra attempts only run inside time the caller already granted.
   _api_remaining_sec=$(( PUSH_DEADLINE_SEC - SECONDS ))
   [ "$_api_remaining_sec" -lt 0 ] && _api_remaining_sec=0
-  _api_max_retries_default=6
-  if [ "$_api_remaining_sec" -lt $(( GIT_NET_TIMEOUT_SEC * 3 )) ]; then
-    _api_max_retries_default=2
-  elif [ "$_api_remaining_sec" -lt $(( GIT_NET_TIMEOUT_SEC * 9 )) ]; then
-    _api_max_retries_default=4
-  fi
+  # BRO-4688: a roomy budget scales past the old flat 6 (lost ref races on a
+  # busy main used to end the fallback with most of the deadline unspent).
+  _api_max_retries_default=$(api_fallback_max_retries "$_api_remaining_sec" "$GIT_NET_TIMEOUT_SEC")
   # Command substitution only captures stdout — push-via-git-api.sh writes
   # ONLY the new commit sha there on success, so API_NEW_SHA is clean.
   # Its progress/diagnostic lines go to stderr, which flows through here

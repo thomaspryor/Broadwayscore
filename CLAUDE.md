@@ -119,13 +119,13 @@ For full details on any subsystem: `memory/CLAUDE-reference.md`
 **Never offer to "commit a memory file"**. Write a memory ONLY if all three hold: (1) **encode-first** — can't be a code/test/hook/CI change; (2) **counterfactual** — names the future action that changes; (3) **recall** — discoverable from its description. No new memory is the normal outcome; "Remember this" → write it.
 
 ### 17. Email Broadcast Safety (MANDATORY — NO EXCEPTIONS)
-See `memory/email-broadcast-rules.md` for full history.
+History: `memory/email-broadcast-rules.md`.
 - **NEVER call `POST /broadcasts/{id}/send` directly** — sends via `send-opening-night-broadcast.js` only
-- **NEVER broadcast to test/validate anything** — use `--send-to=your@email.com` (transactional, never broadcast)
-- **NEVER send to any Resend audience with >5 real contacts for testing**
+- **NEVER broadcast to test/validate anything** — use `--send-to=your@email.com`
+- **NEVER send to any Resend audience with >5 real contacts for testing.** Owner sends reader broadcasts by hand.
 
 ### 18. Review BEFORE editing shared infrastructure
-Dispatch layer, spend guards/circuit breakers, concurrency + push primitives, the review gates, `.github/workflows/**`, `~/.claude/hooks/**`: run `/second-opinion` (`/plan-review` if structural) FIRST, then `node scripts/lib/review-gate.mjs --query=record-plan --reviewer=X --result=pass --session-id=$CLAUDE_CODE_SESSION_ID`. `infra-plan-review-gate.sh` blocks the first edit without it; a fail stands until a revised pass with `--note="<what changed>"`. Scope: `infra-review-scope.js`.
+Dispatch layer, spend guards/circuit breakers, concurrency + push primitives, the review gates, `.github/workflows/**`, `~/.claude/hooks/**`: run `/second-opinion` (`/plan-review` if structural) FIRST, then record it (`review-gate.mjs --query=record-plan`). `infra-plan-review-gate.sh` blocks the first edit without it; a fail stands until a revised pass with `--note="<what changed>"`. Scope: `infra-review-scope.js`. Workflow rules (not auto-loaded): `.github/workflows/CLAUDE.md`.
 
 ### 19. New blocking CI gates land advisory first (BRO-2123)
 New `--strict`/`--gate` test.yml steps: `continue-on-error: true` (or own baseline, or `# gate-arm-ok: <proof>`), blocking later. `audit-new-gate-arming.js` enforces; `memory/feedback_new_gates_land_advisory.md`.

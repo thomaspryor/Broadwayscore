@@ -274,6 +274,41 @@ test('BRO-8179 stale tmp: walk limit = unknown, never idle', () => {
   assert.equal(S.walkAge(d, Date.now() - DAY_MS), 'idle');
 });
 
+test('BRO-9627 stale tmp: an idle plain export bigger than 50k files is reaped, a recent edit inside it still keeps it', () => {
+  const root = fs.realpathSync(__bro8124Mk(path.join(__bro8124Tmp(), 'big-export-')));
+  try {
+    assert.ok(S.WALK_LIMIT >= 250000, 'a real review-texts export is ~125k files; keep headroom');
+    const d = path.join(root, 'rt9129');
+    for (let i = 0; i < 51; i++) {
+      const sub = path.join(d, `show-${i}`);
+      fs.mkdirSync(sub, { recursive: true });
+      for (let j = 0; j < 1000; j++) fs.writeFileSync(path.join(sub, `${j}.json`), '');
+    }
+    // Judge it as of 2 days from now instead of backdating 51k files.
+    const now = Date.now() + 2 * DAY_MS;
+    const opts = { now, maxAgeH: 24, openNames: new Set() };
+    const idle = S.decideEntry(root, 'rt9129', opts);
+    assert.equal(idle.reap, true, idle.reason);
+    const edited = path.join(d, 'show-50', '999.json');
+    fs.utimesSync(edited, new Date(now), new Date(now));
+    assert.equal(S.decideEntry(root, 'rt9129', opts).reap, false, 'recent edit deep inside keeps it');
+  } finally { __bro8124Rm(root, { recursive: true, force: true }); }
+});
+
+test('BRO-9627 stale tmp: the time budget also stops the delete step', () => {
+  const r = fs.realpathSync(__bro8124Mk(path.join(__bro8124Tmp(), 'budget-')));
+  try {
+    fs.mkdirSync(path.join(r, 'old-export'));
+    // The pre-delete lsof snapshot (2nd call) outlives the budget, like a slow delete before it.
+    let calls = 0;
+    const snapshotFn = () => { if (++calls === 2) { const t = Date.now(); while (Date.now() - t < 400); } return new Set(); };
+    const s = S.reapStaleTmp({ root: r, now: Date.now() + 2 * DAY_MS, budgetMs: 300, snapshotFn });
+    assert.equal(s.removed, 0);
+    assert.equal(s.kept['budget spent before delete'], 1);
+    assert.ok(fs.existsSync(path.join(r, 'old-export')));
+  } finally { __bro8124Rm(r, { recursive: true, force: true }); }
+});
+
 test('BRO-8179 stale tmp: unreadable git status gets 7d grace (not forever); an edit inside an untracked dir protects a clone', () => {
   const r = root();
   const fake = (name, ageMs) => { const d = path.join(r, name); fs.mkdirSync(path.join(d, '.git'), { recursive: true }); fs.writeFileSync(path.join(d, 'f'), 'x'); ageTree(d, ageMs); return d; };

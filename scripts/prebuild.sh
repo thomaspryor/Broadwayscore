@@ -56,6 +56,14 @@ build_critics_mobile() {
 # Pin the page-parity reference to this build's canonical scores and review data
 # and to this build's show-refresh manifest (refreshBuildInstant). Must run
 # after build_show_refresh_manifest.
+# BRO-9678: who is in each followable thing (NYT pick, theaters, performers) for the
+# daily follow_events writer (detect-show-events.yml). Gitignored; reads the theater,
+# person and mobile-show files written above, so it runs after them. Warn-only.
+build_follow_membership() {
+  node scripts/generate-follow-membership.js \
+    || echo '::warning::[follow-membership] generator failed; no file this build.'
+}
+
 pin_parity_snapshot() {
   node scripts/lib/prod-data-parity.js --snapshot
 }
@@ -147,6 +155,7 @@ node scripts/check-mobile-critic-links.js \
 if [ "$SKIP_HEAVY_PREBUILD" = "true" ]; then
   echo "Skipping heavy prebuild (code-only change — committed data files are current)"
   generate_mobile_collections
+  build_follow_membership
   node scripts/generate-stats-shows.js
   build_show_refresh_manifest
   pin_parity_snapshot
@@ -159,6 +168,9 @@ node scripts/compute-gold-lists.js
 generate_mobile_collections
 node scripts/generate-review-og-images.js
 node scripts/generate-mobile-data.js
+build_follow_membership
+# BRO-9624: diary-search carries the catalogue shows the feed omits; rerun against the fresh feed.
+node scripts/generate-diary-data.js
 # After generate-mobile-data.js: projects its output (see the fast path above).
 node scripts/generate-stats-shows.js
 node scripts/generate-homepage-archive.js

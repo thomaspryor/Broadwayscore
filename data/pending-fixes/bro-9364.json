@@ -1,0 +1,111 @@
+{
+  "issueNumber": "bro-9364",
+  "planId": "18eb9a03-d100-474d-9e52-986229a6ba6c",
+  "status": "applied",
+  "createdAt": "2026-12-15T03:47:07.511Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Wild Rose opening check: three new works wrongly labeled revivals (IBDB title-only match), Wild Rose runtime from reviews, and the New York Theater A View from the Bridge review whose url was swapped onto a weekly news digest restored to the dedicated review url",
+    "steps": [
+      "shows.json: wild-rose-off-broadway-2026.isRevival",
+      "shows.json: wild-rose-off-broadway-2026.runtime",
+      "shows.json: wild-rose-off-broadway-2026.intermissions",
+      "shows.json: triumph-off-broadway-2026.isRevival",
+      "shows.json: come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026.isRevival",
+      "a-view-from-the-bridge-off-broadway-2026/nyt-theater--jonathan-mandell.json: url"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wild-rose-off-broadway-2026",
+        "field": "isRevival",
+        "oldValue": true,
+        "newValue": false,
+        "description": "shows.json: wild-rose-off-broadway-2026.isRevival"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wild-rose-off-broadway-2026",
+        "field": "runtime",
+        "oldValue": null,
+        "newValue": "2h 30m",
+        "description": "shows.json: wild-rose-off-broadway-2026.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wild-rose-off-broadway-2026",
+        "field": "intermissions",
+        "oldValue": null,
+        "newValue": 1,
+        "description": "shows.json: wild-rose-off-broadway-2026.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "triumph-off-broadway-2026",
+        "field": "isRevival",
+        "oldValue": true,
+        "newValue": false,
+        "description": "shows.json: triumph-off-broadway-2026.isRevival"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026",
+        "field": "isRevival",
+        "oldValue": true,
+        "newValue": false,
+        "description": "shows.json: come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026.isRevival"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-view-from-the-bridge-off-broadway-2026/nyt-theater--jonathan-mandell.json",
+        "field": "url",
+        "oldValue": "https://newyorktheater.me/2026/12/14/stageworthy-news-of-the-week-59/",
+        "newValue": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
+        "description": "a-view-from-the-bridge-off-broadway-2026/nyt-theater--jonathan-mandell.json: url"
+      }
+    ]
+  },
+  "executedAt": "2026-12-15T05:20:19.688Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for wild-rose-off-broadway-2026 (tags: [])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for wild-rose-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: intermissions updated for wild-rose-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for triumph-off-broadway-2026 (tags: [])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026 (tags: [\"upcoming\"])"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-view-from-the-bridge-off-broadway-2026/nyt-theater--jonathan-mandell.json url: \"https://newyorktheater.me/2026/12/14/stageworthy-news-of-the-week-59/\" -> \"https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/\""
+    }
+  ],
+  "executedIn": "ci"
+}

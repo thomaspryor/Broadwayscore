@@ -38,7 +38,7 @@ function entryKey(action, submissionId) {
  * is the difference between "someone fixed my thing" and "this class of request
  * fixes itself from now on" — the owner asked to be told which one happened.
  */
-function buildEntry(action, { submissionId, issueNumber, requestedAt, show }) {
+function buildEntry(action, { submissionId, issueNumber, requestedAt, show, existingShowIdsAtRequest }) {
   return {
     key: entryKey(action, submissionId),
     kind: action.kind,
@@ -51,6 +51,9 @@ function buildEntry(action, { submissionId, issueNumber, requestedAt, show }) {
     issueNumber: issueNumber || null,
     submissionId: submissionId || null,
     requestedShowField: show || null,
+    // BRO-9550: same-title catalog ids that already existed when a missing-show ask was made, so the
+    // verifier can tell the show added for it from an older production with that title (ids only).
+    existingShowIdsAtRequest: Array.isArray(existingShowIdsAtRequest) ? existingShowIdsAtRequest : null,
     // Only content-fix entries carry these (existing-content-is-wrong asks,
     // as opposed to missing-show/missing-reviews/missing-image content
     // ADDITIONS). `contentErrorType` picks which evaluateEntry() rule below

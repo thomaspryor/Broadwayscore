@@ -8,6 +8,7 @@ import { ScoreBadge } from '@/components/show-cards';
 import ShowImage from '@/components/ShowImage';
 import { featureFlags } from '@/config/feature-flags';
 import Breadcrumb from '@/components/Breadcrumb';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const currentYear = new Date().getFullYear();
 
@@ -610,9 +611,7 @@ export default function CheapBroadwayTicketsGuide() {
                         className="w-full h-full object-cover"
                         loading="lazy"
                         fallback={
-                          <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                            <span className="text-2xl text-fg-muted">🎭</span>
-                          </div>
+                          <PosterPlaceholder className="bg-surface-overlay" />
                         }
                       />
                     </Link>

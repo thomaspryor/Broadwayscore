@@ -76,8 +76,13 @@ test.describe('Generate Diary Data Script', () => {
     const search = JSON.parse(fs.readFileSync(path.join(publicDataDir, 'diary-search.json'), 'utf8'));
     const lookup = JSON.parse(fs.readFileSync(path.join(publicDataDir, 'diary-lookup.json'), 'utf8'));
 
-    expect(search).toEqual([]);
-    expect(lookup).toEqual([]);
+    // No diary rows, but BRO-9624 catalogue-gap rows (shows.json productions the
+    // mobile feed omits) still ride along, so the files are not empty.
+    const catalogueIds = new Set(
+      (JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf8')).shows as { id: string }[]).map(s => s.id),
+    );
+    expect(search.every((e: { id: string }) => catalogueIds.has(e.id))).toBe(true);
+    expect(lookup.every((e: { id: string }) => catalogueIds.has(e.id))).toBe(true);
 
     // Regenerate with real data so subsequent tests in this file (and any
     // other consumer of public/data/diary-*.json) see the correct output.

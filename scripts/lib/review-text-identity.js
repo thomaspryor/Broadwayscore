@@ -188,6 +188,34 @@ const isTrNoRecordCandidate = (d, productionLink, { picked = false } = {}) => !!
 const shouldSweepNoRecord = ({ reviewCount, picked = false, isPDF = false, parsedOk = false }) =>
   reviewCount > 0 || (!!picked && !!isPDF && parsedOk === true);
 
+// BRO-9484: the scorer rejects a TR text that ran on into the next production
+// as wrong_show or wrong_production. After the BRO-9443 parser fix the fresh
+// extraction of that review is the stored text with the foreign tail cut off:
+// same opening, the fresh body a prefix of the stored one (whitespace-insensitive;
+// the last line may wrap differently, so up to RUN_ON_EDGE_CHARS of the fresh
+// end may differ), and at least RUN_ON_MIN_CUT chars shorter.
+const RUN_ON_EDGE_CHARS = 80;
+const RUN_ON_MIN_CUT = 100;
+// The matched prefix must be long enough to be this review, not a shared lede.
+const RUN_ON_MIN_PREFIX = 300;
+const normText = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+// A person's verdict on the file (lock, manual/override/human wrong-show or
+// wrong-production decision) is never lifted by a re-extraction.
+// Another guard's production verdict (classify-wrong-production's note or
+// detectedBy, review-guards.js) is left alone too, as are human clears.
+const hasHumanProductionVerdict = (d) => !!d && (d._locked === true || !!d.manualReviewedBy || d.isCombinedReview === true
+  || require('./contradicted-flag-basis').hasHumanAssertedFlag(d)
+  || !!d.wrongProductionNote || !!d.wrongProductionDetectedBy || !!d.wrongShowNote
+  || Object.keys(d).some((k) => /^(wrongShow|wrongProduction)(Manual|Override|Human|Cleared)/.test(k) || /^humanReviewed/.test(k)));
+const isTrTextRejection = (d) => !!d && d.rejectedBy === 'ensemble-scoreability-check'
+  && (d.rejectionReason === 'wrong_show' || d.rejectionReason === 'wrong_production');
+function isRunOnTailCut(storedText, freshText) {
+  const stored = normText(storedText);
+  const fresh = normText(freshText);
+  if (fresh.length - RUN_ON_EDGE_CHARS < RUN_ON_MIN_PREFIX || stored.length - fresh.length < RUN_ON_MIN_CUT) return false;
+  return stored.startsWith(fresh.slice(0, fresh.length - RUN_ON_EDGE_CHARS));
+}
+
 function mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic = false } = {}) {
   const merged = { ...existing };
   // BRO-4490: whenever the TR text is taken, its fetch date comes with it.
@@ -226,6 +254,30 @@ function mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic = fal
     merged.contentTier = reviewData.contentTier;
     merged.contentTierReason = reviewData.contentTierReason;
     markRescoreNeeded(merged, 'theatre-record: wrong-production text replaced (BRO-6154)', undefined, { requeue: true });
+  }
+  // BRO-9484: a rejected TR text whose fresh extraction is the same review with
+  // the run-on tail cut off. Checked against the stored text, so a file the
+  // BRO-5141 branch already trimmed also gets its rejection lifted and requeued.
+  // The reason names BRO-6154 so the push restore honors the lift
+  // (review-write-guard _trWrongProductionTextReplaced).
+  // A wrongProductionReason/wrongShowReason is another guard's verdict on the
+  // production, not on the run-on text, so it is left alone.
+  if (existing.source === 'theatre-record' && isTrTextRejection(merged) && reviewData.fullText
+      && !merged.wrongProductionReason && !merged.wrongShowReason && !hasHumanProductionVerdict(merged)
+      && isRunOnTailCut(existing.fullText, reviewData.fullText)) {
+    merged.fullTextTrimmed = { reason: 'theatre-record run-on text cut to own section (BRO-9484; lift as BRO-6154)', fromLength: String(existing.fullText || '').length, at: new Date().toISOString() };
+    takeText();
+    merged.textWordCount = reviewData.fullText.split(/\s+/).filter(Boolean).length;
+    for (const k of ['wrongShow', 'wrongProduction', 'rejectedAt', 'rejectedBy', 'rejectionReason', 'rejectionReasoning', 'rejectionAgreeCount',
+      'incompleteReason', 'incompleteDetail', 'llmPullQuote', 'wordCount', 'stuckRescoreCleared', 'stuckRescoreClearedAt', 'trNoRecordForProduction', 'wrongShowReason', 'wrongShowNote']) delete merged[k];
+    if (reviewData.contentTier) {
+      merged.contentTier = reviewData.contentTier;
+      merged.contentTierReason = reviewData.contentTierReason;
+    }
+    // A score computed from the run-on text must not publish before the rescore.
+    const parked = require('./stale-automated-text-verdict').parkTextDerivedScore(merged, merged.fullTextTrimmed.at);
+    if (parked) merged.runOnLiftParkedScore = parked;
+    markRescoreNeeded(merged, 'theatre-record: run-on text cut to own section (BRO-9484)', undefined, { requeue: true });
   }
   // BRO-6356: merged files skip the extractor's NO-RECORD sweep. If a TR
   // re-extraction still yields the rejected opening, record the unresolved
@@ -385,6 +437,8 @@ module.exports = {
   resolveTheatreRecordWriteTarget,
   mergeTheatreRecordIntoExisting,
   isWrongShowRejection,
+  isTrTextRejection,
+  isRunOnTailCut,
   isTrNoRecordCandidate,
   shouldSweepNoRecord,
   decideUnknownTwinUrlCarry,

@@ -399,7 +399,7 @@ function run() {
   // publishDate). Verify the live page date, then either correct publishDate +
   // wrongProductionManualClear, or flag manually.
   if (heldDetails.length > 0) {
-    console.log(`\n--- HELD for human review (current-run corroboration contradicts date) ---`);
+    console.log(`\n--- HELD (current-run corroboration contradicts date; resolve-date-guard-holds.js settles these nightly) ---`);
     for (const h of heldDetails) {
       console.log(`  ${h.showId}/${h.file}  pub=${h.date}  ${h.issue} ${h.diffDays}d  [${h.signals.join(', ')}]`);
     }

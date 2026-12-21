@@ -454,6 +454,20 @@ function listedMisses(texts) {
   return out;
 }
 
+// BRO-9662: any review miss is a fact of a past night (a late or missing review, a late first review, a dropped
+// review, a short census): fixing the cause for the next opening does not re-grade it, so a check over the night's
+// record can stay red forever after a real fix. Such a card stays unarmed here and closes with PR-EVIDENCE for the
+// fix and its regression test; the acceptance enricher refuses to arm it with a night re-grade
+// (enrich-card-acceptance.js guardPressNightHistoryCheck). When the fix was a grading bug, the worker may name
+// `produce-press-night-digest-snapshot.js --night=D --check=SHOW --reviews` itself. Email misses re-grade green
+// once the draft is fixed, so an email-only card keeps its VERIFY.
+function cardAcceptance(entry, misses) {
+  if (misses.some((m) => m.kind === 'review')) {
+    return [`- The press-night record is history: its --check keeps failing after the fix. Close with PR-EVIDENCE (merged deployed checked) for the fix and its regression test (a VERIFY naming that test is the check). Only when the fix was a grading bug does a re-grade turn green: node scripts/produce-press-night-digest-snapshot.js --night=${entry.night} --check=${entry.showId} --reviews`];
+  }
+  return [`VERIFY: node scripts/produce-press-night-digest-snapshot.js --night=${entry.night} --check=${entry.showId}`];
+}
+
 function cardNotes(entry, misses) {
   return [
     `The morning-email grade for ${entry.title} (show ${entry.showId}, press night ${entry.night}) failed (BRO-6645).`,
@@ -472,9 +486,7 @@ function cardNotes(entry, misses) {
     '',
     '## Acceptance criteria',
     '- The cause of each miss above is fixed, so the next opening does not repeat it.',
-    ...(misses.some((m) => m.kind === 'review')
-      ? ['- The press-night record is history: its --check keeps failing after the fix. Close with PR-EVIDENCE (merged deployed checked) for the fix and its test.']
-      : [`VERIFY: node scripts/produce-press-night-digest-snapshot.js --night=${entry.night} --check=${entry.showId}`]),
+    ...cardAcceptance(entry, misses),
   ].join('\n');
 }
 
@@ -516,6 +528,9 @@ async function fileFixCards({ section, lookupCards, createCard, commentCard }) {
         ...fresh.map((m) => `- ${m.text}`),
         '',
         `Line in the email now: ${entry.line}`,
+        ...(fresh.some((m) => m.kind === 'review') && /^VERIFY:/m.test(card.description || '')
+          ? ['', 'VERIFY: retracted', '(BRO-9662: the VERIFY above checks the emails only; a review miss is history, so name the regression test of its fix as the new VERIFY, or close with PR-EVIDENCE.)']
+          : []),
         '',
         ...fresh.map((m) => `${MISS_LINE_PREFIX}${slug(m.key)}`),
       ].join('\n'));

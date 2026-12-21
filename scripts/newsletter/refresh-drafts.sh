@@ -170,6 +170,10 @@ for EDITION in broadway west-end; do
   NEWSLETTER_EDITION=$EDITION NEWSLETTER_OUT_DIR="$OUT" node scripts/newsletter/pre-send-check.mjs "$WEEK"
   echo "== [$EDITION] mobile overflow gate"
   NEWSLETTER_EDITION=$EDITION NEWSLETTER_OUT_DIR="$OUT" node scripts/newsletter/overflow-check.mjs "$WEEK"
+  # Both editions write A-$WEEK.html, so West End overwrites Broadway. Keep a
+  # per-edition copy for the Sunday review's screenshots (BRO-9685).
+  cp "$OUT/A-$WEEK.html" "$OUT/A-$WEEK.$EDITION.html"
+  cp "$OUT/A-$WEEK.meta.json" "$OUT/A-$WEEK.$EDITION.meta.json"
   echo "== [$EDITION] PATCH Resend draft (never sends)"
   NEWSLETTER_EDITION=$EDITION node scripts/newsletter/create-broadcast-draft.mjs "$WEEK" --create --audience=$AUDIENCE --out-dir="$OUT"
   # generate.mjs appends to the tracked data/newsletter-state.json on every run.

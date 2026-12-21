@@ -38,9 +38,9 @@ test('cmdReport on a Done card posts nothing and returns a refusal for machine c
   process.exit = (c) => { exited = c; throw new Error('exit'); };
   console.error = () => {};
   try {
-    const r = await session.cmdReport({ issue: 'BRO-1', status: 'paused', summary: 'x' }, { skipOwnerQuestionGuard: true });
+    const r = await session.cmdReport({ issue: 'BRO-1', status: 'paused', summary: 'Waiting for the deployment to finish.' }, { skipOwnerQuestionGuard: true });
     assert.equal(r.refused, 'closed-card');
-    await assert.rejects(session.cmdReport({ issue: 'BRO-1', status: 'blocked', summary: 'x' }, {}), /exit/);
+    await assert.rejects(session.cmdReport({ issue: 'BRO-1', status: 'blocked', summary: 'Waiting for the deployment to finish.' }, {}), /exit/);
     assert.equal(exited, 11);
     assert.equal(posted, false);
   } finally {

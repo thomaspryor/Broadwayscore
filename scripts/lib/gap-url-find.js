@@ -396,11 +396,19 @@ function defaultDeps() {
       // a refused/reset connect or 503 from web.archive.org starts the shared backoff and throws a typed rate_limited error.
       // index.commoncrawl.org refusals stay the BRO-8822 file-route fallback (they never reach the Wayback backoff).
       // BRO-8862: priority 'low' = the Wayback prefix lane; the drivers' exact lookups (default 'high') go first.
-      try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, onWait, timeoutMs, priority }); } catch (e) {
+      // BRO-9244: inside the nightly (ARCHIVE_URL_FIND_QUEUE_CAP_MS set) this pool's Wayback reads hold back while the shared
+      // queue is deeper than the cap instead of stacking it 180-290s deep, so the ARCHIVE strategy's snapshot reads (90s
+      // queue limit) are still admitted. Wayback only; Common Crawl hosts keep their own queues.
+      // High priority only: the Wayback prefix lane ('low'/'normal') never takes the cap even if it inherits the env.
+      const maxQueueMs = RL.governedHost(url) === RL.WAYBACK && priority === 'high' ? RL.urlFindQueueCapMs() : null;
+      try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, maxQueueMs, onWait, timeoutMs, priority }); } catch (e) {
         if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return viaFiles(e); }
         if (cc && (e.rateLimited || isIndexOutage(e))) return viaFiles(e);
         // BRO-8826 (2026-12-10): web.archive.org refusing this network is not fixed by waiting; a high-priority Wayback
         // index query the limiter refused is asked once through the capped proxy lane. Any proxy miss keeps the direct error.
+        // BRO-9244: a capped read refused for queue depth is our own pacing, not the host refusing us: no proxy credit;
+        // it ends as out of time in fetchIndexWithRetry (waitTooLong -> timeBudget).
+        if (e.rateLimited && e.queueCapped) throw e;
         if (e.rateLimited && RL.proxyLaneApplies(url, { priority })) {
           let body;
           // proxyTried: fetchIndexWithRetry does not retry it (a retry would pay the proxy again for the same miss).
@@ -539,9 +547,13 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       if (plan.pending.length) { res.pending = 'prefix_queued'; res.tried.push(`${plan.pending.length} prefix quer${plan.pending.length === 1 ? 'y' : 'ies'} queued for the slow lane`); }
       if (plan.refused.length) { res.pending = res.pending || PREFIX_REFUSED; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
       if (overCap > 0) { res.pending = res.pending || 'prefix_over_cap'; res.tried.push(`${overCap} prefix queries over the per-review cap unsearched`); }
+      // BRO-8741: scans too heavy to ever answer (504 on every try while a sibling query answered): typed and listed,
+      // never pending and never a silent "no candidates" (gap-strategies writes WAYBACK_CDX 'scan_infeasible').
+      const infeasible = plan.scanInfeasible || [];
+      if (infeasible.length) { res.scanInfeasible = infeasible.map((q) => WQ.queryTarget(q)); res.tried.push(`${infeasible.length} prefix scan(s) scan_infeasible (HTTP 504 on every try while sibling queries answered): ${res.scanInfeasible.join(', ')}`); }
       // BRO-9097: what the open Wayback work is. Only an all-queued pass (the lane will ask every query) may count as
       // Wayback's answer (gap-route-exhaustion archiveAnswered); parked / over-cap / refused queries are never asked.
-      if (res.pending) res.pendingParts = { queued: plan.pending.length, parked: plan.parked.length, refused: plan.refused.length, overCap: Math.max(0, overCap) };
+      if (res.pending || infeasible.length) res.pendingParts = { queued: plan.pending.length, parked: plan.parked.length, refused: plan.refused.length, overCap: Math.max(0, overCap), ...(infeasible.length ? { scanInfeasible: infeasible.length, scanInfeasibleTargets: res.scanInfeasible } : {}) };
       // Exact lookups that partly failed: the method answered; a pure failure (nothing else answered) stays the error.
       if (errors && (errors < ran || plan.cached.length) && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
     } else if (method === 'COMMON_CRAWL') {
@@ -887,6 +899,9 @@ function teaserWait(outletId, code, accessModel = outletAccessModel) {
 // (methodAnswered false); gap-route-exhaustion counts each such night as a refusal toward 'unavailable' (>= 4 nights
 // over >= 14 days, never answered), the same rule a long-failing index already has.
 const PREFIX_REFUSED = 'prefix_refused';
+// BRO-8741: WAYBACK_CDX status when the only Wayback work left is scans too heavy to answer (wayback-scan-infeasible).
+// Not METHOD_DONE: only gap-route-exhaustion (archiveAnswered) counts it as searched, and only with the row's breakdown.
+const SCAN_INFEASIBLE = require('./wayback-scan-infeasible').SCAN_INFEASIBLE;
 function methodAnswered(st) { return METHOD_DONE.has(st) || st === FOUND_NO_GAIN; }
 
 /**
@@ -988,7 +1003,7 @@ function walledHandoffLink(got, { browserGateOpen, browserEnabled, hasAdapter, o
  */
 /** outcome + reason of a failed URL_FIND from its method statuses. Pure (one definition, BRO-7962). */
 function urlFindOutcome(status, foundUnreadable) {
-  const complete = METHODS.every((m) => METHOD_DONE.has(status[m]));
+  const complete = METHODS.every((m) => (METHOD_DONE.has(status[m]) || status[m] === SCAN_INFEASIBLE));
   return { outcome: Object.values(status).some((s) => METHOD_DONE.has(s)) ? 'no_evidence' : 'non_evidence', reason: complete ? 'url_not_found_all_methods' : ((foundUnreadable || []).length ? 'url_found_unreadable' : 'url_not_found') };
 }
 
@@ -1024,6 +1039,11 @@ function walledSightings(tries) {
   return n;
 }
 
+/** BRO-8741: WAYBACK_CDX scan_infeasible counts as searched only on the archiveAnswered rule (no error, nothing else left). Pure. */
+function scanInfeasibleDone(m, status, row) {
+  const d = (row && row.detail) || {};
+  return m === 'WAYBACK_CDX' && status === SCAN_INFEASIBLE && !((d.methodErrors || {})[m]) && require('./wayback-scan-infeasible').onlyScanInfeasibleLeft(d.waybackQueue);
+}
 function urlFindProgress(tries, methods = METHODS) {
   const done = new Map();
   for (const t of tries || []) {
@@ -1031,7 +1051,7 @@ function urlFindProgress(tries, methods = METHODS) {
     const ms = urlFindRowMethods(t); // BRO-8950: a found link with no better text is an answer
     for (const [m, status] of Object.entries(ms)) {
       if (METHOD_FOUND.has(status)) done.delete(m);
-      else if (methodAnswered(status) && URL_FIND_EVIDENCE.has(t.outcome) && (t.detail && t.detail.policy) === URL_FIND_POLICY
+      else if ((methodAnswered(status) || scanInfeasibleDone(m, status, t)) && URL_FIND_EVIDENCE.has(t.outcome) && (t.detail && t.detail.policy) === URL_FIND_POLICY
         && (status !== 'candidates_refused' || refusalTrusted(t))
         && (m !== 'SERP' || serpEvidenceTrusted(t))) done.set(m, { status, ts: t.ts, runId: t.runId });
     }
@@ -1109,7 +1129,7 @@ function onlyWaybackLanePending(latest) {
   return METHODS.every((k) => k === 'WAYBACK_CDX' || (METHOD_DONE.has(m[k]) && !errs[k]));
 }
 
-function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false, gapClass = null, waybackLaneWaiting = false } = {}) {
+function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false, gapClass = null, waybackLaneWaiting = false, unreadableCooldownH = null } = {}) {
   const prog = urlFindProgress(tries);
   // BRO-8739: every method answering once is not enough. gap-terminal writes a review off only
   // when the route is exhausted (gap-route-exhaustion: K=2 clean passes); stopping at one
@@ -1125,7 +1145,9 @@ function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginRe
   if (uf.length) {
     const latest = uf.reduce((a, b) => (Date.parse(b.ts) >= Date.parse(a.ts) ? b : a));
     const unreadable = ((latest.detail && latest.detail.foundUnreadable) || []).length > 0;
-    const h = unreadable && cooldownH > 0 ? Math.max(cooldownH, UNREADABLE_COOLDOWN_H) : cooldownH; // 0 = manual override, no wait
+    // BRO-9487: a settled closed show waits 5 days (unreadableCooldownH from gap-settled-retry-gap), not 7.
+    const unreadableH = Number(unreadableCooldownH) > 0 ? Number(unreadableCooldownH) : UNREADABLE_COOLDOWN_H;
+    const h = unreadable && cooldownH > 0 ? Math.max(cooldownH, unreadableH) : cooldownH; // 0 = manual override, no wait
     if (nowMs - Date.parse(latest.ts) < h * 3600000) return { ok: false, reason: unreadable ? 'url_find_unreadable_cooldown' : 'url_find_cooldown' };
   }
   // BRO-8880: wait for the Wayback prefix lane (caller: the queue still holds a query this review waits on); eligible again once it answers.
@@ -1224,7 +1246,21 @@ const DEAD_FREE_RE = /^free:no_evidence\/url_dead/;
  */
 // Below this many chars a free read still goes to Bright Data when paid fetching is allowed (BRO-8690: also the paid step's teaser re-read).
 const CANDIDATE_MIN_CHARS = 1500;
+/**
+ * Is the body fetchCandidateText returned Bright Data's own read (`via` 'brightdata': its read was strictly longer than
+ * the free and Wayback bodies, so it is the body the gate judged)? Pure.
+ * BRO-8950 (2026-12-16 measure): a short read is a 'retry' wait only while a paid read is still owed. Once the body
+ * judged IS Bright Data's read and it is still short, the page is short: 95 historic reviews re-found the same short
+ * page weekly, each seeded paid re-read wrote 'retry' again, and the method never finished. A failed, walled or skipped
+ * paid fetch, or one no longer than the free body (Codex ship-check: provenance from `via`, never from the tried
+ * trail's lengths), leaves a free body: still a wait. Callers also exclude 'too_short' (an absolutely short body is
+ * more likely a JS shell or consent stub). One such read is one clean pass; route exhaustion needs K separate passes.
+ */
+function judgedPaidRead(got) {
+  return !!got && got.ok === true && got.via === 'brightdata';
+}
 async function fetchCandidateText(url, { allowBd = false, minChars = CANDIDATE_MIN_CHARS, onPaid = null, subscriberOutlet = false } = {}, deps = null) {
+  url = require('./wp-attachment-url').wpAttachmentParentUrl(url); // BRO-9521: photo-wrapper page -> the review post
   const S = require('./gap-strategies');
   const d = deps || S.defaultDeps();
   const tried = [];
@@ -1423,13 +1459,13 @@ function recommendUrlFindBudget({ backlog, serpYield, minSample = 40, floor = 0.
   return { multiplier, why, slots: base.slots * multiplier, serpInvocations: base.serpInvocations * multiplier, serpQueries: base.serpQueries * multiplier };
 }
 
-module.exports = { PREFIX_REFUSED, onlyWaybackLanePending,
+module.exports = { PREFIX_REFUSED, SCAN_INFEASIBLE, onlyWaybackLanePending,
   stripDefaultPort, urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGET,
   urlFindPriority, serpQueryVariants,
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, NO_GAIN_CODES, FOUND_NO_GAIN, TEASER_CODES, teaserWait, noGainRefusal, NO_GAIN_UNTRUSTED_CLASSES, urlFindRowMethods, methodAnswered, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
+  CANDIDATE_MIN_CHARS, judgedPaidRead, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, candidateFetchOpenReason, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, NO_GAIN_CODES, FOUND_NO_GAIN, TEASER_CODES, teaserWait, noGainRefusal, NO_GAIN_UNTRUSTED_CLASSES, urlFindRowMethods, methodAnswered, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, INDEX_BREAKER_WINDOW, INDEX_BREAKER_MIN_RATIO, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
   resetFailureClassCache, resetCcRoute, ccViaFiles, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,

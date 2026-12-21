@@ -31,6 +31,7 @@ const { isBroadwayCategory } = require('./lib/venue-classification');
 const { cleanup } = require('./lib/scraper');
 const showsWriteGuard = require('./lib/shows-write-guard');
 const { castDisjointFromBilling } = require('./lib/cast-billing-overlap');
+const { ibdbUrlHeldElsewhere, syncIbdbUrlsFromCastFiles } = require('./lib/fix-shared-ibdb-urls');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -89,6 +90,7 @@ async function main() {
   }
 
   let shows = loadShows();
+  const allShows = shows; // full list, before the filters below (BRO-8228 ownership check)
   console.log(`Total shows in database: ${shows.length}`);
 
   // IBDB is Broadway-only. Off-Broadway/West End cast files come from
@@ -270,7 +272,10 @@ async function main() {
         // empty tombstone so we don't re-scrape a production that truly has none.
         writeCastFile(show.id, {
           showId: show.id,
-          ibdbUrl: result.ibdbUrl || show.ibdbUrl || null, // stamp the queried page so the "new IBDB page" retry stays one-shot
+          // stamp the queried page so the "new IBDB page" retry stays one-shot; never a page another
+          // show holds (BRO-8228: the 2006 Three Days of Rain page stamped onto the 2026 revival). A url
+          // the show itself stores is kept: nulling it would make cast-tombstone.js retry every run.
+          ibdbUrl: (() => { const u = result.ibdbUrl || show.ibdbUrl || null; return u && u !== show.ibdbUrl && ibdbUrlHeldElsewhere(allShows, show.id, u) ? null : u; })(),
           scrapedAt: new Date().toISOString(),
           openingNightCast: [],
           currentCast: null
@@ -364,16 +369,14 @@ async function main() {
   if (shardIdx === null && success > 0) {
     try {
       const showsData = showsWriteGuard.loadShows();
-      let synced = 0;
-      for (const show of showsData.shows) {
-        const castPath = path.join(CAST_DIR, `${show.id}.json`);
-        if (!fs.existsSync(castPath)) continue;
-        const castData = JSON.parse(fs.readFileSync(castPath, 'utf8'));
-        if (castData.ibdbUrl && castData.ibdbUrl !== show.ibdbUrl) {
-          show.ibdbUrl = castData.ibdbUrl;
-          synced++;
-        }
-      }
+      const readCast = (id) => {
+        const castPath = path.join(CAST_DIR, `${id}.json`);
+        return fs.existsSync(castPath) ? JSON.parse(fs.readFileSync(castPath, 'utf8')) : null;
+      };
+      // BRO-8228: never copies a url another show holds (decision in fix-shared-ibdb-urls.js).
+      const sync = syncIbdbUrlsFromCastFiles(showsData.shows, readCast);
+      for (const k of sync.skipped) console.log(`  ⏭️  Not syncing ibdbUrl onto ${k.id}: ${k.ibdbUrl} belongs to ${k.holder}`);
+      const synced = sync.synced.length;
       if (synced > 0) {
         showsWriteGuard.saveShows(showsData);
         console.log(`\n📎 Synced ibdbUrl for ${synced} show(s) into shows.json`);

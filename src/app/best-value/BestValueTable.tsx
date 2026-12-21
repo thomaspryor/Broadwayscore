@@ -108,7 +108,7 @@ export function BestValueTable({ rows, market = 'broadway' }: BestValueTableProp
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -149,7 +149,7 @@ export function BestValueTable({ rows, market = 'broadway' }: BestValueTableProp
                         {index + 1}
                       </span>
                     </td>
-                    <td className="py-3 px-2 sm:px-3">
+                    <td className="py-3 px-2 sm:px-3 max-w-0 w-full">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <Link
                           href={`/show/${row.slug}`}

@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-9439",
+  "planId": "60ab3279-1b7b-4c98-873b-693649354a82",
+  "status": "partial",
+  "createdAt": "2026-12-20T00:04:34.278Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9439: Exclude the Colin Thomas review of the 2018 Gateway Theatre production from A Wonderful Life at Ruskin Group Theatre in 2026. Source page checked at https://colinthomas.ca/wonderful-life/; preserve the valid Stage Raw review and existing exclusions.",
+    "steps": [
+      "Record the source-verified production mismatch (BRO-9439).",
+      "Exclude the confirmed Gateway Theatre review from the Ruskin Group Theatre production (BRO-9439)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-wonderful-life-regional-2026/colin-thomas--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-9439: Source https://colinthomas.ca/wonderful-life/ is dated December 8, 2018 and identifies the Gateway Theatre production directed by Peter Jorgensen, with Patrick Street Productions. It does not review the 2026 Ruskin Group Theatre production in Santa Monica, directed by Drew Barr.",
+        "description": "Record the source-verified production mismatch (BRO-9439)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-wonderful-life-regional-2026/colin-thomas--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Exclude the confirmed Gateway Theatre review from the Ruskin Group Theatre production (BRO-9439)."
+      }
+    ]
+  },
+  "executedAt": "2026-12-20T03:05:45.123Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    }
+  ],
+  "executedIn": "ci"
+}

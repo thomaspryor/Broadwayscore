@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// person-hold-ok-file needs-a-human-text: hand-run repair/audit tool (no workflow runs it); its output is read by whoever runs it (BRO-9550)
 
 /**
  * fix-tony-attribution.js

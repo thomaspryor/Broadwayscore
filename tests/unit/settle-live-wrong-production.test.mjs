@@ -188,3 +188,55 @@ test('opening grades never count a model-vote settler fix as hand work (parity w
     assert.ok(MODEL_VOTE_SETTLERS.has(SETTLER), `${lib} ${SETTLER}`);
   }
 });
+
+// BRO-9400: West End reviews whose URL names another venue (rebuild isVenueMismatch) were only written to
+// data/audit/needs-human-review.json, re-queued on every rebuild and never answered (115 rows, Nov 1 - Dec 15).
+// The same vote now settles them, and the rebuild stops re-queueing a body once it is settled.
+const { isVenueMismatch } = require('../../scripts/lib/review-guards.js');
+const weShow = { id: 'venue-test-west-end-2026', title: '1536', openingDate: '2026-05-01', status: 'open', category: 'west-end', venue: 'Ambassadors Theatre' };
+const venueBase = () => ({
+  ...base(), showId: weShow.id, outletId: 'standard', criticName: 'Nick Curtis',
+  url: 'https://www.standard.co.uk/culture/theatre/1536-review-almeida-theatre-b123.html',
+  contentVerification: { isValid: true, wrongProduction: false, confidence: 'high' },
+});
+
+test('venue-url-mismatch: a live review whose URL names another venue is a settler row without any cv verdict', () => {
+  const d = venueBase();
+  assert.equal(isVenueMismatch(d.url, weShow.venue, weShow.category).isMismatch, true, 'fixture really is a venue mismatch');
+  const ctx = { live: true, promotion: { promote: false, reason: 'none' }, venueMismatch: true, now: NOW };
+  assert.equal(S.whyNotRow(d, ctx), null);
+  assert.equal(S.whyNotRow(d, { ...ctx, venueMismatch: false }), 'cv-not-wrong-production', 'without the venue signal it is not a row');
+  assert.equal(S.whyNotRow(d, { ...ctx, promotion: { promote: false, reason: 'lane' } }), 'carve-out:lane', 'lane reviews are never voted on');
+  assert.equal(S.whyNotRow({ ...d, wrongProductionManualClear: true }, ctx), 'hand-cleared');
+  assert.equal(S.whyNotRow(d, { ...ctx, laneHolds: true }), 'carve-out:lane', 'the caller\'s own lane answer is honoured');
+  const cvCarved = { ...d, contentVerification: { ...d.contentVerification, wrongProduction: true } };
+  assert.equal(S.whyNotRow(cvCarved, { ...ctx, promotion: { promote: false, reason: 'prior-run' } }), 'carve-out:prior-run', 'a cv carve-out still stands');
+});
+
+test('venueQuestionSettled: unsettled, then settled by any vote outcome or a hand ruling, reopened by a new body', () => {
+  const d = venueBase();
+  assert.equal(S.venueQuestionSettled(d, NOW), false, 'unsettled rows keep being queued');
+  for (const tally of [unanimous('review'), { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }]) {
+    const next = S.applyPlan(JSON.parse(JSON.stringify(d)), S.planRow(d, { tally, now: NOW }), NOW);
+    assert.equal(S.venueQuestionSettled(next, NOW), true, `settled after ${tally.outcome}`);
+    assert.equal(S.whyNotRow(next, { live: true, promotion: null, venueMismatch: true, now: NOW }), 'settled');
+    const refetched = { ...next, fullText: 'A different body of text about the Almeida run. '.repeat(30) };
+    assert.equal(S.venueQuestionSettled(refetched, NOW), false, 'a refetched body reopens the question');
+  }
+  const failed = S.applyPlan(JSON.parse(JSON.stringify(d)), S.planRow(d, { tally: { outcome: 'no-quorum', answered: 0 }, now: NOW }), NOW);
+  assert.equal(S.venueQuestionSettled(failed, NOW), false, 'a failed vote is not a settlement');
+  assert.equal(S.venueQuestionSettled({ ...d, humanReviewedWrongProduction: false }, NOW), true, 'a hand ruling settles it');
+});
+
+test('the rebuild venue check consults venueQuestionSettled (wiring pin)', () => {
+  const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../../scripts/rebuild-all-reviews.js'), 'utf8');
+  assert.match(src, /venueCheck\.isMismatch && !venueQuestionSettled\(data\)/);
+});
+
+test('a venue row kept live has no recheck date (no re-billing old shows); a cv row keeps its 45-day recheck', () => {
+  const d = venueBase();
+  const venueKept = S.planRow(d, { tally: unanimous('review'), venueRow: true, now: NOW });
+  assert.equal(venueKept.stamp.recheckAfter, undefined);
+  const cvKept = S.planRow(d, { tally: unanimous('review'), now: NOW });
+  assert.ok(cvKept.stamp.recheckAfter);
+});

@@ -220,7 +220,7 @@ function matchShow(name, shows, commercialShows) {
   // Several productions can share a title: prefer one that has a commercial record, then file order.
   const show = cands.find((c) => keysFor(c).length) || cands[0];
   const keys = keysFor(show);
-  return { slug: show.slug, record: keys.length ? map[keys[0]] : null };
+  return { slug: show.slug, record: keys.length ? map[keys[0]] : null, show };
 }
 
 const SAME_NUMBER_TOLERANCE = 0.05;
@@ -231,9 +231,34 @@ const SAME_NUMBER_TOLERANCE = 0.05;
  * 'conflict' the record has a different value
  * 'new'      the record has no value for the field
  */
-function diffFact(fact, record) {
+const MONTHS3 = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTH_DATE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i;
+const ISO_DATE = /\b(\d{4})-(\d{2})-(\d{2})\b/;
+/** The first date in a fact's text ("June 13, 2027", "Sept. 6th 2026", "2027-06-13") as YYYY-MM-DD, or null. */
+function factDate(text) {
+  const s = String(text || '');
+  const iso = s.match(ISO_DATE);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const m = s.match(MONTH_DATE);
+  if (!m) return null;
+  const mm = String(MONTHS3.indexOf(m[1].toLowerCase()) + 1).padStart(2, '0');
+  return `${m[3]}-${mm}-${String(m[2]).padStart(2, '0')}`;
+}
+
+function diffFact(fact, record, show = null) {
   const cites = ((record && record.sources) || []).some((s) => s && s.url === fact.issueUrl);
   if (cites) return { status: 'known', existing: null };
+  // BRO-9400: commercial.json has no `closing` field (0 of 485 records), so every closing fact read as 'new' and
+  // filed an "add it by hand" card, even when the site already had the date (Schmigadoon, BRO-9292). Closing dates
+  // live on the shows.json record, kept by the closing-date pipeline: one that has a closing date already knows it.
+  if (fact.field === 'closing') {
+    if (!show || !show.closingDate) return { status: 'new', existing: null };
+    // A closing date named in the fact that differs from the record is a real conflict (ship-check), not "known".
+    const named = factDate(fact.value);
+    return named && named !== String(show.closingDate).slice(0, 10)
+      ? { status: 'conflict', existing: show.closingDate }
+      : { status: 'known', existing: show.closingDate };
+  }
   let existing = record ? record[fact.field] : null;
   if (fact.field === 'weeklyCost') {
     // The record's weekly cost lives behind costForWeek(); only a reported anchor counts as on file.
@@ -294,6 +319,7 @@ function buildFetchFailureAlertOpts(message) {
 }
 
 module.exports = {
+  factDate,
   EMAIL_SENDERS,
   WEB_SOURCES,
   FACT_FIELDS,

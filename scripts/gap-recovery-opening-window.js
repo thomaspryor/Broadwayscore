@@ -17,7 +17,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly } = require('./lib/gap-recovery-opening-window');
+const { selectOpeningWindowShows, driverArgsFor, windowDriverEnv, inNightlyWindow, runWouldReachNightly } = require('./lib/gap-recovery-opening-window');
 
 const ROOT = path.join(__dirname, '..');
 const log = (m) => console.log(`[gap-opening ${new Date().toISOString()}] ${m}`);
@@ -40,7 +40,7 @@ function main() {
     const args = [path.join(__dirname, 'gap-recovery-driver.js'), ...driverArgs, ...(dry ? ['--dry-run'] : [])];
     const r = spawnSync(process.execPath, args, {
       // GAP_RECOVERY_DISABLE_PAID: no paid fetch from this 20-min lane (BRO-8731; paid cannot read subscriber pages).
-      cwd: ROOT, env: { ...process.env, TIME_BUDGET_MIN: process.env.TIME_BUDGET_MIN || '15', GAP_RECOVERY_DISABLE_PAID: '1' },
+      cwd: ROOT, env: windowDriverEnv(process.env), // per-run ceiling, not the shared daily one (BRO-8491)
       stdio: 'inherit', timeout: 20 * 60000, killSignal: 'SIGTERM',
     });
     if (r.error) log(`${id}: driver error: ${r.error.message}`);

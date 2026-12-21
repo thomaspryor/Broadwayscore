@@ -37,7 +37,7 @@ test('age gate: a 20h-old warning is held out of the email and counted as under 
   assert.equal(view.siteState, 'ok');
   const top = mail(health).bodyHtml;
   assert.ok(!top.includes('no audience score'), 'held warning must not be named in the email body');
-  assert.match(top, /1 new item is under watch/);
+  assert.match(top, /1 possible problem showed up in the last day or two\. It is not listed yet/);
 });
 
 test('age gate: a warning past 48h is shown, in plain words with the show names and a since-date', () => {

@@ -1,38 +1,52 @@
 {
-  "generatedAt": "2026-12-08T01:57:10.887Z",
+  "generatedAt": "2026-12-15T10:07:55.079Z",
   "days": 45,
   "pages": 1,
   "sample": [
-    "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026",
-    "mrs-doubtfire-regional-2026",
-    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
-    "home-im-darling-regional-2026",
-    "the-lion-king-regional-2026"
+    "fly-you-fools-off-west-end-2026",
+    "cinderella-lyric-hammersmith-off-west-end-2026",
+    "sophies-surprise-christmas-party-off-west-end-2026",
+    "a-christmas-carol-regional-2026-olney-theatre-center",
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026"
   ],
-  "settlingSkipped": 3,
+  "settlingSkipped": 1,
   "shows": [
     {
-      "showId": "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026",
-      "title": "Pulman & Stilgoe: Hooray For Hollywood",
-      "openingDate": "2026-11-03",
+      "showId": "fly-you-fools-off-west-end-2026",
+      "title": "Fly, You Fools!",
+      "openingDate": "2026-11-28",
       "sampleState": "measured",
-      "sampleReason": "opened 34d ago",
-      "naiveQuery": "Pulman and Stilgoe: Hooray For Hollywood Wilton's Music Hall review",
+      "sampleReason": "opened 16d ago",
+      "naiveQuery": "Fly, You Fools! Southwark Playhouse review",
+      "candidates": [],
+      "queries": [
+        {
+          "ok": true,
+          "raw": 2
+        }
+      ],
+      "onDiskCount": 27
+    },
+    {
+      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-11-21",
+      "sampleState": "measured",
+      "sampleReason": "opened 23d ago",
+      "naiveQuery": "Cinderella Lyric Hammersmith Theatre review",
       "candidates": [
         {
-          "url": "https://loureviews.blog/2026/11/07/concert-review-liza-pulman-and-joe-stilgoe-in-hooray-for-hollywood-at-wiltons-music-hall/",
-          "state": "gap",
-          "reason": null,
-          "oldProductionCheckedAt": "2026-12-08T01:56:33.361Z",
-          "ingestDispatchedAt": "2026-12-08T01:57:05.279Z"
-        },
-        {
-          "url": "https://everything-theatre.co.uk/2026/10/review-pulman-stilgoe-hooray-for-hollywood-chichester-festival-theatre/",
+          "url": "https://www.pinkprincetheatre.com/post/review-cinderella-lyric-hammersmith",
           "state": "live",
           "reason": null
         },
         {
-          "url": "https://theatrereviews.design/liza-pulman-and-joe-stilgoe-hooray-for-hollywood",
+          "url": "https://www.beyondthecurtain.co.uk/2026/11/cinderella-lyric-hammersmith-review.html",
+          "state": "live",
+          "reason": null
+        },
+        {
+          "url": "https://www.britishtheatreguide.info/reviews/cinderella-lyric-hammersmi-26230",
           "state": "live",
           "reason": null
         }
@@ -43,23 +57,23 @@
           "raw": 4
         }
       ],
-      "onDiskCount": 8
+      "onDiskCount": 72
     },
     {
-      "showId": "mrs-doubtfire-regional-2026",
-      "title": "Mrs. Doubtfire",
-      "openingDate": "2026-11-25",
+      "showId": "sophies-surprise-christmas-party-off-west-end-2026",
+      "title": "Sophie's Surprise Christmas Party",
+      "openingDate": "2026-11-18",
       "sampleState": "measured",
-      "sampleReason": "opened 12d ago",
-      "naiveQuery": "Mrs. Doubtfire Princess Theatre, Melbourne, VIC review",
+      "sampleReason": "opened 26d ago",
+      "naiveQuery": "Sophie's Surprise Christmas Party Underbelly Boulevard review",
       "candidates": [
         {
-          "url": "https://theblurb.com.au/wp/mrs-doubtfire-at-princess-theatre-musical-theatre-review/",
+          "url": "https://redbuslondinium.uk/2026/11/29/review-sophies-surprise-christmas-party-underbelly-boulevard-soho%E2%98%85%E2%98%85%E2%98%85%E2%98%85%C2%BD/",
           "state": "live",
           "reason": null
         },
         {
-          "url": "https://seniorsinmelbourne.com.au/mrs-doubtfire-the-musical",
+          "url": "https://www.londonbornandbred.co.uk/post/sophie-s-surprise-christmas-party",
           "state": "live",
           "reason": null
         }
@@ -70,98 +84,46 @@
           "raw": 3
         }
       ],
-      "onDiskCount": 8
+      "onDiskCount": 19
     },
     {
-      "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
-      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
-      "openingDate": "2026-11-27",
+      "showId": "a-christmas-carol-regional-2026-olney-theatre-center",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-12-08",
       "sampleState": "measured",
-      "sampleReason": "opened 10d ago",
-      "naiveQuery": "Feeling Afraid As If Something Terrible Is Going To Happen The Other Palace - Main Theatre review",
-      "candidates": [
-        {
-          "url": "https://everything-theatre.co.uk/2026/11/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace/",
-          "state": "live",
-          "reason": null
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-london-review",
-          "state": "live",
-          "reason": null
-        }
-      ],
+      "sampleReason": "opened 6d ago",
+      "naiveQuery": "A Christmas Carol Olney Theatre Center, Olney, MD review",
+      "candidates": [],
       "queries": [
         {
           "ok": true,
-          "raw": 6
+          "raw": 4
         }
       ],
-      "onDiskCount": 23
+      "onDiskCount": 10
     },
     {
-      "showId": "home-im-darling-regional-2026",
-      "title": "Home, I'm Darling",
-      "openingDate": "2026-11-22",
+      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet: Christmas at Pemberley",
+      "openingDate": "2026-12-08",
       "sampleState": "measured",
-      "sampleReason": "opened 15d ago",
-      "naiveQuery": "Home, I'm Darling TimeLine Theatre Company, Chicago, IL review",
-      "candidates": [
-        {
-          "url": "https://thirdcoastreview.com/stages/2026/12/04/review-timeline-theatre-home-im-darling",
-          "state": "live",
-          "reason": null
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/11/23",
-          "state": "excluded",
-          "reason": "noTextOrScoreSignal"
-        }
-      ],
+      "sampleReason": "opened 6d ago",
+      "naiveQuery": "Miss Bennet: Christmas at Pemberley Park Theatre review",
+      "candidates": [],
       "queries": [
         {
           "ok": true,
-          "raw": 5
+          "raw": 2
         }
       ],
-      "onDiskCount": 16
-    },
-    {
-      "showId": "the-lion-king-regional-2026",
-      "title": "The Lion King",
-      "openingDate": "2026-11-15",
-      "sampleState": "measured",
-      "sampleReason": "opened 22d ago",
-      "naiveQuery": "The Lion King Lyric Theatre, Brisbane, QLD review",
-      "candidates": [
-        {
-          "url": "https://artsreview.com.au/the-lion-king-2",
-          "state": "excluded",
-          "reason": "old-production: oldProductionReview (page dated 2015-02-20, ingest refuses it)"
-        }
-      ],
-      "queries": [
-        {
-          "ok": true,
-          "raw": 3
-        }
-      ],
-      "onDiskCount": 9
+      "onDiskCount": 24
     }
   ],
   "summary": {
-    "verdict": "gaps-found",
+    "verdict": "clean",
     "measured": 5,
-    "gapCount": 1,
-    "gapShows": [
-      "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026"
-    ]
+    "gapCount": 0,
+    "gapShows": []
   },
-  "autoIngest": {
-    "at": "2026-12-14T04:39:46.159Z",
-    "dispatched": [],
-    "deferred": [],
-    "failed": [],
-    "unknownOutlet": []
-  }
+  "autoIngest": null
 }

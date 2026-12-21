@@ -22,6 +22,8 @@ import { isLiveTour, isTourScored, isTourScoreHidden } from '@/lib/tour-listing'
 import { shortCity, stopKey } from '@/lib/tour-schedule';
 import { stopDateRange } from '@/lib/tour-cities';
 import { ukHubForCity, ukHubFilterOptions } from '@/lib/uk-hubs';
+import { calendarDay } from '@/lib/upcoming-day-headings';
+import { isUpcomingListSlug, compareUpcoming } from '@/lib/upcoming-date-tile';
 
 // "How This Works" default per market. The Broadway outlets (NYT, Vulture,
 // Variety) also review Off-Broadway; London and regional runs are reviewed by
@@ -97,8 +99,8 @@ function getAvailableSorts(config: { sort?: string; customSort?: unknown; slug: 
     sorts.push('custom');
   }
 
-  // Always offer score sort
-  sorts.push('score');
+  // Score sort, except on upcoming pages: nothing there has a score yet (BRO-9611).
+  if (!isUpcomingListSlug(config.slug)) sorts.push('score');
 
   // Add context-appropriate sorts
   if (config.sort === 'performances') {
@@ -143,10 +145,35 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
     notFound();
   }
 
-  const { config, shows } = browseList;
+  const { config } = browseList;
+
+  // Upcoming pages get day/month headings (BRO-9579); the day rolls over in the
+  // market's own time zone.
+  const upcomingZone = !isUpcomingListSlug(config.slug) ? undefined
+    : /west-end/.test(config.slug) ? 'Europe/London' : 'America/New_York';
+  const upcomingToday = upcomingZone ? calendarDay(new Date(), upcomingZone) : null;
+  // Upcoming lists are ordered by the date on each card's tile, running shows
+  // first (BRO-9611). Sorted here too, with the same rule the list uses on
+  // screen, so the server HTML and the ItemList schema give the same order.
+  const shows = upcomingToday
+    ? [...browseList.shows].sort((a, b) => compareUpcoming(a, b, upcomingToday, 'asc'))
+    : browseList.shows;
 
   // Cross-link to guide page if one exists for this browse slug
   const matchingGuide = GUIDE_PAGES[params.slug];
+
+  // Rendered twice (once for phones, once from sm up) so each sits in reading order.
+  const guideLink = matchingGuide ? (
+    <Link
+      href={`/guides/${matchingGuide.slug}`}
+      className="flex items-center justify-between text-sm text-gray-300 hover:text-white transition-colors"
+    >
+      <span>Read our in-depth guide: <span className="text-brand font-medium">{matchingGuide.title}</span></span>
+      <svg className="w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+      </svg>
+    </Link>
+  ) : null;
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
@@ -301,8 +328,10 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
   const availableSorts = getAvailableSorts(config);
   const showTypeFilter = isMixedType;
   // Show score toggle on pages that aren't specifically about critic rankings
-  // Season pages, general browse, closing soon etc. all make sense for audience toggle
-  const showScoreToggle = true;
+  // Season pages, general browse, closing soon etc. all make sense for audience toggle.
+  // Not on upcoming pages: those shows have neither a critic score nor an audience
+  // grade yet, so the switch changed nothing (owner, BRO-9611).
+  const showScoreToggle = !isUpcomingListSlug(config.slug);
 
   return (
     <>
@@ -311,65 +340,73 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
       />
 
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-        <Breadcrumb items={[
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-8 sm:py-8">
+        <Breadcrumb className="mb-3 sm:mb-6" items={[
           { label: 'Home', href: '/' },
           { label: config.title },
         ]} />
 
-        {/* Back Link */}
-        <Link href="/" className="inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-6 transition-colors">
+        {/* Back Link. Phones: the breadcrumb's Home already goes there, and the
+            row pushed the list down (BRO-9598). */}
+        <Link href="/" className="hidden sm:inline-flex items-center gap-1.5 text-brand hover:text-brand-hover text-sm font-medium mb-6 transition-colors">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           All Shows
         </Link>
 
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-3">{config.h1}</h1>
-          <p className="text-gray-300 leading-relaxed">{config.intro}</p>
-          <p className="text-fg-muted text-sm mt-3">
+        {/* Header + list. On phones the list comes straight after the title, and
+            the intro, the count line and the guide link follow the list: they used
+            to fill the whole first screen (BRO-9598; owner: the copy can stay for
+            search engines, but not above the shows). From sm up the order is the
+            usual title, intro, count, guide, list. The HTML keeps the intro near the top. */}
+        <div className="flex flex-col">
+          <h1 className="order-1 text-3xl sm:text-4xl leading-tight sm:leading-tight font-bold text-white mb-3">{config.h1}</h1>
+          <p className="order-3 sm:order-2 mt-6 sm:mt-0 text-gray-300 leading-relaxed">{config.intro}</p>
+          <p className="order-4 sm:order-3 text-fg-muted text-sm mt-3 sm:mb-8">
             {shows.length} {shows.length === 1 ? 'show' : 'shows'} | Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
           </p>
-        </div>
 
-        {/* Guide Cross-Link */}
-        {matchingGuide && (
-          <div className="mb-6 p-3 rounded-lg bg-surface-overlay border border-white/5">
-            <Link
-              href={`/guides/${matchingGuide.slug}`}
-              className="flex items-center justify-between text-sm text-gray-300 hover:text-white transition-colors"
-            >
-              <span>Read our in-depth guide: <span className="text-brand font-medium">{matchingGuide.title}</span></span>
-              <svg className="w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
+          {/* Guide cross-link, shown from sm up. Phones get the copy placed after the
+              list below, so keyboard focus order matches what is on screen at both sizes. */}
+          {matchingGuide && (
+            <div className="hidden sm:block order-4 mb-6 p-3 rounded-lg bg-surface-overlay border border-white/5">
+              {guideLink}
+            </div>
+          )}
+
+          {/* Interactive Show List */}
+          <div className="order-2 sm:order-5">
+          <BrowseListClient
+            shows={serializedShows}
+            showRanks={!config.hideRanks && config.limit !== 1 && config.sort !== 'opening-date-asc' && config.sort !== 'opening-date' && config.sort !== 'closing-date'}
+            isMixedType={isMixedType}
+            isMixedStatus={isMixedStatus}
+            defaultSort={isTourHub ? 'opening-date' : config.customSort ? 'custom' : (config.sort || 'score')}
+            hasPerformanceData={hasPerformanceData}
+            availableSorts={availableSorts}
+            showTypeFilter={showTypeFilter}
+            cityFilterOptions={cityFilterOptions}
+            showScoreToggle={showScoreToggle}
+            sectionLabels={sectionLabels}
+            upcomingContext={isUpcomingListSlug(config.slug)}
+            dayHeadings={upcomingZone && upcomingToday ? { today: upcomingToday, timeZone: upcomingZone } : undefined}
+            initialRenderLimit={isLongList ? INITIAL_RENDER_LIMIT : undefined}
+            statusFilter={isTourHub}
+            tourCities={isTourHub ? tourCities : undefined}
+            beforeControls={shelfShows.length > 0 ? (
+              <FeaturedRowServer shows={shelfShows} title={isUkHub ? 'Top Rated Right Now' : 'Top Touring Shows'} captions={shelfCaptions} />
+            ) : undefined}
+          />
           </div>
-        )}
 
-        {/* Interactive Show List */}
-        <BrowseListClient
-          shows={serializedShows}
-          showRanks={!config.hideRanks && config.limit !== 1 && config.sort !== 'opening-date-asc' && config.sort !== 'opening-date' && config.sort !== 'closing-date'}
-          isMixedType={isMixedType}
-          isMixedStatus={isMixedStatus}
-          defaultSort={isTourHub ? 'opening-date' : config.customSort ? 'custom' : (config.sort || 'score')}
-          hasPerformanceData={hasPerformanceData}
-          availableSorts={availableSorts}
-          showTypeFilter={showTypeFilter}
-          cityFilterOptions={cityFilterOptions}
-          showScoreToggle={showScoreToggle}
-          sectionLabels={sectionLabels}
-          upcomingContext={config.slug.startsWith('upcoming-')}
-          initialRenderLimit={isLongList ? INITIAL_RENDER_LIMIT : undefined}
-          statusFilter={isTourHub}
-          tourCities={isTourHub ? tourCities : undefined}
-          beforeControls={shelfShows.length > 0 ? (
-            <FeaturedRowServer shows={shelfShows} title={isUkHub ? 'Top Rated Right Now' : 'Top Touring Shows'} captions={shelfCaptions} />
-          ) : undefined}
-        />
+          {/* The same guide link for phones: after the list in the HTML too. */}
+          {matchingGuide && (
+            <div className="sm:hidden order-5 mt-4 p-3 rounded-lg bg-surface-overlay border border-white/5">
+              {guideLink}
+            </div>
+          )}
+        </div>
 
         {(isLongList || isTourHub) && (
           <details className="mt-6 card p-4">

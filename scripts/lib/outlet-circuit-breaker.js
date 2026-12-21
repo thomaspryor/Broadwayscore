@@ -372,12 +372,46 @@ function buildEvidence(observations, successes, opts = {}) {
 
 // --- thin I/O wrappers (the only fs touch) --------------------------------
 
-function loadBreaker(breakerPath = BREAKER_PATH) {
+// Parse breaker JSON text; null when it is not a breaker (BRO-2487 reuses this for origin/main's copy).
+function parseBreaker(text) {
   try {
-    const raw = JSON.parse(fs.readFileSync(breakerPath, 'utf8'));
+    const raw = JSON.parse(text);
     if (raw && typeof raw === 'object' && raw.outlets && typeof raw.outlets === 'object') return raw;
-  } catch { /* missing / unparseable → fresh */ }
-  return emptyBreaker();
+  } catch { /* unparseable */ }
+  return null;
+}
+
+function loadBreaker(breakerPath = BREAKER_PATH) {
+  try { return parseBreaker(fs.readFileSync(breakerPath, 'utf8')) || emptyBreaker(); }
+  catch { return emptyBreaker(); } // missing → fresh
+}
+
+/**
+ * BRO-2487: the newest committed breaker, read from origin/main just before a
+ * dispatch decision is acted on (the --write-ledger run in another workflow
+ * advances and commits it while a console audit is mid-flight). Best effort: any
+ * failure (no origin remote, offline, shallow ref, bad JSON) returns null and the
+ * caller keeps the snapshot it already holds. Only commits that already reached
+ * origin/main are visible, so this narrows the race, it cannot close it.
+ */
+function loadFreshBreakerFromOrigin({ exec = require('child_process').execFileSync, depthArgsFn = require('./shallow-fetch-args').repoDepthArgs, relPath = 'data/audit/t1-outlet-breaker.json' } = {}) {
+  // FETCH_HEAD is what this fetch just got whatever the checkout's refspec; origin/main is the fallback
+  // when the fetch fails (a local ref may still be newer than the audit-start snapshot).
+  let ref = 'origin/main';
+  try {
+    // repoDepthArgs bounds a shallow CI checkout and leaves a full clone's history alone (BRO-7789).
+    const depthArgs = depthArgsFn({ repoRoot: ROOT });
+    // unbounded-fetch-ok: depthArgs comes from repoDepthArgs, which bounds a shallow checkout
+    exec('git', ['fetch', '-q', ...depthArgs, 'origin', 'main'], { cwd: ROOT, stdio: 'ignore', timeout: 20000 });
+    ref = 'FETCH_HEAD';
+  }
+  catch (e) { console.warn(`⚠️  breaker re-check: git fetch origin main failed (${String(e && e.message || e).split('\n')[0]}); trying the local origin/main ref`); }
+  try {
+    return parseBreaker(String(exec('git', ['show', `${ref}:${relPath}`], { cwd: ROOT, encoding: 'utf8', timeout: 10000 })));
+  } catch (e) {
+    console.warn(`⚠️  breaker re-check: could not read ${ref}:${relPath} (${String(e && e.message || e).split('\n')[0]})`);
+    return null;
+  }
 }
 
 /**
@@ -415,7 +449,7 @@ function saveBreaker(breakerPath, breaker) {
 
 module.exports = {
   isOutletTripped, outletBreakerInfo, evaluateOutlet, updateBreaker, buildEvidence,
-  emptyBreaker, entryOf, loadBreaker, saveBreaker, serializeBreaker, breakerDisabled,
+  emptyBreaker, entryOf, loadBreaker, parseBreaker, loadFreshBreakerFromOrigin, saveBreaker, serializeBreaker, breakerDisabled,
   BREAKER_PATH, DEFAULT_CONFIG,
   TRIP_MIN_AGE_HOURS, TRIP_MIN_GAP_CELLS, SUCCESS_WINDOW_HOURS,
   PROBE_COOLDOWN_HOURS, MAX_PROBE_COOLDOWN_HOURS, PROBE_WINDOW_HOURS,

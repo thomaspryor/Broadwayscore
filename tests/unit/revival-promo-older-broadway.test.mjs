@@ -37,6 +37,7 @@ const NATIONAL = 'august-osage-county-national-theatre-west-end-2008';
 
 const { explainExclusion, getWrongProductionReasonFromUrl } = require('../../scripts/lib/review-guards.js');
 const { applyReviewFieldEdit } = require('../../scripts/lib/review-field-edit.js');
+const { resolveReviewAssertionPath } = require('../../scripts/lib/review-assertion-path.js');
 
 const probe = path.join(TEXTS, 'private-lives-2002', 'vulture--scott-brown.json');
 const SKIP = !fs.existsSync(SHOWS) ? 'data/shows.json absent'
@@ -52,9 +53,16 @@ function show(id) {
   assert.ok(s, `show ${id} missing from shows.json`);
   return s;
 }
-const read = (rel) => JSON.parse(fs.readFileSync(path.join(TEXTS, rel), 'utf8'));
+// RULE21 (BRO-9480): safeRenameReview can change a byline filename after a plan
+// lands. Follow its explicit breadcrumb, including when checking move completion.
+function reviewPath(rel, root = TEXTS) {
+  const resolved = resolveReviewAssertionPath(root, rel);
+  assert.ok(resolved, `review missing or rename ambiguous: ${rel}`);
+  return resolved;
+}
+const read = (rel) => JSON.parse(fs.readFileSync(reviewPath(rel), 'utf8'));
 const verdict = (rel, data = read(rel)) =>
-  explainExclusion(data, show(rel.split('/')[0]), path.join('data/review-texts', rel));
+  explainExclusion(data, show(rel.split('/')[0]), reviewPath(rel));
 
 // Plan -d's edits for one file, applied in memory unless already on disk.
 function withPlanD(rel, planFile = PLAN_D) {
@@ -111,7 +119,7 @@ const PLAN_D_INCLUDE = [
 test('other productions\' reviews and junk rows stay out of older pages', { skip: SKIP }, () => {
   for (const rel of MUST_EXCLUDE) {
     if (rel === 'evita-2012/ricky-martin--unknown.json' && !fs.existsSync(path.join(TEXTS, rel))) continue; // junk row deleted outright
-    if (rel.startsWith('august-osage-county-2007/') && !fs.existsSync(path.join(TEXTS, rel))) {
+    if (rel.startsWith('august-osage-county-2007/') && !resolveReviewAssertionPath(TEXTS, rel)) {
       const moved = `${NATIONAL}/${path.basename(rel)}`;
       assert.equal(verdict(moved), null, `${moved} excluded after rehoming`);
       continue;
@@ -151,8 +159,8 @@ test('BRO-5839 rehomes exactly five National Theatre reviews through the real wr
   ];
   const moves = plan.plan.actions.filter(a => a.type === 'review-file-op');
   assert.deepEqual(moves.map(a => path.basename(a.sourcePath)).sort(), expectedFiles);
-  const alreadyMoved = moves.every(a => !fs.existsSync(path.join(TEXTS, a.sourcePath))
-    && fs.existsSync(path.join(TEXTS, a.destPath)));
+  const alreadyMoved = moves.every(a => !resolveReviewAssertionPath(TEXTS, a.sourcePath)
+    && resolveReviewAssertionPath(TEXTS, a.destPath));
   assert.deepEqual(plan.plan.actions.map(a => a.type), [
     'add-show',
     ...expectedFiles.flatMap(() => ['review-field-edit', 'review-field-edit', 'review-file-op']),
@@ -198,14 +206,15 @@ test('BRO-5839 rehomes exactly five National Theatre reviews through the real wr
     assert.equal(national.openingDate, '2008-11-26');
     assert.equal(national.closingDate, '2009-01-21');
     for (const action of moves) {
-      assert.ok(!fs.existsSync(path.join(tmp, action.sourcePath)), `${action.sourcePath} left behind`);
-      const moved = JSON.parse(fs.readFileSync(path.join(tmp, action.destPath), 'utf8'));
+      assert.ok(!resolveReviewAssertionPath(tmp, action.sourcePath), `${action.sourcePath} left behind`);
+      const movedPath = reviewPath(action.destPath, tmp);
+      const moved = JSON.parse(fs.readFileSync(movedPath, 'utf8'));
       const original = originals.get(action.destPath);
       assert.equal(moved.showId, NATIONAL);
       for (const field of ['fullText', 'assignedScore', 'originalScore', 'humanReviewScore', 'llmScore', 'publishDate', 'criticName', 'url']) {
         assert.deepEqual(moved[field], original[field], `${action.destPath}: ${field} changed`);
       }
-      assert.equal(explainExclusion(moved, national, path.join(tmp, action.destPath)), null, `${action.destPath} still excluded`);
+      assert.equal(explainExclusion(moved, national, movedPath), null, `${action.destPath} still excluded`);
     }
     for (const [file, contents] of unchanged) {
       assert.deepEqual(fs.readFileSync(path.join(tmp, oldId, file)), contents, `${file} unexpectedly changed`);
@@ -213,7 +222,9 @@ test('BRO-5839 rehomes exactly five National Theatre reviews through the real wr
     const broadway = shows.find(s => s.id === oldId);
     assert.equal(broadway.venue, 'Music Box Theatre');
     assert.equal(broadway.previewsStartDate, '2007-10-30');
-    console.log('BRO-5839 real-data replay: 5 reviews excluded on Broadway before, 5 included on the new National Theatre page after; 1 show added; all 16 actions use real writers; unrelated records unchanged. Examples: FT, Independent, Observer.');
+    console.log(alreadyMoved
+      ? 'BRO-5839 real-data verification: all 5 moved reviews included on the National Theatre page; 0 data changes; unrelated records unchanged. Examples: FT, Independent, Observer.'
+      : 'BRO-5839 real-data replay: 5 reviews excluded on Broadway before, 5 included on the new National Theatre page after; 1 show added; all 16 actions use real writers; unrelated records unchanged. Examples: FT, Independent, Observer.');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

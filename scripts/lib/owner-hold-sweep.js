@@ -28,6 +28,7 @@ const { cardTraits, CATEGORIES } = require('./board-categories.js');
 const hd = require('./headless-dispatchability.js');
 const { findOwnerDecisions } = require('./owner-decision-notify.js');
 const { unparkDescription } = require('./linear-drain-parked.js');
+const { answerDeferral } = require('./card-not-before.js');
 
 const SWEEP_TAG = 'BRO-6852 owner-hold sweep';
 const DEFAULT_RELEASE_CAP = 25;
@@ -36,7 +37,9 @@ const DEFAULT_QUESTION_CAP = 5;
 // re-gates a card whose newest comment re-asserts an owner pattern.
 const SWEPT_COMMENT_RE = /OWNER-CLEARED\s*:[^\n]*BRO-6852 owner-hold sweep/i;
 const PARK_LINES_RE = /^\s*PARKED\s*:(.*)$/gim;
-const ANSWERED_RE = /^\s*(?:[-*]\s+)?(?:\*\*)?(?:ANSWERED by the owner|owner decision(?:\*\*)?\s*\(answered by the owner)/im;
+// BRO-9470: also a session's own record of an answer given in chat ("Owner decision (Dec 14, in chat with Claude): ...",
+// BRO-8769), which left the card parked "for the owner" three days after he had decided.
+const ANSWERED_RE = /^\s*(?:[-*]\s+)?(?:\*\*)?(?:ANSWERED by the owner|owner decision(?:\*\*)?\s*\((?:answered by the owner|(?:[A-Z][a-z]{2,8}\.? \d{1,2}|\d{4}-\d{2}-\d{2})[^)\n]{0,80}\)\s*:))/im;
 const OWNER_WORDS_RE = /\b(?:owner'?s?|human|manual\w*|by hand)\b/gi;
 // A wait on an event or date the park line names ("blocked until the first import has run"): not the owner's, not a worker's yet.
 const EVENT_WAIT_RE = /\b(?:blocked|waits?|waiting|held|hold)\b[^.;]{0,40}\b(?:until|on|for)\b|\buntil\b/i;
@@ -97,12 +100,34 @@ function releaseComment(now = new Date()) {
     + 'Nothing here needs a login, money or a taste call, so it moves to Todo; if a real choice turns up while working it, write a plain DECISION NEEDED question on the card.';
 }
 
+// An owner answer in any recorded form: the answer path's "Owner decision (...)" / "ANSWERED by the
+// owner" lines, or a session's "OWNER ANSWER: ..." line.
+const OWNER_ANSWER_LINE_RE = /^\s*(?:\*\*)?OWNER ANSWER\s*:/im;
+/** PURE. answerDeferral() of the card's newest owner answer (description counts as oldest), or null. */
+function newestOwnerAnswerDeferral(issue) {
+  const isAnswer = (t) => {
+    const clean = String(t).replace(/\\([\\`*_{}[\]()#+\-.!<>~|:])/g, '$1');
+    return ANSWERED_RE.test(clean) || OWNER_ANSWER_LINE_RE.test(clean);
+  };
+  const answers = [String(issue.description || ''), ...commentBodies(issue).map((c) => String(c.body || ''))].filter(isAnswer);
+  return answers.length ? answerDeferral(answers[answers.length - 1]) : null;
+}
+
 /**
  * PURE. What to do with one held card -> { action: 'release'|'owner-question'|'leave', why }.
  */
 function classifyHold(issue, { now = new Date(), secret = null } = {}) {
   const reasons = parkReasons(issue.description).map((r) => hd.neutralizeParkReason ? hd.neutralizeParkReason(r, now) : r);
   const text = reasons.join(' ; ');
+  // BRO-9669: the newest owner answer DEFERS ("not now, ask again in January"). That is the owner
+  // keeping the call: never a release to a worker and never a new question from here, before or
+  // after the date (re-asking is the asking thread's job). BRO-6915 was released and re-asked the
+  // next day. Checked first: a card released once already (BRO-6915) must not fall to 're-held'.
+  const deferral = newestOwnerAnswerDeferral(issue);
+  if (deferral) {
+    const until = deferral.untilMs ? new Date(deferral.untilMs).toISOString().slice(0, 10) : 'no date';
+    return { action: 'leave', why: `owner-deferred (${until})` };
+  }
   // Released before and held again: a person or session put the hold back on purpose.
   if (commentBodies(issue).some((c) => SWEPT_COMMENT_RE.test(String(c.body || '')))) {
     return { action: 'owner-question', why: 're-held-after-release' };
@@ -241,6 +266,7 @@ function realBlockQuestion(issue, { env = process.env } = {}) {
   if (!category && gate.enforced(env) && env.OWNER_ESCALATION_GATE_DISABLED !== '1') return null;
   const title = String(issue.title || issue.identifier).replace(/["\n]/g, ' ').trim().slice(0, 90);
   const text = [
+    // person-hold-ok: sweeps holds already gated to owner categories (owner-escalation-gate) and asks to close them
     `DECISION NEEDED: Keep "${title}" waiting for you, or close it?`,
     `Why this is your call: it waits on something only you can give${reason ? ` (${reason})` : ''}.`,
     'Option A - keep it: it stays parked until you do that step / it keeps sitting on the board.',
@@ -300,7 +326,7 @@ function withQuestion(description, question) {
 
 module.exports = {
   SWEEP_TAG, DEFAULT_RELEASE_CAP, DEFAULT_QUESTION_CAP, SWEPT_COMMENT_RE,
-  selectHolds, classifyHold, planSweep, releasedView, releaseComment, validQuestion, withQuestion,
+  selectHolds, classifyHold, newestOwnerAnswerDeferral, planSweep, releasedView, releaseComment, validQuestion, withQuestion,
   sanitizeModelQuestion, planModelQuestions, CONSENT_MARKER_RE, CONSENT_PHRASE_RE,
   REAL_BLOCK_QUESTION_CAP, REAL_BLOCK_TAG, realBlockQuestion, planRealBlockQuestions,
 };

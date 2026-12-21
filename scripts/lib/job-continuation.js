@@ -213,32 +213,38 @@ const UNLANDED_DIGEST_NAME = 'Dispatch: background jobs that ended without landi
  * a warn (counted, no action).
  * @returns {{name: string, status: 'ok'|'warn'|'error', message: string, hint?: string, counts: object}}
  */
-function summarizeUnlandedJobs({ rate, reportRows = [], nowMs, windowMs = 24 * 3600 * 1000 }) {
+function summarizeUnlandedJobs({ rate, reportRows = [], nowMs, windowMs = 24 * 3600 * 1000, closedTaskIds = null }) {
   if (!Number.isFinite(nowMs)) throw new Error('summarizeUnlandedJobs requires nowMs');
   const since = nowMs - windowMs;
   const recent = (reportRows || []).filter((r) => r && Date.parse(r.ts) >= since && Date.parse(r.ts) <= nowMs);
   const continued = new Set(recent.filter((r) => /-resume$/.test(String(r.kind)) && r.jobId).map((r) => r.jobId)).size;
   const gaveUp = new Map();
   for (const r of recent) if (GAVE_UP_KINDS.has(r.kind) && r.taskId) gaveUp.set(String(r.taskId), r.kind.replace('continuation-', ''));
+  // BRO-9199: a card that is already Done/Canceled needs nobody to re-dispatch it (a late landing
+  // or a hand finish closed it), so the runner giving up on it is not the owner's to look at.
+  const gaveUpTaskIds = [...gaveUp.keys()];
+  const closed = new Set([...(closedTaskIds || [])].map((t) => String(t).replace(/^linear:/, '')));
+  let closedGaveUp = 0;
+  for (const t of gaveUpTaskIds) if (closed.has(String(t).replace(/^linear:/, ''))) { gaveUp.delete(t); closedGaveUp += 1; }
   const failed = (rate && rate.failed) || 0;
   const stranded = (rate && rate.stranded) || 0;
   const stoppedShort = (rate && rate.stoppedShort) || 0;
   const ended = failed + stranded + stoppedShort;
-  const counts = { failed, stranded, stoppedShort, ended, continued, gaveUp: gaveUp.size };
+  const counts = { failed, stranded, stoppedShort, ended, continued, gaveUp: gaveUp.size, ...(closedGaveUp ? { closedGaveUp } : {}) };
   const ids = [['failedTaskIds', 'failed'], ['strandedTaskIds', 'stranded'], ['stoppedShortTaskIds', 'stopped short']]
     .flatMap(([key, label]) => ((rate && rate[key]) || []).map((id) => `${String(id).replace(/^linear:/, '')} (${label})`))
     .slice(0, 8);
-  const base = `${ended} ended without landing (${failed} failed or timed out, ${stranded} stranded, ${stoppedShort} stopped short)${ids.length ? `: ${ids.join(', ')}` : ''}; ${continued} continued automatically`;
+  const base = `${ended} ended without landing (${failed} failed or timed out, ${stranded} stranded, ${stoppedShort} stopped short)${ids.length ? `: ${ids.join(', ')}` : ''}; ${continued} continued automatically${closedGaveUp ? `; ${closedGaveUp} the runner gave up on already closed` : ''}`;
   if (gaveUp.size) {
     const list = [...gaveUp].slice(0, 8).map(([t, why]) => `${String(t).replace(/^linear:/, '')} (${why})`).join(', ');
-    return { name: UNLANDED_DIGEST_NAME, status: 'error', counts,
+    return { name: UNLANDED_DIGEST_NAME, status: 'error', counts, gaveUpTaskIds: [...gaveUp.keys()],
       message: `${base}; the runner gave up on ${gaveUp.size}: ${list}`,
       hint: 'Each of those cards has a comment saying why. Re-dispatch it (linear-next.js --id BRO-N) or finish it by hand.' };
   }
   return { name: UNLANDED_DIGEST_NAME, status: ended ? 'warn' : 'ok', counts, message: base };
 }
 
-function readUnlandedJobsDigest({ root, nowMs, isStrandedShaLanded }) {
+function readUnlandedJobsDigest({ root, nowMs, isStrandedShaLanded, closedTaskIds = null }) {
   const fs = require('fs');
   const path = require('path');
   const audit = path.join(root, 'data', 'audit');
@@ -251,10 +257,30 @@ function readUnlandedJobsDigest({ root, nowMs, isStrandedShaLanded }) {
       }).filter(Boolean);
   } catch { /* No report yet: counts still come from the ledger. */ }
   const rate = require('./dispatch-health.js').computeJobLaneOutcomeRate(entries, { nowMs, windowDays: 1, isStrandedShaLanded });
-  return summarizeUnlandedJobs({ rate, reportRows, nowMs });
+  return summarizeUnlandedJobs({ rate, reportRows, nowMs, closedTaskIds });
+}
+
+// BRO-9199: the digest and the health-row probe must agree, so both call this. A gave-up card that is
+// already Done/Canceled is not the owner's to look at; an unreadable card state counts as open.
+async function readUnlandedJobsDigestResolved(opts, { getIssue, timeoutMs = 15000 } = {}) {
+  let row = readUnlandedJobsDigest(opts);
+  if (!row.gaveUpTaskIds || !row.gaveUpTaskIds.length) return row;
+  const lookup = getIssue || require('./linear-client.js').getIssue;
+  const ids = row.gaveUpTaskIds.slice(0, 40); // the row lists 8, but every gave-up card is resolved so a 9th closed card cannot hold it at error
+  const states = await Promise.all(ids.map(async (t) => {
+    let timer;
+    try {
+      const issue = await Promise.race([lookup(String(t).replace(/^linear:/, '')), new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('timeout')), timeoutMs); })]);
+      return issue && issue.state && require('./linear-state-types.js').isTerminalStateType(issue.state.type) ? t : null;
+    } catch { return null; } finally { clearTimeout(timer); }
+  }));
+  const closedTaskIds = new Set(states.filter(Boolean));
+  if (closedTaskIds.size) row = readUnlandedJobsDigest({ ...opts, closedTaskIds });
+  return row;
 }
 
 module.exports = {
+  readUnlandedJobsDigestResolved,
   REPORT_WINDOW_MS, MAX_REHANDS_PER_JOB,
   planContinuations, CONTINUATION_PROMPTS, summarizeUnlandedJobs, readUnlandedJobsDigest, GAVE_UP_KINDS, UNLANDED_DIGEST_NAME,
   LOOKBACK_MS, START_GRACE_MS, MAX_CONTINUATIONS_PER_TASK, CAP_WINDOW_MS,

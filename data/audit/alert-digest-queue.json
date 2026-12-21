@@ -1,8 +1,8 @@
 [
   {
-    "conditionKey": "land:land/codex-bro-9126",
-    "title": "Landing blocked: lint-workflows red on land/codex-bro-9126",
-    "description": "land.yml did not land land/codex-bro-9126: the lint-workflows gate went red at 69bd8c5b9f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49236531796",
+    "conditionKey": "land:land/codex-bro-9602",
+    "title": "Landing blocked: unit-tests-node red on land/codex-bro-9602",
+    "description": "land.yml did not land land/codex-bro-9602: the unit-tests-node gate went red at 8dea54e7c5. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50682704945",
     "severity": "error",
     "url": null,
     "decision": false,
@@ -13,69 +13,7 @@
     "fields": [
       {
         "name": "branch",
-        "value": "land/codex-bro-9126"
-      },
-      {
-        "name": "gate",
-        "value": "lint-workflows"
-      },
-      {
-        "name": "tip",
-        "value": "69bd8c5b9f4f9b811506aae01584ce8cd31131de"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49236531796"
-      }
-    ],
-    "queuedAt": "2026-12-14T07:59:07.332Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9171-money-schedules",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9171-money-schedules",
-    "description": "land.yml did not land land/bro-9171-money-schedules: the scripts-lib-tests gate went red at a84c7dadcd. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49307167682",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9171-money-schedules"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "a84c7dadcd9637197bc241d11597eab3c702222f"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49307167682"
-      }
-    ],
-    "queuedAt": "2026-12-14T14:32:12.315Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9308-inbox-review",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9308-inbox-review",
-    "description": "land.yml did not land land/bro-9308-inbox-review: the unit-tests-node gate went red at b146fc5493. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49309753015",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9308-inbox-review"
+        "value": "land/codex-bro-9602"
       },
       {
         "name": "gate",
@@ -83,20 +21,39 @@
       },
       {
         "name": "tip",
-        "value": "b146fc5493ce0f93b55892f8366ccbba9e81025c"
+        "value": "8dea54e7c5010e60e83f17dcf2c8e402aca9266e"
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49309753015"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50682704945"
       }
     ],
-    "queuedAt": "2026-12-14T14:38:53.338Z"
+    "queuedAt": "2026-12-20T22:02:12.747Z"
   },
   {
-    "conditionKey": "land:land/bro-9305-one-monday-email",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9305-one-monday-email",
-    "description": "land.yml did not land land/bro-9305-one-monday-email: the unit-tests-node gate went red at d40a7c214f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49309972263",
-    "severity": "error",
+    "conditionKey": "health-check:Quality: star-vs-score mismatch",
+    "title": "BSC Daily: Quality: star-vs-score mismatch — escalated after 16 notifications",
+    "description": "Filed BRO-9708 for owner triage after 16 repeats with no tracker.\n\n7 NEW review(s) whose explicit rating contradicts the score (worst: cleansed-west-end-2016 The Times (UK) 1/5 stars→20 vs LLM 71, gap 51)\n\nRun `node scripts/audit-star-score-mismatch.js` — likely a mis-extracted star (wrong show in a combined review column). Fix originalScore in review-texts + rescore, then `--write-baseline` to ack (acks expire after 90 days; `--renew-baseline=<key>` re-acks one key, bare `--renew-baseline` every listed key).",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9708",
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Quality: star-vs-score mismatch"
+      }
+    ],
+    "queuedAt": "2026-12-21T08:57:30.631Z"
+  },
+  {
+    "conditionKey": "health-check:Revenue: affiliate health",
+    "title": "BSC Daily: Revenue: affiliate health",
+    "description": "1 anomaly: Bot click divergence\n\nImpact recorded 647 clicks vs only 206 real PostHog TodayTix clicks over 3d (3.1x, ceiling 2.5x) — likely bots hitting the pxf.io tracking links; dilutes EPC and risks Impact compliance review if sustained",
+    "severity": "warning",
     "url": null,
     "decision": false,
     "info": false,
@@ -105,59 +62,35 @@
     "tracked": null,
     "fields": [
       {
-        "name": "branch",
-        "value": "land/bro-9305-one-monday-email"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "d40a7c214f9b07f24cf67c8813cc1cdad99a6b94"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49309972263"
+        "name": "Check",
+        "value": "Revenue: affiliate health"
       }
     ],
-    "queuedAt": "2026-12-14T14:42:41.048Z"
+    "queuedAt": "2026-12-21T08:57:30.651Z"
   },
   {
-    "conditionKey": "land:land/bro-9301-fix-held",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9301-fix-held",
-    "description": "land.yml did not land land/bro-9301-fix-held: the scripts-lib-tests gate went red at 23c475cb24. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49312296621",
-    "severity": "error",
+    "conditionKey": "health-check:Cron: failing every scheduled run",
+    "title": "BSC Daily: Cron: failing every scheduled run (still open — BRO-8432)",
+    "description": "Still firing after 5 notifications since it was filed. Tracked at BRO-8432.\n\n3 of 140 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): audit-provisional-venues.yml (5+ in a row, last 2026-12-20); check-corpus-drift.yml (4+ in a row, last 2026-12-20); scrape-wp-blogs.yml (2+ in a row, last 2026-12-20).\n\nFix the root cause, or remove its schedule and say why in the workflow header. A job that is red on every run is dead, not flaky.",
+    "severity": "warning",
     "url": null,
     "decision": false,
     "info": false,
     "decisionPrompt": null,
     "model": null,
-    "tracked": null,
+    "tracked": "BRO-8432",
     "fields": [
       {
-        "name": "branch",
-        "value": "land/bro-9301-fix-held"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "23c475cb248be2359a1612235ed0b367756e331a"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49312296621"
+        "name": "Check",
+        "value": "Cron: failing every scheduled run"
       }
     ],
-    "queuedAt": "2026-12-14T14:54:08.796Z"
+    "queuedAt": "2026-12-21T08:57:31.317Z"
   },
   {
-    "conditionKey": "land-preexisting:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (5#c9bfc9dc88",
-    "title": "Test red on main: backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]",
-    "description": "scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure] fails on origin/main itself (unit-tests-tsx), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/we-roundups. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49309259533",
+    "conditionKey": "land-preexisting:lint-workflows::lint-committed-pii",
+    "title": "Test red on main: lint-committed-pii",
+    "description": "lint-workflows::lint-committed-pii fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-5825-coverage-holes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50775154232",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -168,23 +101,37 @@
     "fields": [
       {
         "name": "gate",
-        "value": "unit-tests-tsx"
+        "value": "lint-workflows"
       },
       {
         "name": "test",
-        "value": "scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/78 in window, 3 false alarms) [testCodeFailure]"
+        "value": "lint-workflows::lint-committed-pii"
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49309259533"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50775154232"
       }
     ],
-    "queuedAt": "2026-12-14T15:07:15.819Z"
+    "queuedAt": "2026-12-21T10:25:05.293Z"
   },
   {
-    "conditionKey": "land:land/bro-9300-og-local-read",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9300-og-local-read",
-    "description": "land.yml did not land land/bro-9300-og-local-read: the scripts-lib-tests gate went red at 42876ddfdb. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49313095809",
+    "conditionKey": "corpus-drift:aggregator-archive-integrity",
+    "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff) (still open — BRO-4795)",
+    "description": "Still firing after 80 notifications since it was filed. Tracked at BRO-4795.\n\ncheck-corpus-drift.js audit \"aggregator-archive-integrity\" (node scripts/audit-aggregator-archive-integrity.js --strict) has been drifting. Latest output:\n\nAggregator-archive integrity:\n  Scanned: 7817 files\n  Skipped (no show in shows.json): 251\n  Bad: 1\n\n❌ NEW bad archives (1):\n   - thestage-roundups/cinderella-west-end-2026\n\nEach represents a cached aggregator HTML file whose page title\ndoes not match the showId in the filename — i.e., poisoned cache.\n\nRemediate by re-fetching or quarantining the file, then re-running\nthe audit. To accept these intentionally, run --update-baseline.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-4795",
+    "fields": [],
+    "queuedAt": "2026-12-21T12:08:43.486Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9720-deferred-ask",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9720-deferred-ask",
+    "description": "land.yml did not land land/bro-9720-deferred-ask: the unit-tests-node gate went red at 9eeff87b2b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50806841878",
     "severity": "error",
     "url": null,
     "decision": false,
@@ -195,69 +142,7 @@
     "fields": [
       {
         "name": "branch",
-        "value": "land/bro-9300-og-local-read"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "42876ddfdb66486e5a4f1acff3aa3ca694882353"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49313095809"
-      }
-    ],
-    "queuedAt": "2026-12-14T15:16:13.594Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9318-show-updates",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9318-show-updates",
-    "description": "land.yml did not land land/bro-9318-show-updates: the scripts-lib-tests gate went red at 14f73be529. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49320669940",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9318-show-updates"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "14f73be529f60c6cc1ad79c46763a239bcc40478"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49320669940"
-      }
-    ],
-    "queuedAt": "2026-12-14T15:37:28.732Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9319-land-speed",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9319-land-speed",
-    "description": "land.yml did not land land/bro-9319-land-speed: the unit-tests-node gate went red at 69cd314745. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49325561089",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9319-land-speed"
+        "value": "land/bro-9720-deferred-ask"
       },
       {
         "name": "gate",
@@ -265,757 +150,18 @@
       },
       {
         "name": "tip",
-        "value": "69cd314745bacfb9858007eb9851b1d7619d3995"
+        "value": "9eeff87b2be6b905f80c3af0dd562f9b13e00834"
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49325561089"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50806841878"
       }
     ],
-    "queuedAt": "2026-12-14T15:58:36.638Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9315-email-settings",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9315-email-settings",
-    "description": "land.yml did not land land/bro-9315-email-settings: the unit-tests-node gate went red at 5155fbdf52. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49326527220",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9315-email-settings"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "5155fbdf5261b4004462e1fee52770468ccfd4e3"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49326527220"
-      }
-    ],
-    "queuedAt": "2026-12-14T15:59:56.451Z"
-  },
-  {
-    "conditionKey": "land:land/we-rootcause",
-    "title": "Landing blocked: unit-tests-node red on land/we-rootcause",
-    "description": "land.yml did not land land/we-rootcause: the unit-tests-node gate went red at 98ce6fce1d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49326438537",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/we-rootcause"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "98ce6fce1dda9db1f3050b7a36e2b4d291d9a10d"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49326438537"
-      }
-    ],
-    "queuedAt": "2026-12-14T16:19:48.785Z"
-  },
-  {
-    "conditionKey": "land:land/codex-bro-9206",
-    "title": "Landing blocked: lint-workflows red on land/codex-bro-9206",
-    "description": "land.yml did not land land/codex-bro-9206: the lint-workflows gate went red at 13f3cb8046. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49328728557",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/codex-bro-9206"
-      },
-      {
-        "name": "gate",
-        "value": "lint-workflows"
-      },
-      {
-        "name": "tip",
-        "value": "13f3cb8046dff92535561d90ce17e532e958f8f7"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49328728557"
-      }
-    ],
-    "queuedAt": "2026-12-14T16:26:39.380Z"
-  },
-  {
-    "conditionKey": "health-check:Quality: opening date vs review dates",
-    "title": "BSC Daily: Quality: opening date vs review dates — still happening after 3 days",
-    "description": "Filed BRO-9324: this has been happening for 3+ days without clearing.\n\n1 show(s) store an opening date later than their reviews: frozen-marriott-regional-2026 (stored 2026-12-02, reviews 2026-11-12); advisory, 52 stored date(s) look too early: motown-the-musical-2016 (stored 2016-07-12, first review 2016-07-21); the-other-place-off-broadway-2026 (stored 2026-01-30, first review 2026-02-11); heathers-the-musical-off-broadway-2025 (stored 2025-06-30, first review 2025-07-10)\n\nnode scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-9324",
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Quality: opening date vs review dates"
-      }
-    ],
-    "queuedAt": "2026-12-14T17:28:20.312Z"
-  },
-  {
-    "conditionKey": "health-check:Quality: Show Score unmapped",
-    "title": "BSC Daily: Quality: Show Score unmapped — already tracked at BRO-9273",
-    "description": "This condition already has an open tracker (BRO-9273); not filing a duplicate. It will go quiet in the digest from here.\n\n8 Broadway show(s) from the Show Score era have no Show Score URL or score (beetlejuice-2025, springsteen-on-broadway-2021, an-act-of-god-2016, doctor-zhivago-2015, side-show-2014, ...); 561 off-Broadway too, and 145 closed shows mapped but scoreless\n\nThe weekly update-show-score run tries discovery (Show Score search, then slug guesses) for a few of these each week and retries each one monthly. One still listed after a try has a page the checks refused: search show-score.com for it and add the URL to data/show-score-urls.json, then run update-show-score with show_id set.",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-9273",
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Quality: Show Score unmapped"
-      }
-    ],
-    "queuedAt": "2026-12-14T17:28:21.852Z"
-  },
-  {
-    "conditionKey": "health-check:Cron failed: Reverse Discovery",
-    "title": "BSC Daily: Cron failed: Reverse Discovery",
-    "description": "Last run inconclusive: failure (15h ago), no success in 24h",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Cron failed: Reverse Discovery"
-      }
-    ],
-    "queuedAt": "2026-12-14T17:28:22.073Z"
-  },
-  {
-    "conditionKey": "health-check:Stuck pipeline items",
-    "title": "BSC Daily: Stuck pipeline items",
-    "description": "1 pipeline signal(s) flagged possibly-stuck by the overnight digest. Shows losing scored reviews: stories-the-tap-dance-sensation-off-west-end-2026: 15→8 reviews (scored files exist but being dropped); abigails-party-west-end-2026: 27→24 reviews (scored files exist but being dropped); music-city-off-broadway-2026: 13→10 reviews (scored files exist but being dropped)",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Stuck pipeline items"
-      }
-    ],
-    "queuedAt": "2026-12-14T17:28:22.541Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9320-archive-scope",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9320-archive-scope",
-    "description": "land.yml did not land land/bro-9320-archive-scope: the scripts-lib-tests gate went red at d92cef4dd7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49345203196",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9320-archive-scope"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "d92cef4dd7c2b13604ce3456b506893e4c0e386e"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49345203196"
-      }
-    ],
-    "queuedAt": "2026-12-14T17:22:22.763Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9319-train-recheck",
-    "title": "Landing blocked: deadline red on land/bro-9319-train-recheck",
-    "description": "land.yml did not land land/bro-9319-train-recheck: the deadline gate went red at b8a85179bb. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9319-train-recheck @ b8a85179bb (origin/land/bro-9319-train-recheck) → origin/main @ b7e60572b7 [land] train: + land/job/linear-BRO-9321-mxngosnv @ 84182a8972 (4 commit(s)) [land] train: + land/bro-9320-archive-scope @ 6cc5c0f84b (3 commit(s)) [land] attempt 1/3: rebased onto b7e60572b7, 9 file(s) changed (train: land/bro-9319-train-recheck + land/job/linear-BRO-9321-mxngosnv, land Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49346063667",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9319-train-recheck"
-      },
-      {
-        "name": "gate",
-        "value": "deadline"
-      },
-      {
-        "name": "tip",
-        "value": "b8a85179bbb7c588c39d02b383d0ddd175517ec1"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49346063667"
-      }
-    ],
-    "queuedAt": "2026-12-14T19:04:27.810Z"
-  },
-  {
-    "conditionKey": "watchdog-park:linear:BRO-8126",
-    "title": "Watchdog parked #linear:BRO-8126 — redispatch never produced a launch",
-    "description": "Watchdog: card \"Root cause: first pass keeps missing broadwayworld reviews (Off-West End, 3 shows in 30 days)\" was claimed for redispatch at 2026-12-14T17:39:49.712Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8126), then re-arm with node scripts/linear-next.js --id BRO-8126 --force once fixed.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T17:55:03.304Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9306-outlet-onboarding",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9306-outlet-onboarding",
-    "description": "land.yml did not land land/bro-9306-outlet-onboarding: the unit-tests-node gate went red at 9288516ab2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49356023765",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9306-outlet-onboarding"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "9288516ab29b45f06f5d86296bb4e0b75be18952"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49356023765"
-      }
-    ],
-    "queuedAt": "2026-12-14T18:13:32.684Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9171-sec-issuer",
-    "title": "Landing blocked: deadline red on land/bro-9171-sec-issuer",
-    "description": "land.yml did not land land/bro-9171-sec-issuer: the deadline gate went red at 1b1589606f. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9171-sec-issuer @ 1b1589606f (origin/land/bro-9171-sec-issuer) → origin/main @ 75113d6549 [land] attempt 1/3: rebased onto 75113d6549, 9 file(s) changed — running checks [land] verified-base: main moved 25e0cf8a64 → 75113d6549 across 235 file(s), substantive — re-checking on the merged tree (+10 test file(s) changed on main since the verified base); full re-check: branch and main b Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49349523665",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9171-sec-issuer"
-      },
-      {
-        "name": "gate",
-        "value": "deadline"
-      },
-      {
-        "name": "tip",
-        "value": "1b1589606f64c9b987320efab7e95a4ca69ed711"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49349523665"
-      }
-    ],
-    "queuedAt": "2026-12-14T19:53:57.272Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9318-show-updates-v2",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9318-show-updates-v2",
-    "description": "land.yml did not land land/bro-9318-show-updates-v2: the scripts-lib-tests gate went red at 53b7c18998. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49359134153",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9318-show-updates-v2"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "53b7c1899807fcc484487a5f6940fa33bc0bdd3b"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49359134153"
-      }
-    ],
-    "queuedAt": "2026-12-14T18:28:47.652Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9315-email-settings-v2",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9315-email-settings-v2",
-    "description": "land.yml did not land land/bro-9315-email-settings-v2: the scripts-lib-tests gate went red at 63cf3d899c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49359618671",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9315-email-settings-v2"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "63cf3d899c78e2ef6e9f17d6558e009655b2e18e"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49359618671"
-      }
-    ],
-    "queuedAt": "2026-12-14T18:31:02.043Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9330-thread-answers",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9330-thread-answers",
-    "description": "land.yml did not land land/bro-9330-thread-answers: the scripts-lib-tests gate went red at 062b47b4aa. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49362294831",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9330-thread-answers"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "062b47b4aa299766e6a1a356ab2cd46fa0eac612"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49362294831"
-      }
-    ],
-    "queuedAt": "2026-12-14T18:42:18.979Z"
-  },
-  {
-    "conditionKey": "dispatch-launch-refusals",
-    "title": "Dispatch paused: the Mac keeps refusing new workers — escalated after 15 notifications",
-    "description": "Filed BRO-9331 for owner triage after 15 repeats with no tracker.\n\nlaunch refusals: the last 3 launches were all refused by the runner (newest 2026-12-14T18:18:06.526Z: disk-pressure: Storage deferred: 32.3 GiB free, 37.0 GiB needed (3 this job + 19 other jobs + 15 reserve)); next probe after 30 min. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-9331",
-    "fields": [],
-    "queuedAt": "2026-12-14T18:19:49.302Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9316-welcome-series",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9316-welcome-series",
-    "description": "land.yml did not land land/bro-9316-welcome-series: the unit-tests-node gate went red at 08cc12de24. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49367955957",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9316-welcome-series"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "08cc12de24af71484e99ba27f7dc57873a801246"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49367955957"
-      }
-    ],
-    "queuedAt": "2026-12-14T19:15:49.228Z"
-  },
-  {
-    "conditionKey": "opening-night-remediation-exhausted-t1-missing:a-view-from-the-bridge-off-broadway-2026",
-    "title": "Auto-remediation gave up on a-view-from-the-bridge-off-broadway-2026",
-    "description": "t1-outlets-scored keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: gather-reviews.yml {\"shows\":\"a-view-from-the-bridge-off-broadway-2026\"}",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T19:22:01.735Z"
-  },
-  {
-    "conditionKey": "opening-night-publish-date-pre-opening:missing:spring-awakening-off-broadway-2026",
-    "title": "Shipped review missing publishDate on Spring Awakening",
-    "description": "cititour/null SHIPPED with no publishDate — cannot confirm post-opening: https://cititour.com/NYC_Broadway/Spring-Awakening/1421",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T19:22:03.116Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9340-audit-rd",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9340-audit-rd",
-    "description": "land.yml did not land land/bro-9340-audit-rd: the unit-tests-node gate went red at c4a28b119d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49376250159",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9340-audit-rd"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "c4a28b119d22857b04759d64878194ac98a59450"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49376250159"
-      }
-    ],
-    "queuedAt": "2026-12-14T19:55:39.054Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9336-landq",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9336-landq",
-    "description": "land.yml did not land land/bro-9336-landq: the unit-tests-node gate went red at 3665c3b06c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49377327184",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9336-landq"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "3665c3b06cc0d1f2a2bfa9dc9300f46f9b7b79fc"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49377327184"
-      }
-    ],
-    "queuedAt": "2026-12-14T20:02:13.165Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9338-roundup-lag",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9338-roundup-lag",
-    "description": "land.yml did not land land/bro-9338-roundup-lag: the unit-tests-node gate went red at 6ce4ca88c6. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49376979455",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9338-roundup-lag"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "6ce4ca88c6784e37fa5eeaf170d5435fb87850d4"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49376979455"
-      }
-    ],
-    "queuedAt": "2026-12-14T20:04:14.020Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9339-poster-take",
-    "title": "Landing blocked: unit-tests-node red on land/bro-9339-poster-take",
-    "description": "land.yml did not land land/bro-9339-poster-take: the unit-tests-node gate went red at 814fc8e913. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49380273081",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9339-poster-take"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "814fc8e91310ae1d3a858c905c7e2dd6e2278e58"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49380273081"
-      }
-    ],
-    "queuedAt": "2026-12-14T20:21:16.012Z"
-  },
-  {
-    "conditionKey": "express-retry-still-thin:charles-dickens-a-christmas-carol-regional-2026",
-    "title": "Opening Night Express retry still found thin review coverage for charles-dickens-a-christmas-carol-regional-2026",
-    "description": "The early auto-fire found next to nothing, and the same-night retry (still thin after retry — zero scoreable review records found) still hasn't closed the gap. Full-text upgrade will otherwise wait on the weekly recollect-for-scores.yml cron.",
-    "severity": "warn",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T21:09:10.216Z"
-  },
-  {
-    "conditionKey": "cloud-parity-drift",
-    "title": "Cloud parity drift: 8 repo copies differ from ~/.claude (still open — BRO-8077)",
-    "description": "Still firing after 8 notifications since it was filed. Tracked at BRO-8077.\n\nThese repo files differ from their ~/.claude masters. Cloud sessions run only the repo copy:\n- .claude/hooks/block-resend-broadcasts.sh\n- .claude/hooks/infra-post-write-audit.sh\n- .claude/hooks/pre-merge-review-gate.sh\n- .claude/hooks/pre-push-review-gate.sh\n- .claude/hooks/pre-push-visual-gate.sh\n- .claude/hooks/session-start.sh\n- .claude/hooks/verify-edits.sh\n- .claude/hooks/worktree-enforce.sh\n\nMerge best-of-both, make both sides identical, commit the repo side and claude-sync push.",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-8077",
-    "fields": [],
-    "queuedAt": "2026-12-14T20:26:19.061Z"
-  },
-  {
-    "conditionKey": "express-retry-still-thin:the-parlour-of-deceptions-off-broadway-2026",
-    "title": "Opening Night Express retry still found thin review coverage for the-parlour-of-deceptions-off-broadway-2026",
-    "description": "The early auto-fire found next to nothing, and the same-night retry (still thin after retry — zero scoreable review records found) still hasn't closed the gap. Full-text upgrade will otherwise wait on the weekly recollect-for-scores.yml cron.",
-    "severity": "warn",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T21:03:48.915Z"
-  },
-  {
-    "conditionKey": "corpus-drift:sibling-title-misroute",
-    "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff) — escalated after 67 notifications",
-    "description": "Filed BRO-9345 for owner triage after 67 repeats with no tracker.\n\ncheck-corpus-drift.js audit \"sibling-title-misroute\" (node scripts/audit-sibling-title-misroute.js --strict) has been drifting. Latest output:\n\n    the-cherry-orchard-west-end-2026  timeout--unknown.json  (cross-market: Broadway URL pattern: /\\/newyork\\//i)\n    the-great-gatsby-tour-2026  newjerseystage--adam-f-cohen.json  (tour-review: review date is outside every tour of this title)\n    the-great-gatsby-tour-2026  theater-pizzazz--adam-cohen.json  (tour-review: review date is outside every tour of this title)\n    the-great-gatsby-tour-2026  theatermania--david-gordon.json  (tour-review: review date is outside every tour of this title)\n    the-jungle-book-west-end-2026  chicagotribune--unknown.json  (cross-market: US-only outlet \"chicagotribune\" reviewing WE show)\n    the-lion-king-tour-2021  nytimes--michael-paulson.json  (tour-review: review date is outside every tour of this title)\n    the-lion-king-tour-2021  theatermania--linda-buchwald.json  (tour-review: review date is outside every tour of this title)\n    the-misanthrope-west-end-2026  theatermania--david-finkle.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-mousetrap-west-end-2021  variety--unknown.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-notebook-tour-2025  observer--david-cote.json  (tour-review: review date is outside every tour of this title)\n    the-phantom-of-the-opera-tour-2025  nytimes--juan-a-ramirez.json  (tour-review: review date is outside every tour of this title)\n    the-phantom-of-the-opera-tour-2025  nytimes--unknown.json  (tour-review: review date is outside every tour of this title)\n    the-phantom-of-the-opera-west-end-1986  variety--unknown.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-play-that-goes-wrong-west-end-2021  chicagotribune--chris-jones.json  (cross-market: US-only outlet \"chicagotribune\" reviewing WE show)\n    the-play-that-goes-wrong-west-end-2021  variety--frank-rizzo.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-producers-west-end-2025  deadline--unknown.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-sound-of-music-tour-2025  timeout--kris-vire.json  (tour-review: review date is outside every tour of this title)\n    the-whos-tommy-tour-2026  deadline--greg-evans.json  (tour-review: review date is outside every tour of this title)\n    the-wiz-tour-2026  around-the-town-chicago--julia-w-rath.json  (tour-review: review date is outside every tour of this title)\n    the-wiz-tour-2026  around-the-town-chicago--unknown.json  (tour-review: review date is outside every tour of this title)\n    titanique-west-end-2024  cititour--brian-scott-lipton.json  (cross-market: US-only outlet \"cititour\" reviewing WE show)\n    titanique-west-end-2024  thewrap--robert-hofler.json  (cross-market: US-only outlet \"thewrap\" reviewing WE show)\n    titanique-west-end-2024  wsj--charles-isherwood.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    to-kill-a-mockingbird-west-end-2026  dailybeast--tim-teeman.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    to-kill-a-mockingbird-west-end-2026  latimes--charles-mcnulty.json  (cross-market: Broadway URL pattern: /broadway-review/i)\n    to-kill-a-mockingbird-west-end-2026  newsday--elisabeth-vincentelli.json  (cross-market: Broadway URL pattern: /broadway-review/i)\n    to-kill-a-mockingbird-west-end-2026  newsday--elysa-gardner.json  (cross-market: Broadway URL pattern: /broadway-review/i)\n    to-kill-a-mockingbird-west-end-2026  nydailynews--chris-jones.json  (cross-market: US-only outlet \"nydailynews\" reviewing WE show)\n    to-kill-a-mockingbird-west-end-2026  thewrap--thom-geier.json  (cross-market: US-only outlet \"thewrap\" reviewing WE show)\n    two-strangers-carry-a-cake-across-new-york-west-end-2024  daily-mail--patrick-marmion.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    water-for-elephants-tour-2025  observer--david-cote.json  (tour-review: review date is outside every tour of this title)\n    white-christmas-west-end-2014  usatoday--charles-isherwood.json  (cross-market: US-only outlet \"usatoday\" reviewing WE show)\n    wicked-west-end-2021  timeout--david-cote.json  (cross-market: Broadway URL pattern: /newyork\\.timeout\\.com/i)\n⚠️  sibling-title-misroute: 1 stale baseline entry (no live violation behind them):\n   - reroute:little-shop-of-horrors-off-broadway-2019:theatermania--zachary-stewart.json:little-shop-of-horrors-regional-2022\n   A stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-sibling-title-misroute.js --prune-stale\n\n✗ STRICT: 1 sibling-title misroute(s) NOT in baseline (/home/runner/work/Broadwayscore/Broadwayscore/data/audit/sibling-title-misroute-baseline.json):\n    [ambiguous] julius-caesar-off-broadway-2017  newsday--unknown.json  (ambiguous-production)\n  Verify by hand, then either fix the file or run --update-baseline once it's a confirmed, deliberately-unfixed FP.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-9345",
-    "fields": [],
-    "queuedAt": "2026-12-14T21:06:06.079Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-14.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T21:06:07.081Z"
-  },
-  {
-    "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
-    "title": "Data audit failing: Audit outlet-registry gaps",
-    "description": "The \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
-    "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49404516683",
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Job",
-        "value": "Data Validation"
-      },
-      {
-        "name": "Step",
-        "value": "Audit outlet-registry gaps"
-      },
-      {
-        "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/49404516683)"
-      }
-    ],
-    "queuedAt": "2026-12-14T22:34:41.672Z"
-  },
-  {
-    "conditionKey": "review-gap:opening-window:a-view-from-the-bridge-off-broadway-2026",
-    "title": "Review gap — \"A View from the Bridge\" missing 1 cited review(s)",
-    "description": "A View from the Bridge (a-view-from-the-bridge-off-broadway-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=a-view-from-the-bridge-off-broadway-2026 --checkpoint --ingest-missing",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-14T22:11:45.015Z"
-  },
-  {
-    "conditionKey": "land:land/bro-7116-sibling-run-article",
-    "title": "Landing blocked: toplevel-regression red on land/bro-7116-sibling-run-article",
-    "description": "land.yml did not land land/bro-7116-sibling-run-article: the toplevel-regression gate went red at 2697bd768e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49399561978",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-7116-sibling-run-article"
-      },
-      {
-        "name": "gate",
-        "value": "toplevel-regression"
-      },
-      {
-        "name": "tip",
-        "value": "2697bd768e371dedf9fb84166067a6281a831121"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49399561978"
-      }
-    ],
-    "queuedAt": "2026-12-14T22:07:09.377Z"
+    "queuedAt": "2026-12-21T13:32:43.361Z"
   },
   {
     "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-14.",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-21.",
     "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
     "severity": "info",
     "url": null,
@@ -1025,68 +171,20 @@
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2026-12-14T23:29:06.920Z"
+    "queuedAt": "2026-12-21T14:11:27.852Z"
   },
   {
-    "conditionKey": "land:land/bro-9171-money-email",
-    "title": "Landing blocked: merged-tree-tests red on land/bro-9171-money-email",
-    "description": "land.yml did not land land/bro-9171-money-email: the merged-tree-tests gate went red at ba745e4f5d. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-9171-money-email @ ba745e4f5d (origin/land/bro-9171-money-email) → origin/main @ fe9f7be04c [land] train: + land/bro-9346-mtime @ 2a6e1c15b0 (1 commit(s)) [land] attempt 1/3: rebased onto fe9f7be04c, 6 file(s) changed (train: land/bro-9171-money-email + land/bro-9346-mtime) — running checks [land] train: ONE merged-tree re-check for 2 branch(es) (+18 test file(s) changed on main si Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49410360753",
-    "severity": "error",
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-21.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
     "url": null,
     "decision": false,
-    "info": false,
+    "info": true,
     "decisionPrompt": null,
     "model": null,
     "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9171-money-email"
-      },
-      {
-        "name": "gate",
-        "value": "merged-tree-tests"
-      },
-      {
-        "name": "tip",
-        "value": "ba745e4f5d41ae89e2883e33c1be790de522cdb7"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49410360753"
-      }
-    ],
-    "queuedAt": "2026-12-14T23:30:50.378Z"
-  },
-  {
-    "conditionKey": "land:land/bro-9353-deploy-freshness",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-9353-deploy-freshness",
-    "description": "land.yml did not land land/bro-9353-deploy-freshness: the scripts-lib-tests gate went red at d6f62ea657. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/49414435919",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-9353-deploy-freshness"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "d6f62ea657082f457565a080064c7824da86d9e9"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/49414435919"
-      }
-    ],
-    "queuedAt": "2026-12-14T23:34:46.022Z"
+    "fields": [],
+    "queuedAt": "2026-12-21T14:36:07.327Z"
   }
 ]

@@ -214,3 +214,35 @@ test('C: captureEvent() from the repo PostHog wrapper is non-rendering, a look-a
   assert.equal(cls(withCap, without).design, false);
   assert.equal(cls(withCap.replace('@/lib/posthog-events', '@/lib/other'), without).design, true);
 });
+
+// ---------- BRO-9402: thread screenshots ----------
+const post = (min, input, id = `p${min}`) => ({ kind: 'assistant_tool_use', name: 'mcp__hearthbot__post_message', input, id, ts: T(min) });
+const result = (id, min = 9, isError = false) => ({ kind: 'tool_result', tool_use_id: id, content: '', isError, ts: T(min) });
+const IMG = { text: 'Live on the left, new on the right.', attached_outputs: [{ kind: 'file', ref: '/mnt/project-files/x/phone.png' }] };
+const fresh = { mtime: () => Date.parse(T(7)) }; // screenshot written after the last UI edit (T5)
+
+test('BRO-9402: a delivered project-thread post with a fresh screenshot is the shot, so the tap before the verdict counts', () => {
+  const events = [edit(5), post(8, IMG), result('p8'), yes(10, 'Yes, put it live')];
+  const shot = findShotAfterUiEdit(events, UI_MTIME, fresh);
+  assert.deepEqual(shot, [{ index: 2, ts: T(9) }]);
+  assert.equal(queryApprovalOf(events, HASH, { after: VERDICT_AFTER, shot }).approved, true);
+});
+
+test('BRO-9402: an image link in the text counts too', () => {
+  assert.ok(findShotAfterUiEdit([edit(5), post(8, { text: 'See [phone](/mnt/project-files/a/b.png)' }), result('p8')], UI_MTIME, fresh));
+});
+
+test('BRO-9402: refused, pending, text-only, frame-only, stale-image and decision-card posts are not shots', () => {
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, IMG), result('p8', 9, true)], UI_MTIME, fresh), null, 'refused');
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, IMG)], UI_MTIME, fresh), null, 'no result yet');
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, { text: 'no pictures' }), result('p8')], UI_MTIME, fresh), null, 'text only');
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, { text: 'x', attached_outputs: [{ kind: 'frame', ref: 'https://claude.ai/artifact/x' }] }), result('p8')], UI_MTIME, fresh), null, 'frame');
+  assert.equal(findShotAfterUiEdit([edit(5), post(8, IMG), result('p8')], UI_MTIME, { mtime: () => Date.parse(T(2)) }), null, 'old screenshot');
+  assert.equal(findShotAfterUiEdit([edit(5), { ...post(8, IMG), name: 'mcp__hearthbot__request_decision' }, result('p8')], UI_MTIME, fresh), null, 'card');
+});
+
+test('BRO-9402: a yes sent while the post was still pending does not follow the shot', () => {
+  const events = [edit(5), post(8, IMG), yes(9, 'Yes, ship it'), result('p8', 10)];
+  const shot = findShotAfterUiEdit(events, UI_MTIME, fresh);
+  assert.equal(queryApprovalOf(events, HASH, { after: VERDICT_AFTER, shot }).approved, false);
+});

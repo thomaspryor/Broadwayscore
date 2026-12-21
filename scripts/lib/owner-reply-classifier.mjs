@@ -178,4 +178,36 @@ function isOnlyWeakYes(clause) {
   return !!m && WEAK_APPROVE_RE.test(m[0].trim()) && !BARE_GO_RE.test(clause.trim());
 }
 
+// BRO-9366 follow-up: a whole message that only complains about being asked again (no yes, no hold, no critique).
+// CLOSED vocabulary rule, so anything unexpected fails closed: remove the ask phrase itself ("asked me again to approve
+// things to go live"), then every remaining word must be on a short list of pronouns, filler and repetition words.
+// Any content word (a noun about the change, a condition, "revised", "second one", "header") makes it false.
+const ASK_PHRASE_RE = /\b(?:ask(?:s|ed|ing)?|approv(?:e|ed|ing|al|als)|permission)\b(?:\s+(?:me|you|for))?(?:\s+again)?(?:\s+to)?(?:\s+(?:approve|sign off|say yes|tap|ok))?(?:\s+(?:things|this|it|stuff|everything|them|changes|anything))?(?:\s+to\s+(?:go\s+live|ship|land|push))?/gi;
+const PROCESS_FIX_RE = /\b(?:fix|stop|change|solve|sort out)\s+(?:this|that|the|these)?\s*(?:pattern|asking|asks?|process|habit|loop)\b/gi;
+const COMPLAINT_FILLER_WORDS = new Set(('i i\'ve i\'m ive im me my you you\'ve your we us it it\'s its this that the a an so and or ' +
+  'why how what do does did doing have has had having am is are was were be been being get gets got getting keep keeps kept ' +
+  'still seems seem feels feel like even just really seriously constantly repeatedly always often usually sometimes ' +
+  'every each time times twice once again already at least more than many much several multiple lot lots ' +
+  'one two three four five six ten too also over ugh come on').split(/\s+/));
+const ACK_ONLY_RE = /^\s*(?:ok(?:ay)?|k|thanks|thank you|thx|ty|got it|great|cool|perfect|nice|👍|🙏)[\s.!,👍🙏]*(?:thanks|thank you)?[\s.!]*$/i;
+/** True for a whole message that is only a thank-you / acknowledgement. */
+export function isAckOnly(text) { return typeof text === 'string' && ACK_ONLY_RE.test(text.replace(/[\u2018\u2019\u02BC]/g, "'")); }
+/**
+ * True for a whole message that only complains about being asked to approve (BRO-9366, Dec 19: the owner tapped
+ * "Yes, go live", then wrote "I get asked to approve things to go live at least twice ... Why", and the gate read only
+ * that last message and asked a third time). It must name the asking AND a repetition, and nothing else.
+ */
+export function isAskOnlyComplaint(text) {
+  if (!text || typeof text !== 'string') return false;
+  const norm = text.replace(/[\u2018\u2019\u02BC]/g, "'").toLowerCase().trim();
+  if (!norm || !/\b(?:ask(?:s|ed|ing)?|approv\w*)\b/.test(norm)) return false;
+  if (!/\b(?:again|twice|times|every time|keep|kept|already|before|repeatedly|constantly|\d+)\b/.test(norm)) return false;
+  // The owner is the one being asked ("I get asked", "why do you keep asking"), never an instruction to ask again.
+  if (!/\b(?:why|get|gets|got|getting|being|been|am|was|keep|keeps|kept|still)\b[^.?!]{0,20}?\bask/.test(norm)) return false;
+  // "before" counts only when it ends a clause ("fixed this before,"), never as a condition ("before you approve").
+  const rest = norm.replace(PROCESS_FIX_RE, ' ').replace(ASK_PHRASE_RE, ' ').replace(/\bbefore\b(?=\s*(?:[,.;!?]|$))/g, ' ');
+  const words = rest.split(/[^a-z0-9']+/).filter(Boolean);
+  return words.every((w) => COMPLAINT_FILLER_WORDS.has(w) || /^\d+$/.test(w));
+}
+
 export const _STOP_WORD_LISTS = { HARD_STOP_WORDS, SOFT_STOP_WORDS };

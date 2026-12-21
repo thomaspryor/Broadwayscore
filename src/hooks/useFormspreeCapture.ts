@@ -27,6 +27,8 @@ interface FormspreeCaptureResult {
   errorMessage: string;
   submit: (email: string, options?: { firstName?: string }) => Promise<boolean>;
   isSubscribed: boolean;
+  /** False until localStorage has been read after mount. Hide list-dependent UI until then, or subscribers see a sign-up offer flash (BRO-9347). */
+  subscriptionKnown: boolean;
   market: Market;
 }
 
@@ -34,6 +36,9 @@ export function useFormspreeCapture(options: FormspreeCaptureOptions): Formspree
   const [status, setStatus] = useState<FormspreeStatus>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
+  // Which market isSubscribed was read for. A market change (client-side nav to
+  // West End) makes it unknown again until the effect re-reads storage.
+  const [checkedMarket, setCheckedMarket] = useState<Market | null>(null);
   const marketId = useCurrentMarket();
   const pathname = usePathname();
 
@@ -42,6 +47,7 @@ export function useFormspreeCapture(options: FormspreeCaptureOptions): Formspree
 
   useEffect(() => {
     setIsSubscribed(isFormspreeSubscribed(market));
+    setCheckedMarket(market);
     // Another capture on the page (footer box, home inline box, sign-in
     // auto-subscribe) fires 'bsc_subscribed'; re-read so every instance agrees
     // (BRO-4893: the header button stayed up after joining from the footer).
@@ -120,5 +126,6 @@ export function useFormspreeCapture(options: FormspreeCaptureOptions): Formspree
     }
   }, [options.source, options.userGroup, options.showId, options.showTitle, options.city, pathname, market]);
 
-  return { status, errorMessage, submit, isSubscribed, market };
+  const subscriptionKnown = checkedMarket === market;
+  return { status, errorMessage, submit, isSubscribed, subscriptionKnown, market };
 }

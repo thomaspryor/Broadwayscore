@@ -17,7 +17,7 @@
  *
  * Usage:
  *   node scripts/backfill-network-tier-dates.js [--limit=N] [--concurrency=N]
- *     [--free-only] [--dry-run] [--show=ID]
+ *     [--free-only] [--no-archive] [--dry-run] [--show=ID]
  */
 
 'use strict';
@@ -46,6 +46,9 @@ if (hasHelpFlag(args)) { console.log(USAGE); process.exit(0); }
 const limit = parseInt(args.find(a => a.startsWith('--limit='))?.split('=')[1] || '100000', 10);
 const concurrency = parseInt(args.find(a => a.startsWith('--concurrency='))?.split('=')[1] || '6', 10);
 const freeOnly = args.includes('--free-only');
+// --no-archive: skip the archive.org tier (serial, ~13/min) so a fast first pass dates everything the
+// live page or stored text can; a second pass without it then spends archive time only on the rest.
+const noArchive = args.includes('--no-archive');
 const dryRun = args.includes('--dry-run');
 const showFilter = args.find(a => a.startsWith('--show='))?.split('=')[1];
 
@@ -320,7 +323,7 @@ async function processOne(cand, stats) {
       } catch (e) { /* next */ }
     }
 
-    if (!html) {
+    if (!html && !noArchive) {
       try {
         const result = await fetchFromArchiveOrg(url);
         const h = verifiedOrNull(result, 'html-archive-org', { isArchive: true });
@@ -344,7 +347,7 @@ async function processOne(cand, stats) {
     if (!html) {
       stats.failed++;
       console.log(`  [miss] ${showId} ${url.slice(0, 70)}`);
-      if (!dryRun) markAttempted(filePath, freeOnly ? 'no-free-source' : 'all-sources-failed');
+      if (!dryRun) markAttempted(filePath, noArchive ? 'no-live-source' : freeOnly ? 'no-free-source' : 'all-sources-failed');
       return;
     }
 

@@ -25,6 +25,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { answerDeferral } = require('./card-not-before.js');
 
 const TOKEN_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_ANSWER_CHARS = 2000;
@@ -523,6 +524,8 @@ async function recordAnswer({ graphql, id, hash, secret, choiceKey, text, via, a
     if (!vc || !vc.commentCreate || !vc.commentCreate.success) throw new Error('visual approval comment was not created');
   }
 
+  // Keep the original question and hold in place when the owner defers.
+  if (answerDeferral(body)) return { ...loaded, status: 'recorded', answer: { label: choice.label, text: cleanText }, moved: false };
   const input = settlePatch({ issue, hash, approved, visual, replay: false });
   const todoId = choice.key === 'void' ? null : todoStateId(issue, approved, visual, input.description ?? issue.description);
   if (todoId) input.stateId = todoId;
@@ -608,6 +611,7 @@ function settlePatch({ issue, hash, approved, visual, replay }) {
  */
 async function repairAnswered({ graphql, loaded, hash, secret, id, sleep }) {
   const { issue } = loaded;
+  if (answerDeferral(loaded.answeredBody)) return loaded;
   const q = markerLines(issue.description).find((m) => questionHash(m.question) === hash);
   const labelled = ((issue.labels && issue.labels.nodes) || []).some((l) => l.name === AWAITING_OWNER_LABEL);
   if (!q && !(labelled && questionHash(issue.title) === hash)) return loaded;

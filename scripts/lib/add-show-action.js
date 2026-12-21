@@ -14,7 +14,8 @@
 const { sanitizeVenueForWrite, isBroadwayCategory } = require('./venue-classification');
 const { MARKET_BEFORE_TOUR_RE } = require('./tour-family');
 const { marketSuffixMismatch } = require('./show-id-market-suffix');
-const { setSynopsis } = require('./synopsis-source');
+const { settledLondonCategory } = require('./london-category');
+const { setSynopsis, SYNOPSIS_SOURCES } = require('./synopsis-source');
 const { isCrossCountryShowPair } = require('./prior-run-market');
 const { isShoutedTitle, isExemptFromTitleCase } = require('./title-display-case');
 
@@ -55,6 +56,11 @@ function marketShapeProblem(shows, show) {
   // main red after the row lands (BRO-6114, yentl-west-end-2026 as off-west-end).
   const idMismatch = marketSuffixMismatch(show);
   if (idMismatch) return `add-show: id "${show.id}" disagrees with category "${show.category}" (${idMismatch.reason})`;
+  // validate-data.js rewrites a London category from venue/genre on every CI run but never the id
+  // (BRO-9069: cirque-alice-west-end-2026 at the Royal Festival Hall became off-west-end and broke
+  // main). Refuse a row whose category would be rewritten, so the id matches where it ends up.
+  const settled = settledLondonCategory(show);
+  if (settled.category !== show.category) return `add-show: category "${show.category}" would be rewritten to "${settled.category}" by validate-data (${settled.reason}); add it as "${settled.category}" with a matching id`;
   if (show.category !== 'tour' && TOUR_ONLY.some(f => show[f] !== undefined)) {
     return `add-show: ${TOUR_ONLY.join('/')} only belong on category "tour"`;
   }
@@ -120,7 +126,7 @@ function newRowDuplicate(shows, show, distinctFrom, { ticketOnly = false } = {})
   return null;
 }
 
-function applyAddShow(shows, action, { isRetired, root } = {}) {
+function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
   const show = action && action.show;
   if (!show || typeof show !== 'object') return { ok: false, reason: 'add-show: missing show object' };
   // A Broadway production announced before its theater is booked has no venue yet
@@ -135,6 +141,8 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
   if (!CATEGORIES.includes(show.category)) return { ok: false, reason: `add-show: bad category "${show.category}"` };
   const shape = marketShapeProblem(shows, show);
   if (shape) return { ok: false, reason: shape };
+  // engine.ts ORs the "revival" tag in, so isRevival:false next to it is contradictory; validate-data errors on it after landing (BRO-9589).
+  if (Array.isArray(show.tags) && show.tags.includes('revival') && show.isRevival !== true) return { ok: false, reason: `add-show: "${show.id}" has the "revival" tag but isRevival is not true; set isRevival:true or drop the tag` };
   if (!venueTbd && sanitizeVenueForWrite(show.venue) === null) return { ok: false, reason: `add-show: venue "${show.venue}" is a placeholder` };
   if (shows.some(s => s.id === show.id)) return { ok: false, reason: `add-show: id "${show.id}" already exists` };
   // A retired id comes back only after an explicit unretire (BRO-5557: promoters re-minted retired rows).
@@ -190,7 +198,10 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
 
   const added = { ...show, venue: venueTbd ? null : sanitizeVenueForWrite(show.venue), discoverySource: show.discoverySource || 'manual-user-request' };
   // Approved additions carry manual provenance, just like approved synopsis edits.
-  if (added.synopsis) setSynopsis(added, added.synopsis, 'manual');
+  // A plan never supplies its own stamp (synopsisSource is not ALLOWED). Only a
+  // calling script names the source of text it fetched itself (BRO-9410: tic-daily
+  // passes 'listing' for a theatreinchicago listing description).
+  if (added.synopsis) setSynopsis(added, added.synopsis, SYNOPSIS_SOURCES.includes(synopsisSource) ? synopsisSource : 'manual');
   // Persist the declared distinction on the row: the prebuild gate (and the
   // shows.json write guard) read show.distinctFrom, not the action (BRO-6578).
   if (Array.isArray(action.distinctFrom) && action.distinctFrom.length) {

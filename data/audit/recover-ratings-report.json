@@ -1,14 +1,118 @@
 {
-  "totalMissing": 3189,
+  "totalMissing": 5365,
   "phase0UrlsFound": 9,
-  "phase1Recovered": 0,
-  "phase2Recovered": 0,
-  "phase3Recovered": 0,
-  "phase3Scraped": 0,
-  "phase3ScrapeFailed": 0,
-  "byOutlet": {},
-  "errors": 0,
-  "timeBudgetMin": 0,
-  "timeBudgetExhausted": false,
-  "phaseDeadlinesHit": []
+  "phase1Recovered": 16,
+  "phase2Recovered": 5,
+  "phase3Recovered": 130,
+  "phase3Scraped": 459,
+  "phase3ScrapeFailed": 10,
+  "byOutlet": {
+    "theater-life": {
+      "phase1": 3,
+      "phase2": 0,
+      "phase3": 0
+    },
+    "express-uk": {
+      "phase1": 6,
+      "phase2": 0,
+      "phase3": 0
+    },
+    "timeout-london": {
+      "phase1": 2,
+      "phase2": 0,
+      "phase3": 12
+    },
+    "telegraph": {
+      "phase1": 2,
+      "phase2": 0,
+      "phase3": 19
+    },
+    "guardian": {
+      "phase1": 1,
+      "phase2": 5,
+      "phase3": 0
+    },
+    "times-uk": {
+      "phase1": 1,
+      "phase2": 0,
+      "phase3": 0
+    },
+    "ew": {
+      "phase1": 1,
+      "phase2": 0,
+      "phase3": 0
+    },
+    "thestage": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 26
+    },
+    "whatsonstage": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 19
+    },
+    "standard": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 19
+    },
+    "daily-mail": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 14
+    },
+    "independent": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 6
+    },
+    "everything-theatre": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "mail-on-sunday": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "artsdesk": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "thereviewshub": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "musical-theatre-review": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "financialtimes": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 5
+    },
+    "broadwayworld": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "all-that-dazzles-uk": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    }
+  },
+  "errors": 13,
+  "timeBudgetMin": 100,
+  "timeBudgetExhausted": true,
+  "phaseDeadlinesHit": [
+    0,
+    1
+  ]
 }

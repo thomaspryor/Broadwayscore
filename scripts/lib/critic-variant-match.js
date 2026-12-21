@@ -183,7 +183,7 @@ function classifyVariantPair(a, b, opts = {}) {
   // A joint byline ("A and B", "A with B") belongs to two critics, so no alias can
   // route it to one page. A human (or the byline splitter) resolves those.
   if (relation === 'extra' && [...tokA, ...tokB].some(t => JOINT_WORDS.has(t))) {
-    return { verdict: 'review', relation, reason: 'joint or garbled byline, needs a human', canonical };
+    return { verdict: 'review', relation, reason: 'joint or garbled byline, settled by model vote (settle-critic-splits.js)', canonical };
   }
   // 'extra' words are the weakest signal (two people can share a surname and a
   // given name inside a longer name), so they need the straggler test AND a shared

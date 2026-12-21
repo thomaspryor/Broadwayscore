@@ -286,7 +286,7 @@ test('OPENCLAIM unit: claim then close passes; claim alone blocks; a human sessi
   assert.equal(G.openClaimDecision({ firstPrompt: ROUTINE, tools: [claim] }).block, true);
   assert.deepEqual(G.openClaimDecision({ firstPrompt: ROUTINE, tools: [claim] }).cards, ['BRO-7074']);
   assert.equal(G.openClaimDecision({ firstPrompt: ROUTINE, tools: [claim, bash(2, 'node scripts/linear-brain.js update BRO-7074 --state Done')] }).block, false);
-  assert.equal(G.openClaimDecision({ firstPrompt: ROUTINE, tools: [claim, bash(2, 'node scripts/linear-session.js report --issue=BRO-7074 --status=paused --summary=x')] }).block, false);
+  assert.equal(G.openClaimDecision({ firstPrompt: ROUTINE, tools: [claim, bash(2, 'node scripts/linear-session.js report --issue=BRO-7074 --status=paused --summary="Waiting for the deployment to finish."')] }).block, false);
   assert.equal(G.openClaimDecision({ firstPrompt: ROUTINE, tools: [claim, { idx: 2, name: 'mcp__x__save_issue', ok: true, input: { id: 'BRO-7074', state: 'Paused' } }] }).block, false);
   assert.equal(G.openClaimDecision({ firstPrompt: ROUTINE, tools: [claim, { idx: 2, name: 'mcp__claude-code-remote__create_session', ok: true, input: {} }] }).block, false);
   assert.equal(G.openClaimDecision({ firstPrompt: 'Fix the Boston page.', tools: [claim] }).block, false);

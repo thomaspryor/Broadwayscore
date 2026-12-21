@@ -13,5 +13,6 @@ module.exports = {
   welcome_series_emails: 'ON DELETE CASCADE from auth.users, which delete-account removes; holds only user_id, step, send status and path',
   push_alert_log: 'ON DELETE CASCADE from auth.users, which delete-account removes; holds only user_id, show id and an alert key',
   seen_unrated: 'ON DELETE CASCADE from profiles, which delete-account removes',
+  user_follows: 'ON DELETE CASCADE from auth.users, which delete-account removes; holds only user_id, a follow key (tag/theater/person slug) and its label',
   score_calls: 'ON DELETE CASCADE from auth.users, which delete-account removes; holds only the user_id, show id and the saved 0-100 number',
 };

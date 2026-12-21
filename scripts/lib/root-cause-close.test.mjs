@@ -261,12 +261,12 @@ test('linear-brain update Done on a fix card repeats the advisory as the last ou
       verifyCmdEvidence: () => ({ verified: true, reason: 'stub' }),
       landedFiles: null,
     });`], { cwd: root, encoding: 'utf8', timeout: 20000, env: { ...process.env, ROOT_CAUSE_CLOSE_GATE: 'advisory', LINEAR_DONE_GATE_DISABLED: '' } });
-  const bare = run('PR-EVIDENCE: merged deployed checked (https://github.com/o/r/commit/abc1234)\nPREVENTION: scripts/a.test.mjs ; cousins: none');
+  const bare = run('PR-EVIDENCE: merged deployed checked (https://github.com/o/r/commit/abc1234)\nPREVENTION: scripts/a.test.mjs ; cousins: none\nFOLLOW-UPS: none');
   assert.match(bare.stderr, /UPDATE_ISSUE_CALLED/, bare.stderr);
   const last = bare.stderr.trim().split('\n').pop();
   assert.match(last, /ROOT-CAUSE CHECK: BRO-1 closed without ROOT-CAUSE, RED-THEN-GREEN/, bare.stderr);
   assert.match(bare.stdout, /"rootCauseMissing"/);
-  const full = run(`PR-EVIDENCE: merged deployed checked (https://github.com/o/r/commit/abc1234)\n${FULL}`);
+  const full = run(`PR-EVIDENCE: merged deployed checked (https://github.com/o/r/commit/abc1234)\n${FULL}\nFOLLOW-UPS: none`);
   assert.match(full.stderr, /UPDATE_ISSUE_CALLED/, full.stderr);
   assert.doesNotMatch(full.stderr, /ROOT-CAUSE CHECK/);
 });
@@ -321,11 +321,11 @@ test('linear-session report --status=done also repeats the advisory as the last 
       verifyCmdEvidence: () => ({ verified: true, reason: 'stub' }),
       landedFiles: null,
     }).catch((e) => { console.error('THREW ' + e.message); process.exit(9); });`], { cwd: root, encoding: 'utf8', timeout: 30000, env: { ...process.env, ROOT_CAUSE_CLOSE_GATE: 'advisory', LINEAR_DONE_GATE_DISABLED: '' } });
-  const bare = run('PR-EVIDENCE: merged deployed checked (https://github.com/o/r/commit/abc1234)\nPREVENTION: scripts/a.test.mjs ; cousins: none');
+  const bare = run('PR-EVIDENCE: merged deployed checked (https://github.com/o/r/commit/abc1234)\nPREVENTION: scripts/a.test.mjs ; cousins: none\nFOLLOW-UPS: none');
   assert.match(bare.stderr, /UPDATE_ISSUE_CALLED/, bare.stderr);
   assert.match(bare.stderr.trim().split('\n').pop(), /ROOT-CAUSE CHECK: BRO-1 closed without ROOT-CAUSE, RED-THEN-GREEN/, bare.stderr);
   assert.match(bare.stdout, /"rootCauseMissing"/);
-  const full = run(`PR-EVIDENCE: merged deployed checked (https://github.com/o/r/commit/abc1234)\n${FULL}`);
+  const full = run(`PR-EVIDENCE: merged deployed checked (https://github.com/o/r/commit/abc1234)\n${FULL}\nFOLLOW-UPS: none`);
   assert.match(full.stderr, /UPDATE_ISSUE_CALLED/, full.stderr);
   assert.doesNotMatch(full.stderr, /ROOT-CAUSE CHECK/);
 });

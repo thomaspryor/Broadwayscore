@@ -37,6 +37,7 @@ import {
   type WelcomeStep,
   type WelcomeWantShow,
 } from '@/lib/welcome-onboarding';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const MARKET_OPTIONS: { value: WelcomeMarket; label: string }[] = [
   { value: 'broadway', label: 'Broadway' },
@@ -595,7 +596,7 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
                             ariaHidden
                             loading="lazy"
                             className="absolute inset-0 w-full h-full object-cover"
-                            fallback={<span className="absolute inset-0 flex items-center justify-center p-2 text-xs text-gray-300 text-center">{show.title}</span>}
+                            fallback={<PosterPlaceholder className="absolute inset-0" title={show.title} />}
                           />
                           {(picked || already) && (
                             <span className="absolute inset-0 bg-surface/50" aria-hidden="true" />
@@ -700,7 +701,7 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
                             ariaHidden
                             loading="lazy"
                             className="absolute inset-0 w-full h-full object-cover"
-                            fallback={<span className="absolute inset-0 flex items-center justify-center p-2 text-xs text-gray-300 text-center">{show.title}</span>}
+                            fallback={<PosterPlaceholder className="absolute inset-0" title={show.title} />}
                           />
                           {saved && <span className="absolute inset-0 bg-surface/40" aria-hidden="true" />}
                           <span className="absolute top-1.5 left-1.5" aria-hidden="true">

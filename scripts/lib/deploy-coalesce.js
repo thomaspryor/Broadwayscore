@@ -24,6 +24,10 @@ const PASSED_STEP = 'Deploy to Production';
 
 const isPrewarm = (r) => String(r.display_title || r.name || '').includes('pre-warm');
 
+// BRO-9351: vercel-deploy.yml run-name marks always-ship dispatches '(urgent)' (lane press-night keeps its own title).
+// A routine run must never cancel one of these: on 2026-12-14 a source=land run cancelled an urgent run mid-Build.
+const isUrgentRun = (r) => /\(urgent\)|lane press-night/.test(String(r.display_title || r.name || ''));
+
 // true = deploy job exists and has NOT started the core-data checkout; false/null otherwise.
 function pendingBeforeCoreData(jobs) {
   const gate = (jobs || []).find((j) => j && j.name === 'should-deploy');
@@ -36,7 +40,7 @@ function pendingBeforeCoreData(jobs) {
 }
 
 /** @returns {{cancel:number[], kept:Array<{id:number,reason:string}>}} */
-function decide({ selfRunId, selfBranch = 'main', runs, jobsByRun }) {
+function decide({ selfRunId, selfBranch = 'main', selfUrgent = false, runs, jobsByRun }) {
   const out = { cancel: [], kept: [] };
   if (!selfRunId || selfBranch !== 'main' || !Array.isArray(runs)) return out;
   for (const r of runs) {
@@ -44,6 +48,7 @@ function decide({ selfRunId, selfBranch = 'main', runs, jobsByRun }) {
     if (r.head_branch !== 'main') continue;
     if (r.status !== 'queued' && r.status !== 'in_progress') continue;
     if (isPrewarm(r)) { out.kept.push({ id: r.id, reason: 'prewarm' }); continue; }
+    if (!selfUrgent && isUrgentRun(r)) { out.kept.push({ id: r.id, reason: 'urgent-protected' }); continue; }
     if (pendingBeforeCoreData((jobsByRun || {})[r.id])) out.cancel.push(r.id);
     else out.kept.push({ id: r.id, reason: 'not-pending-or-unknown' });
   }

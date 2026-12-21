@@ -641,17 +641,21 @@ function applyFallbackShare(queue, nowMs) {
 /**
  * PURE. Earlier worker runs on this card that left no "Dispatched ..." comment
  * and no Mac ledger row: a cloud worker's session report that did not close it
- * (paused, blocked, in-review), and a Codex runner bounce. Mac dispatches are
- * already counted by pickLinearModel (comments and ledger).
+ * (paused, blocked, in-review). Mac dispatches are already counted by pickLinearModel (comments and ledger).
+ * BRO-9517: a Codex runner hand-back is NOT a prior attempt. The retry rule means "Claude tried on Sonnet and
+ * did not finish, so use Opus"; a Codex note says nothing about Claude, and most are "landed part" or "blocked,
+ * changed nothing". Counting them put 60 of the 79 Opus cloud-worker cards of Dec 11-18 2026 on Opus (33 of them
+ * for no other reason). CODEX_BOUNCE_ESCALATES=1 restores the old count.
  */
-function cloudPriorAttempts(issue) {
+function cloudPriorAttempts(issue, { env = process.env } = {}) {
   const { parseSessionReportStatus } = require('./linear-session-reporting.js');
   const { isCodexBounce } = require('./codex-runner.js');
   const nodes = (issue && issue.comments && issue.comments.nodes) || [];
+  const codexCounts = env.CODEX_BOUNCE_ESCALATES === '1';
   return nodes.filter((c) => {
     const body = String((c && c.body) || '');
     const status = parseSessionReportStatus(body);
-    return (status && status !== 'done') || isCodexBounce(body);
+    return (status && status !== 'done') || (codexCounts && isCodexBounce(body));
   }).length;
 }
 
@@ -660,7 +664,7 @@ function cloudPriorAttempts(issue) {
  * Mac dispatch (linear-next.js -> bsc-next-model.js pickLinearModel): a retry
  * escalates, a filer's "Model:" line is honored on the first attempt, a P0
  * gets Opus, and a card's own Opus line spends the daily Opus budget (BRO-6684,
- * opus-budget.js; pass it as opts.opusBudget). Cloud retries (cloudPriorAttempts) count as prior launches; they
+ * opus-budget.js; pass it as opts.opusBudget). Cloud retries (cloudPriorAttempts: Claude session reports, not Codex hand-backs) count as prior launches; they
  * are added as ledger rows with no model.
  * @param {object} issue - Linear issue, with prefetched comments
  * @param {{readEntries?:Function}} [opts] - readEntries defaults to the dispatch ledger

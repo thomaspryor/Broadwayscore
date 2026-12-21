@@ -142,6 +142,24 @@ const RENEW_OUTLETS = {
     ciConfirm: false,
     localOnly: true,
   },
+  // BRO-9525: Mail+ (Daily Mail e-edition). Sign-in is on mymailaccount.co.uk:
+  // email -> Continue -> password or emailed link, behind reCAPTCHA (read
+  // 2026-12-17, nothing submitted), so there is no automatic adapter yet
+  // (manualOnly): a logged-out run alerts once and waits for --manual.
+  // authCookies are filled in from the first real login.
+  mailplus: {
+    fileKey: 'mailplus',
+    cookieDomains: ['dailymail.com', 'mailplus.co.uk', 'mymailaccount.co.uk'],
+    loginUrl: 'https://newspaper.dailymail.com/auth/signin',
+    // Sign-in hops to www.mymailaccount.co.uk; done once back on the e-edition, off /auth/.
+    loginDone: /^https:\/\/newspaper\.dailymail\.com\/(?!auth\/)/,
+    login: null,
+    manualOnly: true,
+    // First login (Dec 17 2026): mp-s / mp-i on newspaper.dailymail.com carry the
+    // session, both ~1 year.
+    authCookies: ['mp-s', 'mp-i'],
+    ciConfirm: true,
+  },
 };
 
 /**

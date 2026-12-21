@@ -19,6 +19,8 @@ const https = require('https');
 const { isValidSynopsis, classifyBadSynopsis, cutToLastSentence } = require('./lib/synopsis-validation');
 const { isPlaceholderSynopsis } = require('./lib/opening-night-completeness');
 const { setSynopsis } = require('./lib/synopsis-source');
+const { clearNewWorkIbdbRevival } = require('./lib/revival-cross-reference'); // BRO-9364
+const { loadReviewEvidence, copiesReviewText, sortReviewsFirst } = require('./lib/review-text-evidence'); // BRO-9414
 const SYNOPSIS_SOURCE_BY_CALLER = { TodayTix: 'todaytix', LLM: 'llm', 'Venue page': 'venue-page' };
 const { isTourShow } = require('./lib/tour-family');
 const { imageOnDisk } = require('./lib/show-images');
@@ -74,6 +76,7 @@ const SERP_PREFLIGHT = serpCensusPreflight(process.env, {
 const results = {
   timestamp: new Date().toISOString(),
   fixed: [],
+  revivalCleared: 0, // BRO-9364
   needsHumanAttention: [],
   triggeredWorkflows: [],
   errors: []
@@ -292,7 +295,7 @@ async function fetchCreativeTeamFromTodayTix(show, todayTixInfo) {
 // WE historical 2023-24 rows (title + venue + year only) got UNKNOWN from both
 // Haiku and Opus for Pygmalion, King Lear, Private Lives (run 37863714181,
 // BRO-4884). The wrong-show verifier in fixSynopsis still checks every answer.
-function buildSynopsisPrompt(show, page = null) {
+function buildSynopsisPrompt(show, page = null, reviews = []) {
   const year = (show.openingDate || show.previewsStartDate)?.slice(0, 4) || '';
   const castInfo = show.cast && show.cast.length > 0
     ? `Cast: ${show.cast.map(c => c.name).join(', ')}.` : '';
@@ -307,6 +310,9 @@ ${creativeInfo}
 ${page && page.text ? `Description from this production's own listing page (${page.url}):
 """${page.text}"""
 This page is about this production: tell the story it describes, in your own words. Ignore any other show it mentions, ticket details and press quotes.
+` : ''}${reviews.length ? `Excerpts from published reviews of this production (BRO-9414), as evidence of what the story is:
+${reviews.map((r, i) => `${i + 1}. """${r.snippet}"""`).join('\n')}
+Use them only to learn the plot and premise, then write it in your own words. Never quote or closely paraphrase a review, and ignore the critics' opinions.
 ` : ''}The cast, year, and venue identify the exact production — titles are often shared by unrelated shows, so use them to pin down WHICH show this is.
 A revival or new staging of an existing work (a classic play, a known musical or opera, an adaptation of a known novel or film) has that work's plot: if you know which work this is, describe its story even when you know nothing about this staging.
 Reply with exactly UNKNOWN only if you do not know the story, or cannot tell which same-titled work this is.
@@ -328,16 +334,23 @@ async function fetchHtmlForSynopsis(url) {
   return result && result.content ? result.content : null;
 }
 
-async function generateSynopsisWithLLM(show, { fetchHtml = fetchHtmlForSynopsis } = {}) {
+async function generateSynopsisWithLLM(show, { fetchHtml = fetchHtmlForSynopsis, loadReviews = s => loadReviewEvidence(s.id, { title: s.title }), copies = (t, s) => copiesReviewText(t, s.id, { title: s.title }) } = {}) {
   if (!ANTHROPIC_API_KEY) return null;
   const page = await fetchProductionPageText(show, fetchHtml);
   if (page) console.log(`    Using production page text (${page.text.length} chars) from ${page.url}`);
-  const prompt = buildSynopsisPrompt(show, page);
+  // BRO-9414: the show's own reviews describe the plot when no listing page or SERP does (closed regional runs).
+  const reviews = loadReviews(show);
+  if (reviews.length) console.log(`    Using ${reviews.length} review excerpt(s) as evidence`);
+  const prompt = buildSynopsisPrompt(show, page, reviews);
 
   // Say why a candidate is dropped: run 37857317226 left 20 of 27 rows empty
   // after a bare "Generating via Claude..." with no reason (BRO-4884).
   const usable = (t, model) => {
     let why = null;
+    if (reviews.length && copies(cutToLastSentence((t || '').trim()), show)) {
+      console.log(`    · ${model}: dropped, repeats review wording`);
+      return null;
+    }
     // UNKNOWN has no sentence end, so test it before the cut (run 37868803406
     // logged bare UNKNOWN replies as "no text returned").
     const raw = (t || '').trim();
@@ -362,9 +375,10 @@ async function generateSynopsisWithLLM(show, { fetchHtml = fetchHtmlForSynopsis 
     const g = await groundSynopsis(show, text, {
       search: async q => {
         // No page: behave exactly as before (a SERP error propagates). With a page, the page is still evidence.
-        const serp = page ? await serpQuery(q, { nbResults: 8 }).catch(() => null) : await serpQuery(q, { nbResults: 8 });
         const own = page ? [{ title: `${show.title}: this production's own listing page`, snippet: page.text.slice(0, 1500) }] : [];
-        return own.concat(serp || []);
+        const haveOwn = own.length > 0 || reviews.length > 0;
+        const serp = haveOwn ? await serpQuery(q, { nbResults: 8 }).catch(() => null) : await serpQuery(q, { nbResults: 8 });
+        return own.concat(reviews, serp || []);
       },
       judge: p => callClaudeAPI(p, 120, CLAUDE_HAIKU),
     });
@@ -835,11 +849,25 @@ function isOpenOrPreviews(s) {
   return s.status === 'open' || s.status === 'previews';
 }
 
-function selectDailyTargets(shows) {
+// BRO-9542: the opening-night checklist flags an empty synopsis within +-2 days of
+// openingDate, but this run only fixed open/previews shows. A not-yet-open show
+// (upcoming/announced; Off-Broadway, Off-West-End and regional rows are mostly
+// discovered with no description) was never tried until the alert fired, which
+// filed a "Placeholder synopsis" card each time (BRO-8729, BRO-9203, BRO-9503).
+// Look-ahead must exceed the checker's window; 21 days leaves ~3 weeks of daily tries.
+const SYNOPSIS_LOOKAHEAD_DAYS = 21;
+function isOpeningSoon(s, now = Date.now()) {
+  if (!s || (s.status !== 'upcoming' && s.status !== 'announced')) return false;
+  const t = Date.parse(s.openingDate);
+  return Number.isFinite(t) && t - now <= SYNOPSIS_LOOKAHEAD_DAYS * 86400000 && now - t <= 3 * 86400000;
+}
+
+function selectDailyTargets(shows, now = Date.now()) {
   const byId = new Map((shows || []).map(s => [s.id, s]));
   const cannotInherit = s => !s.tourOf || !byId.has(s.tourOf) || needsSynopsis(byId.get(s.tourOf));
   return (shows || []).filter(s =>
     isOpenOrPreviews(s) ||
+    (isOpeningSoon(s, now) && needsSynopsis(s)) ||
     (isTourShow(s) && s.status !== 'closed' && needsSynopsis(s) && cannotInherit(s)));
 }
 
@@ -880,7 +908,7 @@ function prioritizeDailyTargets(targets) {
  * would credit a tour with another production's director.
  */
 function isSynopsisOnlyTarget(show) {
-  return isTourShow(show) && !isOpenOrPreviews(show) && show.status !== 'closed';
+  return (isTourShow(show) || isOpeningSoon(show)) && !isOpenOrPreviews(show) && show.status !== 'closed';
 }
 
 async function main() {
@@ -894,6 +922,11 @@ async function main() {
   const showArg = args.find(a => a.startsWith('--show='));
   const showIds = showArg ? new Set(showArg.split('=')[1].split(',').map(s => s.trim())) : null;
 
+  // BRO-7976: without the review texts every regional synopsis comes back
+  // UNKNOWN (BRO-9414 evidence is empty), silently, every day. Say so.
+  if (!fs.existsSync(path.join(__dirname, '..', 'data', 'review-texts'))) {
+    console.log('::warning::auto-fix-show-data: data/review-texts is missing, so synopses cannot use review evidence (check out review texts in this workflow)');
+  }
   console.log('='.repeat(60));
   console.log('AUTO-FIX SHOW DATA');
   if (backfillHistorical) console.log('MODE: Backfill historical shows (synopsis + creative team)');
@@ -918,7 +951,10 @@ async function main() {
     console.log(`Targeting ${targetShows.length} show(s) by id...\n`);
   } else if (backfillHistorical) {
     // All shows with a missing OR bad synopsis, regardless of status
-    targetShows = data.shows.filter(needsSynopsis);
+    // BRO-9414: shows with reviews first (readers see those pages), so a small daily limit drains them first.
+    // Rotation: a show tried in the last 7 days (and still empty) waits, so hard cases cannot hold the queue head.
+    const cutoff = Date.now() - 7 * 86400000;
+    targetShows = sortReviewsFirst(data.shows.filter(needsSynopsis).filter(s => !(Date.parse(s.synopsisBackfillAttemptAt) > cutoff)));
     if (limit > 0) {
       targetShows = targetShows.slice(0, limit);
     }
@@ -936,6 +972,28 @@ async function main() {
   let changesMade = false;
   const changedShowIds = new Set();
   let checkpointCount = 0;
+
+  // BRO-9364: a title-only IBDB revival flag whose show copy (often filled in
+  // after discovery) says "new musical"/"world premiere" is wrong. Pure, no
+  // network: runs over every show (closed ones too), before the per-show fix
+  // budget, with its own cap so a loose phrase match can't trip the stability
+  // guard and drop the whole day's save.
+  const REVIVAL_CLEAR_CAP = Math.min(10, fixBudget); // never more than the daily budget, so it cannot trip the 40% guard alone
+  // Not in --backfill-historical runs: --limit there bounds what a run touches.
+  const revivalScope = showIds ? data.shows.filter(s => showIds.has(s.id)) : (backfillHistorical ? [] : data.shows);
+  for (const show of revivalScope) {
+    if (results.revivalCleared >= REVIVAL_CLEAR_CAP) {
+      console.log(`  ⚠ Revival clear cap (${REVIVAL_CLEAR_CAP}) reached; the rest wait for the next run`);
+      break;
+    }
+    if (clearNewWorkIbdbRevival(show)) {
+      results.revivalCleared++;
+      changedShowIds.add(show.id); // counted by the stability guard
+      results.fixed.push(`${show.title}: cleared title-only IBDB revival flag (copy describes a new work)`);
+      console.log(`    ✓ ${show.title} (${show.id}): not a revival, copy describes a new work`);
+      changesMade = true;
+    }
+  }
 
   for (let i = 0; i < targetShows.length; i++) {
     const show = targetShows[i];
@@ -956,6 +1014,8 @@ async function main() {
 
     // 1. Fix synopsis
     const synopsisFix = await fixSynopsis(show, todayTixIds, { venuePages: !backfillHistorical });
+    if (backfillHistorical && !showIds && synopsisFix) delete show.synopsisBackfillAttemptAt;
+    else if (backfillHistorical && !showIds && ANTHROPIC_API_KEY) { show.synopsisBackfillAttemptAt = new Date().toISOString(); changesMade = true; }
     if (synopsisFix) {
       results.fixed.push(synopsisFix);
       console.log(`    ✓ ${synopsisFix}`);
@@ -1017,6 +1077,7 @@ async function main() {
       results.errors.push(`stability-guard-abort: ${guard.reason}`);
       // The aborted fixes were never saved: don't report them as fixed (would trigger a 'fixed N' commit with no shows.json change).
       results.aborted = results.fixed.splice(0);
+      results.revivalCleared = 0;
       changesMade = false;
       process.exitCode = 1;
     }
@@ -1106,6 +1167,8 @@ module.exports = {
   dailyFixBudget,
   DAILY_FIX_BUDGET,
   isSynopsisOnlyTarget,
+  isOpeningSoon,
+  SYNOPSIS_LOOKAHEAD_DAYS,
   checkDailyStability,
   STABILITY_THRESHOLDS,
 };

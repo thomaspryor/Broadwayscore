@@ -80,6 +80,9 @@ jobs:
         if: inputs.dry_run != true
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # Party-page vote (BRO-9171): Claude and Gemini vote with OpenAI on a producer's own page.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
           SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
           SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
@@ -146,6 +149,30 @@ jobs:
         continue-on-error: true
         run: node scripts/pending-review-backlog.js
 
+      - name: Money speed report (how fast money news reached the site)
+        # BRO-9377: each money claim the news watch logged (data/money-news-ledger.json) is checked against the
+        # live data; a fact still not on the site 48h after its source date files or refreshes one worker card
+        # through routeAlert (scripts/lib/audit-alert.js), resolved when it clears. Once a day (not on every
+        # deep-research completion) so the card is refreshed at most daily.
+        # Plain success gate, like the commit below: an alert must never fire without its ledger being committed.
+        if: inputs.dry_run != true && github.event_name != 'workflow_run'
+        env:
+          # Linear only: the alert is an 'auto' worker card, never an owner email (pending-verify-policy.test.mjs).
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+        timeout-minutes: 3
+        run: node scripts/money-speed-report.js --alert
+        # lint-allow-swallow: advisory report; a failure here must not block the pending-queue commit below, and the next daily run reports again
+        continue-on-error: true
+
+      - name: Closing-date claims audit (advisory)
+        # BRO-9377: sourced later closing dates not on the site, and allowlisted ambiguous rows unverified 90+ days.
+        # Advisory first (CLAUDE.md rule 19): exits 0 without --strict.
+        if: inputs.dry_run != true && github.event_name != 'workflow_run'
+        timeout-minutes: 3
+        run: node scripts/audit-closing-date-claims.js
+        # lint-allow-swallow: advisory audit, writes nothing; the next daily run repeats it
+        continue-on-error: true
+
       - name: Commit pending queue and rejected log
         id: commit-public
         if: inputs.dry_run != true
@@ -155,6 +182,8 @@ jobs:
           GIT_NET_TIMEOUT_SEC: '30'
         run: |
           bash scripts/lib/git-add-existing.sh data/commercial-pending-review.json data/commercial-pending-archive.json
+          # money-speed-report.js --alert: speed stamps, routeAlert( cooldown ledger and dispatch log (BRO-9377)
+          bash scripts/lib/git-add-existing.sh data/money-news-ledger.json data/audit/alert-ledger.json data/audit/alert-router-attempts.jsonl data/audit/alert-digest-queue.json
           bash scripts/lib/stage-data-changes.sh
           if git diff --staged --quiet; then
             echo "No changes to commit"

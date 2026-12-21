@@ -58,6 +58,8 @@ const INCLUSION_FILES = [
   // 0.85 -> 1.0) without tripping this gate. Every local require of
   // content-quality.js is classified in scoring-watchlists.test.mjs.
   'scripts/lib/trailer-signatures.js',
+  // BRO-9639: classifyContentTier/isGarbageContent judge the text after page script/CSS residue is cut.
+  'scripts/lib/script-residue.js',
   'scripts/lib/paywall-detector.js',
   // BRO-8691: classifyContentTier honours a corroboratedComplete breadcrumb only while this hash matches.
   'scripts/lib/text-hash.js',

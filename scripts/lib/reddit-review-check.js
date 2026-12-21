@@ -101,9 +101,19 @@ function summarizeChanges(before, after) {
   const recovered = [];
   const flagCleared = [];
   let pendingAdded = 0;
+  // BRO-9413: naming a critic renames the file (outlet--unknown.json -> outlet--name.json).
+  // Keyed by file name alone, that read as a brand-new review, so the email said
+  // "Added 2 missing reviews: Financial Times, The i" for two reviews already counted.
+  // A file that vanished and one that appeared with the same URL are the same review.
+  const gone = new Map();
+  for (const [file, b] of before) {
+    if (file.startsWith('_pending/') || after.has(file) || !pageKey(b.url)) continue;
+    gone.set(pageKey(b.url), b);
+  }
   for (const [file, a] of after) {
     if (file.startsWith('_pending/')) { if (!before.has(file)) pendingAdded++; continue; }
-    const b = before.get(file);
+    let b = before.get(file);
+    if (!b && pageKey(a.url) && gone.has(pageKey(a.url))) { b = gone.get(pageKey(a.url)); gone.delete(pageKey(a.url)); }
     if (!b) { added.push({ file, outlet: a.outlet, critic: a.criticName, url: a.url }); continue; }
     // unknown -> named, or the outlet's own name -> a person: any move onto a real name
     if (b.criticName !== a.criticName && !isUnknownCritic(a.criticName)) named.push({ file, outlet: a.outlet, from: b.criticName, to: a.criticName });
@@ -121,6 +131,9 @@ function summarizeChanges(before, after) {
 // ── The census gaps that are left ────────────────────────────────────────────
 
 const normUrl = u => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+// BRO-9413: one page, spelled with or without www / a trailing slash. Keeps the query, which can
+// name a different article (?p=11 vs ?p=12), unlike normUrl.
+const pageKey = u => String(u || '').trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/#.*$/, '').replace(/\/+(\?|$)/, '$1');
 
 /** The audit's census verdict for one show: { verdict, missing:[{outlet, url}] } or null. */
 function censusFromAudit(audit, showId) {
@@ -144,7 +157,10 @@ function explainGaps(missing, snapshot, fixedFiles = new Set(), ownerOf = null, 
   const { nonReviewPageReason } = require('./reddit-review-judge');
   const files = [...snapshot.entries()].filter(([f]) => !f.startsWith('_pending/'));
   const out = [];
+  const seenUrls = new Set();
   for (const m of missing) {
+    // BRO-9413: the census can list one page twice (with and without a trailing slash).
+    if (m.url) { if (seenUrls.has(pageKey(m.url))) continue; seenUrls.add(pageKey(m.url)); }
     const urlHit = files.find(([, r]) => normUrl(r.url) && normUrl(r.url) === normUrl(m.url));
     // A hub page, or a pre-opening feature we hold under that URL, is not a missing review (BRO-6634).
     if (nonReviewPageReason({ url: m.url }, null) || (urlHit && nonReviewPageReason(urlHit[1], facts))) continue;

@@ -65,7 +65,7 @@ test('the matcher agrees with every hand-checked match in best-of-2026', () => {
   const c = require('../data/collections.json').collections['best-of-2026'];
   for (const l of c.lists) for (const e of l.entries) {
     if (!e.showId) continue;
-    const got = matchShowId(e.title, shows, 2026);
+    const got = matchShowId(e.title, shows, 2026, l.publishedDate || l.addedAt);
     // A title the matcher leaves ambiguous (null) may be matched by hand, but only with a matchNote saying how.
     if (got === null && e.matchNote) continue;
     assert.equal(got, e.showId, e.title);
@@ -155,6 +155,13 @@ test('a move to another site, the homepage, or the same page is not followed', (
   assert.equal(movedTo(OLD, [{ requestedUrl: OLD, actualUrl: `${OLD}/` }]), null);
   assert.equal(movedTo(OLD, [{ requestedUrl: 'https://www.broadwayworld.com/other', actualUrl: NEW }]), null);
   assert.equal(movedTo(OLD, []), null);
+  // A provider that answers with some other article on the same site is not a move.
+  assert.equal(movedTo(OLD, [{ requestedUrl: OLD, actualUrl: 'https://www.broadwayworld.com/article/Some-Other-Story-20261212' }]), null);
+});
+
+test('a later page of a forum thread that redirects to the thread is followed', () => {
+  const T = 'https://forum.broadwayworld.com/thread/2026--The-Best--Worst-Lists';
+  assert.equal(movedTo(`${T}/2`, [{ requestedUrl: `${T}/2`, actualUrl: T }]), T);
 });
 
 test('an unreadable roundup fails the run even when search pages loaded', () => {
@@ -162,4 +169,114 @@ test('an unreadable roundup fails the run even when search pages loaded', () => 
   assert.equal(runFailure({ attempted: 5, failures: ['fetch a search hit'], roundupFailures: [] }), null);
   assert.match(runFailure({ attempted: 2, failures: ['a', 'b'], roundupFailures: [] }), /every page failed/);
   assert.equal(runFailure({ attempted: 0, failures: [], roundupFailures: [] }), null);
+});
+
+test('a shorter byline for a list already present is the same list', () => {
+  const { sameListByByline } = require('./discover-collection-lists.js');
+  const lists = [
+    { outlet: 'USA TODAY', critic: 'Patrick Ryan, Moises Mendez II, Morgan Evans' },
+    { outlet: 'Vulture', critic: 'Sara Holdren' },
+  ];
+  assert.equal(sameListByByline(lists, 'USA TODAY', 'Patrick Ryan'), true);
+  assert.equal(sameListByByline(lists, 'USA Today', 'Morgan Evans'), true);
+  assert.equal(sameListByByline(lists, 'Vulture', 'Jackson McHenry'), false);
+  assert.equal(sameListByByline(lists, 'The New York Times', 'Patrick Ryan'), false);
+  // Same surname, different critic, same outlet: a separate list.
+  assert.equal(sameListByByline(lists, 'USA TODAY', 'Kelly Ryan'), false);
+});
+
+test('merge does not add USA TODAY twice under a shorter byline', () => {
+  const page = 'Patrick Ryan USA TODAY Downstate Othello The Wild Party';
+  const collection = { year: 2026, lists: [{ id: 'usat', outlet: 'USA TODAY', critic: 'Patrick Ryan, Moises Mendez II, Morgan Evans', url: 'https://usatoday.com/x', entries: [] }], autoDiscover: { roundupUrls: ['https://forum.example.com/t'] } };
+  const raw = { outlet: 'USA TODAY', critic: 'Patrick Ryan', url: 'https://usatoday.com/other-copy', entries: ['Downstate', 'The Wild Party', 'Othello'], pageText: page, source: 'https://forum.example.com/t' };
+  const r = mergeExtracted(collection, [raw], SHOWS, '2026-12-14');
+  assert.equal(r.added.length, 0);
+  assert.equal(r.skipped.length, 0); // dropped as the same list, not rejected for another reason
+});
+
+test('a list known only from a forum post, with no article link, is not added', () => {
+  const page = 'Jane Critic Example Outlet Downstate Othello The Wild Party';
+  const collection = { year: 2026, lists: [], autoDiscover: { roundupUrls: ['https://forum.example.com/t'] } };
+  const raw = { outlet: 'Example Outlet', critic: 'Jane Critic', url: 'https://forum.example.com/t', entries: ['Downstate', 'The Wild Party', 'Old Show'], pageText: page + ' Old Show', source: 'https://forum.example.com/t' };
+  const r = mergeExtracted(collection, [raw], SHOWS, '2026-12-14');
+  assert.equal(r.added.length, 0);
+  assert.match(r.skipped[0].why, /forum/);
+});
+
+test('a name spelled one letter differently is the same critic (BRO-9471)', () => {
+  const { nearlySame, sameListByByline } = require('./discover-collection-lists.js');
+  assert.equal(nearlySame('jonathan mandel', 'jonathan mandell'), true);
+  assert.equal(nearlySame('sarah holdren', 'sara holdren'), true);
+  assert.equal(nearlySame('sara holdren', 'jackson mchenry'), false);
+  assert.equal(nearlySame('moises mendez', 'maria mendes'), false);
+  assert.equal(nearlySame('ann li', 'ann lu'), false);
+  // Without a shared article, near names stay separate lists (Jane and Janet Smith).
+  assert.equal(sameListByByline([{ outlet: 'Variety', critic: 'Jane Smith' }], 'Variety', 'Janet Smith'), false);
+});
+
+test('merge does not add New York Theater twice as "Mandel" (BRO-9471)', () => {
+  const url = 'https://newyorktheater.me/2026/11/25/top-10/';
+  const page = 'Jonathan Mandel New York Theater Downstate Othello The Wild Party';
+  const collection = { year: 2026, lists: [{ id: 'nyth', outlet: 'New York Theater', critic: 'Jonathan Mandell', url, source: 'manual', entries: [] }], autoDiscover: { roundupUrls: ['https://forum.example.com/t'] } };
+  const raw = { outlet: 'New York Theatre', critic: 'Jonathan Mandel', url, entries: ['Downstate', 'The Wild Party', 'Othello'], pageText: page, source: 'https://forum.example.com/t' };
+  assert.equal(mergeExtracted(collection, [raw], SHOWS, '2026-12-15').added.length, 0);
+  // A near name on a DIFFERENT article is another critic's list and is added.
+  const other = { ...raw, critic: 'Jonathan Mandela', url: 'https://newyorktheater.me/other/', pageText: page + ' Jonathan Mandela' };
+  assert.equal(mergeExtracted(collection, [other], SHOWS, '2026-12-15').added.length, 1);
+});
+
+test('only lists the page could not vouch for get their article read (BRO-9471)', () => {
+  const { articleLinksToFollow } = require('./discover-collection-lists.js');
+  const page = 'Helen Shaw NYT Downstate Othello The Wild Party TheQuibbler';
+  const good = ['Downstate', 'Othello', 'The Wild Party'];
+  const lists = [
+    { outlet: 'AV Club', critic: 'TheQuibbler', url: 'https://avclub.com/favorite-live-shows-2026?x=1', entries: good },
+    { outlet: 'Slant', critic: 'Dan', url: 'https://forum.example.com/t', entries: good },
+    { outlet: 'NYT', critic: 'Helen Shaw', url: 'https://www.nytimes.com/new-list.html', entries: good },
+    { outlet: 'EW', critic: 'Dalton', url: 'https://ew.com/old', entries: good },
+    { outlet: 'Gone', critic: 'Gone', url: 'https://gone.example.com/x', entries: good },
+    { outlet: 'Reddit', critic: 'Someone', url: 'https://www.reddit.com/r/Broadway/x', entries: good },
+    { outlet: 'Bad', critic: 'No Url', url: '', entries: good },
+  ];
+  const out = articleLinksToFollow(lists, page, {
+    readUrls: ['https://forum.example.com/t'],
+    listUrls: ['https://ew.com/old'],
+    followState: { 'https://gone.example.com/x': { tries: 3 } },
+  });
+  // NYT is valid as read, so it is merged without an extra fetch.
+  assert.deepEqual(out, ['https://avclub.com/favorite-live-shows-2026']);
+});
+
+test('live data: no article appears twice under a near-identical byline (BRO-9471)', () => {
+  const fs = require('node:fs');
+  const { nearlySame, bylineNames, cleanUrl } = require('./discover-collection-lists.js');
+  const data = JSON.parse(fs.readFileSync(new URL('../data/collections.json', import.meta.url), 'utf8'));
+  for (const [slug, c] of Object.entries(data.collections)) {
+    const lists = c.lists || [];
+    for (let i = 0; i < lists.length; i++) for (let j = i + 1; j < lists.length; j++) {
+      const a = lists[i], b = lists[j];
+      if (cleanUrl(a.url) !== cleanUrl(b.url)) continue;
+      const dup = bylineNames(a.critic).some(n => bylineNames(b.critic).some(m => nearlySame(n, m)));
+      assert.ok(!dup, `${slug}: "${a.outlet} / ${a.critic}" and "${b.outlet} / ${b.critic}" are the same article and nearly the same name`);
+    }
+  }
+});
+
+test('a two-writer byline is checked name by name against the page (BRO-9471)', () => {
+  const page = 'The A.V. Club news editor Drew Gillis led this, with picks by Saloni Gajjar. Downstate Othello The Wild Party';
+  const list = { outlet: 'The A.V. Club', critic: 'Drew Gillis and Saloni Gajjar', url: 'https://www.avclub.com/x', entries: ['Downstate', 'Othello', 'The Wild Party'] };
+  assert.equal(invalidReason(list, page), null);
+  assert.equal(invalidReason({ ...list, critic: 'Drew Gillis and Made Up' }, page), 'critic not named on the page');
+});
+
+test('BRO-9069: a run that had not begun by the list date does not make the title ambiguous', () => {
+  const shows = [
+    { id: 'degenerates-off-broadway-2026', title: 'Degenerates', category: 'off-broadway', openingDate: '2026-09-29', closingDate: '2026-11-01' },
+    { id: 'degenerates-dec-jan-off-broadway-2026', title: 'Degenerates', category: 'off-broadway', openingDate: null, previewsStartDate: '2026-12-22' },
+  ];
+  assert.equal(matchShowId('Degenerates', shows, 2026, '2026-12-09'), 'degenerates-off-broadway-2026');
+  // A list published after the second run began could mean either: stay ambiguous.
+  assert.equal(matchShowId('Degenerates', shows, 2026, '2026-12-28'), null);
+  // No list date: no tiebreak.
+  assert.equal(matchShowId('Degenerates', shows, 2026), null);
 });

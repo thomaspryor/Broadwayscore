@@ -1,0 +1,397 @@
+{
+  "issueNumber": "bro-9171-limited-runs",
+  "planId": "f7aafcd5-267d-4a42-b913-5f6f83f51814",
+  "status": "applied",
+  "createdAt": "2026-12-17T14:17:01.660Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9171: limited vs open-ended flags for 73 Broadway shows of the 2024-27 seasons, checked by GPT and Gemini with web search (both agreed on each). True = announced as a limited engagement and ran under a year; shows extended into long runs (Operation Mincemeat, Oh Mary!, Rocky Horror, Schmigadoon!) and open-ended shows that closed early (Galileo, Smash, Boop) are false. Fixes Hell's Kitchen (was wrongly true). (part 1 of 3)",
+    "steps": [
+      "shows.json: buena-vista-social-club-2025.limitedRun",
+      "shows.json: death-becomes-her-2024.limitedRun",
+      "shows.json: hadestown-2019.limitedRun",
+      "shows.json: hamilton-2015.limitedRun",
+      "shows.json: harry-potter-2021.limitedRun",
+      "shows.json: just-in-time-2025.limitedRun",
+      "shows.json: maybe-happy-ending-2024.limitedRun",
+      "shows.json: mj-2022.limitedRun",
+      "shows.json: moulin-rouge-2019.limitedRun",
+      "shows.json: oh-mary-2024.limitedRun",
+      "shows.json: operation-mincemeat-2025.limitedRun",
+      "shows.json: six-2021.limitedRun",
+      "shows.json: stranger-things-2024.limitedRun",
+      "shows.json: book-of-mormon-2011.limitedRun",
+      "shows.json: the-great-gatsby-2024.limitedRun",
+      "shows.json: the-lion-king-1997.limitedRun",
+      "shows.json: the-outsiders-2024.limitedRun",
+      "shows.json: two-strangers-bway-2025.limitedRun",
+      "shows.json: wicked-2003.limitedRun",
+      "shows.json: aladdin-2014.limitedRun",
+      "shows.json: and-juliet-2022.limitedRun",
+      "shows.json: proof-2026.limitedRun",
+      "shows.json: death-of-a-salesman-2026.limitedRun",
+      "shows.json: the-rocky-horror-show-2026.limitedRun",
+      "shows.json: the-fear-of-13-2026.limitedRun"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "buena-vista-social-club-2025",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: buena-vista-social-club-2025.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-becomes-her-2024",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: death-becomes-her-2024.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hadestown-2019",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: hadestown-2019.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hamilton-2015",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: hamilton-2015.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "harry-potter-2021",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: harry-potter-2021.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "just-in-time-2025",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: just-in-time-2025.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "maybe-happy-ending-2024",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: maybe-happy-ending-2024.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mj-2022",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: mj-2022.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "moulin-rouge-2019",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: moulin-rouge-2019.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "oh-mary-2024",
+        "field": "limitedRun",
+        "oldValue": true,
+        "newValue": false,
+        "description": "shows.json: oh-mary-2024.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "operation-mincemeat-2025",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: operation-mincemeat-2025.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "six-2021",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: six-2021.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stranger-things-2024",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: stranger-things-2024.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "book-of-mormon-2011",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: book-of-mormon-2011.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-great-gatsby-2024",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: the-great-gatsby-2024.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-lion-king-1997",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: the-lion-king-1997.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-outsiders-2024",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: the-outsiders-2024.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "two-strangers-bway-2025",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: two-strangers-bway-2025.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wicked-2003",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: wicked-2003.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "aladdin-2014",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: aladdin-2014.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "and-juliet-2022",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: and-juliet-2022.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "proof-2026",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": true,
+        "description": "shows.json: proof-2026.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-2026",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": true,
+        "description": "shows.json: death-of-a-salesman-2026.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-rocky-horror-show-2026",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": false,
+        "description": "shows.json: the-rocky-horror-show-2026.limitedRun"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-fear-of-13-2026",
+        "field": "limitedRun",
+        "oldValue": null,
+        "newValue": true,
+        "description": "shows.json: the-fear-of-13-2026.limitedRun"
+      }
+    ]
+  },
+  "executedAt": "2026-12-17T15:19:11.227Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for buena-vista-social-club-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for death-becomes-her-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for hadestown-2019"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for hamilton-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for harry-potter-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for just-in-time-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for maybe-happy-ending-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for mj-2022"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for moulin-rouge-2019"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for oh-mary-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for operation-mincemeat-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for six-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for stranger-things-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for book-of-mormon-2011"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for the-great-gatsby-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for the-lion-king-1997"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for the-outsiders-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for two-strangers-bway-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for wicked-2003"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for aladdin-2014"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for and-juliet-2022"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for proof-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for death-of-a-salesman-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for the-rocky-horror-show-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: limitedRun updated for the-fear-of-13-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

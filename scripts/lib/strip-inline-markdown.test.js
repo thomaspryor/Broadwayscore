@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { stripInlineMarkdown } = require('./strip-inline-markdown');
+const { stripInlineMarkdown, replaceEmDashes, toPlainProse } = require('./strip-inline-markdown');
 const { getShowConsensusText } = require('./critic-consensus-lookup');
 
 test('strips italic, bold, code and links; leaves plain text alone', () => {
@@ -29,7 +29,38 @@ test('shared consensus reader (opening-night broadcast) returns plain text', () 
 test('writer and direct readers of critic-consensus.json call the strip', () => {
   const root = path.join(__dirname, '..', '..');
   const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
-  assert.match(read('scripts/generate-critic-consensus.js'), /consensus = stripInlineMarkdown\(consensus\)/);
-  assert.match(read('scripts/newsletter/generate.mjs'), /stripInlineMarkdown\(_consensus\[showId\]\.text\)/);
-  assert.match(read('scripts/generate-mobile-show-details.js'), /t: stripInlineMarkdown\(consensus\.text\)/);
+  assert.match(read('scripts/generate-critic-consensus.js'), /consensus = toPlainProse\(consensus\)/);
+  assert.match(read('scripts/newsletter/generate.mjs'), /toPlainProse\(_consensus\[showId\]\.text\)/);
+  assert.match(read('scripts/generate-mobile-show-details.js'), /t: toPlainProse\(consensus\.text\)/);
+  assert.match(read('scripts/lib/critic-consensus-lookup.js'), /toPlainProse\(showConsensus\.text/);
+  assert.match(read('scripts/generate-guide-editorials.js'), /toPlainProse\(await generateEditorial/);
+  assert.match(read('scripts/generate-mobile-data.js'), /entry\.syn = toPlainProse\(show\.synopsis\)/);
+});
+
+// Tom's no-em-dash rule for reader-facing text (Dec 14 2026): the generators
+// are told not to write them, and every reader cleans what is already stored.
+const EM_DASH_CASES = require('../../tests/fixtures/em-dash-cases.json').cases;
+
+test('replaceEmDashes turns em dashes into plain punctuation', () => {
+  for (const [input, want] of EM_DASH_CASES) assert.strictEqual(replaceEmDashes(input), want, input);
+  assert.strictEqual(replaceEmDashes(null), null);
+  assert.strictEqual(replaceEmDashes(''), '');
+});
+
+test('toPlainProse strips markdown and em dashes together', () => {
+  assert.strictEqual(toPlainProse('*Maybe Happy Ending* \u2014 a tender robot romance'), 'Maybe Happy Ending, a tender robot romance');
+});
+
+test('the site copy of the rules matches this one (same cases in formatting.ts test)', () => {
+  const ts = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'lib', 'formatting.ts'), 'utf8');
+  const js = fs.readFileSync(__filename.replace('.test.js', '.js'), 'utf8');
+  const rules = (src) => (src.match(/function replaceEmDashes[\s\S]*?\n\}/) || [''])[0].match(/\.replace\(\/[^\n]*/g);
+  assert.deepStrictEqual(rules(ts).map((r) => r.replace(/ as T;$/, '').replace(/;$/, '')), rules(js).map((r) => r.replace(/;$/, '')));
+});
+
+test('generator prompts forbid em dashes', () => {
+  const root = path.join(__dirname, '..', '..');
+  for (const p of ['scripts/generate-critic-consensus.js', 'scripts/generate-guide-editorials.js']) {
+    assert.match(fs.readFileSync(path.join(root, p), 'utf8'), /Never use em dashes/, p);
+  }
 });

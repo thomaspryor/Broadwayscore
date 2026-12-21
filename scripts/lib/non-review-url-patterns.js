@@ -336,6 +336,11 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   { host: /(^|\.)ticketx\.com$/, reason: 'ticketing-reseller' },
   { host: /(^|\.)viptickets\.com$/, reason: 'ticketing-reseller' },
   { host: /(^|\.)ticketwarehouse\.com$/, reason: 'ticketing-reseller' },
+  // BRO-9413: One Day (West End) listed seven usefanpath.com event pages and a
+  // stereoboard.com ticket page as "still not counted" reviews in the owner's
+  // Reddit draft email. Neither has ever held a review (0 of 56,980 reviews.json urls).
+  { host: /(^|\.)usefanpath\.com$/, reason: 'ticketing-reseller' },
+  { host: /(^|\.)stereoboard\.com$/, path: /-tickets\/?$/i, reason: 'ticketing-reseller' },
   // Page Six celebrity gossip ("...join forces to produce ... Midnight to rave
   // reviews", BRO-5134): a press-release rewrite, never a critic review.
   { host: /(^|\.)pagesix\.com$/, path: /^\/\d{4}\/\d\d\/\d\d\/celebrity-news\//, reason: 'celebrity-news' },
@@ -369,6 +374,14 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // and /entertainment/theatre/<id>/<slug>.
   { host: /(^|\.)dailymail\.(co\.uk|com)$/, path: /^\/[a-z]+\/index\.html?$/i, reason: 'section-index-page' },
   { host: /(^|\.)express\.co\.uk$/, path: /^\/latest\/[^/]+\/?$/i, reason: 'section-index-page' },
+  // BRO-4053: Daily Mail discovery filed celebrity/crime articles as West End reviews (Nov 2026: a-christmas-carol
+  // premiere red carpet, Florence Pugh catsuit/surgery, "Baby P" crime story). Real DM theatre reviews are
+  // /tvshowbiz|tv|home/.../article-N/<headline>, so (a) sections that never carry theatre and (b) red-carpet / gossip
+  // slugs with no review or critic signal are rejected. Measured over 272 DM reviews.json rows 2026-12-17: the
+  // slug rule hits 2 non-reviews (a premiere party, a "joins" gala), 0 of the real reviews (the "opening night" hit
+  // 'Opening-Night-review...' and Paddington 'PATRICK-MARMION-reviews' carry review signals and are excluded).
+  { host: /(^|\.)dailymail\.(co\.uk|com)$/, path: /^\/(crime-desk|femail|sport|health|money|sciencetech|travel|wires|lifestyle)\//i, reason: 'non-theatre-section', allSources: true },
+  { host: /(^|\.)dailymail\.(co\.uk|com)$/, path: /^\/(?:tvshowbiz|tv|home\/event)\/article-\d+\/(?![^/]*(?:review|marmion|georgina|gore-langton|letts|theatre|musical|west-end|stage))[^/]*(?:red-carpet|premiere|after-?party|opening-night|turns-heads|steps-out|catsuit|plunging|gown|surgery|nepo|stuns|dazzles|flaunts|braless|bikini)/i, reason: 'celebrity-gossip', allSources: true },
   // Cast announcements live under /news/ beside real reviews (/news/review-...),
   // so only the announcement slug is blocked. One submitted via the review form
   // held The Body of Mary's TheaterMania slot and blocked the real review
@@ -786,6 +799,10 @@ const LISTING_PAGE_URL_PATTERNS = [
   // Talkin' Broadway's review index pages (/page/world/index.html and any
   // other .../index.html). Its reviews are /page/<section>/<slug>.html.
   { host: /(^|\.)talkinbroadway\.com$/, path: /\/index\.html$/i, reason: 'review-index-page' },
+  // BRO-9639: DC Theatre Scene /show/<slug>/ is a production listing page (no byline, "Unknown" critic).
+  // audit-show-review-gap ingested one as Madama Butterfly's DC Theatre Scene review and the ensemble
+  // rejected it as wrong_production. Its reviews live at /<year>/<month>/<day>/<slug>/ and /reviews/.
+  { host: /(^|\.)dctheatrescene\.com$/, path: /^\/show\/[^/]+\/?$/i, reason: 'show-listing-page' },
   // London Theatre Hub /shows/<slug>/ show pages ("Editorial Team" byline).
   { host: /(^|\.)londontheatrehub\.co\.uk$/, path: /^\/shows\//i, reason: 'show-listing-page' },
   // WhatsOnStage /shows/<region>/<area>/<slug>_<id>/ show pages; reviews /reviews/.

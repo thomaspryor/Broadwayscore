@@ -5,6 +5,7 @@ const path = require('path');
 
 const { buildMentionRegex } = require('./slug-mismatch.check.js');
 const { classifyUnmatchedReview } = require('./fulltext-mention-triage.js');
+const { settledAsThisShow } = require('../unnamed-show-settlement');
 
 const name = 'fulltext-mentions-show';
 const description = 'Source review-text files that shipped to reviews.json contain at least one show-title mention in fullText (catches EBT-content-as-Schmig class)';
@@ -105,6 +106,14 @@ function run(show, context) {
         && cv.wrongShow !== true && cv.wrongProduction !== true
         && cv.wrongArticle !== true) continue;
 
+    // BRO-9409: a cross-model vote (scripts/settle-unnamed-show-reviews.js) already ruled this body covers this show
+    // (or kept it live as the safe default). The check no longer asks a person about it.
+    if (settledAsThisShow(data)
+        && data.wrongShow !== true && data.wrongProduction !== true
+        && data.isRoundupArticle !== true
+        && cv.wrongShow !== true && cv.wrongProduction !== true
+        && cv.wrongArticle !== true) continue;
+
     // Also honor explicit textIssues signal written by the ingest pipeline
     const hasTitleMissingFlag = Array.isArray(data.textIssues)
       && data.textIssues.some(s => /show title not found/i.test(String(s)));
@@ -175,8 +184,9 @@ function run(show, context) {
       showTitle: show.title,
       // Self-declared remediation (task #389 pattern, extended for BRO-219).
       // alert, not workflow: this is the EBT-content-as-Schmig contamination
-      // class — a heuristic cannot decide whether to re-fetch, exclude, or
-      // reattribute a mismatched review, that needs a human.
+      // class. A heuristic cannot decide it; the model vote does
+      // (scripts/settle-unnamed-show-reviews.js, BRO-9409), and a settled
+      // review no longer reaches this line.
       remediation: {
         kind: 'alert',
         key: `fulltext-mentions-show:${show.id}`,

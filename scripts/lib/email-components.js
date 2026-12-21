@@ -100,16 +100,16 @@ function criticTier(score, market) {
 function audienceGrade(score) {
   if (score == null) return { grade: '—', label: 'No Data', color: '#6b7280', textColor: '#ffffff' };
   if (score >= 90) return { grade: 'A+', label: 'Loving It', color: '#22c55e', textColor: '#ffffff' };
-  if (score >= 88) return { grade: 'A',  label: 'Loving It', color: '#16a34a', textColor: '#ffffff' };
+  if (score >= 88) return { grade: 'A',  label: 'Loving It', color: '#22c55e', textColor: '#ffffff' };
   if (score >= 83) return { grade: 'A-', label: 'Liking It', color: '#14b8a6', textColor: '#ffffff' };
-  if (score >= 78) return { grade: 'B+', label: 'Liking It', color: '#0ea5e9', textColor: '#ffffff' };
-  if (score >= 73) return { grade: 'B',  label: 'Shrugging', color: '#f59e0b', textColor: '#1a1a1a' };
-  if (score >= 68) return { grade: 'B-', label: 'Shrugging', color: '#f97316', textColor: '#1a1a1a' };
+  if (score >= 78) return { grade: 'B+', label: 'Liking It', color: '#14b8a6', textColor: '#ffffff' };
+  if (score >= 73) return { grade: 'B',  label: 'Shrugging', color: '#d97706', textColor: '#1a1a1a' };
+  if (score >= 68) return { grade: 'B-', label: 'Shrugging', color: '#d97706', textColor: '#1a1a1a' };
   if (score >= 63) return { grade: 'C+', label: 'Disliking It', color: '#ef4444', textColor: '#ffffff' };
-  if (score >= 58) return { grade: 'C',  label: 'Disliking It', color: '#dc2626', textColor: '#ffffff' };
-  if (score >= 53) return { grade: 'C-', label: 'Disliking It', color: '#b91c1c', textColor: '#ffffff' };
-  if (score >= 48) return { grade: 'D',  label: 'Loathing It', color: '#991b1b', textColor: '#ffffff' };
-  return { grade: 'F', label: 'Loathing It', color: '#6b7280', textColor: '#ffffff' };
+  if (score >= 58) return { grade: 'C',  label: 'Disliking It', color: '#ef4444', textColor: '#ffffff' };
+  if (score >= 53) return { grade: 'C-', label: 'Disliking It', color: '#ef4444', textColor: '#ffffff' };
+  if (score >= 48) return { grade: 'D',  label: 'Loathing It', color: '#ef4444', textColor: '#ffffff' };
+  return { grade: 'F', label: 'Loathing It', color: '#ef4444', textColor: '#ffffff' };
 }
 
 // ---------------------------------------------------------------------------
@@ -151,6 +151,21 @@ function tierLabel(score, market, { fontSize = 12 } = {}) {
   return `<span style="font-size:${fontSize}px;font-weight:700;line-height:1.2;color:${TIER_TEXT_COLOR[id]};white-space:nowrap;">${esc(SCORE_TIER_LABELS[id])}</span>`;
 }
 
+// No picture for the show yet: a neutral box that says so (owner, Dec 14:
+// "Image coming soon", like TodayTix), never an empty gap or a broken image.
+// A table cell centers the words in every mail client. fluid: full width up
+// to `width` (the opening-night banner slot).
+// `name` (the show title) goes in data-no-image so the newsletter pre-send
+// check can list every blank tile by show (copy-bans findBlankImageTiles).
+function noImageBox({ width = 64, height = 96, fluid = false, shadow = '', name = '' } = {}) {
+  const size = width < 56 ? 9 : width < 90 ? 11 : 15;
+  const pad = width < 56 ? 2 : 6;
+  const w = fluid ? `width:100%;max-width:${width}px` : `width:${width}px`;
+  return `<table data-no-image="${esc(name) || '1'}" role="presentation" cellpadding="0" cellspacing="0" border="0" ${fluid ? 'width="100%"' : `width="${width}"`} style="${w};border-collapse:separate;"><tr>`
+    + `<td align="center" valign="middle" height="${height}" bgcolor="${TOKENS.surfaceOverlay}" style="height:${height}px;padding:0 ${pad}px;border-radius:${fluid ? 12 : 8}px;${shadow}background:${TOKENS.surfaceOverlay};color:${TOKENS.textMuted};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:${size}px;line-height:1.3;text-align:center;">Image coming soon</td>`
+    + '</tr></table>';
+}
+
 // Poster tile — every email shows a show as a 2:3 poster of fixed size
 // (BRO-9344). Never pick images.thumbnail yourself: ~38% are square crops.
 function posterImg(show, { width = 64, href = null, alt = null, ring = null } = {}) {
@@ -163,7 +178,16 @@ function posterImg(show, { width = 64, href = null, alt = null, ring = null } = 
     ? (exact
       ? `<img src="${esc(url)}" alt="${esc(alt != null ? alt : (show && show.title) || '')}" width="${width}" height="${height}" style="display:block;width:${width}px;height:${height}px;border-radius:8px;${shadow}border:0;background:${TOKENS.surfaceOverlay};">`
       : `<img src="${esc(url)}" alt="${esc(alt != null ? alt : (show && show.title) || '')}" width="${width}" style="display:block;width:${width}px;height:auto;border-radius:8px;${shadow}border:0;background:${TOKENS.surfaceOverlay};">`)
-    : `<div data-no-image="1" style="width:${width}px;height:${height}px;border-radius:8px;${shadow}background:${TOKENS.surfaceOverlay};"></div>`;
+    : noImageBox({ width, height, shadow, name: (show && show.title) || '' });
+  return href ? `<a href="${esc(href)}" style="display:block;text-decoration:none;">${inner}</a>` : inner;
+}
+
+// Square show tile (money email, owner 2026-12-16). url comes from email-poster squareThumbUrl,
+// which only returns a picture that is really square; anything else gets the square no-image box.
+function thumbImg(url, { size = 56, href = null, alt = '', name = '' } = {}) {
+  const inner = url
+    ? `<img src="${esc(url)}" alt="${esc(alt)}" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;border-radius:8px;border:0;background:${TOKENS.surfaceOverlay};">`
+    : noImageBox({ width: size, height: size, name });
   return href ? `<a href="${esc(href)}" style="display:block;text-decoration:none;">${inner}</a>` : inner;
 }
 
@@ -256,7 +280,30 @@ function sitePill(label, { color = TOKENS.textMuted, bg = TOKENS.surfaceOverlay,
   return `<span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:9999px;font-size:10px;line-height:1;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:${color};background:${bg};${borderStyle}">${esc(label)}</span>`;
 }
 
+// The newsletter's header/section pieces (scripts/newsletter/generate.mjs, the Sunday email), so other
+// reader emails look the same (owner, Dec 15: "does this design match our other emails?").
+// Two-tone wordmark: white "Broadway", gold "Scorecard", small grey (TM). Live text, so it shows with images blocked.
+function wordmark({ size = 22, href = null } = {}) {
+  const mark = `<span style="font-size:${size}px;font-weight:700;color:#ffffff;letter-spacing:-0.02em">Broadway</span><span style="font-size:${size}px;font-weight:700;color:${TOKENS.brand};letter-spacing:-0.02em">Scorecard</span><span style="font-size:${Math.round(size * 0.4)}px;color:#6b7280;font-weight:400;vertical-align:super;margin-left:1px">&trade;</span>`;
+  return href ? `<a href="${esc(href)}" style="text-decoration:none;color:inherit;display:inline-block">${mark}</a>` : mark;
+}
+// Section heading: white 16px title (a link when href is given), optional grey note on the right.
+function sectionHeading(title, { href = null, note = null } = {}) {
+  const t = href ? `<a href="${esc(href)}" style="color:#ffffff;text-decoration:none">${esc(title)}</a>` : esc(title);
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td${title.length <= 22 ? ' style="white-space:nowrap;padding-right:10px"' : ''}><h2 style="margin:0;font-size:16px;font-weight:600;color:#ffffff;letter-spacing:-.01em">${t}</h2></td>${note ? `<td align="right"><span style="font-size:13px;color:#9ca3af;font-weight:400">${esc(note)}</span></td>` : ''}</tr></table>`;
+}
+// The rounded card a section's rows sit in, with the newsletter's "See all →" link at the bottom.
+function sectionCard(innerHtml, { seeAll = null } = {}) {
+  const link = seeAll ? `<tr><td style="padding:8px 16px 10px;border-top:1px solid rgba(255,255,255,0.05)"><a href="${esc(seeAll.href)}" style="font-size:12px;color:${TOKENS.brand};text-decoration:none;font-weight:600">${esc(seeAll.label)} &rarr;</a></td></tr>` : '';
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${TOKENS.surfaceRaised}" style="background:${TOKENS.surfaceRaised};border-radius:16px;border:1px solid rgba(255,255,255,.05)"><tr><td style="padding:4px 16px">${innerHtml}</td></tr>${link}</table>`;
+}
+const sectionWrap = (headingHtml, bodyHtml) => `<tr><td style="padding:24px 4px 12px">${headingHtml}</td></tr><tr><td style="padding:0 4px 4px">${bodyHtml}</td></tr>`;
+
 module.exports = {
+  wordmark,
+  sectionHeading,
+  sectionCard,
+  sectionWrap,
   TOKENS,
   emailPosterUrl,
   esc,
@@ -265,6 +312,8 @@ module.exports = {
   scoreBadge,
   tierLabel,
   posterImg,
+  noImageBox,
+  thumbImg,
   starRow,
   STAR_COLORS,
   button,

@@ -18,6 +18,12 @@ function isProjectThread(env = process.env) {
 const THREAD_ASK =
   'In a project thread, ask the owner on a decision card in the thread (request_decision) with the screenshots, not on Linear. ' +
   'Their reply or card pick in the thread clears the visual gate (transcript-scan.mjs reads thread owner messages, BRO-9330). ' +
-  'Escalate to Linear only on purpose, after 24 hours unanswered on work that cannot wait.';
+  'Escalate to Linear only on purpose, after 24 hours unanswered on work that cannot wait. ' +
+  'If the owner later answers that same escalated question in the thread, record the answer on the Linear card with scripts/record-owner-answer.js so it is not asked again; verify the question and choice first.';
 
-module.exports = { isProjectThread, THREAD_ASK };
+function escalationReminder(issueId, env = process.env) {
+  if (!isProjectThread(env) || !/^BRO-\d+$/.test(issueId)) return '';
+  return `If the owner answers this escalated question in the thread, verify the question and choice, then record it on ${issueId} using node scripts/record-owner-answer.js ${issueId} --choice <choice> --text "<owner answer>". Visual approvals have special handling; check the recorder's instructions.`;
+}
+
+module.exports = { isProjectThread, THREAD_ASK, escalationReminder };

@@ -779,6 +779,18 @@
    "status": "fixed",
    "item": "show:the-elaborate-entrance-of-chad-deity-regional-2026:page-not-this-production",
    "reason": "officialUrl was the NextStop Theatre homepage; set to the production page https://www.nextstoptheatre.org/elaborate-entrance-of-chad-diety (title, Nov 5-29 2026 run, Kristoffer Diaz) via fix plan bro-8641. BRO-8641."
+  },
+  "review:othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "review:othello-regional-2026|https://www.metroweekly.com/2026/06/othello-review-wendell-pierce-shakespeare-theatre|kate wingfield",
+   "reason": "Metro Weekly page JSON-LD author and byline are Kate Wingfield (checked 2026-12-19); the models' \"André Hereford\" does not appear in the page. Our byline is right. BRO-9438."
+  },
+  "review:an-irish-carol-regional-2026|https://www.houstonchronicle.com/entertainment/theater/article/main-street-theater-irish-carol-22545281.php|doni wilson": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "review:an-irish-carol-regional-2026|https://www.houstonchronicle.com/entertainment/theater/article/main-street-theater-irish-carol-22545281.php|doni wilson",
+   "reason": "Review of Main Street Theater's Houston production, not Keegan Theatre DC. Review file deleted via fix plan bro-9438. BRO-9438."
   }
  }
 }

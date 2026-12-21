@@ -13,6 +13,10 @@
  * are captured in `errors[]` so callers can decide whether to cache/display.
  */
 
+// CI jobs (weekly report, Monday email, revenue accrual) are not bound by the
+// Vercel cap and pass this instead (BRO-9395). Same value as the health
+// monitor's MONITOR_FETCH_TIMEOUT_MS.
+const CI_FETCH_TIMEOUT_MS = 25000;
 const PROVIDER_TIMEOUT_MS = 8000; // Each provider must return within 8s (Vercel 10s route cap)
 const IMPACT_MAX_DAYS = 45;       // Impact API rejects date ranges > 45 days
 // Rolling windows ask Impact for a day past "now" (late-landing actions), so a
@@ -382,7 +386,7 @@ function summarizeImpact(actions) {
 
 // ── Partnerize ─────────────────────────────────────────────────────────
 
-async function fetchPartnerize(startDate, endDate) {
+async function fetchPartnerize(startDate, endDate, opts = {}) {
   const appKey = process.env.PARTNERIZE_APP_KEY;
   const apiKey = process.env.PARTNERIZE_API_KEY;
   const pubId = process.env.PARTNERIZE_PUBLISHER_ID;
@@ -395,8 +399,8 @@ async function fetchPartnerize(startDate, endDate) {
   const qs = `?start_date=${fmtISO(startDate)}&end_date=${fmtISO(endDate)}`;
 
   const [clicks, conversions] = await Promise.all([
-    fetchWithTimeout(`${base}/click.json${qs}`, auth),
-    fetchWithTimeout(`${base}/conversion.json${qs}`, auth),
+    fetchWithTimeout(`${base}/click.json${qs}`, auth, opts.timeoutMs),
+    fetchWithTimeout(`${base}/conversion.json${qs}`, auth, opts.timeoutMs),
   ]);
 
   if (!clicks.ok) throw new Error(`Partnerize clicks error: HTTP ${clicks.status}`);
@@ -421,7 +425,7 @@ async function fetchPartnerize(startDate, endDate) {
  * Why HogQL not /events: scanning raw events for a 7-day window is O(thousands)
  * and breaks the 8s timeout. HogQL aggregates server-side and returns scalars.
  */
-async function fetchPosthog(startDate, endDate) {
+async function fetchPosthog(startDate, endDate, opts = {}) {
   const phKey = process.env.POSTHOG_PERSONAL_API_KEY;
   const phProject = process.env.POSTHOG_PROJECT_ID;
   if (!phKey || !phProject) {
@@ -464,12 +468,12 @@ async function fetchPosthog(startDate, endDate) {
       method: 'POST',
       headers,
       body: JSON.stringify({ query: { kind: 'HogQLQuery', query: scalarsHogQL } }),
-    }),
+    }, opts.timeoutMs),
     fetchWithTimeout(queryUrl, {
       method: 'POST',
       headers,
       body: JSON.stringify({ query: { kind: 'HogQLQuery', query: platformsHogQL } }),
-    }),
+    }, opts.timeoutMs),
   ]);
 
   if (!scalarsRes.ok) throw new Error(`PostHog HogQL scalars error: HTTP ${scalarsRes.status}`);
@@ -536,7 +540,15 @@ function buildWindow(days, { completeDays = false, now = new Date() } = {}) {
  * @param {boolean} [opts.includeSurfaces=false] - Attribute Impact sales by ticket_click page_type (weekly report)
  * @returns {Promise<object>} stats
  */
-async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = false, includeSurfaces = false, now, retry = false, sleep } = {}) {
+async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = false, includeSurfaces = false, now, retry = false, sleep, timeoutMs } = {}) {
+  // timeoutMs: per-request cap for every provider call. Default is the 8s
+  // Vercel-route cap (PROVIDER_TIMEOUT_MS) because the admin API route uses
+  // this module. The weekly report is a CI job with no such cap and passes a
+  // longer one (BRO-9395): Impact's 35-day daily report took over 8s twice on
+  // 2026-12-15 and blanked the email's context box (PARTIAL DATA), and PostHog
+  // did the same to the 2026-12-08 funnel.
+  const fetchOpts = { timeoutMs };
+  const request = (url, options) => fetchWithTimeout(url, options, timeoutMs);
   const clampedDays = clampDays(days);
   // retry: one retry on a transient provider error (5xx/429/timeout/network).
   // Off by default: the admin API route runs under Vercel's 10s cap and a
@@ -549,9 +561,9 @@ async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = 
   const window = buildWindow(clampedDays, { completeDays, now });
 
   const results = await Promise.allSettled([
-    withRetry(() => fetchImpact(window.start, window.endBuffered), 'impact'),
-    fetchPartnerize(window.start, window.end),
-    withRetry(() => fetchPosthog(window.start, window.end), 'posthog'),
+    withRetry(() => fetchImpact(window.start, window.endBuffered, fetchOpts), 'impact'),
+    fetchPartnerize(window.start, window.end, fetchOpts),
+    withRetry(() => fetchPosthog(window.start, window.end, fetchOpts), 'posthog'),
   ]);
 
   const errors = [];
@@ -587,7 +599,7 @@ async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = 
     surfaceBreakdown = { unavailable: true };
     if (rawActions) {
       try {
-        surfaceBreakdown = await withRetry(() => fetchSurfaceBreakdown(rawActions, fetchWithTimeout), 'posthog-surfaces');
+        surfaceBreakdown = await withRetry(() => fetchSurfaceBreakdown(rawActions, request), 'posthog-surfaces');
       } catch (err) {
         errors.push({ provider: 'posthog-surfaces', message: err.message });
       }
@@ -698,7 +710,7 @@ async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = 
     const priorWin = completeDays ? buildWindow(clampedDays, { completeDays, now: priorEnd }) : null;
     const priorStart = priorWin ? priorWin.start : new Date(priorEnd.getTime() - clampedDays * DAY_MS);
     try {
-      const prior = await withRetry(() => fetchImpact(priorStart, priorEnd), 'impact-prior');
+      const prior = await withRetry(() => fetchImpact(priorStart, priorEnd, fetchOpts), 'impact-prior');
       if (!prior.skipped) {
         const priorSummary = summarizeImpact(prior.actions);
         const priorCommission = priorSummary.totalPayout;
@@ -767,7 +779,7 @@ async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = 
         context.partial = true;
       }
       const baselineSpan = Math.min(clampedDays + 28, IMPACT_MAX_DAYS);
-      const dailyPerf = await withRetry(() => fetchImpactDaily(baselineSpan, { now: window.end }), 'impact-baseline');
+      const dailyPerf = await withRetry(() => fetchImpactDaily(baselineSpan, { now: window.end, timeoutMs }), 'impact-baseline');
       context.baseline = baselineComparison(dailyPerf, {
         asOf,
         windowDays: clampedDays,
@@ -816,6 +828,7 @@ async function getAffiliateStats({ days = 7, includeWoW = false, completeDays = 
 
 module.exports = {
   getAffiliateStats,
+  CI_FETCH_TIMEOUT_MS,
   // Monitor-grade fetchers (throw on missing credentials — affiliate hardening 2026-08-03)
   fetchImpactDaily,
   fetchImpactActionsWindow,

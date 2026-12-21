@@ -162,6 +162,7 @@ async function stopHook(raw, { env = process.env } = {}) {
   if (env.DECISION_RESTATE_DISABLE === '1') return { code: 0 };
   let input; try { input = JSON.parse(raw); } catch { return { code: 0 }; }
   const msg = String(input.last_assistant_message || '');
+  // person-hold-ok: only reads asks to restate them; holds nothing
   if (!msg.includes('DECISION NEEDED:')) return { code: 0 };
   // BRO-8930: an owner ask in the session's final message must be the owner's to answer.
   const gate = require('./owner-escalation-gate.js').gateText(msg, { env, source: 'stop-hook' });

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T05:45:59.971Z",
+  "generatedAt": "2026-12-20T19:23:46.666Z",
   "promoted": [],
   "rejected": [
     {
@@ -131,20 +131,36 @@
       "reason": "already in shows.json as uncle-vanya-off-west-end-2027 (same house, title words contained, overlapping run (\"Uncle Vanya\" vs \"Uncle Vanya Supporters' Night\"))"
     },
     {
-      "title": "Orlando",
+      "title": "Motorway",
       "venue": "New Diorama Theatre",
       "source": "venue-page:new-diorama-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as orlando-off-west-end-2026 (subtitle-variant-of: \"Orlando: A Pornobiography\")"
+      "reason": "already in shows.json as motorway-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "Operation Mincemeat",
+      "title": "CRASH_TEST",
       "venue": "New Diorama Theatre",
       "source": "venue-page:new-diorama-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as operation-mincemeat-west-end-2024 (london-pool-title-equal (venue \"New Diorama Theatre\" vs \"Fortune Theatre\"))"
+      "reason": "already in shows.json as crashtest-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "POTATOPOTATOPOTATO",
+      "venue": "New Diorama Theatre",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as potatopotatopotato-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Nuns!",
+      "venue": "New Diorama Theatre",
+      "source": "venue-page:new-diorama-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as nuns-off-west-end-2027 (normalized-equal)"
     },
     {
       "title": "Noël Coward's Sirocco",
@@ -331,6 +347,14 @@
       "reason": "already in shows.json as fly-you-fools-off-west-end-2026 (normalized-equal)"
     },
     {
+      "title": "Heartwood",
+      "venue": "Southwark Playhouse",
+      "source": "venue-page:southwark-playhouse",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as heartwood-off-west-end-2027 (normalized-equal)"
+    },
+    {
       "title": "JOY",
       "venue": "Southwark Playhouse",
       "source": "venue-page:southwark-playhouse",
@@ -371,15 +395,23 @@
       "reason": "already in shows.json as the-radium-girls-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Feeling Afraid",
+      "title": "Mtfestuk",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
-      "kind": "skip-retired",
-      "reason": "matches retired feeling-afraid-off-west-end-2026 by id — never re-add (data/retired-show-ids.json)"
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as mtfestuk-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "A Homo Alone 2 Yikes We Did It Again",
+      "title": "Feeling Afraid As If Something Terrible is Going to Happen",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Main Theatre\"))"
+    },
+    {
+      "title": "A Homo Alone 2: Yikes, We Did It Again!",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
@@ -387,7 +419,7 @@
       "reason": "already in shows.json as a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Studio\"))"
     },
     {
-      "title": "Garry Starr Classic Penguins",
+      "title": "Garry Starr: Classic Penguins",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
@@ -395,7 +427,7 @@
       "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
     },
     {
-      "title": "An Evening With",
+      "title": "An Evening With...",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
@@ -411,7 +443,7 @@
       "reason": "already in shows.json as first-notes-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "An Ode To The Casting Director",
+      "title": "An Ode to The Casting Director",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
@@ -419,15 +451,23 @@
       "reason": "already in shows.json as an-ode-to-the-casting-director-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "How To Get Sht Done",
+      "title": "One Last Dance (Rehearsed Reading)",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as how-to-get-sht-done-off-west-end-2026 (normalized-equal)"
+      "reason": "already in shows.json as one-last-dance-rehearsed-reading-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Taken The Unofficial Musical",
+      "title": "The Little Frog Who Couldn't Jump Too Good",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as the-little-frog-who-couldnt-jump-too-good-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Taken - The Unofficial Musical",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
@@ -435,12 +475,36 @@
       "reason": "already in shows.json as taken-the-unofficial-musical-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "In Pieces 2",
+      "title": "Carmilla",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as in-pieces-off-west-end-2027 (london-pool-title-variant-of: \"In Pieces\" (venue \"The Other Palace\" vs \"The Other Palace Main Auditorium\"))"
+      "reason": "already in shows.json as carmilla-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Who The F*** Are You?",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as who-the-f-are-you-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "In Pieces",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as in-pieces-off-west-end-2027 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace Main Auditorium\"))"
+    },
+    {
+      "title": "Mother!",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as mother-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Chickadee",
@@ -451,12 +515,12 @@
       "reason": "already in shows.json as chickadee-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Clean Breaks Big Night Out 3",
+      "title": "Clean Break's Big Night Out",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as clean-breaks-big-night-out-3-off-west-end-2026 (normalized-equal)"
+      "reason": "already in shows.json as clean-breaks-big-night-out-3-off-west-end-2026 (typo-distance=2-of: \"Clean Breaks Big Night Out 3\")"
     },
     {
       "title": "Ballad Lines",
@@ -475,36 +539,36 @@
       "reason": "already in shows.json as cranford-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "King Lear 2",
+      "title": "Infamous Anne",
       "venue": "Orange Tree Theatre",
       "source": "venue-page:orange-tree-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as king-lear-2-off-west-end-2026 (jaccard=1.00)"
+      "reason": "already in shows.json as infamous-anne-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Richard Ii",
+      "title": "King Lear",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as king-lear-2-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Mortal Wounds at St Mary Magdalene Church",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as mortal-wounds-off-west-end-2026 (same house, title words contained, undated catalog row (\"Mortal Wounds\" vs \"Mortal Wounds at St Mary Magdalene Church\"))"
+    },
+    {
+      "title": "Richard II",
       "venue": "Orange Tree Theatre",
       "source": "venue-page:orange-tree-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as richard-ii-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "The Vortex",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as the-vortex-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Mortal Wounds",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as mortal-wounds-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Sapling",
@@ -515,12 +579,28 @@
       "reason": "already in shows.json as sapling-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Infamous Anne",
+      "title": "Solace of Pilgrims at St Mary Magdalene Church",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-03-14))"
+    },
+    {
+      "title": "The Vortex",
       "venue": "Orange Tree Theatre",
       "source": "venue-page:orange-tree-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as infamous-anne-off-west-end-2026 (normalized-equal)"
+      "reason": "already in shows.json as the-vortex-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Ukrainian Social Club",
+      "venue": "Orange Tree Theatre",
+      "source": "venue-page:orange-tree-theatre",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-10))"
     },
     {
       "title": "A Dickens of a Christmas",
@@ -545,14 +625,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as chamber-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "Drag Tales",
-      "venue": "Park Theatre",
-      "source": "venue-page:park-theatre",
-      "sourceUrl": null,
-      "kind": "skip-retired",
-      "reason": "matches retired drag-tales-off-west-end-2026 by id — never re-add (data/retired-show-ids.json)"
     },
     {
       "title": "It's Beginning To Look A Lot Like...",
@@ -675,22 +747,6 @@
       "reason": "already in shows.json as until-i-find-you-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "Quartet in Autumn",
-      "venue": "Arcola Theatre",
-      "source": "venue-page:arcola-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as quartet-in-autumn-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "The Ugly One",
-      "venue": "Arcola Theatre",
-      "source": "venue-page:arcola-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as the-ugly-one-off-west-end-2026 (normalized-equal)"
-    },
-    {
       "title": "32 Peak Street",
       "venue": "Arcola Theatre",
       "source": "venue-page:arcola-theatre",
@@ -753,6 +809,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as private-peaceful-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Quartet in Autumn",
+      "venue": "Arcola Theatre",
+      "source": "venue-page:arcola-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as quartet-in-autumn-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Shadow World",
@@ -987,14 +1051,6 @@
       "reason": "already in shows.json as jajas-african-hair-braiding-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Liza Pulman and Joe Stilgoe: Hooray for Holly",
-      "venue": "Lyric Hammersmith",
-      "source": "venue-page:lyric-hammersmith",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026 (normalized-equal)"
-    },
-    {
       "title": "Not Now Bernard",
       "venue": "Lyric Hammersmith",
       "source": "venue-page:lyric-hammersmith",
@@ -1147,14 +1203,6 @@
       "reason": "already in shows.json as la-distance-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "The Pelicot Trial",
-      "venue": "Young Vic",
-      "source": "venue-page:young-vic",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "\"The Pelicot Trial\" @ Young Vic fails the London ingest gate (isNonTheaterContent: festival/panel/screening/one-off title or non-theatre venue)"
-    },
-    {
       "title": "What's the F**King Point?",
       "venue": "Young Vic",
       "source": "venue-page:young-vic",
@@ -1177,6 +1225,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as an-intervention-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "boobytrapped",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as boobytrapped-off-west-end-2027 (normalized-equal)"
     },
     {
       "title": "Concrete",
@@ -1259,12 +1315,60 @@
       "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-02-20))"
     },
     {
+      "title": "Riverside Writers Group 2027 Showcase 1",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Riverside Writers Group 2027 Showcase 1\")"
+    },
+    {
+      "title": "Riverside Writers Group 2027 Showcase 2",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Riverside Writers Group 2027 Showcase 2\")"
+    },
+    {
+      "title": "Riverside Writers Group 2027 Showcase 3",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Riverside Writers Group 2027 Showcase 3\")"
+    },
+    {
+      "title": "Riverside Writers Group 2027 Showcase 4",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Riverside Writers Group 2027 Showcase 4\")"
+    },
+    {
+      "title": "Saint Charity (Rehearsed Reading)",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-02-05))"
+    },
+    {
       "title": "Spinning Yarns",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
       "sourceUrl": null,
       "kind": "skip-unconfirmed",
       "reason": "venue's dated listing does not confirm a run: only 3 performance(s) listed — a short booking, not a run"
+    },
+    {
+      "title": "Strangewife - Rehearsed Reading",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-22))"
     },
     {
       "title": "The Crimes of Pete",
@@ -1291,20 +1395,20 @@
       "reason": "already in shows.json as tinderella-off-west-end-2026 (normalized-equal)"
     },
     {
+      "title": "True Story",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-03-11))"
+    },
+    {
       "title": "Van Gogh & Me",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as van-gogh-and-me-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "Yippee Ki Yay",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as yippee-ki-yay-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "An Iliad",
@@ -1425,6 +1529,54 @@
       "sourceUrl": null,
       "kind": "skip-unconfirmed",
       "reason": "venue's dated listing does not confirm a run: only 4 performance(s) listed — a short booking, not a run"
+    },
+    {
+      "title": "Everybody",
+      "venue": "Jermyn Street Theatre",
+      "source": "venue-page:jermyn-street-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as everybody-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "It's A Wonderful Life!",
+      "venue": "Jermyn Street Theatre",
+      "source": "venue-page:jermyn-street-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as its-a-wonderful-life-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Company",
+      "venue": "The Yard Theatre",
+      "source": "venue-page:the-yard-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as company-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Lear",
+      "venue": "The Yard Theatre",
+      "source": "venue-page:the-yard-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as lear-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Mrs Dalloway",
+      "venue": "The Yard Theatre",
+      "source": "venue-page:the-yard-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as mrs-dalloway-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "There's Something About Adam Black",
+      "venue": "The Yard Theatre",
+      "source": "venue-page:the-yard-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as theres-something-about-adam-black-off-west-end-2027 (normalized-equal)"
     },
     {
       "title": "Steam",

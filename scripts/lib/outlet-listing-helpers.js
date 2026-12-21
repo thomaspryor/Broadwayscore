@@ -565,6 +565,19 @@ function headlineCapitalizes(headline, word) {
   return new RegExp(`(^|[^A-Za-z])(${esc(cap)}|${esc(w.toUpperCase())})(?![A-Za-z])`).test(h);
 }
 
+// BRO-9419: a title with a possessive creator ("Matthew Bourne's Cinderella") also reads without the 's, as a URL slug
+// writes it ("matthew-bourne-cinderella-..."). Only multi-word results of 3+ words, so a short title never loosens.
+function titleFormsWithoutPossessive(title, norm) {
+  const forms = [norm];
+  const raw = String(title || '');
+  // Contractions ("It's", "Who's", "What's") are not possessives: stripping them would match ordinary prose.
+  if (/\w['\u2019]s\b/.test(raw) && !/\b(?:it|he|she|that|there|here|what|who|where|how|let|when|why)['\u2019]s\b/i.test(raw)) {
+    const alt = hyphenSpaced(raw.replace(/(\w)['\u2019]s\b/g, '$1').replace(/[_/]+/g, ' '));
+    if (alt && alt !== norm && alt.split(/\s+/).length >= 3) forms.push(alt);
+  }
+  return forms;
+}
+
 function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { nowMs = Date.now(), publishDate = null, rivalIndex = undefined } = {}) {
   if (!headline && !urlSlug) return [];
   if (looksLikeBookReview(headline, urlSlug)) return [];
@@ -588,6 +601,7 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
   // itself must still appear in the headline or slug.
   const creditHay = `${combined} ${hyphenSpaced(String(creditText || ''))}`;
 
+  const slugHayForAlt = ` ${hyphenSpaced(String(urlSlug || '').replace(/[/_.]+/g, ' '))} `;
   const matches = [];
   // Matched on the show's venue alone (see namesShowVenue); checked after the loop.
   const venueOnly = new Set();
@@ -621,11 +635,17 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
     // also keep "heat" spaced out of a slug from matching inside "theatre"
     // (BRO-4185's concern).
     const hay = ` ${combined} `;
-    let at = hay.indexOf(` ${norm} `);
     let ok = false;
-    while (at !== -1 && !ok) {
-      ok = !(tokens[0] === 'and' && at > 0);
-      at = hay.indexOf(` ${norm} `, at + 1);
+    // BRO-9419: "<Creator>'s <Title>" is written "Matthew Bourne Cinderella" in a Guardian slug; the possessive-free form counts too.
+    for (const [i, form] of titleFormsWithoutPossessive(show.title, norm).entries()) {
+      // The possessive-free form is read from the slug only: in prose "it a wonderful life" is not "It's a Wonderful Life".
+      const h = i === 0 ? hay : slugHayForAlt;
+      let at = h.indexOf(` ${form} `);
+      while (at !== -1 && !ok) {
+        ok = !(tokens[0] === 'and' && at > 0);
+        at = h.indexOf(` ${form} `, at + 1);
+      }
+      if (ok) break;
     }
     // A one-word title found only in the headline (not the URL) must be written
     // as a title there, capitalized: "this song cycle with heart" is not a
@@ -663,7 +683,7 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
   // own title: "Hamlet at St. Luke's Theatre ... soon" belongs to Hamlet.
   const kept = matches.filter((show) => !venueOnly.has(show)
     || !matches.some((o) => o !== show && !venueOnly.has(o) && sharesVenueForm(o, show)));
-  const longestOnly = dropTitlesInsideLongerMatch(kept, headline ? hyphenSpaced(String(headline).replace(/[_/]+/g, ' ')) : combined);
+  const longestOnly = dropTitlesInsideLongerMatch(kept, headline ? hyphenSpaced(String(headline).replace(/[_/]+/g, ' ')) : combined, urlSlug);
   return dropTitlesOwnedByRival(longestOnly, headline, urlSlug, rivalIndex);
 }
 
@@ -685,11 +705,26 @@ function dropTitlesOwnedByRival(shows, headline, urlSlug, rivalIndex) {
 // show), and TSC's "School Girls; Or, ..." did the same (BRO-6921). The shorter
 // show is dropped only when every mention of it sits inside the longer title,
 // so "Girls and Two Girls: a double bill" keeps both.
-function dropTitlesInsideLongerMatch(shows, combined) {
+function dropTitlesInsideLongerMatch(shows, combined, slugText = '') {
   if (shows.length < 2) return shows;
   const norm = (s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '));
   const hay = ` ${combined} `;
+  // BRO-9419: the slug writes "Matthew Bourne's Cinderella" as "matthew-bourne-cinderella", so the plain
+  // "Cinderella" that also matched belongs to it: a title left over once the slug's longer form is cut out is dropped.
+  const slugHay = slugText ? ` ${hyphenSpaced(String(slugText).replace(/[/_.]+/g, ' '))} ` : '';
+  const ownedBySlug = (show) => {
+    if (!slugHay) return false;
+    const n = norm(show);
+    if (!slugHay.includes(` ${n} `)) return false;
+    const owners = shows.filter((o) => o !== show).flatMap((o) => titleFormsWithoutPossessive(o.title, norm(o)).slice(1))
+      .filter((f) => f.length > n.length && ` ${f} `.includes(` ${n} `) && slugHay.includes(` ${f} `));
+    if (!owners.length) return false;
+    let rest = slugHay;
+    for (const f of owners.sort((a, b) => b.length - a.length)) rest = rest.split(` ${f} `).join(' | ');
+    return !rest.includes(` ${n} `);
+  };
   return shows.filter((show) => {
+    if (ownedBySlug(show)) return false;
     const n = norm(show);
     const longer = shows.map(norm).filter((on) => on.length > n.length && ` ${on} `.includes(` ${n} `));
     if (!longer.length || !hay.includes(` ${n} `)) return true;
@@ -797,6 +832,8 @@ const REVIEW_KICKER = `(?:[^:${Q_ANY}]{1,40}:\\s*)?`;
 const LEAD_QUOTED_RE = new RegExp(`^${REVIEW_KICKER}${POSSESSIVE}[${Q_OPEN}](${QUOTED_BODY}{2,80})['"\u2019\u201D]`, 'i');
 const LEAD_COLON_RE = new RegExp(`^${POSSESSIVE}([^:${Q_ANY}]{2,80}?)\\s*:\\s`);
 const LEAD_COLON_WHOLE_RE = /^([^:]{2,100}?)\s*:\s/;
+// BRO-9519: FT's review headlines lead with the title and an em or en dash ("Jumpers — moral philosophy meets ...").
+const LEAD_DASH_RE = /^([^:\u2013\u2014]{2,100}?)\s+[\u2013\u2014]\s/;
 // Title-led news: "Hamlet: Cast Announced for Spring", "Phyl Extends at the Mint".
 const NEWS_WORD_RE = /\b(?:news|cast(?:ing)?\s+(?:announced|set|change|update)|announce[ds]?|extends?|extension|tickets?|on sale|first look|photos?|video|trailer|clos(?:es|ing)|dies|died|obituary|transfers?|tour|lottery|rush|sets? (?:opening|dates?)|will (?:open|star|return)|to star|joins?|premieres? (?:date|set))\b/i;
 function headlineLooksLikeNews(headline) {
@@ -811,6 +848,8 @@ function titleLedHeadline(headline, forms) {
   // dropTitlesInsideLongerMatch keeps only the longer one.
   const whole = LEAD_COLON_WHOLE_RE.exec(h);
   if (whole && forms.includes(spaced(whole[1]))) return true;
+  const dash = LEAD_DASH_RE.exec(h);
+  if (dash && forms.includes(spaced(dash[1]))) return true;
   for (const re of [LEAD_QUOTED_RE, LEAD_COLON_RE]) {
     const m = re.exec(h);
     if (m && forms.includes(spaced(m[1]))) return true;
@@ -834,6 +873,15 @@ function itemReadsAsReview(item, show) {
   return titleLedHeadline(headline, forms);
 }
 
+// Both markets known and different (broadway | west-end | regional | tour); an unknown market stays a rival.
+// They must also share no credited name (writer, director, cast): a transfer or tour of the same production
+// carries the same credits, so one page confirms both and only the sibling rule keeps them apart.
+function differentMarkets(a, b) {
+  if (!(a && b && a.market && b.market && a.market !== b.market)) return false;
+  const names = new Set(creditNames(a));
+  return !creditNames(b).some((n) => names.has(n));
+}
+
 /**
  * Shows a feed item may be about that findMatchingShows could not file on the
  * item alone. Each still needs pageConfirmsShow() on the article page.
@@ -847,6 +895,13 @@ function itemReadsAsReview(item, show) {
  *   leads with the title (titleLedHeadline) counts as a review (TSC, Gay City News).
  * @returns {Array<{show: object, form: string}>}
  */
+// BRO-9420: a title-only feed match is a guess; a page-confirmed show in another market (credits proved on the page)
+// outranks it. Without this the London "It's a Wonderful Life" kept a stub (and a false multi-show flag) beside Broadway's.
+function dropShowsOutrankedByConfirmed(matched, confirmed) {
+  const ids = new Set(confirmed.map((s) => s.id));
+  return matched.filter((s) => ids.has(s.id) || !confirmed.some((c) => differentMarkets(c, s)));
+}
+
 function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], reviewOnlyFeed = false, titleLedReviews = false, nowMs = Date.now() } = {}) {
   const headline = String((item && item.headline) || '');
   let slug = '';
@@ -871,7 +926,10 @@ function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], rev
     // A dated item only needs to be told apart from siblings running then: a
     // return engagement and its earlier run (Kramer/Fauci Feb vs Oct 2026) do
     // not overlap, so the publish date settles which one an October review is of.
-    if (activeShows.some((o) => o.id !== show.id && titleForms(o).includes(form)
+    // BRO-9420: only a sibling in the SAME market is ambiguous. A West End "It's a Wonderful Life" is not a rival
+    // of Broadway's "It's A Wonderful Life: A Live Radio Play": the feed match put NYSR's review on the London
+    // show, the cross-market guard refused it, and the Broadway show (dropped here as ambiguous) never got it.
+    if (activeShows.some((o) => o.id !== show.id && !differentMarkets(o, show) && titleForms(o).includes(form)
       && (!item.publishDate || publishedInRunWindow(o, item.publishDate)))) continue;
     // A review: the review-only feed, the word "review", or a headline that is the bare title.
     const bare = forms.some((f) => hyphenSpaced(headline.replace(/[_/]+/g, ' ')) === f);
@@ -1167,7 +1225,8 @@ function feedItemCritic(outletId, item) {
   if (how === 'description-pipe') {
     // WhatsOnStage's own shape only: "<Name>| <standfirst> ||<Region>|<tags>" (no space before the first pipe).
     const d = String(item.description || '');
-    const m = /\|\|[A-Za-z -]*\|/.test(d) ? d.match(/^\s*([^|\s][^|]{1,58}[^|\s])\|/) : null;
+    // BRO-9430: the region list can name several places ("||London,Tour|"); a touring review read as no byline.
+    const m = /\|\|[A-Za-z ,-]*\|/.test(d) ? d.match(/^\s*([^|\s][^|]{1,58}[^|\s])\|/) : null;
     raw = m ? m[1] : null;
   } else if (how === 'dc-creator') {
     raw = item.author || null;
@@ -1593,6 +1652,7 @@ module.exports = {
   headlineNamesOtherHouse,
   slugNamesOtherHouse, // BRO-9179
   findPageConfirmCandidates,
+  dropShowsOutrankedByConfirmed,
   titleLedHeadline,
   itemReadsAsReview,
   headlineLooksLikeNews,

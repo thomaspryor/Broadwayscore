@@ -21,8 +21,9 @@
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
-const { laterAnnouncedRunEnd, runEndFromTheatrePage } = require('./lib/run-end-from-text');
+const { laterAnnouncedRunEnd, runEndFromTheatrePage, ESTIMATED_RUN_DAYS } = require('./lib/run-end-from-text');
 const { writeClosingDate, recordClosingExtension } = require('./lib/closing-date-guard');
+const { isPerennialClosingOverlap } = require('./lib/show-date-integrity');
 
 const ROOT = path.join(__dirname, '..');
 const argv = process.argv.slice(2);
@@ -52,8 +53,13 @@ function onHub(show, launchedCities) {
 function inScope(show, launchedCities, today) {
   if (!onHub(show, launchedCities)) return false;
   if (show.status === 'open' || show.status === 'previews') return true;
-  if (show.status !== 'closed' || !show.closingDate) return false;
-  const ago = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${show.closingDate}T00:00:00Z`)) / 86400000;
+  if (show.status !== 'closed') return false;
+  // BRO-7976: auto-close-expired closes an 'estimated' run with no closingDate after ESTIMATED_RUN_DAYS;
+  // keep re-reading it for the same 21 days so a later announced end can still reopen it.
+  const end = show.closingDate || (show.closingDateSource === 'estimated' && show.openingDate
+    ? new Date(Date.parse(`${show.openingDate}T00:00:00Z`) + ESTIMATED_RUN_DAYS * 86400000).toISOString().slice(0, 10) : null);
+  if (!end) return false;
+  const ago = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${end}T00:00:00Z`)) / 86400000;
   return ago >= 0 && ago <= RECENT_CLOSED_DAYS;
 }
 
@@ -131,6 +137,9 @@ async function main() {
         try { const p = await net.fetchPage(url, { skipVerify: true }); if (p && p.content) texts.push({ text: strip(p.content), url, articleDate: null }); } catch { /* skip */ }
       }
     }
+    // Both listing and theatre pages may be reused for a later annual production.
+    if (listing && isPerennialClosingOverlap(s, listing.date, snapshot.shows)) listing = null;
+    if (theatrePage && isPerennialClosingOverlap(s, theatrePage.date, snapshot.shows)) theatrePage = null;
     const decision = laterAnnouncedRunEnd({ opening: s.openingDate, closing: s.closingDate }, { texts, listing, theatrePage });
     if (!decision) continue;
     const from = s.closingDate || null;

@@ -31,6 +31,9 @@ import {
   resolveRecoupWeeks,
   computeGrossTrend,
   getHealthTier,
+  type HealthTier,
+  type HealthTierResult,
+  HEALTH_SECTION_LABELS,
   healthWindowAverage,
   summarizeCapital,
   isExcludedFromSeasonStats,
@@ -56,6 +59,7 @@ import {
   isMaximumCapitalization,
   isUnannouncedRecoupment,
   isEstimatedRunningCost,
+  weeklyCostRangeText,
   getNonprofitProducer,
   getCitedSourceUrl,
   meetsModelQualityFloor,
@@ -63,14 +67,14 @@ import {
   publicHeldRange,
 } from './commercial-display';
 import { continuationIds } from '../../scripts/lib/cap-comparables';
-import { reportedReturn } from '../../scripts/lib/reported-return';
+import { reportedReturn, reportedReturnLabel } from '../../scripts/lib/reported-return';
 import type { TopicShowInput } from './investment-topics';
 import { buildSeasonProfiles, buildRecoupFindings, compareSeason, hasKnownOutcome, isOwnEstimate, trackedRecord, type SeasonProfile, type SeasonComparison, type RecoupFindings } from './season-profile';
 import fs from 'fs';
 import path from 'path';
 import { getMarketDate } from './date-utils';
 import { isTopTonyWinner } from './data-awards';
-import { bankedShareSeries, calibrateClosingWatch, seasonalIndexSeries, adjustedRatioSeries, estimateClosing, isBoxOfficeDriven, isOnClosingWatch, isNearBreakEven, isNewNearOrBelowBreakEven, isNewShow, holdsAtLowerBreakEven, addWeeks, weeksBelowBreakEven as countWeeksBelowBreakEven, type ClosingObservation } from './closing-watch';
+import { bankedShareSeries, calibrateClosingWatch, seasonalIndexSeries, adjustedRatioSeries, estimateClosing, isBoxOfficeDriven, isOnClosingWatch, isNearBreakEven, isNewNearOrBelowBreakEven, isNewShow, holdsAtLowerBreakEven, assignBizSections, addWeeks, weeksBelowBreakEven as countWeeksBelowBreakEven, type ClosingObservation } from './closing-watch';
 import { isLossDesignation } from '../../scripts/lib/commercial-designations';
 import { conversionOf, isConvertedToCommercial, commercialRunWeeks, recoupClockStart } from '../../scripts/lib/commercial-conversion';
 import {
@@ -88,6 +92,12 @@ import {
   type WeekRow,
 } from './box-office-status';
 import commercialData from '../../data/commercial.json';
+import grossesData from '../../data/grosses.json';
+import * as seasonProfileModule from './season-profile';
+import { buildSeasonPanel } from '../../scripts/money-monthly/season-panel';
+import { buildMobileProfitability } from '../../scripts/lib/mobile-show-commercial';
+import type { SeasonMoneyPanel } from './biz-season-money-types';
+import { asRangeOnlyIfPrivate } from '../../scripts/lib/cost-range';
 import showOriginsData from '../../data/show-origins.json';
 import { buildOriginFindings, type OriginFindings, type OriginRecord } from './show-origins';
 import grossesHistoryData from '../../data/grosses-history.json';
@@ -145,7 +155,9 @@ const commercial: CommercialFile = (() => {
   for (const [slug, full] of Object.entries(file.shows)) {
     // costHistory (BRO-5604: ~1,400 dated anchors) feeds only the offline
     // recoupment model; keep it out of page props and the client payload.
-    const { costHistory: _costHistory, ...data } = full as ShowCommercial & { costHistory?: unknown };
+    const { costHistory: _costHistory, ...raw } = full as ShowCommercial & { costHistory?: unknown };
+    // BRO-9171: a private industry-source cost is shown only as its range, never the figure.
+    const data = asRangeOnlyIfPrivate(raw) as typeof raw;
     const guarded = applyModelDisplayGuard(data, showBySlug.get(slug), now);
     const rr = reportedReturn(data, showBySlug.get(slug));
     // From the unguarded record: the guard can hide the bar, and the best guess still stands (BRO-5647).
@@ -696,6 +708,8 @@ export function getShowsApproachingRecoupment(): ApproachingRecoupmentShow[] {
 
   for (const [slug, data] of Object.entries(commercial.shows)) {
     if (data.designation !== 'TBD' || data.recouped === true) continue;
+    // A fresh trade report of what has been paid back replaces the estimate (BRO-9399).
+    if (data.reportedReturn?.running) continue;
 
     const show = rawShows.find(s => s.slug === slug);
     if (!show || show.status !== 'open') continue;
@@ -742,8 +756,10 @@ export function getShowsAtRisk(): AtRiskShow[] {
     const show = rawShows.find(s => s.slug === slug);
     if (!show) continue;
 
-    const range = getAtRiskModelRange({ ...data, status: show.status });
-    const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
+    // A fresh trade report on a running show is the range that counts, for the list and its label (BRO-9399).
+    const rr = data.reportedReturn?.running ? data.reportedReturn : null;
+    const range: [number, number, number] | null = rr ? [rr.lo, (rr.lo + rr.hi) / 2, rr.hi] : getAtRiskModelRange({ ...data, status: show.status });
+    const avgGross = showHealthAverage(show, data);
     const breakEven = getBreakEven(data);
 
     if (!isAtRisk({ status: show.status, recouped: data.recouped, recoupmentRange: range, avgGross, breakEven })) {
@@ -760,7 +776,8 @@ export function getShowsAtRisk(): AtRiskShow[] {
       avgWeeklyGross: avgGross as number,
       breakEven: breakEven as number,
       modelRecoupmentPct: range as [number, number, number],
-      modelHoldLabel: getModelHoldLabel({ ...data, status: show.status }),
+      // The card prints this instead of the %: a fresh trade report wins over the model (BRO-9399).
+      modelHoldLabel: (rr ? reportedReturnLabel(rr) : null) ?? getModelHoldLabel({ ...data, status: show.status }),
       trend: getRecoupmentTrend(slug),
       closingDate: isFutureDate(show.closingDate) ? show.closingDate ?? null : null,
       closingExtensions: show.closingExtensions ?? null,
@@ -850,7 +867,7 @@ export function getClosingWatch(): ClosingWatchShow[] {
     const breakEven = getBreakEven(data);
     if (!breakEven) continue;
     const weekly = weeklyGrossesOldestFirst(slug);
-    const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
+    const avgGross = showHealthAverage(show, data);
     const ratios = adjustedRatioSeries(weekly, seasonal, breakEven);
     let adjustedRatio: number | null = null;
     for (let i = ratios.length - 1; i >= 0 && adjustedRatio == null; i--) adjustedRatio = ratios[i];
@@ -927,7 +944,7 @@ export function getNearBreakEven(): NearBreakEvenShow[] {
     const breakEven = getBreakEven(data);
     if (!breakEven) continue;
     const weekly = weeklyGrossesOldestFirst(slug);
-    const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
+    const avgGross = showHealthAverage(show, data);
     const ratios = adjustedRatioSeries(weekly, seasonal, breakEven);
     let adjustedRatio: number | null = null;
     for (let i = ratios.length - 1; i >= 0 && adjustedRatio == null; i--) adjustedRatio = ratios[i];
@@ -1091,6 +1108,28 @@ function positiveOrNull(value: number | null | undefined): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
 }
 
+let healthSections: Map<string, HealthTier> | null = null;
+/**
+ * The /biz section a running show is listed in, keyed by slug, picked the way the
+ * page picks it (each show once: Closing Watch, then Closing Before Recouping or At
+ * Risk via splitStruggling, then Close to break-even). Built once per process.
+ */
+export function getHealthSectionLabels(): Map<string, HealthTier> {
+  if (!healthSections) {
+    healthSections = assignBizSections({ closingWatch: getClosingWatch(), struggling: getShowsAtRisk(), near: getNearBreakEven() });
+  }
+  return healthSections;
+}
+
+/** The table's "Now" label names the section a show is listed in, so the two never disagree (owner, 2026-12-15). */
+function withSectionLabel(slug: string, result: HealthTierResult | null): HealthTierResult | null {
+  if (!result) return null;
+  const section = getHealthSectionLabels().get(slug);
+  // Close to break-even needs no override: an established show there is already 0.9x-1.1x, and a
+  // New one (listed as too early to judge, at any ratio) keeps its true ratio word.
+  return section && (HEALTH_SECTION_LABELS as ReadonlyArray<string>).includes(section) ? { ...result, tier: section } : result;
+}
+
 /**
  * One /biz table row. Closed shows get no weekly gross and no trend (their
  * recent weeks are empty); only a reported, cited investor multiple is passed
@@ -1118,8 +1157,10 @@ function toCommercialShowRow(slug: string, show: RawShow, data: ShowCommercial):
     weeklyCapacity: running ? positiveOrNull(grossData?.thisWeek?.capacity) : null,
     weeklyAtp: running ? positiveOrNull(grossData?.thisWeek?.atp) : null,
     weeklyCost: data.weeklyRunningCost || null,
-    healthTier: getHealthTier({ status: show.status, avgGross: healthWindowAverage(statusWindowGrosses(healthWeeks(show, data))), breakEven: getBreakEven(data) }),
+    healthTier: withSectionLabel(slug, getHealthTier({ status: show.status, avgGross: showHealthAverage(show, data), breakEven: getBreakEven(data) })),
     weeklyCostIsEstimate: isEstimatedRunningCost(data),
+    weeklyCostRangeText: weeklyCostRangeText(data),
+    weeklyCostRange: weeklyCostRangeText(data) ? (data.weeklyRunningCostRange ?? null) : null,
     weeklyCostBasis: data.weeklyRunningCostBasis ?? null,
     nonprofitOrg: getNonprofitProducer(data),
     totalGross: grossData?.allTime?.gross || null,
@@ -1283,6 +1324,11 @@ function productionWeeks(show: RawShow): WeekRow[] {
 }
 
 /** The weeks behind /biz health and risk: this production's commercial weeks (BRO-825, BRO-8802). */
+/** The health average every /biz list and the table share: one rule, so a show's section and its "Now" label never disagree. */
+function showHealthAverage(show: RawShow, data: ShowCommercial): number | null {
+  return healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)), { closingAnnounced: isFutureDate(show.closingDate) });
+}
+
 export function healthWeeks(show: RawShow, data: ShowCommercial): WeekRow[] {
   const weeks = productionWeeks(show);
   return commercialRunWeeks(data, weeks) ?? weeks;
@@ -1367,7 +1413,7 @@ export function getShowBoxOfficeV2(slug: string): ShowBoxOfficeV2 | null {
     status: show.status,
     recouped: data.recouped,
     recoupmentRange: getDisplayableModelRange({ ...data, status: show.status }),
-    avgGross: healthWindowAverage(statusWindowGrosses(healthWeeks(show, data))),
+    avgGross: showHealthAverage(show, data),
     breakEven: getBreakEven(data),
   });
   status.band = reconcileWithAtRisk(status.band, atRisk);
@@ -1481,4 +1527,37 @@ export function getBizMarketPulse() {
     .slice(0, 4)
     .map((m) => ({ slug: m.slug, title: input.shows.get(m.slug)?.title ?? m.slug, pct: m.pct, gross: m.gross, note: moverNote(m) }));
   return { fill: marketFill(input, week), movers: { gains: rows(changes.gains, 1), drops: rows(changes.drops, -1) }, week };
+}
+
+// BRO-9568: the money email's season table and season box office, for /biz and /biz/season-box-office.
+// Built by the email's own builder (scripts/money-monthly/season-panel.js), so the page and the email
+// never disagree. Lives here because commercial.json loads only through this module; the panel returns
+// computed words and numbers, never raw records. Build-time only (static export), memoized per build.
+let seasonMoneyPanel: SeasonMoneyPanel | null = null;
+
+export function getSeasonMoneyPanel(): SeasonMoneyPanel {
+  if (seasonMoneyPanel) return seasonMoneyPanel;
+  const profitOf = (show: unknown) => {
+    try { return buildMobileProfitability(show as Parameters<typeof buildMobileProfitability>[0]); } catch (e) {
+      console.warn(`biz season panel: no site profitability for ${(show as { slug?: string }).slug}: ${(e as Error).message}`);
+      return null;
+    }
+  };
+  try {
+    seasonMoneyPanel = buildSeasonPanel({
+      commercial: (commercialData as unknown as { shows: object }).shows,
+      shows: (showsData as unknown as { shows: object[] }).shows,
+      grosses: grossesData,
+      grossesHistory: grossesHistoryData,
+      today: getMarketDate('broadway'),
+      profitOf,
+      seasonProfile: seasonProfileModule,
+    }) as SeasonMoneyPanel;
+  } catch (e) {
+    // The email fails loudly on a broken season table; a site build must not (review, Dec 18). The
+    // sections hide and the build log says why.
+    console.warn(`::warning::biz season panel left out: ${(e as Error).message}`);
+    seasonMoneyPanel = { season: '', scoreboard: null, box: null };
+  }
+  return seasonMoneyPanel;
 }

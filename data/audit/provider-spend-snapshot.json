@@ -1,42 +1,36 @@
 {
-  "generatedAt": "2026-12-14T17:33:58.481Z",
-  "bannerText": "Within budget · streak 37 of 7 verified days",
+  "generatedAt": "2026-12-21T09:02:54.565Z",
+  "bannerText": "Within budget · streak 44 of 7 verified days",
   "items": [
     {
-      "title": "2026-12-13 · Browserbase: $0.68 (25 sessions, 4.12min)"
+      "title": "2026-12-20 · Browserbase: $1.13 (71 sessions, 227.51min)"
     },
     {
-      "title": "2026-12-13 · Bright Data: $3.84 (33 serp / 2528 unlocker)"
+      "title": "2026-12-20 · Bright Data: $2.18 (26 serp / 1430 unlocker)"
     },
     {
-      "title": "ScrapingBee: 1239 credits (99820 this cycle)"
+      "title": "ScrapingBee: 0 credits (100614 this cycle)"
     },
     {
-      "title": "ScrapingDog: 76635 credits (1313051 this cycle)"
+      "title": "ScrapingDog: 84559 credits (1881881 this cycle)"
     },
     {
-      "title": "Browserbase attribution: 100% attributed — top callers (covers 100% of billed calls): collect-review-texts.js 22, refresh-nyt-critics-picks.js 2, collect-talkinbroadway-index.js 1"
+      "title": "Browserbase attribution: 92% attributed — top callers (covers 92% of billed calls): collect-review-texts.js 40, refresh-nyt-critics-picks.js 12, gather-reviews.js:the-stage 6, opening-night-lane 5, collect-talkinbroadway-index.js 2"
     },
     {
-      "title": "Bright Data attribution: 60% attributed — top callers (covers 48% of billed calls): opening-night-poller.js 626, audit-show-review-gap.js 260, ingest-review-from-url.js 175, backfill-unknown-critics.js 100, gather-reviews.js 70"
+      "title": "Bright Data attribution: 100% attributed — top callers (covers 100% of billed calls): opening-night-poller.js 816, audit-show-review-gap.js 405, ingest-review-from-url.js 211, collect-review-texts.js 127, replay-pending-bylines.js 107"
     },
     {
-      "title": "⚠️ Bright Data top-caller coverage low: 48% of billed calls < 80% threshold — BRO-2961 (uninstrumented direct-caller cleanup) is the fix in flight"
+      "title": "ScrapingBee attribution: 100% attributed"
     },
     {
-      "title": "ScrapingBee attribution: 0% attributed"
+      "title": "ScrapingDog attribution: 99% attributed — top callers (covers 72% of billed credits): gather-reviews.js 30614cr, audit-show-review-gap.js 10107cr, discover-opening-night-reviews.js 9240cr, scrape-bww-reviews.js 6165cr, collect-review-texts.js 5071cr"
     },
     {
-      "title": "⚠️ ScrapingBee top-caller coverage low: 0% of billed credits < 80% threshold — BRO-2961 (uninstrumented direct-caller cleanup) is the fix in flight"
+      "title": "⚠️ ScrapingDog top-caller coverage low: 72% of billed credits < 80% threshold — BRO-2961 (uninstrumented direct-caller cleanup) is the fix in flight"
     },
     {
-      "title": "ScrapingDog attribution: 99% attributed — top callers (covers 71% of billed credits): gather-reviews.js 19295cr, audit-show-review-gap.js 13955cr, discover-opening-night-reviews.js 10407cr, scrape-bww-reviews.js 6212cr, scrape-playbill-verdict.js 4270cr"
-    },
-    {
-      "title": "⚠️ ScrapingDog top-caller coverage low: 71% of billed credits < 80% threshold — BRO-2961 (uninstrumented direct-caller cleanup) is the fix in flight"
-    },
-    {
-      "title": "2026-12-13 · LLM APIs (metered estimate, not the full bill): Claude est $9.45 (1496 calls) · Gemini est $1.75 (1688 calls; 8 repeats) · OpenAI est $1.83 (472 calls; 50 search-grounded, 6 repeats) · top: scripts/settle-held-out-reviews.js [Enrich Reviews] $1.41; scripts/collect-review-texts.js [Opening Night Poller] $1.09; scripts/collect-review-texts.js [Collect WE/OB Review Texts] $1.05"
+      "title": "2026-12-20 · LLM APIs (metered estimate, not the full bill): Claude est $14.20 (3058 calls; 17 repeats) · Gemini est $4.19 (2978 calls; 1 search-grounded, 18 repeats) · OpenAI est $0.97 (357 calls; 13 search-grounded, 17 repeats) · top: scripts/audit-touring-contamination.js [Audit Touring Contamination (LLM)] $4.14; scripts/gemini/review.js [local] $2.49; scripts/collect-review-texts.js [Collect Review Texts] $1.80"
     }
   ],
   "moreCount": 0

@@ -13,6 +13,10 @@
  *
  *   node scripts/call-sheet-rows.js            human-readable list
  *   node scripts/call-sheet-rows.js --json     JSON array of rows
+ *   node scripts/call-sheet-rows.js --emailed-since=6h   only asks emailed to the owner in that window
+ *   node scripts/call-sheet-rows.js --not-in-chat --json   asks not yet posted to the project chat (BRO-9470):
+ *        the coordinator starts a thread per row; the thread posts the decision card and runs
+ *        node scripts/mark-ask-in-chat.js BRO-N --thread <url>
  *
  * Exit codes: 0 = ok, 3 = could not read Linear.
  */
@@ -21,13 +25,15 @@
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
-const { findOwnerDecisions, askableOwnerDecisions } = require('./lib/owner-decision-notify.js');
+const { findOwnerDecisions, askableOwnerDecisions, openOwnerDecisions } = require('./lib/owner-decision-notify.js');
+const { buildInReviewSection } = require('./lib/in-review-backlog.js');
 const { findAskingSessionUrl, resolveTalkUrl, talkSeedPrompt } = require('./lib/owner-decision-session-link.js');
 const { exitFlushed } = require('./lib/exit-flushed.js');
 const { holdReason } = require('./lib/owner-decision-quiet-period.js');
 const crypto = require('crypto');
+const chatFirst = require('./lib/owner-ask-chat-first.js');
 
-const USAGE = 'Usage: node scripts/call-sheet-rows.js [--json] [--talks talks.json]   (talks.json: {"BRO-N": session url} of talk sessions already created)';
+const USAGE = 'Usage: node scripts/call-sheet-rows.js [--json] [--not-in-chat] [--emailed-since=Nh] [--talks talks.json]   (talks.json: {"BRO-N": session url} of talk sessions already created)';
 const MAX_PAGES = 40;
 const COMMENTS_PER_ISSUE = 100; // Linear pages comments newest first; a full card is re-read whole.
 
@@ -37,7 +43,7 @@ const QUERY = `query($teamKey: String!, $after: String) {
     state: { type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } }
   }) {
     pageInfo { hasNextPage endCursor }
-    nodes { identifier title description priority url createdAt updatedAt labels { nodes { id name } }
+    nodes { identifier title description priority url createdAt updatedAt state { name type } labels { nodes { id name } }
             comments(first: ${COMMENTS_PER_ISSUE}) { nodes { id body createdAt } } }
   }
 }`;
@@ -59,10 +65,50 @@ function revisionOf(d) {
  * decision already answered, cleared by an OWNER-CLEARED comment, or held as unclear is dropped;
  * one with a comment that may answer it is kept but flagged.
  */
-function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), talks = null } = {}) {
+/** When the owner was last emailed this ask (send-owner-decision-emails.js marks the card), ISO or null. */
+function emailedAt(comments) {
+  // Only marks after the last recorded answer or clear: an older ask's email is not this ask's.
+  let boundary = 0;
+  for (const c of comments || []) {
+    const b = String(c.body || '');
+    if (/^\s*\**Owner decision\**\s*\(answered/i.test(b) || /^\s*OWNER-CLEARED\s*:/im.test(b)) boundary = Math.max(boundary, Date.parse(c.createdAt) || 0);
+  }
+  let best = null;
+  for (const c of comments || []) {
+    if (!/Emailed the owner this decision|Listed in the owner's decisions email/.test(String(c.body || ''))) continue;
+    if (!(Date.parse(c.createdAt) > boundary)) continue;
+    if (!best || Date.parse(c.createdAt) > Date.parse(best)) best = c.createdAt;
+  }
+  return best;
+}
+
+/**
+ * --emailed-since=6h | 2026-12-15T00:00:00Z: only asks emailed in that window. The project coordinator's
+ * check runs this so every new board ask also reaches the project chat, not only Tom's inbox (BRO-9403).
+ */
+function sinceMs(argv, now = Date.now()) {
+  const i = argv.findIndex((x) => x === '--emailed-since' || x.startsWith('--emailed-since='));
+  if (i < 0) return null;
+  const v = argv[i] === '--emailed-since' ? String(argv[i + 1] || '') : argv[i].slice('--emailed-since='.length);
+  const h = /^(\d+(?:\.\d+)?)h$/.exec(v);
+  // An ISO time must carry its zone (Z or +hh:mm), or a Mac and a UTC container would read it differently.
+  const iso = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(v);
+  const t = h ? now - Number(h[1]) * 3600000 : iso ? Date.parse(v) : NaN;
+  return Number.isFinite(t) ? t : NaN;
+}
+
+/**
+ * Every ask the owner's emails can show (BRO-9470, Dec 17): the morning digest also lists decisions held
+ * as unclear and owner-marked "Review queue" cards, so the chat-first sweep (--not-in-chat) must see those
+ * too, or they reach Tom only by email. allSources adds both; each extra row says where it came from.
+ */
+function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), talks = null, allSources = false, reviewIdleAfterMs } = {}) {
   const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
   const rows = [];
-  for (const d of askableOwnerDecisions(issues, { secret, now })) {
+  const decisions = allSources
+    ? openOwnerDecisions(issues, { secret, now }).filter((d) => !d.notOwnersRefused)
+    : askableOwnerDecisions(issues, { secret, now });
+  for (const d of decisions) {
     const issue = byId.get(d.identifier) || {};
     const hold = holdReason(issue, d, { secret, now });
     const comments = (issue.comments && issue.comments.nodes) || [];
@@ -90,9 +136,91 @@ function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Da
       updatedAt: issue.updatedAt || null,
       revision: revisionOf(d),
       maybeAnswered: Boolean(hold && hold.reason === 'maybe-answered'),
+      emailedAt: emailedAt(comments),
+      // BRO-9470: when this exact question went to the project chat as a decision card (ISO), or null.
+      // chatRevision: the exact hash the chat marks use; mark-ask-in-chat.js writes this one (never row.question).
+      chatRevision: chatFirst.revisionOf(d.question || d.title),
+      chatPostedAt: (() => { const t = chatFirst.postedAt(comments, chatFirst.revisionOf(d.question || d.title)); return t == null ? null : new Date(t).toISOString(); })(),
+      source: d.unclear ? 'decision-unclear' : 'decision',
     });
   }
+  if (allSources) {
+    rows.push(...reviewQueueRows(issues, new Set(rows.map((r) => r.card)), { now, idleAfterMs: reviewIdleAfterMs }));
+    rows.push(...heldRows(issues, new Set(rows.map((r) => r.card)), { now, secret }));
+  }
   return rows;
+}
+
+/**
+ * BRO-9470 (Dec 17): cards parked "for the owner" that carry no question. The owner-hold sweep
+ * finds them every day but, when it cannot release them, only logs them ("needs a written
+ * question", or the password/money/devices row whose templated ask is off since BRO-9096), so
+ * they sat for months. Listing them here hands each one to the hourly chat sweep, where a model
+ * reads the card, settles what it can and asks the owner one real question about the rest.
+ * The revision is the park text, so a card comes back only when its park reason changes.
+ */
+const HELD_CLEARED_MS = 30 * 86400000;
+function heldRows(issues, seen, { now = Date.now(), secret = null } = {}) {
+  const sweep = require('./lib/owner-hold-sweep.js');
+  const { cardTraits, CATEGORIES } = require('./lib/board-categories.js');
+  const nowDate = new Date(now);
+  const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
+  const picked = new Map();
+  for (const r of sweep.planSweep(issues, { now: nowDate, secret, releaseCap: 0, questionCap: 0 }).needsQuestion) picked.set(r.identifier, 'held-no-question');
+  for (const issue of byId.values()) {
+    let res;
+    try { res = cardTraits(issue, { nowMs: nowDate.getTime(), secret }); } catch { continue; }
+    const row = CATEGORIES.find((c) => res.traits.has(c.key));
+    if (row && row.key === 'parked-real-block' && !picked.has(issue.identifier)) picked.set(issue.identifier, 'held-real-block');
+  }
+  const out = [];
+  for (const [id, source] of picked) {
+    if (seen.has(id)) continue;
+    const issue = byId.get(id) || {};
+    const comments = (issue.comments && issue.comments.nodes) || [];
+    // A recent OWNER-CLEARED note (a model or Tom settled the hold) keeps it off for 30 days, then it is re-checked.
+    if (comments.some((c) => /^\s*OWNER-CLEARED\s*:/m.test(String(c.body || '')) && Number(now) - (Date.parse(c.createdAt) || 0) < HELD_CLEARED_MS)) continue;
+    const park = [...String(issue.description || '').matchAll(/^\s*PARKED\s*:(.*)$/gim)].map((m) => m[1].trim()).filter(Boolean).join(' ; ');
+    const question = `Still waiting on you? ${issue.title || id}${park ? ` (parked: ${park.replace(/\s+/g, ' ').slice(0, 200)})` : ''}`;
+    const t = chatFirst.postedAt(comments, chatFirst.revisionOf(question));
+    out.push({
+      id: rowId(id), card: id, title: issue.title || null, question, why: null, options: [], recommendation: null, defaultLine: null,
+      cardUrl: issue.url || null, sessionUrl: null, priority: issue.priority, createdAt: issue.createdAt || null, updatedAt: issue.updatedAt || null,
+      emailedAt: emailedAt(comments),
+      chatRevision: chatFirst.revisionOf(question),
+      chatPostedAt: t == null ? null : new Date(t).toISOString(),
+      source,
+    });
+  }
+  return out;
+}
+
+/** The digest's owner "Review queue" (same builder, same owner-only filter), minus cards already listed. */
+function reviewQueueRows(issues, seen, { now = Date.now(), idleAfterMs } = {}) {
+  const withText = (issues || []).filter(Boolean).map((i) => ({
+    ...i, commentText: ((i.comments && i.comments.nodes) || []).map((c) => c.body || '').join('\n'),
+  }));
+  const section = buildInReviewSection(withText, { ownerOnly: true, now: new Date(now), maxRows: Infinity, ...(idleAfterMs != null ? { idleAfterMs } : {}) });
+  const byId = new Map(withText.map((i) => [i.identifier, i]));
+  return ((section && section.items) || []).filter((it) => it.identifier && !seen.has(it.identifier)).map((it) => {
+    const issue = byId.get(it.identifier) || {};
+    const comments = (issue.comments && issue.comments.nodes) || [];
+    const question = (it.decision && it.decision.question) || `Review finished work: ${issue.title || it.identifier}`;
+    const t = chatFirst.postedAt(comments, chatFirst.revisionOf(question));
+    return {
+      id: rowId(it.identifier), card: it.identifier, title: issue.title || null, question,
+      why: (it.decision && it.decision.why) || null,
+      options: ((it.decision && it.decision.options) || []).map((o) => ({ key: o.key, name: o.name || '', upside: o.upside || '', downside: o.downside || '' })),
+      recommendation: (it.decision && it.decision.recommendation) || null,
+      defaultLine: (it.decision && it.decision.defaultLine) || null,
+      cardUrl: it.url || issue.url || null, sessionUrl: it.sessionUrl || null,
+      priority: issue.priority, createdAt: issue.createdAt || null, updatedAt: issue.updatedAt || null,
+      emailedAt: emailedAt(comments),
+      chatRevision: chatFirst.revisionOf(question),
+      chatPostedAt: t == null ? null : new Date(t).toISOString(),
+      source: 'review-queue',
+    };
+  });
 }
 
 /** Cards whose comment page was full: re-read them whole so an older asking-session comment is not missed. */
@@ -134,6 +262,8 @@ async function main(argv = process.argv.slice(2)) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
   const { talks, error: talksError } = loadTalks(argv);
   if (talksError) { console.error(`[call-sheet-rows] ${talksError}`); return 2; }
+  const since = sinceMs(argv);
+  if (Number.isNaN(since)) { console.error('[call-sheet-rows] --emailed-since takes Nh or an ISO time'); return 2; }
   const linear = require('./lib/linear-client');
   let issues;
   try {
@@ -143,7 +273,10 @@ async function main(argv = process.argv.slice(2)) {
     console.error(`[call-sheet-rows] could not read Linear: ${err.message}`);
     return 3;
   }
-  const rows = buildRows(issues, { talks });
+  const notInChat = argv.includes('--not-in-chat');
+  let rows = buildRows(issues, { talks, allSources: notInChat || argv.includes('--all-sources') });
+  if (since != null) rows = rows.filter((r) => r.emailedAt && Date.parse(r.emailedAt) >= since);
+  if (notInChat) rows = rows.filter((r) => !r.chatPostedAt);
   // A zero-row JSON run still says how many open cards it read, so "nothing waiting" is distinguishable from a broken filter.
   console.error(`[call-sheet-rows] ${rows.length} row(s) from ${issues.length} open card(s)`);
   if (argv.includes('--json')) { console.log(JSON.stringify(rows, null, 1)); return 0; }
@@ -154,4 +287,4 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) main().then((code) => exitFlushed(code), (err) => { console.error(err); exitFlushed(1); });
 
-module.exports = { buildRows, rowId, revisionOf, deepenComments, fetchOpenIssues, main, loadTalks };
+module.exports = { heldRows, buildRows, reviewQueueRows, emailedAt, sinceMs, rowId, revisionOf, deepenComments, fetchOpenIssues, main, loadTalks };

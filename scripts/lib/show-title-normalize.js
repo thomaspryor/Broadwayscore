@@ -51,6 +51,14 @@ const GENRE_DISAMBIGUATOR_RE = /\s*\((?:musical|play|opera)\)\s*$/i;
 // underscore (TodayTix 47136 "Berlin_2027", Kiln Theatre). No real title ends
 // in "_<year>"; the id/slug carry the year.
 const LISTING_YEAR_SUFFIX_RE = /_(?:19|20)\d{2}$/;
+// Sunday newsletter review 2026-12-20: a feed's run-window label glued onto a
+// second engagement's title (TodayTix 48496 "Degenerates (Dec-Jan)", the
+// Playwrights Horizons return run). It printed verbatim in the newsletter's
+// Coming Up section. A trailing parenthetical that is ONLY a month range
+// (optionally with years) is never part of a real title; the dates live in
+// previewsStartDate/closingDate. A single month is left alone.
+const MONTH_TOKEN = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?(?:\\s+(?:19|20)\\d{2})?';
+const RUN_WINDOW_SUFFIX_RE = new RegExp('\\s*\\(\\s*' + MONTH_TOKEN + '\\s*(?:-|\u2013|\u2014|to)\\s*' + MONTH_TOKEN + '\\s*\\)\\s*$', 'i');
 // BRO-8051: trailing " by <Full Name>" playwright credit appended by a feed
 // (TIC: "Engines and Instruments of Flight: A Fantasia in Three Acts by Calamity West").
 // Pure regex is FP-prone ("Side by Side by Sondheim", "Stand by Your Man",
@@ -158,7 +166,7 @@ const {
  *   title: string,            // what the title SHOULD be (venue-suffix repairs only)
  *   changed: boolean,
  *   manualReview: boolean,    // shouted casing detected — a human owes us a source lookup
- *   steps: Array<{kind:'venue-suffix'|'genre-disambiguator'|'listing-year-suffix'|'playwright-byline'|'roman-numeral-case', from:string, to:string, oracle?:string}>
+ *   steps: Array<{kind:'venue-suffix'|'genre-disambiguator'|'listing-year-suffix'|'run-window-suffix'|'playwright-byline'|'roman-numeral-case', from:string, to:string, oracle?:string}>
  * }}
  */
 function normalizeShowTitle(show, ctx = {}) {
@@ -206,6 +214,16 @@ function normalizeShowTitle(show, ctx = {}) {
     const to = title.slice(0, yearTail.index).trim();
     if (to) {
       steps.push({ kind: 'listing-year-suffix', from: title, to });
+      title = to;
+    }
+  }
+
+  // 1a'''. "Degenerates (Dec-Jan)" -> "Degenerates" (see RUN_WINDOW_SUFFIX_RE).
+  const runWindow = RUN_WINDOW_SUFFIX_RE.exec(title);
+  if (runWindow) {
+    const to = title.slice(0, runWindow.index).trim();
+    if (to) {
+      steps.push({ kind: 'run-window-suffix', from: title, to });
       title = to;
     }
   }
@@ -297,6 +315,7 @@ module.exports = {
   MAX_VENUE_STRIP_PASSES,
   GENRE_DISAMBIGUATOR_RE,
   LISTING_YEAR_SUFFIX_RE,
+  RUN_WINDOW_SUFFIX_RE,
   classifyPlaywrightByline,
   buildKnownWriters,
   buildVenueVocabulary,

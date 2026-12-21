@@ -36,6 +36,27 @@ function inScope(show, { recentDays, all, now = Date.now() }) {
 }
 
 /**
+ * BRO-9511: kept-copy filename -> the contentVerification of a same-url duplicate copy (duplicateOf names the kept
+ * copy) that says another production. `.source` maps the kept copy to that duplicate's filename.
+ * @param {Array<[string, object]>} records [filename, record] pairs of one show directory
+ */
+function duplicateCopyVerdicts(records) {
+  const out = new Map();
+  out.source = new Map();
+  const byName = new Map(records);
+  for (const [name, d] of records) {
+    const target = typeof d.duplicateOf === 'string' ? d.duplicateOf : '';
+    const cv = d.contentVerification;
+    if (!target || target === name || !cv || cv.wrongProduction !== true) continue;
+    const kept = byName.get(target);
+    if (!kept || kept.url !== d.url || out.has(target)) continue;
+    out.set(target, cv);
+    out.source.set(target, name);
+  }
+  return out;
+}
+
+/**
  * The settler's rows: live advisory wrong-production reviews in scope, fewer failed attempts first, newest show first.
  * @returns {{rows:Array<{show:string,file:string,failures:number}>, stuck:Array<{show:string,file:string,failures:number}>, showsById:object, shows:Array, scanned:number}}
  */
@@ -52,33 +73,51 @@ function collectRows({ only = null, recentDays = 90, all = false, now = Date.now
   let scanned = 0;
   let dirs = [];
   try { dirs = fs.readdirSync(reviewDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* empty corpus: caller's guard */ }
+  const { isVenueMismatch } = require('./lib/review-guards');
   for (const dir of dirs) {
     if (only && dir !== only) continue;
     const show = showsById[dir];
-    if (!only && !inScope(show, { recentDays, all, now })) continue;
     if (!show) continue;
+    // BRO-9400: venue-url-mismatch rows are settled for every West End / Off-West End show, whatever its date (the
+    // rebuild re-flags them on every run, so an old show's row is as stuck as a new one's).
+    const venueOnly = !only && !inScope(show, { recentDays, all, now });
+    if (venueOnly && show.category !== 'west-end' && show.category !== 'off-west-end') continue;
     let names = [];
-    try { names = fs.readdirSync(path.join(reviewDir, dir)).filter((f) => f.endsWith('.json') && !f.startsWith('_')); } catch { continue; }
+    try { names = fs.readdirSync(path.join(reviewDir, dir)).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort(); } catch { continue; }
+    const records = [];
     for (const name of names) {
       scanned++;
+      let rec;
+      try { rec = JSON.parse(fs.readFileSync(path.join(reviewDir, dir, name), 'utf8')); } catch { continue; }
+      if (rec) records.push([name, rec]);
+    }
+    const dupVerdicts = duplicateCopyVerdicts(records);
+    for (const [name, raw] of records) {
       const filePath = path.join(reviewDir, dir, name);
-      let d;
-      try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { continue; }
-      if (!d || !d.contentVerification || d.contentVerification.wrongProduction !== true) continue; // cheap pre-filter
+      // BRO-9511: a kept copy never content-checked borrows the wrong-production verdict of its same-url duplicate
+      // copy (a byline rename can leave the checked copy as the duplicate), so the vote judges the copy that ships.
+      const borrowed = !raw.contentVerification && !venueOnly ? dupVerdicts.get(name) : null;
+      const d = borrowed ? { ...raw, contentVerification: borrowed } : raw;
+      let venueMismatch = false;
+      try { venueMismatch = !!(d.url && isVenueMismatch(d.url, show.venue, show.category || 'broadway').isMismatch); } catch { venueMismatch = false; }
+      const cvRow = !!(d.contentVerification && d.contentVerification.wrongProduction === true);
+      if (venueOnly ? !venueMismatch : !(cvRow || venueMismatch)) continue; // cheap pre-filter
       let live = false;
       try { live = explainExclusion(d, show, filePath) === null; } catch { live = false; }
       let promotion = null;
       // Same inputs the rebuild's CV pre-pass hands it (rebuild-all-reviews.js laneHolds / cvLowButStrong), so a lane
       // review comes back reason 'lane' and is never voted on.
-      const cv = d.contentVerification;
+      const cv = d.contentVerification || {};
       const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
       let laneHolds = false;
       try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
       try { promotion = cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds }); } catch { promotion = null; }
-      const why = S.whyNotRow(d, { live, promotion, now });
+      // The rebuild never sees a borrowed verdict (it reads the kept copy's own fields), so it stays advisory there.
+      if (borrowed && promotion && promotion.promote) promotion = { promote: false, reason: 'cv-advisory' };
+      const why = S.whyNotRow(d, { live, promotion, venueMismatch, laneHolds, now });
       if (why === 'settler-failing') stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
-      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), opening: show.openingDate || '' });
+      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
     }
   }
   rows.sort((a, b) => (a.failures - b.failures) || String(b.opening).localeCompare(String(a.opening)) || a.file.localeCompare(b.file));
@@ -96,6 +135,10 @@ async function main() {
   const { buildVoters, castVote } = require('./lib/model-vote');
   const { siblingProductions } = require('./lib/held-out-settlement');
   const { assertCorpusScanned } = require('./lib/corpus-scan-guard');
+  const { isVenueMismatch } = require('./lib/review-guards');
+  const venueNamed = (d, show) => {
+    try { return isVenueMismatch(d.url, show.venue, show.category || 'broadway').reason || 'another venue'; } catch { return 'another venue'; }
+  };
   if (process.argv.includes('--stuck')) {
     // Audit mode (check-corpus-drift.yml): no votes, only the rows the settler keeps failing on. Exit 0 once it ran.
     const { stuck, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 90), all: process.argv.includes('--all') });
@@ -113,7 +156,7 @@ async function main() {
   const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 90), all: process.argv.includes('--all') });
   assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
-  console.log(`[settle-live-wp] ${rows.length} live review(s) the content check called another production; voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
+  console.log(`[settle-live-wp] ${rows.length} live review(s) the content check or the URL's venue called another production; voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
 
   const results = [];
   let writeProblems = 0;
@@ -124,8 +167,8 @@ async function main() {
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
-      show, filePath, explain: explainExclusion, voterCount: voters.length,
-      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows)),
+      show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch,
+      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
     let action = r.action;
@@ -143,8 +186,8 @@ async function main() {
       }
     }
     const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || 'err'}`).join(' ') : '';
-    results.push({ file: row.file, action, votes: tally || undefined });
-    console.log(`[settle-live-wp] ${row.file}: ${action}${tally ? ` (${tally})` : ''}`);
+    results.push({ file: row.file, action, votes: tally || undefined, ...(row.verdictFrom ? { verdictFrom: row.verdictFrom } : {}) });
+    console.log(`[settle-live-wp] ${row.file}: ${action}${tally ? ` (${tally})` : ''}${row.verdictFrom ? ` [content-check verdict from duplicate ${row.verdictFrom}]` : ''}`);
   }
   if (rows.length > LIMIT) console.log(`[settle-live-wp] ${rows.length - LIMIT} row(s) left for the next run (--limit=${LIMIT})`);
   console.log(`[settle-live-wp] model spend ~$${totalUsd().toFixed(3)}`);
@@ -157,7 +200,7 @@ async function main() {
   }
 }
 
-module.exports = { collectRows, inScope };
+module.exports = { collectRows, inScope, duplicateCopyVerdicts };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`[settle-live-wp] ${err.stack || err.message}`); process.exitCode = 1; });

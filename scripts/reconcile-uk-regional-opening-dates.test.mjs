@@ -79,3 +79,15 @@ test('BRO-6697: one stray early review does not move a TIC row; a pinned or prev
   assert.equal(applyMoves(shows, reviews).length, 0);
   assert.deepEqual(shows.map((s) => s.openingDate), ['2025-01-02', '2025-01-02', '2025-01-02']);
 });
+
+test('BRO-7895: applyMoves moves a BroadwayWorld seed 20 days after a 3-outlet press cluster (frozen-marriott shape)', () => {
+  const show = {
+    id: 'frozen-marriott-regional-2026', title: 'Frozen', slug: 'frozen-marriott-regional-2026', category: 'regional', type: 'musical', status: 'open',
+    venue: 'Marriott Lincolnshire Theatre, Lincolnshire, IL', openingDate: '2026-12-02', openingDateSource: 'bww-first-review', discoverySource: 'bww-local-reviews', localOnly: true,
+  };
+  const r = (outletId, publishDate) => ({ showId: show.id, outletId, publishDate });
+  const shows = [show];
+  const moved = applyMoves(shows, [r('around-the-town-chicago', '2026-11-12'), r('buzznews', '2026-11-12'), r('picksinsix', '2026-11-12'), r('chicagoonstage', '2026-11-18'), r('broadwayworld', '2026-12-02')]);
+  assert.deepEqual(moved.map((m) => m.show.id), ['frozen-marriott-regional-2026']);
+  assert.equal(shows[0].openingDate, '2026-11-12');
+});

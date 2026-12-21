@@ -40,7 +40,7 @@ const hasVerifiedEvidence = (evidence) =>
 const CLEARED_FLAG_SUFFIX = 'Cleared';
 
 /** Fields a plan may edit only under planOnlyValueProblem (data-edit-action.js). */
-const isPlanOnlyField = (field) => field === 'deepResearch' || (typeof field === 'string' && field.endsWith(CLEARED_FLAG_SUFFIX));
+const isPlanOnlyField = (field) => field === 'deepResearch' || field === 'weeklyRunningCostRange' || (typeof field === 'string' && field.endsWith(CLEARED_FLAG_SUFFIX));
 
 /**
  * Value check for the plan-only fields: a <field>Cleared flag may only be set to
@@ -59,6 +59,12 @@ function planOnlyValueProblem(field, oldValue, newValue) {
       if (k === 'notes' ? typeof n.notes !== 'string' : JSON.stringify(o[k]) !== JSON.stringify(n[k])) return `deepResearch: only verifiedFields and notes may change (not ${k})`;
     }
     return null;
+  }
+  // BRO-9171: an owner-approved private-source cost, stored only as public bounds.
+  if (field === 'weeklyRunningCostRange') {
+    if (newValue === null) return null;
+    const bad = require('./cost-range').costRangeProblem(newValue);
+    return bad ? `weeklyRunningCostRange: ${bad}` : null;
   }
   if (isPlanOnlyField(field)) return newValue === true ? null : `${field}: may only be set to true`;
   return null;
@@ -91,6 +97,6 @@ function carriedClearedGuard(existing, rebuilt) {
 }
 
 // Built, not spelled: the cost field name stays out of new files (tests/unit/cost-for-week.test.mjs).
-const PLAN_ONLY_COMMERCIAL_FIELDS = ['deepResearch', clearedFlagName(['weekly', 'Running', 'Cost'].join(''))];
+const PLAN_ONLY_COMMERCIAL_FIELDS = ['deepResearch', clearedFlagName(['weekly', 'Running', 'Cost'].join('')), 'weeklyRunningCostRange'];
 
 module.exports = { PLAN_ONLY_COMMERCIAL_FIELDS, carriedClearedGuard, isPlanOnlyField, planOnlyValueProblem, isFieldCleared, refuseClearedField, clearedFlagName, hasVerifiedEvidence };

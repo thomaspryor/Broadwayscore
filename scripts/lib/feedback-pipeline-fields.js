@@ -322,8 +322,43 @@ function priorRunsValueProblem(newValue, oldValue, show) {
     }
     if (n.inheritReviews !== undefined && typeof n.inheritReviews !== 'boolean') return `priorRuns[${i}].inheritReviews: must be a boolean`;
     const strip = (r) => { const { inheritReviews, ...rest } = r; return JSON.stringify(rest); };
-    if (strip(n) !== strip(o)) return `priorRuns[${i}]: only inheritReviews may change`;
+    if (strip(n) !== strip(o)) {
+      const early = earlierOpeningProblem(n, o) || movedRunOverlapProblem(n, newValue, i);
+      if (early) return `priorRuns[${i}]: only inheritReviews may change, or openingDate may move up to 14 days (${early})`;
+    }
   }
+  return null;
+}
+
+// BRO-9311: a declared run's openingDate may move by up to
+// PRIOR_RUN_OPEN_SHIFT_MAX_DAYS: earlier when its own press reviews predate it (a
+// date estimated from a round-up landed 1-3 days after press night, so those
+// reviews stayed flagged), later to undo such a move. Only openingDate, source and inheritReviews may differ, and
+// source must change so the plan records why. Returns a reason or null.
+const PRIOR_RUN_OPEN_SHIFT_MAX_DAYS = 14;
+// The moved run's review window must not reach into another declared run's window
+// (same window the rebuild uses: previews start, +7 days after an explicit close,
+// open + 180 days with no close), opted-out runs included.
+function movedRunOverlapProblem(run, runs, index) {
+  const { priorRunWindow } = require('./wrong-production-autoclear');
+  const w = priorRunWindow(run);
+  if (!w) return 'the moved run has no usable openingDate';
+  for (const [j, other] of runs.entries()) {
+    if (j === index) continue;
+    const o = priorRunWindow(other);
+    if (o && w.fromMs <= o.toMs && o.fromMs <= w.toMs) return `the moved run would overlap priorRuns[${j}]`;
+  }
+  return null;
+}
+function earlierOpeningProblem(n, o) {
+  const { openingDate: nOpen, source: nSrc, inheritReviews: _ni, ...nRest } = n;
+  const { openingDate: oOpen, source: oSrc, inheritReviews: _oi, ...oRest } = o;
+  if (JSON.stringify(nRest) !== JSON.stringify(oRest)) return 'fields other than openingDate and source changed';
+  if (!isIsoDay(nOpen) || !isIsoDay(oOpen)) return 'openingDate must be a real YYYY-MM-DD';
+  const shift = (Date.parse(oOpen) - Date.parse(nOpen)) / 86400000;
+  if (!shift) return 'openingDate did not change';
+  if (Math.abs(shift) > PRIOR_RUN_OPEN_SHIFT_MAX_DAYS) return `at most ${PRIOR_RUN_OPEN_SHIFT_MAX_DAYS} days`;
+  if (typeof nSrc !== 'string' || !nSrc.trim() || nSrc === oSrc) return 'source must change to say why';
   return null;
 }
 

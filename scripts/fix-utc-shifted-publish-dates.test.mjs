@@ -32,3 +32,15 @@ test('BRO-7565: ingest-urls records on stageandcinema.com are corrected; other h
   assert.equal(utcShiftCorrection({ publishDate: '2026-08-06', source: 'ingest-urls', url: 'https://example.com/2026/08/05/x/' }), null);
   assert.equal(utcShiftCorrection({ publishDate: '2026-08-06', source: 'ingest-urls', url: 'https://notstageandcinema.com/2026/08/05/x/' }), null);
 });
+
+test('NPR permalinks hold the air date, so a later stored page date is not a UTC shift (BRO-7565)', () => {
+  const rec = { publishDate: '2026-06-02', source: 'serp-discovery', dateSource: 'html-page', url: 'https://www.npr.org/2026/06/01/nx-s1-5825860/andre-de-shields-cats' };
+  assert.equal(utcShiftCorrection(rec), null);
+  assert.equal(utcShiftCorrection({ ...rec, url: 'https://x.com/2026/06/01/a/' }), '2026-06-01');
+});
+test('the NPR skip does not over-match look-alike hosts (BRO-7565)', () => {
+  const rec = (url) => ({ publishDate: '2026-06-02', source: 'serp-discovery', url });
+  assert.equal(utcShiftCorrection(rec('https://notnpr.org/2026/06/01/a/')), '2026-06-01');
+  assert.equal(utcShiftCorrection(rec('https://npr.org.evil.com/2026/06/01/a/')), '2026-06-01');
+  assert.equal(utcShiftCorrection(rec('https://apps.npr.org/2026/06/01/a/')), null);
+});

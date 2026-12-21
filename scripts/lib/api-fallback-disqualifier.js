@@ -86,7 +86,7 @@ if (require.main === module) {
   //               protected source from both guards while the fallback went on
   //               to delete it. Forcing delete+add surfaces the old path.
   const changed = require('child_process')
-    .execFileSync('git', ['diff', '--name-only', '-z', '--no-renames', base, head], { encoding: 'utf8' })
+    .execFileSync('git', ['diff', '--name-only', '-z', '--no-renames', base, head], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }) // BRO-8432: bulk commits list >1 MB of paths
     .split('\0')
     .filter(Boolean);
   const hit = disqualifyingPath(changed, registry);

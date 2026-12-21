@@ -153,5 +153,11 @@
     "step": "Add BroadwayWorld-reviewed hub productions (plan + art)",
     "script": "scripts/bww-regional-add-plan.js",
     "reason": "Advisory step (BRO-7683, new daily add step lands advisory per CLAUDE.md rule 19). A failure is not silent: the next step 'Warn when BroadwayWorld add step failed' raises a ::warning:: on steps.bwwadd.outcome == 'failure', and the coverage audit is rewritten whole every run."
+  },
+  {
+    "workflow": "update-show-status.yml",
+    "step": "Settle transfer links (model vote)",
+    "script": "scripts/settle-transfers.js",
+    "reason": "continue-on-error so a model outage cannot stop the status and date refresh in this job. data/audit/transfer-votes.json is the settler's own resumable state (re-ask timers and the ids it wrote), not a report anyone reads; a lost write only means a pair is asked again next run, and validate-data enforces link reciprocity before any push."
   }
 ]

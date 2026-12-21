@@ -628,12 +628,17 @@ test('model: same policy as linear-next (P0 and Model: Opus get Opus, the rest S
   // A retry (an earlier "Dispatched" comment) escalates whatever the card says.
   const retried = issue({ priority: 3, description: `${BODY}\n\nModel: Sonnet`, comments: { nodes: [{ body: 'Dispatched to workspace 1', createdAt: at(60_000) }] } });
   assert.equal(pickModel(retried, opts).model, 'opus');
-  // A cloud worker's pause, or a Codex bounce, is a prior attempt too: the retry escalates.
+  // A cloud worker's pause is a prior attempt too: the retry escalates. A Codex hand-back is not (BRO-9517).
   const paused = issue({ priority: 3, comments: { nodes: [report('paused', 'Ran out of time.', 60_000)] } });
   assert.equal(cloudPriorAttempts(paused), 1);
   assert.equal(pickModel(paused, opts).model, 'opus');
   const bounced = issue({ priority: 2, comments: { nodes: [{ body: `${require('./codex-runner.js').BOUNCED_MARKER}\nCodex could not land it.`, createdAt: at(60_000) }] } });
-  assert.equal(pickModel(bounced, opts).model, 'opus');
+  assert.equal(pickModel(bounced, opts).model, 'sonnet', 'a Codex hand-back alone does not put the Claude worker on Opus');
+  assert.equal(cloudPriorAttempts(bounced), 0);
+  assert.equal(cloudPriorAttempts(bounced, { env: { CODEX_BOUNCE_ESCALATES: '1' } }), 1, 'kill switch restores the old count');
+  // Claude's own unfinished attempt still escalates, with or without a Codex note beside it.
+  const both = issue({ priority: 3, comments: { nodes: [...bounced.comments.nodes, report('paused', 'Ran out of time.', 30_000)] } });
+  assert.equal(pickModel(both, opts).model, 'opus');
   assert.equal(cloudPriorAttempts(issue({ comments: { nodes: [report('done', 'Closed.', 60_000), { body: 'a note', createdAt: at(1) }] } })), 0);
   // No Opus cap (BRO-6502): a P0, or an Opus card, keeps Opus with a full day of Opus launches or an unreadable ledger.
   const busy = Array.from({ length: 30 }, (_, i) => ({ event: 'launch', taskId: `linear:BRO-${900 + i}`, model: 'opus', ts: new Date(NOW - 3600_000).toISOString() }));

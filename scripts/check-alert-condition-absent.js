@@ -74,11 +74,41 @@ const REPLAYABLE_OPENING_NIGHT_CHECKS = [
   { name: 'review-cards-complete', load: () => require('./lib/opening-night-checks/review-cards-complete.check.js') },
   { name: 'orphan-scoresource', load: () => require('./lib/opening-night-checks/orphan-scoresource.check.js') },
   { name: 'wrong-production-bww', load: () => require('./lib/opening-night-checks/wrong-production-bww.check.js') },
+  // BRO-9400: the short-text warning keys on `…:short:<showId>` and the checklist only runs near opening night, so a
+  // landed fix (BRO-9189) left its card open on a ledger row nothing re-ran. Firing = this check still has a short
+  // warning (its error variant can carry them too, under the other key).
+  { name: 'fulltext-mentions-show', keyPrefix: 'opening-night-fulltext-mentions-show:short:', needsReviewTexts: true,
+    firing: (r) => !r.ok && !!(r.details && Array.isArray(r.details.shortWarnings) && r.details.shortWarnings.length),
+    load: () => require('./lib/opening-night-checks/fulltext-mentions-show.check.js') },
 ];
 
+// Remediation keys of the form `<remediationKey>:<showId>` (opening-night-remediation.js escalates with
+// `opening-night-remediation-exhausted-<remediationKey>:<showId>`). `name` is the REMEDIATION key, which can
+// differ from the check name (t1-outlets-scored emits t1-missing and t1-unscored). Firing = the check still
+// fails AND still declares that remediation key for this show (BRO-9068, again for t1-missing).
+const EXHAUSTED_REPLAYS = [
+  { name: 'empty-cast', load: () => require('./lib/opening-night-checks/empty-cast.check.js') },
+  { name: 't1-missing', load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
+  { name: 't1-unscored', load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
+];
+
+function declaresRemediation(result, remediationKey) {
+  const raw = result && result.details && result.details.remediation;
+  const specs = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  return specs.some(sp => sp && sp.key === remediationKey);
+}
+
 function replayTarget(key) {
+  // BRO-9068: the remediation loop escalates a check that kept failing under
+  // `opening-night-remediation-exhausted-<check>:<showId>` (opening-night-remediation.js).
+  // Nothing resolves that row when the check later goes green (a cast gets published),
+  // so the card read "still firing" for 168h. The condition is the check itself: re-run it.
+  for (const c of EXHAUSTED_REPLAYS) {
+    const prefix = `opening-night-remediation-exhausted-${c.name}:`;
+    if (key.startsWith(prefix) && key.length > prefix.length) { const showId = key.slice(prefix.length); return { ...c, showId, firing: r => !r.ok && declaresRemediation(r, `${c.name}:${showId}`) }; }
+  }
   for (const c of REPLAYABLE_OPENING_NIGHT_CHECKS) {
-    const prefix = `opening-night-${c.name}-`;
+    const prefix = c.keyPrefix || `opening-night-${c.name}-`;
     if (key.startsWith(prefix) && key.length > prefix.length) return { ...c, showId: key.slice(prefix.length) };
   }
   return null;
@@ -149,7 +179,7 @@ function replayOpeningNightCheck(key, env = process.env) {
   }
   if (!result || typeof result.then === 'function' || typeof result.ok !== 'boolean') return null;
   const emitted = result.details && result.details.remediation && result.details.remediation.conditionKey;
-  if (!result.ok && (!emitted || emitted === key)) {
+  if (target.firing ? target.firing(result) : (!result.ok && (!emitted || emitted === key))) {
     return { code: 1, message: `FAIL: "${key}" still firing — re-ran the ${target.name} check on ${show.id}: ${result.message}` };
   }
   return { code: 0, message: `PASS: "${key}" not firing — re-ran the ${target.name} check on ${show.id} against current data: ${result.message} (the alert-ledger row, if still open, closes on the router's quiet sweep)` };
@@ -300,4 +330,4 @@ if (require.main === module) {
     process.exit(3);
   }
 }
-module.exports = { main, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };
+module.exports = { main, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };

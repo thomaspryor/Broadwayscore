@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// person-hold-ok-file needs-a-human-text: hand-run only (update-commercial.yml's schedule is off); flagged changes go to the run's issue for whoever ran it (BRO-9550)
 
 /**
  * Automated Commercial Data Updater for Broadway Scorecard
@@ -1866,8 +1867,9 @@ function applyChanges(applied, newEntries, commercial, showKeyIndex) {
     if (field === 'recouped' && newValue === true && recoupClaimDesignationAction(commercial.shows[slug]) === 'reset') {
       const row = commercial.shows[slug];
       console.log(`  [FLIP] ${slug}.designation: ${row.designation} (inferred) -> TBD on recoupment news`);
+      if (row.humanReviewedDesignation === true) row.designationResetBy = { reason: 'recoupment news contradicted the reviewed loss label', from: row.designation, at: new Date().toISOString() };
       row.designation = 'TBD';
-      for (const k of ['designationBasis', 'needsLossEvidence', 'classifiedBy', 'classifiedAt', 'classifiedReason']) delete row[k];
+      for (const k of ['designationBasis', 'needsLossEvidence', 'classifiedBy', 'classifiedAt', 'classifiedReason', 'humanReviewedDesignation']) delete row[k];
     }
 
     // A new estimate can size a loss label already on the row (BRO-5636).

@@ -106,8 +106,9 @@ describe('sourced non-recoupment bounds (BRO-6355)', () => {
 
   it('preserves scenarios already on the loss side and uses recorded costs', () => {
     const record = { ...comm, weeklyRunningCost: 1_900_000 };
-    const raw = calculateRecoupment(show, { ...record, recouped: null }, null, weekly);
-    const bounded = calculateRecoupment(show, record, null, weekly);
+    // The simulation's own loss side (BRO-9398: the gross-multiple blend is off here).
+    const raw = calculateRecoupment(show, { ...record, recouped: null }, null, weekly, { grossMultiple: false });
+    const bounded = calculateRecoupment(show, record, null, weekly, { grossMultiple: false });
     assert.ok(raw.recoupmentPctHigh < 100);
     for (const name of ['pessimistic', 'central', 'optimistic']) assert.deepEqual(bounded[name], raw[name]);
     assert.equal(bounded.weeklyFixedCosts, record.weeklyRunningCost);
@@ -319,7 +320,8 @@ describe('closed-show recoupment percentage denominator', () => {
       openingDate: '2022-10-01', closingDate: '2023-07-01',
     };
     const commercial = { capitalization: 8000000, weeklyRunningCost: 500000 };
-    const result = calculateRecoupment(show, commercial, null, weeklyGrosses(40, 900000));
+    // The simulation's denominator (the gross-multiple blend, BRO-9398, is off here).
+    const result = calculateRecoupment(show, commercial, null, weeklyGrosses(40, 900000), { grossMultiple: false });
     const expectedPct = (result.central.cumulativeProfit / 8000000) * 100;
     assert.ok(
       Math.abs(result.central.recoupmentPct - expectedPct) < 0.1,

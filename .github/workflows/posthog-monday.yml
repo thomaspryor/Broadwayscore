@@ -57,7 +57,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write # BRO-7521: ledger save step pushes data/audit
-      actions: read
+      actions: write # BRO-9400: dispatches add-requested-show.yml for a missing New York show
       issues: write
       pull-requests: write
     # Run after insights, but don't block on its failure
@@ -75,6 +75,7 @@ jobs:
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/posthog-friction-analyzer.js
       - name: Notify on failure
         if: failure()

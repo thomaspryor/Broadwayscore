@@ -63,3 +63,21 @@ test('box office history extras match the BoxOfficeStats rules', () => {
   assert.ok(bh.sp.length >= 4 && bh.sp.length <= 12);
   assert.equal(m.buildMobileBoxOfficeHistory('no-such-show-slug', grossesFile.weekEnding), null);
 });
+
+// BRO-9399: a running show with a fresh trade-reported payback shows that figure,
+// never our estimate or a "Recoupment estimate: ..." hold note beside it.
+test('a running show with a reported payback carries rp and no estimate beside it', () => {
+  let checked = 0;
+  for (const show of shows) {
+    if (show.status !== 'open' && show.status !== 'previews') continue;
+    const p = m.buildMobileProfitability(show);
+    if (!p?.rp?.running) continue;
+    checked++;
+    const text = JSON.stringify(p);
+    assert.ok(!/Recoupment estimate:/.test(text), `${show.slug}: hold note beside a reported figure`);
+    assert.equal(p.eb, undefined, `${show.slug}: estimate bar beside a reported figure`);
+    assert.ok(!/"Est\. [^"]*returned"/.test(text), `${show.slug}: estimate line beside a reported figure`);
+    assert.match(p.rp.c, /\b[A-Z][a-z]{2} \d{4}$/, `${show.slug}: reported figure carries its month`);
+  }
+  console.log(`# running shows with a reported payback: ${checked}`);
+});

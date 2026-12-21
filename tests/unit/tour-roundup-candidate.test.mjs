@@ -21,6 +21,10 @@ test('duplicate schedules are not routed, while ordinary suggestions still are (
   assert.equal(shouldRouteTourCandidate({ createOutcome: 'skip-duplicate-schedule' }), false);
   assert.equal(shouldRouteTourCandidate({ createOutcome: 'skip-duplicate-schedule', ambiguous: 'a / b' }), false);
   assert.equal(shouldRouteTourCandidate({ createOutcome: 'suggest' }), true);
+  // BRO-9400: a schedule the create step called a limited run is its answer, not a question for anyone.
+  assert.equal(shouldRouteTourCandidate({ createOutcome: 'suggest', createReason: 'dates: only 3 engagements: a regional co-production or a limited run, not a national tour' }), false);
+  assert.equal(shouldRouteTourCandidate({ createOutcome: 'skip-too-few-stops' }), false);
+  assert.equal(shouldRouteTourCandidate({ createOutcome: 'suggest', createReason: 'no launch date confirmed' }), true);
 });
 
 test('creation outcomes stay on their exact candidate segment and a later decision replaces them (BRO-6637)', t => {
@@ -641,4 +645,18 @@ test('ambiguous works share one standing alert per parent and schedule (BRO-8522
   const ledger = { conditions: Object.fromEntries(rows.map(r => [`tour-candidate:${r.parentId}:${r.segmentStart}`, { status: 'open' }])) };
   resolveStaleTourCandidateConditions(keys, ledger, { resolveCondition: key => resolved.push(key), removeDigestLines() {} }, rows);
   assert.equal(resolved.length, 4);
+});
+
+test('BRO-9400: a limited run that grows into a tour routes again, and its old card closes with the right reason', () => {
+  const { applyTourCreationResults, shouldRouteTourCandidate, resolveStaleTourCandidateConditions } = require('../../scripts/lib/tour-roundup-candidate');
+  const row = { parentId: 'x-2020', source: 'tourstoyou', segmentStart: '2026-12-15', notifiedAt: '2026-12-15T12:00:00Z' };
+  applyTourCreationResults([row], [{ candidate: 'x-2020:2026-12-15', outcome: 'skip-too-few-stops', skip: 'dates: only 3 engagements: a regional co-production or a limited run, not a national tour' }]);
+  assert.equal(shouldRouteTourCandidate(row), false);
+  const resolved = [];
+  const ledger = { conditions: { 'tour-candidate:x-2020:2026-12-15': { status: 'open', title: 'Tour candidate: X' } } };
+  resolveStaleTourCandidateConditions([], ledger, { resolveCondition: (k, o) => resolved.push([k, o.reason]), removeDigestLines: () => {} }, [row]);
+  assert.match(resolved[0][1], /^Not a national tour: dates: only 3 engagements/);
+  applyTourCreationResults([row], [{ candidate: 'x-2020:2026-12-15', outcome: 'suggest', skip: 'no launch date confirmed' }]);
+  assert.equal(shouldRouteTourCandidate(row), true);
+  assert.equal(row.notifiedAt, undefined, 'the grown tour can file a fresh card');
 });

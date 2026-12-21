@@ -1,6 +1,10 @@
 name: Money Signup Notify
 
 # BRO-6763: one owner-only email per new Profitability Scorecard sign-up.
+# BRO-9481: the 15-min cron really fired about twice a day, so a day's notices arrived in one clump.
+# Both sign-up wake routes (/api/money-welcome-wake, /api/money-welcome-kick) now dispatch this
+# workflow within seconds of a sign-up (src/lib/money-welcome-wake.js kickOwnerNotify); the cron is
+# the backstop and cron-redispatch replaces a dropped tick after 1h (redispatched input below).
 # Stateless: scripts/money-signup-notify.js emails rows newer than a baked-in
 # seed and younger than 20h; Resend's 24h Idempotency-Key stops repeats. A gap
 # in runs longer than 20h loses those rows (the BSC Daily digest still counts
@@ -11,6 +15,13 @@ on:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
+      redispatched:
+        # BRO-9481: set by scripts/cron-redispatch.js when GitHub dropped the scheduled run.
+        # redispatch-after-hours: 1  (a missed tick must not hold a sign-up notice for hours or past the 20h window)
+        description: 'Internal: re-dispatch of a dropped scheduled run (behaves like the cron)'
+        required: false
+        default: 'false'
+        type: string
       test_email:
         description: 'Send one sample notification to the owner instead of a real pass'
         required: false

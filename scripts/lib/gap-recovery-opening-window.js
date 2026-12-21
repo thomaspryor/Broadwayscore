@@ -115,4 +115,21 @@ function runWouldReachNightly(date = new Date(), budgetMin = 15) {
   return (m < 80 && end >= 80) || end >= 1440 + 80;
 }
 
-module.exports = { CATEGORY_MARKET, REGION_MARKET, NIGHTLY_GUARD_MARGIN_MIN, subscriberOutletsFor, outletHomeMarket, loadRegistry, selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, WINDOW_DAYS };
+// BRO-8491: the window job must not share the global per-UTC-day accept ceiling (default 40). On
+// 2026-12-16 the day's backlog sweeps had already accepted 44, so every 20-minute window run printed
+// "Daily ceiling 40 (accepted today so far: 44)", planned 0 items, and The King's Ransom Times review
+// (published 21:00Z) sat as a paywall stub until a manual run at 13:26Z next day. Same class: Cloud 9,
+// The Jungle Book, Fourteen Again. A per-run cap (GAP_RECOVERY_RUN_CEILING) replaces the daily count.
+const WINDOW_RUN_CEILING = 20;
+/** Child env for one window driver run: per-run accept cap (an explicit operator value wins), no paid fetch. Pure. */
+function windowDriverEnv(env = process.env) {
+  const own = String(env.GAP_RECOVERY_RUN_CEILING || '').trim();
+  return {
+    ...env,
+    TIME_BUDGET_MIN: env.TIME_BUDGET_MIN || '15',
+    GAP_RECOVERY_DISABLE_PAID: '1',
+    GAP_RECOVERY_RUN_CEILING: /^\d+$/.test(own) ? own : String(WINDOW_RUN_CEILING),
+  };
+}
+
+module.exports = { WINDOW_RUN_CEILING, windowDriverEnv, CATEGORY_MARKET, REGION_MARKET, NIGHTLY_GUARD_MARGIN_MIN, subscriberOutletsFor, outletHomeMarket, loadRegistry, selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, WINDOW_DAYS };

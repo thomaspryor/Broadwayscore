@@ -198,7 +198,22 @@ test('BRO-6725: two regionals of one title never both claim the same Broadway sh
   assert.deepEqual(linked.map(p => [p.regionalId, p.broadwayId]), [['ragtime-regional-2023', 'ragtime-2025']]);
   const older = pairs.find(p => p.regionalId === 'ragtime-regional-2021');
   assert.equal(older.broadwayId, null);
-  assert.match(older.reason, /ambiguous.*ragtime-regional-2023/);
+  assert.equal(older.claimedBy, 'ragtime-regional-2023');
+  assert.match(older.reason, /more recent tryout ragtime-regional-2023/);
+});
+
+test('BRO-9550: a Broadway row the regional lists in distinctFrom is never offered again', () => {
+  const rows = [
+    { id: 'cab-regional-2020', title: 'Cabaret', category: 'regional', openingDate: '2020-03-01' },
+    { id: 'cab-2022', title: 'Cabaret', category: 'broadway', openingDate: '2022-03-01' },
+    { id: 'cab-2024', title: 'Cabaret', category: 'broadway', openingDate: '2024-03-01' },
+  ];
+  assert.deepEqual(detectTransferPairs(rows)[0].candidateIds, ['cab-2022', 'cab-2024']);
+  rows[0].distinctFrom = ['cab-2022'];
+  const [p] = detectTransferPairs(rows);
+  assert.deepEqual([p.broadwayId, p.candidateIds], ['cab-2024', ['cab-2024']]);
+  rows[0].distinctFrom = ['cab-2022', 'cab-2024'];
+  assert.deepEqual(detectTransferPairs(rows), []);
 });
 
 test('BRO-6725: one-regional-per-Broadway result is independent of input order, three claimants', () => {

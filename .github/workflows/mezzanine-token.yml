@@ -107,6 +107,19 @@ jobs:
           echo "::error::could not save MEZZANINE_SESSION_TOKEN after 5 attempts"
           exit 1
 
+      - name: Copy the new token to the catalog search function
+        # BRO-9587: mezzanine-search (Supabase) reads its own copy of the
+        # token. supabase-functions.yml pushes MEZZANINE_* from GitHub; it sees
+        # the secret saved above. A failed dispatch warns but does not undo the
+        # renewal or re-mail the owner.
+        if: ${{ inputs.mode == 'complete' && steps.save.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run supabase-functions.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            || echo "::warning::could not dispatch supabase-functions.yml; the catalog search keeps the old token until it runs"
+
       - name: Pin the owner's Parse user on first use
         # Later pastes from another Mezzanine account are then refused, so a
         # leaked link cannot swap in someone else's login.

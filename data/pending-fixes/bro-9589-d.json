@@ -1,0 +1,134 @@
+{
+  "issueNumber": "bro-9589-d",
+  "planId": "f7c2352f-500a-4abe-8c1b-859a05bad430",
+  "status": "applied",
+  "createdAt": "2026-12-19T18:07:39.200Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Clear ensemble wrong_production rejections that compared a non-Met opera to the Met (BRO-9589 prompt fix): Constance Parterre Box review and the BroadwayWorld Nixon in China (WNO at DAR Hall) review; both rescore on the fixed prompt.",
+    "steps": [
+      "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json: rejectedAt",
+      "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json: rejectedBy",
+      "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json: rejectionReason",
+      "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json: rejectionReasoning",
+      "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json: rejectedAt",
+      "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json: rejectedBy",
+      "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json: rejectionReason",
+      "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json: rejectionReasoning"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-12-19T15:05:32.515Z",
+        "newValue": null,
+        "description": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json",
+        "field": "rejectionReasoning",
+        "oldValue": "claude: The review is for 'Constance: A Confession' presented by Experiments in Opera at HERE Arts Center in Brooklyn. The show context specifies this is an opera at the Metropolitan Opera. This is a completely different production/venue — not the Met.; openai: The review covers Experiments in Opera's Constance: A Confession at HERE Arts Center in Brooklyn, not the specified Metropolitan Opera production.",
+        "newValue": null,
+        "description": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-11-17T17:56:44.865Z",
+        "newValue": null,
+        "description": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json",
+        "field": "rejectionReasoning",
+        "oldValue": "claude: The Show context describes a Metropolitan Opera production, but this review covers Washington National Opera's production of Nixon in China at DAR Constitution Hall in Washington, DC. It is a different company and venue, so it is the wrong production. The opera-at-the-Met note only excuses opera-specific content, not a different producing company.; openai: The review covers Washington National Opera's production at DAR Constitution Hall, while the specified show context identifies a Metropolitan Opera production.",
+        "newValue": null,
+        "description": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json: rejectionReasoning"
+      }
+    ]
+  },
+  "executedAt": "2026-12-19T18:21:19.952Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json rejectedAt: \"2026-12-19T15:05:32.515Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "constance-a-confession-off-broadway-2026/parterre-box--dawn-fatale.json rejectionReasoning: \"claude: The review is for 'Constance: A Confession' presented by Experiments in Opera at HERE Arts Center in Brooklyn. The show context specifies this is an opera at the Metropolitan Opera. This is a completely different production/venue — not the Met.; openai: The review covers Experiments in Opera's Constance: A Confession at HERE Arts Center in Brooklyn, not the specified Metropolitan Opera production.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json rejectedAt: \"2026-11-17T17:56:44.865Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nixon-in-china-regional-2026/broadwayworld--pamela-roberts.json rejectionReasoning: \"claude: The Show context describes a Metropolitan Opera production, but this review covers Washington National Opera's production of Nixon in China at DAR Constitution Hall in Washington, DC. It is a different company and venue, so it is the wrong production. The opera-at-the-Met note only excuses opera-specific content, not a different producing company.; openai: The review covers Washington National Opera's production at DAR Constitution Hall, while the specified show context identifies a Metropolitan Opera production.\" -> null"
+    }
+  ],
+  "executedIn": "ci"
+}

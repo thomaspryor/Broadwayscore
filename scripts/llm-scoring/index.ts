@@ -110,7 +110,7 @@ const { loadReviewEvidence } = require('../lib/review-evidence');
 const { clearFailureFlags } = require('../lib/clear-failure-flags');
 const { writeFileIfChanged } = require('../lib/write-if-changed');
 const { isInFallbackCooldown } = require('../lib/manual-clear-fallback-cooldown');
-const { markRescoreComplete, stampTerminalScoringFailure, isBlockedFromRescore, isDeterministicTextGateFailure, stampRejectedTextFingerprint, isBlockedByStickyRejection } = require('../lib/rescore-lifecycle');
+const { markRescoreComplete, stampTerminalScoringFailure, isBlockedFromRescore, isDeterministicTextGateFailure, stampRejectedTextFingerprint, isBlockedByStickyRejection, isHallucinationRefusal, applyScoringFailureMemory } = require('../lib/rescore-lifecycle');
 const { pushWithRetry } = require('../lib/push-with-retry.js');
 // venue-classification import removed — market context now passed via input-builder
 
@@ -932,14 +932,15 @@ function saveReviewFile(filePath: string, data: any, opts: { skipRejectionReason
  * that already passed the length/nav-chrome gates, so a retry can legitimately
  * succeed. Gating on the boolean would permanently exclude those files from
  * --needs-rescore (the text they'd be fingerprinted against never changes).
- * The prefix check catches only the two real gates.
+ * The prefix check catches the deterministic gates (input_validation_failed:* and the no-usable-text exit).
  */
 function maybeStampBlockedRescore(filePath: string, error: string | undefined, dryRun: boolean): void {
   if (dryRun) return;
-  if (!isDeterministicTextGateFailure(error)) return;
+  // BRO-9129: also counts the stochastic hallucinated_score refusal; repeat refusals
+  // on unchanged text across separate nights park the file (rescore-lifecycle.js).
+  if (!isDeterministicTextGateFailure(error) && !isHallucinationRefusal(error)) return;
   const fileData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-  stampTerminalScoringFailure(fileData, error as string);
-  saveReviewFile(filePath, fileData);
+  if (applyScoringFailureMemory(fileData, error)) saveReviewFile(filePath, fileData);
 }
 
 /**

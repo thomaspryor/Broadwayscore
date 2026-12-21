@@ -115,7 +115,8 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           }
           if (kind === 'release') {
             // getIssue lacks board-only fields (updatedAt...): classify the fresh text on top of the board row.
-            const cls = sweep.classifyHold({ ...before, ...fresh }, { now, secret });
+            const comments = await require('./lib/board-categories.js').fetchIssueComments({ graphql: deps.graphql || linear.graphql, id: row.identifier });
+            const cls = sweep.classifyHold({ ...before, ...fresh, comments }, { now, secret });
             if (cls.action !== 'release') { done.changed.push(row.identifier); continue; }
             const input = { description: sweep.releasedView(fresh, now).description };
             if (['backlog'].includes(fresh.state.type) || fresh.state.name === 'Paused') input.stateId = todo.id;
@@ -125,8 +126,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           } else if (kind === 'real-block') {
             // getIssue has no comments: re-read them now so a claim posted since the board read is seen.
             const gq = deps.graphql || linear.graphql;
-            const cr = await gq('query($id: String!) { issue(id: $id) { comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } } }', { id: row.identifier });
-            const comments = (cr && cr.issue && cr.issue.comments) || before.comments;
+            const comments = await require('./lib/board-categories.js').fetchIssueComments({ graphql: gq, id: row.identifier });
             const again = sweep.planRealBlockQuestions([{ ...before, ...fresh, comments }], { now, secret, cap: 1 });
             if (!again.questions.length) { done.changed.push(row.identifier); continue; }
             // Tag first: if the description write then fails, the card is never asked again (no nag), never asked twice.

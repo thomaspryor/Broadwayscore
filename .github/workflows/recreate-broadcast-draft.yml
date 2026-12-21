@@ -152,6 +152,12 @@ jobs:
               || { echo "::error::no draft was created (see log)"; exit 1; }
           fi
 
+      # BRO-9564: generate-mobile-artifacts.sh rewrote tracked public/ files for the draft above; only data/audit
+      # ledgers are committed below, so drop them before the push.
+      - name: Discard build byproducts (BRO-9564)
+        if: always()
+        run: git checkout -- public/ 2>/dev/null || true
+
       # routeAlert's ledger must persist or the once-per-incident rule never
       # holds. One commit for all three files, as in account-metrics.yml.
       - name: Commit alert ledger

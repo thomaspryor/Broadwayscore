@@ -8,26 +8,36 @@ on:
       - 'scripts/visual-compare.mjs' # BRO-9346: scripts/visual-compare.test.mjs covers it; the thread visual-show gate reads its ledger
       - 'scripts/verify-stranded-commit.js' # BRO-2781: crown loop runs this before pushing a stranded commit
       - 'scripts/collect-audience-text.js' # BRO-9266: scripts/lib/audience-text-store.test.mjs requires it
+      - 'scripts/accrue-revenue.js' # BRO-9395: scripts/lib/affiliate-stats.test.mjs reads it (CI timeout guard)
+      - 'scripts/affiliate-report.js' # BRO-9395: scripts/lib/affiliate-stats.test.mjs reads it (CI timeout guard)
+      - 'scripts/send-welcome-series.js' # BRO-9316: scripts/lib/welcome-series.test.mjs requires it
       - 'scripts/weekly-review-sheet.js' # BRO-9222: scripts/weekly-review-sheet.test.mjs covers its diff, baseline guard and token scrubbing
       - 'scripts/enrich-awards-with-precursors.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs checks the annual awards docs against its flags
       - 'scripts/enrich-olivier-awards.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
+      - 'scripts/inbox-review.js' # BRO-9530: tests/unit/inbox-check-handoff.test.mjs covers it
       - 'scripts/audit-closing-date-claims.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
+      - 'scripts/audit-person-holds.js' # BRO-9400: tests/unit/person-holds-guard.test.mjs covers it
       - 'scripts/money-research-budget.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
       - 'scripts/money-research-codex.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
       - 'scripts/select-poster-upgrades.js' # BRO-9339: tests/unit/poster-upgrade-wiring.test.mjs covers it
       - 'scripts/settle-coverage-holes.js' # BRO-9070: tests/unit/settle-coverage-holes.test.mjs covers it
+      - 'scripts/settle-critic-splits.js' # BRO-9550: tests/unit/critic-split-settlement.test.mjs covers it
       - 'scripts/settle-held-out-reviews.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs covers it
       - 'scripts/audit-cross-show-url-flags.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs requires its scan
       - 'scripts/backtest-held-out-settler.js' # BRO-9281: replays the vote on past human rulings (manual)
       - 'scripts/settle-live-wrong-production.js' # BRO-9286: tests/unit/settle-live-wrong-production.test.mjs covers it
+      - 'scripts/settle-unnamed-show-reviews.js' # BRO-9409: tests/unit/settle-unnamed-show-reviews.test.mjs covers it
+      - 'scripts/settle-review-submissions.js' # BRO-9449: tests/unit/settle-review-submissions.test.mjs covers it
       - 'scripts/add-requested-show.js' # BRO-5678: tests/unit/playbill-add-show-plan.test.mjs covers it
       - 'scripts/owner-voice-capture.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it
       - 'scripts/owner-voice-sink.js' # BRO-9032: scripts/lib/owner-voice.test.mjs covers it
       - 'scripts/call-sheet-rows.js' # BRO-8681: scripts/call-sheet-rows.test.mjs covers it
+      - 'scripts/mark-ask-in-chat.js' # BRO-9470: tests/unit/owner-ask-chat-first.test.mjs covers it
       - 'scripts/check-orphan-clusters-researched.js' # BRO-7959: scripts/check-orphan-clusters-researched.test.mjs covers it
       - 'scripts/check-creative-credits.js' # BRO-9119: scripts/check-creative-credits.test.mjs covers it
+      - 'scripts/check-private-industry-costs.js' # BRO-9565: scripts/check-private-industry-costs.test.mjs covers it
       - 'scripts/check-asks-settled.js' # BRO-9290: scripts/lib/ask-settled-elsewhere.test.mjs covers it
       - 'scripts/audit-creative-team.js' # BRO-9119: scripts/audit-creative-team.test.mjs covers it
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
@@ -183,6 +193,8 @@ on:
       - 'scripts/*.test.mjs'
       # BRO-7314: forecast backtest + its lib (research-only; test is covered by the glob above)
       - 'scripts/predict-critic-score.js'
+      # BRO-9363: scripts/setup-local-data.test.mjs (globbed) exercises this script end to end
+      - 'scripts/setup-local-data.sh'
       # BRO-8547: scripts/check-cron-fire-rate.test.mjs requires it (judgeBasis band floor).
       - 'scripts/check-cron-fire-rate.js'
       - 'scripts/lib/critic-score-forecast.js'
@@ -197,6 +209,8 @@ on:
       # BRO-4315: tests/unit/collection-coverage-market.test.mjs requires it (getMarket).
       - 'scripts/collection-coverage-dashboard.js'
       # BRO-6488: scripts/lib/outlet-census-london.test.mjs requires it (readEmittedItems, cdxItems).
+      # BRO-9644: tests/unit/catalog-gap-promote.test.mjs requires it (buildPlan, fileWeeklyCard).
+      - 'scripts/catalog-gap-weekly.js'
       - 'scripts/outlet-census.js'
       # BRO-6391: scripts/lib/cost-report-alerts.test.mjs requires it (routeLines, renderActionHtml).
       - 'scripts/route-cost-report-alerts.js'
@@ -269,6 +283,8 @@ on:
       - 'scripts/evaluate-brightdata-serp.js' # BRO-8330 SB switch class guard, tested by scripts/lib/sb-switch.test.mjs
       # scripts/backtest-recoupment-ground-truth.js runs in unit-tests (advisory model backtest, BRO-4989)
       - 'scripts/backtest-recoupment-ground-truth.js'
+      # scripts/refit-recoupment-calibration.js is required by tests/unit/recoupment-cost-prior.test.mjs (BRO-9398)
+      - 'scripts/refit-recoupment-calibration.js'
       # scripts/backtest-cap-comparables.js is run by tests/unit/cap-comparables.test.mjs (BRO-5849)
       - 'scripts/backtest-cap-comparables.js'
       # scripts/print-review-text.js is required by tests/unit/print-review-text.test.mjs (BRO-4889)
@@ -290,6 +306,8 @@ on:
       # `vercel build --prod` (BRO-4525); prod-held-flags-guard.test.mjs checks
       # that, but a solo edit dropping the call would otherwise trigger ZERO CI.
       - 'scripts/deploy-now.js'
+      # BRO-9353/9373: deploy freshness gate, tests/unit/deploy-freshness*.test.mjs
+      - 'scripts/deploy-freshness-gate.js'
       # tests/unit/tour-schedule-now-next.test.ts requires tourStops from
       # scripts/fetch-tour-schedules.js (BRO-4601).
       - 'scripts/fetch-tour-schedules.js'
@@ -336,6 +354,9 @@ on:
       # earlierClosings from these two CLIs (BRO-4724).
       - 'scripts/create-tour-entries.js'
       - 'scripts/enrich-tour-dates.js'
+      # tests/unit/next-lives.test.mjs requires announcedTour from this CLI (BRO-9171).
+      - 'scripts/discover-running-tours.js'
+      - 'scripts/discover-mailplus-reviews.js'
       # tests/unit/html-publish-date.test.mjs names this CLI (audit-toplevel-script-test-yml-coverage).
       - 'scripts/backfill-network-tier-dates.js'
       - 'scripts/backfill-roundup-pull-quote-compilation.js'
@@ -1512,6 +1533,8 @@ on:
       - 'scripts/lib/push-with-retry.push-rc-diagnosis.test.sh'
       # BRO-2879: local pre-push hook rejection stops after one attempt, exit 4.
       - 'scripts/lib/push-with-retry.hook-rejection.test.sh'
+      - 'scripts/lib/push-with-retry.orphan-unrelated-base.test.sh'
+      - 'scripts/lib/pre-push-missing-tip.test.sh'
       # BRO-3668: dirty-worktree autostash.
       - 'scripts/lib/push-with-retry.autostash.test.sh'
       # BRO-6594: git rename detection pairing unrelated pending stubs.
@@ -1883,6 +1906,7 @@ on:
       - 'tests/unit/promote-we-aggregator-auto.test.mjs'
       # Transfer auto-detection (pure lib + driver, 2026-07-11)
       - 'scripts/detect-regional-transfers.js'
+      - 'scripts/settle-transfers.js'
       - 'tests/unit/transfer-detection.test.mjs'
       # Rescore-queue retirement (2026-07-26): the Haiku-fallback success path
       # persisted scores without clearing needsRescore, so those files were
@@ -2296,6 +2320,7 @@ on:
       # other is how the death-note dispatch loop started.
       - 'tests/unit/critic-consensus-eligibility.test.mjs'
       - 'scripts/generate-critic-consensus.js'
+      - 'scripts/generate-guide-editorials.js'
       - 'tests/unit/time-to-publish-sla.test.mjs'
       - 'tests/unit/stage-latency.test.mjs'
       - 'tests/unit/opening-night-sla.test.mjs'
@@ -2462,6 +2487,7 @@ on:
       - 'scripts/llm-scoring/comparative-rescore.ts'
       - 'scripts/llm-scoring/config.ts'
       - 'scripts/outlet-listing-poller.js'
+      - 'scripts/audit-feed-urlfilter-recall.js'  # BRO-9430: colocated scripts/audit-feed-urlfilter-recall.test.mjs
       - 'scripts/window-shows-needing-collection.js'
       - 'scripts/probe-outlet-feeds.js'
       # visual-qa push-gate helper — colocated test runs in the scripts/lib step
@@ -2781,6 +2807,7 @@ on:
       # BRO-5301: generated churn (pyc, auto-fix-results, committed core-data copies) is safe-dirty.
       # BRO-4815: salvage of landed untracked-notes-only worktrees (lib + colocated test).
       - 'scripts/lib/worktree-gc-salvage.js'
+      - 'scripts/check-mac-disk-free.js' # BRO-9627: scripts/lib/low-disk-card.test.mjs requires it
       - 'tests/unit/worktree-gc-salvage.test.mjs'
       # The GC lock test had NO paths entry and no run step, so it ran in ZERO
       # CI. It guards the mutual exclusion that stops two GCs deleting
@@ -5630,6 +5657,21 @@ jobs:
         # refused on the BRO-142 stale-marker guard and failed the poller run.
         if: always()  # independent suite — don't let an earlier red step skip it
         run: bash scripts/lib/push-with-retry.orphan-rebase-head.test.sh
+
+      - name: Run push-with-retry unrelated-base orphan test (bash integration)
+        # BRO-8968. A local origin/main with no merge-base to HEAD overflowed the
+        # orphan detector's buffer and read as "outgoing commit has NO parent"
+        # (2 red collect-review-texts runs/week). Advisory first (BRO-2123).
+        if: always()  # independent suite — don't let an earlier red step skip it
+        continue-on-error: true
+        run: bash scripts/lib/push-with-retry.orphan-unrelated-base.test.sh
+
+      - name: Run pre-push unknown-remote-tip test (bash integration)
+        # BRO-8968. The hook lazy-fetched an unknown remote tip in CI partial
+        # clones (50-97s per push attempt) until push-with-retry ran out of time.
+        if: always()
+        continue-on-error: true
+        run: bash scripts/lib/pre-push-missing-tip.test.sh
 
       - name: Run push-with-retry autostash test (bash integration)
         # BRO-3668/3669/3667/3687. A caller that arrives with tracked files

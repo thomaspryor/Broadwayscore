@@ -8,6 +8,7 @@
 // fixtures.
 
 import { getSeason, isExcludedFromSeasonStats } from './commercial-metrics';
+import { seasonStartIso } from '../../scripts/lib/broadway-season-start';
 import { formatSeasonMoney } from './formatting';
 import { ownReturnedRangePct } from '../../scripts/lib/commercial-designations';
 import { sourceOpensAsEstimate } from '../../scripts/lib/public-source-text';
@@ -52,6 +53,8 @@ export interface SeasonShowInput {
     modelReturnedExCreditPct?: number[] | null;
     modelRecoupmentPctV2?: number[] | null;
     modelRecoupmentPct?: number[] | null;
+    /** A fresh trade-reported share paid back (reported-return.js); on a running show it replaces the model (BRO-9399). */
+    reportedReturn?: { lo: number; hi: number; running?: boolean } | null;
   } | null;
 }
 
@@ -77,7 +80,7 @@ export interface SeasonProfile {
   musicalRevivalKnown: number;
   playRevivals: number;
   playRevivalKnown: number;
-  /** Days from the July 1 season start to each opening, for "opened by this point" comparisons. */
+  /** Days from the Memorial Day season start to each opening, for "opened by this point" comparisons. */
   openingDayOffsets: number[];
   /** Productions with a commercial.json record. */
   tracked: number;
@@ -152,8 +155,14 @@ export const DISRUPTED_SEASONS = new Set(['2019-2020', '2020-2021']);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Memorial Day that opens the season (the Broadway League season, BRO-9451). */
 function seasonStartMs(season: string): number {
-  return Date.UTC(parseInt(season.slice(0, 4), 10), 6, 1);
+  return Date.parse(seasonStartIso(parseInt(season.slice(0, 4), 10)));
+}
+
+/** First day after the season: the next season's Memorial Day. */
+function seasonEndMs(season: string): number {
+  return Date.parse(seasonStartIso(parseInt(season.slice(5), 10)));
 }
 
 function emptyMoney(): MoneyAggregate {
@@ -226,7 +235,8 @@ function triple(v: unknown): [number, number, number] | null {
  *  - recouped: the reported multiple when the record cites a source, else 1.
  *  - closed, not recouped: our own estimate of the share returned (a range
  *    counts as low-high), else the model's [low, mid, high]; clamped to 0-100%.
- *  - running, not recouped: the model's [low, mid, high], clamped.
+ *  - running, not recouped: a fresh trade-reported share paid back when there
+ *    is one (BRO-9399), else the model's [low, mid, high], clamped.
  * Not-yet-open shows have no share (nothing has played to return).
  */
 export function returnedCapitalShare(
@@ -243,6 +253,10 @@ export function returnedCapitalShare(
   if (status === 'closed') {
     const own = ownReturnedRangePct(c);
     if (own) pct = [own[0], (own[0] + own[1]) / 2, own[1]];
+  }
+  const rr = c.reportedReturn;
+  if ((status === 'open' || status === 'previews') && rr?.running && Number.isFinite(rr.lo) && Number.isFinite(rr.hi)) {
+    pct = [rr.lo, (rr.lo + rr.hi) / 2, rr.hi];
   }
   if (!pct && (status === 'closed' || status === 'open' || status === 'previews')) {
     pct = triple(c.modelReturnedExCreditPct) ?? triple(c.modelRecoupmentPctV2) ?? triple(c.modelRecoupmentPct);
@@ -296,7 +310,7 @@ export function hasKnownOutcome(status: string | null | undefined, c: { recouped
   return typeof c.recouped === 'boolean' || status === 'open' || status === 'previews';
 }
 
-/** One profile per season (July 1 - June 30), newest first. */
+/** One profile per season (Memorial Day to Memorial Day), newest first. */
 export function buildSeasonProfiles(shows: SeasonShowInput[]): SeasonProfile[] {
   const continuations = continuationIds(shows.map((o) => ({
     id: o.id, openingDate: o.openingDate, capitalization: o.commercial?.capitalization, capitalizationSource: o.commercial?.capitalizationSource,
@@ -456,7 +470,8 @@ export function hasFullCapitalCoverage(p: SeasonProfile): boolean {
 
 /** Tracked well enough that the estimated capital total (disclosed + estimates) can be stated. */
 export function hasEstimatedCapital(p: SeasonProfile): boolean {
-  return hasTrackedCoverage(p) && p.commercial > 0;
+  // A season whose only commercial show has no figure sums to $0: say nothing rather than "$0K".
+  return hasTrackedCoverage(p) && p.commercial > 0 && p.estimatedCapital.total > 0;
 }
 
 /** Share of opened commercial shows (with a capital figure) that have a returned estimate before the dollars back are stated. */
@@ -513,7 +528,7 @@ export function seasonHistoryAverage(profiles: SeasonProfile[], currentSeason: s
   const meanOf = (vals: number[]) => (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
   const tracked = base.filter(hasTrackedCoverage);
   const asOfMs = Date.parse(asOf);
-  const settled = tracked.filter((p) => asOfMs - Date.UTC(parseInt(p.season.slice(5), 10), 6, 1) >= RECOUP_SETTLE_DAYS * DAY_MS);
+  const settled = tracked.filter((p) => asOfMs - seasonEndMs(p.season) >= RECOUP_SETTLE_DAYS * DAY_MS);
   const disclosedSeasons = base.filter(hasFullCapitalCoverage);
   const estimatedSeasons = base.filter(hasEstimatedCapital);
   return {
@@ -617,12 +632,13 @@ function pctDetail(n: number, d: number): string | null {
   return d > 0 ? `${n} of ${d}` : null;
 }
 
-/** "15.4 of 36.2": a pooled share's counts as per-season averages. */
+/** "15 of 36": a pooled share's counts as per-season averages, rounded to whole shows. */
 function avgCountDetail(ps: SeasonProfile[], num: (p: SeasonProfile) => number, den: (p: SeasonProfile) => number): string | null {
   if (!ps.length) return null;
   const per = (f: (p: SeasonProfile) => number) => {
     const v = ps.reduce((a, p) => a + f(p), 0) / ps.length;
-    return Number.isInteger(v) ? String(v) : v.toFixed(1);
+    // A share that is real but under half a show a season reads "<1", never "0".
+    return v > 0 && v < 0.5 ? '<1' : String(Math.round(v));
   };
   return ps.reduce((a, p) => a + den(p), 0) > 0 ? `${per(num)} of ${per(den)}` : null;
 }
@@ -718,7 +734,7 @@ export function compareSeason(profiles: SeasonProfile[], season: string, asOf: s
 
   const asOfMs = Date.parse(asOf);
   const start = seasonStartMs(season);
-  const seasonEnd = Date.UTC(parseInt(season.slice(5), 10), 6, 1);
+  const seasonEnd = seasonEndMs(season);
   const inProgress = asOfMs >= start && asOfMs < seasonEnd;
   const asOfDay = inProgress ? Math.floor((asOfMs - start) / DAY_MS) : null;
 
@@ -793,7 +809,7 @@ export function compareSeason(profiles: SeasonProfile[], season: string, asOf: s
   // Recoupment keeps rising while a season's shows run, so the average uses
   // settled seasons only and an unsettled season's rate is labelled "so far".
   // A season under way states its rate so far: recouping mid-season is rare, so it is mostly 0%.
-  const isSettled = (p: SeasonProfile) => asOfMs - Date.UTC(parseInt(p.season.slice(5), 10), 6, 1) >= RECOUP_SETTLE_DAYS * DAY_MS;
+  const isSettled = (p: SeasonProfile) => asOfMs - seasonEndMs(p.season) >= RECOUP_SETTLE_DAYS * DAY_MS;
   const settled = tracked.filter(isSettled);
   const recoupUnsettled = !isSettled(cur) || (!!last && !isSettled(last));
   rows.push({
@@ -930,7 +946,7 @@ export function settledRecoupSeasons(shows: SeasonShowInput[], asOf: string): st
   const asOfMs = Date.parse(asOf);
   return buildSeasonProfiles(shows)
     .filter((p) => hasTrackedCoverage(p) && !DISRUPTED_SEASONS.has(p.season)
-      && asOfMs - Date.UTC(parseInt(p.season.slice(5), 10), 6, 1) >= RECOUP_SETTLE_DAYS * DAY_MS)
+      && asOfMs - seasonEndMs(p.season) >= RECOUP_SETTLE_DAYS * DAY_MS)
     .map((p) => p.season)
     .sort();
 }
@@ -961,15 +977,17 @@ export function buildRecoupFindings(shows: RecoupShowInput[], asOf: string): Rec
     const c = trackedRecord(s);
     if (!season || !seasons.has(season) || !c || isExcludedFromSeasonStats(c)) continue;
     const recouped = c.recouped === true;
+    // Only shows whose story is over count: recouped, or closed. A show still
+    // running has not failed to recoup, so it stays out of the denominator (BRO-9404).
+    const decided = recouped || s.status === 'closed';
     const b = buckets[`${s.type}|${s.isRevival === true}`];
-    if (b && typeof s.isRevival === 'boolean') {
+    if (b && typeof s.isRevival === 'boolean' && decided) {
       b.total++;
       if (recouped) {
         b.recouped++;
         if (s.slug && s.title) b.recoupedShows.push({ slug: s.slug, title: s.title, year: s.openingDate.slice(0, 4) });
       }
     }
-    const decided = recouped || s.status === 'closed';
     const score = typeof s.criticScore === 'number' ? s.criticScore : null;
     if (!decided || score == null) continue;
     (recouped ? recScores : lossScores).push(score);

@@ -9,6 +9,8 @@ import { SUBSCRIBED_KEY_PREFIX } from '@/hooks/useFormspreeSubscribed';
 import { catchEarlyImgError } from '@/lib/img-early-error';
 import { EmailTypoHint } from '@/components/EmailTypoHint';
 import { suggestEmailFix } from '@/lib/email-typo';
+import TicketGlyph from '@/components/TicketGlyph';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 // ─── Types ───
 
@@ -186,7 +188,7 @@ function ShowPoster({ show, size = 'sm' }: { show: SerializedTonyShow; size?: 'x
   const radius = size === 'xs' ? 'rounded-md' : 'rounded-lg';
   const imgPath = getShowImagePath(show);
   if (imgError || !imgPath) {
-    return (<div className={`${dims} ${radius} bg-surface-overlay flex items-center justify-center text-sm font-extrabold text-white/30 flex-shrink-0`}>{show.title.charAt(0)}</div>);
+    return (<div className={`${dims} ${radius} overflow-hidden flex-shrink-0`}><PosterPlaceholder className="bg-surface-overlay" /></div>);
   }
   return (<img src={imgPath} alt={show.title} className={`${dims} ${radius} object-cover flex-shrink-0 bg-surface-overlay`} ref={catchEarlyImgError(() => setImgError(true))} onError={() => setImgError(true)} />);
 }
@@ -793,7 +795,7 @@ export function BeatTheCriticsClient({ data }: { data: BeatTheCriticsData }) {
         {/* Email / Submission — FIRST, above the fold */}
         {emailSubmitted ? (
           <div className="w-full max-w-[380px] px-4 py-3 rounded-2xl bg-green-500/[0.06] border border-green-500/15 text-center animate-fade-up flex items-center gap-3">
-            <div className="text-2xl shrink-0">🎭</div>
+            <div className="text-2xl shrink-0"><TicketGlyph /></div>
             <div className="text-left">
               <h3 className="text-sm font-bold text-green-400">You&apos;re entered!</h3>
               <p className="text-xs text-gray-400 mt-0.5">After the June 8 ceremony, we&apos;ll email you your results.</p>

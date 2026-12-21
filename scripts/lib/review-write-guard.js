@@ -250,6 +250,8 @@ const PROTECTED_FIELDS = [
   'heldOutSettlement',
   // BRO-9286: the live wrong-production settler's verdicts and failure counter, same reason.
   'liveWrongProductionSettlement',
+  // BRO-9409: the unnamed-show settler's verdicts and failure counter, same reason.
+  'showMentionSettlement',
   'wrongProductionOverride',
   'wrongProductionOverrideReason',
   'wrongProductionOverrideSetAt',
@@ -1096,7 +1098,8 @@ const _manualClearFallbackCleared = (field) => (d, committed) => {
   return JSON.stringify(committed[field]) === JSON.stringify(prior[field]);
 };
 
-// BRO-6154/6302 breadcrumb: the Theatre Record merge replaced a wrong-production
+// BRO-6154/6302 breadcrumb (also written by the BRO-9484 run-on cut, whose
+// reason names BRO-6154): the Theatre Record merge replaced a wrong-production
 // text and stamped fullTextTrimmed.at. Honored only while that stamp is newer than
 // the committed copy's, so one lift never excuses a later re-flag (ensemble
 // re-rejection, human wrongShow) and every fresh lift of a re-rejected file works.
@@ -1109,6 +1112,12 @@ function _trWrongProductionTextReplaced(d, committed) {
   if (!prior || !/BRO-6154/.test(String(prior.reason || ''))) return true;
   const priorAt = Date.parse(prior.at);
   return !Number.isFinite(priorAt) || at > priorAt;
+}
+
+function _wpFlagHasNonEnsembleBasis(c) {
+  if (!c) return false;
+  return !!(c.wrongProductionNote || c.wrongProductionReason || c.wrongProductionDetectedBy || c.humanReviewedWrongProduction === true
+    || c.wrongProductionProvenance === 'manual');
 }
 
 // BRO-6716: the rebuild's ensemble category-quibble heal moves the rejection into
@@ -1262,7 +1271,10 @@ const CLEAR_BREADCRUMBS = {
   wrongShowOverride: _clearBreadcrumbRetracted('wrongShowOverride'),
   wrongShowOverrideReason: _clearBreadcrumbRetracted('wrongShowOverrideReason'),
   wrongShowOverrideAt: _clearBreadcrumbRetracted('wrongShowOverrideAt'),
-  wrongProduction: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c),
+  // BRO-9484: the TR lift clears only the ensemble's wrongProduction; a flag on
+  // the committed copy carrying another guard's or a person's evidence stands.
+  wrongProduction: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c)
+    || (_trWrongProductionTextReplaced(d, c) && !_wpFlagHasNonEnsembleBasis(c)),
   wrongProductionNote: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c),
   wrongProductionReason: _wrongProductionCleared,
   // BRO-3225: OR'd with _freshWrongShowAutoClear so shouldAutoClearWrongShowUkUrl's

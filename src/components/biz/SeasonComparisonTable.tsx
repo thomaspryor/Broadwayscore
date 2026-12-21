@@ -22,6 +22,7 @@ export default function SeasonComparisonTable({ comparison }: { comparison: Seas
 
   return (
     <div className="card rounded-xl overflow-hidden" data-testid="season-comparison">
+      <p className="px-4 pt-3 pb-2 text-xs text-fg-muted sm:hidden" data-testid="season-so-far-swipe">Swipe the table sideways for the prior seasons average →</p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs sm:text-sm">
           <thead>
@@ -92,8 +93,7 @@ export default function SeasonComparisonTable({ comparison }: { comparison: Seas
       <div className="px-4 py-3 text-xs text-fg-muted space-y-1">
         {avgLabel && (
           <p>
-            Prior seasons avg covers {avgLabel} ({baselineSeasons} seasons, skipping 2019-20 and 2020-21). Counts under
-            it are per season.
+            Prior seasons avg covers {avgLabel} ({baselineSeasons} seasons, skipping 2019-20 and 2020-21). Counts under it are per season, rounded to whole shows.
           </p>
         )}
         {inProgress && (
@@ -111,7 +111,7 @@ export default function SeasonComparisonTable({ comparison }: { comparison: Seas
             estimates.
           </p>
         )}
-        <p>Seasons run July 1 to June 30 by opening night.</p>
+        <p>Seasons run from Memorial Day to Memorial Day by opening night, as the Broadway League counts them.</p>
       </div>
     </div>
   );

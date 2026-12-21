@@ -125,12 +125,26 @@ function resolveEntryShowId(entry, shows) {
   // gives the diagnose/auto-fix path. The entry stays open and surfaces via
   // the existing stale-request alert if nobody sets entry.showId manually.
   if (matches.length > 1) {
+    // BRO-9550: a missing-show ask records the same-title ids that already existed when it was made, so the
+    // one production added since is the one it asked for. Older entries (no record) are not guessed.
+    const added = addedSinceRequest(entry, matches);
+    if (added.length === 1) return added[0].id;
     console.log(
-      `  ${entry.key}: ambiguous — "${entry.title}" matched ${matches.length} ${entry.market || ''} shows (${matches.map((s) => s.id).join(', ')}); skipping auto-resolve, needs manual review (set entry.showId in the ledger)`
+      `  ${entry.key}: ambiguous — "${entry.title}" matched ${matches.length} ${entry.market || ''} shows (${matches.map((s) => s.id).join(', ')}) and ${added.length} were added since the request; not resolved (the request stays open and re-checks every run)`
     );
     return null;
   }
+  // A missing-show ask for another production of a title we already had (BRO-8804 "Lear at the Yard"):
+  // the one match is the production that existed when it was asked, not the one asked for. Wait for it.
+  if (Array.isArray(entry.existingShowIdsAtRequest) && addedSinceRequest(entry, matches).length === 0) return null;
   return matches[0].id;
+}
+
+/** Matches that did not exist when the ask was made (needs the entry's existingShowIdsAtRequest). Pure. */
+function addedSinceRequest(entry, matches) {
+  if (!Array.isArray(entry.existingShowIdsAtRequest)) return [];
+  const before = new Set(entry.existingShowIdsAtRequest);
+  return matches.filter((s) => s && !before.has(s.id));
 }
 
 /**
@@ -146,7 +160,7 @@ function describeAmbiguity(entry, shows) {
   const { resolveShowMatches, labelShowCandidates } = require('./lib/resolve-show.js');
   let matches = resolveShowMatches(entry.title, shows);
   if (entry.market) matches = matches.filter((s) => s && s.category === entry.market);
-  if (matches.length <= 1) return null;
+  if (matches.length <= 1 || addedSinceRequest(entry, matches).length === 1) return null;
   // Named by title, not raw show ID — this string lands verbatim in the
   // owner's plain-English stuck-request alert (buildStuckAlert below), and
   // /second-opinion flagged the cousin of this exact issue in
@@ -154,7 +168,7 @@ function describeAmbiguity(entry, shows) {
   // owner's inbox. labelShowCandidates is the same helper that module uses,
   // so a same-market revival or a missing category label the same way here.
   const names = labelShowCandidates(matches);
-  return `ambiguous — "${entry.title}" matched ${matches.length} shows (${names.join(', ')}); needs a human to set entry.showId in the ledger`;
+  return `ambiguous — "${entry.title}" matched ${matches.length} shows (${names.join(', ')}) and no single one was added after it was asked, so it is not matched automatically`;
 }
 
 /**

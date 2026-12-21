@@ -219,7 +219,7 @@ export default function PathToBroadwayPage() {
               <OriginRecoupTable rows={f.sourceRecoup} testId="source-recoup" noun="source" />
               <p className="mt-3 text-xs text-fg-muted">
                 Leaves out nonprofit-only runs and tour stops, which have no investors to repay, and the 2019-20 and
-                2020-21 seasons. Shows still running count as not recouped yet, so rates can only go up. Recoupment
+                2020-21 seasons. Counts only shows that have recouped or closed: a show still running is left out until one or the other happens. Recoupment
                 comes from producer announcements and trade press. These are counts, not causes: shows that try out
                 first are often the ones producers already believed in.
               </p>

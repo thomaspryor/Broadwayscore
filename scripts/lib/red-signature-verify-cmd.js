@@ -1,3 +1,4 @@
+// person-hold-ok-file needs-a-human-text: Claude worker/board session tooling, not a data or site pipeline (BRO-9550)
 /**
  * Derives a runnable `VERIFY: <cmd>` line for a `test-yml:red:<job>:<sig>`
  * card (scripts/lib/main-red-streak.js's per-breakage signatures) from the

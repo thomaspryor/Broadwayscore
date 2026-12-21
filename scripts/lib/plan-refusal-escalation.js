@@ -199,6 +199,10 @@ function reviewSubmissionsNeedingCard(issues, { now = Date.now(), settleMs = 0 }
     if (settleMs > 0 && issue.updatedAt && now - Date.parse(issue.updatedAt) < settleMs) return false;
     const names = ((issue && issue.labels) || []).map((l) => (typeof l === 'string' ? l : l && l.name));
     if (names.includes(CARD_FILED_LABEL)) return false;
+    // BRO-9449: a submission the validator parked (needs-manual-review alone) is settled by the model vote in
+    // settle-review-submissions.js; only technical parks of approved submissions get a worker card.
+    if (require('./review-submission-vote.js').isValidatorHold(issue)) return false;
+    // person-hold-ok: only reads the label; validator holds go to the model vote in settle-review-submissions.js (BRO-9449)
     return names.includes('needs-manual-review') || names.includes('scraping-failed');
   });
 }

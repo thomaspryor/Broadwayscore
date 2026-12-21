@@ -201,4 +201,132 @@ function teaserTwin(d, included) {
   return twin ? { twin: twin.file, twinOutlet: twin.outletId } : null;
 }
 
-module.exports = { supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };
+
+/** Days a new hole is left to the automated retries before it counts as stalled (same window as T1 gaps, BRO-5825). */
+const IN_FLIGHT_DAYS = 7;
+/** A C row the scorer has queued gets longer (the scoring queue drains over days), but not forever. */
+const QUEUED_IN_FLIGHT_DAYS = 14;
+
+/**
+ * BRO-5825: a hole the automation is still working on is not a stall. The daily
+ * health row counted every A (no usable text) and C (never scored) row the day
+ * it appeared, while the empty-body retry and the scorer were still on it, so
+ * the row could never clear and its card sat for two months. In flight:
+ *   - A: first seen under IN_FLIGHT_DAYS ago (the text retries run daily);
+ *   - C: the file arrived under IN_FLIGHT_DAYS ago, or the scorer has it queued and it
+ *     arrived under QUEUED_IN_FLIGHT_DAYS ago.
+ * Older rows stay unexplained: those are real stalls. A missing or unparseable
+ * firstSeenAt is never in flight (fail visible).
+ * @returns {{verdict:string, reason:string}|null}
+ */
+function inFlight(cls, d, row, now = Date.now()) {
+  const nowMs = typeof now === 'number' ? now : new Date(now).getTime();
+  if (cls !== 'A' && cls !== 'C') return null;
+  const first = Date.parse((d && d.firstSeenAt) || '');
+  if (!Number.isFinite(first) || !Number.isFinite(nowMs)) return null;
+  const days = (nowMs - first) / 86400000;
+  if (days < 0) return null;
+  // Queued is the scorer's eligibility, not progress (ship-check): a stopped scorer must surface, so it expires too.
+  if (cls === 'C' && row && row.scorer === 'queued' && days < QUEUED_IN_FLIGHT_DAYS) return { verdict: 'in-flight', reason: `the scorer has it queued (stalled after ${QUEUED_IN_FLIGHT_DAYS}d)` };
+  if (days >= IN_FLIGHT_DAYS) return null;
+  return { verdict: 'in-flight', reason: `found ${Math.floor(days)}d ago; automated ${cls === 'A' ? 'text retries' : 'scoring'} still running (stalled after ${IN_FLIGHT_DAYS}d)` };
+}
+
+/** An A row's automatic verdict holds this long (after it was found, or after its last fetch attempt), then rechecks. */
+const RETRY_SCHEDULED_MAX_DAYS = 30;
+const TERMINAL_A_RECHECK_DAYS = 30;
+/** The bucket where a page WAS fetched and its text checked against the show. Garbage HTML proves nothing, so not scraper_garbage. */
+const PAGE_CHECKED_BUCKETS = new Set(['url_content_mismatch']);
+const UNNAMED_CRITIC_RE = /^(unknown|anonymous|staff|staff writer|n\/?a|)$/i;
+const normA = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
+
+/** The record's latest fetch activity (ms): the newest of found, last retry, next retry and URL-recovery stamps. */
+function lastFetchActivity(d, nowMs) {
+  // Future stamps (a scheduled fetchRetryAfter, a clock-skewed firstSeenAt) are not activity: they cannot extend a verdict.
+  const ts = [d.firstSeenAt, d.textRetryAttemptedAt, d.fetchRetryAfter, d.aggUrlRecoveryAt, d.forumLinkRecoveryAt]
+    .map((t) => Date.parse(t || '')).filter((t) => Number.isFinite(t) && t <= nowMs);
+  return ts.length ? Math.max(...ts) : NaN;
+}
+
+/**
+ * The show's core title in a page <title>, as a whole-word match after dropping "the musical/play" suffixes and
+ * brackets ("One Day – The Musical" -> "one day"). Deliberately looser than showEvidence(): it only BLOCKS a verdict.
+ */
+function titleNamesCore(htmlTitle, showTitle) {
+  const norm = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const core = norm(String(showTitle || '').replace(/\([^)]*\)/g, ' ').replace(/[–—:-]?\s*(the\s+)?(new\s+)?(musical|play|opera)\s*$/i, ''));
+  return core.length >= 3 && ` ${norm(htmlTitle)} `.includes(` ${core} `);
+}
+
+/** The URL changed since the failure: the file was renamed from another URL, or its failed-fetch entry is for another URL. */
+function urlChanged(d, fetchFailure) {
+  if (d._renamedFrom && d._renamedFrom.url && normA(d._renamedFrom.url) !== normA(d.url)) return true;
+  return !!(fetchFailure && fetchFailure.url && normA(fetchFailure.url) !== normA(d.url));
+}
+
+/** A URL-recovery pass ran after the last recorded failure (or no failure time is stored at all): the 404 may be stale. */
+function recoveredSinceFailure(d, fetchFailure) {
+  const rec = [d.aggUrlRecoveryAt, d.forumLinkRecoveryAt].map((t) => Date.parse(t || '')).filter(Number.isFinite);
+  if (!rec.length) return false;
+  const fail = [fetchFailure && fetchFailure.lastFailedAt, d.textRetryAttemptedAt].map((t) => Date.parse(t || '')).filter(Number.isFinite);
+  return !fail.length || Math.max(...rec) > Math.max(...fail);
+}
+
+/**
+ * BRO-5825 root cause: B, C, F and G rows have an automatic settler (BRO-9070), but an A row (found, no usable text)
+ * only had the 7-day in-flight grace. After that every abandoned fetch on a newly opened show was "unexplained" until
+ * a session wrote a ledger line by hand, so nine passes cleared the backlog and it refilled within days. This gives an
+ * A row the verdict its OWN stored record already proves, so only a real stall stays on the health row:
+ *   - retry-scheduled  not abandoned, the next retry (fetchRetryAfter) is in the future, found under 30 days ago;
+ *   - outlet-counted   abandoned, and the show already publishes THIS review: same URL, or same named critic at the
+ *                      same outlet (a second critic at a counted outlet is new coverage and stays a hole);
+ *   - url-dead         abandoned, and the URL answered 404/410 (or url_dead), the URL has not changed since, and no
+ *                      URL-recovery pass ran after the last failure;
+ *   - unverified       abandoned as url_content_mismatch, the file's own failed-fetches.json entry captured the page
+ *                      <title> for the current URL, and NOTHING
+ *                      stored ties it to this show (abandoned-review-rescue.js showEvidence(), incl. that entry's page
+ *                      title). URL words never count (BRO-8696).
+ * outlet-counted, url-dead and unverified hold TERMINAL_A_RECHECK_DAYS after the last past fetch activity, then the row rechecks (a person
+ * or a fresh fetch must settle it again). Left unexplained on purpose: an abandoned row WITH stored show evidence (a real
+ * review nothing recovers), scraper_garbage / bot_blocked / timeout rows, and rows with no failed-fetch entry.
+ * Pure: the caller passes the show's published reviews.json rows and the file's failed-fetches.json entry.
+ * @param {Array<{outletId?:string, criticName?:string, url?:string}>} [published] this show's published rows
+ * @returns {{verdict:string, reason:string, recheckAfter?:string}|null}
+ */
+function terminalA(d, show, { published = [], fetchFailure = null, bucket = null, now = Date.now() } = {}) {
+  if (!d || typeof d !== 'object' || !show) return null;
+  const nowMs = typeof now === 'number' ? now : new Date(now).getTime();
+  if (d.fetchDiscoveryAbandoned !== true) {
+    const next = Date.parse(d.fetchRetryAfter || '');
+    const first = Date.parse(d.firstSeenAt || '');
+    if (Number.isFinite(next) && next > nowMs && Number.isFinite(first) && first <= nowMs && nowMs - first < RETRY_SCHEDULED_MAX_DAYS * 864e5) {
+      return { verdict: 'retry-scheduled', reason: `next text retry is scheduled for ${new Date(next).toISOString().slice(0, 10)} (stalled after ${RETRY_SCHEDULED_MAX_DAYS}d)` };
+    }
+    return null;
+  }
+  // Every automatic verdict on an abandoned row is bounded: TERMINAL_A_RECHECK_DAYS after the last (past) fetch activity.
+  const last = lastFetchActivity(d, nowMs);
+  if (!Number.isFinite(last) || nowMs - last >= TERMINAL_A_RECHECK_DAYS * 864e5) return null;
+  const recheckAfter = new Date(last + TERMINAL_A_RECHECK_DAYS * 864e5).toISOString();
+  const named = !UNNAMED_CRITIC_RE.test(String(d.criticName || '').trim());
+  const same = d.outletId && (published || []).find((r) => r && r.outletId && r.outletId === d.outletId
+    && ((d.url && r.url && normA(r.url) === normA(d.url)) || (named && sameCritic(r.criticName, d.criticName))));
+  if (same) return { verdict: 'outlet-counted', reason: 'fetch abandoned, but the show already publishes this critic\'s review from this outlet', recheckAfter };
+  const status = Number(d.httpStatus);
+  if ((status === 404 || status === 410 || d.incompleteReason === 'url_dead') && !urlChanged(d, fetchFailure) && !recoveredSinceFailure(d, fetchFailure)) {
+    return { verdict: 'url-dead', reason: `fetch abandoned: the URL answered ${status === 404 || status === 410 ? status : 'as dead'}; nothing to fetch`, recheckAfter };
+  }
+  const b = bucket || d.incompleteReason;
+  // The failed fetch must have captured the page's <title> for THIS url: an entry without one proves nothing about the page.
+  const titled = fetchFailure && typeof fetchFailure.htmlTitle === 'string' && fetchFailure.htmlTitle.trim() !== ''
+    && fetchFailure.url && d.url && normA(fetchFailure.url) === normA(d.url);
+  if (titled && PAGE_CHECKED_BUCKETS.has(b)) {
+    const { showEvidence } = require('./abandoned-review-rescue');
+    if (!showEvidence(d, show, fetchFailure) && !titleNamesCore(fetchFailure.htmlTitle, show.title)) {
+      return { verdict: 'unverified', reason: `fetch abandoned (${b}); the fetched page did not name the show and nothing stored ties the URL to it`, recheckAfter };
+    }
+  }
+  return null;
+}
+
+module.exports = { terminalA, RETRY_SCHEDULED_MAX_DAYS, TERMINAL_A_RECHECK_DAYS, inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };

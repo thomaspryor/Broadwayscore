@@ -47,7 +47,7 @@ const { AtomicWriteShrinkError } = require('./lib/atomic-shows-write');
 const { findExistingMatch } = require('./lib/candidate-dedup');
 // A retired id must not be re-minted (promote-owe and promote-ob already refuse; BRO-5557).
 const { matchesRetired } = require('./lib/retired-show-ids');
-const { WEST_END_VENUES, normalizeVenueName, sanitizeVenueForWrite } = require('./lib/venue-classification');
+const { isWestEndVenue, sanitizeVenueForWrite } = require('./lib/venue-classification');
 const { foldDiacritics } = require('./lib/title-match');
 const { withMarketSuffix } = require('./lib/market-slug');
 const {
@@ -142,7 +142,7 @@ function logEntry(entry) {
  * Testable in isolation (CLAUDE.md §15).
  */
 function decideWestEndAggregatorPromotion(candidate, options = {}) {
-  const { isKnownVenue = (v) => WEST_END_VENUES.has(normalizeVenueName(v)) } = options;
+  const { isKnownVenue = isWestEndVenue } = options; // BRO-9671: comma-inverted names too
 
   // `persistent` (BRO-4204 S4-T9): is this refusal a property of the
   // candidate itself (same answer next run — worth remembering in
@@ -451,7 +451,7 @@ async function evaluateCandidates(candidates, ctx) {
       // CI for the whole batch instead of holding the one bad candidate.
       const titleCheck = normalizeShowTitle({ title: c.title, venue: c.venue }, { venueVocabulary });
       if (titleCheck.manualReview) {
-        reject(c, 'skip-shouted-title', 'shouted title — needs a human to check the source\'s structured metadata (scripts/lib/title-display-case.js)');
+        reject(c, 'skip-shouted-title', 'shouted title: not written with guessed casing; re-checked after the rejection window, or promoted sooner if another source gives its real casing');
         continue;
       }
 

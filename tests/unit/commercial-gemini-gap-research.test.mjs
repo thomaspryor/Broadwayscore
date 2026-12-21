@@ -93,3 +93,16 @@ test('a Form D figure keeps the page that names its company with the show, so th
   const trade = figuresFromAnswer({ capitalization: { ...answer.capitalization, sourceType: 'trade', url: 'https://variety.com/x' } });
   assert.equal(trade.sources.length, 1, 'companyUrl is only for SEC filings');
 });
+
+test('owner Dec 15: both researchers look for reported weekly costs, insiders\' estimates included, and do not stop at capitalization', async () => {
+  const src = fs.readFileSync(new URL('../../scripts/deep-research-commercial.js', import.meta.url), 'utf8');
+  assert.match(src, /having one does not mean stop/);
+  assert.doesNotMatch(src, /stop early if found/);
+  assert.match(src, /"per week to run" OR "a week to run" OR "weekly running costs" OR "weekly nut"/);
+  assert.match(src, /costMethodology "industry-estimate"/);
+  assert.match(src, /"weeklyRunningCostSource":/);
+  const { gapPrompt } = await import('node:module').then((m) => m.createRequire(import.meta.url)('../../scripts/lib/commercial-gemini-gap-research.js'));
+  const p = gapPrompt({ title: 'X' });
+  assert.match(p, /New York Post/);
+  assert.match(p, /insiders' word/);
+});

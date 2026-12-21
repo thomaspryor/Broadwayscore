@@ -55,7 +55,8 @@ test('static /browse and /guides links resolve to a real config', () => {
       const m = l.href.match(/^\/(browse|guides)\/([a-z0-9-]+)$/);
       if (!m || m[2].endsWith('-')) continue; // `-` suffix = template-built slug
       const set = m[1] === 'browse' ? browse : guides;
-      const staticPage = m[1] === 'guides' && fs.existsSync(path.join(ROOT, 'src/app/guides', m[2]));
+      // A real route folder (src/app/guides/x, src/app/browse/x) is a valid static page, e.g. /browse/whats-playing.
+      const staticPage = fs.existsSync(path.join(ROOT, 'src/app', m[1], m[2]));
       if (set.size && !set.has(m[2]) && !staticPage) bad.push(`${path.relative(ROOT, p)}:${l.line} ${l.href}`);
     }
   });

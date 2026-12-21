@@ -14,6 +14,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-savings-'));
 process.env.SCRAPINGDOG_API_KEY = 'sd-test';

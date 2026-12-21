@@ -188,7 +188,9 @@ function toPostalAddress(address: string, country: string) {
   };
 }
 
-// WebSite Schema - For sitelinks search box
+// WebSite Schema. No site-search action (BRO-9695): Google retired the sitelinks
+// search box in Nov 2024, and it crawled the literal /?q=<search term> URL
+// template as a page, which Search Console then reported as an alternate page.
 export function generateWebSiteSchema() {
   return {
     '@context': 'https://schema.org',
@@ -197,14 +199,6 @@ export function generateWebSiteSchema() {
     url: BASE_URL,
     inLanguage: 'en',
     description: 'Comprehensive Broadway show ratings combining critic reviews, AudienceGrade ratings, and community buzz.',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${BASE_URL}/?search={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 
@@ -760,10 +754,14 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   }
   // Announced shows often have no theater yet: never print "at null".
   const at = show.venue ? ` at ${show.venue}` : '';
+  // An opera at a non-Met house carries its venue as the market label ("at BAM Harvey Theater",
+  // BRO-9256): don't print the venue twice.
+  const labelRepeatsVenue = !!show.venue && marketLabel.startsWith('at ') && show.venue.startsWith(marketLabel.slice(3));
+  const playingWhere = labelRepeatsVenue ? at : `${at} ${marketLabel}`;
   if (!isTour) faqs.push({
     question: `Is ${show.title} still running ${marketLabel}?`,
     answer: show.status === 'open'
-      ? `Yes, ${show.title} is currently playing${at} ${marketLabel}.${closingDateStr ? ` It is scheduled to close on ${closingDateStr}.` : ''}`
+      ? `Yes, ${show.title} is currently playing${playingWhere}.${closingDateStr ? ` It is scheduled to close on ${closingDateStr}.` : ''}`
       : show.status === 'previews'
       ? `${show.title} is currently in previews${at}.${openingDateStr ? ` It officially opens on ${openingDateStr}.` : ''}`
       : show.status === 'upcoming'

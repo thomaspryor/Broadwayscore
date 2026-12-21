@@ -15,11 +15,15 @@ const real = path.join(__dirname, '..', '..', 'data', 'aggregator-archive', 'sho
 const realShows = path.join(__dirname, '..', '..', 'data', 'shows.json');
 if (fs.existsSync(real) && fs.existsSync(realShows)) {
   const mod = require('../build-aggregator-truth.js');
-  check('real archive: The Dead, 1904 (2026) expects 0 from Show Score', () => {
+  // BRO-9375: this was pinned to 0 while the show was pre-opening; it opened 2026-12-01 and the archive now holds
+  // real reviews (13). Assert the durable property (earlier-run reviews dropped) so a data refresh can't flip it.
+  check('real archive: The Dead, 1904 (2026) drops earlier-run reviews and counts only its own', () => {
     const r = mod.extractShowScoreCount('the-dead-1904-off-broadway-2026');
-    assert.strictEqual(r.reviewCount, 0, JSON.stringify(r));
+    assert.ok(Number.isInteger(r.reviewCount) && r.reviewCount >= 0, JSON.stringify(r));
+    assert.ok(r.previousProductionExcluded >= 1, JSON.stringify(r));
   });
-  check('real archive: Henry IV (2015) counts its 12 own reviews, drops 28 from 2014', () => {
+  // BRO-9375: the 2015 archive is not in the Show Score archive (only the 2025 run is); gate like Mexodus below.
+  if (fs.existsSync(path.join(path.dirname(real), 'henry-iv-off-broadway-2015.html'))) check('real archive: Henry IV (2015) counts its 12 own reviews, drops 28 from 2014', () => {
     const r = mod.extractShowScoreCount('henry-iv-off-broadway-2015');
     assert.strictEqual(r.reviewCount, 12, JSON.stringify(r));
   });

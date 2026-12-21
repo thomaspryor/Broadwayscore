@@ -46,7 +46,7 @@ async function main() {
   } else out.push(...plan.send);
   let failed = 0;
   for (const item of out) {
-    const { subject, html } = buildSignupEmail(item, plan.total);
+    const { subject, html } = buildSignupEmail(item);
     if (DRY) { console.log(`[dry-run] would send: ${subject}`); continue; }
     // severity 'error' is the policy's emailable level; subjectLabel '' keeps the subject clean.
     const ok = await sendEmailAlert({ title: item.test ? `[TEST] ${subject}` : subject, description: '', severity: 'error', subjectLabel: '', html, idempotencyKey: item.key });

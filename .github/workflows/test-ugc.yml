@@ -67,6 +67,11 @@ jobs:
         env:
           NEXT_PUBLIC_FEATURES: "criticPages,castPages,westEnd,offBroadway,tonyPeople,tonyPredictions,userAccounts"
           SKIP_HEAVY_PREBUILD: "true"
+          # BRO-9572: the userAccounts build hit package.json's 6144MB heap cap
+          # (OOM, deterministic on rerun) after a small src addition. The
+          # public-repo runner has 16GB; a later --max-old-space-size wins over
+          # the one `npm run build` prepends.
+          NODE_OPTIONS: "--max-old-space-size=10240"
           NEXT_PUBLIC_SANITY_DATASET: "production"
           NEXT_PUBLIC_SANITY_PROJECT_ID: "fp1ft8k8"
 
@@ -107,6 +112,12 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+      # BRO-9564: the build above regenerated tracked public/ files (public/data/shows/*.json); the tests are done and
+      # only tests/e2e/__screenshots__ and alert state are committed, so drop them before either push.
+      - name: Discard build byproducts (BRO-9564)
+        if: always()
+        run: git checkout -- public/ 2>/dev/null || true
 
       - name: Commit updated snapshots
         continue-on-error: true # a failed push shows red but does not fail the job; was `|| echo` (BRO-4730)

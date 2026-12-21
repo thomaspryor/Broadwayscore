@@ -132,6 +132,7 @@ function evaluateAnnouncedShow(show, opts) {
 // wrongShow/wrongProduction flags here
 // (memory/feedback_includability_predicates_must_be_canonical.md).
 const NOT_EVIDENCE_OF_OPENING = new Set(['wrongShow', 'wrongProduction']);
+const NOT_EVIDENCE_REJECTIONS = new Set(['not_a_review', 'wrong_show', 'wrong_production']);
 
 /**
  * True when a parsed review-text record is evidence that its show has opened.
@@ -148,7 +149,18 @@ function isEvidenceOfOpening(data, explainExclusion, show) {
   // rules consult show metadata for their stale-flag recovery paths. Calling it
   // with data alone would discount a review whose flag the guard itself would
   // have cleared.
-  return !NOT_EVIDENCE_OF_OPENING.has(explainExclusion(data, show));
+  const rule = explainExclusion(data, show);
+  if (NOT_EVIDENCE_OF_OPENING.has(rule)) return false;
+  // BRO-9384: an ensemble 'not_a_review' verdict means the text is not a review
+  // of this production at all (room-on-the-broom-live-on-stage-west-end-2026:
+  // a Times news item about a BBC TV special). Unlike truncated/paywalled files,
+  // it is no sign a critic saw the show. explainExclusion reports it as
+  // 'rejectionReason'; only this narrow reason is discounted.
+  // Require ensemble consensus (>=2 models agreeing) so a single-model false
+  // positive on a genuine review does not hide an opened show. wrong_show /
+  // wrong_production ensemble rejections reach here too (cousin gap): same rule.
+  if (rule === 'rejectionReason' && NOT_EVIDENCE_REJECTIONS.has(data.rejectionReason) && (data.rejectionAgreeCount || 0) >= 2) return false;
+  return true;
 }
 
 /**

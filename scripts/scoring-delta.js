@@ -813,8 +813,13 @@ function loadBaselineGuards() {
   // change always reported 0 newly included.
   const cfPath = path.join(baselineLibDir, 'content-filters.js');
   if (fs.existsSync(cfPath)) delete require.cache[require.resolve(cfPath)];
+  // BRO-9311: each side's long-runner pass scope (a baseline without
+  // preOpeningPassScope skipped the whole pass for long runners).
+  const lrPath = path.join(baselineLibDir, 'long-runner-registry.js');
+  if (fs.existsSync(lrPath)) delete require.cache[require.resolve(lrPath)];
   return {
     ...guards,
+    __longRunnerLib: fs.existsSync(lrPath) ? require(lrPath) : {},
     __contentFilters: fs.existsSync(cfPath) ? require(cfPath) : {},
     __contentFiltersSrc: fs.existsSync(cfPath) ? fs.readFileSync(cfPath, 'utf8') : '',
     __classALib: fs.existsSync(cmcPath) ? require(cmcPath) : {},
@@ -844,8 +849,11 @@ function loadWorkingTreeGuards() {
   delete require.cache[require.resolve(cmcWtPath)];
   const cfWtPath = path.resolve(REPO_ROOT, 'scripts/lib/content-filters.js'); // BRO-8471
   delete require.cache[require.resolve(cfWtPath)];
+  const lrWtPath = path.resolve(REPO_ROOT, 'scripts/lib/long-runner-registry.js'); // BRO-9311
+  delete require.cache[require.resolve(lrWtPath)];
   return {
     ...guards,
+    __longRunnerLib: require(lrWtPath),
     __contentFilters: require(cfWtPath),
     __contentFiltersSrc: fs.readFileSync(cfWtPath, 'utf8'),
     __classALib: require(cmcWtPath),
@@ -1126,9 +1134,19 @@ function decideInclusion(review, show, guards, filePath) {
   // could clear a stale flag on one of those shows' files that rebuild would
   // never even evaluate (the flag can only exist there from before the show
   // was reclassified, e.g. a retroactive long-runner correction).
-  const inPreOpeningGuardLoop = !!show?.earliestDate && !isLongRunningProduction(show);
+  // BRO-9311: rebuild now runs the priorRun/tourLeg auto-clear for long
+  // runners too; everything after it stays skipped for them. Same gate here.
+  // Per side (BRO-9311): this side's scope helper, or the old whole-pass skip
+  // for a baseline that predates it, so a scope change shows up as flips.
+  const sideLr = guards.__longRunnerLib || {};
+  const longRunner = (typeof sideLr.isLongRunningProduction === 'function' ? sideLr.isLongRunningProduction : isLongRunningProduction)(show);
+  const passScope = typeof sideLr.preOpeningPassScope === 'function'
+    ? sideLr.preOpeningPassScope(!!show?.earliestDate, longRunner)
+    : (({ hasEarliest }) => ({ autoClears: hasEarliest && !longRunner, guards: hasEarliest && !longRunner }))({ hasEarliest: !!show?.earliestDate });
+  const inAutoClearLoop = passScope.autoClears;
+  const inPreOpeningGuardLoop = passScope.guards;
 
-  if (inPreOpeningGuardLoop) {
+  if (inAutoClearLoop) {
     // PriorRun/TourLeg auto-clear — mirrors rebuild-all-reviews.js:1418's exact
     // call shape. Cheapest of the BRO-3338 additions: both predicates take
     // (data, show) with no ctx object, reading only show.priorRuns/show.tourLegs
@@ -1143,6 +1161,9 @@ function decideInclusion(review, show, guards, filePath) {
       if ((priorRunClear || tourLegClear) && !classAVeto(guards)(review, show)) wrongProductionCleared = true; // BRO-8231
     }
 
+  }
+
+  if (inPreOpeningGuardLoop) {
     // Dateless-revival auto-clear — mirrors rebuild-all-reviews.js:1393's
     // hasUsableDate ctx (parseDate(publishDate) only — see resolveReviewDate's
     // docstring for why the URL-date fallback is deliberately NOT replayed).
@@ -1164,6 +1185,7 @@ function decideInclusion(review, show, guards, filePath) {
         classA: classAVeto(guards)(review, show),
       });
     }
+
 
     // Stale dated guard auto-clear — mirrors rebuild-all-reviews.js's block:
     // isDatedGuardNote (both 'Pre-opening guard:' and 'Date guard:' notes), no

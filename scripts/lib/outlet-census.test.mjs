@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads committed census reports and shows.json, so it runs in check-corpus-drift.yml, not the blocking batch
 // BRO-6481: outlet-first census buckets. require()s the real functions (CLAUDE.md §15).
 // Titles, dates and headlines are real TheaterMania items from the 2026-10-28 pilot.
 import { test } from 'node:test';

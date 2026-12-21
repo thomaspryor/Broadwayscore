@@ -206,8 +206,12 @@ function mergePaidCompletion(free, paid, outcomeOf, { seeded = [] } = {}) {
   const refusedCandidates = [...new Set([...(free.refusedCandidates || []), ...(paid.refusedCandidates || [])])];
   const refusedNow = new Set(paid.refusedCandidates || []);
   const seen = new Set();
-  const foundUnreadable = [...(free.foundUnreadable || []).filter((u) => !refusedNow.has(u.url)), ...(paid.foundUnreadable || [])]
-    .filter((u) => { const k = `${u.url}|${u.method}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  // BRO-8950 (Codex ship-check): the paid step's read of a link is the later, fuller one: its refusal replaces the free
+  // pass's for the same link and method (a free 'garbage' teaser must not outlive a paid read judged not_longer).
+  const key = (u) => `${u.url}|${u.method}`;
+  const paidKeys = new Set((paid.foundUnreadable || []).filter(Boolean).map(key));
+  const foundUnreadable = [...(free.foundUnreadable || []).filter((u) => !refusedNow.has(u.url) && !paidKeys.has(key(u))), ...(paid.foundUnreadable || [])]
+    .filter((u) => { const k = key(u); if (seen.has(k)) return false; seen.add(k); return true; });
   // A re-read method's walled-fallback status stays the free pass's (it saw every candidate; the re-read saw a few).
   const methodsIfWalledRefused = { ...(free.methodsIfWalledRefused || {}) };
   for (const [m, st] of Object.entries(paid.methodsIfWalledRefused || {})) if (!seeded.includes(m)) methodsIfWalledRefused[m] = st;

@@ -123,7 +123,7 @@ export default function ShowPageBookmark({ showId, size = 'md' }: ShowPageBookma
     resumedPending.current = true;
     clearPendingAction();
     addToWatchlist(showId)
-      .then(() => showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'success'))
+      .then(() => showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'success'))
       .catch(() => showToast?.('Couldn’t add to To See.', 'error'));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user, showId]);
@@ -142,10 +142,10 @@ export default function ShowPageBookmark({ showId, size = 'md' }: ShowPageBookma
     try {
       if (isWatchlisted(showId)) {
         await removeFromWatchlist(showId);
-        showToast?.(<>Removed from <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'info');
+        showToast?.(<>Removed from <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'info');
       } else {
         await addToWatchlist(showId);
-        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'success');
+        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'success');
       }
     } catch {
       showToast?.('Couldn’t update To See.', 'error');

@@ -334,12 +334,21 @@ function hasDifferentStateProductionSignal(cvIssues, cvReasoning, show) {
 
 const REGIONAL_VENUE_WORD_RE = /\b(?:Theat(?:re|er)s?|Playhouse|Rep(?:ertory)?|Stage|Center|Centre|Hall|Opera House|Arts|Players|Company|Productions|Amphitheat(?:re|er)|Auditorium)\b/i;
 
+// BRO-9534: "Critical excerpt '...' does not appear in scraped text" / "Critic name not found" are nits about
+// a stored quote or byline, not evidence the page is a different show (Variety Mrs Warren's 2010 Stasio:
+// Haiku said "clearly a review of Mrs. Warren's Profession" yet the excerpt nit read as a strong signal and
+// the review went contentTier invalid). A sentence whose SUBJECT is an excerpt/quote/byline/critic is skipped.
+const CV_NIT_SUBJECT_RE = /^[\s"'\u2018\u2019\u201C\u201D(\[]*(?:the\s+|a\s+)?(?:(?:critical|known|expected|provided|stored|supplied|pull)\s+)*(?:excerpts?|quotes?|pull-?quotes?|bylines?|critic(?:'s|\u2019s)?\s+name|reviewer(?:'s|\u2019s)?\s+name|author(?:'s|\u2019s)?\s+name|publish(?:ed)?\s+date)\b/i;
+// Clauses, not sentences: "Critic name not found; this is a completely different show" keeps its second clause.
+function cvSentences(text) {
+  return String(text).replace(/(\.['\u2019\u201D"]?)\s+(?=[A-Z\u201C"])/g, '$1\n').split(/\n|;/);
+}
 function hasStrongDifferentShowSignal(cvIssues, cvReasoning) {
   const texts = [];
   if (Array.isArray(cvIssues)) texts.push(...cvIssues.map(String));
   if (cvReasoning) texts.push(String(cvReasoning));
   if (texts.length === 0) return false;
-  return texts.some(t => STRONG_DIFFERENT_SHOW_MARKERS.some(re => re.test(t)));
+  return texts.flatMap(cvSentences).some(t => !CV_NIT_SUBJECT_RE.test(t) && STRONG_DIFFERENT_SHOW_MARKERS.some(re => re.test(t)));
 }
 
 /**
@@ -1912,6 +1921,18 @@ function isRoundupUrl(url) {
     return { isRoundup: true, reason: 'TheatreIn<City> listing/aggregator page' };
   }
 
+  // New York Theater (newyorktheater.me) weekly digests (BRO-9364): "Stageworthy
+  // News of the Week" and the older "Week in New York Theater" posts hold short
+  // capsules of the critic's reviews of several shows, each linking to its own
+  // full review. A digest swapped onto the A View from the Bridge and In the
+  // Heights slots (Dec 2026) and wiped the real review text. Anchored to the
+  // host and to the slug token, so a review slug naming a show is never hit.
+  // Not matched on purpose: Observer/Guardian "the-week-in-theatre" columns,
+  // which ARE first-party multi-show reviews.
+  if (/newyorktheater\.me\/\d{4}\/\d{2}\/\d{2}\/(?:[^/?#]*-)?(?:stageworthy-news(?:-of-the-week)?(?:-\d+){0,2}|stageworthy-week-in-reviews(?:-\d+){0,2}|(?:\d{4}-)?week-in-new-york-theater)\/?(?:[?#]|$)/i.test(url)) {
+    return { isRoundup: true, reason: 'New York Theater weekly news digest' };
+  }
+
   // The Stage review-round-ups section
   if (/thestage\.co\.uk\/review-round-ups\//i.test(url)) {
     return { isRoundup: true, reason: 'The Stage review-round-ups page' };
@@ -2648,6 +2669,42 @@ function _wrongShowTitleTokens(s) {
  * @param {object} [show] - Show entry from shows.json (needs title; uses
  *   openingDate + id for year alignment when present)
  */
+// Words too generic to tell two venues apart (show-names.js VENUE_GENERIC plus
+// city/parent words a CV verdict often appends: "National Theatre, London").
+const VENUE_GENERIC_WORDS = new Set(['theatre', 'theater', 'theatres', 'theaters', 'the', 'and', 'of', 'at', 'london',
+  'york', 'new', 'nyc', 'city', 'centre', 'center', 'hall', 'house', 'playhouse', 'stage', 'studio', 'arts',
+  'performing', 'royal', 'company', 'club']);
+// CV placeholders that name a market, not a house.
+const REVIEWED_VENUE_PLACEHOLDER_RE = /^(?:broadway|off[\s-]*broadway|off[\s-]*off[\s-]*broadway|west\s*end|off[\s-]*west\s*end|unknown|unspecified|n\/?a|none|not\s+(?:stated|specified|mentioned)|various|multiple|tour|touring|national\s+tour|uk\s+tour)\.?$/i;
+function venueWordSet(v) {
+  return new Set(String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 3 && !VENUE_GENERIC_WORDS.has(w)));
+}
+/**
+ * True only when contentVerification.reviewedVenue names a house that shares
+ * no distinctive word with the show's venue or any of its known aliases
+ * (show-names.js venueAliases: renames, NT auditoria, content-quality groups).
+ * Never true for a touring show (every review is from another house), a
+ * placeholder reviewedVenue ("Off-Broadway", "unknown"), or missing data.
+ * Fails safe: it only stops a wrongShow flag from being treated as stale.
+ */
+function reviewedVenueContradicts(data, show) {
+  const reviewed = data && data.contentVerification && data.contentVerification.reviewedVenue;
+  if (!reviewed || typeof reviewed !== 'string' || !show || !show.venue) return false;
+  if (REVIEWED_VENUE_PLACEHOLDER_RE.test(reviewed.trim())) return false;
+  if (/tour/i.test(String(show.category || '')) || /\btour\b/i.test(String(show.venue)) || /-tour-/.test(String(show.id || ''))) return false;
+  const { venueAliases } = require('./show-names');
+  const showVenues = [show.venue, show.venueSpellingNormalizedFrom].filter(Boolean).flatMap(venueAliases);
+  const r = venueWordSet(reviewed);
+  if (!r.size) return false;
+  for (const v of showVenues) {
+    const w = venueWordSet(v);
+    if (!w.size) return false; // an all-generic venue name: cannot judge
+    for (const x of r) if (w.has(x)) return false;
+  }
+  return true;
+}
+
 function isLikelyStaleWrongShow(data, show) {
   if (!data || data.wrongShow !== true) return false;
   if (require('./wrong-production-autoclear').isWrongShowHeld(data)) return false; // BRO-7155: an approved wrongShow is a person's verdict
@@ -2670,6 +2727,14 @@ function isLikelyStaleWrongShow(data, show) {
   ) return false;
 
   if (data.fullTextWrongAuthor === true) return false;
+
+  // Sunday newsletter review 2026-12-20: content verification named the venue
+  // the review actually covers, and it is a different house. A same-title
+  // review of another production ("Cinderella" at Sadler's Wells / Leeds Grand
+  // filed under the London Palladium panto) is not a stale flag, whatever the
+  // title match says. Without this, the Dec 18 sweep cleared a Bourne ballet
+  // review onto the Palladium and it led the West End newsletter's score.
+  if (reviewedVenueContradicts(data, show)) return false;
 
   const url = data.url || data.sourceUrl || '';
   if (!url) return false;
@@ -3956,6 +4021,9 @@ const ROUNDUP_HOST_OUTLETS = {
   // widget quoting other outlets, not an individual BWW review. BWW's OWN
   // reviews live at /article/BWW-Review-... and are unaffected.
   'broadwayworld.com': ['broadwayworld', 'broadway-world', 'bww', 'broadwayworldcom'],
+  // BRO-9364: New York Theater weekly digests (isRoundupUrl) filed as the
+  // outlet's own review are excluded at inclusion even on fast rebuilds.
+  'newyorktheater.me': ['nyt-theater'],
 };
 
 /**
@@ -4105,7 +4173,7 @@ function isRevivalByCanonicalTitle(showId, shows) {
  *   - 'null-text': move fullText → wrongFullText and null fullText (legacy behavior,
  *     only applies to unscored reviews with substantive text)
  */
-function evaluateShowMentionGuard(review, cleanedText, cleanedWordCount, showCheck) {
+function evaluateShowMentionGuard(review, cleanedText, cleanedWordCount, showCheck, show) {
   // BRO-5395: a person checked this review against the production (url,
   // venue, dates) and recorded why in showNotMentionedManualClear. The body
   // describing the show without printing its title is then not evidence of a
@@ -4139,6 +4207,15 @@ function evaluateShowMentionGuard(review, cleanedText, cleanedWordCount, showChe
     return { action: 'skip', repairStaleFlags: false };
   }
 
+  // BRO-9534: a body that names most of THIS show's listed cast is about this show even when only a pun
+  // headline carries the title (Theatrecat High Society, Chicago Reader Wolves/Once Upon a Mattress).
+  // Only inside this show's own run window: a revival / regional / tour of the same title shares cast with
+  // an earlier production, so cast alone must not vouch for a review published outside the window. No reason
+  // is returned, so the collector's pass branch also clears a stale showNotMentioned flag.
+  if (show && isReviewWithinOwnProductionWindow(show, review && review.publishDate)
+    && require('./own-show-text-evidence').ownShowTextEvidence(cleanedText, show).strong) {
+    return { action: 'skip', repairStaleFlags: false };
+  }
   // alreadyScored guard: never destroy a review that has a trusted aggregator score.
   // Also clear any stale damage from prior runs (before this guard existed).
   const alreadyScored = !!(review.assignedScore && review.assignedScore >= 1 && review.assignedScore <= 100);
@@ -6016,6 +6093,9 @@ function explainExclusion(data, show, filePath, opts) {
     return own !== null ? own : rebuildOnlyPassExclusion(filePath, rebuildExclusions);
   }
   if (!data) return 'no-data';
+  // BRO-9534: a per-show sidecar (_blocklist.json, _ingest-rejections.json) is not a review; without this the
+  // census read 42 _blocklist.json files as noTextOrScoreSignal reviews.
+  if (typeof filePath === 'string' && require('./review-text-sidecars').isReviewTextSidecar(require('path').basename(filePath))) return 'sidecar-not-review';
   // BRO-4890: show-level and unverifiable-row exclusions run first; the rebuild loop and
   // scoring-delta.js decideInclusion mirror them in the same order.
   const early = decideEarlyFileExclusion(data, show, { opts });
@@ -7487,6 +7567,7 @@ module.exports = {
   isRoundupUrl,
   isLikelyStaleRoundupFlag,
   isLikelyStaleWrongShow,
+  reviewedVenueContradicts,
   isLikelyStaleWrongProduction,
   isStaleCvPromotedWrongProduction,
   isStaleCvPromotedWrongShow,

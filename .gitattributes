@@ -517,6 +517,14 @@ data/audit/validation/collection-report-*.json autostash=regenerated
 public/data/admin/locks.json autostash=regenerated
 public/data/admin/critic-coverage.json autostash=regenerated
 public/data/mobile-shows.json autostash=regenerated
+# BRO-9564: build byproducts rewritten wholesale on every prebuild/generate-mobile-artifacts.sh run, never
+# read back by their writer: generate-stats-reviews.js / generate-stats-canon.js (from public/data/shows/* and
+# shows.json) and generate-market-archive.js (from shows.json + venue/outlet/buzz data).
+public/data/stats-reviews.json autostash=regenerated
+public/data/stats-canon.json autostash=regenerated
+public/data/off-broadway-archive.json autostash=regenerated
+# BRO-9564: audit-non-reviews.js writes the whole report (generatedAt, flagged) each full run; --gate writes nothing.
+data/audit/non-review-audit.json autostash=regenerated
 # BRO-7595: capped append-only array logs (writers push rows, trim the oldest).
 data/audit/url-mismatch-suspects.json autostash=append
 data/audit/market-misroutes.json autostash=append

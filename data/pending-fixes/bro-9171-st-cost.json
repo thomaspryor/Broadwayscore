@@ -1,0 +1,82 @@
+{
+  "issueNumber": "bro-9171-st-cost",
+  "planId": "30078f95-fe70-418a-954c-bcf9a802ee2f",
+  "status": "applied",
+  "createdAt": "2026-12-15T19:17:30.737Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Stranger Things: add the NY Post's reported weekly running cost floor (insiders: at least $1M a week) so the model stops assuming a typical play's $580K break-even",
+    "steps": [
+      "commercial.json: stranger-things.weeklyRunningCost",
+      "commercial.json: stranger-things.weeklyRunningCostBasis",
+      "commercial.json: stranger-things.costMethodology",
+      "commercial.json: stranger-things.weeklyRunningCostSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "stranger-things",
+        "field": "weeklyRunningCost",
+        "oldValue": null,
+        "newValue": 1000000,
+        "description": "commercial.json: stranger-things.weeklyRunningCost"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "stranger-things",
+        "field": "weeklyRunningCostBasis",
+        "oldValue": null,
+        "newValue": "running",
+        "description": "commercial.json: stranger-things.weeklyRunningCostBasis"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "stranger-things",
+        "field": "costMethodology",
+        "oldValue": null,
+        "newValue": "industry-estimate",
+        "description": "commercial.json: stranger-things.costMethodology"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "stranger-things",
+        "field": "weeklyRunningCostSource",
+        "oldValue": null,
+        "newValue": "New York Post (Nov 15, 2025), syndicated by Yahoo: the show \"costs at least $1 million per week to run,\" per \"most Broadway insiders with budgeting experience\"; a floor, not a production figure. https://www.yahoo.com/entertainment/tv/articles/stranger-things-season-5-reverse-180011203.html",
+        "description": "commercial.json: stranger-things.weeklyRunningCostSource"
+      }
+    ]
+  },
+  "executedAt": "2026-12-15T19:47:39.662Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCost updated for stranger-things"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostBasis updated for stranger-things"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: costMethodology updated for stranger-things"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: weeklyRunningCostSource updated for stranger-things"
+    }
+  ],
+  "executedIn": "ci"
+}

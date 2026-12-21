@@ -565,3 +565,15 @@ test('BRO-9059: app-repo PR-EVIDENCE routes the recorded check to the app clone;
   checkLinearDoneTransition({ ...base, existingComments: ['PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/e63896025407ef04e8e9d940b18392fc26aebaf0)'], commentText: 'web fix landed' });
   assert.deepEqual(seen, ['app', undefined, undefined]);
 });
+
+test('inbox resolution uses this card and its closing comment', () => {
+  const base = { targetStateType: 'completed', title: 'From the inbox: problem', description: 'inbox-review-key: inbox-review:issue:problem\nVERIFY: node scripts/lib/inbox-review-resolution.js --key=problem' };
+  const reason = 'INBOX-RESOLUTION: The stale baseline caused the alarm and was corrected.';
+  assert.equal(checkLinearDoneTransition({ ...base, commentText: reason }).allowed, true);
+  assert.equal(checkLinearDoneTransition({ ...base, existingComments: [reason] }).allowed, true);
+  assert.equal(checkLinearDoneTransition(base).verdict, 'inbox-resolution-missing');
+  assert.equal(checkLinearDoneTransition({ ...base, existingComments: [reason, 'INBOX-RESOLUTION: TODO'] }).verdict, 'inbox-resolution-missing');
+  assert.equal(checkLinearDoneTransition({ ...base, title: 'Other', commentText: reason }).verdict, 'inbox-resolution-invalid-card');
+  assert.equal(checkLinearDoneTransition({ ...base, description: base.description.replace('issue:problem\n', 'issue:problem-long\n'), commentText: reason }).verdict, 'inbox-resolution-invalid-card');
+  assert.equal(checkLinearDoneTransition({ ...base, description: base.description.replaceAll('problem', 'unnamed'), commentText: reason }).verdict, 'inbox-resolution-invalid-card');
+});

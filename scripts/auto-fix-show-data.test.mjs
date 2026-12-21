@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 
-process.env.SCRAPINGBEE_API_KEY = process.env.SCRAPINGBEE_API_KEY || 'test-key';
+process.env.SCRAPINGDOG_API_KEY = process.env.SCRAPINGDOG_API_KEY || 'test-key'; // BRO-9399: ScrapingBee no longer counts as a SERP provider
 
 const targetPath = require.resolve('./auto-fix-show-data.js');
 const urlDiscoveryPath = require.resolve('./lib/url-discovery.js');
@@ -278,7 +278,7 @@ async function runFallback(judgeReply) {
   return runReplies(['UNKNOWN', 'A teenage girl navigates grief and the emo scene of the mid-2000s after the loss of her father.', judgeReply]);
 }
 
-async function runReplies(replyList) {
+async function runReplies(replyList, extra = {}) {
   const https = require('https');
   const { EventEmitter } = require('events');
   const realRequest = https.request;
@@ -306,7 +306,7 @@ async function runReplies(replyList) {
   const snippets = [{ title: 'Instructions for a Teenage Armageddon review', snippet: 'Eileen, 15, is grieving her sister Olive, who died of anorexia.' }];
   try {
     const { generateSynopsisWithLLM } = loadWithMocks({ serpQueryImpl: async () => snippets, ibdbCreativeTeam: [] });
-    const out = await generateSynopsisWithLLM({ title: 'Instructions for a Teenage Armageddon', type: 'play', venue: 'Garrick Theatre', openingDate: '2024-03-14' });
+    const out = await generateSynopsisWithLLM({ title: 'Instructions for a Teenage Armageddon', type: 'play', venue: 'Garrick Theatre', openingDate: '2024-03-14' }, extra);
     return { out, invented, prompts, logs };
   } finally {
     https.request = realRequest;
@@ -604,4 +604,62 @@ test('generateSynopsisWithLLM writes from the production page text and grounds a
   assert.match(prompts[0], /own listing page[\s\S]*ever-shifting relationship/);
   // SERP returned nothing, yet the judge still saw the page as evidence (no NO_RESULTS drop)
   assert.match(prompts[1], /this production's own listing page[\s\S]*ever-shifting relationship/);
+});
+
+// BRO-9414: review excerpts reach the writer prompt and the judge; a synopsis repeating review wording is dropped.
+test('generateSynopsisWithLLM uses review excerpts as evidence for writer and judge', async () => {
+  const reviews = [{ title: 'r', snippet: 'REVIEWTEXT Eileen grieves her sister Olive.' }];
+  const { out, prompts } = await runReplies(['Eileen, a fifteen-year-old, grieves her older sister Olive after a long illness. Over one summer she learns to live with the loss and to speak about it with her family.', 'SUPPORTED: matches'], { loadReviews: () => reviews, copies: () => false });
+  assert.equal(out, 'Eileen, a fifteen-year-old, grieves her older sister Olive after a long illness. Over one summer she learns to live with the loss and to speak about it with her family.');
+  assert.match(prompts[0], /REVIEWTEXT/);
+  assert.match(prompts[1], /REVIEWTEXT/);
+});
+
+test('generateSynopsisWithLLM drops a synopsis that copies review wording', async () => {
+  const reviews = [{ title: 'r', snippet: 'REVIEWTEXT' }];
+  const { out, logs } = await runReplies(['A copied sentence here.', 'Another copied sentence.'], { loadReviews: () => reviews, copies: () => true });
+  assert.equal(out, null);
+  assert.ok(logs.some(l => /repeats review wording/.test(l)), logs.join('\n'));
+});
+
+// BRO-9542 class guard: the opening-night checklist (+-2d of openingDate) must never
+// be the first thing to notice an empty synopsis. Reverting isOpeningSoon in
+// selectDailyTargets makes this fail.
+test('daily targets include a not-yet-open show opening within the lookahead (synopsis only)', () => {
+  const { selectDailyTargets, isSynopsisOnlyTarget, SYNOPSIS_LOOKAHEAD_DAYS } = require('./auto-fix-show-data.js');
+  const { isPlaceholderSynopsis } = require('./lib/opening-night-completeness.js');
+  const now = Date.parse('2026-12-18T12:00:00Z');
+  const day = n => new Date(now + n * 86400000).toISOString().slice(0, 10);
+  const good = 'A bodyguard is hired to protect a superstar singer from a stalker, and the two fall in love as they face danger together and learn to trust each other.';
+  const shows = [
+    { id: 'ob-soon', status: 'upcoming', category: 'off-broadway', openingDate: day(5) },
+    { id: 'we-announced-soon', status: 'announced', category: 'off-west-end', openingDate: day(SYNOPSIS_LOOKAHEAD_DAYS - 1) },
+    { id: 'far-future', status: 'upcoming', category: 'off-broadway', openingDate: day(60) },
+    { id: 'soon-has-synopsis', status: 'upcoming', category: 'off-broadway', openingDate: day(5), synopsis: good },
+    { id: 'no-date', status: 'upcoming', category: 'off-broadway' },
+  ];
+  const ids = selectDailyTargets(shows, now).map(s => s.id);
+  assert.deepEqual(ids, ['ob-soon', 'we-announced-soon']);
+  assert.ok(selectDailyTargets(shows, now).every(isSynopsisOnlyTarget), 'not-yet-open shows get only the synopsis step');
+  // Everything the checker would flag within its window is inside the lookahead.
+  for (const s of shows.filter(s => s.openingDate && isPlaceholderSynopsis(s.synopsis) && Date.parse(s.openingDate) - now <= 2 * 86400000)) {
+    assert.ok(ids.includes(s.id), `${s.id} would alert without being tried`);
+  }
+});
+
+// BRO-7976: the synopsis writer reads stored reviews as evidence (BRO-9414).
+// check-show-freshness.yml ran it without them for weeks: every regional
+// synopsis came back UNKNOWN. Every workflow that runs it must check them out.
+test('BRO-7976: every workflow running auto-fix-show-data.js checks out the review texts', async () => {
+  const fsm = await import('node:fs');
+  const dir = new URL('../.github/workflows/', import.meta.url);
+  const runners = fsm.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))
+    .map((f) => [f, fsm.readFileSync(new URL(f, dir), 'utf8')])
+    .filter(([, wf]) => /node scripts\/auto-fix-show-data\.js/.test(wf));
+  assert.ok(runners.length >= 2, `expected the daily and backfill runners, found ${runners.map(([f]) => f)}`);
+  for (const [f, wf] of runners) {
+    const co = wf.indexOf('uses: ./.github/actions/checkout-review-texts');
+    assert.ok(co >= 0, `${f} runs auto-fix-show-data.js without review texts`);
+    assert.ok(co < wf.search(/node scripts\/auto-fix-show-data\.js/), `${f} checks out review texts only after running auto-fix-show-data.js`);
+  }
 });

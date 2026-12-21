@@ -26,6 +26,7 @@ import { removeLocalShow } from '@/lib/local-watchlist';
 import { useLocalRatings } from '@/hooks/useLocalRatings';
 import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
 import { TapToRateRow, SeenItLink, LocalRatingNote, RateItButton } from '@/components/user/RateActions';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const ShowPageWatchlistButton = dynamic(() => import('@/components/user/ShowPageWatchlistButton'), { ssr: false });
 const ratingEditorChunk = createLazyChunk(() => import('@/components/user/RatingEditor'));
@@ -175,7 +176,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
         ...data.showtimeSeat,
       });
       if (error) throw new Error(error.message);
-      showToast?.(<>Added to <a href="/my-shows" className="underline hover:text-white/90">My Ratings &amp; Reviews</a></>, 'success');
+      showToast?.(<>Added to <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
     }
     await getReviewsForShow(show.id);
   }, [user, authLoading, show.id, getReviewsForShow, showSignIn, showToast]);
@@ -244,7 +245,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
             sources={[show.posterUrl]}
             alt={show.title}
             sizes="(min-width: 640px) 128px, 96px"
-            fallback={<div className="w-full h-full flex items-center justify-center text-fg-muted text-3xl">🎭</div>}
+            fallback={<PosterPlaceholder />}
             className="w-full h-full object-cover"
           />
         </div>

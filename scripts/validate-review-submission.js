@@ -38,7 +38,7 @@ const { findMatchingShows: findMatchingShowsIn, preferProductionByDate } = submi
 const { extractDateFromUrl } = urlDate;
 const { parseIssueBody } = reviewSubmissionIssue;
 const { submissionNonReviewReason } = nonReviewUrlPatterns;
-const { alreadyListedResult, finalizeLlmRecommendation, approveDeclaredRunReview, blockedSubmissionRejectKind, rejectKind, ALREADY_LISTED } = submissionDecision;
+const { alreadyListedResult, finalizeLlmRecommendation, approveDeclaredRunReview, blockedSubmissionRejectKind, rejectKind, ALREADY_LISTED, votedShow, applyVotedShow } = submissionDecision;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -230,9 +230,17 @@ async function validateSubmission(issueBody) {
   // BRO-6978: the classifier may not close out a registered outlet's review.
   // BRO-8605: a market-only doubt about a matched show's declared tour leg /
   // prior run is overruled (same production; date-guard enforces the window).
-  const claudeValidation = finalizeLlmRecommendation(
+  let claudeValidation = finalizeLlmRecommendation(
     approveDeclaredRunReview(rawClaudeValidation, matchedShowCandidates,
       extractDateFromUrl(submissionData.reviewUrl)?.date || null), matchedOutlet);
+  // BRO-9449: a re-run with the show three models agreed on (settle-review-submissions.js).
+  const voted = votedShow(process.env.SUBMISSION_SHOW_ID, shows);
+  if (process.env.SUBMISSION_SHOW_ID && !voted) console.log(`::warning::SUBMISSION_SHOW_ID ${process.env.SUBMISSION_SHOW_ID} is not a listed show; ignored`);
+  if (voted) {
+    const votedDuplicate = checkDuplicateReview(submissionData.reviewUrl, voted.id);
+    if (votedDuplicate.isDuplicate) return { ...alreadyListedResult(votedDuplicate, voted), submissionData };
+    claudeValidation = applyVotedShow(claudeValidation, voted);
+  }
 
   // Guard: an 'approve' recommendation must resolve to a real database show id,
   // otherwise the downstream scrape job (which gates on approve and needs a
@@ -252,7 +260,7 @@ async function validateSubmission(issueBody) {
       const resolvedShow = shows.find(s => s.id === resolvedId);
       // BRO-8605: a tour-leg approval already pinned the production; the by-date
       // matcher only knows current engagements and could move it to a sibling.
-      const byDate = claudeValidation.declaredRunMatch ? null : preferProductionByDate({
+      const byDate = (claudeValidation.declaredRunMatch || claudeValidation.votedShow) ? null : preferProductionByDate({
         show: resolvedShow, showName: submissionData.showName || resolvedShow?.title,
         shows, reviewDate: extractDateFromUrl(submissionData.reviewUrl)?.date || null,
       });
@@ -264,6 +272,7 @@ async function validateSubmission(issueBody) {
         if (byDate && byDate.id !== resolvedId) claudeValidation.extractedData.showTitle = byDate.title;
       }
     } else {
+      // person-hold-ok: parks for settle-review-submissions.js, which settles it by a three-model vote within 6h (BRO-9449)
       claudeValidation.recommendation = 'needs-manual-review';
       claudeValidation.reasoning =
         `Approved as a covered-market review, but could not resolve a matching show id in our database` +
@@ -340,9 +349,9 @@ If you believe this is an error, please reply to this issue with additional cont
   }
 
   // needs-manual-review
-  return `## ⚠️ Manual Review Required
+  return `## ⏳ A Closer Check Is Running
 
-This submission needs manual review by our team.
+The first automatic check could not settle this submission. Three AI models check it again within about six hours, and this issue is updated with the result.
 
 **Reason**: ${result.reasoning}
 

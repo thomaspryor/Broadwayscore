@@ -3,7 +3,7 @@
 
 import type { CriticConsensus } from './data-types';
 import criticConsensusData from '../../data/critic-consensus.json';
-import { stripInlineMarkdown } from './formatting';
+import { toPlainProse } from './formatting';
 
 interface CriticConsensusFile {
   _meta: {
@@ -30,7 +30,7 @@ export function getCriticConsensus(showId: string): CriticConsensus | undefined 
 export function normalizeCriticConsensus(consensus: CriticConsensus | null | undefined): CriticConsensus | undefined {
   // Same stripping contract as data-guides getCriticConsensus — LLM-generated
   // consensus text can carry markdown that must not reach UI or JSON-LD.
-  return consensus ? { ...consensus, text: stripInlineMarkdown(consensus.text) } : undefined;
+  return consensus ? { ...consensus, text: toPlainProse(consensus.text) } : undefined;
 }
 
 /**

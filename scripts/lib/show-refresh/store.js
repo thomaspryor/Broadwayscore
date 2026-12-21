@@ -50,10 +50,10 @@ const PATHS = Object.freeze({
   // BRO-8397: slice prune's daily guard (private, not under show/).
   pruneLastRun: 'prune-last-run.json',
 });
-const ID_RE = /^[a-z0-9][a-z0-9-]{0,120}$/;
+const ID_RE = /^[a-z0-9][a-z0-9-]{0,127}$/;
 const HASH_RE = /^[0-9a-f]{16}$/;
 /** A slice object path: show/<id>/<hash>.json (captures id, hash). */
-const SLICE_PATH_RE = /^show\/([a-z0-9][a-z0-9-]{0,120})\/([0-9a-f]{16})\.json$/;
+const SLICE_PATH_RE = /^show\/([a-z0-9][a-z0-9-]{0,127})\/([0-9a-f]{16})\.json$/;
 const HOME_PLACEHOLDER = Object.freeze({ schema: 1, manifestId: null, coreSha: null, generation: 0, shows: {}, pending: {} });
 
 function showObjectPath(id, hash) {

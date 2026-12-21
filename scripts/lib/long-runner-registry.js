@@ -76,8 +76,28 @@ function buildLongRunnerSet(shows) {
   return set;
 }
 
+/**
+ * Which parts of the rebuild's pre-opening pass run for a show (BRO-9311).
+ * The priorRuns/tourLegs auto-clear runs for every show with an earliest date,
+ * long runners included: flag-wrong-production-by-date.js flags long runners'
+ * reviews too, so a priorRuns window declared later must still release them.
+ * The dated guards, and the provisional-hold releases that rely on those guards
+ * to re-decide (dateless-revival, collected-before-previews, stale guard,
+ * anticipatory), run only for shows that are not long runners.
+ * Shared by rebuild-all-reviews.js and the scoring-delta.js replay.
+ *
+ * @param {boolean} hasEarliestDate
+ * @param {boolean} longRunner
+ * @returns {{autoClears: boolean, guards: boolean}} autoClears = the priorRuns/tourLegs clear
+ */
+function preOpeningPassScope(hasEarliestDate, longRunner) {
+  const autoClears = !!hasEarliestDate;
+  return { autoClears, guards: autoClears && !longRunner };
+}
+
 module.exports = {
   isLongRunningProduction,
+  preOpeningPassScope,
   buildLongRunnerSet,
   LONG_RUN_CUTOFF_YEAR,
   ID_YEAR_GAP_THRESHOLD,

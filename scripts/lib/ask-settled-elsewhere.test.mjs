@@ -263,3 +263,51 @@ test('premise check: scan cards without a Problem section still yield their clai
   assert.equal(S.scanSource(noSections), 'Weekly-Scan');
   assert.deepEqual(S.codeTerms(S.premiseRaw(noSections)), ['show_page_buy_button']);
 });
+
+test('priorOnCard: a re-ask after this card already shipped the work sees that work (BRO-9116)', () => {
+  const ask = Date.parse('2026-12-15T03:29:36Z');
+  const issue = { comments: { nodes: [
+    { createdAt: '2026-12-10T05:08:01Z', body: 'OWNER GO-AHEAD 2026-12-10 (chat, verbatim): "build all these improvements"' },
+    { createdAt: '2026-12-12T02:19:24Z', body: '## Outcome: Round 2 shipped (TestFlight build 116)' },
+    { createdAt: '2026-12-11T11:21:03Z', body: '**Session report (paused)**\nold ask' },
+    { createdAt: '2026-12-14T13:03:23Z', body: 'Claimed by https://claude.ai/code/session_x' },
+    { createdAt: '2026-12-15T03:29:36Z', body: '**Session report (paused)**\nDECISION NEEDED: native or web views?' },
+    { createdAt: '2026-08-01T00:00:00Z', body: 'Outcome: far outside the lookback' },
+  ] } };
+  const prior = S.priorOnCard(issue, ask);
+  assert.deepEqual(prior.map((p) => p.text.slice(0, 12)), ['## Outcome: ', 'OWNER GO-AHE']);
+  const items = S.evidenceItems({ identifier: 'BRO-9116' }, issue, [], [], ask);
+  assert.equal(items.length, 2);
+  assert.match(items[0].text, /^Earlier on this card, before the ask:/);
+  assert.match(S.buildJudgePrompt({ title: 't', question: 'q' }, items, ask), /SAME choice was already made/);
+});
+
+test('priorOnCard never reaches past a recorded answer or clear, and skips headed paused reports', () => {
+  const ask = Date.parse('2026-12-15T03:00:00Z');
+  const issue = { comments: { nodes: [
+    { createdAt: '2026-12-01T00:00:00Z', body: '## Outcome: phase 1 shipped' },
+    { createdAt: '2026-12-02T00:00:00Z', body: '**Owner decision** (answered 2026-12-02 via email): A' },
+    { createdAt: '2026-12-03T00:00:00Z', body: '## Session report (paused)\nDECISION NEEDED: phase 2?' },
+  ] } };
+  assert.deepEqual(S.priorOnCard(issue, ask), []);
+});
+
+test('OUTCOME_RE takes a heading only before Outcome', () => {
+  assert.equal(S.outcomesSince({ comments: { nodes: [{ createdAt: '2026-12-02T00:00:00Z', body: '## Done criteria\n- x' }] } }, 0).length, 0);
+  assert.equal(S.outcomesSince({ comments: { nodes: [{ createdAt: '2026-12-02T00:00:00Z', body: '## Outcome: shipped' }] } }, 0).length, 1);
+});
+
+test('priorOnCard: earlier outcomes without the owner\'s own word on the card are not evidence (BRO-8913)', () => {
+  const issue = { comments: { nodes: [{ createdAt: '2026-12-10T00:00:00Z', body: '### Outcome (landed) audit only, no triggers narrowed' }] } };
+  assert.deepEqual(S.priorOnCard(issue, Date.parse('2026-12-14T00:00:00Z')), []);
+});
+
+test('priorOnCard keeps the owner\'s go-ahead even behind many later outcomes', () => {
+  const issue = { comments: { nodes: [
+    { createdAt: '2026-12-01T00:00:00Z', body: 'OWNER GO-AHEAD 2026-12-01: build it' },
+    ...[2, 3, 4, 5].map((d) => ({ createdAt: `2026-12-0${d}T00:00:00Z`, body: `## Outcome: round ${d}` })),
+  ] } };
+  const prior = S.priorOnCard(issue, Date.parse('2026-12-10T00:00:00Z'));
+  assert.equal(prior.length, 3);
+  assert.ok(prior.some((p) => /GO-AHEAD/.test(p.text)));
+});

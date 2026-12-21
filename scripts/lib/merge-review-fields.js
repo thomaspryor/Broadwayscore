@@ -112,8 +112,9 @@ const FETCHED_TEXT_STATE_FIELDS = [
 ];
 // Verdicts computed from the target's OLD body; wrong once the body changes.
 const STALE_TEXT_VERDICT_FIELDS = [
-  'rescoreBlockedReason', 'rescoreBlockedAt', 'rescoreBlockedHadExcerpt',
+  'rescoreBlockedReason', 'rescoreBlockedAt', 'rescoreBlockedHadExcerpt', 'rescoreBlockedTextHash',
   'rescoreBlockedTextLength', 'needsFullText', 'needsRefetch',
+  'hallucinationRefusal',
 ];
 const MIN_ADOPTED_TEXT_CHARS = 200;
 const UNUSABLE_TEXT_TIERS = new Set(['invalid', 'stub']);

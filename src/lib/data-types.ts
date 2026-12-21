@@ -525,6 +525,8 @@ export interface ShowCommercial {
   estimatedRecoupmentSource?: string | null;
   estimatedRecoupmentDate?: string | null;
   weeklyRunningCostSource?: string | null;
+  /** BRO-9171: a cost from a private industry source, stored only as its ±5% range (multiples of $10K) with weeklyRunningCost null; shown, never computed with (scripts/lib/cost-range.js). */
+  weeklyRunningCostRange?: { low: number; high: number } | null;
   /** What the cited weekly cost is: fixed running costs, a breakeven gross, or an all-in operating expense (BRO-5093). */
   weeklyRunningCostBasis?: 'running' | 'breakeven' | 'all-in';
   /** Where the displayed break-even comes from, one sentence (BRO-7254, scripts/lib/break-even-provenance.js; derived by the write guard). Server-side only. */
@@ -571,7 +573,8 @@ export interface ShowCommercial {
   /** The model central is below 0 (lost money running so far): shown as 0% with "losing money so far". */
   modelBelowCosts?: boolean;
   /** BRO-5313: a closed show's trade-reported % returned to investors (scripts/lib/reported-return.js); null/absent unless a named outlet states the figure. */
-  reportedReturn?: { lo: number; hi: number; outlet: string; asOf: string | null } | null;
+  /** running: a running show's fresh trade report (BRO-9399); otherwise a closed show's final figure. */
+  reportedReturn?: { lo: number; hi: number; outlet: string; asOf: string | null; running?: boolean } | null;
   /** Server-only: the range the display guard hid, for the At Risk rule. Pages get publicHeldRange's central figure only. */
   modelHeldRange?: [number, number, number] | null;
   /** u/Boring_Waltz_9545's newest "Estimated percentage recouped" [low, high] (scripts/lib/waltz-recoup-estimates.js, BRO-5502). */
@@ -753,6 +756,10 @@ export interface CommercialShowRow {
   healthTier?: import('@/lib/commercial-metrics').HealthTierResult | null;
   /** isEstimatedRunningCost(): prints "~". */
   weeklyCostIsEstimate: boolean;
+  /** BRO-9171: "$700K–$770K" when the cost may only be shown as a range, else null. */
+  weeklyCostRangeText: string | null;
+  /** BRO-9378: the same public bounds as weeklyCostRangeText, so the table can sort a range row by its middle. Never printed; no single figure is stored. */
+  weeklyCostRange?: { low: number; high: number } | null;
   /** weeklyRunningCostBasis: breakeven and all-in figures get a caption (BRO-5109). */
   weeklyCostBasis: 'running' | 'breakeven' | 'all-in' | null;
   /** getNonprofitProducer(): nonprofit company behind the production, else null. */

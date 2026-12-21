@@ -1,10 +1,12 @@
 'use client';
 
+import { searchResultYear } from '@/lib/search-year';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useShowSearch } from '@/hooks/useShowSearch';
 import { searchPillMarket } from '../../scripts/lib/market-badge';
 import ShowImage from '@/components/ShowImage';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 interface SearchShow {
   id: string;
@@ -13,6 +15,7 @@ interface SearchShow {
   status: string;
   venue?: string;
   od?: string;
+  pd?: string;
   images?: { thumbnail?: string };
   category?: string;
   /** 'opera' for operas only (search-shows.json, BRO-7313). */
@@ -60,7 +63,7 @@ function ShowInput({
       {showResults && results.length > 0 && (
         <div data-popover className="absolute z-[80] top-full mt-1 w-full sm:w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl max-h-72 overflow-y-auto">
           {results.map(show => {
-            const year = show.year || show.od?.slice(0, 4);
+            const year = searchResultYear(show);
             const market = searchPillMarket(show.category, show.type === 'opera');
             return (
               <button
@@ -71,9 +74,9 @@ function ShowInput({
                 className="w-full text-left px-3 py-2 hover:bg-white/5 transition-colors flex items-center gap-2.5"
               >
                 {show.images?.thumbnail ? (
-                  <ShowImage sources={[show.images.thumbnail]} alt="" sizes="36px" className="w-9 h-9 rounded object-cover flex-shrink-0" fallback={<div className="w-9 h-9 rounded bg-white/10 flex-shrink-0" />} />
+                  <ShowImage sources={[show.images.thumbnail]} alt="" sizes="36px" className="w-9 h-9 rounded object-cover flex-shrink-0" fallback={<div className="w-9 h-9 rounded overflow-hidden flex-shrink-0"><PosterPlaceholder className="bg-white/10" /></div>} />
                 ) : (
-                  <div className="w-9 h-9 rounded bg-white/10 flex-shrink-0" />
+                  <div className="w-9 h-9 rounded overflow-hidden flex-shrink-0"><PosterPlaceholder className="bg-white/10" /></div>
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-white truncate">{show.title}</div>

@@ -256,3 +256,32 @@ test('BRO-8054: staged/conceived/choreographed credits in the description are no
     assert.equal(normalizeShowTitle({ id: 'x', title: t }, { sourceText: d }).title, t, d);
   }
 });
+
+test('strips a trailing run-window month range (TodayTix "Degenerates (Dec-Jan)", 2026-12-20)', () => {
+  for (const [from, to] of [
+    ['Degenerates (Dec-Jan)', 'Degenerates'],
+    ['Degenerates (Dec–Jan)', 'Degenerates'],
+    ['Some Play (December - January)', 'Some Play'],
+    ['Some Play (Dec 2026-Jan 2027)', 'Some Play'],
+    ['Some Play (Sept to Oct)', 'Some Play'],
+  ]) {
+    const r = normalizeShowTitle({ id: 'x-off-broadway-2026', title: from });
+    assert.equal(r.title, to, from);
+    assert.ok(r.steps.some(s => s.kind === 'run-window-suffix'), from);
+  }
+});
+
+test('run-window strip leaves real titles alone', () => {
+  for (const t of ['The Last Days of May', 'Seven Days in June', 'Hamlet (May)', 'March (A Play)', 'Dec', 'August: Osage County', 'Jan-Feb']) {
+    const r = normalizeShowTitle({ id: 'x', title: t });
+    assert.ok(!r.steps.some(s => s.kind === 'run-window-suffix'), t);
+  }
+});
+
+test('healShowTitles heals a run-window title through the write-guard path', () => {
+  const shows = [{ id: 'degenerates-dec-jan-off-broadway-2026', title: 'Degenerates (Dec-Jan)', venue: 'Playwrights Horizons' }];
+  const healed = healShowTitles(shows, { nowIso: '2026-12-20T00:00:00Z' });
+  assert.equal(shows[0].title, 'Degenerates');
+  assert.equal(healed.length, 1);
+  assert.ok(shows[0].akaTitles.includes('Degenerates (Dec-Jan)'));
+});

@@ -6,6 +6,7 @@ import { BuyMeACoffeeWidget } from '@/components/BuyMeACoffeeWidget';
 import { getLegendEntries } from '@/config/commercial';
 import { FIZZLE_MIN_RETURNED_PCT, WAIT_AND_SEE_MIN_RETURNED_PCT } from '../../../scripts/lib/commercial-designations';
 import { methodologyOutletList } from '@/lib/methodology-tiers';
+import TicketGlyph from '@/components/TicketGlyph';
 
 // Static OG image (API routes don't work with static export)
 const ogImageUrl = `${BASE_URL}/og/home.png`;
@@ -342,16 +343,16 @@ export default function MethodologyPage() {
           <div className="space-y-2">
             {[
               { grade: 'A+', color: '#22c55e', desc: 'Audiences love it' },
-              { grade: 'A', color: '#16a34a', desc: 'Audiences love it' },
+              { grade: 'A', color: '#22c55e', desc: 'Audiences love it' },
               { grade: 'A-', color: '#14b8a6', desc: 'Audiences really like it' },
-              { grade: 'B+', color: '#0ea5e9', desc: 'Audiences like it' },
-              { grade: 'B', color: '#f59e0b', desc: 'Mostly positive' },
-              { grade: 'B-', color: '#f97316', desc: 'Mixed' },
+              { grade: 'B+', color: '#14b8a6', desc: 'Audiences like it' },
+              { grade: 'B', color: '#d97706', desc: 'Mostly positive' },
+              { grade: 'B-', color: '#d97706', desc: 'Mixed' },
               { grade: 'C+', color: '#ef4444', desc: 'More doubts than praise' },
-              { grade: 'C', color: '#dc2626', desc: 'Many people are disappointed' },
-              { grade: 'C-', color: '#b91c1c', desc: 'Most people are disappointed' },
-              { grade: 'D', color: '#991b1b', desc: 'Audiences mostly dislike it' },
-              { grade: 'F', color: '#6b7280', desc: 'Audiences dislike it' },
+              { grade: 'C', color: '#ef4444', desc: 'Many people are disappointed' },
+              { grade: 'C-', color: '#ef4444', desc: 'Most people are disappointed' },
+              { grade: 'D', color: '#ef4444', desc: 'Audiences mostly dislike it' },
+              { grade: 'F', color: '#ef4444', desc: 'Audiences dislike it' },
             ].map(g => (
               <div key={g.grade} className="flex items-center gap-3">
                 <span
@@ -379,7 +380,7 @@ export default function MethodologyPage() {
 
             <div className="bg-surface-overlay rounded-lg p-4 border border-white/5">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-purple-400">🎭</span>
+                <span className="text-purple-400"><TicketGlyph /></span>
                 <span className="text-white font-medium">Mezzanine</span>
               </div>
               <p className="text-gray-300 text-sm">

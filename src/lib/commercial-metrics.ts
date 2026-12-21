@@ -4,6 +4,7 @@
 // (tests/unit/commercial-metrics.test.ts) call them with fixtures.
 
 import type { RecoupmentTrend } from '@/config/commercial';
+import { seasonOf } from '../../scripts/lib/broadway-season-start';
 import { hasNoInvestorsToRepay } from '../../scripts/lib/commercial-designations';
 import { recoupReportedAfterClosing } from '../../scripts/lib/recoup-reported-after-closing';
 
@@ -109,6 +110,15 @@ function presentValues(values: Array<number | null | undefined>): number[] {
 /** Weeks of data a 4-week window needs before we trust its average. */
 export const MIN_WEEKS_PER_WINDOW = 3;
 
+/**
+ * A show that has announced its closing needs only 2 full weeks (owner, 2026-12-16):
+ * Galileo announced its closing with 2 full weeks reported (its first week had 6
+ * performances and does not count), and the 3-week rule kept it off Closing Before
+ * Recouping, the one list it belonged on. The 3-week rule guards against a noisy
+ * start deciding a show's fate; a closing announcement has already decided it.
+ */
+export const MIN_WEEKS_CLOSING_ANNOUNCED = 2;
+
 /** % change in the 4-week mean gross that the display badge calls a trend. */
 export const DISPLAY_TREND_THRESHOLD_PCT = 3;
 
@@ -121,9 +131,10 @@ export const DISPLAY_TREND_THRESHOLD_PCT = 3;
 export function trailingAverageGross(
   grossesNewestFirst: Array<number | null | undefined>,
   window = 4,
+  minWeeks = MIN_WEEKS_PER_WINDOW,
 ): number | null {
   const recent = presentValues(grossesNewestFirst.slice(0, window));
-  if (recent.length < Math.min(MIN_WEEKS_PER_WINDOW, window)) return null;
+  if (recent.length < Math.min(minWeeks, window)) return null;
   return mean(recent);
 }
 
@@ -225,30 +236,47 @@ export function isAtRisk(input: AtRiskInput): boolean {
  * can recompute: trailing 4-week average gross divided by weekly break-even
  * (getBreakEven, the same figure as the at-risk list and the show page). No
  * weighting, no blend. Shown on /biz only (owner, 2026-12-05).
+ *
+ * One vocabulary across /biz (owner, 2026-12-15: "Why do we say Healthy and
+ * Critical here, but not use the term Critical elsewhere?" and "Make sure the
+ * terms we use are clearly 'Now' terms"): every ratio tier names where this
+ * month's grosses sit against break-even, in the section words ("Close to break-even" is the section's own 0.9x to 1.1x
+ * band), and a show listed in a section reads that section's name instead
+ * (HEALTH_SECTION_LABELS, applied in data-commercial).
  */
-export type HealthTier = 'Blockbuster' | 'Healthy' | 'Holding' | 'Struggling' | 'Critical';
+export type HealthRatioTier = 'Raking it in' | 'Making money' | 'Close to break-even' | 'Below break-even' | 'Bleeding money';
+/** A /biz section a running show can be listed in; the table's label then names it. */
+export type HealthSectionLabel = 'Closing Watch' | 'Closing Before Recouping' | 'At Risk';
+export type HealthTier = HealthRatioTier | HealthSectionLabel;
 
-/** Lowest gross-to-break-even ratio for each tier, best first. Critical is everything below Struggling. */
-export const HEALTH_TIER_CUTOFFS: ReadonlyArray<{ tier: HealthTier; minRatio: number }> = [
-  { tier: 'Blockbuster', minRatio: 2 },
-  { tier: 'Healthy', minRatio: 1.25 },
-  { tier: 'Holding', minRatio: 1 },
-  { tier: 'Struggling', minRatio: 0.8 },
-  { tier: 'Critical', minRatio: 0 },
+/** Lowest gross-to-break-even ratio for each tier, best first. "Bleeding money" is everything under 0.8x (the old Critical cutoff). */
+export const HEALTH_TIER_CUTOFFS: ReadonlyArray<{ tier: HealthRatioTier; minRatio: number }> = [
+  { tier: 'Raking it in', minRatio: 2 },
+  { tier: 'Making money', minRatio: 1.1 },
+  { tier: 'Close to break-even', minRatio: 0.9 },
+  { tier: 'Below break-even', minRatio: 0.8 },
+  { tier: 'Bleeding money', minRatio: 0 },
 ];
+
+/** Section names that replace the ratio tier, in the order the page lists them. */
+export const HEALTH_SECTION_LABELS: ReadonlyArray<HealthSectionLabel> = ['Closing Watch', 'Closing Before Recouping', 'At Risk'];
 
 /**
  * The average behind the health tier, from the status window (newest first,
  * null = a week that does not count: unreported, a partial preview week, an
  * unknown performance count; see statusWindowGrosses). The newest week must
  * count, so a show that stopped reporting never shows an old month as "Now",
- * and at least MIN_WEEKS_PER_WINDOW of the 4 weeks must count.
+ * and at least MIN_WEEKS_PER_WINDOW of the 4 weeks must count
+ * (MIN_WEEKS_CLOSING_ANNOUNCED once a closing date is announced).
  */
-export function healthWindowAverage(windowNewestFirst: Array<number | null | undefined>): number | null {
+export function healthWindowAverage(
+  windowNewestFirst: Array<number | null | undefined>,
+  opts: { closingAnnounced?: boolean } = {},
+): number | null {
   const window = windowNewestFirst.slice(0, 4);
   const newest = window[0];
   if (typeof newest !== 'number' || !(newest > 0)) return null;
-  return trailingAverageGross(window, 4);
+  return trailingAverageGross(window, 4, opts.closingAnnounced ? MIN_WEEKS_CLOSING_ANNOUNCED : MIN_WEEKS_PER_WINDOW);
 }
 
 export interface HealthTierResult {
@@ -281,34 +309,10 @@ export function isApproachingRecoupment(range: [number, number, number] | null):
 }
 
 /**
- * Broadway season for a given date
- * Broadway seasons run July 1 - June 30
+ * Broadway season for a given date: the Broadway League season, which starts
+ * on Memorial Day (scripts/lib/broadway-season-start.js, BRO-9451).
  * Returns format: "2024-2025"
  */
 export function getSeason(dateString: string | null | undefined): string | null {
-  if (!dateString) return null;
-
-  // Read a "YYYY-MM-DD" string's own month. new Date("2025-07-01") is UTC
-  // midnight, which local getters read as June 30 west of UTC, filing a
-  // July 1 opening in the prior season (same bug fixed in
-  // scripts/lib/broadway-seasons.js, BRO-5848).
-  const iso = /^(\d{4})-(\d{2})-\d{2}(?:T.*)?$/.exec(dateString);
-  if (iso) {
-    const y = Number(iso[1]);
-    const m = Number(iso[2]) - 1;
-    if (m < 0 || m > 11) return null;
-    return m >= 6 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
-  }
-
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return null;
-
-  const year = date.getFullYear();
-  const month = date.getMonth();
-
-  if (month >= 6) {
-    return `${year}-${year + 1}`;
-  } else {
-    return `${year - 1}-${year}`;
-  }
+  return seasonOf(dateString);
 }

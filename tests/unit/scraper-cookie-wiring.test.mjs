@@ -29,6 +29,11 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createRequire } from 'module';
 import { MockAgent, setGlobalDispatcher, getGlobalDispatcher } from 'undici';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
+// BRO-9417: CI runs this file directly (`node <file>`, no --test), so node's runner never sets NODE_TEST_CONTEXT, which sb-switch.js requires before honouring the flag above. Set it here (test process only) so direct exec and `node --test` behave the same.
+const _hadTestCtx = !!process.env.NODE_TEST_CONTEXT;
+if (!_hadTestCtx) process.env.NODE_TEST_CONTEXT = 'child-v8';
 
 // BRO-2664: CI runs this file directly (`node <file>`, no --test), so
 // provider-telemetry's NODE_TEST_CONTEXT guard does not apply and every
@@ -70,6 +75,8 @@ const require = createRequire(import.meta.url);
 const https = require('https');
 const scraper = require('../../scripts/lib/scraper');
 const cookieLoader = require('../../scripts/lib/cookie-loader');
+// Setting it permanently makes node's runner emit v8-serialized (binary) output under direct exec; keep it only while the tests run.
+if (!_hadTestCtx) delete process.env.NODE_TEST_CONTEXT;
 
 const origGet = https.get;
 const origRequest = https.request;
@@ -208,10 +215,12 @@ function clearBundleEnv() {
 
 describe('scraper cookie wiring', () => {
   beforeEach(() => {
+    if (!_hadTestCtx) process.env.NODE_TEST_CONTEXT = 'child-v8';
     installStubs();
   });
 
   afterEach(() => {
+    if (!_hadTestCtx) delete process.env.NODE_TEST_CONTEXT;
     restoreStubs();
     clearBundleEnv();
   });
@@ -283,31 +292,44 @@ describe('scraper cookie wiring', () => {
   });
 
   describe('fetchWithScrapingBee', () => {
-    test('appends cookies param to SB URL when cookies present', async () => {
+    // BRO-9399: SB is permanently off unless this file's test opt-in (line ~33) is honoured, and
+    // sb-switch only honours it under node's test runner (NODE_TEST_CONTEXT). CI runs this file by
+    // direct exec (no --test wrapper), so there SB is off and cookies must never reach it; under
+    // `node --test` SB is on for the legacy URL-shape assertions. Both modes are checked.
+    const sbOff = () => require('../../scripts/lib/sb-switch').isScrapingBeeOff();
+
+    test('appends cookies param to SB URL when cookies present (and never calls SB when off)', async () => {
       setBundleEnv({
         wsj: [{ name: 'sess', value: 'abc123', domain: '.wsj.com', path: '/' }],
       });
 
-      await scraper.fetchWithScrapingBee('https://www.wsj.com/articles/proof-review');
+      const res = await scraper.fetchWithScrapingBee('https://www.wsj.com/articles/proof-review');
 
+      if (sbOff()) {
+        assert.equal(res, null);
+        assert.equal(scrapeGets().length, 0, 'SB is off: no request may be made');
+        return;
+      }
       assert.equal(scrapeGets().length, 1);
       const sbUrl = scrapeGets()[0].url;
       assert.ok(/[?&]cookies=/.test(sbUrl), `SB URL should include cookies param (got: ${sbUrl})`);
-      // cookie header value is URL-encoded in the param
       const match = sbUrl.match(/[?&]cookies=([^&]+)/);
       assert.ok(match, 'cookies param should have a value');
       const decoded = decodeURIComponent(match[1]);
       assert.ok(/sess=abc123/.test(decoded), `decoded cookies param should include sess=abc123 (got: ${decoded})`);
     });
 
-    test('no cookies param when no cookies for domain', async () => {
+    test('no cookies param when no cookies for domain (and never calls SB when off)', async () => {
       clearBundleEnv();
 
       await scraper.fetchWithScrapingBee('https://example.com/any');
 
+      if (sbOff()) {
+        assert.equal(scrapeGets().length, 0, 'SB is off: no request may be made');
+        return;
+      }
       assert.equal(scrapeGets().length, 1);
-      const sbUrl = scrapeGets()[0].url;
-      assert.equal(/[?&]cookies=/.test(sbUrl), false, 'SB URL should not include cookies param');
+      assert.equal(/[?&]cookies=/.test(scrapeGets()[0].url), false, 'SB URL should not include cookies param');
     });
   });
 

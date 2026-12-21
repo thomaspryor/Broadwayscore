@@ -1028,7 +1028,7 @@ async function fetchScrapingdogYouTube(kind, videoId, options = {}) {
  */
 async function fetchWithScrapingBee(url, options = {}) {
   const onSkip = typeof options.onSkip === 'function' ? options.onSkip : () => {};
-  if (!SCRAPINGBEE_KEY || _scrapingBeePageExhausted) {
+  if (require('./sb-switch').isScrapingBeeOff() || !SCRAPINGBEE_KEY || _scrapingBeePageExhausted) { // BRO-9399
     onSkip('sb-unavailable');
     return null;
   }
@@ -1107,6 +1107,7 @@ async function fetchWithScrapingBee(url, options = {}) {
 
   const startedAt = Date.now();
   try {
+    if (require('./sb-switch').isScrapingBeeOff()) return null; // BRO-9399: checked again at the request
     let apiUrl = `https://app.scrapingbee.com/api/v1/?api_key=${SCRAPINGBEE_KEY}&url=${encodeURIComponent(url)}&render_js=${renderJs}`;
     if (premium) apiUrl += '&premium_proxy=true';
     apiUrl += _providerPassthroughParams(options, 'sb', renderJs);
@@ -2234,7 +2235,7 @@ async function fetchJSON(url, options = {}) {
   }
 
   // Last resort: ScrapingBee (render_js=false = 1 credit)
-  if (SCRAPINGBEE_KEY && !_sbCreditsLow && !_scraperStats.sbBudgetExceeded && !_scrapingBeePageExhausted && !skipSbAggregator(url) && !skips.has('scrapingbee') && sbHostCooldown.consult(url).allowed) {
+  if (!require('./sb-switch').isScrapingBeeOff() && SCRAPINGBEE_KEY && !_sbCreditsLow && !_scraperStats.sbBudgetExceeded && !_scrapingBeePageExhausted && !skipSbAggregator(url) && !skips.has('scrapingbee') && sbHostCooldown.consult(url).allowed) {
     const startedAt = Date.now();
     try {
       const apiUrl = `https://app.scrapingbee.com/api/v1/?api_key=${SCRAPINGBEE_KEY}&url=${encodeURIComponent(url)}&render_js=false`;
@@ -2485,6 +2486,17 @@ function verifyFetchedUrl(html, expectedUrl) {
     if (sw && sa && sw[1].toLowerCase() === sa[1].toLowerCase()) return { verified: true, reason: 'stage_west_blog_alias' };
   }
 
+  // BRO-9525: the Mail+ e-edition is served at newspaper.dailymail.com but some
+  // articles name www.mailplus.co.uk (its other address) as canonical/og:url.
+  // Same article only when the path is identical.
+  {
+    const EDITION = /^(?:newspaper\.dailymail\.com|(?:www\.)?mailplus\.co\.uk)\//i;
+    if (EDITION.test(normExpected) && EDITION.test(normActual)
+      && normExpected.replace(EDITION, '/').toLowerCase() === normActual.replace(EDITION, '/').toLowerCase()) {
+      return { verified: true, reason: 'mailplus_edition_alias' };
+    }
+  }
+
   // Allow if actual is a subdomain/alias of expected (e.g., amp. prefix) but only
   // when the domains actually differ — same-domain path differences are still mismatches.
   try {
@@ -2650,6 +2662,7 @@ function recordUrlMismatch(requestedUrl, actualUrl, source, hostname) {
 }
 
 module.exports = {
+  URL_MISMATCH_AUDIT_PATH,
   effectiveDomainSkips,
   isTransparentTargetStatus,
   fetchPage,

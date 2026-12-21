@@ -31,13 +31,10 @@
  * TOUR_AUTOCREATE=off|report|write (repo variable) wins; unset = report-only
  * until tour-automation-mode.js LIVE_FROM, then write.
  * TOUR_STANDALONE_AUTOCREATE=off|report|write governs tours with no tracked
- * production behind them (BRO-4931); default report, never louder than
- * TOUR_AUTOCREATE. NOTE: the daily step in .github/workflows/scrape-new-aggregators.yml
- * passes only TOUR_AUTOCREATE, so the variable has no effect in CI until that
- * step's env also carries TOUR_STANDALONE_AUTOCREATE: ${{ vars.TOUR_STANDALONE_AUTOCREATE }}
- * (a workflow edit that needs the infrastructure review first). Until then the
- * daily job reports standalone tours and a person writes the first batch with
- * --only. A tour of an Off-Broadway or regional parent is written only with 5+
+ * production behind them (BRO-4931); unset follows TOUR_AUTOCREATE (BRO-9400:
+ * no person writes the first batch), never louder than it. The daily step in
+ * .github/workflows/scrape-new-aggregators.yml passes only TOUR_AUTOCREATE, so in CI
+ * standalone tours follow it. A tour of an Off-Broadway or regional parent is written only with 5+
  * distinct cities and a launch confirmed by Wikipedia, a BWW roundup or by hand
  * (lib/tour-create-decision.js); a UK parent only through an override row.
  */
@@ -48,6 +45,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { tourAutomationMode, standaloneTourMode } = require('./lib/tour-automation-mode');
 // A tour booked ahead is created as 'upcoming' (tour-discovery.js).
 const { reopenBlocker, candidateKey } = require('./lib/tour-discovery');
+const { mergeAnnounced } = require('./lib/next-lives');
 const { toursOfTitle } = require('./lib/tour-family');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -63,6 +61,7 @@ const ROOT = path.join(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
 const CANDIDATES = path.join(ROOT, 'data', 'audit', 'tour-roundup-candidates.json');
 const AUDIT_PATH = path.join(ROOT, 'data', 'audit', 'tour-autocreate.json');
+const STANDALONE_WRITES_PER_RUN = 2;
 
 const USAGE = `create-tour-entries.js — create national-tour entries from roundup candidates (BRO-4262)
   --write   write shows.json and mark candidates created (default: report only)
@@ -70,13 +69,13 @@ const USAGE = `create-tour-entries.js — create national-tour entries from roun
   --no-discover  skip finding running tours on Tours To You
   --only=ID,ID   only these candidates (parent ids or page keys such as page:the-bodyguard), e.g. a first small batch
   TOUR_AUTOCREATE=off|report   kill switch / force report-only
-  TOUR_STANDALONE_AUTOCREATE=off|report|write   tours with no tracked production (default report, never louder than TOUR_AUTOCREATE)`;
+  TOUR_STANDALONE_AUTOCREATE=off|report|write   tours with no tracked production (unset follows TOUR_AUTOCREATE, never louder)`;
 
 async function main() {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) { console.log(USAGE); return; }
   const mode = tourAutomationMode(process.env.TOUR_AUTOCREATE);
-  // Tours with no tracked production behind them are new ground: own switch, default report (BRO-4931).
+  // Tours with no tracked production behind them are new ground: own switch, unset follows the main one (BRO-4931, BRO-9400).
   const standaloneMode = standaloneTourMode(process.env.TOUR_STANDALONE_AUTOCREATE, mode);
   // Every run leaves a report, even an empty one: the daily digest reads its
   // timestamp to tell a quiet week from a job that stopped running.
@@ -88,10 +87,14 @@ async function main() {
   // in this file, carried over unchanged by a run that skips or fails discovery.
   let prevCoverage = {};
   try { prevCoverage = (JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')).discovery || {}).coverage || {}; } catch { /* first run */ }
+  // Tours announced with no engagement soon enough to create (owner Dec 15), kept across runs like coverage.
+  let prevAnnounced = [];
+  try { prevAnnounced = (JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')).discovery || {}).announced || []; } catch { /* first run */ }
   const writeAudit = (body) => {
     fs.mkdirSync(path.dirname(AUDIT_PATH), { recursive: true });
     const d = { ...(discovery || {}) };
     if (!d.coverage) d.coverage = prevCoverage;
+    if (!d.announced) d.announced = prevAnnounced;
     fs.writeFileSync(AUDIT_PATH, JSON.stringify({ generatedAt: new Date().toISOString(), discovery: d, lifecycle, ...body }, null, 2) + '\n');
   };
   if (mode === 'off') { console.log('TOUR_AUTOCREATE=off — skipping'); writeAudit({ mode: 'off', created: [], results: [] }); return; }
@@ -117,7 +120,8 @@ async function main() {
       const { candidates, ambiguous, pages, checked } = r;
       lifecycle = { reopen: r.reopen || [], undecided: r.undecided || [] };
       for (const u of lifecycle.undecided) console.log(`  ${u.id} closed ${u.closingDate} but its page lists it from ${u.resumes}; left as is: ${u.reason}`);
-      discovery = { pages, eligible: r.eligible, checked, failed: r.failed, rateLimited: r.rateLimited, found: candidates.length, ambiguous: ambiguous.length, error: null, coverage: r.coverage, classes: r.classes, denied: r.denied, autoClassified: r.autoClassified };
+      discovery = { pages, eligible: r.eligible, checked, failed: r.failed, rateLimited: r.rateLimited, found: candidates.length, ambiguous: ambiguous.length, error: null, coverage: r.coverage, classes: r.classes, denied: r.denied, autoClassified: r.autoClassified,
+        announced: mergeAnnounced(prevAnnounced, r.announced || [], r.read || [], current, new Date().toISOString(), r.eligibleSlugs) };
       // Recorded in report mode too: route-tour-candidates.js reads the file.
       const n = recordTourCandidates(CANDIDATES, candidates);
       console.log(`${candidates.length} tour segment(s) found; ${n} candidate row(s) tracked`);
@@ -166,6 +170,13 @@ async function main() {
     if (parentId && !parent) { console.log(`  stays a suggestion: parent ${parentId} is not in shows.json`); record({ skip: `parent ${parentId} not found` }); continue; }
     // Standalone tours are new ground: their own switch (tour-automation-mode.js).
     if (standalone && standaloneMode === 'off') { console.log('  stays a suggestion: TOUR_STANDALONE_AUTOCREATE=off'); record({ skip: 'standalone tours are off' }); continue; }
+    // BRO-9400: standalone tours are written without a person looking first, so a few a run at most; the rest are
+    // decided on the next daily run (a backlog drains in days, a bad batch stays small).
+    if (standalone && write && standaloneMode === 'write' && results.filter(r => r.standalone && writable(r)).length >= STANDALONE_WRITES_PER_RUN) {
+      console.log(`  waits for the next run: ${STANDALONE_WRITES_PER_RUN} standalone tours already written this run`);
+      record({ skip: 'standalone write cap reached this run' });
+      continue;
+    }
     // Two companies of one show on the road: which is "the" tour is the
     // owner's call (route-tour-candidates.js asks).
     if (c.ambiguous) {
@@ -196,7 +207,7 @@ async function main() {
       else if (d.pageClass && d.pageClass.class !== 'unclassified') { c.pageClass = d.pageClass.class; delete c.needsClassification; ledgerChanged = true; }
     }
     if (d.outcome === 'needs-classification' || /^skip-(event|aggregator|template|company)$/.test(d.outcome)) {
-      console.log(`  stays a suggestion: ${d.outcome === 'needs-classification' ? 'needs a human to say what this page is' : d.outcome}: ${d.reason}`);
+      console.log(`  stays a suggestion: ${d.outcome === 'needs-classification' ? 'not classified yet (settle-tour-pages.js votes on it)' : d.outcome}: ${d.reason}`);
       record({ roundupUrl, scheduleUrl, skip: d.reason, outcome: d.outcome });
       continue;
     }

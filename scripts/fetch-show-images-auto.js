@@ -43,8 +43,10 @@ const { pinnedListingConflict, normalizeMezzTitle, buildMezzIndex, pickMezzanine
 const { findContentOwner } = require('./lib/duplicate-images');
 const { isStrictGoogleShow, noArtOutcome, buildNoReliableArtMarker } = require('./lib/no-reliable-art');
 const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
+const { dropRejectedTodayTixMatch, isRejectedTodayTixId } = require('./lib/todaytix-rejected-filter');
 const { recordImageFetchOutcome, imageFetchRunHealth } = require('./lib/image-fetch-outcome');
 const { loadImageSources, saveImageSources } = require('./lib/image-sources-store');
+const { pinLapsesForKeyArtChange } = require('./lib/poster-drift');
 const { buildSourceIndex, addToSourceIndex, sourceConflict, sharedSourceRefuser, stripConflictingSources, showScoreArtEligible, todaytixIdOwner, isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
 const { findOtherSameTitleProduction } = require('./lib/canon-poster-art');
 const { imageOnDisk, isPlaceholderFile, PLACEHOLDER_FILE_HASHES, pruneEmptyShowImageDir, snapshotShowImageDir, runFetchWithCleanup, discardFailedFetchArtifacts } = require('./lib/show-images');
@@ -999,14 +1001,14 @@ async function fetchTodayTixTheater(id) {
 // `market` ('nyc' | 'london', from todaytixMarket(show)) restricts title
 // matching to that city's active shows (BRO-4401); without it the combined
 // map's last-write-wins order handed a Broadway show its London twin's id.
-function matchTodayTixShow(showTitle, apiLookup, todaytixId, market, show) {
+function matchTodayTixShowUnfiltered(showTitle, apiLookup, todaytixId, market, show) {
   // BRO-5080: the catalogue only holds productions on sale now; a long-closed
   // row's title match is another production's art.
   if (show && !todaytixApiArtEligible(show)) return null;
   if (!apiLookup || Object.keys(apiLookup).length === 0) return null;
 
   // 0. Direct ID match (most reliable — handles cross-market title collisions like "Hamilton")
-  if (todaytixId && apiLookup._byId && apiLookup._byId[todaytixId]) {
+  if (todaytixId && apiLookup._byId && apiLookup._byId[todaytixId] && !isRejectedTodayTixId(show, todaytixId)) {
     return apiLookup._byId[todaytixId];
   }
 
@@ -1015,13 +1017,13 @@ function matchTodayTixShow(showTitle, apiLookup, todaytixId, market, show) {
   const normalized = normalizeTitle(showTitle);
 
   // 1. Exact normalized match
-  if (pool[normalized]) {
+  if (pool[normalized] && !isRejectedTodayTixId(show, pool[normalized].id)) {
     return pool[normalized];
   }
 
   // 2. Substring containment (with length-ratio guard to prevent false positives)
   for (const [apiNorm, data] of poolEntries) {
-    if (isSafeSubstringMatch(apiNorm, normalized)) {
+    if (isSafeSubstringMatch(apiNorm, normalized) && !isRejectedTodayTixId(show, data.id)) {
       return data;
     }
   }
@@ -1029,17 +1031,22 @@ function matchTodayTixShow(showTitle, apiLookup, todaytixId, market, show) {
   // 3. Strip year suffix from our title and retry (e.g., "hells kitchen 2024" → "hells kitchen")
   const withoutYear = normalized.replace(/\s*\d{4}$/, '').trim();
   if (withoutYear !== normalized && withoutYear.length > 2) {
-    if (pool[withoutYear]) {
+    if (pool[withoutYear] && !isRejectedTodayTixId(show, pool[withoutYear].id)) {
       return pool[withoutYear];
     }
     for (const [apiNorm, data] of poolEntries) {
-      if (isSafeSubstringMatch(apiNorm, withoutYear)) {
+      if (isSafeSubstringMatch(apiNorm, withoutYear) && !isRejectedTodayTixId(show, data.id)) {
         return data;
       }
     }
   }
 
   return null;
+}
+
+// BRO-8666: a listing the row's todaytixRejectedIds names is never a match, whichever step found it.
+function matchTodayTixShow(showTitle, apiLookup, todaytixId, market, show) {
+  return dropRejectedTodayTixMatch(matchTodayTixShowUnfiltered(showTitle, apiLookup, todaytixId, market, show), show);
 }
 
 // Load or create TodayTix ID cache
@@ -1052,6 +1059,12 @@ function loadTodayTixIds() {
 }
 
 function saveTodayTixIds(data) {
+  // BRO-9538: one TodayTix id is one production; never persist an id shared by different titles.
+  try {
+    const showsFile = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
+    const removed = require('./lib/todaytix-id-guard').pruneTitleConflicts(data.shows || {}, Array.isArray(showsFile) ? showsFile : showsFile.shows);
+    if (removed.length) console.log(`   todaytix-ids: dropped ${removed.length} title-conflicting mapping(s): ${removed.join(', ')}`);
+  } catch (e) { console.log(`   todaytix-ids guard skipped: ${e.message}`); }
   data.lastUpdated = new Date().toISOString();
   fs.writeFileSync(TODAYTIX_IDS_PATH, JSON.stringify(data, null, 2) + '\n');
 }
@@ -1566,6 +1579,8 @@ async function searchGoogleImagesSB(query) {
 async function searchGoogleImagesBD(query) {
   const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&tbm=isch&num=20`;
   const html = await fetchPageWithFallback(googleUrl);
+  // BRO-9491: a consent/captcha page has no results: that is an outage, not "zero results".
+  if (isGoogleBlockPage(html)) throw new Error('Google served a block/consent page');
   const results = [];
   // Google embeds image metadata as JSON arrays: ["URL", width, height]
   const imgRegex = /\["(https?:\/\/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)",\s*(\d+),\s*(\d+)\]/gi;
@@ -1654,15 +1669,15 @@ function filterGoogleCandidates(results, maxCount = 10, show = null) {
 
 // Record one Google Images tier outcome for the BRO-4243 backoff and persist it
 // immediately (runs can time out at --max-runtime). No writes in dry-run.
-function noteGoogleAttempt(showId, success) {
-  noteSearchAttempt(showId, success);
+function noteGoogleAttempt(showId, success, opts) {
+  noteSearchAttempt(showId, success, opts);
 }
 
 // key = bare showId (Google Images) or attemptKey(tier, showId).
-function noteSearchAttempt(key, success) {
+function noteSearchAttempt(key, success, opts) {
   if (dryRunMode) return;
   if (googleAttempts === null) googleAttempts = loadImageSearchAttempts();
-  googleAttempts = recordGoogleImagesAttempt(googleAttempts, key, success);
+  googleAttempts = recordGoogleImagesAttempt(googleAttempts, key, success, Date.now(), opts);
   try { saveImageSearchAttempts(googleAttempts); } catch (e) { console.warn(`   ⚠ could not save image-search-attempts.json: ${e.message}`); }
 }
 
@@ -1676,7 +1691,12 @@ function discoverySerpGate(tier, show, label) {
   return gate;
 }
 
+// BRO-9491: showId -> true when the last Google Images search returned no candidate at all (both queries answered
+// with nothing to judge), as opposed to candidates that failed to download or verify. Read by the caller.
+const googleZeroCandidates = new Map();
+
 async function fetchFromGoogleImages(show) {
+  googleZeroCandidates.delete(show.id);
   const year = show.openingDate ? show.openingDate.substring(0, 4) : '';
   const safeTitle = show.title.replace(/"/g, '');
   // Query keyword must match the show's market — searching "Broadway" for an
@@ -1810,6 +1830,7 @@ async function fetchFromGoogleImages(show) {
     // BRO-4243: a search THREW (provider outage/exhaustion) — not evidence
     // the show has no findable art, so the caller must not back it off.
     if (squareErrored || posterErrored) return { searchErrored: true };
+    if (squareCandidates.length === 0 && posterCandidates.length === 0) googleZeroCandidates.set(show.id, true);
     return null;
   }
 
@@ -2278,7 +2299,10 @@ async function fetchShowImages(show, todayTixInfo, apiData, verifyCtx, fetchOutc
     }
     if (!verifyCtx) { noteGoogleAttempt(show.id, true); return googleCandidate.images; }
   }
-  if (!googleGate.skip && !googleErrored) noteGoogleAttempt(show.id, googleAccepted);
+  // BRO-9491: the Google search answered and returned no candidate at all (not rejected, not errored, not undownloadable).
+  const googleZero = !googleGate.skip && !googleErrored && !googleImages && googleZeroCandidates.get(show.id) === true;
+  if (!googleGate.skip && !googleErrored) noteGoogleAttempt(show.id, googleAccepted, { zeroResult: googleZero });
+  if (googleZero && verifyCtx) strictTallyFor(verifyCtx, show.id).zeroSearch = true;
 
   // Step 5 (was Step 4): Playbill fallback (landscape OG image only)
   // NEEDS VERIFICATION — last resort
@@ -2368,8 +2392,16 @@ async function processOneShow(show, ...rest) {
 async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, verifyCtx) {
   // Skip pinned images — these were manually curated and must not be overwritten
   if (PINNED_IMAGES.has(show.id) && show.images?.thumbnail) {
-    console.log(`   PINNED — skipping ${show.id} (manually curated thumbnail)`);
-    return null;
+    // BRO-9585: the pin lapses when TodayTix itself replaced the key art the row was pinned with.
+    const tid = show.todaytixId || (todayTixIds.shows[show.id] && todayTixIds.shows[show.id].id);
+    const apiEntry = tid && apiLookup && apiLookup._byId ? apiLookup._byId[tid] : null;
+    const sources = (imageSourcesForApply || loadImageSources())[show.id];
+    if (pinLapsesForKeyArtChange(sources, apiEntry) && !isRejectedTodayTixId(show, tid)) {
+      console.log(`   PIN LAPSED — ${show.id}: TodayTix serves new key art, refreshing`);
+    } else {
+      console.log(`   PINNED — skipping ${show.id} (manually curated thumbnail)`);
+      return null;
+    }
   }
 
   // Guard: for closed shows with a newer production of the same title,
@@ -2435,6 +2467,12 @@ async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, 
     // One TodayTix page is one production: a cached id another unrelated row
     // owns (todaytixIdOwner decides which) is a wrong match here. Drop it and
     // re-discover rather than serve that show's art (BRO-4996).
+    if (todayTixInfo && isRejectedTodayTixId(show, todayTixInfo.id)) {
+      console.log(`   Discarding cached TodayTix ID ${todayTixInfo.id} for ${show.id}: the row rejected that listing`);
+      delete todayTixIds.shows[show.id];
+      if (show.slug) delete todayTixIds.shows[show.slug];
+      todayTixInfo = null;
+    }
     if (todayTixInfo && !apiData) {
       const owner = todaytixIdOwner(show, todayTixInfo.id, todayTixIds.shows, allShowsData.shows);
       if (owner) {
@@ -2447,6 +2485,10 @@ async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, 
 
     if (!todayTixInfo && !apiData) {
       todayTixInfo = await discoverTodayTixId(show);
+      if (todayTixInfo && isRejectedTodayTixId(show, todayTixInfo.id)) {
+        console.log(`   ✗ Discovered TodayTix ID ${todayTixInfo.id} is one the row rejected — not using it`);
+        todayTixInfo = null;
+      }
       const owner = todayTixInfo && todaytixIdOwner(show, todayTixInfo.id, todayTixIds.shows, allShowsData.shows);
       // A SERP hit counts as a success only once it survives the owner check;
       // one thrown away here is a miss, so failures keep accumulating (BRO-4243).
@@ -2506,7 +2548,7 @@ async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, 
 // wrong hit. A run that finds accepted art clears an old marker.
 function noteNoReliableArtOutcome(show, images, verifyCtx) {
   const tally = verifyCtx?.strictTally?.[show.id];
-  const outcome = noArtOutcome(show, images, tally);
+  const outcome = noArtOutcome(show, images, tally, googleAttempts && googleAttempts[show.id]);
   if (!outcome) return;
   // Counted so the run saves shows.json even when no show got art.
   if (verifyCtx) verifyCtx.noArtChanged = (verifyCtx.noArtChanged || 0) + 1;
@@ -2515,8 +2557,8 @@ function noteNoReliableArtOutcome(show, images, verifyCtx) {
     console.log(`   ✓ Cleared noReliableArt for ${show.id}`);
     return;
   }
-  show.noReliableArt = buildNoReliableArtMarker(show, { reason: `${tally.rejected} Google Images candidate(s) failed the work/production check` });
-  console.log(`   ⊘ Marked ${show.id} noReliableArt (${tally.rejected} candidate(s) rejected); sweeps skip it until title/venue/date change or --retry-no-art`);
+  show.noReliableArt = buildNoReliableArtMarker(show, { reason: tally.rejected > 0 ? `${tally.rejected} Google Images candidate(s) failed the work/production check` : `Google Images returned no candidate on ${(googleAttempts && googleAttempts[show.id] && googleAttempts[show.id].zeroResults) || 0} consecutive attempts` });
+  console.log(`   ⊘ Marked ${show.id} noReliableArt (${tally.rejected > 0 ? `${tally.rejected} candidate(s) rejected` : 'zero-result search'}); sweeps skip it until title/venue/date change or --retry-no-art`);
 }
 
 // Process shows in batches with concurrency.
@@ -2878,7 +2920,8 @@ async function fullSizePosterUrls(show, apiLookup, todayTixIds) {
 
   // 1. TodayTix: the show's id, else a title match in the show's own city.
   let tt = null;
-  const ttId = show.todaytixId || todayTixIds.shows?.[show.id]?.id;
+  const ttIdRaw = show.todaytixId || todayTixIds.shows?.[show.id]?.id;
+  const ttId = isRejectedTodayTixId(show, ttIdRaw) ? null : ttIdRaw;
   if (ttId && apiLookup._byId?.[ttId]) tt = apiLookup._byId[ttId];
   else if (!ttId) tt = matchTodayTixShow(show.title, apiLookup, null, todaytixMarket(show), show);
   if (tt && tt.poster) add(tt.poster, `todaytix:${tt.id}`);

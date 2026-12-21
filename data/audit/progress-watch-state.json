@@ -6,34 +6,6 @@
       "cycles": 3,
       "history": [
         {
-          "value": 33,
-          "ts": "2026-11-14T13:52:10.141Z"
-        },
-        {
-          "value": 31,
-          "ts": "2026-11-15T12:59:51.005Z"
-        },
-        {
-          "value": 32,
-          "ts": "2026-11-16T13:39:54.127Z"
-        },
-        {
-          "value": 117,
-          "ts": "2026-11-17T14:20:21.644Z"
-        },
-        {
-          "value": 32,
-          "ts": "2026-11-18T14:41:57.731Z"
-        },
-        {
-          "value": 32,
-          "ts": "2026-11-19T14:01:31.614Z"
-        },
-        {
-          "value": 31,
-          "ts": "2026-11-20T13:44:29.724Z"
-        },
-        {
           "value": 162,
           "ts": "2026-11-21T13:14:31.495Z"
         },
@@ -124,20 +96,48 @@
         {
           "value": 1,
           "ts": "2026-12-14T21:46:53.866Z"
+        },
+        {
+          "value": 0,
+          "ts": "2026-12-16T00:54:27.687Z"
+        },
+        {
+          "value": 1,
+          "ts": "2026-12-16T15:52:11.144Z"
+        },
+        {
+          "value": 1,
+          "ts": "2026-12-17T11:21:17.305Z"
+        },
+        {
+          "value": 1,
+          "ts": "2026-12-18T10:56:27.066Z"
+        },
+        {
+          "value": 0,
+          "ts": "2026-12-19T10:29:59.161Z"
+        },
+        {
+          "value": 0,
+          "ts": "2026-12-20T11:41:32.043Z"
+        },
+        {
+          "value": 0,
+          "ts": "2026-12-21T12:27:55.842Z"
         }
       ],
-      "stalled": true,
-      "reason": "unchanged for 3 consecutive cycles (value: 1)",
+      "stalled": false,
+      "reason": "drained-to-zero (goal reached, not a stall)",
       "direction": "down",
-      "value": 1
+      "value": 0
     }
   },
-  "lastRunAt": "2026-12-14T21:46:53.867Z",
+  "lastRunAt": "2026-12-21T12:27:55.843Z",
   "lastSummary": {
-    "needsRescoreUnblocked": 1,
-    "needsRescoreRaw": 73,
-    "needsRescoreNotScoreable": 5,
-    "needsRescoreBlocked": 57,
+    "needsRescoreUnblocked": 0,
+    "needsRescoreRaw": 68,
+    "needsRescoreNotScoreable": 3,
+    "needsRescoreBlocked": 55,
     "needsRescoreParked": 10
   },
   "priorLedgerAlert": null

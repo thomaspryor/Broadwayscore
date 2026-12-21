@@ -462,42 +462,53 @@
     },
     "unverified:schmigadoon": {
       "capitalization": 12900000,
-      "capitalizationSource": "The New York Times (Jun 7, 2026): \"capitalized for $12.9 million\" (less than the $15 million maximum reflected in an SEC filing). https://monorepo-sample2.nyt.net/2026/06/07/theater/schmigadoon-wins-best-musical-tony-award.html",
+      "capitalizationSource": "The New York Times (Jun 7, 2026): \"It was capitalized for $12.9 million, according to the show’s publicist.\" https://www.nytimes.com/2026/06/07/theater/schmigadoon-wins-best-musical-tony-award.html",
       "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
       "costMethodology": null,
-      "recouped": null,
+      "recouped": false,
       "recoupedDate": null,
-      "recoupedSource": "The New York Times (Jun 7, 2026): \"it is not yet clear whether it will recoup those capitalization costs\". https://monorepo-sample2.nyt.net/2026/06/07/theater/schmigadoon-wins-best-musical-tony-award.html",
+      "recoupedSource": "Variety (Dec 15, 2026): Only six post-pandemic musicals had recouped, not including Schmigadoon!; it also reported that none of the six new musicals from the 2025-2026 season had turned a profit. https://variety.com/2026/legit/news/broadways-galileo-musical-closing-five-weeks-1236975845/",
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Still running; no public recoupment announcement verified. One clear public capitalization figure exists ($12.9M), but I could not verify a weekly nut from a primary source. A later Forbes piece referred to $11.1M initial capitalization costs, so the public reporting is not perfectly consistent.",
+      "notes": "The production publicist reported $12.9M as actual capitalization, while Corn Puddin Broadway LLC's Form D authorized a maximum $15M offering. Forbes separately described $11.1M as initial capitalization costs, suggesting differing definitions or reserves. No reliable trade-reported weekly cost was found; anonymous estimates around $750K were excluded. The show had not recouped as of Dec. 15, 2026, but remains open.",
       "confidence": "medium",
       "sources": [
         {
           "type": "trade",
-          "url": "https://monorepo-sample2.nyt.net/2026/06/07/theater/schmigadoon-wins-best-musical-tony-award.html",
+          "url": "https://www.nytimes.com/2026/06/07/theater/schmigadoon-wins-best-musical-tony-award.html",
           "date": "2026-06-07"
         },
         {
-          "type": "manual",
-          "url": "https://schmigadoonbroadway.com/tickets/",
-          "date": null
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2096416/000209641625000001/xslFormDX01/primary_doc.xml",
+          "date": "2025-11-20"
         },
         {
           "type": "trade",
-          "url": "https://forbestodays.pages.dev/sites/marchershberg/2026/08/02/tony-triumph-meets-tough-economics-for-schmigadoon/",
+          "url": "https://www.broadwayworld.com/article/When-Broadway-Finance-Becomes-Public-Record-How-SEC-Filings-Reveal-Multi-Mullion-Dollar-Fundraising-Moves-20260912",
+          "date": "2026-09-12"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.forbes.com/sites/marchershberg/2026/08/02/tony-triumph-meets-tough-economics-for-schmigadoon/",
           "date": "2026-08-02"
+        },
+        {
+          "type": "trade",
+          "url": "https://variety.com/2026/legit/news/broadways-galileo-musical-closing-five-weeks-1236975845/",
+          "date": "2026-12-15"
         }
       ],
       "title": "Schmigadoon!",
       "slug": "schmigadoon",
       "openingDate": "2026-04-20",
       "status": "open",
-      "researchedAt": "2026-11-07T22:32:41.613Z",
-      "model": "gpt-5.4-mini",
+      "researchedAt": "2026-12-19T21:16:41.252Z",
+      "model": "gpt-5.6-sol",
       "researchTrigger": "backlog",
       "pendingKey": "schmigadoon",
-      "archivedAt": "2026-11-12T10:01:11.457Z",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -537,50 +548,44 @@
       "archivedDetail": "the record already carries the designation \"Nonprofit\"; a research row does not overwrite it"
     },
     "unverified:operation-mincemeat": {
-      "capitalization": 14500000,
-      "capitalizationSource": "Broadway Journal (Sep 25, 2024): \"With a maximum capitalization of $14.5 million.\"",
-      "weeklyRunningCost": null,
-      "costMethodology": null,
-      "recouped": null,
+      "capitalization": 12000000,
+      "capitalizationSource": "Broadway Journal (Nov 23, 2026): “backers haven’t been repaid any of the show’s $12 million capitalization.” https://www.broadwayjournal.com/p/operation-payback",
+      "weeklyRunningCost": 700000,
+      "weeklyRunningCostSource": "Broadway Journal (Nov 23, 2026): “Its capitalization and roughly $700,000 in weekly expenses are low for a Broadway musical.” https://www.broadwayjournal.com/p/operation-payback",
+      "costMethodology": "trade-reported",
+      "recouped": false,
       "recoupedDate": null,
-      "recoupedSource": "BroadwayWorld (Sep 30, 2025): \"it would take until about 2028 for Operation Mincemeat to recoup.\"",
-      "estimatedRecoupmentPct": null,
+      "recoupedSource": "Broadway Journal (Nov 23, 2026): “Nearly two years into its run at the Golden Theatre, backers haven’t been repaid any of the show’s $12 million capitalization.” https://www.broadwayjournal.com/p/operation-payback",
+      "estimatedRecoupmentPct": [
+        0,
+        0
+      ],
       "designation": "TBD",
-      "notes": "Broadway Journal reported a Broadway capitalization range of at least $11.5M up to a maximum of $14.5M. I could not verify a public weekly running cost from a primary/trade source; only forum estimates around $500K-$550K/week turned up. No public recoupment announcement was found, and a BroadwayWorld analysis suggested recoupment would still be years away at the then-current pace.",
-      "confidence": "medium",
+      "notes": "No investor distributions had been made as of Nov. 23, 2026. The production lost $2 million from weekly operations in its first year and had additional summer 2026 losses, although it remained open and was subsequently extended through Jan. 16, 2028.",
+      "confidence": "high",
       "sources": [
         {
           "type": "trade",
-          "url": "https://www.broadwayjournal.com/p/operation-mincemeat-targets-golden-theatre",
-          "date": "2024-09-25"
-        },
-        {
-          "type": "manual",
-          "url": "https://forum.broadwayworld.com/thread/OPERATION-MINCEMEAT-Reviews/12",
-          "date": "2026-07-29"
+          "url": "https://www.broadwayjournal.com/p/operation-payback",
+          "date": "2026-11-23"
         },
         {
           "type": "trade",
-          "url": "https://www.broadwayworld.com/article/Whats-Behind-the-Rising-Costs-of-a-Broadway-Show-20250930",
-          "date": "2025-09-30"
-        },
-        {
-          "type": "manual",
-          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
-          "date": "2025-08-09"
+          "url": "https://news.frombroadway.com/post/operation-mincemeat-extends-broadway-thirteenth-time-january-2028",
+          "date": "2026-12-07"
         }
       ],
       "title": "Operation Mincemeat",
       "slug": "operation-mincemeat",
       "openingDate": "2025-03-20",
       "status": "open",
-      "researchedAt": "2026-11-07T23:12:07.227Z",
-      "model": "gpt-5.4-mini",
+      "researchedAt": "2026-12-19T21:18:13.567Z",
+      "model": "gpt-5.6-sol",
       "researchTrigger": "backlog",
       "pendingKey": "operation-mincemeat",
-      "archivedAt": "2026-11-12T10:01:11.457Z",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
       "archivedReason": "unverified-figure",
-      "archivedDetail": "no trusted cited page states the capitalization figure"
+      "archivedDetail": "no trusted cited page states the capitalization / weeklyRunningCost figure"
     },
     "superseded:titanique": {
       "capitalization": 9500000,
@@ -666,52 +671,43 @@
     },
     "superseded:beaches": {
       "capitalization": null,
-      "capitalizationSource": null,
-      "weeklyRunningCost": null,
-      "costMethodology": null,
+      "capitalizationSource": "The New York Times (May 19, 2026), reproduced by 10bmnews (May 20, 2026): \"the capitalization cost has not yet been disclosed.\" https://10bmnews.com/beaches-to-close-on-broadway-months-earlier-than-planned/",
+      "weeklyRunningCost": 850000,
+      "weeklyRunningCostSource": "r/Broadway (Apr 7, 2026): \"Gross Less-Fees: N/A; Estimated Weekly Operating Cost: $850k/week; Estimated Profit (Loss): ($100k+).\" https://www.reddit.com/r/Broadway/comments/1sf5swb/easter_grosses_analysis_week_ending_april_5/",
+      "costMethodology": "industry-estimate",
       "recouped": false,
       "recoupedDate": null,
-      "recoupedSource": "No public recoupment announcement found in trade coverage; inferred from final grosses and closure.",
+      "recoupedSource": "The New York Times (May 19, 2026), reproduced by 10bmnews: \"The strategy proved to be an unsuccessful gambit, losing investors millions of dollars.\" https://10bmnews.com/beaches-to-close-on-broadway-months-earlier-than-planned/",
       "estimatedRecoupmentPct": null,
       "designation": "Did Not Recoup",
-      "notes": "No public capitalization or weekly running cost could be verified. Playbill’s gross page shows total gross of $4,179,435.48, average ticket $68.14, and average capacity 61.57%; Playbill also reports the show closed May 24, 2026 after 28 previews and 38 performances. I found no verified public recoupment announcement.",
-      "confidence": "low",
+      "notes": "Capitalization remained undisclosed. The $850,000 weekly cost is a recurring Reddit analyst estimate, not a trade-reported or SEC-filed figure. The production closed early and was reported to have lost investors millions, but no reliable percentage return was published.",
+      "confidence": "medium",
       "sources": [
         {
-          "type": "manual",
-          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
-          "date": "2025-08-09"
+          "type": "trade",
+          "url": "https://10bmnews.com/beaches-to-close-on-broadway-months-earlier-than-planned/",
+          "date": "2026-05-20"
         },
         {
-          "type": "trade",
-          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
-          "date": "2026-05-06"
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1sf5swb/easter_grosses_analysis_week_ending_april_5/",
+          "date": "2026-04-07"
         },
         {
-          "type": "trade",
-          "url": "https://playbill.com/production/gross?production=1b9b7e62-2a60-47c9-bb08-9a021a4537e8",
-          "date": "2026-05-24"
-        },
-        {
-          "type": "trade",
-          "url": "https://playbill.com/article/beaches-will-close-early-on-broadway",
-          "date": null
-        },
-        {
-          "type": "trade",
-          "url": "https://www.theatermania.com/news/beaches-sets-early-closing-on-broadway_1834148/",
-          "date": "2026-05-19"
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1tphzu3/memorial_day_grosses_week_ending_may_24/",
+          "date": "2026-05-27"
         }
       ],
       "title": "Beaches, A New Musical",
       "slug": "beaches",
       "openingDate": "2026-04-22",
       "status": "closed",
-      "researchedAt": "2026-10-24T20:53:27.879Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "sweep-requeue-low-conf",
+      "researchedAt": "2026-12-16T15:26:05.877Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "beaches",
-      "archivedAt": "2026-10-26T18:05:28.719Z",
+      "archivedAt": "2026-12-16T15:37:32.412Z",
       "archivedReason": "record-already-designated",
       "archivedDetail": "the record already carries the designation \"Flop\"; a research row does not overwrite it"
     },
@@ -1035,8 +1031,8 @@
       "archivedDetail": "the record already carries the designation \"Flop\"; a research row does not overwrite it"
     },
     "unverified:paranormal-activity": {
-      "capitalization": 8000000,
-      "capitalizationSource": "SEC Form D (Paranormal Broadway Ltd Liability Co) disclosed a $8,000,000 total offering amount; $7,910,000 had been sold as of the 2026-09-15 filing.",
+      "capitalization": 7910000,
+      "capitalizationSource": "SEC EDGAR (Sep 15, 2026): \"Total Amount Sold $7,910,000\" of an $8,000,000 offering. https://www.sec.gov/Archives/edgar/data/2153516/000215351626000001/xslFormDX01/primary_doc.xml",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": null,
@@ -1044,7 +1040,7 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Public financing records show an $8.0M offering (7.91M sold to 114 investors). The latest public Broadway League gross I found was $1,072,921 for the week ending 2026-10-25 at 98% capacity, but I could not verify a weekly nut or any recoupment announcement.",
+      "notes": "The SEC filing reports $7.91 million actually sold, with a total offering ceiling of $8 million and $90,000 remaining. The filing does not separately label either figure as the production budget. No verified weekly cost or recoupment announcement was found; the limited engagement remains open.",
       "confidence": "medium",
       "sources": [
         {
@@ -1053,25 +1049,25 @@
           "date": "2026-09-15"
         },
         {
-          "type": "trade",
-          "url": "https://www.broadwayleague.com/research/grosses-broadway-nyc/?ew=2026-10-25&sw=2026-10-25",
-          "date": "2026-10-25"
+          "type": "manual",
+          "url": "https://filingdossier.com/research/paranormal-broadway-sec-review-dollar8m-raise-behind-the-paranormal-activity-broadway-production",
+          "date": "2026-09-21"
         },
         {
-          "type": "trade",
-          "url": "https://www.broadway.com/buzz/207805/paranormal-activity-scares-up-an-eight-week-extension-on-broadway/",
-          "date": "2026-10-09"
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/paranormal-activity-546939",
+          "date": null
         }
       ],
       "title": "Paranormal Activity",
       "slug": "paranormal-activity",
       "openingDate": "2026-08-25",
       "status": "open",
-      "researchedAt": "2026-11-02T21:53:02.811Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "researchedAt": "2026-12-15T04:23:23.591Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "paranormal-activity",
-      "archivedAt": "2026-11-03T09:41:03.453Z",
+      "archivedAt": "2026-12-15T04:28:00.915Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -4100,19 +4096,25 @@
       "openingDate": "2024-11-12",
       "status": "open",
       "capitalization": 16000000,
-      "capitalizationSource": "SEC EDGAR Form D, CIK 0002021672, states offering capitalized at $16,000,000 with maximum offering amount of $18,250,000",
+      "capitalizationSource": "SEC EDGAR Form D, CIK 0002021672, states offering capitalized at $16,000,000 with total offering amount of $18,250,000",
       "weeklyRunningCost": null,
       "costMethodology": "industry-estimate",
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
       "designation": "TBD",
-      "notes": "Maybe Happy Ending opened at the Belasco Theatre on November 12, 2024 and is still running. Capitalization is confirmed at $16,000,000 via SEC Form D filing, with a maximum raise of $18,250,000. No recoupment data or weekly running costs are available at this time.",
-      "sources": [],
+      "notes": "Maybe Happy Ending opened November 12, 2024 at the Belasco Theatre and is still running. Capitalization is confirmed at $16,000,000 via SEC Form D. No weekly running cost, recoupment status, or return multiple data is available. Too early to designate.",
+      "sources": [
+        {
+          "type": "sec",
+          "url": null,
+          "date": null
+        }
+      ],
       "confidence": "low",
-      "researchedAt": "2026-12-13T07:28:08.427Z",
+      "researchedAt": "2026-12-19T20:58:49.701Z",
       "pendingKey": "maybe-happy-ending-2024",
-      "archivedAt": "2026-12-14T21:11:43.410Z",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -4392,20 +4394,21 @@
     },
     "unverified:midnight-in-the-garden-of-good-and-evil": {
       "capitalization": 25000000,
-      "capitalizationSource": "Broadway Journal (Mar. 10, 2025): scheduled to open later that year at a capitalization of up to $25 million; SEC Form D (Feb. 24, 2025) lists a total offering amount of $25,000,000. ([broadwayjournal.com](https://www.broadwayjournal.com/p/luftig-wins-latest-round-in-kinky-boots-battle))",
+      "capitalizationSource": "Broadway Journal (Mar 10, 2025): \"Scheduled to open later this year at a capitalization of up to $25 million.\" https://www.broadwayjournal.com/p/luftig-wins-latest-round-in-kinky-boots-battle",
       "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
       "costMethodology": null,
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Broadway News identified Hal Luftig, Craig Haffner, and Sherry Wright as the producers of Midnight in the Garden of Good and Evil; the SEC Form D for Midnight on Broadway Ltd Liability Co lists those same people as related persons and shows a $25 million offering with $0 sold as of Feb. 24, 2025. I did not find a verified public weekly nut or any recoupment announcement. ([broadwaynews.com](https://www.broadwaynews.com/broadway-will-welcome-jason-robert-browns-midnight-in-the-garden-of-good-and-evil-in-2025/))",
-      "confidence": "medium",
+      "notes": "The $25 million figure is a maximum capitalization: Midnight on Broadway Ltd Liability Co filed a Form D for a $25 million offering on February 24, 2025, and Broadway Journal independently reported capitalization of up to $25 million. The Broadway production has not opened, so no running cost or recoupment data is available.",
+      "confidence": "high",
       "sources": [
         {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2055457/000205545725000001/xslFormDX01/primary_doc.xml",
+          "url": "https://www.sec.gov/Archives/edgar/data/2055457/000205545725000001/primary_doc.xml",
           "date": "2025-02-24"
         },
         {
@@ -4415,19 +4418,24 @@
         },
         {
           "type": "trade",
-          "url": "https://www.broadwaynews.com/broadway-will-welcome-jason-robert-browns-midnight-in-the-garden-of-good-and-evil-in-2025/",
-          "date": "2024-09-30"
+          "url": "https://playbill.com/article/jason-robert-brown-says-midnight-in-the-garden-of-good-and-evil-is-still-waiting-for-a-broadway-theatre",
+          "date": "2025-12-05"
+        },
+        {
+          "type": "manual",
+          "url": "https://midnightbroadway.com/",
+          "date": null
         }
       ],
       "title": "Midnight in the Garden of Good and Evil",
       "slug": "midnight-in-the-garden-of-good-and-evil",
       "openingDate": null,
       "status": "announced",
-      "researchedAt": "2026-11-14T22:42:10.582Z",
-      "model": "gpt-5.4-mini",
+      "researchedAt": "2026-12-19T21:23:01.352Z",
+      "model": "gpt-5.6-sol",
       "researchTrigger": "backlog",
       "pendingKey": "midnight-in-the-garden-of-good-and-evil",
-      "archivedAt": "2026-11-15T09:28:14.893Z",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -7280,21 +7288,22 @@
     },
     "unverified:damn-yankees": {
       "capitalization": 18500000,
-      "capitalizationSource": "SEC EDGAR (Apr 2, 2026): “Total Offering Amount $18,500,000”; “Maximum of $21,500,000 at discretion of Managing Member.” https://www.sec.gov/Archives/edgar/data/2106793/000210679326000001/xslFormDX01/primary_doc.xml",
+      "capitalizationSource": "SEC Form D (Apr 3, 2026): \"Total Offering Amount 18500000\"; the filing adds, \"Maximum of $21,500,000 at discretion of Managing Member.\" https://www.sec.gov/Archives/edgar/data/2106793/000210679326000001/xslFormDX01/primary_doc.xml",
       "weeklyRunningCost": null,
-      "costMethodology": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": "sec-filing",
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Upcoming production. The filed base offering is $18.5 million, with an authorized discretionary maximum of $21.5 million. No verified weekly running cost is public, and performances have not begun.",
+      "notes": "Upcoming open-ended production. The filed offering is $18.5 million, with authority to increase it to $21.5 million. No verified weekly running cost or recoupment information was found.",
       "confidence": "high",
       "sources": [
         {
           "type": "sec",
           "url": "https://www.sec.gov/Archives/edgar/data/2106793/000210679326000001/xslFormDX01/primary_doc.xml",
-          "date": "2026-04-02"
+          "date": "2026-04-03"
         },
         {
           "type": "manual",
@@ -7303,7 +7312,7 @@
         },
         {
           "type": "trade",
-          "url": "https://omdkc.com/damn-yankees-revival-to-open-on-broadway-this-spring-starring-neil-patrick-harris-julianne-hough-and-austin-scott/",
+          "url": "https://broadwaydirect.com/damn-yankees-returns-to-broadway-starring-harris-hough-scott/",
           "date": "2026-09-27"
         }
       ],
@@ -7311,47 +7320,53 @@
       "slug": "damn-yankees",
       "openingDate": "2027-04-20",
       "status": "upcoming",
-      "researchedAt": "2026-12-14T23:18:42.563Z",
+      "researchedAt": "2026-12-19T21:17:26.683Z",
       "model": "gpt-5.6-sol",
-      "researchTrigger": "manual",
+      "researchTrigger": "backlog",
       "pendingKey": "damn-yankees",
-      "archivedAt": "2026-12-14T23:36:32.954Z",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
     "unverified:dolly-an-original-musical": {
-      "capitalization": 30000000,
-      "capitalizationSource": "Broadway Journal (Aug 12, 2026): “The Dolly Parton musical Dolly ($30 million)”; the article states that the figure includes the out-of-town tryout. https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+      "capitalization": 32000000,
+      "capitalizationSource": "SEC Form D (May 13, 2025): \"Total Offering Amount $32,000,000\" for Stone Soup Broadway Limited Partnership; Companies House (Mar 17, 2026): \"Dolly (Stone Soup Broadway LP).\" https://www.sec.gov/Archives/edgar/data/2068145/000206814525000001/xslFormDX01/primary_doc.xml ; https://find-and-update.company-information.service.gov.uk/company/14177239/filing-history/MzUwOTY0Mzc3M2FkaXF6a2N4/document#page=30",
       "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
       "costMethodology": null,
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "In previews as of December 14, 2026. The reported $30 million capitalization includes the Nashville tryout; no exact weekly running cost or recoupment announcement was found.",
-      "confidence": "medium",
+      "notes": "The SEC filing supports a $32 million capitalization. Trade press later described the combined Nashville and Broadway price tag as approximately $30 million, with $17 million specific to Broadway. No verified weekly cost or recoupment announcement was found during previews.",
+      "confidence": "high",
       "sources": [
         {
-          "type": "trade",
-          "url": "https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
-          "date": "2026-08-12"
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2068145/000206814525000001/xslFormDX01/primary_doc.xml",
+          "date": "2025-05-13"
         },
         {
           "type": "manual",
-          "url": "https://playbill.com/production/dolly-a-true-original-musical-broadway-st-james-theatre-2027",
-          "date": null
+          "url": "https://find-and-update.company-information.service.gov.uk/company/14177239/filing-history/MzUwOTY0Mzc3M2FkaXF6a2N4/document#page=30",
+          "date": "2026-03-17"
+        },
+        {
+          "type": "trade",
+          "url": "https://manhattandaily.com/two-risky-30-million-musicals-are-battling-on-broadway-dolly-and-paddington/",
+          "date": "2026-07-22"
         }
       ],
       "title": "Dolly: A True Original Musical",
       "slug": "dolly-an-original-musical",
       "openingDate": "2027-01-19",
       "status": "previews",
-      "researchedAt": "2026-12-14T22:35:58.584Z",
+      "researchedAt": "2026-12-19T21:28:38.823Z",
       "model": "gpt-5.6-sol",
-      "researchTrigger": "manual",
+      "researchTrigger": "backlog",
       "pendingKey": "dolly-an-original-musical",
-      "archivedAt": "2026-12-14T22:57:31.385Z",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -7602,48 +7617,49 @@
     },
     "unverified:dreamgirls": {
       "capitalization": 4000000,
-      "capitalizationSource": "SEC Form D (Jan. 22, 2026): \"totalOfferingAmount\" 4000000; \"totalAmountSold\" 520000. https://www.sec.gov/Archives/edgar/data/2106555/000210655526000001/0002106555-26-000001-index.htm",
+      "capitalizationSource": "SEC Form D (Jan 22, 2026): “totalOfferingAmount 4000000” for Show Biz, Its Just Show Biz Ltd Liability Co; the official Dreamgirls Terms & Conditions identify Show Biz, It’s Just Show Biz LLC as the show website’s production entity. https://www.sec.gov/Archives/edgar/data/2106555/000210655526000001/primary_doc.xml ; https://dreamgirlsbway.com/terms-conditions/",
       "weeklyRunningCost": null,
-      "costMethodology": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": "sec-filing",
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Publicly verified financing exists for the announced Broadway revival, but weekly operating cost and recoupment status were not publicly verified.",
+      "notes": "The $4 million figure is the SEC offering amount for the production entity. No weekly cost is public, and the announced production does not begin previews until September 23, 2027; final capitalization could change before opening.",
       "confidence": "medium",
       "sources": [
         {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2106555/000210655526000001/0002106555-26-000001-index.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/2106555/000210655526000001/primary_doc.xml",
           "date": "2026-01-22"
         },
         {
-          "type": "trade",
-          "url": "https://www.broadwayworld.com/article/When-Broadway-Finance-Becomes-Public-Record-How-SEC-Filings-Reveal-Multi-Mullion-Dollar-Fundraising-Moves-20260912",
-          "date": "2026-09-12"
+          "type": "manual",
+          "url": "https://dreamgirlsbway.com/terms-conditions/",
+          "date": null
         },
         {
           "type": "trade",
-          "url": "https://omdkc.com/27764-2/",
-          "date": "2025-09-15"
+          "url": "https://shubert.nyc/press/dreamgirls-broadway-revival-announces-theater-and-dates-for-fall-2027/",
+          "date": "2026-12-09"
         }
       ],
       "title": "Dreamgirls",
       "slug": "dreamgirls",
       "openingDate": null,
       "status": "announced",
-      "researchedAt": "2026-11-21T23:38:32.031Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "researchedAt": "2026-12-18T13:12:24.148Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
       "pendingKey": "dreamgirls",
-      "archivedAt": "2026-11-22T09:58:40.622Z",
+      "archivedAt": "2026-12-18T13:30:41.213Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
     "unverified:the-amish-project": {
       "capitalization": 6000000,
-      "capitalizationSource": "SEC Form D (Nov 2, 2026): 'The maximum capitalization is $6,000,000. The minimum capitalization is $4,500,000.' https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/primary_doc.xml",
+      "capitalizationSource": "SEC Form D (Nov 2, 2026): \"The maximum capitalization is $6,000,000. The minimum capitalization is $4,500,000.\" https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
       "weeklyRunningCost": null,
       "costMethodology": null,
       "recouped": null,
@@ -7651,41 +7667,37 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Public materials identify the show as upcoming at the Broadhurst Theatre. The only public financing figure I found is the Form D maximum capitalization of $6,000,000 (with a $4,500,000 minimum); no public weekly running cost was disclosed.",
-      "confidence": "medium",
+      "notes": "Upcoming limited engagement. The official show's privacy page links The Amish Project to Queen Oberon Limited Liability Company, whose SEC filing reports a $6 million maximum capitalization and $4.5 million minimum capitalization. No verified weekly cost or recoupment data is available.",
+      "confidence": "high",
       "sources": [
         {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/primary_doc.xml",
+          "url": "https://www.sec.gov/Archives/edgar/data/2158877/000215887726000001/xslFormDX01/primary_doc.xml",
           "date": "2026-11-02"
         },
         {
           "type": "manual",
-          "url": "https://amishprojectbroadway.com/gdpr",
+          "url": "https://amishprojectbroadway.com/privacy",
           "date": null
         },
         {
           "type": "trade",
-          "url": "https://www.ibdb.com/broadway-production/the-amish-project-548608",
-          "date": null
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadway.org/shows/the-amish-project?l=1",
-          "date": null
+          "url": "https://shubert.nyc/press/tony-award-winner-jonathan-groff-returns-to-broadway-in-the-amish-project/",
+          "date": "2026-10-23"
         }
       ],
       "title": "The Amish Project",
       "slug": "the-amish-project",
       "openingDate": null,
       "status": "upcoming",
-      "researchedAt": "2026-11-14T23:02:57.132Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
+      "researchedAt": "2026-12-15T04:04:25.209Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "sourceVerifyAttempts": 2,
       "pendingKey": "the-amish-project",
-      "archivedAt": "2026-11-15T09:28:14.893Z",
+      "archivedAt": "2026-12-15T05:07:34.805Z",
       "archivedReason": "unverified-figure",
-      "archivedDetail": "no trusted cited page states the capitalization figure"
+      "archivedDetail": "a cited page could not be fetched on 3 runs (capitalization unchecked)"
     },
     "superseded:oh-mary-2024": {
       "title": "Oh, Mary!",
@@ -7850,12 +7862,12 @@
       "recoupedDate": null,
       "recoupedSource": null,
       "designation": "TBD",
-      "notes": "Hadestown opened April 17, 2019 at the Walter Kerr Theatre and is still running. The SEC Form D filing shows a maximum capitalization of $11,500,000. No trade or other source in the evidence confirms recoupment, return multiple, or weekly running costs. Hadestown has won multiple Tony Awards including Best Musical and has had a long run, but without explicit recoupment confirmation or return multiple in the evidence provided, a definitive designation beyond TBD cannot be assigned.",
+      "notes": "Hadestown opened April 17, 2019 at the Walter Kerr Theatre and is still running. The SEC Form D filing indicates a maximum capitalization of $11,500,000. No trade-reported confirmation of recoupment or return multiple is present in the available evidence. Given its long run, Tony wins, and cultural footprint, it may qualify for a higher designation, but no recoupment or return multiple can be confirmed from the evidence provided.",
       "sources": [],
       "confidence": "low",
-      "researchedAt": "2026-12-13T07:31:27.724Z",
+      "researchedAt": "2026-12-19T21:00:58.761Z",
       "pendingKey": "hadestown-2019",
-      "archivedAt": "2026-12-14T21:11:43.410Z",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
       "archivedReason": "record-already-designated",
       "archivedDetail": "the record already carries the designation \"Recouped\"; a research row does not overwrite it"
     },
@@ -7928,41 +7940,47 @@
     "superseded:the-rocky-horror-show": {
       "capitalization": null,
       "capitalizationSource": null,
-      "weeklyRunningCost": null,
-      "costMethodology": null,
+      "weeklyRunningCost": 750000,
+      "weeklyRunningCostSource": "Reddit r/Broadway (Dec 15, 2026): \"Gross Less-Fees: $404k; Estimated Weekly Operating Cost: $750k/week; Estimated Profit (Loss): ($100k+).\" https://www.reddit.com/r/Broadway/comments/1yls180/grosses_analysis_week_ending_december_13/",
+      "costMethodology": "industry-estimate",
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
-      "estimatedRecoupmentPct": null,
+      "estimatedRecoupmentPct": [
+        0,
+        20
+      ],
       "designation": "TBD",
-      "notes": "Public sources confirm the revival is still running (current Broadway League listing shows a May 30, 2027 closing date) and that it hit a Studio 54 house record of $1,215,225 on June 28, 2026, but I could not verify a public capitalization, weekly running cost, or recoupment announcement.",
+      "notes": "No verified capitalization or official recoupment disclosure found. The $750,000 weekly cost and 0–20% recoupment range are unofficial analyst estimates. Roundabout's nonprofit engagement transitioned to a commercial continuation on June 23, 2026.",
       "confidence": "low",
       "sources": [
         {
           "type": "manual",
-          "url": "https://www.broadway.org/shows/the-rocky-horror-show",
-          "date": null
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
         },
         {
-          "type": "trade",
-          "url": "https://playbill.com/article/broadways-the-rocky-horror-show-revival-extends-into-2027",
-          "date": "2026-07-29"
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1yls180/grosses_analysis_week_ending_december_13/",
+          "date": "2026-12-15"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/the-rocky-horror-show-544011",
+          "date": null
         }
       ],
       "title": "The Rocky Horror Show",
       "slug": "the-rocky-horror-show",
       "openingDate": "2026-04-23",
       "status": "open",
-      "researchedAt": "2026-11-07T22:00:22.763Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "sweep-requeue-low-conf",
-      "autoApplyBlocked": "the record carries a human-reviewed designation: a person must decide",
-      "autoApplyBlockedAt": "2026-11-12T10:00:32.007Z",
-      "lastRequeuedAt": "2026-11-21T23:15:19.435Z",
+      "researchedAt": "2026-12-19T21:27:17.961Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "backlog",
       "pendingKey": "the-rocky-horror-show",
-      "archivedAt": "2026-11-23T16:39:42.788Z",
-      "archivedReason": "no-new-figures",
-      "archivedDetail": "the record carries a human-reviewed designation and this research row found no figures to add"
+      "archivedAt": "2026-12-20T12:56:18.072Z",
+      "archivedReason": "record-already-designated",
+      "archivedDetail": "the record carries a human-reviewed designation and this research row adds no figure the record lacks; the reviewed record stands"
     },
     "superseded:the-rocky-horror-show-2026": {
       "title": "The Rocky Horror Show",
@@ -8200,8 +8218,8 @@
       "reviewedBy": "BRO-6336"
     },
     "unverified:the-heart": {
-      "capitalization": 15000000,
-      "capitalizationSource": "Broadway Journal (Aug 12, 2026): \"The Heart ... aims to transfer for about $15 million.\" https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+      "capitalization": 14000000,
+      "capitalizationSource": "SEC (Dec 16, 2025): \"Total Offering Amount $14,000,000\"; clarification states, \"Maximum of $16,000,000 at discretion of Managing Member.\" https://www.sec.gov/Archives/edgar/data/2101331/000210133125000001/xslFormDX01/primary_doc.xml. Broadway Journal (Mar 4, 2026) identifies the filing as The Heart and says the capitalization includes Broadway and all developmental steps. https://www.broadwayjournal.com/p/roundabout-will-transplant-the-heart",
       "weeklyRunningCost": 760000,
       "costMethodology": "trade-reported",
       "recouped": null,
@@ -8209,9 +8227,14 @@
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Upcoming Broadway transfer; no recoupment yet. The weekly figure is a trade-reported break-even gross estimate, not a separate line-item operating budget. No NYC tax-credit entry was found in the public list checked.",
+      "notes": "The $760,000 figure is the production-estimated published box-office gross required to break even, i.e. a weekly-nut proxy rather than a disclosed net operating budget. The SEC filing permits capitalization to rise from the $14 million base to $16 million; an Aug. 12, 2026 trade report described the transfer budget as about $15 million. Upcoming Broadway engagement, so no recoupment determination is possible.",
       "confidence": "medium",
       "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2101331/000210133125000001/xslFormDX01/primary_doc.xml",
+          "date": "2025-12-16"
+        },
         {
           "type": "trade",
           "url": "https://www.broadwayjournal.com/p/roundabout-will-transplant-the-heart",
@@ -8221,10 +8244,645 @@
           "type": "trade",
           "url": "https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
           "date": "2026-08-12"
+        }
+      ],
+      "title": "The Heart",
+      "slug": "the-heart",
+      "openingDate": "2027-03-21",
+      "status": "upcoming",
+      "researchedAt": "2026-12-15T04:01:41.000Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "pendingKey": "the-heart",
+      "archivedAt": "2026-12-15T04:12:30.277Z",
+      "archivedReason": "unverified-figure",
+      "archivedDetail": "no trusted cited page states the capitalization / weeklyRunningCost figure"
+    },
+    "unverified:celebrity-autobiography": {
+      "capitalization": 3750000,
+      "capitalizationSource": "SEC Form D (Apr 2, 2026): “The minimum capitalization is $2,700,000; the maximum capitalization $3,750,000.” https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX08/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": "sec-filing",
+      "recouped": false,
+      "recoupedDate": null,
+      "recoupedSource": "Deadline (Jun 16, 2026) reported that no recoupment had been announced; final Playbill grosses totaled only $386,666.25, versus SEC-filed capitalization of $2.7M–$3.75M.",
+      "estimatedRecoupmentPct": null,
+      "designation": "Did Not Recoup",
+      "notes": "The SEC filing states a $2.7M minimum and $3.75M maximum capitalization; the maximum is reported as the capitalization. The show closed approximately two months early and its entire 2026 Broadway gross was below 15% of even the minimum capitalization. No reliable weekly running-cost or investor-return percentage was found.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2120898/000212089826000001/xslFormDX08/primary_doc.xml",
+          "date": "2026-04-02"
         },
         {
           "type": "manual",
-          "url": "https://broadwaydirect.com/show/the-heart-bway/",
+          "url": "https://celebrityautobiography.com/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://nz.news.yahoo.com/struggling-celebrity-autobiography-announces-early-014344583.html",
+          "date": "2026-06-16"
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/production/celebrity-autobiography-broadway-sam-s-shubert-theatre-2026",
+          "date": null
+        }
+      ],
+      "title": "Celebrity Autobiography",
+      "slug": "celebrity-autobiography",
+      "openingDate": "2026-05-18",
+      "status": "closed",
+      "researchedAt": "2026-12-16T15:24:16.990Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "sourceVerifyAttempts": 2,
+      "pendingKey": "celebrity-autobiography",
+      "archivedAt": "2026-12-16T19:31:36.876Z",
+      "archivedReason": "unverified-figure",
+      "archivedDetail": "a cited page could not be fetched on 3 runs (capitalization unchecked)"
+    },
+    "unverified:its-a-wonderful-life-a-live-radio-play": {
+      "capitalization": 6000000,
+      "capitalizationSource": "SEC Form D (Nov 18, 2026): \"totalOfferingAmount 6000000.\" https://www.sec.gov/Archives/edgar/data/2159888/000215988826000001/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Million Dollar Hot Dog LLC's Form D reports a $6 million offering target and $537,500 sold as of November 18, 2026. The entity-show linkage relies on the supplied codename and is corroborated by overlapping WJP/Seaview personnel. No independently publishable weekly cost or recoupment disclosure was found; the limited engagement is still running.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2159888/000215988826000001/primary_doc.xml",
+          "date": "2026-11-18"
+        },
+        {
+          "type": "manual",
+          "url": "https://shubert.nyc/press/its-a-wonderful-life-makes-its-broadway-premiere",
+          "date": "2026-10-01"
+        },
+        {
+          "type": "manual",
+          "url": "https://wonderfulliferadioplay.com/",
+          "date": null
+        }
+      ],
+      "title": "It’s A Wonderful Life: A Live Radio Play",
+      "slug": "its-a-wonderful-life-a-live-radio-play",
+      "openingDate": "2026-11-23",
+      "status": "open",
+      "researchedAt": "2026-12-16T15:30:04.761Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "pendingKey": "its-a-wonderful-life-a-live-radio-play",
+      "archivedAt": "2026-12-16T15:37:32.412Z",
+      "archivedReason": "unverified-figure",
+      "archivedDetail": "no trusted cited page states the capitalization figure"
+    },
+    "paranormal-activity__held-figures-2026-12-15": {
+      "designation": null,
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "notes": "A producer's portfolio page reports the Broadway production recouped in December 2026. Not yet reported by trade press.",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://offscripttheatricals.com/portfolio/paranormal-activity",
+          "date": null
+        }
+      ],
+      "archivedAt": "2026-12-15T05:07:21.481Z",
+      "archiveReason": "figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)"
+    },
+    "other-desert-cities__held-figures-2026-12-15": {
+      "designation": "Easy Winner",
+      "capitalization": 6500000,
+      "capitalizationSource": "SEC Form D (Oct 9, 2026): \"Total Offering Amount $6,500,000\" for Terribly Kind People LLC; the Equity notice identifies that company with Other Desert Cities. https://www.sec.gov/Archives/edgar/data/2159436/000215943626000001/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "notes": "Star-driven 16-week limited engagement. SEC offering was $6.5 million, and a co-producer reports recoupment in December 2026. No verified weekly running cost or return multiple was found.",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2159436/000215943626000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-10-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/OTHER-DESERT-CITIES-Terribly-Kind-PeopleLLC-2026-51180",
+          "date": "2026-06-04"
+        },
+        {
+          "type": "manual",
+          "url": "https://parakeet-apple-5gmg.squarespace.com/portfolio/other-desert-cities",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://omdkc.com/other-desert-cities-starring-julia-louis-dreyfus-ed-harris-allison-janney-joe-keery-and-lily-rabe-returns-to-broadway-this-fall/",
+          "date": "2026-05-26"
+        }
+      ],
+      "archivedAt": "2026-12-15T16:27:44.643Z",
+      "archiveReason": "figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)"
+    },
+    "and-juliet__held-figures-2026-12-15": {
+      "designation": "Recouped",
+      "capitalization": 17000000,
+      "capitalizationSource": "TheaterMania (Jun 11, 2024): \"Capitalized at $17 million, & Juliet opened on Broadway on November 17, 2022.\" https://www.theatermania.com/news/juliet-announces-recoupment-of-17-million-broadway-production-cost_1742677/",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "notes": "Juliet Broadway LLC's Form D offered up to $20 million, but later trade reporting identifies the final original investment as $17 million. The production received a reported $3 million New York State tax credit. No verified weekly nut or investor-return multiple was located.",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://www.theatermania.com/news/juliet-announces-recoupment-of-17-million-broadway-production-cost_1742677/",
+          "date": "2024-06-11"
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/article/broadways-juliet-recoups-initial-investment",
+          "date": "2024-06-11"
+        },
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/1943657/000194365722000001/xslFormDX01/primary_doc.xml",
+          "date": "2022-08-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/JULIET-Juliet-Broadway-LLC-2026-50239",
+          "date": "2026-03-25"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.nytimes.com/2025/09/22/theater/broadway-musicals-finances.html",
+          "date": "2025-09-22"
+        }
+      ],
+      "archivedAt": "2026-12-15T22:30:15.878Z",
+      "archiveReason": "figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)"
+    },
+    "superseded:schmigadoon": {
+      "designation": "TBD",
+      "confidence": "low",
+      "sources": [
+        {
+          "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
+          "type": "trade",
+          "date": "2026-05-06"
+        }
+      ],
+      "requiresHumanReview": true,
+      "capitalization": 15000000,
+      "capitalizationSource": "BROADWAY'S MISSING MOJO: \"Schmigadoon!, about a couple trapped in a Golden Age musical, was capitalized for as much as $15 million, according to an SEC filing.\" https://www.broadwayjournal.com/p/broadways-missing-mojo",
+      "noData": false,
+      "slug": "schmigadoon",
+      "title": "Schmigadoon!",
+      "openingDate": "2026-04-20",
+      "status": "open",
+      "researchTrigger": "closing-announcement:2027-06-13",
+      "researchedAt": "2026-12-17T13:33:29.650Z",
+      "model": "gemini-3.8-flash",
+      "researchAttempts": 1,
+      "pendingKey": "schmigadoon",
+      "archivedAt": "2026-12-17T13:51:53.848Z",
+      "archivedReason": "no-new-figures",
+      "archivedDetail": "backfill row released automatically: no figure the record lacks"
+    },
+    "unverified:billy-crystal-860": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Still running. No verified financial figures or recoupment announcement found. An unconfirmed candidate Form D filed by Forever Home Theatrical Co LLC reports a $5.9 million offering, but no public source directly connects that LLC to 860.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2146239/000214623926000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-07-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/860-547321",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadway.org/shows/860",
+          "date": null
+        }
+      ],
+      "title": "Billy Crystal 860",
+      "slug": "billy-crystal-860",
+      "openingDate": "2026-10-21",
+      "status": "open",
+      "researchedAt": "2026-12-16T15:27:57.667Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "pendingKey": "billy-crystal-860",
+      "archivedAt": "2026-12-16T15:37:32.412Z",
+      "archivedReason": "unverified-figure",
+      "archivedDetail": "research confidence low and no capitalization or weekly cost a page could confirm"
+    },
+    "superseded:operation-mincemeat": {
+      "designation": "TBD",
+      "confidence": "low",
+      "sources": [
+        {
+          "url": "https://broadwayjournal.substack.com/p/operation-payback",
+          "type": "trade",
+          "date": "2026-11-23"
+        }
+      ],
+      "requiresHumanReview": true,
+      "capitalization": 12000000,
+      "capitalizationSource": "OPERATION PAYBACK: \"Nearly two years into its run at the Golden Theatre, backers haven't been repaid any of the show's $12 million capitalization.\" https://broadwayjournal.substack.com/p/operation-payback",
+      "noData": false,
+      "slug": "operation-mincemeat",
+      "title": "Operation Mincemeat",
+      "openingDate": "2025-03-20",
+      "status": "open",
+      "researchTrigger": "closing-announcement:2028-01-16",
+      "researchedAt": "2026-12-16T17:28:42.125Z",
+      "model": "gemini-3.8-flash",
+      "researchAttempts": 1,
+      "pendingKey": "operation-mincemeat",
+      "archivedAt": "2026-12-16T17:47:12.152Z",
+      "archivedReason": "no-new-figures",
+      "archivedDetail": "backfill row released automatically: no figure the record lacks"
+    },
+    "superseded:awake-and-sing": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "Nonprofit",
+      "notes": "Manhattan Theatre Club nonprofit production currently in previews. No production-specific budget or weekly running cost was publicly verified; traditional investor recoupment is not applicable.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.manhattantheatreclub.com/",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://mail.manhattantheatreclub.com/shows/2026-27-season/clifford-odets-awake-and-sing/",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/awake-and-sing-547098",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://afcreativemedia.com/projects/",
+          "date": null
+        }
+      ],
+      "title": "Awake and Sing!",
+      "slug": "awake-and-sing",
+      "openingDate": "2027-01-07",
+      "status": "previews",
+      "researchedAt": "2026-12-16T17:29:33.161Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "first-preview",
+      "pendingKey": "awake-and-sing",
+      "archivedAt": "2026-12-16T17:47:12.152Z",
+      "archivedReason": "no-new-figures",
+      "archivedDetail": "the record carries a human-reviewed designation and this research row found no figures to add"
+    },
+    "superseded:galileo": {
+      "designation": "TBD",
+      "confidence": "low",
+      "sources": [
+        {
+          "url": "https://deadline.com/2026/12/galileo-musical-broadway-closing-1237251144/",
+          "type": "trade",
+          "date": "2026-12-15"
+        }
+      ],
+      "requiresHumanReview": true,
+      "capitalization": 23000000,
+      "capitalizationSource": "Broadway's $23 Million 'Galileo' Musical To Close As Major Flop: \"The musical, reportedly capitalized at $23 million, stars Raúl Esparza in the title role\" https://deadline.com/2026/12/galileo-musical-broadway-closing-1237251144/",
+      "noData": false,
+      "slug": "galileo",
+      "title": "Galileo",
+      "openingDate": "2026-12-06",
+      "status": "open",
+      "researchTrigger": "closing-announcement:2027-01-10",
+      "researchedAt": "2026-12-17T13:34:10.678Z",
+      "model": "gemini-3.8-flash",
+      "researchAttempts": 1,
+      "pendingKey": "galileo",
+      "archivedAt": "2026-12-17T13:51:53.848Z",
+      "archivedReason": "no-new-figures",
+      "archivedDetail": "backfill row released automatically: no figure the record lacks"
+    },
+    "paranormal-activity__held-figures-2026-12-18": {
+      "designation": "Easy Winner",
+      "capitalization": 8000000,
+      "capitalizationSource": "SEC Form D (Sep 15, 2026): “Total Offering Amount $8,000,000”; $7,910,000 sold. https://www.sec.gov/Archives/edgar/data/2153516/000215351626000001/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "notes": "The $8 million figure is the SEC offering ceiling for Paranormal Broadway Ltd Liability Co and is used as the capitalization figure; $7.91 million had been sold. The producer reports December 2026 recoupment. No verified weekly running cost or break-even was found.",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2153516/000215351626000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-09-15"
+        },
+        {
+          "type": "manual",
+          "url": "https://filingdossier.com/research/paranormal-broadway-sec-review-dollar8m-raise-behind-the-paranormal-activity-broadway-production",
+          "date": "2026-09-21"
+        },
+        {
+          "type": "manual",
+          "url": "https://offscripttheatricals.com/portfolio/paranormal-activity",
+          "date": null
+        }
+      ],
+      "archivedAt": "2026-12-18T13:30:06.431Z",
+      "archiveReason": "figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)"
+    },
+    "other-desert-cities__held-figures-2026-12-18": {
+      "designation": "Easy Winner",
+      "capitalization": 6500000,
+      "capitalizationSource": "SEC Form D (Oct 9, 2026): \"Total Offering Amount: 6500000\" for Terribly Kind People LLC; BroadwayWorld's Equity notice identifies Terribly Kind People LLC as the employer for this Broadway production. https://www.sec.gov/Archives/edgar/data/2159436/000215943626000001/xslFormDX01/primary_doc.xml ; https://www.broadwayworld.com/equity-audition/OTHER-DESERT-CITIES-Terribly-Kind-PeopleLLC-2026-51177",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "notes": "The $6.5 million figure is the SEC-listed total securities offering. No verified weekly running cost was found. The star-led limited engagement remains open as of December 17, 2026 and is scheduled to close January 17, 2027.",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2159436/000215943626000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-10-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/OTHER-DESERT-CITIES-Terribly-Kind-PeopleLLC-2026-51177",
+          "date": "2026-06-04"
+        },
+        {
+          "type": "manual",
+          "url": "https://offscripttheatricals.com/portfolio/other-desert-cities",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://otherdesertcitiesbroadway.com/tickets/",
+          "date": null
+        }
+      ],
+      "archivedAt": "2026-12-18T13:30:27.492Z",
+      "archiveReason": "figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)"
+    },
+    "superseded:the-fantasticks": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "Nonprofit",
+      "notes": "Second Stage Theater, a 501(c)(3), is the lead producer. Commercial co-producers participated through an undisclosed financing partnership, but no verified capitalization, production budget, weekly running cost, or recoupment status was found as of 2026-12-17. An unsupported Reddit estimate of $500,000 per week was excluded.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://2st.com/shows/season-48",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://2st.com/support/giving-faq",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/the-fantasticks-547118",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://lewisbrisbois.com/newsroom/nathan-sheffield-leads-team-representing-producers-of-the-fantasticks-on-broadway",
+          "date": "2026-11-18"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1yls180/grosses_analysis_week_ending_december_13/",
+          "date": "2026-12-15"
+        }
+      ],
+      "title": "The Fantasticks",
+      "slug": "the-fantasticks",
+      "openingDate": "2026-11-16",
+      "status": "open",
+      "researchedAt": "2026-12-17T18:11:49.720Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "month-after-opening",
+      "pendingKey": "the-fantasticks",
+      "archivedAt": "2026-12-18T13:30:41.213Z",
+      "archivedReason": "no-new-figures",
+      "archivedDetail": "the record carries a human-reviewed designation and this research row found no figures to add"
+    },
+    "unverified:the-rocky-horror-show": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Currently running with a planned May 30, 2027 closing. The initial Roundabout nonprofit engagement transitioned to a commercial continuation in June 2026. Rocky 54 LLC is named on the official site's legal page, but no Form D, verified budget, trade-reported weekly cost, or recoupment announcement was found. A Reddit analyst estimated $750,000 per week and 0-20% recouped, but those estimates were not treated as verified.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://rockyhorrorshowbroadway.com/privacy",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/the-rocky-horror-show-544011",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.americantheatre.org/2026/12/02/christopher-ashleys-route-to-roundabout/",
+          "date": "2026-12-02"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1yls180/grosses_analysis_week_ending_december_13/",
+          "date": "2026-12-15"
+        }
+      ],
+      "title": "The Rocky Horror Show",
+      "slug": "the-rocky-horror-show",
+      "openingDate": "2026-04-23",
+      "status": "open",
+      "researchedAt": "2026-12-17T18:22:47.129Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "backlog",
+      "pendingKey": "the-rocky-horror-show",
+      "archivedAt": "2026-12-18T13:30:41.213Z",
+      "archivedReason": "unverified-figure",
+      "archivedDetail": "research confidence low and no capitalization or weekly cost a page could confirm"
+    },
+    "a-few-good-men": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": true,
+      "recoupedDate": "2026-12",
+      "recoupedSource": "OFFSCRIPT Theatricals producer page (accessed Dec 15, 2026): “Recouped its Broadway capitalization, December 2026.” https://parakeet-apple-5gmg.squarespace.com/portfolio/a-few-good-men",
+      "estimatedRecoupmentPct": null,
+      "designation": "Nonprofit",
+      "notes": "Lincoln Center Theater nonprofit production. A credited producer reports December 2026 recoupment, but neither the capitalization amount nor a verified weekly running cost was publicly disclosed.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://parakeet-apple-5gmg.squarespace.com/portfolio/a-few-good-men",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwaynews.com/a-few-good-men-and-the-sound-of-music-set-for-lincoln-center-theaters-2026-2027-broadway-season/",
+          "date": "2026-06-23"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/a-few-good-men-547369",
+          "date": null
+        }
+      ],
+      "_recoupedClaim": true,
+      "_recoupedNote": "AI claimed recouped — requires human verification with citation before applying",
+      "title": "A Few Good Men",
+      "slug": "a-few-good-men",
+      "openingDate": "2026-10-29",
+      "status": "open",
+      "researchedAt": "2026-12-15T22:13:29.651Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "partyCheck": {
+        "at": "2026-12-15T22:30:19.444Z",
+        "reason": "no reported capitalization to compare the grosses with",
+        "round": 1
+      },
+      "verifyAttempts": 2,
+      "lastVerifyAttemptAt": "2026-12-19T01:18:03.204Z",
+      "archivedAt": "2026-12-19T21:35:20.419Z",
+      "archivedReason": "rejected-recouped-claim",
+      "archivedDetail": "unverified: 2 searches of the trusted outlets found no article confirming it, and the apply pass could not publish it from its own source (BRO-9400)",
+      "rejectedSources": [
+        "https://parakeet-apple-5gmg.squarespace.com/portfolio/a-few-good-men"
+      ]
+    },
+    "other-desert-cities__held-figures-2026-12-20": {
+      "designation": "Easy Winner",
+      "capitalization": 6500000,
+      "capitalizationSource": "SEC Form D (Oct 9, 2026): “Total Offering Amount $6,500,000”; $6,200,000 had been sold and $300,000 remained. https://www.sec.gov/Archives/edgar/data/2159436/000215943626000001/xslFormDX01/primary_doc.xml. BroadwayWorld’s Equity notice identifies Terribly Kind People, LLC as the production entity for Other Desert Cities: https://www.broadwayworld.com/equity-audition/OTHER-DESERT-CITIES-Terribly-Kind-PeopleLLC-2026-51177",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "notes": "Star-led, planned limited engagement that recouped during its run. The SEC offering ceiling was $6.5 million; $6.2 million had been sold when the Form D was filed. No verified weekly running cost was located.",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2159436/000215943626000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-10-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/OTHER-DESERT-CITIES-Terribly-Kind-PeopleLLC-2026-51177",
+          "date": "2026-06-04"
+        },
+        {
+          "type": "manual",
+          "url": "https://offscripttheatricals.com/portfolio/other-desert-cities",
+          "date": null
+        }
+      ],
+      "archivedAt": "2026-12-20T12:54:29.394Z",
+      "archiveReason": "figures not read from the verified recoupment page; claim published alone, figures need their own cited source (BRO-9017)"
+    },
+    "unverified:stranger-things": {
+      "capitalization": null,
+      "capitalizationSource": "Deadline (Jun 9, 2026): \"cost more than an estimated $20 million to stage on Broadway.\" This is not an exact disclosed capitalization. https://nz.news.yahoo.com/stranger-things-first-shadow-sets-180000680.html",
+      "weeklyRunningCost": 1000000,
+      "weeklyRunningCostSource": "Variety (Jun 9, 2026): \"the production, which reportedly cost at least $1 million per week to run on Broadway.\" https://nz.news.yahoo.com/netflix-stranger-things-first-shadow-180000300.html",
+      "costMethodology": "industry-estimate",
+      "recouped": false,
+      "recoupedDate": null,
+      "recoupedSource": "Deadline (Jun 9, 2026): \"has not recouped its capitalization.\" https://nz.news.yahoo.com/stranger-things-first-shadow-sets-180000680.html",
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Latest verified recoupment status was not recouped as of 2026-06-09. Exact capitalization is undisclosed; Deadline estimated Broadway staging costs above $20 million. Weekly running cost was reportedly at least $1 million. The production remains open but is scheduled to close January 3, 2027.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://nz.news.yahoo.com/stranger-things-first-shadow-sets-180000680.html",
+          "date": "2026-06-09"
+        },
+        {
+          "type": "trade",
+          "url": "https://nz.news.yahoo.com/netflix-stranger-things-first-shadow-180000300.html",
+          "date": "2026-06-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadway.org/shows/stranger-things-the-first-shadow",
           "date": null
         },
         {
@@ -8233,18 +8891,115 @@
           "date": "2025-08-09"
         }
       ],
-      "title": "The Heart",
-      "slug": "the-heart",
-      "openingDate": null,
-      "status": "upcoming",
-      "researchedAt": "2026-12-13T08:03:40.273Z",
-      "model": "gpt-5.4-mini",
+      "title": "Stranger Things: The First Shadow",
+      "slug": "stranger-things",
+      "openingDate": "2025-04-22",
+      "status": "open",
+      "researchedAt": "2026-12-19T21:19:25.189Z",
+      "model": "gpt-5.6-sol",
       "researchTrigger": "backlog",
-      "pendingKey": "the-heart",
-      "archivedAt": "2026-12-14T21:11:43.410Z",
+      "pendingKey": "stranger-things",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
       "archivedReason": "unverified-figure",
-      "archivedDetail": "no trusted cited page states the capitalization / weeklyRunningCost figure"
+      "archivedDetail": "no trusted cited page states the weeklyRunningCost figure"
+    },
+    "superseded:two-strangers": {
+      "capitalization": 8000000,
+      "capitalizationSource": "SEC Form D (Aug 20, 2025): \"The minimum capitalization is $5,000,000. The maximum capitalization is $8,000,000.\" Forbes (Nov 17, 2025) corroborated that producers \"raised only about $8 million.\" https://www.sec.gov/Archives/edgar/data/2081901/000208190125000001/xslFormDX01/primary_doc.xml ; https://tollbit.forbes.com/sites/marchershberg/2025/11/17/two-strangers-arrives-on-broadway-in-a-perfect-storm/",
+      "weeklyRunningCost": 480577,
+      "weeklyRunningCostSource": "Forbes (Nov 17, 2025): \"In addition, the fixed weekly operating costs of Two Strangers are estimated to be $480,577.\" https://tollbit.forbes.com/sites/marchershberg/2025/11/17/two-strangers-arrives-on-broadway-in-a-perfect-storm/",
+      "costMethodology": "industry-estimate",
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": "No official producer or trade-press recoupment announcement located. Reddit /r/Broadway Grosses Analysis (Dec 1, 2026) estimated 40%-60% recouped following the Broadway closing. https://www.reddit.com/r/Broadway/comments/1yadifd/thanksgiving_grosses_week_ending_november_29/",
+      "estimatedRecoupmentPct": [
+        40,
+        60
+      ],
+      "designation": "TBD",
+      "notes": "The Broadway production was capitalized at up to $8 million, with Forbes reporting approximately $8 million raised. Its fixed weekly cost was estimated at $480,577. It closed without a verified recoupment announcement; the only final public estimate found placed recovery at 40%-60%.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2081901/000208190125000001/xslFormDX01/primary_doc.xml",
+          "date": "2025-08-20"
+        },
+        {
+          "type": "trade",
+          "url": "https://tollbit.forbes.com/sites/marchershberg/2025/11/17/two-strangers-arrives-on-broadway-in-a-perfect-storm/",
+          "date": "2025-11-17"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/TWO-STRANGERS--Broadway--Take-The-CakeLLC-2025-48766",
+          "date": "2025-11-10"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1yadifd/thanksgiving_grosses_week_ending_november_29/",
+          "date": "2026-12-01"
+        }
+      ],
+      "title": "Two Strangers (Carry a Cake Across New York)",
+      "slug": "two-strangers",
+      "openingDate": "2025-11-20",
+      "status": "closed",
+      "researchedAt": "2026-12-19T21:30:45.272Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "backlog",
+      "pendingKey": "two-strangers",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
+      "archivedReason": "record-already-designated",
+      "archivedDetail": "the record carries a human-reviewed designation and this research row adds no figure the record lacks; the reviewed record stands"
+    },
+    "unverified:all-my-sons": {
+      "capitalization": 8500000,
+      "capitalizationSource": "SEC Form D (Dec 10, 2026): \"Total offering amount: $8,500,000.\" https://www.sec.gov/Archives/edgar/data/2168382/000149315226056161/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Twenty One Apples LLC's SEC offering totals $8.5 million, and the official show's terms identify Twenty-One Apples LLC as the production website entity. The 13-week limited engagement begins March 30, 2027, so weekly costs and recoupment status are not yet publicly established.",
+      "confidence": "high",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2168382/000149315226056161/xslFormDX01/primary_doc.xml",
+          "date": "2026-12-10"
+        },
+        {
+          "type": "manual",
+          "url": "https://allmysonsbroadway.com/terms-conditions/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://broadwaydirect.com/bryan-cranston-marianne-jean-baptiste-to-star-in-broadways-all-my-sons/",
+          "date": "2026-11-16"
+        },
+        {
+          "type": "manual",
+          "url": "https://wessexgrove.com/production/all-my-sons-broadway/",
+          "date": null
+        }
+      ],
+      "title": "All My Sons",
+      "slug": "all-my-sons",
+      "openingDate": null,
+      "status": "announced",
+      "researchedAt": "2026-12-20T12:43:55.638Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "pendingKey": "all-my-sons",
+      "archivedAt": "2026-12-20T12:56:18.072Z",
+      "archivedReason": "unverified-figure",
+      "archivedDetail": "no trusted cited page states the capitalization figure"
     }
   },
-  "lastUpdated": "2026-12-14T23:36:32.954Z"
+  "lastUpdated": "2026-12-20T12:56:18.072Z"
 }

@@ -10,7 +10,20 @@ import { ESTIMATE_SOURCES_NOTE } from '@/lib/commercial-display';
 import EmailTomLink from '@/components/EmailTomLink';
 import BizHeader from '@/components/biz/BizHeader';
 
-export default function TopicPageShell({ title, subtitle, sharePath, children }: { title: string; subtitle: string; sharePath: string; children: ReactNode }) {
+function SourcingNote({ className }: { className: string }) {
+  return (
+    <div className={`${className} space-y-1`}>
+      <p className="text-xs text-amber-500/70">
+        {ESTIMATE_SOURCES_NOTE}{' '}
+        <Link href="/methodology#commercial" className="underline hover:text-amber-400">How we measure</Link>
+      </p>
+      <p className="text-xs text-amber-500/70">Questions, ideas, requests?{' '}<EmailTomLink className="underline hover:text-amber-400" /></p>
+    </div>
+  );
+}
+
+// plain (BRO-9568, owner rule "no caveat text"): no sourcing notes under the title or in the footer.
+export default function TopicPageShell({ title, subtitle, sharePath, children, plain = false }: { title: string; subtitle: string; sharePath: string; children: ReactNode; plain?: boolean }) {
   return (
     <div className="min-h-screen bg-surface">
       <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
@@ -22,22 +35,20 @@ export default function TopicPageShell({ title, subtitle, sharePath, children }:
         </Link>
 
         <BizHeader title={title} tagline={subtitle} sharePath={sharePath}>
-          <div className="mt-5 space-y-1">
-            <p className="text-xs text-amber-500/70">
-              {ESTIMATE_SOURCES_NOTE}{' '}
-              <Link href="/methodology#commercial" className="underline hover:text-amber-400">How we measure</Link>
-            </p>
-            <p className="text-xs text-amber-500/70">Questions, ideas, requests?{' '}<EmailTomLink className="underline hover:text-amber-400" /></p>
-          </div>
+          {/* Phones: the sourcing note sits in the footer so the list starts on the first screen (BRO-9603) */}
+          {!plain && <SourcingNote className="hidden sm:block mt-5" />}
         </BizHeader>
 
         {children}
 
         <footer className="text-sm text-fg-muted border-t border-white/5 pt-6 mt-8">
+          {!plain && <SourcingNote className="sm:hidden mb-4" />}
+          {!plain && (
           <p>
             Commercial productions only: nonprofit runs and tour stops have no investors to repay and are left out.
             Capitalization and recoupment from SEC filings and trade press.
           </p>
+          )}
           <div className="flex gap-4 mt-3">
             <Link href="/methodology#commercial" className="text-brand hover:text-brand-hover">Methodology →</Link>
             <Link href="/feedback" className="text-brand hover:text-brand-hover">Report an error →</Link>

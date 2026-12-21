@@ -817,6 +817,10 @@ jobs:
           # core-data-merge-registry.js (BRO-2722) — a bare directory glob
           # is invisible to that scanner.
           bash scripts/lib/git-add-existing.sh data/collection-state/ data/llm-scoring-runs.json data/llm-scoring-garbage-skips.json data/audit/progress-watch-state.json data/audit/
+          # BRO-9632: keep the bookkeeping commit eligible for the Git Data API push fallback
+          # (stage-latency.jsonl is committed by the last step instead).
+          # lint-allow-swallow: the helper only UNSTAGES (writes nothing); if it crashes the commit proceeds exactly as before, so failing the job over it would be worse
+          node scripts/lib/unstage-api-fallback-disqualifiers.js || true
           if git diff --staged --quiet; then
             echo "has_changes=false" >> $GITHUB_OUTPUT
           else
@@ -875,7 +879,12 @@ jobs:
         if: always() && steps.check-changes.outputs.has_changes == 'true'
         env:
           INPUT_SHOW_ID: ${{ github.event.inputs.show_id }}
+          INPUT_SHARD: ${{ github.event.inputs.shard }}
         run: |
+          # BRO-9632: parallel shards all push bookkeeping to main within seconds
+          # and lose every race; wait shard*30s (cap 300) so they land one by one.
+          source scripts/lib/push-stagger.sh
+          push_stagger_sleep "${INPUT_SHARD}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
@@ -901,7 +910,10 @@ jobs:
           # out the default budget (retries-exhausted(deadline), attempt 3-4 of 5)
           # in the 05:40Z storm on 2026-10-14/15, discarding 3 committed score
           # files each. Headroom: timeout-minutes 350 vs a 120-min batch poll.
-          PUSH_DEADLINE_SEC=600 bash scripts/lib/push-with-retry.sh 5 "HEAD:${{ github.ref_name }}"
+          # BRO-9632: pop the stash on failure too (then fail the step); otherwise
+          # stage-latency.jsonl (unstaged above) stays in the stash and the final
+          # "Commit stage-latency log" step finds nothing to commit.
+          PUSH_DEADLINE_SEC=600 bash scripts/lib/push-with-retry.sh 5 "HEAD:${{ github.ref_name }}" || { git stash pop --quiet 2>/dev/null || true; exit 1; }
 
           # Restore stashed changes (review-texts files for downstream steps)
           git stash pop --quiet 2>/dev/null || true
@@ -1266,5 +1278,16 @@ jobs:
         if: always()
         continue-on-error: true
         uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: llm-ensemble-score
+
+      # BRO-9632: "Check for changes" unstages stage-latency.jsonl from the
+      # bookkeeping commit (it disqualifies the API push fallback, which cost
+      # 4 lost scoring-progress pushes in a week); it goes out here, non-fatally,
+      # last so a slow push never delays the rebuild/chain dispatches above.
+      - name: Commit stage-latency log
+        if: always() && github.event.inputs.dry_run != 'true'
+        continue-on-error: true
+        uses: ./.github/actions/commit-stage-latency
         with:
           workflow-name: llm-ensemble-score

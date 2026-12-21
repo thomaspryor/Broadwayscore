@@ -167,12 +167,14 @@ test('reviewSubmissionsNeedingCard: parked review submissions without the linear
     issue(3, '[Review Submission] C', ['needs-manual-review', CARD_FILED_LABEL]),
     issue(4, '[Bug] D', ['needs-manual-review']),
     issue(5, '[Review Submission] E', ['awaiting-score']),
+    issue(8, '[Review Submission] H', ['needs-manual-review', 'approved']),
   ]).map((i) => i.number);
-  assert.deepEqual(picked, [1, 2]);
+  // BRO-9449: #1 (a validator hold, needs-manual-review alone) is settled by the model vote, not carded.
+  assert.deepEqual(picked, [2, 8]);
   // settle window: an issue the per-issue step touched 2 min ago is left alone
   const now = Date.parse('2026-11-16T12:00:00Z');
-  const fresh = { ...issue(6, '[Review Submission] F', ['needs-manual-review']), updatedAt: '2026-11-16T11:58:00Z' };
-  const old = { ...issue(7, '[Review Submission] G', ['needs-manual-review']), updatedAt: '2026-11-16T11:00:00Z' };
+  const fresh = { ...issue(6, '[Review Submission] F', ['scraping-failed']), updatedAt: '2026-11-16T11:58:00Z' };
+  const old = { ...issue(7, '[Review Submission] G', ['scraping-failed']), updatedAt: '2026-11-16T11:00:00Z' };
   assert.deepEqual(reviewSubmissionsNeedingCard([fresh, old], { now, settleMs: 15 * 60 * 1000 }).map((i) => i.number), [7]);
 });
 
@@ -184,9 +186,9 @@ test('file-review-submission-card CLI: env mode files and labels; sweep caps and
       calls.push(['gh', args.slice(0, 2).join(' ')]);
       if (args[0] === 'issue') {
         return args[args.indexOf('--label') + 1] === 'needs-manual-review' ? JSON.stringify([
-          { number: 11, title: '[Review Submission] a', body: '### Review URL\n\nhttps://ex.com/r\n', labels: [{ name: 'needs-manual-review' }] },
+          { number: 11, title: '[Review Submission] a', body: '### Review URL\n\nhttps://ex.com/r\n', labels: [{ name: 'needs-manual-review' }, { name: 'approved' }] },
           { number: 12, title: '[Review Submission] b', body: '', labels: [{ name: 'needs-manual-review' }, { name: CARD_FILED_LABEL }] },
-          { number: 13, title: '[Review Submission] c', body: '', labels: [{ name: 'needs-manual-review' }] },
+          { number: 13, title: '[Review Submission] c', body: '', labels: [{ name: 'needs-manual-review' }, { name: 'approved' }] },
         ]) : '[]';
       }
       return '';

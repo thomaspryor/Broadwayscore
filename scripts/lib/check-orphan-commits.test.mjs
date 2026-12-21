@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 // The real CLI guard lives at scripts/check-orphan-commits.js — require it so a
 // change to its detection logic breaks this test (CLAUDE.md §15).
-const { findOrphanCommits, findOrphanShasFromCompare, resolveRange, parseArgs } = require('../check-orphan-commits.js');
+const { findOrphanCommits, findOrphanShasFromCompare, resolveRange, parseArgs, objectNamesParent } = require('../check-orphan-commits.js');
 
 test('flags a commit line with no parents (a root/orphan commit)', () => {
   // `git rev-list --parents` output: "<commit> [<parent>...]".
@@ -103,4 +103,13 @@ test('findOrphanShasFromCompare tolerates empty / missing commits array', () => 
   assert.deepEqual(findOrphanShasFromCompare({}), []);
   assert.deepEqual(findOrphanShasFromCompare({ commits: [] }), []);
   assert.deepEqual(findOrphanShasFromCompare(null), []);
+});
+
+// BRO-8968: a shallow-boundary commit looks parentless to rev-list but its raw
+// object names a parent; only a commit with no parent header is an orphan.
+test('objectNamesParent: parent header → not an orphan; none → orphan; unreadable → orphan (fail closed)', () => {
+  const p = 'a'.repeat(40);
+  assert.equal(objectNamesParent(`tree ${'b'.repeat(40)}\nparent ${p}\nauthor x <x> 1 +0000\n\nmsg`), true);
+  assert.equal(objectNamesParent(`tree ${'b'.repeat(40)}\nauthor x <x> 1 +0000\n\nparent ${p} in the message body`), false);
+  assert.equal(objectNamesParent(null), false);
 });

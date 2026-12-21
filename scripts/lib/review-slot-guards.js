@@ -264,12 +264,12 @@ function urlOwnedByOtherShow({ reviewTextsDir, folder, url, publishDate, detect,
 }
 
 // BRO-8209: a Talkin' Broadway Off Broadway review page is one review per dated url
-// (/page/ob/MM_DD_YY.html; a second review the same day is MM_DD_YYa/b/c.html, see
+// (/page/ob/MM_DD_YY.html; a second review the same day is MM_DD_YYa/b/c/d.html (any letter is accepted here), see
 // tb-direct-url buildTbObCandidateUrls). Two shows' reviews stored at the same dated url
 // mean one of them points at the other's page. The url has no show slug, so
 // detectCrossShowUrlMismatch cannot see it. Falls for Jodie's Michael Dale review sat on
 // The Hairy Ape's page 10_05_26.html while TB's own index lists it at 10_05_26b.html.
-const TB_DATED_PAGE_RE = /^https?:\/\/(?:www\.)?talkinbroadway\.com\/page\/ob\/(\d{1,2})_(\d{2})_(\d{2})([a-c]?)\.html?$/i;
+const TB_DATED_PAGE_RE = /^https?:\/\/(?:www\.)?talkinbroadway\.com\/page\/ob\/(\d{1,2})_(\d{2})_(\d{2})([a-z]?)\.html?$/i;
 
 function tbDatedPage(url) {
   const m = TB_DATED_PAGE_RE.exec(String(url || '').trim());
@@ -308,7 +308,7 @@ function tbDatedPageHeldByOtherShow({ reviewTextsDir, folder, url, fs: fsImpl } 
   return null;
 }
 
-/** True when `next` is the same Talkin' Broadway dated page as `current` with a different a/b/c suffix. */
+/** True when `next` is the same Talkin' Broadway dated page as `current` with a different letter suffix (a, b, c, d...). */
 function isTbSameDaySuffixRepair(current, next) {
   const a = tbDatedPage(current);
   const b = tbDatedPage(next);
@@ -510,7 +510,36 @@ function priorRunSlotSupersededBy(existing, incoming, show) {
   return Number.isFinite(inMs) && Number.isFinite(openingMs) && inMs >= startMs - 30 * DAY_MS && inMs <= openingMs + 365 * DAY_MS;
 }
 
+/**
+ * BRO-9696: a Theatre Record print row (TR text, its publishDate is TR's print date) holds
+ * the critic's review of ONE production. An incoming article by the same outlet + critic,
+ * dated a year or more away and at another url, is a different review: merging it swapped
+ * the url, cleared the print date and stamped the new article's date (Wicked West End: the
+ * 2006 Daily Mail review took a 2021 Mail+ edition url and date, and read as a review of the
+ * 2021 US tour). PURE.
+ * @returns {string|null} reason to refuse the merge, or null
+ */
+const PRINT_ROW_OTHER_YEAR_DAYS = 365;
+function printRowOtherYearArticle(existingData, input) {
+  if (!existingData || !input || !input.url || !input.publishDate) return null;
+  // A person who supplied this url on purpose decides (manual ingest, BRO-9696 review).
+  if (input.urlManualOverride === true || input.urlManualOverride === 'true') return null;
+  const printRow = existingData.source === 'theatre-record' || !!existingData.theatreRecordUrl;
+  if (!printRow || !existingData.publishDate) return null;
+  if (existingData.url && existingData.url === input.url) return null;
+  const { normalizeDate, toDateMs } = require('./date-utils');
+  const day = (v) => { const n = normalizeDate(String(v)); return n ? toDateMs(n) : toDateMs(String(v)); };
+  const a = day(existingData.publishDate);
+  const b = day(input.publishDate);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  const days = Math.round(Math.abs(b - a) / 86400000);
+  return days >= PRINT_ROW_OTHER_YEAR_DAYS
+    ? `print-row-other-year: Theatre Record row dated ${String(existingData.publishDate).slice(0, 10)}, incoming article ${String(input.publishDate).slice(0, 10)} (${days}d apart)`
+    : null;
+}
+
 module.exports = {
+  printRowOtherYearArticle,
   priorRunSlotSupersededBy,
   embeddedUrlDateMs,
   isAggregatorPageUrl,

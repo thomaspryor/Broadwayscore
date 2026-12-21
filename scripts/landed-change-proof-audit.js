@@ -113,7 +113,7 @@ function shaLookbackStartFor(lib, auditDay, prefixes) {
     // A sha whose day nobody could tell (no API) may be as old as the cap: fetch that far rather than the 14-day floor.
     const since = lib.dayMinus(days.some((d) => !d) ? lib.shaLookbackStart(auditDay, [], { minDays: 60 }) : lib.shaLookbackStart(auditDay, days), 2);
     console.error(`[landed-proof] shallow clone: fetching main's history since ${since} (blobless) to find ${prefixes.filter((p) => !local(p)).join(', ')}`);
-    const r = spawnSync('git', ['-c', 'gc.auto=0', 'fetch', '--quiet', '--filter=blob:none', `--shallow-since=${since}`, 'origin', 'main'], { cwd: ROOT, encoding: 'utf8', timeout: 600000 });
+    const r = require('./lib/git-proc-guard.js').runGit('git', ['-c', 'gc.auto=0', 'fetch', '--quiet', '--filter=blob:none', `--shallow-since=${since}`, 'origin', 'main'], { cwd: ROOT, encoding: 'utf8', timeout: 600000 });
     if (r.status !== 0) console.error(`[landed-proof] WARN history fetch failed (exit ${r.status}${r.error ? `, ${r.error.code}` : ''}): ${String(r.stderr || '').trim().slice(0, 200)}`);
     for (let i = 0; i < prefixes.length; i++) if (!days[i]) days[i] = commitDay(prefixes[i], { api: false });
   }

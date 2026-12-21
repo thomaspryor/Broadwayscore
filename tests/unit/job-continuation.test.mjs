@@ -134,6 +134,43 @@ test('digest row: gave-up jobs are an error naming the cards; continued-only is 
   assert.equal(summarizeUnlandedJobs({ rate: { failed: 0, stranded: 0, stoppedShort: 0 }, reportRows: [], nowMs }).status, 'ok');
 });
 
+test('BRO-9199: a gave-up job whose card is already closed is not an error; an open one still is', () => {
+  const { summarizeUnlandedJobs } = require('../../scripts/lib/job-continuation.js');
+  const nowMs = Date.parse('2026-12-08T12:00:00Z');
+  const rows = [{ ts: new Date(nowMs - 3600000).toISOString(), kind: 'continuation-expired', taskId: 'linear:BRO-7', jobId: 'j7' },
+    { ts: new Date(nowMs - 3600000).toISOString(), kind: 'continuation-exhausted', taskId: 'linear:BRO-8', jobId: 'j8' }];
+  const rate = { failed: 2, stranded: 0, stoppedShort: 0 };
+  const open = summarizeUnlandedJobs({ rate, reportRows: rows, nowMs });
+  assert.equal(open.status, 'error');
+  assert.deepEqual(open.gaveUpTaskIds.sort(), ['linear:BRO-7', 'linear:BRO-8']);
+  const half = summarizeUnlandedJobs({ rate, reportRows: rows, nowMs, closedTaskIds: new Set(['linear:BRO-7']) });
+  assert.equal(half.status, 'error');
+  assert.doesNotMatch(half.message, /BRO-7 \(/);
+  assert.match(half.message, /BRO-8 \(exhausted\)/);
+  const all = summarizeUnlandedJobs({ rate, reportRows: rows, nowMs, closedTaskIds: new Set(['BRO-7', 'BRO-8']) });
+  assert.equal(all.status, 'warn');
+  assert.equal(all.counts.closedGaveUp, 2);
+});
+
+test('BRO-9199: resolved digest helper closes gave-up cards via the injected lookup, unreadable stays open', async () => {
+  const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+  const { readUnlandedJobsDigestResolved } = require('../../scripts/lib/job-continuation.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'unl-'));
+  fs.mkdirSync(path.join(root, 'data', 'audit'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'data', 'audit', 'dispatch-ledger.jsonl'), '');
+  const nowMs = Date.now();
+  fs.writeFileSync(path.join(root, 'data', 'audit', 'reconcile-report.jsonl'),
+    JSON.stringify({ ts: new Date(nowMs - 1000).toISOString(), kind: 'continuation-expired', taskId: 'linear:BRO-7' }) + '\n'
+    + JSON.stringify({ ts: new Date(nowMs - 1000).toISOString(), kind: 'continuation-expired', taskId: 'linear:BRO-8' }) + '\n');
+  try {
+    const getIssue = async (id) => { if (id === 'BRO-8') throw new Error('down'); return { state: { type: 'completed' } }; };
+    const row = await readUnlandedJobsDigestResolved({ root, nowMs, isStrandedShaLanded: () => false }, { getIssue });
+    assert.equal(row.status, 'error');
+    assert.deepEqual(row.gaveUpTaskIds, ['linear:BRO-8']);
+    assert.equal(row.counts.closedGaveUp, 1);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
 test('ship-check: a continuation refused 3 times stops being handed out (no budget runaway)', () => {
   const twice = [spawned('j1', 300), timedOut('j1', 280), retried('j1', 200), abandonedDisk('r1', 200), retried('j1', 100), abandonedDisk('r2', 100)];
   assert.equal(only(twice).action, 'continue', 'two refusals still re-arm');

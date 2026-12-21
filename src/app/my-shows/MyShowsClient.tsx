@@ -1473,7 +1473,7 @@ function DiaryCard({ review, show, onDelete, onRate }: { review: UserReview; sho
 
       {/* Poster — square thumbnail to match homepage cards */}
       <div className="relative z-[1] pointer-events-none flex-shrink-0 w-14 sm:w-16 aspect-square rounded-lg overflow-hidden bg-surface-overlay">
-        <Poster url={show?.posterUrl} iconClass="text-xl" />
+        <Poster url={show?.posterUrl} />
       </div>
 
       {/* Info — date above review text, consistent font sizes */}
@@ -1720,7 +1720,7 @@ function WatchlistListItem({ entry, show, onDateChange, onRemove, onRate }: {
       {href && <Link href={href} className="absolute inset-0 z-0" aria-label={`View ${title}`} />}
 
       <div className="relative z-[1] flex-shrink-0 w-14 sm:w-16 aspect-square rounded-lg overflow-hidden bg-surface-overlay">
-        <Poster url={show?.posterUrl} iconClass="text-xl" />
+        <Poster url={show?.posterUrl} />
       </div>
 
       <div className="relative z-[1] flex-1 min-w-0">

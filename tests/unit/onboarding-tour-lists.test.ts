@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cityLists, isLetterboxed, nationalTopTours, stopDates, SEEN_MIN, WANT_MIN, type TourIn } from '../../scripts/lib/onboarding-tour-lists';
+import { attendanceSince, cityLists, compareHits, isLetterboxed, nationalTopTours, stopDates, SEEN_MIN, WANT_MIN, type TourIn } from '../../scripts/lib/onboarding-tour-lists';
 
 const today = '2026-11-03';
 const windowStart = '2016-11-03';
@@ -98,4 +98,32 @@ test('isLetterboxed: wide art between two blurred bands is flagged, a full poste
   assert.equal(isLetterboxed(img(3), w, h), false, 'a thin plain border is not padding');
   assert.equal(isLetterboxed(img(0), w, h), false, 'a real poster');
   assert.equal(isLetterboxed(img(18, true), w, h), false, 'plain white top and bottom (Dear Evan Hansen) is design, not padding');
+});
+
+test('BRO-9583: New York hits rank by tickets sold since the window start, not by run length', () => {
+  const weeks = {
+    '2022-06-05': { phantom: { attendance: 13000 }, wicked: { attendance: 14000 } },
+    '2025-06-01': { wicked: { attendance: 14500 }, 'oh-mary': { attendance: 7000 } },
+    '2026-12-13': { wicked: { attendance: 15000 }, 'oh-mary': { attendance: 7200 }, 'new-show': { attendance: null } },
+  };
+  const sold = attendanceSince(weeks, '2023-12-19');
+  assert.equal(sold.get('wicked'), 29500, 'only weeks on or after the start count');
+  assert.equal(sold.get('phantom'), undefined, 'a show that closed before the window sold nothing in it');
+  assert.equal(sold.get('new-show'), 0, 'a missing attendance figure counts as zero');
+  const rows = [
+    { title: 'Phantom', days: 1500, score: 80 },
+    { title: 'Oh, Mary!', attendance: 14200, days: 700, score: 85 },
+    { title: 'Wicked', attendance: 29500, days: 1000, score: 70 },
+  ];
+  assert.deepEqual([...rows].sort(compareHits).map(r => r.title), ['Wicked', 'Oh, Mary!', 'Phantom']);
+  // Without ticket counts (London) the order falls back to days played, then score.
+  assert.deepEqual(
+    [{ title: 'A', days: 10, score: 90 }, { title: 'B', days: 30, score: 50 }, { title: 'C', days: 30, score: 60 }].sort(compareHits).map(r => r.title),
+    ['C', 'B', 'A'],
+  );
+  // London: long-runners all fill the 3-year window; the longer total run outranks a higher critic score.
+  assert.deepEqual(
+    [{ title: 'Improv', days: 1096, runDays: 1500, score: 90 }, { title: 'Les Mis', days: 1096, runDays: 3600, score: 75 }].sort(compareHits).map(r => r.title),
+    ['Les Mis', 'Improv'],
+  );
 });

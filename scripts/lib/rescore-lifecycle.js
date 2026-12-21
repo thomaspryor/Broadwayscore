@@ -130,6 +130,18 @@ function markRescoreFlagged(fileData, flaggedAt) {
  * no producer needs to remember to clear the stamp.
  */
 
+const TEXT_VOIDING_FLAGS = ['misattributedFullText', 'wrongShow', 'wrongProduction', 'showNotMentioned'];
+/** sha1 of fullText, every excerpt field and the flags that void fullText: any change can make text usable. */
+function noUsableTextFingerprint(data) {
+  const { EXCERPT_FIELDS: fields } = require('./excerpt-fields');
+  return require('crypto').createHash('sha1').update(JSON.stringify([
+    (data && data.fullText) || '', fields.map((f) => (data && data[f]) || ''), TEXT_VOIDING_FLAGS.map((f) => !!(data && data[f])),
+  ])).digest('hex');
+}
+
+/** The exact error ensemble-scorer.ts / openai-scorer.ts return when buildScoringInput yields no text. */
+const NO_USABLE_TEXT_ERROR = 'Review text too short or missing';
+
 /**
  * True iff `error` is a deterministic text-gate rejection — i.e. safe to
  * fingerprint against fullText length and permanently skip on repeat.
@@ -149,7 +161,13 @@ function markRescoreFlagged(fileData, flaggedAt) {
  * @returns {boolean}
  */
 function isDeterministicTextGateFailure(error) {
-  return typeof error === 'string' && error.startsWith('input_validation_failed:');
+  if (typeof error !== 'string') return false;
+  // BRO-9129: the scorer's pre-LLM "no usable text" exit (ensemble-scorer.ts /
+  // openai-scorer.ts) is a pure function of the stored text too, but carries no
+  // input_validation_failed prefix. Unstamped, a file whose only text is a listing-page
+  // stub was re-selected by every nightly drain and pinned the needsRescore queue at 1
+  // for 5+ days (yellow-face-2024/aaartsalliance, flagged 2026-11-25).
+  return error.startsWith('input_validation_failed:') || error === NO_USABLE_TEXT_ERROR;
 }
 
 /**
@@ -177,6 +195,9 @@ function stampTerminalScoringFailure(fileData, reason, blockedAt) {
   // the length fingerprint so isBlockedFromRescore() unblocks on that event
   // too.
   fileData.rescoreBlockedHadExcerpt = hasExcerpt(fileData);
+  // Review finding (BRO-9129): "no usable text" also depends on excerpt length and the flags that void
+  // fullText, which length + hasExcerpt cannot see. Fingerprint all of it for this one reason.
+  if (reason === NO_USABLE_TEXT_ERROR) fileData.rescoreBlockedTextHash = noUsableTextFingerprint(fileData);
   return fileData;
 }
 
@@ -190,7 +211,10 @@ function stampTerminalScoringFailure(fileData, reason, blockedAt) {
  * @returns {boolean}
  */
 function isBlockedFromRescore(data) {
-  if (!data || !data.rescoreBlockedReason) return false;
+  if (!data) return false;
+  // BRO-9129: a hallucinated_score refusal hold (separate field, see below).
+  if (isHallucinationRefusalHold(data)) return true;
+  if (!data.rescoreBlockedReason) return false;
   // Theatre Record capsules and short partials (BRO-5227) stamped
   // body_too_short predate their exemption at the validator call sites
   // (scorer.ts / ensemble-scorer.ts), via the same isExemptFromBodyLengthGate —
@@ -205,10 +229,118 @@ function isBlockedFromRescore(data) {
   }
   const currentLength = (data.fullText || '').length;
   if (currentLength !== data.rescoreBlockedTextLength) return false;
+  if (data.rescoreBlockedReason === NO_USABLE_TEXT_ERROR && data.rescoreBlockedTextHash !== noUsableTextFingerprint(data)) return false;
   // An excerpt appearing/disappearing since the block changes whether the
   // scorer's isExcerpt:true bypass applies — re-evaluate rather than trust
   // a stale fullText-only fingerprint. See stampTerminalScoringFailure().
   if (hasExcerpt(data) !== !!data.rescoreBlockedHadExcerpt) return false;
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Repeated hallucinated_score refusals (BRO-9129)
+//
+// ensemble-scorer.ts refuses to write a score when the models' reasoning
+// confesses they had no real review to score (detectHallucinatedScore). That
+// verdict is stochastic, so a refusal is retried, and
+// isDeterministicTextGateFailure() deliberately does not treat it as a text
+// gate. But it used to write NOTHING to disk, so a file the models refuse was
+// re-sent to all three vendors on every drain forever, and the "needsRescore
+// queue (unblocked)" progress watch read it as a stalled queue
+// (death-becomes-her-tour-2026/orlando-sentinel: refused 2026-12-16 and
+// 2026-12-17, held the queue at 1 until it finally scored 2026-12-19).
+//
+// Memory lives in ONE object field, `hallucinationRefusal`, so a three-way merge
+// keeps it whole (never one text's count with another text's hash) and code that
+// does not know it simply ignores it (rollback = the old retry-every-drain
+// behaviour, never a permanent block). It is scoped to an episode: the text
+// fingerprint (text, excerpts, text-voiding flags), the scoring prompt version
+// and the enqueue stamp. Change any of them and the count restarts, so no write
+// is needed on success (a push-time restore cannot resurrect a stale count into
+// a new episode).
+//
+// After each refusal the file is held for HALLUCINATION_RETRY_HOURS (several
+// drains a day no longer re-pay for the same refusal). After
+// HALLUCINATION_PARK_AFTER refusals in one episode it is held for
+// HALLUCINATION_PARK_DAYS, then retried.
+// ---------------------------------------------------------------------------
+const HALLUCINATION_ERROR_PREFIX = 'hallucinated_score';
+const HALLUCINATION_PARK_AFTER = 3;
+const HALLUCINATION_PARK_DAYS = 14;
+const HALLUCINATION_RETRY_HOURS = 20;
+
+/** True for the scorer's post-LLM hallucinated_score refusal error string. */
+function isHallucinationRefusal(error) {
+  return typeof error === 'string' && error.startsWith(HALLUCINATION_ERROR_PREFIX);
+}
+
+function refusalEpisode(data) {
+  return {
+    textHash: noUsableTextFingerprint(data),
+    promptVersion: readScoringPromptVersion() || null,
+    flaggedAt: (data && data.rescoreFlaggedAt) || null,
+  };
+}
+
+function sameEpisode(memory, episode) {
+  return !!memory && memory.textHash === episode.textHash &&
+    (memory.promptVersion || null) === episode.promptVersion &&
+    (memory.flaggedAt || null) === episode.flaggedAt;
+}
+
+/**
+ * Record one hallucinated_score refusal. Mutates and returns fileData.
+ *
+ * @param {Object} fileData - review file object about to be persisted
+ * @param {string} [at] - ISO timestamp; defaults to now (injectable for tests)
+ * @returns {Object} the same fileData, mutated
+ */
+function recordHallucinationRefusal(fileData, at) {
+  if (!fileData || typeof fileData !== 'object') return fileData;
+  const episode = refusalEpisode(fileData);
+  const prev = fileData.hallucinationRefusal;
+  const count = sameEpisode(prev, episode) ? (Number(prev.count) || 0) + 1 : 1;
+  fileData.hallucinationRefusal = { count, ...episode, lastAt: at || new Date().toISOString() };
+  return fileData;
+}
+
+/**
+ * Read side: true while a refusal hold applies to this file's current episode.
+ *
+ * @param {Object} data - review-text record
+ * @param {number} [nowMs] - injectable clock
+ * @returns {boolean}
+ */
+function isHallucinationRefusalHold(data, nowMs = Date.now()) {
+  const memory = data && data.hallucinationRefusal;
+  if (!memory || typeof memory !== 'object') return false;
+  const lastMs = Date.parse(memory.lastAt || '');
+  if (!Number.isFinite(lastMs)) return false;
+  if (!sameEpisode(memory, refusalEpisode(data))) return false;
+  const holdMs = memory.count >= HALLUCINATION_PARK_AFTER
+    ? HALLUCINATION_PARK_DAYS * 24 * 3600 * 1000
+    : HALLUCINATION_RETRY_HOURS * 3600 * 1000;
+  return nowMs - lastMs < holdMs;
+}
+
+/**
+ * The on-disk memory a FAILED scoring outcome leaves, decided in one place so it
+ * is unit-tested by execution (index.ts maybeStampBlockedRescore reads, calls
+ * this, and saves when it returns true).
+ *
+ * @param {Object} fileData - review file object as read from disk
+ * @param {string|undefined} error - the scorer's result.error
+ * @param {string} [at] - ISO timestamp (injectable for tests)
+ * @returns {boolean} true when fileData was mutated and must be saved
+ */
+function applyScoringFailureMemory(fileData, error, at) {
+  if (!fileData || typeof fileData !== 'object') return false;
+  if (isHallucinationRefusal(error)) {
+    recordHallucinationRefusal(fileData, at);
+    return true;
+  }
+  if (!isDeterministicTextGateFailure(error)) return false;
+  stampTerminalScoringFailure(fileData, error, at);
   return true;
 }
 
@@ -298,4 +430,11 @@ module.exports = {
   rejectionTextFingerprint,
   stampRejectedTextFingerprint,
   isBlockedByStickyRejection,
+  isHallucinationRefusal,
+  recordHallucinationRefusal,
+  applyScoringFailureMemory,
+  isHallucinationRefusalHold,
+  HALLUCINATION_PARK_AFTER,
+  HALLUCINATION_PARK_DAYS,
+  HALLUCINATION_RETRY_HOURS,
 };

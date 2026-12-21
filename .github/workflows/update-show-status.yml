@@ -62,7 +62,9 @@ jobs:
     # 5 min (hard step cap) + near-opening IBDB refresh 10 min (hard `timeout 600`,
     # BRO-8188, ~9 shows, usually ~1 min) + push retries up to 20 min (PUSH_DEADLINE_SEC=1200
     # below) + setup-node/misc ~5 min ≈ 109-128 min worst case, ~5-24 min margin to 133.
-    timeout-minutes: 138
+    # +10 (BRO-9400): long-runtime model check, 8 min hard step cap (~1-5 min normally); audit-push-retry-budgets.js needs 15% headroom.
+    # +9 (BRO-9550): transfer settler (model vote), 8 min hard step cap (~1 min normally), same 15% headroom.
+    timeout-minutes: 157
     outputs:
       new_shows_count: ${{ steps.discover.outputs.new_shows_count }}
       new_shows: ${{ steps.discover.outputs.new_shows }}
@@ -354,19 +356,24 @@ jobs:
         continue-on-error: true
         run: node scripts/check-off-broadway-source-coverage.js
 
-      # Regional→Broadway transfer auto-linking: if a just-discovered (or any
-      # existing) Broadway show title-matches a tracked regional tryout and
-      # opened after it, set the reciprocal transferOf/transferredTo pair so
-      # both pages cross-link with the tryout score (feature 2026-07-11).
-      # Pure detection logic + tests: scripts/lib/transfer-detection.js.
-      # Ambiguous matches are emailed, never applied. validate-data (below)
+      # Transfer links (feature 2026-07-11; settled automatically since BRO-9550):
+      # scripts/lib/transfer-detection.js finds same-title pairs (a regional
+      # tryout and a later Broadway row; a London row and an earlier London
+      # run). settle-transfers.js decides each by the director rule, else a
+      # Claude/OpenAI/Gemini vote gated on a backtest, and writes the
+      # transferredTo/transferOf pair, a priorRuns entry (inheritReviews:false)
+      # or distinctFrom. It also rechecks, two a run, regional links a title
+      # match alone made. Nothing goes to a person. validate-data (below)
       # enforces reciprocity before anything pushes.
-      - name: Detect regional→Broadway transfers
+      - name: Settle transfer links (model vote)
         continue-on-error: true
+        timeout-minutes: 8
         env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-        run: node scripts/detect-regional-transfers.js --email
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TRANSFER_VOTE_DISABLED: ${{ vars.TRANSFER_VOTE_DISABLED }}
+        run: node scripts/settle-transfers.js --apply --limit=3 --recheck-limit=2 --max-usd=0.4 --time-budget-min=6
 
       # Step 3: Enrich new/incomplete shows with metadata from free APIs
       - name: Enrich shows with TodayTix runtimes
@@ -464,6 +471,24 @@ jobs:
       - name: Enrich shows with Wikipedia runtimes
         if: ${{ inputs.skip_discovery != true }}
         run: node scripts/enrich-wikipedia-runtimes.js --limit=20
+        continue-on-error: true
+
+      # BRO-9400 (owner rule 2026-12-15): a runtime over 3.5h is checked by models, never a person.
+      # runtime-check-guard.js holds new long values; this confirms one a source states (every answering
+      # model agrees, quote on the page) or drops it. Saves after each show; least recently tried go first.
+      - name: Settle long runtimes by model check
+        if: ${{ inputs.skip_discovery != true }}
+        timeout-minutes: 8
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          BRIGHTDATA_SERP_ZONE: ${{ secrets.BRIGHTDATA_SERP_ZONE }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SCRAPER_USE_SCRAPINGDOG: '1'
+        run: node scripts/settle-long-runtimes.js --apply --limit=4 --max-usd=0.5 --time-budget-min=5
         continue-on-error: true
 
       # National tours (BRO-4262): launch/closing dates from Tours To You,
@@ -798,6 +823,9 @@ jobs:
           git add data/audit/pipeline-health/ 2>/dev/null || true
           git add data/audit/scraper-spend-ledger.jsonl 2>/dev/null || true
           git add data/audit/shouted-title-holds.json 2>/dev/null || true
+          # settle-transfers.js vote state + backtest gate (BRO-9550).
+          git add data/audit/transfer-votes.json 2>/dev/null || true
+          git add data/audit/transfer-vote-backtest.json 2>/dev/null || true
           # Source-coverage telemetry (card #1445) — without this the
           # per-source zero-streak state never persists across runs, so
           # sustained source blindness would still be treated as one-run
@@ -1178,8 +1206,8 @@ jobs:
             `;
 
             const title = shows.length === 1
-              ? `🎭 New Show: ${shows[0].title}`
-              : `🎭 ${shows.length} New Shows Discovered`;
+              ? `New Show: ${shows[0].title}`
+              : `${shows.length} New Shows Discovered`;
 
             // Issue creation disabled — pipeline auto-handles new shows
             // (gather-reviews, image fetch, IBDB enrichment all trigger automatically)

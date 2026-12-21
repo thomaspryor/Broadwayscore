@@ -1,6 +1,6 @@
 'use strict';
 
-const { stripInlineMarkdown } = require('./strip-inline-markdown');
+const { toPlainProse } = require('./strip-inline-markdown');
 
 // Shared read path for critic-consensus.json's per-show shape. Previously
 // hand-rolled independently in send-opening-night-broadcast.js and inline in
@@ -10,7 +10,7 @@ const { stripInlineMarkdown } = require('./strip-inline-markdown');
 function getShowConsensusText(consensus, showId, slug) {
   const consensusShows = (consensus && consensus.shows) || consensus || {};
   const showConsensus = consensusShows[showId] || (slug && consensusShows[slug]);
-  return (showConsensus && stripInlineMarkdown(showConsensus.text || showConsensus.consensus)) || null;
+  return (showConsensus && toPlainProse(showConsensus.text || showConsensus.consensus)) || null;
 }
 
 module.exports = { getShowConsensusText };

@@ -122,6 +122,8 @@ for (const [name, [a, b]] of Object.entries(FIX_CASES)) {
 const LINK_HEAD = "import {A,B} from 'a'; import Link from 'next/link'; import {u} from './u';";
 const cls8177 = (a, b, env = {}) => D.classifyFile({ file: 'src/x.tsx', oldSource: wrap(a, LINK_HEAD), newSource: wrap(b, LINK_HEAD), env });
 const LOGIC_FIX = {
+  'BRO-9378 sort comparator changed (row order is data)': [`const r=useMemo(()=>[...rows].sort((a,b)=>{ let c=0; switch(k){ case 'cost': c=(a.w ?? -Infinity)-(b.w ?? -Infinity); break; } return d==='asc'?c:-c; }),[rows,k,d]); return <ul>{r.map(x=><li key={x.id}>{x.n}</li>)}</ul>;`, `const r=useMemo(()=>[...rows].sort((a,b)=>{ let c=0; switch(k){ case 'cost': c=sortVal(a)-sortVal(b); break; } return d==='asc'?c:-c; }),[rows,k,d]); return <ul>{r.map(x=><li key={x.id}>{x.n}</li>)}</ul>;`],
+  'BRO-9378 toSorted comparator flipped': [`const r=rows.toSorted((p,q)=>p.n-q.n); return <ul>{r.map(x=><li key={x.id}>{x.n}</li>)}</ul>;`, `const r=rows.toSorted((p,q)=>q.n-p.n); return <ul>{r.map(x=><li key={x.id}>{x.n}</li>)}</ul>;`],
   'named handler logic changed': [`const h=()=>{ if(!a) return; run(a); }; return <button onClick={h}/>;`, `const h=()=>{ if(!a||!b) return; run(a); }; return <button onClick={h}/>;`],
   'useCallback handler changed': [`const h=useCallback(()=>{ go(a) },[a]); return <button onClick={h}/>;`, `const h=useCallback(()=>{ if(b) go(a) },[a,b]); return <button onClick={h}/>;`],
   'href URL string on <a>': [`return <a href={\`/s/\${id}?utm=a\`}>go</a>;`, `return <a href={\`/s/\${id}?utm=b\`}>go</a>;`],
@@ -153,6 +155,12 @@ test('BRO-8177 RED: with VISUAL_LOGIC_ONLY_DISABLED=1 every logic-only case is d
   }
 });
 const LOGIC_DESIGN = {
+  'BRO-9378 comparator removed': [`const r=rows.sort((p,q)=>p.n-q.n); return <p>{r.length}</p>;`, `const r=rows.sort(); return <p>{r.length}</p>;`],
+  'BRO-9378 comparator added': [`const r=rows.sort(); return <p>{r.length}</p>;`, `const r=rows.sort((p,q)=>p.n-q.n); return <p>{r.length}</p>;`],
+  'BRO-9378 comparator calls a setter': [`const r=rows.sort((p,q)=>p.n-q.n); return <p>{r.length}</p>;`, `const r=rows.sort((p,q)=>{ setOpen(true); return p.n-q.n; }); return <p>{r.length}</p>;`],
+  'BRO-9378 comparator writes a class': [`const r=rows.sort((p,q)=>p.n-q.n); return <p>{r.length}</p>;`, `const r=rows.sort((p,q)=>{ el.className="x"; return p.n-q.n; }); return <p>{r.length}</p>;`],
+  'BRO-9378 comparator with JSX': [`const r=rows.sort((p,q)=>cmp(<A big={true}/>,p,q)); return <p>{r.length}</p>;`, `const r=rows.sort((p,q)=>cmp(<A big={false}/>,p,q)); return <p>{r.length}</p>;`],
+  'BRO-9378 different array sorted': [`const r=rows.sort((p,q)=>p.n-q.n); return <p>{r.length}</p>;`, `const r=cols.sort((p,q)=>p.n-q.n); return <p>{r.length}</p>;`],
   'className change': [`return <div className="p-2"/>;`, `return <div className="p-4"/>;`],
   'JSX structure change next to a handler edit': [`const h=()=>run(a); return <div><button onClick={h}/></div>;`, `const h=()=>run(b); return <div><button onClick={h}/><A/></div>;`],
   'rendered string literal in a custom component child': [`return <A>{"Hi"}</A>;`, `return <A>{"Hello"}</A>;`],

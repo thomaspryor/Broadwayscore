@@ -53,3 +53,15 @@ test('string status codes count and a low alert threshold still reports the floo
   const r = analyze(mk(12), { routeFloodAlert: 10 });
   assert.equal(r.total, 12); assert.equal(r.floods.length, 1); assert.equal(r.alerts.length, 1);
 });
+
+test('route summaries retain crawler and other request counts for investigating floods', () => {
+  const rows = [
+    { ...row('/show/hidden', '/show/[slug]'), clientUserAgent: 'Googlebot/2.1' },
+    { ...row('/show/other', '/show/[slug]'), clientUserAgent: 'Mozilla/5.0' },
+    row('/show/unknown', '/show/[slug]'),
+  ];
+  const result = analyze(rows);
+  assert.equal(result.routes[0].crawlerHits, 1);
+  assert.equal(result.routes[0].otherHits, 2);
+  assert.match(renderSummary(result), /1 crawler, 2 other\/unknown/);
+});

@@ -426,7 +426,7 @@ if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && { [ "$SESSION_EVENT" = "startup" ] 
 fi
 
 # BRO-7492: node_modules vs package-lock drift warning (main checkout only; logic in the lib, fail-open).
-{ [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } && [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/scripts/lib/installed-deps-drift.js" ] && perl -e 'alarm shift; exec @ARGV' 10 node "$REPO_ROOT/scripts/lib/installed-deps-drift.js" --session-start "$REPO_ROOT" 2>/dev/null
+{ [ "$SESSION_EVENT" = "startup" ] || [ "$SESSION_EVENT" = "resume" ]; } && [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/scripts/lib/installed-deps-drift.js" ] && perl -e 'alarm shift; exec @ARGV' 10 node "$REPO_ROOT/scripts/lib/installed-deps-drift.js" --session-start "$REPO_ROOT" 2>/dev/null; { [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ -f "$REPO_ROOT/scripts/check-node-modules-completeness.js" ]; } && perl -e 'alarm shift; exec @ARGV' 110 node "$REPO_ROOT/scripts/check-node-modules-completeness.js" --fix --hook 2>/dev/null
 
 # Scoring-delta session baseline (added 2026-06-04). data/review-texts is a single
 # clone SHARED by all concurrent CMUX sessions, so `scoring-delta.js`'s `git diff
@@ -667,7 +667,7 @@ CRITICAL SESSION RULES (full text: CLAUDE.md, .claude/CLOUD.md):
 3. ASYNC = WAIT: started is not done. Verify it succeeded; fix it if it failed.
 4. FIX, DON'T REPORT: an owner-reported problem is fixed in this session; a board card is not a fix (BRO-8914). No lists for later, no handoffs.
 5. CONTEXT IS THE COST: pipe long output to a file and print head/tail, send sweeps and log reads to the repo-sweeper subagent, keep replies terse.
-6. LAND IT YOURSELF: `git push origin HEAD:refs/heads/land/<name>`, then follow the Land run. Never a PR: the owner never reviews or merges.
+6. LAND IT YOURSELF: commit alone, then `git push origin HEAD:refs/heads/land/<name>` (never `git commit … && git push`, BRO-9625), then the Land run. No PRs.
 7. NO OFFERS: never end on "shall I" or "want me to"; do it, then report. A real owner call (money, irreversible, real-person email, taste) is a DECISION NEEDED block; a design choice is shown (screenshots or an Artifact), never only described.
 Flow: implement → /did-it-work → /ship-check → /what-else → /wrap-up, each as a real skill call. Don't stop between skills unless the owner said stop or you hit a real blocker.
 EOF

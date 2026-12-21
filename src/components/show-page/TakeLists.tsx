@@ -42,10 +42,12 @@ export default function TakeLists({ view, showId, className = '' }: { view: Take
                   <span aria-hidden="true" className={`${MARK_CLASS[r.mark]} font-bold w-2.5 flex-none`}>{r.mark}</span>
                   <span className="flex-1 text-[13.5px] leading-snug text-gray-200">{r.phrase}</span>
                   {r.pro || r.con ? (
-                    <span className="flex-none text-xs text-fg-muted text-right leading-snug">
-                      <span className="text-status-open" aria-label="liked by">+</span> {r.pro}<br />
-                      <span className="text-score-skip" aria-label="not liked by">−</span> {r.con}
+                    <span className="flex-none sm:flex-initial sm:max-w-[60%] text-xs text-fg-muted text-right leading-snug">
+                      <span className="text-status-open" aria-label="liked by">+</span> <Outlets short={r.pro} full={r.proFull} /><br />
+                      <span className="text-score-skip" aria-label="not liked by">−</span> <Outlets short={r.con} full={r.conFull} />
                     </span>
+                  ) : r.noteFull ? (
+                    <span className="flex-none sm:flex-initial sm:max-w-[60%] text-[11px] sm:text-xs text-fg-muted text-right leading-snug"><Outlets short={r.note} full={r.noteFull} /></span>
                   ) : (
                     <span className="flex-none text-[11px] text-fg-muted">{r.note}</span>
                   )}
@@ -58,5 +60,16 @@ export default function TakeLists({ view, showId, className = '' }: { view: Take
         </div>
       ))}
     </div>
+  );
+}
+
+/** Phones get "NYT +3"; wider screens have room to name every outlet (owner, 2026-12-15). */
+function Outlets({ short, full }: { short?: string; full?: string }) {
+  if (!full || full === short) return <>{short}</>;
+  return (
+    <>
+      <span className="sm:hidden">{short}</span>
+      <span className="hidden sm:inline">{full}</span>
+    </>
   );
 }

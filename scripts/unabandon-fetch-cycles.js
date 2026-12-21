@@ -58,6 +58,7 @@
 
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
+const { writeLedgerAtomic } = require('./lib/failed-fetch-prune');
 const path = require('path');
 const { shouldRetryFetch } = require('./lib/review-guards');
 const { effectiveFailureReason } = require('./lib/failed-fetch-policy');
@@ -261,7 +262,7 @@ if (SHOW_FILTER && failedFetchesRaw && cleared > 0) {
   const clearedIds = clearedReviewIds;
   const kept = failedFetchesRaw.filter(f => !clearedIds.has(f.reviewId || (f.showId && f.file ? `${f.showId}/${f.file}` : null)));
   if (kept.length !== failedFetchesRaw.length) {
-    fs.writeFileSync(failedPath, JSON.stringify(kept, null, 2) + '\n');
+    writeLedgerAtomic(failedPath, kept, fs, { trailingNewline: true });
     console.log(`Ledger rows dropped: ${failedFetchesRaw.length - kept.length}`);
   }
 }

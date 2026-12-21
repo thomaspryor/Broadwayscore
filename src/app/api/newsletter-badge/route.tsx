@@ -1,6 +1,8 @@
 import { ImageResponse } from 'next/og';
 import { interFontOption } from '@/lib/og-fonts';
 import { NextRequest } from 'next/server';
+import { awardMedalStyle, isAwardTierId, parseAwardRing } from '@/lib/award-badge-styles';
+import { BADGE_RENDER_VERSION } from '@/lib/newsletter-badge-version';
 
 export const runtime = 'edge';
 
@@ -29,9 +31,9 @@ const TBD_COLORS: { bg: string; text: string; border?: string } = { bg: '#2a2a38
 // BRO-3555 — same bug class as BRO-1392 (Gmail iOS dark mode inverts CSS
 // text color against a bg it can't invert), for the two other badge shapes
 // in the newsletter that used a colored <div> + separately-styled text:
-// Social Buzz rank boxes (rankBadgeColor()) and Awards Score Movers rings
-// (awardBadgeBox()/awardTierColor()) in scripts/newsletter/generate.mjs.
-// Fixed tables here mirror TIER_COLORS above — a `tierId` selects a row,
+// Social Buzz rank boxes (rankBadgeColor()) and Award Score Movers medals
+// (awardBadgeBox()) in scripts/newsletter/generate.mjs. A `tierId` selects a
+// fixed row (RANK_COLORS here; award medals from src/lib/award-badge-styles.ts),
 // never raw colors, on this public unauthenticated endpoint.
 const RANK_COLORS: Record<string, { bg: string; text: string }> = {
   top10: { bg: '#f59e0b', text: '#1f2937' },
@@ -42,26 +44,14 @@ const RANK_COLORS: Record<string, { bg: string; text: string }> = {
   none: { bg: '#374151', text: '#9ca3af' },
 };
 
-// Award ring badge keeps a fixed fill + white text (matches the original
-// awardBadgeBox() div's ring-color-only variation); only the ring color
-// varies by tier.
-const AWARD_RING_COLORS: Record<string, string> = {
-  sweeper: '#D4AF37',
-  decorated: '#B8B8B8',
-  honored: '#C2773A',
-  'in-the-hunt': '#9ca3af',
-  nominated: '#6b7280',
-  eligible: '#4b5563',
-};
-// Opaque, NOT the original div's rgba(255,255,255,0.03) — a translucent PNG
-// fill defeats the whole point of baking pixels: Gmail dark mode still
-// controls what shows through the near-transparent center, so the baked
-// white text could still land on a light background it didn't ship with
-// (Codex adversarial review, BRO-3555). This is the 3%-white-over-#1a1a24-
-// card composite baked in directly, so it reads identically wherever it
-// sits without depending on the surrounding email background.
-const AWARD_FILL = '#212129';
-const AWARD_TEXT = '#ffffff';
+// Award Score medal: colors come from src/lib/award-badge-styles.ts, the same
+// table the site's AwardScoreBadge reads, so the email medal matches the site
+// (BRO-9682; the old private ring-color table here drifted after the site's
+// May 2026 medal redesign and painted silver shows dark grey).
+// Translucent fills are baked over the newsletter card color so the PNG stays
+// opaque inside the circle: Gmail dark mode can't change what shows through
+// (Codex adversarial review, BRO-3555).
+const AWARD_CARD_BG = '#1a1a24';
 
 // Server-side render scale for retina sharpness — the <img> tag pins
 // width/height to the nominal CSS `size`, so this only affects pixel density.
@@ -84,7 +74,26 @@ function clampInt(raw: string | null, fallback: number, min: number, max: number
   return Math.min(max, Math.max(min, n));
 }
 
+// A badge URL asking for a newer version was built by newsletter code ahead
+// of this deployment, e.g. a draft generated in the ~10
+// minutes before a deploy goes live. Caching that response would pin the
+// wrong pixels under that URL for a year (BRO-9682, Dec 20 2026: v=3 medal
+// URLs fetched from the pre-deploy route cached the old grey disc), so it is
+// served uncached and the next fetch after the deploy gets the right image.
+// BADGE_RENDER_VERSION lives in src/lib/newsletter-badge-version.ts.
 export async function GET(request: NextRequest) {
+  const res = await renderBadge(request);
+  // Only a NEWER version than this deployment is unsafe to cache. Missing or
+  // older versions (unversioned email-components URLs, old emails) keep the
+  // normal year-long cache, as before.
+  const v = Number(new URL(request.url).searchParams.get('v'));
+  if (!(Number.isFinite(v) && v > Number(BADGE_RENDER_VERSION))) return res;
+  const headers = new Headers(res.headers);
+  headers.set('cache-control', 'no-store');
+  return new Response(res.body, { status: res.status, headers });
+}
+
+async function renderBadge(request: NextRequest): Promise<Response> {
   const sp = new URL(request.url).searchParams;
   const kind = sp.get('kind');
 
@@ -138,8 +147,17 @@ export async function GET(request: NextRequest) {
     // a garbage/missing `score` now falls all the way back to the neutral
     // "eligible" ring instead of keeping a real tier's ring color next to an
     // em-dash label (Codex adversarial review, BRO-3555).
-    const tierId = hasScoreVal && rawId && Object.prototype.hasOwnProperty.call(AWARD_RING_COLORS, rawId) ? rawId : 'eligible';
-    const ring = AWARD_RING_COLORS[tierId];
+    const tierId = hasScoreVal && isAwardTierId(rawId) ? rawId : 'eligible';
+    // `pre=1`: nominations out, ceremony not held. Same neutral outline the
+    // site shows in that window (awardMedalStyle in award-badge-styles.ts).
+    const medal = awardMedalStyle(tierId, hasScoreVal ? scoreRaw : 0, sp.get('pre') === '1');
+    // Gradient medals paint their own fill; translucent/transparent tiers
+    // layer over the opaque card color (backgroundColor under backgroundImage).
+    const fill = medal.fillBg === 'transparent' ? 'rgba(0,0,0,0)' : medal.fillBg;
+    const medalImage = fill.startsWith('linear-gradient') ? fill : `linear-gradient(${fill}, ${fill})`;
+    // Every shared ring parses (guarded by award-badge-single-source.test.mjs);
+    // the fallback only covers a future unparseable value.
+    const ring = parseAwardRing(medal.ring) || { width: 1.5, style: 'solid', color: 'rgba(255,255,255,0.35)' };
     const label = hasScoreVal && scoreRaw > 0 ? String(scoreRaw) : '–';
     const size = clampInt(sp.get('size'), 40, 8, 200);
     const fontSize = clampInt(sp.get('fontSize'), Math.round(size * 0.36), 4, 120);
@@ -151,15 +169,16 @@ export async function GET(request: NextRequest) {
             width: px,
             height: px,
             borderRadius: px,
-            background: AWARD_FILL,
-            color: AWARD_TEXT,
+            backgroundColor: AWARD_CARD_BG,
+            backgroundImage: medalImage,
+            color: medal.textColor,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontSize: fontSize * RENDER_SCALE,
             fontWeight: 700,
             fontFamily: FONT_FAMILY,
-            border: `${2 * RENDER_SCALE}px solid ${ring}`,
+            border: `${ring.width * RENDER_SCALE}px ${ring.style} ${ring.color}`,
           }}
         >
           {label}

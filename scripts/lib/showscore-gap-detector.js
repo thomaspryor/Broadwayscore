@@ -135,6 +135,30 @@ const { isBroadwayCategory } = require('./venue-classification');
 
 // A closed show with no page stays closed: retry its discovery monthly, not weekly.
 const CLOSED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
+// BRO-9273: a closed show the monthly backfill has tried recently is being worked, not stalled.
+// 45 days = one monthly retry plus a missed-week cushion.
+const CLOSED_WORKED_MS = Math.round(CLOSED_RETRY_MS * 1.5);
+// Backstop for a scraper regression that stamps attempts but finds nothing: if the worked pile
+// grows past this many Broadway shows (8 at filing), the row warns again.
+const MAX_WORKED_BROADWAY = 20;
+
+/**
+ * BRO-9273: the unmapped hits that deserve a daily-health warning. A closed show whose
+ * discovery ran within CLOSED_WORKED_MS and found no page (Doctor Zhivago 2015, Side Show
+ * 2014: no Show Score page exists) is the pipeline doing its job; warning on it every day
+ * until the end of time made the row permanent. Open shows, never-tried shows and shows
+ * whose monthly retry has stalled still warn.
+ */
+function findStalledUnmapped(hits, now = Date.now()) {
+  const all = hits || [];
+  const stalled = all.filter((h) => {
+    if (h.status !== 'closed') return true;
+    const t = Date.parse(h.lastAttempt);
+    // A future stamp (clock skew) is not evidence of work.
+    return !Number.isFinite(t) || t > now + 864e5 || now - t > CLOSED_WORKED_MS;
+  });
+  return all.length - stalled.length > MAX_WORKED_BROADWAY ? all : stalled;
+}
 
 /**
  * BRO-9165: which unmapped CLOSED shows the weekly Show Score run should also
@@ -170,4 +194,10 @@ function discoveryTargetsWithBackfill(cooled, backfillIds, max) {
   return cooled.filter((s) => !isBackfill(s)).slice(0, max).concat(cooled.filter(isBackfill));
 }
 
-module.exports = { findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
+// The weekly run has no freshness flag, but its closed backfill needs an
+// attempt stamp so a clean scoreless result rotates out of the monthly queue.
+function shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetchFailed, score, closedBackfill }) {
+  return (skipFreshHours > 0 || closedBackfill) && !dryRun && !shardOutput && !fetchFailed && !score;
+}
+
+module.exports = { findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };

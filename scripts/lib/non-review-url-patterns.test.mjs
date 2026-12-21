@@ -942,7 +942,12 @@ test('reviews.json: no new included review stores an aggregator-page url', () =>
   const PENDING_REBUILD_EXCLUSION_HOSTS = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:ladramacriticscircle|soundcloud)\.com\//i;
   const all = (Array.isArray(data) ? data : data.reviews).filter(r => r.url && isAggregatorPageUrl(r.url));
   assert.ok(all.filter(r => PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url)).length <= 15, 'the pending-rebuild allowance only ever shrinks (15 rows at BRO-8875)');
-  const rows = all.filter(r => !(PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url) && isRoundupPageAsReview(r)));
+  // BRO-9364: the A View from the Bridge New York Theater digest row (live when
+  // the digest pattern landed); the bro-9364 plan restores its review url and
+  // the gate drops it meanwhile. Only ever shrink (1 row).
+  const PENDING_DIGEST = /^https?:\/\/newyorktheater\.me\//i;
+  assert.ok(all.filter(r => PENDING_DIGEST.test(r.url)).length <= 1, 'the BRO-9364 digest allowance only ever shrinks (1 row)');
+  const rows = all.filter(r => !((PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url) || PENDING_DIGEST.test(r.url)) && isRoundupPageAsReview(r)));
   assert.equal(rows.length, 0, `aggregator-page urls on live reviews: ${rows.map(r => `${r.showId}/${r.outletId} ${r.url}`).join('; ')}`);
 });
 
@@ -1009,4 +1014,12 @@ test('BRO-7472: isAggregatorSectionRootUrl matches BWW/Playbill one-segment sect
     'https://stagemag.broadwayworld.com/x', 'not a url', '', null]) {
     assert.equal(isAggregatorSectionRootUrl(u), false, String(u));
   }
+});
+
+test('listingPageUrlReason: DC Theatre Scene /show/<slug> listing pages are refused, its dated reviews are not (BRO-9639)', () => {
+  const { listingPageUrlReason } = require('./non-review-url-patterns.js');
+  assert.equal(listingPageUrlReason('https://dctheatrescene.com/show/madama-butterfly'), 'show-listing-page');
+  assert.equal(listingPageUrlReason('https://www.dctheatrescene.com/show/death-of-a-salesman-2/'), 'show-listing-page');
+  assert.equal(listingPageUrlReason('https://dctheatrescene.com/2026/11/20/washington-national-opera-madama-butterfly/'), null);
+  assert.equal(listingPageUrlReason('https://dctheatrescene.com/reviews/some-review/'), null);
 });

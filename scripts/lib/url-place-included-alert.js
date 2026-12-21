@@ -17,15 +17,18 @@ const row = (h) => `${h.showId}/${h.file}: url names ${h.place.replace(/-/g, ' '
 
 /** @param {{unjudged:object[], contradicted:object[]}} out */
 function decideUrlPlaceAlerts(out) {
+  // Pending rows (inside the 48h grace, BRO-9323) are neither failures nor clean: with only pending rows
+  // left, leave an open unjudged card alone instead of resolving it ("every hit has a verdict" would be false).
+  const holdUnjudged = !(out.unjudged || []).length && (out.pending || 0) > 0;
   return [
-    buildAuditAlert({
+    ...(holdUnjudged ? [] : [buildAuditAlert({
       conditionKey: UNJUDGED_KEY,
       rows: (out.unjudged || []).map(row),
       title: (n) => `${n} included review${n === 1 ? '' : 's'} whose url names another place have no fresh content verdict`,
       intro: 'These included reviews have a url path that stages the show outside its home market (a tour or regional house), and the content verifier has not judged the stored text (no verdict, or one on an older copy).',
       hint: `Run node scripts/reverify-stale-cv-promoted.js --url-place (the weekly workflow does this); a tour or regional verdict then excludes the review at the next rebuild. ${DONE}`,
       resolveReason: 'every url-place hit has a fresh verdict',
-    }),
+    })]),
     buildAuditAlert({
       conditionKey: CONTRADICTED_KEY,
       rows: (out.contradicted || []).map(row),

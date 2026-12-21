@@ -15,7 +15,7 @@
  * Thresholds:
  *   - Shared JS: warn if grows >5kB from baseline
  *   - Any page: warn if First Load JS grows >10kB from baseline
- *   - Any page: FAIL if First Load JS exceeds PAGE_JS_ABSOLUTE_CAP (330kB)
+ *   - Any page: FAIL if First Load JS exceeds PAGE_JS_ABSOLUTE_CAP (340kB)
  */
 
 const { parseBuildOutput: parseBuildTable } = require('./lib/bundle-size-parse.js');
@@ -74,7 +74,13 @@ function computeStalePages(baseline, liveRoutes, { staticRoutes = false } = {}) 
 
 const SHARED_JS_WARN_DELTA = 5; // kB
 const PAGE_JS_WARN_DELTA = 10;  // kB
-const PAGE_JS_ABSOLUTE_CAP = 330; // kB (re-measured from prerendered HTML after the Next 16 upgrade, 2026-10-30, BRO-6609; was 260 on the old table)
+// 340 kB (BRO-9628, 2026-12-21): was 330 (re-measured from prerendered HTML after the Next 16 upgrade, 2026-10-30, BRO-6609; 260 on the old table).
+// Why raised: the last green main (6b3b4a945, 12-19) had /my-shows at 326.2kB and /show/[slug] at 324.4kB, 4-6kB under 330. Features shipped
+// on top (iPhone app strip BRO-9578, sign-in pop-up A/B BRO-9366, people rows in header search BRO-9577, date tile BRO-9611) grew the root
+// layout chunk +4.1kB gzip, the shared show-card chunk +2.1kB and /my-shows' own page chunk +2.2kB: no single regression, framework shared JS
+// unchanged (180.9 -> 180.2kB). Lazy-loading the app strip alone moved nothing (chunk splitting reshuffled it back), so the headroom is the fix.
+// Worst page after the growth is /my-shows at 335.1kB; 340 leaves ~5kB. The 10kB per-page growth warning still flags any single jump.
+const PAGE_JS_ABSOLUTE_CAP = 340; // kB
 // previously: 260 kB — no page should exceed this (updated 2026-05-20 after below-fold lazy split reduced /show/[slug] from 332→253kB)
 // Internal tools no visitor loads (Sanity Studio is ~1.6MB by design). The
 // cap guards public pages; these became visible to it once the parser stopped

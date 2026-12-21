@@ -185,3 +185,27 @@ test('an undated older-year row beside a newer run is a different production, no
   ];
   assert.equal(findTitleFragmentDupes(shows).length, 0);
 });
+
+test('flags a room-qualified title beside the plain one at the same house ("Monument Upstairs" ~ "Monument", BRO-9529)', () => {
+  const shows = [
+    show({ id: 'monument', title: 'Monument', venue: 'Royal Court', openingDate: '2026-12-09', closingDate: '2027-01-23' }),
+    show({ id: 'monument-upstairs', title: 'Monument Upstairs', venue: 'Royal Court', openingDate: '2026-12-10', closingDate: null }),
+  ];
+  assert.equal(findTitleFragmentDupes(shows).length, 1);
+});
+
+test('room qualifier rule stays narrow: other house, other word, short title', () => {
+  const base = { venue: 'Royal Court', openingDate: '2026-12-09', closingDate: '2027-01-23' };
+  const run = (a, b) => findTitleFragmentDupes([show({ id: 'a', ...base, ...a }), show({ id: 'b', ...base, ...b })]).length;
+  assert.equal(run({ title: 'Monument' }, { title: 'Monument Upstairs', venue: 'Almeida' }), 0);
+  assert.equal(run({ title: 'Monument' }, { title: 'Monument Revisited' }), 0);
+  assert.equal(run({ title: 'Up' }, { title: 'Up Upstairs' }), 0);
+  assert.equal(run({ title: 'Monument' }, { title: 'Monument Upstairs', openingDate: '2028-01-01', closingDate: '2028-02-01' }), 0);
+});
+
+test('room qualifier rule also covers "Downstairs" and needs the plain title present', () => {
+  const base = { venue: 'Royal Court', openingDate: '2026-12-09', closingDate: '2027-01-23' };
+  const run = (a, b) => findTitleFragmentDupes([show({ id: 'a', ...base, ...a }), show({ id: 'b', ...base, ...b })]).length;
+  assert.equal(run({ title: 'Monument' }, { title: 'Monument Downstairs' }), 1);
+  assert.equal(run({ title: 'Other Play' }, { title: 'Monument Upstairs' }), 0);
+});

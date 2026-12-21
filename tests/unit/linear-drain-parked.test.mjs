@@ -1156,6 +1156,17 @@ describe('main: session-parked dispatch and daily cap (BRO-4535)', () => {
     assert.deepStrictEqual(result.dispatched, ['BRO-1']);
   });
 
+  test('the Mac job limit: full = nothing dispatched or recorded, one slot = one card (BRO-9649)', async () => {
+    delete process.env.LINEAR_NEXT_DISABLED;
+    const issues = [issue({ identifier: 'BRO-1' }), issue({ identifier: 'BRO-2' })];
+    for (const [slots, expected] of [[0, 0], [1, 1]]) {
+      const calls = [];
+      const result = await main([], baseDeps(issues, { concurrencyCap: 100, freeJobSlots: () => slots, dispatchFn: (id) => { calls.push(id); } }));
+      assert.equal(result.dispatched.length, expected);
+      assert.equal(calls.length, expected);
+    }
+  });
+
   test('a partly used budget dispatches only what is left', async () => {
     delete process.env.LINEAR_NEXT_DISABLED;
     const recent = new Date(Date.now() - 60 * 60 * 1000).toISOString();

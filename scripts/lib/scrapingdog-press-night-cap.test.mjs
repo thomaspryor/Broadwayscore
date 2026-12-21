@@ -245,7 +245,7 @@ test('poller scopes its loaded show before discovery and restores on an exceptio
 
 test('outlet collector scopes each show at its SERP caller and clears off-night tags', async (t) => {
   t.mock.method(Date, 'now', () => openingNow);
-  scopeEnv(t, { SCRAPER_SPEND_PURPOSE: TAG_B, SD_PRESS_NIGHT_CAP_MODE: 'hard', SCRAPINGBEE_API_KEY: 'test-only' });
+  scopeEnv(t, { SCRAPER_SPEND_PURPOSE: TAG_B, SD_PRESS_NIGHT_CAP_MODE: 'hard', SCRAPINGDOG_API_KEY: 'test-only' });
   const shows = [openingShow, { ...openingShow, id: 'show-b-2026' }, { ...openingShow, id: 'off-night', openingDate: '2025-01-01' }];
   const savedArgv = process.argv;
   process.argv = [...savedArgv.slice(0, 2), '--shows', shows.map(show => show.id).join(','), '--no-skip-existing', '--dry-run'];

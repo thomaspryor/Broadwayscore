@@ -84,6 +84,23 @@ Report-only for now (CLAUDE.md §19): unhealthy if the exit code is 1; name the
 failing groups from the `✗` lines in the finding and file it under step 4. Do
 not retry in a loop; one re-run is enough if a line says `timeout`.
 
+## 3e. Are all the other scheduled tasks healthy?
+
+Step 1 watches one routine. The account has ~25 more (daily sweep, weekly sheet,
+check-ins, one-shot verifications) and a failed or never-fired one is silent
+(BRO-9416). Page through `list_triggers` (`include_completed` false, `cursor`
+until none left), collect every entry into one JSON array. For each enabled
+entry with a `persistent_session_id`, call `get_session` and collect the ids
+whose status is archived. Then:
+
+    echo '{"triggers": <ENTRIES>, "archived": [<ARCHIVED_IDS>]}' | node scripts/scheduled-task-health.js
+
+It prints one verdict line per task and exits 1 if any is unhealthy: FAILED last
+run, recurring task silent for over 2x its longest interval, one-shot more than
+3h past `run_once_at` with no fire, or a target session that is archived.
+Unhealthy if the exit code is 1; add the `UNHEALTHY` lines to the step 4 card
+(same card as the board findings). Never change or delete a task.
+
 ## 4. Record
 
 If everything is healthy, make no changes. If anything is unhealthy, first

@@ -419,3 +419,30 @@ test('TodayTix API: another show\'s recorded art is refused before verify, so th
   assert.match(src, /refusedSource: sharedSourceRefuser\(show\.id, sourceIndexForRun\(\), allShowsForImageGuard\)/);
   assert.equal((src.match(/sharedSourceRefuser\(show\.id, sourceIndexForRun\(\), allShowsForImageGuard\)/g) || []).length, 2);
 });
+
+// BRO-9491: Absolutely Science Fiction (closed regional, every image search returns zero results)
+// must get the noReliableArt marker after enough consecutive zero-result attempts, not only when candidates were rejected.
+test('zero search results on 3 consecutive attempts mark noReliableArt (Absolutely Science Fiction shape)', async () => {
+  const { noArtOutcome, ZERO_CANDIDATE_MIN_FAILURES } = (await import('./lib/no-reliable-art.js')).default;
+  const { recordGoogleImagesAttempt } = (await import('./lib/image-search-backoff.js')).default;
+  const asf = { id: 'absolutely-science-fiction-regional-2026', title: 'Absolutely Science Fiction!', status: 'closed', market: 'regional', venue: 'Z Space, San Francisco, CA', openingDate: '2026-06-27', closingDate: '2026-07-19', images: {} };
+  const zero = { rejected: 0, errored: 0, accepted: 0, searchErrored: false, zeroSearch: true };
+  assert.equal(ZERO_CANDIDATE_MIN_FAILURES, 3);
+  // the real attempts recorder builds the counter the decision reads
+  let at = {};
+  for (let i = 0; i < 3; i++) {
+    assert.equal(noArtOutcome(asf, null, zero, at[asf.id]), null, `attempt ${i}: not enough evidence yet`);
+    at = recordGoogleImagesAttempt(at, asf.id, false, Date.now() + i, { zeroResult: true });
+  }
+  assert.equal(at[asf.id].zeroResults, 3);
+  assert.equal(noArtOutcome(asf, null, zero, at[asf.id]), 'mark');
+  // an attempt whose candidates were found but unusable resets the run: failures alone never mark
+  const reset = recordGoogleImagesAttempt(at, asf.id, false, Date.now(), { zeroResult: false });
+  assert.equal(reset[asf.id].zeroResults, 0);
+  assert.equal(noArtOutcome(asf, null, zero, reset[asf.id]), null);
+  assert.equal(noArtOutcome(asf, null, zero, { failures: 6 }), null, 'many failures without zero-result evidence do not mark');
+  assert.equal(noArtOutcome(asf, null, { ...zero, searchErrored: true }, at[asf.id]), null, 'a provider outage is never evidence');
+  assert.equal(noArtOutcome(asf, null, { ...zero, zeroSearch: false }, at[asf.id]), null);
+  assert.equal(noArtOutcome({ ...asf, status: 'open' }, null, zero, at[asf.id]), null, 'open shows keep searching');
+  assert.equal(noArtOutcome({ ...asf, images: { poster: '/images/shows/x/poster.jpg' } }, null, zero, at[asf.id]), null);
+});

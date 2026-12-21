@@ -7,6 +7,15 @@ on:
     # Anthropic calls only fire when there are NEW, un-deduped submissions.
     - cron: '*/10 * * * *'
   workflow_dispatch: # Manual trigger
+    inputs:
+      redispatched:
+        # BRO-9481: set by scripts/cron-redispatch.js when GitHub dropped the scheduled run. The */10 cron
+        # really fired every 10-16h in Dec 2026, so reader feedback (and Tom's draft replies) waited half a day.
+        # redispatch-after-hours: 1  (feedback should be triaged within the hour, not the next day)
+        description: 'Internal: re-dispatch of a dropped scheduled run (behaves like the cron)'
+        required: false
+        default: 'false'
+        type: string
 
 concurrency:
   group: process-feedback

@@ -15,11 +15,11 @@ function day(i, { bd = 3, bb = 1, sdCredits = 100000, sbCredits = 100, cycleUsed
 }
 const ledger = (n, f = () => ({})) => Array.from({ length: n }, (_, i) => day(i, f(i)));
 
-test('headline names total run-rate and the biggest weekly mover', () => {
+test('weekly change appears once in the provider breakdown', () => {
   const days = ledger(14, (i) => (i >= 7 ? { bd: 6 } : { bd: 3 })); // Bright Data doubles in the last week
   const e = buildWeeklyScraperCostEmail(days);
   assert.match(e.text.split('\n\n')[0], /about \$\d+ a month/);
-  assert.match(e.text, /Bright Data, up \$21/);
+  assert.equal((e.text.match(/up \$21/g) || []).length, 1);
   assert.match(e.text, /Bright Data: \$42 last 7 days \(\$21 the week before, up \$21\)/);
 });
 

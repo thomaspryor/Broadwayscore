@@ -38,6 +38,7 @@ import {
   sourceTextSegments,
   sourceTextLink,
   isEstimatedRunningCost,
+  weeklyCostRangeText,
   isEstimatedCapitalization,
   isMaximumCapitalization,
   getWeeklyCostSourceLabel,
@@ -86,6 +87,8 @@ export interface MobileProfitability {
   rc?: { h: string; s?: string; u?: string };
   /** Estimated recoupment bar (analyst or model): headline value, bar 0-100, notes. */
   eb?: { v: string; w: number; n?: string; r?: string; mt?: string };
+  /** BRO-9399: a trade-reported "paid back" figure that replaces the estimate: value ("0%", "55–60%"), cite. */
+  rp?: { v: string; c: string; running: boolean };
   /** Plain estimate lines (credit, caveats, hold label). */
   nt?: string[];
   /** Latest week's gross vs estimated break-even. */
@@ -155,8 +158,9 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
   const lossCaveat = lossBasisCaveat(commercial);
   const lossCanChange = lossCanChangeNote(commercial);
   const displayMode = getRecoupmentDisplayMode({ ...commercial, status: showStatus });
-  const holdLabel = displayMode === 'none' ? getModelHoldLabel({ ...commercial, status: showStatus }) : null;
   const reportedReturnLine = getReportedReturnLine({ ...commercial, status: showStatus });
+  // A reported figure replaces the estimate, so no "Recoupment estimate: ..." hold line beside it (BRO-9399).
+  const holdLabel = displayMode === 'none' && !reportedReturnLine ? getModelHoldLabel({ ...commercial, status: showStatus }) : null;
   const estimatedReturnRange = !reportedReturnLine ? getEstimatedReturnRange(commercial, showStatus) : null;
   const estimateRange = displayMode === 'analyst' && !reportedReturnLine ? getDisplayableEstimateRange({ ...commercial, status: showStatus }) : null;
   const analystRange = estimateRange?.range ?? null;
@@ -164,7 +168,8 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
   const attribution = displayMode === 'announced' ? getRecoupmentAttribution(commercial, closingDate) : null;
   const attributionLink = attribution?.sourceText ? sourceTextLink(attribution.sourceText, attribution.sourceUrl) : null;
   const capSourceText = publicSourceText(commercial.capitalizationSource);
-  const weeklyCostSourceText = commercial.weeklyRunningCost ? getWeeklyCostSourceLabel(commercial) : null;
+  const weeklyCostRange = weeklyCostRangeText(commercial);
+  const weeklyCostSourceText = commercial.weeklyRunningCost || weeklyCostRange ? getWeeklyCostSourceLabel(commercial) : null;
   const notesText = publicNotesText(commercial);
   const hasDetails = !!(notesText || capSourceText || weeklyCostSourceText);
   const showTrend = !!trend && trend !== 'unknown' && running && commercial.designation === 'TBD' && !commercial.recouped;
@@ -216,6 +221,8 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
     lines.push({ t: `${commercial.likelyOutcome} · ${LIKELY_OUTCOME_BASIS[commercial.likelyOutcomeBasis ?? 'model']}` });
   }
   if (reportedReturnLine) lines.push({ t: reportedReturnLine });
+  const rr = reportedReturnLine ? commercial.reportedReturn : null;
+  if (rr) out.rp = { v: rr.lo === rr.hi ? `${rr.lo}%` : `${rr.lo}–${rr.hi}%`, c: rr.asOf ? `${rr.outlet}, ${rr.asOf}` : rr.outlet, running: !!rr.running };
   if (estimatedReturnRange) {
     lines.push({ t: `Est. ${formatReturnRange(estimatedReturnRange)} returned` });
     lines.push({ t: `Our model${commercial.modelDataQuality === 'low' ? ' · running cost assumed' : ''}`, m: 1 });
@@ -249,7 +256,9 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
       : formatCapitalization(commercial.capitalization, isEstimatedCapitalization(commercial), isMaximumCapitalization(commercial)),
     l: 'Capitalization',
   });
-  if (commercial.weeklyRunningCost) {
+  if (weeklyCostRange) {
+    tiles.push({ v: weeklyCostRange, l: weeklyCostLabel(commercial.weeklyRunningCostBasis) });
+  } else if (commercial.weeklyRunningCost) {
     const v = formatCurrency(commercial.weeklyRunningCost);
     tiles.push({ v: isEstimatedRunningCost(commercial) ? `~${v}` : v, l: weeklyCostLabel(commercial.weeklyRunningCostBasis) });
   }

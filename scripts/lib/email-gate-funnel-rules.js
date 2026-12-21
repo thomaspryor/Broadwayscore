@@ -41,6 +41,8 @@ const SUSTAINED_DECLINE_THRESHOLD = 17; // roughly half the ~35/wk baseline
 // Just under 7d so a weekly cron always re-alerts while a problem persists,
 // but a same-week manual re-run (dry-run debugging, retry) doesn't double-send.
 const COLLAPSE_COOLDOWN_MS = 6 * 24 * 60 * 60 * 1000;
+const POPUP_AB_MIN_SHOWN = 60;
+const POPUP_AB_MIN_ARM_SHARE = 0.25;
 const GATE_DOC = 'docs/experiments/gate-cold-start.md';
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -215,6 +217,27 @@ function decideEmailGateFunnelAlerts(summary = {}, state = {}, nowMs = 0) {
       `mobile bounce ${summary.mobileBouncePct ?? '–'}%.`,
   });
 
+  // BRO-9366: the popup-account-offer 50/50 must show both arms. A week where one arm is (nearly) empty
+  // means the flag, the assignment or the ask_variant stamp broke, and the readout would be unreadable.
+  // Data-problem alert only: never a winner call, never a flag write.
+  const arms = summary.byAskVariant;
+  if (arms && typeof arms === 'object') {
+    const email = num(arms.email?.shownPeople) ?? 0;
+    const account = num(arms.account?.shownPeople) ?? 0;
+    const total = email + account;
+    if (total >= POPUP_AB_MIN_SHOWN && Math.min(email, account) / total < POPUP_AB_MIN_ARM_SHARE
+      && (!next.lastPopupArmAlertAt || nowMs - next.lastPopupArmAlertAt >= COLLAPSE_COOLDOWN_MS)) {
+      next.lastPopupArmAlertAt = nowMs;
+      alerts.push({
+        kind: 'popup-ab-arm-missing', severity: 'error', email: true, stampKey: 'lastPopupArmAlertAt',
+        title: 'Pop-up A/B: one arm is missing',
+        description: `This week the email pop-up arm reached ${email} people and the free-account arm ${account} ` +
+          `(expected about half each). Check the PostHog flag popup-account-offer (50/50, active) and the ask_variant ` +
+          `property on gate_modal_shown. See docs/experiments/popup-account-offer.md.`,
+      });
+    }
+  }
+
   return { alerts, state: next };
 }
 
@@ -226,4 +249,6 @@ module.exports = {
   MIN_SIGN_INS_FOR_AUTH_ALERT,
   SUSTAINED_DECLINE_WEEKS,
   SUSTAINED_DECLINE_THRESHOLD,
+  POPUP_AB_MIN_SHOWN,
+  POPUP_AB_MIN_ARM_SHARE,
 };

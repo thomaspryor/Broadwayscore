@@ -173,6 +173,18 @@ function stripNowPlayingTail(title) {
   return t || String(title || '');
 }
 
+/**
+ * BRO-9341: BWW headlines carry a status verb before the market ("X Returns Off-Broadway", "X Arrives on Broadway").
+ * The verb is only a status word when the market tail directly follows it, so a title that merely ends in the same
+ * word ("Dance Moves", no tail) is untouched, and the result must keep at least one word.
+ */
+const STATUS_VERB_TAIL_RE = /\s+(?:Returns?|Arrives?|Debuts?|Premieres?|Lands?)$/; // Title-case only: an ALL-CAPS "RETURNS" is part of the title
+function stripStatusVerbBeforeMarket(title, remainder) {
+  if (!/^\s+(?:Off-Broadway|on\s+Broadway)(?=[\s:]|$)/i.test(String(remainder || ''))) return title;
+  const stripped = String(title || '').replace(STATUS_VERB_TAIL_RE, '').trim();
+  return stripped && !/^(?:the|a|an)$/i.test(stripped) ? stripped : title;
+}
+
 function extractShowTitleFromBwwRoundup(rawTitle) {
   const decoded = decodeDiscoveryText(rawTitle).trim();
   const m = decoded.match(/^Review\s+Roundup:\s*(.+)$/i);
@@ -225,9 +237,13 @@ function extractShowTitleFromBwwRoundup(rawTitle) {
   );
   if (personLead) rest = personLead[1].trim();
   const sep = rest.match(
-    /^(.{2,80}?)(?:,\s*(?:Starring|Featuring|With)\b|\s+(?:Launches|World\s+Premiere(?!\s+of\b))\b|\s+-\s+All\s+the\s+Reviews|\s+(?:Opens?\b|Comes?\s+to|Starring|Begins|Returns?\s+to|Transfers?\s+to)\b|\s+(?:Off-Broadway|on\s+Broadway)(?=\s|$))/i
+    /^(.{2,80}?)(?:,\s*(?:Starring|Featuring|With)\b|\s+(?:Launches|World\s+Premiere(?!\s+of\b))\b|\s+-\s+All\s+the\s+Reviews|\s+(?:Opens?\b|Comes?\s+to|Starring|Begins|Returns?\s+to|Transfers?\s+to)\b|\s+(?:Off-Broadway|on\s+Broadway)(?=[\s:]|$))/i
   );
   let title = stripNowPlayingTail((sep ? sep[1] : rest).trim());
+  // BRO-9341: "SPRING AWAKENING Returns Off-Broadway" split at the market tail and left the status verb on
+  // ("SPRING AWAKENING Returns"), so the roundup never matched the catalogued show: no review evidence, a false
+  // missing-show candidate, and the show was never polled. Strip the verb only when the market tail follows it.
+  title = stripStatusVerbBeforeMarket(title, sep ? rest.slice(sep[1].length) : '');
   // A lead-in article alone is not a title ("The World Premiere of X"): keep the full text.
   if (/^(?:the|a|an)$/i.test(title)) title = rest.trim();
   return title || null;
@@ -846,6 +862,15 @@ function findUnmatchedCandidates(items, index, opts = {}) {
   return items.filter((it) => it && it.title && !titleMatchesIndex(it.title, index, opts));
 }
 
+// An already stored roundup URL identifies the production even when its
+// headline is too editorial to match the catalogue title. Ambiguous URLs and
+// closed shows cannot safely attach current review evidence.
+function resolveBwwRoundupUrlShowId(item, shows) {
+  if (!item || item.source !== 'bww-roundup' || !item.url) return null;
+  const matches = shows.filter(s => s.id && s.status && s.status !== 'closed' && s.bwwRoundupUrl === item.url);
+  return matches.length === 1 ? matches[0].id : null;
+}
+
 /**
  * BWW roundups are all filed as market 'nyc', but BWW also reviews West End
  * transfers and North American tour launches (Hay Fever at Wyndham's, Jersey
@@ -877,7 +902,37 @@ function candidateKey(c) {
   return `${c.source}:${normalizeTitle(c.title)}`;
 }
 
+/**
+ * ONE definition of "this discovery candidate is not catalogued" (BRO-9707).
+ * The audit (candidate list) and the health-check row ("reviewed shows missing
+ * from shows.json") each carried their own copy of this decision chain, and
+ * every fix (BRO-8149, BRO-9134, BRO-9668) patched one copy, so the row kept
+ * disagreeing with the audit. Both now call this; do not inline matcher calls
+ * in either (reverse-discovery-single-predicate.test.mjs enforces it).
+ *
+ * ctx: { shows, nycIndex, weIndex, ukShows, isSameProduction }
+ * opts.rowOnly: extra health-row-only proof (venue-tail match) too loose to suppress the audit itself.
+ */
+function isCandidateStillMissing(c, ctx, opts = {}) {
+  if (!c || !c.title) return false; // untitled items were never candidates (findUnmatchedCandidates filtered them)
+  const { shows, nycIndex, weIndex, ukShows, isSameProduction } = ctx;
+  if (c.market === 'uk-regional') return !ukShows.some((s) => isSameProduction(c, s));
+  if (c.market && c.market !== 'west-end' && c.market !== 'nyc') return false; // missing market = nyc (legacy report rows)
+  const index = c.market === 'west-end' ? weIndex : nycIndex;
+  const bww = c.source === 'bww-roundup' && c.market !== 'west-end';
+  if (c.source === 'bww-roundup' && resolveBwwRoundupUrlShowId(c, shows)) return false;
+  if (titleMatchesIndex(c.title, index, bww ? { allowClosedRevival: true } : {})) return false;
+  // BWW files West End / tour roundups as 'nyc' (see bwwRoundupCataloguedElsewhere).
+  if (c.source === 'bww-roundup' && bwwRoundupCataloguedElsewhere(c.title, shows, c.date)) return false;
+  if (opts.rowOnly) {
+    // BRO-8149: "SHOW at Venue" roundup titles, proven by the catalogued venue.
+    if (c.source === 'bww-roundup' && venueTailShowId(c.title, index)) return false;
+  }
+  return true;
+}
+
 module.exports = {
+  isCandidateStillMissing,
   decodeEntities: decodeDiscoveryText,
   extractShowTitleFromWetRoundup,
   extractGuardianReview,
@@ -900,6 +955,7 @@ module.exports = {
   buildShowTitleIndex,
   titleMatchesIndex,
   findUnmatchedCandidates,
+  resolveBwwRoundupUrlShowId,
   bwwRoundupCataloguedElsewhere,
   candidateKey,
 };

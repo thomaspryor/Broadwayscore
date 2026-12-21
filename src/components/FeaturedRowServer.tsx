@@ -16,6 +16,7 @@ import { scoreGateArg } from '@/config/scoring';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import HoverRateStars from '@/components/user/HoverRateStars';
 import ScrollRow from '@/components/ScrollRow';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 /**
  * Minimal structural shape used by the server shelf. HomepageShow / WestEndShow /
@@ -76,9 +77,7 @@ function ServerMiniShowCard({ show, priority, eager, caption }: { show: ServerSh
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center text-fg-muted px-2" aria-hidden="true">
-              <div className="text-2xl mb-1">🎭</div>
-            </div>
+            <PosterPlaceholder />
           )}
         </div>
         {/* Score overlay */}

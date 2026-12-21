@@ -34,7 +34,7 @@ test('collect-outlet-reviews.js hard-errors on the space form instead of silentl
   const res = spawnSync(
     process.execPath,
     [SRC, '--shows', 'zzz-fake-show-1', '--time-budget-min', '16'],
-    { cwd: ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, SCRAPINGBEE_API_KEY: 'test-key' } },
+    { cwd: ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, SCRAPINGDOG_API_KEY: 'test-key' } },
   );
   const out = `${res.stdout}\n${res.stderr}`;
   assert.equal(res.status, 1, `expected exit 1, got ${res.status}\n${out.slice(-1200)}`);
@@ -118,7 +118,7 @@ test('an exhausted budget stops the run, names the partial show, and exits 0', (
       cwd: ROOT,
       encoding: 'utf8',
       timeout: 120_000,
-      env: { ...process.env, SCRAPINGBEE_API_KEY: 'test-key' },
+      env: { ...process.env, SCRAPINGDOG_API_KEY: 'test-key' },
     },
   );
   const out = `${res.stdout}\n${res.stderr}`;

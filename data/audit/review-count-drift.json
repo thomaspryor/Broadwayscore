@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-14T00:39:31.936Z",
+  "generatedAt": "2026-12-20T15:05:20.244Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-14T00:18:05.609Z",
-    "reviewsJsonAgeHours": 0.4,
+    "reviewsJsonLastUpdated": "2026-12-20T14:47:17.213Z",
+    "reviewsJsonAgeHours": 0.3,
     "freshnessBreach": false,
-    "showsScanned": 24,
-    "allShowsScanned": 5190,
-    "filesScanned": 88423,
+    "showsScanned": 12,
+    "allShowsScanned": 5262,
+    "filesScanned": 90806,
     "showsOverThreshold": 0,
-    "newOffenders": 5,
-    "blindShows": 27,
+    "newOffenders": 1,
+    "blindShows": 35,
     "orphanReviews": 2
   },
   "thresholds": {
@@ -20,62 +20,20 @@
   "showsOverThreshold": [],
   "newOffenders": [
     {
-      "showDir": "absolutely-science-fiction-regional-2026",
-      "suppressed": 2,
-      "actual": 0,
+      "showDir": "julius-caesar-globe-off-west-end-2026",
+      "suppressed": 4,
+      "actual": 23,
       "files": [
-        "localnewsmatters--jean-schiffman-bay-city-news.json",
-        "san-francisco-chronicle--steven-winn.json"
+        "daily-mail--patrick-marmion-and-georgina-brown.json",
+        "daily-mail--unknown.json",
+        "standard--nick-curtis.json",
+        "times-uk--kate-maltby.json"
       ],
       "newFiles": [
-        "localnewsmatters--jean-schiffman-bay-city-news.json",
-        "san-francisco-chronicle--steven-winn.json"
-      ]
-    },
-    {
-      "showDir": "iphigenia-in-splott-regional-2026",
-      "suppressed": 2,
-      "actual": 0,
-      "files": [
-        "localnewsmatters--jean-schiffman-bay-city-news.json",
-        "san-francisco-chronicle--lily-janiak.json"
-      ],
-      "newFiles": [
-        "localnewsmatters--jean-schiffman-bay-city-news.json",
-        "san-francisco-chronicle--lily-janiak.json"
-      ]
-    },
-    {
-      "showDir": "as-you-like-it-marin-regional-2026",
-      "suppressed": 1,
-      "actual": 0,
-      "files": [
-        "san-francisco-chronicle--joy-diamond.json"
-      ],
-      "newFiles": [
-        "san-francisco-chronicle--joy-diamond.json"
-      ]
-    },
-    {
-      "showDir": "the-fre-regional-2026",
-      "suppressed": 1,
-      "actual": 0,
-      "files": [
-        "san-francisco-chronicle--joy-diamond.json"
-      ],
-      "newFiles": [
-        "san-francisco-chronicle--joy-diamond.json"
-      ]
-    },
-    {
-      "showDir": "the-prince-regional-2026",
-      "suppressed": 1,
-      "actual": 0,
-      "files": [
-        "san-francisco-chronicle--lily-janiak.json"
-      ],
-      "newFiles": [
-        "san-francisco-chronicle--lily-janiak.json"
+        "daily-mail--patrick-marmion-and-georgina-brown.json",
+        "daily-mail--unknown.json",
+        "standard--nick-curtis.json",
+        "times-uk--kate-maltby.json"
       ]
     }
   ],
@@ -108,221 +66,116 @@
   ],
   "perShow": [
     {
-      "showDir": "a-christmas-carol-regional-2026-olney-theatre-center",
-      "actual": 1,
-      "scanned": 5,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "absolutely-science-fiction-regional-2026",
-      "actual": 0,
-      "scanned": 2,
-      "suppressedCount": 2,
-      "suppressed": [
-        {
-          "file": "localnewsmatters--jean-schiffman-bay-city-news.json",
-          "outletId": "localnewsmatters",
-          "criticName": "Jean Schiffman, Bay City News",
-          "publishDate": "2026-06-29",
-          "url": "https://localnewsmatters.org/2026/06/29/review-word-for-word-troupe-makes-magic-in-absolutely-science-fiction/"
-        },
-        {
-          "file": "san-francisco-chronicle--steven-winn.json",
-          "outletId": "san-francisco-chronicle",
-          "criticName": "Steven Winn",
-          "publishDate": "2026-06-28",
-          "url": "https://www.sfchronicle.com/entertainment/theater/article/absolutely-science-fiction-review-22269322.php"
-        }
-      ],
-      "overThreshold": false
-    },
-    {
-      "showDir": "an-irish-carol-regional-2026",
-      "actual": 2,
-      "scanned": 2,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "as-you-like-it-marin-regional-2026",
-      "actual": 0,
-      "scanned": 3,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "san-francisco-chronicle--joy-diamond.json",
-          "outletId": "san-francisco-chronicle",
-          "criticName": "Joy Diamond",
-          "publishDate": "2026-06-27",
-          "url": "https://www.sfchronicle.com/entertainment/theater/article/marin-shakespeare-as-you-like-it-22303337.php"
-        }
-      ],
-      "overThreshold": false
-    },
-    {
-      "showDir": "cinderella-west-end-2026",
-      "actual": 2,
-      "scanned": 49,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "divine-beyond-the-flamingos-off-broadway-2026",
-      "actual": 5,
-      "scanned": 7,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "flying-monkeys-regional-2026",
-      "actual": 7,
+      "showDir": "bill-bailey-vaudevillean-off-west-end-2026",
+      "actual": 3,
       "scanned": 8,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
-      "showDir": "hole-off-broadway-2026",
-      "actual": 12,
-      "scanned": 17,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "imitation-of-life-off-broadway-2026",
-      "actual": 14,
-      "scanned": 20,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "iphigenia-in-splott-regional-2026",
-      "actual": 0,
-      "scanned": 3,
-      "suppressedCount": 2,
+      "showDir": "cinderella-west-end-2026",
+      "actual": 2,
+      "scanned": 70,
+      "suppressedCount": 1,
       "suppressed": [
         {
-          "file": "localnewsmatters--jean-schiffman-bay-city-news.json",
-          "outletId": "localnewsmatters",
-          "criticName": "Jean Schiffman, Bay City News",
-          "publishDate": "2026-08-03",
-          "url": "https://localnewsmatters.org/2026/08/03/review-an-affecting-transformation-great-acting-fuel-shotgun-players-iphigenia-in-splott/"
+          "file": "overtures-live-on-stage--phayward.json",
+          "outletId": "overtures-live-on-stage",
+          "criticName": "pHayward",
+          "publishDate": "2026-12-12",
+          "url": "https://overtures-live-on-stage.com/cinderella-review"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
+      "showDir": "dickens-christmas-off-west-end-2026",
+      "actual": 4,
+      "scanned": 5,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "julius-caesar-globe-off-west-end-2026",
+      "actual": 23,
+      "scanned": 57,
+      "suppressedCount": 4,
+      "suppressed": [
+        {
+          "file": "daily-mail--patrick-marmion-and-georgina-brown.json",
+          "outletId": "daily-mail",
+          "criticName": "Patrick Marmion & Georgina Brown",
+          "publishDate": "2026-11-27",
+          "url": null
         },
         {
-          "file": "san-francisco-chronicle--lily-janiak.json",
-          "outletId": "san-francisco-chronicle",
-          "criticName": "Lily Janiak",
-          "publishDate": "2026-08-03",
-          "url": "https://www.sfchronicle.com/entertainment/theater/article/shotgun-iphigenia-splott-review-22367212.php"
+          "file": "daily-mail--unknown.json",
+          "outletId": "daily-mail",
+          "criticName": "Unknown",
+          "publishDate": "2026-11-13",
+          "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/479472/theatre"
+        },
+        {
+          "file": "standard--nick-curtis.json",
+          "outletId": "standard",
+          "criticName": "Nick Curtis",
+          "publishDate": "2026-11-19",
+          "url": null
+        },
+        {
+          "file": "times-uk--kate-maltby.json",
+          "outletId": "times-uk",
+          "criticName": "Kate Maltby",
+          "publishDate": "2026-11-12",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/julius-caesar-review-harriet-walker-phyllida-lloyd-qrbstxwc0"
         }
       ],
       "overThreshold": false
     },
     {
-      "showDir": "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
-      "actual": 3,
-      "scanned": 3,
+      "showDir": "private-jones-off-west-end-2026",
+      "actual": 20,
+      "scanned": 29,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
-      "showDir": "mexodus-regional-2026",
-      "actual": 1,
-      "scanned": 6,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "monument-west-end-2026",
-      "actual": 15,
-      "scanned": 18,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "penelope-an-epic-new-musical-off-broadway-2026",
-      "actual": 2,
-      "scanned": 3,
+      "showDir": "sherlocks-last-tape-off-west-end-2026",
+      "actual": 26,
+      "scanned": 31,
       "suppressedCount": 1,
       "suppressed": [
         {
-          "file": "nysr--david-finkle.json",
-          "outletId": "nysr",
-          "criticName": "David Finkle",
-          "publishDate": "2026-12-13",
-          "url": "https://nystagereview.com/2026/12/13/penelope-mrs-odysseus-sings-her-sorrows-and-hopes-through-inspired-grace-mclean/"
+          "file": "onin--caitlin-neal.json",
+          "outletId": "onin",
+          "criticName": "Caitlin Neal",
+          "publishDate": "2026-12-20",
+          "url": "https://onin.london/review-sherlocks-last-tape-at-southwark-theatre/?utm_source=rss&utm_medium=rss&utm_campaign=review-sherlocks-last-tape-at-southwark-theatre"
         }
       ],
       "overThreshold": false
     },
     {
-      "showDir": "potted-panto-west-end-2026",
-      "actual": 6,
-      "scanned": 11,
+      "showDir": "taylor-mac-holiday-sauce-off-west-end-2026",
+      "actual": 4,
+      "scanned": 5,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
-      "showDir": "that-tap-dance-show-off-broadway-2026",
-      "actual": 2,
-      "scanned": 2,
+      "showDir": "the-kings-ransom-off-west-end-2026",
+      "actual": 19,
+      "scanned": 26,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
-      "showDir": "the-fre-regional-2026",
-      "actual": 0,
-      "scanned": 1,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "san-francisco-chronicle--joy-diamond.json",
-          "outletId": "san-francisco-chronicle",
-          "criticName": "Joy Diamond",
-          "publishDate": "2026-06-21",
-          "url": "https://www.sfchronicle.com/entertainment/theater/article/the-fre-taylor-mac-review-22271022.php"
-        }
-      ],
-      "overThreshold": false
-    },
-    {
-      "showDir": "the-prince-regional-2026",
-      "actual": 0,
-      "scanned": 3,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "san-francisco-chronicle--lily-janiak.json",
-          "outletId": "san-francisco-chronicle",
-          "criticName": "Lily Janiak",
-          "publishDate": "2026-07-22",
-          "url": "https://www.sfchronicle.com/entertainment/theater/article/central-works-prince-review-22338196.php"
-        }
-      ],
-      "overThreshold": false
-    },
-    {
-      "showDir": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "actual": 25,
-      "scanned": 32,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "the-tall-girls-regional-2026",
+      "showDir": "the-santa-switch-regional-2026",
       "actual": 1,
       "scanned": 1,
       "suppressedCount": 0,
@@ -330,9 +183,9 @@
       "overThreshold": false
     },
     {
-      "showDir": "tropical-secrets-regional-2026",
-      "actual": 2,
-      "scanned": 3,
+      "showDir": "wild-rose-off-broadway-2026",
+      "actual": 16,
+      "scanned": 19,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false

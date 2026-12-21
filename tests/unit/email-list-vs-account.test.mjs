@@ -120,7 +120,7 @@ test('both email footers carry the account line', () => {
 test('per-show email banner and its emails say "email me", not "follow" (BRO-4897)', () => {
   const banner = stripComments(read('src/components/ShowFollowBanner.tsx'));
   assert.doesNotMatch(banner, /Following \{showTitle\}|'Follow'|>\s*Follow \{showTitle\}/);
-  assert.match(banner, /SHOW_EMAIL_COPY\.prompt\(showTitle\)/);
+  assert.match(banner, /SHOW_EMAIL_COPY\.prompt\(showTitle, hasOpened\)/);
   const footer = buildFooterHtml('Hamilton', 'hamilton-2015', 'a@example.com', 'broadway');
   assert.doesNotMatch(footer, /you followed|Unfollow this show/);
   assert.match(footer, /Stop emails about this show/);

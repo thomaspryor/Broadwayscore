@@ -77,10 +77,12 @@ Import: `import { ComponentName } from '@/components/show-cards'`
 | Component | Use for |
 |-----------|---------|
 | `ScoreBadge` | Score display badge with tier colors and crown. Sizes: `xs` (fixed 40px at every breakpoint, for dense list rows such as the Stats drill-down; crown uses the `mini` size), `sm` (44px, 68px at lg), `md` (56px, 68px at lg), `lg` (64/80px). Never hand-roll a `.score-badge` chip; use `xs` |
+| `DateTile` | Calendar tile for an upcoming show (BRO-9611): label ("Opens"/"Starts", past tense once the day has gone), month, big day number, weekday (the year when over 300 days away); "TBA" with no date; an early audience grade chip under it when one exists. Goes in `ShowListCard`'s `scoreSlot` on upcoming lists, where nothing has a score. Same `w-20 sm:w-24` column as the score badge. Rule: `src/lib/upcoming-date-tile.js` (`showsDateTile`, `isUpcomingListSlug`). Never show "TBD" score placeholders or the Critics/Audience switch on a list of unscored shows. |
 | `ScoreBreakdownBar` | Horizontal bar showing rave/positive/mixed/negative distribution |
 | `AudienceGradeTile` | Compact square audience letter-grade tile (`small` = 40px); A+ uses `audience-top-grade`. Used on Best of year pages |
 | `ShowListCard` | Primary card for show listings (image + score + metadata) |
 | `MiniShowCard` | Compact card for shelves and grids |
+| `PosterPlaceholder` | The ONLY missing-poster tile: says "Image coming soon" (no icon, no emoji; owner, BRO-9175). Fills its box; put it in every `<ShowImage fallback=>` and every no-poster else branch. Text scales with the box by CSS container query (`.poster-placeholder` in globals.css, 12px floor to 15px) and hides in boxes under 56px (40/48px list thumbs), leaving a plain tile. `className` sets the background (e.g. `bg-surface-overlay`); `title` prints the show name under it for cards with no printed name (the name wins in boxes under 96px tall). Guard: `tests/unit/poster-placeholder.test.mjs` |
 | `AddShowCard` | Diary/watchlist add action with shared card styling, icon and label in grid or list layout; opens, reveals and focuses the header search |
 | `ScrollRow` (`@/components/ScrollRow`, not in show-cards) | Wrap every horizontal poster shelf in it: adds desktop prev/next arrows because `scrollbar-hide` leaves mouse users no cue. Never hand-roll a bare `overflow-x-auto scrollbar-hide` card row. |
 | `StatusBadge` | Open/Closed/Previews pill |
@@ -222,6 +224,7 @@ Use these classes directly in `className`. Don't recreate their styling.
 | Custom card borders | `.card` or `.card-interactive` class |
 | Hardcoded hex in `style={{}}` | Tailwind classes from this guide |
 | Custom red/yellow/green | Domain tokens (score-skip, score-tepid, status-open) |
+| Theater masks emoji (🎭, `&#127917;`), owner ban | `TicketGlyph` from `@/components/TicketGlyph` (em-sized ticket outline; poster/empty-state fallback). Guard: `tests/unit/no-theater-emoji.test.mjs` (baseline 0, counts escaped spellings too; BRO-9175/9347) |
 
 ## Enforcement
 

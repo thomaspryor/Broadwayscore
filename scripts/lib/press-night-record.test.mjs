@@ -1149,3 +1149,26 @@ test('BRO-8878 review: only a later embargo, and only when the probe watched the
   const short = galileoRec(); short.probe.lastOkSampleAt = '2026-12-07T07:30:00.000Z';
   assert.equal(lib.recordedEmbargoRecord(short, galileoShow()), short, 'probe ended before +3h30 on the moved clock');
 });
+
+test('BRO-9662: stale/excluded lane discoveries are not proof a review of the night was published', () => {
+  const mk = (laneShadow, files) => {
+    const rec = fresh();
+    for (let m = -30; m <= 400; m += 5) lib.applySample(rec, { at: at(m), reviews: [] });
+    rec.laneShadow = { liveFirstSeen: [], ...laneShadow };
+    rec.fileState = { files };
+    return lib.evaluateCheck(rec).gates.find((x) => x.name === 'first-live');
+  };
+  // Fly, You Fools!: discoveries 90 min before the embargo, one from an excluded 2016 review, none live -> not a FAIL
+  const stale = mk({ firstDiscoveredAt: at(-90), discoveredByOutlet: { stagebuddy: at(-90), 'onstage-blog': at(-90) } },
+    [{ outletId: 'stagebuddy', includable: false }]);
+  assert.equal(stale.status, 'unknown');
+  // in-window discovery from an outlet with an excluded-only file: still not evidence
+  const excl = mk({ firstDiscoveredAt: at(5), discoveredByOutlet: { stagebuddy: at(5) } }, [{ outletId: 'stagebuddy', includable: false }]);
+  assert.equal(excl.status, 'unknown');
+  // in-window discovery from a normal outlet nothing went live for: our failure, FAIL kept
+  const real = mk({ firstDiscoveredAt: at(5), discoveredByOutlet: { nytimes: at(5) } }, []);
+  assert.equal(real.status, 'fail');
+  // no per-outlet detail: old behaviour kept
+  const legacy = mk({ firstDiscoveredAt: at(5) }, []);
+  assert.equal(legacy.status, 'fail');
+});

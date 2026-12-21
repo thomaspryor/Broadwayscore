@@ -21,7 +21,8 @@ test('phone critic row uses the lg ScoreBadge (64px on phones)', () => {
 
 test('phone audience grade box matches the critic box size', () => {
   const row = section('hero-audience-row');
-  assert.match(row, /className="w-16 h-16 rounded-xl[^"]*text-3xl/);
+  // className may be a template literal (A+ adds .audience-top-grade, BRO-9401).
+  assert.match(row, /className=\{?["`]w-16 h-16 rounded-xl[^"`]*text-3xl/);
   assert.doesNotMatch(row, /w-14 h-14/);
 });
 

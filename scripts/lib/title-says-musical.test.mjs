@@ -94,9 +94,14 @@ test('descriptionSaysMusical: adjective uses and plays with music stay out', () 
   ]) assert.equal(descriptionSaysMusical(d), false, String(d));
 });
 
-test('discover-new-shows wires descriptionSaysMusical into the TodayTix "Plays" branch', async () => {
-  const fs = await import('node:fs');
-  const src = fs.readFileSync(new URL('../discover-new-shows.js', import.meta.url), 'utf8');
-  const branch = src.slice(src.indexOf("todayTixCategory === 'Plays'"), src.indexOf("todayTixCategory === 'Plays'") + 600);
-  assert.match(branch, /descriptionSaysMusical\(show\.description\)/);
+test('discovery uses musical descriptions despite the TodayTix Plays category', () => {
+  const { detectDiscoveryType } = require('./discovery-show-type');
+  assert.equal(detectDiscoveryType({
+    title: 'The Conversation', todayTixCategory: 'Plays',
+    description: 'One unflinching musical portrait of a relationship.',
+  }).detectedType, 'musical');
+  assert.equal(detectDiscoveryType({
+    title: 'A Drama', todayTixCategory: 'Plays',
+    description: 'A play with music about two sisters.',
+  }).detectedType, 'play');
 });

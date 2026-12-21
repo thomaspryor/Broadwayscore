@@ -31,6 +31,7 @@ import {
   LOSS_ON_SILENCE_CAVEAT,
   DESIGNATION_ESTIMATE_CAVEAT,
   LIKELY_OUTCOME_NOTE,
+  getWeeklyCostSortValue,
   type RecoupedCellSummary,
 } from '@/lib/commercial-display';
 import { isRunningStatus } from '@/lib/commercial-metrics';
@@ -224,7 +225,7 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
           comparison = (a.weeklyGross ?? -Infinity) - (b.weeklyGross ?? -Infinity);
           break;
         case 'cost':
-          comparison = (a.weeklyCost ?? -Infinity) - (b.weeklyCost ?? -Infinity);
+          comparison = getWeeklyCostSortValue(a) - getWeeklyCostSortValue(b);
           break;
         case 'totalGross':
           comparison = (a.totalGross ?? -Infinity) - (b.totalGross ?? -Infinity);
@@ -253,7 +254,8 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
 
   return (
     <div className="card rounded-xl overflow-hidden">
-      <div className="overflow-x-auto">
+      <p className="px-4 pt-3 pb-2 text-xs text-fg-muted sm:hidden" data-testid="all-shows-swipe">Swipe the table sideways for more columns →</p>
+      <div className="table-sticky-head">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-gray-400 border-b border-white/10 bg-surface-overlay">
@@ -265,6 +267,11 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                 Show
                 <SortIcon active={sortColumn === 'title'} direction={sortDirection} />
               </th>
+              {showHealthTier && (
+                <th className="py-3 px-4 font-medium whitespace-nowrap" title="This month: average weekly gross over the last 4 weeks against weekly break-even">
+                  Now
+                </th>
+              )}
               <th
                 className="py-3 px-4 font-medium whitespace-nowrap cursor-pointer hover:text-white transition-colors select-none group"
                 onClick={() => handleSort('recoupment')}
@@ -358,6 +365,19 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                       </div>
                     )}
                   </td>
+                  {showHealthTier && (
+                    <td className="py-3 px-4 whitespace-nowrap" data-testid="biz-health-tier-cell">
+                      {show.healthTier ? (
+                        <span title={healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)} data-testid="biz-health-tier">
+                          <span className={`font-semibold ${HEALTH_TIER_TEXT_CLASS[show.healthTier.tier]}`}>{show.healthTier.tier}</span>
+                          {show.weeklyCostIsEstimate && <span className="text-fg-muted text-xs"> (est.)</span>}
+                          <span className="sr-only">. {healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}</span>
+                        </span>
+                      ) : (
+                        <span className="text-fg-muted">—</span>
+                      )}
+                    </td>
+                  )}
                   <td className="py-3 px-4">
                     <RecoupedCell show={show} />
                   </td>
@@ -365,18 +385,6 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                     <span className={designation.textClass} title={show.lossCaveat ?? designation.description}>
                       {designation.label}
                     </span>
-                    {showHealthTier && show.healthTier && (
-                      <div
-                        className="text-xs whitespace-nowrap"
-                        title={healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}
-                        data-testid="biz-health-tier"
-                      >
-                        <span className="text-fg-muted">Now: </span>
-                        <span className={`font-semibold ${HEALTH_TIER_TEXT_CLASS[show.healthTier.tier]}`}>{show.healthTier.tier}</span>
-                        {show.weeklyCostIsEstimate && <span className="text-fg-muted"> (est.)</span>}
-                        <span className="sr-only">. {healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}</span>
-                      </div>
-                    )}
                     {show.nonprofitOrg && (
                       <div className="text-xs text-fg-muted">{getNonprofitTag(show)}</div>
                     )}
@@ -416,11 +424,11 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                     )}
                   </td>
                   <td className="py-3 px-4 hidden lg:table-cell">
-                    {show.weeklyCost == null ? (
+                    {show.weeklyCost == null && !show.weeklyCostRangeText ? (
                       <span className="text-fg-muted">—</span>
                     ) : (
                       <>
-                        {`${show.weeklyCostIsEstimate ? '~' : ''}${formatCurrency(show.weeklyCost)}`}
+                        {show.weeklyCostRangeText ?? `${show.weeklyCostIsEstimate ? '~' : ''}${formatCurrency(show.weeklyCost as number)}`}
                         {show.weeklyCostBasis && show.weeklyCostBasis !== 'running' && (
                           <span className="block text-[10px] text-fg-muted">{weeklyCostLabel(show.weeklyCostBasis)}</span>
                         )}

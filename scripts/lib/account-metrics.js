@@ -418,8 +418,8 @@ function slimUsers(rawUsers, { ownerEmail, ownerEmails } = {}) {
 }
 
 /**
- * Account counts. `activity` = { ratings: [{user_id}], watchlist, lists, seen (seen_unrated) }
- * (rows from the service-role REST API; only user_id is read).
+ * Account counts. `activity` = { ratings: [{user_id, rating}], watchlist, lists, seen (seen_unrated) }
+ * (rows from the service-role REST API; only user_id and rating are read).
  */
 function summarizeAccounts(allUsers, activity, now = Date.now(), days = 60) {
   // Every number below is real people only; the owner's and fake accounts are counted, not included.
@@ -444,11 +444,14 @@ function summarizeAccounts(allUsers, activity, now = Date.now(), days = 60) {
     }
     return { owners, n };
   };
-  const ratings = per(activity.ratings);
+  const reviewRows = activity.ratings || [];
+  const ratings = per(reviewRows.filter((r) => Number(r.rating) > 0));
   const watch = per(activity.watchlist);
   const lists = per(activity.lists);
   // "Seen it, no stars" (welcome-screen picks and My Shows' To Be Rated).
-  const seen = per(activity.seen);
+  // Since BRO-7628, reviews.rating = 0 also means "seen, no stars".
+  // Keep those people activated without reporting their diary entries as ratings.
+  const seen = per([...(activity.seen || []), ...reviewRows.filter((r) => r.rating === 0 || r.rating === '0')]);
   const any = new Set([...ratings.owners, ...watch.owners, ...lists.owners, ...seen.owners]);
 
   const today = isoDay(now);

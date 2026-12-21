@@ -20,11 +20,13 @@ import { TYPE_GROUP, buildStatusGroup, STATUS_OPTIONS_BROADWAY, PANEL_PARAM_KEYS
 import { usePanelFilters } from '@/lib/hooks/usePanelFilters';
 import { getShowListEmptyState } from '@/lib/show-list-empty-state';
 import ScrollRow from '@/components/ScrollRow';
+import AppPromoCard from '@/components/AppPromoCard';
 import { useHydrationSafeNow } from '@/hooks/useHydrationSafeNow';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import type { HomepageExtra } from '@/lib/homepage-extra';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
 import { PANEL_SORT_CHIP_KEY, comparePanelSort, isPanelSort, withPanelSortChip } from '@/lib/panel-sorts';
+import PeopleSearchStrip from '@/components/PeopleSearchStrip';
 
 // Lazy-load below-fold email capture to reduce initial hydration cost
 const FooterEmailCapture = lazy(() => import('@/components/FooterEmailCapture'));
@@ -920,6 +922,8 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
         />
       </div>
 
+      {/* Critics and publications the search names, as the first results (BRO-9577) */}
+      <PeopleSearchStrip query={searchQuery} />
       {/* Show List */}
       <h2 className="sr-only">Broadway Shows</h2>
       <ShowCardList shows={panel.filteredShows} hideStatus={shouldHideStatus} scoreMode={scoreMode} />
@@ -976,7 +980,7 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
             <span>A-/B+ Liking It</span>
           </div>
           <div className="flex items-center gap-1.5 cursor-help" title="Mixed audience reception">
-            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#f59e0b' }}></div>
+            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#d97706' }}></div>
             <span>B/B- Shrugging</span>
           </div>
           <div className="flex items-center gap-1.5 cursor-help" title="Below-average reception">
@@ -984,7 +988,7 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
             <span>C+/C/C- Disliking It</span>
           </div>
           <div className="flex items-center gap-1.5 cursor-help" title="Very poor reception">
-            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#991b1b' }}></div>
+            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#ef4444' }}></div>
             <span>D/F Loathing It</span>
           </div>
         </div>
@@ -1012,6 +1016,11 @@ function HomePageInner({ shows, archiveHash, upcomingShows, totalShows, totalRev
           </div>
         </div>
       )}
+
+      {/* iPhone app card (BRO-9578): below the full show list, above the
+          horizontal shelves (owner placement 2026-12-19), so the hero and
+          score badges never move. */}
+      <AppPromoCard />
 
       {/* Featured Rows — data pre-computed server-side, lazy-rendered on scroll */}
       <LazySection fallbackHeight="800px">

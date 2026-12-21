@@ -598,6 +598,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
 }
 
 async function _serpViaScrapingBee(query, apiKey, log, dateRange, page = 0) {
+  if (isScrapingBeeOff()) return null; // BRO-9399: permanent, whatever key a caller passed
   // Fire-and-forget: a process that only ever calls the SERP path (never the
   // page-fetch fetchWithScrapingBee) would otherwise never trigger the
   // proactive /usage check, leaving scraper.sbCreditsLow false all run even
@@ -637,6 +638,7 @@ async function _serpViaScrapingBee(query, apiKey, log, dateRange, page = 0) {
         const fmtD = d => d.toISOString().split('T')[0];
         params.search += ` after:${fmtD(dateRange.dateMin)} before:${fmtD(dateRange.dateMax)}`;
       }
+      if (isScrapingBeeOff()) return null; // BRO-9399: checked again at the request
       _sbSerpCallCount++;
       const response = await axios.get('https://app.scrapingbee.com/api/v1/store/google', {
         params,
@@ -2192,6 +2194,7 @@ async function serpQuery(query, options = {}) {
  * code already depends on.
  */
 async function _serpTypedViaScrapingBee(query, apiKey, searchType, nbResults, log) {
+  if (isScrapingBeeOff()) return { ok: false, exhausted: true, failed: true, data: null }; // BRO-9399
   const axios = require('axios');
   const RETRYABLE_STATUSES = new Set([500, 502, 503]);
   const MAX_ATTEMPTS = 2;

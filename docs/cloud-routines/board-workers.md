@@ -177,7 +177,7 @@ For each card:
    closing, run the shadow Codex cross-check in the background (timeout 1800000):
    `node scripts/codex/check-claude.js --card <id> --commit <landed sha> | tail -3`.
    It reviews the landed diff with Codex, comments on the card on REJECT or
-   SHIP-WITH-FIXES, skips itself when the Codex weekly allowance is 70%+ or
+   SHIP-WITH-FIXES, skips itself when the Codex weekly allowance is 75%+ or
    unknown or the Codex runner is live, and always exits 0. It never stops or
    delays closing the card: do not wait on it here, and ignore its failures
    (section 3 lets it finish so it can save the Codex login). VERIFY passes:

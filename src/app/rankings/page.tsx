@@ -4,6 +4,7 @@ import { getBroadwayShows, getAllBrowseSlugs, getBrowseList } from '@/lib/data-c
 import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
 import { BROWSE_PAGES } from '@/config/browse-pages';
 import { featureFlags } from '@/config/feature-flags';
+import TicketGlyph from '@/components/TicketGlyph';
 
 export const metadata: Metadata = {
   title: 'Find the Best Broadway Shows - Rankings & Lists',
@@ -258,7 +259,7 @@ export default function RankingsPage() {
               title="Best Plays"
               description="Top-rated dramatic productions"
               showCount={getShowCount('best-broadway-plays')}
-              icon={<span className="text-lg">🎭</span>}
+              icon={<span className="text-lg"><TicketGlyph /></span>}
             />
             <RankingCard
               href="/browse/best-broadway-comedies"

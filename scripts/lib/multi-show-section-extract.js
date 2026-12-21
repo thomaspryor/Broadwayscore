@@ -84,7 +84,7 @@ function sectionTitleVariants(showTitle, aliases = []) {
   return [...out].filter(v => v === own || v.length >= 4);
 }
 
-function extractShowSection(text, showTitle, aliases = [], findHeadings = findSectionHeadings) {
+function extractShowSection(text, showTitle, aliases = [], findHeadings = findSectionHeadings, opts = {}) {
   if (!text || !showTitle) return null;
   const heads = findHeadings(text);
   if (heads.length < 2) return null; // not a multi-show post of this shape
@@ -105,6 +105,19 @@ function extractShowSection(text, showTitle, aliases = [], findHeadings = findSe
   // ("Try/Step/Trip Under the Radar at A.R.T."), still requiring exactly one.
   let hits = matchWith((a, v) => headingShowName(a) === v || a === v);
   if (hits.length === 0) hits = matchWith((a, v) => a.startsWith(v + ' '));
+  // BRO-9525: a Mail+ column heads "Matthew Bourne's Cinderella" just "CINDERELLA". Hosts that
+  // opt in (bareOfPossessive) also accept the title minus its possessive prefix, only as the
+  // whole RAW heading (never a stripped heading form or a prefix), so a different author's
+  // Cinderella heading or "Kitchen Sink" for "Hell's Kitchen" never matches.
+  if (hits.length === 0 && opts.bareOfPossessive) {
+    // A person's name (two or three words: "Matthew Bourne's"), never "Hell's Kitchen".
+    const poss = String(showTitle).match(/^(?:\S+\s){1,2}\S+['’]s\s(.+)$/);
+    // An author prefix names a person: "A Doll's House", "The Winter's Tale", "No Man's Land" do not.
+    const bare = poss && !/^(?:a|an|the|no|my|our|your|his|her|their)\s/i.test(showTitle) ? norm(poss[1]) : '';
+    if (bare.length >= 4) {
+      hits = heads.map((h, i) => ({ h, i })).filter(({ h }) => !/['’]s\s/.test(h.title) && norm(h.title) === bare);
+    }
+  }
   if (hits.length !== 1) return null; // absent or ambiguous: never guess
   const { h, i } = hits[0];
   const end = i + 1 < heads.length ? heads[i + 1].start : text.length;
@@ -170,6 +183,24 @@ function nineWrapSectionByline(sectionText) {
   return m ? m[1].trim() : null;
 }
 
+/**
+ * Mail+ e-edition theatre columns (BRO-9525): a Friday "Theatre" page prints several
+ * short reviews, each opened by a "TITLE (Venue) ★★★★☆" line (or an all-caps "TITLE (Venue)"). Headings are read per line
+ * of the extracted text (paragraphs are kept on their own lines); a one-review page has
+ * fewer than 2 and is left whole.
+ */
+function findMailPlusHeadings(text) {
+  const { sectionHeading } = require('./mailplus-edition');
+  const out = [];
+  const re = /[^\n]+/g;
+  let m;
+  while ((m = re.exec(String(text || ''))) !== null) {
+    const h = sectionHeading(m[0]);
+    if (h) out.push({ start: m.index, title: h.title });
+  }
+  return out;
+}
+
 // Hosts that publish several shows' reviews in ONE post, with the heading
 // detector for each. Every text path (collector, manual ingest) must isolate
 // the show's section before the text is stored or scored, or other shows'
@@ -177,6 +208,7 @@ function nineWrapSectionByline(sectionText) {
 // www.interestedbystander.com; accept both forms.
 const MULTI_SHOW_POST_STRATEGIES = [
   { name: 'interestedbystander', host: /(^|\.)(the)?interestedbystander\.com$/i, path: null, findHeadings: findSectionHeadings, sectionByline: null },
+  { name: 'mailplus-theatre-column', host: /^(?:newspaper\.dailymail\.com|mailplus\.co\.uk)$/i, path: /^\/edition\/showbiz\/theatre\//i, findHeadings: findMailPlusHeadings, sectionByline: null, bareOfPossessive: true },
   { name: 'nine-review-wrap', host: /(^|\.)(theage|smh|brisbanetimes|watoday)\.com\.au$/i, path: /^\/culture\/live-reviews\//i, findHeadings: findNineWrapHeadings, sectionByline: nineWrapSectionByline },
 ];
 
@@ -283,7 +315,7 @@ function isolateMultiShowSection(url, text, showTitle, aliases = []) {
   const st = text ? multiShowStrategyFor(url) : null;
   if (!st) return { action: 'not-multi-show', text };
   if (st.findHeadings(text).length < 2) return { action: 'single-section', text };
-  const sec = extractShowSection(text, showTitle, aliases, st.findHeadings);
+  const sec = extractShowSection(text, showTitle, aliases, st.findHeadings, { bareOfPossessive: !!st.bareOfPossessive });
   if (!sec) return { action: 'refuse', text: null };
   return { action: 'isolated', text: sec.text };
 }

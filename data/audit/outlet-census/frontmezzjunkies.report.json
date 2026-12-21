@@ -1,28 +1,28 @@
 {
   "outletId": "frontmezzjunkies",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:12:54.320Z",
+  "generatedAt": "2026-12-19T17:44:54.978Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 560,
-    "inWindow": 560,
+    "enumerated": 561,
+    "inWindow": 561,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "out-of-window": 71,
-      "gap": 33,
+      "ambiguous": 13,
+      "out-of-window": 69,
+      "gap": 35,
       "held": 240,
       "catalog-gap": 115,
-      "held-alt-url": 25,
+      "held-alt-url": 24,
       "not-review": 61,
-      "ambiguous": 11,
       "held-unmatched": 4
     },
     "viaTitleVariant": {
@@ -30,11 +30,12 @@
       "held": 15,
       "held-alt-url": 5
     },
-    "recall": 0.889,
-    "recallWithCatalog": 0.642
+    "recall": 0.883,
+    "recallWithCatalog": 0.638
   },
   "seasons": {
     "2026-27": {
+      "ambiguous": 1,
       "out-of-window": 1,
       "gap": 7,
       "held": 11,
@@ -45,9 +46,9 @@
       "catalog-gap": 36,
       "gap": 12,
       "not-review": 16,
-      "held-alt-url": 15,
+      "held-alt-url": 14,
       "out-of-window": 29,
-      "ambiguous": 3,
+      "ambiguous": 4,
       "held": 47,
       "held-unmatched": 2
     },
@@ -55,9 +56,9 @@
       "held": 59,
       "catalog-gap": 32,
       "held-alt-url": 3,
-      "out-of-window": 15,
+      "out-of-window": 13,
       "not-review": 16,
-      "gap": 4,
+      "gap": 6,
       "ambiguous": 3
     },
     "2023-24": {
@@ -93,7 +94,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 392,
+    "rowsInWindow": 401,
     "heldExcludedRows": 0,
     "notEnumerated": 7,
     "noUrl": 0,
@@ -167,7 +168,9 @@
       ],
       "outOfWindow": [
         "still-off-broadway-2024",
-        "the-years-de-jaren-off-broadway-2027"
+        "the-years-de-jaren-off-broadway-2027",
+        "the-heart-2027",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -225,7 +228,9 @@
       "matched": [
         "the-heart-off-broadway-2026"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "the-heart-2027"
+      ]
     },
     {
       "url": "https://frontmezzjunkies.com/2026/08/24/antonio-says-the-ennui-of-a-provincial-hamlet/",
@@ -417,6 +422,32 @@
       ]
     },
     {
+      "url": "https://frontmezzjunkies.com/2025/02/19/nycc-encores-urinetown/",
+      "headline": "“Urinetown” Soars Fairly (but not completely) Strong at NYCC Encores!",
+      "publishDate": "2025-02-19",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "urinetown-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "urinetown-2001"
+      ]
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2024/12/17/luna-stage-mrs-stern-wanders-the-prussian-state-library/",
+      "headline": "Luna Stage’s Polite Political Play “Mrs. Stern Wanders the Prussian State Library” at WP Theater Off-Broadway",
+      "publishDate": "2024-12-17",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
+      ],
+      "outOfWindow": [
+        "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://frontmezzjunkies.com/2024/11/10/mama-im-a-big-girl-now/",
       "headline": "“Mama I’m a Big Girl Now!” is Just What the Musical Theatre Junkie Doctor Ordered",
       "publishDate": "2024-11-10",
@@ -450,7 +481,8 @@
         "still-off-broadway-2024"
       ],
       "outOfWindow": [
-        "n-a-off-broadway-2024"
+        "n-a-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {
@@ -703,17 +735,6 @@
       ]
     },
     {
-      "url": "https://frontmezzjunkies.com/2025/10/04/mexodus-brilliantly-layers-and-loops-history-with-liberation-at-audible-theater/",
-      "headline": "“Mexodus” Brilliantly Layers and Loops History with Liberation at Audible Theater",
-      "publishDate": "2025-10-04",
-      "matched": [
-        "liberation-2025"
-      ],
-      "heldUrls": [
-        "https://frontmezzjunkies.com/2025/10/28/liberation-finds-expanded-power-and-light-on-broadway/"
-      ]
-    },
-    {
       "url": "https://frontmezzjunkies.com/2025/09/02/hamilton-film-at-the-delacorte/",
       "headline": "“Hamilton” Film Premiering at the Delacorte in Central Park",
       "publishDate": "2025-09-02",
@@ -875,6 +896,18 @@
   ],
   "ambiguous": [
     {
+      "url": "https://frontmezzjunkies.com/2026/12/17/two-broadway-goodbyes-arrive-early-downstate-and-galileo-set-january-closing-dates/",
+      "headline": "Two Broadway Goodbyes Arrive Early: “Downstate” and “Galileo” Set January Closing Dates",
+      "publishDate": "2026-12-17",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "galileo-2026",
+        "downstate-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://frontmezzjunkies.com/2026/06/03/the-final-clues-before-the-tonys-dorian-awards-crown-schmigadoon-and-ragtime/",
       "headline": "The Final Clues as the Dorian Awards Crown “Schmigadoon!” and “Ragtime”",
       "publishDate": "2026-06-03",
@@ -915,6 +948,20 @@
       ],
       "outOfWindow": [
         "prince-faggot-playwrights-horizons-off-broadway-2025"
+      ]
+    },
+    {
+      "url": "https://frontmezzjunkies.com/2025/10/04/mexodus-brilliantly-layers-and-loops-history-with-liberation-at-audible-theater/",
+      "headline": "“Mexodus” Brilliantly Layers and Loops History with Liberation at Audible Theater",
+      "publishDate": "2025-10-04",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "liberation-2025",
+        "mexodus-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "liberation-off-broadway-2025"
       ]
     },
     {
@@ -2151,7 +2198,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2286,7 +2334,8 @@
       "matched": [],
       "outOfWindow": [
         "music-city-off-broadway-2026",
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2358,7 +2407,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -2514,17 +2564,6 @@
       ]
     },
     {
-      "url": "https://frontmezzjunkies.com/2025/02/19/nycc-encores-urinetown/",
-      "headline": "“Urinetown” Soars Fairly (but not completely) Strong at NYCC Encores!",
-      "publishDate": "2025-02-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001"
-      ]
-    },
-    {
       "url": "https://frontmezzjunkies.com/2025/01/25/bedlam-music-city/",
       "headline": "Bedlam’s “Music City” Country Musical Makes Me Smile Like the Sun",
       "publishDate": "2025-01-25",
@@ -2534,17 +2573,6 @@
       "outOfWindow": [
         "smile-1986",
         "music-city-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://frontmezzjunkies.com/2024/12/17/luna-stage-mrs-stern-wanders-the-prussian-state-library/",
-      "headline": "Luna Stage’s Polite Political Play “Mrs. Stern Wanders the Prussian State Library” at WP Theater Off-Broadway",
-      "publishDate": "2024-12-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026"
       ]
     },
     {
@@ -2655,7 +2683,8 @@
       "outOfWindow": [
         "twelfth-night-2013",
         "twelfth-night-1998",
-        "twelfth-night-1972"
+        "twelfth-night-1972",
+        "twelfth-night-off-broadway-2027"
       ]
     },
     {

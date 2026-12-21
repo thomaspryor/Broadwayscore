@@ -27,8 +27,8 @@ function withRepo(shows, commercial, cards, fn) {
 }
 
 const shows = [
-  { slug: 'spring', openingDate: '2027-06-30', season: 'wrong-season' },
-  { slug: 'summer', openingDate: '2027-07-01', season: '2026-2027' },
+  { slug: 'spring', openingDate: '2027-05-30', season: 'wrong-season' }, // day before Memorial Day 2027 (BRO-9451),
+  { slug: 'summer', openingDate: '2027-05-31', season: '2026-2027' }, // Memorial Day starts 2027-28,
   { slug: 'summer-peer', openingDate: '2027-08-10' },
   { slug: 'no-commercial', openingDate: '2030-07-01' },
   { slug: 'no-opening-date' },
@@ -41,7 +41,7 @@ for (const raw of [shows, { shows }]) {
   });
 }
 
-test('July 2027 commercial activity flags its missing custom card despite the generic fallback', () => {
+test('Memorial Day 2027 commercial activity flags its missing custom card despite the generic fallback', () => {
   withRepo({ shows }, commercial, ['season.png', 'season-2026-2027.png', 'season-2030-2031.png'], root => {
     assert.deepEqual(auditBizOgCoverage(root), { seasons: ['2026-2027', '2027-2028'], missing: ['2027-2028'] });
     const row = checkBizOgCoverage(root);

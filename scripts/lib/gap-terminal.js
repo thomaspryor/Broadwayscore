@@ -37,16 +37,39 @@ const OWNER_REASONS = Object.freeze(['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE',
 const TERMINAL_REASONS = Object.freeze([...AUTO_REASONS, ...OWNER_REASONS]);
 // BRO-8949: the owner's standing answer for group C (2026-12-03, BRO-8739: "find better sources AND close reviews
 // that can't be found"). The nightly applies it (gap-terminal.js --apply-standing) to reviews that are still group C
-// under tonight's evidence, so closures stop waiting on a per-batch reply (terminal stayed 0 for every night through
-// 12-07). Paywalled (A) and dead-link (B) groups still go to the owner batch. Reversible: gap-terminal.js --clear.
+// under tonight's evidence (groups A and B too since BRO-9365), so closures stop waiting on a per-batch reply (terminal stayed 0 for every night through
+// 12-07). BRO-9365: on 2026-12-14 the owner answered "A" (write off older-show reviews where every method
+// failed), so the paywalled (A) and dead-link (B) groups are standing too; no owner batch is left to ask.
+// Reversible: gap-terminal.js --clear.
 // Most write-offs one standing run may make; more means a rule changed, and the run refuses (ship-check).
 const STANDING_MAX_PER_RUN = 300;
+// BRO-9446: gap classes never written off: the record is our fetch/classifier problem, not proof
+// the text is gone. saved_error_page (a subclass) and unregistered outlets are vetoed separately in groupTerminalCandidates.
+const PROTECTED_GAP_CLASSES = Object.freeze(['GARBAGE_PAGE', 'NEVER_FETCHED', 'BLOCKED', 'DEFERRED', 'UNCLASSIFIED']);
+/** BRO-9365: the owner groups an owner batch still asks about (standing groups are never re-asked). Pure. */
+function ownerBatchGroups(groupNames) { return groupNames.filter((g) => !STANDING_APPROVAL.groups.includes(g)); }
+/**
+ * BRO-9365: which standing groups one run may write. The cap is per group, so a spike in one group (a rule or DNS
+ * shift) is refused on its own and never blocks the others. Pure.
+ * @param {Record<string, any[]>} ownerGroups group -> qualifying items
+ * @param {number} cap
+ * @returns {{apply: string[], refused: Array<{group:string, count:number}>}}
+ */
+function standingPlan(ownerGroups, cap) {
+  const apply = []; const refused = [];
+  for (const g of STANDING_APPROVAL.groups) {
+    const n = (ownerGroups[g] || []).length;
+    if (!n) continue;
+    if (n > cap) refused.push({ group: g, count: n }); else apply.push(g);
+  }
+  return { apply, refused };
+}
 /** May the standing approval (re)write this review's record? Never after a recorded withdrawal (--clear). Pure. */
 function standingMayWrite(review) { return !(review && review.textUnrecoverableClearReason); }
 
 const STANDING_APPROVAL = Object.freeze({
-  groups: Object.freeze(['NOT_FINDABLE']),
-  approvedBy: 'Owner standing answer 2026-12-03 (BRO-8739): "find better sources AND close reviews that can\'t be found." Applied nightly to group C only (BRO-8949).',
+  groups: Object.freeze(['PAYWALL_NO_ACCESS', 'URL_DEAD_NO_ARCHIVE', 'NOT_FINDABLE']),
+  approvedBy: 'Owner standing answers 2026-12-03 (BRO-8739): "find better sources AND close reviews that can\'t be found." (group C, BRO-8949) and 2026-12-14 (BRO-9365): "A" = stop trying to recover full text for older-show reviews where every method failed (groups A and B).',
 });
 
 /**
@@ -79,7 +102,25 @@ function routeFingerprint(outletId) {
  * @param {{recency?: 'recent'|'historic'|null}} [ctx] recency from the show dates when known
  * @returns {{valid:boolean, reason:string}}
  */
-function validateTerminal(review, { recency = null } = {}) {
+// BRO-9446: callers without show context (incomplete-reason, outlet-fulltext) still get the run-phase veto:
+// look the show up by review.showId. Cached per process; a missing shows file leaves the check to callers.
+let SHOWS_BY_ID;
+function eligibilityFromShowId(showId) {
+  if (!showId) return null;
+  if (SHOWS_BY_ID === undefined) {
+    try {
+      const raw = JSON.parse(require('fs').readFileSync(process.env.SHOWS_JSON_PATH || require('path').join(__dirname, '..', '..', 'data', 'shows.json'), 'utf8'));
+      SHOWS_BY_ID = new Map((Array.isArray(raw) ? raw : raw.shows || Object.values(raw)).map((s) => [s.id, s]));
+    } catch { SHOWS_BY_ID = null; }
+  }
+  if (!SHOWS_BY_ID) return null;
+  const show = SHOWS_BY_ID.get(showId);
+  if (!show) return null; // a show id we do not know: no veto here (classifier and CLI writer still check)
+  return require('./show-run-phase').showRunPhase(show).closureEligible;
+}
+
+function validateTerminal(review, { recency = null, closureEligible } = {}) {
+  if (closureEligible === undefined) closureEligible = eligibilityFromShowId(review && review.showId);
   const t = review && review.textUnrecoverable;
   if (!t || typeof t !== 'object') return { valid: false, reason: 'no_record' };
   if (!TERMINAL_REASONS.includes(t.reason)) return { valid: false, reason: 'unknown_reason' };
@@ -99,6 +140,9 @@ function validateTerminal(review, { recency = null } = {}) {
     return { valid: false, reason: 'routes_changed' };
   }
   if (recency === 'recent') return { valid: false, reason: 'recent_show' };
+  // BRO-9446: a running show, a show closed under 90 days, or unknown/conflicting dates is never terminal
+  // (before this, unknown dates passed recency null and an old still-running show counted as historic).
+  if (closureEligible === false) return { valid: false, reason: 'not_closure_eligible' };
   return { valid: true, reason: t.reason };
 }
 
@@ -190,6 +234,8 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   const open = {};
   const bump = (k) => { open[k] = (open[k] || 0) + 1; };
   for (const row of planRows) {
+    if (row.closureEligible === false) { bump(`not_closure_eligible:${row.runPhase || 'unknown'}`); continue; } // BRO-9446
+    if (row.lowImpact === true) { bump('parked_low_impact'); continue; } // BRO-9446 R5: parked, never converted to terminal
     if (row.recency === 'recent' || row.recency == null) { bump(openDisposition(row).disposition === 'recheck_recent' ? 'recent_recheck_monthly' : 'recent_never_terminal'); continue; }
     if (row.strategy) { bump('route_left_to_try'); continue; }
     // BRO-8949: an outlet the registry does not know is a parse artifact (2026-12-08: bww-roundup rows with outlet
@@ -204,7 +250,9 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
     if (skips.some((k) => !PERMANENT_SKIPS.test(String(k.reason || '')))) { bump('waiting_on_retry'); continue; }
     // A garbage page: the terminal reason would mask scraper_garbage and let
     // the scorer read the garbage text (incomplete-reason.js priority order).
-    if (row.gapClass === 'GARBAGE_PAGE') { bump('no_evidence_yet:GARBAGE_PAGE'); continue; }
+    // BRO-9446: one tested list. NEVER_FETCHED / BLOCKED / DEFERRED / UNCLASSIFIED are operational or unknown states,
+    // not exhaustion evidence. URL_WRONG_PAGE may close once URL_FIND has run to the end (its route evidence).
+    if (PROTECTED_GAP_CLASSES.includes(row.gapClass)) { bump(`no_evidence_yet:${row.gapClass}`); continue; }
     // Same for a saved not-found page routed as URL_DEAD (text-gap-classify).
     if (row.subclass === 'saved_error_page') { bump('no_evidence_yet:saved_error_page'); continue; }
     // A reopen (url corrected, text changed) resets the evidence (ledger liveRows).
@@ -260,4 +308,4 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   return { auto, owner, open };
 }
 
-module.exports = { STANDING_APPROVAL, STANDING_MAX_PER_RUN, standingMayWrite, openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };
+module.exports = { PROTECTED_GAP_CLASSES, STANDING_APPROVAL, STANDING_MAX_PER_RUN, standingMayWrite, ownerBatchGroups, standingPlan, openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };

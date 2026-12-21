@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// person-hold-ok-file needs-a-human-text: the check counts commercial rows held for a person so a new one is seen (0 since BRO-9400; pending holds go to model votes)
 /**
  * Daily Data Health Check
  *
@@ -1078,17 +1079,35 @@ function checkSync() {
     const issues = [];
     let worstStatus = 'pass';
 
-    if (currentTotal < baseline.totalShows) {
+    // BRO-6837 / BRO-9607: scheduled closings and deliberate retirements
+    // since the baseline are expected, not lost data.
+    const { countScheduledClosingsSince, countRetiredSince } = require('./lib/scheduled-closings');
+    // BRO-9607: shows retired via retired-show-ids.js (approved duplicate
+    // removals) after the baseline was written. evita-2027 retired at 22:49Z
+    // on 2026-12-18 tripped "Shows dropped: 6519 vs baseline 6520".
+    // Falls back to the strict (unexcused) check if the registry is unreadable,
+    // and says so, rather than silently treating it as empty.
+    let retiredSince = 0;
+    let retiredOpenSince = 0;
+    let retiredReadError = null;
+    try {
+      const retiredPath = path.join(DATA_DIR, 'retired-show-ids.json');
+      if (fs.existsSync(retiredPath)) {
+        const retired = readJSON(retiredPath);
+        retiredSince = countRetiredSince(showList, retired, baseline);
+        retiredOpenSince = countRetiredSince(showList, retired, baseline, { onlyIds: baseline.openShowIds || [] });
+      }
+    } catch (e) { retiredReadError = e.message; }
+    if (currentTotal + retiredSince < baseline.totalShows) {
       worstStatus = 'warn';
-      issues.push(`Shows dropped: ${currentTotal} vs baseline ${baseline.totalShows}`);
+      issues.push(`Shows dropped: ${currentTotal} vs baseline ${baseline.totalShows}${retiredSince ? ` (${retiredSince} retired since the baseline)` : ''}`);
     }
     // BRO-6837: shows that closed on their own scheduled closingDate since the
     // baseline was written are expected, not lost data. On 2026-11-02 eleven
     // weekend closings (Oct 30 to Nov 1) tripped this as a visitor-facing
     // error ("fewer shows than yesterday") until the next baseline refresh.
-    const { countScheduledClosingsSince } = require('./lib/scheduled-closings');
     const scheduledClosings = countScheduledClosingsSince(showList, baseline);
-    const openDrop = baseline.openShows - currentOpen - scheduledClosings;
+    const openDrop = baseline.openShows - currentOpen - scheduledClosings - retiredOpenSince;
     if (openDrop > 5) {
       worstStatus = 'error';
       issues.push(`Open shows dropped by ${openDrop} beyond ${scheduledClosings} scheduled closing(s): ${currentOpen} vs baseline ${baseline.openShows}`);
@@ -1102,6 +1121,7 @@ function checkSync() {
       issues.push(`Reviews dropped: ${currentReviews} vs baseline ${baseline.totalReviews}`);
     }
 
+    if (retiredReadError && issues.length > 0) issues.push(`retired-show-ids.json unreadable, retirements not excused (${retiredReadError})`);
     if (issues.length === 0) {
       return { name: 'Sync: baseline drift', status: 'pass', message: `${currentTotal} shows, ${currentOpen} open, ${currentReviews} reviews (all at or above baseline${scheduledClosings ? `; ${scheduledClosings} scheduled closing(s) since the baseline` : ''})` };
     }
@@ -1397,6 +1417,22 @@ function checkQuality() {
       };
     }),
 
+    // BRO-8350: every hand-corrected rating is a fixture for the extractor that misread it.
+    runCheck('Quality: extractor vs hand-corrected ratings', () => {
+      const name = 'Quality: extractor vs hand-corrected ratings';
+      const rtSkip = reviewTextsSkipReason();
+      if (rtSkip) return { name, status: 'pass', message: `Skipped (${rtSkip})` };
+      const { listDisagreements } = require('./lib/vetted-rating-extractor-agreement');
+      const { checked, abstained, errors, disagreements } = listDisagreements(path.join(DATA_DIR, 'review-texts'));
+      if (disagreements.length === 0) return { name, status: 'pass', message: `Extractor never contradicts the ${checked} hand-corrected ratings (${abstained} abstain, ${errors} unreadable)` };
+      const w = disagreements[0];
+      return {
+        name, status: 'warn',
+        message: `${disagreements.length} hand-corrected rating(s) the extractor still misreads (e.g. ${w.key}: vetted ${w.vetted}, extractor ${w.extractor} via ${w.source})`,
+        hint: 'The extractor bug behind a manual fix is still live and will raise the next star-vs-score card. Fix scripts/lib/score-extractors.js (not just the file) + add a case to scripts/lib/score-extractors-bro8350.test.mjs.',
+      };
+    }),
+
     runCheck('Quality: scored review ratio', () => {
       const reviews = readJSON(path.join(DATA_DIR, 'reviews.json'));
       const stats = reviews._meta?.stats || {};
@@ -1614,7 +1650,7 @@ function checkQuality() {
       if (!files.every((f) => fs.existsSync(f))) {
         return { name, status: 'pass', message: 'Skipped (shows, show-score-urls or audience-buzz not present)' };
       }
-      const { findUnmappedShows, findScorelessClosedShows } = require('./lib/showscore-gap-detector');
+      const { findUnmappedShows, findScorelessClosedShows, findStalledUnmapped } = require('./lib/showscore-gap-detector');
       let shows, urlFile, buzz;
       try {
         shows = readJSON(files[0])?.shows;
@@ -1626,10 +1662,13 @@ function checkQuality() {
       const hits = findUnmappedShows(shows, urlFile?.shows, buzz, urlFile?._discoveryAttempts);
       const scoreless = findScorelessClosedShows(shows, urlFile?.shows, buzz).length;
       const { isBroadwayCategory } = require('./lib/venue-classification');
-      const bway = hits.filter((h) => isBroadwayCategory(h));
-      const ob = hits.length - bway.length;
+      // BRO-9273: only open / never-tried / stalled-retry Broadway shows warn; closed ones the monthly backfill is working are counted.
+      const allBway = hits.filter((h) => isBroadwayCategory(h));
+      const bway = findStalledUnmapped(allBway);
+      const worked = allBway.length - bway.length;
+      const ob = hits.length - allBway.length;
       if (bway.length === 0) {
-        return { name, status: 'pass', message: `Every Show Score era Broadway show has a Show Score page or score (${ob} off-Broadway still unmapped and ${scoreless} closed shows mapped but scoreless; the weekly run works through them, each retried monthly)` };
+        return { name, status: 'pass', message: `No Show Score era Broadway show is stalled (${worked} closed Broadway show(s) have no page yet but the monthly retry is working them; ${ob} off-Broadway still unmapped and ${scoreless} closed shows mapped but scoreless; the weekly run works through them, each retried monthly)` };
       }
       const ids = bway.slice(0, 5).map((h) => h.id).join(', ');
       return {
@@ -4855,7 +4894,7 @@ function checkCloudMemoryDrift() {
 // "missing" means; hand-rolled title matching gets this wrong (verified).
 function buildStillMissingPredicate() {
   try {
-    const { buildShowTitleIndex, resolveMatchedShowId } = require('./lib/reverse-discovery');
+    const { buildShowTitleIndex } = require('./lib/reverse-discovery');
     const shows = JSON.parse(
       fs.readFileSync(path.join(__dirname, '../data/shows.json'), 'utf8')
     ).shows;
@@ -4863,17 +4902,9 @@ function buildStillMissingPredicate() {
     const weIndex = buildShowTitleIndex(shows, 'we'); // 'we' is the market key; 'west-end' indexed every category
     const ukGuardian = require('./lib/uk-regional-guardian'); // uk-regional Guardian items (BRO-4923)
     const ukShows = ukGuardian.ukFlagshipShows(shows);
-    const { bwwRoundupCataloguedElsewhere, venueTailShowId } = require('./lib/reverse-discovery');
-    return (c) => {
-      if (c && c.market === 'uk-regional') return !ukShows.some((s) => ukGuardian.isSameProduction(c, s));
-      const index = c && c.market === 'west-end' ? weIndex : nycIndex;
-      if (resolveMatchedShowId(c && c.title, index)) return false;
-      // BRO-8149: "SHOW at Venue" roundup titles, proven by the catalogued venue (row-only, see venueTailShowId).
-      if (c && c.source === 'bww-roundup' && venueTailShowId(c.title, index)) return false;
-      // BWW files West End / tour roundups as 'nyc' (see the helper).
-      if (c && c.source === 'bww-roundup' && bwwRoundupCataloguedElsewhere(c.title, shows, c.date)) return false;
-      return true;
-    };
+    const { isCandidateStillMissing } = require('./lib/reverse-discovery');
+    const ctx = { shows, nycIndex, weIndex, ukShows, isSameProduction: ukGuardian.isSameProduction };
+    return (c) => isCandidateStillMissing(c, ctx, { rowOnly: true }); // BRO-9707: shared with the audit
   } catch {
     // shows.json unreadable — do not silence the backlog, just stop gating.
     return undefined;
@@ -6518,6 +6549,8 @@ async function checkNeverRunWorkflowHealth() {
         minAgeDays: NEVER_RUN_MIN_AGE_DAYS,
         totalChecked: neverRun.totalChecked,
         unknownCount: neverRun.unknownCount,
+        retentionHorizon: neverRun.retentionHorizon ?? null,
+        retentionSuppressed: neverRun.retentionSuppressed ?? [],
         offenders: neverRun.offenders,
       };
       fs.mkdirSync(path.dirname(NEVER_RUN_SNAPSHOT_PATH), { recursive: true });

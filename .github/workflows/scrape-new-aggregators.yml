@@ -36,6 +36,14 @@ on:
         required: false
         type: boolean
         default: false
+      redispatched:
+        # redispatch-after-hours: 32
+        # BRO-9539/9507: GitHub drops some runs of this daily schedule (9 of 14 landed, 2026-12-04..18), so cron-redispatch.yml
+        # starts it when no run is on record for 32h. A redispatched run behaves like the Mon-Sat daily cron (no paid Google fallback).
+        description: 'Set by cron-redispatch.yml when the schedule was dropped (behaves like the daily scheduled run)'
+        required: false
+        type: string
+        default: ''
       time_budget_min:
         description: 'BWW landing-discover wall-clock budget in minutes (0 = unlimited)'
         required: false
@@ -127,6 +135,7 @@ jobs:
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           INPUT_SHOWS: ${{ inputs.shows }}
           INPUT_CATCH_UP: ${{ inputs.catch_up }}
+          INPUT_REDISPATCHED: ${{ inputs.redispatched }}
         run: |
           echo "Scraping Playbill Verdict review links..."
           SHOWS_FLAG=""
@@ -147,9 +156,10 @@ jobs:
           fi
           # BRO-9147: a freeze catch-up replays the missed DAILY cron, so the paid Google fallback stays off even
           # though it arrives as a workflow_dispatch. Must stay after the branches above so it wins.
-          if [ "${INPUT_CATCH_UP}" = "true" ]; then
+          # BRO-9539: a cron-redispatch replay of a dropped daily cron is likewise a daily run.
+          if [ "${INPUT_CATCH_UP}" = "true" ] || [ -n "${INPUT_REDISPATCHED}" ]; then
             SKIP_FLAG="--skip-google-fallback"
-            echo "Catch-up run: per-show Google fallback skipped"
+            echo "Catch-up/redispatch run: per-show Google fallback skipped"
           fi
           node scripts/scrape-playbill-verdict.js $SHOWS_FLAG $SKIP_FLAG --time-budget-min=60
 
@@ -773,7 +783,8 @@ jobs:
     # deadline = ~40min. 45min leaves ~5min of margin over that worst case.
     # 45->60 (BRO-4262): the tour auto-create, its core-data push and the
     # gather dispatch add up to ~12 min ahead of the audit commit step.
-    timeout-minutes: 60
+    # 60->70 (BRO-9550): the tour-page vote step (timeout 10) runs ahead of the tour auto-create.
+    timeout-minutes: 70
     needs: [scrape-lbo-roundups]
     if: ${{ always() && (github.event_name == 'schedule' || inputs.aggregator == 'all' || inputs.aggregator == 'bww-landing') }}
 
@@ -827,6 +838,27 @@ jobs:
           TB="${INPUT_TIME_BUDGET_MIN}"
           [ -z "$TB" ] && TB=22
           node scripts/scrape-bww-reviews.js --landing-discover --time-budget-min=$TB
+
+      # BRO-9550 (owner 2026-12-15: nothing waits for a person): a Tours To You page tour-page-class.js could not
+      # classify is settled by a Claude/OpenAI/Gemini vote that writes its data/tour-page-classes.json entry (the
+      # store a person used to fill by hand). Writes only after the script's own backtest over the human entries
+      # passes (data/audit/tour-page-vote-backtest.json). Before the create step, so a settled page is read there.
+      - name: Settle unclassified tour pages (model vote)
+        # lint-allow-swallow: best-effort; an unsettled page stays untracked and is asked again next run, details in the step log
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOUR_PAGE_VOTE_DISABLED: ${{ vars.TOUR_PAGE_VOTE_DISABLED }}
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+        run: node scripts/settle-tour-pages.js --apply --limit=3 --max-usd=0.6 --time-budget-min=8
 
       # BRO-4262: a recorded national-tour roundup becomes a tour entry when
       # Tours To You lists the tour and Wikipedia names its launch
@@ -935,6 +967,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # tour-page-classes.json + tour-page-votes.json + tour-page-vote-backtest.json: settle-tour-pages.js (BRO-9550).
           # tour-roundup-candidates.json + alert-digest-queue.json + alert-ledger.json
           # + alert-router-attempts.jsonl: route-tour-candidates.js (step above)
           # routes national-tour roundups for a Broadway show with no tour entry
@@ -942,7 +975,7 @@ jobs:
           # decision (BRO-4211). routeAlert writes these on this runner; unstaged,
           # the digest line dies with it (same reason as the Playbill Verdict
           # commit step above).
-          bash scripts/lib/git-add-existing.sh data/audit/bww-roundup-unmatched.json data/audit/tour-roundup-candidates.json data/audit/tour-autocreate.json data/audit/alert-digest-queue.json data/audit/alert-ledger.json data/audit/alert-router-attempts.jsonl
+          bash scripts/lib/git-add-existing.sh data/audit/bww-roundup-unmatched.json data/audit/tour-roundup-candidates.json data/audit/tour-autocreate.json data/tour-page-classes.json data/audit/tour-page-votes.json data/audit/tour-page-vote-backtest.json data/audit/alert-digest-queue.json data/audit/alert-ledger.json data/audit/alert-router-attempts.jsonl
           if ! git diff --staged --quiet; then
             git commit -m "data: BWW landing-page unmatched roundups audit [skip ci]"
             bash scripts/lib/push-with-retry.sh
@@ -962,7 +995,7 @@ jobs:
     needs: [scrape-playbill-verdict, scrape-nyc-theatre, scrape-lbo-roundups, scrape-bww-landing]
     if: always() && (needs.scrape-playbill-verdict.result == 'success' || needs.scrape-nyc-theatre.result == 'success' || needs.scrape-lbo-roundups.result == 'success' || needs.scrape-bww-landing.result == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30 # 15->30 (BRO-9539): rebuild step grew 7->12 min, job was cancelled at 15
 
     steps:
       - name: Checkout repository
@@ -1002,9 +1035,9 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .cache/rebuild-fp-cache.json
-          key: rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-batch-${{ github.sha }}
+          key: rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/script-residue.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-batch-${{ github.sha }}
           restore-keys: |
-            rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-
+            rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/script-residue.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-
 
       # Stale-checkout race guard, pre-rebuild (BRO-3162): sync review-texts
       # files pushed by other jobs since this job's checkout (never files

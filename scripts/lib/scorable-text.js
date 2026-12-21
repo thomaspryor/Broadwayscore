@@ -57,12 +57,14 @@ function selectScorableText(data, options) {
   const minTextLength = opts.minTextLength != null ? opts.minTextLength : DEFAULT_MIN_TEXT_LENGTH;
 
   if (!walled && data && data.fullText && data.fullText.length >= 100) {
-    const quality = assessTextQuality(data.fullText, data.showId, opts.showTitle, qualityOptsFor(data));
+    // BRO-9639: score the text the quality check judged: page script/CSS cut out, never fed to the scorer.
+    const fullText = require('./script-residue').stripScriptResidue(data.fullText);
+    const quality = assessTextQuality(fullText, data.showId, opts.showTitle, qualityOptsFor(data));
     const rejected =
       quality.quality === 'garbage' ||
       (quality.quality === 'suspicious' && quality.confidence === 'high');
     if (!rejected) {
-      return { text: data.fullText, isExcerpt: false };
+      return { text: fullText, isExcerpt: false };
     }
     // BRO-4430: text stored before a site-chrome pattern existed (the Tru
     // London Theatre review kept its booking calendar and "Latest News" list)
@@ -137,7 +139,9 @@ function strippedFullTextSelection(data, selectedText) {
   const full = data && data.fullText;
   if (!full || !selectedText || selectedText === full) return null;
   if (selectedText.length >= full.length) return null;
-  return full.startsWith(selectedText) || full.trim().startsWith(selectedText) ? selectedText : null;
+  if (full.startsWith(selectedText) || full.trim().startsWith(selectedText)) return selectedText;
+  // BRO-9639: a mid-text script cut is not a prefix; accept the exact cleaned form.
+  return require('./script-residue').stripScriptResidue(full) === selectedText ? selectedText : null;
 }
 
 // BRO-5227: shortest stored partial text worth handing to the scorer. Below

@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { BASE_URL } from '@/lib/seo';
 import sharp from 'sharp';
+import type { ResizeOptions } from 'sharp';
 
 /**
  * Fetch a show image as a data URI Satori can embed. Satori can't decode
@@ -42,7 +43,7 @@ export async function fetchImageDataUri(
     if (localRoot !== null) {
       // Literal cwd segments only (nft-dynamic-cwd-paths guard, BRO-6312) and the path ends in the image file (src-no-traced-data-dir guard).
       const file = localRoot ? path.join(localRoot, barePath) : path.join(path.join(process.cwd(), 'public', 'images'), barePath.slice('/images/'.length));
-      const local = await readLocalImage(file, width);
+      const local = await localImageToDataUri(file, { width, withoutEnlargement: true });
       if (local) return local;
     }
     const url = `${BASE_URL}/_next/image?url=${encodeURIComponent(barePath)}&w=${width}&q=75`;
@@ -83,8 +84,8 @@ export async function fetchImageDataUri(
   }
 }
 
-/** A public/ file as a Satori-ready data URI at `width`, or null if absent or unreadable. */
-async function readLocalImage(file: string, width: number): Promise<string | null> {
+/** A local file as a Satori-ready data URI, or null if absent or unreadable. */
+export async function localImageToDataUri(file: string, resize: ResizeOptions, quality = 75): Promise<string | null> {
   let buf: Buffer;
   try {
     buf = await readFile(file);
@@ -102,8 +103,8 @@ async function readLocalImage(file: string, width: number): Promise<string | nul
   try {
     // PNG, and WebP with an alpha channel, stay PNG so transparent art is not flattened onto black.
     const keepPng = type === 'image/png' || (type === 'image/webp' && (await sharp(buf).metadata()).hasAlpha === true);
-    const resized = sharp(buf).rotate().resize({ width, withoutEnlargement: true });
-    const out = keepPng ? await resized.png().toBuffer() : await resized.jpeg({ quality: 75 }).toBuffer();
+    const resized = sharp(buf).rotate().resize(resize);
+    const out = keepPng ? await resized.png().toBuffer() : await resized.jpeg({ quality }).toBuffer();
     return `data:${keepPng ? 'image/png' : 'image/jpeg'};base64,${out.toString('base64')}`;
   } catch (err) {
     console.warn(`og-image: could not process ${file}; using the optimizer (may serve the previous deploy's art):`, err);

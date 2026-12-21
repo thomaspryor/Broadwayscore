@@ -33,6 +33,7 @@ const { urlKey } = require('./outlet-feed-reconcile');
 const { toDateMs } = require('./date-utils');
 const { textMentionsTitle, normalizeForMention } = require('./show-title-variants');
 const { foldDiacritics } = require('./title-match');
+const { isWithinPriorRun } = require('./wrong-production-autoclear');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // A review can run before opening (press nights) and long after (cast-change re-reviews
@@ -68,6 +69,9 @@ function runWindowMs(show) {
 function inRunWindow(show, publishDate) {
   const pub = toDateMs(publishDate);
   if (Number.isNaN(pub)) return true; // undated: let the title decide, flag it later
+  // Return engagements can inherit earlier coverage of the same production.
+  // Share the bounded date guard, including inheritReviews:false, with ingestion.
+  if (isWithinPriorRun(publishDate, show.priorRuns)) return true;
   const w = runWindowMs(show);
   if (w) return pub >= w[0] && pub <= w[1];
   // No dates yet (a just-catalogued 2026 return): the id's year is still a floor, so an
@@ -590,7 +594,15 @@ function bucketItem(item, ctx) {
 
   if (held.length > 0) {
     if (nycHeld.length === 0) { out.bucket = 'held-other-market'; return out; }
-    if (inIds.some((id) => heldIds.has(id))) out.bucket = 'held';
+    if (inIds.some((id) => heldIds.has(id))) {
+      out.bucket = 'held';
+      // Preserve the explanation for coverage held only through production continuity.
+      const pub = toDateMs(item.publishDate);
+      if (inWindow.filter(s => heldIds.has(s.id)).every(s => {
+        const w = runWindowMs(s);
+        return w && (pub < w[0] || pub > w[1]) && isWithinPriorRun(item.publishDate, s.priorRuns);
+      })) out.matchVia = 'held-prior-run';
+    }
     else if (inIds.length > 0) {
       // The matcher can name another show while missing ours ("Innovative Touch to a
       // Top-Notch Othello" -> Touch, held under Bedlam's Othello). A held show whose
@@ -663,8 +675,14 @@ function bucketItem(item, ctx) {
   // A London item naming a regional venue is an other-market review, whatever a same-titled
   // West End show's dates say ("Calendar Girls at New Wolsey Theatre").
   if (out.outOfWindowIds.length > 0 && !(market !== 'nyc' && sig === 'other-market')) { out.bucket = 'out-of-window'; return out; }
-  out.bucket = home && !regionalOutletMiss ? 'catalog-gap' : sig === 'other-market' ? otherBucket : 'not-review';
-  if (!home) out.classifyReason = sig === 'other-market' ? 'other-market' : 'no-nyc-signal';
+  // BRO-9648: an outlet that covers only New York files a review with no market word, no other-market
+  // word and no show match as a catalog gap: a production missing from shows.json is the likely reason.
+  // Without this, small off-off shows never reached the weekly catalogue-gap step.
+  const nycOnly = market === 'nyc' && item.nycFocused === true && sig === 'unknown';
+  const asGap = (home || nycOnly) && !regionalOutletMiss;
+  out.bucket = asGap ? 'catalog-gap' : sig === 'other-market' ? otherBucket : 'not-review';
+  if (!asGap) out.classifyReason = sig === 'other-market' ? 'other-market' : 'no-nyc-signal';
+  else if (nycOnly && !home) out.classifyReason = 'nyc-focused-outlet-inferred';
   if (market !== 'nyc' && (out.bucket === 'catalog-gap' || out.bucket === 'other-market-review')) Object.assign(out, itemMarket(item));
   return out;
 }
@@ -910,6 +928,46 @@ function blindOutlets(reports, { minRows = 100, sources = null, market = 'nyc' }
 }
 
 /**
+ * PURE (BRO-9595). Merge one composite source's route results (the first route to list a URL wins; a route's own review
+ * flag survives as partSaysReview). results: [{ part, got: {items, notes}|undefined, threw: Error|null }] in route order.
+ * A route that threw is recorded as a failed first page, so the other routes still count. Throws only when every route threw.
+ * primaryFailed: the first (main) route failed AND no later route marked `fullCoverage` read; then a stale complete report
+ * is not replaced by what a partial extra route found. A `fullCoverage` route (it lists the whole archive, like Front Row
+ * Center's Yoast sitemaps) makes a failed main route an ordinary partial run instead of freezing the old report.
+ */
+function mergeCompositeParts(results) {
+  const seen = new Set(); const items = []; const notes = [];
+  const failed = results.map((r) => !r.got || partFailed(r.got));
+  const gots = results.map((r) => r.got || { items: [], notes: [`page 1: fetch failed (${r.threw ? r.threw.message : 'no result'})`] });
+  results.forEach((r, i) => {
+    notes.push(...gots[i].notes.map((n) => `${r.part.kind}: ${n}`));
+    for (const it of gots[i].items) { const k = urlKey(it.url); if (!seen.has(k)) { seen.add(k); const withHead = r.part.headlineFromSlug && !it.headline ? { ...it, headline: slugHeadline(it.url), headlineFromSlug: true } : it; // a route's own headlineFromSlug (the merged item no longer knows its route)
+      items.push(r.part.sourceSaysReview ? { ...withHead, partSaysReview: true } : withHead); } }
+  });
+  if (results.length && results.every((r) => r.threw)) throw results[results.length - 1].threw;
+  const coveredByFullRoute = results.some((r, i) => i > 0 && r.part.fullCoverage === true && !failed[i]);
+  return { items, notes, primaryFailed: failed[0] === true && !coveredByFullRoute };
+}
+
+/**
+ * PURE (BRO-9595). Every outlet the census cannot list, with the count of corpus reviews it therefore cannot check, so a
+ * silent zero cannot recur: an 'unreadable' config row, a SERP-only source, or a readable source whose last run listed
+ * nothing. Unlike blindOutlets (which hides outlets under 100 corpus rows) nothing is dropped for being small, and a
+ * configured unreadable outlet with no report on disk still appears (rows null).
+ * reports: parsed *.report.json objects; sources: the live SOURCES config. Biggest corpus first.
+ */
+function knownUnreachable(reports, sources, { market = 'nyc' } = {}) {
+  const seen = new Set();
+  const out = [];
+  for (const b of blindOutlets(reports, { minRows: 0, sources, market })) { seen.add(b.outletId); out.push({ outletId: b.outletId, kind: b.kind, rows: b.rows, why: b.why }); }
+  for (const [outletId, cfg] of Object.entries(sources || {})) {
+    if (seen.has(outletId) || !cfg || cfg.kind !== 'unreadable') continue;
+    out.push({ outletId, kind: 'unreadable', rows: null, why: String(cfg.reason || 'no listing can be read').trim() });
+  }
+  return out.sort((a, b) => (b.rows || 0) - (a.rows || 0) || a.outletId.localeCompare(b.outletId));
+}
+
+/**
  * PURE. A census item from one sitemap entry. ignoreLastmod sources (NYT, WSJ, Slant: lastmod is bulk-touched,
  * a whole archive on one day) keep no lastmod and carry the child sitemap URL instead, so the item is dated by
  * the month it was listed under, never by a re-touch day (BRO-7816: an old NYT review was filed in 2022).
@@ -930,7 +988,13 @@ function shouldKeepPreviousReport(prev, next) {
   const ps = prev && prev.source && prev.source.status;
   const ns = next && next.source && next.source.status;
   // BRO-7816: an incomplete run that listed nothing (every request refused) is no better than unreadable.
-  return ps === 'complete' && (ns === 'unreadable' || (ns === 'incomplete' && next.source.enumerated === 0));
+  // BRO-9595: a composite whose main route failed (primaryFailed) is no better, even when an extra route listed some items.
+  return ps === 'complete' && (ns === 'unreadable' || (ns === 'incomplete' && (next.source.enumerated === 0 || next.source.primaryFailed === true)));
+}
+
+/** PURE. One composite route's result: it listed nothing, or its walk stopped short with nothing listed (BRO-9595). */
+function partFailed(got) {
+  return !!got && got.items.length === 0 && isIncompleteEnumeration(got.notes);
 }
 
 function writeJsonUnlessOnlyStampChanged(file, obj, indent) {
@@ -945,9 +1009,10 @@ function writeJsonUnlessOnlyStampChanged(file, obj, indent) {
 
 module.exports = {
   resolveSameTitleByDate, inLiveWindow, dateWouldResolve,
-  writeJsonUnlessOnlyStampChanged, shouldKeepPreviousReport,
+  writeJsonUnlessOnlyStampChanged, shouldKeepPreviousReport, partFailed, mergeCompositeParts,
   itemFromSitemapEntry,
   blindOutlets,
+  knownUnreachable,
   LONDON_SIGNAL_RE,
   catalogGapMarkdown,
   groupCatalogGaps,

@@ -93,7 +93,7 @@ describe('summarizeShowFixOutcomes', () => {
       { show: familyAlbum, applied: [], error: 'could not determine the correct edit' },
     ]);
     assert.equal(action, 'skipped');
-    assert.match(comment, /Requires Manual Review/);
+    assert.match(comment, /Handed to a worker/);
   });
 
   test('single-show report still resolves to fixed exactly as before', () => {

@@ -254,6 +254,48 @@ function buildAmbiguousSmashedPrefixSlugs() {
   return ambiguous;
 }
 
+// BRO-5823: a source that drops the spaces from an outlet name ("EveningStandard",
+// read off a Theatre Record page) slugged to an unregistered id ("eveningstandard")
+// instead of the registered outlet that lists "evening standard" as an alias. The
+// drift audit then flagged it as an undecided provisional outlet. Index every
+// registered name (id, displayName, aliases) by its letters-and-digits-only form;
+// a form shared by two different outlets maps to null and is never used.
+const SMASHED_NAME_MIN_LENGTH = 6;
+let _smashedNameIndex = null;
+function buildSmashedNameIndex() {
+  if (!_smashedNameIndex) _smashedNameIndex = smashedNameIndexFromRegistry(loadOutletRegistry());
+  return _smashedNameIndex;
+}
+
+// Pure: registry object -> Map(smashed form -> canonical id, or null when shared).
+function smashedNameIndexFromRegistry(registry) {
+  const index = new Map();
+  const add = (name, canonical) => {
+    const sm = smashOutletName(name);
+    if (!sm || sm.length < SMASHED_NAME_MIN_LENGTH) return;
+    if (!index.has(sm)) index.set(sm, canonical);
+    else if (index.get(sm) !== canonical) index.set(sm, null);
+  };
+  for (const [canonical, data] of Object.entries((registry && registry.outlets) || {})) {
+    if (canonical === '_aliasIndex' || canonical === '_meta') continue;
+    if (isSentinelOutletId(canonical)) continue;
+    for (const name of [canonical, data.displayName, data.name, ...(data.aliases || [])]) add(name, canonical);
+  }
+  for (const [alias, canonical] of Object.entries((registry && registry._aliasIndex) || {})) {
+    if (alias === '_note' || typeof canonical !== 'string' || isSentinelOutletId(canonical)) continue;
+    add(alias, canonical);
+  }
+  return index;
+}
+
+// Letters and digits only. A name carrying non-ASCII letters ("Houstón Press") is
+// not smashed at all: dropping the accented letter could match a different outlet.
+function smashOutletName(name) {
+  const lower = String(name || '').toLowerCase();
+  if (/[^\x00-\x7f]/.test(lower)) return '';
+  return lower.replace(/[^a-z0-9]/g, '');
+}
+
 /**
  * Known critic name variations and typos.
  * Maps variations to canonical names.
@@ -481,6 +523,12 @@ function normalizeOutlet(outletName) {
       return registryAliasMap.get(slugWithoutThe);
     }
   }
+
+  // BRO-5823: same name with the spaces or punctuation dropped ("EveningStandard"
+  // -> standard). Only an exact, unambiguous letters-only match counts.
+  const smashedInput = smashOutletName(outletName);
+  const smashedHit = smashedInput ? buildSmashedNameIndex().get(smashedInput) : null;
+  if (smashedHit) return smashedHit;
 
   // Not found in aliases - create a slug from the name
   return slug;
@@ -2886,6 +2934,9 @@ function _showSlugTokens(url) {
     const { ARTICLE_ID_QUERY_KEY } = require('./review-url-clusters');
     const u = new URL(url);
     if ([...u.searchParams.keys()].some((k) => ARTICLE_ID_QUERY_KEY.test(k))) return [];
+    // BRO-9525: a Mail+ e-edition slug is the print headline ("long-live-the-king" for Lear,
+    // "theatre" for a column): it never names the show, so it is no evidence either way.
+    if (/^(?:newspaper\.dailymail\.com|(?:www\.)?mailplus\.co\.uk)$/i.test(u.hostname) && /^\/edition\//i.test(u.pathname)) return [];
   } catch { /* not a URL: fall through */ }
   const { urlSlugTokens } = require('./show-match-verifier');
   return urlSlugTokens(url).filter(
@@ -3317,6 +3368,7 @@ function maybeUpgradeUrl(existingData, newUrl, source, opts = {}) {
 module.exports = {
   URL_HOST_ALIASES,
   normalizeOutlet,
+  smashedNameIndexFromRegistry,
   normalizeOutletFull,
   isRegisteredOutlet,
   isJunkOutlet,

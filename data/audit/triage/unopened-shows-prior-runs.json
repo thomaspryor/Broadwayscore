@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-14T17:46:04.232Z",
+  "generatedAt": "2026-12-21T09:11:10.300Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 6463,
-  "flaggedShows": 35,
-  "flaggedFiles": 97,
-  "readmissionRiskFiles": 4,
+  "scannedShows": 6543,
+  "flaggedShows": 32,
+  "flaggedFiles": 85,
+  "readmissionRiskFiles": 2,
   "readmissionRisks": [
     {
       "showId": "counting-and-cracking-off-broadway-2026",
@@ -13,30 +13,18 @@
       "outletId": "theater-life"
     },
     {
-      "showId": "the-white-factory-off-west-end-2026",
-      "file": "guardian--mark-lawson.json",
-      "publishDate": "2023-09-28",
-      "outletId": "guardian"
-    },
-    {
-      "showId": "the-white-factory-off-west-end-2026",
-      "file": "thestage--holly-omahony.json",
-      "publishDate": "2023-09-28",
-      "outletId": "thestage"
-    },
-    {
-      "showId": "the-white-factory-off-west-end-2026",
-      "file": "timeout-london--andrzej-lukowski.json",
-      "publishDate": "2023-09-28",
-      "outletId": "timeout-london"
+      "showId": "assassins-west-end-2027",
+      "file": "daily-mail--patrick-marmion.json",
+      "publishDate": "2023-06-16",
+      "outletId": "daily-mail"
     }
   ],
   "unevaluatedFiles": 0,
   "unevaluated": [],
   "unreadableFiles": 0,
   "byVerdict": {
-    "likely-contamination": 16,
-    "needs-human-review": 18,
+    "likely-contamination": 14,
+    "needs-human-review": 17,
     "likely-single-prior-run": 1
   },
   "shows": [
@@ -247,147 +235,6 @@
       ]
     },
     {
-      "showId": "the-seagull-globe-off-west-end-2026",
-      "title": "The Seagull",
-      "market": "west-end",
-      "status": "upcoming",
-      "venue": "Sam Wanamaker Playhouse",
-      "previewsStartDate": "2027-01-15",
-      "openingDate": null,
-      "verdict": "likely-contamination",
-      "reasoning": "8/9 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 9,
-        "distinctYears": [
-          2022,
-          2025
-        ],
-        "spanDays": 975,
-        "flaggedCount": 8,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "daily-mail--patrick-marmion.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "daily-mail",
-          "criticName": "Patrick Marmion",
-          "publishDate": "2025-03-07",
-          "url": "https://www.dailymail.com/tvshowbiz/article-14470617/PATRICK-MARMION-reviews-Seagull-Barbican-Theatre-West-End-drama-starring-movie-idol-thats-not-dud-bow-Cate.html",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "express-uk--neil-norman.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "express-uk",
-          "criticName": "Neil Norman",
-          "publishDate": "2022-07-15",
-          "url": "https://www.express.co.uk/entertainment/theatre/1641045/the-seagull-emilia-clark-Harold-Pinter-Theatre-west-end-review",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "guardian--arifa-akbar.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "guardian",
-          "criticName": "Arifa Akbar",
-          "publishDate": "2025-03-07",
-          "url": "https://www.theguardian.com/stage/2025/mar/06/the-seagull-review-cate-blanchett-thomas-ostermeier-barbican-london",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "independent--jessie-thompson.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "independent",
-          "criticName": "Jessie Thompson",
-          "publishDate": "2022-07-08",
-          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/emilia-clarke-the-seagull-review-b2118781.html",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "standard--alice-saville.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "standard",
-          "criticName": "Alice Saville",
-          "publishDate": "2022-07-27",
-          "url": "https://www.standard.co.uk/culture/theatre/the-seagull-harold-pinter-theatre-london-review-emilia-clarke-b1011031.html",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "telegraph--dominic-cavendish.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "telegraph",
-          "criticName": "Dominic Cavendish",
-          "publishDate": "2022-07-07",
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/seagull-review-emelia-clarkes-wings-clipped-ascetic-chekhov/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "thestage--sam-marlowe.json",
-          "readmissionRisk": "still-excluded-after-open",
-          "beforeReason": "prematureForUnopenedShow",
-          "afterReason": "urlYearReroute",
-          "outletId": "thestage",
-          "criticName": "Sam Marlowe",
-          "publishDate": "2025-03-07",
-          "url": "https://www.thestage.co.uk/reviews/the-seagull-review-barbican-theatre-london-chekhov-cate-blanchett-thomas-ostermeier-duncan-macmillan",
-          "wrongProduction": false,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "timeout-london--andrzej-lukowski.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "timeout-london",
-          "criticName": "Andrzej Lukowski",
-          "publishDate": "2022-07-06",
-          "url": "https://www.timeout.com/london/theatre/the-seagull-review-1",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "whatsonstage--sarah-crompton.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "whatsonstage",
-          "criticName": "Sarah Crompton",
-          "publishDate": "2025-03-06",
-          "url": "https://www.whatsonstage.com/news/the-seagull-review-cate-blanchett-leads-an-all-star-production-with-vaping-and-rock-songs_1668200/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
       "showId": "legally-blonde-west-end-2027",
       "title": "Legally Blonde",
       "market": "west-end",
@@ -528,6 +375,134 @@
       ]
     },
     {
+      "showId": "the-seagull-globe-off-west-end-2026",
+      "title": "The Seagull",
+      "market": "west-end",
+      "status": "upcoming",
+      "venue": "Sam Wanamaker Playhouse",
+      "previewsStartDate": "2027-01-15",
+      "openingDate": null,
+      "verdict": "likely-contamination",
+      "reasoning": "8/8 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
+      "stats": {
+        "count": 8,
+        "distinctYears": [
+          2022,
+          2025
+        ],
+        "spanDays": 974,
+        "flaggedCount": 8,
+        "venueMentionCount": 0
+      },
+      "suggestedPriorRun": null,
+      "reviews": [
+        {
+          "file": "daily-mail--patrick-marmion.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "daily-mail",
+          "criticName": "Patrick Marmion",
+          "publishDate": "2025-03-07",
+          "url": "https://www.dailymail.com/tvshowbiz/article-14470617/PATRICK-MARMION-reviews-Seagull-Barbican-Theatre-West-End-drama-starring-movie-idol-thats-not-dud-bow-Cate.html",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "express-uk--neil-norman.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "express-uk",
+          "criticName": "Neil Norman",
+          "publishDate": "2022-07-15",
+          "url": "https://www.express.co.uk/entertainment/theatre/1641045/the-seagull-emilia-clark-Harold-Pinter-Theatre-west-end-review",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "guardian--arifa-akbar.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "guardian",
+          "criticName": "Arifa Akbar",
+          "publishDate": "2025-03-07",
+          "url": "https://www.theguardian.com/stage/2025/mar/06/the-seagull-review-cate-blanchett-thomas-ostermeier-barbican-london",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "independent--jessie-thompson.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "independent",
+          "criticName": "Jessie Thompson",
+          "publishDate": "2022-07-08",
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/emilia-clarke-the-seagull-review-b2118781.html",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "standard--alice-saville.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "standard",
+          "criticName": "Alice Saville",
+          "publishDate": "2022-07-27",
+          "url": "https://www.standard.co.uk/culture/theatre/the-seagull-harold-pinter-theatre-london-review-emilia-clarke-b1011031.html",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "telegraph--dominic-cavendish.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "telegraph",
+          "criticName": "Dominic Cavendish",
+          "publishDate": "2022-07-07",
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/seagull-review-emelia-clarkes-wings-clipped-ascetic-chekhov/",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "thestage--sam-marlowe.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "thestage",
+          "criticName": "Sam Marlowe",
+          "publishDate": "2025-03-07",
+          "url": "https://www.thestage.co.uk/reviews/the-seagull-review-barbican-theatre-london-chekhov-cate-blanchett-thomas-ostermeier-duncan-macmillan",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        },
+        {
+          "file": "whatsonstage--sarah-crompton.json",
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
+          "outletId": "whatsonstage",
+          "criticName": "Sarah Crompton",
+          "publishDate": "2025-03-06",
+          "url": "https://www.whatsonstage.com/news/the-seagull-review-cate-blanchett-leads-an-all-star-production-with-vaping-and-rock-songs_1668200/",
+          "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        }
+      ]
+    },
+    {
       "showId": "billy-elliot-the-musical-west-end-2027",
       "title": "Billy Elliot the Musical",
       "market": "west-end",
@@ -636,109 +611,6 @@
           "criticName": "Phil Lowe",
           "publishDate": "2022-07-21",
           "url": "https://www.whatsonstage.com/leicester-theatre/reviews/billy-elliot-musical-revival-curve_56970.html",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "market": "west-end",
-      "status": "previews",
-      "venue": "London Palladium",
-      "previewsStartDate": "2026-12-05",
-      "openingDate": "2026-12-17",
-      "verdict": "likely-contamination",
-      "reasoning": "6/6 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 6,
-        "distinctYears": [
-          2019,
-          2021,
-          2023
-        ],
-        "spanDays": 1204,
-        "flaggedCount": 6,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "ew--emlyn-travis.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "ew",
-          "criticName": "Emlyn Travis",
-          "publishDate": "2023-03-24",
-          "url": "https://ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "financialtimes--sarah-hemming.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "financialtimes",
-          "criticName": "Sarah Hemming",
-          "publishDate": "2019-12-06",
-          "url": "https://www.ft.com/content/50c58d56-176c-11ea-9ee4-11f260415385?syn-25a6b1a6=1",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "guardian--chris-wiegand.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "guardian",
-          "criticName": "Chris Wiegand",
-          "publishDate": "2021-08-20",
-          "url": "https://www.theguardian.com/stage/2021/aug/18/cinderella-review-not-so-much-a-ball-as-a-blast",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "sunday-times--quentin-letts.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "sunday-times",
-          "criticName": "Quentin Letts",
-          "publishDate": "2021-08-19",
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "thestage--tim-bano.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "thestage",
-          "criticName": "Tim Bano",
-          "publishDate": "2021-08-19",
-          "url": "https://www.thestage.co.uk/long-reviews/cinderella-gillian-lynne-theatre-andrew-lloyd-webber-emerald-fennell-laurence-connor-carrie-hope-fletcher",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "times-uk--clive-davis.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "times-uk",
-          "criticName": "Clive Davis",
-          "publishDate": "2021-07-24",
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
@@ -900,7 +772,7 @@
       "title": "Dreamgirls",
       "market": "broadway",
       "status": "announced",
-      "venue": null,
+      "venue": "Broadhurst Theatre",
       "previewsStartDate": null,
       "openingDate": null,
       "verdict": "likely-contamination",
@@ -961,7 +833,7 @@
       "showId": "jackals-off-broadway-2026",
       "title": "Jackals",
       "market": "broadway",
-      "status": "upcoming",
+      "status": "announced",
       "venue": "Theatre at St. Clement's",
       "previewsStartDate": null,
       "openingDate": null,
@@ -1015,68 +887,6 @@
           "url": "https://www.thetimes.co.uk/article/theatre-review-woyzeck-at-the-old-vic-se1-7cr52zb6k",
           "wrongProduction": false,
           "wrongShow": true,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "trouble-struggle-bubble-and-squeak-off-broadway-2026",
-      "title": "Trouble, Struggle, Bubble and Squeak",
-      "market": "broadway",
-      "status": "announced",
-      "venue": "59E59 Theaters",
-      "previewsStartDate": null,
-      "openingDate": null,
-      "verdict": "likely-contamination",
-      "reasoning": "3/3 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 3,
-        "distinctYears": [
-          2025
-        ],
-        "spanDays": 6,
-        "flaggedCount": 3,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "guardian--mark-fisher.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "guardian",
-          "criticName": "Mark Fisher",
-          "publishDate": "2025-08-11",
-          "url": "https://www.theguardian.com/stage/2025/aug/11/trouble-struggle-bubble-and-squeak-review-pleasance-courtyard-edinburgh",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "the-scotsman--joyce-mcmillan.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "the-scotsman",
-          "criticName": "Joyce McMillan",
-          "publishDate": "2025-08-17",
-          "url": null,
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "theatre-weekly--sass-macdonald.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "theatre-weekly",
-          "criticName": "Sass MacDonald",
-          "publishDate": "2025-08-14",
-          "url": null,
-          "wrongProduction": true,
-          "wrongShow": false,
           "evaluationError": null
         }
       ]
@@ -1213,62 +1023,57 @@
       "market": "west-end",
       "status": "announced",
       "venue": "Marylebone Theatre",
-      "previewsStartDate": null,
+      "previewsStartDate": "2027-02-18",
       "openingDate": null,
-      "verdict": "likely-single-prior-run",
-      "reasoning": "3 premature-scored review(s) cluster within a 0-day window (single run pattern), 0 already flagged. 1/3 review texts mention the show's own venue (\"Marylebone Theatre\") — supports same-venue return.",
+      "verdict": "likely-contamination",
+      "reasoning": "3/3 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
       "stats": {
         "count": 3,
         "distinctYears": [
           2023
         ],
         "spanDays": 0,
-        "flaggedCount": 0,
+        "flaggedCount": 3,
         "venueMentionCount": 1
       },
-      "suggestedPriorRun": {
-        "venue": "Marylebone Theatre",
-        "reviewDateRangeStart": "2023-09-28",
-        "reviewDateRangeEnd": "2023-09-28",
-        "note": "reviewDateRange is derived from review publish dates, NOT the run's real opening/closing dates — confirm actual dates via Playbill/IBDB before declaring show.priorRuns."
-      },
+      "suggestedPriorRun": null,
       "reviews": [
         {
           "file": "guardian--mark-lawson.json",
-          "readmissionRisk": "readmits-on-open",
-          "beforeReason": "prematureForUnopenedShow",
-          "afterReason": null,
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
           "outletId": "guardian",
           "criticName": "Mark Lawson",
           "publishDate": "2023-09-28",
           "url": "https://www.theguardian.com/stage/2023/sep/21/the-white-factory-review-marylebone-theatre-london-dmitry-glukhovsky",
-          "wrongProduction": false,
+          "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
         },
         {
           "file": "thestage--holly-omahony.json",
-          "readmissionRisk": "readmits-on-open",
-          "beforeReason": "prematureForUnopenedShow",
-          "afterReason": null,
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
           "outletId": "thestage",
           "criticName": "Holly O'Mahony",
           "publishDate": "2023-09-28",
           "url": "https://www.thestage.co.uk/reviews/the-white-factory-review-marylebone-theatre-london-by-dmitry-glukhovsky",
-          "wrongProduction": false,
+          "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
         },
         {
           "file": "timeout-london--andrzej-lukowski.json",
-          "readmissionRisk": "readmits-on-open",
-          "beforeReason": "prematureForUnopenedShow",
-          "afterReason": null,
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
           "outletId": "timeout-london",
           "criticName": "Andrzej Lukowski",
           "publishDate": "2023-09-28",
           "url": "https://www.timeout.com/london/theatre/the-white-factory-review",
-          "wrongProduction": false,
+          "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
         }
@@ -1416,56 +1221,6 @@
           "criticName": "Phil Willmott",
           "publishDate": "2016-10-31",
           "url": "https://www.londonboxoffice.co.uk/news/post/review-amadeus",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "market": "west-end",
-      "status": "upcoming",
-      "venue": "London Coliseum",
-      "previewsStartDate": "2026-12-17",
-      "openingDate": null,
-      "verdict": "likely-contamination",
-      "reasoning": "2/2 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 2,
-        "distinctYears": [
-          2016,
-          2024
-        ],
-        "spanDays": 2916,
-        "flaggedCount": 2,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "london-box-office--monty-leigh.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "london-box-office",
-          "criticName": "Monty Leigh",
-          "publishDate": "2016-12-19",
-          "url": "https://www.londonboxoffice.co.uk/news/post/review-eno-nutcracker",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "london-box-office--stuart-king.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "london-box-office",
-          "criticName": "Stuart King",
-          "publishDate": "2024-12-13",
-          "url": "https://www.londonboxoffice.co.uk/news/post/nutcracker-coliseum-review",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
@@ -1682,42 +1437,6 @@
           "criticName": "Stuart King",
           "publishDate": "2025-01-14",
           "url": "https://www.londonboxoffice.co.uk/news/post/firebird-kings-head-review",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "the-sound-of-music-2027",
-      "title": "The Sound of Music",
-      "market": "broadway",
-      "status": "upcoming",
-      "venue": "Vivian Beaumont Theater",
-      "previewsStartDate": "2027-03-23",
-      "openingDate": "2027-04-15",
-      "verdict": "needs-human-review",
-      "reasoning": "Only 1 premature-scored review and its text doesn't mention the show's own venue (\"Vivian Beaumont Theater\") — too little evidence to call this a prior run on its own; read the review before deciding.",
-      "stats": {
-        "count": 1,
-        "distinctYears": [
-          2025
-        ],
-        "spanDays": 0,
-        "flaggedCount": 1,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "the-suburban--alexandra-cohen.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "the-suburban",
-          "criticName": "Alexandra Cohen",
-          "publishDate": "2025-11-30",
-          "url": "https://www.thesuburban.com/columnists/mike_cohen_cohen_chatter/the-hills-are-alive-at-mirvish-with-the-sound-of-music/article_72e9ab9f-f497-44fc-b848-c43871574f15.html",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
@@ -2115,6 +1834,47 @@
           "publishDate": "2026-03-07",
           "url": "https://www.thestar.com/entertainment/stage/mirvish-shucked-musical-review/article_a3f49a90-d6e1-4489-888d-fe4d6700577c.html",
           "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        }
+      ]
+    },
+    {
+      "showId": "assassins-west-end-2027",
+      "title": "Assassins",
+      "market": "west-end",
+      "status": "announced",
+      "venue": "The Old Vic",
+      "previewsStartDate": null,
+      "openingDate": null,
+      "verdict": "likely-single-prior-run",
+      "reasoning": "1 premature-scored review(s) cluster within a 0-day window (single run pattern), 0 already flagged. 1/1 review texts mention the show's own venue (\"The Old Vic\") — supports same-venue return.",
+      "stats": {
+        "count": 1,
+        "distinctYears": [
+          2023
+        ],
+        "spanDays": 0,
+        "flaggedCount": 0,
+        "venueMentionCount": 1
+      },
+      "suggestedPriorRun": {
+        "venue": "The Old Vic",
+        "reviewDateRangeStart": "2023-06-16",
+        "reviewDateRangeEnd": "2023-06-16",
+        "note": "reviewDateRange is derived from review publish dates, NOT the run's real opening/closing dates — confirm actual dates via Playbill/IBDB before declaring show.priorRuns."
+      },
+      "reviews": [
+        {
+          "file": "daily-mail--patrick-marmion.json",
+          "readmissionRisk": "readmits-on-open",
+          "beforeReason": "prematureForUnopenedShow",
+          "afterReason": null,
+          "outletId": "daily-mail",
+          "criticName": "PATRICK MARMION",
+          "publishDate": "2023-06-16",
+          "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/286326/woke-rewrite-of-winstons-war-with-the-bbc",
+          "wrongProduction": false,
           "wrongShow": false,
           "evaluationError": null
         }

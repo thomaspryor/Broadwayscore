@@ -120,11 +120,12 @@ test('the copy flow refuses to copy THROUGH a link into a git checkout', () => {
   fs.symlinkSync(clone, path.join(data, 'review-texts'));
   const ok = spawnSync('bash', ['-c', `. "${HELPER}"; review_texts_link_is_checkout "$1"`, 'x', data]);
   assert.equal(ok.status, 0);
-  // and setup-local-data.sh calls that guard before its cp-into-symlink branch
+  // and setup-local-data.sh calls that guard before it mirrors into a (possibly
+  // symlinked) data/review-texts (BRO-9363: mirror_dir writes through links)
   const src = fs.readFileSync(SETUP, 'utf8');
   const guard = src.indexOf('if review_texts_link_is_checkout "$DATA_DIR"; then');
-  const cpThroughLink = src.indexOf('elif [ -L "$DATA_DIR/review-texts" ]; then');
-  assert.ok(guard > 0 && cpThroughLink > guard, 'guard must precede the cp-through-symlink branch');
+  const cpThroughLink = src.indexOf('overlay_dir "$TEMP_DIR/review-texts" "$DATA_DIR/review-texts"');
+  assert.ok(guard > 0 && cpThroughLink > guard, 'guard must precede the mirror-through-symlink branch');
 });
 
 test('the writer warns once when it writes into a stamped copy, never into a checkout', () => {
@@ -167,4 +168,29 @@ test('an earlier backup is never overwritten', () => {
   assert.equal(fresh.length, 1);
   assert.ok(fs.existsSync(path.join(data, fresh[0], 'y', 'newer.json')));
   assert.match(out, new RegExp(`moved to data/${fresh[0].replace(/\./g, '\\.')}`));
+});
+
+test('BRO-9627: the archive copy is complete and private, with or without cp -c', () => {
+  for (const noClone of [false, true]) {
+    const { root, clone, data } = fixture();
+    const env = {};
+    if (noClone) {
+      const bin = path.join(root, 'bin');
+      fs.mkdirSync(bin);
+      fs.writeFileSync(path.join(bin, 'cp'), '#!/bin/sh\n[ "$1" = -ac ] && exit 1\nexec /bin/cp "$@"\n', { mode: 0o755 });
+      env.PATH = `${bin}:${process.env.PATH}`;
+    }
+    const src = path.join(clone, 'aggregator-archive', 'dtli', 'hamilton.html');
+    const dst = path.join(data, 'aggregator-archive', 'dtli', 'hamilton.html');
+    fs.mkdirSync(path.join(data, 'aggregator-archive'), { recursive: true });
+    fs.writeFileSync(path.join(data, 'aggregator-archive', 'local.html'), 'local scrape\n');
+    assert.equal(run(data, clone, env).code, 0);
+    assert.equal(fs.readFileSync(dst, 'utf8'), '<html></html>\n');
+    fs.writeFileSync(dst, 'edited here\n');
+    assert.equal(fs.readFileSync(src, 'utf8'), '<html></html>\n', 'the clone is untouched');
+    fs.writeFileSync(src, 'updated upstream\n');
+    assert.equal(run(data, clone, env).code, 0);
+    assert.equal(fs.readFileSync(dst, 'utf8'), 'updated upstream\n', 'a re-run still refreshes');
+    assert.equal(fs.readFileSync(path.join(data, 'aggregator-archive', 'local.html'), 'utf8'), 'local scrape\n');
+  }
 });

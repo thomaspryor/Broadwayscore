@@ -211,3 +211,187 @@ test('filing: a real card description (key line first, text appended by linear-b
 test('the reviewer never judges its own note', () => {
   assert.ok(R.OWN_NOTE.test(R.ownerNote({ waiting: [{ url: 'u', from: 'a', subject: 's', age: '1 day' }] }).subject));
 });
+
+test('an HTML-only reply draft keeps its lines: signed "Tom" is seen and the quoted reader is dropped', () => {
+  // Shape of a real Gmail draft (dry run Dec 14: all 3 drafts were wrongly flagged "not signed Tom").
+  const html = '<html><body><div dir="auto">Hi Victoria,<br/><br/>Thanks so much for writing in.<br/><br/>Tom</div></body></html><br><div class="gmail_extra"><div>On Tue, Feb 17, 2026 08:29 PM, Formspree &lt;noreply@formspree.io&gt; wrote:<br><blockquote>Name: Victoria Example<br>We love it</blockquote></div></div>';
+  const body = R.htmlToLines(html);
+  assert.match(body, /\nTom(?:\n|$)/);
+  const f = R.deterministicChecks({ subject: 'Re: New submission', body, kind: 'reader-draft', threaded: true });
+  assert.deepEqual(f.filter((x) => x.rule === 'reader-voice').map((x) => x.why), []);
+  assert.ok(!/Victoria Example|We love it/.test(R.scrubForModels(body)));
+});
+
+test('the scrubber leaves dates, ids and the owner\'s name alone, and drops link query strings', () => {
+  const s = R.scrubForModels('Hi Tom,\nWeek of 2026-12-14. Draft https://resend.com/broadcasts/02f181da-78f6-4b12-9a1b-23f8205074b7 and https://x.com/a?utm_campaign=weekly-2026-12-14&subscriber=1\nCall 212-555-0123 or +44 20 7946 0958.');
+  assert.match(s, /^Hi Tom,/);
+  assert.match(s, /2026-12-14/);
+  assert.match(s, /02f181da-78f6-4b12-9a1b-23f8205074b7/);
+  assert.ok(!/utm_campaign|subscriber=/.test(s));
+  assert.equal((s.match(/<phone>/g) || []).length, 2);
+  assert.match(R.scrubForModels('Hi Victoria,'), /Hi <name>/);
+});
+
+test('the panel is told what is expected, so previews, Reddit drafts and Resend steps are not flagged', () => {
+  const p = R.buildPanelPrompt({ subject: '[PREVIEW] x', body: 'y', kind: 'automated', at: 0 });
+  for (const w of ['privacy placeholders', '[PREVIEW', 'Reddit', 'Resend', '82 Critics']) assert.ok(p.includes(w), w);
+});
+
+test('review fixes: phone formats, line-anchored quote cut, header tags, entities, a reader named Tom', () => {
+  for (const n of ['2125550123', '1-212-555-0123', '(212) 555-0123', '(212)555-0123', '212.555.0123', '+12125550123', '+44-20-7946-0958', '+44 (0) 20 7946 0958', '020 7946 0958', '07700 900123']) {
+    assert.ok(!/\d{4}/.test(R.scrubForModels(`Call ${n} today`)), n);
+  }
+  assert.match(R.scrubForModels('Week of 2026-12-14 at 10,097 visits'), /2026-12-14.*10,097/);
+  const nl = 'Critics are split. On Friday the Times wrote: it is great.\nScore 82 from 9 critics.';
+  assert.match(R.ownWords(nl), /Score 82/);
+  assert.equal(R.ownWords('Thanks!\nTom\n\nOn Tue, Feb 17, 2026 at 8:29 PM Formspree <\nnoreply@formspree.io> wrote:\nName: X').trim(), 'Thanks!\nTom');
+  assert.match(R.htmlToLines('<header>Hi</header><p>Body</p><style>x</style><link rel="x">'), /^Hi\nBody$/);
+  assert.equal(R.htmlToLines('It&rsquo;s &#x27;ok&#x27; &amp;lt;b&amp;gt;'), "It’s 'ok' &lt;b&gt;");
+  assert.match(R.htmlToLines('<div>Hi</div><blockquote class="gmail_quote">Name: Reader</blockquote>'), /^Hi$/);
+  assert.match(R.scrubForModels('Hi Tom Smith,'), /Hi <name>/);
+});
+
+// ── Dec 15 rework: act on what the reports say, not on how they are written ──
+
+test('reports are the emails about the business; drafts, previews and the reviewer\'s own note are not', () => {
+  const at = Date.parse('2026-12-15T10:00:00Z');
+  assert.equal(R.isReport({ subject: 'Affiliate Report 2026-12-08 to 2026-12-14', body: 'x', at }), true);
+  assert.equal(R.isReport({ subject: 'Morning digest — Mon, Dec 14 · site: 9 issues', body: 'x', at }), true);
+  assert.equal(R.isReport({ subject: 'Re: New submission', body: 'x', at, kind: 'reader-draft' }), false);
+  assert.equal(R.isReport({ subject: '[PREVIEW 3: slimmer] How NYC openings scored', body: 'x', at }), false);
+  assert.equal(R.isReport({ subject: '[Test, welcome, path A] Welcome', body: 'x', at }), false);
+  assert.equal(R.isReport({ subject: 'Inbox check: 2 problems being fixed', body: 'x', at }), false);
+});
+
+test('tracker reports route problems to the private tracker without hiding discrepancies', () => {
+  const email = { subject: 'Broadway tracker updated', body: 'The reported figures disagree.', at: 0 };
+  assert.equal(R.isReport(email), true);
+  assert.equal(R.generatorFor(email).location, 'the private tracker');
+  const card = R.issueCardFor({ email, issue: 'Two figures disagree', quote: 'Private report detail', key: 'inbox-review:issue:figures-disagree' });
+  assert.match(card.notes, /sent by the private tracker/);
+  assert.doesNotMatch(card.notes, /Private report detail|Broadway tracker updated/);
+  assert.match(R.buildIssuePrompt(email), /numbers that disagree/i);
+});
+
+test('the issue prompt asks for problems the report shows, never for wording', () => {
+  const p = R.buildIssuePrompt({ subject: 'Affiliate Report', body: 'Commission -46.2%\nPARTIAL DATA: baseline unavailable', at: 0 });
+  assert.match(p, /partial data/i);
+  assert.match(p, /Do not count: how the email is written/);
+  assert.match(p, /Commission -46\.2%/);
+  const parsed = R.parseIssues('{"issues":[{"issue":"Commission fell 46% and the report says its baseline is missing","quote":"PARTIAL DATA","area":"money"},{"issue":""}]}');
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].area, 'money');
+  assert.equal(R.parseIssues('not json'), null);
+});
+
+test('a problem stands only on a 2-of-3 vote, and "already handled" needs two votes too', () => {
+  const v = (real, handledBy = null, duplicateOf = null) => ({ real, handledBy, duplicateOf, title: 'Affiliate earnings fell 46%', topic: 'affiliate commission drop' });
+  assert.equal(R.mergeVerify([v(true), v(false), v(false)]), null);
+  assert.equal(R.mergeVerify([v(true), null, null]), null);
+  const m = R.mergeVerify([v(true, 'BRO-9400'), v(true, 'BRO-9400'), v(false)]);
+  assert.equal(m.handledBy, 'BRO-9400');
+  assert.equal(R.mergeVerify([v(true, 'BRO-9400'), v(true), v(true)]).handledBy, null, 'one model\'s guess does not hide a new problem');
+  assert.equal(R.mergeVerify([v(true, null, 1), v(true, null, 1), v(true)]).duplicateOf, 1);
+  const p = R.parseVerify('{"real":"yes","handledBy":"BRO-12","duplicateOf":"2","title":"t","topic":"x y"}');
+  assert.deepEqual([p.real, p.handledBy, p.duplicateOf], [true, 'BRO-12', 2]);
+  assert.equal(R.parseVerify('{"real":"maybe"}'), null);
+});
+
+test('problem cards: stable key, counted apart from the old wording cards, no reader text on the card', () => {
+  assert.equal(R.issueKey('Affiliate Commission Drop!'), 'inbox-review:issue:affiliate-commission-drop');
+  assert.equal(R.issueKey(''), 'inbox-review:issue:unnamed');
+  const card = R.issueCardFor({ issue: 'Commission fell 46%', quote: 'Commission -46.2%', title: 'Affiliate earnings fell 46%', key: R.issueKey('affiliate commission drop'), email: { subject: 'Affiliate Report', at: 0 } });
+  assert.match(card.notes, /^inbox-review-key: inbox-review:issue:affiliate-commission-drop\n/);
+  assert.match(card.title, /^From the inbox: Affiliate earnings fell 46%/);
+  assert.ok(R.isIssueCard({ description: card.notes }));
+  assert.ok(!R.isIssueCard({ description: 'inbox-review-key: inbox-review:money-signup:jargon\n' }), 'wording cards do not use up the problem-card slots');
+  const reader = R.issueCardFor({ issue: 'x', quote: 'Name: Jane Reader', title: 't', key: 'inbox-review:issue:x', email: { subject: 'Reader feedback: Jane', at: 0 } });
+  assert.ok(!/Jane/.test(reader.notes));
+});
+
+test('the daily note is plain: what needs Tom, which fixes started, nothing internal', () => {
+  const quiet = R.reportNote({ checked: { reports: 40 } });
+  assert.equal(quiet.subject, 'Inbox check: all clear, nothing needs you');
+  assert.match(quiet.html, /Nothing needs you today/);
+  const busy = R.reportNote({ checked: { reports: 40 }, problems: [
+    { title: 'Affiliate earnings fell 46%', handledBy: 'BRO-1', status: 'handled' },
+    { title: 'Review gathering stalled', plain: 'Reviews for a new show stopped coming in.', filed: 'BRO-2', status: 'filed' },
+    { title: 'Held one', status: 'held' },
+  ] });
+  assert.equal(busy.subject, 'Inbox check: nothing needs you, 1 fix started');
+  assert.match(busy.html, /Reviews for a new show stopped coming in/);
+  assert.doesNotMatch(busy.html, /Affiliate earnings|already in hand|still open/);
+  assert.match(busy.html, /the fix starts on the next run[\s\S]*Held one/);
+  assert.ok(!/BRO-\d/.test(busy.subject + busy.html));
+  const needs = R.reportNote({ checked: { reports: 1 }, drafts: [{ url: 'u', to: 'x' }] });
+  assert.equal(needs.subject, 'Inbox check: 1 reply draft to read and send');
+});
+
+test('scrubber keeps report figures but still hides phone numbers', () => {
+  const body = 'OUR EARNINGS\n$128.26\n24 conversions\nTicket clicks 556 (4.45% of views)\nvs prior 7d (2026-12-01 to 2026-12-07)';
+  const out = R.scrubForModels(body);
+  assert.ok(out.includes('$128.26\n24 conversions'), out);
+  assert.ok(out.includes('556 (4.45% of views)'), out);
+  assert.ok(out.includes('(2026-12-01 to 2026-12-07)'), out);
+  for (const p of ['call 212-555-1234', '(212) 555 1234', '+44 20 7946 0958', 'ring 555-1234', 'Tel.212-555-1234',
+    'Mobile,212-555-1234', 'tel212-555-1234', '212-555-1234x12', '212-555-1234 ext 5', '212/555/1234', '2125551234', '+33 1 23 45 67 89']) {
+    const out2 = R.scrubForModels(p);
+    assert.ok(out2.includes('<phone>') && !/\d{3}/.test(out2), `${p} -> ${out2}`);
+  }
+  // Report tables keep their figures.
+  for (const t of ['Visits\t120\t45\t300\t22', 'Row 120 45 300 22 7', '$4,315.66 sales, 12,506 views']) {
+    assert.equal(R.scrubForModels(t), t);
+  }
+});
+
+test('card titles are scrubbed and topics round-trip to the same key', () => {
+  const t = R.issueCardFor({ title: 'Reply to jane@x.com at 212-555-1234', issue: 'x', key: 'k', email: { subject: 's', at: 0 } }).title;
+  assert.ok(!/jane|555/.test(t), t);
+  const topics = R.knownTopics([{ description: `${R.KEY_PREFIX}-key: ${R.ISSUE_PREFIX}affiliate-commission-drop\nx` }, { description: 'other' }]);
+  assert.deepEqual(topics, ['affiliate commission drop']);
+  assert.equal(R.issueKey(topics[0]), `${R.ISSUE_PREFIX}affiliate-commission-drop`);
+  assert.match(R.buildVerifyPrompt({ issue: 'x' }, { knownTopics: topics }), /"affiliate commission drop"/);
+});
+
+test('the note only says a fix started when a card was filed', () => {
+  const r = R.reportNote({ checked: { reports: 3 }, problems: [{ title: 'C', status: 'failed' }, { title: 'D', status: 'unchecked' }] });
+  assert.doesNotMatch(r.html, /fixes\. You don|already being handled/);
+  assert.match(r.html, /the fix starts on the next run[\s\S]*C[\s\S]*D/);
+  const gap = R.reportNote({ checked: { reports: 3 }, unjudged: 2 });
+  assert.match(gap.subject, /couldn't check everything/);
+  assert.match(gap.html, /that I could see/);
+  assert.equal(R.parseVerify('{"real":"yes","title":"t","topic":"a b","plain":"Sales fell."}').plain, 'Sales fell.');
+});
+
+test('a long report is marked as shortened, never silently cut mid-sentence', () => {
+  const body = 'Line of figures 12 34.\n'.repeat(600);
+  const p = R.buildIssuePrompt({ subject: 'Big report', body, at: 0 });
+  assert.match(p, /Shortened here for length by the reviewer/);
+  assert.doesNotMatch(R.buildIssuePrompt({ subject: 'Small', body: 'ok', at: 0 }), /Shortened here/);
+});
+
+test('things Tom does himself are never problems (Dec 16 live run false alarms)', () => {
+  const p = R.buildIssuePrompt({ subject: 'Reader feedback fixed', body: 'A reply is waiting in your Gmail Drafts.', at: 0 });
+  assert.match(p, /reply drafts to readers waiting in Gmail Drafts/);
+  assert.match(p, /does not mention/);
+  assert.match(R.buildVerifyPrompt({ issue: 'x' }), /reader reply draft waiting for Tom to send/);
+});
+
+test('inbox cards have a runnable resolution check only for named valid keys', () => {
+  const { evaluateVerifiability } = require('./verify-gate.js');
+  const found = { issue: 'A problem', title: 'A problem', key: R.issueKey('a problem'), email: { at: now, subject: 'Report' } };
+  assert.equal(evaluateVerifiability(R.issueCardFor(found).notes, []).cmd, 'node scripts/lib/inbox-review-resolution.js --key=a-problem');
+  assert.ok(!evaluateVerifiability(R.issueCardFor({ ...found, key: R.issueKey('') }).notes, []).cmd);
+});
+test('only unstarted and started cards hold an inbox slot', () => {
+  for (const state of ['unstarted', 'started']) assert.equal(R.holdsSlot({ state: { type: state } }), true);
+  for (const state of ['backlog', 'completed', 'canceled', undefined]) assert.equal(R.holdsSlot({ state: { type: state } }), false);
+  assert.equal(R.holdsSlot({}), false);
+});
+
+test('BRO-9642: a six-long-word key still gets an armed VERIFY line', async () => {
+  const { evaluateVerifiability } = require('./verify-gate.js');
+  const key = R.issueKey('extraordinarily overcomplicated recoupment reconciliation discrepancies everywhere');
+  const card = R.issueCardFor({ issue: 'x', title: 't', key, email: { at: Date.UTC(2026, 11, 19), subject: 's' } });
+  assert.equal(evaluateVerifiability(card.notes, []).cmd, `node scripts/lib/inbox-review-resolution.js --key=${key.slice(R.ISSUE_PREFIX.length)}`);
+});

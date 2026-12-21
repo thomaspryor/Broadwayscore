@@ -61,6 +61,7 @@ const { mergeFeedbackLedger } = require('./merge-feedback-ledger');
 const { mergeBwwRoundupLedger } = require('./merge-bww-roundup-ledger');
 const { mergeCrossShowUrlLedger } = require('./merge-cross-show-url-ledger');
 const { mergeScraperSpendLedger } = require('./merge-scraper-spend-ledger');
+const { mergeLlmScoringRuns } = require('./merge-llm-scoring-runs');
 const { mergeOwnerEmailLog } = require('./merge-owner-email-log');
 const { mergeCensusRecallTrend } = require('./merge-census-recall-trend');
 const { mergeCoverageAdversarialProbeTrend } = require('./merge-coverage-adversarial-probe-trend');
@@ -382,7 +383,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     status: 'single-writer',
     apiFallbackSafe: true,
     concurrencyGroup: 'commercial-data-write',
-    verifiedBy: '2026-12-08 (BRO-9017): grepped .github/ and scripts/ for the literal filename: the only writer is scripts/search-edgar-form-d.js stampSearched() (skipped on --dry-run), invoked only by commercial-weekly.yml (sweep-pending job, "Search EDGAR for Form D filings" step), whose sweep commit step stages it. That workflow declares concurrency: {group: commercial-data-write, cancel-in-progress: false}. A local run can also write it; a clobbered stamp only means that show is searched again sooner, never lost data.',
+    verifiedBy: '2026-12-08 (BRO-9017): grepped .github/ and scripts/ for the literal filename: the only writer is scripts/search-edgar-form-d.js stampSearched() (skipped on --dry-run), invoked by commercial-weekly.yml (sweep-pending job, "Search EDGAR for Form D filings" step) and, since 2026-12-15 (BRO-9377), by deep-research-commercial.yml (research job, "Search EDGAR for Form D capitalizations (daily)" step); each job\'s commit step stages it. Both workflows declare concurrency: {group: commercial-data-write, cancel-in-progress: false}. A local run can also write it; a clobbered stamp only means that show is searched again sooner, never lost data.',
     note: 'EDGAR Form D rotation ledger ({searchedAt: {showId: ISO}}): which uncited productions were searched when, so each weekly run starts with the least recently searched. Registered the day it was added so staging it in the sweep commit does not disqualify that step\'s Git Data API fallback.',
   },
   {
@@ -2187,6 +2188,16 @@ const CORE_DATA_MERGE_REGISTRY = [
   // fallback. Rows are whole-record unique (ts + runId + script + model), so
   // the scraper ledger's full-record union merge fits as-is.
   { file: 'audit/gemini-usage-ledger.jsonl', surface: 'public-repo', status: 'active', merge: mergeScraperSpendLedger, format: 'jsonl', apiFallbackMerge: true },
+  // BRO-9632: the scoring run log (100-row capped JSON array) was overlaid whole by
+  // push-via-git-api.sh, deleting rows a concurrent scoring run had appended, so
+  // scoring-chain-budget.js undercounted the day's spend. Base-aware append merge
+  // (json-three-way-merge appendArrays, as the local autostash path uses); throws on
+  // real divergence so the fallback aborts instead of clobbering. The LOCAL path lost
+  // rows too: two runs append at the array tail, `rebase -X theirs` keeps only ours
+  // without reporting a conflict (873 tail rows replaced on main Dec 14-21), so
+  // alwaysReconcile re-merges it after every rebase. optInReconcile:false keeps it out
+  // of the opt-in PUSH_RECONCILE_MERGED_JSON sweep (--always reaches it explicitly).
+  { file: 'llm-scoring-runs.json', surface: 'public-repo', status: 'active', merge: mergeLlmScoringRuns, format: 'json', newline: true, apiFallbackMerge: true, alwaysReconcile: true, optInReconcile: false },
   // BRO-8356: session reviewer rows (folded from Mac/cloud home files). Same whole-record
   // unique rows, so the same union merge; lets push-session-llm-usage.sh's push-with-retry
   // use the Git Data API fallback under contention.

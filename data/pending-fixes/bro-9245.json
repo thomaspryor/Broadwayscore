@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-9245",
+  "planId": "7edf277b-cd69-4cc7-acb9-50c76360ff8d",
+  "status": "applied",
+  "createdAt": "2026-12-15T17:01:52.546Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Exclude Edinburgh review from San Diego production using article content",
+    "steps": [
+      "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json: wrongProduction",
+      "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json",
+        "field": "wrongProduction",
+        "oldValue": false,
+        "newValue": true,
+        "description": "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json",
+        "field": "wrongProductionReason",
+        "oldValue": "other-production-url",
+        "newValue": "Review text identifies Royal Lyceum Theatre in Edinburgh, not Cygnet Theatre in San Diego",
+        "description": "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json: wrongProductionReason"
+      }
+    ]
+  },
+  "executedAt": "2026-12-15T18:35:01.941Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json wrongProduction: false -> true (retracted clearBreadcrumbRetracted, clearBreadcrumbRetractedAt, clearBreadcrumbRetractedFields, wrongProductionAutoCleared, wrongProductionAutoClearedAt)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json wrongProductionReason: \"other-production-url\" -> \"Review text identifies Royal Lyceum Theatre in Edinburgh, not Cygnet Theatre in San Diego\""
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -977,6 +977,11 @@ test('fastTestsCheck: blocks new failures on the rebased tip; skips, advisory an
   assert.equal(fastTestsCheck({ root: wt, rebase, env: {}, seams: { run: () => ({ status: null, signal: 'SIGTERM', stdout: '' }) } }).status, 'skip', 'killed: no verdict');
   assert.equal(fastTestsCheck({ root: wt, rebase, env: {}, seams: { run: () => { throw new Error('boom'); } } }).status, 'skip');
   assert.equal(fastTestsCheck({ root: wt, rebase, env: {}, seams: runner(failing, { changedFiles: ['docs/a.md'] }) }).status, 'skip', 'docs-only diff');
+  // BRO-9415: a command-only diff is not gated code, but its committed .agents/skills copy is checked by
+  // codex-parity in land.yml, so the fast tests must still run (land refused 20 min in otherwise).
+  const cmdOnly = runner(failing, { changedFiles: ['.claude/commands/claude-tips-review.md'] });
+  assert.equal(fastTestsCheck({ root: wt, rebase, env: {}, seams: cmdOnly }).status, 'fail', 'mirrored-source diff runs the fast tests');
+  assert.equal(fastTestsCheck({ root: wt, rebase, env: {}, seams: runner(failing, { changedFiles: ['.claude/skills/x/SKILL.md'] }) }).status, 'fail');
   assert.equal(fastTestsCheck({ root: wt, rebase, env: {} }).status, 'skip', 'a tree without land-fast-tests.js');
   // Through the hook: a clean preflight plus a fast-test failure is a block with the failure in the message.
   const push = (seams) => runHook({ command: 'git push origin HEAD:refs/heads/land/feat', cwd: wt, env: ENV, seams: { coordinator: () => [], ...seams } });
@@ -1213,4 +1218,12 @@ test('BRO-8562 repush: the exact tip the last land run refused is blocked, a new
   assert.equal(wfl.noRunTooLong(why, 1000, 1000 + 11 * 60000, 10 * 60000), true);
   assert.equal(wfl.noRunTooLong(why, 1000, 1000 + 5 * 60000, 10 * 60000), false);
   assert.equal(wfl.noRunTooLong('run 7 in_progress', 1000, 1e9, 10 * 60000), false);
+});
+
+test('isMirroredSource: reads land-fast-tests MIRRORED_SOURCES; fails open to false', async () => {
+  const { isMirroredSource } = await import('../../scripts/lib/land-preflight.mjs');
+  assert.equal(isMirroredSource('.claude/commands/wrap-up.md'), true);
+  assert.equal(isMirroredSource('.claude/skills/visual-qa/SKILL.md'), true);
+  assert.equal(isMirroredSource('docs/a.md'), false);
+  assert.equal(isMirroredSource('.claude/commands/x.md', []), false, 'an empty list matches nothing');
 });

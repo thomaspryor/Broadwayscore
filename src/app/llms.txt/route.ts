@@ -3,6 +3,7 @@
 // See: https://llmstxt.org/
 
 import { getBroadwayShows, getWestEndShows, getOffWestEndShows, getAllBrowseSlugs } from '@/lib/data-core';
+import { WEEKDAYS } from '@/lib/whats-playing';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import { featureFlags } from '@/config/feature-flags';
@@ -83,6 +84,9 @@ ${browseSlugs.slice(0, 12).map(slug => {
   const title = slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   return `- [${title}](${BASE_URL}/browse/${slug})`;
 }).join('\n')}
+- [What's Playing](${BASE_URL}/browse/whats-playing): Pick a date and see every Broadway and Off-Broadway show with a performance that day
+- [New This Week](${BASE_URL}/browse/new-this-week): New critic scores, opening nights, newly listed shows and runs about to end in the past seven days
+- [Broadway shows tonight](${BASE_URL}/browse/whats-playing/tonight) and by weekday: ${WEEKDAYS.map(d => `[${d.charAt(0).toUpperCase() + d.slice(1)}](${BASE_URL}/browse/whats-playing/${d})`).join(', ')}
 
 ### Data & Analytics
 - [Box Office Scorecard](${BASE_URL}/box-office): Weekly grosses, capacity, and all-time stats for every show
@@ -96,6 +100,7 @@ ${featureFlags.commercial ? `- [Profitability Scorecard](${BASE_URL}/biz): Which
 - [Standing Room Only](${BASE_URL}/standing-room): Standing room tickets for sold-out shows ($35-50)
 
 ### Other Resources
+- [iPhone App](${BASE_URL}/app): Broadway Scorecard for iPhone, free on the App Store (log shows, ratings diary, critic scores)
 - [Broadway Theater Map](${BASE_URL}/broadway-theaters-map): Interactive map of all Broadway theaters
 - [Directors Index](${BASE_URL}/directors): Browse shows by director
 - [Theaters Index](${BASE_URL}/theater): Browse shows by theater

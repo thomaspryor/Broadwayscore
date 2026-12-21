@@ -209,7 +209,8 @@ jobs:
   # Its own job, not a step of `measure`: a cold-cache run fetches thousands of pages, and a timeout in
   # `measure` would kill the recall trend commit above. It runs even when `measure` fails.
   #
-  # FREE BY CONSTRUCTION: no secret is in any env here, so scraper fallbacks that need a key (Bright Data,
+  # FREE BY CONSTRUCTION: no scraper secret is in any env here (the one exception is LINEAR_API_KEY, on the
+  # catalogue-gap card step only, BRO-9644), so scraper fallbacks that need a key (Bright Data,
   # ScrapingBee) cannot spend; --no-serp skips the paid SERP outlets, which keep their committed reports.
   # review-texts is NOT checked out on purpose: the committed reports were built against reviews.json,
   # and the run would otherwise shift every held/gap count.
@@ -245,6 +246,25 @@ jobs:
           fi
           { echo '### Outlet census'; echo '```'; node scripts/outlet-census.js --summary | tail -n 40; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      # BRO-9644: act on the New York catalogue gaps this census just regenerated. Reads local reports only (no
+      # scraper or LLM spend), writes data/audit/outlet-census/_catalog-gap-weekly.json and files or updates ONE
+      # Linear card per week (capped at 8 titles) for the board worker, which validates and adds the shows through
+      # an add-show approved-fix plan. Exits 1 when the step is blind, the reports are stale or the count jumps.
+      # Advisory first (CLAUDE.md rule 19): continue-on-error keeps the report commit below; the warning is the signal
+      # until the first real weeks show no false alarms.
+      - name: Catalogue gaps to a weekly card
+        if: ${{ !cancelled() }}
+        continue-on-error: true  # gate-arm-ok: advisory first, rule 19; arm after 4 clean weekly runs
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+        run: |
+          rc=0
+          node scripts/catalog-gap-weekly.js --card || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "::warning::catalog-gap-weekly.js exited $rc (blind step, stale reports, count jump or card failure); see the step log"
+            echo "- WARNING: catalogue-gap step exited $rc" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Commit census reports
         if: ${{ !cancelled() }}
         env:
@@ -257,17 +277,20 @@ jobs:
           if git diff --cached --quiet; then
             echo "No census report changed"
             # A nonzero exit with nothing written means a total outage (network, proxy), not a quiet week.
+            # Checked BEFORE the gap file is staged: that file is restamped every run and would hide it (BRO-9644).
             if [ -s /tmp/outlet-census.log ] && grep -q 'EXIT-NONZERO' /tmp/outlet-census.rc 2>/dev/null; then
               echo "::error::census exited nonzero and no report changed (total outage?)"
               exit 1
             fi
-            exit 0
           fi
+          bash scripts/lib/git-add-existing.sh data/audit/outlet-census/_catalog-gap-weekly.json
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m "audit: outlet census reports [skip ci]"
           bash scripts/lib/push-with-retry.sh 5 main
 
       - name: Notify on failure
-        if: failure()
+        # cancelled() too: the 2026-12-15 run's census job was cancelled at 21 min and nothing fired (BRO-9644).
+        if: ${{ failure() || cancelled() }}
         uses: ./.github/actions/notify-failure
         with:
           title: 'Outlet census job failed (reports are going stale)'

@@ -99,7 +99,8 @@ function describeDispatchesPlainly(dispatches) {
 
 /**
  * Above this review count, "you're missing reviews for X" is not taken at face
- * value: the ask parks for a human instead of auto-dispatching a scrape.
+ * value: no scrape is dispatched; the hourly aggregator gap audit (audit-aggregator-gap.yml)
+ * ingests reviews that aggregators list and we lack (BRO-9550).
  * gather-reviews spends Bright Data / ScrapingBee credits, so the one thing
  * this route must not become is a free "burn credits" button for anyone with
  * the feedback form open. A show already carrying this many reviews is far
@@ -586,9 +587,24 @@ function planContentRequestActions({
   shows,
   showIdsMissingImages,
   reviewCountsByShowId,
+  pickedShowIds,
 } = {}) {
   const actions = [];
   const allShows = Array.isArray(shows) ? shows : [];
+  // BRO-9550: ids a model picked for an ambiguous title (feedback-ambiguity-pick.js). A pick only breaks a
+  // tie the clues above could not: it sets no pinnedBy, so the other-production and already-live checks
+  // below still run against the FULL catalog.
+  const picked = new Set(pickedShowIds || []);
+  const pickedResolvedIds = new Set();
+  const resolveWithPick = (title, market, catalog, text) => {
+    const r = resolveShowUsingMessage(title, market, catalog, text);
+    if (!r.ambiguous || picked.size === 0) return r;
+    const hits = r.candidateIds.filter((id) => picked.has(id));
+    const show1 = hits.length === 1 ? catalog.find((s) => s && s.id === hits[0]) : null;
+    if (!show1) return r;
+    pickedResolvedIds.add(show1.id);
+    return { resolved: show1, ambiguous: false, candidateIds: [], candidateTitles: [] };
+  };
   const missingImages = showIdsMissingImages instanceof Set ? showIdsMissingImages : null;
 
   // Accept either a Map or a plain object; anything else means "unknown".
@@ -617,8 +633,8 @@ function planContentRequestActions({
         kind: 'unroutable',
         reason:
           `show "${resolved.title}" already has ${count} review(s) ` +
-          `(>= ${REVIEW_COUNT_AUTOGATHER_CEILING}); not auto-gathering — needs a human to judge ` +
-          `whether a specific outlet is genuinely missing`,
+          `(>= ${REVIEW_COUNT_AUTOGATHER_CEILING}); not auto-gathering: the hourly aggregator gap audit ` +
+          `(audit-aggregator-gap.yml) ingests reviews that aggregators list and we lack`,
         showId: resolved.id,
       };
     }
@@ -662,7 +678,7 @@ function planContentRequestActions({
   for (const sentence of splitSentences(message)) {
     if (!IMAGE_ABSENCE_RE.test(sentence)) continue;
     for (const title of extractShowTitlesFromText(sentence, allShows)) {
-      const { resolved, ambiguous, candidateIds, candidateTitles } = resolveShowUsingMessage(title, null, allShows, sentence);
+      const { resolved, ambiguous, candidateIds, candidateTitles } = resolveWithPick(title, null, allShows, sentence);
       if (ambiguous) {
         const ambiguityKey = candidateIds.slice().sort().join('|');
         if (seenAmbiguousTitles.has(ambiguityKey)) continue;
@@ -671,7 +687,7 @@ function planContentRequestActions({
           kind: 'unroutable',
           reason:
             `title "${title}" matched ${candidateIds.length} shows (${candidateTitles.join(', ')}); ` +
-            `ambiguous — needs manual review before dispatching a missing-image fetch`,
+            `ambiguous, so no missing-image fetch is dispatched (process-feedback asks a model to pick one first)`,
           candidateIds,
         });
         continue;
@@ -704,7 +720,7 @@ function planContentRequestActions({
   for (const sentence of splitSentences(message)) {
     if (!REVIEW_ABSENCE_RE.test(sentence)) continue;
     for (const title of extractShowTitlesFromText(sentence, allShows)) {
-      const { resolved, ambiguous, candidateIds, candidateTitles } = resolveShowUsingMessage(title, null, allShows, sentence);
+      const { resolved, ambiguous, candidateIds, candidateTitles } = resolveWithPick(title, null, allShows, sentence);
       if (ambiguous) {
         const ambiguityKey = candidateIds.slice().sort().join('|');
         if (seenAmbiguousTitles.has(ambiguityKey)) continue;
@@ -713,7 +729,7 @@ function planContentRequestActions({
           kind: 'unroutable',
           reason:
             `title "${title}" matched ${candidateIds.length} shows (${candidateTitles.join(', ')}); ` +
-            `ambiguous — needs manual review before dispatching a review gather`,
+            `ambiguous, so no review gather is dispatched (process-feedback asks a model to pick one first)`,
           candidateIds,
         });
         continue;
@@ -738,7 +754,7 @@ function planContentRequestActions({
     // Market-scoped: a Broadway entry does not satisfy a request for the
     // regional tryout of the same title. See resolveShowInMarket().
     const { resolved: existing, ambiguous, candidateIds, candidateTitles, pinnedBy } =
-      resolveShowUsingMessage(requestedTitle, market, allShows, message);
+      resolveWithPick(requestedTitle, market, allShows, message);
     if (ambiguous) {
       // Shared with Ask 1/1b's seenAmbiguousTitles: the same candidate set can
       // surface here too (e.g. the show field repeats a title already flagged
@@ -751,8 +767,8 @@ function planContentRequestActions({
         kind: 'unroutable',
         reason:
           `title "${requestedTitle}"${market ? ` (${market})` : ''} matched ${candidateIds.length} shows ` +
-          `(${candidateTitles.join(', ')}); ambiguous — needs manual review to tell whether this title is ` +
-          `already in the catalog`,
+          `(${candidateTitles.join(', ')}); ambiguous, so it is not treated as a missing show ` +
+          `(process-feedback asks a model to pick one first)`,
         candidateIds,
       });
       continue;
@@ -833,6 +849,7 @@ function planContentRequestActions({
         'no recognised content-request pattern (no missing-image or review-gap phrasing, no unknown show named)',
     });
   }
+  for (const a of actions) if (a.showId && pickedResolvedIds.has(a.showId)) a.pickedBy = 'model';
   return actions;
 }
 

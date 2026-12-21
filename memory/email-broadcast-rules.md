@@ -3,6 +3,12 @@
 See CLAUDE.md §17 for the mandatory rule list. This file is the incident
 history behind it.
 
+**Who sends (owner, 2026-12-16):** Tom sends every broadcast to readers himself,
+by hand: the Profitability Scorecard (money) email, newsletters, opening-night
+broadcasts. Sessions build drafts and send owner-only [DRAFT]/[TEST] copies.
+A session never sends a broadcast, never offers to, and never asks Tom to approve
+a send (a Dec 16 card asking "send it to readers?" is what prompted this line).
+
 ## Incident: unmarked test send landed as a real-looking email (BRO-3577, 2026-09-15)
 
 **What happened:** while building `scripts/send-btc-confirmation-emails.js`

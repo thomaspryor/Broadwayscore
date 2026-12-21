@@ -7,6 +7,7 @@
  * the monthly research cap (money-research-budget.js) bounds the spend.
  */
 const { isCommercialScope } = require('./commercial-scope');
+const { isRangeOnlyCost } = require('./cost-range');
 
 const GAP_RECHECK_DAYS = 14;
 const GAP_STATUSES = new Set(['open', 'previews', 'upcoming', 'announced']);
@@ -32,7 +33,8 @@ function missingFigureTargets(shows, commShows, pending, nowIso, recheckDays = G
     if ((pending || {})[s.slug]) continue;
     const missing = [];
     if (!e || !Number.isFinite(e.capitalization)) missing.push('capitalization');
-    if (!e || !Number.isFinite(e.weeklyRunningCost)) missing.push('weeklyRunningCost');
+    // A private-source cost range (BRO-9171) is a known cost: no research for it.
+    if (!e || (!Number.isFinite(e.weeklyRunningCost) && !isRangeOnlyCost(e))) missing.push('weeklyRunningCost');
     if (!missing.length) continue;
     const times = [e && e.lastResearchedAt, (tries || {})[s.slug]].map(t => (t ? Date.parse(t) : NaN)).filter(Number.isFinite);
     const last = times.length ? Math.max(...times) : NaN;
@@ -71,4 +73,27 @@ function nextResearchAttempts(entry, nowIso, windowDays = RESEARCH_ATTEMPT_WINDO
   return stale ? 1 : ((entry && entry.researchAttempts) || 0) + 1;
 }
 
-module.exports = { missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts, RESEARCH_ATTEMPT_WINDOW_DAYS, MAX_RESEARCH_ATTEMPTS };
+// The batch checkpoint (deep-research-progress.json) skips a show already researched this batch. A show named with
+// --shows goes through anyway (a person or thread named it on purpose, BRO-9171), unless it finished within the last
+// NAMED_RERUN_COOLDOWN_MS: re-dispatching the same list after a timeout must not pay for the shows that already finished.
+const NAMED_RERUN_COOLDOWN_MS = 2 * 3_600_000;
+// --force with a named show always runs it (a deliberate re-run right after a fix).
+function skipCompletedThisBatch(slug, progress, { named = false, force = false, nowMs = Date.now() } = {}) {
+  if (!progress || !Array.isArray(progress.completed) || !progress.completed.includes(slug)) return false;
+  if (!named) return true;
+  if (force) return false;
+  const at = progress.completedAt && progress.completedAt[slug];
+  const t = at ? Date.parse(at) : NaN;
+  // A completion with no time (older progress files) is not recent as far as anyone can tell: let the named show run.
+  return Number.isFinite(t) && nowMs - t < NAMED_RERUN_COOLDOWN_MS;
+}
+// Records a completion once (no duplicate slugs) with its time.
+function markCompletedThisBatch(progress, slug, atIso = new Date().toISOString()) {
+  if (!Array.isArray(progress.completed)) progress.completed = [];
+  if (!progress.completed.includes(slug)) progress.completed.push(slug);
+  if (!progress.completedAt || typeof progress.completedAt !== 'object') progress.completedAt = {};
+  progress.completedAt[slug] = atIso;
+  return progress;
+}
+
+module.exports = { skipCompletedThisBatch, markCompletedThisBatch, NAMED_RERUN_COOLDOWN_MS, missingFigureTargets, GAP_RECHECK_DAYS, researchAttemptsExhausted, nextResearchAttempts, RESEARCH_ATTEMPT_WINDOW_DAYS, MAX_RESEARCH_ATTEMPTS };

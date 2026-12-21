@@ -7,7 +7,7 @@ const { addDays, errText, lastFullWeek, calendarContext } = require('./weekly-ex
 async function gatherAffiliate(win, { getAffiliateStats = require('./affiliate-stats').getAffiliateStats } = {}) {
   try {
     // One Monday-to-Sunday Pacific week: now = the Monday after the window, 7:30am Pacific.
-    const stats = await getAffiliateStats({ days: 7, includeWoW: true, completeDays: true, retry: true, now: new Date(`${addDays(win.end, 1)}T15:30:00Z`) });
+    const stats = await getAffiliateStats({ days: 7, includeWoW: true, completeDays: true, retry: true, timeoutMs: require('./affiliate-stats').CI_FETCH_TIMEOUT_MS, now: new Date(`${addDays(win.end, 1)}T15:30:00Z`) });
     const f = stats.funnel || {};
     const base = stats.context && stats.context.baseline && stats.context.baseline.baselinePerDay ? stats.context.baseline.baselinePerDay.payout * 7 : null;
     // A provider error makes commission a partial sum that reads as a real drop: treat it as missing.

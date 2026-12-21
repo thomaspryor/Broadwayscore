@@ -1,3 +1,4 @@
+// person-hold-ok-file needs-a-human-text: Claude worker/board session tooling, not a data or site pipeline (BRO-9550)
 /**
  * orphan-inprogress-triage.js — pure classification for LIVE `in_progress`
  * shared-task-list entries that have no matching cmux workspace (task #1705).

@@ -90,6 +90,7 @@ import { isShowIndexable } from '@/lib/seo-indexability';
 import { ShowPageWatchlistButton, ShowPageAddToListButton } from '@/components/user/ShowPageUserButtons';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
 import { getCreditSentences, getCreativePrincipals } from '@/lib/show-credits';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 export const revalidate = 86400;
 
@@ -659,9 +660,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                   sizes="(min-width: 1024px) 160px, (min-width: 640px) 144px, 112px"
                   className="w-full h-full object-cover"
                   fallback={
-                    <div className="w-full h-full flex items-center justify-center bg-surface-overlay">
-                      <span className="text-4xl text-fg-muted">🎭</span>
-                    </div>
+                    <PosterPlaceholder className="bg-surface-overlay" />
                   }
                 />
                 </div>
@@ -1035,14 +1034,6 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
               </RedesignOn>
             )}
 
-            {/* BRO-9266: what critics loved / common gripes / where they split (open shows only). */}
-            {takes.critic && (
-              <>
-                <TakeLists view={takes.critic} showId={show.id} className="mt-3 sm:mt-4 mb-1" />
-                <div className="h-px bg-white/5 my-4" aria-hidden="true" />
-              </>
-            )}
-
             {/* Only the cards in the server markup go inline; the rest load from reviews.json (BRO-6278). */}
             <LiveReviewsList
               reviews={reviewItems.slice(0, REVIEWS_INLINE_COUNT)}
@@ -1057,6 +1048,12 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
               category={getTierMarket(show)}
               showTiers={!isOpera}
             />
+
+            {/* BRO-9266: what critics loved / common gripes / where they split (open shows only).
+                At the bottom of the card, under the reviews (owner, 2026-12-15, BRO-9401). */}
+            {takes.critic && (
+              <TakeLists view={takes.critic} showId={show.id} className="mt-4 pt-4 border-t border-white/5" />
+            )}
 
             {/* Subtle in-card methodology link — explains how CriticScore is
                 computed without a verbose accordion. Links to the same
@@ -1220,7 +1217,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
 
       {/* Follow Show Banner */}
       {show.status !== 'closed' && (
-        <ShowFollowBanner showId={show.id} showTitle={show.title} city={show.city} />
+        <ShowFollowBanner showId={show.id} showTitle={show.title} city={show.city} hasOpened={show.status === 'open' || show.status === 'closed'} />
       )}
     </LiveScoreProvider>
   );

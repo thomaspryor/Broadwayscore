@@ -1,85 +1,73 @@
 {
-  "generatedAt": "2026-12-14T17:48:24.266Z",
+  "generatedAt": "2026-12-21T09:14:06.078Z",
   "staleDaysThreshold": 30,
   "reviewTextsAvailable": true,
-  "flaggedCount": 2,
+  "flaggedCount": 1,
   "flagged": [
     {
-      "id": "room-on-the-broom-live-on-stage-west-end-2026",
-      "title": "Room on the Broom Live On Stage",
-      "venue": "Lyric Theatre",
-      "category": "west-end",
+      "id": "rowling-in-it-villain-in-progress-off-broadway-2026",
+      "title": "Rowling In It: Villain in Progress",
+      "venue": "Asylum NYC",
+      "category": "off-broadway",
       "status": "previews",
-      "previewsStartDate": "2026-11-27",
+      "previewsStartDate": "2026-12-18",
       "openingDate": null,
-      "todaytixId": 47401,
+      "todaytixId": 48475,
       "reasons": [
         "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
       ],
-      "firstFlaggedAt": "2026-12-09T14:48:37.789Z"
-    },
-    {
-      "id": "tinderella-off-west-end-2026",
-      "title": "Tinderella",
-      "venue": "Riverside Studios",
-      "category": "off-west-end",
-      "status": "previews",
-      "previewsStartDate": "2026-12-10",
-      "openingDate": null,
-      "todaytixId": null,
-      "reasons": [
-        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
-      ],
-      "firstFlaggedAt": "2026-12-11T18:33:54.288Z"
+      "firstFlaggedAt": "2026-12-21T09:14:06.078Z"
     }
   ],
   "firstFlaggedHistory": {
-    "saigon-off-broadway-2026": {
-      "firstFlaggedAt": "2026-12-04T03:56:20.195Z",
-      "lastSeenAt": "2026-12-08T13:42:49.241Z"
-    },
-    "potted-panto-west-end-2026": {
-      "firstFlaggedAt": "2026-12-08T13:42:49.241Z",
-      "lastSeenAt": "2026-12-08T13:42:49.241Z"
-    },
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026": {
+    "room-on-the-broom-live-on-stage-west-end-2026": {
       "firstFlaggedAt": "2026-12-09T14:48:37.789Z",
-      "lastSeenAt": "2026-12-09T16:26:08.043Z"
+      "lastSeenAt": "2026-12-14T17:48:24.266Z"
     },
-    "we-are-happy-to-serve-you-off-broadway-2026": {
-      "firstFlaggedAt": "2026-12-05T11:41:28.124Z",
-      "lastSeenAt": "2026-12-10T17:21:32.804Z"
+    "tinderella-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-11T18:33:54.288Z",
+      "lastSeenAt": "2026-12-16T13:58:33.564Z"
+    },
+    "the-animals-come-to-the-table-globe-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z",
+      "lastSeenAt": "2026-12-18T08:37:55.584Z"
+    },
+    "mother-russia-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z",
+      "lastSeenAt": "2026-12-18T08:37:55.584Z"
+    },
+    "private-jones-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z",
+      "lastSeenAt": "2026-12-18T08:37:55.584Z"
+    },
+    "nutcracker-west-end-2026": {
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z",
+      "lastSeenAt": "2026-12-18T08:37:55.584Z"
+    },
+    "tim-and-scrooge-off-broadway-2026": {
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z",
+      "lastSeenAt": "2026-12-18T08:37:55.584Z"
+    },
+    "the-wind-in-the-willows-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-18T08:37:55.584Z",
+      "lastSeenAt": "2026-12-18T08:37:55.584Z"
+    },
+    "dickens-christmas-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-20T08:24:13.473Z",
+      "lastSeenAt": "2026-12-20T08:24:13.473Z"
     }
   },
   "postponedCount": 0,
   "postponed": [],
   "orphanAckCount": 0,
   "orphanAcks": [],
-  "silencedByContaminationCount": 10,
+  "silencedByContaminationCount": 7,
   "silencedByContamination": [
     {
       "id": "private-lives-2025",
       "title": "Private Lives",
       "reviewFiles": 33,
       "excludedFiles": 33
-    },
-    {
-      "id": "trouble-struggle-bubble-and-squeak-off-broadway-2026",
-      "title": "Trouble, Struggle, Bubble and Squeak",
-      "reviewFiles": 3,
-      "excludedFiles": 3
-    },
-    {
-      "id": "brink-off-west-end-2026",
-      "title": "Brink",
-      "reviewFiles": 1,
-      "excludedFiles": 1
-    },
-    {
-      "id": "michael-off-west-end-2026",
-      "title": "Michael",
-      "reviewFiles": 1,
-      "excludedFiles": 1
     },
     {
       "id": "448-psychosis-off-west-end-2026",
@@ -90,12 +78,6 @@
     {
       "id": "firebird-off-west-end-2026",
       "title": "Firebird",
-      "reviewFiles": 1,
-      "excludedFiles": 1
-    },
-    {
-      "id": "the-betrothed-off-broadway-2026",
-      "title": "The Betrothed",
       "reviewFiles": 1,
       "excludedFiles": 1
     },
@@ -112,8 +94,14 @@
       "excludedFiles": 2
     },
     {
-      "id": "death-of-a-salesman-west-end-2026",
-      "title": "Death of a Salesman",
+      "id": "the-white-factory-off-west-end-2026",
+      "title": "The White Factory",
+      "reviewFiles": 3,
+      "excludedFiles": 3
+    },
+    {
+      "id": "carmilla-off-west-end-2026",
+      "title": "Carmilla",
       "reviewFiles": 1,
       "excludedFiles": 1
     }

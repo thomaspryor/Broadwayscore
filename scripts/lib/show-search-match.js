@@ -292,8 +292,19 @@ function suggestCloseMatches(index, query, limit = 3) {
   if (normalizeSearchText(q).length < 3 || !index || !index.entries.length) return [];
   const hits = index.fuse.search(q, { limit: 20 }).filter(r => r.score <= SUGGESTION_MAX_SCORE);
   hits.sort((a, b) => a.score - b.score || searchTier(a.item) - searchTier(b.item));
+  // A complete multiword title can follow a creator's name in the query.
+  // Require two meaningful title words and word boundaries to avoid treating
+  // common one-word titles or substrings as confident matches.
+  const queryWords = ` ${searchWords(q).join(' ')} `;
+  const embeddedTitles = index.entries.filter(({ show }) =>
+    [show.title, ...(Array.isArray(show.akaTitles) ? show.akaTitles : [])].some(title => {
+      const words = searchWords(title);
+      return words.filter(w => w.length >= 3 && !QUERY_NOISE_WORDS.has(w)).length >= 2
+        && queryWords.includes(` ${words.join(' ')} `);
+    })
+  ).map(({ show }) => show);
   const byTitle = new Map();
-  for (const item of [...hits.map(r => r.item), ...wordTypoMatches(index, q)]) {
+  for (const item of [...embeddedTitles, ...hits.map(r => r.item), ...wordTypoMatches(index, q)]) {
     const key = normalizeSearchText(item.title);
     const prev = byTitle.get(key);
     if (!prev || searchTier(item) < searchTier(prev)) byTitle.set(key, item);

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// person-hold-ok-file needs-a-human-text: broadcast emails are the owner's to send by hand (owner rule Dec 16); a forced draft waits for him by design
 /**
  * send-opening-night-broadcast.js
  *
@@ -38,7 +39,7 @@ function buildBroadcastOpeningNightHtml(shows, sendTo, market) {
   return applyUtm(html, { source: 'opening-night', campaign, listLink: true });
 }
 const { checkPreviewDedup } = require('./lib/preview-dedup');
-const { numbersFromEmailRows, isUnsentDraft, unsentDraftUpdatePlan, stampDraftUpdate, unsentDraftShowsForUpdate } = require('./lib/broadcast-refresh');
+const { draftUpdateSubject, numbersFromEmailRows, isUnsentDraft, unsentDraftUpdatePlan, stampDraftUpdate, unsentDraftShowsForUpdate } = require('./lib/broadcast-refresh');
 const { getShowConsensusText } = require('./lib/critic-consensus-lookup');
 const { acquireSendLock, releaseSendLock } = require('./lib/send-lock');
 const { upsertBroadcastDraft, makeResendRequest, RESEND_BROADCASTS_URL } = require('./lib/resend-draft-upsert');
@@ -216,7 +217,8 @@ function refreshTrackerUnderLock(sentData) {
  *   workflow passes its readiness-gated set there).
  * @returns {{shows: object[], emptyReason: string, message?: string}}
  */
-function selectCandidateShows(showsList, sentShows, { updateUnsent, lookbackDays, allowedIds, market }) {
+const { LATE_OPENING_MAX_AGE_DAYS } = require('./lib/roundup-covered-drafts');
+function selectCandidateShows(showsList, sentShows, { updateUnsent, lookbackDays, allowedIds, market, lateIds = null }) {
   if (updateUnsent) {
     return {
       shows: unsentDraftShowsForUpdate(sentShows, showsList, market, allowedIds),
@@ -224,6 +226,15 @@ function selectCandidateShows(showsList, sentShows, { updateUnsent, lookbackDays
     };
   }
   let shows = findRecentlyOpenedShows(showsList, lookbackDays);
+  // BRO-9409: late-dated openings (date filled in after the window, never
+  // drafted) the workflow put on the allow-list. Only those exact ids get the
+  // wider window; every other --shows caller keeps its --lookback.
+  if (allowedIds && lateIds && lateIds.size) {
+    const have = new Set(shows.map(s => s.id || s.slug));
+    const extra = findRecentlyOpenedShows(showsList, Math.max(lookbackDays, LATE_OPENING_MAX_AGE_DAYS))
+      .filter(s => lateIds.has(s.id || s.slug) && !have.has(s.id || s.slug));
+    shows = shows.concat(extra);
+  }
   if (shows.length === 0) return { shows, emptyReason: 'No recently opened shows — nothing to broadcast' };
   // Apply --shows allow-list (if provided). The workflow uses this to enforce its
   // stricter readiness gate (Broadway 10+ scored reviews) — see SHOWS_ARG comment above.
@@ -426,8 +437,13 @@ async function main() {
 
   // Shows this run works on: recently opened ones, or (--update-unsent-draft)
   // the shows of unsent drafts, whatever their opening date (BRO-7386).
+  const { lateDatedOpenings, wasCoveredBySentWeeklyRoundup, pendingInUnsentWeeklyRoundup } = require('./lib/roundup-covered-drafts');
+  const newsletterIssues = (loadJSON(path.join(DATA_DIR, 'newsletter-state.json')) || {}).issues || [];
+  const lateIds = (ALLOWED_SHOW_IDS && !UPDATE_UNSENT)
+    ? new Set(lateDatedOpenings({ shows: showsList, sentShows: sentData.shows, issues: newsletterIssues, reviews: reviewsArr, lookbackDays: LOOKBACK_DAYS }))
+    : null;
   const selection = selectCandidateShows(showsList, sentData.shows, {
-    updateUnsent: UPDATE_UNSENT, lookbackDays: LOOKBACK_DAYS, allowedIds: ALLOWED_SHOW_IDS, market: MARKET,
+    updateUnsent: UPDATE_UNSENT, lookbackDays: LOOKBACK_DAYS, allowedIds: ALLOWED_SHOW_IDS, market: MARKET, lateIds,
   });
   if (selection.message) console.log(selection.message);
   let recentlyOpened = selection.shows;
@@ -451,9 +467,26 @@ async function main() {
   // slot so the next run can create a fresh draft. See scripts/lib/broadcast-state.js.
   const { shouldRequeueShow, isDiscarded } = require('./lib/broadcast-state');
   const { sentOnSiblingRecord } = require('./lib/missed-broadcasts');
+  const coveredBySentRoundup = (s) => wasCoveredBySentWeeklyRoundup(newsletterIssues, s.id || s.slug, s.openingDate);
   const pendingShows = recentlyOpened.filter(s => {
     const showId = s.id || s.slug;
     const individualSent = sentData.shows[showId];
+    // BRO-9409: a West End show that already went out in a SENT West End
+    // weekly roundup gets no one-off draft and no draft update (owner
+    // 2026-12-15). Not for --recreate-draft, which an owner asks for by name.
+    if (!RECREATE_DRAFT && isLondonMarket(MARKET) && coveredBySentRoundup(s)) {
+      console.log(`  Skipping ${s.title} — already went out in a sent West End weekly roundup`);
+      return false;
+    }
+    // BRO-9683: that week's roundup is drafted, unsent and already features
+    // the show, so it goes out there, not as a same-day one-off (owner
+    // 2026-12-20). New drafts only; an owner's force/recreate/preview run and
+    // number updates to an existing draft still go through.
+    if (!RECREATE_DRAFT && !UPDATE_UNSENT && !FORCE_CREATE_DRAFT && !SEND_TO && isLondonMarket(MARKET)
+      && pendingInUnsentWeeklyRoundup(newsletterIssues, showId, s.openingDate)) {
+      console.log(`  Skipping ${s.title} — it is in this week's West End roundup (drafted, not sent yet)`);
+      return false;
+    }
     if (UPDATE_UNSENT) {
       if (!sentOnSiblingRecord(sentData.shows, showId) && isUnsentDraft(individualSent)) return true;
       console.log(`  Skipping ${s.title} — no unsent draft to update`);
@@ -1098,7 +1131,7 @@ async function updateUnsentDraftInPlace({ sentData, broadcastKey, showsForEmail,
       await postJSON('https://api.resend.com/emails', {
         from: `${SITE_NAME} <${FROM_EMAIL}>`,
         to: [OWNER_EMAIL],
-        subject: `${marketDisplay} opening-night draft updated with new numbers: ${showsForEmail.map(s => s.showTitle).join(', ')}`,
+        subject: draftUpdateSubject(marketDisplay, showsForEmail, nowNumbers),
         html: ownerDraftNoticeHtml({ showsForEmail, marketDisplay, subject, draftUrl, was: plan.was,
           intro: 'The numbers changed, so the opening-night draft in Resend now shows the new ones. Nothing has gone to subscribers; send it from Resend when you are ready.' }),
       }, { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}` });

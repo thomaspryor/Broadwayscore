@@ -8,8 +8,8 @@
 // may reach public/data/shows/*.json, llms.txt, the sitemap or the iOS feed.
 
 import type { RecoupmentTrend } from '@/config/commercial';
-import { computeGrossTrend, getSeason, trailingAverageGross } from './commercial-metrics';
-import { isReported } from './box-office-weeks';
+import { computeGrossTrend, trailingAverageGross } from './commercial-metrics';
+import { isReported, seasonOfWeek } from './box-office-weeks';
 import { MAX_GROSSES_AGE_DAYS, calendarDaysBetween, mdyToIso } from './grosses-week';
 
 // ---------------------------------------------------------------------------
@@ -85,7 +85,13 @@ export function hasFloorQuote(sourceText: string): boolean {
 
 /** "Broadway Journal (Nov 6, 2023): ..." -> "2023-11-06"; null when the source names no parseable date. */
 export function costSourceDate(sourceText: string): string | null {
-  const head = sourceText.split(':')[0];
+  return dateInParens(sourceText.split(':')[0])
+    // A private-range record (BRO-9171) has no outlet, so its date trails the description:
+    // "Industry source: weekly operating budget (December 2026)".
+    ?? dateInParens(sourceText.match(/\([^()]*\)\s*$/)?.[0] ?? '');
+}
+
+function dateInParens(head: string): string | null {
   const iso = head.match(/\((?:[^()]*\D)?((?:19|20)\d{2}-\d{2}-\d{2})\)/);
   if (iso) return iso[1];
   const m = head.match(/\(([^()]*\b(?:19|20)\d{2})\)/);
@@ -403,7 +409,7 @@ export function summarizeClosedRun(seriesNewestFirst: MultiplePoint[]): ClosedRu
   if (granularity === 'season') {
     const bySeason = new Map<string, SeasonSummary>();
     for (const p of played) {
-      const season = getSeason(p.week) ?? 'unknown';
+      const season = /^\d{4}-\d{2}-\d{2}$/.test(p.week) && Number.isFinite(Date.parse(`${p.week}T00:00:00Z`)) ? seasonOfWeek(p.week) : 'unknown';
       const s = bySeason.get(season) ?? { season, weeks: 0, gross: 0 };
       s.weeks++;
       s.gross += p.gross as number;

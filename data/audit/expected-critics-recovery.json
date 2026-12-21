@@ -1381,17 +1381,45 @@
       "attempts": [
         {
           "at": "2026-12-03T11:56:08.844Z",
-          "outcome": "existing_file"
+          "outcome": "non_evidence",
+          "collectorOutcome": "existing_file",
+          "reason": "existing-file-not-a-review-rejudge"
         },
         {
           "at": "2026-12-06T18:09:55.357Z",
-          "outcome": "existing_file"
+          "outcome": "non_evidence",
+          "collectorOutcome": "existing_file",
+          "reason": "existing-file-not-a-review-rejudge"
         },
         {
           "at": "2026-12-11T12:48:15.552Z",
-          "outcome": "existing_file"
+          "outcome": "non_evidence",
+          "collectorOutcome": "existing_file",
+          "reason": "existing-file-not-a-review-rejudge"
+        },
+        {
+          "at": "2026-12-15T06:58:57.393Z",
+          "outcome": "non_evidence",
+          "collectorOutcome": "existing_file",
+          "reason": "existing-file-not-a-review-rejudge"
+        },
+        {
+          "at": "2026-12-18T17:39:05.606Z",
+          "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-19T15:13:17.972Z",
+          "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-20T15:30:11.593Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-20T15:30:11.593Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theatermania for other-bodies-off-broadway-2026 found no review (2026-12-18, 2026-12-19, 2026-12-20)"
+      }
     },
     "iphigenie-en-tauride-english-national-opera-west-end-2026::times-uk": {
       "showId": "iphigenie-en-tauride-english-national-opera-west-end-2026",
@@ -1401,15 +1429,19 @@
       "attempts": [
         {
           "at": "2026-12-05T13:09:07.121Z",
-          "outcome": "rejected",
-          "reason": "onMerge-aborted",
-          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2"
+          "outcome": "no_evidence",
+          "reason": "url-live-under-sister-edition",
+          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2",
+          "collectorOutcome": "rejected",
+          "collectorReason": "onMerge-aborted"
         },
         {
           "at": "2026-12-06T18:10:20.811Z",
-          "outcome": "rejected",
-          "reason": "onMerge-aborted",
-          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2"
+          "outcome": "no_evidence",
+          "reason": "url-live-under-sister-edition",
+          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2",
+          "collectorOutcome": "rejected",
+          "collectorReason": "onMerge-aborted"
         },
         {
           "at": "2026-12-07T23:11:37.897Z",
@@ -1420,11 +1452,17 @@
         },
         {
           "at": "2026-12-11T12:48:48.868Z",
-          "outcome": "rejected",
-          "reason": "onMerge-aborted",
-          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2"
+          "outcome": "no_evidence",
+          "reason": "url-live-under-sister-edition",
+          "url": "https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2",
+          "collectorOutcome": "rejected",
+          "collectorReason": "onMerge-aborted"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-18T17:39:01.489Z",
+        "note": "auto (BRO-7312): 3 targeted searches of times-uk for iphigenie-en-tauride-english-national-opera-west-end-2026 found no review (2026-12-05, 2026-12-06, 2026-12-11); its one match (https://www.thetimes.com/culture/classical-opera/article/iphigenie-en-tauride-review-youve-never-seen-a-family-reunion-like-this-hmwx2kkh2) is live under the same masthead's other edition"
+      }
     },
     "inter-alia-2026::timeout": {
       "showId": "inter-alia-2026",
@@ -1439,8 +1477,16 @@
         {
           "at": "2026-12-11T12:49:05.836Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-16T04:32:32.205Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-16T04:32:32.205Z",
+        "note": "auto (BRO-7312): 3 targeted searches of timeout for inter-alia-2026 found no review (2026-12-05, 2026-12-11, 2026-12-16)"
+      }
     },
     "inter-alia-2026::variety": {
       "showId": "inter-alia-2026",
@@ -1455,8 +1501,16 @@
         {
           "at": "2026-12-11T12:49:05.836Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-16T04:32:32.205Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-16T04:32:32.205Z",
+        "note": "auto (BRO-7312): 3 targeted searches of variety for inter-alia-2026 found no review (2026-12-05, 2026-12-11, 2026-12-16)"
+      }
     },
     "samson-et-dalila-off-broadway-2026::theatermania": {
       "showId": "samson-et-dalila-off-broadway-2026",
@@ -1498,8 +1552,19 @@
           "collectorOutcome": "rejected",
           "reason": "non-review-url",
           "url": "https://www.theatermania.com/news/judy-kaye-and-mary-beth-peil-will-star-in-irish-reps-return-engagement-of-the-dead-1904_1857984/"
+        },
+        {
+          "at": "2026-12-16T04:32:37.507Z",
+          "outcome": "no_evidence",
+          "collectorOutcome": "rejected",
+          "reason": "non-review-url",
+          "url": "https://www.theatermania.com/news/judy-kaye-and-mary-beth-peil-will-star-in-irish-reps-return-engagement-of-the-dead-1904_1857984/"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-16T04:32:37.507Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theatermania for the-dead-1904-off-broadway-2026 found no review (2026-12-11, 2026-12-13, 2026-12-16)"
+      }
     },
     "galileo-2026::talkinbroadway": {
       "showId": "galileo-2026",
@@ -1513,6 +1578,10 @@
         },
         {
           "at": "2026-12-14T01:17:30.378Z",
+          "outcome": "existing_file"
+        },
+        {
+          "at": "2026-12-17T16:01:18.532Z",
           "outcome": "existing_file"
         }
       ]
@@ -1549,18 +1618,6 @@
         }
       ]
     },
-    "hole-off-broadway-2026::theatermania": {
-      "showId": "hole-off-broadway-2026",
-      "outletId": "theatermania",
-      "openingDate": "2026-12-08",
-      "firstSeenMissingAt": "2026-12-12T02:45:47.494Z",
-      "attempts": [
-        {
-          "at": "2026-12-12T02:46:13.599Z",
-          "outcome": "no_evidence"
-        }
-      ]
-    },
     "potted-panto-west-end-2026::broadwayworld": {
       "showId": "potted-panto-west-end-2026",
       "outletId": "broadwayworld",
@@ -1569,6 +1626,10 @@
       "attempts": [
         {
           "at": "2026-12-12T02:46:56.409Z",
+          "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-16T04:32:55.916Z",
           "outcome": "no_evidence"
         }
       ]
@@ -1582,6 +1643,10 @@
         {
           "at": "2026-12-12T02:46:56.409Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-16T04:32:55.916Z",
+          "outcome": "no_evidence"
         }
       ]
     },
@@ -1593,6 +1658,10 @@
       "attempts": [
         {
           "at": "2026-12-12T02:46:56.409Z",
+          "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-16T04:32:55.916Z",
           "outcome": "no_evidence"
         }
       ]
@@ -1606,6 +1675,10 @@
         {
           "at": "2026-12-12T02:46:56.409Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-16T04:32:55.916Z",
+          "outcome": "no_evidence"
         }
       ]
     },
@@ -1618,6 +1691,10 @@
         {
           "at": "2026-12-12T02:46:56.409Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-16T04:32:55.916Z",
+          "outcome": "no_evidence"
         }
       ]
     },
@@ -1629,6 +1706,10 @@
       "attempts": [
         {
           "at": "2026-12-12T02:46:56.409Z",
+          "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-16T04:32:55.916Z",
           "outcome": "no_evidence"
         }
       ]
@@ -1646,8 +1727,16 @@
         {
           "at": "2026-12-14T01:17:27.359Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-15T06:59:04.744Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-15T06:59:04.744Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theatermania for traitorz-the-unauthorized-musical-parody-off-broadway-2026 found no review (2026-12-13, 2026-12-14, 2026-12-15)"
+      }
     },
     "monument-west-end-2026::times-uk": {
       "showId": "monument-west-end-2026",
@@ -1658,21 +1747,49 @@
         {
           "at": "2026-12-13T01:27:15.885Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-17T16:01:21.463Z",
+          "outcome": "no_evidence"
         }
       ]
     },
-    "the-rise-and-fall-of-little-voice-west-end-2026::times-uk": {
-      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
-      "outletId": "times-uk",
-      "openingDate": "2026-12-10",
-      "firstSeenMissingAt": "2026-12-14T01:17:22.563Z",
+    "a-christmas-carol-off-broadway-2026::theatermania": {
+      "showId": "a-christmas-carol-off-broadway-2026",
+      "outletId": "theatermania",
+      "openingDate": "2026-12-03",
+      "firstSeenMissingAt": "2026-12-16T04:32:19.777Z",
       "attempts": [
         {
-          "at": "2026-12-14T01:17:37.884Z",
+          "at": "2026-12-16T04:32:23.514Z",
+          "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-17T16:01:25.739Z",
+          "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-18T15:58:45.460Z",
+          "outcome": "no_evidence"
+        }
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-18T15:58:45.460Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theatermania for a-christmas-carol-off-broadway-2026 found no review (2026-12-16, 2026-12-17, 2026-12-18)"
+      }
+    },
+    "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026::theatermania": {
+      "showId": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
+      "outletId": "theatermania",
+      "openingDate": "2026-12-02",
+      "firstSeenMissingAt": "2026-12-20T15:29:59.828Z",
+      "attempts": [
+        {
+          "at": "2026-12-20T15:30:05.784Z",
           "outcome": "no_evidence"
         }
       ]
     }
   },
-  "lastSyncAt": "2026-12-14T01:17:22.563Z"
+  "lastSyncAt": "2026-12-20T15:29:59.828Z"
 }

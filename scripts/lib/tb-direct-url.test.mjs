@@ -104,13 +104,13 @@ test('extractTbReviewDate reads the header date line, ignores later body dates',
   assert.equal(extractTbReviewDate('no date here'), null);
 });
 
-test('buildTbObCandidateUrls tries padded and unpadded months with a/b/c suffixes (BRO-4437)', () => {
+test('buildTbObCandidateUrls tries padded and unpadded months with a/b/c/d suffixes (BRO-4437, BRO-9361)', () => {
   const H = 'https://www.talkinbroadway.com/page/ob/';
   assert.deepEqual(buildTbObCandidateUrls({ y: 2026, m: 9, d: 29 }), [
-    '09_29_26', '09_29_26a', '09_29_26b', '09_29_26c', '9_29_26', '9_29_26a', '9_29_26b', '9_29_26c',
+    '09_29_26', '09_29_26a', '09_29_26b', '09_29_26c', '09_29_26d', '9_29_26', '9_29_26a', '9_29_26b', '9_29_26c', '9_29_26d',
   ].map(x => `${H}${x}.html`));
   // A two-digit month has one form only.
-  assert.deepEqual(buildTbObCandidateUrls({ y: 2026, m: 10, d: 5 }), ['10_05_26', '10_05_26a', '10_05_26b', '10_05_26c'].map(x => `${H}${x}.html`));
+  assert.deepEqual(buildTbObCandidateUrls({ y: 2026, m: 10, d: 5 }), ['10_05_26', '10_05_26a', '10_05_26b', '10_05_26c', '10_05_26d'].map(x => `${H}${x}.html`));
   assert.deepEqual(buildTbObCandidateUrls(null), []);
 });
 

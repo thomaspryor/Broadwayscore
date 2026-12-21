@@ -158,3 +158,50 @@ test('BRO-9323: reverify --url-place hold path calls the stamp decision and chec
   assert.match(hold, /buildUrlPlaceHeld\(/);
   assert.match(hold, /w\.wrote === false/);
 });
+
+// BRO-9323 class guard (cadence): ingest is daily, so a row judged only by a weekly drain is unjudged for days.
+// Fresh rows are `pending` (grace, still drained), old rows are `unjudged`, and the daily cron must exist.
+test('BRO-9323: row ingested <48h ago is pending (still drained), older is unjudged', async () => {
+  const { withinGrace, GRACE_HOURS } = require('./url-place-included.js');
+  const now = new Date('2026-12-16T12:00:00Z');
+  const fresh = { ...base, addedAt: '2026-12-15T15:00:00Z' };
+  const old = { ...base, addedAt: '2026-12-10T15:00:00Z', textFetchedAt: '2026-12-10T15:00:00Z' };
+  assert.equal(GRACE_HOURS, 48);
+  assert.equal(classifyUrlPlaceFile(fresh, SHOW, now).state, 'pending');
+  assert.equal(classifyUrlPlaceFile(old, SHOW, now).state, 'unjudged');
+  assert.equal(classifyUrlPlaceFile(base, SHOW, now).state, 'unjudged', 'no stamp, no grace');
+  assert.equal(classifyUrlPlaceFile({ ...base, textFetchedAt: '2026-12-16T00:00:00Z' }, SHOW, now).state, 'unjudged', 're-fetch stamp alone gives no grace');
+  const refetched = { ...base, addedAt: '2026-12-01T00:00:00Z', textFetchedAt: '2026-12-16T00:00:00Z' };
+  assert.equal(classifyUrlPlaceFile(refetched, SHOW, now).state, 'unjudged', 're-fetch does not reset grace');
+  assert.equal(withinGrace({ addedAt: '2026-12-20T00:00:00Z' }, now), false, 'future stamp gets no grace');
+  const hits = [{ state: 'pending', acked: false }];
+  assert.equal(unjudged(hits).length, 0, 'pending is not an audit failure');
+});
+
+test('BRO-9323: pending rows are queued for the drain', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'upi-'));
+  fs.mkdirSync(path.join(dir, SHOW.id));
+  fs.writeFileSync(path.join(dir, SHOW.id, 'a--one.json'), JSON.stringify({ ...base, addedAt: new Date().toISOString() }));
+  const reviews = [{ showId: SHOW.id, url: base.url }];
+  assert.deepEqual(selectUrlPlaceUnjudged({ reviews, shows: [SHOW], reviewTextsDir: dir }), [{ showId: SHOW.id, file: 'a--one.json' }]);
+  assert.equal(unjudged(collectUrlPlaceHits({ reviews, shows: [SHOW], reviewTextsDir: dir })).length, 0);
+});
+
+test('BRO-9323: a daily url-place-only drain is scheduled', () => {
+  const y = fs.readFileSync(new URL('../../.github/workflows/reverify-cv-promoted-weekly.yml', import.meta.url), 'utf8');
+  assert.match(y, /cron: '23 1 \* \* \*'/, 'daily cron');
+  assert.match(y, /github\.event\.schedule/, 'weekly-only steps are skipped on the daily firing');
+  assert.match(y, /--url-place --limit=100/);
+  assert.match(y, /DAILY_URLPLACE_ONLY:\s*\$\{\{\s*github\.event\.schedule == '23 1 \* \* \*'/, 'gate keyed to the same cron string');
+  assert.match(y, /if \[ "\$DAILY_URLPLACE_ONLY" != "true" \]; then/, 'weekly steps guarded');
+});
+
+test('BRO-9323: only-pending rows never resolve an open unjudged card', () => {
+  const { decideUrlPlaceAlerts, UNJUDGED_KEY } = require('./url-place-included-alert.js');
+  const keys = (o) => decideUrlPlaceAlerts(o).map((a) => a.conditionKey || a.key);
+  const pendingOnly = decideUrlPlaceAlerts({ unjudged: [], contradicted: [], pending: 2 });
+  assert.equal(pendingOnly.length, 1, 'unjudged decision withheld while rows are pending');
+  assert.equal(decideUrlPlaceAlerts({ unjudged: [], contradicted: [], pending: 0 }).length, 2, 'clean resolves as before');
+  assert.equal(decideUrlPlaceAlerts({ unjudged: [{ showId: 's', file: 'f', place: 'x-y' }], contradicted: [], pending: 2 }).length, 2);
+  void keys; void UNJUDGED_KEY;
+});

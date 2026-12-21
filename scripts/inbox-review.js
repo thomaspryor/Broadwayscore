@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * inbox-review.js (BRO-9308): read every automated email the owner got (and every reply
- * draft waiting for him) the way he would, and turn each problem into a fix card for the
- * script that wrote it. Rules and decisions: scripts/lib/inbox-review.js.
+ * inbox-review.js (BRO-9308): read what the owner's automated reports say (drops, failed or
+ * late jobs, partial data, numbers that disagree, stalled work), check each problem with a
+ * model panel, skip what open work already covers, and file a fix card for the rest, so he
+ * never has to spot it and ask a session (owner, Dec 15 2026). Also lists reply drafts and
+ * unanswered business mail waiting on him. Rules and decisions: scripts/lib/inbox-review.js.
  *
  * Runs in .github/workflows/inbox-review.yml (Gmail, Linear and model keys are CI secrets).
  * This repo is PUBLIC and so are its Actions logs: the log only ever carries counts. Email
@@ -19,21 +21,17 @@
  * Options: --hours=26 (window), --max-usd=3 (model spend cap), --max-cards=6, --no-panel.
  */
 const fs = require('fs');
-const path = require('path');
-const { execFileSync } = require('child_process'); // call-sheet-rows only
 const R = require('./lib/inbox-review');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { isTerminalStateType } = require('./lib/linear-state-types');
 const { castVote } = require('./lib/model-vote');
-const stats = { panelShort: 0, capped: [] }; // emails the panel could not judge; lists cut at their read cap
+const stats = { panelShort: 0, verifyShort: 0, candidates: 0, capped: [] }; // reports/problems the models could not judge; lists cut at their read cap
 
-const REPO = path.join(__dirname, '..');
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   const m = /^--([\w-]+)(?:=(.*))?$/.exec(a);
   return m ? [m[1], m[2] === undefined ? true : m[2]] : [a, true];
 }));
 const HOURS = Number(args.hours || 26); // a daily run with a little overlap; each email is judged about once
-const MAX_USD = Number(args['max-usd'] || 3);
+const MAX_USD = Number(args['max-usd'] || 4);
 const MAX_CARDS = Number(args['max-cards'] || 6);
 const DRY = Boolean(args['dry-run'] || args.fixture);
 const log = (...a) => console.log('[inbox-review]', ...a); // counts only, never email content
@@ -57,9 +55,20 @@ async function gget(token, url) {
   }
 }
 
-// Decode shared with the newsletter reader (plain text first, else its htmlToText).
+// Decode shared with the newsletter reader. Plain text first; HTML-only messages (Gmail drafts, most of
+// our sends) keep their line breaks, since the newsletter reader's htmlToText flattens them to one line
+// and that hid signatures and made every email look like a wall of prose (dry run, Dec 14).
 const { normalizeGmailMessage } = require('./read-theater-newsletters');
-const bodyOf = (m) => normalizeGmailMessage(m).text;
+const HANDOFF = require('./lib/inbox-check-handoff');
+const bodyOf = (m) => {
+  const n = normalizeGmailMessage(m);
+  // BRO-9530: the morning digest carries this reviewer's own "Inbox check" section; cut it out so
+  // yesterday's findings are never re-read as a new problem in the digest.
+  if (n.html && n.html.includes(HANDOFF.START)) return HANDOFF.stripOwnText(R.htmlToLines(HANDOFF.stripOwnSection(n.html)));
+  const body = n.html && !/\n/.test(n.text || '') ? R.htmlToLines(n.html) : n.text;
+  // Markers lost (a forward, a client rewrite): the text cut, for the digest only.
+  return /^(?:(?:Re|Fwd?):\s*)*Morning digest\b/i.test(header(m, 'Subject') || '') ? HANDOFF.stripOwnText(body) : body;
+};
 
 const header = (m, name) => {
   const h = ((m.payload && m.payload.headers) || []).find((x) => x.name.toLowerCase() === name.toLowerCase());
@@ -146,71 +155,58 @@ async function inboxThreads(token) {
 
 // ── Live facts ──────────────────────────────────────────────────────────────
 
-async function liveShows() {
-  try {
-    const res = await fetch('https://broadwayscorecard.com/data/mobile-shows.json', { signal: AbortSignal.timeout(20000) });
-    const j = await res.json();
-    return Array.isArray(j.shows) ? j.shows : [];
-  } catch { return []; }
-}
-
-function openDecisionCount() {
-  try {
-    const rows = JSON.parse(execFileSync('node', [path.join(REPO, 'scripts', 'call-sheet-rows.js'), '--json'], { cwd: REPO, encoding: 'utf8', timeout: 90000, stdio: ['ignore', 'pipe', 'pipe'] }));
-    return Array.isArray(rows) ? rows.length : null;
-  } catch { return null; }
-}
-
-async function cardStates(emails) {
-  const ids = new Set();
-  for (const e of emails) if (/decision|waiting on you|for you/i.test(e.subject)) for (const id of `${e.subject}\n${e.body}`.match(/\bBRO-\d+\b/g) || []) ids.add(id);
-  const out = {};
-  if (!ids.size || !process.env.LINEAR_API_KEY) return out;
-  const { getIssue } = require('./lib/linear-client');
-  for (const id of [...ids].slice(0, 30)) {
-    try { const i = await getIssue(id); if (i && i.state) out[id] = { type: i.state.type, completedAt: i.completedAt || null, canceledAt: i.canceledAt || null }; } catch { /* unknown stays unknown */ }
-  }
-  return out;
-}
 
 // ── Review ──────────────────────────────────────────────────────────────────
 
-async function review(emails, { facts, panel }) {
-  const guidelines = (() => { try { return fs.readFileSync(path.join(REPO, 'docs', 'owner-email-guidelines.md'), 'utf8'); } catch { return ''; } })();
-  const subjects = emails.map((e) => (e.kind === 'reader-draft' ? '(reply draft)' : `${new Date(e.at).toISOString().slice(0, 16)}Z ${e.subject}`));
-  const factsNote = [
-    typeof facts.openDecisions === 'number' ? `- Open owner decisions right now: ${facts.openDecisions}` : '',
-    '- Show pages get most traffic around opening night; a drop in the weeks after an opening is normal.',
-    '- Review disputes are settled by a model vote, never by the owner.',
-    '- Em dashes are fine in emails to Tom (his own rule); never flag them there.',
-  ].filter(Boolean).join('\n');
-  // Six emails at a time: one at a time took over 20 minutes for 50 emails (first sealed run, Dec 14).
-  // The pool starts them in order, so reply drafts (listed first) are still judged before the spend cap bites.
-  const reviewed = new Array(emails.length);
-  let next = 0;
-  const worker = async () => { for (let i = next++; i < emails.length; i = next++) reviewed[i] = await judge(emails[i], i); };
-  await Promise.all(Array.from({ length: Math.min(6, emails.length) }, worker));
-  return reviewed;
+async function openWork() {
+  if (!process.env.LINEAR_API_KEY) return null;
+  try {
+    const { listOpenIssues } = require('./lib/linear-client');
+    return (await listOpenIssues()).map((i) => ({ id: i.identifier, title: i.title }));
+  } catch { return null; } // unknown: the caller files nothing rather than duplicate work it could not see
+}
 
-  async function judge(email, i) {
-    const generator = R.generatorFor(email);
-    const det = [
-      ...R.deterministicChecks(email),
-      ...R.checkScoreClaims(email, facts.shows),
-      ...R.checkDecisionFacts(email, facts),
-    ];
-    let pan = [];
-    if (panel && panel.voters.length >= 2) {
-      const prompt = R.buildPanelPrompt(email, { guidelines, otherSubjects: subjects.filter((_, j) => j !== i), factsNote });
-      const votes = (await castVote(panel.voters, prompt, R.parsePanelAnswer)).map((v) => ({ model: v.model, findings: v.verdict }));
-      const answered = votes.filter((v) => Array.isArray(v.findings)).length;
-      if (answered < 2) stats.panelShort += 1;
-      pan = R.mergePanel(votes, { quorum: 2 });
+/**
+ * Find the problems the reports show. One model lists candidates per report (six reports at a
+ * time); each candidate then needs two of the panel to call it real. Candidates are judged one
+ * by one so each can be matched against the ones already found this run.
+ */
+async function findProblems(reports, { facts, panel, work, knownTopics = [] }) {
+  const factsNote = [
+    "- One show's own page traffic falls in the weeks after its opening; that is normal. It says nothing about money, sales or site-wide totals.",
+  ].filter(Boolean).join('\n');
+  const openIds = new Set((work || []).map((w) => w.id));
+  const candidates = new Array(reports.length);
+  let next = 0;
+  const worker = async () => {
+    for (let i = next++; i < reports.length; i = next++) {
+      // One model lists; if it fails or is capped, the next one tries.
+      let v = null;
+      for (const voter of panel.voters) {
+        [v] = await castVote([voter], R.buildIssuePrompt(reports[i], { factsNote }), R.parseIssues);
+        if (v && Array.isArray(v.verdict)) break;
+      }
+      if (!v || !Array.isArray(v.verdict)) { stats.panelShort += 1; candidates[i] = []; continue; }
+      candidates[i] = v.verdict.map((c) => ({ ...c, email: reports[i] }));
     }
-    const seen = new Set(det.map((f) => f.rule));
-    const findings = [...det, ...pan.filter((f) => !seen.has(f.rule))];
-    return { email, generator, findings };
+  };
+  await Promise.all(Array.from({ length: Math.min(6, reports.length) }, worker));
+  const all = candidates.flat();
+  stats.candidates = all.length;
+  const found = [];
+  for (const c of all) {
+    const prompt = R.buildVerifyPrompt(c, { subject: c.email.subject, openWork: work || [], found: found.map((f, k) => ({ n: k + 1, issue: f.issue })), factsNote, knownTopics });
+    const votes = await castVote(panel.voters, prompt, R.parseVerify);
+    const answers = votes.map((v) => v.verdict);
+    if (args.fixture) log(`candidate: ${c.issue} -> ${JSON.stringify(answers.map((a) => a && a.real))}`);
+    if (answers.filter(Boolean).length < 2) { stats.verifyShort += 1; continue; }
+    const m = R.mergeVerify(answers);
+    if (!m) continue;
+    if (m.handledBy && !openIds.has(m.handledBy)) m.handledBy = null; // an id the models made up hides nothing
+    if (m.duplicateOf && found[m.duplicateOf - 1]) { found[m.duplicateOf - 1].seen += 1; continue; }
+    found.push({ ...c, ...m, key: R.issueKey(m.topic), seen: 1 });
   }
+  return found;
 }
 
 async function needsReply(threads, panel) {
@@ -243,47 +239,69 @@ async function quiet(fn) {
   try { return await fn(); } finally { for (const [k, f] of saved) console[k] = f; }
 }
 
-async function fileCards(groups, prior) {
+async function fileCards(problems, prior, { workKnown = true } = {}) {
   const { createLinearIssue } = require('./lib/linear-issue-create');
-  const filed = [];
-  let failed = 0;
+  // Only this reviewer's problem cards count (the Dec 14 wording cards do not).
+  const mine = prior.filter(R.isIssueCard);
   // Never more than MAX_CARDS of these open at once: workers have other work.
-  const open = prior.filter((i) => !isTerminalStateType(i.state && i.state.type)).length;
-  for (const g of groups) {
-    if (filed.length + open >= MAX_CARDS) break;
-    const d = R.filingDecision(prior, g.key);
-    if (!d.file) continue;
-    const card = R.cardFor(g, { cameBack: d.cameBack });
+  let open = mine.filter(R.holdsSlot).length;
+  let failed = 0;
+  for (const p of problems) {
+    if (p.handledBy) { p.status = 'handled'; continue; }
+    if (!workKnown) { p.status = 'unchecked'; continue; }
+    const d = R.filingDecision(mine, p.key);
+    if (!d.file) { p.status = d.why; continue; }
+    if (open >= MAX_CARDS) { p.held = true; p.status = 'held'; continue; }
+    const card = R.issueCardFor(p, { cameBack: d.cameBack });
     try {
       // No conditionKey: it reopens a recently Done card, which skips filingDecision's cooldown and give-up.
-      // The key line in the description is what filingDecision matches on.
       const { issue } = await quiet(() => createLinearIssue({ title: card.title, description: card.notes, dispatch: true, source: 'inbox-review',
-        noVerify: 'the daily inbox reviewer re-reads every email and files a new card if this comes back' }));
-      filed.push({ id: issue.identifier, group: g });
+        noVerify: 'the daily inbox reviewer re-reads every report and files a new card if this comes back' }));
+      p.filed = issue.identifier;
+      p.cameBack = d.cameBack;
+      p.status = d.cameBack ? 'came-back' : 'filed';
+      open += 1;
+      // Two problems with the same key in one run: the second sees this card as open.
+      mine.push({ identifier: issue.identifier, description: card.notes, state: { type: 'unstarted' } });
     } catch (err) {
-      if (err && err.code === 'NEAR_DUPLICATE_OPEN') continue; // already being fixed under another card
+      if (err && err.code === 'NEAR_DUPLICATE_OPEN') { p.handledBy = 'open card'; p.status = 'handled'; continue; }
+      p.status = 'failed';
       failed += 1; // never log err.message: it can carry the card text
     }
   }
   if (failed) log(`${failed} fix cards could not be filed`);
-  return { filed, failed };
+  return problems.filter((p) => p.filed);
 }
 
 const age = (ms) => { const h = Math.round((Date.now() - ms) / 3600e3); return h < 48 ? `${h} hours` : `${Math.round(h / 24)} days`; };
 
-async function sendNote({ prior, filed, waiting, drafts, checked, unjudged, capped, inboxChecked }) {
-  const fixed = prior.filter((i) => i.state && i.state.type === 'completed' && i.completedAt && Date.now() - Date.parse(i.completedAt) < 24 * 3600e3).map((i) => R.fixedLine(i.title));
-  const note = R.ownerNote({
-    checked, unjudged, capped, inboxChecked,
-    found: filed.map((f) => R.foundLine(f.group)),
-    fixed,
-    waiting: waiting.map((t) => ({ url: `https://mail.google.com/mail/u/0/#inbox/${t.id}`, from: t.from.replace(/\s*<.*$/, '').replace(/"/g, ''), subject: t.subject, age: age(t.lastAt) })),
-    drafts: drafts.map((d) => ({ url: 'https://mail.google.com/mail/u/0/#drafts', to: d.to.replace(/@.*/, '') })),
-  });
+/**
+ * BRO-9530 (Tom, Dec 17: "Can it just be part of my other morning digest?"): the findings go to
+ * the private Linear document the morning digest reads, not to a separate email. Only when that
+ * write fails does a standalone note go out, so a day's findings are never lost.
+ */
+async function sendNote({ prior, problems, waiting, drafts, checked, unjudged, capped, inboxChecked, digestSentAt = null }) {
+  const fixed = prior.filter(R.isIssueCard)
+    .filter((i) => i.state && i.state.type === 'completed' && i.completedAt && Date.now() - Date.parse(i.completedAt) < 24 * 3600e3)
+    .map((i) => String(i.title || '').replace(/^From the inbox:\s*/, '').replace(/\bBRO-\d+\b/g, '').trim());
+  const waitingRows = waiting.map((t) => ({ url: `https://mail.google.com/mail/u/0/#inbox/${t.id}`, from: t.from.replace(/\s*<.*$/, '').replace(/"/g, ''), subject: t.subject, age: age(t.lastAt) }));
+  const draftRows = drafts.map((d) => ({ url: 'https://mail.google.com/mail/u/0/#drafts', to: d.to.replace(/@.*/, '') }));
+  try {
+    const { graphql, getTeam } = require('./lib/linear-client');
+    let next = HANDOFF.buildHandoff({ problems, fixed, waiting: waitingRows, drafts: draftRows, checked, unjudged, capped, inboxChecked });
+    const prev = await HANDOFF.readHandoff({ graphql }).catch(() => null);
+    next = HANDOFF.carryUnshown(next, prev, digestSentAt);
+    await HANDOFF.writeHandoff(next, { graphql, getTeam });
+    log('findings saved for the morning digest');
+    return 'digest';
+  } catch (err) {
+    log(`could not save findings for the digest (${(err && err.name) || 'error'}); sending the note by email instead`);
+  }
+  const note = R.reportNote({ checked, unjudged, capped, inboxChecked, problems, fixed, waiting: waitingRows, drafts: draftRows });
   if (!process.env.OWNER_EMAIL) { log('OWNER_EMAIL missing, no note'); return false; }
   const { sendOwnerEmail } = require('./lib/owner-email-send');
-  await sendOwnerEmail({ subject: note.subject, html: note.html, to: process.env.OWNER_EMAIL, keyPrefix: 'inbox-review', weekKey: new Date().toISOString().slice(0, 10) });
-  return true;
+  await sendOwnerEmail({ fromName: 'BWSC Inbox Check', subject: note.subject, html: note.html, to: process.env.OWNER_EMAIL, keyPrefix: 'inbox-review', weekKey: new Date(HANDOFF.etMidnight()).toISOString().slice(0, 10) }); // ET day, same as the skip check
+  return 'email';
 }
 
 // ── Main ────────────────────────────────────────────────────────────────────
@@ -299,11 +317,32 @@ async function main() {
     // Fixture output is plaintext email content; never in a public Actions log.
     if (process.env.GITHUB_ACTIONS) { log('--fixture is for local use only'); process.exit(1); }
     const emails = JSON.parse(fs.readFileSync(args.fixture, 'utf8'));
-    const reviewed = await review(emails, { facts: { shows: await liveShows() }, panel });
-    console.log(JSON.stringify(reviewed.map((r) => ({ subject: r.email.subject, generator: r.generator.key, findings: r.findings })), null, 2));
+    const reports = emails.filter(R.isReport);
+    if (!panel) { console.log(JSON.stringify(reports.map((e) => e.subject), null, 2)); return; } // --no-panel: which emails count as reports
+    const found = await findProblems(reports, { facts: {}, panel, work: [] });
+    log(`${reports.length} reports, ${stats.candidates} possible problems, ${found.length} real; not judged: ${stats.panelShort} listing, ${stats.verifyShort} verifying`);
+    console.log(JSON.stringify(found.map((p) => ({ subject: p.email.subject, issue: p.issue, title: p.title, plain: p.plain, key: p.key, handledBy: p.handledBy, seen: p.seen })), null, 2));
     return;
   }
 
+  // BRO-9530: the schedule fires several times a morning so the check lands before the digest;
+  // only the first run of the day (ET) pays for the model panel. If the save to Linear failed and
+  // the note went by email, later crons run again (bounded by the per-run spend cap) and the
+  // email's same-day idempotency key keeps Tom to one note.
+  if (args['skip-if-ran-today'] && !DRY) {
+    if (HANDOFF.tooEarly()) { log('before 2 AM ET; a later wake runs today\'s check'); return; }
+    try {
+      const last = await HANDOFF.readHandoff({ graphql: require('./lib/linear-client').graphql });
+      if (HANDOFF.ranToday(last)) { log('already ran today; nothing to do'); return; }
+    } catch { log('could not read the last run time from Linear'); }
+    // The Linear save failed earlier today and the note went by email: that run counts too,
+    // or every wake until midnight would pay for the panel again.
+    if (process.env.OWNER_EMAIL && process.env.RESEND_API_KEY) {
+      const { findEarlierSend } = require('./lib/owner-email-send');
+      const hit = await findEarlierSend({ subjectNeedle: 'Inbox check:', to: process.env.OWNER_EMAIL, sinceMs: HANDOFF.etMidnight() });
+      if (hit) { log('already ran today (its note went by email); nothing to do'); return; }
+    }
+  }
   const tok = await accessToken(process.env, fetch);
   if (!tok.token) { log(`no Gmail access (${tok.reason})`); process.exit(1); }
   const ownerAddrs = new Set([process.env.OWNER_EMAIL, ...(process.env.OWNER_EXTRA_EMAILS || '').split(',')].filter(Boolean).map((s) => s.trim().toLowerCase()));
@@ -323,18 +362,21 @@ async function main() {
   if (!automated.length) { log('no automated email found in the window; the Gmail read is broken'); process.exit(1); }
   if (!panel || panel.voters.length < 2) { log('fewer than 2 model keys; the panel cannot judge'); process.exit(1); }
 
-  const facts = { shows: await liveShows(), openDecisions: openDecisionCount(), cardStates: await cardStates(automated) };
-  // Drafts first: they go out in the owner's name, so they are judged before any spend cap bites.
-  const reviewed = await review([...drafts, ...automated], { facts, panel });
-  const groups = R.groupRootCauses(reviewed);
+  const facts = {}; // live facts for the prompts (the open-decision count misled the models, Dec 16)
+  const reports = automated.filter(R.isReport);
+  const work = await openWork();
+  if (work === null) log('could not read open work from Linear; problems will be reported but no cards filed');
+  const prior = await priorCards().catch(() => null);
+  const knownTopics = R.knownTopics(prior || []);
+  const problems = await findProblems(reports, { facts, panel, work, knownTopics });
   const waiting = await needsReply(threads, panel);
-  log(`${reviewed.filter((r) => r.findings.length).length} emails with problems, ${groups.length} root causes, ${waiting.length} threads waiting on a reply, ${stats.panelShort} emails the panel could not judge, spend $${panel ? panel.totalUsd().toFixed(2) : '0.00'}`);
+  log(`${reports.length} reports, ${stats.candidates} possible problems, ${problems.length} real (${problems.filter((p) => p.handledBy).length} already in hand), ${waiting.length} threads waiting on a reply, ${stats.panelShort + stats.verifyShort} not judged, spend $${panel.totalUsd().toFixed(2)}`);
 
   if (DRY) {
     const report = {
-      at: new Date().toISOString(), hours: HOURS, inboxChecked, capped: stats.capped, unjudged: stats.panelShort,
-      emails: reviewed.map((r) => ({ subject: r.email.subject, at: new Date(r.email.at).toISOString(), kind: r.email.kind, generator: r.generator.key, findings: r.findings })),
-      rootCauses: groups.map((g) => ({ key: g.key, label: g.generator.label, rule: g.rule, count: g.examples.length, card: R.cardFor(g).title })),
+      at: new Date().toISOString(), hours: HOURS, inboxChecked, capped: stats.capped, unjudged: stats.panelShort + stats.verifyShort,
+      reports: reports.map((e) => e.subject),
+      problems: problems.map((p) => ({ subject: p.email.subject, at: new Date(p.email.at).toISOString(), issue: p.issue, quote: p.quote, area: p.area, title: p.title, plain: p.plain, key: p.key, handledBy: p.handledBy, seen: p.seen, card: R.issueCardFor(p).title })),
       waiting: waiting.map((t) => ({ from: t.from, subject: t.subject, age: age(t.lastAt) })),
       drafts: drafts.map((d) => ({ to: d.to, subject: d.subject, threaded: d.threaded })),
     };
@@ -351,11 +393,12 @@ async function main() {
     return;
   }
 
-  const prior = await priorCards();
-  const { filed } = await fileCards(groups, prior);
-  log(`filed ${filed.length} fix cards: ${filed.map((f) => f.id).join(', ') || 'none'}`);
-  const sent = await sendNote({ prior, filed, waiting, drafts, checked: { emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort, capped: stats.capped, inboxChecked });
-  log(sent ? 'owner note sent' : 'no owner note sent');
+  const filed = await fileCards(problems, prior || [], { workKnown: work !== null && prior !== null });
+  log(`filed ${filed.length} fix cards: ${filed.map((p) => p.filed).join(', ') || 'none'}`);
+  // When the newest morning digest went out: a previous run after it was never shown (carryUnshown).
+  const digestSentAt = automated.filter((e) => /^Morning digest\b/i.test(e.subject)).reduce((m, e) => Math.max(m, e.at), 0) || null;
+  const sent = await sendNote({ digestSentAt, prior: prior || [], problems, waiting, drafts, checked: { reports: reports.length, emails: automated.length, drafts: drafts.length }, unjudged: stats.panelShort + stats.verifyShort, capped: stats.capped, inboxChecked });
+  log(sent === 'digest' ? 'findings will show in the next morning digest' : sent ? 'owner note emailed (digest handoff failed)' : 'no owner note sent');
 }
 
 if (require.main === module) {

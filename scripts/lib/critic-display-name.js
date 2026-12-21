@@ -241,7 +241,7 @@ function foldPersonName(s) {
 
 /** Trim stray capture punctuation off the edges of a name; a trailing period after an initial ("Dave B.") stays. */
 function trimEdgePunctuation(s) {
-  return String(s || '').replace(/^[\s.,;:]+/, '').replace(/([a-z\u00df-\u00ff]{2})\s*[.,;:]+$/, '$1').trim();
+  return String(s || '').replace(/^[\s.,;:]+/, '').replace(/([a-z\u00df-\u00ff]{2})\s*[.,;:·•|]+$/, '$1').trim();
 }
 
 /**

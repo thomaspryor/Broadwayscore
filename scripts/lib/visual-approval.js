@@ -30,6 +30,10 @@ function git(args, opts = {}) {
 /** Rebase-stable id of what `head` changes relative to `base`  (land squashes and rebases, so a commit sha would not survive). --verbatim, not --stable: --stable ignores whitespace inside lines, so a re-pushed hold branch with a changed string literal would still match. */
 function patchId(base, head, cwd) {
   const diff = git(['diff', '--binary', `${base}...${head}`], { cwd });
+  return patchIdOfDiff(diff, cwd);
+}
+/** patch-id of an already-read diff (BRO-9473: two-tree diffs need no shared history). */
+function patchIdOfDiff(diff, cwd) {
   if (!diff) return null;
   const out = execFileSync('git', ['patch-id', '--verbatim'], { input: diff, encoding: 'utf8', cwd, maxBuffer: 256 * 1024 * 1024 }).trim();
   return out ? out.split(/\s+/)[0] : null;
@@ -230,6 +234,7 @@ function buildBlock({ what, patch, verdict, hold, evidence, summary }) {
   const tag = link.visualBinding(patch, verdict);
   const checked = String(summary || 'the automatic visual check passed at phone, tablet and desktop widths').replace(/[\r\n]+/g, ' ').slice(0, 160);
   return [
+    // person-hold-ok: a visual design change; taste is the owner's call
     `DECISION NEEDED: Does the change to ${clean} look right? (ref ${tag})`,
     'Why this is your call: It changes how the website looks, and only you can judge that. The automatic checks already ran.',
     'Option A — Approve: the change goes live by itself in about 20 minutes / if something looks off, it stays live until it is fixed',
@@ -494,7 +499,7 @@ function openVisualRequests(issues) {
  * Advisory by default (CLAUDE.md 19); VISUAL_APPROVAL_LAND_CHECK=strict refuses on none/new-failures/not-ready/skipped
  * unless a non-empty reason is given. -> { action: 'ok'|'warn'|'refuse', message, reason }
  */
-const LAND_CHECK_CMD = 'node scripts/lib/land-local-check.js | tail -15';
+const LAND_CHECK_CMD = 'node scripts/lib/land-local-check.js';
 function landCheckGate({ status, sha = '', env = {}, okReason = '' }) {
   if (status === 'clean') return { action: 'ok', message: null, reason: null };
   const short = String(sha).slice(0, 10);
@@ -503,11 +508,17 @@ function landCheckGate({ status, sha = '', env = {}, okReason = '' }) {
     'new-failures': `land-local-check found NEW failures on the held tip ${short}; land.yml will refuse it after the owner approves.`,
     'not-ready': `land-local-check could not run on the held tip ${short} (uncommitted edits, no local data: run ./scripts/setup-local-data.sh --link-only, or no node_modules).`,
     skipped: `land-local-check gave up waiting for the land-check mutex on the held tip ${short}.`,
+    'timed-out': `land-local-check exceeded its time budget on the held tip ${short}; no complete verdict.`,
+    interrupted: `land-local-check was interrupted on the held tip ${short}; no complete verdict.`,
+    running: `land-local-check is still running on the held tip ${short}.`,
     unknown: `could not read a land-local-check verdict for the held tip ${short}.`,
   }[status] || `unrecognised land-local-check status "${status}".`;
-  const fix = `Run \`${LAND_CHECK_CMD}\` (~20 min, background it) until the log records clean (the pipe to tail hides its exit code; check the output says clean), then re-run request. An approved change that fails its land costs a ~30 min cycle (BRO-7494).`;
+  const fix = ['timed-out', 'interrupted'].includes(status)
+    ? 'Do not repeat the same local run; land.yml must run the full suite.'
+    : status === 'running' ? 'Wait for its result; do not start another check.'
+      : `Run \`${LAND_CHECK_CMD}\` (related tests plus repo-wide gates; 25 minute total cap, background it), check it exits 0, then re-run request.`;
   const strict = String(env.VISUAL_APPROVAL_LAND_CHECK || '').toLowerCase() === 'strict';
-  const blocking = ['none', 'new-failures', 'not-ready', 'skipped'].includes(status); // skipped may hide an earlier new-failures record for the same sha
+  const blocking = ['none', 'new-failures', 'not-ready', 'skipped', 'timed-out', 'interrupted', 'running'].includes(status); // incomplete runs may hide an earlier new-failures record for the same sha
   if (strict && blocking) {
     if (String(okReason).trim()) return { action: 'warn', message: `WARNING (override: ${String(okReason).trim()}): ${text} ${fix}`, reason: String(okReason).trim() };
     return { action: 'refuse', message: `Refused: ${text} ${fix} Or pass --land-check-ok="<why the check cannot apply>".`, reason: null };
@@ -515,4 +526,4 @@ function landCheckGate({ status, sha = '', env = {}, okReason = '' }) {
   return { action: 'warn', message: `WARNING: ${text} ${fix}`, reason: String(okReason).trim() || null };
 }
 
-module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, shallowWindowStart, SHALLOW_WINDOW_MAX_SEC, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, holdSettled, holdBranch, parkRef, parkHeld, PARK_PREFIX, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };
+module.exports = { reuseExistingAsk, carryOverOk, REUSE_ASK_MAX_AGE_MS, changeOnMain, landedSameChange, shallowWindowStart, SHALLOW_WINDOW_MAX_SEC, changeSignature, changeSignatureOfDiff, answerKind, latestVisualAnswer, landCheckGate, LAND_CHECK_CMD, visualSurfaceFiles, pickEmailImage, MARK, STALE_APPROVAL_MS, evidenceSha, checkVerdict, classifyStatus, REPO, MAX_OPEN, git, patchId, patchIdOfDiff, holdSettled, holdBranch, parkRef, parkHeld, PARK_PREFIX, evidenceBranch, rawUrl, pickCrops, cropCoverageProblem, whatProblem, makeEmailThumb, thumbName, fullUrlForThumb, THUMB_MAX_BYTES, THUMB_MAX_HEIGHT, MAX_CROPS, showInlineHint, flatName, labelFor, buildBlock, buildEvidenceCommit, openVisualRequests };

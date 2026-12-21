@@ -16,7 +16,7 @@
  *   - status active: ok no-op (a re-dispatched plan or a racing session)
  *   - status decayed + claim 'reviews': refresh
  *   - contradicted, no-evidence, or a "no review expected" claim: refuse, those
- *     need a human to re-decide the claim, not a date bump
+ *     need the claim itself re-decided (a data-edit plan from the remediation planner), not a date bump
  *
  * Pure: mutates the parsed registry, returns {ok, msg} or {ok:false, reason}.
  */
@@ -43,14 +43,14 @@ function applyCoverageExpectationRedecide(registry, action, { shows, reviews, no
 
   const entry = outlets[outletId];
   if (entry.coverageExpectation !== 'reviews' || entry.reviewsTheater === false) {
-    return { ok: false, reason: `${tag}: only a coverageExpectation "reviews" claim can be refreshed by plan (a "no review expected" claim needs a human re-decision)` };
+    return { ok: false, reason: `${tag}: only a coverageExpectation "reviews" claim can be refreshed by plan (a "no review expected" claim needs the claim re-decided by a data-edit plan)` };
   }
   const row = evaluateCoverageExpectationDrift(shows, reviews, outlets, nowMs).rows.find((r) => r.outletId === outletId);
   if (!row) return { ok: false, reason: `${tag}: no coverageExpectation claim found` };
   if (row.status === 'active') return { ok: true, changed: false, msg: `${outletId}: coverageExpectation already active (decided ${row.decidedAt})` };
-  if (row.status !== 'decayed') return { ok: false, reason: `${tag}: status is ${row.status}, not decayed; needs a human re-decision` };
+  if (row.status !== 'decayed') return { ok: false, reason: `${tag}: status is ${row.status}, not decayed; needs the claim re-decided by a data-edit plan` };
 
-  if (row.overall < MIN_REVIEWS_CLAIM_RATE) return { ok: false, reason: `${tag}: measured ${(row.overall * 100).toFixed(1)}% is below ${MIN_REVIEWS_CLAIM_RATE * 100}%, a "reviews" claim needs a human re-decision` };
+  if (row.overall < MIN_REVIEWS_CLAIM_RATE) return { ok: false, reason: `${tag}: measured ${(row.overall * 100).toFixed(1)}% is below ${MIN_REVIEWS_CLAIM_RATE * 100}%, a "reviews" claim needs re-deciding by a data-edit plan` };
   const day = new Date(nowMs).toISOString().slice(0, 10);
   const pct = (row.overall * 100).toFixed(1);
   const note = `Re-probed ${day} after the ${row.ageDays == null ? 'missing' : Math.floor(row.ageDays) + '-day-old'} decision decayed (${String(reason).trim().slice(0, 120)}): measured ${pct}% overall 3-season Broadway coverage; claim unchanged, decidedAt refreshed.`;
@@ -78,7 +78,7 @@ function autoRefreshDecayedClaims(registry, { shows, reviews, nowMs = Date.now()
   const skipped = [];
   const { rows } = evaluateCoverageExpectationDrift(shows, reviews, registry.outlets, nowMs);
   for (const row of rows.filter((r) => r.status === 'decayed')) {
-    if (row.overall < minRate) { skipped.push({ outletId: row.outletId, reason: `measured ${(row.overall * 100).toFixed(1)}% is below the ${minRate * 100}% auto-refresh floor, human re-decision` }); continue; }
+    if (row.overall < minRate) { skipped.push({ outletId: row.outletId, reason: `measured ${(row.overall * 100).toFixed(1)}% is below the ${minRate * 100}% auto-refresh floor, needs re-deciding by a data-edit plan` }); continue; }
     const res = applyCoverageExpectationRedecide(registry, { outletId: row.outletId, reason: 'scheduled mechanical re-probe (audit-standing-coverage --auto-refresh)' }, { shows, reviews, nowMs });
     if (res.ok && res.changed) refreshed.push(row.outletId);
     else if (!res.ok) skipped.push({ outletId: row.outletId, reason: res.reason });

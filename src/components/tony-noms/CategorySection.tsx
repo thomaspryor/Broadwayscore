@@ -5,6 +5,7 @@ import type { TierBadge } from '@/lib/awards-scoring';
 import { getOutletConfig, getOutletLogoUrl } from '@/config/outlet-logos';
 import type { TonyCategory } from '@/lib/data-tony-predictions';
 import { featureFlags } from '@/config/feature-flags';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 /** The raw launch flag. Only safe to pass as `showOurPick` when the season being
  *  rendered is already past nominations — see the CategorySection prop docs. */
@@ -306,7 +307,7 @@ function MajorNomineeRow({ show, winProbability, rank, ceremonyDate, hideMarketO
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-2xl">🎭</div>
+          <PosterPlaceholder />
         )}
       </div>
       <div className="flex-1 min-w-0 max-w-[100px] sm:max-w-none">
@@ -387,7 +388,7 @@ function PerformerRow({ show, hideMarketOdds = false }: { show: TonyCategory['sh
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-sm">🎭</div>
+          <PosterPlaceholder />
         )}
       </Link>
       <div className="flex-1 min-w-0 max-w-[80px] sm:max-w-none">
@@ -452,7 +453,7 @@ function CraftRow({ show, ceremonyDate, hideMarketOdds = false }: { show: TonyCa
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-sm">🎭</div>
+          <PosterPlaceholder />
         )}
       </Link>
       <div className="flex-1 min-w-0 max-w-[90px] sm:max-w-none">

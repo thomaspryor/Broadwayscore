@@ -23,6 +23,8 @@ const H = 36e5;
 // makes every ledger entry look future-dated.
 const iso = (hoursAgo) => new Date(realNowMs() - hoursAgo * H).toISOString();
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'alert-absent-'));
+// The digest composer below reads the board-targets ledger; point it at an empty fixture, never the bot ledger (live-data lane).
+process.env.BOARD_TARGETS_LEDGER_PATH = path.join(dir, 'board-targets-fixture.jsonl');
 
 function writeLedger(name, conditions) {
   const p = path.join(dir, name);
@@ -239,21 +241,103 @@ test('replay: ALERT_REPLAY_DISABLED=1 restores the ledger-only verdict', () => {
   assert.equal(r.status, 1, 'ledger row is open and fresh');
 });
 
+// BRO-9400: the short-text warning (BRO-9189 The Jungle Book) is replayed too, so a landed fix closes its card.
+const SHORT_KEY = 'opening-night-fulltext-mentions-show:short:ugly-2026';
+test('replay: a short-text warning answers from the real check, not the stale ledger row', () => {
+  const ledger = writeLedger('replay-short-ledger.json', { ...FRESH, [SHORT_KEY]: { status: 'open', lastSeen: iso(6) } });
+  const shipped = { showId: 'ugly-2026', outletId: 'times-uk', criticName: 'C', assignedScore: 70, url: 'https://x/ugly' };
+  const tag = Math.random().toString(36).slice(2);
+  const run = (fullText) => {
+    const showsPath = path.join(dir, `shows-s-${tag}.json`);
+    fs.writeFileSync(showsPath, JSON.stringify({ shows: [ugly()] }));
+    const reviewsPath = path.join(dir, `reviews-s-${tag}.json`);
+    fs.writeFileSync(reviewsPath, JSON.stringify({ _meta: {}, reviews: [shipped] }));
+    const textsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alert-absent-short-'));
+    fs.mkdirSync(path.join(textsDir, 'ugly-2026'));
+    fs.writeFileSync(path.join(textsDir, 'ugly-2026', 'times-uk--c.json'), JSON.stringify({ url: shipped.url, outletId: 'times-uk', criticName: 'C', fullText }));
+    const argv = alertAbsentCheckCmd(SHORT_KEY).split(' ').slice(2);
+    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath, ALERT_REPLAY_REVIEW_TEXTS_DIR: textsDir }, encoding: 'utf8' });
+  };
+  assert.equal(run('').status, 1, 'the shipped text is still empty: still firing');
+  const ok = run('The Ugly One is a sharp, funny play. '.repeat(30));
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /re-ran the fulltext-mentions-show check/);
+});
+
 test('replay: only exact opening-night-<check>-<show> keys of listed checks are replayed', () => {
   const { replayTarget } = require('../../scripts/check-alert-condition-absent.js');
   assert.deepEqual(replayTarget(REVIVAL_KEY) && replayTarget(REVIVAL_KEY).showId, 'ugly-2026');
   assert.equal(replayTarget('opening-night-fulltext-mentions-show:ugly-2026'), null);
-  assert.equal(replayTarget('opening-night-remediation-exhausted-empty-cast:ugly-2026'), null);
+  assert.equal(replayTarget('opening-night-remediation-exhausted-revival-unverified:ugly-2026'), null, 'only listed exhausted checks');
+  assert.equal(replayTarget('opening-night-remediation-exhausted-empty-cast:ugly-2026').showId, 'ugly-2026');
   assert.equal(replayTarget('opening-night-revival-unverified-'), null);
 });
 
 test('replay: every listed check exists and emits exactly opening-night-<name>-<show.id>', () => {
   const { REPLAYABLE_OPENING_NIGHT_CHECKS } = require('../../scripts/check-alert-condition-absent.js');
   const checksDir = path.join(path.dirname(SCRIPT), 'lib', 'opening-night-checks');
-  for (const { name } of REPLAYABLE_OPENING_NIGHT_CHECKS) {
+  for (const { name, keyPrefix } of REPLAYABLE_OPENING_NIGHT_CHECKS) {
     const src = fs.readFileSync(path.join(checksDir, `${name}.check.js`), 'utf8');
     const keys = [...src.matchAll(/conditionKey:\s*`([^`]*)`/g)].map(m => m[1]);
     assert.ok(keys.length > 0, `${name} emits a conditionKey`);
+    // A check with its own keyPrefix must emit exactly that prefix + show.id for one of its keys.
+    if (keyPrefix) { assert.ok(keys.includes(`${keyPrefix}\${show.id}`), `${name} emits ${keyPrefix}\${show.id}`); continue; }
     for (const k of keys) assert.ok(k.startsWith(`opening-night-${name}-$`), `${name} key "${k}" must be opening-night-${name}-\${show.id}`);
+  }
+});
+
+// BRO-9068: a remediation-exhausted row is never resolved when the cast later lands, so five cards read
+// "still firing" for 168h after the casts were published. The row now replays the empty-cast check.
+test('replay: remediation-exhausted-empty-cast answers from the real check', () => {
+  const key = 'opening-night-remediation-exhausted-empty-cast:ugly-2026';
+  const ledger = writeLedger('exhausted-cast-ledger.json', { ...FRESH, [key]: { status: 'open', lastSeen: iso(6) } });
+  const tag = Math.random().toString(36).slice(2);
+  const run = (cast) => {
+    const showsPath = path.join(dir, `shows-c-${tag}.json`);
+    fs.writeFileSync(showsPath, JSON.stringify({ shows: [{ ...ugly(), cast }] }));
+    const reviewsPath = path.join(dir, `reviews-c-${tag}.json`);
+    fs.writeFileSync(reviewsPath, JSON.stringify({ _meta: {}, reviews: [OTHER_REVIEW] }));
+    const argv = alertAbsentCheckCmd(key).split(' ').slice(2);
+    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath, ALERT_REPLAY_REVIEW_TEXTS_DIR: dir }, encoding: 'utf8' });
+  };
+  const firing = run([]);
+  assert.equal(firing.status, 1, 'cast still empty: firing');
+  assert.match(firing.stderr + firing.stdout, /re-ran the empty-cast check/, 'answered by the replay, not the stale ledger row');
+  const ok = run([{ name: 'A Person', role: 'Sherlock' }]);
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /re-ran the empty-cast check/);
+});
+
+// BRO-9068 (reopened 2026-12-19): the same stale 'remediation exhausted' row for t1-missing / t1-unscored
+// (cinderella-west-end-2026 read "still firing" after its T1 check deferred). Every exhausted replay must name a
+// remediation key that its check really declares, so a typo'd or renamed key fails here instead of going silent.
+test('replay: remediation-exhausted-t1-missing answers from the real t1-outlets-scored check', () => {
+  const key = 'opening-night-remediation-exhausted-t1-missing:ugly-2026';
+  const ledger = writeLedger('exhausted-t1-ledger.json', { ...FRESH, [key]: { status: 'open', lastSeen: iso(6) } });
+  const tag = Math.random().toString(36).slice(2);
+  const run = (show, reviews) => {
+    const showsPath = path.join(dir, `shows-t-${tag}.json`);
+    fs.writeFileSync(showsPath, JSON.stringify({ shows: [show] }));
+    const reviewsPath = path.join(dir, `reviews-t-${tag}.json`);
+    fs.writeFileSync(reviewsPath, JSON.stringify({ _meta: {}, reviews }));
+    const argv = alertAbsentCheckCmd(key).split(' ').slice(2);
+    return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath, ALERT_REPLAY_REVIEW_TEXTS_DIR: dir }, encoding: 'utf8' });
+  };
+  const west = ugly({ category: 'west-end', compositeScore: 70 });
+  const firing = run(west, [OTHER_REVIEW]);
+  assert.equal(firing.status, 1, 'scored show with no guardian/telegraph/times review: firing');
+  assert.match(firing.stderr + firing.stdout, /re-ran the t1-missing check/);
+  const deferred = run(ugly({ category: 'west-end' }), [OTHER_REVIEW]);
+  assert.equal(deferred.status, 0, deferred.stdout + deferred.stderr);
+  assert.match(deferred.stdout, /re-ran the t1-missing check/);
+});
+
+test('replay: every exhausted replay name is a remediation key its check declares', () => {
+  const { EXHAUSTED_REPLAYS } = require('../../scripts/check-alert-condition-absent.js');
+  const checksDir = path.join(path.dirname(SCRIPT), 'lib', 'opening-night-checks');
+  for (const c of EXHAUSTED_REPLAYS) {
+    const mod = c.load();
+    const src = fs.readFileSync(path.join(checksDir, `${mod.name}.check.js`), 'utf8');
+    assert.ok(src.includes('key: `' + c.name + ':${show.id}`'), `${mod.name} declares remediation key ${c.name}:\${show.id}`);
   }
 });

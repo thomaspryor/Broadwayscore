@@ -72,7 +72,7 @@ export function useLocalWatchlist() {
         <button
           type="button"
           onClick={() => showSignIn('watchlist_local', 'watchlist_toast')}
-          className="underline font-semibold hover:text-white/90"
+          className="underline font-semibold"
         >
           Sign in
         </button>

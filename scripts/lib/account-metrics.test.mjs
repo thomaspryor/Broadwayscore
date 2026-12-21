@@ -32,7 +32,7 @@ test('summarizeAccounts counts totals, new per day/week and accounts that saved 
     { id: 'c', created_at: iso(20), app_metadata: { provider: 'apple' } },
   ]);
   const s = m.summarizeAccounts(users, {
-    ratings: [{ user_id: 'a' }, { user_id: 'a' }, { user_id: 'ghost-test-user' }],
+    ratings: [{ user_id: 'a', rating: 4 }, { user_id: 'a', rating: 5 }, { user_id: 'ghost-test-user', rating: 3 }],
     watchlist: [{ user_id: 'b' }],
     lists: [],
   }, NOW);
@@ -53,6 +53,18 @@ test('summarizeAccounts counts totals, new per day/week and accounts that saved 
   assert.equal(s.weeks.at(-1).week, '2026-12-07');
   assert.equal(s.weeks.at(-1).newAccounts, 2, 'Mon 10-05 .. Thu 10-08: a (today) + b (Tue)');
   assert.equal(s.weeks.at(-1).partial, true);
+});
+
+test('zero-star reviews are seen activity, never star ratings (BRO-9518 cousin)', () => {
+  const users = m.slimUsers([{ id: 'unrated', created_at: iso(1) }, { id: 'rated', created_at: iso(1) }]);
+  const out = m.summarizeAccounts(users, {
+    ratings: [{ user_id: 'unrated', rating: 0 }, { user_id: 'rated', rating: 0.5 }],
+    seen: [{ user_id: 'unrated' }],
+  }, NOW);
+  assert.equal(out.ratings, 1);
+  assert.equal(out.withRating, 1);
+  assert.equal(out.withSeen, 1, 'seen users are deduplicated across both tables');
+  assert.equal(out.withAnything, 2, 'unrated diary users still count as activated');
 });
 
 test('summarizeFunnel keeps Google One Tap out of the computer totals (2026-11-23)', () => {
@@ -129,7 +141,7 @@ test('buildDashboardData merges signed-in users into the daily series and lists 
 });
 
 test('weeklySummaryLines reads as plain English', () => {
-  const accounts = m.summarizeAccounts(m.slimUsers([{ id: 'a', created_at: iso(1) }]), { ratings: [{ user_id: 'a' }], watchlist: [], lists: [] }, NOW);
+  const accounts = m.summarizeAccounts(m.slimUsers([{ id: 'a', created_at: iso(1) }]), { ratings: [{ user_id: 'a', rating: 4 }], watchlist: [], lists: [] }, NOW);
   const lines = m.weeklySummaryLines(m.buildDashboardData({ now: NOW, accounts, ph: { active: [{ dau: 1, wau: 1, mau: 1 }] } }));
   assert.equal(lines[0], '1 real account in total, 1 new this past week.');
   assert.match(lines[1], /^1 signed-in person used the site this week/);
@@ -235,7 +247,7 @@ test('summarizeAccounts counts real people only and reports what it left out', (
     { id: 't', email: 'claude-e2e-1@example.com', created_at: iso(2) },
     { id: 'p', email: 'fan@yahoo.com', created_at: iso(3), last_sign_in_at: iso(1), app_metadata: { provider: 'google' } },
   ], { ownerEmail: 'janedoe@gmail.com' });
-  const a = m.summarizeAccounts(users, { ratings: [{ user_id: 'p' }, { user_id: 'o' }], watchlist: [], lists: [] }, NOW);
+  const a = m.summarizeAccounts(users, { ratings: [{ user_id: 'p', rating: 4 }, { user_id: 'o', rating: 5 }], watchlist: [], lists: [] }, NOW);
   assert.equal(a.total, 1);
   assert.deepEqual(a.excluded, { unfinishedEmailCode: 0, yours: 1, test: 1, prelaunch: 0 });
   assert.equal(a.withRating, 1);
@@ -329,7 +341,7 @@ test('accounts made before the public launch are counted as pre-launch, not peop
     { id: 'oldtest', email: 'claude-e2e-1@example.com', created_at: '2026-07-01T00:00:00Z' },
   ], {});
   assert.deepEqual(users.map((u) => u.kind), ['prelaunch', 'person', 'test']);
-  const a = m.summarizeAccounts(users, { ratings: [{ user_id: 'old' }], watchlist: [], lists: [] }, Date.parse('2026-10-08T00:00:00Z'));
+  const a = m.summarizeAccounts(users, { ratings: [{ user_id: 'old', rating: 4 }], watchlist: [], lists: [] }, Date.parse('2026-10-08T00:00:00Z'));
   assert.equal(a.total, 1);
   assert.deepEqual(a.excluded, { unfinishedEmailCode: 0, yours: 0, test: 1, prelaunch: 1 });
   assert.equal(a.withRating, 0, "a pre-launch account's rating is not a real person's");

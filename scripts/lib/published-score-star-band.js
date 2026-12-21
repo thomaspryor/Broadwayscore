@@ -107,7 +107,7 @@ const MAX_AUTO_ACCEPT_REFUSALS = 2;
  * What the adjudication queue does once an item's attempts run out. `accept` keeps the LLM score; `rescore` sends it
  * back for a band-anchored rescore; `block` stops after MAX_AUTO_ACCEPT_REFUSALS refusals (adjudicationAttempts
  * survives a rescore, so a file the scorer keeps placing outside its band would otherwise be re-queued and re-paid
- * for every day) and waits for a human to check the extracted rating.
+ * for every day) and hands the file to the rating vote (settle-rating-disputes.js, BRO-9400), which settles it.
  * @returns {{action: 'accept'|'rescore'|'block', refusals: number, violation?: object}}
  */
 function autoAcceptOutcome(data, llmScore, { maxRefusals = MAX_AUTO_ACCEPT_REFUSALS } = {}) {

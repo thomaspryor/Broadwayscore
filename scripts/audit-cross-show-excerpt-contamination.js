@@ -258,6 +258,7 @@ function main() {
     const onlyQuarantined = matches.length > 0 && matches.every((m) => isQuarantinedTargetMatch(m));
     const ownsText = matches.some((m) => m.targetOwnsText);
     const eligibleMatch = ownsText ? null : (matches.find((m) => shouldAutoFlag(m)) || null);
+    // person-hold-ok: unscheduled audit report label (flagger-registry unscheduled); holds nothing
     let action = matches.length === 0 ? 'no-match' : 'needs-manual-review';
     if (onlyQuarantined) {
       quarantinedOnly++;

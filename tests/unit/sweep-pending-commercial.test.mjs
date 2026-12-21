@@ -151,3 +151,38 @@ describe('Linear card commands', () => {
     assert.match(notes, /--reject=wicked-2003/);
   });
 });
+
+describe('classifyEntry orphan rows (BRO-9550: no cleanup waits for a person)', () => {
+  it('archives a key no show resolves once it is older than 30 days, keeps a fresh one', async () => {
+    const { classifyEntry } = await import('../../scripts/sweep-pending-commercial.js').then((m) => m.default || m);
+    const old = new Date(Date.now() - 40 * 86400000).toISOString();
+    const fresh = new Date(Date.now() - 5 * 86400000).toISOString();
+    const a = classifyEntry('ghost-show', { researchedAt: old, confidence: 'low' }, {}, {});
+    assert.equal(a.action, 'archive');
+    assert.match(a.reason, /^orphan:/, 'the archive loop maps the orphan: prefix to archivedReason orphan-no-show');
+    const d = classifyEntry('ghost-show', { detectedAt: old, confidence: 'low' }, {}, {});
+    assert.equal(d.action, 'archive', 'a row stamped only with detectedAt still ages out');
+    const k = classifyEntry('ghost-show', { researchedAt: fresh, confidence: 'low' }, {}, {});
+    assert.equal(k.action, 'keep');
+  });
+  it('keeps an old row whose show resolves but has no dates yet (not an orphan)', async () => {
+    const { classifyEntry } = await import('../../scripts/sweep-pending-commercial.js').then((m) => m.default || m);
+    const old = new Date(Date.now() - 40 * 86400000).toISOString();
+    const r = classifyEntry('dateless-show', { researchedAt: old, confidence: 'high' }, { 'dateless-show': { slug: 'dateless-show' } }, {});
+    assert.equal(r.action, 'keep');
+    assert.doesNotMatch(r.reason, /orphan/);
+  });
+});
+
+describe('claimNeedsCard (BRO-9550: no worker card for a claim automation settles)', () => {
+  const { claimNeedsCard } = require('../../scripts/sweep-pending-commercial');
+  it('files no card for a claim the reconciler still searches, or a held backfill row', () => {
+    assert.equal(claimNeedsCard({ _recoupedClaim: true, verifyAttempts: 0 }), false);
+    assert.equal(claimNeedsCard({ _recoupedClaim: true, requiresHumanReview: true, backfill: 'BRO-4990' }), false);
+  });
+  it('keeps the card for a review-held row (the reconciler skips it)', () => {
+    assert.equal(claimNeedsCard({ _recoupedClaim: true, _reviewHold: true }), true);
+    // A backfill row that is also review-held: nothing releases it, so it keeps its card.
+    assert.equal(claimNeedsCard({ _recoupedClaim: true, _reviewHold: true, requiresHumanReview: true, backfill: 'BRO-4990' }), true);
+  });
+});

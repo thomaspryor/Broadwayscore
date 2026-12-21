@@ -235,13 +235,13 @@ function verifyTbIndexPage(content, { show, isRevival }) {
   return v.ok ? { ...v, indexShowTitle } : v;
 }
 
-// BRO-8148: off-Broadway TB reviews are filed by review date (/page/ob/M_D_YY[a-c].html), not
+// BRO-8148: off-Broadway TB reviews are filed by review date (/page/ob/M_D_YY[a-d].html), not
 // by title, so the opening-night poller can construct them from show.openingDate. Before this
 // the poller skipped TB entirely for off-Broadway and waited on Google News, which first
 // surfaced Fantasma's review (press night 2026-11-22) at 11:47pm, 13 minutes before the grade
 // mark, too late to publish. Order follows reviews.json (303 OB rows, 2026-11-24): same day
-// 227, next day 14, day before 5. Same-day suffixes come first; a/b/c is a second, third or
-// fourth review that day. The day-after page is only tried for the plain name.
+// 227, next day 14, day before 5. Same-day suffixes come first; a/b/c/d is a second through
+// fifth review that day. The day-after page is only tried for the plain name.
 function buildTbObOpeningCandidates(openingDate) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(openingDate || ''));
   if (!m) return [];
@@ -365,8 +365,8 @@ async function tryTbDirectUrl({ show, year, overrideUrl, fetchPage, isRevival = 
   return { found: false, reason: `all ${candidates.length} candidates${useIndex ? ' + index fallback' : ''} failed verification` };
 }
 
-// Off-Broadway TB reviews live at /page/ob/MM_DD_YY.html (optional b/c suffix for a second
-// or third review the same day), not under /page/world/. Show Score links TB's OB front
+// Off-Broadway TB reviews live at /page/ob/MM_DD_YY.html (optional a-d suffix for a second
+// through fifth review the same day), not under /page/world/. Show Score links TB's OB front
 // page (/page/ob/index.html), which only showed the review at fetch time, so the stored
 // URL is a listing page and the review never publishes (BRO-4437).
 const TB_OB_INDEX_RE = /^https?:\/\/(?:www\.)?talkinbroadway\.com\/page\/ob\/index\.html?\/?(?:[?#].*)?$/i;
@@ -397,7 +397,8 @@ function buildTbObCandidateUrls(date) {
   // padded b/c-only list could never find those pages.
   const tail = `_${pad(date.d)}_${pad(date.y % 100)}`;
   const months = [...new Set([pad(date.m), String(date.m)])];
-  return months.flatMap(m => ['', 'a', 'b', 'c'].map(sfx => `${TB_HOST}/page/ob/${m}${tail}${sfx}.html`));
+  // BRO-9361: TB filed a fifth same-day review as 12_14_26d.html (2026-12-14).
+  return months.flatMap(m => ['', 'a', 'b', 'c', 'd'].map(sfx => `${TB_HOST}/page/ob/${m}${tail}${sfx}.html`));
 }
 
 // Resolve a TB OB index URL to the dated review page. Accepts a candidate only when

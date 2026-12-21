@@ -19,6 +19,8 @@ const { isTodayTixAsset } = require('./image-source-match');
 const { isTourShow } = require('./tour-family');
 const { hasActiveNoArtMarker } = require('./no-reliable-art');
 const { todaytixApiArtEligible } = require('./image-fetch-selection');
+const { posterHasDrifted } = require('./poster-drift');
+const { isRejectedTodayTixId } = require('./todaytix-rejected-filter');
 
 const DAY = 86400000;
 const DEFAULT_LIMIT = 8;
@@ -35,7 +37,7 @@ function posterSourceKind(value) {
 }
 
 /** Why this row's art should be re-checked against TodayTix, or null when it should not. */
-function posterUpgradeReason(show, sources, { todaytixIds = {}, now = Date.now() } = {}) {
+function posterUpgradeReason(show, sources, { todaytixIds = {}, now = Date.now(), livePosters = {} } = {}) {
   if (!show || show.status === 'closed' || isTourShow(show) || !UPGRADE_CATEGORIES.has(show.category)) return null;
   if (!todaytixApiArtEligible(show, now)) return null;
   if (!(show.todaytixId || (todaytixIds[show.id] && todaytixIds[show.id].id))) return null;
@@ -44,7 +46,13 @@ function posterUpgradeReason(show, sources, { todaytixIds = {}, now = Date.now()
   const kinds = FORMATS.map((f) => posterSourceKind(entry[f]));
   // Hand-set art is deliberate: a person chose it, so never overwrite it.
   if (kinds.includes('manual')) return null;
-  if (kinds.every((k) => k === 'todaytix')) return null;
+  if (kinds.every((k) => k === 'todaytix')) {
+    // BRO-9583: TodayTix art recorded, but the producers may have replaced it since.
+    const tid = show.todaytixId || (todaytixIds[show.id] && todaytixIds[show.id].id);
+    // A rejected listing id is never used by the fetcher, so its art could never match: skip it or it holds a daily slot forever.
+    if (isRejectedTodayTixId(show, tid)) return null;
+    return posterHasDrifted(entry.poster, livePosters[String(tid)]) ? 'TodayTix key art changed' : null;
+  }
   return kinds.every((k) => k === 'none') ? 'no recorded source' : `source is not TodayTix (${kinds.join('/')})`;
 }
 
@@ -59,11 +67,11 @@ const PRIORITY_BEHIND_DAYS = 14;
  * a row with correct non-TodayTix art costs one single-show fetch per cycle, and a row that gets TodayTix art
  * drops out of the list by itself.
  */
-function selectPosterUpgrades(shows, sources, { todaytixIds = {}, now = Date.now(), limit = DEFAULT_LIMIT } = {}) {
+function selectPosterUpgrades(shows, sources, { todaytixIds = {}, now = Date.now(), limit = DEFAULT_LIMIT, livePosters = {} } = {}) {
   const priority = [];
   const rest = [];
   for (const show of shows || []) {
-    const reason = posterUpgradeReason(show, sources, { todaytixIds, now });
+    const reason = posterUpgradeReason(show, sources, { todaytixIds, now, livePosters });
     if (!reason) continue;
     const opens = Date.parse(show.openingDate || '');
     const days = Number.isFinite(opens) ? (opens - now) / DAY : Infinity;

@@ -23,6 +23,7 @@ import { gaEvent } from '@/lib/analytics/ga-event';
 
 // Import show data at build time (bundled into client)
 import fantasyLeagueData from '../../../../data/fantasy-league.json';
+import TicketGlyph from '@/components/TicketGlyph';
 
 type FantasyConfig = {
   _meta: { season: string; draftDeadline: string; budget: number; teamSize: number };
@@ -193,7 +194,7 @@ function FantasyDraftInner() {
     return (
       <div className="min-h-screen bg-surface text-white">
         <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-          <div className="text-6xl mb-6">🎭</div>
+          <div className="text-6xl mb-6"><TicketGlyph /></div>
           <h1 className="text-3xl font-bold mb-4">{submitted.practice ? 'Practice team saved' : <>You&apos;re In!</>}</h1>
           {submitted.practice && (
             <p className="text-score-tepid mb-4">

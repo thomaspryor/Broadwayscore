@@ -9,6 +9,7 @@ const path = require('path');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { undatedUpcomingProblem } = require('./lib/undated-show-guard');
 
 const USAGE = `fix-show-statuses.js — One-time script to fix WE & OB show statuses and dates.
 
@@ -41,7 +42,8 @@ const statusFixes = [
   // 1 show: closed
   { id: 'eva-luna-off-broadway-2022', status: 'closed', closingDate: '2022-12-16' },
 
-  // 7 shows: wrong dates, set to upcoming with null openingDate
+  // 7 shows: wrong opening dates. The guard below keeps them announced
+  // when no preview or closing date supports an upcoming run (BRO-9596).
   { id: 'animal-wisdom-off-broadway-2022', status: 'upcoming', openingDate: null },
   { id: 'girls-chance-music-off-broadway-2024', status: 'upcoming', openingDate: null },
   { id: 'indian-princesses-off-broadway-2025', status: 'upcoming', openingDate: null },
@@ -69,8 +71,9 @@ for (const fix of statusFixes) {
   // bypasses humanCorrectedClosingDate — appropriate for a one-time manual
   // operator script.
   if (fix.closingDate) writeClosingDate(show, fix.closingDate, 'fix-show-statuses (manual)', { force: true });
+  if (undatedUpcomingProblem(show)) show.status = 'announced';
 
-  console.log(`✓ ${fix.id}: ${oldStatus} → ${fix.status}` +
+  console.log(`✓ ${fix.id}: ${oldStatus} → ${show.status}` +
     (fix.openingDate !== undefined ? ` | opening: ${oldOpening} → ${fix.openingDate}` : '') +
     (fix.previewDate ? ` | preview: ${fix.previewDate}` : '') +
     (fix.closingDate ? ` | closing: ${fix.closingDate}` : ''));

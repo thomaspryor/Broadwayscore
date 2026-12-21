@@ -168,8 +168,8 @@ export function codeMatchOf(env: NodeJS.ProcessEnv, publicSha: string | null | u
   if (codeSha === publicSha) return { codeSha, match: true, how: 'same commit' };
   if (env.PUBLISH_CODE_SHA) return { codeSha, match: false, how: 'different commit (pinned)' };
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const cp = require('child_process');
-  const git = (args: string[]) => cp.spawnSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 });
+  const { runGit } = require('./lib/git-proc-guard.js');
+  const git = (args: string[]) => runGit('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 });
   if (git(['cat-file', '-e', `${publicSha}^{commit}`]).status !== 0 && env.PUBLISH_CODE_FETCH !== '0') {
     git(['fetch', '--no-tags', '--depth=1', 'origin', publicSha]);
   }

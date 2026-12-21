@@ -161,7 +161,7 @@ test('refused: report --status=done with neither PR evidence nor a verify comman
   await withStubbedExit(async (h) => {
     mockFetch({ issue: { description: 'Fixed the thing, looks good.' }, updateShouldBeCalled: false });
     await assert.rejects(
-      () => cmdReport({ issue: 'BRO-9458', status: 'done', summary: 'did the work' }),
+      () => cmdReport({ issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none' }),
       /EXIT/
     );
     assert.equal(h.getExitCode(), 5);
@@ -189,7 +189,7 @@ test('allowed: a safe-form verify command in the issue description', async () =>
     // behavior is scripts/lib/linear-cmd-execution.test.mjs's job.
     const cmds = [];
     await cmdReport(
-      { issue: 'BRO-9458', status: 'done', summary: 'did the work' },
+      { issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none' },
       { verifyCmdEvidence: (cmd) => { cmds.push(cmd); return { allowed: true, verdict: 'own-verify-passed', reason: 'stub: command passed', notOnMain: false, sha: 'stub000000' }; } }
     );
     assert.deepEqual(cmds, ['node --test tests/unit/done-semantics-gate.test.mjs']);
@@ -210,7 +210,7 @@ test('refused: the recorded acceptance command is executed and FAILS', async () 
     // branch, a result that DOES carry the executor's real 'own-verify-failed'.
     await assert.rejects(
       () => cmdReport(
-        { issue: 'BRO-9458', status: 'done', summary: 'did the work' },
+        { issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none' },
         { verifyCmdEvidence: () => ({ allowed: false, reason: 'stub: command failed' }) }
       ),
       /EXIT/
@@ -230,7 +230,7 @@ test('wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from li
       updateShouldBeCalled: true,
     });
     // Deliberately no second argument: this is the production default path.
-    await cmdReport({ issue: 'BRO-9458', status: 'done', summary: 'did the work' });
+    await cmdReport({ issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none' });
     assert.match(h.getLogs(), /"doneGateRefused":false/);
     assert.match(h.getErrors(), /LOG_PROBE/, 'the factory must get a logger that actually reaches the operator, or they see nothing while it blocks on a real checkout');
   });
@@ -260,7 +260,7 @@ test('wiring: the default path REFUSES when the executor it built says the comma
         updateShouldBeCalled: false,
       });
       await assert.rejects(
-        () => cmdReport({ issue: 'BRO-9458', status: 'done', summary: 'did the work' }),
+        () => cmdReport({ issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none' }),
         /EXIT/
       );
       assert.equal(h.getExitCode(), 5);
@@ -286,7 +286,7 @@ test('allowed: PR-EVIDENCE recorded in a past comment (not the description or th
     // The verifier is stubbed: this test is about WHERE the evidence is read
     // from, not whether PR #1001 is real. done-evidence-verify.test.mjs owns that.
     await cmdReport(
-      { issue: 'BRO-9458', status: 'done', summary: 'did the work' },
+      { issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none' },
       { verifyEvidence: () => ({ verified: true, reason: 'stub: on origin/main' }) }
     );
     assert.match(h.getLogs(), /"doneGateRefused":false/);
@@ -304,7 +304,7 @@ test('refused: PR-EVIDENCE whose commit is not on origin/main — report posts t
     });
     await assert.rejects(
       () => cmdReport(
-        { issue: 'BRO-9458', status: 'done', summary: 'did the work' },
+        { issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none' },
         { verifyEvidence: () => ({ verified: false, reason: 'stub: commit is NOT on origin/main' }) }
       ),
       /EXIT/
@@ -332,7 +332,7 @@ test('--force with a reason ≥10 chars bypasses the gate', async () => {
     // (ship-check finding, 2026-09-21) — without it this test writes a REAL
     // row to data/audit/linear-gate-bypass.jsonl on every CI run.
     await cmdReport(
-      { issue: 'BRO-9458', status: 'done', summary: 'did the work', force: 'owner said ship it now' },
+      { issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none', force: 'owner said ship it now' },
       { appendBypassRow: () => {} }
     );
     assert.match(h.getLogs(), /"doneGateRefused":false/);
@@ -344,7 +344,7 @@ test('the --force bypass on report --status=done logs a "force" row via linear-s
     mockFetch({ issue: { description: 'Fixed the thing, looks good.' }, updateShouldBeCalled: true });
     const rows = [];
     await cmdReport(
-      { issue: 'BRO-9458', status: 'done', summary: 'did the work', force: 'owner said ship it now, no time to verify' },
+      { issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none', force: 'owner said ship it now, no time to verify' },
       { appendBypassRow: (row) => rows.push(row) }
     );
     assert.equal(rows.length, 1);
@@ -361,7 +361,7 @@ test('LINEAR_DONE_GATE_DISABLED=1 bypasses the gate for automation', async () =>
     try {
       mockFetch({ issue: { description: 'Fixed the thing, looks good.' }, updateShouldBeCalled: true });
       await cmdReport(
-        { issue: 'BRO-9458', status: 'done', summary: 'did the work' },
+        { issue: 'BRO-9458', status: 'done', summary: 'did the work\nFOLLOW-UPS: none' },
         { appendBypassRow: () => {} }
       );
       assert.match(h.getLogs(), /"doneGateRefused":false/);

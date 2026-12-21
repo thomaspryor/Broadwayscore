@@ -131,6 +131,52 @@ test('numbers match the categorizeBoard counts', () => {
   assert.match(r.sentences.join(' '), /4 waiting for their check date \(2 come due this week, 1 already past their date\)/);
 });
 
+test('check dates remain due today until the UTC day ends', () => {
+  const report = fixtureReport({
+    'dated-future': Array.from({ length: 12 }, () => ({ age: 5, dueDays: -0.5 })).concat([{ age: 5, dueDays: 0.5 }, { age: 5, dueDays: 5.5 }, { age: 5, dueDays: 6.5 }]),
+    'dated-past': [{ age: 5, dueDays: -1.5 }, { age: 5, dueDays: -2.5 }],
+  });
+  const result = h.summarizeBoardHealth({ report, now: NOW });
+  assert.equal(result.datePassed, 2);
+  assert.equal(result.dueThisWeek, 14);
+  assert.match(result.sentences.join(' '), /14 come due this week, 2 already past their date/);
+});
+
+test('categorized recheck stamps count today separately from genuinely past dates', () => {
+  const dates = [...Array(12).fill('2026-12-08'), '2026-12-07', '2026-12-09'];
+  const issues = dates.map((date, i) => ({
+    identifier: `BRO-${i + 1}`, title: `Card ${i + 1}`, priority: 3,
+    createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
+    state: { name: 'Paused', type: 'backlog' }, labels: { nodes: [] }, comments: { nodes: [] },
+    description: `RECHECK-AFTER: ${date}\nVERIFY: node --test scripts/lib/example.test.mjs`,
+  }));
+  const report = bc.categorizeBoard(issues, { now: NOW });
+  const result = h.summarizeBoardHealth({ report, now: NOW });
+  assert.equal(report.cards.filter((c) => c.category === 'dated-future').length, 13);
+  assert.equal(result.dueThisWeek, 13);
+  assert.equal(result.datePassed, 1);
+});
+
+test('twelve checks become past only after their UTC date ends', () => {
+  const issues = Array.from({ length: 12 }, (_, i) => ({
+    identifier: `BRO-${i + 1}`, title: `Card ${i + 1}`, priority: 3,
+    createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
+    state: { name: 'Paused', type: 'backlog' }, labels: { nodes: [] }, comments: { nodes: [] },
+    description: 'RECHECK-AFTER: 2026-12-18\nVERIFY: node --test scripts/lib/example.test.mjs',
+  }));
+  for (const [time, due, past] of [
+    ['2026-12-18T00:00:00Z', 12, 0],
+    ['2026-12-18T23:59:59Z', 12, 0],
+    ['2026-12-19T00:00:00Z', 0, 12],
+  ]) {
+    const now = new Date(time);
+    const report = bc.categorizeBoard(issues, { now });
+    const result = h.summarizeBoardHealth({ report, now });
+    assert.equal(result.dueThisWeek, due, time);
+    assert.equal(result.datePassed, past, time);
+  }
+});
+
 test('change since yesterday and last week comes from the nightly ledger, and is omitted when absent', () => {
   const r = h.summarizeBoardHealth({ report: fixtureReport(spec), flow: flat, targets: BOARD_TARGETS, ledger, now: NOW });
   assert.equal(r.vsYesterday, r.open - 451);

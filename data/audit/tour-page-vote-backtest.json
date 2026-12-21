@@ -1,0 +1,475 @@
+{
+  "promptVersion": "e1ee9d7b465730dc",
+  "voters": [
+    "claude",
+    "openai",
+    "gemini"
+  ],
+  "at": "2026-12-18T19:15:43.261Z",
+  "cases": 37,
+  "agree": 25,
+  "classDiff": 1,
+  "detailDiff": 3,
+  "split": 8,
+  "skipped": 11,
+  "rows": [
+    {
+      "slug": "riverdance",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "stomp",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "the-hip-hop-nutcracker",
+      "human": "event",
+      "vote": null,
+      "outcome": "split",
+      "answers": [
+        "claude:event",
+        "openai:standalone:special",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "mannheim-steamroller-christmas",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "the-simon-and-garfunkel-story",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "cirque-musica-holiday-wonderland",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "cirque-dreams-holidaze",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "a-magical-cirque-christmas",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "twas-the-night-before",
+      "human": "event",
+      "vote": null,
+      "outcome": "split",
+      "answers": [
+        "claude:standalone:special",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "broadways-next-hit-musical",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "a-charlie-brown-christmas",
+      "human": "event",
+      "vote": null,
+      "outcome": "split",
+      "answers": [
+        "claude:event",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "blue-man-group",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "the-cat-in-the-hat",
+      "human": "standalone:musical",
+      "vote": "standalone:play",
+      "outcome": "detailDiff",
+      "answers": [
+        "claude:none",
+        "openai:standalone:play",
+        "gemini:standalone:play"
+      ]
+    },
+    {
+      "slug": "hallmarkish",
+      "human": "standalone:musical",
+      "vote": "standalone:musical",
+      "outcome": "agree",
+      "answers": [
+        "claude:standalone:musical",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "dolly-partons-smoky-mountain-christmas-carol",
+      "human": "standalone:musical",
+      "vote": null,
+      "outcome": "split",
+      "answers": [
+        "claude:none",
+        "openai:none",
+        "gemini:none"
+      ]
+    },
+    {
+      "slug": "potted-potter",
+      "human": "standalone:play",
+      "vote": "standalone:play",
+      "outcome": "agree",
+      "answers": [
+        "claude:standalone:play",
+        "openai:standalone:play",
+        "gemini:standalone:play"
+      ]
+    },
+    {
+      "slug": "an-officer-and-a-gentleman",
+      "human": "standalone:musical",
+      "vote": "standalone:musical",
+      "outcome": "agree",
+      "answers": [
+        "claude:standalone:musical",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "austens-pride",
+      "human": "standalone:musical",
+      "vote": "standalone:musical",
+      "outcome": "agree",
+      "answers": [
+        "claude:none",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "bat-out-of-hell-1",
+      "human": "tour-of:bat-out-of-hell-west-end-2017",
+      "vote": "standalone:musical",
+      "outcome": "detailDiff",
+      "answers": [
+        "claude:none",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "buddy-the-buddy-holly-story",
+      "human": "tour-of:buddy-1990",
+      "vote": "tour-of:buddy-1990",
+      "outcome": "agree",
+      "answers": [
+        "claude:tour-of:buddy-1990",
+        "openai:tour-of:buddy-1990",
+        "gemini:tour-of:buddy-1990"
+      ]
+    },
+    {
+      "slug": "forbidden-broadway-merrily-we-stole-a-song",
+      "human": "tour-of:forbidden-broadway-merrily-we-stole-a-song-off-broadway-2024",
+      "vote": "tour-of:forbidden-broadway-merrily-we-stole-a-song-off-broadway-2024",
+      "outcome": "agree",
+      "answers": [
+        "claude:tour-of:forbidden-broadway-merrily-we-stole-a-song-off-broadway-2024",
+        "openai:tour-of:forbidden-broadway-merrily-we-stole-a-song-off-broadway-2024",
+        "gemini:tour-of:forbidden-broadway-merrily-we-stole-a-song-off-broadway-2024"
+      ]
+    },
+    {
+      "slug": "forbidden-broadway-the-next-generation",
+      "human": "standalone:musical",
+      "vote": null,
+      "outcome": "split",
+      "answers": [
+        "claude:none",
+        "openai:none",
+        "gemini:none"
+      ]
+    },
+    {
+      "slug": "forever-young",
+      "human": "standalone:musical",
+      "vote": null,
+      "outcome": "split",
+      "answers": [
+        "claude:event",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "freestyle-love-supreme",
+      "human": "standalone:special",
+      "vote": "event",
+      "outcome": "classDiff",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "madagascar-the-musical",
+      "human": "standalone:musical",
+      "vote": "standalone:musical",
+      "outcome": "agree",
+      "answers": [
+        "claude:standalone:musical",
+        "openai:none",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "menopause-the-musical",
+      "human": "standalone:musical",
+      "vote": "standalone:musical",
+      "outcome": "agree",
+      "answers": [
+        "claude:standalone:musical",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "message-in-a-bottle",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "million-dollar-quartet-christmas",
+      "human": "tour-of:million-dollar-quartet-christmas-regional-2025",
+      "vote": "tour-of:million-dollar-quartet-christmas-regional-2025",
+      "outcome": "agree",
+      "answers": [
+        "claude:tour-of:million-dollar-quartet-christmas-regional-2025",
+        "openai:tour-of:million-dollar-quartet-christmas-regional-2025",
+        "gemini:tour-of:million-dollar-quartet-christmas-regional-2025"
+      ]
+    },
+    {
+      "slug": "miracle-on-34th-street-the-musical",
+      "human": "standalone:musical",
+      "vote": "standalone:musical",
+      "outcome": "agree",
+      "answers": [
+        "claude:standalone:musical",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "my-first-ex-husband",
+      "human": "standalone:play",
+      "vote": "tour-of:my-first-ex-husband-off-broadway-2025",
+      "outcome": "detailDiff",
+      "answers": [
+        "claude:tour-of:my-first-ex-husband-off-broadway-2025",
+        "openai:tour-of:my-first-ex-husband-off-broadway-2025",
+        "gemini:tour-of:my-first-ex-husband-off-broadway-2025"
+      ]
+    },
+    {
+      "slug": "respect",
+      "human": "event",
+      "vote": "event",
+      "outcome": "agree",
+      "answers": [
+        "claude:event",
+        "openai:event",
+        "gemini:event"
+      ]
+    },
+    {
+      "slug": "rudolph-the-red-nosed-reindeer-the-musical",
+      "human": "standalone:musical",
+      "vote": "standalone:musical",
+      "outcome": "agree",
+      "answers": [
+        "claude:standalone:musical",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "saw-the-musical-the-unauthorized-parody-of-saw",
+      "human": "standalone:musical",
+      "vote": "standalone:musical",
+      "outcome": "agree",
+      "answers": [
+        "claude:standalone:musical",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "the-choir-of-man",
+      "human": "standalone:musical",
+      "vote": null,
+      "outcome": "split",
+      "answers": [
+        "claude:none",
+        "openai:none",
+        "gemini:none"
+      ]
+    },
+    {
+      "slug": "tina-the-tina-turner-musical",
+      "human": "tour-of:tina-2019",
+      "vote": "tour-of:tina-2019",
+      "outcome": "agree",
+      "answers": [
+        "claude:tour-of:tina-2019",
+        "openai:tour-of:tina-2019",
+        "gemini:tour-of:tina-2019"
+      ]
+    },
+    {
+      "slug": "winnie-the-pooh",
+      "human": "standalone:musical",
+      "vote": "standalone:musical",
+      "outcome": "agree",
+      "answers": [
+        "claude:none",
+        "openai:standalone:musical",
+        "gemini:standalone:musical"
+      ]
+    },
+    {
+      "slug": "a-christmas-carol-1",
+      "human": "standalone:play",
+      "vote": null,
+      "outcome": "split",
+      "answers": [
+        "claude:none",
+        "openai:none",
+        "gemini:tour-of:a-christmas-carol-1994"
+      ]
+    }
+  ],
+  "done": [
+    "holiday-shows",
+    "miscellaneous-shows",
+    "show-page-template",
+    "dear-evan-hansen-show-template",
+    "dear-evan-hansen-tester",
+    "hamilton-angelica",
+    "hamilton-peggy",
+    "hamilton-philip",
+    "six-the-musical-boleyn",
+    "six-the-musical-aragon",
+    "riverdance",
+    "stomp",
+    "the-hip-hop-nutcracker",
+    "mannheim-steamroller-christmas",
+    "the-simon-and-garfunkel-story",
+    "cirque-musica-holiday-wonderland",
+    "cirque-dreams-holidaze",
+    "a-magical-cirque-christmas",
+    "twas-the-night-before",
+    "broadways-next-hit-musical",
+    "a-charlie-brown-christmas",
+    "lord-of-the-dance",
+    "blue-man-group",
+    "the-cat-in-the-hat",
+    "hallmarkish",
+    "dolly-partons-smoky-mountain-christmas-carol",
+    "potted-potter",
+    "an-officer-and-a-gentleman",
+    "austens-pride",
+    "bat-out-of-hell-1",
+    "buddy-the-buddy-holly-story",
+    "forbidden-broadway-merrily-we-stole-a-song",
+    "forbidden-broadway-the-next-generation",
+    "forever-young",
+    "freestyle-love-supreme",
+    "madagascar-the-musical",
+    "menopause-the-musical",
+    "message-in-a-bottle",
+    "million-dollar-quartet-christmas",
+    "miracle-on-34th-street-the-musical",
+    "my-first-ex-husband",
+    "respect",
+    "rudolph-the-red-nosed-reindeer-the-musical",
+    "saw-the-musical-the-unauthorized-parody-of-saw",
+    "the-choir-of-man",
+    "tina-the-tina-turner-musical",
+    "winnie-the-pooh",
+    "a-christmas-carol-1"
+  ],
+  "usd": 0.2619
+}

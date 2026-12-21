@@ -29,8 +29,8 @@
  *      recouped:true + date + source via the same commercial-apply-gate
  *      merge logic the Friday scraper uses, then clears the pending entry.
  *   3. UNVERIFIABLE — after MAX_VERIFY_ATTEMPTS (2) failed verification
- *      passes, stamp verifyAttempts and leave for human review. The manual
- *      queue then contains only genuinely unverifiable claims.
+ *      passes, stamp verifyAttempts; the pending sweep and verified pass then
+ *      archive what stays unverifiable (BRO-9550: no person reviews it).
  *
  * Also emits verified (recoupedDate, capitalization) pairs to
  * data/recoupment-calibration-anchors.json — free calibration data for the
@@ -62,8 +62,10 @@ const {
   MAX_VERIFY_ATTEMPTS,
   isStaleDuplicate,
   shouldAttemptVerification,
+  capAction,
   isConfirmingVerdict,
   buildVerifiedOverlay,
+  legacyVerifiedHoldRetry,
 } = require('./lib/recoupment-reconcile-gate');
 const { createCommercialWriteGuard } = require('./lib/commercial-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -88,6 +90,8 @@ function dataPath(filename, { writable = false } = {}) {
 const SHOWS_PATH = dataPath('shows.json');
 const COMMERCIAL_PATH = dataPath('commercial.json', { writable: true });
 const PENDING_PATH = dataPath('commercial-pending-review.json', { writable: true });
+const ARCHIVE_PATH = dataPath('commercial-pending-archive.json', { writable: true });
+const { recordRejection } = require('./lib/commercial-claim-triage');
 const CALIBRATION_PATH = dataPath('recoupment-calibration-anchors.json', { writable: true });
 // dataPath('commercial.json', {writable:true}) always resolves to the local
 // (worktree/CI-checked-out) path, never the main-repo fallback — bind the
@@ -169,6 +173,7 @@ function buildQueries(title) {
 async function verifyClaim(title, disambiguatedTitle, existingUrls, show) {
   const seen = new Set();
   const candidates = [];
+  let searchesAnswered = 0;
   for (const query of buildQueries(title)) {
     let results;
     try {
@@ -178,6 +183,7 @@ async function verifyClaim(title, disambiguatedTitle, existingUrls, show) {
       continue;
     }
     if (!results) continue;
+    searchesAnswered++;
     for (const r of results) {
       if (seen.has(r.url)) continue;
       seen.add(r.url);
@@ -216,11 +222,16 @@ async function verifyClaim(title, disambiguatedTitle, existingUrls, show) {
       return { verdict, url: c.url, host };
     }
   }
+  // BRO-9400: no search answered (outage, no key): not a real attempt, so it must not count toward archiving.
+  if (searchesAnswered === 0) return { searchOutage: true };
   return null;
 }
 
 async function main() {
   const pending = loadJSON(PENDING_PATH, { shows: {} });
+  const archive = loadJSON(ARCHIVE_PATH, { shows: {} });
+  archive.shows = archive.shows || {};
+  let archivedUnverified = 0;
   // loadCommercial() throws on a missing file (unlike loadJSON's silent
   // fallback) — guard with existsSync so a worktree without the gitignored
   // core-data file still degrades to an empty {shows:{}} like before.
@@ -236,7 +247,7 @@ async function main() {
   pending.shows = pending.shows || {};
   commercial.shows = commercial.shows || {};
 
-  let entries = Object.entries(pending.shows).filter(([, e]) => gate.hasRecoupedClaim(e) && !gate.isReviewHold(e) && !gate.requiresHumanReview(e)); // BRO-4990: backfill waits for a human
+  let entries = Object.entries(pending.shows).filter(([, e]) => gate.hasRecoupedClaim(e) && !gate.isReviewHold(e) && !gate.requiresHumanReview(e)); // BRO-4990 backfill rows: the verified pass releases them (BRO-9400)
   if (SINGLE_SHOW) {
     entries = entries.filter(([key, e]) => key === SINGLE_SHOW || resolveSlug(key, e) === SINGLE_SHOW);
   }
@@ -265,7 +276,10 @@ async function main() {
       log(`⏱ Time budget (${timeBudget.minutes} min) reached — ${entries.length - entryIdx} entries deferred to next run.`);
       break;
     }
-    const [key, entry] = entries[entryIdx];
+    const [key, storedEntry] = entries[entryIdx];
+    // BRO-9400: a claim a trusted outlet confirmed but that was held because it contradicted a loss label
+    // (verifiedSourceNeedsHuman, written before the reset became automatic) gets one more search, which now applies it.
+    const entry = legacyVerifiedHoldRetry(storedEntry);
     const slug = resolveSlug(key, entry);
     const title = entry.title || showsBySlug[slug]?.title || slug;
     log(`— ${key} (slug: ${slug}) —`);
@@ -305,7 +319,33 @@ async function main() {
       }
 
       if (!shouldAttemptVerification(entry)) {
-        log(`  🛑 verifyAttempts=${entry.verifyAttempts || 0} — at cap (${MAX_VERIFY_ATTEMPTS}), leaving for human review.`);
+        // BRO-9400: owner rule, nothing waits for a person. A claim no trusted outlet confirmed after
+        // MAX_VERIFY_ATTEMPTS searches is settled as unverified: archived (never published), its source URL
+        // remembered so the same claim is not re-filed. A later trusted article is a new URL and re-enters
+        // through the poller. A trusted-verified claim that contradicts a loss designation (verifiedSourceNeedsHuman)
+        // is not unverified and is left as before.
+        if (capAction(entry) === 'archive') {
+          log(`  🗄️  verifyAttempts=${entry.verifyAttempts || 0}: no trusted-outlet search confirmed it; recoupment claim archived as unverified.`);
+          archivedUnverified++;
+          if (!DRY_RUN) {
+            const at = new Date().toISOString();
+            recordRejection(archive, {
+              slug, pendingKey: key, entry, now: at,
+              detail: `unverified: ${entry.verifyAttempts || MAX_VERIFY_ATTEMPTS} searches of the trusted outlets found no article confirming it, and the apply pass could not publish it from its own source (BRO-9400)`,
+            });
+            // The row's other research (capitalization, running cost) stays pending for the daily pass.
+            const rest = gate.withoutRecoupmentClaim(entry);
+            if (gate.carriesNoFigures(rest)) delete pending.shows[key];
+            else pending.shows[key] = { ...rest, claimStripped: { at, reason: 'unverified recoupment claim archived (BRO-9400)' } };
+          }
+          continue;
+        }
+        if (capAction(entry) === 'wait') {
+          log(`  ⏳ verifyAttempts=${entry.verifyAttempts || 0}: no trusted outlet yet; waiting for the party-page vote on its cited page.`);
+          stillUnverifiable++;
+          continue;
+        }
+        log(`  🛑 verifyAttempts=${entry.verifyAttempts || 0} — at cap (${MAX_VERIFY_ATTEMPTS}), held (legacy confirmed-claim stamp; legacyVerifiedHoldRetry clears it next run).`);
         stillUnverifiable++;
         continue;
       }
@@ -315,7 +355,7 @@ async function main() {
       // run, and this path writes commercial.json directly. Same fail-closed
       // rule as commercial-apply-gate.isAutoApplyableClaim (BRO-4623).
       if (!showsBySlug[slug]) {
-        log(`  🛑 no shows.json record for "${slug}" — the production check cannot run, leaving for human review.`);
+        log(`  🛑 no shows.json record for "${slug}" — the production check cannot run; not applied (the pending sweep archives a key no show resolves after 30 days).`);
         stillUnverifiable++;
         continue;
       }
@@ -332,31 +372,14 @@ async function main() {
       const openingYear = showsBySlug[slug]?.openingDate?.slice(0, 4);
       const disambiguatedTitle = openingYear ? `${title} (${openingYear} Broadway production)` : title;
       const result = await verifyClaim(title, disambiguatedTitle, existingUrls, showsBySlug[slug] || null);
-
-      if (result && gate.recoupClaimDesignationAction(existing) === 'block') {
-        // A loss designation (Fizzle/Flop) that a human locked, or that came
-        // from research rather than the classify-stale-closures inference,
-        // and a trusted article now says it recouped. That contradiction is a
-        // human call, not something to overwrite automatically. Verifying
-        // first costs one SERP pass per entry (the attempt cap below stops
-        // repeats) and hands the reviewer the confirming URL.
-        const why = existing.humanReviewedDesignation === true
-          ? 'is human-reviewed'
-          : `rests on a reported loss, not on silence (classifiedBy: ${existing.classifiedBy || 'none'}, basis: ${existing.designationBasis || 'none'})`;
-        log(`  🔒 verified via ${result.host}, but "${existing.designation}" ${why} — leaving for human review.`);
-        stillUnverifiable++;
-        if (!DRY_RUN) {
-          // At the attempt cap so later runs stop re-spending SERP calls on it.
-          pending.shows[key] = {
-            ...entry,
-            verifyAttempts: MAX_VERIFY_ATTEMPTS,
-            lastVerifyAttemptAt: new Date().toISOString(),
-            verifiedSourceNeedsHuman: result.url,
-          };
-        }
+      if (result && result.searchOutage) {
+        log('  ⚠️  no search answered; this run does not count as an attempt.');
+        skippedError++;
         continue;
       }
 
+      // BRO-9400: a verified recoupment resets any contradicted loss label (gate.recoupClaimDesignationAction,
+      // buildCommercialEntry); nothing is left for a person here.
       if (result) {
         log(`  ✅ verified via ${result.host} — applying recouped:true.`);
         verifiedApplied++;
@@ -403,6 +426,7 @@ async function main() {
   log(`Verified + applied:         ${verifiedApplied}${verifiedSlugs.length ? ' (' + verifiedSlugs.join(', ') + ')' : ''}`);
   log(`Still unverifiable:         ${stillUnverifiable}`);
   log(`Skipped (error):            ${skippedError}`);
+  log(`Archived as unverified:     ${archivedUnverified}`);
   log(`SERP verify calls used:     ${verifyCallsUsed}/${MAX_VERIFY_CALLS}`);
 
   if (DRY_RUN) {
@@ -416,8 +440,10 @@ async function main() {
   // the applied claim) rather than the reverse order, where a kill drops the
   // claim from the queue without ever having applied it (ship-check finding).
   if (verifiedApplied > 0) saveCommercial(commercial);
-  if (closedStale > 0 || verifiedApplied > 0 || stillUnverifiable > 0) {
+  if (closedStale > 0 || verifiedApplied > 0 || stillUnverifiable > 0 || archivedUnverified > 0) {
     pending.lastUpdated = new Date().toISOString();
+    // Archive before pending: a kill between the two leaves the row pending (re-archived next run), never lost.
+    if (archivedUnverified > 0) { archive.lastUpdated = pending.lastUpdated; writeJSON(ARCHIVE_PATH, archive); }
     writeJSON(PENDING_PATH, pending);
   }
 

@@ -193,3 +193,11 @@ test('BRO-8763: the press-night verdict arms as an exact read-only form, nothing
     `${command} && echo passed`,
   ]) assert.equal(isSafeCheckCommand(refused), false, refused);
 });
+
+test('BRO-9642 inbox and city hub checks accept only their narrow forms', () => {
+  const { isSafeCheckCommand } = require('./check-paths.js');
+  const inbox = 'node scripts/lib/inbox-review-resolution.js --key=problem-123';
+  const city = 'node scripts/city-hub-weekly-audit.js --city=new-york --no-llm --dry-run --open';
+  for (const cmd of [inbox, city]) assert.equal(isSafeCheckCommand(cmd), true, cmd);
+  for (const cmd of [inbox + ' --write', inbox + '; echo ok', inbox.replace('problem-123', '../x'), inbox.replace('problem-123', 'Problem'), city + ' --write', city + '; echo ok', city.replace('new-york', '../x'), city.replace('new-york', 'New-york'), city.replace(' --open', '')]) assert.equal(isSafeCheckCommand(cmd), false, cmd);
+});

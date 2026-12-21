@@ -22,7 +22,7 @@
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
-const { findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill } = require('./lib/showscore-gap-detector');
+const { findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
 const { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
 const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
@@ -111,7 +111,7 @@ const totalShards = totalShardsArg ? parseInt(totalShardsArg.split('=')[1]) : nu
 const shardMode = shard !== null && totalShards !== null;
 
 // Config
-const SCRAPINGBEE_KEY = process.env.SCRAPINGBEE_API_KEY;
+const SCRAPINGBEE_KEY = require('./lib/sb-switch').scrapingBeeKey(); // BRO-9399: always ''
 
 // Paths
 const showsPath = path.join(__dirname, '../data/shows.json');
@@ -1270,7 +1270,7 @@ async function main() {
       // BRO-4215: a clean scrape that produced no score (no page yet, empty page,
       // identical-to-sibling) is stamped so --skip-fresh-hours doesn't re-fetch it
       // on every orchestrator dispatch. Fetch errors are never stamped.
-      if (skipFreshHours > 0 && !dryRun && !shardOutput && !showFetchFailed && !(data && data.score)) {
+      if (shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetchFailed: showFetchFailed, score: data && data.score, closedBackfill: closedBackfillIds.has(show.id) })) {
         audienceBuzz.shows[show.id] = audienceBuzz.shows[show.id] || { sources: {} };
         audienceBuzz.shows[show.id].showScoreLastAttempted = new Date().toISOString();
         saveAudienceBuzz(audienceBuzz);

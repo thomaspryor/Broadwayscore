@@ -23,6 +23,7 @@ const { cleanSearchTitle } = require('./title-normalization');
 const { loadShows, saveShows } = require('./shows-write-guard');
 
 const { hasHelpFlag } = require('./cli-help.js');
+const { isRejectedTodayTixId } = require('./todaytix-rejected-filter');
 
 const USAGE = `fix-todaytix-links.js: Automated TodayTix link fixer.
 
@@ -96,7 +97,8 @@ async function searchTodayTixApi(showTitle, location = 1) {
 
     // Fuzzy match: check if significant words from our title appear in the API result
     const ourWords = normalizedTitle.split(' ').filter(w => w.length > 2);
-    for (const show of json.data) {
+    // BRO-9516 cousin: no word over 2 chars made 0 >= 0 true for the FIRST result.
+    for (const show of ourWords.length ? json.data : []) {
       const apiName = normalizeShowName(show.displayName);
       const matchCount = ourWords.filter(w => apiName.includes(w)).length;
       if (matchCount >= Math.ceil(ourWords.length * 0.6)) {
@@ -245,7 +247,15 @@ async function main(options = {}) {
       errors++;
       continue;
     }
-    if (apiResult) {
+    if (apiResult && isRejectedTodayTixId(show, apiResult.id)) {
+      // BRO-9540: the row's todaytixRejectedIds names this listing; never swap it in. Same as no match: drop the dead link.
+      console.log(`  -> API match ${apiResult.id} is in todaytixRejectedIds, removing broken link`);
+      if (!dryRun) {
+        const ttIndex = show.ticketLinks.findIndex(l => l.platform === 'TodayTix');
+        if (ttIndex >= 0) show.ticketLinks.splice(ttIndex, 1);
+      }
+      removed++;
+    } else if (apiResult) {
       const newUrl = buildTodayTixUrl(apiResult.id, apiResult.slug, ttConfig.city);
 
       // Verify the new URL actually works

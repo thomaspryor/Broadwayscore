@@ -32,7 +32,7 @@ test('outcome policy: win needs recouped=true, loss needs recouped=false, recoup
 
 test('a Fizzle or Flop that contradicts the record\'s own returned estimate is a warning (BRO-5602)', () => {
   const closed = { showRecord: { slug: 'k', status: 'closed' } };
-  const w = (rec) => commercialRecordWarnings('k', { recouped: false, designationBasis: 'reported-loss', ...rec }, closed)
+  const w = (rec) => commercialRecordWarnings('k', { recouped: false, designationBasis: 'reported-loss', estimatedRecoupmentSource: 'Broadway Journal (2025)', ...rec }, closed)
     .filter((m) => m.includes('% returned (Fizzle is')).length;
   assert.equal(w({ designation: 'Fizzle', estimatedRecoupmentPct: [0, 10] }), 1); // suffs
   assert.equal(w({ designation: 'Fizzle', estimatedRecoupmentPct: [20, 30] }), 1); // call-me-izzy: 25% is under 30
@@ -46,7 +46,7 @@ test('a Fizzle or Flop that contradicts the record\'s own returned estimate is a
   assert.equal(w({ designation: 'Flop', modelDataQuality: 'medium', modelReturnedExCreditPct: [-29, -6.2, 15.2] }), 0);
   assert.equal(w({ designation: 'Fizzle', modelDataQuality: 'low', modelReturnedExCreditPct: [-29, -6.2, 15.2] }), 0);
   assert.equal(w({ designation: 'Easy Winner', recouped: true, estimatedRecoupmentPct: [0, 10] }), 0);
-  assert.equal(commercialRecordErrors('k', { designation: 'Fizzle', recouped: false, designationBasis: 'reported-loss', estimatedRecoupmentPct: [0, 10] }, closed).length, 0);
+  assert.equal(commercialRecordErrors('k', { designation: 'Fizzle', recouped: false, designationBasis: 'reported-loss', estimatedRecoupmentPct: [0, 10], estimatedRecoupmentSource: 'Broadway Journal (2025)' }, closed).length, 0);
 });
 
 test('a loss label with no estimate is Did Not Recoup, and a Did Not Recoup with one takes its size (BRO-5636)', () => {
@@ -84,7 +84,7 @@ test('a field a data plan cleared (null) is absent, not a malformed value (BRO-5
 });
 
 test('loss designation on a show that is not closed is a warning, never an error', () => {
-  const rec = { designation: 'Flop', recouped: false, designationBasis: 'reported-loss', estimatedRecoupmentPct: [0, 10] };
+  const rec = { designation: 'Flop', recouped: false, designationBasis: 'reported-loss', estimatedRecoupmentPct: [0, 10], estimatedRecoupmentSource: 'Broadway Journal (2025)' };
   const w = (status) => commercialRecordWarnings('k', rec, { showRecord: { slug: 'k', status } }).length;
   assert.equal(w('open'), 1);
   assert.equal(w('previews'), 1);
@@ -333,7 +333,7 @@ test('a reader tip that sets a loss label gets a designationBasis (BRO-5020 poli
   const r = buildTipRecord(commercial, showList, 'k', [{ field: 'designation', newValue: 'Did Not Recoup' }, { field: 'recouped', newValue: false }]);
   assert.equal(r.refusedReason, null);
   assert.equal(r.record.designationBasis, 'no-recoupment-announced');
-  const r2 = buildTipRecord(commercial, showList, 'k', [{ field: 'designation', newValue: 'Flop' }, { field: 'recouped', newValue: false }, { field: 'estimatedRecoupmentPct', newValue: [0, 10] }, { field: 'designationBasis', newValue: 'reported-loss' }]);
+  const r2 = buildTipRecord(commercial, showList, 'k', [{ field: 'designation', newValue: 'Flop' }, { field: 'recouped', newValue: false }, { field: 'estimatedRecoupmentPct', newValue: [0, 10] }, { field: 'estimatedRecoupmentSource', newValue: 'Broadway Journal (2025)' }, { field: 'designationBasis', newValue: 'reported-loss' }]);
   assert.equal(r2.refusedReason, null);
   assert.equal(r2.record.designationBasis, 'reported-loss');
   // A size with nothing behind it becomes Did Not Recoup (owner 2026-10-18, BRO-5636).
@@ -519,4 +519,13 @@ test('ourEstimateRangePct sizes a model-estimate Fizzle/Flop like the analyst ra
     .filter((m) => m.includes('% returned (Fizzle is')).length;
   assert.equal(w({ designation: 'Flop', ourEstimateRangePct: [30, 50] }), 1);
   assert.equal(w({ designation: 'Fizzle', ourEstimateRangePct: [30, 50] }), 0);
+});
+
+// BRO-9565: a private industry source with a single weeklyRunningCost figure is an ERROR (was advisory).
+test('private industry weeklyRunningCost figure is an error; range-only form passes', () => {
+  const src = 'Industry source: weekly operating budget (Oct 2026)';
+  const bad = commercialRecordErrors('k', { weeklyRunningCost: 700000, weeklyRunningCostSource: src });
+  assert.ok(bad.some((m) => m.includes('private industry source')));
+  const ok = commercialRecordErrors('k', { weeklyRunningCost: null, weeklyRunningCostRange: { low: 670000, high: 740000 }, weeklyRunningCostSource: src });
+  assert.ok(!ok.some((m) => m.includes('private industry source')));
 });

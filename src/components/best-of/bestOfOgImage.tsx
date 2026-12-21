@@ -5,8 +5,8 @@
  */
 import path from 'path';
 import fs from 'fs';
-import sharp from 'sharp';
 import { ImageResponse } from 'next/og';
+import { localImageToDataUri } from '@/lib/og-image';
 import { pngToOgJpegResponse } from '@/lib/og-jpeg';
 import { interFontOption } from '@/lib/og-fonts';
 import { getScoreTier } from '@/components/show-cards';
@@ -23,12 +23,7 @@ async function thumbDataUri(imagePath: string | null): Promise<string | null> {
   if (!imagePath || !imagePath.startsWith(SHOW_IMAGES_PREFIX)) return null;
   const file = path.join(SHOW_IMAGES_DIR, imagePath.split(/[?#]/)[0].slice(SHOW_IMAGES_PREFIX.length));
   if (!file.startsWith(SHOW_IMAGES_DIR + path.sep) || !fs.existsSync(file)) return null;
-  try {
-    const buf = await sharp(file).resize(160, 160, { fit: 'cover' }).jpeg({ quality: 80 }).toBuffer();
-    return `data:image/jpeg;base64,${buf.toString('base64')}`;
-  } catch {
-    return null;
-  }
+  return localImageToDataUri(file, { width: 160, height: 160, fit: 'cover' }, 80);
 }
 
 /** mode picks which list the card shows; without it the card is the hub's Overall Top 5. */

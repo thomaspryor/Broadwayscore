@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { normalizeTitle, areTitlesSimilar } = require('./deduplication');
+const { foldDiacritics } = require('./url-slug');
 
 /**
  * Stale-entry reconciliation for scripts/discover-new-shows.js (Gap C, card #1446).
@@ -54,6 +55,61 @@ function titlesResembleEachOther(a, b) {
   return areTitlesSimilar(na, nb);
 }
 
+/**
+ * The calendar day a source date names, as YYYY-MM-DD, or null (BRO-9549). A literal leading date is taken as written,
+ * with no UTC conversion ("2027-02-21T00:30:00+01:00" is the 21st). Official London Theatre sends full timestamps
+ * stamped with the fetch time; compared as raw strings they made every London show look changed, which tripped the
+ * breaker on every run from 2026-11-05 and applied nothing.
+ */
+function isoDay(value) {
+  if (!value) return null;
+  const v = String(value).trim();
+  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) {
+    // A real calendar day only: "2027-99-99" is unreadable, never a date (review, BRO-9549).
+    const day = `${m[1]}-${m[2]}-${m[3]}`;
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString().slice(0, 10) === day ? day : null;
+  }
+  // A year or a month is not a day: never invent the 1st.
+  if (/^\d{4}(-\d{2})?$/.test(v)) return null;
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return null;
+  // A string with its own zone ("... GMT", "Z", "+01:00") is read in that zone's day via UTC; a plain one
+  // ("Feb 21, 2027") parses as local midnight, so read the local day back. Either way no machine time zone shifts it.
+  const zoned = /(GMT|UTC|Z|[+-]\d{2}:?\d{2})$/i.test(v);
+  const pad = (n) => String(n).padStart(2, '0');
+  return zoned
+    ? `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`
+    : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Signed whole days from one date to another, by calendar day; null when either is unreadable. */
+function calendarDayShift(from, to) {
+  const a = Date.parse(isoDay(from) || ''); const b = Date.parse(isoDay(to) || '');
+  return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 86400000) : null;
+}
+
+/**
+ * A comparison key for two spellings of the same house (BRO-9549): "The Old Vic" = "Old Vic", case and accents, a
+ * "Powered by TodayTix" sponsor suffix, and only the room names that mean the main space ("(Main House)"). Any other
+ * parenthetical stays, so "Young Vic (Maria)" is not "Young Vic" (the BRO-243 hazard; normalizeVenueName in
+ * venue-classification.js strips every parenthetical, so it is not used here).
+ */
+const MAIN_ROOM_SUFFIX = /\s*\((main house|main stage|mainstage)\)$/;
+function venueKey(value) {
+  return foldDiacritics(String(value || '')).toLowerCase().trim()
+    .replace(/\s+powered by todaytix$/, '')
+    .replace(MAIN_ROOM_SUFFIX, '')
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** The candidate's date fields that carry a value no date can be read from (logged as a parser warning). */
+function unreadableCandidateDates(candidate) {
+  return ['openingDate', 'previewsStartDate'].filter((f) => candidate && candidate[f] && !isoDay(candidate[f]));
+}
+
 function computeShowReconciliation(existing, candidate) {
   if (!existing || !candidate) return null;
   if (existing.status !== 'announced' && existing.status !== 'upcoming') return null;
@@ -61,16 +117,17 @@ function computeShowReconciliation(existing, candidate) {
   if (!titlesResembleEachOther(existing.title, candidate.title)) return null;
 
   const patch = {};
-
-  if (candidate.openingDate && candidate.openingDateSource &&
-      candidate.openingDate !== existing.openingDate) {
-    patch.openingDate = candidate.openingDate;
+  // Dates are compared and written as calendar days; an unreadable candidate date proposes nothing.
+  const opening = isoDay(candidate.openingDate);
+  if (opening && candidate.openingDateSource && opening !== isoDay(existing.openingDate)) {
+    patch.openingDate = opening;
     patch.openingDateSource = candidate.openingDateSource;
   }
-  if (candidate.previewsStartDate && candidate.previewsStartDate !== existing.previewsStartDate) {
-    patch.previewsStartDate = candidate.previewsStartDate;
+  const previews = isoDay(candidate.previewsStartDate);
+  if (previews && previews !== isoDay(existing.previewsStartDate)) {
+    patch.previewsStartDate = previews;
   }
-  if (candidate.venue && candidate.venue !== existing.venue) {
+  if (candidate.venue && venueKey(candidate.venue) && venueKey(candidate.venue) !== venueKey(existing.venue)) {
     patch.venue = candidate.venue;
   }
 
@@ -217,8 +274,11 @@ const AUDIT_MAX_RUNS = 50;
 
 // auditPath is overridable (unit tests point it at a tmp file) so exercising
 // this never writes into the real, git-tracked data/audit/ directory.
+// meta.recordEmpty (BRO-9549): write the run even with no entries, so a clean run is on record and the breaker-streak
+// check (check-discovery-source-blind.js) sees the streak end.
 function appendReconciliationAudit(entries, meta = {}, auditPath = AUDIT_PATH) {
-  if (entries.length === 0) return;
+  const { recordEmpty, ...runMeta } = meta;
+  if (entries.length === 0 && !recordEmpty) return;
   let existing = { _meta: { schema: 'discovery-reconciliation-log v1' }, runs: [] };
   if (fs.existsSync(auditPath)) {
     try {
@@ -231,7 +291,7 @@ function appendReconciliationAudit(entries, meta = {}, auditPath = AUDIT_PATH) {
   existing.runs.push({
     runAt: new Date().toISOString(),
     script: 'discover-new-shows',
-    ...meta,
+    ...runMeta,
     entries,
   });
   if (existing.runs.length > AUDIT_MAX_RUNS) existing.runs = existing.runs.slice(-AUDIT_MAX_RUNS);
@@ -239,8 +299,75 @@ function appendReconciliationAudit(entries, meta = {}, auditPath = AUDIT_PATH) {
   fs.writeFileSync(auditPath, JSON.stringify(existing, null, 2));
 }
 
+/**
+ * What to do when the reconciliation breaker trips (BRO-9549). It used to hold every patch "for manual review" and no
+ * one ever did; now it settles itself:
+ *  - A systematic shift (8+ date changes, 70%+ of them moved by the same nonzero number of days) is a parser fault,
+ *    not news: hold all of them. check-discovery-source-blind.js turns the daily run red if the breaker keeps tripping.
+ *  - Otherwise release the safest patches first (smallest date move, then date fills, then venues) within a budget of
+ *    `cap` per rolling 24 hours, and hold the rest for the next run. A correlated bad batch can land at most `cap` rows
+ *    a day, and the streak check flags a breaker that keeps tripping.
+ * Pattern detection only runs on a trip; a uniform shift within the threshold is not looked at.
+ * @param {Array<{existing: object, patch: object}>} decisions  patches that passed the per-field safety gate
+ * @param {{cap: number, releasedLast24h: number}} opts
+ * @returns {{release: Array, hold: Array, reason: string}}
+ */
+function planBreakerRelease(decisions, { cap, releasedLast24h = 0 }) {
+  const shifts = [];
+  for (const d of decisions) {
+    for (const f of ['openingDate', 'previewsStartDate']) {
+      const x = d.patch[f] && d.existing[f] ? calendarDayShift(d.existing[f], d.patch[f]) : null;
+      if (x !== null) shifts.push(x);
+    }
+  }
+  if (shifts.length >= 8) {
+    // By size of move, either way: a time-zone or parser fault can split +1 and -1 (review, BRO-9549).
+    const counts = new Map();
+    for (const x of shifts) if (x !== 0) counts.set(Math.abs(x), (counts.get(Math.abs(x)) || 0) + 1);
+    const [delta, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] || [0, 0];
+    if (n / shifts.length >= 0.7) {
+      return { release: [], hold: decisions, reason: `pattern (${n} of ${shifts.length} dates moved ${delta} day(s))` };
+    }
+  }
+  // Riskiest field decides: a venue change, then a patch with no date, then a fill or unreadable date, else the
+  // largest move across the patched date fields.
+  const risk = (d) => {
+    if (d.patch.venue) return 1e6;
+    const fields = ['openingDate', 'previewsStartDate'].filter((f) => d.patch[f]);
+    if (!fields.length) return 1e5;
+    let worst = 0;
+    for (const f of fields) {
+      const x = d.existing[f] ? calendarDayShift(d.existing[f], d.patch[f]) : null;
+      worst = Math.max(worst, x === null ? 1e4 : Math.abs(x));
+    }
+    return worst;
+  };
+  const budget = Math.max(0, cap - releasedLast24h);
+  const ranked = [...decisions].sort((a, b) => risk(a) - risk(b));
+  const hold = ranked.slice(budget);
+  const reason = hold.length ? `over cap, retried next run (${budget} of ${cap} left in 24h)` : `all ${ranked.length} within the 24h budget (${budget} of ${cap} left)`;
+  return { release: ranked.slice(0, budget), hold, reason };
+}
+
+/**
+ * Patches applied in logged live runs within the last 24 hours (the breaker's rolling budget). Every applied patch
+ * counts, not only breaker releases, so a run under the threshold the same day also uses up the budget (review).
+ */
+function releasedByBreakerLast24h(auditPath = AUDIT_PATH, now = Date.now()) {
+  let runs = [];
+  try { runs = JSON.parse(fs.readFileSync(auditPath, 'utf8')).runs || []; } catch { return 0; }
+  return runs
+    .filter((r) => r && !(r.mode && r.mode.dryRun) && now - Date.parse(r.runAt) < 24 * 3600 * 1000)
+    .reduce((n, r) => n + (r.entries || []).filter((e) => e.kind === 'applied').length, 0);
+}
+
 module.exports = {
   computeShowReconciliation,
+  isoDay,
+  venueKey,
+  unreadableCandidateDates,
+  planBreakerRelease,
+  releasedByBreakerLast24h,
   evaluateReconciliationSafety,
   resolveReconciliationFields,
   appendReconciliationAudit,

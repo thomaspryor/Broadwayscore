@@ -27,8 +27,11 @@ test('normalizeTitle folds punctuation, accents and a leading The', () => {
 
 test('best-of-2026: points and list counts on the real data', () => {
   const t = tallyCollection(data.collections['best-of-2026'].lists);
-  const mostLists = Math.max(...t.rows.map(r => r.count));
-  assert.equal(t.rows.find(r => r.count === mostLists).showId, 'death-of-a-salesman-2026', 'Salesman is on the most lists');
+  // BRO-9069: "Salesman leads on list count" broke on Dec 20 when Downstate tied it at 9 (and the
+  // daily list finder keeps adding lists, so any leader can be caught). Existing lists are never
+  // rewritten, so a show's count can only grow: pin the floor instead of the leader.
+  const salesman = t.rows.find(r => r.showId === 'death-of-a-salesman-2026');
+  assert.ok(salesman && salesman.count >= 9, 'Salesman is on at least 9 lists');
   // Data-independent: the top row has the most points, and points never rise down the table.
   for (let i = 1; i < t.rows.length; i++) assert.ok(t.rows[i - 1].points >= t.rows[i].points, t.rows[i].title);
   // Moth Days (Holdren No. 1, McHenry No. 3, Shaw unranked) = 10 + 8 + 5.5 at least;

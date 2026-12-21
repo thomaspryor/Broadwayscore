@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import ShowImage from '@/components/ShowImage';
 import { getOptimizedImageUrl } from '@/lib/images';
+import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 type SortDirection = 'asc' | 'desc';
 
@@ -105,9 +106,7 @@ function ShowThumbnail({ show }: { show: ShowGrossesData['show'] }) {
         ariaHidden
         className="w-full h-full object-cover"
         fallback={
-          <div className="w-full h-full flex items-center justify-center text-fg-muted" aria-hidden="true">
-            <span className="text-base">🎭</span>
-          </div>
+          <PosterPlaceholder />
         }
       />
     </div>
@@ -222,7 +221,7 @@ export function ThisWeekTable({ data, extraColumns = NO_EXTRA_COLUMNS, hideColum
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className={`w-full text-sm ${extraColumns.length ? 'min-w-[860px]' : 'min-w-[640px]'}`}>
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -422,7 +421,7 @@ export function AllTimeTable({ data }: AllTimeTableProps) {
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="table-sticky-head">
         <table className="w-full text-sm min-w-[640px]">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">

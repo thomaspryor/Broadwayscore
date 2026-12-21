@@ -14,7 +14,7 @@
 require('./lib/llm-usage-install'); // LLM spend meter before any client is built (BRO-5043)
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) {
-  console.log('Usage:\n  node scripts/settle-coverage-holes.js [--apply] [--show=ID] [--days=120] [--limit=40] [--max-usd=2] [--json=PATH]\n  Settles coverage-holes B (model vote), G (teaser excluded) and unqueued F (anchored re-score) rows. Dry run unless --apply.');
+  console.log('Usage:\n  node scripts/settle-coverage-holes.js [--apply] [--show=ID] [--days=120] [--limit=40] [--max-usd=2] [--json=PATH]\n  Settles coverage-holes B and C (model vote), G (teaser excluded) and unqueued F (anchored re-score) rows. Dry run unless --apply.');
   process.exit(0);
 }
 const fs = require('fs');
@@ -39,7 +39,7 @@ function castVote(voters, prompt) { return castSharedVote(voters, prompt, S.pars
  */
 function pickRows(out) {
   const { unsettledRows } = require('./audit-coverage-holes');
-  const shows = [...new Set([...out.B, ...out.F, ...out.G].map((r) => r.show))];
+  const shows = [...new Set([...out.B, ...out.F, ...out.G, ...(out.C || [])].map((r) => r.show))];
   const recent = new Set(out.recentShows);
   shows.sort((a, b) => Number(recent.has(b)) - Number(recent.has(a)));
   const rows = shows.flatMap((s) => unsettledRows(out, s));
@@ -65,7 +65,7 @@ async function main() {
   const out = sweep({ days: Number(arg('days') || 120), only: arg('show') });
   const rows = pickRows(out);
   const { voters, totalUsd } = buildVoters();
-  console.log(`[settle] ${rows.length} unsettled row(s) (B ${rows.filter((r) => r.cls === 'B').length}, F ${rows.filter((r) => r.cls === 'F').length}, G ${rows.filter((r) => r.cls === 'G').length}); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
+  console.log(`[settle] ${rows.length} unsettled row(s) (B ${rows.filter((r) => r.cls === 'B').length}, C ${rows.filter((r) => r.cls === 'C').length}, F ${rows.filter((r) => r.cls === 'F').length}, G ${rows.filter((r) => r.cls === 'G').length}); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
 
   const results = [];
   let writeProblems = 0;
@@ -102,7 +102,13 @@ async function main() {
       if (still) action = `restore-review (still excluded by ${still})`;
     }
     const changed = JSON.stringify(next) !== JSON.stringify(d);
-    if (APPLY && changed) {
+    // Enrichment runs concurrently (ship-check): if the file changed while the models voted, the vote judged an old copy.
+    let moved = false;
+    if (APPLY && changed && votes) {
+      try { moved = S.binding(JSON.parse(fs.readFileSync(filePath, 'utf8'))) !== S.binding(d); } catch { moved = true; }
+      if (moved) { action += ' [skipped: file changed during the vote]'; }
+    }
+    if (APPLY && changed && !moved) {
       const w = safeWriteReview(filePath, next);
       if (!w || w.wrote === false) { action += ` [write refused: ${(w && w.skipped) || 'unknown'}]`; writeProblems++; }
       else {

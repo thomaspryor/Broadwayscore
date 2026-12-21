@@ -30,6 +30,8 @@ const {
   DESIGNATION_BASES, estimatedDesignationForClosed,
   UNRECOUPED_DESIGNATIONS, isLossDesignation, isUnrecoupedDesignation, RECOUPED_DESIGNATIONS,
 } = require('./commercial-designations');
+// commercial-queue requires this file only lazily (inside a function), so no load cycle.
+const { COMMERCIAL_RESEARCH_FLOOR } = require('./commercial-queue');
 
 /**
  * Our estimated designation for a closed, unannounced show (Flop under 30%
@@ -148,9 +150,11 @@ function classifyStaleClosure({ show, entry, pending, archive, now, thresholds }
   }
 
   // Enhancement deals (LCT etc.) — auto-Fizzle is sensitive because the
-  // nonprofit org's reputation is on the line. Escalate.
+  // nonprofit org's reputation is on the line. Never auto-labelled: a carve-out
+  // like tours, labelled only from a cited source (BRO-9550: it used to file a
+  // card asking a person to read the producer list, and nobody did).
   if (entry?.productionType === 'enhancement') {
-    return { action: 'human-review', reason: 'enhancement-deal closure needs producer-list review' };
+    return { action: 'skip-carve-out', reason: 'enhancement deal: no automatic loss label (nonprofit producer); only a cited source labels it' };
   }
 
   // Check for recent recoupment signal in pending/archive (in case a trade
@@ -162,10 +166,12 @@ function classifyStaleClosure({ show, entry, pending, archive, now, thresholds }
       if (sig <= recentSignalDays) recentSignalSources.push({ source: e.detectedBy, daysAgo: sig });
     }
   }
+  // BRO-9550: the recoupment reconciler settles the claim (trusted-outlet search, party-page vote, archive); this
+  // re-checks every run and labels or flags once the signal is settled or older than recentSignalDays.
   if (recentSignalSources.length > 0) {
     return {
-      action: 'human-review',
-      reason: `late-recoupment-signal: ${recentSignalSources.map(s => s.source).join(', ')}`,
+      action: 'wait',
+      reason: `late-recoupment-signal: ${recentSignalSources.map(s => s.source).join(', ')} (the recoupment reconciler settles it first)`,
     };
   }
 
@@ -180,15 +186,28 @@ function classifyStaleClosure({ show, entry, pending, archive, now, thresholds }
   // BRO-6158: an estimate needs no research (it claims no silence), only a figure.
   if (!hasBeenResearched(entry) && !ownerDesignation && !lossLabelFor(entry)) {
     const tbdEntry = entry?.designation === 'TBD';
+    // No record and outside the BRO-4990 backfill window (opened before the research floor, or no
+    // opening date): nothing will research it, so say so instead of claiming it waits (BRO-9550).
+    if (!entry && !(show?.openingDate && show.openingDate >= COMMERCIAL_RESEARCH_FLOOR)) {
+      return { action: 'skip-carve-out', reason: `no commercial record and outside the research window (opened ${show?.openingDate || 'date unknown'}, floor ${COMMERCIAL_RESEARCH_FLOOR}): stays unlabelled by design` };
+    }
+    // A record that already carries a designation other than TBD: the research tier selects TBD rows
+    // only, so nothing would research it; it keeps its label (BRO-9550: no card asks a person).
+    if (entry && !tbdEntry) {
+      return { action: 'no-change', reason: `designation=${entry.designation || 'none'} with no research record: kept as labelled (the research tier takes TBD rows only)` };
+    }
     return {
       action: 'human-review',
       reason: `closed ${Math.floor(daysClosed)}d ago but deep-research never ran — needs operator backfill before any auto-classification`,
       // BRO-3490: not a judgment call. deep-research-commercial.js ranks
       // these right after the explicit queue (staleClosuresNeedingResearch), so
       // the classifier does not file a Linear card for them.
-      // Only for a TBD entry: that is what the research tier selects. A show
-      // with no entry stays a judgment card so it cannot fall between both.
-      needsResearch: tbdEntry,
+      // A TBD entry: the research tier selects it. No entry: the BRO-4990
+      // backfill researches closed shows with no record opened since the
+      // research floor (any run length); older ones return skip-carve-out above.
+      // Never a card (BRO-9550).
+      needsResearch: true,
+      tbdEntry,
     };
   }
 

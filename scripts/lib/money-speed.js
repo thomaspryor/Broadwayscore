@@ -48,4 +48,18 @@ function evaluate(entries, commercial, now = Date.now()) {
   return { rows, newlyOnSite, alerts };
 }
 
-module.exports = { evaluate, factOnSite, ALERT_HOURS, DAY };
+/** A fact older than this (from its source date) drops off the alert card: it was rejected or is no longer news. */
+const ALERT_WINDOW_DAYS = 14;
+
+/**
+ * BRO-9377: rows for the daily alert card. Only facts still NOT on the site past ALERT_HOURS and whose source date
+ * is within ALERT_WINDOW_DAYS; a fact that landed late is reported in the table but needs no one now. Each row is
+ * ids and numbers only (audit-alert clamps it).
+ */
+function speedAlertRows(alerts) {
+  return (alerts || [])
+    .filter((a) => !a.onSite && a.hours <= ALERT_WINDOW_DAYS * 24)
+    .map((a) => `${a.slug} [${a.fields.join(',')}] not on the site ${a.hours}h after its source date${a.url ? ` (${a.url})` : ''}`);
+}
+
+module.exports = { evaluate, factOnSite, speedAlertRows, ALERT_HOURS, ALERT_WINDOW_DAYS, DAY };

@@ -1,36 +1,36 @@
 {
   "outletId": "theatrely",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:21:19.065Z",
+  "generatedAt": "2026-12-19T17:52:29.873Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2528,
-    "inWindow": 2528,
+    "enumerated": 2547,
+    "inWindow": 2547,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2157,
-      "held": 273,
+      "not-review": 2166,
+      "held": 283,
       "held-unmatched": 17,
-      "out-of-window": 62,
-      "gap": 6,
+      "out-of-window": 59,
+      "gap": 9,
       "held-other-market": 3,
       "catalog-gap": 7,
       "ambiguous": 3
     },
     "viaTitleVariant": {
-      "held": 21,
+      "held": 22,
       "not-review": 1
     },
-    "recall": 0.978,
-    "recallWithCatalog": 0.955
+    "recall": 0.969,
+    "recallWithCatalog": 0.946
   },
   "seasons": {
     "2022-23": {
@@ -58,9 +58,10 @@
     },
     "2025-26": {
       "not-review": 181,
-      "held": 46,
-      "out-of-window": 3,
-      "held-unmatched": 5,
+      "held": 47,
+      "gap": 1,
+      "held-unmatched": 4,
+      "out-of-window": 2,
       "ambiguous": 1
     },
     "2021-22": {
@@ -76,86 +77,60 @@
       "not-review": 287,
       "held-unmatched": 2,
       "held": 66,
-      "out-of-window": 7,
+      "out-of-window": 5,
+      "gap": 3,
       "catalog-gap": 2,
-      "ambiguous": 1,
-      "gap": 1
+      "ambiguous": 1
     },
     "2026-27": {
-      "held": 8,
-      "held-unmatched": 2,
-      "not-review": 17
+      "held": 17,
+      "held-unmatched": 3,
+      "not-review": 26
     }
   },
   "corpusSide": {
     "rowsInWindow": 305,
     "heldExcludedRows": 0,
-    "notEnumerated": 9,
+    "notEnumerated": 0,
     "noUrl": 1,
     "samples": [
-      {
-        "showId": "a-few-good-men-2026",
-        "url": "https://www.theatrely.com/post/a-few-good-men-brings-sorkin-back-to-broadway-review",
-        "publishDate": "2026-10-29",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "clifford-odets-waiting-for-lefty-off-broadway-2026",
-        "url": "https://www.theatrely.com/post/the-executrix-waiting-for-lefty-review-roundup",
-        "publishDate": "2026-11-02",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "downstate-2026",
-        "url": "https://www.theatrely.com/post/an-excellent-downstate-has-moved-to-broadway-review",
-        "publishDate": "2026-11-15",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "galileo-2026",
-        "url": "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
-        "publishDate": "2026-12-06",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "here-there-are-blueberries-2026",
-        "url": "https://www.theatrely.com/post/an-incredibly-strong-ensemble-with-here-there-are-blueberries-review",
-        "publishDate": "2026-11-09",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "inter-alia-2026",
-        "url": "https://www.theatrely.com/post/a-searing-broadway-debut-for-rosamund-pike-in-inter-alia-review",
-        "publishDate": "2026-12-02",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "much-ado-about-nothing-2026",
-        "url": "https://www.theatrely.com/post/pink-is-the-word-much-ado-about-nothing-on-broadway-review",
-        "publishDate": "2026-11-19",
-        "why": "not-enumerated"
-      },
       {
         "showId": "once-upon-a-mattress-1996",
         "url": null,
         "publishDate": null,
         "why": "no-url"
-      },
-      {
-        "showId": "the-heart-off-broadway-2026",
-        "url": "https://www.theatrely.com/post/the-heart-an-icy-musical-dnr-review",
-        "publishDate": "2026-10-30",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "wanted-2022",
-        "url": "https://www.theatrely.com/post/the-clarke-sisters-get-their-broadway-debut-in-wanted-review",
-        "publishDate": "2026-11-08",
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
+    {
+      "url": "https://www.theatrely.com/post/a-too-wonky-wonderful-town-review",
+      "headline": "a too wonky wonderful town review",
+      "publishDate": "2025-05-05",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "wonderful-town-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "wonderful-town-2003"
+      ]
+    },
+    {
+      "url": "https://www.theatrely.com/post/a-wild-big-feelings-brings-us-back-to-first-grade-review",
+      "headline": "a wild big feelings brings us back to first grade review",
+      "publishDate": "2026-07-02",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "big-feelings-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "the-first-1981"
+      ]
+    },
     {
       "url": "https://www.theatrely.com/post/alicia-keys-charts-broadway-beginnings-in-hells-kitchen-review",
       "headline": "alicia keys charts broadway beginnings in hells kitchen review",
@@ -181,6 +156,18 @@
       "outOfWindow": [
         "dear-evan-hansen-off-broadway-2016"
       ]
+    },
+    {
+      "url": "https://www.theatrely.com/post/jackman-and-beatty-in-a-minimally-staged-maximally-potent-sexual-misconduct-of-the-middle-classes-review",
+      "headline": "jackman and beatty in a minimally staged maximally potent sexual misconduct of the middle classes review",
+      "publishDate": "2025-05-15",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://www.theatrely.com/post/jajas-african-hair-braiding-an-unbridled-joy-review",
@@ -373,20 +360,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.theatrely.com/post/history-you-wont-find-in-your-textbook-in-mexodus-review",
-      "headline": "history you wont find in your textbook in mexodus review",
-      "publishDate": "2025-09-19",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "mexodus-off-broadway-2026"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "mexodus-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.theatrely.com/post/juliet-is-all-fun-review",
       "headline": "juliet is all fun review",
       "publishDate": "2022-11-18",
@@ -421,6 +394,18 @@
       "via": null,
       "held": [
         "six-2021"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatrely.com/post/the-executrix-waiting-for-lefty-review-roundup",
+      "headline": "the executrix waiting for lefty review roundup",
+      "publishDate": "2026-12-14",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "clifford-odets-waiting-for-lefty-off-broadway-2026"
       ],
       "matched": [],
       "outOfWindow": []
@@ -704,31 +689,6 @@
       ]
     },
     {
-      "url": "https://www.theatrely.com/post/a-too-wonky-wonderful-town-review",
-      "headline": "a too wonky wonderful town review",
-      "publishDate": "2025-05-05",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "wonderful-town-2003"
-      ]
-    },
-    {
-      "url": "https://www.theatrely.com/post/a-wild-big-feelings-brings-us-back-to-first-grade-review",
-      "headline": "a wild big feelings brings us back to first grade review",
-      "publishDate": "2026-07-02",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-first-1981",
-        "big-feelings-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://www.theatrely.com/post/an-excellent-cyrano-that-fights-for-words-review",
       "headline": "an excellent cyrano that fights for words review",
       "publishDate": "2022-04-22",
@@ -774,7 +734,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "machinal-2014"
+        "machinal-2014",
+        "machinal-off-broadway-2026"
       ]
     },
     {
@@ -845,7 +806,8 @@
       "matched": [],
       "outOfWindow": [
         "match-2004",
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -948,18 +910,6 @@
       "matched": [],
       "outOfWindow": [
         "its-only-a-play-2014"
-      ]
-    },
-    {
-      "url": "https://www.theatrely.com/post/jackman-and-beatty-in-a-minimally-staged-maximally-potent-sexual-misconduct-of-the-middle-classes-review",
-      "headline": "jackman and beatty in a minimally staged maximally potent sexual misconduct of the middle classes review",
-      "publishDate": "2025-05-15",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "sexual-misconduct-of-the-middle-classes-off-broadway-2026"
       ]
     },
     {
@@ -1212,7 +1162,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-heart-off-broadway-2026"
+        "the-heart-off-broadway-2026",
+        "the-heart-2027"
       ]
     },
     {
@@ -1288,7 +1239,8 @@
       "outOfWindow": [
         "the-sign-in-sidney-brusteins-window-2023",
         "the-sign-in-sidney-brusteins-window-1972",
-        "still-off-broadway-2024"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {

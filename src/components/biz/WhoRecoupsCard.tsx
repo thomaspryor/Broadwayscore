@@ -17,10 +17,10 @@ function rate(n: number, d: number): number | null {
   return d >= MIN_AVERAGE_SAMPLE ? n / d : null;
 }
 
-export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings }) {
+// notes: false leaves out the counting note (owner rule: no caveat text on /biz, BRO-9568).
+export default function WhoRecoupsCard({ findings, notes = true }: { findings: RecoupFindings; notes?: boolean }) {
   const { range, buckets, under60, atLeast80 } = findings;
   if (!range) return null;
-  const maxRate = Math.max(...buckets.map((b) => rate(b.recouped, b.total) ?? 0), 0.01);
   const lowRate = rate(under60.recouped, under60.total);
   const highRate = rate(atLeast80.recouped, atLeast80.total);
 
@@ -34,7 +34,7 @@ export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings 
           <tr className="text-left text-gray-400 border-b border-white/10">
             <th className="py-2 px-4 font-medium">Show type</th>
             <th className="py-2 px-4 font-medium text-center whitespace-nowrap">Recouped</th>
-            <th className="py-2 px-4 font-medium w-2/5"><span className="sr-only">Rate</span></th>
+            <th className="py-2 px-4 font-medium w-2/5"><span className="sr-only">Share recouped, out of 100%</span></th>
           </tr>
         </thead>
         <tbody>
@@ -49,7 +49,7 @@ export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings 
                 </td>
                 <td className="py-2.5 px-4">
                   <div className="h-2 rounded-full bg-white/5">
-                    <div className="h-2 rounded-full bg-brand" style={{ width: `${((r ?? 0) / maxRate) * 100}%` }} />
+                    <div className="h-2 rounded-full bg-brand" style={{ width: `${(r ?? 0) * 100}%` }} />
                   </div>
                 </td>
               </tr>
@@ -64,7 +64,7 @@ export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings 
             <div className="space-y-2" data-testid="critic-bands">
               {[
                 { label: `Critic score ${HIGH_SCORE}+`, r: highRate, band: atLeast80 },
-                { label: `Critic score under ${LOW_SCORE}`, r: lowRate, band: under60 },
+                { label: `Critic score <${LOW_SCORE}`, r: lowRate, band: under60 },
               ].map((row) => (
                 <div key={row.label} className="grid grid-cols-[8.5rem_1fr_auto] sm:grid-cols-[11rem_1fr_auto] items-center gap-3">
                   <span className="text-gray-300">{row.label}</span>
@@ -107,12 +107,12 @@ export default function WhoRecoupsCard({ findings }: { findings: RecoupFindings 
           ))}
         </div>
       )}
-      <p className="px-4 pb-4 text-xs text-fg-muted">
-        Leaves out nonprofit-only runs and tour stops, which have no investors to repay. Shows still running count as
-        not recouped yet, so the rates by show type can only go up. The critic rows count shows with a critic score
-        that have recouped or closed, and show a correlation only. Recoupment comes from producer announcements and
+      {notes && <p className="px-4 pb-4 text-xs text-fg-muted">
+        Leaves out nonprofit-only runs and tour stops, which have no investors to repay. Counts only shows that have
+        recouped or closed: a show still running is left out until one or the other happens. The critic rows show a
+        correlation only. Recoupment comes from producer announcements and
         trade press. Critic scores are Broadway Scorecard&apos;s.
-      </p>
+      </p>}
     </div>
   );
 }

@@ -101,7 +101,53 @@ function isClassGExempt(data, show, filePath, excluded) {
     || (excluded ? excluded() : isAlreadyExcludedFromScoring(data, show, filePath));
 }
 
+/**
+ * BRO-8229 (gate side). Is a class-A file possibly LIVE in reviews.json, the
+ * rebuild's own output? Class A is zero-tolerance because it means another
+ * run's review is SHOWN. A file a collector just wrote (or a stub that
+ * Wayback recovery just gave text) is not in reviews.json yet, and the next
+ * rebuild flags it before it gets there (rebuild-all-reviews.js class-A
+ * sibling-run guard). Counting those reddened the per-push gate for the
+ * minutes or hours between write and rebuild (the-secret-garden-1991,
+ * arcadia-1995, the-master-builder-off-west-end-2026: 3 of 9 incidents) and
+ * each red stretch filed a card.
+ *
+ * Fail closed: no index (reviews.json unreadable) or a file we cannot match
+ * (no url, no named critic) counts as live. Not-live only when neither the
+ * show+outlet+url key nor the show+outlet+named-critic key is in reviews.json.
+ *
+ * @param {{byUrl:Map<string,Set<string>>, byCritic:Set<string>}|null} index buildWpLiveIndex output
+ * @param {{showId:string, outletId?:string, url?:string, criticName?:string}} file
+ * @param {{normalizeOutlet:Function, normalizeUrl:Function, normalizeCritic:Function}} n
+ * @returns {boolean}
+ */
+function isClassAPossiblyLive(index, { showId, outletId, url, criticName }, { normalizeOutlet, normalizeUrl, normalizeCritic }) {
+  if (!index || !index.byUrl || !index.byCritic) return true;
+  const canon = (fn, v, fb) => { try { return fn(v) || fb; } catch { return fb; } };
+  const outlet = canon(normalizeOutlet, outletId, outletId);
+  const critic = canon(normalizeCritic, criticName, 'unknown');
+  // cannot key the lookup (rebuild resolves an 'unknown' outlet via the critic registry, so
+  // the published row may carry another outlet id): fail closed
+  if (!showId || !outlet || String(outlet).toLowerCase() === 'unknown') return true;
+  if (!url && critic === 'unknown') return true;
+  if (url && index.byUrl.has(`${showId}|||${outlet}|||${canon(normalizeUrl, url, url)}`)) return true;
+  if (critic !== 'unknown') return index.byCritic.has(`${showId}|||${outlet}|||${critic}`);
+  // Unnamed file whose url is not live: its live entry may carry another url (a
+  // corrected url, a duplicate-fold winner). Fail closed if this show has ANY
+  // live entry from the same outlet.
+  const prefix = `${showId}|||${outlet}|||`;
+  for (const k of index.byUrl.keys()) if (k.startsWith(prefix)) return true;
+  return false;
+}
+
+/** Gate count: class-A hits not proven absent from reviews.json (hit.live !== false). */
+function countLiveCrossMarketLeaks(classAHits) {
+  return (classAHits || []).filter((h) => h && h.live !== false).length;
+}
+
 module.exports = {
+  isClassAPossiblyLive,
+  countLiveCrossMarketLeaks,
   shouldBlockContaminationGate, STRICT_CLASSES, countStrictHits, isAlreadyExcludedFromScoring,
   isClassGExempt,
 };

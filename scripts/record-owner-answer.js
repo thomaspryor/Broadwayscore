@@ -198,7 +198,12 @@ async function voidFacts(issue, text, deps = {}) {
       return { holdSettled: onMain, holdGone: !onMain, affirmative };
     }
     // BRO-8863: old ask on a shallow clone: GitHub's compare says whether the hold still differs from main.
-    if (old) return { holdSettled: await stale.staleHoldSettled(hold, { githubApi, netGit, git }), affirmative };
+    if (old && !deps.forceAffirmative) return { holdSettled: await stale.staleHoldSettled(hold, { githubApi, netGit, git }), affirmative };
+    // BRO-9473: an approve is never judged by the unbound compare; it takes the signed-patch-bound read.
+    if (old) {
+      await netGit(['fetch', '--quiet', '--no-tags', '--depth=2', 'origin', `+refs/heads/${hold}:refs/remotes/origin/${hold}`]);
+      return { holdSettled: await stale.approveHoldNoBase(hold, visual.patch, { githubApi, netGit, git, patchIdOfDiff: deps.patchIdOfDiff || va.patchIdOfDiff }), affirmative };
+    }
     // BRO-8849: never fetch the hold WITH --shallow-since. A hold forked before the window drags its whole side of
     // history in (probed: main + hold at 16 hours ran past 280 s; the hold alone at depth 2 takes 16 s), which is what
     // cancelled three CI runs at the job's 5-minute limit. Main gets the window; the hold gets one parent (depth 2),
@@ -212,7 +217,12 @@ async function voidFacts(issue, text, deps = {}) {
   } catch (e) { return { error: first(e) }; }
   // Landed already (land.yml rebases, so the hold keeps its own commits): the change itself must be in main.
   try {
-    let settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: !deps.forceAffirmative }); // approve: no tip-only proof
+    let settled;
+    try { settled = changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: !deps.forceAffirmative }); } catch (e) { // approve: no tip-only proof
+      // BRO-9473: an approve on a hold forked before the window has no merge base. Read it via GitHub's merge base, bound to the signed patch.
+      if (!deps.forceAffirmative || !/no merge base/i.test(String(e && (e.stderr || e.message)))) throw e;
+      settled = await stale.approveHoldNoBase(hold, visual.patch, { githubApi, netGit, git, patchIdOfDiff: deps.patchIdOfDiff || va.patchIdOfDiff });
+    }
     // Shipped as its own commit and edited since: the reverse-apply above cannot say so, an identical named commit can.
     // BRO-9061: this second proof is bound to the card's signed patch. When the whole range is readable, the hold must still
     // BE the signed change (a hold re-pushed with other edits is not what the owner was asked about); when it is not (no merge

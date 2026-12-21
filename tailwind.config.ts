@@ -78,6 +78,14 @@ const config: Config = {
           overlay: '#2a2a38',
           elevated: '#32323f',
         },
+        // Toast light bar (owner's pick 2026-12-21, BRO-9700; same as the app's Toast).
+        // Ink 15.6:1 and action 5.0:1 on the bar.
+        toast: {
+          DEFAULT: '#ECEDEE',
+          ink: '#0f0f14',
+          action: '#8a5a1f',
+          error: '#b91c1c',
+        },
         // Brand - Muted gold for prestigious feel
         // Fill for gold buttons and selected toggles, always with white text (BRO-7426).
         cta: {

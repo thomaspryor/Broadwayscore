@@ -1,29 +1,29 @@
 {
   "outletId": "dailybeast",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:19:04.277Z",
+  "generatedAt": "2026-12-20T01:46:17.854Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 803,
-    "inWindow": 803,
+    "enumerated": 808,
+    "inWindow": 808,
     "undated": 0,
     "meta": {
-      "fetched": 803,
+      "fetched": 808,
       "failed": 0
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 662,
+      "not-review": 667,
       "held": 110,
-      "held-unmatched": 19,
+      "held-unmatched": 17,
+      "out-of-window": 9,
       "gap": 1,
-      "out-of-window": 7,
       "catalog-gap": 3,
       "held-alt-url": 1
     },
@@ -36,12 +36,13 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 24
+      "not-review": 29
     },
     "2025-26": {
       "not-review": 99,
       "held": 12,
-      "held-unmatched": 9
+      "held-unmatched": 7,
+      "out-of-window": 2
     },
     "2024-25": {
       "not-review": 118,
@@ -75,17 +76,11 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 306,
+    "rowsInWindow": 304,
     "heldExcludedRows": 0,
-    "notEnumerated": 69,
+    "notEnumerated": 55,
     "noUrl": 2,
     "samples": [
-      {
-        "showId": "1984-2017",
-        "url": "https://www.thedailybeast.com/george-orwell-saw-donald-trump-coming-review-of-1984",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
       {
         "showId": "and-juliet-2022",
         "url": "https://www.thedailybeast.com/and-juliet-imagines-a-life-after-romeo-with-britney-spears-and-the-backstreet-boys/",
@@ -171,12 +166,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "head-over-heels-2018",
-        "url": "https://www.thedailybeast.com/their-lips-arent-sealed-the-go-gos-score-a-queer-broadway-hit-in-head-over-heels/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "here-lies-love-2023",
         "url": "https://www.thedailybeast.com/review-david-byrnes-here-lies-love-is-a-weird-dictatorship-song-and-dance",
         "publishDate": "2023-07-20",
@@ -207,12 +196,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "jitney-2017",
-        "url": "https://www.thedailybeast.com/how-august-wilson-heard-black-america-the-brilliance-of-jitney-on-broadway/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "john-proctor-is-the-villain-2025",
         "url": "https://www.thedailybeast.com/john-proctor-is-the-villain-review-the-crucible-gets-a-fiery-metoo-rewrite/",
         "publishDate": "2025-04-14",
@@ -228,12 +211,6 @@
         "showId": "liberation-2025",
         "url": "https://www.thedailybeast.com/obsessed/review-brilliant-liberation-sheds-its-clothes-to-get-to-naked-truth/",
         "publishDate": "2025-10-28",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "linda-vista-2019",
-        "url": "https://www.thedailybeast.com/tracy-letts-linda-vista-a-liberal-on-the-streets-a-douchebag-between-the-sheets/",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -318,6 +295,30 @@
         "showId": "picnic-at-hanging-rock-off-broadway-2025",
         "url": "https://www.thedailybeast.com/obsessed/picnic-at-hanging-rock-haunting-australian-story-about-girls-disappearance/",
         "publishDate": "2025-12-19",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "pictures-from-home-2023",
+        "url": "https://www.thedailybeast.com/nathan-lane-and-zoe-wanamaker-bring-life-to-fading-pictures-from-home/",
+        "publishDate": "2023-02-09",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "primary-trust-off-broadway-2023",
+        "url": "https://www.thedailybeast.com/review-primary-trust-is-one-of-new-yorks-best-new-plays-mai-tais-included/",
+        "publishDate": "2023-05-26",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "punch-2025",
+        "url": "https://www.thedailybeast.com/obsessed/his-punch-killed-their-son-then-they-helped-him/",
+        "publishDate": "2025-09-29",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "purlie-victorious-2023",
+        "url": "https://www.thedailybeast.com/review-purlie-victorious-skewers-racism-with-passionand-laughter",
+        "publishDate": "2023-09-27",
         "why": "not-enumerated"
       }
     ]
@@ -453,19 +454,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.thedailybeast.com/review-idina-menzels-redwood-on-broadway-gets-lost-in-the-forest",
-      "headline": "Idina Menzel’s ‘Redwood’ on Broadway Gets Lost in the Forest",
-      "publishDate": "2025-10-20",
-      "via": null,
-      "held": [
-        "redwood-2025"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "redwood-2025"
-      ]
-    },
-    {
       "url": "https://www.thedailybeast.com/english-review-the-broadway-play-everyone-needs-to-see-right-now",
       "headline": "The Broadway Play Everyone Needs to See Right Now",
       "publishDate": "2025-01-24",
@@ -526,21 +514,6 @@
       "matched": [],
       "outOfWindow": [
         "tammy-faye-2024"
-      ]
-    },
-    {
-      "url": "https://www.thedailybeast.com/broadway-review-our-town-gets-lost-reaching-for-the-stars",
-      "headline": "Broadway Review: ‘Our Town’ Gets Lost Reaching for the Stars",
-      "publishDate": "2025-10-20",
-      "via": null,
-      "held": [
-        "our-town-2024"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "our-town-2024",
-        "our-town-2002",
-        "our-town-1988"
       ]
     },
     {
@@ -626,6 +599,17 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
+      "url": "https://www.thedailybeast.com/review-idina-menzels-redwood-on-broadway-gets-lost-in-the-forest",
+      "headline": "Idina Menzel’s ‘Redwood’ on Broadway Gets Lost in the Forest",
+      "publishDate": "2025-10-20",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "redwood-2025"
+      ]
+    },
+    {
       "url": "https://www.thedailybeast.com/your-monster-review-the-years-best-horror-rom-com-musical",
       "headline": "‘Your Monster’ Is the Year’s Best Horror Rom-Com Musical",
       "publishDate": "2024-10-24",
@@ -634,6 +618,19 @@
       "matched": [],
       "outOfWindow": [
         "the-years-de-jaren-off-broadway-2027"
+      ]
+    },
+    {
+      "url": "https://www.thedailybeast.com/broadway-review-our-town-gets-lost-reaching-for-the-stars",
+      "headline": "Broadway Review: ‘Our Town’ Gets Lost Reaching for the Stars",
+      "publishDate": "2025-10-20",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "our-town-2024",
+        "our-town-2002",
+        "our-town-1988"
       ]
     },
     {

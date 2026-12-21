@@ -158,6 +158,21 @@ function startedWaitsOnRecheck(comments, nowMs) {
 }
 
 /**
+ * BRO-9560. PURE-ish: true when the card's recurrence-detector check is still inside the class's quiet days after
+ * the newest fix (the same rule autoclose applies, checkClassFixTooRecent), so a past RECHECK-AFTER date is not overdue.
+ */
+function quietWindowHold(issue, nowMs) {
+  // Newest text first, like the recheck's own pick; backticks never belong in the slug.
+  const text = [...sortedComments(issue).map((c) => String(c.body || '')).reverse(), String(issue && issue.description || '')].join('\n');
+  const m = /(?:^|[\s`])(node\s+\S*recurrence-detector\.js\b[^\n`]*--check-class[= ][^\s`]+)/.exec(text);
+  if (!m || /VERIFY:\s*retracted/i.test(text)) return false;
+  try {
+    const card = mapIssueToCard(issue);
+    return !!require('./autonomous-recheck-core.js').checkClassFixTooRecent(card, m[1], nowMs);
+  } catch { return false; }
+}
+
+/**
  * PURE. Every trait one card has, and why it is in "Other" when it lands there.
  * -> { traits: Set<key>, reason }
  */
@@ -189,6 +204,7 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
 
   // The recheck only reads paused (Paused/Backlog) cards, so an old stamp on a
   // card back in Todo or In Progress is history, not a date it waits on.
+  let quietHeld = false;
   const stamp = (stateName === 'Paused' || stateName === 'Backlog')
     ? parseRecheckAfterFromCard({ comments: bodies, notes: description }) : null;
   if (stamp != null) {
@@ -199,7 +215,12 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
     // and a card already handed off is the worker's. Neither is "waiting for its check": it falls
     // through to its parked-* row (owner-hold-sweep can then act on it) or Paused. Same rule as the
     // digest headline (board-summary.js, BRO-7686).
-    else if (!pastDateHold(mapIssueToCard(issue), nowMs)) traits.add('dated-past');
+    else if (!pastDateHold(mapIssueToCard(issue), nowMs)) {
+      // BRO-9560: the stamp can fall before the class's quiet window after the fix (21 or 28 days). The nightly
+      // recheck passes the card but keeps it open on purpose until then, so it is waiting, not overdue.
+      if (lastRecheckStatus === 'pass' && quietWindowHold(issue, nowMs)) { traits.add('dated-future'); quietHeld = true; }
+      else traits.add('dated-past');
+    }
   }
 
   const reasons = parkReasons(description);
@@ -235,7 +256,8 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
 
   const reason = skip || history || (bounced ? 'codex-bounced' : null) || `state-${stateType || 'unknown'}`;
   // BRO-8964: the date a waiting card's check is due (ms, UTC day start), so the board health summary can say how many come due this week.
-  return { traits, reason, dueMs: stamp != null && Number.isFinite(stamp) ? stamp : null };
+  // A card held by the quiet window has no date it is overdue against (BRO-9560): the digest counts dueMs < today.
+  return { traits, reason, dueMs: stamp != null && Number.isFinite(stamp) && !quietHeld ? stamp : null };
 }
 
 function emptyPriorities() { return { urgent: 0, high: 0, medium: 0, low: 0, none: 0 }; }
@@ -480,7 +502,7 @@ const OPEN_BOARD_QUERY = `query OpenBoard($teamKey: String!, $after: String) {
   issues(filter: { team: { key: { eq: $teamKey } }, state: { type: { nin: ${TERMINAL_STATE_TYPES_GQL} } } }, first: 100, after: $after) {
     pageInfo { hasNextPage endCursor }
     nodes { id identifier title description priority url createdAt updatedAt state { name type } labels { nodes { name } }
-      comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } }
+      comments(first: 100, orderBy: createdAt) { nodes { body createdAt } pageInfo { hasNextPage endCursor } } }
   }
 }`;
 const MAX_PAGES = 15;
@@ -493,11 +515,34 @@ async function fetchOpenBoard({ graphql, teamKey = 'BRO', maxPages = MAX_PAGES }
     const data = await graphql(OPEN_BOARD_QUERY, { teamKey, after });
     const conn = data && data.issues;
     if (!conn || !Array.isArray(conn.nodes)) throw new Error('Linear returned no issues connection for the open board');
+    for (const issue of conn.nodes) {
+      if (issue.comments && issue.comments.pageInfo && issue.comments.pageInfo.hasNextPage) {
+        issue.comments = await fetchIssueComments({ graphql, id: issue.identifier, initial: issue.comments });
+      }
+    }
     out.push(...conn.nodes);
     if (!conn.pageInfo || !conn.pageInfo.hasNextPage) return out;
     after = conn.pageInfo.endCursor;
   }
   throw new Error(`more than ${maxPages * 100} open cards; refusing to report a partial board`);
+}
+
+// Refuse incomplete comment histories: missing a newer answer can release an owner hold.
+async function fetchIssueComments({ graphql, id, initial = null }) {
+  const nodes = initial ? [...initial.nodes] : [];
+  let pageInfo = initial ? initial.pageInfo : { hasNextPage: true, endCursor: null };
+  for (let page = 0; page < 100 && pageInfo && pageInfo.hasNextPage; page++) {
+    const data = await graphql(`query($id: String!, $after: String) { issue(id: $id) {
+      comments(first: 100, after: $after, orderBy: createdAt) { nodes { body createdAt } pageInfo { hasNextPage endCursor } }
+    } }`, { id, after: pageInfo.endCursor });
+    const conn = data && data.issue && data.issue.comments;
+    if (!conn || !Array.isArray(conn.nodes) || !conn.pageInfo) throw new Error(`Incomplete comments for ${id}`);
+    if (conn.pageInfo.hasNextPage && (!conn.pageInfo.endCursor || conn.pageInfo.endCursor === pageInfo.endCursor)) throw new Error(`Invalid comment cursor for ${id}`);
+    nodes.push(...conn.nodes);
+    pageInfo = conn.pageInfo;
+  }
+  if (pageInfo && pageInfo.hasNextPage) throw new Error(`Too many comments for ${id}`);
+  return { nodes };
 }
 
 async function fetchFlowWindow({ graphql, now = new Date(), windowDays = 1 } = {}) {
@@ -529,7 +574,7 @@ function parseReportArgs(argv) {
 module.exports = {
   sortedComments,
   CATEGORIES, GROUPS, groupBoard, REAL_BLOCK_RE, lastRecheckStatuses, readRecheckLedgerStatuses, readDoneHeldLine,
-  cardTraits, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
+  cardTraits, quietWindowHold, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
   countUncategorizable, flowLine, formatMarkdown, formatCompareMarkdown, parseReportArgs,
-  fetchOpenBoard, fetchFlow24h, fetchFlowWindow,
+  fetchOpenBoard, fetchIssueComments, fetchFlow24h, fetchFlowWindow,
 };

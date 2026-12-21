@@ -217,6 +217,7 @@ const EXCLUDED_FILES = new Set([
   // (isCodePathAllowed) still let the loop edit several of these.
   'scripts/lib/content-quality.js',
   'scripts/lib/trailer-signatures.js', // BRO-7171: content-quality tier deciders (mirrors scoring-watchlists)
+  'scripts/lib/script-residue.js', // BRO-9639: text cleaner content-quality judges after (mirrors scoring-watchlists)
   'scripts/lib/paywall-detector.js', // BRO-7171
   'scripts/lib/text-hash.js', // BRO-8691
   'scripts/lib/show-title-variants.js',

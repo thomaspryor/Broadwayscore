@@ -237,3 +237,35 @@ export function isLetterboxed(gray: Uint8Array, w: number, h: number, regional =
   };
   return Math.min(sd(0, top), sd(h - bottom, h)) >= LETTERBOX_MIN_SD;
 }
+
+/**
+ * Broadway tickets sold per show slug since `since` (YYYY-MM-DD), summed from grosses-history.json `weeks` (keyed
+ * by the show row's slug). BRO-9583: the New York Seen list ranks by this over the last 3 years.
+ */
+export function attendanceSince(
+  weeks: Record<string, Record<string, { attendance?: number | null }>>,
+  since: string,
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [week, rows] of Object.entries(weeks)) {
+    if (week < since) continue;
+    for (const [slug, r] of Object.entries(rows)) out.set(slug, (out.get(slug) || 0) + (r.attendance || 0));
+  }
+  return out;
+}
+
+/**
+ * Seen-list order: tickets sold (when known), then days played in the window, then total days played since opening
+ * (London's long-runners all fill a 3-year window; the longer run is the bigger show), then critic score.
+ */
+export function compareHits(
+  a: { attendance?: number; days: number; runDays?: number; score: number | null },
+  b: { attendance?: number; days: number; runDays?: number; score: number | null },
+): number {
+  return (
+    (b.attendance ?? 0) - (a.attendance ?? 0) ||
+    b.days - a.days ||
+    (b.runDays ?? 0) - (a.runDays ?? 0) ||
+    (b.score ?? 0) - (a.score ?? 0)
+  );
+}

@@ -10,7 +10,7 @@
  * they only stop counting as open gaps and stop being retried.
  *
  *   node scripts/gap-terminal.js                    # dry run: counts per group
- *   node scripts/gap-terminal.js --owner-batch      # write the owner's one-reply batch file
+ *   node scripts/gap-terminal.js --owner-batch      # write the owner's one-reply batch file (non-standing groups only; none since BRO-9365)
  *   node scripts/gap-terminal.js --apply-auto       # write OUTLET_DEFUNCT / NEVER_ONLINE records
  *   node scripts/gap-terminal.js --apply-standing   # write the groups the owner approved standing (lib STANDING_APPROVAL; nightly)
  *   node scripts/gap-terminal.js --apply-owner-batch=<batch.json> --approve=A,B|none --approved-by="<owner reply>"
@@ -129,8 +129,11 @@ function writeRecords(items, { decidedBy, approvedBy = null, label, honorClears 
   let written = 0;
   const refused = {};
   for (const it of items) {
-    const { recency, dateKnown } = recencyOf(showById.get(it.reviewKey.split('/')[0]), Date.now());
+    const show = showById.get(it.reviewKey.split('/')[0]);
+    const { recency, dateKnown } = recencyOf(show, Date.now());
     if (!dateKnown || recency !== 'historic') { refused.not_historic = (refused.not_historic || 0) + 1; continue; }
+    // BRO-9446: never write a record the classifier would void (running, closed <90d, unknown/conflicting dates).
+    if (!require('./lib/show-run-phase').showRunPhase(show, Date.now()).closureEligible) { refused.not_closure_eligible = (refused.not_closure_eligible || 0) + 1; continue; }
     const filePath = path.join(dir, it.reviewKey);
     withReviewTextsLock(`gap-terminal:${it.reviewKey}`, () => {
       const data = readReviewForUpdate(filePath);
@@ -201,7 +204,8 @@ function writeOwnerBatch(groups) {
   fs.mkdirSync(STATE_DIR, { recursive: true });
   const batchJson = path.join(STATE_DIR, `owner-batch-${TODAY}.json`);
   const items = {};
-  for (const [g, list] of Object.entries(groups.owner)) {
+  for (const g of GT.ownerBatchGroups(Object.keys(groups.owner))) { // BRO-9365: standing groups are never re-asked
+    const list = groups.owner[g];
     items[g] = list.map(({ row, evidence }) => ({ reviewKey: row.reviewKey, url: row.url || null, reason: g, evidence }));
   }
   fs.writeFileSync(batchJson, JSON.stringify({ createdAt: new Date().toISOString(), items }, null, 2));
@@ -269,17 +273,18 @@ async function main() {
   if (flag('owner-batch')) writeOwnerBatch(built.groups);
   if (flag('apply-standing')) {
     // BRO-8949: groups the owner answered once for all (GT.STANDING_APPROVAL), judged on tonight's evidence.
-    const items = GT.STANDING_APPROVAL.groups.flatMap((g) => (built.groups.owner[g] || []).map(({ row, evidence }) => ({ reviewKey: row.reviewKey, url: row.url || null, reason: g, evidence })));
     const cap = Number(process.env.GAP_TERMINAL_STANDING_MAX || GT.STANDING_MAX_PER_RUN);
-    if (!items.length) console.log('standing approval: nothing qualifies tonight');
-    else if (items.length > cap) {
-      // ship-check: a classification change (flaky DNS, adapter flag) must not write off a large batch unattended.
-      console.error(`standing approval: ${items.length} qualify, over the ${cap} per-run cap; refusing all (run --owner-batch and ask the owner)`);
-      return 1;
-    } else {
+    const { apply, refused } = GT.standingPlan(built.groups.owner, cap);
+    // ship-check: a classification change (flaky DNS, adapter flag) must not write off a large batch unattended.
+    // BRO-9365: refused per group, so one group's spike never blocks the others; a refusal still fails the run.
+    for (const r of refused) console.error(`standing approval: group ${GROUP_LETTER[r.group]} has ${r.count} qualifying, over the ${cap} per-run cap; refused (a rule or DNS shift? inspect with a dry run before raising GAP_TERMINAL_STANDING_MAX)`);
+    const items = apply.flatMap((g) => built.groups.owner[g].map(({ row, evidence }) => ({ reviewKey: row.reviewKey, url: row.url || null, reason: g, evidence })));
+    if (!items.length && !refused.length) console.log('standing approval: nothing qualifies tonight');
+    if (items.length) {
       if (!takeLock('gap-terminal --apply-standing')) return 3;
-      writeRecords(items, { decidedBy: 'owner-standing', approvedBy: GT.STANDING_APPROVAL.approvedBy, label: `standing ${GT.STANDING_APPROVAL.groups.map((g) => GROUP_LETTER[g]).join(',')}`, honorClears: true });
+      writeRecords(items, { decidedBy: 'owner-standing', approvedBy: GT.STANDING_APPROVAL.approvedBy, label: `standing ${apply.map((g) => GROUP_LETTER[g]).join(',')}`, honorClears: true });
     }
+    if (refused.length) return 1;
   }
   if (flag('apply-auto')) {
     if (!takeLock('gap-terminal --apply-auto')) return 3;

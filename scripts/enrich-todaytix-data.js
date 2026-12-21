@@ -23,6 +23,7 @@ const { gateScrapedSynopsis, truncateAtSentence } = require('./lib/synopsis-fact
 const { setSynopsis } = require('./lib/synopsis-source');
 const { findTicketIdentityHolder } = require('./lib/show-duplicate-detection');
 const { matchUntaggedBatch } = require('./lib/todaytix-untagged-match');
+const { isRejectedTodayTixId } = require('./lib/todaytix-rejected-filter');
 const { foldDiacritics } = require('./lib/title-match');
 
 const USAGE = `enrich-todaytix-data.js — Enrich shows.json with TodayTix data (all categories: Broadway, OB, WE).
@@ -113,7 +114,7 @@ function buildTodayTixUrlFromShow(ttShow, location) {
 // because TodayTix only lists active shows — a match against a closed entry
 // means the ID was recycled for a different production.
 function directIdMatch(shows, ttId) {
-  return shows.find(s => s.todaytixId === ttId && s.status !== 'closed') || null;
+  return shows.find(s => s.todaytixId === ttId && s.status !== 'closed' && !isRejectedTodayTixId(s, ttId)) || null;
 }
 
 function matchShow(ttShow, shows, category) {
@@ -128,6 +129,8 @@ function matchShow(ttShow, shows, category) {
     // Skip closed shows — TodayTix only lists active shows, so matching
     // to a closed show is always wrong (different production)
     if (s.status === 'closed') return false;
+    // BRO-9540: a listing the row rejected must not be re-adopted by id, slug or contains match.
+    if (isRejectedTodayTixId(s, ttShow.id)) return false;
     return true;
   });
 
@@ -408,4 +411,6 @@ async function main() {
   }
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+module.exports = { matchShow, directIdMatch };
+
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

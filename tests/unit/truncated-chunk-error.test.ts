@@ -57,6 +57,41 @@ test('anything else still reports', () => {
   assert.equal(isTruncatedChunkError(ev('SyntaxError', 'https://broadwayscorecard.com/x/_next/static/chunks/a.js')), false, 'prefixed look-alike path');
 });
 
+// BRO-9694: the Dec 17 2026 spike, 38 events from one visitor whose network
+// answered script requests with an HTML page. Real filenames from those events.
+const HTML_SPIKE_FILES = [
+  'https://broadwayscorecard.com/_next/static/chunks/app/cast-changes/page-03165937d5c51d4a.js?dpl=719319f85ca623f4d57d6fda4743aec6',
+  '/_next/static/chunks/54634.a3e657dcf58786ff.js',
+  '/_next/static/chunks/app/tours/%5Bcity%5D/page-92a2dadd40e6333e.js',
+  '/_vercel/speed-insights/script.js',
+  'https://broadwayscorecard.com/_vercel/insights/script.js',
+];
+
+test('an HTML page served in place of a first-party script is dropped (Chrome/Safari and Firefox wording)', () => {
+  for (const file of HTML_SPIKE_FILES) {
+    assert.equal(isTruncatedChunkError(evMsg('SyntaxError', "Unexpected token '<'", file)), true, file);
+    assert.equal(isTruncatedChunkError(evMsg('SyntaxError', "expected expression, got '<'", file)), true, `firefox ${file}`);
+  }
+});
+
+test('a cut-off Speed Insights script is dropped like a cut-off chunk', () => {
+  for (const m of PARSE_MESSAGES) assert.equal(isTruncatedChunkError(evMsg('SyntaxError', m, '/_vercel/speed-insights/script.js')), true, m);
+});
+
+test("'Unexpected token <' still reports when it is not a load-time parse of our own script", () => {
+  // Two frames: thrown by running code (e.g. eval/new Function on a fetched page), not at load.
+  assert.equal(isTruncatedChunkError(evMsg('SyntaxError', "Unexpected token '<'", CHUNK, CHUNK)), false, 'multi-frame stack');
+  // Third-party or non-script paths.
+  assert.equal(isTruncatedChunkError(evMsg('SyntaxError', "Unexpected token '<'", 'https://broadwayscorecard.com/off-broadway')), false, 'page URL');
+  assert.equal(isTruncatedChunkError(evMsg('SyntaxError', "Unexpected token '<'", 'https://broadwayscorecard.com/_vercel/other.js')), false, 'other _vercel path');
+  assert.equal(isTruncatedChunkError(evMsg('SyntaxError', "Unexpected token '<'", 'https://broadwayscorecard.com/x/_vercel/speed-insights/script.js')), false, 'prefixed look-alike');
+  // Older Chrome JSON.parse wording and Safari's JSON wording keep reporting.
+  for (const m of ['Unexpected token < in JSON at position 0', "JSON Parse error: Unrecognized token '<'", "Unexpected token '<'."]) {
+    assert.equal(isTruncatedChunkError(evMsg('SyntaxError', m, CHUNK)), false, m);
+  }
+  assert.equal(isTruncatedChunkError(evMsg('TypeError', "Unexpected token '<'", CHUNK)), false, 'not a SyntaxError');
+});
+
 test('wiring: the Sentry beforeSend in AnalyticsWrapper calls the filter', () => {
   const wrapper = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'AnalyticsWrapper.tsx'), 'utf-8');
   assert.match(wrapper, /import \{ isTruncatedChunkError \} from '@\/lib\/analytics\/truncated-chunk-error'/);

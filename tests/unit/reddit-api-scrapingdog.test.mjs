@@ -7,6 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { createRequire } from 'node:module';
+// BRO-9399: ScrapingBee is permanently off; these tests exercise its legacy code paths, so turn it on for this test process only.
+globalThis[Symbol.for('bro9399.scrapingBeeEnabledForTests')] = true;
 
 // Isolate from the real SD circuit breaker (BRO-364 added a consultScrapingdog()
 // check to fetchViaScrapingDog) — same pattern as

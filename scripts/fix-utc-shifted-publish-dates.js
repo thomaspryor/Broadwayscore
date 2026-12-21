@@ -45,6 +45,8 @@ function utcShiftCorrection(rec) {
   if (!UTC_STAMPING_SOURCES.has(rec.source) && !sc) return null;
   // A record a plan already edited (approvedFixes) carries a human decision.
   if (Array.isArray(rec.approvedFixes) && rec.approvedFixes.length) return null;
+  // BRO-7565: NPR permalinks carry the broadcast/air date, not the post date; the page's own datePublished (explicit -04:00 offset) is the publish day.
+  if (/^https?:\/\/(?:[^/]+\.)?npr\.org\//i.test(String(rec.url || ''))) return null;
   const p = Date.UTC(+pub[1], +pub[2] - 1, +pub[3]);
   const u = Date.UTC(+url[1], +url[2] - 1, +url[3]);
   if (Number.isNaN(u) || +url[2] < 1 || +url[2] > 12 || +url[3] < 1 || +url[3] > 31) return null;

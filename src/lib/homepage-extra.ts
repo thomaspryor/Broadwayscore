@@ -20,6 +20,7 @@ import type { HomepageShow, FeaturedRowData } from '@/components/HomePageClient'
 import { formatShowDate } from '@/lib/date-utils';
 import { formatClosingLabel, isRepeatedlyExtended } from '@/lib/closing-label';
 import { displaysCriticScore } from '@/lib/critic-score-display';
+import { isDateNightShow } from '@/lib/date-night';
 import { diversifyShelves } from '../../scripts/lib/shelf-diversity';
 
 export interface HomepageExtra {
@@ -72,12 +73,7 @@ export function buildHomepageExtra(): HomepageExtra {
     .map(serializeShow);
 
   const dateNightShowsList = allShows
-    .filter(s => {
-      if (s.status !== 'open') return false;
-      const tags = s.tags?.map(t => t.toLowerCase()) || [];
-      const ageRec = s.ageRecommendation?.toLowerCase() || '';
-      return (tags.includes('romantic') || tags.includes('drama')) && !ageRec.includes('ages 6') && !ageRec.includes('ages 8');
-    })
+    .filter(isDateNightShow)
     .sort((a, b) => (b.criticScore?.score || 0) - (a.criticScore?.score || 0))
     .map(serializeShow);
 

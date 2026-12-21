@@ -104,8 +104,20 @@ function internalWordingIn(text) {
  *   showRecord: the shows.json entry whose slug is showId (venue checks are
  *   skipped without it); allRecords: the whole commercial.json `shows` map.
  */
+// An estimatedRecoupmentSource that cites no one: empty, or our own inference.
+const SELF_INFERRED_SOURCE = /^\s*(?:inferred|estimated|estimate|low end|computed|calculated|our (?:own )?(?:estimate|model)|(?:gpt |chatgpt |ai )?deep research\s*:)/i;
+function uncitedEstimateSource(src) {
+  return !src || !String(src).trim() || SELF_INFERRED_SOURCE.test(String(src));
+}
+
 function commercialRecordErrors(showId, show, ctx = {}) {
   const out = [];
+  // BRO-9171/BRO-9565 (owner rule): a cost quoted from the owner's private industry documents is stored
+  // only as weeklyRunningCostRange bounds (costRange) with weeklyRunningCost null. A single figure with
+  // such a source reached the email and the site. Error (promoted from advisory, BRO-9565).
+  if (show.weeklyRunningCost != null && /\bindustry source\b/i.test(String(show.weeklyRunningCostSource || ''))) {
+    out.push(`commercial.json: "${showId}" has a weeklyRunningCost figure from a private industry source; store only weeklyRunningCostRange bounds (costRange) and set weeklyRunningCost to null`);
+  }
   const validProductionTypes = VALID_PRODUCTION_TYPES;
 
   // Validate productionType. null means unset, like a missing key: a plan's
@@ -128,6 +140,12 @@ function commercialRecordErrors(showId, show, ctx = {}) {
       } else if (low < 0 || high > 100 || low > high) {
         out.push(`commercial.json: "${showId}" estimatedRecoupmentPct must satisfy 0 <= low <= high <= 100, got [${low}, ${high}]`);
       }
+    }
+    // BRO-9171 (Dec 16): an outside estimate needs an outside source. Our own inference ("Inferred:",
+    // "Estimated:", "Deep Research:") or none at all sized closing labels as if an outlet had said it
+    // (Stranger Things read 70-85% from a guess; seven cousins). Recouped records are exempt.
+    if (show.recouped !== true && uncitedEstimateSource(show.estimatedRecoupmentSource)) {
+      out.push(`commercial.json: "${showId}" estimatedRecoupmentPct needs estimatedRecoupmentSource naming an outlet or analyst (got ${show.estimatedRecoupmentSource ? `"${String(show.estimatedRecoupmentSource).slice(0, 40)}"` : 'none'}); our own inference belongs in the model, not this field`);
     }
   }
 
@@ -362,11 +380,18 @@ function commercialRecordErrors(showId, show, ctx = {}) {
   // guard; a stored quality must match the cost fields (never 'reported' on an estimate).
   // Lazy require: break-even-provenance reaches this file through waltz-cost-gap-fill.
   out.push(...require('./break-even-provenance').breakEvenProvenanceErrors(showId, show));
+  // weeklyRunningCostRange (BRO-9171): a private-source cost lives only as public bounds; a
+  // figure next to it would be published by every path that reads weeklyRunningCost.
+  if (show.weeklyRunningCostRange != null) {
+    const problem = require('./cost-range').costRangeProblem(show.weeklyRunningCostRange);
+    if (problem) out.push(`commercial.json: "${showId}" weeklyRunningCostRange ${problem}`);
+    if (show.weeklyRunningCost != null) out.push(`commercial.json: "${showId}" has weeklyRunningCostRange and a weeklyRunningCost figure; a private-source cost keeps only the range (set weeklyRunningCost to null)`);
+  }
   // weeklyRunningCostBasis (BRO-5093): a known value, on a cited cost.
   if (show.weeklyRunningCostBasis != null) {
     if (!COST_BASES.includes(show.weeklyRunningCostBasis)) {
       out.push(`commercial.json: "${showId}" has invalid weeklyRunningCostBasis "${show.weeklyRunningCostBasis}". Valid values: ${COST_BASES.join(', ')}`);
-    } else if (!show.weeklyRunningCost || !show.weeklyRunningCostSource) {
+    } else if (!(show.weeklyRunningCost || require('./cost-range').isRangeOnlyCost(show)) || !show.weeklyRunningCostSource) {
       out.push(`commercial.json: "${showId}" has weeklyRunningCostBasis but no cited weeklyRunningCost (the basis is read from the source quote)`);
     }
   }
@@ -427,6 +452,14 @@ const { saysRecoupmentUnannounced, saysRecoupmentDateIsEstimate, publicSourceTex
  */
 function commercialRecordWarnings(showId, show, ctx = {}) {
   const out = [];
+  // BRO-9171 (Dec 18): a Form D source that gives both figures ("offering up to $6,500,000, $6,200,000
+  // sold") with basis "sold" must store the sold amount. Other Desert Cities stored the ceiling, so the
+  // email and its paid-back total used $6.5M. Advisory first (CLAUDE.md 19).
+  const upSold = /offering up to \$([\d,]+)[^$]{0,60}\$([\d,]+) (?:was |were |has been )?sold/i.exec(String(show.capitalizationSource || ''));
+  if (upSold && show.capitalizationBasis === 'sold') {
+    const ceiling = Number(upSold[1].replace(/,/g, '')); const sold = Number(upSold[2].replace(/,/g, ''));
+    if (sold !== ceiling && show.capitalization === ceiling) out.push(`commercial.json: "${showId}" capitalization is the Form D ceiling ${ceiling} but its basis is "sold"; store the sold amount ${sold}`);
+  }
   // A loss designation is a final outcome ("closed without recouping"). On a
   // show that is still running it is a guess shown as a result (two-strangers
   // was a "Flop" while open, BRO-4623). Skipped without the shows.json record.
@@ -742,4 +775,5 @@ function sanitizeForPublicRecord(entry, show, { ownerApproved = false, now = Dat
   return { entry: out, changed, holdReason };
 }
 
-module.exports = { commercialRecordErrors, commercialRecordWarnings, touchedRecordProblems, commercialFileErrors, commercialFileWarnings, sanitizeForPublicRecord, stripInternalWording, internalWordingIn, VALID_COST_METHODOLOGIES, VALID_PRODUCTION_TYPES, INTERNAL_TEXT_RE, PUBLIC_TEXT_FIELDS, CITATION_FIELDS };
+module.exports = {
+  uncitedEstimateSource, commercialRecordErrors, commercialRecordWarnings, touchedRecordProblems, commercialFileErrors, commercialFileWarnings, sanitizeForPublicRecord, stripInternalWording, internalWordingIn, VALID_COST_METHODOLOGIES, VALID_PRODUCTION_TYPES, INTERNAL_TEXT_RE, PUBLIC_TEXT_FIELDS, CITATION_FIELDS };

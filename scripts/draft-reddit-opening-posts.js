@@ -146,6 +146,7 @@ async function writeDraft(facts, examples = []) {
   let problems = [];
   let user = lib.buildUserPrompt(facts, examples);
   // Three tries: each retry is told what the last one got wrong.
+  let lastVoiced = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
     // Last try goes to the other provider when available, so one model's bad
     // day still yields a voiced draft instead of the template.
@@ -153,8 +154,13 @@ async function writeDraft(facts, examples = []) {
     try {
       const { model, text, stopReason } = await (useOpenAI ? callOpenAI : call)(lib.STYLE_GUIDE, user);
       const res = lib.lintDraft(parseJsonBlock(text, stopReason), facts);
-      if (res.ok) return { draft: res.draft, source: model, problems: [] };
-      problems = res.problems;
+      // BRO-9413: length and stock-phrase checks apply to new drafts only; the last try keeps a
+      // the last voiced draft that only fails them rather than falling back to the template.
+      const tone = res.ok ? lib.toneProblems(res.draft) : [];
+      const voice = res.ok ? [...lib.voiceProblems(res.draft), ...tone] : [];
+      if (res.ok && !voice.length) return { draft: res.draft, source: model, problems: [] };
+      if (res.ok && !tone.length) lastVoiced = { draft: res.draft, source: model, problems: [] };
+      problems = res.ok ? voice : res.problems;
       user = `${lib.buildUserPrompt(facts, examples)}\n\nYour previous draft had these problems, fix them: ${problems.join('; ')}`;
     } catch (e) {
       problems = [`llm error: ${e.message}`];
@@ -162,6 +168,7 @@ async function writeDraft(facts, examples = []) {
     }
     console.log(`  attempt ${attempt}${useOpenAI ? ' (OpenAI)' : ''}: ${problems.join('; ').slice(0, 300)}`);
   }
+  if (lastVoiced) return lastVoiced;
   return { draft: lib.templateDraft(facts), source: 'template', problems };
 }
 
@@ -223,8 +230,7 @@ async function main() {
   console.log(`${TODAY}: ${candidates.length} opening(s) to draft${FORCE_SHOW ? ` (forced ${FORCE_SHOW})` : ''}`);
 
   // --show is an owner request (a resend dispatch emails these right after):
-  // a show that could not be redrafted fails the step, so the email step
-  // never sends its old text as if it were fresh.
+  // A failed redraft can reuse a voiced draft only if its numbers are current.
   const forcedFailures = [];
   if (FORCE_SHOW) {
     const got = new Set(candidates.map(c => c.show.id));
@@ -258,7 +264,9 @@ async function main() {
     // Scheduled refreshes keep their old behavior (a template with fresh
     // numbers beats a reminder with stale ones, BRO-4597).
     if (FORCE_SHOW && lib.keepPreviousDraft(prevDraft, source)) {
-      forcedFailures.push(`${c.show.id}: LLM failed (${problems.join('; ').slice(0, 200) || 'no LLM run'}); kept the earlier ${prevDraft.source} draft`);
+      const message = `${c.show.id}: LLM failed (${problems.join('; ').slice(0, 200) || 'no LLM run'}); kept the earlier ${prevDraft.source} draft`;
+      if (lib.retainedDraftMatchesFacts(prevDraft, c.facts)) console.log(`::warning::${message}; numbers still match`);
+      else forcedFailures.push(`${message}; numbers differ or are missing`);
       continue;
     }
     const entry = {

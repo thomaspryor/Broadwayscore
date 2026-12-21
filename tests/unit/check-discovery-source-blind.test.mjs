@@ -100,7 +100,7 @@ test('missing/unparseable coverage file → blind (fails closed)', () => {
   assert.equal(evaluateDiscoveryBlindness({ coverage: { updatedAt: 'x' }, guardState: null }).blind, true);
 });
 
-function runCli(coverage, guardState) {
+function runCli(coverage, guardState, reconcileLog) {
   const dir = mkdtempSync(join(tmpdir(), 'bsc-blind-'));
   try {
     const args = [SCRIPT];
@@ -114,6 +114,10 @@ function runCli(coverage, guardState) {
     const sp = join(dir, 'state.json');
     writeFileSync(sp, JSON.stringify(guardState ?? {}));
     args.push(`--state=${sp}`);
+    // BRO-9549: never read the live reconciliation log from a test; a missing file is "no signal".
+    const rp = join(dir, 'reconcile-log.json');
+    if (reconcileLog !== undefined) writeFileSync(rp, JSON.stringify(reconcileLog));
+    args.push(`--reconcile-log=${rp}`);
     return spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -205,4 +209,49 @@ test('update-show-status.yml: nothing depends on discovery-source-blind, and the
   const alert = wf.jobs['alert-on-failure'];
   assert.deepEqual(needsOf(alert), ['update-shows']);
   assert.equal(String(alert.if).trim(), 'failure()', 'alert-on-failure semantics unchanged');
+});
+
+// BRO-9524: a London near-opening gap that persists 36h+ turns the run red.
+test('London near-opening gap listed-but-missing for 36h+ on the latest run is a blindness signal', () => {
+  const coverage = { sources: {} };
+  const at = '2026-11-12T08:30:00Z';
+  const ob = (seen) => ({ londonNearOpening: { at, seen } });
+  const old = { title: "Sophie's Surprise Christmas Party", venue: 'Underbelly Boulevard', start: '2026-11-13', firstSeen: '2026-11-10T08:30:00Z', lastSeen: at };
+  const young = { ...old, title: 'Young', firstSeen: '2026-11-11T08:30:00Z' };
+  const gone = { ...old, title: 'Gone', lastSeen: '2026-11-11T08:30:00Z' };
+  const v = evaluateDiscoveryBlindness({ coverage, guardState: null, obGuardState: ob({ a: old, b: young, c: gone }) });
+  assert.equal(v.blind, true);
+  assert.equal(v.reasons.length, 1);
+  assert.match(v.reasons[0], /Sophie's Surprise Christmas Party/);
+  assert.equal(evaluateDiscoveryBlindness({ coverage, guardState: null, obGuardState: ob({ b: young, c: gone }) }).blind, false);
+});
+
+// BRO-9549: the reconciliation breaker tripped on every run for six weeks while the run stayed green.
+const { evaluateBreakerStreak } = require('../../scripts/check-discovery-source-blind.js');
+const NOW = Date.parse('2026-12-18T12:00:00Z');
+const run = (h, tripped, extra = {}) => ({ runAt: new Date(NOW - h * 3600e3).toISOString(), mode: { dryRun: false }, breaker: { tripped, reason: tripped ? '50 changes exceeds absolute threshold 15' : undefined }, entries: tripped ? [{ kind: 'held', reason: 'circuit-breaker: over cap, retried next run (0 of 15 left in 24h)' }] : [], ...extra });
+const legacyTrip = (h) => ({ runAt: new Date(NOW - h * 3600e3).toISOString(), mode: { dryRun: false }, entries: [{ kind: 'held', reason: 'circuit-breaker: 50 changes exceeds absolute threshold 15' }] });
+
+test('breaker streak: four tripped live runs in a row, the latest recent, is a signal', () => {
+  assert.match(evaluateBreakerStreak({ runs: [run(40, true), run(30, true), run(20, true), run(10, true)] }, { now: NOW }), /tripped on the last 4 discovery runs/);
+  assert.match(evaluateBreakerStreak({ runs: [legacyTrip(40), legacyTrip(30), legacyTrip(20), legacyTrip(10)] }, { now: NOW }), /last 4/, 'runs logged before the fix count from their entries');
+});
+
+test('breaker streak: a clean run ends it; too few runs, a stale log or dry runs are no signal', () => {
+  assert.equal(evaluateBreakerStreak({ runs: [run(40, true), run(30, true), run(20, true), run(15, true), run(10, false)] }, { now: NOW }), null);
+  assert.equal(evaluateBreakerStreak({ runs: [run(30, true), run(20, true), run(10, true)] }, { now: NOW }), null);
+  assert.equal(evaluateBreakerStreak({ runs: [run(130, true), run(120, true), run(110, true), run(100, true)] }, { now: NOW }), null, 'latest older than 48h');
+  const dry = { ...run(5, false), mode: { dryRun: true } };
+  assert.match(evaluateBreakerStreak({ runs: [run(40, true), run(30, true), run(20, true), run(10, true), dry] }, { now: NOW }), /last 4/, 'a dry run does not end the streak');
+  assert.equal(evaluateBreakerStreak(null, { now: NOW }), null);
+  const heldNothing = (h) => ({ ...run(h, true), entries: [{ kind: 'applied' }] });
+  assert.equal(evaluateBreakerStreak({ runs: [heldNothing(40), heldNothing(30), heldNothing(20), heldNothing(10)] }, { now: NOW }), null, 'a trip that released everything is not stuck');
+});
+
+test('CLI: a reconciliation log with a live breaker streak exits 1', () => {
+  const now = Date.now();
+  const r4 = [40, 30, 20, 10].map((h) => ({ runAt: new Date(now - h * 3600e3).toISOString(), mode: { dryRun: false }, breaker: { tripped: true, reason: 'x' }, entries: [{ kind: 'held', reason: 'circuit-breaker: x' }] }));
+  const r = runCli(HEALTHY, { guard: { blind: false, count: 0 } }, { runs: r4 });
+  assert.equal(r.status, 1, `stdout:\n${r.stdout}\nstderr:\n${r.stderr}`);
+  assert.match(r.stderr, /Reconciliation breaker tripped/);
 });

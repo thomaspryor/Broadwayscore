@@ -95,13 +95,23 @@ function rateLimitedError(host, detail, extra = {}) {
   return Object.assign(e, extra);
 }
 
+// BRO-9244: how often a depth-capped caller re-checks the queue while it holds back (it never reserves while waiting).
+const QUEUE_CAP_POLL_MS = 2000;
+const QUEUE_CAP_JITTER_MS = 750;
+
 /**
  * Take the host's next slot (reserve first, then sleep, so concurrent callers queue at the gap).
  * Resolves {slotMs, waitedMs}. When the wait (queue or shared backoff) would exceed maxWaitMs nothing is
  * reserved and a rate_limited error with .waitTooLong is thrown.
+ * BRO-9244: maxQueueMs (optional) caps how deep this caller lets the shared queue get. While its slot would be more than
+ * maxQueueMs away it holds back WITHOUT reserving (re-checking every QUEUE_CAP_POLL_MS, the time counted against
+ * maxWaitMs), so a bulk pool can never stack the queue past what a short-budget reader (ARCHIVE, 90s) accepts. The check
+ * and the reservation happen under the same lock, so the cap is exact; FIFO order and the gap among reservations are
+ * unchanged and the state file gains no field (old-code processes on the same file keep working as before).
  */
-async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now = Date.now, sleep = defaultSleep, dir = stateDir(), env = process.env, priority = 'high' } = {}) {
+async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, maxQueueMs = null, now = Date.now, sleep = defaultSleep, dir = stateDir(), env = process.env, priority = 'high' } = {}) {
   if (disabled(env) || !host) return { slotMs: now(), waitedMs: 0 };
+  const capQ = Number.isFinite(maxQueueMs) && maxQueueMs > 0 ? maxQueueMs : null;
   if (priority === 'low') {
     // BRO-8862: wait for an idle queue (next slot within one gap of now, no backoff), then take the slot through the normal
     // (high) path below, which honors maxWaitMs and re-checks a backoff started while sleeping. Polling counts as waited time.
@@ -120,29 +130,58 @@ async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now
       await sleep(nap);
     }
     const polled = now() - t0;
-    const got = await acquire(host, { gapMs, maxWaitMs: maxWaitMs - polled, now, sleep, dir, env, priority: 'high' });
+    const got = await acquire(host, { gapMs, maxWaitMs: maxWaitMs - polled, maxQueueMs, now, sleep, dir, env, priority: 'high' });
     return { slotMs: got.slotMs, waitedMs: polled + got.waitedMs };
   }
-  const res = await withState(host, (s) => {
-    const t = now();
-    const slot = Math.max(t, s.nextSlotMs, s.backoffUntilMs);
-    if (slot - t > maxWaitMs) return [null, { tooLong: slot - t, backoff: s.backoffUntilMs > t }];
-    // BRO-8898: the learned gap (raised by refusals, eased by clean streaks) wins over the configured floor.
-    return [{ ...s, nextSlotMs: slot + Math.max(gapMs, s.gapMs || 0) }, { slot, wait: slot - t }];
-  }, { dir, sleep, now });
-  if (res.tooLong !== undefined) {
-    throw rateLimitedError(host, res.backoff ? `shared backoff, ${Math.ceil(res.tooLong / 1000)}s to wait` : `queue, ${Math.ceil(res.tooLong / 1000)}s to wait`, { waitTooLong: true, waitMs: res.tooLong });
+  const t0 = now();
+  let res;
+  for (;;) {
+    const held = now() - t0;
+    res = await withState(host, (s) => {
+      const t = now();
+      const slot = Math.max(t, s.nextSlotMs, s.backoffUntilMs);
+      // BRO-8898: the learned gap (raised by refusals, eased by clean streaks) wins over the configured floor.
+      const effGap = Math.max(gapMs, s.gapMs || 0);
+      if (slot - t > maxWaitMs - held) return [null, { tooLong: slot - t, backoff: s.backoffUntilMs > t }];
+      // BRO-9244: hold back, reserve nothing, while taking this slot would leave the queue tail (slot + effective gap)
+      // past the cap. An idle queue always admits (a learned gap at or above the cap would otherwise lock the caller out).
+      if (capQ !== null && slot > t && slot - t + effGap > capQ) return [null, { overCap: slot - t + effGap - capQ, depth: slot - t }];
+      return [{ ...s, nextSlotMs: slot + effGap }, { slot, wait: slot - t }];
+    }, { dir, sleep, now });
+    if (res.overCap === undefined) break;
+    // Capped callers poll independently, so they are not FIFO among themselves: whoever re-checks first once there is room
+    // takes it. The random part keeps one caller from losing every race; a caller that still loses until its maxWaitMs runs
+    // out is refused (waitTooLong), the same outcome as a queue too deep for its budget.
+    const nap = Math.min(res.overCap, QUEUE_CAP_POLL_MS) + Math.floor(Math.random() * QUEUE_CAP_JITTER_MS);
+    const left = maxWaitMs - held; // the last nap is clipped to the budget, so a refusal comes only once it is used up
+    if (left <= 0) {
+      throw rateLimitedError(host, `queue, ${Math.ceil(res.depth / 1000)}s deep (over this caller's ${Math.round(capQ / 1000)}s depth cap)`, { waitTooLong: true, waitMs: res.depth, queueCapped: true, waitedMs: held });
+    }
+    await sleep(Math.min(nap, left));
   }
+  if (res.tooLong !== undefined) {
+    // queueCapped: a capped caller refused for queue depth is local pacing (never an upstream refusal: no proxy rescue);
+    // a shared backoff is the host refusing us and keeps its meaning. waitedMs: time already spent holding back.
+    throw rateLimitedError(host, res.backoff ? `shared backoff, ${Math.ceil(res.tooLong / 1000)}s to wait` : `queue, ${Math.ceil(res.tooLong / 1000)}s to wait`, { waitTooLong: true, waitMs: res.tooLong, waitedMs: now() - t0, ...(capQ !== null && !res.backoff ? { queueCapped: true } : {}) });
+  }
+  const heldMs = now() - t0; // time spent holding back under the depth cap (0 without one)
   if (res.wait > 0) await sleep(res.wait);
   // A backoff another process started while we slept still pauses us (a reservation made before it is not admission).
-  try {
-    const s = JSON.parse(fs.readFileSync(path.join(dir, `${host}.json`), 'utf8'));
-    if (s.backoffUntilMs > now() && s.backoffUntilMs > res.slot) {
-      const again = await acquire(host, { gapMs, maxWaitMs, now, sleep, dir, env });
-      return { slotMs: again.slotMs, waitedMs: res.wait + again.waitedMs };
+  // The abandoned reservation needs no release: reportFailure moved nextSlotMs to the backoff's end, past it.
+  let s = null;
+  try { s = JSON.parse(fs.readFileSync(path.join(dir, `${host}.json`), 'utf8')); } catch { /* no state file: nothing to honor */ }
+  if (s && s.backoffUntilMs > now() && s.backoffUntilMs > res.slot) {
+    const spent = heldMs + res.wait;
+    // BRO-9244: a refusal here propagates (it used to be swallowed by the read's catch and the request went out in the backoff).
+    let again;
+    try { again = await acquire(host, { gapMs, maxWaitMs: maxWaitMs - spent, maxQueueMs, now, sleep, dir, env }); } catch (e) {
+      if (e && e.rateLimited) e.waitedMs = spent + (e.waitedMs || 0);
+      throw e;
     }
-  } catch { /* no state file: nothing to honor */ }
-  return { slotMs: res.slot, waitedMs: res.wait };
+    return { slotMs: again.slotMs, waitedMs: spent + again.waitedMs, queuedMs: again.queuedMs };
+  }
+  // queuedMs: how far ahead the reserved slot was when it was taken (the queue depth this caller joined).
+  return { slotMs: res.slot, waitedMs: heldMs + res.wait, queuedMs: res.wait };
 }
 
 /**
@@ -223,13 +262,59 @@ const isPerQueryOverload = (url, status, host) => host === WAYBACK && status ===
  * A refused/reset connect or a 503/429 reports the shared backoff and throws a typed rate_limited error.
  * opts: {fetchImpl, maxWaitMs, onWait(ms), timeoutMs (signal created AFTER the slot is taken), priority ('low' = prefix lane), limiter overrides for tests}.
  */
+// BRO-9244: a Wayback snapshot read answered with the archive's bot-block page is not load. It starts no shared backoff and
+// leaves the learned gap alone (both also slow the index lookups, which still answer). The block is noted in its own small
+// state file, so snapshot reads in every process on this machine fail at once without a request, and none is sent on to
+// the proxy lane. The note expires so one read can notice when the block is lifted.
+const SNAPSHOT_BLOCK_TTL_MS = 30 * 60e3;
+const SNAPSHOT_BLOCK_FILE = `${WAYBACK}.snapshot-block.json`;
+/** True for a Wayback snapshot read: web.archive.org/web/<14-digit ts>[id_]/<url>. Pure. */
+function isSnapshotUrl(url) {
+  let u; try { u = new URL(String(url)); } catch { return false; }
+  return u.hostname.toLowerCase() === WAYBACK && /^\/web\/\d{14}(?:[a-z]{2}_)?\/\S/.test(u.pathname + u.search);
+}
+/** The typed archive_blocked error while a block is noted, else null (no note, expired or unreadable). */
+function snapshotBlockError({ now = Date.now, dir = stateDir() } = {}) {
+  let until = 0;
+  try { until = Number(JSON.parse(fs.readFileSync(path.join(dir, SNAPSHOT_BLOCK_FILE), 'utf8')).untilMs) || 0; } catch { return null; }
+  const left = until - now();
+  return left > 0 && left <= SNAPSHOT_BLOCK_TTL_MS ? require('./archive-cdx').archiveBlockedError() : null;
+}
+/** Note the block for every process and log one event. Best effort: a disk fault never changes the error thrown. */
+function noteSnapshotBlock(status, { now = Date.now, dir = stateDir() } = {}) {
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = path.join(dir, `${SNAPSHOT_BLOCK_FILE}.${process.pid}.tmp`);
+    fs.writeFileSync(tmp, JSON.stringify({ untilMs: now() + SNAPSHOT_BLOCK_TTL_MS }));
+    fs.renameSync(tmp, path.join(dir, SNAPSHOT_BLOCK_FILE));
+    fs.appendFileSync(path.join(dir, EVENTS_FILE), JSON.stringify({ ts: new Date(now()).toISOString(), host: WAYBACK, reason: 'archive_blocked', status, started: false, pid: process.pid }) + '\n');
+  } catch { /* best effort */ }
+}
+/** Up to `max` characters of a response's body, read from a clone; what arrived before a read failure is kept. */
+async function bodyPrefix(r, max = 20000) {
+  let out = '';
+  try {
+    const reader = r.clone().body.getReader(); const dec = new TextDecoder();
+    while (out.length < max) { const { done, value } = await reader.read(); if (done) break; out += dec.decode(value, { stream: true }); }
+    reader.cancel().catch(() => {});
+  } catch { /* keep the prefix */ }
+  return out;
+}
+
 async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, maxWaitMs = Infinity, onWait = null, timeoutMs = null, ...lim } = {}) {
   const host = governedHost(url);
   const withSignal = () => (timeoutMs ? { ...init, signal: AbortSignal.timeout(timeoutMs) } : init);
   if (!host) return fetchImpl(url, withSignal());
+  const snapshot = isSnapshotUrl(url);
+  if (snapshot) { const blocked = snapshotBlockError(lim); if (blocked) throw blocked; }
   // A limiter fault (lock timeout, unwritable state dir) fails OPEN: pacing is lost, the request is not (never an index outage).
-  let got; try { got = await acquire(host, { maxWaitMs, ...lim }); } catch (e) { if (e && e.rateLimited) throw e; got = { waitedMs: 0 }; }
+  let got; try { got = await acquire(host, { maxWaitMs, ...lim }); } catch (e) {
+    // BRO-9244: time spent holding back before a refusal is queue time too (the caller's clock is extended for it).
+    if (e && e.rateLimited) { if (e.waitedMs > 0 && onWait) onWait(e.waitedMs); throw (snapshot && snapshotBlockError(lim)) || e; }
+    got = { waitedMs: 0 };
+  }
   if (got.waitedMs > 0 && onWait) onWait(got.waitedMs);
+  if (snapshot) { const blocked = snapshotBlockError(lim); if (blocked) throw blocked; } // a block learned while this read was queued
   init = withSignal(); // the request timeout starts at admission, never while queued
   // index.commoncrawl.org keeps only the pacing: its refusals/503s are the BRO-8808/8822 file-route fallback, not a shared pause.
   const pausable = host !== CC_INDEX;
@@ -241,6 +326,13 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
       throw rateLimitedError(host, `${code} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { cause: e });
     }
     throw e;
+  }
+  if (snapshot && (r.status === 429 || r.status === 403)) {
+    const AC = require('./archive-cdx');
+    if (AC.isArchiveBotBlock(r.status, await bodyPrefix(r))) {
+      noteSnapshotBlock(r.status, lim);
+      throw AC.archiveBlockedError(r.status);
+    }
   }
   if (pausable && isLoadStatus(r.status, host) && !isPerQueryOverload(url, r.status, host)) {
     const b = await reportFailure(host, { ...lim, reason: `HTTP ${r.status}` }).catch(() => ({ backoffMs: 0 }));
@@ -295,8 +387,7 @@ function proxyLaneApplies(url, { priority = 'high', env = process.env } = {}) {
 function snapshotProxyApplies(url, { env = process.env } = {}) {
   if (env.NODE_TEST_CONTEXT && (env.ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP === undefined || env.ARCHIVE_SNAPSHOT_PROXY_DAILY_CAP === '')) return false;
   if (proxyDailyCap(env, WAYBACK_SNAPSHOT_LANE) <= 0) return false;
-  let u; try { u = new URL(String(url)); } catch { return false; }
-  return u.hostname.toLowerCase() === WAYBACK && /^\/web\/\d{14}(?:[a-z]{2}_)?\/\S/.test(u.pathname + u.search);
+  return isSnapshotUrl(url);
 }
 /** Take one request from the lane's shared daily budget (<dir>/<host>.proxy.json {day, used}). Resolves {ok, used, cap}. */
 // BRO-9244: ARCHIVE_PROXY_LANE_TAG gives a caller its own daily counter (<host>.<tag>.proxy.json) under its own env cap,
@@ -403,4 +494,18 @@ async function proxyIndexFetch(url, directErr, { fetchViaProxy, timeoutMs = 2000
   return got.content;
 }
 
-module.exports = { EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, snapshotProxyApplies, WAYBACK_SNAPSHOT_LANE, SNAPSHOT_PROXY_DAILY_CAP_DEFAULT, takeProxyBudget, releaseProxyBudget, proxyLaneTag, proxyBudgetKey, PROXY_MIN_MS, proxyIndexFetch };
+// BRO-9244: the depth cap the nightly's URL_FIND pool puts on its own Wayback reads (ARCHIVE_URL_FIND_QUEUE_CAP_MS; unset,
+// empty or 0 = off). The nightly sets it; a detached sweep or the prefix lane run without it. Pure.
+function urlFindQueueCapMs(env = process.env) {
+  const n = Number(env.ARCHIVE_URL_FIND_QUEUE_CAP_MS);
+  return env.ARCHIVE_URL_FIND_QUEUE_CAP_MS !== undefined && env.ARCHIVE_URL_FIND_QUEUE_CAP_MS !== '' && Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** The env for a child that must not inherit the URL_FIND depth cap (the nightly's Wayback prefix lane). Pure. */
+function withoutUrlFindQueueCap(env) {
+  const out = { ...env };
+  delete out.ARCHIVE_URL_FIND_QUEUE_CAP_MS;
+  return out;
+}
+
+module.exports = { QUEUE_CAP_POLL_MS, QUEUE_CAP_JITTER_MS, urlFindQueueCapMs, withoutUrlFindQueueCap, EVENTS_FILE, HOST_BACKOFF, LOW_PRIORITY_POLL_MS, LOW_PRIORITY_MAX_DEFER_MS, WAYBACK, CC_DATA, CC_INDEX, HOSTS, DEFAULT_GAP_MS, BACKOFF_BASE_MS, BACKOFF_MAX_MS, governedHost, gapMsFor, acquire, reportFailure, reportSuccess, rateLimitedError, isConnectLoadFailure, isLoadStatus, isPerQueryOverload, SNAPSHOT_BLOCK_TTL_MS, SNAPSHOT_BLOCK_FILE, isSnapshotUrl, snapshotBlockError, rateLimitedFetch, stateDir, disabled, PROXY_DAILY_CAP_DEFAULT, CC_PROXY_DAILY_CAP_DEFAULT, proxyDailyCap, proxyLaneApplies, ccProxyApplies, snapshotProxyApplies, WAYBACK_SNAPSHOT_LANE, SNAPSHOT_PROXY_DAILY_CAP_DEFAULT, takeProxyBudget, releaseProxyBudget, proxyLaneTag, proxyBudgetKey, PROXY_MIN_MS, proxyIndexFetch };

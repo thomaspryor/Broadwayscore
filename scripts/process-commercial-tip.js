@@ -196,6 +196,38 @@ function addLabel(label) {
   });
 }
 
+// BRO-9449 (owner 2026-12-15: nothing waits for a person): a tip the model judged and no rule can apply is
+// answered and closed here, instead of a needs-manual-review label that waited for the owner.
+function closeIssue() {
+  return new Promise((resolve, reject) => {
+    const payload = JSON.stringify({ state: 'closed', state_reason: 'not_planned' });
+    const req = https.request({
+      hostname: 'api.github.com',
+      path: `/repos/thomaspryor/Broadwayscore/issues/${ISSUE_NUMBER}`,
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GITHUB_TOKEN}`,
+        'User-Agent': 'BroadwayScorecard-Bot',
+        'Content-Length': Buffer.byteLength(payload),
+      },
+    }, (res) => {
+      res.on('data', () => {});
+      // A refused close must fail loudly: the issue would otherwise sit open with no label anything reads.
+      res.on('end', () => {
+        if (res.statusCode < 300) return resolve();
+        const err = new Error(`closing the issue failed (HTTP ${res.statusCode})`);
+        err.closeFailed = true; // main()'s catch rethrows it instead of posting a second, contradicting comment
+        reject(err);
+      });
+    });
+    req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));
+    req.on('error', reject);
+    req.write(payload);
+    req.end();
+  });
+}
+
 async function main() {
   console.log('Processing commercial tip...');
 
@@ -280,8 +312,8 @@ Rules:
     } catch (e) {
       console.error('Failed to parse Claude response:', e.message);
       if (GITHUB_TOKEN && ISSUE_NUMBER) {
-        await postGitHubComment(`Tip received but automated processing encountered an error. This has been flagged for manual review.\n\nError: Could not parse AI validation response.`);
-        await addLabel('needs-manual-review');
+        await postGitHubComment(`Thanks for the tip. Our automatic check could not read it this time, so nothing was changed and this is closed. Please send it again if it still matters.`);
+        await closeIssue();
       }
       return;
     }
@@ -299,11 +331,10 @@ Rules:
     if (wantsApply && built.record) {
       // BRO-6398: a reader tip is public, unauthenticated text judged by a
       // model, so it never writes commercial.json here. The cleaned changes
-      // join data/commercial-pending-review.json as a human-review row. The
-      // daily apply pass skips held rows; the health check files a worker card
-      // for a row held past a week, and that worker applies the change to commercial.json
-      // (apply-commercial-pending.js --release-held=SLUG for a figures-only
-      // tip on an undesignated record, otherwise by hand).
+      // join data/commercial-pending-review.json as a held row. The daily
+      // verified pass (apply-commercial-pending.js --verified-only) releases it
+      // when a public source page confirms the figures, and archives it after a
+      // week if nothing does (BRO-9400): no person releases it.
       let pending = readPendingFile(fs, PENDING_PATH);
       const matchedShow = (shows.shows || shows).find((s) => s && s.slug === slug);
       pending = queueTipForReview(pending, {
@@ -328,7 +359,7 @@ Rules:
 **Show:** ${tip.showName} (\`${slug}\`)
 **Confidence:** ${analysis.confidence}
 
-### Proposed Changes (queued for the owner's review; nothing is live yet)
+### Proposed Changes (queued; applied automatically once a public source confirms them, nothing is live yet)
 
 | Field | Current Value | Proposed Value |
 |-------|---------------|----------------|
@@ -338,7 +369,7 @@ ${changesTable}
 
 ---
 *Automated by [process-commercial-tip.js](https://github.com/thomaspryor/Broadwayscore/blob/main/scripts/process-commercial-tip.js)*`);
-        await addLabel('needs-manual-review');
+        await addLabel('queued-for-check');
       }
 
       console.log(`Queued ${built.changes.length} proposed changes for ${slug} in commercial-pending-review.json`);
@@ -355,26 +386,27 @@ ${changesTable}
         : `No changes proposed: ${analysis.reasoning}`;
 
       if (GITHUB_TOKEN && ISSUE_NUMBER) {
-        await postGitHubComment(`## Tip Received - Manual Review Needed
+        await postGitHubComment(`## Tip Received - No Change Made
 
 **Show:** ${tip.showName}${slug ? ` (\`${slug}\`)` : ''}
 **Confidence:** ${analysis.confidence || 'N/A'}
 **Reason:** ${reason}
 
-This tip has been flagged for manual review.
+Thanks for sending this in. Our automatic check could not apply it, so nothing was changed and this tip is closed. Reply with a public source (a news story or the producers' announcement) if we got it wrong.
 
 ---
 *Automated by [process-commercial-tip.js](https://github.com/thomaspryor/Broadwayscore/blob/main/scripts/process-commercial-tip.js)*`);
-        await addLabel('needs-manual-review');
+        await closeIssue();
       }
 
-      console.log(`Tip flagged for manual review: ${reason}`);
+      console.log(`Tip closed with no change: ${reason}`);
     }
   } catch (err) {
+    if (err && err.closeFailed) throw err;
     console.error('Error processing tip:', err.message);
     if (GITHUB_TOKEN && ISSUE_NUMBER) {
-      await postGitHubComment(`Tip received but automated processing encountered an error. This has been flagged for manual review.\n\nError: ${err.message}`);
-      await addLabel('needs-manual-review');
+      await postGitHubComment(`Thanks for the tip. Our automatic check hit an error this time, so nothing was changed and this is closed. Please send it again if it still matters.`);
+      await closeIssue();
     }
   }
 }

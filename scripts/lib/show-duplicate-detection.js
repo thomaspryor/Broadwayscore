@@ -25,6 +25,7 @@
 'use strict';
 
 const { foldDiacritics } = require('./title-match');
+const { isRejectedTodayTixId } = require('./todaytix-rejected-filter');
 
 function canonicalVenue(show) {
   return (show.venue || '')
@@ -160,6 +161,29 @@ function isSameRunLeadingTitle(a, b) {
   return true;
 }
 
+// BRO-9524: a company or presenter prefix on one listing of the same run
+// ("Ballet de Santiago Swan Lake" from TodayTix vs "Swan Lake" from Official
+// London Theatre, both London Coliseum, both closing 2027-09-25). The short
+// title is the long one's trailing words. Both rows must close on the same
+// date at the same house, and start on the same day (a row whose start was
+// held back as unconfirmedStartDate uses that date).
+function isSameRunTrailingTitle(a, b) {
+  const day = (v) => (v ? String(v).slice(0, 10) : null);
+  if (!a || !b || !day(a.closingDate) || day(a.closingDate) !== day(b.closingDate)) return false;
+  const startDay = (s) => day(runStart(s) || s.unconfirmedStartDate);
+  const as = startDay(a);
+  if (!as || as !== startDay(b)) return false;
+  if (!sameVenueOrRoom(canonicalVenue(a), canonicalVenue(b))) return false;
+  const wa = orderedTitleWords(a.title);
+  const wb = orderedTitleWords(b.title);
+  const [shorter, longer] = wa.length <= wb.length ? [wa, wb] : [wb, wa];
+  if (shorter.length === 0 || shorter.length === longer.length) return false;
+  // One short word ("Hamlet" / "Young Hamlet") is too little to go on.
+  if (shorter.length < 2 && shorter.join(' ').length < 8) return false;
+  const off = longer.length - shorter.length;
+  return shorter.every((w, i) => longer[off + i] === w);
+}
+
 // BRO-8454: the duplicate audit groups rows by normalized title, so a run listed as
 // "Iceboy!" and as "Iceboy! or, The Completely Untrue Story of..." never lands in one
 // group. Leading-title variants share their first word, so bucket on it and pair with
@@ -228,6 +252,19 @@ function isPerformerPrefixTitle(shortTitle, longTitle) {
   return longWords.slice(0, 2).every((w) => NAME_WORD_RE.test(w) && !NOT_NAME_WORDS.has(w.toLowerCase()));
 }
 
+// BRO-9529: "Monument Upstairs" minted from a LBO roundup beside "Monument" (both
+// Royal Court, the reviews all say "Royal Court Upstairs"). The room name was
+// read as part of the title, and a one-word title is under the >=2-token subset
+// rule below. The short title must be the long one minus a trailing "Upstairs" /
+// "Downstairs" and at least 4 characters; the caller still requires the same
+// venue and overlapping dates.
+function isRoomQualifierTitle(a, b) {
+  const [short, long] = titleKey(a.title).length <= titleKey(b.title).length ? [a, b] : [b, a];
+  const shortKey = titleKey(short.title);
+  const m = titleKey(long.title).match(/^(.+) (?:upstairs|downstairs)$/);
+  return shortKey.length >= 4 && !!m && m[1] === shortKey;
+}
+
 // True when one show's significant raw-title tokens are a STRICT subset of the
 // other's (fragment relationship), not merely overlapping (siblings).
 function isStrictTitleSubset(a, b) {
@@ -254,7 +291,8 @@ function findTitleFragmentDupes(shows) {
       const v = canonicalVenue(a);
       if (!sameVenueOrRoom(v, canonicalVenue(b))) continue;
       if (!datesOverlap(a, b) && !undatedStray(a, b)) continue;
-      if (isStrictTitleSubset(a, b)) {
+      // Detector only: retire-show-action also uses isStrictTitleSubset and must not widen (BRO-9529 review).
+      if (isStrictTitleSubset(a, b) || isRoomQualifierTitle(a, b)) {
         dupes.push({
           a: a.id,
           b: b.id,
@@ -440,17 +478,79 @@ function findSharedTicketIdentityDupes(shows) {
 function findTicketIdentityHolder(shows, show, ttId) {
   if (!Array.isArray(shows) || !show || ttId == null || String(ttId).trim() === '') return null;
   const key = `todaytix:${String(ttId).trim()}`;
-  if (ticketIdentityKeys(show).has(key)) return null;
   // BRO-8666: a listing a fix plan recorded as another production's. Answering "held" makes both writers
   // (enrich-todaytix-data, update-show-status) leave the row alone instead of re-pinning it by title match.
-  if (Array.isArray(show.todaytixRejectedIds) && show.todaytixRejectedIds.map(String).includes(String(ttId).trim())) {
+  if (isRejectedTodayTixId(show, String(ttId).trim())) {
     return { id: `${show.id} (TodayTix ${String(ttId).trim()} rejected for this row)` };
   }
+  // BRO-9540: the reject check runs BEFORE the already-holds early return, or a row that still holds a rejected id keeps it.
+  if (ticketIdentityKeys(show).has(key)) return null;
   const probe = { ...show, todaytixId: String(ttId).trim() };
   return shows.find((s) => s && s.id && s.id !== show.id && s.status !== 'closed'
     && ticketIdentityKeys(s).has(key)
     && !isDeclaredTransferPair(probe, s)
     && titlesAgree(probe, s)) || null;
+}
+
+// A title-only match that would hand `show` a TodayTix listing another row already
+// holds. update-show-status matched TodayTix titles to active rows only, so the
+// Broadway transfer of The Heart (upcoming, listing 48774) fell through to the
+// Off-Broadway row of the same title (listing 46809), which took the Broadway
+// run's end date and stayed "open" after its real Dec 13 closing. A row that
+// already has its own, different listing is never the same production as a
+// listing some other row holds (any status, transfer pairs included). Returns
+// that other row, or null.
+function titleMatchBelongsToOtherRow(shows, show, ttId) {
+  if (!Array.isArray(shows) || !show || ttId == null || String(ttId).trim() === '') return null;
+  const key = `todaytix:${String(ttId).trim()}`;
+  const own = ticketIdentityKeys(show);
+  if (own.size === 0 || own.has(key)) return null;
+  return shows.find((s) => s && s.id && s.id !== show.id && ticketIdentityKeys(s).has(key)) || null;
+}
+
+// The reopen path's twin: TodayTix reuses one listing for a return engagement
+// (Death Note at the Barbican, 2026 run and 2027 return), so a live listing on
+// a closed row's id is the newer row's when a row that is not closed holds it
+// too. Reopening the old row would hand it the new run's dates. Returns that
+// live row, or null.
+function liveRowHoldingListing(shows, closedRow, ttId) {
+  if (!Array.isArray(shows) || !closedRow || ttId == null || String(ttId).trim() === '') return null;
+  const key = `todaytix:${String(ttId).trim()}`;
+  // Same title only (the reopen path's normalization): a different-title row on the id is
+  // TodayTix recycling a number, which the caller already handles; it must not block a reopen.
+  const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const title = norm(closedRow.title);
+  const sameTitle = (t) => !!title && !!t && (t === title || t.includes(title) || title.includes(t));
+  return shows.find((s) => s && s.id && s.id !== closedRow.id && s.status !== 'closed' && sameTitle(norm(s.title)) && ticketIdentityKeys(s).has(key)) || null;
+}
+
+// Audit for the damage titleMatchBelongsToOtherRow prevents: two same-title rows
+// in one market, each on its own TodayTix listing, with the same closing date,
+// where at least one date came from TodayTix. Returns "rowA <- rowB (date)" lines.
+function findTodayTixDateBleed(shows) {
+  const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const byTitle = new Map();
+  for (const s of shows || []) {
+    if (!s || !s.id || !s.closingDate || !norm(s.title)) continue;
+    const k = `${s.market || ''}|${norm(s.title)}`;
+    if (!byTitle.has(k)) byTitle.set(k, []);
+    byTitle.get(k).push(s);
+  }
+  const out = [];
+  for (const rows of byTitle.values()) {
+    for (const a of rows) {
+      if (!/todaytix/i.test(String(a.closingDateSource || ''))) continue;
+      const aKeys = ticketIdentityKeys(a);
+      if (aKeys.size === 0) continue;
+      for (const b of rows) {
+        if (b === a || b.closingDate !== a.closingDate) continue;
+        const bKeys = ticketIdentityKeys(b);
+        if (bKeys.size === 0 || [...aKeys].some((k) => bKeys.has(k))) continue;
+        out.push(`${a.id} <- ${b.id} (${a.closingDate})`);
+      }
+    }
+  }
+  return out;
 }
 
 // URL-shaped twin of findTicketIdentityHolder for writers that discover a ticket
@@ -513,6 +613,9 @@ module.exports = {
   findSharedTicketIdentityDupes,
   findTicketIdentityHolder,
   findTicketUrlHolder,
+  titleMatchBelongsToOtherRow,
+  liveRowHoldingListing,
+  findTodayTixDateBleed,
   ticketIdentityKeys,
   isDeclaredTransferPair,
   canonicalVenue,
@@ -520,6 +623,7 @@ module.exports = {
   isColonSegmentTitle,
   isStrictTitleSubset,
   isSameRunLeadingTitle,
+  isSameRunTrailingTitle,
   findSameRunLeadingTitleDupes,
   auditVenueTokens,
   datesOverlap,

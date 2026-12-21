@@ -619,6 +619,24 @@ function isDataOutcomeCard(card) {
     || /^(?:recover|restore|fetch|repair|clear|correct|add)\b.*\b(?:reviews?|images?|posters?|show entry|production entry|review flags?)\b/.test(title);
 }
 
+// BRO-9662: the press-night digest filer leaves a card with a review miss unarmed on purpose: the miss is a fact of
+// a past night that no fix re-grades. A re-grade of that night (press-night-record.js --check, or the digest's
+// --check with or without --reviews) stays red forever after a real fix (a night no outlet reviewed grades UNKNOWN,
+// exit 1), or passes before any fix (the digest --check without --reviews counts emails only). Armed with one, the
+// card can never close honestly and the nightly re-check reopens it (Fly, You Fools!, 2026-12-19). Pure.
+const PRESS_NIGHT_CARD_KEY_RE = /^press-night-card-key: /m;
+const PRESS_NIGHT_REVIEW_MISS_RE = /^press-night-miss: review-/m;
+const PRESS_NIGHT_REGRADE_RE = /^node scripts\/(?:press-night-record|produce-press-night-digest-snapshot)\.js .*--check(?:[= ]|$)/;
+function guardPressNightHistoryCheck(card, command) {
+  const notes = [card && card.notes, ...((card && Array.isArray(card.comments)) ? card.comments : [])].map((t) => String(t || '')).join('\n');
+  if (!PRESS_NIGHT_CARD_KEY_RE.test(notes) || !PRESS_NIGHT_REVIEW_MISS_RE.test(notes)) return null;
+  if (!PRESS_NIGHT_REGRADE_RE.test(String(command || '').trim())) return null;
+  return {
+    kind: 'press-night-history',
+    reason: "this card's press-night review miss is history: a re-grade of that night keeps failing after the fix (or passes before it), so it proves nothing. Name the regression test the fix adds or changes (node --test on the press-night module's test file), not the record.",
+  };
+}
+
 function isDataVerifyCommand(command) {
   // The shared safety validator still vets every script and its exact flags.
   // A compiler, lint run or file-presence check cannot prove a data repair.
@@ -906,6 +924,8 @@ function normalizeLinearIssue(issue) {
     category: categoryOfLinearIssue(issue.description),
     identifier: issue.identifier,
     url: issue.url || null,
+    // BRO-9662: comments carry later press-night misses (guardPressNightHistoryCheck reads them).
+    comments: sortedCommentBodies(issue),
   };
 }
 
@@ -1376,6 +1396,13 @@ async function enrichOneCard(card, opts = {}) {
     const inventedPath = opts.rearm ? null : guardFilerVerify(card, pathCheck.newPaths);
     if (inventedPath) {
       lastRejection = { command: finalCommand, ...inventedPath };
+      continue;
+    }
+
+    // BRO-9662: a press-night digest card's record is history; its --check stays red after any fix.
+    const historyRecord = guardPressNightHistoryCheck(card, finalCommand);
+    if (historyRecord) {
+      lastRejection = { command: finalCommand, ...historyRecord };
       continue;
     }
 
@@ -1941,7 +1968,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  isDataOutcomeCard,
+  isDataOutcomeCard, guardPressNightHistoryCheck,
   enrichOneCard, buildEnrichPrompt, buildEnrichRetryPrompt, repairDraftedCommand, truncateDetail,
   parseEnrichResponse, mergeTags, spliceNotes, allFailed,
   logEnrichmentWrite, ENRICHMENT_LOG_PATH, MODEL, DEFAULT_LIMIT, USAGE,

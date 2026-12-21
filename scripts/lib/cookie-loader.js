@@ -67,6 +67,10 @@ const COOKIE_DOMAIN_MAP = {
   'newsday.com': { envVar: 'NEWSDAY_COOKIES', fileKey: 'newsday' },
   'curtainup.com': { envVar: 'CURTAINUP_COOKIES', fileKey: 'curtainup' },
   'theaterscene.net': { envVar: 'THEATERSCENE_COOKIES', fileKey: 'theaterscene' },
+  // BRO-9525: the Mail+ e-edition (Daily Mail print reviews since ~Nov 2026). Only the
+  // e-edition hosts: dailymail.co.uk / www.dailymail.com stay cookie-free.
+  'newspaper.dailymail.com': { envVar: 'MAILPLUS_COOKIES', fileKey: 'mailplus' },
+  'mailplus.co.uk': { envVar: 'MAILPLUS_COOKIES', fileKey: 'mailplus' },
 };
 
 // Reverse map: fileKey → envVar (for check-cookie-health which looks up by fileKey)

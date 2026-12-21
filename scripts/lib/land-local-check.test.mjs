@@ -205,6 +205,10 @@ test('missingCoreData: a worktree without data/*.json is not ready (false "new f
 // Mock process boundaries, not the checker: run its real main(), file copies, readiness
 // check and return-to handling without checking out this checkout or running whole batches.
 function checkerWithRunner(t, spawn) {
+  // The git runner below uses synthetic SHAs. Select its fixture test files at
+  // that boundary; main still writes and passes the real branch scope.
+  t.mock.method(require('./land-fast-tests.js'), 'selectForTree', () => ({ files:
+    ['example', 'a', 'b', 'green'].map((name) => ({ file: `tests/unit/${name}.test.mjs`, gate: 'unit-tests-node' })) }));
   t.mock.method(require('node:child_process'), 'spawnSync', spawn);
   const filename = require.resolve('./land-local-check.js');
   const cached = require.cache[filename];
@@ -271,6 +275,9 @@ test('base comparison runs the staged gauntlet in a throwaway worktree, never ch
       }
     }
     if (cmd === 'bash' && args[0] === 'scripts/lib/land-gauntlet.sh') {
+      assert.ok(opts.env.GAUNTLET_SCOPE_DIR, 'default branch execution must use the related-test scope');
+      assert.equal(fs.readFileSync(join(opts.env.GAUNTLET_SCOPE_DIR, 'unit-tests-tsx.files'), 'utf8').trim(), '',
+        'an empty tsx selection must not fall back to the full batch');
       fs.mkdirSync(args[1], { recursive: true });
       fs.writeFileSync(join(args[1], 'meta.json'), '{}');
       fs.writeFileSync(join(args[1], 'tsc.exit'), '1');

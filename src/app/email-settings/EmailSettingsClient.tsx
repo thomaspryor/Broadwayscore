@@ -4,6 +4,7 @@
  * Email settings (BRO-9315). Opened from every email footer (signed link) or
  * from the account menu (signed in). Each tap saves straight to Resend.
  */
+import { safeReplaceState } from '@/lib/safe-replace-state';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -21,6 +22,7 @@ const LIST_LABEL: Record<string, string> = {
   money: 'Profitability Scorecard',
   fantasy: 'Broadway Fantasy League',
   shows: 'Your shows',
+  account: 'Your account',
 };
 
 const TOPIC_COPY: Record<string, { name: string; freq: string; about: string }> = {
@@ -31,6 +33,7 @@ const TOPIC_COPY: Record<string, { name: string; freq: string; about: string }> 
   money: { name: 'Monthly money email', freq: 'Monthly', about: 'Which shows are making money, from box office and cost estimates.' },
   fantasy: { name: 'League standings', freq: 'Weekly in season', about: 'Your fantasy league standings while a season runs.' },
   show_updates: { name: 'Show updates', freq: 'Weekly at most', about: 'News about the shows you follow or want to see, only when there is some.' },
+  getting_started: { name: 'Getting started', freq: 'First 2 weeks', about: 'A few emails after you make an account to help you get going. They stop on their own.' },
 };
 
 // One line under each list a reader can add from this page.
@@ -38,6 +41,8 @@ const LIST_BLURB: Record<string, string> = {
   'west-end': "London's Sunday roundup and opening night scores.",
   money: TOPIC_COPY.money.about,
 };
+
+const LINK_KEY = 'bsc-email-settings-link';
 
 function formatDay(iso: string) {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
@@ -64,8 +69,29 @@ function Toggle({ on, label, disabled, onChange }: { on: boolean; label: string;
 
 export default function EmailSettingsClient() {
   const params = useSearchParams();
-  const e = params.get('e') || '';
-  const t = params.get('t') || '';
+  // Take the link's address and settings token out of the address bar: the token
+  // never expires, and a URL left there ends up in analytics, screenshots and
+  // shared links (BRO-9347). They are kept for this tab in sessionStorage, so a
+  // reload still works, and a second link opened in the same tab replaces them.
+  const qe = params.get('e') || '';
+  const qt = params.get('t') || '';
+  const [{ e, t }, setLink] = useState<{ e: string; t: string }>(() => {
+    if (qe || qt) return { e: qe, t: qt };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(LINK_KEY) || 'null');
+      if (saved && typeof saved.e === 'string' && typeof saved.t === 'string') return { e: saved.e, t: saved.t };
+    } catch { /* storage blocked */ }
+    return { e: '', t: '' };
+  });
+  useEffect(() => {
+    if (!qe && !qt) return;
+    setLink(prev => (prev.e === qe && prev.t === qt ? prev : { e: qe, t: qt }));
+    try { sessionStorage.setItem(LINK_KEY, JSON.stringify({ e: qe, t: qt })); } catch { /* storage blocked */ }
+    const url = new URL(window.location.href);
+    url.searchParams.delete('e');
+    url.searchParams.delete('t');
+    safeReplaceState(`${url.pathname}${url.search}${url.hash}`, window.history.state, { immediate: true });
+  }, [qe, qt]);
   const hasLink = Boolean(e && t && t !== 'none');
   const { user, loading: authLoading } = useAuth();
 
@@ -100,7 +126,7 @@ export default function EmailSettingsClient() {
       if (!body.ok) { setPhase(res.status === 401 ? 'need-link' : 'error'); return; }
       setEmail(body.email);
       setState(body.state);
-      setPhase(body.state.exists ? 'ready' : 'not-found');
+      setPhase(body.state.exists || body.state.lists.some((l: List) => l.member) ? 'ready' : 'not-found');
     } catch {
       setPhase('error');
     }

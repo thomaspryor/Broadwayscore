@@ -22,14 +22,15 @@ import Anthropic from '@anthropic-ai/sdk';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
+const { hasHelpFlag } = require('./lib/cli-help.js');
 const { adjudicationExpectation } = require('./lib/adjudication-expectation');
 const { autoAcceptOutcome } = require('./lib/published-score-star-band');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const { KNOWN_STAR_OUTLETS, buildUserPrompt } = require('./lib/adjudication-prompt');
 const { getExcerpts } = require('./lib/excerpt-fields');
-const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
+const { shouldSkipWrongProductionAudit, humanClearsWrongProduction } = require('./lib/review-guards');
 const { ADJUDICATED_NOTE_PREFIX } = require('./lib/wrong-production-autoclear');
-const { invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
+const { invalidateWrongProductionAutoClear, safeWriteReview } = require('./lib/review-write-guard');
 const { applyContaminationAllow, contaminationKindForQueueReason } = require('./lib/contamination-allow-signal');
 const { markRescoreNeeded } = require('./lib/rescore-flagging');
 
@@ -177,7 +178,7 @@ function findSourceFile(review) {
 
   // Build expected filename
   const outletId = review.outletId;
-  const criticName = review.criticName;
+  const criticName = review.criticName || 'Unknown'; // the rebuild queues a missing byline as null
 
   if (!outletId || !criticName) return null;
 
@@ -198,6 +199,21 @@ function findSourceFile(review) {
   const outletMatch = files.find(f => f.startsWith(outletId + '--') && f.toLowerCase().includes(kebabCritic));
   if (outletMatch) return path.join(showDir, outletMatch);
 
+  // BRO-9400: file names drop accents and middle initials ("Nilgün Yusuf", "J. Kelly Nestruck") and an unknown
+  // critic is "Unknown" in the queue, so 9 of 140 rows were skipped as "not found" every day for weeks. Read the
+  // outlet's files and match the critic stored inside, the same record the rebuild queued.
+  const candidates = files.filter(f => f.startsWith(outletId + '--') && f.endsWith('.json'));
+  const records = [];
+  for (const f of candidates) {
+    try { records.push({ f, d: JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf-8')) }); } catch { /* unreadable: not a match */ }
+  }
+  const unknown = /^unknown$/i.test(criticName);
+  const byCritic = records.filter(r => r.d && r.d.outletId === outletId
+    && (r.d.criticName === criticName || (unknown && (!r.d.criticName || /^unknown$/i.test(r.d.criticName)))));
+  if (byCritic.length === 1) return path.join(showDir, byCritic[0].f);
+  // Only when every candidate was readable, so an unreadable second file can't make the wrong one look unique.
+  if (records.length === 1 && candidates.length === 1 && /^unknown$/i.test(criticName)) return path.join(showDir, records[0].f);
+
   return null;
 }
 
@@ -205,6 +221,7 @@ function findSourceFile(review) {
  * Main execution
  */
 async function main() {
+  if (hasHelpFlag(process.argv.slice(2))) { console.log('Usage: node scripts/adjudicate-review-queue.js [--dry-run]\nSettles data/audit/needs-human-review.json rows by model (writes review-text files unless --dry-run).'); return; }
   console.log('🔍 Review Queue Adjudication\n');
 
   if (DRY_RUN) {
@@ -284,6 +301,22 @@ async function main() {
     }
 
     // Skip if already resolved as wrongProduction or verified clean
+    // BRO-9400: an earlier "legitimate" contamination verdict written before the allow flag existed left the review
+    // excluded by the fullText tour/film guard forever (motown-the-musical-2016/nbcny). Give it the flag the guard reads.
+    const priorKind = contaminationKindForQueueReason(review.reason);
+    // Tour only: tourCheckVerified does not say which signal it judged, so it never waives a film signal (ship-check).
+    if (sourceData.wrongProduction !== true && sourceData.tourCheckVerified === 'false-positive' && priorKind === 'tour'
+      && !(priorKind === 'tour' ? sourceData.allowTourSignal : sourceData.allowFilmSignal)) {
+      console.log('  ✅ Earlier verdict said legitimate; setting the allow flag it was missing');
+      if (!DRY_RUN) {
+        applyContaminationAllow(sourceData, priorKind,
+          `adjudicate-review-queue ${new Date().toISOString().slice(0, 10)}: earlier verdict ${sourceData.tourCheckNote ? String(sourceData.tourCheckNote).slice(0, 160) : 'false-positive'}`);
+        safeWriteReview(filePath, sourceData); // guarded write (review-write-safety)
+        changedFiles.push(filePath);
+      }
+      results.resolved++;
+      continue;
+    }
     if (sourceData.wrongProduction === true || sourceData.tourCheckVerified) {
       console.log(`  ⏭️  Already resolved (wrongProduction=${sourceData.wrongProduction}, tourCheckVerified=${sourceData.tourCheckVerified}) — skipping`);
       results.skipped++;
@@ -364,9 +397,31 @@ Respond with ONLY this JSON (no markdown fences):
         if (result.confidence === 'high' || result.confidence === 'medium') {
           if (isWrongMarket) {
             // Honor manual clears — don't re-flag a human-verified review.
-            if (shouldSkipWrongProductionAudit(sourceData) || laneBypasses(sourceData, 'wrongProduction')) {
-              console.log(`  ⏭️  Skipping wrongProduction set — file has manual-clear breadcrumb`);
+            if (laneBypasses(sourceData, 'wrongProduction')) {
+              console.log(`  ⏭️  Skipping wrongProduction set — opening-night lane review`);
               results.skipped++;
+              continue;
+            }
+            // BRO-9400: a person already ruled this review is the right production (manual clear). Skipping left it
+            // excluded by the tour/film text guard with nothing ever deciding it (4 rows, weeks). Their earlier
+            // ruling settles it: set the allow flag the guard reads instead of waiting for someone.
+            // Only a person's own ruling counts (humanClearsWrongProduction / wrongProductionManualClear), never the
+            // allowCrossMarket or override carve-outs shouldSkipWrongProductionAudit also accepts (second-opinion).
+            const personCleared = humanClearsWrongProduction(sourceData) || sourceData.wrongProductionManualClear === true;
+            if (!personCleared && shouldSkipWrongProductionAudit(sourceData)) {
+              console.log(`  ⏭️  Skipping wrongProduction set — carve-out (not a person's ruling) holds it`);
+              results.skipped++;
+              continue;
+            }
+            if (personCleared) {
+              console.log(`  ✅ Earlier manual clear says this production; setting the allow flag (model said ${result.verdict})`);
+              sourceData.tourCheckVerified = 'false-positive';
+              sourceData.tourCheckNote = `Kept by an earlier manual wrong-production clear; adjudicator said ${result.verdict}: ${String(result.reasoning || '').slice(0, 160)}`;
+              applyContaminationAllow(sourceData, contaminationKindForQueueReason(review.reason),
+                `adjudicate-review-queue ${new Date().toISOString().slice(0, 10)}: ${sourceData.tourCheckNote}`);
+              safeWriteReview(filePath, sourceData); // guarded write (review-write-safety)
+              changedFiles.push(filePath);
+              results.resolved++;
               continue;
             }
             // CV-affirms bailout (#651, Heathers zafar-arif FP): when the
@@ -462,17 +517,25 @@ Respond with ONLY this JSON (no markdown fences):
       // BRO-4839: never auto-accept a score outside the critic's own star/grade band (a printed 2/5 published as 91).
       // Send it back for a band-anchored rescore instead of leaving an override that beats the star at rebuild.
       const outcome = autoAcceptOutcome(sourceData, llmScore);
+      // BRO-9400: a rating dispute the model vote already settled (settle-rating-disputes.js) is not blocked again: the
+      // voted rating stands and the rebuild ranks it over an out-of-band LLM score. A score now inside the band (say
+      // after the re-score a correction queued) is still accepted below.
+      if (outcome.action !== 'accept' && require('./lib/rating-vote-settlement').ratingVoteSettled(sourceData)) {
+        console.log(`  ✅ Rating dispute already settled by model vote (${sourceData.ratingVoteSettlement.result}); leaving it`);
+        results.skipped++;
+        continue;
+      }
       if (outcome.action !== 'accept') {
         // adjudicationAttempts survives a rescore, so a file the scorer keeps placing outside its band would come back
         // here daily and be re-queued (and re-paid for) forever: autoAcceptOutcome blocks it after a few refusals.
         const giveUp = outcome.action === 'block';
-        console.log(`  🛑 Max attempts reached (${attempts}) but LLM score ${llmScore} is outside the critic's rating (${outcome.violation.detail}) — ${giveUp ? `refused ${outcome.refusals - 1}x already, leaving it for a human (the star may be wrong)` : 'queueing a band-anchored rescore, not auto-accepting'}`);
+        console.log(`  🛑 Max attempts reached (${attempts}) but LLM score ${llmScore} is outside the critic's rating (${outcome.violation.detail}) — ${giveUp ? `refused ${outcome.refusals - 1}x already, handing it to the rating vote (settle-rating-disputes.js)` : 'queueing a band-anchored rescore, not auto-accepting'}`);
         if (!DRY_RUN) {
           sourceData.autoAcceptRefusals = outcome.refusals;
           if (giveUp) {
             sourceData.needsRescore = false;
             delete sourceData.rescoreFlaggedAt; // BRO-117: the stamp retires with its flag
-            sourceData.autoAcceptBlocked = `LLM score ${llmScore} stays outside the critic's rating (${outcome.violation.detail}) after ${outcome.refusals - 1} band-anchored rescores; check the extracted rating`;
+            sourceData.autoAcceptBlocked = `LLM score ${llmScore} stays outside the critic's rating (${outcome.violation.detail}) after ${outcome.refusals - 1} band-anchored rescores; the rating vote settles it (settle-rating-disputes.js)`;
           } else {
             markRescoreNeeded(sourceData, 'auto-accept-outside-star-band', undefined, { requeue: true });
           }

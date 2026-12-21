@@ -102,6 +102,21 @@ function logBylineContext(html) {
   console.log(`    byline html: ${JSON.stringify(rawHits)}`);
 }
 
+/** BRO-9655: merge this run's unmatched list entries into data/audit/tb-unmatched-index.json (rolling window). */
+function recordUnmatched(entries, skipped, listPagesRead) {
+  const idx = require('./lib/tb-unmatched-index');
+  const file = path.join(__dirname, '..', idx.FILE_REL);
+  let prev = null;
+  try { prev = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* first run */ }
+  const { doc, fresh, undated, why } = idx.planWrite(prev, entries, skipped, listPagesRead, { now: new Date() });
+  if (!doc) { console.log(`unmatched index: ${why}; file left alone`); return; }
+  const forceWrite = process.env.TB_UNMATCHED_WRITE === '1';
+  console.log(`unmatched index: ${fresh.length} dated unmatched list entries this run (${undated} undated Broadway links not kept), ${doc.entries.length} in the rolling file${dryRun && !forceWrite ? ' (dry run: not written)' : ''}`);
+  if (dryRun && !forceWrite) return; // TB_UNMATCHED_WRITE=1 writes the file even in a dry run (verification only)
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(doc, null, 1) + '\n');
+}
+
 async function main() {
   const apiKey = process.env.BROWSERBASE_API_KEY;
   const projectId = process.env.BROWSERBASE_PROJECT_ID;
@@ -149,6 +164,7 @@ async function main() {
   const page = await context.newPage();
 
   let failures = 0;
+  let listPagesRead = 0; // list pages that returned review links (BRO-9655: only a real read may prune the unmatched file)
   try {
     // 1. Index pages -> review links. The index page itself is the newest review.
     const entries = [];
@@ -161,6 +177,7 @@ async function main() {
         const own = titleFromPageTitle(r.title);
         if (own && isReviewHref(r.canonical)) entries.push({ url: normalizeTbUrl(r.canonical), title: own });
         const section = url.includes('/page/world/') ? 'world' : 'ob';
+        if (links.length) listPagesRead++;
         links.forEach((l, rank) => entries.push({ url: l.url, title: l.text, date: l.date, section, rank }));
         // Self-report links that look like dated reviews ("<title> - M/D/YY") but were not accepted
         // as review pages, so a change in TB's URL shapes shows up here instead of as silence.
@@ -191,6 +208,9 @@ async function main() {
       }];
       skipped = [];
     }
+    // BRO-9655: keep the list entries that matched no tracked show (titles and URLs, never text) for the weekly census.
+    // Same pages already read above: no extra session, page or cost. A dry run reports the count and writes nothing.
+    if (!onlyUrl) recordUnmatched(entries, skipped, listPagesRead);
     const why = {};
     for (const s of skipped) why[s.why] = (why[s.why] || 0) + 1;
     console.log(`\nmissing reviews: ${toFetch.length}; skipped: ${JSON.stringify(why)}`);

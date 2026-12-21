@@ -63,6 +63,7 @@ function sweep({ max = 5, dryRun = false } = {}, { run, runGh }) {
   let issues;
   try {
     const byNumber = new Map();
+    // person-hold-ok: only reads the label; validator holds are skipped and settled by settle-review-submissions.js (BRO-9449)
     for (const label of ['needs-manual-review', 'scraping-failed']) {
       const found = JSON.parse(runGh(['issue', 'list', '--repo', REPO, '--label', label, '--state', 'open', '--limit', '100', '--json', 'number,title,body,labels,updatedAt']));
       for (const issue of found) byNumber.set(issue.number, issue);

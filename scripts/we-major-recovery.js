@@ -90,7 +90,7 @@ async function cmdWos() {
   // Transfers whose first run (Chichester, Hampstead, the National...) the row does not declare:
   // its reviews fall outside the run window until priorRuns names it. Reported on every pass.
   const transfers = lib.findPriorRunCandidates(rd('data/shows.json').shows, roundups, { from: `${from}-09-01`, to: `${to + 1}-08-31` });
-  for (const c of transfers) console.log(`::warning::possible undeclared first run: ${c.showId} (${c.rowVenue}, ${c.rowOpening}) has a round-up ${c.roundupDate} naming ${c.venuesNamed.join(' / ')}: ${c.link}. Declare it in priorRuns (new-fix-plan.js) or it loses that run's reviews.`);
+  for (const c of transfers) console.log(`::warning::possible undeclared first run: ${c.showId} (${c.rowVenue}, ${c.rowOpening}) has a round-up ${c.roundupDate} naming ${c.venuesNamed.join(' / ')}: ${c.link}. Declare it in priorRuns (new-fix-plan.js) or it loses that run's reviews. Set its openingDate to the earliest first-run press review, not the round-up date: round-ups post days after press night (BRO-9311).`);
   const markers = [lib.sourceMarker('wos', from, to)];
   if (roundupsFetched) markers.push(lib.sourceMarker('wos-roundup', from, to));
   if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify([...hits, ...extra, ...(arg('shows') ? [] : markers)], null, 1));
@@ -106,31 +106,20 @@ async function cmdGuardian(slot = 'guardian') {
   const label = slot.toUpperCase();
   const rows = loadRows().filter(r => r.missing.includes(slot));
   const shows = new Map(rd('data/shows.json').shows.map(s => [s.id, s]));
-  const out = [];
-  let asked = 0, failed = 0;
-  const tally = {};
-  for (const r of rows) {
-    const s = shows.get(r.id);
-    if (!s || !s.openingDate) continue;
-    const q = new URLSearchParams({ section: 'stage', 'from-date': lib.addDays(s.openingDate, -14), 'to-date': lib.addDays(s.openingDate, 60),
-      q: `"${s.title}"`, 'show-fields': 'headline,standfirst,trailText,publication,bodyText,starRating', 'show-tags': 'tone', type: 'article', 'page-size': '50', 'api-key': key });
-    asked++;
-    try {
-      const res = await fetch(`https://content.guardianapis.com/search?${q}`, { signal: AbortSignal.timeout(20000) });
-      if (!res.ok) { failed++; lib.tallyLookup(tally, r.season, true); console.log(`${r.id}: HTTP ${res.status}`); continue; }
-      const results = (await res.json()).response?.results || [];
-      const posts = lib.matchGuardianResults(s, results, slot);
-      if (posts.length) out.push({ showId: r.id, slot, posts });
-      lib.tallyLookup(tally, r.season, false);
-    } catch (e) { failed++; lib.tallyLookup(tally, r.season, true); console.log(`${r.id}: ${e.message}`); }
-    await sleep(150);
-  }
-  console.log(`${label} shows missing ${rows.length}; searched ${asked}; failed ${failed}; with candidates ${out.length}`);
+  const search = async (show, w, q) => {
+    const params = new URLSearchParams({ section: 'stage', 'from-date': w.lo, 'to-date': w.hi, q: `"${q}"`,
+      'show-fields': 'headline,standfirst,trailText,publication,bodyText,starRating', 'show-tags': 'tone', type: 'article', 'page-size': '50', 'api-key': key });
+    const res = await fetch(`https://content.guardianapis.com/search?${params}`, { signal: AbortSignal.timeout(20000) });
+    return { status: res.status, results: res.ok ? (await res.json()).response?.results || [] : [] };
+  };
+  const pass = await lib.guardianPass({ rows, shows, slot, search, wait: sleep, log: m => console.log(m) });
+  const { out, asked, failed, ok } = pass;
+  console.log(`${label} shows missing ${rows.length}; searched ${asked}; failed ${failed}; with candidates ${out.length}${pass.quotaSpent ? '; STOPPED: quota spent' : ''}`);
   const [from, to] = seasonRange();
-  const marker = arg('shows') ? null : lib.coveredSeasonMarker(slot, from, to, tally);
+  const marker = arg('shows') ? null : lib.passMarker(slot, from, to, pass.tally, pass.blockedSeasons);
   if (marker) out.push(marker);
   if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(out, null, 1));
-  if (asked && failed === asked) { console.error(`${label}: every API call failed (bad key or rate limit)`); process.exit(1); }
+  if (asked && !ok) { console.error(`${label}: no search succeeded (bad key or quota spent)`); process.exit(1); }
 }
 
 

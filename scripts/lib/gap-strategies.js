@@ -143,6 +143,9 @@ const ARCHIVE_MAX_CAPTURES = 4;
  */
 async function archive(c, deps = defaultDeps()) {
   if (!c.url) return { ok: false, outcome: 'non_evidence', reason: 'no_url' };
+  // BRO-9244: while the archive blocks our snapshot reads, a capture listing is a request whose answer cannot be used.
+  const blocked = require('./archive-rate-limiter').snapshotBlockError();
+  if (blocked) return { ok: false, outcome: 'non_evidence', reason: `archive_unavailable: ${blocked.message.slice(0, 80)}` };
   let cdxError = null;
   const list = deps.listCaptureTimestamps
     ? await deps.listCaptureTimestamps(c.url, { limit: ARCHIVE_MAX_CAPTURES, onError: (e) => { cdxError = e; } })
@@ -160,7 +163,7 @@ async function archive(c, deps = defaultDeps()) {
     const snap = deps.archiveSnapshotFetchUrl(c.url, ts);
     if (!snap) continue;
     let html;
-    try { html = await deps.fetchText(snap); } catch (e) { lastFetchError = e; continue; }
+    try { html = await deps.fetchText(snap); } catch (e) { lastFetchError = e; if (e && e.archiveBlocked) break; continue; }
     fetchedAny = true;
     const r = fromHtml(html, c.url, `archive:${ts}`, deps);
     if (!r.ok) { lastRefusal = r; if (r.outcome === 'rejected' && !evidenceRefusal) evidenceRefusal = r; continue; }
@@ -449,8 +452,10 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     // night is a real refusal that the multi-night 'unavailable' rule (gap-route-exhaustion indexLookupFailed) may count.
     if (r.pending && !r.candidates.length && !r.blocked && !(r.error && !/partial:/.test(r.error))) { status[m] = r.pending === UF.PREFIX_REFUSED ? UF.PREFIX_REFUSED : 'pending_index'; if (m === 'WAYBACK_CDX' && status[m] === 'pending_index' && r.pendingParts) waybackQueue = r.pendingParts; continue; }
     if (r.error && !r.candidates.length) { status[m] = /no_serp_key/.test(r.error) ? 'skipped_paid' : 'error'; continue; }
+    // BRO-8741: Wayback finished except scans too heavy to ever answer: typed and listed (waybackQueue), never a silent no_candidates.
+    if (m === 'WAYBACK_CDX' && r.scanInfeasible && r.scanInfeasible.length && r.pendingParts) waybackQueue = r.pendingParts;
     if (!r.candidates.length) {
-      status[m] = UF.methodNotApplicable(m, r, ctx) ? 'not_applicable' : 'no_candidates';
+      status[m] = m === 'WAYBACK_CDX' && r.scanInfeasible && r.scanInfeasible.length ? UF.SCAN_INFEASIBLE : UF.methodNotApplicable(m, r, ctx) ? 'not_applicable' : 'no_candidates';
       continue;
     }
     // Links refused on earlier nights do not use up this night's slots.
@@ -506,13 +511,16 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       // The page may well be this review but cannot be taken (paywall, too
       // short, not longer, record locked): the link is found, never "not
       // findable". Keep it for the ledger; the method stays open.
-      foundUnreadable.push({ url: cand.url, code: d.code, method: m });
       // BRO-8690: a short free read (a teaser) is what a paid-capable search would have sent to Bright Data (fetchCandidateText minChars).
       const shortRead = String(got.rawText || '').length < UF.CANDIDATE_MIN_CHARS;
+      // BRO-8950: a short read is never proof (a free-only teaser, or a paid fetch that failed and left the free body),
+      // unless the body judged is Bright Data's own read (gap-url-find judgedPaidRead) and not too_short: then it is the
+      // page, judged like a full read. shortPaidRead marks such entries in the ledger (rollback / audit can find them).
+      const paidShort = shortRead && d.code !== 'too_short' && UF.judgedPaidRead(got);
+      foundUnreadable.push(paidShort ? { url: cand.url, code: d.code, method: m, shortPaidRead: true } : { url: cand.url, code: d.code, method: m });
       if (freeOnly && shortRead) paidRetry.push({ url: cand.url, method: m });
       st = 'found_unreadable';
-      // BRO-8950: a short read is never proof (a free-only teaser, or a paid fetch that failed and left the free body)
-      if (shortRead) open.push(`retry ${cand.url}`);
+      if (shortRead && !paidShort) open.push(`retry ${cand.url}`);
       else if (!UF.noGainRefusal(d.code, review.outletId)) open.push(`found ${cand.url}`);
     }
     // A query that errored left part of the index unsearched: refusing what
@@ -521,6 +529,8 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     if (blockedSeen && st === 'candidates_refused') st = SUPERSEDED_ONLY;
     // BRO-8827: refusing what the exact lookups found does not finish Wayback while prefix work is pending.
     if (r.pending && st === 'candidates_refused') st = 'pending_index';
+    // BRO-8741: a refusal keeps its 'candidates_refused' status (refusalTrusted gates read it); the infeasible scans
+    // are still listed in waybackQueue (set above).
     if (r.error) open.push('query_error');
     if (r.pending) open.push('pending_index');
     if (walledSeen) methodsIfWalledRefused[m] = st;

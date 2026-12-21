@@ -36,7 +36,9 @@ const crypto = require('crypto');
 // null = OFF: the series sends nothing to readers (test copies to the owner
 // still work). To switch on, set the current UTC time; only accounts created
 // at or after it enter the series. The holdout window starts here too.
-const SERIES_SEND_FROM = null;
+// Tom switched it on Dec 15 2026 (decision card, 14:05 UTC). Set ahead of the land
+// so no account gets both the old welcome and this one while the land runs.
+const SERIES_SEND_FROM = '2026-12-15T16:00:00Z';
 
 const HOLDOUT_PERCENT = 20;
 const HOLDOUT_WEEKS = 12;
@@ -225,6 +227,21 @@ function seriesEligible({ userId, createdAt }, sendFrom = SERIES_SEND_FROM) {
 }
 
 /** Resend idempotency key per account and step. */
+/**
+ * Has the reader stopped the getting-started emails? Read from Resend, which
+ * holds every email choice (BRO-9315): a contact unsubscribed from everything,
+ * or opted out of the getting_started topic (the footer's settings page or a
+ * mail app's one-click unsubscribe), gets no more steps.
+ * @param {{contact: {unsubscribed?: boolean}|null, topics: Array<{id: string, subscription: string}>, topicId: string}} o
+ * @returns {null|'unsubscribed'|'topic-off'} null = keep sending
+ */
+function stopReason({ contact, topics = [], topicId }) {
+  if (!contact) return null;
+  if (contact.unsubscribed) return 'unsubscribed';
+  if (topics.some(t => t && t.id === topicId && t.subscription === 'opt_out')) return 'topic-off';
+  return null;
+}
+
 function idempotencyKeyFor(userId, step) {
   return `welcome-series/${userId}/${step}`;
 }
@@ -234,5 +251,5 @@ module.exports = {
   QUIET_WEEKDAYS, SEND_WINDOW_HOURS, MIN_GAP_HOURS, CLASSIFY_AFTER_MINUTES, STEPS,
   classifyPath, isHoldout, inHoldoutWindow, validTz, localParts, localDate, zonedTime,
   eveningAfter, baseDueAt, deferDue, nextAction, day10Kind, noteKind, seriesEligible,
-  idempotencyKeyFor,
+  idempotencyKeyFor, stopReason,
 };

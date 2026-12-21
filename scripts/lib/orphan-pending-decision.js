@@ -1,3 +1,4 @@
+// person-hold-ok-file needs-a-human-text: decision function of a hand-run cleanup tool (clean-orphan-pending.js, no workflow runs it); a kept file stays in _pending, which the enrich-reviews drain handles (BRO-9550).
 /**
  * Pure decision function for scripts/clean-orphan-pending.js.
  *

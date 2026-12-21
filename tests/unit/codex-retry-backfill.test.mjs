@@ -29,7 +29,9 @@ test('bounceFindings keeps the reviewer findings and drops the marker lines and 
 
 test('planRetry: open cards only, once, newest bounce decides, leave-alone list honoured', () => {
   const c = (body, at) => ({ body, createdAt: at });
-  const base = { identifier: 'BRO-1', stateType: 'unstarted', comments: [c(REJECT_NOTE, '2026-10-20T00:00:00Z')] };
+  // Fixed clock: the fixtures' dates must not age out of the 14-day memory windows as the real date moves on.
+  const NOW = Date.parse('2026-10-24T00:00:00Z');
+  const base = { identifier: 'BRO-1', stateType: 'unstarted', nowMs: NOW, comments: [c(REJECT_NOTE, '2026-10-20T00:00:00Z')] };
   assert.equal(B.planRetry(base).kind, 'not-landed');
   assert.equal(B.planRetry({ ...base, stateType: 'started' }).skip, 'state started');
   assert.equal(B.planRetry({ ...base, identifier: 'BRO-4672' }).skip, 'leave-alone');
@@ -47,7 +49,7 @@ test('planRetry: open cards only, once, newest bounce decides, leave-alone list 
   assert.match(B.planRetry({ ...base, issue }).skip || '', /codex fit/);
   // An older structural bounce still standing keeps the card out, and survives a retry note in the runner too.
   const held = [c(note(NOT_LANDED, 'owner-decision'), '2026-10-05T00:00:00Z'), ...base.comments];
-  assert.match(B.planRetry({ ...base, comments: held, nowMs: Date.parse('2026-10-24T00:00:00Z') }).skip, /structural/);
+  assert.match(B.planRetry({ ...base, comments: held }).skip, /structural/);
   assert.equal(R.codexBouncedRecently([...held, c(R.retryBody({ findings: 'x' }), '2026-10-23T00:00:00Z')], Date.parse('2026-10-24T00:00:00Z')), true);
   // The posted note lifts the bounce for the runner.
   const posted = [...base.comments, c(R.retryBody({ findings: B.planRetry(base).findings }), '2026-10-23T00:00:00Z')];

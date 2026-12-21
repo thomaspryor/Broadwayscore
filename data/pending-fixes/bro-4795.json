@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-4795",
+  "planId": "a1a473b7-4db8-4092-b75f-2616f25c1226",
+  "status": "applied",
+  "createdAt": "2026-12-15T19:34:00.589Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-4795: delete the 25 aggregator-archive pages that fail their own category check (6 new, 19 cross-market). Delete only, no tombstone, so the next scrape can fetch the right page.",
+    "steps": [
+      "Delete aggregator-archive pages that fail the category check"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Delete aggregator-archive pages that fail the category check",
+        "script": "quarantine-poisoned-aggregator-archive.js",
+        "args": "--delete --expect=25"
+      }
+    ]
+  },
+  "executedAt": "2026-12-15T20:01:14.986Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran quarantine-poisoned-aggregator-archive.js successfully"
+    }
+  ],
+  "executedIn": "ci"
+}

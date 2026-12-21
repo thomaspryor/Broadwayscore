@@ -128,3 +128,11 @@ test('company abbreviations and venue aliases do not create false production mis
     assert.equal(checkArchiveCategory(page([current], 'bww-roundups', headline), s).ok, true, headline);
   }
 });
+
+// BRO-9341 cousin: a Guardian-style /2026/dec/14/ path read as the year-only mid-year guess (2026-07-01), which put a
+// December opening's own review 165 days from the opening and skipped it as another run.
+test('urlDate: month-name path segment is a day, not the year-only mid-year guess', () => {
+  assert.equal(urlDate('https://www.theguardian.com/stage/2026/dec/14/spring-awakening-review'), '2026-12-14');
+  assert.equal(urlDate('https://www.theguardian.com/stage/2026/Jan/3/x-review'), '2026-01-03');
+  assert.equal(urlDate('https://variety.com/2022/legit/reviews/x-1235'), '2022-07-01');
+});

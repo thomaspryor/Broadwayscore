@@ -177,7 +177,24 @@ function applyRules(answer, { kind, good, items, min, cap = true }) {
 /** Owner 2026-12-13: 7 lines at most, 4 loved + 3 gripes for a good grade, 3 + 4 for a bad one. */
 function capLists(res, good) {
   const s = slots(good);
-  return { ...res, loved: res.loved.slice(0, s.loved), gripes: res.gripes.slice(0, s.gripes) };
+  // Most-supported first (stable on ties): the model's "most common first" is not reliable.
+  const bySupport = list => list.map((x, i) => ({ x, i })).sort((a, b) => b.x.support - a.x.support || a.i - b.i).map(o => o.x);
+  return { ...res, loved: bySupport(res.loved).slice(0, s.loved), gripes: bySupport(res.gripes).slice(0, s.gripes) };
+}
+
+/**
+ * Reviewers and the model often drop accents ("Raul Esparza"). Put each name word back to
+ * the spelling in shows.json cast / creativeTeam. Only capitalized words are touched, and
+ * only words whose official spelling carries an accent.
+ */
+function restoreNameAccents(phrase, names = []) {
+  const map = new Map();
+  for (const n of names) for (const w of String(n || '').split(/\s+/)) {
+    const bare = foldDiacritics(w);
+    if (bare !== w) map.set(bare.toLowerCase(), w);
+  }
+  if (!map.size) return phrase;
+  return phrase.replace(/[A-Za-zÀ-ÿ]+/g, w => (/^[A-Z]/.test(w) && map.has(w.toLowerCase()) ? map.get(w.toLowerCase()) : w));
 }
 
 /**
@@ -209,6 +226,15 @@ function cleanupRows(res) {
   return rows;
 }
 
+/** Two lines about the same named person or thing: they share a word the reviews capitalize mid-sentence. */
+function sameNamedPoint(a, b, corpus = '') {
+  const names = p => new Set(p.split(/\s+/).map(w => w.replace(/['’]s$/, '').replace(/[^\p{L}'’-]/gu, ''))
+    .filter(w => /^\p{Lu}/u.test(w) && new RegExp(`[a-z,] ${w.replace(/[^\p{L}'’-]/gu, '')}\\b`, 'u').test(corpus)));
+  const x = names(a);
+  for (const w of names(b)) if (x.has(w)) return true;
+  return false;
+}
+
 /** Apply the cleanup answer. A rewrite that breaks the phrase rules keeps the original line. */
 function applyCleanup(res, answer, items) {
   const corpus = items.map(it => (it && (it.text || it.body)) || '').join(' ');
@@ -226,7 +252,13 @@ function applyCleanup(res, answer, items) {
     const vague = vagueProblem(phrase, row.side, corpus);
     if (vague) { out.dropped.push({ side: row.side, phrase, support: row.who.length, why: `cleanup: ${vague}` }); continue; }
     if (row.side === 'split') out.split.push({ ...src, topic: phrase });
-    else out[row.side].push({ ...src, phrase });
+    else {
+      // Same point twice ("Unlikable Rose-Lynn", "Rose-Lynn characterization"): the lists
+      // arrive most-supported first, so keep the earlier one.
+      const twin = out[row.side].find(r => sameNamedPoint(r.phrase, phrase, corpus));
+      if (twin) { out.dropped.push({ side: row.side, phrase, support: row.who.length, why: `cleanup: same point as "${twin.phrase}"` }); continue; }
+      out[row.side].push({ ...src, phrase });
+    }
   }
   return out;
 }
@@ -237,8 +269,23 @@ function isRealSplit(a, b, min) {
   return a >= min && b >= min && lo * 3 >= (a + b);
 }
 
-/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. */
-const RULES_VERSION = 4;
+/**
+ * Written audience reviews a show needs before it gets an audience list. Was 40; Wild Rose
+ * (2026-12-15) had 38 a day after opening and showed nothing. At 25 the support bar
+ * (5 reviews) is still 1 in 5, so a point is never one person's gripe.
+ */
+const AUDIENCE_MIN_REVIEWS = 25;
+const audienceEligible = n => n >= AUDIENCE_MIN_REVIEWS;
+
+/**
+ * Cutting review text at a fixed length can split an emoji in half. JSON.stringify then
+ * writes a lone \\ud83d escape and OpenAI refuses the whole request ("Invalid body",
+ * Beetlejuice 2026-12-15). Replace any lone surrogate before sending.
+ */
+const wellFormed = s => String(s).toWellFormed();
+
+/** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. 5: name accents restored from shows.json. */
+const RULES_VERSION = 5;
 
 /** Whether a stored list is due for a redo. prev: the stored list (or undefined). */
 function isDue(kind, prev, cur, now = new Date()) {
@@ -255,4 +302,4 @@ function isDue(kind, prev, cur, now = new Date()) {
   return cur.count >= before * 1.15 || (cur.count !== before && ageDays >= 28);
 }
 
-module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem };
+module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents, audienceEligible, AUDIENCE_MIN_REVIEWS, sameNamedPoint, wellFormed };

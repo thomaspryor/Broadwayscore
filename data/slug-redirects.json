@@ -1,15 +1,15 @@
 {
   "_meta": {
     "description": "Versionless slug → most recent production redirect map; criticRedirects = retired critic slug → canonical slug; nameRedirects = per route family, pre-S7-T3 (unfolded) person/place slug → live slug",
-    "generatedAt": "2026-12-13T21:42:06.762Z",
-    "totalRedirects": 6197,
+    "generatedAt": "2026-12-20T12:11:50.041Z",
+    "totalRedirects": 6274,
     "totalCriticRedirects": 72,
-    "totalNameRedirects": 525,
+    "totalNameRedirects": 526,
     "nameRedirectCounts": {
       "creative": 246,
       "theater": 0,
       "westEndTheater": 1,
-      "offBroadwayTheater": 1,
+      "offBroadwayTheater": 2,
       "cast": 277
     }
   },
@@ -1264,10 +1264,6 @@
     },
     "700-sundays": {
       "target": "700-sundays-2013",
-      "permanent": false
-    },
-    "twelfth-night": {
-      "target": "twelfth-night-2013",
       "permanent": false
     },
     "richard-iii": {
@@ -15411,8 +15407,8 @@
       "permanent": true
     },
     "botticelli-in-the-fire-regional": {
-      "target": "botticelli-in-the-fire-regional-2022",
-      "permanent": true
+      "target": "botticelli-in-the-fire-regional-2027",
+      "permanent": false
     },
     "the-christians-regional": {
       "target": "the-christians-regional-2023",
@@ -17744,6 +17740,146 @@
     },
     "the-crucible-regional": {
       "target": "the-crucible-regional-2027",
+      "permanent": true
+    },
+    "the-music-of-mothers-regional": {
+      "target": "the-music-of-mothers-regional-2027",
+      "permanent": true
+    },
+    "lizard-boy-regional": {
+      "target": "lizard-boy-regional-2027",
+      "permanent": true
+    },
+    "perfect-daughter-regional": {
+      "target": "perfect-daughter-regional-2027",
+      "permanent": true
+    },
+    "the-bad-news-bears-a-musical-regional": {
+      "target": "the-bad-news-bears-a-musical-regional-2027",
+      "permanent": true
+    },
+    "arsenic-and-old-lace-regional": {
+      "target": "arsenic-and-old-lace-regional-2027",
+      "permanent": true
+    },
+    "the-arrangement-regional": {
+      "target": "the-arrangement-regional-2027",
+      "permanent": true
+    },
+    "a-midsummer-nights-dream-harman-regional": {
+      "target": "a-midsummer-nights-dream-harman-regional-2026",
+      "permanent": true
+    },
+    "tituba-regional": {
+      "target": "tituba-regional-2026",
+      "permanent": true
+    },
+    "terce-a-practical-breviary-off-broadway": {
+      "target": "terce-a-practical-breviary",
+      "permanent": true
+    },
+    "the-stand-in-off-broadway": {
+      "target": "the-stand-in",
+      "permanent": true
+    },
+    "step-afrikas-magical-musical-holiday-step-show-regional": {
+      "target": "step-afrikas-magical-musical-holiday-step-show-regional-2026",
+      "permanent": true
+    },
+    "acclaimed-director-boyd-j-belmont-iii-presents-a-christmas-carol-performed-by-the-turtle-springs-community-players-regional": {
+      "target": "acclaimed-director-boyd-j-belmont-iii-presents-a-christmas-carol-performed-by-the-turtle-springs-community-players-regional-2026",
+      "permanent": true
+    },
+    "inspecting-carol-regional": {
+      "target": "inspecting-carol-regional-2026",
+      "permanent": true
+    },
+    "a-wonderful-life-regional": {
+      "target": "a-wonderful-life-regional-2026",
+      "permanent": true
+    },
+    "john-proctor-is-the-villain-regional": {
+      "target": "john-proctor-is-the-villain-regional-2026",
+      "permanent": true
+    },
+    "the-santa-switch-regional": {
+      "target": "the-santa-switch-regional-2026",
+      "permanent": true
+    },
+    "little-eyolf-off-west-end": {
+      "target": "little-eyolf-off-west-end-2015",
+      "permanent": true
+    },
+    "medea-off-west-end": {
+      "target": "medea-off-west-end-2015",
+      "permanent": true
+    },
+    "teddy-ferrara-off-west-end": {
+      "target": "teddy-ferrara-off-west-end-2015",
+      "permanent": true
+    },
+    "here-we-go-west-end": {
+      "target": "here-we-go-west-end-2015",
+      "permanent": true
+    },
+    "twelfth-night-off-broadway": {
+      "target": "twelfth-night",
+      "permanent": true
+    },
+    "creation-story-off-broadway": {
+      "target": "creation-story-off-broadway-2026",
+      "permanent": true
+    },
+    "two-women-two-lifetimes-one-evening-off-broadway": {
+      "target": "two-women-two-lifetimes-one-evening-off-broadway-2026",
+      "permanent": true
+    },
+    "mountain-girl-off-broadway": {
+      "target": "mountain-girl-off-broadway-2026",
+      "permanent": true
+    },
+    "livia-a-roman-tragedy-off-broadway": {
+      "target": "livia-a-roman-tragedy-off-broadway-2026",
+      "permanent": true
+    },
+    "the-bald-soprano-off-broadway": {
+      "target": "the-bald-soprano-off-broadway-2026",
+      "permanent": true
+    },
+    "shelter-inn-place-off-broadway": {
+      "target": "shelter-inn-place-off-broadway-2026",
+      "permanent": true
+    },
+    "public-record-off-broadway": {
+      "target": "public-record-off-broadway-2026",
+      "permanent": true
+    },
+    "to-have-and-to-hold-off-broadway": {
+      "target": "to-have-and-to-hold-off-broadway-2026",
+      "permanent": true
+    },
+    "obit-off-broadway": {
+      "target": "obit-off-broadway-2026",
+      "permanent": true
+    },
+    "a-night-of-chekhov-off-broadway": {
+      "target": "a-night-of-chekhov-off-broadway-2026",
+      "permanent": true
+    },
+    "lizzy-sunshine-off-broadway": {
+      "target": "lizzy-sunshine-off-broadway-2026",
+      "permanent": true
+    },
+    "mano-a-mano-off-broadway": {
+      "target": "mano-a-mano-off-broadway-2026",
+      "permanent": true
+    },
+    "constance-a-confession-off-broadway": {
+      "target": "constance-a-confession-off-broadway-2026",
+      "permanent": true
+    },
+    "dear-john-off-broadway": {
+      "target": "dear-john-off-broadway-2026",
       "permanent": true
     },
     "the-lost-boys-2026": {
@@ -22802,10 +22938,6 @@
       "target": "ruthless-the-musical-off-broadway",
       "permanent": true
     },
-    "in-pieces-2-off-west-end-2026": {
-      "target": "in-pieces-2-off-west-end",
-      "permanent": true
-    },
     "quarter-rican-off-broadway-2026": {
       "target": "quarter-rican-off-broadway",
       "permanent": true
@@ -23970,10 +24102,6 @@
       "target": "west-end-does-christmas-2026-off-west-end",
       "permanent": true
     },
-    "monument-upstairs-west-end-2026": {
-      "target": "monument-upstairs-west-end",
-      "permanent": true
-    },
     "chickadee-off-west-end-2026": {
       "target": "chickadee-off-west-end",
       "permanent": true
@@ -24000,6 +24128,182 @@
     },
     "first-notes-off-west-end-2026": {
       "target": "first-notes-off-west-end",
+      "permanent": true
+    },
+    "machinal-off-broadway-2026": {
+      "target": "machinal-off-broadway",
+      "permanent": true
+    },
+    "simps-off-broadway-2027": {
+      "target": "simps-off-broadway",
+      "permanent": true
+    },
+    "joyce-didonato-and-nicholas-phan-purcells-dido-and-aeneas-off-broadway-2027": {
+      "target": "joyce-didonato-and-nicholas-phan-purcells-dido-and-aeneas-off-broadway",
+      "permanent": true
+    },
+    "ivanov-off-broadway-2026": {
+      "target": "ivanov-off-broadway",
+      "permanent": true
+    },
+    "specky-clark-off-broadway-2026": {
+      "target": "specky-clark-off-broadway",
+      "permanent": true
+    },
+    "derangements-off-broadway-2026": {
+      "target": "derangements-off-broadway",
+      "permanent": true
+    },
+    "time-passes-for-ellen-brody-off-broadway-2026": {
+      "target": "time-passes-for-ellen-brody-off-broadway",
+      "permanent": true
+    },
+    "edward-off-broadway-2026": {
+      "target": "edward-off-broadway",
+      "permanent": true
+    },
+    "guac-off-broadway-2026": {
+      "target": "guac-off-broadway",
+      "permanent": true
+    },
+    "maedeup-weaving-shin-yun-bok-off-broadway-2026": {
+      "target": "maedeup-weaving-shin-yun-bok-off-broadway",
+      "permanent": true
+    },
+    "hildegard-off-broadway-2026": {
+      "target": "hildegard-off-broadway",
+      "permanent": true
+    },
+    "what-to-wear-off-broadway-2026": {
+      "target": "what-to-wear-off-broadway",
+      "permanent": true
+    },
+    "voyage-into-infinity-off-broadway-2026": {
+      "target": "voyage-into-infinity-off-broadway",
+      "permanent": true
+    },
+    "terce-a-practical-breviary-off-broadway-2027": {
+      "target": "terce-a-practical-breviary",
+      "permanent": true
+    },
+    "the-stand-in-off-broadway-2027": {
+      "target": "the-stand-in",
+      "permanent": true
+    },
+    "heartwood-off-west-end-2027": {
+      "target": "heartwood-off-west-end",
+      "permanent": true
+    },
+    "mtfestuk-off-west-end-2026": {
+      "target": "mtfestuk-off-west-end",
+      "permanent": true
+    },
+    "carmilla-off-west-end-2026": {
+      "target": "carmilla-off-west-end",
+      "permanent": true
+    },
+    "who-the-f-are-you-off-west-end-2026": {
+      "target": "who-the-f-are-you-off-west-end",
+      "permanent": true
+    },
+    "mother-off-west-end-2026": {
+      "target": "mother-off-west-end",
+      "permanent": true
+    },
+    "marty-gleeson-dog-ear-off-west-end-2027": {
+      "target": "marty-gleeson-dog-ear-off-west-end",
+      "permanent": true
+    },
+    "the-owl-and-the-pussycat-off-west-end-2027": {
+      "target": "the-owl-and-the-pussycat-off-west-end",
+      "permanent": true
+    },
+    "the-paddington-bear-experience-off-west-end-2026": {
+      "target": "the-paddington-bear-experience-off-west-end",
+      "permanent": true
+    },
+    "motorway-off-west-end-2027": {
+      "target": "motorway-off-west-end",
+      "permanent": true
+    },
+    "crashtest-off-west-end-2027": {
+      "target": "crashtest-off-west-end",
+      "permanent": true
+    },
+    "potatopotatopotato-off-west-end-2027": {
+      "target": "potatopotatopotato-off-west-end",
+      "permanent": true
+    },
+    "nuns-off-west-end-2027": {
+      "target": "nuns-off-west-end",
+      "permanent": true
+    },
+    "the-most-evil-man-in-the-world-off-broadway-2027": {
+      "target": "the-most-evil-man-in-the-world-off-broadway",
+      "permanent": true
+    },
+    "deadclass-ohio-off-broadway-2027": {
+      "target": "deadclass-ohio-off-broadway",
+      "permanent": true
+    },
+    "spider-rabbit-off-broadway-2027": {
+      "target": "spider-rabbit-off-broadway",
+      "permanent": true
+    },
+    "rusalka-off-broadway-2027": {
+      "target": "rusalka-off-broadway",
+      "permanent": true
+    },
+    "fire-in-the-new-world-off-broadway-2027": {
+      "target": "fire-in-the-new-world-off-broadway",
+      "permanent": true
+    },
+    "rebel-rebel-off-west-end-2027": {
+      "target": "rebel-rebel-off-west-end",
+      "permanent": true
+    },
+    "the-snail-and-the-whale-west-end-2027": {
+      "target": "the-snail-and-the-whale-west-end",
+      "permanent": true
+    },
+    "la-traviata-west-end-2027": {
+      "target": "la-traviata-west-end",
+      "permanent": true
+    },
+    "tristan-and-yseult-off-west-end-2027": {
+      "target": "tristan-and-yseult-off-west-end",
+      "permanent": true
+    },
+    "the-wind-in-the-willows-off-west-end-2026": {
+      "target": "the-wind-in-the-willows-off-west-end",
+      "permanent": true
+    },
+    "twelfth-night-off-broadway-2027": {
+      "target": "twelfth-night",
+      "permanent": true
+    },
+    "boobytrapped-off-west-end-2027": {
+      "target": "boobytrapped-off-west-end",
+      "permanent": true
+    },
+    "one-last-dance-rehearsed-reading-off-west-end-2026": {
+      "target": "one-last-dance-rehearsed-reading-off-west-end",
+      "permanent": true
+    },
+    "everybody-off-west-end-2027": {
+      "target": "everybody-off-west-end",
+      "permanent": true
+    },
+    "company-off-west-end-2027": {
+      "target": "company-off-west-end",
+      "permanent": true
+    },
+    "mrs-dalloway-off-west-end-2027": {
+      "target": "mrs-dalloway-off-west-end",
+      "permanent": true
+    },
+    "theres-something-about-adam-black-off-west-end-2027": {
+      "target": "theres-something-about-adam-black-off-west-end",
       "permanent": true
     },
     "thornton-wilders-the-emporium-off-broadway-2026": {
@@ -24416,6 +24720,10 @@
     },
     "ectoplasm-spitandvigor-off-broadway": {
       "target": "ectoplasm-off-broadway",
+      "permanent": true
+    },
+    "evita-2027": {
+      "target": "evita",
       "permanent": true
     },
     "berlin-off-west-end-2027": {
@@ -25131,7 +25439,8 @@
       "no-l-coward-theatre": "noel-coward-theatre"
     },
     "offBroadwayTheater": {
-      "repertorio-espa-ol-spanish-theatre-repertory": "repertorio-espanol-spanish-theatre-repertory"
+      "repertorio-espa-ol-spanish-theatre-repertory": "repertorio-espanol-spanish-theatre-repertory",
+      "teatro-c-rculo": "teatro-circulo"
     },
     "cast": {
       "h-ctor-jaime-mercado": "hector-jaime-mercado",

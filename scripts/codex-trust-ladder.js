@@ -94,6 +94,7 @@ async function main() {
           conditionKey: `codex-ladder:${e.type}:${relock ? e.why.split(':')[0] : `${e.rung}:${e.at.slice(0, 10)}`}`,
           title: relock ? `Codex lost access to ${e.rung} after a problem with its work` : `Codex earned more access: ${e.rung}`,
           description: `${e.why}. ${relock ? 'The trust ladder took back one rung of Codex access automatically; it comes back after 7 clean days.' : 'The record held for 7 days with under 40% of cards rejected.'}\n\nTechnical: scripts/codex-trust-ladder.js (BRO-6263), state data/audit/codex-trust-ladder.json. Do not re-unlock by editing the state file; fix the cause, or set killSwitch in data/audit/codex-trust-ladder-owner.json to return to the old behaviour.`,
+          // person-hold-ok: granting Codex more autonomy is the owner's call
           severity: relock ? 'warning' : 'info', disposition: 'digest', decision: true,
           decisionPrompt: relock ? 'Nothing needed unless you want Codex to keep this access: say so and a session will set the kill switch.' : 'Nothing needed. Say if you want it taken back.',
         });

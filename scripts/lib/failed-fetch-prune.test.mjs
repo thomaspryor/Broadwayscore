@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { splitSupersededFailures } = require('./failed-fetch-prune.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
+const { splitSupersededFailures, writeLedgerAtomic } = require('./failed-fetch-prune.js');
+import fs from 'node:fs';
+import path from 'node:path';
 
 const reviews = {
   'a/x.json': { contentTier: 'complete', url: 'https://ex.com/r', textFetchedAt: '2026-12-10T00:00:00Z' },
@@ -41,4 +44,40 @@ test('keeps a row whose url differs from the file url, drops a legacy showId+fil
 test('fetched exactly at the failure time is not superseded', () => {
   const r = { 'a/e.json': { contentTier: 'complete', url: 'https://ex.com/r', textFetchedAt: '2026-12-01T00:00:00Z' } };
   assert.equal(splitSupersededFailures([row('a/e.json')], (id) => r[id] || null).removed.length, 0);
+});
+
+test('writeLedgerAtomic replaces the ledger and leaves no temp file', (t) => {
+  const dir = makeTmpDir(t, 'ffp-');
+  const f = path.join(dir, 'failed-fetches.json');
+  fs.writeFileSync(f, '[{"old":1}]');
+  writeLedgerAtomic(f, [{ n: 2 }]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(f, 'utf8')), [{ n: 2 }]);
+  assert.deepEqual(fs.readdirSync(dir), ['failed-fetches.json']);
+});
+
+test('writeLedgerAtomic keeps the original ledger when the write fails midway', (t) => {
+  const dir = makeTmpDir(t, 'ffp-');
+  const f = path.join(dir, 'failed-fetches.json');
+  fs.writeFileSync(f, '[{"old":1}]');
+  const broken = { ...fs, writeFileSync: (p) => { fs.writeFileSync(p, '[{"par'); throw new Error('disk full'); } };
+  assert.throws(() => writeLedgerAtomic(f, [{ n: 2 }], broken), /disk full/);
+  assert.equal(fs.readFileSync(f, 'utf8'), '[{"old":1}]');
+  assert.deepEqual(fs.readdirSync(dir), ['failed-fetches.json']);
+});
+
+test('writeLedgerAtomic keeps the original ledger and removes the temp file when the rename fails', (t) => {
+  const dir = makeTmpDir(t, 'ffp-');
+  const f = path.join(dir, 'failed-fetches.json');
+  fs.writeFileSync(f, '[{"old":1}]');
+  const broken = { ...fs, renameSync: () => { throw new Error('rename denied'); } };
+  assert.throws(() => writeLedgerAtomic(f, [{ n: 2 }], broken), /rename denied/);
+  assert.equal(fs.readFileSync(f, 'utf8'), '[{"old":1}]');
+  assert.deepEqual(fs.readdirSync(dir), ['failed-fetches.json']);
+});
+
+test('writeLedgerAtomic can add the trailing newline the unabandon script writes', (t) => {
+  const dir = makeTmpDir(t, 'ffp-');
+  const f = path.join(dir, 'failed-fetches.json');
+  writeLedgerAtomic(f, [], fs, { trailingNewline: true });
+  assert.equal(fs.readFileSync(f, 'utf8'), '[]\n');
 });

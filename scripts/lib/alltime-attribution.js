@@ -305,7 +305,16 @@ function fillClearedFromHistory(grossesShows, shows, history, clears, opts = {})
     const at = entry && entry.allTime;
     const fromHistory = entry && entry.allTimeSource === 'history';
     const empty = !at || (at.gross == null && at.performances == null);
-    if (!empty && !fromHistory) { delete entry.partialRun; continue; }
+    if (!empty && !fromHistory) {
+      delete entry.partialRun;
+      // BRO-9396: a stored total below the sum of the production's own weekly
+      // rows is stale or a partial subtotal (Two Strangers kept BroadwayWorld's
+      // $16.7M, Jan 4 to Jul 12, while its run grossed $33.1M): the BWW table
+      // stopped updating and the merge never lowers a value. Raise it.
+      const raised = show && isBroadway(show) ? raiseStaleAllTime(entry, ownRunTotals(history, show, opts), history) : null;
+      if (raised) fills.push({ slug, ...raised });
+      continue;
+    }
     // BRO-9015: a new Broadway run BroadwayWorld has no all-time row for (its
     // table has been blocked since 2026-09) sat at an empty allTime for its
     // whole run, so /biz showed no total and the recoupment model gave it no
@@ -367,6 +376,51 @@ function mayPredateHistory(history, own) {
   return firstWeek != null && toMs(own.since) <= firstWeek + OWN_RUN_START_SLACK_DAYS * DAY_MS;
 }
 
+/**
+ * BRO-9396: a production's all-time total can never be below the sum of its
+ * own weekly League rows. When it is, the stored row is stale or a subtotal.
+ * A complete run takes its own-run totals; a run with holes or that predates
+ * the history only lifts each figure to its rows' sum, a floor (the holes and
+ * pre-history weeks stay unknown). A misfit run (more shows than it could
+ * play) is not trusted. The result is NOT marked allTimeSource 'history': that
+ * refresh path blanks a total whose rows later show a hole, and this check
+ * runs every week anyway, so a running show keeps rising with its rows and
+ * scrape-alltime's max-merge never lowers it back to the stale row.
+ * Mutates entry; returns what changed or null.
+ */
+function raiseStaleAllTime(entry, own, history) {
+  const at = entry && entry.allTime;
+  if (!own || own.status === 'misfit' || !at || at.gross == null || !(own.gross > at.gross + 1)) return null;
+  const before = at.gross;
+  if (own.status === 'complete' && !mayPredateHistory(history, own)) {
+    entry.allTime = { gross: own.gross, performances: own.performances, attendance: own.attendance };
+    delete entry.allTimeFloor;
+  } else {
+    const up = (k) => (own[k] != null && (at[k] == null || own[k] > at[k]) ? own[k] : at[k]);
+    entry.allTime = { gross: own.gross, performances: up('performances'), attendance: up('attendance') };
+    // A lower bound: weeks missing from the rows (or before the history) are not in it. Readers can say "at least".
+    entry.allTimeFloor = true;
+  }
+  return { status: `raised-${own.status}`, weeks: own.weeks, gaps: own.gaps, since: own.since, gross: own.gross, before };
+}
+
+/**
+ * BRO-9396 audit: Broadway productions whose stored all-time gross is below
+ * the sum of their own weekly rows (the fill above should have raised it).
+ * @returns {Array<{slug:string, stored:number, ownRows:number, status:string}>}
+ */
+function allTimeBelowOwnRows(grossesShows, shows, history, opts = {}) {
+  const out = [];
+  for (const show of shows || []) {
+    const slug = show && (show.slug || show.id);
+    const at = slug && grossesShows?.[slug]?.allTime;
+    if (!at || at.gross == null || !isBroadway(show)) continue;
+    const own = ownRunTotals(history, show, opts);
+    if (own && own.status !== 'misfit' && own.gross > at.gross + 1) out.push({ slug, stored: at.gross, ownRows: own.gross, status: own.status });
+  }
+  return out;
+}
+
 function closedRunsMissingAllTime(grossesShows, shows, history, opts = {}) {
   const now = (opts.now || new Date()).getTime();
   const out = [];
@@ -417,4 +471,4 @@ function unholdableAllTimeClears(grossesShows, shows, { now = new Date() } = {})
   return clears.sort((x, y) => x.slug.localeCompare(y.slug));
 }
 
-module.exports = { applyAllTimeAttribution, sharedAllTimeClears, misplacedAllTimeMoves, unholdableAllTimeClears, ownRunTotals, fillClearedFromHistory, closedRunsMissingAllTime, runCapacity, constants:{ PERFS_PER_WEEK, FIT_SLACK_RATIO, FIT_SLACK_PERFS, FIT_MIN_SHARE } };
+module.exports = { applyAllTimeAttribution, sharedAllTimeClears, misplacedAllTimeMoves, unholdableAllTimeClears, ownRunTotals, fillClearedFromHistory, closedRunsMissingAllTime, allTimeBelowOwnRows, raiseStaleAllTime, runCapacity, constants:{ PERFS_PER_WEEK, FIT_SLACK_RATIO, FIT_SLACK_PERFS, FIT_MIN_SHARE } };

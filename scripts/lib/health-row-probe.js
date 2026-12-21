@@ -165,7 +165,7 @@ function findRowForTarget(results, target) {
  */
 async function probeHealthRowLive(rowName, options = {}) {
   const target = normalizeName(rowName);
-  const { UNLANDED_DIGEST_NAME, readUnlandedJobsDigest } = require('./job-continuation.js');
+  const { UNLANDED_DIGEST_NAME, readUnlandedJobsDigestResolved } = require('./job-continuation.js');
   if (target === UNLANDED_DIGEST_NAME) {
     const path = require('path');
     const root = options.root || require('./repo-root.js').MAIN_REPO_ROOT;
@@ -174,7 +174,7 @@ async function probeHealthRowLive(rowName, options = {}) {
       fs.accessSync(path.join(root, 'data', 'audit', 'dispatch-ledger.jsonl'), fs.constants.R_OK);
       const nowMs = options.nowMs ?? Date.now();
       const isStrandedShaLanded = options.isStrandedShaLanded || require('./headless-unlanded-detection.js').makeStrandedLandedPredicate({ cwd: root });
-      matched = readUnlandedJobsDigest({ root, nowMs, isStrandedShaLanded });
+      matched = await readUnlandedJobsDigestResolved({ root, nowMs, isStrandedShaLanded }, { getIssue: options.getIssue });
     } catch { /* Missing or unreadable local evidence cannot prove a clean row. */ }
     return { verdict: !matched ? 'unknown' : matched.status === 'ok' ? 'absent' : 'present', matched, writeAttempted: false, generatedAt: new Date().toISOString() };
   }

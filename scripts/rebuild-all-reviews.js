@@ -77,6 +77,7 @@ const {
   phraseContradictsScore, EXCERPT_SOURCE_RANK, RAW_SOURCE_RANK, pickExcerptCandidate,
   isClippedAggregatorBlurb, startsAsFragment, stripLeadingParenAside, stripCaptionChrome, PAREN_ASIDE_START_RE,
   combinedColumnQuoteLacksOwnShow, quoteFromOtherShowPassage, hasBodyFurniture,
+  extendThroughPayoff, isSetupSentence, stopsMidSentence, MAX_QUOTE_LENGTH,
 } = require('./lib/pull-quote-guards');
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
 const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
@@ -92,6 +93,7 @@ const { regionalVenueMismatch } = require('./lib/regional-venue-mismatch');
 const { isNycRoundupExcerptOnLocalShow } = require('./lib/regional-roundup-excerpt-guard');
 const { otherFitsReviewYearBetter, showRunYears } = require('./lib/url-cross-production');
 const { humanClearsWrongProduction, shouldPromoteViaStaleCvReasonFallback, decideEarlyFileExclusion, isRoundupUrl, isLikelyStaleRoundupFlag, isLikelyStaleSuspectedMisattribution, getCriticRegistry, isVenueMismatch, shouldSkipWrongProductionAudit, shouldSkipCrossShowUrlFlag, multiShowSplitGroup, isMultiShowSplitSibling, shouldSkipRoundupAudit, isRoundupPageAsReview, isQuotingRoundupHostUrl, cvBlocksUkWrongProductionAutoClear, buildShowKeywordSet, findShowKeywordInText, checkLlmVerificationAgainstKeywords, pickRerouteTarget, buildMultiProdYearGuard, isIncludableForRebuild, hasIncludableSyndicationPrimary, isRejectedByReasonExclusion, isFullTextWrongAuthorActive, isRejectedAtExclusion, isRegistrationWallStubExclusion, duplicateOfInheritedFlag, duplicateOfRefIsCopy, hasStrongDifferentShowSignal, hasHighConfidenceLlmScore, canonicalizeUrlForDedup, areSameCriticFuzzy, isStaleCvPromotedWrongProduction, isStaleCvPromotedWrongShow, isMisFamilyCvPromotedWrongShow, isStaleGenericHomepageWrongShow, isStaleBulkTitleWrongShow, computeCvIsStale, applyVenueClassificationCarveout, cvWrongProductionIsVenueCarveout, isVenueCarveoutPersistedWrongProduction, isOwnCastEvidencePersistedWrongProduction, isEnsembleCategoryQuibbleRejection, isReviewWithinOwnProductionWindow, isPrematureReviewForUnopenedShow, isNonReviewDemotedByFreshCV, isReviewContentTrustworthy, cvFlagVetoedInWindow, soloVerdictHeld, isNamedNonReviewUrlRecord, isRefusedSubmissionUrlRecord, isCancelledBeforeOpeningShow, isUnverifiableWebSearchRow, isPreviewFirstLookPiece, isCombinedReviewOfOtherMemberOnly, isBodylessAggregatorScoreUncorroborated, cvNonReviewHumanCleared, cvWrongArticleFamily, cvArticleTypeNonReview, cvArticleTypeVerdictIsPartialWindow, cvWrongArticlePromotion, wrongShowCleared, wrongShowExplicitlyCleared, evaluateLateDateGuard, evaluateUrlYearGuard, evaluateDirectorGuard } = require('./lib/review-guards');
+const { venueQuestionSettled } = require('./lib/live-wrong-production-settlement'); // BRO-9400
 const { urlYearsExcludingTitle, urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
 const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { cvWrongProductionPromotion } = require('./lib/cv-wrongproduction-promotion'); // BRO-7894
@@ -111,7 +113,7 @@ const { mergeManualEntries, loadManualEntryBaseline } = require('./lib/manual-en
 const { isStaleScoreInput, markRescoreNeeded, queueRescoreForCvPartialWindow } = require('./lib/rescore-flagging');
 const { isLondonMarket, isUkOutletUrl, isBroadwayCategory } = require('./lib/venue-classification');
 const { isValidBroadwayCopy, shouldClearStaleObTransfer } = require('./lib/ob-transfer-guard');
-const { isLongRunningProduction } = require('./lib/long-runner-registry');
+const { isLongRunningProduction, preOpeningPassScope } = require('./lib/long-runner-registry');
 const { isBlockedReviewRecord } = require('./lib/domain-filters');
 const { explainOutletDomainMismatch, classifyOutletHostMismatch } = require('./lib/outlet-domain-validation');
 const { cascadeClearDuplicateRefs } = require('./lib/cascade-clear-duplicate-refs');
@@ -142,6 +144,7 @@ const {
   isStructuralWrongProductionNote,
   shouldAutoClearStaleLondonOutletCrossMarket,
   isInOwnWindowByDateOrUrlYear,
+  isWrongProductionHeld,
   isDateOnlyAutoReason,
 } = require('./lib/wrong-production-autoclear');
 const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
@@ -1056,6 +1059,36 @@ function selectBestExcerpt(data, showTitle) {
       }
     }
 
+    // Layer 2g2 (BRO-9684): unfinished quotes. A candidate with no closing
+    // punctuation that the review continues past mid-sentence ("...a
+    // hard-working cast vainly trying") ships as the whole source sentence when
+    // it fits; otherwise it is deferred so a complete candidate wins. A setup
+    // sentence (its point is in the next sentence) gets that next sentence, or
+    // is deferred as a last resort.
+    if (!pendingDeferral && contiguitySource && stopsMidSentence(excerpt, contiguitySource)) {
+      const whole = snapToSourceSpan(excerpt, contiguitySource, { maxLen: MAX_QUOTE_LENGTH });
+      const snapped = whole && stripLeadingParenAside(stripCaptionChrome(whole));
+      if (snapped && !startsAsFragment(snapped) && !startsWithPageChrome(snapped) && !hasCopyrightChrome(snapped)
+          && !isPromoTeaser(snapped) && !hasListingChrome(snapped) && !stopsMidSentence(snapped, contiguitySource)) {
+        stats.midSentenceExcerptsSnapped = (stats.midSentenceExcerptsSnapped || 0) + 1;
+        // The added words never met the earlier layers (former cast, other
+        // show, junk): screen the repaired text from the top. It ends a source
+        // sentence, so this block does not fire again.
+        return (!isJunkExcerpt(snapped) && !isGenericQuote(snapped)) ? validateExcerpt(snapped, source, rank) : null;
+      }
+      stats.midSentenceExcerptsDeferred = (stats.midSentenceExcerptsDeferred || 0) + 1;
+      // Not fallback-only: the 2026-12-20 corpus run made it fallback-only and
+      // all 23 changed reviews fell to raw body slices (subscribe prompts, plot
+      // summary). A clipped critic verdict still beats those (BRO-6631 tier).
+      pendingDeferral = 'source-truncated';
+    }
+    if (!pendingDeferral && isSetupSentence(excerpt)) {
+      const paid = contiguitySource && extendThroughPayoff(excerpt, contiguitySource);
+      // Same rescreen for the appended payoff sentence (it is no longer a setup).
+      if (paid) return (!isJunkExcerpt(paid) && !isGenericQuote(paid)) ? validateExcerpt(paid, source, rank) : null;
+      pendingDeferral = 'setup-sentence';
+    }
+
     // Layer 2h: Overlong — no sentence end within the display limit to cut at
     // (cleanExcerpt / extractExcerptFromFullText leave it uncut). Deferred in
     // its word-boundary-cut form, ranked after every other deferral.
@@ -1150,9 +1183,16 @@ function selectBestExcerpt(data, showTitle) {
   // 0. Try dedicated LLM pull quote (highest quality — focused extraction prompt)
   //    Quality gate: reject generic/scene-setting, trim mid-sentence cutoffs
   if (data.llmPullQuote && data.llmPullQuote.length > 30) {
-    const trimmed = trimToCompleteSentence(data.llmPullQuote);
+    // BRO-9684: a setup sentence ships with the critic's own next sentence (its payoff).
+    const llmQuote = (data.fullText && extendThroughPayoff(data.llmPullQuote, data.fullText)) || data.llmPullQuote;
+    const trimmed = trimToCompleteSentence(llmQuote);
     const cleaned = cleanExcerpt(trimmed);
-    if (cleaned && !isJunkExcerpt(cleaned) && !isGenericQuote(cleaned)) {
+    // A setup that could not be extended is a last-resort fallback only: any
+    // accepted candidate from a later source beats it.
+    if (cleaned && isSetupSentence(cleaned)) {
+      const v = (!isJunkExcerpt(cleaned) && !isGenericQuote(cleaned)) ? validateExcerpt(cleaned, 'llmPullQuote') : null;
+      if (v) deferred.push({ rank: EXCERPT_SOURCE_RANK.llmPullQuote, excerpt: hardCutExcerpt(v), reason: 'setup-sentence', source: 'llmPullQuote' });
+    } else if (cleaned && !isJunkExcerpt(cleaned) && !isGenericQuote(cleaned)) {
       const validated = validateExcerpt(cleaned, 'llmPullQuote');
       if (validated) return finish({ rank: EXCERPT_SOURCE_RANK.llmPullQuote, excerpt: validated });
     }
@@ -1429,6 +1469,7 @@ for (const s of showsData.shows) {
 }
 // BRO-8229: allowCrossMarket/allowEarlyDate must never un-flag a strict class-A leak.
 const isClassAContaminated = require('./lib/cross-market-contamination').makeClassAVeto(showsData.shows, parseDate);
+const { shouldFlagClassALeak, shouldReleaseClassALeakFlag, CLASS_A_FLAG_REASON } = require('./lib/cross-market-contamination');
 
 // priorRuns as every pre-window guard call in this file must see them
 // (BRO-5333): an inheritReviews:false run that has its own sibling entry no
@@ -2020,6 +2061,7 @@ const crossShowFingerprints = new Map();
   let republishedEarlierYearFlagged = 0;
   let otherProductionUrlFlagged = 0;
   let wrongCityHubFlagged = 0;
+  let classASiblingRunFlagged = 0;
   let wrongCityHubReleased = 0;
   let flagOutranksClearHealed = 0;
   let datelessRevivalAutoCleared = 0;
@@ -2031,9 +2073,13 @@ const crossShowFingerprints = new Map();
   for (const sid of showDirs) {
     const showEarliest = showDateMap[sid];
     if (!showEarliest) continue;
-    // Long-run WE shows (opened before 2015) — skip pre-opening guard.
+    // Long-run WE shows (opened before 2015) — skip the pre-opening GUARDS.
     // A 2004 Stage review of Phantom is perfectly valid for a show running since 1986.
-    if (showLongRunWE.has(sid)) continue;
+    // The priorRuns/tourLegs auto-clear below still runs for them (BRO-9311): flag-wrong-production-by-date.js
+    // has no long-runner skip, so it flags these shows' first-run reviews, and skipping the
+    // whole loop here meant a priorRuns window declared later never released them
+    // (every West End show that opened before 2015 is a "long runner" by that rule).
+    const longRunSkipsGuards = !preOpeningPassScope(true, showLongRunWE.has(sid)).guards;
     const showRecord = showById[sid];
     const sDir = path.join(reviewTextsDir, sid);
     for (const f of fs.readdirSync(sDir).filter(x => x.endsWith('.json'))) {
@@ -2071,9 +2117,10 @@ const crossShowFingerprints = new Map();
 
         // Dateless-revival auto-clear: our HOLD (set below) is provisional —
         // strip it the moment the review gains a usable date (the dated guard
-        // then re-decides) or a human overrides. Runs before the wrongProduction
+        // then re-decides; long runners skip the guards, so this release is
+        // not run for them either) or a human overrides. Runs before the wrongProduction
         // short-circuit so a held file can recover.
-        if (shouldAutoClearDatelessRevival(d, { hasUsableDate: !!reviewDate, show: showRecord, classA: isClassAContaminated(d, showRecord) })) {
+        if (!longRunSkipsGuards && shouldAutoClearDatelessRevival(d, { hasUsableDate: !!reviewDate, show: showRecord, classA: isClassAContaminated(d, showRecord) })) {
           const wasNote = d.wrongProductionNote || d.wrongProductionReason || '(no marker)';
           d.wrongProduction = false;
           d.wrongProductionAutoCleared = `rebuild: dateless-revival hold released (was: ${wasNote})`;
@@ -2095,7 +2142,7 @@ const crossShowFingerprints = new Map();
         // contract as the dateless-revival hold above. The predicate re-runs the
         // guard on the CURRENT record + show and releases once it no longer
         // fires (date arrived, priorRuns/tourLegs declared, preview date fixed).
-        if (shouldAutoClearCollectedBeforePreviews(d, { hasUsableDate: !!reviewDate, show: showRecord, classA: isClassAContaminated(d, showRecord) })) {
+        if (!longRunSkipsGuards && shouldAutoClearCollectedBeforePreviews(d, { hasUsableDate: !!reviewDate, show: showRecord, classA: isClassAContaminated(d, showRecord) })) {
           const wasNote = d.wrongProductionNote || d.wrongProductionReason || '(no marker)';
           d.wrongProduction = false;
           d.wrongProductionAutoCleared = `rebuild: collected-before-previews hold released (was: ${wasNote})`;
@@ -2150,6 +2197,11 @@ const crossShowFingerprints = new Map();
           if (safeWriteReview(fp, d, { force: true })?.wrote !== false) priorRunAutoCleared++;
           // Fall through — don't skip, file may still need other guards
         }
+
+        // Long-runners stop here: the priorRuns/tourLegs clear above applies, the
+        // provisional-hold releases above and the guards below do not (a release
+        // relies on the dated guard to re-decide, which long runners skip).
+        if (longRunSkipsGuards) continue;
 
         // Stale dated pre-opening guard auto-clear: the dated guard below
         // short-circuits on d.wrongProduction, so a flag set when the review had
@@ -2278,12 +2330,25 @@ const crossShowFingerprints = new Map();
         // BRO-8473: lift our own wrong_city_hub flag once the show's city and the url's BWW hub agree again.
         if (shouldReleaseWrongCityHub(d, showRecord) && !isClassAContaminated(d, showRecord)) {
           d.wrongProduction = false;
-          d.wrongProductionAutoCleared = `rebuild: BWW hub now matches the show city (was: ${d.wrongProductionNote || d.wrongProductionDetail || WRONG_CITY_HUB_REASON})`;
+          d.wrongProductionAutoCleared = `rebuild: BWW hub / outlet country now matches the show city (was: ${d.wrongProductionNote || d.wrongProductionDetail || WRONG_CITY_HUB_REASON})`;
           d.wrongProductionAutoClearedAt = new Date().toISOString().split('T')[0];
           for (const k of ['wrongProductionNote', 'wrongProductionReason', 'wrongProductionDetail', 'wrongProductionDetectedAt', 'wrongProductionDetectedBy']) delete d[k];
           restoreParkedFullText(d, { keepIfCvWrongProduction: true, source: WRONG_CITY_HUB_REASON }); // the ingest gate parked the body
-          if (isStaleScoreInput(d, showRecord, fp)) markRescoreNeeded(d, 'wrongProduction cleared (BWW hub matches show city)');
+          if (isStaleScoreInput(d, showRecord, fp)) markRescoreNeeded(d, 'wrongProduction cleared (BWW hub / outlet country matches show city)');
           if (safeWriteReview(fp, d, { force: true })?.wrote !== false) wrongCityHubReleased++;
+        }
+
+        // BRO-8229: lift our own class-A sibling-run flag once the file is no longer class A.
+        const caRelease = isClassAContaminated.classify(d, showRecord);
+        if (shouldReleaseClassALeakFlag(d, { classA: caRelease.isClassA, computable: caRelease.thisDiff != null, held: isWrongProductionHeld(d) })) {
+          const wasNote = d.wrongProductionNote;
+          d.wrongProduction = false;
+          d.wrongProductionAutoCleared = `rebuild: no longer a class-A sibling-run review (was: ${wasNote})`;
+          d.wrongProductionAutoClearedAt = new Date().toISOString().split('T')[0];
+          for (const k of ['wrongProductionNote', 'wrongProductionReason', 'wrongProductionSiblingId']) delete d[k];
+          if (isStaleScoreInput(d, showRecord, fp)) markRescoreNeeded(d, 'wrongProduction cleared (no longer class-A sibling-run)');
+          safeWriteReview(fp, d, { force: true });
+          console.log(`  [CLASS-A-SIBLING-RUN-RELEASED] ${sid}/${f}`);
         }
 
         if (d.wrongProduction || d.wrongShow) continue;
@@ -2332,6 +2397,29 @@ const crossShowFingerprints = new Map();
             d.wrongProductionReason = WRONG_CITY_HUB_REASON;
             d.wrongProductionNote = `Wrong-city hub guard: ${cityHub.detail}`;
             if (safeWriteReview(fp, d)?.wrote !== false) wrongCityHubFlagged++;
+            continue;
+          }
+        }
+        // BRO-8229 (flag side): a strict class-A leak (dated next to a same-title sibling
+        // run's opening, >180d from this one's) is that sibling's review. No date guard
+        // sees it when this show's own window is open-ended or wrong, so it stayed live
+        // until a human moved it while the zero-tolerance audit gate sat red (5 of 9
+        // incidents, Nov-Dec 2026). Runs before the refetch/reroute/allowEarlyDate skips
+        // below on purpose: none of them approves showing another run's review.
+        {
+          const ca = isClassAContaminated.classify(d, showRecord);
+          // isIncludableForRebuild last (costly, and only reached for class-A files): an already
+          // excluded file is shown to no one, same rule as the audit's class-A count.
+          if (shouldFlagClassALeak(d, { classA: ca.isClassA, laneHeld: laneHolds(d, 'wrongProduction'), humanCleared: humanClearsWrongProduction(d), dateUnreliable: shouldWithholdStaleExclusionFlag(d) })
+              && isIncludableForRebuild(d, showRecord, fp)) {
+            const note = `Class-A sibling-run guard: review ${d.publishDate} is ${Math.round(ca.thisDiff)}d from this production's opening but ${Math.round(ca.sibDiff)}d from ${ca.sibId}'s — that run's review`;
+            console.log(`  [CLASS-A-SIBLING-RUN] ${sid}/${f}: ${note}`);
+            d.wrongProduction = true;
+            invalidateWrongProductionAutoClear(d);
+            d.wrongProductionReason = CLASS_A_FLAG_REASON;
+            d.wrongProductionNote = note;
+            if (ca.sibId) d.wrongProductionSiblingId = ca.sibId;
+            if (safeWriteReview(fp, d)?.wrote !== false) classASiblingRunFlagged++;
             continue;
           }
         }
@@ -2429,14 +2517,14 @@ const crossShowFingerprints = new Map();
             // Current-run corroboration guard (care-west-end-2026 misparse
             // incident 2026-07-11): Theatre Record archiving this review under
             // an in-window month contradicts the early date — likely a
-            // misparsed publishDate. HOLD the auto-flag; route to human review.
+            // misparsed publishDate. HOLD the auto-flag: the review stays live (BRO-9550: no person reviews it).
             // rebuildPreWindowHold, not bare strength === 'strong': cv-affirms-
             // production alone holds only inside the 180-day line, same rule as
             // flag-wrong-production-by-date.js (BRO-4884). Without it a 2018
             // review 3084d early stayed unflagged every rebuild (BRO-5877).
             const { hold, corrob } = rebuildPreWindowHold({ review: d, show: showRecord });
             if (hold) {
-              console.log(`  [PRE-OPENING-HELD] ${sid}/${f}: date ${reviewDate.toISOString().split('T')[0]} pre-window but current-run corroboration [${corrob.signals.join(', ')}] — needs human review, NOT auto-flagged`);
+              console.log(`  [PRE-OPENING-HELD] ${sid}/${f}: date ${reviewDate.toISOString().split('T')[0]} pre-window but current-run corroboration [${corrob.signals.join(', ')}] — kept live (the date is treated as misparsed), NOT auto-flagged`);
               preOpenHeld++;
             } else {
               console.log(`  [PRE-OPENING] ${sid}/${f}: review ${reviewDate.toISOString().split('T')[0]} is ${preWindow.threshold}+ days before show ${showEarliest.toISOString().split('T')[0]}${corrob.strength === 'weak' ? ` (weak corroboration: ${corrob.signals.join(', ')} — verify live date if this outlet matters)` : ''}`);
@@ -2496,10 +2584,13 @@ const crossShowFingerprints = new Map();
     console.log(`Pre-opening guard: skipped ${awaitingRefetchSkipped} reviews awaiting URL-correction refetch (publishDate describes the old article)\n`);
   }
   if (preOpenHeld > 0) {
-    console.log(`Pre-opening guard: HELD ${preOpenHeld} reviews (current-run corroboration contradicts date — human review needed)\n`);
+    console.log(`Pre-opening guard: HELD ${preOpenHeld} reviews (current-run corroboration contradicts the date, so they stay live)\n`);
   }
   if (flagOutranksClearHealed > 0) {
     console.log(`Flag-outranks-clear: retracted a script clear on ${flagOutranksClearHealed} reviews a later plan flagged\n`);
+  }
+  if (classASiblingRunFlagged > 0) {
+    console.log(`Class-A sibling-run guard: flagged ${classASiblingRunFlagged} (review dated with a same-title sibling run, BRO-8229)\n`);
   }
   if (wrongCityHubFlagged > 0 || wrongCityHubReleased > 0) {
     console.log(`Wrong-city hub guard: flagged ${wrongCityHubFlagged}, released ${wrongCityHubReleased} (BWW hub outside the show's region)\n`);
@@ -5996,7 +6087,8 @@ const processShowBody = (showId) => {
         if (!data.allowTourSignal && showStatusMap[showId] !== 'tour-stop' && showById[showId]?.type !== 'special' && showById[showId]?.category !== 'tour') {
           const tourCheck = isTourReviewExcerpt(introText, tourContextForShow(showById[showId]) || { currentShowId: showId, currentShowTitle: showTitleMap[showId] });
           if (tourCheck.isTourReview) {
-            flagForHumanReview(data, 'possible-tour-fulltext',
+            // BRO-9400: a review already flagged wrongProduction is settled (and excluded); don't queue it daily.
+            if (data.wrongProduction !== true) flagForHumanReview(data, 'possible-tour-fulltext',
               `Tour signal in fullText intro: ${tourCheck.signal}`);
             logExclusion("skippedTourContamination", showId, file, data);
             stats.skippedTourContamination = (stats.skippedTourContamination || 0) + 1;
@@ -6010,7 +6102,7 @@ const processShowBody = (showId) => {
         if (!data.allowFilmSignal) {
           const filmCheck = isFilmTvReview(introText);
           if (filmCheck.isFilmTv) {
-            flagForHumanReview(data, 'possible-film-tv-fulltext',
+            if (data.wrongProduction !== true) flagForHumanReview(data, 'possible-film-tv-fulltext', // BRO-9400, as tour above
               `Film/TV signals in fullText intro: ${filmCheck.signals.join(', ')}`);
             logExclusion("skippedFilmTvContamination", showId, file, data);
             stats.skippedFilmTvContamination = (stats.skippedFilmTvContamination || 0) + 1;
@@ -6046,7 +6138,9 @@ const processShowBody = (showId) => {
         const showVenue = showObj && showObj.venue;
         const showCat = showCategoryMap[showId] || 'broadway';
         const venueCheck = isVenueMismatch(data.url, showVenue, showCat);
-        if (venueCheck.isMismatch) {
+        // BRO-9400: once the model vote (settle-live-wrong-production.js) or a person's earlier ruling has answered
+        // "which production" for this body, stop re-queueing it; the vote's flag, if any, excludes the review itself.
+        if (venueCheck.isMismatch && !venueQuestionSettled(data)) {
           flagForHumanReview(data, 'venue-url-mismatch', venueCheck.reason);
           stats.venueMismatchFlags = (stats.venueMismatchFlags || 0) + 1;
         }
@@ -7832,7 +7926,7 @@ if (stats.thumbValidatedLlm > 0) {
 }
 if (stats.borderlineRaves > 0) {
   console.log(`\nBorderline raves (score 78-82, high conf): ${stats.borderlineRaves}`);
-  console.log(`  Flagged for human review (2+ corroborating signals): ${stats.borderlineRavesFlagged || 0}`);
+  console.log(`  Queued for the daily model adjudicator (2+ corroborating signals): ${stats.borderlineRavesFlagged || 0}`);
 }
 if (stats.bwwScoreLlmConflicts > 0) {
   console.log(`  BWW score-LLM conflicts (>30pt divergence): ${stats.bwwScoreLlmConflicts}`);
@@ -7918,7 +8012,8 @@ if (stats.unscoredWithText.length > 0) {
   }
 }
 
-// Write human review queue (always write, even if empty, to clear stale data)
+// Write the review queue (needs-human-review.json; despite the name, adjudicate-review-queue.js settles it by model daily).
+// Always write, even if empty, to clear stale data.
 {
   const auditDir = path.join(__dirname, '../data/audit');
   if (!fs.existsSync(auditDir)) {

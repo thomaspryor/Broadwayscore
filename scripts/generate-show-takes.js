@@ -14,7 +14,7 @@
  * checkout in CI (push-core-data commits it; checkout-core-data copies it into
  * data/ for the build), or data/show-takes.json locally.
  *
- * Usage: node scripts/generate-show-takes.js [--shows=a,b] [--max=80] [--force] [--dry-run]
+ * Usage: node scripts/generate-show-takes.js [--shows=a,b] [--max=80] [--budget-min=16] [--force] [--dry-run]
  */
 'use strict';
 require('./lib/llm-usage-install'); // LLM spend meter: keep it first (BRO-5043)
@@ -31,17 +31,17 @@ const REVIEW_TEXTS = [path.join(ROOT, 'data', 'review-texts'), '/tmp/review-text
   .find(d => fs.existsSync(d));
 const OUT = fs.existsSync(path.join(CI_CHECKOUT, '.git')) ? path.join(CI_CHECKOUT, 'show-takes.json') : path.join(ROOT, 'data', 'show-takes.json');
 const CRITIC_MIN_REVIEWS = 8;
-const AUDIENCE_MIN_REVIEWS = 40;
 const AUDIENCE_GROWTH = 0.15;
 const AUDIENCE_MAX_AGE_DAYS = 28;
 
 function parseArgs(argv) {
-  const o = { shows: null, max: 80, force: false, dryRun: false };
+  const o = { shows: null, max: 80, force: false, dryRun: false, budgetMin: 16 };
   for (const a of argv) {
     // Naming shows means "redo these now": a hand dispatch for one show should not be skipped as not due.
     if (a.startsWith('--shows=')) { o.shows = a.slice(8).split(',').filter(Boolean); o.force = true; }
     else if (a.startsWith('--max=')) o.max = parseInt(a.slice(6), 10);
     else if (a === '--force') o.force = true;
+    else if (a.startsWith('--budget-min=')) o.budgetMin = Number(a.slice(13)) || o.budgetMin;
     else if (a === '--dry-run') o.dryRun = true;
   }
   return o;
@@ -76,6 +76,8 @@ function audienceItems(showId, dir) {
   return { items, total };
 }
 
+const showNames = show => [...(show.cast || []), ...(show.creativeTeam || [])].map(p => p && p.name).filter(Boolean);
+
 const usage = { calls: 0, inTok: 0, outTok: 0 };
 
 async function callModel(model, prompt, effort = 'low') {
@@ -84,7 +86,7 @@ async function callModel(model, prompt, effort = 'low') {
   usage.calls++;
   const r = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model, input: prompt, text: { format: { type: 'json_object' } }, reasoning: { effort } }),
+    body: JSON.stringify({ model, input: T.wellFormed(prompt), text: { format: { type: 'json_object' } }, reasoning: { effort } }),
     signal: AbortSignal.timeout(180000),
   });
   const j = await r.json();
@@ -94,7 +96,7 @@ async function callModel(model, prompt, effort = 'low') {
   return JSON.parse(j.output.filter(o => o.type === 'message').flatMap(o => o.content).map(c => c.text).join(''));
 }
 
-async function generate(kind, { title, good, items }) {
+async function generate(kind, { title, good, items, names = [] }) {
   const min = T.minSupport(kind, items.length);
   const prompt = T.buildPrompt({ kind, title, good, items, min });
   let answer;
@@ -108,12 +110,15 @@ async function generate(kind, { title, good, items }) {
       console.warn(`  cleanup skipped: ${e.message.slice(0, 160)}`); // the rule-checked lines still stand
     }
   }
+  const fix = p => T.restoreNameAccents(p, names);
+  res = { ...res, loved: res.loved.map(r => ({ ...r, phrase: fix(r.phrase) })), gripes: res.gripes.map(r => ({ ...r, phrase: fix(r.phrase) })),
+    split: res.split.map(t => ({ ...t, topic: fix(t.topic) })) };
   return { ...T.capLists(res, good), min };
 }
 
 async function main() {
   if (hasHelpFlag(process.argv.slice(2))) {
-    console.log('Usage: node scripts/generate-show-takes.js [--shows=a,b] [--max=80] [--force] [--dry-run]\nMakes loved / gripes / split lists for open shows (BRO-9266). Writes show-takes.json.');
+    console.log('Usage: node scripts/generate-show-takes.js [--shows=a,b] [--max=80] [--budget-min=16] [--force] [--dry-run]\nMakes loved / gripes / split lists for open shows (BRO-9266). Writes show-takes.json.');
     return;
   }
   const opts = parseArgs(process.argv.slice(2));
@@ -131,8 +136,13 @@ async function main() {
   if (!opts.shows) for (const id of Object.keys(out.shows)) if (!targets.find(s => s.id === id)) delete out.shows[id];
 
   let made = 0, failed = 0, lastSave = 0;
+  const startedAt = Date.now();
   for (const show of targets) {
     if (made >= opts.max) { console.log(`Reached --max=${opts.max}; the rest wait for the next run.`); break; }
+    // The CI step is killed at 20 min (timeout 1200), which loses lists since the last
+    // checkpoint and marks the job failed (Dec 15: the clarity pass made lists slower).
+    // Stop starting new shows once the budget is spent and save cleanly instead.
+    if ((Date.now() - startedAt) / 60000 >= opts.budgetMin) { console.log(`Time budget of ${opts.budgetMin} min spent; the rest wait for the next run.`); break; }
     const entry = out.shows[show.id] || {};
 
     const crit = criticItems(show.id, registry);
@@ -143,7 +153,7 @@ async function main() {
       console.log(`critic   ${show.id}: ${crit.length} reviews`);
       if (!opts.dryRun) {
         try {
-          const res = await generate('critic', { title: show.title, good, items: crit });
+          const res = await generate('critic', { title: show.title, good, items: crit, names: showNames(show) });
           const outlets = a => a.map(i => crit[i].outlet);
           entry.critic = {
             loved: res.loved.map(x => ({ phrase: x.phrase, outlets: outlets(x.who) })),
@@ -159,12 +169,12 @@ async function main() {
 
     const { items: aud, total: audTotal } = textDir ? audienceItems(show.id, textDir) : { items: [], total: 0 };
     const b = buzz[show.id];
-    if (aud.length >= AUDIENCE_MIN_REVIEWS && b && b.combinedScore != null && (opts.force || T.isDue('audience', entry.audience, { count: audTotal }, now))) {
+    if (T.audienceEligible(aud.length) && b && b.combinedScore != null && (opts.force || T.isDue('audience', entry.audience, { count: audTotal }, now))) {
       const good = b.combinedScore >= 70;
       console.log(`audience ${show.id}: ${aud.length} reviews`);
       if (!opts.dryRun) {
         try {
-          const res = await generate('audience', { title: show.title, good, items: aud });
+          const res = await generate('audience', { title: show.title, good, items: aud, names: showNames(show) });
           entry.audience = {
             loved: res.loved.map(x => ({ phrase: x.phrase, count: x.support })),
             gripes: res.gripes.map(x => ({ phrase: x.phrase, count: x.support })),

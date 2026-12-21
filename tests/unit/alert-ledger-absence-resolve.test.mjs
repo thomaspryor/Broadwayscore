@@ -25,7 +25,7 @@ test('each absence family resolves old keys and preserves live keys and the exac
     ['cron-health-failed:job', 96], ['cron-health:job', 96],
     ['alert-router:deadman', 96], ['feedback-outcomes:date', 96],
     ['feedback-requests-live:request', 96], ['geo-bots:country', 336],
-    ['tier-skip-drift', 336], ['opening-night-remediation-exhausted-empty-cast:show', 168],
+    ['tier-skip-drift', 336], ['t1-coverage:new-gaps-24h', 336], ['opening-night-remediation-exhausted-empty-cast:show', 168],
     ['on-monitor-launch-failed-on-monitor-2026-07-22', 168],
     ['broadcast-gate:checklist:show', 168], ['broadcast:overdue:show', 168],
     ['land:branch', 168], ['direct-push:sha', 168],

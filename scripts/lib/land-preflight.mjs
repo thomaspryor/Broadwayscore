@@ -1070,13 +1070,17 @@ export function localCheckWarning({ root, src, base = 'origin/main', seams = {} 
     const rec = seams.latestVerdict ? seams.latestVerdict({ sha, tree }) : lib.latestVerdict({ sha, tree, file: lib.logPath(root) });
     const status = rec ? rec.verdict : 'none';
     if (status === 'clean') return { status, warning: null };
-    const run = 'run `node scripts/lib/land-local-check.js | tail -15` in the background (~20 min) and push after it exits 0';
+    const run = 'run `node scripts/lib/land-local-check.js` in the background (related tests plus repo-wide gates; 25 minute total cap) and push after it exits 0';
+    const elapsed = Number.isFinite(rec?.durationMs) ? ` after ${(rec.durationMs / 60000).toFixed(1)} min` : '';
     const why = 'Most refused Claude worker lands fail on repo-wide test gates this check catches; each refusal costs a ~30 min land cycle.';
     const text = {
       none: `no land-local-check verdict for this tip (${sha.slice(0, 10)}). ${why} Before pushing, ${run}.`,
       'new-failures': `land-local-check found NEW failures on this tip (${sha.slice(0, 10)}); land.yml will very likely refuse it. Fix them, then ${run}.`,
       'not-ready': `land-local-check could not run on this tip (exit 3: uncommitted edits, a worktree without local data (run ./scripts/setup-local-data.sh --link-only), or no node_modules (run the ln -s it prints)). ${why} Fix that, then ${run}.`,
       skipped: `land-local-check gave up waiting for the container land-check mutex on this tip, so land.yml is the only check. ${why}`,
+      'timed-out': `land-local-check exceeded its time budget${elapsed} on this tip; no complete verdict. Do not repeat the same local run; land.yml must run the full suite.`,
+      interrupted: `land-local-check was interrupted${elapsed} on this tip; no complete verdict. Do not repeat the same local run; land.yml must run the full suite.`,
+      running: `land-local-check is still running${elapsed} on this tip. Wait for its result; do not start another check.`,
     }[status];
     return { status, warning: text || null };
   } catch {
@@ -1165,6 +1169,18 @@ export function identicalTipRefused({ branch, srcSha, env = process.env, seams =
   return `land preflight: this exact commit (${srcSha.slice(0, 10)}) was already refused in ${r.url || 'the last land.yml run for this ref'}; pushing it again starts no new run. Commit a fix first (if the refusal was infrastructure-only, LAND_REPUSH_GUARD_DISABLE=1 skips this check).${r.files.length ? ` Failing: ${r.files.slice(0, 5).join(', ')}.` : ''}`;
 }
 
+/**
+ * BRO-9415: true when `file` is a source that land-fast-tests.js MIRRORED_SOURCES maps to a parity test
+ * (one list, so a new generator is covered here for free). Fails open to false if that module is missing.
+ */
+export function isMirroredSource(file, sources) {
+  let list = sources;
+  if (!list) {
+    try { list = require('./land-fast-tests.js').MIRRORED_SOURCES || []; } catch { list = []; }
+  }
+  return list.some(([re]) => re.test(file));
+}
+
 export function fastTestsCheck({ root, base = 'origin/main', rebase, env = process.env, seams = {}, phaseMs = FAST_TESTS_PHASE_MS, branch = null }) {
   if (env.LAND_FAST_TESTS_DISABLE === '1') return { status: 'off', reason: 'LAND_FAST_TESTS_DISABLE=1' };
   if (!rebase || rebase.status !== 'clean' || !rebase.tip) return { status: 'skip', reason: `rebase preview ${rebase ? rebase.status : 'missing'}` };
@@ -1174,7 +1190,9 @@ export function fastTestsCheck({ root, base = 'origin/main', rebase, env = proce
     const baseSha = out(git(root, ['rev-parse', '--verify', '--quiet', `${base}^{commit}`]));
     if (!baseSha) return { status: 'skip', reason: `cannot resolve ${base}` };
     const changed = seams.changedFiles || out(git(root, ['diff', '--name-only', `${baseSha}...${rebase.tip}`])).split('\n').filter(Boolean);
-    if (codeRe && !changed.some((f) => codeRe.test(f))) return { status: 'skip', reason: 'no gated code in the diff' };
+    // BRO-9415: a diff of only mirrored sources (.claude/commands, .claude/skills, ...) is not gated code, but
+    // land.yml's parity test still refuses it when the committed copy was not regenerated (BRO-7729 again).
+    if (codeRe && !changed.some((f) => codeRe.test(f) || isMirroredSource(f, seams.mirroredSources))) return { status: 'skip', reason: 'no gated code in the diff' };
     const script = path.join(root, 'scripts', 'lib', 'land-fast-tests.js');
     if (!seams.run && !fs.existsSync(script)) return { status: 'skip', reason: 'land-fast-tests.js not in this tree' };
     const tPrior = Date.now();

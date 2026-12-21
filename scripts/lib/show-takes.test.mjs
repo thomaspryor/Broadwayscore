@@ -129,3 +129,38 @@ test('bare one-word lines and gripes that do not say what was wrong are dropped 
   const out = T.applyCleanup(res, { lines: [{ n: 1, verdict: 'keep' }, { n: 2, verdict: 'keep' }] }, [{ text: corpus }]);
   assert.deepEqual(out.gripes.map(r => r.phrase), ['Muddy sound mix']);
 });
+
+test('lists are ordered by support before capping, whatever order the model used (Galileo, 2026-12-14)', () => {
+  const res = { loved: [{ phrase: 'Raúl Esparza', support: 19 }, { phrase: 'Science versus religion', support: 36 }], gripes: [], split: [], dropped: [] };
+  assert.deepEqual(T.capLists(res, true).loved.map(r => r.phrase), ['Science versus religion', 'Raúl Esparza']);
+});
+
+test('name accents come back from the cast list', () => {
+  const names = ['Raúl Esparza', 'Javier Muñoz', 'Joy Woods'];
+  assert.equal(T.restoreNameAccents('Raul Esparza performance', names), 'Raúl Esparza performance');
+  assert.equal(T.restoreNameAccents("Munoz's Cardinal", names), "Muñoz's Cardinal");
+  assert.equal(T.restoreNameAccents('raul is a word here', names), 'raul is a word here');
+  assert.equal(T.restoreNameAccents('Joy Woods', names), 'Joy Woods');
+});
+
+test('a newly opened show with a couple dozen written reviews gets an audience list (Wild Rose, 2026-12-15)', () => {
+  assert.equal(T.audienceEligible(38), true);
+  assert.equal(T.audienceEligible(25), true);
+  assert.equal(T.audienceEligible(24), false);
+  assert.ok(T.minSupport('audience', 25) >= 5);
+});
+
+test('two lines about the same named person are one point (Wild Rose, 2026-12-15)', () => {
+  const corpus = 'I thought Rose-Lynn was selfish. the cast sang well';
+  const res = { loved: [{ phrase: 'Cast performances', support: 9, who: [0] }, { phrase: 'Cast singing', support: 8, who: [0] }],
+    gripes: [{ phrase: 'Unlikable Rose-Lynn', support: 6, who: [0] }, { phrase: 'Rose-Lynn characterization', support: 6, who: [0] }], split: [], dropped: [] };
+  const out = T.applyCleanup(res, { lines: [] }, [{ text: corpus }]);
+  assert.deepEqual(out.gripes.map(r => r.phrase), ['Unlikable Rose-Lynn']);
+  assert.equal(out.loved.length, 2);
+});
+
+test('a review cut in the middle of an emoji still makes a valid request (Beetlejuice, 2026-12-15)', () => {
+  const cut = 'Loved it 😀'.slice(0, 10); // ends on a lone high surrogate
+  const body = JSON.stringify({ input: T.wellFormed(cut) });
+  assert.ok(!/\\ud[89ab]/i.test(body));
+});

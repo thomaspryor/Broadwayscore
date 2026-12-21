@@ -23,9 +23,10 @@ test('window poller has an hourly cron tick besides the 3h one', () => {
 function hourlyArgs() {
   const hourly = crons.find((c) => /^\d+ \* \* \* \*$/.test(c));
   assert.ok(hourly);
-  const re = new RegExp(`"\\$\\{EVENT_SCHEDULE\\}" = "${hourly.replace(/[*]/g, '\\*')}"[^\\n]*; then\\s*ARGS="([^"]+)"`);
-  const m = yaml.match(re);
-  assert.ok(m, 'no EVENT_SCHEDULE branch for the hourly cron');
+  // BRO-8190: the step asks windowRunMode for the mode; the hourly schedule (not re-dispatched) must be 'free'.
+  assert.equal(createRequire(import.meta.url)('../../scripts/lib/outlet-opening-window.js').windowRunMode({ schedule: hourly }), 'free');
+  const m = yaml.match(/"\$\{MODE\}" = "free" \]; then\s*ARGS="([^"]+)"/);
+  assert.ok(m, 'no free-mode ARGS branch in the poll step');
   return m[1];
 }
 const hourlyOutlets = () => (hourlyArgs().match(/--outlets ([a-z0-9,_-]+)/) || [, ''])[1].split(',').filter(Boolean);
@@ -107,7 +108,7 @@ test('nytimes is a free rss outlet in the poller (hourly tick costs nothing)', (
 test('the collect step is gated so the hourly tick only collects when it created a stub', () => {
   const m = yaml.match(/name: Collect and score in-window shows[^\n]*\n(?:\s*#[^\n]*\n)*\s*if: ([^\n]+)/);
   assert.ok(m, 'collect step not found');
-  assert.match(m[1], /github\.event\.schedule != '47 \* \* \* \*'/);
+  assert.match(m[1], /steps\.poll\.outputs\.mode != 'free'/);
   assert.match(m[1], /steps\.poll\.outputs\.new_stubs != '0'/);
 });
 

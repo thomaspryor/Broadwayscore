@@ -368,3 +368,30 @@ test('isLatestDispatchDead: a SUBSEQUENT successful redispatch after an abandon 
   ];
   assert.equal(isLatestDispatchDead('t-guard2', entries), false);
 });
+
+test('runJob: another job ahead on the Mac = wait, nothing spawned, own lease released (BRO-9649)',
+  { skip: !leaseRootUsable && 'LEASE_ROOT not writable in this environment (CI)' },
+  async () => {
+    const taskId = `test-9649-limit-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+    const appended = [];
+    const originalAppendEntry = dispatchLedger.appendEntry;
+    dispatchLedger.appendEntry = (entry) => { appended.push(entry); return entry; };
+    const prevFloor = process.env.BSC_DISPATCH_DISK_FLOOR_GB;
+    process.env.BSC_DISPATCH_DISK_FLOOR_GB = '0';
+    try {
+      const res = await bscRunner.runJob({
+        taskId, subject: 'test', prompt: 'irrelevant, must never spawn',
+        memoryPressureFn: () => null,
+        jobToWaitForFn: () => ({ taskId: 'linear:BRO-1', jobId: 'linear:BRO-1-abc' }),
+      });
+      assert.equal(res.ok, false);
+      assert.equal(res.stage, 'disk-pressure');
+      assert.match(res.detail, /Mac job limit: linear:BRO-1-abc is already running/);
+      assert.equal(bscRunner.readLease(taskId), null, 'own lease must be released');
+      assert.deepEqual(appended.map((e) => e.event), [JOB_EVENTS.ABANDONED]);
+      assert.match(appended[0].reason, /^disk-pressure: Mac job limit/);
+    } finally {
+      dispatchLedger.appendEntry = originalAppendEntry;
+      if (prevFloor === undefined) delete process.env.BSC_DISPATCH_DISK_FLOOR_GB; else process.env.BSC_DISPATCH_DISK_FLOOR_GB = prevFloor;
+    }
+  });

@@ -123,3 +123,8 @@ test('every badge URL carries the cache-busting version param', () => {
   }
   assert.match(BADGE_VERSION, /^\d+$/);
 });
+
+test('award badge URL carries pre=1 only for a pre-ceremony medal (BRO-9682)', () => {
+  assert.match(awardBadgeImg({ tierId: 'decorated', score: 75, size: 40, fontSize: 14, inProgress: true }), /[?&]pre=1(&|")/);
+  assert.doesNotMatch(buildAwardBadgeUrl({ tierId: 'decorated', score: 75, size: 40, fontSize: 14 }), /pre=/);
+});

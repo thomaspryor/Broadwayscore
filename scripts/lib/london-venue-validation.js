@@ -8,7 +8,7 @@ const { normalizeVenueName } = require('./venue-classification');
 const { venuesMatch } = require('./deduplication');
 const { parseJsonLd, hasJsonLdType } = require('./jsonld');
 const { parseDateRangeText } = require('./ob-listing-platforms');
-const { compareShow, classifyComparison } = require('./venue-date-compare');
+const { compareShow, classifyComparison, wrongProductionPage } = require('./venue-date-compare');
 // venue-write-guard-ok: validation report rows only; never writes shows.json.
 
 const LONDON_LISTINGS = ['londontheatre.co.uk', 'officiallondontheatre.com'];
@@ -28,7 +28,8 @@ const EXTRA_VENUES = [
   { name: 'Barbican Centre', url: 'https://www.barbican.org.uk/whats-on/theatre-dance' },
   // Active off-West-End venues without a discovery reader (BRO-8459).
   { name: 'London Hippodrome (Over 18s Only)', url: 'https://www.hippodromecasino.com/' },
-  { name: 'London County Hall', url: 'https://witnesscountyhall.com/' },
+  // BRO-2487 land fix: The Paddington Bear Experience is listed at the Riverside Building, County Hall; the unit test failed on main without a source for that spelling.
+  { name: 'London County Hall', coversVenues: ['Riverside Building County Hall'], url: 'https://witnesscountyhall.com/' },
   { name: 'Troubadour Canary Wharf Theatre', url: 'https://www.troubadourtheatres.com/' },
   { name: 'Theatre Royal Haymarket', coversVenues: ['Haymarket, Theatre Royal', 'Theatre Royal, Haymarket'], url: 'https://trh.co.uk/' },
   { name: 'Donmar Warehouse', url: 'https://www.donmarwarehouse.com/whats-on/' },
@@ -63,6 +64,10 @@ const EXTRA_VENUES = [
   { name: 'Gracepoint', url: 'https://gracepointuk.com/' },
   { name: 'Underbelly Boulevard', url: 'https://underbellyboulevard.com/tickets/' },
   { name: 'The Yard Theatre', url: 'https://www.theyardtheatre.co.uk/' },
+  // Tristan and Yseult (2027) is listed at the Alexandra Palace Theatre; the closed Malory Towers run says just "Alexandra Palace" (BRO-9069).
+  { name: 'Alexandra Palace Theatre', coversVenues: ['Alexandra Palace'], url: 'https://www.alexandrapalace.com/whats-on/' },
+  // Cirque Alice (Dec 2026) plays the Southbank Centre's Royal Festival Hall (BRO-9069).
+  { name: 'Royal Festival Hall', coversVenues: ['Southbank Centre', 'Royal Festival Hall, Southbank Centre'], url: 'https://www.southbankcentre.co.uk/whats-on/' },
 ];
 
 function isLondonShow(show) {
@@ -219,6 +224,9 @@ async function validateLondonShow(show, {
   let anyQueryCompleted = false;
   let fetchFailed = false;
   let fallback = null;
+  // Same-title pages dropped as another production; surfaced like the Playbill path's
+  // rejectedWrongPage so validate-show-venue prints its "confirm venue and year" warning.
+  const rejected = [];
   const outOfTime = () => budget?.exceeded() === true;
   // Maximum three page fetches per show, including existing evidence links.
   // No LLM calls, no per-performance requests, and no Playbill cache writes.
@@ -250,6 +258,19 @@ async function validateLondonShow(show, {
           comparison.mismatches.push({ field: 'opening-year', shows: Number(expectedYear), playbill: Number(sourceYear) });
         }
       }
+      // BRO-8432: the Playbill path drops a page that describes another production (other
+      // venue AND a year or more away, BRO-7737/8915); this path never did, so a same-title
+      // revival listing (August: Osage County 2008 vs a 2027 Noel Coward run, Ballad Lines
+      // 2026 vs a 2027 Other Palace transfer) failed audit-provisional-venues every night.
+      // The show's own officialUrl is never rejected: if it contradicts both venue and dates,
+      // shows.json is what is wrong, and that must stay a mismatch.
+      const wrongPage = url !== show.officialUrl
+        && wrongProductionPage({ mismatches: comparison.mismatches, venueCheck: comparison.venueCheck, category: show.category });
+      if (wrongPage) {
+        log(`  London source rejected: describes a different production (${wrongPage} far off): ${url}`);
+        rejected.push({ url, reason: wrongPage, pageVenue: parsed.titleParse?.venue || null });
+        return null;
+      }
       const row = { ...base, ...comparison, parsed, sourceUrl: url, urlSource: 'london', result: classifyComparison(comparison) };
       if (row.result === 'match') return row;
       // A second source may expose the venue or describe the correct run.
@@ -279,7 +300,14 @@ async function validateLondonShow(show, {
       if (row) return row;
     }
   }
-  return fallback || { ...base, result: outOfTime() ? 'budget-exhausted' : fetchFailed ? 'fetch-error' : anyQueryCompleted ? 'no-london-url' : 'serp-error' };
+  if (fallback) return fallback;
+  // Every page that answered described another production: the providers answered, so this is
+  // the definitive no-page outcome, not a SERP outage (rejections can fill the 3-fetch cap
+  // before any query runs).
+  // A budget cut or a failed fetch still wins: those are not an answer.
+  const answered = anyQueryCompleted || (rejected.length > 0 && tried.size >= 3);
+  const result = outOfTime() ? 'budget-exhausted' : fetchFailed ? 'fetch-error' : answered ? 'no-london-url' : 'serp-error';
+  return rejected.length ? { ...base, result, rejectedWrongPage: rejected[0] } : { ...base, result };
 }
 
 module.exports = { dropListingOpeningDateMismatch, isLondonShow, routeVenueValidation, londonSources, parseLondonEvidence, validateLondonShow };

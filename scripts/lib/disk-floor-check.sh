@@ -93,7 +93,7 @@ ensure_disk_floor() {
     local log="$repo_root/data/audit/worktree-gc.log"
     if [ "$critical" = 1 ]; then
       echo "⚠️  disk preflight: ${free_gb}GB free < ${critical_gb}GB critical — running emergency worktree GC before git op" >&2
-      bash "$gc_script" >>"$log" 2>&1 || true
+      WORKTREE_GC_ASK_GITHUB=0 bash "$gc_script" >>"$log" 2>&1 || true
       { date +%s > "$stamp"; } 2>/dev/null || true
       free_gb=$(df -Pk "$repo_root" 2>/dev/null | awk 'NR==2 {print int($4/1024/1024)}') || true
       echo "⚠️  disk preflight: free space now ${free_gb:-unknown}GB after GC" >&2

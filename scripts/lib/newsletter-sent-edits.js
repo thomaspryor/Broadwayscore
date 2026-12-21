@@ -170,9 +170,16 @@ function editDiffReport(pairs, edition) {
 // Also read by scripts/lib/merge-newsletter-state.js, which keeps them when it
 // picks one side's copy of an issue.
 const SENT_FIELDS = ['sentSubject', 'sentLede', 'sentBroadcastId', 'sentAt', 'sentDraftSubject', 'sentDraftLede'];
+// Also carried across a rebuild or ledger merge: the owner's wording for an
+// unsent draft (BRO-9699, scripts/lib/newsletter-owner-wording.js). When both
+// sides hold one, the newer (updatedAt) wins, so a racing older copy can never
+// bring back words the owner replaced or cleared.
+const { newerOwnerWording } = require('./newsletter-owner-wording.js');
 function carrySentFields(from, to) {
   if (!from || !to) return to;
   for (const k of SENT_FIELDS) if (from[k] != null && to[k] == null) to[k] = from[k];
+  const ow = newerOwnerWording(to.ownerWording, from.ownerWording);
+  if (ow) to.ownerWording = ow;
   return to;
 }
 

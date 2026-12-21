@@ -20,7 +20,7 @@ test('My Shows and diary pages load the rating editor only when opened', () => {
   }
 });
 
-test('My Shows loads the predictions panel lazily (BRO-9120: keeps /my-shows under the 330kB cap)', () => {
+test('My Shows loads the predictions panel lazily (BRO-9120: keeps /my-shows under the page cap)', () => {
   const source = fs.readFileSync(path.join(ROOT, 'src/app/my-shows/MyShowsClient.tsx'), 'utf8');
   assert.equal(/import\s+YourPredictions\s+from/.test(source), false);
   assert.equal(/YourPredictions\s*=\s*dynamic\(\(\)\s*=>\s*import\(['"]@\/components\/my-shows\/YourPredictions['"]\)/.test(source), true);

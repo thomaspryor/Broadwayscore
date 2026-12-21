@@ -44,7 +44,7 @@ const { newRowDuplicate } = require('./lib/add-show-action');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { applyTmFill } = require('./lib/tm-ob-fill');
 const { slugify, checkForDuplicate, findSameTitleTwinIfNoOpeningDate } = require('./lib/deduplication');
-const { computeShowReconciliation, resolveReconciliationFields, appendReconciliationAudit } = require('./lib/discovery-reconcile');
+const { computeShowReconciliation, resolveReconciliationFields, appendReconciliationAudit, unreadableCandidateDates, planBreakerRelease, releasedByBreakerLast24h } = require('./lib/discovery-reconcile');
 const { validateChangeStability } = require('./lib/change-stability-guard');
 const { classifyTodayTixStartDate, unconfirmedStartFlags, productionIdYear } = require('./lib/todaytix-dates');
 const { batchLookupIBDBDates, checkIBDBForPriorProductions } = require('./lib/ibdb-dates');
@@ -144,7 +144,7 @@ for (const t of Object.values(BROADWAY_THEATERS)) {
   for (const alias of t.aliases || []) BROADWAY_HOUSE_NAMES.add(normalizeBroadwayVenue(alias));
 }
 const { classifyShow } = require('./lib/classify-show');
-const { titleSaysMusical, knownShowType, descriptionSaysMusical } = require('./lib/title-says-musical');
+const { detectDiscoveryType } = require('./lib/discovery-show-type');
 const { scrapePlaybillOBData, checkSilentRot } = require('./lib/playbill-ob-schedule');
 const { scrapePlaybillBroadwayData, checkSilentRot: checkBroadwaySilentRot, titleCaseFromAllCaps } = require('./lib/playbill-broadway-schedule');
 const { normalizeShowTitle, buildVenueVocabulary, buildKnownWriters } = require('./lib/show-title-normalize');
@@ -846,6 +846,29 @@ function fetchTodayTixLondonPage(offset = 0, limit = 100) {
   });
 }
 
+// TodayTix id -> { accepted, category } from the last London API read.
+// LondonTheatre.co.uk is TodayTix's own listing site (its show URLs carry the
+// TodayTix id), so this lets the LT reader drop what TodayTix itself files
+// as a concert, exhibition or day out (BRO-9524).
+const todayTixLondonVerdicts = new Map();
+const LT_NON_THEATRE_TT_CATEGORIES = new Set([...NON_THEATRE_TODAYTIX_CATEGORIES, 'Events', 'Immersive Experiences']);
+
+/**
+ * Pure: drop LT rows that TodayTix rejected AND files under a non-theatre
+ * category (Disney On Ice, Lightroom exhibitions, theme parks, concerts).
+ * A row TodayTix doesn't list, or rejected only for its own subcategory
+ * rules, is kept.
+ */
+function dropTodayTixNonTheatreLtRows(ltShows, verdicts) {
+  return (ltShows || []).filter(s => {
+    const v = s && s.ltTodayTixId != null ? verdicts.get(String(s.ltTodayTixId)) : null;
+    if (!v || v.accepted) return true;
+    if (!LT_NON_THEATRE_TT_CATEGORIES.has(v.category)) return true;
+    if (verbose) console.log(`  [FILTERED] "${s.title}" — LT row is TodayTix ${s.ltTodayTixId}, a "${v.category}" listing TodayTix discovery rejects`);
+    return false;
+  });
+}
+
 async function fetchShowsFromTodayTixLondon() {
   console.log('Fetching West End shows from TodayTix London API...');
   const allShows = [];
@@ -897,6 +920,11 @@ async function fetchShowsFromTodayTixLondon() {
     // override (docs/show-inclusion-policy.md).
     return !isNonTheaterContent(s, { market: 'london' }) && !isOneNightShow(s);
   });
+  const accepted = new Set(westEndShows.map(s => s.id));
+  todayTixLondonVerdicts.clear();
+  for (const s of allShows) {
+    if (s && s.id != null) todayTixLondonVerdicts.set(String(s.id), { accepted: accepted.has(s.id), category: s.category?.name || null });
+  }
 
   const seen = new Set();
   const showsList = [];
@@ -1152,7 +1180,29 @@ async function fetchShowsFromOfficialLondonTheatre() {
   // the old inline skip.
   const { html, via } = await fetchLondonListingHtml(OLT_URL, { label: 'OLT', minBytes: 3000 });
   if (verbose) console.log(`  OLT: ${html.length} bytes via ${via}`);
+  const { shows, ldBlockCount } = oltShowsFromHtml(html);
 
+  if (shows.length < 5 && shows.length > 0) {
+    console.log(`  ⚠️  OLT returned only ${shows.length} shows (expected ~75). Possible partial fetch — discarding.`);
+    return [];
+  }
+
+  console.log(`  OLT: ${ldBlockCount} JSON-LD blocks, ${shows.length} TheaterEvent shows parsed`);
+  return shows;
+}
+
+/**
+ * Pure: OLT listing HTML -> discovery rows. Every row is kept.
+ *
+ * BRO-9524: this used to cut the list at 100 rows ("expected ~75"). OLT
+ * lists its shows A to Z, and by autumn 2026 it carried ~150, so every
+ * title from about "R" on was dropped on every run: Sophie's Surprise
+ * Christmas Party (Underbelly Boulevard, listed on OLT before it opened
+ * Nov 18) only reached the site 12 days after opening, from its reviews.
+ * A long list is not a parsing fault; each row still passes the same
+ * title/venue gates and the dedup below. tests/unit/london-listing-no-truncation.test.mjs.
+ */
+function oltShowsFromHtml(html) {
   // Parse JSON-LD TheaterEvent blocks (each is a standalone <script type="application/ld+json">).
   // The reader lives in scripts/lib/olt-enrichment.js (audit S7-T10) so the
   // West End date/age backfill (scripts/enrich-west-end-dates.js) parses the
@@ -1208,41 +1258,79 @@ async function fetchShowsFromOfficialLondonTheatre() {
     });
   }
 
-  // Guards
-  if (shows.length > 100) {
-    console.log(`  ⚠️  OLT returned ${shows.length} shows (expected ~75). Possible data issue — capping at 100.`);
-    shows.length = 100;
+  if (shows.length > LONDON_LISTING_SANITY_ROWS) {
+    console.log(`  ⚠️  OLT returned ${shows.length} shows, far more than usual. All kept; check the parser if this persists.`);
   }
-  if (shows.length < 5 && shows.length > 0) {
-    console.log(`  ⚠️  OLT returned only ${shows.length} shows (expected ~75). Possible partial fetch — discarding.`);
-    return [];
-  }
-
-  console.log(`  OLT: ${ldBlockCount} JSON-LD blocks, ${shows.length} TheaterEvent shows parsed`);
-  return shows;
+  return { shows, ldBlockCount };
 }
+
+// Every London listing row this run read, for the near-opening coverage
+// check that runs after discovery in the same job
+// (scripts/check-off-broadway-source-coverage.js, BRO-9524). Not committed.
+// Set by fetchShowsFromLondonTheatre when pagination stopped early.
+let londonTheatreListingPartial = false;
+const LONDON_LISTING_ROWS_PATH = path.join(__dirname, '..', 'data', 'audit', 'london-listing-rows.json');
+function writeLondonListingRows(rows) {
+  try {
+    const slim = rows.map(r => ({ title: r.title, venue: sanitizeVenueForWrite(r.venue) || null, previewsStartDate: r.previewsStartDate || null, closingDate: r.closingDate || null, source: r._discoverySource || null }));
+    // Per-source row counts: the guard treats a run where a source read 0
+    // rows as partial and keeps its first-seen ledger instead of pruning it.
+    const sources = {};
+    for (const r of slim) sources[r.source || 'unknown'] = (sources[r.source || 'unknown'] || 0) + 1;
+    fs.mkdirSync(path.dirname(LONDON_LISTING_ROWS_PATH), { recursive: true });
+    fs.writeFileSync(LONDON_LISTING_ROWS_PATH, JSON.stringify({ generatedAt: new Date().toISOString(), count: slim.length, sources, partialSources: londonTheatreListingPartial ? ['londontheatre'] : [], rows: slim }, null, 1) + '\n');
+  } catch (e) {
+    console.log(`  ⚠️  could not write ${LONDON_LISTING_ROWS_PATH} (${e.message}); near-opening check will skip this run`);
+  }
+}
+
+// A listing this long is worth a log line, never a cut (BRO-9524).
+const LONDON_LISTING_SANITY_ROWS = 400;
 
 // ── LondonTheatre.co.uk — OWE discovery source (catches fringe venues TodayTix misses) ──
 
 const LT_OWE_URL = 'https://www.londontheatre.co.uk/whats-on/off-west-end';
 
-async function fetchShowsFromLondonTheatre() {
-  console.log('Fetching Off-West End shows from LondonTheatre.co.uk...');
+const LT_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml',
+  'Accept-Language': 'en-GB,en;q=0.9',
+};
 
+/** Pure: absolute redirect target, keeping the listing `page` the redirect dropped. */
+function ltRedirectTarget(fromUrl, location) {
+  const from = new URL(fromUrl);
+  const to = new URL(location, from);
+  if (to.protocol !== 'https:') throw new Error(`redirect to non-https ${to.protocol}`);
+  const page = from.searchParams.get('page');
+  if (page && !to.searchParams.has('page')) to.searchParams.set('page', page);
+  return to.toString();
+}
+
+async function fetchLondonTheatrePage(url) {
   // Plain HTTPS — site serves static HTML with JSON-LD, no scraping service needed
   const html = await new Promise((resolve, reject) => {
-    const req = https.get(LT_OWE_URL, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml',
-        'Accept-Language': 'en-GB,en;q=0.9',
-      },
+    const req = https.get(url, {
+      headers: LT_HEADERS,
       timeout: 20000,
     }, (res) => {
       // Follow one redirect (301/302/307/308)
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        const redirectReq = https.get(res.headers.location, {
-          headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'text/html' },
+        // LT answers some requests with a RELATIVE redirect that drops the
+        // query (`/whats-on/off-west-end?viewport=desktop`, seen 2026-12-17
+        // on ?page=2). https.get() throws on a relative URL inside this
+        // callback, which crashed the whole discovery run (BRO-9524), so
+        // resolve it against the request URL and carry `page` across.
+        let next;
+        try {
+          next = ltRedirectTarget(url, res.headers.location);
+        } catch (e) {
+          res.resume();
+          reject(new Error(`bad redirect "${res.headers.location}": ${e.message}`));
+          return;
+        }
+        const redirectReq = https.get(next, {
+          headers: LT_HEADERS,
           timeout: 20000,
         }, (res2) => {
           if (res2.statusCode !== 200) { reject(new Error(`HTTP ${res2.statusCode} after redirect`)); res2.resume(); return; }
@@ -1263,15 +1351,87 @@ async function fetchShowsFromLondonTheatre() {
     req.on('timeout', () => { req.destroy(); reject(new Error('Timeout')); });
   });
 
-  if (html.length < 3000) {
-    console.log(`  LT: content suspiciously short (${html.length} bytes), skipping`);
+  return html;
+}
+
+// LT pages its Off-West End listing 54 shows at a time (about 3 pages in
+// Dec 2026); past the last page it serves page 1 again, so a page that adds
+// no new title is the end.
+const LT_MAX_PAGES = 10;
+
+async function fetchShowsFromLondonTheatre() {
+  console.log('Fetching Off-West End shows from LondonTheatre.co.uk...');
+
+  // BRO-9524: this read page 1 only (54 of ~131 shows). Royal Court,
+  // Barbican and most fringe houses sit on pages 2-3, so Monument (Royal
+  // Court) reached the site only from its reviews, after it opened.
+  const shows = [];
+  const seen = new Set();
+  let blocks = 0;
+  let pages = 0;
+  let firstPageRows = 0;
+  let lastPageRows = 0;
+  londonTheatreListingPartial = false;
+  // A page that fails after a FULL page means rows were lost; after a short
+  // page it is just the end of the listing (the site 301s past the last page).
+  const markPartialIfFull = (why) => {
+    if (lastPageRows > 0 && lastPageRows >= firstPageRows) {
+      londonTheatreListingPartial = true;
+      console.log(`  ⚠️  LT: ${why} after a full page; listing may be cut short (near-opening check keeps its ledger)`);
+    }
+  };
+  for (let page = 1; page <= LT_MAX_PAGES; page++) {
+    const url = page === 1 ? LT_OWE_URL : `${LT_OWE_URL}?page=${page}`;
+    let html;
+    try {
+      html = await fetchLondonTheatrePage(url);
+    } catch (e) {
+      if (page === 1) throw e;
+      console.log(`  LT: page ${page} failed (${e.message}); keeping ${shows.length} shows from earlier pages`);
+      markPartialIfFull(`page ${page} failed`);
+      break;
+    }
+    if (html.length < 3000) {
+      console.log(`  LT: page ${page} content suspiciously short (${html.length} bytes), stopping`);
+      markPartialIfFull(`page ${page} short`);
+      break;
+    }
+    const parsed = ltShowsFromHtml(html, seen);
+    pages = page;
+    blocks += parsed.ldBlockCount;
+    if (parsed.shows.length === 0) break;
+    if (page === 1) firstPageRows = parsed.shows.length;
+    lastPageRows = parsed.shows.length;
+    shows.push(...parsed.shows);
+  }
+  if (pages === LT_MAX_PAGES && lastPageRows > 0) markPartialIfFull(`page cap ${LT_MAX_PAGES} reached`);
+
+  if (shows.length < 5 && shows.length > 0) {
+    console.log(`  ⚠️  LT returned only ${shows.length} shows (expected ~75). Possible partial fetch — discarding.`);
     return [];
   }
+  if (shows.length > LONDON_LISTING_SANITY_ROWS) {
+    console.log(`  ⚠️  LT returned ${shows.length} shows, far more than usual. All kept; check the parser if this persists.`);
+  }
 
+  console.log(`  LT: ${pages} page(s), ${blocks} JSON-LD blocks, ${shows.length} OWE shows parsed`);
+  return shows;
+}
+
+/**
+ * Pure: one LT listing page -> rows whose titles are not in `seen` (which
+ * it updates). No row cap (BRO-9524). Fixture-tested in
+ * tests/unit/london-listing-no-truncation.test.mjs.
+ */
+function ltTodayTixIdFromUrl(url) {
+  const m = String(url || '').match(/\/show\/(\d+)-/);
+  return m ? m[1] : null;
+}
+
+function ltShowsFromHtml(html, seen = new Set()) {
   const dom = new JSDOM(html);
   const ldScripts = dom.window.document.querySelectorAll('script[type="application/ld+json"]');
   const shows = [];
-  const seen = new Set();
 
   for (const script of ldScripts) {
     try {
@@ -1322,6 +1482,7 @@ async function fetchShowsFromLondonTheatre() {
           closingDate: endDate,
           category,
           description: (data.description || '').substring(0, 500),
+          ltTodayTixId: ltTodayTixIdFromUrl(data.url),
         });
       }
     } catch (e) {
@@ -1329,17 +1490,7 @@ async function fetchShowsFromLondonTheatre() {
     }
   }
 
-  if (shows.length > 150) {
-    console.log(`  ⚠️  LT returned ${shows.length} shows (expected ~75). Capping at 150.`);
-    shows.length = 150;
-  }
-  if (shows.length < 5 && shows.length > 0) {
-    console.log(`  ⚠️  LT returned only ${shows.length} shows (expected ~75). Possible partial fetch — discarding.`);
-    return [];
-  }
-
-  console.log(`  LT: ${ldScripts.length} JSON-LD blocks, ${shows.length} OWE shows parsed`);
-  return shows;
+  return { shows, ldBlockCount: ldScripts.length };
 }
 
 // ── Venue Page Discovery ──
@@ -2464,7 +2615,11 @@ async function discoverShows() {
     const todayTixWEShows = todayTixResult.status === 'fulfilled' ? todayTixResult.value : [];
     const oltShows = oltResult.status === 'fulfilled' ? oltResult.value : [];
     const tmShows = tmResult.status === 'fulfilled' ? tmResult.value : [];
-    const ltShows = ltResult.status === 'fulfilled' ? ltResult.value : [];
+    // TodayTix's verdicts are only trusted when its read succeeded this run.
+    // ltTodayTixId is a reader-only field; it never reaches a show row.
+    const ltShows = (ltResult.status !== 'fulfilled' ? []
+      : todayTixResult.status === 'fulfilled' ? dropTodayTixNonTheatreLtRows(ltResult.value, todayTixLondonVerdicts)
+      : ltResult.value).map(({ ltTodayTixId, ...row }) => row);
     const venueShows = venueResult.status === 'fulfilled' ? venueResult.value : [];
 
     if (todayTixResult.status === 'rejected') {
@@ -2546,6 +2701,7 @@ async function discoverShows() {
     tagSource(tmShows, 'theatremonkey');
     tagSource(ltShows, 'londontheatre');
     discoveredShows.push(...todayTixWEShows, ...oltShows, ...tmShows, ...ltShows);
+    if (!dryRun) writeLondonListingRows([...todayTixWEShows, ...oltShows, ...tmShows, ...ltShows]);
     console.log('');
   }
 
@@ -2689,8 +2845,11 @@ async function discoverShows() {
     }
   }
 
+  let unreadableDateCount = 0;
   function reconcileMatchedShow(existing, candidate, reason) {
     if (reason && !HIGH_CONFIDENCE_REASON_PREFIXES.some(p => reason.startsWith(p))) return;
+    // A date no parser can read is a source fault worth seeing in the log (BRO-9549); it proposes nothing.
+    unreadableDateCount += unreadableCandidateDates(candidate).length;
     const patch = computeShowReconciliation(existing, candidate);
     if (!patch) return;
     let proposal = reconciliationProposals.get(existing.id);
@@ -2729,10 +2888,15 @@ async function discoverShows() {
   // by enrich-off-broadway-dates.js) sits in front of applying ANY patch
   // this run: 2+ sources suffering a correlated failure (shared upstream
   // outage/cache) could otherwise sail past the per-field agreement check
-  // above and rewrite every matched show's date/venue in one run. Tripping
-  // it holds every proposed patch for manual review instead of aborting the
-  // whole discovery run (reconciliation is one of several things this
-  // script does per run).
+  // above and rewrite every matched show's date/venue in one run.
+  // BRO-9549: it used to hold every patch "for manual review", and no one ever
+  // did (it tripped on every run from 2026-11-05 and applied nothing). A trip
+  // now settles itself through planBreakerRelease (scripts/lib/discovery-
+  // reconcile.js): a systematic date shift is held whole, anything else is
+  // released safest-first within a rolling 24h budget, and the rest waits for
+  // the next run. check-discovery-source-blind.js turns the daily run red when
+  // the breaker trips on several runs in a row.
+  const BREAKER_CAP = 15;
   function resolveReconciliationProposals() {
     const decisions = [];
     for (const { existing, fields } of reconciliationProposals.values()) {
@@ -2745,26 +2909,29 @@ async function discoverShows() {
       name: 'discover-new-shows-reconciliation',
       changes: toApply.map(d => ({ id: d.existing.id })),
       candidateCount: reconciliationProposals.size,
-      thresholds: { absoluteChanges: 15, changePercent: 0.5 },
+      thresholds: { absoluteChanges: BREAKER_CAP, changePercent: 0.5 },
     });
 
     const auditEntries = [];
+    let release = toApply;
+    let breaker = { tripped: false };
     if (!stability.ok) {
-      console.error(`::error::Reconciliation circuit breaker tripped (${stability.reason}) — holding all ${toApply.length} proposed patch(es) this run for manual review.`);
-      process.exitCode = 1;
-      for (const { existing, patch } of toApply) {
-        console.log(`  ⏸️  "${existing.title}" (${existing.id}): held ALL field(s) — circuit breaker (${stability.reason})`);
-        auditEntries.push({ kind: 'held', id: existing.id, title: existing.title, field: Object.keys(patch).join(','), value: patch, agreeingSourceCount: null, reason: `circuit-breaker: ${stability.reason}` });
+      const plan = planBreakerRelease(toApply, { cap: BREAKER_CAP, releasedLast24h: releasedByBreakerLast24h() });
+      breaker = { tripped: true, reason: `${stability.reason}; ${plan.reason}` };
+      release = plan.release;
+      console.log(`::warning::Reconciliation circuit breaker tripped (${stability.reason}): releasing ${plan.release.length}, holding ${plan.hold.length} for the next run (${plan.reason}).`);
+      for (const { existing, patch } of plan.hold) {
+        console.log(`  ⏸️  "${existing.title}" (${existing.id}): held ${Object.keys(patch).join(', ')} — circuit breaker, ${plan.reason}`);
+        auditEntries.push({ kind: 'held', id: existing.id, title: existing.title, field: Object.keys(patch).join(','), value: patch, agreeingSourceCount: null, reason: `circuit-breaker: ${plan.reason}` });
       }
-    } else {
-      for (const { existing, patch } of toApply) {
-        const before = {};
-        for (const field of Object.keys(patch)) before[field] = existing[field] ?? null;
-        reconciledShows.push({ id: existing.id, title: existing.title, patch });
-        console.log(`  🔄 "${existing.title}" (${existing.id}): refreshing stale field(s) from live source — ${Object.keys(patch).join(', ')}`);
-        if (!dryRun) Object.assign(existing, patch);
-        auditEntries.push({ kind: 'applied', id: existing.id, title: existing.title, before, after: patch });
-      }
+    }
+    for (const { existing, patch } of release) {
+      const before = {};
+      for (const field of Object.keys(patch)) before[field] = existing[field] ?? null;
+      reconciledShows.push({ id: existing.id, title: existing.title, patch });
+      console.log(`  🔄 "${existing.title}" (${existing.id}): refreshing stale field(s) from live source — ${Object.keys(patch).join(', ')}`);
+      if (!dryRun) Object.assign(existing, patch);
+      auditEntries.push({ kind: 'applied', id: existing.id, title: existing.title, before, after: patch, ...(breaker.tripped ? { releasedByBreaker: true } : {}) });
     }
 
     for (const { existing, heldFields } of decisions) {
@@ -2773,7 +2940,8 @@ async function discoverShows() {
         auditEntries.push({ kind: 'held', id: existing.id, title: existing.title, ...held });
       }
     }
-    appendReconciliationAudit(auditEntries, { mode: { dryRun } });
+    if (unreadableDateCount) console.log(`::warning::Reconciliation: ${unreadableDateCount} candidate date(s) could not be read as a date and proposed nothing (a source parser may have changed).`);
+    appendReconciliationAudit(auditEntries, { mode: { dryRun }, breaker, unreadableDateCount, recordEmpty: !dryRun });
   }
 
   // BRO-3863 — normalise every candidate title BEFORE anything reads it.
@@ -2800,30 +2968,41 @@ async function discoverShows() {
   // whole batch instead of just holding the one bad candidate. Quarantine
   // here — same shape as the circuit-breaker "held" path below.
   const heldForTitleReview = [];
+  // BRO-9550: a shouted listing of a show already running on the site is not a hold (36 of 50 open holds
+  // were re-recorded daily that way); that row already carries the real casing. Only rows not closed
+  // count, and in the candidate's market when it has one: a revival or another market's production of
+  // a closed title (OKLAHOMA! after the 2019 run) is still held.
+  const isOnSite = require('./lib/shouted-title-holds').runningTitleMatcher(data.shows, titleKeyLoose);
+  let shoutedOnSite = 0;
   discoveredShows = discoveredShows.filter(show => {
     const titleFix = normalizeShowTitle(show, { venueVocabulary: discoveryVenueVocabulary, knownWriters: discoveryKnownWriters });
     if (titleFix.changed) {
       console.log(`  [TITLE] "${show.title}" -> "${titleFix.title}" (${titleFix.steps.map(st => st.kind).join(' + ')})`);
       show.title = titleFix.title;
     }
+    if (titleFix.manualReview && isOnSite(show.title, show.category)) { shoutedOnSite++; return false; }
     if (titleFix.manualReview) {
-      console.log(`  [TITLE] ⏸️  "${show.title}" held — looks shouted, needs a human to check the source's structured metadata (see scripts/lib/title-display-case.js)`);
-      heldForTitleReview.push({ title: show.title, venue: show.venue, source: show._discoverySource || show.source || null });
+      console.log(`  [TITLE] ⏸️  "${show.title}" held: looks shouted, so it is not written with guessed casing; it reaches the site when another source lists its real casing (holds expire 90 days after the last listing)`);
+      heldForTitleReview.push({ title: show.title, venue: show.venue, category: show.category || null, source: show._discoverySource || show.source || null });
       return false;
     }
     return true;
   });
-  if (heldForTitleReview.length) {
-    console.log(`${heldForTitleReview.length} candidate(s) held this run for shouted-title review — not promoted, not written.`);
-    // BRO-3957: keep the hold where a person can find it after the cron log scrolls off.
-    if (!dryRun) {
-      try {
-        const holds = require('./lib/shouted-title-holds');
-        holds.save(holds.recordHolds(holds.load(), heldForTitleReview));
-        console.log(`  held candidates saved to data/audit/shouted-title-holds.json (list: node scripts/report-shouted-title-holds.js)`);
-      } catch (err) {
-        console.log(`  ::warning::could not save shouted-title holds: ${err.message}`);
+  if (shoutedOnSite) console.log(`  [TITLE] ${shoutedOnSite} shouted listing(s) of shows already running on the site skipped (the site row has the real casing).`);
+  if (heldForTitleReview.length) console.log(`${heldForTitleReview.length} candidate(s) held this run for shouted titles: not promoted, not written.`);
+  // BRO-3957 keeps the holds after the cron log scrolls off; BRO-9550 prunes the ones that settled
+  // (now on the site, or unlisted for 90 days), so the file never grows into a queue nobody reads.
+  if (!dryRun) {
+    try {
+      const holds = require('./lib/shouted-title-holds');
+      const before = holds.load();
+      const { store, dropped } = holds.pruneHolds(holds.recordHolds(before, heldForTitleReview), { isOnSite });
+      if (heldForTitleReview.length || dropped.length) {
+        holds.save(store);
+        console.log(`  shouted-title holds: ${Object.keys(store.holds).length} open, ${dropped.length} cleared (${dropped.filter(d => d.why === 'on-site').length} now on the site, ${dropped.filter(d => d.why === 'expired').length} expired)`);
       }
+    } catch (err) {
+      console.log(`  ::warning::could not save shouted-title holds: ${err.message}`);
     }
   }
 
@@ -3196,47 +3375,10 @@ async function discoverShows() {
       }
     }
 
-    // Type detection (independent of revival status)
-    if (show.todayTixCategory) {
-      // TodayTix category is reliable for OB/WE (no IBDB available)
-      if (show.todayTixCategory === 'Musicals') {
-        detectedType = 'musical';
-        if (confidence === 'low') confidence = 'high';
-      } else if (show.todayTixCategory === 'Plays') {
-        // BRO-9025: TodayTix files some new musicals under "Plays" (The
-        // Conversation, Parcel From America). The show's own copy wins when
-        // it names itself a musical, or its title does.
-        if (titleSaysMusical(show.title) || descriptionSaysMusical(show.description)) {
-          detectedType = 'musical';
-          if (confidence === 'low') confidence = 'medium';
-        } else {
-          detectedType = 'play';
-          if (confidence === 'low') confidence = 'high';
-        }
-      } else if (['Dance', 'Cabaret', 'Immersive Experiences', 'Opera', 'Circus and Magic', 'Concerts'].includes(show.todayTixCategory)) {
-        // Non-musical/play categories → 'special' (avoids misclassifying ballet as musical, etc.)
-        detectedType = 'special';
-        if (confidence === 'low') confidence = 'high';
-      }
-    } else if (show.ibdbShowType) {
-      // IBDB classification is authoritative (from the production page itself)
-      detectedType = show.ibdbShowType;
-      confidence = 'high';
-    } else if (show.listingGenre && knownShowType(show.title, show.listingGenre)) {
-      // BRO-6506: the source's own genre label (TheaterMania genre names,
-      // venue-listing genre). TM rows carry no TodayTix category, so a musical
-      // whose title lacks the word went in as a play (The Apple Boys).
-      detectedType = knownShowType(show.title, show.listingGenre);
-      if (confidence === 'low') confidence = 'high';
-    } else if (titleSaysMusical(show.title)) {
-      // Title suffix like "Dog Man - The Musical", "Show: A New Musical" or
-      // "Death Note The Musical" (lib/title-says-musical.js); avoids false
-      // positives like "The Musical Comedy Murders of 1940".
-      detectedType = 'musical';
-      confidence = 'medium';
-    } else if (isPlay) {
-      detectedType = 'play';
-      confidence = 'medium';
+    ({ detectedType, confidence } = detectDiscoveryType(show, { detectedType, confidence, isPlay, existingShows: data.shows }));
+    if (detectedType === 'opera' && isLondonMarket(show.category)) {
+      // Opera navigation uses a static prefix list, maintained alongside discovery.
+      console.log(`  NEEDS PREFIX in src/lib/opera-show-ids.ts: ${show.id.replace(/-\d{4}$/, '')}`);
     }
 
     return { show, detectedType, isRevival, confidence, revivalSource: isRevival ? (knownCheck.isKnown ? 'known-show' : 'title-crossref') : null };
@@ -3261,7 +3403,9 @@ async function discoverShows() {
   // not-yet-special show, not just undetected ones, so it also catches a
   // Stage-1 false positive (a same-title cross-market transfer wrongly
   // flagged, since Playbill would print "Original" for both productions).
-  const playbillCandidates = revivalDetection.filter(d => d.detectedType !== 'special');
+  // BRO-9548: London opera was 'special' (skipped Playbill/IBDB) before it got its own type; keep skipping it.
+  const isLondonOperaDet = d => d.detectedType === 'opera' && ['west-end', 'off-west-end'].includes(d.show.category);
+  const playbillCandidates = revivalDetection.filter(d => d.detectedType !== 'special' && !isLondonOperaDet(d));
   if (playbillCandidates.length > 0 && !dryRun) {
     console.log(`\n🔍 Stage 2: Checking Playbill production pages for ${playbillCandidates.length} show(s)...`);
     for (let i = 0; i < playbillCandidates.length; i++) {
@@ -3321,7 +3465,7 @@ async function discoverShows() {
   // Stage 3: IBDB revival detection for shows Playbill didn't resolve
   // (no cached/discoverable Playbill page yet, e.g. announced-but-unbuilt
   // production pages) and that aren't already flagged as revivals.
-  const undetected = revivalDetection.filter(d => !d.isRevival && d.detectedType !== 'special' && d.revivalSource !== 'playbill-tag');
+  const undetected = revivalDetection.filter(d => !d.isRevival && d.detectedType !== 'special' && !isLondonOperaDet(d) && d.revivalSource !== 'playbill-tag');
   if (undetected.length > 0 && !dryRun) {
     console.log(`\n🔍 Stage 3: Checking IBDB for prior productions of ${undetected.length} undetected show(s)...`);
     const RATE_LIMIT_MS = 1500;
@@ -3361,7 +3505,7 @@ async function discoverShows() {
   // CONFIDENT false, not an 'unknown'"). Downstream Tony-eligibility review
   // can filter on this flag instead of trusting a silent isRevival:false.
   for (const det of revivalDetection) {
-    if (!det.isRevival && !det.revivalSource && det.detectedType !== 'special') {
+    if (!det.isRevival && !det.revivalSource && det.detectedType !== 'special' && !isLondonOperaDet(det)) {
       det.show.revivalStatusUnconfirmed = true;
     }
   }
@@ -3696,4 +3840,10 @@ module.exports = {
   shouldExcludeVenueShow,
   applyVerifiedIbdbCreativeTeam,
   mintCandidateId,
+  oltShowsFromHtml,
+  ltShowsFromHtml,
+  ltRedirectTarget,
+  dropTodayTixNonTheatreLtRows,
+  ltTodayTixIdFromUrl,
+  LT_MAX_PAGES,
 };

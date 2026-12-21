@@ -42,6 +42,8 @@ const { buildEntry, mergeEntries } = require('./lib/feedback-request-ledger.js')
 const { loadIssueDiagnosis, loadStore } = require('./lib/feedback-submitter-store.js');
 const Proposal = require('./lib/feedback-proposal.js');
 const { sendOwnerThreadEmail, threadSubject } = require('./lib/owner-email-thread.js');
+const { dedupePlan } = require('./lib/dedupe-plan-items.js');
+const { dropPrematureClose } = require('./lib/premature-close-guard.js');
 const { showLinkFor } = require('./draft-fixed-replies.js');
 
 const __filename = fileURLToPath(import.meta.url);
@@ -451,6 +453,11 @@ async function main() {
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('No JSON in Claude response');
     plan = JSON.parse(jsonMatch[0]);
+    dedupePlan(plan); // BRO-9457: no identical steps/actions in the approval email
+    // BRO-9458: a closing announcement sets closingDate, never status=closed before that date.
+    const showsFile = loadJsonSafe('data/shows.json');
+    const closeGuard = dropPrematureClose(plan, showsFile ? (showsFile.shows || showsFile) : null);
+    if (closeGuard.dropped.length) console.log(`Dropped premature status=closed: ${JSON.stringify(closeGuard.dropped)}`);
   } catch (err) {
     console.error('Claude API error:', err.message);
     output('plan_created', 'false');
@@ -685,7 +692,7 @@ ${diagnosis.originalMessage
 
   // 8. Systematic issue detection — scan for similar patterns across the dataset
   try {
-    const systematic = detectSystematicIssue(plan, shows);
+    const systematic = dedupePlan(detectSystematicIssue(plan, shows));
     if (systematic && systematic.totalMatches > 0) {
       console.log(`\nSystematic issue detected: ${systematic.totalMatches} similar entries across ${systematic.showCount} shows`);
 

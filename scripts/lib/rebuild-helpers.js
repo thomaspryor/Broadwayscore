@@ -924,10 +924,11 @@ function originalScoreFlatValue(raw, data, inc) {
  * not flagged needsReview, real original full text, content verification clean, confidence not low. The
  * LLM must already sit within SLACK points of the band: a read that disagrees with the star by more is a
  * conflict (flagged at P0.5), and clamping it to a band edge is no better than the flat value.
- * The wrapper getBestScore() re-clamps into the published band, so the band here only bounds the slack.
+ * The result is clamped into the band here: the wrapper's clamp needs data.originalScore, which the inline-recovery
+ * path (P0.75) does not have, so this clamp is the only guard on that path.
  */
 const STAR_BAND_CONTENT_SLACK = 5;
-function contentScoreForStarBand(rating, data, flat) {
+function contentScoreForStarBand(rating, data, flat, opts = {}) {
   const band = starBandBounds(rating);
   // Scale guard: a bare "4 stars" from a four-star outlet parses to 100 upstream but reads as 4/5 here. Only
   // treat it as a /5 rating when the flat value the caller computed agrees with stars/5*100.
@@ -935,10 +936,18 @@ function contentScoreForStarBand(rating, data, flat) {
   if (!band || !ps || typeof flat !== 'number' || Math.abs(ps.stars * 20 - flat) > 6) return null;
   const llm = data.llmScore && data.llmScore.score;
   if (!band || typeof llm !== 'number' || !(llm >= 1 && llm <= 100)) return null;
-  if (data.llmScore.confidence === 'low' || !data.ensembleData || data.ensembleData.needsReview) return null;
-  const hasOriginalFullText = data.fullText && data.fullText.trim().length > 100
-    && !data.fullTextRecoveredFrom && !isContentVerificationActive(data);
-  if (!hasOriginalFullText) return null;
+  if (!data.ensembleData) return null;
+  // BRO-9354 lenient mode: the paths that run after P1 (or whose llm-v6 verdict already exists) are reached only
+  // because the LLM score failed the strict P1 eligibility. The star still sets the band, so a low-confidence or
+  // excerpt-only content score inside it beats the flat stars/5*100 value. Ensemble stays required.
+  // Lenient still refuses a wrong-article read or text recovered from another URL: those scores come from text
+  // already judged unreliable, so the band alone is not evidence the model read the right review.
+  if (data.fullTextRecoveredFrom || isContentVerificationActive(data)) return null;
+  if (!opts.lenient) {
+    if (data.llmScore.confidence === 'low' || data.ensembleData.needsReview) return null;
+    const hasOriginalFullText = data.fullText && data.fullText.trim().length > 100;
+    if (!hasOriginalFullText) return null;
+  }
   if (llm < band[0] - STAR_BAND_CONTENT_SLACK || llm > band[1] + STAR_BAND_CONTENT_SLACK) return null;
   return Math.min(band[1], Math.max(band[0], Math.round(llm)));
 }
@@ -1306,7 +1315,9 @@ function getBestScoreUnclamped(data, opts = {}) {
           }
         }
         // BRO-9343: ship the in-band content score, not the flat star percentage, when one exists.
-        const contentInBand = contentScoreForStarBand(effectiveOriginalScore, data, parsed);
+        // BRO-9354: with an llm-v6 verdict waiting behind a recovered star, a content score the strict P1 rules
+        // refused (low confidence, excerpt-only) still beats the flat star value.
+        const contentInBand = contentScoreForStarBand(effectiveOriginalScore, data, parsed, { lenient: !!tier15V6Fallback });
         if (contentInBand !== null) {
           inc('starBandContentScore');
           return effectiveFromAggregatorStars
@@ -1356,6 +1367,12 @@ function getBestScoreUnclamped(data, opts = {}) {
               return { score: llm, source: 'llmScore-override-inline-recovery-conflict' };
             }
           }
+        }
+        // BRO-9354: the recovered star sets the band; the score inside it comes from the content.
+        const inlineInBand = contentScoreForStarBand(recovered.originalScore, data, recoveredScore);
+        if (inlineInBand !== null) {
+          inc('starBandContentScore');
+          return { score: inlineInBand, source: 'starBand-content-score' };
         }
         inc('inlineStarRecovery');
         return { score: recoveredScore, source: 'originalScore-inline-recovery' };
@@ -1446,6 +1463,12 @@ function getBestScoreUnclamped(data, opts = {}) {
   if (downgradeShowScore && data.originalScore) {
     const parsed = parseOriginalScore(data.originalScore, data.outletId);
     if (parsed !== null) {
+      // BRO-9354: P1 refused the content score (low confidence / excerpt-only); inside the star band it still wins.
+      const showScoreInBand = contentScoreForStarBand(data.originalScore, data, parsed, { lenient: true });
+      if (showScoreInBand !== null) {
+        inc('starBandContentScore');
+        return { score: showScoreInBand, source: 'starBand-content-score' };
+      }
       inc('showScoreDowngradedFallback');
       return { score: parsed, source: 'originalScore-showscore-downgraded' };
     }
@@ -1498,6 +1521,8 @@ function getBestScoreUnclamped(data, opts = {}) {
   if (data.aggregatorStars && isKnownStarOutlet && aggregatorStarsCorroboratedByFullText(data)) {
     const parsed = parseOriginalScore(data.aggregatorStars, data.outletId);
     if (parsed !== null && !isUncorroboratedGenericStar(data, parsed)) {
+      // BRO-9354: no in-band content branch here on purpose. P1/P4 return any ensemble LLM score first, so this rung
+      // is only reached when no content score exists (star-band-content-score.test.mjs pins that).
       inc('aggregatorStarsFallback');
       return { score: parsed, source: 'aggregatorStars-fallback' };
     }

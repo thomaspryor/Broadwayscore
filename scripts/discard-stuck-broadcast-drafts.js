@@ -25,6 +25,13 @@
  *   node scripts/discard-stuck-broadcast-drafts.js --show=a,b            # dry run (default)
  *   node scripts/discard-stuck-broadcast-drafts.js --show=a,b --execute  # delete + record
  *   node scripts/discard-stuck-broadcast-drafts.js --show=a --no-draft [--execute]
+ *   node scripts/discard-stuck-broadcast-drafts.js --roundup-covered [--execute]
+ *
+ * --roundup-covered (BRO-9409): finds every unsent West End draft whose shows
+ * all went out in a SENT West End weekly roundup (owner 2026-12-15: those are
+ * not sent as one-offs) and discards each draft through the default mode
+ * above, one draft per child run so one refusal never blocks the others.
+ * Always exits 0: it is a cleanup step, never a reason to fail a workflow.
  *
  * Runs in CI via discard-broadcast-draft.yml (RESEND_API_KEY + core data).
  * Exit 0 on success or a clean dry run, 1 on any refusal or failed delete.
@@ -202,6 +209,34 @@ async function main() {
     console.error(`FAILED: ${failure}`);
     process.exit(1);
   }
+}
+
+// BRO-9409: discard every unsent West End draft a sent roundup already covered.
+function discardRoundupCovered() {
+  const { roundupCoveredDrafts } = require('./lib/roundup-covered-drafts');
+  const read = (f, fb) => { try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', f), 'utf8')); } catch { return fb; } };
+  const sentRaw = read('opening-night-sent.json', null);
+  const stateRaw = read('newsletter-state.json', null);
+  if (!sentRaw || !stateRaw) { console.log('::warning::roundup-covered sweep: opening-night-sent.json or newsletter-state.json unreadable, nothing done'); return; }
+  const sent = sentRaw.shows || {};
+  const issues = stateRaw.issues || [];
+  const showsJson = read('shows.json', { shows: [] });
+  const byId = new Map((showsJson.shows || []).map((s) => [s.id, s]));
+  const groups = roundupCoveredDrafts(sent, issues, byId);
+  if (!groups.length) { console.log('No unsent West End draft is covered by a sent roundup. Nothing to do.'); return; }
+  const { spawnSync } = require('child_process');
+  for (const g of groups) {
+    console.log(`\n== ${g.broadcastKey} (draft ${g.draftId}): covered by a sent West End roundup`);
+    const res = spawnSync(process.execPath, [__filename, `--show=${g.ids.join(',')}`,
+      '--reason=covered by the sent West End weekly roundup; not sent as a one-off (owner 2026-12-15, BRO-9409)',
+      ...(EXECUTE ? ['--execute'] : [])], { stdio: 'inherit', env: process.env });
+    if (res.status !== 0) console.log(`  (left as is: child exited ${res.status})`);
+  }
+}
+
+if (args.includes('--roundup-covered')) {
+  try { discardRoundupCovered(); } catch (e) { console.error(`roundup-covered sweep failed: ${e.message}`); }
+  process.exit(0);
 }
 
 main().catch((e) => {

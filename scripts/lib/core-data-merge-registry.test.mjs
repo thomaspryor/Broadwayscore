@@ -185,6 +185,7 @@ test('alwaysReconcile selects exactly the files push-with-retry.sh reconciled be
     'audit/alert-digest-queue.json', 'audit/feedback-request-ledger.json', 'audit/alert-ledger.json',
     'audit/guard-escalation-state.json', 'audit/alert-router-attempts.jsonl', 'audit/breaker-transitions.jsonl',
     'audit/express-retry-queue.json', 'audit/opening-night-express-completed.json',
+    'llm-scoring-runs.json', // BRO-9632: tail appends lost to clean `rebase -X theirs`
   ];
   assert.deepEqual(alwaysReconcileEntriesFor('public-repo').map((e) => e.file).sort(), expected.slice().sort());
   assert.deepEqual(alwaysReconcileEntriesFor('private-core-data'), []);

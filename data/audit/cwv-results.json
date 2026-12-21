@@ -1,24 +1,6 @@
 {
   "runs": [
     {
-      "timestamp": "2026-06-21T10:18:35.071Z",
-      "url": "https://broadwayscorecard.com",
-      "mobile": {
-        "lcp": 3191.833,
-        "cls": 0.00001862505704338058,
-        "tbt": 282,
-        "fcp": 1533.132,
-        "speedIndex": 2330.0971092607224
-      },
-      "desktop": {
-        "lcp": 657.1685,
-        "cls": 0.000001278583458460811,
-        "tbt": 0,
-        "fcp": 337.1685,
-        "speedIndex": 556.5959304580863
-      }
-    },
-    {
       "timestamp": "2026-06-28T10:03:03.301Z",
       "url": "https://broadwayscorecard.com",
       "mobile": {
@@ -467,24 +449,42 @@
         "fcp": 349.475,
         "speedIndex": 374.1934548709663
       }
+    },
+    {
+      "timestamp": "2026-12-20T15:06:19.525Z",
+      "url": "https://broadwayscorecard.com",
+      "mobile": {
+        "lcp": 1439.971,
+        "cls": 0,
+        "tbt": 325.5,
+        "fcp": 1250.971,
+        "speedIndex": 1374.861720712532
+      },
+      "desktop": {
+        "lcp": 347.8395,
+        "cls": 0.00312618356268148,
+        "tbt": 1,
+        "fcp": 347.8395,
+        "speedIndex": 409.559620101852
+      }
     }
   ],
   "latest": {
-    "timestamp": "2026-12-14T00:19:59.482Z",
+    "timestamp": "2026-12-20T15:06:19.525Z",
     "url": "https://broadwayscorecard.com",
     "mobile": {
-      "lcp": 1521.806,
+      "lcp": 1439.971,
       "cls": 0,
-      "tbt": 282.5,
-      "fcp": 1282.806,
-      "speedIndex": 1282.806
+      "tbt": 325.5,
+      "fcp": 1250.971,
+      "speedIndex": 1374.861720712532
     },
     "desktop": {
-      "lcp": 349.475,
-      "cls": 0.003127127875954722,
-      "tbt": 4.5,
-      "fcp": 349.475,
-      "speedIndex": 374.1934548709663
+      "lcp": 347.8395,
+      "cls": 0.00312618356268148,
+      "tbt": 1,
+      "fcp": 347.8395,
+      "speedIndex": 409.559620101852
     }
   }
 }

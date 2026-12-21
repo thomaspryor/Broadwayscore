@@ -1,6 +1,8 @@
 {
-  "_comment": "BRO-4315 baseline for tests/unit/show-id-market-suffix.test.mjs. marketSuffix: empty since BRO-4315 batch 7; rename a mismatch with rename-show-ids.yml instead of listing it here. yearDrift: live ids whose year disagrees with their dates; kept as-is unless renamed deliberately. New mismatches should be fixed at their source.",
-  "marketSuffix": [],
+  "_comment": "BRO-4315 baseline for tests/unit/show-id-market-suffix.test.mjs. marketSuffix: empty since BRO-4315 batch 7; rename a mismatch with rename-show-ids.yml instead of listing it here. Only exception: cirque-alice-west-end-2026 (BRO-9069), whose -off-west-end id is in the retired registry (2026 audit D3), so rename-show-id.js refuses it. yearDrift: live ids whose year disagrees with their dates; kept as-is unless renamed deliberately. New mismatches should be fixed at their source.",
+  "marketSuffix": [
+    "cirque-alice-west-end-2026"
+  ],
   "yearDrift": [
     "10-things-i-hate-about-you-on-broadway-2024",
     "58th-street-off-west-end-2026",

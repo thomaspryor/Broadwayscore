@@ -1,0 +1,150 @@
+'use strict';
+/**
+ * unnamed-show-settlement.js (BRO-9409): the pure half of the settler for LIVE reviews whose text never names the
+ * show (the opening-night checklist's fulltext-mentions-show check).
+ *
+ * Why: that check used to end in an alert for a person ("may be about a different show"), and the deadline-draft
+ * email asked the owner to look (One Day at the Garrick, Dec 15 2026: The Stage's review names the novel, the cast and
+ * the director but never prints "One Day", because the headline was not in the saved text). Owner 2026-12-15: nothing
+ * waits for a person; disputes are settled by the models we already run (2026-12-13). So the same Claude/OpenAI/Gemini
+ * question the other dispute settlers ask (coverage-hole-settlement.js buildDisputePrompt) settles it:
+ *
+ *   review (every model that answered, 2+)   -> it is a review of this show: stamped, and the check accepts it
+ *   other_production (every model, 2+)      -> flag wrongProduction=true (approvedFixes entries bound to the body)
+ *   anything else (split, not_review, mixed) -> safe default: keep it live (what the site shows today), stamped so the
+ *                                              check stops asking; vote again after RECHECK_DAYS
+ *   no quorum                                -> a failure; the check keeps reporting it until a vote lands
+ *
+ * Every verdict is bound to the url + body judged (approved-fix-flag.js), so a refetched body re-opens the question.
+ * Pure (CLAUDE.md §15): scripts/settle-unnamed-show-reviews.js reads files and casts votes.
+ *
+ * lane-exempt: this pure module never sees a lane review. Its only caller (scripts/settle-unnamed-show-reviews.js
+ * collectRows) skips any row where laneBypasses(d, 'wrongProduction', show) holds, before a vote is cast.
+ */
+const { approvedFixBinding } = require('./approved-fix-flag');
+const { tallyVotes, parseVerdict, buildDisputePrompt } = require('./coverage-hole-settlement');
+
+const STAMP = 'showMentionSettlement';
+const SETTLER = 'unnamed-show-settler';
+// Inside the settler's 21-day scope, so a kept-live row really is voted again before its show ages out.
+const RECHECK_DAYS = 14;
+const MAX_FAILURES = 3;
+
+function binding(d) {
+  const b = approvedFixBinding(d);
+  return `${b.url}|${b.contentHash}`;
+}
+
+/** The live verdict, or null (none, judged other content, a failure, or past its recheck). */
+function liveSettlement(d, now = Date.now()) {
+  const s = d && d[STAMP];
+  if (!s || typeof s !== 'object' || !s.verdict) return null;
+  if (s.boundTo !== binding(d)) return null;
+  if (s.recheckAfter && Date.parse(s.recheckAfter) <= now) return null;
+  return s;
+}
+
+/** Consecutive failed attempts on the current body. */
+function failureCount(d) {
+  const s = d && d[STAMP];
+  if (!s || s.verdict || s.boundTo !== binding(d)) return 0;
+  return Number(s.failures) || 0;
+}
+
+/**
+ * Does a settled vote answer the fulltext-mentions-show check for this record? True for a kept-live verdict
+ * (review, or the safe default after a split). An other_production verdict flags the review, which takes it off the
+ * site, so the check never sees it shipped.
+ */
+function settledAsThisShow(d, now = Date.now()) {
+  const s = liveSettlement(d, now);
+  return !!s && s.verdict !== 'other_production';
+}
+
+const recheck = (now, days) => new Date(now + days * 864e5).toISOString();
+function stampOf(d, fields, now) {
+  return { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() };
+}
+
+/**
+ * The decision for one row once the vote is in.
+ * @param {object} d review record
+ * @param {object|null} tally tallyVotes() output; null asks for a vote
+ */
+function planRow(d, { tally = null, now = Date.now() } = {}) {
+  if (!tally) return { action: 'vote', needsVote: true };
+  if (tally.outcome === 'no-quorum') {
+    return { action: 'failed', stamp: stampOf(d, { verdict: null, failures: failureCount(d) + 1, answered: tally.answered }, now) };
+  }
+  const votes = tally.counts || {};
+  const unanimous = tally.outcome === 'decided' && votes[tally.verdict] === tally.answered;
+  if (unanimous && tally.verdict === 'review') {
+    return { action: 'confirmed-this-show', stamp: stampOf(d, { verdict: 'review', votes }, now) };
+  }
+  if (unanimous && tally.verdict === 'other_production') {
+    return {
+      action: 'flag-wrong-production',
+      // lane-guarded: collectRows (settle-unnamed-show-reviews.js) skips any row where laneBypasses holds; a lane row never reaches here
+      edits: { wrongProduction: true, wrongProductionReason: 'BRO-9409 model vote: the text never names the show and reviews a different production' },
+      stamp: stampOf(d, { verdict: 'other_production', votes }, now),
+      votes,
+    };
+  }
+  // Split, or a unanimous not_review (a different question with its own guards): keep today's site, ask again later.
+  return { action: 'kept-live', stamp: stampOf(d, { verdict: 'kept-live', votes, reason: 'models did not all agree it is another production; kept live (safe default)', recheckAfter: recheck(now, RECHECK_DAYS) }, now) };
+}
+
+/** Apply a plan to a record (mutates and returns it). Flags are recorded as approvedFixes bound to the body judged. */
+function applyPlan(d, plan, now = Date.now()) {
+  for (const [k, v] of Object.entries(plan.edits || {})) d[k] = v;
+  if (plan.edits && plan.edits.wrongProduction === true) require('./review-write-guard').invalidateWrongProductionAutoClear(d);
+  if (plan.edits) {
+    const at = new Date(now).toISOString();
+    const boundTo = approvedFixBinding(d);
+    const entries = Object.entries(plan.edits).map(([field, newValue]) => ({
+      fixId: `${SETTLER}-${at.slice(0, 10)}`, field, newValue, at, by: SETTLER,
+      reason: 'model vote: a review of a different production', ...(plan.votes ? { votes: plan.votes } : {}), boundTo,
+    }));
+    d.approvedFixes = [...(Array.isArray(d.approvedFixes) ? d.approvedFixes : []), ...entries];
+  }
+  if (plan.stamp) d[STAMP] = plan.stamp;
+  return d;
+}
+
+/**
+ * Settle one record. `castVote(prompt)` returns [{ model, verdict }]. Returns { action, next, changed, votes }; the
+ * input is not mutated. A flag is re-checked with `explain` (explainExclusion): if the review is still live after it,
+ * the attempt counts as a failure and nothing else is written.
+ */
+async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, now = Date.now() }) {
+  // Under two voters no vote can reach quorum. Write nothing: a missing key must not burn the failure budget and park
+  // the row for good once the keys are back (the caller reports it).
+  if (!(voterCount >= 2)) return { action: 'skipped (fewer than 2 voters)', changed: false, next: d, votes: [] };
+  const votes = await castVote(prompt());
+  const plan = planRow(d, { tally: tallyVotes(votes), now });
+  let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
+  // The caller only votes on included reviews, so an exclusion after the flag is the flag's doing.
+  if (plan.action === 'flag-wrong-production' && explain(next, show, filePath) === null) {
+    next = applyPlan(JSON.parse(JSON.stringify(d)), planRow(d, { tally: { outcome: 'no-quorum', answered: 0 }, now }), now);
+    return { action: 'flag-ineffective (still live)', changed: true, next, votes };
+  }
+  return { action: plan.action, changed: JSON.stringify(next) !== JSON.stringify(d), next, votes };
+}
+
+/** The vote prompt: the shared dispute question, plus why it is being asked. */
+function buildPrompt(show, d, siblings) {
+  const base = buildDisputePrompt(show, d, { siblings });
+  const note = [
+    '',
+    'Note: the saved text never prints the show\'s title (headlines are often not saved). Judge from what it describes:',
+    'the source material, cast, creative team, venue and city. Answer "other_production" only when it clearly covers',
+    'a different show or staging.',
+  ].join('\n');
+  const at = base.indexOf('\nAnswer with one verdict:');
+  return at === -1 ? base + note : base.slice(0, at) + note + base.slice(at);
+}
+
+module.exports = {
+  STAMP, SETTLER, RECHECK_DAYS, MAX_FAILURES,
+  binding, liveSettlement, failureCount, settledAsThisShow, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+};

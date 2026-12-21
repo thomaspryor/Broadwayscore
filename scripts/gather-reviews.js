@@ -491,10 +491,13 @@ function sanitizeCriticName(name) {
 /**
  * Load show data
  */
+const { findShowByIdOrAlias } = require('./lib/find-show-by-id');
 function loadShowData(showId) {
   const showsData = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8'));
-  const shows = showsData.shows || showsData;
-  return shows.find(s => s.id === showId);
+  // BRO-8968: a renamed show keeps its old id in `aliases` (the 2026-11 West End
+  // -> Off-West-End pass moved ~97 ids). Dispatchers holding the old id used to
+  // get "Show not found" + exit 2 (3 red gather-reviews runs in one week).
+  return findShowByIdOrAlias(showsData, showId) || undefined;
 }
 
 /**
@@ -4537,6 +4540,11 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
     console.error(`Show not found: ${showId}`);
     return { showId, success: false, error: 'Show not found' };
   }
+  if (show.id !== showId) {
+    // Every path below (review-texts/<id>/, ledgers, results) must use the live id.
+    console.log(`  ↪ ${showId} is a former id (alias) of ${show.id}; gathering for ${show.id}`);
+    showId = show.id;
+  }
 
   // Skip shows in previews — they haven't opened yet, any scraped reviews are
   // wrong-production. EXCEPTION: a show that declares a priorRuns OR tourLegs
@@ -6383,6 +6391,10 @@ async function main() {
 
   // BRO-4786: shows under an opening-night lane lease are the lane's to write; skip them here.
   const leaseGuard = require('./lib/opening-night-lane/lease-guard');
+  // BRO-8968: resolve former ids (shows.json `aliases`) before anything keys on them.
+  const aliasResolution = require('./lib/find-show-by-id').resolveShowIdAliases(JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8')), flags.showIds);
+  for (const { from, to } of aliasResolution.renamed) console.log(`Show id ${from} was renamed to ${to}; gathering for ${to}.`);
+  flags.showIds = aliasResolution.ids;
   const leaseSplit = leaseGuard.partitionLeased(flags.showIds);
   for (const { lease } of leaseSplit.skipped) console.log(`Opening-night lease: ${leaseGuard.describe(lease)}. Skipping in gather-reviews.`);
   const showIds = leaseSplit.kept;

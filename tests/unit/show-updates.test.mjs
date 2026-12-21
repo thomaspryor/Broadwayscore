@@ -172,3 +172,20 @@ test('a critic score move with no fresh review is left out (housekeeping, not ne
   const otherNews = [{ type: 'final-weeks', message: 'Last two weeks' }, { type: 'score-change', from: 85, to: 86, message: 'x' }];
   assert.deepEqual(U.readerNews(otherNews).map(c => c.type), ['final-weeks']);
 });
+
+test('every show updates send carries the Show updates topic and a one-click link for that topic', () => {
+  const prev = process.env.EMAIL_PREFS_SECRET;
+  process.env.EMAIL_PREFS_SECRET = 'test-key-for-show-updates';
+  try {
+    const { prefsHelpers } = require(path.join(REPO, 'scripts/send-follow-notifications.js'));
+    const p = prefsHelpers();
+    assert.equal(p.topicId, '9b6b0f2b-b73a-463c-bf7b-b881517e0f31');
+    const one = new URL(p.oneClickUrl('reader@example.com'));
+    assert.equal(one.pathname, '/api/email-prefs/one-click');
+    assert.equal(one.searchParams.get('topic'), 'show_updates');
+    assert.ok(one.searchParams.get('t'), 'signed');
+    assert.match(p.settingsUrl('reader@example.com'), /\/email-settings\?/);
+  } finally {
+    if (prev === undefined) delete process.env.EMAIL_PREFS_SECRET; else process.env.EMAIL_PREFS_SECRET = prev;
+  }
+});

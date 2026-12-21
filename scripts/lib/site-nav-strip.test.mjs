@@ -98,3 +98,15 @@ test('BRO-5875: a menu that ends right before the byline is cut, the byline stay
   const out = stripLeadingSiteNav(t);
   assert.ok(out.startsWith('By MARK KENNEDY'), out.slice(0, 40));
 });
+
+test('BRO-9650: Variety mega-menu prefix and podcast footer are cut, the review stays', () => {
+  const menu = "Variety Plus Icon Click to expand the Mega Menu Plus Icon Click to Expand Search Input Variety Plus Icon Read Next: A Made-Up Headline About A Revival (EXCLUSIVE) Home Legit Reviews Sep 20, 2001 3:12pm PT ";
+  const body = `Made-Up Show\n\n${PROSE}`;
+  const foot = '\n\nA Variety and iHeartRadio Podcast\n\nVariety The Business of Entertainment';
+  const out = stripSiteChrome(`${menu}${body}${foot}`);
+  assert.ok(out.startsWith('Made-Up Show'), out.slice(0, 40));
+  assert.ok(!/Mega Menu|iHeartRadio|Business of Entertainment/.test(out));
+  // Prose that merely begins with "Variety" is untouched.
+  const prose = `Variety is the spice of this revival.\n${PROSE}`;
+  assert.equal(stripSiteChrome(prose), prose);
+});

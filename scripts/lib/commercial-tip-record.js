@@ -69,10 +69,10 @@ function buildTipRecord(commercial, showList, slug, proposedChanges) {
 /**
  * Queues a tip's cleaned changes in data/commercial-pending-review.json as a
  * human-review row (BRO-6398). A reader tip is public, unauthenticated text
- * judged by a model, so it never writes commercial.json itself: the daily
- * apply pass (scripts/apply-commercial-pending.js) holds rows carrying
- * `requiresHumanReview` until a person releases them, and the Linear sync
- * puts the row in front of the owner.
+ * judged by a model, so it never writes commercial.json itself: rows carrying
+ * `requiresHumanReview` are released by the daily verified pass
+ * (scripts/apply-commercial-pending.js) only when a public source page confirms
+ * them, and archived after a week otherwise (BRO-9400). No person releases them.
  *
  * Pure: never mutates `pending`.
  *
@@ -112,6 +112,7 @@ function queueTipForReview(pending, { slug, title, changes, confidence, source, 
     tipIssue: issueNumber,
     tipIssues: [...(((pending && pending.shows && pending.shows[slug]) || {}).tipIssues || []), issueNumber],
     tipReasoning: reasoning || null,
+    // person-hold-ok: tip rows held until the verified pass confirms a public source, archived after a week (BRO-9400/9449)
     requiresHumanReview: true,
     researchedAt: at,
   };

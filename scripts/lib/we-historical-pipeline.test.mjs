@@ -464,3 +464,24 @@ test('BRO-9311 review fix: a declared first run widens the ingest window and ven
   const rec = recordSourcesRan({}, scopeMarkers([sourceMarker('wos', 2010, 2014)], 2011, 2011), 'T');
   assert.deepEqual(Object.keys(rec), ['2011-2012']);
 });
+
+test('firstRunFlagHit: flagged reviews in or just before a declared first run (BRO-9311)', () => {
+  const { firstRunFlagHit } = require('../audit-we-historical-season.js');
+  const runs = [{ openingDate: '2012-05-23', closingDate: '2012-06-25', venue: 'Hampstead Theatre' }];
+  assert.equal(firstRunFlagHit('2012-05-22', runs), '2012-05-23', 'opening-night review a day before the estimated opening');
+  assert.equal(firstRunFlagHit('2012-05-27', runs), '2012-05-23', 'inside the run');
+  assert.equal(firstRunFlagHit('2012-05-09', runs), '2012-05-23', '14 days before');
+  assert.equal(firstRunFlagHit('2012-05-08', runs), null, '15 days before');
+  assert.equal(firstRunFlagHit('2012-05-01', [{ ...runs[0], previewsStartDate: '2012-05-10' }]), '2012-05-23', 'window opens at a declared first preview');
+  assert.equal(firstRunFlagHit('2012-07-02', runs), '2012-05-23', 'inside the 7-day review lag after the close');
+  assert.equal(firstRunFlagHit('2012-07-03', runs), null, 'past the review lag');
+  assert.equal(firstRunFlagHit('2012-09-01', [{ openingDate: '2012-05-23' }]), '2012-05-23', 'no close: open + 180 days');
+  assert.equal(firstRunFlagHit('2012-05-22', [{ ...runs[0], inheritReviews: false }]), null, 'opted-out run');
+  assert.equal(firstRunFlagHit(null, runs), null);
+  assert.equal(firstRunFlagHit('May 2012', runs), null);
+  const { isDateFlag } = require('../audit-we-historical-season.js');
+  assert.equal(isDateFlag({ wrongProductionNote: 'Date guard: review 2012-05-22 is 7d before' }), true);
+  assert.equal(isDateFlag({ wrongProductionReason: 'anticipatory_pre_opening_post' }), true);
+  assert.equal(isDateFlag({ wrongProductionReason: 'Pre-opening guard: review is 40d before' }), true);
+  assert.equal(isDateFlag({ wrongProductionNote: 'Collector LLM: wrong production (high)' }), false);
+});

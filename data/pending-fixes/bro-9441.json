@@ -1,0 +1,48 @@
+{
+  "issueNumber": "bro-9441",
+  "planId": "6aeb4435-4d8f-49e6-bb14-561e6ac2e375",
+  "status": "applied",
+  "createdAt": "2026-12-20T09:00:13.429Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9441: Boston W51: delete wrong-production Frozen review (Heritage Theatre, Utah), correct Globe byline to Chris Vognar",
+    "steps": [
+      "Review is of Heritage Theatre's Frozen (Utah), not The Company Theatre in Norwell MA",
+      "a-christmas-for-the-birds-regional-2026/boston-globe--joanne-chang.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "frozen-regional-2026/rachelsreviewstheatre--unknown.json",
+        "description": "Review is of Heritage Theatre's Frozen (Utah), not The Company Theatre in Norwell MA"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-for-the-birds-regional-2026/boston-globe--joanne-chang.json",
+        "field": "criticName",
+        "oldValue": "Joanne Chang",
+        "newValue": "Chris Vognar",
+        "description": "a-christmas-for-the-birds-regional-2026/boston-globe--joanne-chang.json: criticName"
+      }
+    ]
+  },
+  "executedAt": "2026-12-20T09:19:01.441Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted frozen-regional-2026/rachelsreviewstheatre--unknown.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-for-the-birds-regional-2026/boston-globe--joanne-chang.json criticName: \"Joanne Chang\" -> \"Chris Vognar\""
+    }
+  ],
+  "executedIn": "ci"
+}

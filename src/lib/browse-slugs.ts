@@ -61,7 +61,7 @@ export function getAllTimeSlug(category: ComputedShow['category'] | undefined): 
 export function getSeasonSlug(category: ComputedShow['category'] | undefined, openingDate: string | null | undefined): string | null {
   if (category !== 'broadway' && category !== 'off-broadway') return null;
   // Match the season-slug pattern in src/config/browse-pages.ts:
-  // `${firstYear}-${secondYear}-broadway-season`, Jul-Jun. Use the current
+  // `${firstYear}-${secondYear}-broadway-season`, Memorial Day to Memorial Day. Use the current
   // date as the anchor (not the show's own opening date) since the rank cell
   // links to "this season" — same regardless of which show is being viewed.
   const today = openingDate ?? new Date().toISOString().slice(0, 10);

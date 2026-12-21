@@ -1,48 +1,47 @@
 {
   "outletId": "amny",
   "market": "nyc",
-  "generatedAt": "2026-12-08T01:06:58.558Z",
+  "generatedAt": "2026-12-19T17:38:19.999Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 469,
-    "inWindow": 469,
+    "enumerated": 470,
+    "inWindow": 470,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "gap": 5,
-      "not-review": 307,
-      "catalog-gap": 7,
-      "held": 118,
+      "held": 123,
+      "not-review": 303,
+      "held-unmatched": 15,
       "held-alt-url": 3,
-      "held-unmatched": 13,
-      "out-of-window": 16
+      "gap": 5,
+      "out-of-window": 15,
+      "catalog-gap": 6
     },
     "viaTitleVariant": {
       "held-alt-url": 2,
       "gap": 1,
       "held": 12
     },
-    "recall": 0.96,
-    "recallWithCatalog": 0.91
+    "recall": 0.962,
+    "recallWithCatalog": 0.92
   },
   "seasons": {
     "2026-27": {
-      "gap": 1,
-      "not-review": 11,
-      "catalog-gap": 1,
-      "held": 4,
+      "held": 8,
+      "not-review": 8,
+      "held-unmatched": 2,
       "held-alt-url": 1
     },
     "2025-26": {
-      "not-review": 45,
-      "held": 28,
+      "not-review": 44,
+      "held": 29,
       "gap": 2,
       "held-unmatched": 2,
       "out-of-window": 1,
@@ -53,7 +52,8 @@
       "held": 25,
       "held-unmatched": 3,
       "catalog-gap": 1,
-      "out-of-window": 3,
+      "gap": 1,
+      "out-of-window": 2,
       "held-alt-url": 1
     },
     "2023-24": {
@@ -86,9 +86,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 469,
+    "rowsInWindow": 477,
     "heldExcludedRows": 0,
-    "notEnumerated": 47,
+    "notEnumerated": 46,
     "noUrl": 3,
     "samples": [
       {
@@ -335,19 +335,6 @@
   },
   "gaps": [
     {
-      "url": "https://www.amny.com/entertainment/theater/seven-guitars-gives-august-wilson-a-bigger-sound/",
-      "headline": "Review | ‘Seven Guitars’ gives August Wilson a bigger sound in a smaller room",
-      "publishDate": "2026-12-06",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "seven-guitars-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "seven-guitars-1996"
-      ]
-    },
-    {
       "url": "https://www.amny.com/entertainment/theater/jeremy-jordan-keeps-just-in-time-swinging/",
       "headline": "Review | Jeremy Jordan keeps ‘Just in Time’ swinging after Jonathan Groff",
       "publishDate": "2026-08-09",
@@ -369,6 +356,19 @@
       ],
       "outOfWindow": [
         "cats-the-jellicle-ball-off-broadway-2024"
+      ]
+    },
+    {
+      "url": "https://www.amny.com/entertainment/theater/review-urinetown-city-center-encores/",
+      "headline": "Review | ‘Urinetown’ revival at City Center springs a leak",
+      "publishDate": "2025-02-09",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "urinetown-off-broadway-2025"
+      ],
+      "outOfWindow": [
+        "urinetown-2001"
       ]
     },
     {
@@ -440,6 +440,28 @@
   ],
   "misfiles": [],
   "heldUnmatched": [
+    {
+      "url": "https://www.amny.com/entertainment/theater/much-ado-hiddleston-atwell/",
+      "headline": "Review | ‘Much Ado’ with Hiddleston and Atwell is a confetti-filled blast",
+      "publishDate": "2026-11-22",
+      "via": null,
+      "held": [
+        "much-ado-about-nothing-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.amny.com/entertainment/theater/benjamin-button-takes-too-long-to-get-younger/",
+      "headline": "‘Benjamin Button’ takes too long to get younger",
+      "publishDate": "2026-10-27",
+      "via": null,
+      "held": [
+        "the-curious-case-of-benjamin-button-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://www.amny.com/news/jennifer-nettles-giulia-poison-musical/",
       "headline": "Review | Jennifer Nettles’ lavish poison musical is still searching for its bite",
@@ -589,15 +611,6 @@
   "ambiguous": [],
   "catalogGaps": [
     {
-      "url": "https://www.amny.com/entertainment/theater/much-ado-hiddleston-atwell/",
-      "headline": "Review | ‘Much Ado’ with Hiddleston and Atwell is a confetti-filled blast",
-      "publishDate": "2026-11-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.amny.com/entertainment/broadway/review-bat-boy-city-center/",
       "headline": "Review | ‘Bat Boy’ outgrows its cave at City Center",
       "publishDate": "2025-11-02",
@@ -662,18 +675,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "still-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://www.amny.com/entertainment/theater/review-urinetown-city-center-encores/",
-      "headline": "Review | ‘Urinetown’ revival at City Center springs a leak",
-      "publishDate": "2025-02-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "urinetown-2001"
+        "still-off-broadway-2024",
+        "still-off-broadway-2025"
       ]
     },
     {

@@ -46,6 +46,18 @@ function readShowNumbers(showId, dir = path.join(__dirname, '..', '..', 'public'
   }
 }
 
+// Owner-notice subject for an in-place draft update (BRO-9388). It carries the
+// new numbers, so two updates for the same show on one day never share a subject
+// (inbox review flagged three identical "updated with new numbers" emails).
+function draftUpdateSubject(marketDisplay, showsForEmail, nowNumbers) {
+  const parts = (showsForEmail || []).map(s => {
+    const n = nowNumbers && nowNumbers[s.showId];
+    const nums = n ? `${n.score != null ? `${n.score}/100` : 'no score'}${n.reviewCount != null ? `, ${n.reviewCount} reviews` : ''}` : null;
+    return nums ? `${s.showTitle} (now ${nums})` : s.showTitle;
+  });
+  return `${marketDisplay} opening-night draft updated: ${parts.join(', ')}`;
+}
+
 // True when any show's displayed numbers differ. A show missing on either
 // side is a difference only if the other side has numbers for it.
 function numbersDiffer(was, now) {
@@ -270,7 +282,7 @@ function stampReminder(sentShows, broadcastKey, at) {
 
 module.exports = {
   REMINDER_GAP_HOURS, MAX_REMINDERS,
-  displayScore, numbersFromEmailRows, readShowNumbers, numbersDiffer,
+  displayScore, draftUpdateSubject, numbersFromEmailRows, readShowNumbers, numbersDiffer,
   previewKeyIds, latestPreviewForShow, isUnsentDraft, unsentDraftRecords,
   draftBaseline, draftChanged, draftsNeedingRefresh, remindersDue, stampReminder,
   unsentDraftUpdatePlan, stampDraftUpdate, unsentDraftShowsForUpdate, refreshPlanByMarket,

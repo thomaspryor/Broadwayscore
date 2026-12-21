@@ -3,12 +3,14 @@
 // These are richer than browse pages: LLM editorial intros, critic consensus, ticket CTAs
 
 import { isRepeatedlyExtended } from '@/lib/closing-label';
+import { isDateNightShow } from '@/lib/date-night';
 import { ComputedShow } from '@/lib/engine';
 import { isAnnouncedCurrent } from '@/config/browse-pages';
 import { getVisibleTicketLinks } from '@/lib/ticket-utils';
 // "Best …" guides rank by CriticScore: include only shows that display one (BRO-4312).
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { getShowYear } from '@/lib/date-utils';
+import { currentSeasonStartIso } from '../../scripts/lib/broadway-season-start';
 
 export interface GuidePageConfig {
   slug: string;
@@ -126,12 +128,8 @@ export const GUIDE_PAGES: Record<string, GuidePageConfig> = {
     introFallback: 'The {season} Broadway season has brought {count} new productions to the Great White Way. These are the highest-rated new shows, from world premieres to acclaimed transfers.',
     filter: (show) => {
       if (show.status !== 'open') return false;
-      const openDate = new Date(show.openingDate);
-      const now = new Date();
-      // Season starts September 1
-      const seasonStartYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
-      const seasonStart = new Date(`${seasonStartYear}-09-01`);
-      return openDate >= seasonStart;
+      // This Broadway League season: opened on or after this season's Memorial Day (BRO-9451).
+      return !!show.openingDate && show.openingDate.slice(0, 10) >= currentSeasonStartIso();
     },
     sort: 'score',
     relatedGuides: ['best-broadway-shows', 'broadway-shows-closing-soon', 'cheap-broadway-tickets'],
@@ -270,15 +268,8 @@ export const GUIDE_PAGES: Record<string, GuidePageConfig> = {
     metaTitleTemplate: 'Best Broadway Shows for Date Night {year} | Romantic Theater',
     metaDescriptionTemplate: 'Plan the perfect date night with these {count} Broadway shows. Romantic musicals and captivating plays perfect for couples.',
     introFallback: 'Looking for the perfect Broadway show for date night? These {count} productions offer the ideal blend of romance, spectacle, and emotion for an unforgettable evening with your partner.',
-    filter: (show) => {
-      if (show.status !== 'open') return false;
-      const tags = show.tags?.map(t => t.toLowerCase()) || [];
-      // Date night: sophisticated, romantic, or emotionally engaging
-      return tags.includes('romantic') ||
-             tags.includes('sophisticated') ||
-             tags.includes('date-night') ||
-             (show.criticScore?.score ?? 0) >= 75;
-    },
+    // Same rule as the homepage shelf and browse page (BRO-9562).
+    filter: (show) => isDateNightShow(show),
     sort: 'score',
     limit: 15,
     relatedGuides: ['best-broadway-shows', 'best-broadway-musicals', 'cheap-broadway-tickets'],

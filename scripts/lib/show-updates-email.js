@@ -16,6 +16,7 @@ const { escapeHtml, siteNameForMarket } = require('./email-templates');
 const { isLondonMarket } = require('./venue-classification');
 const { getTierMarket } = require('./market-label');
 const { applyUtm } = require('./email-utm');
+const { buildAppStoreBadgeHtml } = require('./app-store-email');
 const { changeRank } = require('./show-updates');
 const BRAND = require('./brand-colors');
 
@@ -144,6 +145,7 @@ function buildShowUpdatesEmail(items, opts = {}) {
   <tr><td align="center" style="padding:10px 0 28px;">
     <a href="${escapeHtml(myShows)}" style="display:inline-block;padding:12px 28px;background:${TOKENS.brand};color:${TOKENS.surface};font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;font-family:${FONT};">See all your shows</a>
   </td></tr>
+  <tr><td align="center" style="padding:0 0 22px;"><div style="margin:0 0 8px;font-size:13px;line-height:1.5;color:${TOKENS.textMuted};font-family:${FONT};">Broadway Scorecard is on iPhone.</div>${buildAppStoreBadgeHtml('show_updates')}</td></tr>
   <tr><td style="padding-top:18px;border-top:1px solid ${TOKENS.borderSubtle};font-size:12px;line-height:1.6;color:${TOKENS.textDim};font-family:${FONT};">
     You get this email in weeks when a show you follow or want to see has news: new reviews, a score or grade change, previews, opening, closing, awards or cheaper tickets.<br>
     ${opts.settingsUrl ? `<a href="${escapeHtml(opts.settingsUrl)}" style="color:${TOKENS.textMuted};">Choose which emails you get</a>` : ''}${unfollowLinks ? `${opts.settingsUrl ? ' · ' : ''}Stop following: ${unfollowLinks}` : ''}

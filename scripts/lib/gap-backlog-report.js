@@ -32,7 +32,8 @@ const PARKED_LABEL = Object.freeze({
   excluded: 'wrong show or production on file',
   adapter_off: 'logged-in browser switched off for this outlet',
   recheck_recent: 'every way tried, kept open (recent show, never written off)',
-  given_up_historic: 'every way tried, waiting for your decision (older show)',
+  given_up_historic: 'every way tried, older show (no longer retried; closed nightly once the evidence rule is met)',
+  parked_low_impact: "older closed show: its full text could not change the show's score (rechecked nightly)",
 });
 const REASON = {
   'rejected:not_longer': 'Found a copy, but it was no longer than what we have',
@@ -117,10 +118,9 @@ function summarize(items) {
   // BRO-8736: the owner-facing split (same buckets as gap-recovery-nightly planCounts).
   // openLive: a route is left that has not been tried to the end; openRecentRecheck: recent
   // show, every route spent, re-checked monthly; openAwaitingOwner: older show, every route spent.
-  const openRecentRecheck = open.filter((i) => i.disposition === 'recheck_recent').length;
-  const openAwaitingOwner = open.filter((i) => i.disposition === 'given_up_historic').length;
-  const openLive = open.filter((i) => !i.disposition || !require('./gap-open-disposition').openDisposition.PARKED.has(i.disposition)).length;
-  return { total: items.length, byStatus: s, open: open.length, parked, actionable: open.length - parked, waiting, openLive, openRecentRecheck, openAwaitingOwner };
+  // BRO-9446 R6: the same split function the nightly row uses (gap-open-disposition.ownerSplit).
+  const split = require('./gap-open-disposition').ownerSplit(open.map((i) => i.disposition));
+  return { total: items.length, byStatus: s, open: open.length, parked, actionable: open.length - parked, waiting, openLive: split.beingWorked, openRecentRecheck: split.recheckRecent, openAwaitingOwner: split.awaitingOwner, openParkedLowImpact: split.parkedLowImpact };
 }
 
 /** CSV text (RFC 4180 quoting). */
@@ -173,7 +173,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.callout{backgr
 </style>
 <div class="wrap">
 <header><h1>Review Text Backlog</h1><p class="muted">Every review the nightly text-recovery job has worked on or still has open, and where each stands. Updated ${esc(generatedAt.slice(0, 16).replace('T', ' '))} UTC from the job's own logs${planRunId ? ` (plan ${esc(planRunId)})` : ''}.</p></header>
-<section class="callout"><b>Still being worked on: ${num(S.openLive)}</b> reviews have a way left to try (${num(S.actionable - S.waiting)} can be tried now, ${num(S.waiting)} are waiting for a retry timer). Each way gives up after a few clean tries that find nothing.<br>Recent shows with every way tried: <b>${num(S.openRecentRecheck)}</b> (never written off; a search or fetch that gave up is tried again after a month). Older shows with every way tried, waiting for your yes or no: <b>${num(S.openAwaitingOwner)}</b>.${Number.isFinite(terminal) ? ` Already marked as text we cannot get: <b>${num(terminal)}</b>.` : ''}${S.parked - S.openRecentRecheck - S.openAwaitingOwner > 0 ? ` Parked for other reasons: ${num(S.parked - S.openRecentRecheck - S.openAwaitingOwner)}.` : ''}</section>
+<section class="callout"><b>Still being worked on: ${num(S.openLive)}</b> reviews have a way left to try (${num(S.actionable - S.waiting)} can be tried now, ${num(S.waiting)} are waiting for a retry timer). Each way gives up after a few clean tries that find nothing.<br>Recent shows with every way tried: <b>${num(S.openRecentRecheck)}</b> (never written off; a search or fetch that gave up is tried again after a month). Older shows with every way tried, waiting for your yes or no: <b>${num(S.openAwaitingOwner)}</b>.${Number.isFinite(terminal) ? ` Already marked as text we cannot get: <b>${num(terminal)}</b>.` : ''}${S.openParkedLowImpact > 0 ? ` Older closed shows whose full text could not change the score (parked, rechecked nightly): <b>${num(S.openParkedLowImpact)}</b>.` : ''}${S.parked - S.openRecentRecheck - S.openAwaitingOwner - S.openParkedLowImpact > 0 ? ` Parked for other reasons: ${num(S.parked - S.openRecentRecheck - S.openAwaitingOwner - S.openParkedLowImpact)}.` : ''}</section>
 <section><h2>Where all ${num(S.total)} stand</h2><div class="bar" role="img" aria-label="status split">${seg}</div><div class="legend">${leg}</div></section>
 <section><h2>Night by night</h2>${tab(['Night', 'Result', '#Open', '#Left to try', '#Tried', '#Recovered'], nightRows)}</section>
 <div class="grid">

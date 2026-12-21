@@ -28,6 +28,7 @@ import {
 import { hasNoInvestorsToRepay, isLossDesignation, likelyOutcomeDesignation, ownReturnedEstimatePct, RECOUPED_DESIGNATIONS } from '../../scripts/lib/commercial-designations';
 import { publicSourceText, isEstimatedCapitalization, isMaximumCapitalization, saysRecoupmentUnannounced } from '../../scripts/lib/public-source-text';
 import { conversionOf } from '../../scripts/lib/commercial-conversion';
+import { rangeOf, costRangeText } from '../../scripts/lib/cost-range';
 import { capitalizationRangeText } from './cap-range';
 import { recoupReportedAfterClosing } from '../../scripts/lib/recoup-reported-after-closing';
 
@@ -318,13 +319,19 @@ export function getModelHoldLabel(
 /**
  * BRO-5313: "Investors got back about 55-60% (Broadway Journal, Oct 2026)" for a
  * closed show with a final designation, only when the loader found a trade-stated
- * figure (reportedReturn). Null otherwise; never built from the model or an inference.
+ * figure (reportedReturn). BRO-9399: also a running show's recent report ("No money paid
+ * back to investors yet (Broadway Journal, Nov 2026)"). Null otherwise; never built from
+ * the model or an inference.
  */
 export function getReportedReturnLine(
   commercial: Pick<ShowCommercial, 'reportedReturn' | 'designation' | 'recouped'> & Pick<RecoupmentSignals, 'status' | 'productionType'>
 ): string | null {
-  if (!isFinalClosedOutcome(commercial) || commercial.recouped === true || hasNoInvestorsToRepay(commercial)) return null;
-  return reportedReturnLabel(commercial.reportedReturn ?? null);
+  if (commercial.recouped === true || hasNoInvestorsToRepay(commercial)) return null;
+  const rr = commercial.reportedReturn ?? null;
+  // BRO-9399: a running show's fresh report (the loader only sets it while fresh) leads too.
+  if (rr?.running) return isRunning({ status: commercial.status }) ? reportedReturnLabel(rr) : null;
+  if (!isFinalClosedOutcome(commercial)) return null;
+  return reportedReturnLabel(rr);
 }
 
 /** What the /biz % Recouped cell says, decided once for the cell, its sort and the coverage audit (BRO-5502). */
@@ -340,6 +347,8 @@ type CellSignals = RecoupmentSignals &
   Pick<ShowCommercial, 'designation' | 'modelDisplayHold' | 'modelBelowCosts' | 'reportedReturn' | 'analystRecoupAsOf' | 'analystRecoupUrl'> & {
     designationBasis?: ShowCommercial['designationBasis'] | null;
     capitalization?: number | null;
+    /** BRO-9171: a private-source cost range on file means running costs ARE known. */
+    weeklyCostRangeText?: string | null;
   };
 
 /**
@@ -374,7 +383,7 @@ export function getRecoupedCellSummary(row: CellSignals): RecoupedCellSummary {
   // Why there is no estimate: % recouped needs what the show cost to put up,
   // and our model needs what it costs to run.
   if (row.capitalization == null) return { kind: 'reason', text: 'Budget not disclosed' };
-  if (row.modelDataQuality === 'low') return { kind: 'reason', text: 'Running costs not reported' };
+  if (row.modelDataQuality === 'low' && !row.weeklyCostRangeText) return { kind: 'reason', text: 'Running costs not reported' };
   return { kind: 'reason', text: 'Not enough data to estimate' };
 }
 
@@ -398,6 +407,13 @@ export function getAtRiskModelRange(
 ): [number, number, number] | null {
   const range = getDisplayableModelRange(commercial);
   if (range) return range;
+  // The page shows an outside analyst range instead of the model (getRecoupmentDisplayMode
+  // 'analyst'): judge by that same range, or the show drops off the list while its page reads
+  // ~0% (Galileo, owner 2026-12-15: "it goes into where?").
+  if (getRecoupmentDisplayMode(commercial) === 'analyst') {
+    const est = getDisplayableEstimateRange(commercial);
+    if (est) return [est.range[0], (est.range[0] + est.range[1]) / 2, est.range[1]];
+  }
   const held = commercial.modelHeldRange;
   if (!held || !getModelHoldLabel({ ...commercial, modelRecoupmentPct: null })) return null;
   return held.map((v) => Math.max(0, v)) as [number, number, number];
@@ -478,7 +494,10 @@ export function toPublicShowCommercial(commercial: ShowCommercial): ShowCommerci
     capitalizationSource: publicSourceText(commercial.capitalizationSource),
     ...(commercial.capitalizationBasis ? { capitalizationBasis: commercial.capitalizationBasis } : {}),
     weeklyRunningCost: commercial.weeklyRunningCost,
-    weeklyRunningCostSource: publicSourceText(commercial.weeklyRunningCostSource),
+    // A private-source range carries no source text to the browser (the label names it generically).
+    weeklyRunningCostSource: rangeOf(commercial) ? null : publicSourceText(commercial.weeklyRunningCostSource),
+    // BRO-9171: only the public bounds of a private-source cost (no figure exists to pass).
+    ...(rangeOf(commercial) ? { weeklyRunningCostRange: rangeOf(commercial) } : {}),
     ...(commercial.weeklyRunningCostBasis ? { weeklyRunningCostBasis: commercial.weeklyRunningCostBasis } : {}),
     costMethodology: commercial.costMethodology,
     isEstimate: commercial.isEstimate,
@@ -592,6 +611,33 @@ function isEstimatedCostBasis(
   return !publicSourceText(commercial.weeklyRunningCostSource);
 }
 
+/**
+ * BRO-9171: the weekly cost as the site prints it when it comes from a private
+ * industry source: its stored range ("$700K–$770K"); such a record has no
+ * figure. Null for every other record (print it the usual way).
+ */
+export function weeklyCostRangeText(
+  commercial: Pick<ShowCommercial, 'weeklyRunningCostRange'>
+): string | null {
+  return costRangeText(rangeOf(commercial));
+}
+
+/**
+ * BRO-9378: sort key for the weekly cost column. A figure sorts as itself; a
+ * private-source range (no figure) sorts by the middle of its public bounds,
+ * computed here for ordering only and never printed or stored; no cost at all
+ * sorts last (-Infinity), as before.
+ */
+export function getWeeklyCostSortValue(row: {
+  weeklyCost?: number | null;
+  weeklyCostRange?: { low: number; high: number } | null;
+}): number {
+  if (row.weeklyCost != null) return row.weeklyCost;
+  const r = row.weeklyCostRange;
+  if (r && Number.isFinite(r.low) && Number.isFinite(r.high)) return (r.low + r.high) / 2;
+  return -Infinity;
+}
+
 /** True when the weekly running cost should carry the "~" estimate marker. */
 export function isEstimatedRunningCost(
   commercial: Pick<ShowCommercial, 'costMethodology' | 'isEstimate' | 'weeklyRunningCostSource'>
@@ -606,8 +652,9 @@ export function isEstimatedRunningCost(
  * publishable source text.
  */
 export function getWeeklyCostSourceLabel(
-  commercial: Pick<ShowCommercial, 'costMethodology' | 'weeklyRunningCostSource'>
+  commercial: Pick<ShowCommercial, 'costMethodology' | 'weeklyRunningCostSource'> & Partial<Pick<ShowCommercial, 'weeklyRunningCostRange'>>
 ): string {
+  if (rangeOf(commercial)) return 'Industry source (shown as a range)';
   if (isEstimatedCostBasis(commercial)) return 'Estimate';
   return publicSourceText(commercial.weeklyRunningCostSource) as string;
 }

@@ -7,7 +7,8 @@
 // Parses reviews from pdftotext output. Reviews follow pattern:
 // OUTLET NAME (ALL CAPS) → date line → critic name → review text
 // Date formats: "18 May 2021" (post-2019) or "21.12.17" (pre-2019)
-const DATE_LONG = /^\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}$/;
+// BRO-9443: OCR can drop the space after the day ("08July 2021").
+const DATE_LONG = /^\d{1,2}\s*(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}$/;
 const DATE_SHORT = /^\d{1,2}\.\d{1,2}\.\d{2,4}$/;
 const isDateLine = (line) => DATE_LONG.test(line) || DATE_SHORT.test(line);
 
@@ -52,14 +53,116 @@ function productionHeaderStart(lines, infoIdx, floor = 0) {
   return infoIdx;
 }
 
-const hasProductionHeaderBleed = (text) => String(text || '').split('\n').some(l => PRODUCTION_INFO_LINE.test(l.trim()));
+// BRO-9443: inside a review's text the info line can also follow another
+// column's words on the same line ("Not Yet        Previews / Opens"), and the
+// 2019-20 section opener prints "Goto" (or "Goto Index") beside the title and
+// boilerplate about where the reprints sit. None of these is ever review prose.
+const INFO_LINE_IN_TEXT = /(?:^|\s{2,})Previews \/ Opens\b/;
+// -layout puts the title and its Goto link on one line ("BE MY BABY    Goto").
+const GOTO_SUFFIX = /^(.*?)\s*\bGoto(?:\s+Index)?$/;
+const isGotoLine = (t) => { if (!/(?:Goto|Index)$/.test(t)) return false; const m = t.match(GOTO_SUFFIX); return !!m && (!m[1] || isCapsTitleLine(m[1])); };
+const SECTION_BOILERPLATE = /^(?:Reprints of the reviews from|Reviews from Printed Media are reproduced)\b/;
 
-// Review text never contains another production's info page; when a block
-// runs into one (no outlet+date line in between), cut it there.
-function cutAtProductionHeader(textLines) {
-  const infoIdx = textLines.findIndex(l => PRODUCTION_INFO_LINE.test(l.trim()));
-  if (infoIdx === -1) return textLines;
-  return textLines.slice(0, productionHeaderStart(textLines, infoIdx));
+const hasProductionHeaderBleed = (text) => String(text || '').split('\n').some(l => { const t = l.trim(); return INFO_LINE_IN_TEXT.test(t) || isGotoLine(t) || SECTION_BOILERPLATE.test(t); });
+
+// First line of a section-opener block whose Goto/boilerplate line is at `idx`:
+// the caps title line(s) and Goto line directly above it.
+function sectionOpenerStart(lines, idx) {
+  let start = idx;
+  while (start > 0 && idx - start < 4 && isHeaderLine(stripIndexSuffix(String(lines[start - 1]).trim()))) start--;
+  return start;
+}
+
+// BRO-9443: 2020+ issues print each production's name as a caps caption at the
+// top of its reviews and of each page they run onto. A caption naming another
+// production, followed by prose with no outlet and date, is that production's
+// review continuing: the text above it is ours, the text below is not. Only a
+// title-like caps line counts (no outlet, no web masthead, no OCR debris).
+const CAPTION_CHARS = /^[A-Z0-9][A-Z0-9 '\u2019&:!?,()*\-]*$/;
+const MASTHEAD_HALF = /^(INTERNATIONAL|SUNDAY|DAILY|EVENING|THE)$/;
+// Venue headers ("BUSH THEATRE", "LONDON, YOUNG VIC") belong to the header
+// guards above, which know where a venue block starts; never read as captions.
+const VENUE_LIKE = /,|\b(?:THEATRE|THEATER|PLAYHOUSE|STUDIOS?|HALL|OPERA HOUSE|LYTTELTON|OLIVIER|DORFMAN|WAREHOUSE)\b/;
+// Mastheads we do not list ("SUNDAY EXPRESS", OCR-glued "DAILYTELEGRAPH")
+// and web-page section words ("REVIEW" above the real review) are not captions.
+const MASTHEAD_WORD = /\b(?:EXPRESS|TIMES|TELEGRAPH|MAIL|POST|HERALD|OBSERVER|GUARDIAN|INDEPENDENT|STANDARD|CHRONICLE|GAZETTE|NEWS|MIRROR|SPECTATOR|TRIBUNE|STAGE)\b/;
+const NOT_A_CAPTION = /^(?:REVIEWS?|CAST|CREDITS|CAST & CREATIVE)$/;
+// Old issues interleave a venue and the running header ("WYNDHAM'S" /
+// "TheatreRecord21 May - 3 June 2011", "PALACE" / "8 October 2013" read as
+// "B October 2013"): a dated line or running header just below marks a venue.
+// A dated header line is short and starts with the date or running header; a month and year inside prose is not one.
+const NEAR_DATE = /^(?:[\dB]{1,2}\s*)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*(?:\d{1,2}\s*)?(?:19|20)\d\d\s*$|^Theatre\s*Record/i;
+function foreignCaptionStart(textLines, showTitle) {
+  const isCaption = (t) => isCapsTitle(t) && CAPTION_CHARS.test(t) && !MASTHEAD_HALF.test(t)
+    && !VENUE_LIKE.test(t) && !MASTHEAD_WORD.test(t) && !NOT_A_CAPTION.test(t)
+    && t.split(/\s+/).length <= 8 && !/^\d{1,2}\s*[A-Z]+\s+\d{4}$/.test(t)
+    // At least one real word (not OCR debris such as "IIOU11").
+    && t.split(/[^A-Z0-9'\u2019]+/).some(w => /^[A-Z]{3,}$/.test(w.replace(/['\u2019]S?$/, '')))
+    // The tail of a bracketed aside ("(also on GLENGARRY" / "GLENROSS)").
+    && !(/\)$/.test(t) && !t.includes('('));
+  let proseAbove = 0;
+  for (let i = 0; i < textLines.length; i++) {
+    const t = String(textLines[i]).trim();
+    const prev = i > 0 ? String(textLines[i - 1]).trim() : '';
+    if (!isCaption(t)) { if (t) proseAbove++; continue; }
+    if (isCaption(prev)) continue;
+    // Some of our review must sit above it; a caps line among the first lines
+    // is header matter, which captionOwnedBy judges.
+    if (proseAbove < 3) continue;
+    // A caps phrase broken over lines ("on CRIME" / "AND PUNISH", "'PULL THEM
+    // UP" / "THEN TRY AND WALK!'") continues the line above.
+    if (/[A-Z]{2,}['\u2019]?$/.test(prev)) continue;
+    // Our review must have ended: a lone caps word ("BBC", "RSC") wrapped onto its
+    // own line inside a sentence is prose, not another show's caption.
+    let pi = i - 1;
+    while (pi >= 0 && !String(textLines[pi]).trim()) pi--;
+    if (pi >= 0 && !/[.!?"\u201d\u2019')\]]$/.test(String(textLines[pi]).trim())) continue;
+    const parts = [t];
+    let k = i + 1;
+    for (; k < textLines.length && parts.length < 3; k++) {
+      const u = String(textLines[k]).trim();
+      if (!u) continue;
+      if (!isCaption(u)) break;
+      parts.push(u);
+    }
+    while (k < textLines.length && !String(textLines[k]).trim()) k++;
+    const next = String(textLines[k] || '').trim();
+    // Prose follows: a line with lowercase words. A venue line above run dates
+    // ("AMBASSADORS" / "12 June - 01 September 2018") is a historical header,
+    // which historicalSections judges, so a following digit rules it out.
+    if (!/[a-z]{3}/.test(next) || /^\d/.test(next)) continue;
+    // A review's caps lead-in runs on into its first lowercase line
+    // ("GURINDER" / "CHADHA'S show opens..."): a caption is followed by prose
+    // that starts in lowercase or with a normal capitalised word.
+    if (/^[A-Z]{2,}['\u2019]?[A-Z]*\b/.test(next) && !/^(?:I|A)\b/.test(next)) continue;
+    // Old multi-column pages interleave the other column's prose between the
+    // venue and its run dates: a run-dates line just below marks a venue.
+    if (textLines.slice(i + 1, i + 6).some(l => HISTORICAL_RUN_LINE.test(String(l).trim()) || NEAR_DATE.test(String(l).trim()))) continue;
+    const caption = joinWrapped(parts);
+    if (!titleWords(caption).length) continue;
+    // A heading over our own review names our show just below it.
+    if (textLines.slice(k, k + 2).some(l => mentionsTitle(String(l), showTitle))) continue;
+    // Our show is named further down: a sub-heading inside our own review, not a page boundary.
+    if (mentionsTitle(textLines.slice(k).join(' '), showTitle)) continue;
+    if (trTitleMatches(caption, showTitle) || sharesTitleWord(caption, showTitle)) continue;
+    return i;
+  }
+  return textLines.length;
+}
+
+// Cut at a following production's modern info page or historical run header.
+// Historical issues can repeat the current production's header mid-review.
+function cutAtProductionHeader(textLines, showTitle) {
+  const infoIdx = textLines.findIndex(l => INFO_LINE_IN_TEXT.test(String(l).trim()));
+  let end = infoIdx === -1 ? textLines.length : productionHeaderStart(textLines, infoIdx);
+  // A section opener ends the review whichever production it names: TR prints
+  // it once, above the production's first review, never mid-review.
+  const openerIdx = textLines.findIndex(l => { const t = String(l).trim(); return isGotoLine(t) || SECTION_BOILERPLATE.test(t); });
+  if (openerIdx !== -1) end = Math.min(end, sectionOpenerStart(textLines, openerIdx));
+  const historical = historicalSections(textLines).find(s => !showTitle || !sharesTitleWord(s.title, showTitle));
+  if (historical) end = Math.min(end, historical.start);
+  if (showTitle) end = Math.min(end, foreignCaptionStart(textLines.slice(0, end), showTitle));
+  return textLines.slice(0, end);
 }
 
 // pdftotext ends each page with a form feed glued to the next page's first line
@@ -103,11 +206,15 @@ const isKnownOutletLine = (t) => KNOWN_OUTLETS_UPPER.has(t)
 // OCR can glue the dash to a month and put a stray dot before a numeric title.
 // Anchors require the whole header. Run/title blocks without an adjacent venue
 // still end a section: column ordering can separate the venue from its dates.
+const HISTORICAL_RUN_LINE = /^\d{1,2}(?:\s*[A-Za-z]+)?(?:\s+(\d{4}))?\s*[\u2013-]\s*\d{1,2}\s+[A-Za-z]+\s+(\d{4})$/;
 function historicalSections(lines) {
   const sections = [];
   for (let i = 1; i < lines.length; i++) {
-    const run = lines[i].trim().match(/^\d{1,2}(?:\s*[A-Za-z]+)?(?:\s+\d{4})?\s*[\u2013-]\s*\d{1,2}\s+[A-Za-z]+\s+(\d{4})$/);
-    if (!run || +run[1] < 1981 || +run[1] >= 2019) continue;
+    const run = lines[i].trim().match(HISTORICAL_RUN_LINE);
+    // BRO-9443: a 2018 issue's run can close in 2019 ("28 Nov 2018 - 02 Mar
+    // 2019"); the opening year, when printed, dates the issue.
+    const year = run ? +(run[1] || run[2]) : 0;
+    if (!run || year < 1981 || year >= 2019) continue;
     let headerStart = i - 1;
     while (headerStart > 0 && !lines[headerStart].trim()) headerStart--;
     const hasVenue = isCapsTitle(lines[headerStart].trim());
@@ -116,7 +223,9 @@ function historicalSections(lines) {
     for (let k = i + 1; k < Math.min(i + 7, lines.length); k++) {
       const t = normTitleLine(lines[k]).replace(/^[.\u00b7]\s*/, '');
       if (!t || /^[.\u00b7]+$/.test(t)) continue;
-      if (!(isCapsTitle(t) || /^\d{2,}$/.test(t)) || parts.length === 3) break;
+      // BRO-9443: a wrapped title can break after a colon ("RUBY WAX:" / "SANE NEW WORLD").
+      const wrapsOn = /:$/.test(t) && isCapsTitle(t.slice(0, -1));
+      if (!(isCapsTitle(t) || wrapsOn || /^\d{2,}$/.test(t)) || parts.length === 3) break;
       parts.push(t);
       end = k;
     }
@@ -279,7 +388,7 @@ function parsePdfReviews(text, showTitle, stats) {
           i++;
         }
 
-        let fullText = stripTrailingCaption(cutAtProductionHeader(textLines)).map(l => l.trim()).filter(l => l).join('\n');
+        let fullText = stripTrailingCaption(cutAtProductionHeader(textLines, showTitle)).map(l => l.trim()).filter(l => l).join('\n');
         // Clean PDF artifacts
         fullText = fullText.replace(/\nIndex$/m, '').replace(/\nReviews$/m, '').replace(/\n\d+$/m, '').trim();
         if (stats && !foreignCaption && fullText.length <= 50) stats.shortDropped++;
@@ -354,7 +463,7 @@ function parseRawPdfReviews(text, showTitle, venue) {
 
         // The cut and the caption strip only drop tail lines, so the kept text
         // ends at textStart + kept.length - 1 (BRO-9310 measures gaps from there).
-        const keptLines = stripTrailingCaption(cutAtProductionHeader(textLines));
+        const keptLines = stripTrailingCaption(cutAtProductionHeader(textLines, showTitle));
         let fullText = keptLines.map(l => l.trim()).filter(l => l).join('\n');
         fullText = fullText.replace(/\nIndex$/m, '').replace(/\nReviews$/m, '').replace(/\n\d+$/m, '').trim();
 
@@ -694,7 +803,7 @@ function parseDefaultPdfReviews(text, showTitle, venue) {
       .map((l, off) => ({ l, abs: m.start + 1 + off }))
       .filter(({ l, abs }) => l && abs !== m.dateIdx && abs !== criticIdx && !/^(Index|Reviews|\d+)$/.test(l));
     const body = bodyAt.map(({ l }) => l);
-    const kept = stripTrailingCaption(cutAtProductionHeader(body));
+    const kept = stripTrailingCaption(cutAtProductionHeader(body, showTitle));
     const fullText = kept.join('\n').trim();
     if (fullText.length > 200 && fullText.length < DEFAULT_MAX_CHARS && sectionOwnedBy(runs, m.start, showTitle, lines) !== false && venueOwnedBy(lines, m.start, venue, showTitle) !== false && !captionForeign(lines, m.start, showTitle, sectionOwnedBy(runs, m.start, showTitle, lines), venueOwnedBy(lines, m.start, venue, showTitle))) {
       // Kept lines are a prefix of the body: the last one's line is the review's end.

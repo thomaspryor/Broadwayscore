@@ -12,6 +12,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  hasEstimatedCapital,
   buildRecoupFindings,
   buildSeasonProfiles,
   hasKnownOutcome,
@@ -279,7 +280,7 @@ test('shares of fewer than 3 shows are not stated; a disrupted last season still
   assert.equal(recoup.last, 0.2);
 });
 
-test('who recoups: buckets over finished, well-tracked seasons; critic bands over decided shows', () => {
+test('who recoups: buckets and critic bands both count only decided shows, over finished seasons', () => {
   const r = (o: Partial<Parameters<typeof buildRecoupFindings>[0][number]> & { openingDate: string }) => ({
     type: 'play', isRevival: false, status: 'closed', criticScore: 70, commercial: com({ recouped: false }), ...o,
   });
@@ -287,7 +288,7 @@ test('who recoups: buckets over finished, well-tracked seasons; critic bands ove
     r({ openingDate: '2024-10-01', isRevival: true, commercial: com({ recouped: true }), criticScore: 85 }),
     r({ openingDate: '2024-10-02', isRevival: true, criticScore: 82 }),
     r({ openingDate: '2024-10-03', type: 'musical', criticScore: 55 }),
-    r({ openingDate: '2024-10-04', type: 'musical', status: 'open', criticScore: 50 }), // undecided: in bucket, not in bands
+    r({ openingDate: '2024-10-04', type: 'musical', status: 'open', criticScore: 50 }), // still running: out of the buckets and the bands (BRO-9404)
     r({ openingDate: '2024-10-05', commercial: com({ designation: 'Nonprofit' }) }), // no investors: out
     r({ openingDate: '2024-10-06', commercial: com({ recouped: true }), criticScore: 90 }),
     // 2026-27 is under way and 2025-26 ended under a year ago on 2026-10-20: both left out.
@@ -297,7 +298,7 @@ test('who recoups: buckets over finished, well-tracked seasons; critic bands ove
   const f = buildRecoupFindings(shows, '2026-10-20');
   assert.deepEqual(f.range, ['2024-2025', '2024-2025']);
   const b = Object.fromEntries(f.buckets.map((x) => [x.label, [x.recouped, x.total]]));
-  assert.deepEqual(b, { 'Play revivals': [1, 2], 'Original plays': [1, 1], 'Musical revivals': [0, 0], 'Original musicals': [0, 2] });
+  assert.deepEqual(b, { 'Play revivals': [1, 2], 'Original plays': [1, 1], 'Musical revivals': [0, 0], 'Original musicals': [0, 1] });
   assert.deepEqual(f.under60, { recouped: 0, total: 1 });
   assert.deepEqual(f.atLeast80, { recouped: 2, total: 3 });
   assert.equal(f.recoupedScored, 2);
@@ -435,7 +436,7 @@ test('every column carries its counts: last season as "n of d", the average per 
   ];
   const cmp = compareSeason(buildSeasonProfiles(shows), '2026-2027', '2026-10-20')!;
   const m = cmp.rows.find((r) => r.label === 'Musicals')!;
-  assert.deepEqual([m.currentDetail, m.lastDetail, m.avgDetail], ['2 of 4', '4 of 10', '5.3 of 13.3']);
+  assert.deepEqual([m.currentDetail, m.lastDetail, m.avgDetail], ['2 of 4', '4 of 10', '5 of 13']);
 });
 
 test('showGroup puts each show in the same group mix() counts it in', () => {
@@ -476,6 +477,14 @@ test('capital by outcome: closed-unrecouped and running shows, same per-show fig
   const p = buildSeasonProfiles(shows).find((x) => x.season === '2025-2026')!;
   assert.equal(p.estimatedCapital.total, 23e6);
   assert.deepEqual(p.capitalByOutcome, { closedUnrecouped: 10e6, closedUnrecoupedShows: 1, running: 4e6, runningShows: 1 });
+});
+
+test('returned capital share: a running show\'s fresh reported figure replaces the model (BRO-9399)', () => {
+  const rr = { lo: 0, hi: 0, running: true };
+  assert.deepEqual(returnedCapitalShare(com({ recouped: false, reportedReturn: rr, modelReturnedExCreditPct: [10, 30, 50] }), 'open'), { low: 0, mid: 0, high: 0 });
+  assert.deepEqual(returnedCapitalShare(com({ recouped: false, reportedReturn: { lo: 20, hi: 30, running: true }, modelReturnedExCreditPct: [10, 30, 50] }), 'previews'), { low: 0.2, mid: 0.25, high: 0.3 });
+  // A closed show's final report is not a running one: the closed path decides.
+  assert.deepEqual(returnedCapitalShare(com({ recouped: false, reportedReturn: rr, modelReturnedExCreditPct: [10, 30, 50] }), 'closed'), { low: 0.1, mid: 0.3, high: 0.5 });
 });
 
 test('returned capital share: recouped, closed estimate, model and unopened cases (BRO-6335)', () => {
@@ -629,4 +638,34 @@ test('a Squeaker counts as recouped, a Wait & See as not recouped (BRO-6499)', (
   assert.equal(p.capitalByOutcome.closedUnrecoupedShows, 1);
   const share = returnedCapitalShare(com({ designation: 'Wait & See', recouped: false, analystRecoupPct: [60, 60] }), 'closed');
   assert.ok(share && share.mid === 0.6);
+});
+
+// BRO-9404: a season whose only commercial show has no capital figure sums to $0.
+// It must read "—", never "$0K" with "all disclosed".
+test('hasEstimatedCapital is false when the estimated total is $0', () => {
+  const p = { productions: 1, tracked: 1, commercial: 1, estimatedCapital: { total: 0 } } as unknown as Parameters<typeof hasEstimatedCapital>[0];
+  assert.equal(hasEstimatedCapital(p), false);
+  const q = { productions: 1, tracked: 1, commercial: 1, estimatedCapital: { total: 5e6 } } as unknown as Parameters<typeof hasEstimatedCapital>[0];
+  assert.equal(hasEstimatedCapital(q), true);
+});
+
+// BRO-9404: Who Recoups bars are drawn on a 0-100% scale. Scaling to the top
+// bar made a 23% rate look 80% full.
+test('Who Recoups bars use the true 0-100% scale', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/components/biz/WhoRecoupsCard.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /\/\s*max[A-Z]?\w*\)\s*\*\s*100/, 'a bar width divides by a maximum');
+});
+
+// BRO-9404: a real but small per-season average reads "<1", never "0 of 13" beside a non-zero share.
+test('a per-season average under one show reads "<1", not "0"', () => {
+  const shows = [
+    ...season(2026, 4, { musicals: 2 }),
+    ...season(2025, 10, { musicals: 1 }),
+    ...season(2024, 10, { musicals: 0 }),
+    ...season(2023, 20, { musicals: 0 }),
+  ];
+  const cmp = compareSeason(buildSeasonProfiles(shows), '2026-2027', '2026-10-20')!;
+  const m = cmp.rows.find((r) => r.label === 'Musicals')!;
+  assert.equal(m.avgDetail, '<1 of 13');
 });

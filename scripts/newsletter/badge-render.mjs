@@ -25,10 +25,16 @@ const BADGE_ENDPOINT = 'https://broadwayscorecard.com/api/newsletter-badge';
 // the Inter typeface fix shipped and readers would still have received
 // Noto Sans badges (QA review, 2026-09-20).
 //
-// Bump this on ANY change to src/app/api/newsletter-badge/route.tsx that
-// alters pixels — font, weight, color, radius, padding, scale.
+// Bump this on ANY change to src/app/api/newsletter-badge/route.tsx or
+// src/lib/award-badge-styles.ts that alters pixels — font, weight, color,
+// radius, padding, scale. tests/unit/award-badge-single-source.test.mjs
+// fails until you do (it pins the style file's hash to this version).
 //   v2 — 2026-09-20: render in Inter, score badge weight 800 -> 700.
-export const BADGE_VERSION = '2';
+//   v3 — 2026-12-20: award medal reads the site's medal colors (BRO-9682).
+//   v4 — 2026-12-20: v3 URLs were fetched before the deploy and cached the
+//        old disc; the route now serves any version but its own uncached
+//        (BADGE_RENDER_VERSION in the route; keep the two equal).
+export const BADGE_VERSION = '4';
 
 // The route is a public, unauthenticated endpoint, so it takes a `tier` ID
 // (gold/rec/worth/skip/miss) rather than raw color strings — colors live in
@@ -65,11 +71,12 @@ export function badgeImg({ tier, score, size, fontSize, radius, shadow }) {
 }
 
 // BRO-3555 — same bug class as BRO-1392 for the Social Buzz rank box
-// (rankBadgeColor() in generate.mjs) and the Awards Score Movers ring
-// (awardBadgeBox()/awardTierColor()): a colored box + separately-styled text
+// (rankBadgeColor() in generate.mjs) and the Award Score Movers medal
+// (awardBadgeBox()): a colored box + separately-styled text
 // color, both CSS, both flipped independently by Gmail iOS dark mode. Same
 // fix — render as a flat PNG, keyed off a fixed `tier` id (see
-// RANK_COLORS/AWARD_RING_COLORS on the route) rather than raw colors.
+// RANK_COLORS on the route, award medals from src/lib/award-badge-styles.ts)
+// rather than raw colors.
 
 export function buildRankBadgeUrl({ tierId, position, size, fontSize, radius }) {
   const params = new URLSearchParams();
@@ -94,19 +101,20 @@ export function rankBadgeImg({ tierId, position, size, fontSize, radius, shadow,
   return `<img src="${url}" width="${size}" height="${size}" alt="${alt}" style="display:inline-block;width:${size}px;height:${size}px;border-radius:${radius}px;border:0;${shadowStyle}">`;
 }
 
-export function buildAwardBadgeUrl({ tierId, score, size, fontSize }) {
+export function buildAwardBadgeUrl({ tierId, score, size, fontSize, inProgress = false }) {
   const params = new URLSearchParams();
   params.set('kind', 'award');
   params.set('tier', tierId);
   params.set('score', String(score));
+  if (inProgress) params.set('pre', '1');
   params.set('size', String(size));
   params.set('fontSize', String(fontSize));
   params.set('v', BADGE_VERSION);
   return `${BADGE_ENDPOINT}?${params.toString()}`;
 }
 
-export function awardBadgeImg({ tierId, score, size, fontSize }) {
-  const url = buildAwardBadgeUrl({ tierId, score, size, fontSize });
+export function awardBadgeImg({ tierId, score, size, fontSize, inProgress = false }) {
+  const url = buildAwardBadgeUrl({ tierId, score, size, fontSize, inProgress });
   const display = score > 0 ? score : 'n/a';
   return `<img src="${url}" width="${size}" height="${size}" alt="Award score ${display}" style="display:inline-block;width:${size}px;height:${size}px;border-radius:50%;border:0;">`;
 }

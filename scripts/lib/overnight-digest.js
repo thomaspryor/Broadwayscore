@@ -193,7 +193,7 @@ function stuckPipelineRow({ signals = [], errors = [], macSourcesPresent = false
 
 // skipCmux: fixture-repo tests have no cmux to ask; the live app timed out
 // under land-floor load and failed stuck-pipeline.test.mjs (BRO-8124 landing).
-function gatherDigest({ repo, hours = 24, skipFetch = false, skipCmux = false } = {}) {
+function gatherDigest({ repo, hours = 24, skipFetch = false, skipCmux = false, isJobRunning = null } = {}) {
   const digest = { generatedAt: new Date().toISOString(), hours, commits: null, stuck: {}, errors: [] };
   // timeoutMs param: worktree-scan git calls run up to ~3× per worktree ×
   // ~20 worktrees — cap them at 5s each so a wedged repo can't stall the
@@ -252,6 +252,31 @@ function gatherDigest({ repo, hours = 24, skipFetch = false, skipCmux = false } 
   try {
     const wtRoot = path.join(repo, '.claude', 'worktrees');
     const entries = [];
+    // BRO-7365: the worktree GC and the job continuation both call a branch
+    // landed with branchLandedDespiteRebase (STATE.md-only and append-only
+    // ledger commits ignored, card-subject and content matches). Patch ids
+    // alone kept landed work alarming here (2026-12-18: 4 of the 6 flagged
+    // worktrees held only STATE.md, ledger rows or a landed card's subject).
+    // Loaded lazily, tips read once per scan; any failure keeps the old verdict.
+    // Positive evidence only: an unreadable lease dir keeps the row honest
+    // (hasLiveLease itself fails safe toward "live" for the GC's sake).
+    const hasRunningJob = (wt) => {
+      try {
+        const lease = require('./worktree-live-lease-check.js');
+        const root = process.env.BSC_JOB_LEASE_ROOT || require('./bsc-runner.js').LEASE_ROOT;
+        if (!root || lease.readLeases(root).unreadable) return false;
+        return lease.hasLiveLease(wt, { leaseRoot: root }) === true;
+      } catch { return false; }
+    };
+    let hud = null;
+    let landingTips = null;
+    const landedDespiteRebase = (branch) => {
+      try {
+        hud = hud || require('./headless-unlanded-detection.js');
+        if (landingTips === null) landingTips = hud.recentLandingTips(repo);
+        return hud.branchLandedDespiteRebase({ repo, branch, tips: landingTips }).landed === true;
+      } catch { return false; }
+    };
     for (const name of fs.existsSync(wtRoot) ? fs.readdirSync(wtRoot) : []) {
       const wt = path.join(wtRoot, name);
       try {
@@ -264,6 +289,10 @@ function gatherDigest({ repo, hours = 24, skipFetch = false, skipCmux = false } 
         // Neither a matching subject/card ID nor age proves work landed.
         const classification = classifyJobBranch(branch, wt);
         if (['landed', 'genuinely-empty'].includes(classification.status)) continue;
+        if (landedDespiteRebase(branch)) continue;
+        // BRO-7365: a job holding a live lease on this folder is running, not
+        // stuck (2026-12-18: a job started minutes earlier was flagged).
+        if ((isJobRunning || hasRunningJob)(wt)) continue;
         if (classification.status === 'unlanded-with-commits') ahead = classification.unlandedCommits.length;
         else digest.errors.push(`couldn't verify worktree ${name}: ${classification.reason}`);
         let lastCommitDays = null;

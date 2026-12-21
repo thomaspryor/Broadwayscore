@@ -176,7 +176,7 @@ async function routeRefetchNeverFiredAlert(showId, lostEntries) {
       conditionKey: `truncated-t1-refetch-never-fired:${showId}`,
       title: `Truncated Tier-1 review refetch never dispatched for ${showId}`,
       description: `The +${lostEntries.map((e) => e.offsetHours).join('h/+')}h refetch(es) of truncated ${outlets} text failed to dispatch on every hourly attempt for 3 days — those reviews may still be scored off partial text.`,
-      hint: `node scripts/verify-review-recovery.js --show=${showId} --production   # then re-collect the truncated reviews manually`,
+      hint: `node scripts/verify-review-recovery.js --show=${showId} --production   # prints the fix command for each step that failed`,
       severity: 'warn',
       disposition: 'digest',
       cooldownHours: 24 * 7,

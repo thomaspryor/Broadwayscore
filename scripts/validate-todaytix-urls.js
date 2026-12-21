@@ -17,26 +17,18 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { normalizeShowName } = require('./lib/url-utils');
+const { findDeadTodayTixId } = require('./lib/todaytix-stale-id');
 
 const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
 
 // Valid TodayTix URL pattern: must have numeric ID — supports NYC and London
-const VALID_TODAYTIX_PATTERN = /todaytix\.com\/(nyc|london)\/shows\/(\d+)-/;
+const { isValidTodayTixUrl } = require('./lib/todaytix-url-format');
 
 // Invalid pattern: search query URLs
-const SEARCH_URL_PATTERN = /todaytix\.com\/(nyc|london)\/shows\?q=/;
+const SEARCH_URL_PATTERN = /todaytix\.com\/[a-z][a-z-]*\/shows\?q=/;
 
 function loadShows() {
   return JSON.parse(fs.readFileSync(SHOWS_FILE, 'utf8'));
-}
-
-function isValidTodayTixUrl(url) {
-  if (!url) return false;
-
-  // Must match the valid pattern (has numeric ID)
-  if (VALID_TODAYTIX_PATTERN.test(url)) return true;
-
-  return false;
 }
 
 function isSearchUrl(url) {
@@ -152,7 +144,8 @@ async function main() {
     invalid: [],
     searchUrls: [],
     liveCheckFailed: [],
-    needsUpdate: []
+    needsUpdate: [],
+    deadTodaytixIds: []
   };
 
   // Filter to open/preview shows only (closed shows don't need ticket links)
@@ -160,6 +153,10 @@ async function main() {
 
   for (const show of relevantShows) {
     if (!show.ticketLinks || show.ticketLinks.length === 0) continue;
+
+    // Only mismatched listings incur network requests in the daily check.
+    const deadId = await findDeadTodayTixId(show, checkUrlLive);
+    if (deadId) results.deadTodaytixIds.push(deadId);
 
     for (const link of show.ticketLinks) {
       if (link.platform !== 'TodayTix') continue;
@@ -203,7 +200,8 @@ async function main() {
       if (verbose) console.log(`  OK: ${show.title}`);
 
       // API verification: cross-check stored ID against TodayTix API
-      if (apiVerify) {
+      // The API maps cover NYC and London only: other cities have no map to check against.
+      if (apiVerify && /todaytix\.com\/(nyc|london)\//.test(url)) {
         const isLondon = url.includes('/london/');
         const apiShows = isLondon ? londonShows : nycShows;
         const titleKey = normalizeShowName(show.title);
@@ -211,7 +209,7 @@ async function main() {
 
         if (apiMatch) {
           // Extract stored ID from URL
-          const urlIdMatch = url.match(/\/shows\/(\d+)-/);
+          const urlIdMatch = url.match(/\/shows\/(\d+)/);
           const storedId = urlIdMatch ? parseInt(urlIdMatch[1]) : null;
           if (storedId && storedId !== apiMatch.id) {
             results.idMismatch = results.idMismatch || [];
@@ -259,6 +257,7 @@ async function main() {
   console.log(`Search URLs (broken): ${results.searchUrls.length}`);
   console.log(`Invalid format: ${results.invalid.length}`);
   console.log(`Flagged needsUpdate: ${results.needsUpdate.length}`);
+  console.log(`Dead stored TodayTix IDs: ${results.deadTodaytixIds.length}`);
   if (apiVerify) {
     console.log(`API ID mismatches: ${(results.idMismatch || []).length}`);
   }
@@ -267,12 +266,19 @@ async function main() {
   }
 
   // Report issues
-  const hasIssues = results.searchUrls.length > 0 || results.invalid.length > 0 || results.needsUpdate.length > 0;
+  const hasIssues = results.searchUrls.length > 0 || results.invalid.length > 0 || results.needsUpdate.length > 0 || results.deadTodaytixIds.length > 0;
 
   if (hasIssues) {
     console.log('\n' + '='.repeat(60));
     console.log('ISSUES FOUND');
     console.log('='.repeat(60));
+
+    if (results.deadTodaytixIds.length > 0) {
+      console.log('\nDead stored TodayTix IDs with a working ticket link:');
+      for (const item of results.deadTodaytixIds) {
+        console.log(`  - ${item.title}: stored ID ${item.storedId} (${item.storedUrl}); ticket link ${item.ticketUrl}`);
+      }
+    }
 
     if (results.searchUrls.length > 0) {
       console.log('\nSearch URLs (will 404):');
@@ -322,7 +328,7 @@ async function main() {
   );
 
   // Exit with error if issues found
-  const errorCount = results.searchUrls.length + results.invalid.length;
+  const errorCount = results.searchUrls.length + results.invalid.length + results.deadTodaytixIds.length;
   if (errorCount > 0) {
     console.log(`\n${errorCount} URL(s) need attention.`);
     process.exit(1);

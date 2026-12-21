@@ -22,7 +22,7 @@ function fakePage({ status = 200, evalResult = { text: 'x'.repeat(2000), title: 
 }
 
 test('every recover-*-browser.js outlet has an adapter, keyed by its persistent profile name', () => {
-  assert.deepEqual(Object.keys(A.ADAPTERS).sort(), ['ft', 'newyorker', 'nyt', 'telegraph', 'thestage', 'thetimes', 'wapo', 'wsj']);
+  assert.deepEqual(Object.keys(A.ADAPTERS).sort(), ['ft', 'mailplus', 'newyorker', 'nyt', 'telegraph', 'thestage', 'thetimes', 'wapo', 'wsj']);
   for (const id of ['thestage', 'nytimes', 'newyorker', 'washpost', 'wsj', 'times-uk', 'sunday-times', 'financialtimes', 'telegraph', 'sunday-telegraph']) {
     assert.ok(A.adapterFor(id), `no adapter for ${id}`);
   }

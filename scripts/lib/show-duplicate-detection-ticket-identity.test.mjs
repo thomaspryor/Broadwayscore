@@ -205,3 +205,11 @@ test('findTicketUrlHolder: unheld, non-TodayTix and own-listing URLs pass', () =
   assert.equal(findTicketUrlHolder([a, b], b, 'https://seatplan.com/london/oklahoma-tickets/'), null);
   assert.equal(findTicketUrlHolder([a, b], a, a.ticketLinks[0].url), null);
 });
+
+// BRO-9540: a row that still HOLDS a rejected id must be refused, not waved through by the already-holds early return.
+const { findTicketIdentityHolder: _fth } = require_('./show-duplicate-detection.js');
+test('findTicketIdentityHolder refuses a rejected id even when the row holds it', () => {
+  const row = { id: 'r', title: 'X', status: 'open', todaytixId: 46954, todaytixRejectedIds: [46954] };
+  assert.ok(_fth([row], row, 46954));
+  assert.equal(_fth([row], { ...row, todaytixRejectedIds: [] }, 46954), null);
+});

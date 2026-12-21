@@ -1,6 +1,27 @@
 export type SortDirection = 'asc' | 'desc';
 
 /**
+ * The owner's rule (Dec 2026): no em dashes in reader-facing prose (BRO-9347).
+ * Same rules as scripts/lib/strip-inline-markdown.js replaceEmDashes: a number
+ * range gets a hyphen, a dash before punctuation or at an end goes, any other
+ * dash (single or paired) becomes a comma.
+ */
+export function replaceEmDashes<T extends string | null | undefined>(text: T): T {
+  if (!text) return text;
+  return text
+    .replace(/(\d)\u2014(\d)/g, '$1-$2')
+    .replace(/[ \t]*\u2014[ \t]*(?=[.!?,;:)\]"'\u201D\u2019]|$)/gm, '')
+    .replace(/^[ \t]*\u2014[ \t]*/gm, '')
+    .replace(/([.!?;:])[ \t]*\u2014[ \t]*/g, '$1 ')
+    .replace(/,?[ \t]*\u2014[ \t]*/g, ', ') as T;
+}
+
+/** Reader-ready plain prose from LLM/press-copy fields: no inline markdown, no em dashes. */
+export function toPlainProse<T extends string | null | undefined>(text: T): T {
+  return replaceEmDashes(stripInlineMarkdown(text));
+}
+
+/**
  * Strip inline markdown that leaks from LLM/press-copy sources (synopses,
  * critic consensus) into plain-text UI, meta descriptions, and JSON-LD:
  * **bold**, *italic*, [text](url), `code`. Not a markdown parser — these

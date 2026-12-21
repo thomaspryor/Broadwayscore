@@ -23,21 +23,25 @@ tests/unit/ads-decision.test.ts
 tests/unit/ads-txt-route.test.ts
 tests/unit/analytics-redaction.test.ts
 tests/unit/anchored-markets-consistency.test.ts
+tests/unit/announced-window-zombie.test.ts
 tests/unit/api-approve-fix.test.mjs
 tests/unit/api-autonomous-action-dispatch.test.mjs
 tests/unit/api-feedback.test.mjs
 tests/unit/api-og-renders.test.ts
+tests/unit/app-store-promo.test.mjs
 tests/unit/apple-auth-popup.test.ts
 tests/unit/apple-signin-popup-blocked.test.mjs
 tests/unit/approaching-recoupment-gate.test.ts
 tests/unit/at-risk-window.test.ts
 tests/unit/au-regional-country.test.mjs
 tests/unit/au-tier-market.test.mjs
+tests/unit/audience-grade-color-parity.test.ts
 tests/unit/audience-grade-floors.test.ts
 tests/unit/auth-return-paths.test.ts
 tests/unit/auto-subscribe-single-post.test.ts
 tests/unit/biz-estimate-coverage.test.mjs
 tests/unit/biz-format.test.ts
+tests/unit/biz-range-sort.test.mjs
 tests/unit/biz-share-preview.test.ts
 tests/unit/box-office-display.test.ts
 tests/unit/box-office-market.test.ts
@@ -46,6 +50,7 @@ tests/unit/box-office-status.test.ts
 tests/unit/box-office-this-week.test.ts
 tests/unit/box-office-v2-display.test.ts
 tests/unit/box-office-weeks.test.ts
+tests/unit/bro-9171-private-cost-public.test.mjs
 tests/unit/broadway-duration-whole-months.test.ts
 tests/unit/browse-pages-nonempty.test.ts
 tests/unit/browse-slugs-regional.test.ts
@@ -82,6 +87,7 @@ tests/unit/data-cast-history.test.ts
 tests/unit/data-reviews-critic-grouping.test.ts
 tests/unit/data-reviews-inherited.test.ts
 tests/unit/data-staleness-banner.test.mjs
+tests/unit/date-night.test.mjs
 tests/unit/deferred-auth-signin-cleanup.test.mjs
 tests/unit/device-saved-shows.test.ts
 tests/unit/diary-show-stubs.test.ts
@@ -93,6 +99,7 @@ tests/unit/email-gate-conversion.test.mjs
 tests/unit/email-gate-copy-version.test.mjs
 tests/unit/email-gate-trigger.test.mjs
 tests/unit/email-list-vs-account.test.mjs
+tests/unit/email-prefs-noncontact.test.ts
 tests/unit/engine.test.ts
 tests/unit/ensemble-scorer-allowlist-guard.test.ts
 tests/unit/ensemble-scorer-content-tier-forward.test.ts
@@ -199,6 +206,7 @@ tests/unit/score-gate-callers.test.ts
 tests/unit/score-gate-overrides-parity.test.ts
 tests/unit/scoring-parity.test.ts
 tests/unit/search-intents.test.mjs
+tests/unit/search-year.test.ts
 tests/unit/season-profile.test.ts
 tests/unit/season-show-list.test.ts
 tests/unit/season-stats-enhancement-filter.test.mjs
@@ -213,6 +221,7 @@ tests/unit/sentry-7835186822.test.mjs
 tests/unit/sentry-7870466408.test.mjs
 tests/unit/sentry-7870466412.test.mjs
 tests/unit/seo-cast-composers-itemlist.test.mjs
+tests/unit/seo-opera-house-faq.test.mjs
 tests/unit/seo-regional-country.test.mjs
 tests/unit/seo-review-snippet-policy.test.mjs
 tests/unit/seo-show-no-venue.test.mjs
@@ -288,6 +297,7 @@ tests/unit/uk-regional-placement.test.mjs
 tests/unit/uk-regional-surfacing.test.mjs
 tests/unit/unrated-ratings.test.ts
 tests/unit/venue-box-sections.test.mjs
+tests/unit/venue-classification-comma-parity.test.ts
 tests/unit/want-to-see-button.test.mjs
 tests/unit/weekly-cost-tier-parity.test.mjs
 tests/unit/welcome-onboarding.test.ts

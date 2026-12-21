@@ -21,6 +21,7 @@
 const fs = require('fs');
 const { runJob } = require('./lib/bsc-runner.js');
 const { restoreRetiredJobWorktree } = require('./lib/headless-unlanded-detection.js');
+const { runResumeWithWorkspaceRetry } = require('./lib/resume-workspace-retry.js');
 
 // BRO-8969: bsc-reconcile continues timed-out, stranded and stopped-short
 // jobs; --kind picks the matching instruction (job-continuation.js owns them).
@@ -52,7 +53,7 @@ async function main(argv = process.argv.slice(2)) {
     }
     console.log(`[resume-headless-job] restored retired worktree ${cwd} from ${restored}`);
   }
-  const r = await runJob({
+  const runOnce = () => runJob({
     taskId, subject: `resume (${kind}) #${taskId}`, isolate: false, cwd,
     resumeSessionId: sessionId, prompt: CONTINUATION_PROMPTS[kind] || RESUME_PROMPT, model: model || undefined,
     // A resumed Linear job answers to the LINEAR dispatcher's kill switch,
@@ -60,6 +61,12 @@ async function main(argv = process.argv.slice(2)) {
     // (BRO-286): LINEAR_NEXT_DISABLED=1 must stop Linear resumes, and the
     // morning-digest plist's BSC_RUNNER_DISABLED=1 must not.
     killSwitchEnv: String(taskId).startsWith('linear:') ? 'LINEAR_NEXT_DISABLED' : 'BSC_RUNNER_DISABLED',
+  });
+  // BRO-9199: the worktree GC can finish removing this folder in the second
+  // the resume starts; restore it from the job/ branch and run once more.
+  const { result: r } = await runResumeWithWorkspaceRetry({
+    cwd, run: runOnce, exists: fs.existsSync, restore: restoreRetiredJobWorktree,
+    log: (m) => console.log(`[resume-headless-job] ${m}`),
   });
   console.log(`[resume-headless-job] task #${taskId} resume ${r.ok ? 'DONE' : `FAILED (${r.stage})`} (job ${r.jobId}${r.logFile ? `, log ${r.logFile}` : ''})`);
   process.exit(r.ok ? 0 : 1);
