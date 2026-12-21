@@ -93,20 +93,17 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
       if (r && r.showId && r.url) published.set(`${r.showId}|${normUrl(r.url)}`, r);
     }
   } catch { publishedUnreadable = true; /* none readable: published counts stay 0 */ }
-  // BRO-5825: an A row's automatic verdict (holes.terminalA) needs the show's published outlets and the failed fetch's
-  // stored page <title> (failed-fetches.json). Missing either only means fewer rows are explained, never more.
-  const countedOutlets = new Map();
+  // BRO-5825: an A row's automatic verdict (holes.terminalA) needs the show's published rows and the file's own
+  // failed-fetches.json entry (its stored page <title>). Missing either only means fewer rows are explained, never more.
+  const publishedByShow = new Map();
   for (const r of published.values()) {
-    if (!r.outletId) continue;
-    if (!countedOutlets.has(r.showId)) countedOutlets.set(r.showId, new Set());
-    countedOutlets.get(r.showId).add(r.outletId);
+    if (!publishedByShow.has(r.showId)) publishedByShow.set(r.showId, []);
+    publishedByShow.get(r.showId).push(r);
   }
   const fetchFailures = new Map();
-  let failuresReadable = false;
   try {
     for (const f of JSON.parse(fs.readFileSync(path.join(root, 'data', 'review-texts', 'failed-fetches.json'), 'utf8'))) if (f && f.reviewId) fetchFailures.set(f.reviewId, f);
-    failuresReadable = true;
-  } catch { /* unreadable: the page-title evidence is unknown, so terminalA never calls a row unverified */ }
+  } catch { /* unreadable: no entries, so terminalA never calls a row unverified */ }
   const out = { shows: shows.length, files: 0, unreadable: 0, showsAffected: 0, recentShows: [], scannedShows: [], staleDecisions: [] };
   for (const k of CLASSES) out[k] = [];
   const affected = new Set();
@@ -155,7 +152,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
         const decision = decisions.get(`${k}|${file}`) || (settled ? { verdict: `settled:${settled.verdict}`, reason: settled.reason || 'settled by the automatic settler' } : null)
           || holes.inFlight(k, d, v, now) // BRO-5825: automation still working on it is not a stall
           // BRO-5825: what the A row's own stored record already proves (dead URL, outlet already published, no tie to the show)
-          || (k === 'A' ? holes.terminalA(d, show, { countedOutlets: countedOutlets.get(show.id), fetchFailure: fetchFailures.get(file), evidenceKnown: failuresReadable, bucket: v.bucket, now }) : null)
+          || (k === 'A' ? holes.terminalA(d, show, { published: publishedByShow.get(show.id), fetchFailure: fetchFailures.get(file), bucket: v.bucket, now }) : null)
           // BRO-5825: a settled verdict that just lapsed stays explained while the settler re-votes it (unsettledRows picks it up)
           || (settlement.revoteDue(d, k, now) ? { verdict: REVOTE_DUE, reason: 'settled verdict lapsed; the settler re-votes it on its next run' } : null);
         const failures = decision ? 0 : settlement.failureCount(d, k);

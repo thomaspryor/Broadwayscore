@@ -1373,6 +1373,33 @@
       "card": "BRO-5825",
       "date": "2026-12-09",
       "recheckAfter": "2026-12-16"
+    },
+    {
+      "class": "A",
+      "file": "cinderella-lyric-hammersmith-off-west-end-2026/jonathan-baz--unknown.json",
+      "verdict": "url-dead",
+      "reason": "URL answered 404 when re-checked 2026-12-21; stored fetch was garbage with no show mention; nothing to fetch",
+      "card": "BRO-5825",
+      "date": "2026-12-21",
+      "recheckAfter": "2027-01-20"
+    },
+    {
+      "class": "A",
+      "file": "one-day-the-musical-west-end-2026/1883magazine--unknown.json",
+      "verdict": "bot-blocked",
+      "reason": "page serves a bot challenge (403) when re-checked 2026-12-21; stored fetch was garbage, no byline, no date, nothing stored ties it to a review",
+      "card": "BRO-5825",
+      "date": "2026-12-21",
+      "recheckAfter": "2027-01-20"
+    },
+    {
+      "class": "A",
+      "file": "cult-of-love-regional-2026/talkinbroadway--unknown.json",
+      "verdict": "bot-blocked",
+      "reason": "page serves a bot challenge (403) when re-checked 2026-12-21; forum-link recovery ran twice without finding a review page; no stored text",
+      "card": "BRO-5825",
+      "date": "2026-12-21",
+      "recheckAfter": "2027-01-20"
     }
   ]
 }
