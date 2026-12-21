@@ -1,20 +1,29 @@
 {
-  "updatedAt": "2026-12-20T08:24:00.205Z",
-  "scanned": 5265,
-  "showsWithViolations": 9,
-  "totalViolations": 9,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
-  "actionableViolations": 0,
-  "newActionableSinceLastRun": 0,
-  "newActionableKeys": [],
-  "openActionableCount": 0,
-  "actionableOpen": {},
-  "actionableKeys": [],
+  "updatedAt": "2026-12-21T09:13:29.519Z",
+  "scanned": 5272,
+  "showsWithViolations": 10,
+  "totalViolations": 10,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "degenerates-dec-jan-off-broadway-2026"
+  ],
+  "actionableViolations": 1,
+  "newActionableSinceLastRun": 1,
+  "newActionableKeys": [
+    "degenerates-dec-jan-off-broadway-2026"
+  ],
+  "openActionableCount": 1,
+  "actionableOpen": {
+    "degenerates-dec-jan-off-broadway-2026": "2026-12-21T09:13:26.595Z"
+  },
+  "actionableKeys": [
+    "degenerates-dec-jan-off-broadway-2026"
+  ],
   "violationKeys": [
     "book-of-mormon-2011",
     "galileo-2026",
     "matthew-bournes-cinderella-off-west-end-2026",
+    "degenerates-dec-jan-off-broadway-2026",
     "annie-regional-2026-drury-lane-oakbrook",
     "a-midsummer-nights-dream-jentes-regional-2026",
     "its-a-wonderful-life-off-west-end-2026",
@@ -56,6 +65,18 @@
         {
           "titleMatch": false,
           "mentionCount": 11
+        }
+      ]
+    },
+    {
+      "showId": "degenerates-dec-jan-off-broadway-2026",
+      "title": "Degenerates",
+      "openingDate": null,
+      "message": "degenerates-dec-jan-off-broadway-2026 shares canonical title with another show in the same market but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": true,
+          "mentionCount": 0
         }
       ]
     },

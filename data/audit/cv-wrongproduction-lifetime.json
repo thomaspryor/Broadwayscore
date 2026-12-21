@@ -1,21 +1,43 @@
 {
-  "updatedAt": "2026-12-20T08:21:05.674Z",
-  "scanned": 5265,
-  "showsWithViolations": 0,
-  "totalViolations": 0,
-  "newSinceLastRun": 0,
+  "updatedAt": "2026-12-21T09:10:36.368Z",
+  "scanned": 5272,
+  "showsWithViolations": 1,
+  "totalViolations": 1,
+  "newSinceLastRun": 1,
   "handled": {
-    "not-shipped": 73,
+    "not-shipped": 74,
     "temporal-override-low-confidence": 948,
-    "duplicate-not-shipped": 70,
+    "duplicate-not-shipped": 68,
     "rebuild-skip-audit": 31,
     "manual-clear-reason": 11,
     "self-healed": 77,
     "prior-run-or-tour-leg": 49,
-    "live-vote-kept": 81,
+    "live-vote-kept": 82,
     "rebuild-declined:own-cast-evidence": 1
   },
-  "newViolationKeys": [],
-  "violationKeys": [],
-  "hits": []
+  "newViolationKeys": [
+    "the-kings-ransom-off-west-end-2026::plays-international--unknown.json"
+  ],
+  "violationKeys": [
+    "the-kings-ransom-off-west-end-2026::plays-international--unknown.json"
+  ],
+  "hits": [
+    {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "openingDate": "2026-12-16",
+      "message": "plays-international/Unknown (plays-international--unknown.json) SHIPPED with CV.wrongProduction=true (undefined confidence) and no clear flag; reasoning: (none) — https://playsinternational.org.uk/the-kings-ransom-donmar-warehouse/",
+      "violations": [
+        {
+          "filename": "plays-international--unknown.json",
+          "url": "https://playsinternational.org.uk/the-kings-ransom-donmar-warehouse/",
+          "outletId": "plays-international",
+          "criticName": "Unknown",
+          "matchedBy": "url",
+          "cvReasoning": null,
+          "cvIssues": null
+        }
+      ]
+    }
+  ]
 }
