@@ -111,8 +111,9 @@ test('ownerWording survives the generator rebuild and a ledger merge', () => {
   assert.deepEqual(doc.issues[0].ownerWording, { subject: 'Mine' });
 });
 
-test('CLI writes the ledger from env values and --applied clears pending', () => {
+test('CLI writes the ledger from env values and --applied clears pending', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-wording-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const p = path.join(dir, 'state.json');
   fs.writeFileSync(p, JSON.stringify(state()));
   const cli = path.join(repo, 'scripts/newsletter/set-owner-wording.mjs');
