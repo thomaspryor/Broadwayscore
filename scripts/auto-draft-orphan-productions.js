@@ -132,7 +132,7 @@ async function main() {
   // so finish it from the saved spec first.
   for (const r of D.unfinishedAdds(rows)) {
     const spec = readJson(path.join(ROOT, r.specPath), [])[0];
-    if (!spec) { console.log(`retry ${r.proposedId}: spec ${r.specPath} missing, left held`); continue; }
+    if (!spec) { console.log(`retry ${r.proposedId}: spec ${r.specPath} missing (crash before the add wrote it, so shows.json was never touched): dropping specPath so the cluster can be re-drafted`); delete r.specPath; save(); continue; }
     const res = addAndRehome(spec);
     console.log(`retry ${spec.id}: ${res.ok ? 'finished' : 'still unfinished'}; ${res.note}`);
     if (res.ok) { r.status = 'a-auto-drafted'; delete r.specPath; r.reason += `; finished on retry: ${res.note}`; save(); }
