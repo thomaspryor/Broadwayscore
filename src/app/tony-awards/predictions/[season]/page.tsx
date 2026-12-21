@@ -547,7 +547,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                   // Pre-nominations this page has no predictions on it, so the old
                   // "Data-driven predictions … Updated daily" line contradicted both the
                   // eligibility banner below and the FAQ schema. Describe the real content.
-                  ? <><span className="block text-brand font-semibold mb-1">Early contenders</span>Every Broadway show in the running for the top four Tonys this season. {reviewedCount} of {contenderCount} have opened and been reviewed; they&apos;re ranked by critic and audience scores. The rest show TBD until reviews land.</>
+                  ? <><span className="block text-brand font-semibold mb-1">Early contenders</span>Every Broadway show this season that could compete for Best Musical, Best Play or the two revival awards. {reviewedCount} of {contenderCount} have opened and been reviewed; they&apos;re ranked by critic and audience scores. The rest show TBD until reviews land.</>
                   : 'Data-driven predictions powered by per-category blends of critic, audience, and precursor-award signal, tuned on 11 years of Tony history. Updated daily.'}
           </p>
           {ceremonyDate && isCurrent && (
@@ -623,7 +623,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
           <summary className="p-4 sm:p-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 hover:bg-white/[0.02] transition-colors">
             <div className="flex items-baseline gap-2 sm:gap-3 flex-wrap text-sm">
               <span className="text-brand font-bold tabular-nums">{trackRecordPct}%</span>
-              <span className="text-gray-300">Our #1 pick wins the Tony</span>
+              <span className="text-gray-300">{earlyMode ? 'Past seasons: our #1 pick after nominations won the Tony' : 'Our #1 pick wins the Tony'}</span>
               <span className="text-fg-muted text-xs">across {accuracyStats.seasonCount} seasons &middot; tap to see track record</span>
             </div>
             <svg className="w-4 h-4 text-fg-muted transition-transform group-open:rotate-180 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
