@@ -28,12 +28,14 @@
  *     top-level data/*.json whose exact bytes are committed on origin/main of
  *     the core-data clone (BRO-9627; both probed only for entries nothing
  *     cheaper cleared, see resolveExpensiveFacts),
- *   - a data/review-texts/ or data/aggregator-archive/ copy (or any ignored
- *     directory) whose every file is byte-identical to the main checkout's
- *     copy or committed at the same path on origin/main of the review-texts
- *     clone, or is an empty review stub whose URL a file in the same show
- *     folder already holds (BRO-9646: 4 such files pinned 3 landed job
- *     worktrees, ~6.7GB, on 2026-12-20).
+ *   - an ignored directory whose every file is provably held elsewhere, by
+ *     bytes only (BRO-9646: two LBO roundup pages, pushed upstream, pinned two
+ *     landed job worktrees, ~2.7GB, on 2026-12-20): under data/review-texts/
+ *     and data/aggregator-archive/ the exact blob must be committed at the
+ *     mapped path on origin/main of the review-texts clone; elsewhere the main
+ *     checkout must hold the same bytes in a real file outside the worktree.
+ *     No semantic matching (URLs, "empty stub"): a stub can carry ratings or
+ *     protected-field edits that its upstream twin lacks.
  * Anything else (data/finances/, a non-empty data/review-texts/ copy that may
  * hold unpushed review edits, a differing .env, a nested repo) keeps the
  * worktree.
@@ -157,13 +159,15 @@ const CORE_DATA_FILE_RE = /^data\/[^/]+\.json$/;
 function decideIgnoredInputs(items) {
   const discardedCopies = [];
   const committedCopies = [];
+  const heldCopies = [];
   for (const { entry, facts } of items) {
     const kind = classifyIgnoredEntry(entry, facts);
-    if (kind === null) return { safe: false, blocker: entry, discardedCopies, committedCopies };
+    if (kind === null) return { safe: false, blocker: entry, discardedCopies, committedCopies, heldCopies };
     if (kind === 'committed-upstream') committedCopies.push(entry);
+    if (kind === 'held-elsewhere') heldCopies.push(entry);
     if (kind === 'setup-copy' || kind === 'prebuild-output') discardedCopies.push(entry);
   }
-  return { safe: true, blocker: null, discardedCopies, committedCopies };
+  return { safe: true, blocker: null, discardedCopies, committedCopies, heldCopies };
 }
 
 // Symlinks setup-local-data.sh creates (and nothing edits). Their lstat mtime
@@ -247,7 +251,7 @@ const REVIEW_TEXTS_MAP = [
   ['data/review-texts/', ''],
   ['data/aggregator-archive/', 'aggregator-archive/'],
 ];
-const MAX_HELD_FILES = 500;
+const MAX_HELD_FILES = 2000; // entries walked (files, dirs, links)
 
 function defaultReviewTextsDir(env = process.env) {
   if (env.WORKTREE_GC_REVIEW_TEXTS_DIR) return env.WORKTREE_GC_REVIEW_TEXTS_DIR;
@@ -260,46 +264,20 @@ function cloneRel(rel) {
   return null;
 }
 
-/** Pure: an empty review stub (no body text) adds nothing a file holding the
- *  same URL does not already have. */
-function isEmptyReviewStub(json) {
-  if (!json || typeof json !== 'object' || Array.isArray(json)) return false;
-  if (typeof json.url !== 'string' || !/^https?:\/\//.test(json.url)) return false;
-  return !String(json.fullText || '').trim();
-}
-
-/** Pure: scheme, www., query, hash and trailing slash do not change the page. */
-function normalizeReviewUrl(u) {
-  return String(u || '').trim().toLowerCase()
-    .replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
-}
-
-/** I/O: does some JSON in `showDir` carry the same page URL? The stub has no
- *  body, so the holder needs none either: it is the same review's record. */
-function showDirHoldsUrl(showDir, url) {
-  const want = normalizeReviewUrl(url);
-  if (!want) return false;
-  try {
-    for (const name of fs.readdirSync(showDir)) {
-      if (!name.endsWith('.json')) continue;
-      try {
-        const j = JSON.parse(fs.readFileSync(path.join(showDir, name), 'utf8'));
-        if (j && normalizeReviewUrl(j.url) === want) return true;
-      } catch { /* unreadable sibling: not proof */ }
-    }
-  } catch { /* no folder */ }
-  return false;
-}
-
-/** I/O (BRO-9646): true iff every regular file under the ignored entry exists
- *  elsewhere: byte-identical at the same path in the main checkout, committed
- *  at the mapped path on origin/main of the review-texts clone, or an empty
- *  review stub whose URL a file in the same show folder of the clone already holds.
- *  Links are never followed. Any error, an unknown file, a tree over `max`
- *  files, or running out of time reads as "not held" (keep). */
+/** I/O (BRO-9646): true iff every regular file under the ignored entry is
+ *  held elsewhere by exact bytes. Under a REVIEW_TEXTS_MAP prefix that means
+ *  the blob is committed at the mapped path on origin/main of the review-texts
+ *  clone (a working-tree copy proves nothing: main's data/review-texts is a
+ *  link into that clone's working tree). Anywhere else it means the main
+ *  checkout has the same bytes in a real file whose resolved path is outside
+ *  the worktree. Links inside the entry are never followed. Any error, a
+ *  non-regular file, a tree over `max` entries, or running out of time reads
+ *  as "not held" (keep). */
 function heldElsewhere(abs, entry, { mainCheckout = '', reviewTextsDir = defaultReviewTextsDir(), max = MAX_HELD_FILES, deadline = Infinity } = {}) {
   const base = entry.replace(/\/$/, '');
+  if (!base || path.isAbsolute(base) || base.split('/').includes('..')) return false;
   const files = [];
+  let seen = 0;
   try {
     const st = fs.lstatSync(abs);
     if (st.isSymbolicLink()) return true;
@@ -307,41 +285,49 @@ function heldElsewhere(abs, entry, { mainCheckout = '', reviewTextsDir = default
     else if (st.isDirectory()) {
       const stack = [''];
       while (stack.length) {
+        if (Date.now() >= deadline) return false;
         const sub = stack.pop();
         for (const ent of fs.readdirSync(path.join(abs, sub), { withFileTypes: true })) {
+          if (++seen > max) return false;
           const rel = sub ? `${sub}/${ent.name}` : ent.name;
           if (ent.isSymbolicLink()) continue;
           if (ent.isDirectory()) { stack.push(rel); continue; }
           if (!ent.isFile()) return false;
-          if (files.push(`${base}/${rel}`) > max) return false;
+          files.push(`${base}/${rel}`);
         }
       }
     } else return false;
   } catch { return false; }
   if (!files.length) return false; // holdsNoFiles covers that case
-  const wtRoot = abs.slice(0, abs.length - base.length);
-  let cloneGit = null;
-  const clone = (...a) => execFileSync('git', ['--no-optional-locks', '-C', reviewTextsDir, ...a],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: Math.max(1, Math.min(10000, deadline - Date.now())) }).trim();
+  const wtRoot = path.resolve(abs.slice(0, abs.length - base.length) || '.');
+  let wtReal;
+  try { wtReal = fs.realpathSync(wtRoot); } catch { return false; }
+  const inside = (p) => p === wtReal || p.startsWith(wtReal + path.sep);
+  const cloneGit = (...a) => execFileSync('git', ['--no-optional-locks', '-C', reviewTextsDir, ...a],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: Math.max(1000, Math.min(10000, deadline - Date.now())) }).trim();
   for (const rel of files) {
     if (Date.now() >= deadline) return false;
     const file = path.join(wtRoot, rel);
-    if (mainCheckout && sameBytes(file, path.join(mainCheckout, rel))) continue;
-    const cr = reviewTextsDir ? cloneRel(rel) : null;
-    if (cr === null) return false;
-    try {
-      if (cloneGit === null) cloneGit = clone('rev-parse', '--verify', 'origin/main^{commit}') ? true : false;
-      if (cloneGit && clone('rev-parse', `origin/main:${cr}`) === clone('hash-object', '--no-filters', '--', file)) continue;
-    } catch { cloneGit = cloneGit === null ? false : cloneGit; }
-    if (rel.startsWith('data/review-texts/') && rel.endsWith('.json')) {
-      let j = null;
-      try { j = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* not JSON */ }
-      if (isEmptyReviewStub(j) && showDirHoldsUrl(path.dirname(path.join(reviewTextsDir, cr)), j.url)) continue;
+    const cr = cloneRel(rel);
+    if (cr !== null) {
+      if (!reviewTextsDir) return false;
+      try {
+        const want = cloneGit('hash-object', '--no-filters', '--', file);
+        if (!/^[0-9a-f]{40,64}$/.test(want) || cloneGit('rev-parse', '--verify', `origin/main:${cr}`) !== want) return false;
+      } catch { return false; }
+      continue;
     }
-    return false;
+    if (!mainCheckout) return false;
+    const other = path.join(mainCheckout, rel);
+    try {
+      const real = fs.realpathSync(other);
+      if (inside(real) || !fs.lstatSync(real).isFile()) return false;
+      if (!sameBytes(file, real)) return false;
+    } catch { return false; }
   }
   return true;
 }
+
 
 /** I/O: are these exact bytes in a commit on origin/main of the core-data
  *  clone, at the same path? Any failure reads as no (keep). The Mac's clone is
@@ -501,10 +487,11 @@ function main(argv) {
   const notes = [];
   if (r.discardedCopies.length) notes.push(`discards setup copies: ${r.discardedCopies.join(' ')}`);
   if (r.committedCopies.length) notes.push(`discards copies already committed upstream: ${r.committedCopies.join(' ')}`);
+  if (r.heldCopies.length) notes.push(`discards copies held elsewhere byte-for-byte: ${r.heldCopies.join(' ')}`);
   console.log(notes.length ? notes.join('; ') : 'ok');
   return 0;
 }
 
 if (require.main === module) require('./exit-flushed.js').exitFlushed(main(process.argv.slice(2)));
 
-module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, resolveExpensiveFacts, holdsNoFiles, heldElsewhere, isEmptyReviewStub, normalizeReviewUrl, committedUpstream, githubMainHeld, answerQueued, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS, PREBUILD_OUTPUTS };
+module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, resolveExpensiveFacts, holdsNoFiles, heldElsewhere, committedUpstream, githubMainHeld, answerQueued, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS, PREBUILD_OUTPUTS };
