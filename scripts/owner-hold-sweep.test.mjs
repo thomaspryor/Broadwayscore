@@ -275,8 +275,8 @@ test('a deferring owner answer keeps the card held (BRO-6915 replay); a real ans
   const r1 = sweep.classifyHold(deferred, { now: NOW });
   assert.equal(r1.action, 'leave');
   assert.match(r1.why, /owner-deferred \(2027-01-18\)/);
-  // Still held after the date: the card's own re-ask brings it back to the owner, not a worker.
-  assert.equal(sweep.classifyHold(deferred, { now: new Date('2027-02-01T00:00:00Z') }).action, 'leave');
+  // After the date, request an owner follow-up; never release it to a worker.
+  assert.equal(sweep.classifyHold(deferred, { now: new Date('2027-02-01T00:00:00Z') }).action, 'owner-question');
   assert.equal(sweep.classifyHold(decided, { now: NOW }).action, 'release');
   assert.equal(sweep.classifyHold(redecided, { now: NOW }).action, 'release');
 

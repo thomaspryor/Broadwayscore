@@ -42,7 +42,7 @@ function firstSentence(text) {
 // approval ("Approved, go ahead. Items not yet shipped can wait") is not read.
 function firstSentenceOrDeferral(text) {
   const parts = String(text).split(/(?:[.!?;])\s+/).map((x) => x.trim()).filter(Boolean);
-  const hit = parts.find((x) => /^(?:not now|not yet|ask (?:me )?again|defer|postpone|later|wait\b|hold off)/i.test(x));
+  const hit = parts.find((x) => DEFER_LEADING_RE.test(x) || /^(?:not now|not yet|ask (?:me )?again)\b/i.test(x));
   return hit || firstSentence(text);
 }
 
@@ -114,10 +114,10 @@ function notBeforeLine(iso) {
 // A cue that defers wherever it sits in the decision clause, and cues that defer only when they
 // lead it ("Defer to March", never "approved, ignore the deferred items" or "Chose: revisit the copy").
 const DEFER_ANYWHERE_RE = /\b(?:not now|not yet|not right now|ask (?:me )?(?:again|once more)|(?:decide|answer|come back(?: to it)?) later)\b/i;
-const DEFER_LEADING_RE = /^(?:option [a-z0-9]+\s*[-:.]\s*)?(?:let'?s\s+|please\s+|i'?d\s+)?(?:defer\w*|postpone\w*|hold off|wait\b|revisit\b|later\b|park (?:it|this))/i;
+const DEFER_LEADING_RE = /^(?:option [a-z0-9]+\s*[-:.]\s*)?(?:(?:can|could|shall) we\s+|let'?s\s+|please\s+|i'?d\s+)?(?:defer\w*|postpone\w*|hold off|wait\b|revisit\b|later\b|park (?:it|this))/i;
 const NEGATED_RE = /\b(?:do not|don'?t|no need to|never)\s+(?:\w+\s+){0,2}$/i;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const PROSE_DATE_RE = /\b(\d{4}-\d{2}-\d{2})\b|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})\b/gi;
+const PROSE_DATE_RE = /\b(\d{4}-\d{2}-\d{2})\b|\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\b\.?(?:[ \t]+(\d{1,2})(?:st|nd|rd|th)?\b)?(?:,?[ \t]+(\d{4})\b)?/gi;
 const ANSWER_HEAD_RE = /(?:owner decision(?:\*\*)?\s*\([^)\n]{0,200}\)\s*:|ANSWERED by the owner[^:\n]{0,120}:)\s*([^\n]*)/i;
 
 /**
@@ -153,19 +153,45 @@ function defers(clause) {
  * -> null (a real decision), or { untilMs } where untilMs is the latest date written in the
  * answer outside its header (UTC day start), or null when the answer names no date.
  */
-function answerDeferral(body) {
+function answerDeferral(body, { now = new Date() } = {}) {
   body = String(body || '').replace(/\\([\\`*_{}[\]()#+\-.!<>~|:])/g, '$1');
+  // Abbreviation dots are not sentence endings (Jan. 18, Sept. 18).
+  body = body.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.(?=[ \t]+\d)/gi, '$1');
   const clause = decisionClause(body);
   if (!clause || !defers(clause)) return null;
   // The header's own "(answered ..., 2026-10-30 UTC)" stamp is when he answered, not a hold date.
-  const text = String(body || '').replace(/owner decision(?:\*\*)?\s*\([^)\n]{0,200}\)/ig, '');
+  const header = body.match(/owner decision(?:\*\*)?\s*\(([^)\n]{0,200})\)/i);
+  const stamped = header && header[1].match(/\b\d{4}-\d{2}-\d{2}\b/);
+  const anchor = new Date(stamped ? parseValue(stamped[0]) : now);
+  const anchorDay = Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), anchor.getUTCDate());
+  const text = body.replace(/owner decision(?:\*\*)?\s*\([^)\n]{0,200}\)/ig, '');
+  const inferredSources = [clause, ...text.split(/(?:[.!?;]\s+|\n)/)
+    .map((s) => s.replace(/^\s*>\s*/, '').trim())
+    .filter((s) => DEFER_LEADING_RE.test(s) || /^(?:not now|not yet|ask (?:me )?again)\b/i.test(s))];
   let best = null;
   for (const m of text.matchAll(PROSE_DATE_RE)) {
-    const iso = m[1] || `${m[4]}-${String(MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+    if (!m[1] && !m[4] && !inferredSources.some((s) => s.includes(m[0]))) continue;
+    // Yearless dates mean the next occurrence relative to the answer, never the sweep.
+    if (!m[1] && !m[3] && !m[4] && !/(?:until|in|for|to|after|around|about|by|again|~)\s*$/i.test(text.slice(0, m.index))) continue;
+    let iso = m[1];
+    if (!iso) {
+      const month = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1;
+      const day = Number(m[3] || 1);
+      let year = Number(m[4] || anchor.getUTCFullYear());
+      if (!m[4] && Date.UTC(year, month - 1, day) < anchorDay) year++;
+      iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
     const t = parseValue(iso);
     if (Number.isFinite(t) && (best === null || t > best)) best = t;
   }
   return { untilMs: best };
 }
 
-module.exports = { answerDeferral, decisionClause, parseNotBeforeMs, notBeforeHoldReason, normalizeNotBefore, notBeforeLine, NOT_BEFORE_RE };
+/** Only extend a card's explicit hold; keep its question, labels and state intact. */
+function deferralPatch(description, deferral) {
+  const until = deferral && deferral.untilMs;
+  if (!Number.isFinite(until) || (parseNotBeforeMs(description) || 0) >= until) return {};
+  return { description: `${String(description || '').trimEnd()}\n\n${notBeforeLine(new Date(until).toISOString())}` };
+}
+
+module.exports = { deferralPatch, answerDeferral, decisionClause, parseNotBeforeMs, notBeforeHoldReason, normalizeNotBefore, notBeforeLine, NOT_BEFORE_RE };

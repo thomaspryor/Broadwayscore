@@ -105,40 +105,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     for (const [kind, rows] of [['release', plan.releases], ['ask', plan.questions], ['real-block', realBlock.questions]]) {
       for (const row of rows) {
         try {
-          // Re-read just before writing: a session may have claimed, edited or answered it since.
-          const fresh = await linear.getIssue(row.identifier);
-          const before = byId.get(row.identifier);
-          if (!fresh || !before || fresh.description !== before.description || fresh.state.type !== before.state.type) {
-            console.log(`changed since read, left alone: ${row.identifier}`);
-            done.changed.push(row.identifier);
-            continue;
-          }
-          if (kind === 'release') {
-            // getIssue lacks board-only fields (updatedAt...): classify the fresh text on top of the board row.
-            const comments = await require('./lib/board-categories.js').fetchIssueComments({ graphql: deps.graphql || linear.graphql, id: row.identifier });
-            const cls = sweep.classifyHold({ ...before, ...fresh, comments }, { now, secret });
-            if (cls.action !== 'release') { done.changed.push(row.identifier); continue; }
-            const input = { description: sweep.releasedView(fresh, now).description };
-            if (['backlog'].includes(fresh.state.type) || fresh.state.name === 'Paused') input.stateId = todo.id;
-            await linear.updateIssue(fresh.id, input);
-            await linear.createComment(fresh.id, sweep.releaseComment(now));
-            done.released.push(row.identifier);
-          } else if (kind === 'real-block') {
-            // getIssue has no comments: re-read them now so a claim posted since the board read is seen.
-            const gq = deps.graphql || linear.graphql;
-            const comments = await require('./lib/board-categories.js').fetchIssueComments({ graphql: gq, id: row.identifier });
-            const again = sweep.planRealBlockQuestions([{ ...before, ...fresh, comments }], { now, secret, cap: 1 });
-            if (!again.questions.length) { done.changed.push(row.identifier); continue; }
-            // Tag first: if the description write then fails, the card is never asked again (no nag), never asked twice.
-            await linear.createComment(fresh.id, `Question written by the owner-hold sweep (${sweep.REAL_BLOCK_TAG}): this card waits on something only the owner can give, so it now asks whether to keep it or close it. It is in "Waiting on you".`);
-            await linear.updateIssue(fresh.id, { description: sweep.withQuestion(fresh.description, again.questions[0].question) });
-            done.asked.push(row.identifier);
-          } else {
-            const input = { description: sweep.withQuestion(fresh.description, row.question) };
-            await linear.updateIssue(fresh.id, input);
-            await linear.createComment(fresh.id, `Question written by the owner-hold sweep (${sweep.SWEEP_TAG}): this card needs a call only the owner can make, so it is now in "Waiting on you".`);
-            done.asked.push(row.identifier);
-          }
+          const outcome = await require('./lib/owner-hold-sweep-apply.js').applySweepRow({
+            kind, row, before: byId.get(row.identifier), linear,
+            graphql: deps.graphql || linear.graphql, now, secret, todoId: todo.id,
+          });
+          done[outcome].push(row.identifier);
+          if (outcome === 'changed') console.log(`changed since read, left alone: ${row.identifier}`);
         } catch (e) {
           console.error(`failed: ${row.identifier}: ${e.message}`);
           done.failed.push(row.identifier);

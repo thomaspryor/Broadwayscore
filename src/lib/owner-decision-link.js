@@ -25,7 +25,7 @@
 'use strict';
 
 const crypto = require('crypto');
-const { answerDeferral } = require('./card-not-before.js');
+const { answerDeferral, deferralPatch, parseNotBeforeMs } = require('./card-not-before.js');
 
 const TOKEN_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_ANSWER_CHARS = 2000;
@@ -467,7 +467,7 @@ async function loadDecision({ graphql, id, hash, secret }) {
   const live = markerLines(issue.description).some((m) => questionHash(m.question) === hash)
     || (labels.includes(AWAITING_OWNER_LABEL) && questionHash(issue.title) === hash);
   const base = { issue, ref, choices: answerChoices(issue.description), block: parseDecisionBlock(issue.description) };
-  if (answered) return { ...base, status: 'answered', recorded: summarizeAnswerComment(answered.body), answeredBody: answered.body };
+  if (answered) return { ...base, status: 'answered', recorded: summarizeAnswerComment(answered.body), answeredBody: answered.body, answeredAt: answered.createdAt };
   if (!live) return { ...base, status: 'stale' };
   const q = markerLines(issue.description).find((m) => questionHash(m.question) === hash);
   return { ...base, status: 'open', question: q ? q.question : issue.title };
@@ -517,7 +517,7 @@ async function recordAnswer({ graphql, id, hash, secret, choiceKey, text, via, a
   }
   const visual = visualBindingFor(issue.description, loaded.question);
   const approved = Boolean(visual) && choice.key === 'a' && /^Option A: approve\b/i.test(String(choice.label || ''))
-    && /^Does the change to .+ look right\? \(ref [0-9a-f]{32}\)$/.test(String(loaded.question || ''));
+    && /^Does the change to .+ look right\? \(ref [0-9a-f]{32}\)$/.test(withoutFollowup(loaded.question));
   if (approved) {
     const vbody = `Visual change approved by the owner. The lander will ship the held change (${visual.hold}).\n\n${visualMarker(visualMac(secret, id, visual.patch, visual.verdict))}`;
     const vc = await graphql(COMMENT_CREATE, { input: { issueId: issue.id, body: vbody } });
@@ -525,7 +525,12 @@ async function recordAnswer({ graphql, id, hash, secret, choiceKey, text, via, a
   }
 
   // Keep the original question and hold in place when the owner defers.
-  if (answerDeferral(body)) return { ...loaded, status: 'recorded', answer: { label: choice.label, text: cleanText }, moved: false };
+  const deferral = answerDeferral(body, { now });
+  if (deferral) {
+    const input = deferredDecisionPatch(issue, hash, deferral);
+    if (Object.keys(input).length) await updateIssue(graphql, issue.id, input, sleep);
+    return { ...loaded, status: 'recorded', answer: { label: choice.label, text: cleanText }, moved: false };
+  }
   const input = settlePatch({ issue, hash, approved, visual, replay: false });
   const todoId = choice.key === 'void' ? null : todoStateId(issue, approved, visual, input.description ?? issue.description);
   if (todoId) input.stateId = todoId;
@@ -604,6 +609,41 @@ function settlePatch({ issue, hash, approved, visual, replay }) {
   return input;
 }
 
+// A deferred answer is durable for the old question. Give the scheduled follow-up
+// its own question identity, so the existing answer and email receipts cannot silence it.
+const FOLLOWUP_RE = /^Follow-up \d{4}-\d{2}-\d{2}: /;
+function withoutFollowup(question) { return String(question || '').replace(FOLLOWUP_RE, ''); }
+function deferredDecisionPatch(issue, hash, deferral) {
+  if (!Number.isFinite(deferral.untilMs)) return {};
+  const matches = markerLines(issue.description).filter((m) => questionHash(m.question) === hash);
+  const labelled = ((issue.labels && issue.labels.nodes) || []).some((l) => l.name === AWAITING_OWNER_LABEL);
+  const titleOnly = !markerLines(issue.description).length && labelled && questionHash(issue.title) === hash;
+  // A replay after the follow-up was already written must leave it alone.
+  if (!matches.length && !titleOnly) return {};
+  const until = Math.max(deferral.untilMs, parseNotBeforeMs(issue.description) || 0);
+  const prefix = `Follow-up ${new Date(until).toISOString().slice(0, 10)}: `;
+  const followup = (question) => {
+    const original = withoutFollowup(question);
+    // Keep a visual binding intact even when adding the date crosses the text cap.
+    const tag = (original.match(/ look right\? \(ref [0-9a-f]{32}\)$/) || [''])[0];
+    const body = tag ? original.slice(0, -tag.length) : original;
+    const room = MAX_QUESTION_CHARS - prefix.length - tag.length;
+    const short = body.length > room ? `${body.slice(0, room - 1)}…` : body;
+    return `${prefix}${short}${tag}`;
+  };
+  const matchingLines = new Set(matches.map((m) => m.line));
+  let inFence = false;
+  let description = String(issue.description || '').split('\n').map((line) => {
+    if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; return line; }
+    if (inFence || !matchingLines.has(line.replace(/`[^`]*`/g, ''))) return line;
+    const raw = MARKER_RE.exec(line);
+    return `DECISION NEEDED: ${followup(collapseSelfLinks(raw[1]).replace(/\*+$/, '').trim())}`;
+  }).join('\n');
+  if (titleOnly) description += `\n\nDECISION NEEDED: ${followup(issue.title)}`;
+  description = deferralPatch(description, deferral).description || description;
+  return description === issue.description ? {} : { description };
+}
+
 /**
  * Replay of an already-recorded answer: finish whatever the first attempt did not
  * write (ANSWERED line, unpark, label, Backlog to Todo). A card with nothing left
@@ -611,14 +651,20 @@ function settlePatch({ issue, hash, approved, visual, replay }) {
  */
 async function repairAnswered({ graphql, loaded, hash, secret, id, sleep }) {
   const { issue } = loaded;
-  if (answerDeferral(loaded.answeredBody)) return loaded;
+  const deferral = answerDeferral(loaded.answeredBody, { now: loaded.answeredAt });
+  if (deferral) {
+    const input = deferredDecisionPatch(issue, hash, deferral);
+    if (!Object.keys(input).length) return loaded;
+    await updateIssue(graphql, issue.id, input, sleep);
+    return { ...loaded, repaired: true, moved: false };
+  }
   const q = markerLines(issue.description).find((m) => questionHash(m.question) === hash);
   const labelled = ((issue.labels && issue.labels.nodes) || []).some((l) => l.name === AWAITING_OWNER_LABEL);
   if (!q && !(labelled && questionHash(issue.title) === hash)) return loaded;
   const choiceLabel = ((/^\s*Chose:\s*(.+)$/m.exec(unescapeMarkdown(loaded.answeredBody || '')) || [])[1] || '').trim();
   const visual = visualBindingFor(issue.description, q ? q.question : '');
   const approved = Boolean(visual) && /^Option A: approve\b/i.test(choiceLabel)
-    && /^Does the change to .+ look right\? \(ref [0-9a-f]{32}\)$/.test(q ? q.question : '');
+    && /^Does the change to .+ look right\? \(ref [0-9a-f]{32}\)$/.test(withoutFollowup(q ? q.question : ''));
   // The first attempt can fail between the answer comment and the visual approval comment;
   // an approval with no signed comment would leave the held change stuck behind a settled card.
   if (approved && !hasVisualApproval({ comments: issue.comments, secret, id: id || issue.identifier, patch: visual.patch, verdict: visual.verdict })) {
