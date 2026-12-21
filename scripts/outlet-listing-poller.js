@@ -18,8 +18,9 @@
  *       rss     — Free RSS/Atom feed (Guardian, Vulture)
  *       wp-api  — WordPress REST API (NYSR)
  *       serp    — SERP site: query (all others, including paywalled)
- *   - Three outlets are skipped (have dedicated scrapers/pollers):
- *       broadwayworld, london-box-office, loureviews
+ *   - Two outlets are skipped in the daily run (have dedicated scrapers/pollers):
+ *       broadwayworld, loureviews. BroadwayWorld's London listing is read in
+ *       opening-window mode only (BRO-8126, WINDOW_SKIP_OUTLETS).
  *     (london-theatre is polled via its /reviews listing, BRO-7470)
  *
  * Usage:
@@ -143,6 +144,16 @@ const REJECTED_URL_CACHE_MAX = 1000;
 // in neither, so the hourly audit-aggregator-gap sweep found all three (BRO-9179). It is polled via its news
 // sitemap below (free direct fetch, so the --max-paid 0 hourly window tick reads it).
 const SKIP_OUTLETS = new Set(['broadwayworld', 'loureviews']);
+// BRO-8126: BroadwayWorld's only first-pass reader was the per-show opening-night poller's broadwayworld-westend site
+// search, which runs in the press-night windows. BWW posts London reviews at any hour and often the day after press
+// night, so the hourly audit-aggregator-gap sweep found Ceilidh (10-31), Speculations (11-06) and Goblin (11-20) first,
+// and this poller's opening-window run never read BWW because it sat in SKIP_OUTLETS. The window run reads its
+// /westend/local-reviews/ listing (London only, `markets`); the daily run still skips BWW (its Broadway reviews come
+// from the roundup scrapers). Guard: tests/unit/bww-westend-first-pass.test.mjs.
+const WINDOW_POLLED_SKIP_OUTLETS = new Set(['broadwayworld']);
+const WINDOW_SKIP_OUTLETS = new Set([...SKIP_OUTLETS].filter((id) => !WINDOW_POLLED_SKIP_OUTLETS.has(id)));
+// BWW London single-review URLs (/westend/article/Review-* or BWW-Review-*), never the multi-critic Review Roundups.
+const BWW_WESTEND_REVIEW_URL_FILTER = /\/westend\/article\/(?:BWW-)?Review-(?!Roundup-)[^/?#]+$/;
 
 // Per-outlet fetch strategies. Each entry declares a strategy + required URL/config.
 // Outlets not listed here fall back to SERP. All strategy fetches are wrapped in
@@ -307,6 +318,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // londontheatre.co.uk (BRO-7470): SSR /reviews index, plain fetch OK; lists West End AND fringe/Off-West-End
   // reviews as /reviews/<show>-review-<venue>. Page 1 carries the newest 10. Served with stale-while-revalidate,
   // so plain reads go through fetchFreshPlain (re-read on a STALE copy, BRO-7470 Nine Night).
+  // broadwayworld (BRO-8126): window mode only (WINDOW_SKIP_OUTLETS). /westend/local-reviews/ lists the newest ~24 UK
+  // reviews ("Review: GOBLIN, Park Theatre"). Plain fetch first so the free hourly tick can read it; Cloudflare often
+  // answers datacenter IPs with 403, so the full 3h run falls back to one paid fetch (refused at --max-paid 0).
+  broadwayworld:     { strategy: 'listing-html', url: 'https://www.broadwayworld.com/westend/local-reviews/', urlFilter: BWW_WESTEND_REVIEW_URL_FILTER, usePlainFetch: true, paidFallback: true, reviewsOnly: true, markets: ['west-end', 'off-west-end'] },
   'london-theatre':  { strategy: 'listing-html', url: 'https://www.londontheatre.co.uk/reviews', urlFilter: /\/reviews\/[^/?#]+-review[^/?#]*$/, usePlainFetch: true },
   // londontheatrereviews.co.uk (BRO-8619): fringe/Off-West-End specialist, slugless /post.cfm?p=N URLs, so SERP
   // slug matching never found it (Nero, Relative Motion, Club NVRLND all found later by audit-aggregator-gap).
@@ -1453,7 +1468,7 @@ async function main() {
   if (win && !opts.outlets) {
     const sel = ow.windowRunOutlets({
       windowShows: activeShows, lateShows, allShows, allReviews,
-      outletStrategyConfig: OUTLET_STRATEGY_CONFIG, wpApiConfig: WP_API_CONFIG, skipOutlets: SKIP_OUTLETS,
+      outletStrategyConfig: OUTLET_STRATEGY_CONFIG, wpApiConfig: WP_API_CONFIG, skipOutlets: WINDOW_SKIP_OUTLETS,
       minShowCount: opts.minShowCount,
     });
     qualifyingOutlets = sel.outlets;
@@ -1652,7 +1667,9 @@ async function main() {
     for (const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, notReviewsOnly, dateUntrusted } of articles) {
       // Census items run report-only unless CENSUS_LISTING_WRITE=1: dry writer, plain fetches, no cache writes.
       const { censusDry, itemDry } = censusListing.censusItemMode({ viaCensus, censusWrite, dryRun: opts.dryRun, added: censusStats.added, maxAdds: CENSUS_MAX_ADDS });
-      const showPool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows) : feedPool);
+      // BRO-8126: a London-only listing (config `markets`) is never matched to a show in another market.
+      const basePool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows) : feedPool);
+      const showPool = viaCensus ? basePool : ow.poolForMarkets(basePool, (WP_API_CONFIG[outletId] || OUTLET_STRATEGY_CONFIG[outletId] || {}).markets);
       // BRO-7402: a closed show in the pool (daily: recently closed; window: by days past opening) needs a dated
       // item and yields to a running same-market show of the same title. Closed pool shows are page-confirm rivals too.
       const closedOk = (show) => ow.closedShowMatchOk(show, { liveShows, publishDate });
@@ -1915,7 +1932,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
