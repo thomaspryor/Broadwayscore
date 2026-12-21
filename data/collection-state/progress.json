@@ -87,7 +87,12 @@
     "an-ark-off-broadway-2026/playbill--margaret-hall.json",
     "blackout-songs-off-broadway-2026/culturesauce--thom-geier.json",
     "picnic-at-hanging-rock-off-broadway-2025/new-york-notebook--sandy-macdonald.json",
-    "messy-white-gays-off-broadway-2025/new-york-notebook--sandy-macdonald.json"
+    "messy-white-gays-off-broadway-2025/new-york-notebook--sandy-macdonald.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "kevin-off-broadway-2026/deadline--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json"
   ],
   "failed": [
     "stereophonic-off-broadway-2023/thestage--lane-williamson.json",
@@ -209,13 +214,16 @@
       "well-ill-let-you-go-off-broadway-2026/ny1--spectrum-news-staff.json",
       "public-charge-off-broadway-2026/timeout--unknown.json",
       "gobstopper-off-broadway-2026/front-row-center--david-walters.json",
-      "blackout-songs-off-broadway-2026/culturesauce--thom-geier.json"
+      "blackout-songs-off-broadway-2026/culturesauce--thom-geier.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json"
     ],
     "amp": [],
     "browserbase": [
       "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
       "the-conversation-off-broadway-2026/deadline--katie-campione.json",
-      "data/review-texts/the-gin-game-off-broadway-2026/nytimes--laura-collins-hughes.json"
+      "data/review-texts/the-gin-game-off-broadway-2026/nytimes--laura-collins-hughes.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--unknown.json",
+      "kevin-off-broadway-2026/deadline--unknown.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -273,11 +281,14 @@
       "bigfoot-off-broadway-2026/new-york-city-theatre--unknown.json",
       "you-got-older-off-broadway-2026/new-york-city-theatre--unknown.json",
       "an-ark-off-broadway-2026/playbill--margaret-hall.json",
-      "picnic-at-hanging-rock-off-broadway-2025/new-york-notebook--sandy-macdonald.json"
+      "picnic-at-hanging-rock-off-broadway-2025/new-york-notebook--sandy-macdonald.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
     ]
   },
   "startTime": "2026-12-21T19:33:51.743Z",
-  "lastProcessed": "messy-white-gays-off-broadway-2025/new-york-notebook--sandy-macdonald.json",
+  "lastProcessed": "inter-alia-2026/new-york-city-theatre--unknown.json",
   "log": [
     {
       "t": "2026-12-21T19:35:59.622Z",
@@ -295,6 +306,12 @@
       "t": "2026-12-21T20:16:24.720Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-21T21:02:49.481Z",
+      "event": "bb-session",
+      "session": "3386309d",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
