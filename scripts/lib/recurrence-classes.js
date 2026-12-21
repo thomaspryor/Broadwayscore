@@ -661,12 +661,16 @@ const FIX_HELD_MIN_SAMPLE = 10;
 function fixHeldLine(snap, nowMs = Date.now()) {
   const fo = snap && snap.fixOutcomes;
   if (!fo || !Number.isFinite(fo.judged)) return null;
+  // BRO-9728: a reading from before method 2 undercounts fixes that held; wait for tonight's run.
+  if (!(fo.method >= 2)) return { text: 'Fixes that held: being recounted, the old number was wrong. Next reading tomorrow.', tone: 'neutral' };
   const atMs = Date.parse(fo.at);
   if (fo.stale || (Number.isFinite(atMs) && nowMs - atMs > 3 * 864e5)) {
     return { text: `Fixes that held: not measured this morning (last measured ${Number.isFinite(atMs) ? new Date(atMs).toISOString().slice(0, 10) : 'earlier'}).`, tone: 'neutral' };
   }
-  if (fo.judged === 0) return { text: `Fixes that held: none old enough to judge yet (${fo.tooEarly || 0} still inside their 3 to 4 week wait).`, tone: 'neutral' };
-  const parts = [`Fixes that held: ${fo.held} of ${fo.judged} fixes old enough to judge (3 to 4 weeks since they landed). ${fo.cameBack} came back.`];
+  if (fo.judged === 0) return { text: `Fixes that held: none old enough to judge yet (${(fo.tooEarly || 0) + (fo.cameBackEarly || 0)} still inside their 3 to 4 week wait).`, tone: 'neutral' };
+  const parts = [`Fixes that held: ${fo.held} of ${fo.judged} fixes old enough to judge (at least 3 to 4 weeks since they landed). ${fo.cameBack} came back.`];
+  // Young failures are said, never mixed into the share: young successes are not in it either.
+  if (fo.cameBackEarly) parts.push(`${fo.cameBackEarly} newer fixes have already come back too.`);
   // Last week's point by date, not position: a skipped week must not pass for last week.
   const weekOf = (ms) => { const d = new Date(ms); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - 7)).toISOString().slice(0, 10); };
   const hist = Array.isArray(snap.fixOutcomesHistory) ? snap.fixOutcomesHistory : [];
@@ -674,7 +678,7 @@ function fixHeldLine(snap, nowMs = Date.now()) {
   if (prev && prev.judged) parts.push(`Last week: ${prev.held} of ${prev.judged}.`);
   else parts.push('No reading from last week yet.');
   if (fo.judged < FIX_HELD_MIN_SAMPLE) parts.push('Small sample, read loosely.');
-  if (fo.tooEarly) parts.push(`${fo.tooEarly} more are too new to judge.`);
+  if (fo.tooEarly) parts.push(`${fo.tooEarly} more are quiet so far but too new to judge.`);
   const share = fo.held / fo.judged;
   return { text: parts.join(' '), tone: share >= 0.75 ? 'good' : share < 0.5 ? 'warn' : 'neutral' };
 }
