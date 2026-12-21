@@ -1,0 +1,40 @@
+{
+  "processed": [
+    "carmen-jones-1943/musical-theatre-review--unknown.json"
+  ],
+  "failed": [
+    "carmen-jones-1943/nytimes--unknown.json",
+    "carmen-jones-1943/theater-life--unknown.json"
+  ],
+  "skipped": [],
+  "tierBreakdown": {
+    "playwright": [],
+    "amp": [],
+    "browserbase": [],
+    "directCookies": [],
+    "scrapingdog": [
+      "carmen-jones-1943/musical-theatre-review--unknown.json"
+    ],
+    "scrapingbee": [],
+    "brightdata": [],
+    "archiveToday": [
+      "data/review-texts/carmen-jones-1943/nytimes--unknown.json"
+    ],
+    "archive": []
+  },
+  "startTime": "2026-12-21T18:50:24.553Z",
+  "lastProcessed": "carmen-jones-1943/theater-life--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-21T18:50:41.161Z",
+      "event": "bb-session",
+      "session": "5c6895d2",
+      "url": "https://www.nytimes.com/review-carmen-jones-anika-noni-rose-john-doyle"
+    },
+    {
+      "t": "2026-12-21T18:50:42.147Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
+}

@@ -1,131 +1,29 @@
 {
-  "updatedAt": "2026-12-21T18:23:27.950Z",
-  "processed": 60,
-  "failed": 40,
-  "successRate": "60.0%",
+  "updatedAt": "2026-12-21T18:53:25.123Z",
+  "processed": 1,
+  "failed": 2,
+  "successRate": "33.3%",
   "tierBreakdown": {
-    "playwright": 23,
+    "playwright": 0,
     "amp": 0,
-    "browserbase": 10,
-    "directCookies": 3,
-    "scrapingdog": 6,
+    "browserbase": 0,
+    "directCookies": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 13,
-    "archive": 20
+    "brightdata": 0,
+    "archiveToday": 1,
+    "archive": 0
   },
-  "browserbaseSessions": 17,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-21T17:51:42.158Z",
+      "t": "2026-12-21T18:50:41.161Z",
       "event": "bb-session",
-      "session": "b34a19c5",
-      "url": "https://variety.com/2023/legit/reviews/life-of-pi-broadway-review-1235565110/"
+      "session": "5c6895d2",
+      "url": "https://www.nytimes.com/review-carmen-jones-anika-noni-rose-john-doyle"
     },
     {
-      "t": "2026-12-21T17:52:14.918Z",
-      "event": "bb-session",
-      "session": "283f891f",
-      "url": "https://www.wsj.com/articles/life-of-pi-review-bringing-the-sea-to-broadway-2f84"
-    },
-    {
-      "t": "2026-12-21T17:52:15.760Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-21T17:54:19.045Z",
-      "event": "bb-session",
-      "session": "5d71742e",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/parade-broadway-review-12353386"
-    },
-    {
-      "t": "2026-12-21T17:57:41.191Z",
-      "event": "bb-session",
-      "session": "fd735975",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/slave-play-los-angeles-jeremy-o"
-    },
-    {
-      "t": "2026-12-21T17:58:48.864Z",
-      "event": "bb-session",
-      "session": "c4f9a66e",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/slave-play-10-21-19"
-    },
-    {
-      "t": "2026-12-21T17:58:49.636Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-21T18:02:16.922Z",
-      "event": "bb-session",
-      "session": "777f930c",
-      "url": "https://www.hollywoodreporter.com/news/general-news/waitress-nick-cordero-pie-tr"
-    },
-    {
-      "t": "2026-12-21T18:03:03.697Z",
-      "event": "bb-session",
-      "session": "828d3322",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/indecent-3"
-    },
-    {
-      "t": "2026-12-21T18:03:04.507Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-21T18:05:55.777Z",
-      "event": "bb-session",
-      "session": "e571ca25",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/sweat-4"
-    },
-    {
-      "t": "2026-12-21T18:05:56.594Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-21T18:07:22.009Z",
-      "event": "bb-session",
-      "session": "70c2fd74",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/miss-saigon-2"
-    },
-    {
-      "t": "2026-12-21T18:07:22.803Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-21T18:07:42.069Z",
-      "event": "bb-session",
-      "session": "34861361",
-      "url": "http://www.amny.com/entertainment/miss-saigon-review-film-more-relevant-today-th"
-    },
-    {
-      "t": "2026-12-21T18:07:58.958Z",
-      "event": "bb-session",
-      "session": "c5f154ad",
-      "url": "http://www.amny.com/entertainment/miss-saigon-review-film-more-relevant-today-th"
-    },
-    {
-      "t": "2026-12-21T18:17:39.298Z",
-      "event": "bb-session",
-      "session": "141c1bcb",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/motown-the-musical-4"
-    },
-    {
-      "t": "2026-12-21T18:17:40.161Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-21T18:18:06.668Z",
-      "event": "bb-session",
-      "session": "bb193a9b",
-      "url": "https://www.nytimes.com/2016/07/23/theater/motown-the-musical-to-close-for-secon"
-    },
-    {
-      "t": "2026-12-21T18:18:07.468Z",
+      "t": "2026-12-21T18:50:42.147Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
