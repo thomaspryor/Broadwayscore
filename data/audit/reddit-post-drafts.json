@@ -3,211 +3,9 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-21T05:25:57.177Z"
+    "lastRun": "2026-12-21T14:27:15.119Z"
   },
   "drafts": {
-    "billy-crystal-860-2026": {
-      "showId": "billy-crystal-860-2026",
-      "showTitle": "Billy Crystal 860",
-      "market": "broadway",
-      "subreddit": "Broadway",
-      "score": 82,
-      "reviewCount": 25,
-      "url": "https://broadwayscorecard.com/show/billy-crystal-860",
-      "notability": 63,
-      "createdAt": "2026-10-22T06:37:16.767Z",
-      "status": "posted",
-      "source": "claude-sonnet-5-5",
-      "lintProblems": [],
-      "title": "Reviews are in for Billy Crystal 860! 82/100 from 25 critics, and not a single negative",
-      "body": "It opened at the Imperial Theatre, and I found 25 reviews: 10 raves, 14 positive, 1 mixed, zero negative. Audiences are at an A+ on Show Score (265 ratings so far).\n\nhttps://broadwayscorecard.com/show/billy-crystal-860\n\nRoma Torre at New York Stage Review called it \"a wonderful gift to audiences in need of a reason to celebrate life in all its wild incarnations.\" Charles McNulty at the LA Times wrote \"this is just a brilliantly conceived and executed piece, and I hope it yields Crystal another Tony Award.\"\n\nThe lone mixed one is Jackson McHenry at Vulture, who said \"all that warm, crowd-pleasing material is incongruously, fascinatingly, and not so comfortably fitted inside a story about great loss.\" Which I kind of GET, since it's about him losing his home in the Palisades Fire.\n\nI haven't seen this one yet, and I'm pretty tempted. Anyone seen it?",
-      "why": "Zero negatives out of 25 reviews is a concrete, surprising hook, and the one mixed review gives the post a little tension without turning it into a math lecture.",
-      "expectedPushback": "Of course a beloved celebrity doing a one-man show gets raves, critics were never going to pan Billy Crystal.",
-      "suggestedReply": "Ha, fair, a beloved name probably doesn't hurt. I just collect what everyone wrote, and the one mixed review is in there too.",
-      "personalLines": [
-        "I haven't seen this one yet, and I'm pretty tempted.",
-        "Still undecided on this one, but the reviews are nudging me toward yes.",
-        "I haven't seen it yet, and I'm a bit more curious now than I was before reading these."
-      ],
-      "submitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+Billy+Crystal+860%21+82%2F100+from+25+critics%2C+and+not+a+single+negative&text=It+opened+at+the+Imperial+Theatre%2C+and+I+found+25+reviews%3A+10+raves%2C+14+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+an+A%2B+on+Show+Score+%28265+ratings+so+far%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fbilly-crystal-860%0A%0ARoma+Torre+at+New+York+Stage+Review+called+it+%22a+wonderful+gift+to+audiences+in+need+of+a+reason+to+celebrate+life+in+all+its+wild+incarnations.%22+Charles+McNulty+at+the+LA+Times+wrote+%22this+is+just+a+brilliantly+conceived+and+executed+piece%2C+and+I+hope+it+yields+Crystal+another+Tony+Award.%22%0A%0AThe+lone+mixed+one+is+Jackson+McHenry+at+Vulture%2C+who+said+%22all+that+warm%2C+crowd-pleasing+material+is+incongruously%2C+fascinatingly%2C+and+not+so+comfortably+fitted+inside+a+story+about+great+loss.%22+Which+I+kind+of+GET%2C+since+it%27s+about+him+losing+his+home+in+the+Palisades+Fire.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+tempted.+Anyone+seen+it%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/Broadway/submit?selftext=true&title=Reviews+are+in+for+Billy+Crystal+860%21+82%2F100+from+25+critics%2C+and+not+a+single+negative&text=It+opened+at+the+Imperial+Theatre%2C+and+I+found+25+reviews%3A+10+raves%2C+14+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+an+A%2B+on+Show+Score+%28265+ratings+so+far%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fbilly-crystal-860%0A%0ARoma+Torre+at+New+York+Stage+Review+called+it+%22a+wonderful+gift+to+audiences+in+need+of+a+reason+to+celebrate+life+in+all+its+wild+incarnations.%22+Charles+McNulty+at+the+LA+Times+wrote+%22this+is+just+a+brilliantly+conceived+and+executed+piece%2C+and+I+hope+it+yields+Crystal+another+Tony+Award.%22%0A%0AThe+lone+mixed+one+is+Jackson+McHenry+at+Vulture%2C+who+said+%22all+that+warm%2C+crowd-pleasing+material+is+incongruously%2C+fascinatingly%2C+and+not+so+comfortably+fitted+inside+a+story+about+great+loss.%22+Which+I+kind+of+GET%2C+since+it%27s+about+him+losing+his+home+in+the+Palisades+Fire.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+tempted.+Anyone+seen+it%3F",
-      "crosspostSubreddit": null,
-      "crosspostSubmitUrl": null,
-      "emailedAt": "2026-10-22T15:03:31.007Z",
-      "emailedScore": 82,
-      "emailedReviewCount": 25,
-      "verification": {
-        "checkedAt": "2026-10-22T14:59:02.232Z",
-        "mode": "apply",
-        "score": 82,
-        "reviewCount": 25,
-        "durationMs": 183035,
-        "tools": [
-          {
-            "name": "replay-pending-bylines",
-            "ok": true,
-            "secs": 2
-          },
-          {
-            "name": "gap-ingest",
-            "ok": true,
-            "secs": 52
-          },
-          {
-            "name": "unknown-critics",
-            "ok": true,
-            "secs": 0
-          },
-          {
-            "name": "missing-dates",
-            "ok": true,
-            "secs": 129
-          },
-          {
-            "name": "judge",
-            "ok": true,
-            "secs": 0
-          }
-        ],
-        "judge": {
-          "asked": 0,
-          "applied": 0,
-          "rejected": 0
-        },
-        "status": "gaps",
-        "filesChecked": 32,
-        "unnamedLeft": 2,
-        "undatedLeft": 6,
-        "pendingLeft": 0,
-        "added": [],
-        "named": [],
-        "dated": [],
-        "recovered": [
-          {
-            "outlet": "Goldderby"
-          }
-        ],
-        "flagCleared": [],
-        "pendingResolved": 0,
-        "gaps": [
-          {
-            "outlet": "broadwaynews",
-            "reason": "not found yet"
-          }
-        ],
-        "addedThisCheck": true,
-        "pendingScoring": true,
-        "pushFailed": false
-      },
-      "reminderAt": "2026-10-22T15:03:31.007Z",
-      "postedAt": "2026-10-22T16:25:51.000Z",
-      "postedUrl": "https://www.reddit.com/r/Broadway/comments/1xcn9oh/critics_like_billy_crystals_show_more_than_any_of/",
-      "postedSubreddit": "Broadway",
-      "postedScore": 1
-    },
-    "the-curious-case-of-benjamin-button-off-broadway-2026": {
-      "showId": "the-curious-case-of-benjamin-button-off-broadway-2026",
-      "showTitle": "The Curious Case of Benjamin Button",
-      "market": "off-broadway",
-      "subreddit": "offbroadwayNYC",
-      "score": 77,
-      "reviewCount": 24,
-      "url": "https://broadwayscorecard.com/show/the-curious-case-of-benjamin-button-off-broadway",
-      "notability": 15,
-      "createdAt": "2026-10-22T06:37:30.709Z",
-      "status": "ready",
-      "source": "claude-sonnet-5-5",
-      "lintProblems": [],
-      "title": "24 reviews are in for The Curious Case of Benjamin Button. 77/100, with 11 raves and one NYT pan",
-      "body": "I found 24 reviews: 11 raves, 9 positive, 3 mixed, 1 negative. Audiences are at an A- (across Mezzanine, Show Score, Theatr, and Reddit).\n\nhttps://broadwayscorecard.com/show/the-curious-case-of-benjamin-button-off-broadway\n\nHayley Levitt at TheaterMania called it \"one of the most alive musicals you’re likely to see this season.\" The one negative is Helen Shaw at the NYT, who wrote there's a lot of \"strangely inert musical theater\" in between the good moments. A few of the mixed reviews also found the folksy tone repetitive, which I can see happening with a score this committed to it.\n\nThis is the Public's British import (the Celtic folk score is the big draw for critics), so it's fun to see it land this well.\n\nI haven't seen this one yet, but I'm pretty curious now. Anyone caught it at the Newman?",
-      "why": "It leads with the show and the number, then uses the 11 raves vs. one NYT pan contrast as the hook, with two short quotes and a casual not-seen stance plus one real question.",
-      "expectedPushback": "\"Does a 77 even mean anything for a musical like this? Just go see it and decide for yourself.\"",
-      "suggestedReply": "Ha, fair, I wouldn't skip something I was excited about over a number. I just like collecting what critics said in one place, and the quotes are the useful part anyway.",
-      "personalLines": [
-        "I haven't seen this one yet, and I'm leaning toward going.",
-        "I haven't seen it yet, so I remain undecided on going to this one still.",
-        "Haven't seen it yet, but that A- from audiences has me curious."
-      ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=24+reviews+are+in+for+The+Curious+Case+of+Benjamin+Button.+77%2F100%2C+with+11+raves+and+one+NYT+pan&text=I+found+24+reviews%3A+11+raves%2C+9+positive%2C+3+mixed%2C+1+negative.+Audiences+are+at+an+A-+%28across+Mezzanine%2C+Show+Score%2C+Theatr%2C+and+Reddit%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fthe-curious-case-of-benjamin-button-off-broadway%0A%0AHayley+Levitt+at+TheaterMania+called+it+%22one+of+the+most+alive+musicals+you%E2%80%99re+likely+to+see+this+season.%22+The+one+negative+is+Helen+Shaw+at+the+NYT%2C+who+wrote+there%27s+a+lot+of+%22strangely+inert+musical+theater%22+in+between+the+good+moments.+A+few+of+the+mixed+reviews+also+found+the+folksy+tone+repetitive%2C+which+I+can+see+happening+with+a+score+this+committed+to+it.%0A%0AThis+is+the+Public%27s+British+import+%28the+Celtic+folk+score+is+the+big+draw+for+critics%29%2C+so+it%27s+fun+to+see+it+land+this+well.%0A%0AI+haven%27t+seen+this+one+yet%2C+but+I%27m+pretty+curious+now.+Anyone+caught+it+at+the+Newman%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=24+reviews+are+in+for+The+Curious+Case+of+Benjamin+Button.+77%2F100%2C+with+11+raves+and+one+NYT+pan&text=I+found+24+reviews%3A+11+raves%2C+9+positive%2C+3+mixed%2C+1+negative.+Audiences+are+at+an+A-+%28across+Mezzanine%2C+Show+Score%2C+Theatr%2C+and+Reddit%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fthe-curious-case-of-benjamin-button-off-broadway%0A%0AHayley+Levitt+at+TheaterMania+called+it+%22one+of+the+most+alive+musicals+you%E2%80%99re+likely+to+see+this+season.%22+The+one+negative+is+Helen+Shaw+at+the+NYT%2C+who+wrote+there%27s+a+lot+of+%22strangely+inert+musical+theater%22+in+between+the+good+moments.+A+few+of+the+mixed+reviews+also+found+the+folksy+tone+repetitive%2C+which+I+can+see+happening+with+a+score+this+committed+to+it.%0A%0AThis+is+the+Public%27s+British+import+%28the+Celtic+folk+score+is+the+big+draw+for+critics%29%2C+so+it%27s+fun+to+see+it+land+this+well.%0A%0AI+haven%27t+seen+this+one+yet%2C+but+I%27m+pretty+curious+now.+Anyone+caught+it+at+the+Newman%3F",
-      "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=24+reviews+are+in+for+The+Curious+Case+of+Benjamin+Button.+77%2F100%2C+with+11+raves+and+one+NYT+pan&text=I+found+24+reviews%3A+11+raves%2C+9+positive%2C+3+mixed%2C+1+negative.+Audiences+are+at+an+A-+%28across+Mezzanine%2C+Show+Score%2C+Theatr%2C+and+Reddit%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fthe-curious-case-of-benjamin-button-off-broadway%0A%0AHayley+Levitt+at+TheaterMania+called+it+%22one+of+the+most+alive+musicals+you%E2%80%99re+likely+to+see+this+season.%22+The+one+negative+is+Helen+Shaw+at+the+NYT%2C+who+wrote+there%27s+a+lot+of+%22strangely+inert+musical+theater%22+in+between+the+good+moments.+A+few+of+the+mixed+reviews+also+found+the+folksy+tone+repetitive%2C+which+I+can+see+happening+with+a+score+this+committed+to+it.%0A%0AThis+is+the+Public%27s+British+import+%28the+Celtic+folk+score+is+the+big+draw+for+critics%29%2C+so+it%27s+fun+to+see+it+land+this+well.%0A%0AI+haven%27t+seen+this+one+yet%2C+but+I%27m+pretty+curious+now.+Anyone+caught+it+at+the+Newman%3F",
-      "emailedAt": "2026-10-25T06:56:03.998Z",
-      "reminderAt": "2026-10-25T06:56:03.998Z",
-      "emailedScore": 77,
-      "emailedReviewCount": 23,
-      "updateCount": 2,
-      "verification": {
-        "checkedAt": "2026-10-25T06:54:46.302Z",
-        "mode": "apply",
-        "score": 77,
-        "reviewCount": 23,
-        "durationMs": 66529,
-        "tools": [
-          {
-            "name": "replay-pending-bylines",
-            "ok": true,
-            "secs": 19
-          },
-          {
-            "name": "gap-ingest",
-            "ok": true,
-            "secs": 42
-          },
-          {
-            "name": "unknown-critics",
-            "ok": true,
-            "secs": 0
-          },
-          {
-            "name": "missing-dates",
-            "ok": true,
-            "secs": 0
-          },
-          {
-            "name": "judge",
-            "ok": true,
-            "secs": 4
-          }
-        ],
-        "judge": {
-          "asked": 2,
-          "applied": 0,
-          "rejected": 1
-        },
-        "status": "gaps",
-        "filesChecked": 51,
-        "unnamedLeft": 8,
-        "undatedLeft": 6,
-        "pendingLeft": 2,
-        "added": [],
-        "named": [],
-        "dated": [],
-        "recovered": [],
-        "flagCleared": [],
-        "pendingResolved": 0,
-        "gaps": [
-          {
-            "outlet": "timeout-london",
-            "reason": "critic not named yet"
-          },
-          {
-            "outlet": "frontmezzjunkies",
-            "reason": "held back as another production (needs a look)"
-          },
-          {
-            "outlet": "frombroadway.com",
-            "reason": "held back as not a review (needs a look)"
-          }
-        ],
-        "addedThisCheck": false,
-        "pendingScoring": false,
-        "pushFailed": false
-      },
-      "refreshedAt": "2026-10-26T07:01:09.716Z",
-      "previousScore": 77,
-      "previousReviewCount": 23
-    },
     "the-imaginary-invalid-2026": {
       "showId": "the-imaginary-invalid-2026",
       "showTitle": "The Imaginary Invalid",
@@ -4037,25 +3835,28 @@
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for The King's Ransom. 52/100 from 21 critics, with a Telegraph rave and a stack of mixed and negative ones",
-      "body": "I found 21 reviews: 1 rave, 3 positive, 9 mixed, 8 negative. It's the Elvis corpse-heist comedy that just opened at the Donmar Warehouse.\n\nhttps://westendscorecard.com/show/the-kings-ransom-west-end\n\nDominic Cavendish at the Telegraph called it \"screamingly bad taste\" and \"royally entertaining\". Chris Omaweng at LondonTheatre1 wrote \"My wristwatch? Not ticking fast enough.\" Charlie Cox gets praise, but a lot of reviews say the script is too slow for such a wild premise.\n\nAudiences are at a C+ (across Mezzanine and Show Score).\n\nI haven't seen it yet. A play about stealing Elvis's body is a tough pitch to resist, but a sluggish script is my worry. Anyone been?",
-      "why": "It leads with the show, the number and the review count, then hangs the post on the Telegraph rave against the 'wristwatch' pan, which gives readers a funny split to react to without calling the show bad because of a score.",
-      "expectedPushback": "\"A 52 for a play about stealing Elvis's corpse? Of course the critics didn't get the joke, I'll make up my own mind.\"",
-      "suggestedReply": "Ha, fair, and I'm with you on making up your own mind. I mostly just like reading what everyone wrote, and the Critic Score is only a weighted average of the published reviews.",
+      "title": "Reviews are in for The King's Ransom at the Donmar. 52/100 from 21 critics, for the Elvis corpse heist play",
+      "body": "I found 21 reviews: 1 rave, 2 positive, 10 mixed, 8 negative. Audiences are at a C+ (across Mezzanine and Show Score).\n\nhttps://westendscorecard.com/show/the-kings-ransom-west-end\n\nDominic Cavendish at the Telegraph called it \"screamingly bad taste\" and \"royally entertaining\". On the other side, Chris Omaweng at LondonTheatre1 wrote \"My wristwatch? Not ticking fast enough.\"\n\nI haven't seen this one yet. An Elvis grave-robbing comedy is a premise I want to like, but after all those mixed reviews I'm more curious than sold. Anyone been?",
+      "why": "The title leads with the show, the score and the count, and the absurd Elvis corpse heist premise is the hook, while one rave and one pan quote let readers judge the split themselves.",
+      "expectedPushback": "Someone will say a 52 on a dark comedy means nothing because the whole point is the bad taste, and the score can't tell you if the jokes will work for you.",
+      "suggestedReply": "Fair, and I'd agree that humor is the most personal thing to score. I just tried to share what critics actually wrote, and the Telegraph rave is right there next to the pans.",
       "personalLines": [
-        "I haven't seen it yet. The Elvis heist premise has me curious, but I'd want a friend to report back first.",
-        "Haven't been. I'm tempted by the sheer silliness of it, though the 'not ticking fast enough' reviews give me pause.",
-        "Not seen yet. If the Telegraph's kind of bad taste is what's on offer, I could be talked into it. Would you go?"
+        "I haven't seen it yet. The premise is silly enough that I'm tempted, but I'd want to hear from someone who actually laughed.",
+        "Haven't seen it. Part of me wants to find out which side of the Telegraph and LondonTheatre1 split I'd land on.",
+        "I haven't been yet. Right now it's a maybe for me, and I'd like to hear from anyone who's seen it."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+King%27s+Ransom.+52%2F100+from+21+critics%2C+with+a+Telegraph+rave+and+a+stack+of+mixed+and+negative+ones&text=I+found+21+reviews%3A+1+rave%2C+3+positive%2C+9+mixed%2C+8+negative.+It%27s+the+Elvis+corpse-heist+comedy+that+just+opened+at+the+Donmar+Warehouse.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-kings-ransom-west-end%0A%0ADominic+Cavendish+at+the+Telegraph+called+it+%22screamingly+bad+taste%22+and+%22royally+entertaining%22.+Chris+Omaweng+at+LondonTheatre1+wrote+%22My+wristwatch%3F+Not+ticking+fast+enough.%22+Charlie+Cox+gets+praise%2C+but+a+lot+of+reviews+say+the+script+is+too+slow+for+such+a+wild+premise.%0A%0AAudiences+are+at+a+C%2B+%28across+Mezzanine+and+Show+Score%29.%0A%0AI+haven%27t+seen+it+yet.+A+play+about+stealing+Elvis%27s+body+is+a+tough+pitch+to+resist%2C+but+a+sluggish+script+is+my+worry.+Anyone+been%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+King%27s+Ransom.+52%2F100+from+21+critics%2C+with+a+Telegraph+rave+and+a+stack+of+mixed+and+negative+ones&text=I+found+21+reviews%3A+1+rave%2C+3+positive%2C+9+mixed%2C+8+negative.+It%27s+the+Elvis+corpse-heist+comedy+that+just+opened+at+the+Donmar+Warehouse.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-kings-ransom-west-end%0A%0ADominic+Cavendish+at+the+Telegraph+called+it+%22screamingly+bad+taste%22+and+%22royally+entertaining%22.+Chris+Omaweng+at+LondonTheatre1+wrote+%22My+wristwatch%3F+Not+ticking+fast+enough.%22+Charlie+Cox+gets+praise%2C+but+a+lot+of+reviews+say+the+script+is+too+slow+for+such+a+wild+premise.%0A%0AAudiences+are+at+a+C%2B+%28across+Mezzanine+and+Show+Score%29.%0A%0AI+haven%27t+seen+it+yet.+A+play+about+stealing+Elvis%27s+body+is+a+tough+pitch+to+resist%2C+but+a+sluggish+script+is+my+worry.+Anyone+been%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+King%27s+Ransom+at+the+Donmar.+52%2F100+from+21+critics%2C+for+the+Elvis+corpse+heist+play&text=I+found+21+reviews%3A+1+rave%2C+2+positive%2C+10+mixed%2C+8+negative.+Audiences+are+at+a+C%2B+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-kings-ransom-west-end%0A%0ADominic+Cavendish+at+the+Telegraph+called+it+%22screamingly+bad+taste%22+and+%22royally+entertaining%22.+On+the+other+side%2C+Chris+Omaweng+at+LondonTheatre1+wrote+%22My+wristwatch%3F+Not+ticking+fast+enough.%22%0A%0AI+haven%27t+seen+this+one+yet.+An+Elvis+grave-robbing+comedy+is+a+premise+I+want+to+like%2C+but+after+all+those+mixed+reviews+I%27m+more+curious+than+sold.+Anyone+been%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+King%27s+Ransom+at+the+Donmar.+52%2F100+from+21+critics%2C+for+the+Elvis+corpse+heist+play&text=I+found+21+reviews%3A+1+rave%2C+2+positive%2C+10+mixed%2C+8+negative.+Audiences+are+at+a+C%2B+%28across+Mezzanine+and+Show+Score%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-kings-ransom-west-end%0A%0ADominic+Cavendish+at+the+Telegraph+called+it+%22screamingly+bad+taste%22+and+%22royally+entertaining%22.+On+the+other+side%2C+Chris+Omaweng+at+LondonTheatre1+wrote+%22My+wristwatch%3F+Not+ticking+fast+enough.%22%0A%0AI+haven%27t+seen+this+one+yet.+An+Elvis+grave-robbing+comedy+is+a+premise+I+want+to+like%2C+but+after+all+those+mixed+reviews+I%27m+more+curious+than+sold.+Anyone+been%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
       "emailedAt": "2026-12-21T05:27:12.823Z",
       "reminderAt": "2026-12-21T05:27:12.823Z",
       "emailedScore": 52,
       "emailedReviewCount": 21,
-      "updateCount": 7
+      "updateCount": 7,
+      "refreshedAt": "2026-12-21T14:27:15.118Z",
+      "previousScore": 52,
+      "previousReviewCount": 21
     }
   }
 }
