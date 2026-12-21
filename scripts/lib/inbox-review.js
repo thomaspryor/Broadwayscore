@@ -19,6 +19,7 @@
 const { classifySubject } = require('./scheduled-email-count-rules');
 const { foldDiacritics } = require('./title-match');
 const { isTerminalStateType } = require('./linear-state-types');
+const { minReviews: minAudienceReviews } = require('../../src/config/audience-grade.json');
 
 const KEY_PREFIX = 'inbox-review';
 
@@ -611,6 +612,15 @@ const MARKET_EVIDENCE = [
 // A seat-based capacity percentage can exceed 100 when standing room is sold.
 const BOX_OFFICE_EVIDENCE = 'For Broadway box office reports, attendance can exceed the number of seats offered because of standing room or extra seating. Capacity above 100% alone is not evidence of an error. Check the arithmetic when attendance and seats offered are provided: flag a calculation that disagrees with those figures, or other independent evidence of a data error; do not assume the reason for a particular excess without evidence.';
 
+// RULE21 BRO-9704: the opening digest can correctly show no audience grade.
+// Both active review stages need the distinction, using the site's threshold.
+const AUDIENCE_EVIDENCE = [
+  'Critic review counts are independent of audience ratings. An opened show with critic reviews need not have audience data.',
+  `An audience grade requires at least ${minAudienceReviews} eligible audience reviews. A missing audience score or grade alone is not evidence of a collection or display failure; no collected ratings or too few eligible ratings can legitimately leave it blank.`,
+  'Other open shows having audience grades does not prove every opened show should have one. Do not infer that source ratings are absent or available from a blank grade; use explicit report evidence or supplied facts.',
+  'Still flag evidence of failed collection, a previously available score or ratings being lost, known unlinked source ratings, or a missing grade despite enough verified eligible ratings. Do not dismiss those problems as a small sample.',
+].join('\n');
+
 /** True for an email that reports on the site, data, jobs or business (not a draft or preview). PURE. */
 function isReport(email) {
   if (email.kind === 'reader-draft') return false;
@@ -630,6 +640,7 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     '<name>, <email>, <phone> and <redacted> are privacy placeholders. Links show without their query strings.',
     MARKET_EVIDENCE,
     BOX_OFFICE_EVIDENCE,
+    AUDIENCE_EVIDENCE,
     factsNote ? `Live facts as of now:\n${factsNote}` : '',
     '',
     `REPORT (${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
@@ -672,6 +683,7 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     'Use the original report context to judge the candidate. Do not turn a hypothetical future risk in a decision request, or a problem already resolved, into an observed current failure. A reported current queue delay, quota exhaustion or other actual capacity problem still warrants investigation.',
     MARKET_EVIDENCE,
     BOX_OFFICE_EVIDENCE,
+    AUDIENCE_EVIDENCE,
     '1. real: should someone look into this? Never for: a reader reply draft waiting for Tom to send, a Reddit post or Resend draft waiting for him, a decision the email asks him to make, or something a report merely does not mention. Tom wants a fix card for anything he would otherwise have to notice and ask about himself. "yes" for: a drop or jump of 25% or more in money, sales, conversions, sign-ups or traffic (the card finds the cause; it may turn out to be fine); anything failed, broken, missing, late, stale or partial; numbers that disagree; work stuck for a long time. "no" only for: visits during previews before an official opening, the normal falloff of a show page in the weeks after its opening, wording or layout complaints, a small wobble under 25%, or a claim the report does not support.',
     '2. handledBy: is one of these open work items already about this same problem? Give its id, or null.',
     openWork.length ? openWork.slice(0, 250).map((w) => `- ${w.id}: ${scrubForModels(w.title)}`).join('\n') : '(no open work listed)',
