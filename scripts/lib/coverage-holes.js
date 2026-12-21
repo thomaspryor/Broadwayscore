@@ -241,9 +241,35 @@ const UNNAMED_CRITIC_RE = /^(unknown|anonymous|staff|staff writer|n\/?a|)$/i;
 const normA = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
 
 /** The record's latest fetch activity (ms): the newest of found, last retry, next retry and URL-recovery stamps. */
-function lastFetchActivity(d) {
-  const ts = [d.firstSeenAt, d.textRetryAttemptedAt, d.fetchRetryAfter, d.aggUrlRecoveryAt, d.forumLinkRecoveryAt].map((t) => Date.parse(t || '')).filter(Number.isFinite);
+function lastFetchActivity(d, nowMs) {
+  // Future stamps (a scheduled fetchRetryAfter, a clock-skewed firstSeenAt) are not activity: they cannot extend a verdict.
+  const ts = [d.firstSeenAt, d.textRetryAttemptedAt, d.fetchRetryAfter, d.aggUrlRecoveryAt, d.forumLinkRecoveryAt]
+    .map((t) => Date.parse(t || '')).filter((t) => Number.isFinite(t) && t <= nowMs);
   return ts.length ? Math.max(...ts) : NaN;
+}
+
+/**
+ * The show's core title in a page <title>, as a whole-word match after dropping "the musical/play" suffixes and
+ * brackets ("One Day – The Musical" -> "one day"). Deliberately looser than showEvidence(): it only BLOCKS a verdict.
+ */
+function titleNamesCore(htmlTitle, showTitle) {
+  const norm = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const core = norm(String(showTitle || '').replace(/\([^)]*\)/g, ' ').replace(/[–—:-]?\s*(the\s+)?(new\s+)?(musical|play|opera)\s*$/i, ''));
+  return core.length >= 3 && ` ${norm(htmlTitle)} `.includes(` ${core} `);
+}
+
+/** The URL changed since the failure: the file was renamed from another URL, or its failed-fetch entry is for another URL. */
+function urlChanged(d, fetchFailure) {
+  if (d._renamedFrom && d._renamedFrom.url && normA(d._renamedFrom.url) !== normA(d.url)) return true;
+  return !!(fetchFailure && fetchFailure.url && normA(fetchFailure.url) !== normA(d.url));
+}
+
+/** A URL-recovery pass ran after the last recorded failure (or no failure time is stored at all): the 404 may be stale. */
+function recoveredSinceFailure(d, fetchFailure) {
+  const rec = [d.aggUrlRecoveryAt, d.forumLinkRecoveryAt].map((t) => Date.parse(t || '')).filter(Number.isFinite);
+  if (!rec.length) return false;
+  const fail = [fetchFailure && fetchFailure.lastFailedAt, d.textRetryAttemptedAt].map((t) => Date.parse(t || '')).filter(Number.isFinite);
+  return !fail.length || Math.max(...rec) > Math.max(...fail);
 }
 
 /**
@@ -254,11 +280,13 @@ function lastFetchActivity(d) {
  *   - retry-scheduled  not abandoned, the next retry (fetchRetryAfter) is in the future, found under 30 days ago;
  *   - outlet-counted   abandoned, and the show already publishes THIS review: same URL, or same named critic at the
  *                      same outlet (a second critic at a counted outlet is new coverage and stays a hole);
- *   - url-dead         abandoned, and the URL answered 404/410 (or the fetcher recorded url_dead);
- *   - unverified       abandoned as url_content_mismatch, the file has its own failed-fetches.json entry, and NOTHING
+ *   - url-dead         abandoned, and the URL answered 404/410 (or url_dead), the URL has not changed since, and no
+ *                      URL-recovery pass ran after the last failure;
+ *   - unverified       abandoned as url_content_mismatch, the file's own failed-fetches.json entry captured the page
+ *                      <title> for the current URL, and NOTHING
  *                      stored ties it to this show (abandoned-review-rescue.js showEvidence(), incl. that entry's page
  *                      title). URL words never count (BRO-8696).
- * url-dead and unverified hold TERMINAL_A_RECHECK_DAYS after the last fetch activity, then the row rechecks (a person
+ * outlet-counted, url-dead and unverified hold TERMINAL_A_RECHECK_DAYS after the last past fetch activity, then the row rechecks (a person
  * or a fresh fetch must settle it again). Left unexplained on purpose: an abandoned row WITH stored show evidence (a real
  * review nothing recovers), scraper_garbage / bot_blocked / timeout rows, and rows with no failed-fetch entry.
  * Pure: the caller passes the show's published reviews.json rows and the file's failed-fetches.json entry.
@@ -271,26 +299,30 @@ function terminalA(d, show, { published = [], fetchFailure = null, bucket = null
   if (d.fetchDiscoveryAbandoned !== true) {
     const next = Date.parse(d.fetchRetryAfter || '');
     const first = Date.parse(d.firstSeenAt || '');
-    if (Number.isFinite(next) && next > nowMs && Number.isFinite(first) && nowMs - first < RETRY_SCHEDULED_MAX_DAYS * 864e5) {
+    if (Number.isFinite(next) && next > nowMs && Number.isFinite(first) && first <= nowMs && nowMs - first < RETRY_SCHEDULED_MAX_DAYS * 864e5) {
       return { verdict: 'retry-scheduled', reason: `next text retry is scheduled for ${new Date(next).toISOString().slice(0, 10)} (stalled after ${RETRY_SCHEDULED_MAX_DAYS}d)` };
     }
     return null;
   }
-  const named = !UNNAMED_CRITIC_RE.test(String(d.criticName || '').trim());
-  const same = (published || []).find((r) => r && r.outletId === d.outletId
-    && ((d.url && normA(r.url) === normA(d.url)) || (named && sameCritic(r.criticName, d.criticName))));
-  if (same) return { verdict: 'outlet-counted', reason: 'fetch abandoned, but the show already publishes this critic\'s review from this outlet' };
-  const last = lastFetchActivity(d);
-  if (!Number.isFinite(last) || nowMs - last >= TERMINAL_A_RECHECK_DAYS * 864e5) return null; // bound: old verdicts recheck
+  // Every automatic verdict on an abandoned row is bounded: TERMINAL_A_RECHECK_DAYS after the last (past) fetch activity.
+  const last = lastFetchActivity(d, nowMs);
+  if (!Number.isFinite(last) || nowMs - last >= TERMINAL_A_RECHECK_DAYS * 864e5) return null;
   const recheckAfter = new Date(last + TERMINAL_A_RECHECK_DAYS * 864e5).toISOString();
+  const named = !UNNAMED_CRITIC_RE.test(String(d.criticName || '').trim());
+  const same = d.outletId && (published || []).find((r) => r && r.outletId && r.outletId === d.outletId
+    && ((d.url && r.url && normA(r.url) === normA(d.url)) || (named && sameCritic(r.criticName, d.criticName))));
+  if (same) return { verdict: 'outlet-counted', reason: 'fetch abandoned, but the show already publishes this critic\'s review from this outlet', recheckAfter };
   const status = Number(d.httpStatus);
-  if (status === 404 || status === 410 || d.incompleteReason === 'url_dead') {
+  if ((status === 404 || status === 410 || d.incompleteReason === 'url_dead') && !urlChanged(d, fetchFailure) && !recoveredSinceFailure(d, fetchFailure)) {
     return { verdict: 'url-dead', reason: `fetch abandoned: the URL answered ${status === 404 || status === 410 ? status : 'as dead'}; nothing to fetch`, recheckAfter };
   }
   const b = bucket || d.incompleteReason;
-  if (fetchFailure && PAGE_CHECKED_BUCKETS.has(b)) {
+  // The failed fetch must have captured the page's <title> for THIS url: an entry without one proves nothing about the page.
+  const titled = fetchFailure && typeof fetchFailure.htmlTitle === 'string' && fetchFailure.htmlTitle.trim() !== ''
+    && fetchFailure.url && d.url && normA(fetchFailure.url) === normA(d.url);
+  if (titled && PAGE_CHECKED_BUCKETS.has(b)) {
     const { showEvidence } = require('./abandoned-review-rescue');
-    if (!showEvidence(d, show, fetchFailure)) {
+    if (!showEvidence(d, show, fetchFailure) && !titleNamesCore(fetchFailure.htmlTitle, show.title)) {
       return { verdict: 'unverified', reason: `fetch abandoned (${b}); the fetched page did not name the show and nothing stored ties the URL to it`, recheckAfter };
     }
   }

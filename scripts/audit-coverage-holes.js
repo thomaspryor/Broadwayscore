@@ -149,12 +149,15 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
         // BRO-9070: a verdict the automatic settler stamped on the file (bound to its current text) explains the row
         // exactly like a ledger decision; the ledger keeps the older verdicts sessions recorded by hand.
         const settled = settlement.liveSettlement(d, k, now);
-        const decision = decisions.get(`${k}|${file}`) || (settled ? { verdict: `settled:${settled.verdict}`, reason: settled.reason || 'settled by the automatic settler' } : null)
+        // BRO-5825: revote-due (a lapsed hand decision or settler stamp) explains a row only if the settler will pick it up.
+        const ledgerDecision = decisions.get(`${k}|${file}`);
+        const usable = (dec) => dec && (dec.verdict !== REVOTE_DUE || settlerWillTake(k, v));
+        const decision = (usable(ledgerDecision) ? ledgerDecision : null) || (settled ? { verdict: `settled:${settled.verdict}`, reason: settled.reason || 'settled by the automatic settler' } : null)
           || holes.inFlight(k, d, v, now) // BRO-5825: automation still working on it is not a stall
           // BRO-5825: what the A row's own stored record already proves (dead URL, outlet already published, no tie to the show)
           || (k === 'A' ? holes.terminalA(d, show, { published: publishedByShow.get(show.id), fetchFailure: fetchFailures.get(file), bucket: v.bucket, now }) : null)
           // BRO-5825: a settled verdict that just lapsed stays explained while the settler re-votes it (unsettledRows picks it up)
-          || (settlement.revoteDue(d, k, now) ? { verdict: REVOTE_DUE, reason: 'settled verdict lapsed; the settler re-votes it on its next run' } : null);
+          || (settlement.revoteDue(d, k, now) && settlerWillTake(k, v) ? { verdict: REVOTE_DUE, reason: 'settled verdict lapsed; the settler re-votes it on its next run' } : null);
         const failures = decision ? 0 : settlement.failureCount(d, k);
         out[k].push({ file, show: show.id, outletId: d.outletId || null, recent, ...v, ...(decision ? { decision: decision.verdict || 'decided', reason: decision.reason } : {}), ...(failures ? { settlerFailures: failures } : {}) });
         affected.add(show.id);
@@ -179,6 +182,13 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
  * scorer will never pick up (any verdict but 'queued'): nothing else is working on it, so the settler votes inside
  * the grace window instead of after it lapses (which put the row on the health row for up to a settler cycle).
  */
+/** The settler's own row filter (unsettledRows): B and G always, F unless queued for re-score, C only with stored text. */
+function settlerWillTake(cls, row) {
+  if (cls === 'B' || cls === 'G') return true;
+  if (cls === 'F') return !(row && row.queued);
+  if (cls === 'C') return !!row && row.hasText !== false;
+  return false;
+}
 const awaitingSettler = (r, cls) => !r.decision || r.decision === REVOTE_DUE
   || (cls === 'C' && r.decision === 'in-flight' && r.scorer !== 'queued');
 
@@ -294,7 +304,7 @@ async function alert(out, { only } = {}) {
   return raised;
 }
 
-module.exports = { REVOTE_DUE, alert, agedOutResolvable, sweep, summary, countsReport, settlerStuck, unsettledRows, normUrl, loadDecisions, scorerVerdict, LEDGER };
+module.exports = { REVOTE_DUE, settlerWillTake, alert, agedOutResolvable, sweep, summary, countsReport, settlerStuck, unsettledRows, normUrl, loadDecisions, scorerVerdict, LEDGER };
 
 if (require.main === module) {
   (async () => {

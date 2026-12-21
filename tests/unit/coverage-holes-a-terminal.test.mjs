@@ -34,7 +34,7 @@ function corpus(files, { reviews = [], failedFetches = [] } = {}) {
   return { root, cleanup: () => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }) };
 }
 
-const FF = { reviewId: 'x', htmlTitle: 'Some Other Page | Small Blog' }; // the file's own failed-fetch entry
+const FF = { reviewId: 'x', url: 'https://smallblog.example/2026/10/a-post/', htmlTitle: 'Some Other Page | Small Blog' }; // the file's own failed-fetch entry
 test('terminalA: each verdict needs its own stored evidence; a row with show evidence or an unseen page stays a hole', () => {
   const ctx = { fetchFailure: FF, now: NOW };
   const fresh = { textRetryAttemptedAt: '2026-10-15T00:00:00Z' };
@@ -52,7 +52,7 @@ test('terminalA: each verdict needs its own stored evidence; a row with show evi
   // (2) unverified needs a page that was checked AND the file's own failed-fetch entry, and no page title naming the show
   assert.equal(h.terminalA(abandoned({ incompleteReason: 'scraper_garbage', ...fresh }), SHOW, { ...ctx, bucket: 'scraper_garbage' }), null, 'garbage HTML proves nothing');
   assert.equal(h.terminalA(abandoned(fresh), SHOW, { now: NOW }), null, 'no failed-fetch entry for the file: never unverified');
-  assert.equal(h.terminalA(abandoned(fresh), SHOW, { now: NOW, fetchFailure: { reviewId: 'x', htmlTitle: 'The Fixture Show at the Hayes | Small Blog' } }), null, 'the fetched page title named the show: stays open');
+  assert.equal(h.terminalA(abandoned(fresh), SHOW, { now: NOW, fetchFailure: { ...FF, htmlTitle: 'The Fixture Show at the Hayes | Small Blog' } }), null, 'the fetched page title named the show: stays open');
   assert.equal(h.terminalA(abandoned({ incompleteReason: 'bot_blocked', ...fresh }), SHOW, ctx), null, 'the page was never seen');
   assert.equal(h.terminalA(abandoned({ headline: 'The Fixture Show review: a slow build', ...fresh }), SHOW, ctx), null, 'a stored headline naming the show');
   assert.equal(h.terminalA(base(), SHOW, ctx), null, 'not abandoned, no retry date: the 7-day in-flight grace is the only cover');
@@ -75,7 +75,7 @@ test('sweep: A rows get their verdict from their own record (url-dead, unverifie
     'retry.json': base({ criticName: 'Retry Critic', url: 'https://smallblog.example/retry/', incompleteReason: 'scraper_timeout', fetchRetryAfter: '2026-10-25T00:00:00Z' }),
   };
   const reviews = [{ showId: SHOW.id, outletId: 'smallblog', criticName: 'Pat Critic', url: 'https://smallblog.example/pat/', assignedScore: 70 }];
-  const ff = (n) => ({ reviewId: `${SHOW.id}/${n}`, htmlTitle: 'Unrelated page' });
+  const ff = (n) => ({ reviewId: `${SHOW.id}/${n}`, url: files[n].url, htmlTitle: 'Unrelated page' });
   for (const [failedFetches, unverifiedExplained] of [[[ff('nottied.json'), ff('dead.json')], true], [[], false], [null, false]]) {
     const c = corpus(files, { reviews, failedFetches });
     try {
@@ -89,6 +89,39 @@ test('sweep: A rows get their verdict from their own record (url-dead, unverifie
       assert.equal(by['retry.json'], 'retry-scheduled');
     } finally { c.cleanup(); }
   }
+});
+
+test('review round 2: future stamps never extend a verdict; unverified needs a captured title for the current URL', () => {
+  // (1) a future fetchRetryAfter / firstSeenAt is not activity
+  const old = { firstSeenAt: '2026-09-01T00:00:00Z' };
+  assert.equal(h.terminalA(abandoned({ ...old, httpStatus: 404, fetchRetryAfter: '2027-06-01T00:00:00Z' }), SHOW, { now: NOW }), null, 'future fetchRetryAfter cannot keep url-dead alive');
+  assert.equal(h.terminalA(abandoned({ firstSeenAt: '2027-01-01T00:00:00Z', httpStatus: 404 }), SHOW, { now: NOW }), null, 'a future firstSeenAt is not activity');
+  assert.equal(h.terminalA(base({ firstSeenAt: '2027-01-01T00:00:00Z', fetchRetryAfter: '2027-02-01T00:00:00Z' }), SHOW, { now: NOW }), null, 'retry-scheduled needs a past firstSeenAt');
+  // (2) unverified: an entry with no title, or a title for another URL, proves nothing
+  const fresh = { textRetryAttemptedAt: '2026-10-15T00:00:00Z' };
+  assert.equal(h.terminalA(abandoned(fresh), SHOW, { now: NOW, fetchFailure: { ...FF, htmlTitle: undefined } }), null, 'no captured title');
+  assert.equal(h.terminalA(abandoned(fresh), SHOW, { now: NOW, fetchFailure: { ...FF, htmlTitle: '  ' } }), null, 'blank title');
+  assert.equal(h.terminalA(abandoned(fresh), SHOW, { now: NOW, fetchFailure: { ...FF, url: 'https://smallblog.example/older-url/' } }), null, 'title captured for another URL');
+  assert.equal(h.terminalA(abandoned(fresh), SHOW, { now: NOW, fetchFailure: { ...FF, url: 'http://www.smallblog.example/2026/10/a-post?utm=1' } }).verdict, 'unverified', 'same URL, normalized');
+  // the core title (without "the musical") in the page title blocks it: "One Day – The Musical" vs "One Day at The Garrick"
+  const musical = { ...SHOW, title: 'One Day – The Musical' };
+  assert.equal(h.terminalA(abandoned(fresh), musical, { now: NOW, fetchFailure: { ...FF, htmlTitle: 'One Day at The Garrick Theatre - Musings' } }), null, 'core title named: a real review, stays open');
+  assert.equal(h.terminalA(abandoned(fresh), musical, { now: NOW, fetchFailure: { ...FF, htmlTitle: 'Someday soon | Musings' } }).verdict, 'unverified', 'whole words only');
+});
+
+test('review round 2: url-dead skips a later URL recovery or a changed URL; outlet-counted needs defined outlet ids and is bounded', () => {
+  const fresh = { textRetryAttemptedAt: '2026-10-15T00:00:00Z' };
+  // (3)
+  assert.equal(h.terminalA(abandoned({ ...fresh, httpStatus: 404, aggUrlRecoveryAt: '2026-10-16T00:00:00Z' }), SHOW, { now: NOW }), null, 'recovery after the failure');
+  assert.equal(h.terminalA(abandoned({ ...fresh, httpStatus: 404, aggUrlRecoveryAt: '2026-10-10T00:00:00Z' }), SHOW, { now: NOW }).verdict, 'url-dead', 'recovery before the failure');
+  assert.equal(h.terminalA(abandoned({ httpStatus: 404, forumLinkRecoveryAt: '2026-10-10T00:00:00Z' }), SHOW, { now: NOW }), null, 'a recovery stamp and no failure time');
+  assert.equal(h.terminalA(abandoned({ ...fresh, httpStatus: 404, _renamedFrom: { url: 'https://smallblog.example/old/' } }), SHOW, { now: NOW }), null, 'URL changed since');
+  assert.equal(h.terminalA(abandoned({ ...fresh, httpStatus: 404 }), SHOW, { now: NOW, fetchFailure: { ...FF, url: 'https://smallblog.example/old/' } }), null, 'failure recorded for another URL');
+  // (4)
+  const pub = [{ criticName: 'Pat Critic', url: 'https://smallblog.example/2026/10/a-post/' }];
+  assert.equal(h.terminalA(abandoned({ outletId: undefined }), SHOW, { now: NOW, published: pub }), null, 'undefined outlet ids never match');
+  assert.equal(h.terminalA(abandoned(), SHOW, { now: NOW, published: pub }), null, 'published row without an outlet id');
+  assert.equal(h.terminalA(abandoned({ firstSeenAt: '2026-09-01T00:00:00Z' }), SHOW, { now: NOW, published: [{ ...pub[0], outletId: 'smallblog' }] }), null, 'outlet-counted is bounded too');
 });
 
 test('revoteDue: a settled verdict on the current content is due a re-vote for REVOTE_GRACE_HOURS after it lapses, then nothing', () => {
@@ -120,6 +153,29 @@ test('lapsed decisions: a hand decision on a settler class is revote-due inside 
     assert.equal(by['b2.json'], null, 'past the grace: a real stall');
     assert.deepEqual(unsettledRows(out, SHOW.id).map((r) => r.file.split('/')[1]).sort(), ['b1.json', 'b2.json'], 'both go to the settler');
     assert.deepEqual(out.staleDecisions, [], 'a row inside its grace is not stale');
+  } finally { c.cleanup(); }
+});
+
+test('review round 2: a lapsed hand decision is revote-due only on rows the settler will pick up', () => {
+  const { settlerWillTake } = require('../../scripts/audit-coverage-holes.js');
+  assert.equal(settlerWillTake('B', {}), true);
+  assert.equal(settlerWillTake('G', {}), true);
+  assert.equal(settlerWillTake('F', { queued: true }), false, 'F queued for re-score: the settler skips it');
+  assert.equal(settlerWillTake('F', { queued: false }), true);
+  assert.equal(settlerWillTake('C', { hasText: false }), false, 'C with no text: nothing to vote on');
+  assert.equal(settlerWillTake('C', { hasText: true }), true);
+  assert.equal(settlerWillTake('A', {}), false);
+  const c = corpus({ 'c.json': base({ criticName: 'C', url: 'https://smallblog.example/c', contentTier: 'excerpt', fullText: null, source: 'show-score-playwright', showScoreExcerpt: 'The Fixture Show recreates a slow-burning clash\n\nRead more' }) });
+  fs.mkdirSync(path.join(c.root, 'data', 'audit'), { recursive: true });
+  try {
+    const before = sweep({ root: c.root, now: NOW }).C.find((r) => r.file.endsWith('/c.json'));
+    assert.ok(before, 'the fixture is a C row (excerpt only, no stored text)');
+    {
+      assert.equal(before.hasText, false);
+      fs.writeFileSync(path.join(c.root, LEDGER), JSON.stringify({ decisions: [{ class: 'C', file: `${SHOW.id}/c.json`, verdict: 'no-text', reason: 'x', recheckAfter: new Date(NOW - 36e5).toISOString() }] }));
+      const row = sweep({ root: c.root, now: NOW }).C.find((r) => r.file.endsWith('/c.json'));
+      assert.equal(row.decision, undefined, 'a no-text C row is not revote-due: the settler never takes it');
+    }
   } finally { c.cleanup(); }
 });
 
