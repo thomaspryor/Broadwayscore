@@ -32,6 +32,7 @@ const { spawnSync } = require('child_process');
 const D = require('./lib/orphan-auto-draft');
 const L = require('./lib/orphan-production-clusters');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
+const { sanitizeVenueForWrite } = require('./lib/venue-classification');
 
 const ARGV = process.argv.slice(2);
 if (ARGV.includes('--help') || ARGV.includes('-h')) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); process.exit(0); }
@@ -203,7 +204,7 @@ async function main() {
       if (!draft) {
         // No host venue named: let validate-show-venue.js find the Playbill page for a skeleton of the proposal.
         const cat = p.market === 'west-end' ? 'off-west-end' : 'off-broadway';
-        const skeleton = { id: p.proposedId, title: p.title, venue: '', category: cat, market: p.market, openingDate: p.estimatedOpeningNoLaterThan, provisional: true, discoverySource: DISCOVERY };
+        const skeleton = { id: p.proposedId, title: p.title, venue: sanitizeVenueForWrite(''), category: cat, market: p.market, openingDate: p.estimatedOpeningNoLaterThan, provisional: true, discoverySource: DISCOVERY };
         const sk = await validateOne(skeleton, log);
         const pd = D.playbillDraft(cluster, sk, existingIds, NOW);
         if (pd.refuse) refuse = pd.refuse; else draft = pd;

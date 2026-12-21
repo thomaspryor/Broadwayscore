@@ -20,6 +20,8 @@
 
 const { foldDiacritics } = require('./title-match');
 const { slugify } = require('./deduplication');
+// Draft venues go through the same write sanitizer shows.json writes use (audit-venue-write-guard.js).
+const { sanitizeVenueForWrite } = require('./venue-classification');
 const { normTitle, parseDate, DAY, COVER_SLACK_DAYS } = require('./orphan-production-clusters');
 
 const MAX_VOTE_TRIES = 3;
@@ -130,7 +132,7 @@ function returnEngagementDraft(cluster, hosts, evidence, existingIds, now) {
     return {
       kind: 'return-engagement',
       spec: {
-        id, title: h.title, venue: h.venue, venueNeedles: [needle], type: h.type || 'play', isRevival: !!h.isRevival,
+        id, title: h.title, venue: sanitizeVenueForWrite(h.venue), venueNeedles: [needle], type: h.type || 'play', isRevival: !!h.isRevival,
         category: h.category, market: h.market, season: null, priorRunOf: h.id,
         ...estimatedDates(cluster.firstMs, cluster.lastMs, now),
         openingDateSource: 'orphan-review-dates-estimate',
@@ -178,7 +180,7 @@ function playbillDraft(cluster, validation, existingIds, now) {
   return {
     kind: 'playbill',
     spec: {
-      id, title: cluster.title, venue: t.venue, venueNeedles: [venueNeedle(t.venue) || t.venue.toLowerCase()],
+      id, title: cluster.title, venue: sanitizeVenueForWrite(t.venue), venueNeedles: [venueNeedle(t.venue) || t.venue.toLowerCase()],
       type: 'play', isRevival: false, ...mk, season: null,
       previewsStartDate: d.firstPreview || null, openingDate: d.openingDate || d.firstPreview, closingDate: d.closingDate || null,
       openingDateSource: 'playbill', evidenceUrls: [validation.playbillUrl],
