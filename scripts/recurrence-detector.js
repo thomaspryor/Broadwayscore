@@ -49,6 +49,7 @@ const fs = require('fs');
 const gitGuard = require('./lib/git-proc-guard.js'); // BRO-7458: network git timeouts kill orphaned helpers
 const path = require('path');
 const rc = require('./lib/recurrence-classes.js');
+const { landedShas, CASES_COVERED_BRIEF } = require('./lib/root-cause-cases-covered.js');
 
 const ROOT = path.join(__dirname, '..');
 const SNAPSHOT = path.join(ROOT, 'data/audit/recurrence-classes.json');
@@ -436,8 +437,9 @@ function missCardDescription(cls, opts = {}) {
     '## What to do',
     `1. ${question}`,
     '2. Land a change that makes the first pass get it, plus a test or check that fails on one of the shows above with the fix reverted.',
-    '3. Comment the Outcome with `ROOT-CAUSE:`, `CLASS-GUARD:` (path of the guard), `RED-THEN-GREEN:`, `COUSINS:` (other outlets with the same gap, see data/audit/opening-grades.json firstPassMisses), or `NO-ROOT-CAUSE: <reason>`, plus `EFFECT:` or `NO-EFFECT-CHECK: <reason>`.',
-    `4. Pause this card with a RECHECK-AFTER date ${quietDaysFor(cls.key)} days after the land, LEVEL: L3. The check below passes once ${quietDaysFor(cls.key)} days go by with no new opening missing this outlet and at least one opening in the market has been graded.`,
+    `3. ${CASES_COVERED_BRIEF}`,
+    '4. Comment the Outcome with `ROOT-CAUSE:`, `CLASS-GUARD:` (path of the guard), `RED-THEN-GREEN:`, `COUSINS:` (other outlets with the same gap, see data/audit/opening-grades.json firstPassMisses), or `NO-ROOT-CAUSE: <reason>`, plus `EFFECT:` or `NO-EFFECT-CHECK: <reason>`.',
+    `5. Pause this card with a RECHECK-AFTER date ${quietDaysFor(cls.key)} days after the land, LEVEL: L3. The check below passes once ${quietDaysFor(cls.key)} days go by with no new opening missing this outlet and at least one opening in the market has been graded.`,
     '',
     'New shows with the same miss are commented here by the detector each day.',
     '',
@@ -471,10 +473,11 @@ function rootCardDescription(cls) {
     '## What to do',
     '1. Read the recent cases above and find what they have in common (the code path, the data source, the job).',
     '2. Land a change that stops the class at the source, plus a test, guard or check that would have caught it.',
-    '3. Comment the Outcome with these lines (the close check reads them, BRO-7132): `ROOT-CAUSE:` why the class kept happening, `CLASS-GUARD:` the path of the guard in your diff, `RED-THEN-GREEN:` it failed with the fix reverted and passed with it, `COUSINS:` where else you looked. Or `NO-ROOT-CAUSE: <reason>`. Plus `EFFECT:` the case count on real data before and after the land (BRO-7138), or `NO-EFFECT-CHECK: <reason>`.',
+    `3. ${CASES_COVERED_BRIEF}`,
+    '4. Comment the Outcome with these lines (the close check reads them, BRO-7132): `ROOT-CAUSE:` why the class kept happening, `CLASS-GUARD:` the path of the guard in your diff, `RED-THEN-GREEN:` it failed with the fix reverted and passed with it, `COUSINS:` where else you looked. Or `NO-ROOT-CAUSE: <reason>`. Plus `EFFECT:` the case count on real data before and after the land (BRO-7138), or `NO-EFFECT-CHECK: <reason>`.',
     // No "RECHECK-AFTER" + colon here: that marks a card as a deferred wait
     // and the cloud picker would never take it (headless-dispatchability.js).
-    `4. Pause this card with a RECHECK-AFTER date ${QUIET_DAYS} days after the land. The check below passes once ${QUIET_DAYS} days go by with no new case.`,
+    `5. Pause this card with a RECHECK-AFTER date ${QUIET_DAYS} days after the land. The check below passes once ${QUIET_DAYS} days go by with no new case.`,
     '',
     'New cases of this class are commented here by the detector each day, and their close shows a warning until they link this card.',
     '',
@@ -489,16 +492,19 @@ function rootCardDescription(cls) {
 // even if the snapshot commit was lost (one comment per root card per run).
 function statusComment(newIds, closed, kind = null) {
   const head = `${rc.STATUS_COMMENT_MARKER} ${newIds.join(', ')}`;
+  // BRO-9728: cards filed before the brief changed only ever see it here.
+  const next = `\nNext fix: first say why the earlier one, if any, missed ${newIds.length === 1 ? 'this case' : 'these cases'}. ${CASES_COVERED_BRIEF}`;
+  const say = (text) => `${head}\n${text}${next}`;
   if (kind === 'first-pass-miss') {
-    return closed
-      ? `${head}\nRecurrence detector: this card is closed, but ${newIds.length} more show(s) opened with the same first-pass miss: ${newIds.join(', ')}. The fix did not hold. Reopen this card.`
-      : `${head}\nRecurrence detector: ${newIds.length} more show(s) opened with the same first-pass miss: ${newIds.join(', ')}. The first pass still does not get it.`;
+    return say(closed
+      ? `Recurrence detector: this card is closed, but ${newIds.length} more show(s) opened with the same first-pass miss: ${newIds.join(', ')}. The fix did not hold. Reopen this card.`
+      : `Recurrence detector: ${newIds.length} more show(s) opened with the same first-pass miss: ${newIds.join(', ')}. The first pass still does not get it.`);
   }
-  return closed
-    ? `${head}\nRecurrence detector: this card is closed, but ${newIds.length} new case(s) of its problem came in: ${newIds.join(', ')}. ` +
+  return say(closed
+    ? `Recurrence detector: this card is closed, but ${newIds.length} new case(s) of its problem came in: ${newIds.join(', ')}. ` +
       'The fix did not hold. Reopen this card or link the card that now owns the cause (BRO-7103).'
-    : `${head}\nRecurrence detector: ${newIds.length} new case(s) of this problem since the last note: ${newIds.join(', ')}. ` +
-      'The problem is still coming back, so the prevention is not in place yet (BRO-7103).';
+    : `Recurrence detector: ${newIds.length} new case(s) of this problem since the last note: ${newIds.join(', ')}. ` +
+      'The problem is still coming back, so the prevention is not in place yet (BRO-7103).');
 }
 
 /**
@@ -901,16 +907,6 @@ function openingsSince(snap, key, lastIso) {
  * always added. Canceled and duplicate root cards are left out.
  */
 const FIX_CLAIM_RE = /\blanded\b|PR-EVIDENCE:|\/commit\//i;
-// A hash counts only where it is named as landed: "Landed <sha>", "<sha> (landed ...)",
-// a commit URL, or a PR-EVIDENCE line. Other hex in the comment (another card's sha, ids) does not.
-const HEX = '(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}';
-const LANDED_SHA_RES = [
-  new RegExp(`\\blanded\\b[^\\n.;]{0,40}?\\b(${HEX})\\b`, 'gi'),
-  new RegExp(`\\b(${HEX})\\b\\s*\\(landed`, 'gi'),
-  new RegExp(`/commit/(${HEX})`, 'gi'),
-  new RegExp(`PR-EVIDENCE:[^\\n]*?\\b(${HEX})\\b`, 'gi'),
-];
-const landedShas = (body) => LANDED_SHA_RES.flatMap((re) => [...String(body).matchAll(re)].map((m) => m[1].toLowerCase()));
 /** PURE. Landing times (ms, ascending) of a root card's fix attempts. */
 function fixAttemptTimes(card) {
   const nodes = ((card.comments && card.comments.nodes) || card.comments || []).filter((n) => n && Number.isFinite(Date.parse(n.createdAt)));
@@ -936,8 +932,13 @@ function fixAttemptTimes(card) {
   return out;
 }
 
+// BRO-9728: only fixes landed at least their class's quiet days ago are judged. The first version
+// judged a young fix the moment it failed but never a young one that was still quiet, so the
+// "held" share read far too low (26 of 76 on 2026-12-21; same day, judged fairly, about half).
+// Young failures are counted apart as cameBackEarly. Points of another method are not comparable.
+const FIX_OUTCOMES_METHOD = 2;
 function fixOutcomes(rootCards, snap, nowMs = Date.now(), caseTimesByKey = {}) {
-  const out = { judged: 0, held: 0, cameBack: 0, untested: 0, tooEarly: 0, superseded: 0, noFix: 0, cameBackIds: [] };
+  const out = { method: FIX_OUTCOMES_METHOD, judged: 0, held: 0, cameBack: 0, cameBackEarly: 0, untested: 0, tooEarly: 0, superseded: 0, noFix: 0, cameBackIds: [] };
   const lastSeen = { ...((snap && snap.missLastSeenByKey) || {}), ...((snap && snap.lastSeenByKey) || {}) };
   for (const c of rootCards || []) {
     const type = c && c.state && c.state.type;
@@ -950,7 +951,9 @@ function fixOutcomes(rootCards, snap, nowMs = Date.now(), caseTimesByKey = {}) {
     const cases = [...(caseTimesByKey[key] || []), Date.parse(lastSeen[key])].filter(Number.isFinite);
     attempts.forEach((t, i) => {
       const until = i + 1 < attempts.length ? attempts[i + 1] : nowMs;
+      const mature = nowMs - t >= quietDaysFor(key) * DAY;
       if (cases.some((x) => x > t + DAY && x <= until)) {
+        if (!mature) { out.cameBackEarly++; return; }
         out.cameBack++; out.judged++;
         if (!out.cameBackIds.includes(c.identifier)) out.cameBackIds.push(c.identifier);
       } else if (until - t < quietDaysFor(key) * DAY) {
@@ -979,8 +982,8 @@ function caseTimesFrom(cards, snap) {
 function withFixOutcomesHistory(prevHistory, outcomes, nowMs = Date.now()) {
   const d = new Date(nowMs);
   const monday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7))).toISOString().slice(0, 10);
-  const point = { week: monday, judged: outcomes.judged, held: outcomes.held, cameBack: outcomes.cameBack };
-  const rest = (Array.isArray(prevHistory) ? prevHistory : []).filter((p) => p && p.week !== monday);
+  const point = { method: FIX_OUTCOMES_METHOD, week: monday, judged: outcomes.judged, held: outcomes.held, cameBack: outcomes.cameBack };
+  const rest = (Array.isArray(prevHistory) ? prevHistory : []).filter((p) => p && p.week !== monday && p.method === FIX_OUTCOMES_METHOD);
   return [...rest, point].sort((a, b) => a.week.localeCompare(b.week)).slice(-8);
 }
 
