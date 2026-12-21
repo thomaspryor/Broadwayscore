@@ -1,39 +1,13 @@
 {
-  "generatedAt": "2026-12-21T08:05:29.070Z",
+  "generatedAt": "2026-12-21T10:09:18.791Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 394,
-  "clean": 393,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "cirque-alice-west-end-2026",
-      "title": "Cirque Alice",
-      "openingDate": "2026-12-15",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: times-uk"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 75.41 vs local 74.23 (Δ1.18)"
-        }
-      ],
-      "missingFromProd": [
-        "times-uk"
-      ],
-      "localCount": 22,
-      "deployedCount": 21,
-      "firstDefectAt": "2026-12-21T08:05:18.878Z"
-    }
-  ],
+  "clean": 394,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
