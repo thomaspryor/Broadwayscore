@@ -52,6 +52,22 @@ function liveSettlement(d, cls, now = Date.now()) {
   return s;
 }
 
+/**
+ * BRO-5825: hours a settled verdict keeps explaining its row after its recheckAfter, while the settler (every 6h in
+ * enrich-reviews.yml) re-votes it. Without this, every lapse put the row back on the daily health row until the next
+ * settler run, so a cleared row came back the day after each clear.
+ */
+const REVOTE_GRACE_HOURS = 24;
+
+/** A verdict on the current content whose recheckAfter passed under REVOTE_GRACE_HOURS ago (a re-vote is due), or null. */
+function revoteDue(d, cls, now = Date.now()) {
+  const s = d && d[STAMP] && d[STAMP][cls];
+  if (!s || typeof s !== 'object' || !s.verdict || s.boundTo !== binding(d)) return null;
+  const at = Date.parse(s.recheckAfter || '');
+  if (!Number.isFinite(at) || at > now || now - at >= REVOTE_GRACE_HOURS * 36e5) return null;
+  return s;
+}
+
 /** Consecutive failed attempts on the current content (model calls errored or fewer than two answered). */
 function failureCount(d, cls) {
   const s = d && d[STAMP] && d[STAMP][cls];
@@ -276,5 +292,5 @@ function applyPlan(d, plan, now = Date.now()) {
 
 module.exports = {
   STAMP, SETTLER, SPLIT_RECHECK_DAYS, MAX_FAILURES, VERDICTS, CLEARING_RULES, TEASER_REASON_PREFIX,
-  binding, liveSettlement, failureCount, tallyVotes, parseVerdict, buildDisputePrompt, planRow, planNeverScored, applyPlan, C_REVIEW_RECHECK_DAYS,
+  binding, liveSettlement, revoteDue, REVOTE_GRACE_HOURS, failureCount, tallyVotes, parseVerdict, buildDisputePrompt, planRow, planNeverScored, applyPlan, C_REVIEW_RECHECK_DAYS,
 };

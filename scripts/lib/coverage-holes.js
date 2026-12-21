@@ -232,4 +232,56 @@ function inFlight(cls, d, row, now = Date.now()) {
   return { verdict: 'in-flight', reason: `found ${Math.floor(days)}d ago; automated ${cls === 'A' ? 'text retries' : 'scoring'} still running (stalled after ${IN_FLIGHT_DAYS}d)` };
 }
 
-module.exports = { inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };
+/** An A row whose next text retry is already scheduled stays in flight this long after it was found, never longer. */
+const RETRY_SCHEDULED_MAX_DAYS = 30;
+/** Buckets where a page WAS fetched and checked against the show (so "it did not name the show" is stored evidence). */
+const PAGE_CHECKED_BUCKETS = new Set(['url_content_mismatch', 'scraper_garbage']);
+
+/**
+ * BRO-5825 root cause: B, C, F and G rows have an automatic settler (BRO-9070), but an A row (found, no usable text)
+ * only had the 7-day in-flight grace. After that every abandoned fetch on a newly opened show was "unexplained" until
+ * a session wrote a ledger line by hand, so nine passes cleared the backlog and it refilled within days. This gives an
+ * A row the verdict its OWN stored record already proves, so only a real stall stays on the health row:
+ *   - retry-scheduled  not abandoned, the pipeline's next retry (fetchRetryAfter) is in the future, found under
+ *                      RETRY_SCHEDULED_MAX_DAYS ago;
+ *   - url-dead         abandoned, and the URL answered 404/410 (or the fetcher recorded url_dead);
+ *   - outlet-counted   abandoned, and the show already publishes a review from this outlet (no coverage lost);
+ *   - unverified       abandoned after a page was fetched and checked, and NOTHING stored ties it to this show
+ *                      (abandoned-review-rescue.js showEvidence(): no person, aggregator, stored text or page title);
+ *                      URL words never count (BRO-8696), so the rescue never retries these either.
+ * Left unexplained on purpose: an abandoned row WITH stored show evidence (a real review nothing recovers: the rescue
+ * or a person must act), and a bot_blocked/timeout row whose page was never seen.
+ * Pure: the caller passes the show's published outlet ids, the file's failed-fetches.json entry and evidenceKnown
+ * (true only when failed-fetches.json was read, so a missing entry really means no page title was stored).
+ * @returns {{verdict:string, reason:string}|null}
+ */
+function terminalA(d, show, { countedOutlets = null, fetchFailure = null, evidenceKnown = false, bucket = null, now = Date.now() } = {}) {
+  if (!d || typeof d !== 'object' || !show) return null;
+  const nowMs = typeof now === 'number' ? now : new Date(now).getTime();
+  if (d.fetchDiscoveryAbandoned !== true) {
+    const next = Date.parse(d.fetchRetryAfter || '');
+    const first = Date.parse(d.firstSeenAt || '');
+    if (Number.isFinite(next) && next > nowMs && Number.isFinite(first) && nowMs - first < RETRY_SCHEDULED_MAX_DAYS * 864e5) {
+      return { verdict: 'retry-scheduled', reason: `next text retry is scheduled for ${new Date(next).toISOString().slice(0, 10)} (stalled after ${RETRY_SCHEDULED_MAX_DAYS}d)` };
+    }
+    return null;
+  }
+  const status = Number(d.httpStatus);
+  if (status === 404 || status === 410 || d.incompleteReason === 'url_dead') {
+    return { verdict: 'url-dead', reason: `fetch abandoned: the URL answered ${status === 404 || status === 410 ? status : 'as dead'}; nothing to fetch` };
+  }
+  if (countedOutlets && d.outletId && countedOutlets.has(d.outletId)) {
+    return { verdict: 'outlet-counted', reason: 'fetch abandoned, but the show already publishes a review from this outlet' };
+  }
+  const b = bucket || d.incompleteReason;
+  // Without failed-fetches.json the stored page <title> is unknown: never call a row unverified on a partial view.
+  if (evidenceKnown && PAGE_CHECKED_BUCKETS.has(b)) {
+    const { showEvidence } = require('./abandoned-review-rescue');
+    if (!showEvidence(d, show, fetchFailure)) {
+      return { verdict: 'unverified', reason: `fetch abandoned (${b}); the fetched page did not name the show and nothing stored ties the URL to it` };
+    }
+  }
+  return null;
+}
+
+module.exports = { terminalA, RETRY_SCHEDULED_MAX_DAYS, inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };
