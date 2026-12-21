@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T10:09:30.520Z",
+  "generatedAt": "2026-12-21T12:15:57.319Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -110,9 +110,17 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1370,
+  "itemsScanned": 1325,
   "matchedGaps": 4,
   "possibleGaps": 1,
   "gaps": [

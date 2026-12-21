@@ -88,20 +88,6 @@
     "queuedAt": "2026-12-21T08:57:31.317Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-21.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-21T10:08:33.123Z"
-  },
-  {
     "conditionKey": "land-preexisting:lint-workflows::lint-committed-pii",
     "title": "Test red on main: lint-committed-pii",
     "description": "lint-workflows::lint-committed-pii fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-5825-coverage-holes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50775154232",
@@ -127,6 +113,20 @@
       }
     ],
     "queuedAt": "2026-12-21T10:25:05.293Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-21.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-21T12:10:37.902Z"
   },
   {
     "conditionKey": "corpus-drift:aggregator-archive-integrity",
