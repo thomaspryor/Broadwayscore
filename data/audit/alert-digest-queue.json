@@ -1385,5 +1385,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-21T01:52:57.137Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-9693",
+    "title": "Watchdog parked #linear:BRO-9693 — dispatch guard refuses by construction",
+    "description": "Watchdog: card \"main test.yml red: Unit Test Shard (4) / Run unit tests (node batch shard) — \"allowed: a safe-form verify command in the issue description\"\" cannot be redispatched by the watchdog's own argv — its dispatcher refuses: \"[linear-next] BRO-9693 is already in a terminal state (\"Done\") — refusing to re-dispatch. Re-run with --force if this is a deliberate re-open.\". This will NOT clear on retry. Re-arm with node scripts/linear-next.js --id BRO-9693 --force once you've confirmed it's safe (or fix the underlying cause).",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-21T01:54:15.069Z"
   }
 ]
