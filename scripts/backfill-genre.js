@@ -6,7 +6,7 @@
  * shows. See src/lib/genre.ts for the policy.
  *
  * For each West End / Off-West End show:
- *   1. If it has no `genre`, run the conservative classifier; set a non-theatrical
+ *   1. If it has no `genre`, run the same rule validate-data.js runs on every pass; set a non-theatrical
  *      genre only when a venue/title signal is unambiguous.
  * The category is never touched: the venue decides it (scripts/lib/london-category.js).
  *
@@ -16,7 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { classifyGenre, isNonTheatricalGenre } = require('./lib/genre-classification');
+const { settledLondonGenre, isNonTheatricalGenre } = require('./lib/genre-classification');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -43,7 +43,7 @@ for (const show of shows) {
   if (show.category !== 'west-end' && show.category !== 'off-west-end') continue;
 
   if (!show.genre) {
-    const g = classifyGenre(show);
+    const g = settledLondonGenre(show);
     if (g && isNonTheatricalGenre(g)) {
       changes.push(`  genre: ${show.id} → ${g} (venue: ${show.venue})`);
       show.genre = g;

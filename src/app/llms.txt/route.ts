@@ -4,6 +4,7 @@
 
 import { getBroadwayShows, getWestEndShows, getOffWestEndShows, getLondonEventShows, getAllBrowseSlugs } from '@/lib/data-core';
 import { WEEKDAYS } from '@/lib/whats-playing';
+import { isEventShow } from '@/lib/genre';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import { featureFlags } from '@/config/feature-flags';
@@ -31,7 +32,7 @@ export async function GET() {
   // per-market gate, not a flat 5 — Off-West End qualifies at 3 reviews, so a
   // flat 5 silently under-listed OWE shows in this mixed-market list.
   const topShows = shows
-    .filter(s => s.criticScore?.score != null && hasEnoughReviews(
+    .filter(s => !isEventShow(s) && s.criticScore?.score != null && hasEnoughReviews(
       s.criticScore.reviewCount ?? 0, s.category,
       (s.criticScore.tier1Count ?? 0) + (s.criticScore.tier2Count ?? 0),
       scoreGateArg(s),

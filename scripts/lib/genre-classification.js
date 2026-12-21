@@ -73,6 +73,7 @@ const BALLET_TITLES = /\b(?:nutcracker|swan lake|giselle|copp[eé]lia|sleeping b
 function classifyGenre(show) {
   if (!show) return null;
   if (show.genre) return show.genre; // manual genre is authoritative
+  if (/^ballet shoes\b/i.test(show.title || '')) return null; // the Streatfeild play
 
   // The ROH producer brand appears on opera and ballet alike. It is not a
   // dance signal; actual ballet wording elsewhere in the copy still counts.
@@ -107,8 +108,8 @@ const DANCE_COPY = /\b(?:choreograph\w*|dance (?:work|piece|comedy|company|produ
 function settledLondonGenre(show) {
   if (!show || show.genre || !/^(off-)?west-end$/.test(show.category || '')) return null;
   if (show.type === 'musical' || show.type === 'opera') return null;
-  if (/^ballet shoes\b/i.test(show.title || '')) return null; // the Streatfeild play
   const venue = (show.venue || '').trim();
+  if (/^ballet shoes\b/i.test(show.title || '')) return null; // the Streatfeild play
   const coliseum = /^london coliseum\b/i.test(venue) ? venue : '';
   const fromTitle = classifyGenre({ title: show.title, venue: coliseum });
   if (fromTitle) return fromTitle;

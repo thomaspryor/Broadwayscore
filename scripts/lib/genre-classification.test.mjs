@@ -100,6 +100,7 @@ test('settledLondonGenre tags the rows intake left as plays, and leaves plays al
   assert.equal(row('Carmen', "Sadler's Wells", { synopsis: 'choreographer Johan Inger takes audiences deep' }), 'dance');
   assert.equal(row('Mythos: Ragnarok', 'Peacock Theatre', { synopsis: 'Part play, part wrestling spectacle' }), null);
   assert.equal(row('Ballet Shoes', 'National Theatre (Olivier)'), null);
+  assert.equal(classifyGenre({ title: 'Ballet Shoes', venue: "Sadler's Wells" }), null); // intake too
   assert.equal(row("Singin' in the Rain", "Sadler's Wells", { type: 'musical', synopsis: 'dancers' }), null);
   assert.equal(row('Nutcracker', 'London Coliseum', { category: 'off-broadway' }), null);
   assert.equal(row('Nutcracker', 'London Coliseum', { genre: 'comedy' }), null, 'a set genre wins');
