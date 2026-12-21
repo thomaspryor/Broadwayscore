@@ -66,10 +66,21 @@ const EMAIL_RE_G = new RegExp(EMAIL_RE.source, 'g');
 // `jane@scrapingdog.com.evil.net` or `jane@mail.scrapingdog.com` still flag.
 const VENDOR_DOMAINS = new Set(['scrapingdog.com']);
 
-/** True when a matched address is a placeholder or a known vendor mailbox. */
+// Public organisation mailboxes quoted in our own alert/commit text (BRO-9663:
+// the gap-recovery "archive blocked" alert named info@archive.org, and the
+// fix's own commit subject repeated it into landed-change-proof.jsonl). EXACT
+// whole-address match, so jane@archive.org still flags. Why not just redact the
+// row: these ledgers are merge=union jsonl, and the Mac's preserved local copy
+// re-appended the unredacted row on the next nightly push (2026-12-21), so a
+// data-level redaction of a non-PII org address cannot hold.
+const ORG_MAILBOXES = new Set(['info@archive.org']);
+
+/** True when a matched address is a placeholder, a known vendor mailbox or a public org mailbox. */
 function isNonSubmitterAddress(addr) {
   const i = addr.lastIndexOf('@');
-  return REDACTED_LOCAL_RE.test(addr.slice(0, i)) || VENDOR_DOMAINS.has(addr.slice(i + 1).toLowerCase());
+  return REDACTED_LOCAL_RE.test(addr.slice(0, i))
+    || VENDOR_DOMAINS.has(addr.slice(i + 1).toLowerCase())
+    || ORG_MAILBOXES.has(addr.toLowerCase());
 }
 
 /**
