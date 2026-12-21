@@ -1,217 +1,358 @@
 {
-  "generatedAt": "2026-12-20T06:24:56.197Z",
+  "generatedAt": "2026-12-21T20:30:28.191Z",
   "naivePages": 2,
   "settlingHours": 24,
   "totals": {
     "shows": 5,
     "excluded": [],
-    "undatedCandidates": 7,
-    "truthUrls": 104,
-    "scopedUrls": 8,
-    "naiveUrls": 9,
-    "onDiskUrls": 97,
-    "newFromNaive": 3,
+    "undatedCandidates": 8,
+    "truthUrls": 70,
+    "scopedUrls": 9,
+    "naiveUrls": 7,
+    "onDiskUrls": 63,
+    "newFromNaive": 4,
     "perArm": {
       "naive-p0": {
+        "found": 4,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.057
+      },
+      "naive-p1": {
+        "found": 3,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.043
+      },
+      "onDisk": {
+        "found": 63,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.9
+      },
+      "scoped-q0": {
         "found": 7,
         "queries": 5,
         "failed": 0,
-        "recall": 0.067
-      },
-      "naive-p1": {
-        "found": 2,
-        "queries": 5,
-        "failed": 0,
-        "recall": 0.019
-      },
-      "onDisk": {
-        "found": 97,
-        "queries": 5,
-        "failed": 0,
-        "recall": 0.933
-      },
-      "scoped-q0": {
-        "found": 2,
-        "queries": 5,
-        "failed": 0,
-        "recall": 0.019
+        "recall": 0.1
       },
       "scoped-q1": {
-        "found": 6,
-        "queries": 5,
+        "found": 4,
+        "queries": 4,
         "failed": 0,
-        "recall": 0.058
+        "recall": 0.057
+      },
+      "scoped-q2": {
+        "found": 0,
+        "queries": 1,
+        "failed": 0,
+        "recall": 0
       }
     },
     "perFamily": {
       "naive": {
-        "found": 9,
+        "found": 7,
         "arms": 2,
         "failed": 0,
-        "recall": 0.087
+        "recall": 0.1
       },
       "onDisk": {
-        "found": 97,
+        "found": 63,
         "arms": 1,
         "failed": 0,
-        "recall": 0.933
+        "recall": 0.9
       },
       "scoped": {
-        "found": 8,
-        "arms": 2,
+        "found": 9,
+        "arms": 3,
         "failed": 0,
-        "recall": 0.077
+        "recall": 0.129
       }
     },
     "byCategory": {
       "off-broadway": {
         "shows": 1,
-        "truthUrls": 2,
+        "truthUrls": 4,
         "families": {
           "naive": {
-            "found": 0,
-            "arms": 2,
-            "failed": 0,
-            "recall": 0
-          },
-          "onDisk": {
-            "found": 2,
-            "arms": 1,
-            "failed": 0,
-            "recall": 1
-          },
-          "scoped": {
             "found": 1,
             "arms": 2,
             "failed": 0,
-            "recall": 0.5
+            "recall": 0.25
+          },
+          "onDisk": {
+            "found": 3,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0.75
+          },
+          "scoped": {
+            "found": 0,
+            "arms": 3,
+            "failed": 0,
+            "recall": 0
           }
         }
       },
       "off-west-end": {
-        "shows": 2,
-        "truthUrls": 35,
+        "shows": 4,
+        "truthUrls": 66,
         "families": {
           "naive": {
-            "found": 7,
+            "found": 6,
             "arms": 2,
             "failed": 0,
-            "recall": 0.2
+            "recall": 0.091
           },
           "onDisk": {
-            "found": 30,
+            "found": 60,
             "arms": 1,
             "failed": 0,
-            "recall": 0.857
+            "recall": 0.909
           },
           "scoped": {
-            "found": 5,
+            "found": 9,
             "arms": 2,
             "failed": 0,
-            "recall": 0.143
-          }
-        }
-      },
-      "regional": {
-        "shows": 1,
-        "truthUrls": 0,
-        "families": {
-          "naive": {
-            "found": 0,
-            "arms": 2,
-            "failed": 0,
-            "recall": null
-          },
-          "onDisk": {
-            "found": 0,
-            "arms": 1,
-            "failed": 0,
-            "recall": null
-          },
-          "scoped": {
-            "found": 0,
-            "arms": 2,
-            "failed": 0,
-            "recall": null
-          }
-        }
-      },
-      "west-end": {
-        "shows": 1,
-        "truthUrls": 67,
-        "families": {
-          "naive": {
-            "found": 2,
-            "arms": 2,
-            "failed": 0,
-            "recall": 0.03
-          },
-          "onDisk": {
-            "found": 65,
-            "arms": 1,
-            "failed": 0,
-            "recall": 0.97
-          },
-          "scoped": {
-            "found": 2,
-            "arms": 2,
-            "failed": 0,
-            "recall": 0.03
+            "recall": 0.136
           }
         }
       }
     },
-    "scopedRecall": 0.077,
-    "naiveRecall": 0.087
+    "scopedRecall": 0.129,
+    "naiveRecall": 0.1
   },
   "shows": [
+    {
+      "showId": "dickens-christmas-off-west-end-2026",
+      "title": "A Dickens of a Christmas",
+      "market": "off-west-end",
+      "openingDate": "2026-12-19",
+      "sampleState": "measured",
+      "sampleReason": "opened 2d ago",
+      "geo": "gb",
+      "naiveQuery": "A Dickens of a Christmas Park Theatre review",
+      "counts": {
+        "truth": 7,
+        "scoped": 2,
+        "naive": 1,
+        "onDisk": 6
+      },
+      "recall": {
+        "scoped": 0.286,
+        "naive": 0.143,
+        "onDisk": 0.857,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [
+        "https://www.allthatdazzles.co.uk/post/review-a-dickens-of-a-christmas-park-theatre",
+        "https://www.theguardian.com/stage/2026/dec/21/scrooge-the-musical-review-marti-pellow-wet-wet-wet-charles-dickens-christmas-carol",
+        "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre/",
+        "https://therecs.co.uk/a-dickens-of-a-christmas-park-theatre/",
+        "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"A Dickens of a Christmas\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 2,
+          "accepted": 2,
+          "urls": [
+            "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
+            "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "A Dickens of a Christmas Park Theatre review",
+          "page": 0,
+          "geo": "gb",
+          "raw": 6,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "A Dickens of a Christmas Park Theatre review",
+          "page": 1,
+          "geo": "gb",
+          "raw": 3,
+          "accepted": 1,
+          "urls": [
+            "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 6,
+          "accepted": 6,
+          "urls": [
+            "https://www.allthatdazzles.co.uk/post/review-a-dickens-of-a-christmas-park-theatre",
+            "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
+            "https://www.theguardian.com/stage/2026/dec/21/scrooge-the-musical-review-marti-pellow-wet-wet-wet-charles-dickens-christmas-carol",
+            "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre/",
+            "https://therecs.co.uk/a-dickens-of-a-christmas-park-theatre/",
+            "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "fly-you-fools-off-broadway-2026",
+      "title": "Fly, You Fools!",
+      "market": "off-broadway",
+      "openingDate": "2026-12-19",
+      "sampleState": "measured",
+      "sampleReason": "opened 2d ago",
+      "geo": "us",
+      "naiveQuery": "Fly, You Fools! SoHo Playhouse review",
+      "counts": {
+        "truth": 4,
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 3
+      },
+      "recall": {
+        "scoped": 0,
+        "naive": 0.25,
+        "onDisk": 0.75,
+        "censusPlusDisk": 0.75
+      },
+      "newFromNaive": [
+        "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review"
+      ],
+      "missedByCensus": [
+        "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review",
+        "http://offoffonline.com/?p=20992",
+        "http://stagebuddy.com/reviews/review-fly-fools",
+        "https://www.westendbestfriend.co.uk/news/fringe-review-fly-you-fools-beyond-at-pleasance-courtyard"
+      ],
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 1,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Fly, You Fools!\" review soho",
+          "page": 0,
+          "geo": null,
+          "raw": 2,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "scoped-q2",
+          "query": "\"Fly, You Fools!\" Parker review",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Fly, You Fools! SoHo Playhouse review",
+          "page": 0,
+          "geo": "us",
+          "raw": 6,
+          "accepted": 1,
+          "urls": [
+            "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Fly, You Fools! SoHo Playhouse review",
+          "page": 1,
+          "geo": "us",
+          "raw": 3,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 3,
+          "accepted": 3,
+          "urls": [
+            "http://offoffonline.com/?p=20992",
+            "http://stagebuddy.com/reviews/review-fly-fools",
+            "https://www.westendbestfriend.co.uk/news/fringe-review-fly-you-fools-beyond-at-pleasance-courtyard"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
     {
       "showId": "taylor-mac-holiday-sauce-off-west-end-2026",
       "title": "Taylor Mac: Holiday Sauce",
       "market": "off-west-end",
       "openingDate": "2026-12-18",
       "sampleState": "measured",
-      "sampleReason": "opened 1d ago",
+      "sampleReason": "opened 3d ago",
       "geo": "gb",
       "naiveQuery": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
       "counts": {
-        "truth": 7,
+        "truth": 10,
         "scoped": 3,
         "naive": 2,
-        "onDisk": 5
+        "onDisk": 8
       },
       "recall": {
-        "scoped": 0.429,
-        "naive": 0.286,
-        "onDisk": 0.714,
-        "censusPlusDisk": 0.857
+        "scoped": 0.3,
+        "naive": 0.2,
+        "onDisk": 0.8,
+        "censusPlusDisk": 0.9
       },
       "newFromNaive": [
         "https://www.theguardian.com/stage/dec/taylor-mac-holiday-sauce-review"
       ],
       "missedByCensus": [
         "https://www.theguardian.com/stage/dec/taylor-mac-holiday-sauce-review",
+        "https://5thingstodotoday.com/2026/12/01/glitter-burlesque-and-reworked-carols-taylor-macs-holiday-sauce-in-walthamstow/",
         "https://www.flickermagazine.art/post/taylor-mac-holiday-sauce-soho-theatre-walthamstow",
-        "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho",
-        "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review"
+        "https://theatreweekly.com/review-taylor-mac-holiday-sauce-at-soho-theatre-walthamstow/",
+        "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review",
+        "https://thestage.co.uk/reviews/taylor-mac-holiday-sauce-review-soho-theatre-walthamstow",
+        "https://timeout.com/london/theatre/taylor-mac-holiday-sauce-review"
       ],
       "arms": [
         {
           "arm": "scoped-q0",
           "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 1,
-          "accepted": 1,
-          "urls": [
-            "https://theatreweekly.com/review-taylor-mac-holiday-sauce-at-soho-theatre-walthamstow/"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"Taylor Mac: Holiday Sauce\" review soho",
           "page": 0,
           "geo": null,
           "raw": 2,
@@ -224,11 +365,24 @@
           "error": null
         },
         {
+          "arm": "scoped-q1",
+          "query": "\"Taylor Mac: Holiday Sauce\" review soho",
+          "page": 0,
+          "geo": null,
+          "raw": 1,
+          "accepted": 1,
+          "urls": [
+            "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho"
+          ],
+          "ok": true,
+          "error": null
+        },
+        {
           "arm": "naive-p0",
           "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
           "page": 0,
           "geo": "gb",
-          "raw": 4,
+          "raw": 3,
           "accepted": 2,
           "urls": [
             "https://www.theguardian.com/stage/dec/taylor-mac-holiday-sauce-review",
@@ -242,7 +396,7 @@
           "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
           "page": 1,
           "geo": "gb",
-          "raw": 1,
+          "raw": 5,
           "accepted": 0,
           "urls": [],
           "ok": true,
@@ -253,14 +407,17 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 5,
-          "accepted": 5,
+          "raw": 8,
+          "accepted": 8,
           "urls": [
+            "https://5thingstodotoday.com/2026/12/01/glitter-burlesque-and-reworked-carols-taylor-macs-holiday-sauce-in-walthamstow/",
             "https://www.flickermagazine.art/post/taylor-mac-holiday-sauce-soho-theatre-walthamstow",
             "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
             "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho",
             "https://theatreweekly.com/review-taylor-mac-holiday-sauce-at-soho-theatre-walthamstow/",
-            "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review"
+            "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review",
+            "https://thestage.co.uk/reviews/taylor-mac-holiday-sauce-review-soho-theatre-walthamstow",
+            "https://timeout.com/london/theatre/taylor-mac-holiday-sauce-review"
           ],
           "ok": true,
           "error": null
@@ -273,33 +430,30 @@
       "market": "off-west-end",
       "openingDate": "2026-12-18",
       "sampleState": "measured",
-      "sampleReason": "opened 1d ago",
+      "sampleReason": "opened 3d ago",
       "geo": "gb",
       "naiveQuery": "Private Jones Southwark Playhouse review",
       "counts": {
-        "truth": 28,
-        "scoped": 2,
-        "naive": 5,
-        "onDisk": 25
+        "truth": 30,
+        "scoped": 0,
+        "naive": 0,
+        "onDisk": 30
       },
       "recall": {
-        "scoped": 0.071,
-        "naive": 0.179,
-        "onDisk": 0.893,
-        "censusPlusDisk": 0.929
+        "scoped": 0,
+        "naive": 0,
+        "onDisk": 1,
+        "censusPlusDisk": 1
       },
-      "newFromNaive": [
-        "https://thespyinthestalls.com/2026/12/private-jones",
-        "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant"
-      ],
+      "newFromNaive": [],
       "missedByCensus": [
         "https://www.allthatdazzles.co.uk/post/review-private-jones-southwark-playhouse-elephant",
-        "https://theatreandtonic.co.uk/blog/private-jones-southwark-playhouse-elephant-review",
-        "https://thespyinthestalls.com/2026/12/private-jones",
-        "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant",
+        "https://www.bestoftheatre.co.uk/blog/post/private-jones-part-of-the-sound-music-video",
+        "https://www.britishtheatreguide.info/reviews/private-jones-southwark-playh-26329",
         "https://www.broadwayworld.com/westend/article/Review-PRIVATE-JONES-Southwark-Playhouse-Elephant-20261219",
         "https://closeupculture.com/2026/12/19/private-jones-theatre-review/",
         "https://firstnightmagazine.com/2026/12/17/performer-nadeem-islam-talks-new-musical-private-jones-theres-still-a-stereotype-that-deaf-people-and-musicals-are-an-oxymoron/",
+        "https://firstnightmagazine.com/2026/12/21/review-of-private-jones-inspiring-concept-might-be-unheard-of-but-its-execution-doesnt-listen-to-its-heart/",
         "https://www.harrytheatrelife.co.uk/post/review-private-jones-southwark-playhouse-elephant-london",
         "https://www.jackstage.co.uk/post/private-jones-review-southwark-playhouse-elephant-london",
         "https://liamodell.com/2026/12/18/private-jones-review-southwark-playhouse-elephant-gomer-james-spence-rose-ayling-ellis-bronwyn-james-deaf-marshall-pailet-first-world-war-one/",
@@ -312,13 +466,17 @@
         "https://playstosee.com/reviews/private-jones/",
         "https://readaboutstuff.com/2026/12/19/review-private-jones-southwark-playhouse-elephant-london/",
         "https://southlondon.co.uk/lifestyle/review-private-jones-southwark-playhouse/",
+        "https://www.standard.co.uk/culture/theatre/private-jones-southwark-playhouse-elephant-review-b1309797.html",
         "https://thespyinthestalls.com/2026/12/private-jones/",
         "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant/",
+        "https://theatreandtonic.co.uk/blog/private-jones-southwark-playhouse-elephant-review",
         "https://www.thereviewshub.com/private-jones-southwark-playhouse-elephant-london/",
         "https://www.thestage.co.uk/reviews/private-jones-review-southwark-playhouse-elephant-london-james-spence",
         "https://www.thetheatreflyer.co.uk/new-musical-private-jones-to-run-at-southwark-playhouse-elephant",
+        "https://www.theupcoming.co.uk/2026/12/19/private-jones-at-southwark-playhouse-theatre-review/",
         "https://www.westendbestfriend.co.uk/news/review-private-jones-southwark-playhouse-elephant",
-        "https://westendwilma.com/shows-private-jones-southwark-playhouse/"
+        "https://westendwilma.com/shows-private-jones-southwark-playhouse/",
+        "https://www.whatsonstage.com/news/private-jones-musical-at-southwark-playhouse-elephant-review_1740208/"
       ],
       "arms": [
         {
@@ -337,12 +495,9 @@
           "query": "\"Private Jones\" review southwark",
           "page": 0,
           "geo": null,
-          "raw": 4,
-          "accepted": 2,
-          "urls": [
-            "https://www.whatsonstage.com/news/private-jones-musical-at-southwark-playhouse-elephant-review_1740208/",
-            "https://closeupculture.com/2026/12/19/private-jones-theatre-review"
-          ],
+          "raw": 1,
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
@@ -351,13 +506,9 @@
           "query": "Private Jones Southwark Playhouse review",
           "page": 0,
           "geo": "gb",
-          "raw": 5,
-          "accepted": 3,
-          "urls": [
-            "https://www.allthatdazzles.co.uk/post/review-private-jones-southwark-playhouse-elephant",
-            "https://theatreandtonic.co.uk/blog/private-jones-southwark-playhouse-elephant-review",
-            "https://thespyinthestalls.com/2026/12/private-jones"
-          ],
+          "raw": 1,
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
@@ -367,11 +518,8 @@
           "page": 1,
           "geo": "gb",
           "raw": 2,
-          "accepted": 2,
-          "urls": [
-            "https://www.whatsonstage.com/news/private-jones-musical-at-southwark-playhouse-elephant-review_1740208/",
-            "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant"
-          ],
+          "accepted": 0,
+          "urls": [],
           "ok": true,
           "error": null
         },
@@ -380,13 +528,16 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 25,
-          "accepted": 25,
+          "raw": 30,
+          "accepted": 30,
           "urls": [
             "https://www.allthatdazzles.co.uk/post/review-private-jones-southwark-playhouse-elephant",
+            "https://www.bestoftheatre.co.uk/blog/post/private-jones-part-of-the-sound-music-video",
+            "https://www.britishtheatreguide.info/reviews/private-jones-southwark-playh-26329",
             "https://www.broadwayworld.com/westend/article/Review-PRIVATE-JONES-Southwark-Playhouse-Elephant-20261219",
             "https://closeupculture.com/2026/12/19/private-jones-theatre-review/",
             "https://firstnightmagazine.com/2026/12/17/performer-nadeem-islam-talks-new-musical-private-jones-theres-still-a-stereotype-that-deaf-people-and-musicals-are-an-oxymoron/",
+            "https://firstnightmagazine.com/2026/12/21/review-of-private-jones-inspiring-concept-might-be-unheard-of-but-its-execution-doesnt-listen-to-its-heart/",
             "https://www.harrytheatrelife.co.uk/post/review-private-jones-southwark-playhouse-elephant-london",
             "https://www.jackstage.co.uk/post/private-jones-review-southwark-playhouse-elephant-london",
             "https://liamodell.com/2026/12/18/private-jones-review-southwark-playhouse-elephant-gomer-james-spence-rose-ayling-ellis-bronwyn-james-deaf-marshall-pailet-first-world-war-one/",
@@ -399,12 +550,14 @@
             "https://playstosee.com/reviews/private-jones/",
             "https://readaboutstuff.com/2026/12/19/review-private-jones-southwark-playhouse-elephant-london/",
             "https://southlondon.co.uk/lifestyle/review-private-jones-southwark-playhouse/",
+            "https://www.standard.co.uk/culture/theatre/private-jones-southwark-playhouse-elephant-review-b1309797.html",
             "https://thespyinthestalls.com/2026/12/private-jones/",
             "https://theatreweekly.com/review-private-jones-at-southwark-playhouse-elephant/",
             "https://theatreandtonic.co.uk/blog/private-jones-southwark-playhouse-elephant-review",
             "https://www.thereviewshub.com/private-jones-southwark-playhouse-elephant-london/",
             "https://www.thestage.co.uk/reviews/private-jones-review-southwark-playhouse-elephant-london-james-spence",
             "https://www.thetheatreflyer.co.uk/new-musical-private-jones-to-run-at-southwark-playhouse-elephant",
+            "https://www.theupcoming.co.uk/2026/12/19/private-jones-at-southwark-playhouse-theatre-review/",
             "https://www.westendbestfriend.co.uk/news/review-private-jones-southwark-playhouse-elephant",
             "https://westendwilma.com/shows-private-jones-southwark-playhouse/",
             "https://www.whatsonstage.com/news/private-jones-musical-at-southwark-playhouse-elephant-review_1740208/"
@@ -415,377 +568,102 @@
       ]
     },
     {
-      "showId": "jacob-mosley-one-night-off-broadway-2026",
-      "title": "Jacob Mosley: One Night",
-      "market": "off-broadway",
-      "openingDate": "2026-12-17",
-      "sampleState": "measured",
-      "sampleReason": "opened 2d ago",
-      "geo": "us",
-      "naiveQuery": "Jacob Mosley: One Night Reverie Room review",
-      "counts": {
-        "truth": 2,
-        "scoped": 1,
-        "naive": 0,
-        "onDisk": 2
-      },
-      "recall": {
-        "scoped": 0.5,
-        "naive": 0,
-        "onDisk": 1,
-        "censusPlusDisk": 1
-      },
-      "newFromNaive": [],
-      "missedByCensus": [
-        "https://www.theaterscene.net/shows/jacob-mosley-one-night/"
-      ],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 5,
-          "accepted": 1,
-          "urls": [
-            "https://nitelifeexchange.com/justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room/"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"Jacob Mosley: One Night\" review reverie",
-          "page": 0,
-          "geo": null,
-          "raw": 1,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p0",
-          "query": "Jacob Mosley: One Night Reverie Room review",
-          "page": 0,
-          "geo": "us",
-          "raw": 2,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p1",
-          "query": "Jacob Mosley: One Night Reverie Room review",
-          "page": 1,
-          "geo": "us",
-          "raw": 4,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 2,
-          "accepted": 2,
-          "urls": [
-            "https://nitelifeexchange.com/justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room/",
-            "https://www.theaterscene.net/shows/jacob-mosley-one-night/"
-          ],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "market": "west-end",
-      "openingDate": "2026-12-17",
-      "sampleState": "measured",
-      "sampleReason": "opened 2d ago",
-      "geo": "gb",
-      "naiveQuery": "Cinderella London Palladium review",
-      "counts": {
-        "truth": 67,
-        "scoped": 2,
-        "naive": 2,
-        "onDisk": 65
-      },
-      "recall": {
-        "scoped": 0.03,
-        "naive": 0.03,
-        "onDisk": 0.97,
-        "censusPlusDisk": 1
-      },
-      "newFromNaive": [],
-      "missedByCensus": [
-        "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
-        "https://ayoungishperspective.co.uk/2026/12/05/review-cinderella-a-fairytale/",
-        "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-octagon-theatre-bolton",
-        "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-bristol-old-vic",
-        "https://www.bestoftheatre.co.uk/blog/post/which-cinderella-should-you-see-2026",
-        "https://www.bloomberg.com/news/articles/2023-03-24/bad-cinderella-review-andrew-lloyd-webber-musical-boldly-rejects-beauty-taste",
-        "https://www.britishtheatreguide.info/reviews/cinderella-everyman-theatr-26287",
-        "https://www.britishtheatreguide.info/reviews/cinderella-sadler-s-wells-26307",
-        "https://www.britishtheatreguide.info/reviews/cinderella-lyceum-sheffiel-26272",
-        "https://www.broadwaynews.com/review-andrew-lloyd-webbers-bad-cinderella-is-an-uninspired-derivative-of-the-famous-tale/",
-        "https://charleshutchpress.co.uk/review-paul-rhodess-verdict-on-say-owts-cinderella-yorks-alternative-panto-the-crescent-york-december-15-16/",
-        "https://corrblimey.uk/2026/12/06/review-cinderella-the-citizens-theatre-glasgow/",
-        "https://www.dailymail.co.uk/tvshowbiz/article-16378313/Helen-George-Rebel-Wilson-Cinderella-press.html",
-        "https://ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical/",
-        "https://fairypoweredproductions.com/cinderella-review-45/",
-        "https://fairypoweredproductions.com/cinderella-review-44/",
-        "https://www.ft.com/content/50c58d56-176c-11ea-9ee4-11f260415385",
-        "https://frontmezzjunkies.com/2026/12/13/cinderella-gets-her-panto-on-and-the-winter-garden-goes-a-little-nuts-for-a-prince/",
-        "https://www.theguardian.com/stage/2021/aug/18/cinderella-review-not-so-much-a-ball-as-a-blast",
-        "https://www.harrytheatrelife.co.uk/post/review-cinderella-sheffield-lyceum-theatre",
-        "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-cinderella-the-rock-n-roll-panto-star-eloise-richardson",
-        "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/cinderella-theater-1183842/",
-        "https://www.independent.co.uk/tv/culture/andrew-lloyd-webber-slams-untenable-covid-rules-after-cinderella-cancellation-b2181110.html",
-        "https://jadar.uk/2026/12/16/review-northern-ballet-cinderella/",
-        "https://www.jonathanbaz.com/2026/12/cinderella-review",
-        "https://www.londonboxoffice.co.uk/news/post/review-cinderella",
-        "https://londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
-        "https://www.londonlivinglarge.com/2026/12/matthew-bournes-new-adventures.html",
-        "https://www.londontheatre1.com/reviews/musical/cinderella-review-london-palladium/",
-        "https://www.londontheatre1.com/reviews/cinderella-orchard-theatre-dartford/",
-        "https://www.nysun.com/article/andrew-lloyd-webber-pushes-cinderella-into-the-21st-century",
-        "https://northwestend.com/cinderella-the-atkinson/",
-        "https://northwestend.com/cinderella-citizens-theatre/",
-        "https://northwestend.com/cinderella-sheffield-lyceum/",
-        "https://northernartsreview.co.uk/central-north/review-cinderella-at-lyceum-theatre-sheffield/",
-        "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html",
-        "https://observer.com/2023/03/review-bad-cinderellas-glass-slipper-more-like-a-moldy-croc/",
-        "https://observer.co.uk/culture/dance/article/matthew-bournes-cinderella-is-a-magical-anti-fairytale",
-        "https://overtures-live-on-stage.com/cinderella-review",
-        "https://rhombusrota.co.uk/2026/12/13/cinderella-at-the-new-theatre-peterborough-review/",
-        "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium",
-        "https://www.standard.co.uk/culture/theatre/cinderella-richmond-and-theatre-royal-stratford-east-review-7428105.html",
-        "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
-        "https://www.telegraph.co.uk/theatre/what-to-see/flop-heroic-failure-ugly-truth-andrew-lloyd-webbers-cinderella/",
-        "https://therecs.co.uk/northern-ballets-cinderella/",
-        "https://theatreandtonic.co.uk/blog/cinderella-a-fairytale-bristol-old-vic-review",
-        "https://theatreandtonic.co.uk/blog/cinderella-at-sheffield-lyceum-theatre-review",
-        "https://www.thereviewshub.com/cinderella-lyceum-theatre-sheffield-2/",
-        "https://www.thereviewshub.com/cinderella-fairfield-halls-london/",
-        "https://www.thereviewshub.com/northern-ballet-cinderella-leeds-grand-theatre/",
-        "https://www.thereviewshub.com/cinderella-citizens-theatre-glasgow/",
-        "https://thestage.co.uk/reviews/cinderella-review-citizens-theatre-glasgow",
-        "https://www.thestage.co.uk/reviews/cinderella-an-immersive-pantomime-experience-review-east-riddlesden-hall-keighley",
-        "https://www.thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
-        "https://thestage.co.uk/reviews/cinderella-a-fairytale-review-bristol-old-vic-sally-cookson-adam-peck",
-        "https://www.thestage.co.uk/long-reviews/cinderella-gillian-lynne-theatre-andrew-lloyd-webber-emerald-fennell-laurence-connor-carrie-hope-fletcher",
-        "https://thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
-        "https://timeout.com/london/theatre/cinderella-59-review",
-        "https://www.timeout.com/london/dance/matthew-bournes-cinderella-review-1",
-        "https://www.thetimes.com/culture/theatre-dance/article/cinders-review-cinderella-meet-your-princess-ft8mlqc59",
-        "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
-        "https://www.thetimes.com/culture/theatre-dance/article/cinderella-in-leeds-review-9pxlrx5ht",
-        "https://www.westendbestfriend.co.uk/news/review-cinderella-fairfield-halls",
-        "https://www.westendbestfriend.co.uk/news/review-cinderella-orchard-theatre-dartford",
-        "https://www.whatsonstage.com/news/cinderella-at-citizens-theatre-review_1739067/"
-      ],
-      "arms": [
-        {
-          "arm": "scoped-q0",
-          "query": "\"Cinderella\" West End review 2026",
-          "page": 0,
-          "geo": null,
-          "raw": 2,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "scoped-q1",
-          "query": "\"Cinderella\" review london",
-          "page": 0,
-          "geo": null,
-          "raw": 4,
-          "accepted": 2,
-          "urls": [
-            "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
-            "https://rolandcat.substack.com/review-cinderella-the-london-palladium"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p0",
-          "query": "Cinderella London Palladium review",
-          "page": 0,
-          "geo": "gb",
-          "raw": 3,
-          "accepted": 2,
-          "urls": [
-            "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
-            "https://rolandcat.substack.com/review-cinderella-the-london-palladium"
-          ],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "naive-p1",
-          "query": "Cinderella London Palladium review",
-          "page": 1,
-          "geo": "gb",
-          "raw": 3,
-          "accepted": 0,
-          "urls": [],
-          "ok": true,
-          "error": null
-        },
-        {
-          "arm": "onDisk",
-          "query": null,
-          "page": null,
-          "geo": null,
-          "raw": 65,
-          "accepted": 65,
-          "urls": [
-            "https://ayoungishperspective.co.uk/2026/12/05/review-cinderella-a-fairytale/",
-            "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-octagon-theatre-bolton",
-            "https://www.allthatdazzles.co.uk/post/review-cinderella-a-fairytale-bristol-old-vic",
-            "https://www.bestoftheatre.co.uk/blog/post/which-cinderella-should-you-see-2026",
-            "https://www.bloomberg.com/news/articles/2023-03-24/bad-cinderella-review-andrew-lloyd-webber-musical-boldly-rejects-beauty-taste",
-            "https://www.britishtheatreguide.info/reviews/cinderella-everyman-theatr-26287",
-            "https://www.britishtheatreguide.info/reviews/cinderella-sadler-s-wells-26307",
-            "https://www.britishtheatreguide.info/reviews/cinderella-lyceum-sheffiel-26272",
-            "https://www.broadwaynews.com/review-andrew-lloyd-webbers-bad-cinderella-is-an-uninspired-derivative-of-the-famous-tale/",
-            "https://charleshutchpress.co.uk/review-paul-rhodess-verdict-on-say-owts-cinderella-yorks-alternative-panto-the-crescent-york-december-15-16/",
-            "https://corrblimey.uk/2026/12/06/review-cinderella-the-citizens-theatre-glasgow/",
-            "https://www.dailymail.co.uk/tvshowbiz/article-16378313/Helen-George-Rebel-Wilson-Cinderella-press.html",
-            "https://ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical/",
-            "https://fairypoweredproductions.com/cinderella-review-45/",
-            "https://fairypoweredproductions.com/cinderella-review-44/",
-            "https://www.ft.com/content/50c58d56-176c-11ea-9ee4-11f260415385",
-            "https://frontmezzjunkies.com/2026/12/13/cinderella-gets-her-panto-on-and-the-winter-garden-goes-a-little-nuts-for-a-prince/",
-            "https://www.theguardian.com/stage/2021/aug/18/cinderella-review-not-so-much-a-ball-as-a-blast",
-            "https://www.harrytheatrelife.co.uk/post/review-cinderella-sheffield-lyceum-theatre",
-            "https://www.harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-cinderella-the-rock-n-roll-panto-star-eloise-richardson",
-            "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/cinderella-theater-1183842/",
-            "https://www.independent.co.uk/tv/culture/andrew-lloyd-webber-slams-untenable-covid-rules-after-cinderella-cancellation-b2181110.html",
-            "https://jadar.uk/2026/12/16/review-northern-ballet-cinderella/",
-            "https://www.jonathanbaz.com/2026/12/cinderella-review",
-            "https://www.londonboxoffice.co.uk/news/post/review-cinderella",
-            "https://londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
-            "https://www.londonlivinglarge.com/2026/12/matthew-bournes-new-adventures.html",
-            "https://www.londontheatre1.com/reviews/musical/cinderella-review-london-palladium/",
-            "https://www.londontheatre1.com/reviews/cinderella-orchard-theatre-dartford/",
-            "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
-            "https://www.nysun.com/article/andrew-lloyd-webber-pushes-cinderella-into-the-21st-century",
-            "https://northwestend.com/cinderella-the-atkinson/",
-            "https://northwestend.com/cinderella-citizens-theatre/",
-            "https://northwestend.com/cinderella-sheffield-lyceum/",
-            "https://northernartsreview.co.uk/central-north/review-cinderella-at-lyceum-theatre-sheffield/",
-            "http://www.northjersey.com/arts_entertainment/theater/194743211_Theater_review___Cinderella_.html",
-            "https://observer.com/2023/03/review-bad-cinderellas-glass-slipper-more-like-a-moldy-croc/",
-            "https://observer.co.uk/culture/dance/article/matthew-bournes-cinderella-is-a-magical-anti-fairytale",
-            "https://overtures-live-on-stage.com/cinderella-review",
-            "https://rhombusrota.co.uk/2026/12/13/cinderella-at-the-new-theatre-peterborough-review/",
-            "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium",
-            "https://www.standard.co.uk/culture/theatre/cinderella-richmond-and-theatre-royal-stratford-east-review-7428105.html",
-            "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
-            "https://www.telegraph.co.uk/theatre/what-to-see/flop-heroic-failure-ugly-truth-andrew-lloyd-webbers-cinderella/",
-            "https://therecs.co.uk/northern-ballets-cinderella/",
-            "https://theatreandtonic.co.uk/blog/cinderella-a-fairytale-bristol-old-vic-review",
-            "https://theatreandtonic.co.uk/blog/cinderella-at-sheffield-lyceum-theatre-review",
-            "https://www.thereviewshub.com/cinderella-lyceum-theatre-sheffield-2/",
-            "https://www.thereviewshub.com/cinderella-fairfield-halls-london/",
-            "https://www.thereviewshub.com/northern-ballet-cinderella-leeds-grand-theatre/",
-            "https://www.thereviewshub.com/cinderella-citizens-theatre-glasgow/",
-            "https://thestage.co.uk/reviews/cinderella-review-citizens-theatre-glasgow",
-            "https://www.thestage.co.uk/reviews/cinderella-an-immersive-pantomime-experience-review-east-riddlesden-hall-keighley",
-            "https://www.thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
-            "https://thestage.co.uk/reviews/cinderella-a-fairytale-review-bristol-old-vic-sally-cookson-adam-peck",
-            "https://www.thestage.co.uk/long-reviews/cinderella-gillian-lynne-theatre-andrew-lloyd-webber-emerald-fennell-laurence-connor-carrie-hope-fletcher",
-            "https://thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
-            "https://timeout.com/london/theatre/cinderella-59-review",
-            "https://www.timeout.com/london/dance/matthew-bournes-cinderella-review-1",
-            "https://www.thetimes.com/culture/theatre-dance/article/cinders-review-cinderella-meet-your-princess-ft8mlqc59",
-            "https://www.thetimes.com/culture/theatre-dance/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
-            "https://www.thetimes.com/culture/theatre-dance/article/cinderella-in-leeds-review-9pxlrx5ht",
-            "https://www.westendbestfriend.co.uk/news/review-cinderella-fairfield-halls",
-            "https://www.westendbestfriend.co.uk/news/review-cinderella-orchard-theatre-dartford",
-            "https://www.whatsonstage.com/news/cinderella-at-citizens-theatre-review_1739067/"
-          ],
-          "ok": true,
-          "error": null
-        }
-      ]
-    },
-    {
-      "showId": "how-to-write-a-holiday-regional-2026",
-      "title": "How to Write a Holiday",
-      "market": "regional",
-      "openingDate": "2026-12-16",
+      "showId": "mother-russia-off-west-end-2026",
+      "title": "Mother Russia",
+      "market": "off-west-end",
+      "openingDate": "2026-12-18",
       "sampleState": "measured",
       "sampleReason": "opened 3d ago",
-      "geo": "us",
-      "naiveQuery": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+      "geo": "gb",
+      "naiveQuery": "Mother Russia Hampstead Theatre review",
       "counts": {
-        "truth": 0,
-        "scoped": 0,
-        "naive": 0,
-        "onDisk": 0
+        "truth": 19,
+        "scoped": 4,
+        "naive": 3,
+        "onDisk": 16
       },
       "recall": {
-        "scoped": 1,
-        "naive": 1,
-        "onDisk": 1,
-        "censusPlusDisk": 1
+        "scoped": 0.211,
+        "naive": 0.158,
+        "onDisk": 0.842,
+        "censusPlusDisk": 0.895
       },
-      "newFromNaive": [],
-      "missedByCensus": [],
+      "newFromNaive": [
+        "https://sg.news.yahoo.com/mother-russia-off-broadway-review-234828458",
+        "https://www.timeout.com/london/theatre/mother-russia"
+      ],
+      "missedByCensus": [
+        "https://sg.news.yahoo.com/mother-russia-off-broadway-review-234828458",
+        "https://www.timeout.com/london/theatre/mother-russia",
+        "https://theartsdesk.com/theatre/mother-russia-hampstead-theatre-review-bumpy-enjoyable-transfer-new-york-hit",
+        "https://www.broadwayworld.com/westend/article/Review-MOTHER-RUSSIA-Hampstead-Theatre-20261220",
+        "https://www.ft.com/content/c040ed99-9417-4ace-8f52-666ca5e7d127",
+        "https://www.londonboxoffice.co.uk/news/post/mother-russia-hampstead-theatre-review",
+        "https://londontheatre.co.uk/reviews/mother-russia-review-hampstead-theatre",
+        "https://oazis.app/en/event/mother-russia-london",
+        "https://playstosee.com/reviews/mother-russia/",
+        "https://readaboutstuff.com/2026/12/18/review-mother-russia-hampstead-theatre-london/",
+        "https://therecs.co.uk/mother-russia-hampstead-theatre/",
+        "https://theatreweekly.com/mother-russia-extends-hampstead-theatre-run-after-selling-out-before-opening/",
+        "https://theatreandtonic.co.uk/blog/mother-russia-at-hampstead-theatre-london-review",
+        "https://www.thereviewshub.com/mother-russia-hampstead-theatre-london/",
+        "https://thestage.co.uk/reviews/mother-russia-review-hampstead-theatre-london"
+      ],
       "arms": [
         {
           "arm": "scoped-q0",
-          "query": "\"How to Write a Holiday\" Broadway review 2026",
+          "query": "\"Mother Russia\" West End review 2026",
           "page": 0,
           "geo": null,
-          "raw": 2,
-          "accepted": 0,
-          "urls": [],
+          "raw": 3,
+          "accepted": 3,
+          "urls": [
+            "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
+            "https://www.londontheatre.co.uk/reviews/mother-russia-review-hampstead-theatre",
+            "https://www.allthatdazzles.co.uk/post/review-mother-russia-hampstead-theatre"
+          ],
           "ok": true,
           "error": null
         },
         {
           "arm": "scoped-q1",
-          "query": "\"How to Write a Holiday\" review coast",
+          "query": "\"Mother Russia\" review hampstead",
           "page": 0,
           "geo": null,
-          "raw": 1,
-          "accepted": 0,
-          "urls": [],
+          "raw": 3,
+          "accepted": 3,
+          "urls": [
+            "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
+            "https://www.londontheatre.co.uk/reviews/mother-russia-review-hampstead-theatre",
+            "https://www.thetimes.com/culture/theatre-dance/article/mother-russia-review-ngh9sqkjc"
+          ],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p0",
-          "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+          "query": "Mother Russia Hampstead Theatre review",
           "page": 0,
-          "geo": "us",
-          "raw": 3,
-          "accepted": 0,
-          "urls": [],
+          "geo": "gb",
+          "raw": 2,
+          "accepted": 1,
+          "urls": [
+            "https://sg.news.yahoo.com/mother-russia-off-broadway-review-234828458"
+          ],
           "ok": true,
           "error": null
         },
         {
           "arm": "naive-p1",
-          "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+          "query": "Mother Russia Hampstead Theatre review",
           "page": 1,
-          "geo": "us",
-          "raw": 2,
-          "accepted": 0,
-          "urls": [],
+          "geo": "gb",
+          "raw": 4,
+          "accepted": 2,
+          "urls": [
+            "https://www.allthatdazzles.co.uk/post/review-mother-russia-hampstead-theatre",
+            "https://www.timeout.com/london/theatre/mother-russia"
+          ],
           "ok": true,
           "error": null
         },
@@ -794,9 +672,26 @@
           "query": null,
           "page": null,
           "geo": null,
-          "raw": 0,
-          "accepted": 0,
-          "urls": [],
+          "raw": 16,
+          "accepted": 16,
+          "urls": [
+            "https://www.allthatdazzles.co.uk/post/review-mother-russia-hampstead-theatre",
+            "https://theartsdesk.com/theatre/mother-russia-hampstead-theatre-review-bumpy-enjoyable-transfer-new-york-hit",
+            "https://www.broadwayworld.com/westend/article/Review-MOTHER-RUSSIA-Hampstead-Theatre-20261220",
+            "https://www.ft.com/content/c040ed99-9417-4ace-8f52-666ca5e7d127",
+            "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
+            "https://www.londonboxoffice.co.uk/news/post/mother-russia-hampstead-theatre-review",
+            "https://londontheatre.co.uk/reviews/mother-russia-review-hampstead-theatre",
+            "https://oazis.app/en/event/mother-russia-london",
+            "https://playstosee.com/reviews/mother-russia/",
+            "https://readaboutstuff.com/2026/12/18/review-mother-russia-hampstead-theatre-london/",
+            "https://www.thetimes.com/culture/theatre-dance/article/mother-russia-review-ngh9sqkjc",
+            "https://therecs.co.uk/mother-russia-hampstead-theatre/",
+            "https://theatreweekly.com/mother-russia-extends-hampstead-theatre-run-after-selling-out-before-opening/",
+            "https://theatreandtonic.co.uk/blog/mother-russia-at-hampstead-theatre-london-review",
+            "https://www.thereviewshub.com/mother-russia-hampstead-theatre-london/",
+            "https://thestage.co.uk/reviews/mother-russia-review-hampstead-theatre-london"
+          ],
           "ok": true,
           "error": null
         }
@@ -807,200 +702,156 @@
   "onDiskUnavailable": false,
   "trend": {
     "entry": {
-      "date": "2026-12-20",
-      "generatedAt": "2026-12-20T06:24:56.197Z",
+      "date": "2026-12-21",
+      "generatedAt": "2026-12-21T20:30:28.191Z",
       "naivePages": 2,
       "shows": 5,
-      "informativeShows": 4,
-      "excluded": {
-        "settling": 1
-      },
-      "truthUrls": 104,
-      "onDiskUrls": 97,
-      "newFromNaive": 3,
+      "informativeShows": 5,
+      "excluded": {},
+      "truthUrls": 70,
+      "onDiskUrls": 63,
+      "newFromNaive": 4,
       "families": {
-        "naive": 0.087,
-        "onDisk": 0.933,
-        "scoped": 0.077
+        "naive": 0.1,
+        "onDisk": 0.9,
+        "scoped": 0.129
       },
       "arms": {
-        "naive-p0": 0.067,
-        "naive-p1": 0.019,
-        "onDisk": 0.933,
-        "scoped-q0": 0.019,
-        "scoped-q1": 0.058
+        "naive-p0": 0.057,
+        "naive-p1": 0.043,
+        "onDisk": 0.9,
+        "scoped-q0": 0.1,
+        "scoped-q1": 0.057,
+        "scoped-q2": 0
       },
-      "combinedRecall": 0.971,
+      "combinedRecall": 0.943,
       "familyYield": {
-        "naive": 1.8,
-        "onDisk": 19.4,
-        "scoped": 1.6
+        "naive": 1.4,
+        "onDisk": 12.6,
+        "scoped": 1.8
       },
       "armYield": {
-        "naive-p0": 1.4,
-        "naive-p1": 0.4,
-        "onDisk": 19.4,
-        "scoped-q0": 0.4,
-        "scoped-q1": 1.2
+        "naive-p0": 0.8,
+        "naive-p1": 0.6,
+        "onDisk": 12.6,
+        "scoped-q0": 1.4,
+        "scoped-q1": 0.8,
+        "scoped-q2": 0
       },
       "armsFailed": {
         "naive-p0": 0,
         "naive-p1": 0,
         "onDisk": 0,
         "scoped-q0": 0,
-        "scoped-q1": 0
+        "scoped-q1": 0,
+        "scoped-q2": 0
       },
       "unavailableArms": [],
       "byCategory": {
         "off-broadway": {
           "shows": 1,
-          "truthUrls": 2,
+          "truthUrls": 4,
           "families": {
-            "naive": 0,
-            "onDisk": 1,
-            "scoped": 0.5
+            "naive": 0.25,
+            "onDisk": 0.75,
+            "scoped": 0
           }
         },
         "off-west-end": {
-          "shows": 2,
-          "truthUrls": 35,
+          "shows": 4,
+          "truthUrls": 66,
           "families": {
-            "naive": 0.2,
-            "onDisk": 0.857,
-            "scoped": 0.143
-          }
-        },
-        "regional": {
-          "shows": 1,
-          "truthUrls": 0,
-          "families": {
-            "naive": null,
-            "onDisk": null,
-            "scoped": null
-          }
-        },
-        "west-end": {
-          "shows": 1,
-          "truthUrls": 67,
-          "families": {
-            "naive": 0.03,
-            "onDisk": 0.97,
-            "scoped": 0.03
+            "naive": 0.091,
+            "onDisk": 0.909,
+            "scoped": 0.136
           }
         }
       },
       "sampleIds": [
+        "dickens-christmas-off-west-end-2026",
+        "fly-you-fools-off-broadway-2026",
         "taylor-mac-holiday-sauce-off-west-end-2026",
         "private-jones-off-west-end-2026",
-        "jacob-mosley-one-night-off-broadway-2026",
-        "cinderella-west-end-2026",
-        "how-to-write-a-holiday-regional-2026"
+        "mother-russia-off-west-end-2026"
       ]
     },
     "judgement": {
-      "verdict": "regressed",
-      "reason": "naive: recall 0.065 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.27 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold",
-      "regressions": [
-        {
-          "level": "families",
-          "arm": "naive",
-          "baseline": 0.335,
-          "current": 0.065,
-          "drop": 0.27,
-          "rule": "slow-drift",
-          "reason": "recall 0.065 (mean of latest two runs) vs 0.335 median over 8 older run(s) — down 0.27 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold"
-        }
-      ],
+      "verdict": "ok",
+      "reason": "2 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
+      "regressions": [],
       "dips": [],
       "latest": {
-        "date": "2026-12-20",
-        "generatedAt": "2026-12-20T06:24:56.197Z",
+        "date": "2026-12-21",
+        "generatedAt": "2026-12-21T20:30:28.191Z",
         "naivePages": 2,
         "shows": 5,
-        "informativeShows": 4,
-        "excluded": {
-          "settling": 1
-        },
-        "truthUrls": 104,
-        "onDiskUrls": 97,
-        "newFromNaive": 3,
+        "informativeShows": 5,
+        "excluded": {},
+        "truthUrls": 70,
+        "onDiskUrls": 63,
+        "newFromNaive": 4,
         "families": {
-          "naive": 0.087,
-          "onDisk": 0.933,
-          "scoped": 0.077
+          "naive": 0.1,
+          "onDisk": 0.9,
+          "scoped": 0.129
         },
         "arms": {
-          "naive-p0": 0.067,
-          "naive-p1": 0.019,
-          "onDisk": 0.933,
-          "scoped-q0": 0.019,
-          "scoped-q1": 0.058
+          "naive-p0": 0.057,
+          "naive-p1": 0.043,
+          "onDisk": 0.9,
+          "scoped-q0": 0.1,
+          "scoped-q1": 0.057,
+          "scoped-q2": 0
         },
-        "combinedRecall": 0.971,
+        "combinedRecall": 0.943,
         "familyYield": {
-          "naive": 1.8,
-          "onDisk": 19.4,
-          "scoped": 1.6
+          "naive": 1.4,
+          "onDisk": 12.6,
+          "scoped": 1.8
         },
         "armYield": {
-          "naive-p0": 1.4,
-          "naive-p1": 0.4,
-          "onDisk": 19.4,
-          "scoped-q0": 0.4,
-          "scoped-q1": 1.2
+          "naive-p0": 0.8,
+          "naive-p1": 0.6,
+          "onDisk": 12.6,
+          "scoped-q0": 1.4,
+          "scoped-q1": 0.8,
+          "scoped-q2": 0
         },
         "armsFailed": {
           "naive-p0": 0,
           "naive-p1": 0,
           "onDisk": 0,
           "scoped-q0": 0,
-          "scoped-q1": 0
+          "scoped-q1": 0,
+          "scoped-q2": 0
         },
         "unavailableArms": [],
         "byCategory": {
           "off-broadway": {
             "shows": 1,
-            "truthUrls": 2,
+            "truthUrls": 4,
             "families": {
-              "naive": 0,
-              "onDisk": 1,
-              "scoped": 0.5
+              "naive": 0.25,
+              "onDisk": 0.75,
+              "scoped": 0
             }
           },
           "off-west-end": {
-            "shows": 2,
-            "truthUrls": 35,
+            "shows": 4,
+            "truthUrls": 66,
             "families": {
-              "naive": 0.2,
-              "onDisk": 0.857,
-              "scoped": 0.143
-            }
-          },
-          "regional": {
-            "shows": 1,
-            "truthUrls": 0,
-            "families": {
-              "naive": null,
-              "onDisk": null,
-              "scoped": null
-            }
-          },
-          "west-end": {
-            "shows": 1,
-            "truthUrls": 67,
-            "families": {
-              "naive": 0.03,
-              "onDisk": 0.97,
-              "scoped": 0.03
+              "naive": 0.091,
+              "onDisk": 0.909,
+              "scoped": 0.136
             }
           }
         },
         "sampleIds": [
+          "dickens-christmas-off-west-end-2026",
+          "fly-you-fools-off-broadway-2026",
           "taylor-mac-holiday-sauce-off-west-end-2026",
           "private-jones-off-west-end-2026",
-          "jacob-mosley-one-night-off-broadway-2026",
-          "cinderella-west-end-2026",
-          "how-to-write-a-holiday-regional-2026"
+          "mother-russia-off-west-end-2026"
         ]
       },
       "comparedArms": 2,
