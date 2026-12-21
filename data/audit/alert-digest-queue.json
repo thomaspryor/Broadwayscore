@@ -217,5 +217,32 @@
       }
     ],
     "queuedAt": "2026-12-21T18:13:11.827Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best#d40ab846b8",
+    "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
+    "description": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9705. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50863477932",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50863477932"
+      }
+    ],
+    "queuedAt": "2026-12-21T18:20:40.406Z"
   }
 ]
