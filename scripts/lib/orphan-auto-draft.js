@@ -309,8 +309,29 @@ function clearOwnSentinel(sentinelPath, existedBefore, fsImpl = require('fs')) {
   return true;
 }
 
+/**
+ * Workflow fallback (BRO-9657): shows.json was pushed but the rehomed reviews were not. Rows this run settled as
+ * a-auto-drafted (not settled that way in rowsBefore, the committed ledger) go back to held with the spec path, so the
+ * next run's retry pass re-runs --add (a no-op, the entry exists) and --rehome and finishes the move. Returns the
+ * demoted proposed ids; mutates rows.
+ * @param {(id:string) => string} specPathOf repo-relative spec path for a draft id
+ */
+function demoteUnpushedAdds(rows, rowsBefore, specPathOf) {
+  const key = (r) => r.clusterId || r.proposedId;
+  const settledBefore = new Set(rowsBefore.filter((r) => r.status === 'a-auto-drafted').map(key));
+  const out = [];
+  for (const r of rows) {
+    if (r.status !== 'a-auto-drafted' || settledBefore.has(key(r))) continue;
+    r.status = HELD_STATUS;
+    r.specPath = specPathOf(r.proposedId);
+    r.reason = `${r.reason || ''}; review-texts push failed, rehome retried next run`.replace(/^; /, '');
+    out.push(r.proposedId);
+  }
+  return out;
+}
+
 module.exports = {
   pendingClusters, unfinishedAdds, rowsFor, baselineTotalForKey, venueNeedle, hasNeedle, freeId, returnEngagementDraft, playbillMarket, playbillDraft, validationDecision, voteCanAdd,
-  parseVote, buildVotePrompt, settleHeld, absorbBaselineKey, addStartedRow, upsertHeldRow, rehomeOutcome, clearOwnSentinel,
+  parseVote, buildVotePrompt, settleHeld, absorbBaselineKey, addStartedRow, upsertHeldRow, rehomeOutcome, clearOwnSentinel, demoteUnpushedAdds,
   SETTLED_STATUSES, HELD_STATUS, MAX_VOTE_TRIES, VOTE_RETRY_DAYS, FULL_PANEL,
 };

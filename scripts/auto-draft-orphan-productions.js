@@ -21,6 +21,7 @@
  *   --keys=TITLEKEY|MARKET[,..]  dry run only: draft these clusters as if failing, ledger ignored (trying past cases)
  *   --limit=N (clusters per run, default 3)  --max-usd=N (vote spend cap, default 0.3)
  *   --time-budget-sec=N (default 360): no new cluster or retry starts after N seconds
+ *   --demote-unpushed: workflow fallback when review-texts failed to push (this run's adds -> held + specPath)
  * Kill switch: ORPHAN_AUTO_DRAFT_DISABLED=true. Exit 0 always except a crash (2): a monitor step, never a red job.
  * Wired into .github/workflows/check-corpus-drift.yml (daily cron), before the drift monitor runs the gate.
  */
@@ -140,7 +141,22 @@ async function vote(cluster, draft, evidence, host) {
   return votes;
 }
 
+/**
+ * --demote-unpushed (workflow, after shows.json pushed but review-texts did not): demote this run's a-auto-drafted
+ * rows (vs the committed ledger at HEAD) to held + specPath so the next run finishes the rehome.
+ */
+function demoteUnpushed() {
+  const ledger = readJson(LEDGER, { clusters: [] });
+  const g = spawnSync('git', ['show', `HEAD:${path.relative(ROOT, LEDGER)}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
+  let before = [];
+  try { before = JSON.parse(g.stdout).clusters || []; } catch { before = []; }
+  const ids = D.demoteUnpushedAdds(ledger.clusters || [], before, (id) => path.relative(ROOT, path.join(SPEC_DIR, `auto-${id}.json`)));
+  writeJson(LEDGER, ledger);
+  console.log(`demoted ${ids.length} unpushed add(s) to held: ${ids.join(', ') || 'none'}`);
+}
+
 async function main() {
+  if (ARGV.includes('--demote-unpushed')) { demoteUnpushed(); return; }
   if (process.env.ORPHAN_AUTO_DRAFT_DISABLED === 'true') { console.log('ORPHAN_AUTO_DRAFT_DISABLED=true: skipped'); return; }
   const ledger = readJson(LEDGER, { clusters: [] });
   const rows = ledger.clusters || [];

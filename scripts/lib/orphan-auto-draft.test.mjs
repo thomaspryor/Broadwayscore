@@ -233,3 +233,18 @@ test('a vote may add only a return engagement with no page to compare against (a
   assert.equal(D.voteCanAdd({ kind: 'playbill', spec: {} }, { result: 'no-playbill-url' }), false);
   assert.equal(D.voteCanAdd(null, { result: 'no-playbill-url' }), false);
 });
+
+test('demoteUnpushedAdds: this run\'s adds go back to held + specPath (retry pass finishes them); earlier adds untouched', () => {
+  const before = [{ clusterId: 'old|broadway|2026-01', proposedId: 'old-2026', status: 'a-auto-drafted' }];
+  const rows = [
+    { ...before[0] },
+    { clusterId: 'jacob|broadway|2026-12', proposedId: 'jacob-marleys-christmas-carol-regional-2026', status: 'a-auto-drafted', reason: 'x' },
+    { clusterId: 'c|west-end|2026-02', proposedId: 'c-2026', status: 'c' },
+  ];
+  const ids = D.demoteUnpushedAdds(rows, before, (id) => `data/orphan-production-specs/auto-${id}.json`);
+  assert.deepEqual(ids, ['jacob-marleys-christmas-carol-regional-2026']);
+  assert.equal(rows[0].status, 'a-auto-drafted');
+  assert.equal(rows[2].status, 'c');
+  assert.deepEqual(D.unfinishedAdds(rows).map((r) => r.specPath), ['data/orphan-production-specs/auto-jacob-marleys-christmas-carol-regional-2026.json']);
+  assert.deepEqual(D.pendingClusters([{ id: 'jacob|broadway|2026-12', key: 'jacob|broadway', proposedId: 'jacob-x' }], ['jacob|broadway'], rows, NOW), [], 'never re-drafted');
+});

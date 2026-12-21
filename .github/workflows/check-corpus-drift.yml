@@ -262,10 +262,16 @@ jobs:
         if: always() && steps.orphan_draft.outcome != 'skipped'
         continue-on-error: true # lint-allow-swallow: a lost ledger commit only means the cluster is redone next run (BRO-9657)
         env:
-          PUSHED: ${{ steps.orphan_draft.outcome == 'success' && steps.orphan_draft_core.outcome == 'success' && steps.orphan_draft_reviews.outcome == 'success' }}
+          CORE_PUSHED: ${{ steps.orphan_draft.outcome == 'success' && steps.orphan_draft_core.outcome == 'success' }}
+          REVIEWS_PUSHED: ${{ steps.orphan_draft_reviews.outcome == 'success' }}
         run: |
           FILES="data/audit/orphan-production-parked-clusters.json data/audit/orphan-production-clusters-baseline.json data/orphan-production-specs"
-          if [ "$PUSHED" != "true" ] || [ -f "${RUNNER_TEMP:-/tmp}/.skip-push-core-data" ]; then
+          # shows.json pushed but the rehomed reviews not: keep the ledger, with this run's adds demoted to held +
+          # spec path, so the next run's retry pass re-runs --add (no-op) and --rehome and finishes the move.
+          if [ "$CORE_PUSHED" = "true" ] && [ "$REVIEWS_PUSHED" != "true" ] && [ ! -f "${RUNNER_TEMP:-/tmp}/.skip-push-core-data" ]; then
+            echo "::warning::orphan auto-draft: review-texts push failed; demoting this run's adds so the next run finishes the rehome."
+            node scripts/auto-draft-orphan-productions.js --demote-unpushed
+          elif [ "$CORE_PUSHED" != "true" ] || [ "$REVIEWS_PUSHED" != "true" ] || [ -f "${RUNNER_TEMP:-/tmp}/.skip-push-core-data" ]; then
             echo "::warning::orphan auto-draft: data not pushed; discarding its ledger/spec edits so the next run redoes the cluster."
             git checkout -- data/audit/orphan-production-parked-clusters.json data/audit/orphan-production-clusters-baseline.json 2>/dev/null || true
             git clean -fdq -- data/orphan-production-specs 2>/dev/null || true
