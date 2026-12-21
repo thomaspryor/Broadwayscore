@@ -967,6 +967,56 @@ function fixOutcomes(rootCards, snap, nowMs = Date.now(), caseTimesByKey = {}) {
   return out;
 }
 
+/**
+ * PURE (BRO-9728). Paused root cards whose newest fix has already failed (a case filed more than a day
+ * after it landed) and that no worker has been handed since. They used to wait out the fix's whole 3 to 4
+ * week quiet period before the nightly recheck gave them back: 27 sat like that on 2026-12-21, some for
+ * two weeks after the problem returned. One hand-back per landed fix, so a worker who re-pauses the card
+ * without a new fix is not sent round again. Longest wait first. -> [{ id, why, caseAt }]
+ */
+function failedFixHandbacks(rootCards, snap, caseTimesByKey = {}) {
+  const { HANDOFF_STATE_NAMES } = require('./lib/recheck-handoff.js');
+  const { isHeldForHandoff } = require('./lib/recheck-past-date.js');
+  const { RECHECK_HANDOFF_MARKER } = require('./lib/recheck-stamp.js');
+  const lastSeen = { ...((snap && snap.missLastSeenByKey) || {}), ...((snap && snap.lastSeenByKey) || {}) };
+  const classes = (snap && snap.classes) || [];
+  // A class merged into another reports the other's cases; those belong to the other class's root card.
+  const ownedElsewhere = (id, key) => {
+    const own = classes.find((k) => k.key === key);
+    if (own) return !!own.rootCause && own.rootCause !== id;
+    return classes.some((k) => k.rootCause && k.rootCause !== id && k.lastSeen && k.lastSeen === lastSeen[key]);
+  };
+  const out = [];
+  for (const c of rootCards || []) {
+    const marker = c && c.state && HANDOFF_STATE_NAMES.includes(c.state.name) && rc.rootCauseMarker(c.description);
+    if (!marker || isHeldForHandoff(c.description)) continue;
+    const fixedAt = fixAttemptTimes(c).pop();
+    if (!fixedAt) continue;
+    const key = marker.key.trim();
+    const after = [...(caseTimesByKey[key] || []), Date.parse(lastSeen[key])].filter((x) => x > fixedAt + DAY).sort((a, b) => a - b);
+    if (!after.length || ownedElsewhere(c.identifier, key)) continue;
+    const nodes = (c.comments && c.comments.nodes) || c.comments || [];
+    if (nodes.some((n) => Date.parse(n.createdAt) > fixedAt && String(n.body || '').trimStart().startsWith(RECHECK_HANDOFF_MARKER))) continue;
+    const day = (t) => new Date(t).toISOString().slice(0, 10);
+    out.push({ id: c.identifier, caseAt: after[0], why: `The problem came back: the last fix landed ${day(fixedAt)} and a new case arrived ${day(after[0])}. No point waiting for the RECHECK-AFTER date.` });
+  }
+  return out.sort((a, b) => a.caseAt - b.caseAt);
+}
+
+// Bounded by count and time: the CI step kills --apply at 240s (BRO-8426). The rest go the next day.
+const HANDBACKS_PER_RUN = 12;
+const HANDBACK_DEADLINE_S = 170; // seconds since the process started; one hand-off can take 30s
+async function handBackFailedFixes(list, { handoffCard = require('./lib/recheck-handoff.js').handoffCard, uptime = process.uptime } = {}) {
+  if (process.env.FAILED_FIX_HANDBACK_DISABLED === '1') return [];
+  const done = [];
+  for (const h of list.slice(0, HANDBACKS_PER_RUN)) {
+    if (uptime() > HANDBACK_DEADLINE_S) break;
+    const r = await handoffCard({ identifier: h.id, by: 'the recurrence detector (BRO-9728)', why: h.why, ask: `Worker: the earlier fix did not stop it. First say why it missed the new case. ${CASES_COVERED_BRIEF}` });
+    if (r.handedOff) done.push(h.id); else console.warn(`[recurrence] could not hand back ${h.id}: ${r.error}`);
+  }
+  return done;
+}
+
 /** PURE. class key -> case times (ms) from the snapshot's card -> class map. */
 function caseTimesFrom(cards, snap) {
   const created = new Map((cards || []).map((c) => [c.identifier, Date.parse(c.createdAt)]));
@@ -992,7 +1042,7 @@ async function fetchRootCardsWithComments(lc = require('./lib/linear-client.js')
   const since = new Date(Date.now() - days * DAY).toISOString();
   const q = `query($since: DateTimeOrDuration!, $after: String) {
     issues(first: 50, after: $after, includeArchived: true, filter: { team: { key: { eq: "BRO" } }, createdAt: { gte: $since }, description: { contains: "root-cause-class:" } }) {
-      nodes { identifier description completedAt state { type } comments(first: 50, orderBy: createdAt) { nodes { body createdAt } } }
+      nodes { identifier description completedAt state { name type } comments(first: 50, orderBy: createdAt) { nodes { body createdAt } } }
       pageInfo { hasNextPage endCursor } } }`;
   const out = [];
   let after = null;
@@ -1121,13 +1171,16 @@ async function main() {
   // The weekly independent sample rides along so the digest line has it.
   const smp = readJson(SAMPLE_FILE);
   if (smp && smp.generatedAt) snap.sample = { generatedAt: smp.generatedAt, graded: smp.graded, rootCause: smp.rootCause, spot: smp.spot, share: smp.share, calibrationOk: smp.calibrationOk !== false };
+  let handbacks = [];
   // BRO-9301: did the fixes hold? Fail-soft: a failed read keeps last run's numbers, marked stale.
   if (!input) {
     try {
       // A hard deadline: --apply has 240s in CI and timed out before (BRO-8426).
       const roots = await Promise.race([fetchRootCardsWithComments(),
         new Promise((_, rej) => { const t = setTimeout(() => rej(new Error('took over 45s')), 45000); t.unref(); })]);
-      const fo = fixOutcomes(roots, snap, now, caseTimesFrom(cards, snap));
+      const caseTimes = caseTimesFrom(cards, snap);
+      const fo = fixOutcomes(roots, snap, now, caseTimes);
+      handbacks = failedFixHandbacks(roots, snap, caseTimes);
       snap.fixOutcomes = { ...fo, at: new Date(now).toISOString() };
       snap.fixOutcomesHistory = withFixOutcomesHistory(prev && prev.fixOutcomesHistory, fo, now);
     } catch (e) {
@@ -1146,8 +1199,11 @@ async function main() {
       if (!has('--no-write')) fs.writeFileSync(SNAPSHOT, JSON.stringify(earlySnapshot(snap, prev), null, 2) + '\n');
       const r = await apply(snap, prev, cards);
       console.log(`apply: filed ${r.filed.length} root-cause card(s)${r.filed.length ? ` (${r.filed.map((f) => f.card).join(', ')})` : ''}, commented on ${r.commented.length}, ${r.pending} waiting behind the cap`);
+      const back = await handBackFailedFixes(handbacks);
+      console.log(`failed fixes: ${handbacks.length} waiting, handed back ${back.length}${back.length ? ` (${back.join(', ')})` : ''}`);
     }
   } else {
+    if (handbacks.length) console.log(`dry run: --apply would hand back ${handbacks.length} card(s) whose fix already failed: ${handbacks.map((h) => h.id).join(', ')}`);
     const todo = snap.classes.filter((c) => !c.rootCause);
     console.log(`dry run: ${snap.recurringCount} recurring classes, ${snap.withRootCause} with a root card; --apply would file ${Math.min(NEW_ROOT_CAP, todo.length)} now (${todo.length} without one):`);
     for (const c of todo.slice(0, NEW_ROOT_CAP)) console.log(`  + ${rootCardTitle(c)}`);
@@ -1164,6 +1220,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-  fixOutcomes, fixAttemptTimes, caseTimesFrom, quietDaysForSlug, withFixOutcomesHistory, fetchRootCardsWithComments,
+  fixOutcomes, failedFixHandbacks, handBackFailedFixes, fixAttemptTimes, caseTimesFrom, quietDaysForSlug, withFixOutcomesHistory, fetchRootCardsWithComments,
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
   sample, alreadyNoted, freshCaseIds, loadSubjects, retiredRootKeys, readableName, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };

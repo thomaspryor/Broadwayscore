@@ -88,12 +88,13 @@ function decideHandoff({ card, target, result, closeVerdict = null, closeRefused
   return no('nothing to hand off');
 }
 
-function buildHandoffComment({ why, now = new Date() } = {}) {
+const HANDOFF_ASK = 'Worker: write a real VERIFY command (a test, not a file-exists check) that proves the work held, or close the card with evidence that it did.';
+function buildHandoffComment({ why, now = new Date(), by = 'the nightly acceptance re-check (BRO-6853)', ask = HANDOFF_ASK } = {}) {
   return [
     `${RECHECK_HANDOFF_MARKER}`,
-    `Handed to a worker by the nightly acceptance re-check (BRO-6853) on ${now.toISOString().slice(0, 10)}.`,
+    `Handed to a worker by ${by} on ${now.toISOString().slice(0, 10)}.`,
     why,
-    'Worker: write a real VERIFY command (a test, not a file-exists check) that proves the work held, or close the card with evidence that it did.',
+    ask,
   ].join('\n');
 }
 
@@ -103,8 +104,8 @@ async function runUnpark(unpark) {
   try { await unpark(); return null; } catch (e) { return String((e && e.message) || e).slice(0, 200); }
 }
 
-async function handoffCard({ identifier, why, linearBrainMain, now, getIssue, updateIssue } = {}) {
-  const comment = buildHandoffComment({ why, now });
+async function handoffCard({ identifier, why, by, ask, linearBrainMain, now, getIssue, updateIssue } = {}) {
+  const comment = buildHandoffComment({ why, now, by, ask });
   const main = linearBrainMain || require('../linear-brain.js').main;
   const realExit = process.exit;
   let firstCode = null;
