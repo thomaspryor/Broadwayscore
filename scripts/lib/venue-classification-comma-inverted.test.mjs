@@ -39,7 +39,8 @@ test('isKnownOffBroadwayVenue keeps comma-bearing list keys; 3-part strings unto
 // comma-variant matching (BRO-9671 cousin: promote-we-aggregator-candidates.js). Use the predicates.
 test('no direct venue-list .has() lookups outside venue-classification.js', async () => {
   const { execFileSync } = await import('node:child_process');
-  const root = new URL('../../', import.meta.url).pathname;
+  const { fileURLToPath } = await import('node:url');
+  const root = fileURLToPath(new URL('../../', import.meta.url));
   let out = '';
   try {
     out = execFileSync('git', ['grep', '-nE', '(WEST_END_VENUES|OFF_BROADWAY_VENUES)\\.has\\(', '--', 'scripts', 'src'], { cwd: root, encoding: 'utf8' });
