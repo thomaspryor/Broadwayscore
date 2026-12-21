@@ -407,6 +407,8 @@ export interface SerializedTonyShow {
   reviewCount: number;
   thumbnailPath: string | null;
   audienceCombinedScore: number | null;
+  /** True when the audience sample meets the full-confidence bar used for rankings. */
+  audienceFullConfidence?: boolean;
   audienceGrade: { grade: string; label: string; color: string; textColor: string; tooltip: string } | null;
   /** Per-category Tony composite (replaces the legacy 50/50 blend). */
   blendedScore: number | null;
@@ -1205,6 +1207,7 @@ export function serializeShow(
     reviewCount: show.criticScore?.reviewCount || 0,
     thumbnailPath: show.images?.thumbnail || null,
     audienceCombinedScore: audScore,
+    audienceFullConfidence: enoughAudience,
     audienceGrade: audGrade,
     blendedScore: composite,
     tonyAudienceGrade: tonyAud,
@@ -1485,7 +1488,7 @@ export function getTonySeasonWindowFor(ceremonyYear: number): TonySeasonWindow {
 }
 
 /** Convert our label format to awards.json format: "2024-2025" → "2024-25" */
-function toAwardsSeason(label: string): string {
+export function toAwardsSeason(label: string): string {
   const parts = label.split('-');
   return `${parts[0]}-${parts[1].slice(2)}`;
 }

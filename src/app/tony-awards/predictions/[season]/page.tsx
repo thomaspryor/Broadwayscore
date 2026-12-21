@@ -34,6 +34,7 @@ import {
   getTonyTrackRecord,
   isBtcPromoActive,
   currentCeremonyShortDate,
+  toAwardsSeason,
 } from '@/lib/data-tony-predictions';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
@@ -271,7 +272,9 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
     const card = serializeCard(full);
     return applyCategoryRuling(card, getTonyCategoryRuling(card.id));
   };
-  const { ruledOnDates } = getSeasonCategoryRulings(`${season.label.slice(0, 5)}${season.label.slice(7)}`);
+  const { ruledOnDates } = getSeasonCategoryRulings(toAwardsSeason(season.label));
+  const ineligibleShows = getIneligibleShows(allShows, season);
+  const ineligibleSlugs = new Set(ineligibleShows.map(s => s.slug));
   const earlyBlocks = earlyMode
     ? categories.map(cat => {
         const reviewed = cat.shows.filter(s => !getTonyCategoryRuling(showBySlug.get(s.slug)?.id ?? '')?.uncertain);
@@ -285,7 +288,8 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
         // Everything else in this category: in previews, upcoming, announced,
         // or opened without enough reviews for a score yet.
         const groupForCat = seasonGroups.find(g => g.key === CATEGORY_SHAPE[cat.key]);
-        const notReviewed = (groupForCat?.shows ?? []).filter(c => !rankedIds.has(c.id));
+        // Shows the committee ruled ineligible are listed in the footer instead.
+        const notReviewed = (groupForCat?.shows ?? []).filter(c => !rankedIds.has(c.id) && !ineligibleSlugs.has(c.slug));
         return { cat, ranked, unranked, notReviewed };
       })
     : [];
@@ -314,7 +318,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
   // category. Surfaced as a footer under each category so visitors who looked
   // for a missing show see why it's missing rather than assuming the site
   // dropped it. Empty groups are simply not rendered.
-  const ineligibleByCategory = getIneligibleShows(allShows, season).reduce<
+  const ineligibleByCategory = ineligibleShows.reduce<
     Record<string, Array<{ slug: string; title: string; note: string }>>
   >((acc, item) => {
     if (!acc[item.categoryKey]) acc[item.categoryKey] = [];
@@ -395,7 +399,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
         acceptedAnswer: {
           '@type': 'Answer',
           text: isCurrent && !nominationsAnnounced
-            ? `The ${season.label} Tony season is still in progress. Shows are listed by Broadway opening date; the Tony Awards Administration Committee has not ruled on category eligibility yet, and Broadway Scorecard does not publish predictions for a season until nominations are announced.`
+            ? `The ${season.label} Tony season is still in progress, so every Broadway show opening this season is listed in the category it is expected to compete in, using the Tony Awards Administration Committee's category rulings where they exist. Shows that have opened and been reviewed are ranked as early contenders by critic and audience scores. Win chances are published once nominations are announced.`
             : isCurrent
             ? `Broadway Scorecard ranks every Tony-eligible show in the ${season.label} season using a per-category blend of critic scores, audience grades, and (for Best Play) a precursor Awards Score. The model was tuned against 11 years of Tony history.`
             : winnerCount > 0
@@ -836,6 +840,21 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                         ))}
                       </div>
                     </>
+                  )}
+                  {(ineligibleByCategory[cat.key]?.length ?? 0) > 0 && (
+                    <div className="mt-4 pt-4 border-t border-white/5">
+                      <h3 className="text-xs uppercase tracking-wide text-fg-muted font-medium mb-2">
+                        Ruled ineligible by the Tony Administration Committee
+                      </h3>
+                      <ul className="space-y-1.5">
+                        {ineligibleByCategory[cat.key].map(item => (
+                          <li key={item.slug} className="text-sm">
+                            <Link href={`/show/${item.slug}`} className="text-gray-300 hover:text-white font-medium">{item.title}</Link>
+                            <span className="text-fg-muted">: {item.note}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                 </section>
               );

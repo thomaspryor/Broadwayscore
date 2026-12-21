@@ -134,15 +134,20 @@ export function applyCategoryRuling<T extends ShapeInput>(show: T, ruling?: Tony
  * score where both exist, else whichever exists. Used only before nominations,
  * when the per-category model (which leans on precursor awards that haven't
  * happened yet) has nothing to work with. Null when neither score exists.
+ * The audience score only counts when its sample meets the full-confidence
+ * bar (audienceFullConfidence !== false), so a handful of audience reviews
+ * can't move a show up the ranking.
  */
-export function earlyContenderScore(show: { compositeScore: number | null; audienceCombinedScore: number | null }): number | null {
-  const parts = [show.compositeScore, show.audienceCombinedScore].filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
+type EarlyScoreInput = { compositeScore: number | null; audienceCombinedScore: number | null; audienceFullConfidence?: boolean };
+export function earlyContenderScore(show: EarlyScoreInput): number | null {
+  const audience = show.audienceFullConfidence === false ? null : show.audienceCombinedScore;
+  const parts = [show.compositeScore, audience].filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
   if (parts.length === 0) return null;
   return parts.reduce((a, b) => a + b, 0) / parts.length;
 }
 
 /** Highest early score first; shows without one sort last, then by title. */
-export function rankEarlyContenders<T extends { title: string; compositeScore: number | null; audienceCombinedScore: number | null }>(shows: T[]): T[] {
+export function rankEarlyContenders<T extends EarlyScoreInput & { title: string }>(shows: T[]): T[] {
   return [...shows].sort((a, b) => {
     const sa = earlyContenderScore(a);
     const sb = earlyContenderScore(b);

@@ -183,7 +183,7 @@ export default function TonyAwardsHubPage() {
                   early read. Full predictions with win chances start once nominations are announced.
                 </p>
                 <p className="text-sm text-brand mt-3 group-hover:text-brand-hover transition-colors">
-                  See the season so far &rarr;
+                  See the early contenders &rarr;
                 </p>
               </Link>
               <Link

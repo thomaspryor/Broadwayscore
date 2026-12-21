@@ -73,3 +73,13 @@ test('the predictions grouping files every ruled show in its ruled category', as
   }
   assert.ok(checked >= 5, `expected to check the ruled shows, checked ${checked}`);
 });
+
+test('early score ignores an audience score below the full-confidence bar', () => {
+  assert.equal(earlyContenderScore({ compositeScore: 70, audienceCombinedScore: 100, audienceFullConfidence: false }), 70);
+  assert.equal(earlyContenderScore({ compositeScore: 70, audienceCombinedScore: 90, audienceFullConfidence: true }), 80);
+  const ranked = rankEarlyContenders([
+    { title: 'A', compositeScore: 70, audienceCombinedScore: 100, audienceFullConfidence: false },
+    { title: 'B', compositeScore: 72, audienceCombinedScore: null },
+  ]);
+  assert.equal(ranked[0].title, 'B');
+});
