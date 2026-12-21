@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T19:23:58.434Z",
+  "generatedAt": "2026-12-21T19:50:32.080Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1195,9 +1195,9 @@
       "status": "open",
       "slug": "taylor-mac-holiday-sauce-off-west-end",
       "thumbnail": "/images/shows/taylor-mac-holiday-sauce-off-west-end-2026/thumbnail.webp",
-      "siteScore": 68.51,
-      "liveScore": 69,
-      "scoreDrift": 0.4899999999999949,
+      "siteScore": 71.45,
+      "liveScore": 71,
+      "scoreDrift": -0.45000000000000284,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -1205,17 +1205,16 @@
       "t1": 3,
       "t2": 0,
       "t3": 3,
-      "positive": 3,
-      "mixed": 3,
+      "positive": 4,
+      "mixed": 2,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
           "6/8 total",
-          "T2:0/2",
-          "hi-conf:5/6"
+          "T2:0/2"
         ],
-        "highConfidence": 5,
+        "highConfidence": 6,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -1381,6 +1380,18 @@
           "t3": 3,
           "p": 3,
           "m": 3,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-21T19:50:32.080Z",
+          "rc": 6,
+          "s": 71.45,
+          "t1": 3,
+          "t2": 0,
+          "t3": 3,
+          "p": 4,
+          "m": 2,
           "n": 0,
           "bc": "waiting"
         }
