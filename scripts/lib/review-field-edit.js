@@ -401,7 +401,9 @@ const FIELD_VALUE_CHECKS = {
       && !!require('./dailymail-url-discovery').dailyMailUrlPredatesReview(current, record.publishDate);
     // BRO-9696: a print row whose url's own text was already judged another production and
     // replaced by the print text (BRO-6154 trim): that url is not this review's page.
-    const printTextReplacedUrlText = printRow && !!current
+    // Clearing only (v === ''): the breadcrumb proves the text is not from this url, not which url is right.
+    // The clear branch below still refuses a human url lock.
+    const printTextReplacedUrlText = printRow && !!current && v === ''
       && /wrong-production text replaced \(BRO-6154\)/.test(String(record.fullTextTrimmed?.reason || ''));
     const currentWrong = currentAggregator
       || dmUrlPredatesPrint

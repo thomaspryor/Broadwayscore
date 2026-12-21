@@ -29,6 +29,9 @@ test('predicate: only a dated print row against another-year article at another 
   assert.equal(printRowOtherYearArticle(row({ publishDate: null }), { url: MAILPLUS, publishDate: '2021-08-05' }), null, 'undated print row');
   assert.equal(printRowOtherYearArticle(row(), { url: MAILPLUS }), null, 'undated incoming');
   assert.equal(printRowOtherYearArticle(row({ url: MAILPLUS }), { url: MAILPLUS, publishDate: '2021-08-05' }), null, 'same url');
+  assert.match(printRowOtherYearArticle(row(), { url: MAILPLUS, publishDate: '5 August 2021' }) || '', /print-row-other-year/, 'long-form date is parsed');
+  assert.equal(printRowOtherYearArticle(row({ publishDate: '29 September 2006' }), { url: MAILPLUS, publishDate: '2006-10-01' }), null, 'long-form print date, same production');
+  assert.equal(printRowOtherYearArticle(row(), { url: MAILPLUS, publishDate: '2021-08-05', urlManualOverride: true }), null, 'a person supplied this url');
 });
 
 test('writer leaves the 2006 print row as it was', () => {
@@ -63,4 +66,7 @@ test('review-field-edit clears the url on a print row whose url text was replace
   assert.equal(ok.record.url, '');
   assert.equal(applyReviewFieldEdit(base, action, stamp, {}).ok, false, 'no proof without the BRO-6154 replacement');
   assert.equal(applyReviewFieldEdit({ ...base, source: 'ingest-urls', theatreRecordUrl: undefined, fullTextTrimmed: trimmed }, action, stamp, {}).ok, false, 'not a print row');
+  const replace = { ...action, newValue: 'https://www.dailymail.co.uk/tvshowbiz/article-1234567/Wicked-review.html' };
+  assert.equal(applyReviewFieldEdit({ ...base, fullTextTrimmed: trimmed }, replace, stamp, {}).ok, false, 'the breadcrumb allows clearing only, never a new url');
+  assert.equal(applyReviewFieldEdit({ ...base, fullTextTrimmed: trimmed, urlManualOverride: true }, action, stamp, {}).ok, false, 'never over a human url lock');
 });

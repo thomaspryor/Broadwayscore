@@ -522,11 +522,15 @@ function priorRunSlotSupersededBy(existing, incoming, show) {
 const PRINT_ROW_OTHER_YEAR_DAYS = 365;
 function printRowOtherYearArticle(existingData, input) {
   if (!existingData || !input || !input.url || !input.publishDate) return null;
+  // A person who supplied this url on purpose decides (manual ingest, BRO-9696 review).
+  if (input.urlManualOverride === true || input.urlManualOverride === 'true') return null;
   const printRow = existingData.source === 'theatre-record' || !!existingData.theatreRecordUrl;
   if (!printRow || !existingData.publishDate) return null;
   if (existingData.url && existingData.url === input.url) return null;
-  const a = Date.parse(String(existingData.publishDate).slice(0, 10));
-  const b = Date.parse(String(input.publishDate).slice(0, 10));
+  const { normalizeDate, toDateMs } = require('./date-utils');
+  const day = (v) => { const n = normalizeDate(String(v)); return n ? toDateMs(n) : toDateMs(String(v)); };
+  const a = day(existingData.publishDate);
+  const b = day(input.publishDate);
   if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
   const days = Math.round(Math.abs(b - a) / 86400000);
   return days >= PRINT_ROW_OTHER_YEAR_DAYS
