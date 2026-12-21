@@ -1,50 +1,21 @@
 {
-  "updatedAt": "2026-12-21T14:12:20.842Z",
-  "processed": 193,
-  "failed": 4,
-  "successRate": "98.0%",
+  "updatedAt": "2026-12-21T14:52:09.038Z",
+  "processed": 204,
+  "failed": 113,
+  "successRate": "64.4%",
   "tierBreakdown": {
-    "playwright": 135,
+    "playwright": 142,
     "amp": 0,
-    "browserbase": 7,
+    "browserbase": 8,
     "directCookies": 3,
-    "scrapingdog": 14,
+    "scrapingdog": 17,
     "scrapingbee": 0,
-    "brightdata": 8,
-    "archiveToday": 14,
-    "archive": 33
+    "brightdata": 10,
+    "archiveToday": 17,
+    "archive": 35
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 7,
   "recentActivity": [
-    {
-      "t": "2026-12-21T12:25:09.282Z",
-      "event": "bb-session",
-      "session": "c83814a5",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-21T12:52:11.570Z",
-      "event": "bb-session",
-      "session": "be6e6627",
-      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
-    },
-    {
-      "t": "2026-12-21T13:12:25.490Z",
-      "event": "bb-session",
-      "session": "57a87f51",
-      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/472292/nicely-ripped-jos"
-    },
-    {
-      "t": "2026-12-21T13:12:25.798Z",
-      "event": "bb-cookie-inject",
-      "domain": "newspaper.dailymail.com"
-    },
-    {
-      "t": "2026-12-21T13:16:42.121Z",
-      "event": "bb-session",
-      "session": "8a9767a0",
-      "url": "https://www.nytimes.com/2026/08/22/theater/rocky-horror-show-in-one-image.html"
-    },
     {
       "t": "2026-12-21T13:16:42.360Z",
       "event": "bb-cookie-inject",
@@ -93,6 +64,68 @@
     },
     {
       "t": "2026-12-21T13:44:10.125Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-21T14:21:35.241Z",
+      "event": "bb-session",
+      "session": "c1ce5964",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/481191/theatre"
+    },
+    {
+      "t": "2026-12-21T14:21:35.520Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-21T14:29:00.688Z",
+      "event": "bb-session",
+      "session": "e459cb67",
+      "url": "https://www.ft.com/content/793deb01-35f9-40f5-9ac4-36bcd4354dfa?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2026-12-21T14:29:00.949Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    },
+    {
+      "t": "2026-12-21T14:32:24.023Z",
+      "event": "bb-session",
+      "session": "a7f47ae7",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-21T14:32:57.480Z",
+      "event": "bb-session",
+      "session": "86d3c542",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-21T14:33:30.527Z",
+      "event": "bb-session",
+      "session": "830b6d67",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-21T14:33:30.781Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-21T14:34:25.558Z",
+      "event": "bb-session",
+      "session": "6a83d847",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-21T14:36:32.049Z",
+      "event": "bb-session",
+      "session": "580e6251",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-21T14:36:32.340Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
     }
