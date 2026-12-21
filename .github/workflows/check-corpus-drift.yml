@@ -209,7 +209,7 @@ jobs:
         # ran apply-orphan-production.js. This drafts it first: return engagement of the same-title host whose venue
         # the reviews name, else the Playbill page; every draft goes through validate-show-venue.js validateOne and is
         # added provisional:true only on a match (then validate-data + --rehome). Anything else is held and settled by
-        # Claude/OpenAI/Gemini vote, never a person (scripts/lib/orphan-auto-draft.js). Up to 3 clusters a day.
+        # Claude/OpenAI/Gemini vote, never a person (scripts/lib/orphan-auto-draft.js). One cluster a day for now.
         # Kill switch: ORPHAN_AUTO_DRAFT_DISABLED=true. Daily cron or by hand only. Non-blocking like the heals above.
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true # lint-allow-swallow: non-blocking self-heal; a held draft retries next run (BRO-9657)
@@ -226,11 +226,12 @@ jobs:
           SCRAPER_USE_SCRAPINGDOG: '1'
           ORPHAN_AUTO_DRAFT_DISABLED: ${{ vars.ORPHAN_AUTO_DRAFT_DISABLED }}
         run: |
-          status=0; timeout 480 node scripts/auto-draft-orphan-productions.js --apply --limit=3 --max-usd=0.3 || status=$?
+          # --limit=1 until real run durations are known (each cluster: SERP + page fetches + a vote + validate-data).
+          status=0; timeout 480 node scripts/auto-draft-orphan-productions.js --apply --limit=1 --max-usd=0.3 || status=$?
           [ "$status" -ne 0 ] && echo "::warning::orphan auto-draft failed (exit $status); held clusters retry next run."
           FILES="data/audit/orphan-production-parked-clusters.json data/audit/orphan-production-clusters-baseline.json data/orphan-production-specs"
-          if git status --porcelain $FILES | grep -q .; then
-            git add $FILES
+          if git status --porcelain $FILES 2>/dev/null | grep -q .; then
+            for f in $FILES; do [ -e "$f" ] && git add "$f"; done
             git commit -m "data: Auto-draft missing productions from orphan clusters (corpus-drift, BRO-9657) [skip ci]"
             bash scripts/lib/push-with-retry.sh
           fi

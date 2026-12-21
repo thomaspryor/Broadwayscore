@@ -116,3 +116,64 @@ test('apply-orphan-production --add keeps a regional market and priorRunOf (was 
   assert.equal(added.provisional, true);
   assert.equal(added.discoverySource, 'orphan-auto-draft-bro-9657');
 });
+
+// ---- Review fixes (FIX-FIRST on e5ed5019d) ----
+
+test('venueNeedle drops generic words: "Public Theater" and "New York Theatre Workshop" give no loose needle', () => {
+  assert.equal(D.venueNeedle('The Public Theater'), null);
+  assert.equal(D.venueNeedle('Second Stage Theater'), null);
+  assert.equal(D.venueNeedle('New York City Center'), null);
+  assert.equal(D.venueNeedle('New York Theatre Workshop'), 'workshop');
+  assert.equal(D.venueNeedle('Lifeline Theatre, Chicago, IL'), 'lifeline');
+  assert.equal(D.venueNeedle('Daryl Roth Theatre'), 'daryl roth');
+  assert.equal(D.venueNeedle('Ars Nova'), 'ars nova');
+  assert.equal(D.venueNeedle('Arc'), null, 'shorter than 6 letters');
+});
+
+test('hasNeedle is a whole-word match', () => {
+  assert.ok(D.hasNeedle('https://x.com/review-lifeline-theatre-2026/', 'lifeline'));
+  assert.ok(!D.hasNeedle('https://x.com/lifelines-of-a-city/', 'lifeline'));
+  assert.ok(!D.hasNeedle('https://x.com/pipeline-review/', 'pipeline-x'));
+});
+
+test('return engagement counts only URL/outlet hits: "public" / "new york" in text never makes one', () => {
+  const pub = { ...host, id: 'hamlet-2024', title: 'Hamlet', venue: 'The Public Theater', category: 'off-broadway', market: 'broadway' };
+  const c = { title: 'Hamlet', firstMs: ms('2026-06-01'), lastMs: ms('2026-06-20') };
+  const ev = [1, 2, 3].map((i) => ({ url: `https://news.example/public-review-${i}`, text: 'the public loved it in new york' }));
+  assert.equal(D.returnEngagementDraft(c, [pub], ev, new Set(), NOW), null, 'no needle for The Public Theater');
+  const nytw = { ...pub, venue: 'New York Theatre Workshop' };
+  assert.equal(D.returnEngagementDraft(c, [nytw], ev, new Set(), NOW), null, '"new york" in URLs/text is not the venue');
+  // Venue named only in body text (no URL/outlet): not enough.
+  const textOnly = evidence.map((e) => ({ url: 'https://x.example/review', text: 'at Lifeline Theatre' }));
+  assert.equal(D.returnEngagementDraft(cluster, [host], textOnly, new Set(), NOW), null);
+});
+
+test('an add-started row blocks a second draft and is what the retry pass finishes', () => {
+  const p = { key: 'jacobmarleyschristmascarol|broadway', proposedId: 'jacob-marleys-christmas-carol-off-broadway-2026', market: 'broadway', reviewCount: 3, hosts: { [host.id]: 3 } };
+  const rows = [{ clusterKey: p.key, status: D.HELD_STATUS, tries: 1 }];
+  D.upsertHeldRow(rows, D.addStartedRow(p, 'jacob-marleys-christmas-carol-regional-2026', 'data/orphan-production-specs/auto-x.json', NOW));
+  assert.equal(rows.length, 1, 'replaces the held row');
+  assert.deepEqual(D.pendingClusters([p], [p.key], rows, NOW), [], 'crash after add: never drafted again (no -2 entry)');
+  assert.deepEqual(D.unfinishedAdds(rows).map((r) => r.specPath), ['data/orphan-production-specs/auto-x.json']);
+  D.upsertHeldRow(rows, { clusterKey: p.key, status: 'a-auto-drafted' });
+  assert.deepEqual(D.unfinishedAdds(rows), []);
+  assert.equal(rows.length, 1);
+});
+
+test('rehomeOutcome: ok only on exit 0', () => {
+  assert.equal(D.rehomeOutcome(0, 'x: moved=3').ok, true);
+  const bad = D.rehomeOutcome(1, 'target missing');
+  assert.deepEqual([bad.ok, bad.added], [false, true]);
+  assert.match(bad.note, /exit 1/);
+});
+
+test('clearOwnSentinel removes only a sentinel this check created', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oad-sentinel-'));
+  const s = path.join(dir, '.skip-push-core-data');
+  assert.equal(D.clearOwnSentinel(s, false), false, 'nothing to clear');
+  fs.writeFileSync(s, 'validate-data failed');
+  assert.equal(D.clearOwnSentinel(s, true), false, 'pre-existing sentinel kept');
+  assert.ok(fs.existsSync(s));
+  assert.equal(D.clearOwnSentinel(s, false), true);
+  assert.ok(!fs.existsSync(s));
+});

@@ -72,12 +72,20 @@ function loadEvidence(dir, p) {
   });
 }
 
-/** Add the spec to SHOWS_FILE (or a scratch copy in a dry run), check it, then rehome. Returns {ok, note}. */
+const SENTINEL = path.join(process.env.RUNNER_TEMP || os.tmpdir(), '.skip-push-core-data');
+
+/** Spec file path for a draft (repo dir on --apply, scratch in a dry run). */
+const specPathFor = (id) => (APPLY ? path.join(SPEC_DIR, `auto-${id}.json`) : path.join(SCRATCH, `auto-${id}.json`));
+
+/**
+ * Add the spec to SHOWS_FILE (or a scratch copy in a dry run), check it, then rehome. Returns {ok, note}.
+ * Idempotent: apply --add skips an id that already exists, so a retry after a crash or a failed rehome finishes it.
+ */
 function addAndRehome(spec) {
-  const specPath = APPLY ? path.join(SPEC_DIR, `auto-${spec.id}.json`) : path.join(SCRATCH, `auto-${spec.id}.json`);
+  const specPath = specPathFor(spec.id);
   writeJson(specPath, [spec]);
   const target = APPLY ? SHOWS_FILE : path.join(SCRATCH, 'shows.json');
-  if (!APPLY) fs.copyFileSync(SHOWS_FILE, target);
+  if (!APPLY && !fs.existsSync(target)) fs.copyFileSync(SHOWS_FILE, target);
   const backup = path.join(SCRATCH, `shows.before-${spec.id}.json`);
   fs.copyFileSync(target, backup);
   const apply = path.join(__dirname, 'apply-orphan-production.js');
@@ -86,15 +94,21 @@ function addAndRehome(spec) {
   if (add.status !== 0) return { ok: false, note: `apply --add refused (exit ${add.status})` };
   if (APPLY) {
     // Same check every bot runs before push-core-data; a failure undoes the add so nothing bad is pushed.
+    const sentinelBefore = fs.existsSync(SENTINEL);
     const v = node([path.join(__dirname, 'validate-data.js')]);
     if (v.status !== 0) {
       fs.copyFileSync(backup, target);
+      // validate-data's failure leaves the push-refusal sentinel, which would block every later push-core-data step
+      // in this job. The add it judged is undone, so the sentinel is ours to clear (never one that was already there).
+      if (D.clearOwnSentinel(SENTINEL, sentinelBefore)) {
+        console.log('::warning::orphan auto-draft: validate-data failed on the draft; add undone and its push-refusal sentinel cleared');
+      }
       return { ok: false, note: `validate-data failed after add, add undone: ${(v.stdout + v.stderr).split('\n').filter((l) => /error|✗|FAIL/i.test(l)).slice(0, 3).join(' | ').slice(0, 300)}` };
     }
   }
   const re = node([apply, specPath, '--rehome', ...(APPLY ? [] : ['--dry-run'])], { SHOWS_FILE: target });
   process.stdout.write(re.stdout || ''); process.stderr.write(re.stderr || '');
-  return { ok: true, note: (re.stdout || '').trim().split('\n').pop() || `rehome exit ${re.status}` };
+  return D.rehomeOutcome(re.status, re.stdout);
 }
 
 async function vote(cluster, draft, evidence, host) {
@@ -109,11 +123,23 @@ async function vote(cluster, draft, evidence, host) {
 
 async function main() {
   if (process.env.ORPHAN_AUTO_DRAFT_DISABLED === 'true') { console.log('ORPHAN_AUTO_DRAFT_DISABLED=true: skipped'); return; }
+  const ledger = readJson(LEDGER, { clusters: [] });
+  const rows = ledger.clusters || [];
+  let baseline = readJson(BASELINE, null);
+  // Written after every cluster, so a crash or the step timeout never loses a decision (or repeats a paid add).
+  const save = () => { if (APPLY) { writeJson(LEDGER, { ...ledger, clusters: rows }); if (baseline) writeJson(BASELINE, baseline); } };
+  // An add that started but whose rehome never finished: the gate no longer fails on it (the entry covers its dates),
+  // so finish it from the saved spec first.
+  for (const r of D.unfinishedAdds(rows)) {
+    const spec = readJson(path.join(ROOT, r.specPath), [])[0];
+    if (!spec) { console.log(`retry ${r.proposedId}: spec ${r.specPath} missing, left held`); continue; }
+    const res = addAndRehome(spec);
+    console.log(`retry ${spec.id}: ${res.ok ? 'finished' : 'still unfinished'}; ${res.note}`);
+    if (res.ok) { r.status = 'a-auto-drafted'; delete r.specPath; r.reason += `; finished on retry: ${res.note}`; save(); }
+  }
   const gate = runGate(!!KEYS);
   if (gate && KEYS) gate.failures = KEYS;
   if (!gate || !gate.failures || !gate.failures.length) { console.log('auto-draft: no failing orphan cluster'); return; }
-  const ledger = readJson(LEDGER, { clusters: [] });
-  const rows = ledger.clusters || [];
   const pending = D.pendingClusters(gate.proposals, gate.failures, KEYS ? [] : rows, NOW).slice(0, LIMIT);
   console.log(`auto-draft: ${gate.failures.length} failing key(s), ${pending.length} to draft this run`);
   if (!pending.length) return;
@@ -124,7 +150,6 @@ async function main() {
   const byId = new Map(shows.map((s) => [s.id, s]));
   const existingIds = new Set(shows.map((s) => s.id));
   const dir = resolveReviewTextsDir();
-  let baseline = readJson(BASELINE, null);
   const log = (m) => console.log(m);
   try {
     for (const p of pending) {
@@ -157,11 +182,18 @@ async function main() {
           : { outcome: 'held', tries: prior.tries || 0, by: 'no vote this run' };
       }
       let note = '';
+      let unfinished = false;
       if (decision.outcome === 'add') {
+        // Record the add as started BEFORE writing shows.json: a crash after the add is then finished by the retry
+        // pass from the saved spec instead of minting a second (-2) entry on the next run.
+        const specRel = path.relative(ROOT, specPathFor(draft.spec.id));
+        D.upsertHeldRow(rows, D.addStartedRow(p, draft.spec.id, specRel, NOW));
+        save();
         const r = addAndRehome(draft.spec);
         note = r.note;
-        if (!r.ok) decision = { ...decision, outcome: 'held', nextTryAfter: new Date(NOW + D.VOTE_RETRY_DAYS * 864e5).toISOString() };
-        else existingIds.add(draft.spec.id);
+        if (r.ok) existingIds.add(draft.spec.id);
+        else if (r.added) { unfinished = true; existingIds.add(draft.spec.id); decision = { ...decision, outcome: 'held' }; }
+        else decision = { ...decision, outcome: 'held', nextTryAfter: new Date(NOW + D.VOTE_RETRY_DAYS * 864e5).toISOString() };
       }
       console.log(`  outcome: ${decision.outcome} (${decision.by})${note ? `; ${note}` : ''}`);
       const status = { add: 'a-auto-drafted', c: 'c', 'parked-no-source': 'parked-no-source', held: D.HELD_STATUS }[decision.outcome];
@@ -169,22 +201,19 @@ async function main() {
         proposedId: draft ? draft.spec.id : p.proposedId, clusterKey: p.key, market: p.market, reviews: p.reviewCount,
         hosts: Object.keys(p.hosts), status,
         reason: `BRO-9657 auto-draft: ${draft ? `${draft.kind} draft (${draft.why}); validate-show-venue ${validation && validation.result}` : `no draft (${refuse})`}; decided by ${decision.by}${note ? `; ${note}` : ''}`,
-        tries: decision.tries, ...(decision.nextTryAfter ? { nextTryAfter: decision.nextTryAfter } : {}),
+        tries: decision.tries, ...(unfinished ? { specPath: path.relative(ROOT, specPathFor(draft.spec.id)) } : {}), ...(decision.nextTryAfter ? { nextTryAfter: decision.nextTryAfter } : {}),
         ...(decision.votes ? { votes: decision.votes } : {}), decidedAt: new Date(NOW).toISOString(),
       };
       if ((decision.outcome === 'c' || decision.outcome === 'parked-no-source') && baseline) {
         baseline = { ...baseline, clusters: D.absorbBaselineKey(baseline.clusters || {}, p.key, p.reviewCount) };
       }
-      const i = rows.findIndex((r) => r.clusterKey === p.key && r.status === D.HELD_STATUS);
-      if (i >= 0) rows[i] = row; else rows.push(row);
+      D.upsertHeldRow(rows, row); // the finished row replaces the held (or add-started) row
+      save();
     }
   } finally {
     try { await cleanup(); } catch { /* best-effort */ }
   }
-  if (APPLY) {
-    writeJson(LEDGER, { ...ledger, clusters: rows });
-    if (baseline) writeJson(BASELINE, baseline);
-  } else console.log('\nDRY RUN: no ledger, baseline, spec or data written (add ran on a scratch copy of shows.json)');
+  if (!APPLY) console.log('\nDRY RUN: no ledger, baseline, spec or data written (add ran on a scratch copy of shows.json)');
 }
 
 main().then(() => process.exit(0)).catch((e) => { console.error('auto-draft crashed:', e.stack || e.message); process.exit(2); });

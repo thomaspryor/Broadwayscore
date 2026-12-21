@@ -47,16 +47,38 @@ function pendingClusters(proposals, failureKeys, rows, now) {
     const mine = rows.filter((r) => r.clusterKey === p.key || r.proposedId === p.proposedId);
     if (mine.some((r) => SETTLED_STATUSES.has(r.status))) return false;
     const held = mine.find((r) => r.status === HELD_STATUS);
+    if (held && held.specPath) return false; // an add already started: unfinishedAdds finishes it, never a second draft
     return !held || !held.nextTryAfter || Date.parse(held.nextTryAfter) <= now;
   });
 }
 
-/** The distinctive word(s) of a venue name a review would print: "Lifeline Theatre, Chicago, IL" -> "lifeline". */
+/** Held rows whose add started (specPath saved) but whose add or rehome never finished: retried from the saved spec. */
+function unfinishedAdds(rows) {
+  return rows.filter((r) => r.status === HELD_STATUS && typeof r.specPath === 'string' && r.specPath);
+}
+
+// Words that name no venue on their own: generic house words, places and directions. A needle left with only these
+// ("Public Theater" -> "public", "New York Theatre Workshop" -> "new york") would match almost any review.
+const VENUE_STOPWORDS = new Set(('the a an of at and on in theatre theater theatres company playhouse stage stages studio studios '
+  + 'center centre hall house arts art music opera public second first new york city national royal west east north south '
+  + 'street square park road lane place grand little old main upstairs downstairs space room rep repertory festival '
+  + 'chicago london boston washington los angeles san francisco').split(' '));
+const MIN_NEEDLE_LEN = 6;
+const tokens = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * The distinctive word(s) of a venue name a review would print, or null: "Lifeline Theatre, Chicago, IL" -> "lifeline".
+ * Null when what is left after the stopwords is shorter than MIN_NEEDLE_LEN letters.
+ */
 function venueNeedle(venue) {
-  const name = String(venue || '').split(',')[0].toLowerCase()
-    .replace(/\b(the|theatre|theater|company|playhouse|stage|studio|studios|center|centre|at|of|and)\b/g, ' ')
-    .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-  return name.length >= 4 ? name : null;
+  const words = tokens(String(venue || '').split(',')[0]).split(' ').filter((w) => w && !VENUE_STOPWORDS.has(w));
+  const needle = words.join(' ');
+  return needle.replace(/ /g, '').length >= MIN_NEEDLE_LEN ? needle : null;
+}
+
+/** Whole-word match of a needle in a URL / outlet string (so "lifeline" never matches "lifelines" or "pipeline"). */
+function hasNeedle(hay, needle) {
+  return !!needle && ` ${tokens(hay)} `.includes(` ${needle} `);
 }
 
 /** A free id for a new run: <slug>-<suffix>-<year>, -2, -3... when taken (proposeEntry's convention). */
@@ -80,7 +102,7 @@ function estimatedDates(firstMs, lastMs, now) {
 
 /**
  * Return-engagement draft, or null. The host must be a same-title show at a named venue that at least half of the
- * cluster's reviews mention (URL or text), so the venue is never guessed.
+ * cluster's reviews name in their URL or outlet (whole word), so the venue is never guessed.
  * @param {{title:string, firstMs:number, lastMs:number}} cluster
  * @param {Array<object>} hosts shows.json rows holding the cluster's reviews
  * @param {Array<{url?:string, text?:string}>} evidence the cluster's review files
@@ -91,8 +113,9 @@ function returnEngagementDraft(cluster, hosts, evidence, existingIds, now) {
     if (!h || normTitle(h.title) !== normTitle(cluster.title)) continue;
     const needle = venueNeedle(h.venue);
     if (!needle) continue;
-    const squash = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
-    const hits = evidence.filter((e) => squash(`${e.url} ${e.text}`).includes(needle)).length;
+    // Counted only where the URL or outlet names the venue: body text alone mentions venues in passing (past runs,
+    // the critic's other shows), (the Merrily We Roll Along film-release reviews counted 4/7 for the Hudson Theatre when text counted).
+    const hits = evidence.filter((e) => hasNeedle(`${e.url || ''} ${e.outlet || ''}`, needle)).length;
     if (hits < need) continue;
     const year = new Date(cluster.firstMs).getUTCFullYear();
     const id = freeId(h.title, h.category, year, existingIds);
@@ -106,7 +129,7 @@ function returnEngagementDraft(cluster, hosts, evidence, existingIds, now) {
         openingDateSource: 'orphan-review-dates-estimate',
         evidenceUrls: evidence.map((e) => e.url).filter(Boolean).slice(0, 5),
       },
-      why: `${hits}/${evidence.length} reviews name the host venue "${h.venue}" (${h.id})`,
+      why: `${hits}/${evidence.length} review URLs/outlets name the host venue "${h.venue}" (${h.id})`,
     };
   }
   return null;
@@ -208,8 +231,45 @@ function absorbBaselineKey(baselineClusters, key, count) {
   return { ...baselineClusters, [key]: Math.max(count, baselineClusters[key] || 0) };
 }
 
+/**
+ * The ledger row written BEFORE an add touches shows.json. It carries the spec path, so pendingClusters never drafts
+ * the cluster again (no second -2 entry after a crash) and unfinishedAdds finishes the add/rehome on the next run.
+ */
+function addStartedRow(proposal, specId, specPath, now) {
+  return {
+    proposedId: specId, clusterKey: proposal.key, market: proposal.market, reviews: proposal.reviewCount,
+    hosts: Object.keys(proposal.hosts || {}), status: HELD_STATUS, specPath,
+    reason: 'BRO-9657 auto-draft: add started', decidedAt: new Date(now).toISOString(),
+  };
+}
+
+/** Replace this cluster's held row (or append). Mutates and returns rows. */
+function upsertHeldRow(rows, row) {
+  const i = rows.findIndex((r) => r.clusterKey === row.clusterKey && r.status === HELD_STATUS);
+  if (i >= 0) rows[i] = row; else rows.push(row);
+  return rows;
+}
+
+/** apply-orphan-production.js --rehome outcome: ok only on exit 0; otherwise the entry exists but the move is unfinished. */
+function rehomeOutcome(status, stdout) {
+  const last = String(stdout || '').trim().split('\n').pop() || '';
+  if (status !== 0) return { ok: false, added: true, note: `rehome failed (exit ${status}); retried next run. ${last}`.trim() };
+  return { ok: true, added: true, note: last || 'rehome ok' };
+}
+
+/**
+ * After an undone add, remove the push-refusal sentinel validate-data wrote for it, so later push-core-data steps in
+ * the job still run. Never removes a sentinel that existed before this check (another step's verdict). Returns true
+ * when it removed one.
+ */
+function clearOwnSentinel(sentinelPath, existedBefore, fsImpl = require('fs')) {
+  if (existedBefore || !fsImpl.existsSync(sentinelPath)) return false;
+  fsImpl.unlinkSync(sentinelPath);
+  return true;
+}
+
 module.exports = {
-  pendingClusters, venueNeedle, freeId, returnEngagementDraft, playbillMarket, playbillDraft, validationDecision,
-  parseVote, buildVotePrompt, settleHeld, absorbBaselineKey,
+  pendingClusters, unfinishedAdds, venueNeedle, hasNeedle, freeId, returnEngagementDraft, playbillMarket, playbillDraft, validationDecision,
+  parseVote, buildVotePrompt, settleHeld, absorbBaselineKey, addStartedRow, upsertHeldRow, rehomeOutcome, clearOwnSentinel,
   SETTLED_STATUSES, HELD_STATUS, MAX_VOTE_TRIES, VOTE_RETRY_DAYS, FULL_PANEL,
 };
