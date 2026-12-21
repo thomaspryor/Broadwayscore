@@ -15,22 +15,34 @@ const TB_FREE_ATTEMPTS = 3;
 // review a day early and press-night reviews land within hours.
 const GAP_MINUTES = [[3, 15], [6, 30], [10, 60]];
 const GAP_MINUTES_OPENING_WINDOW = [[3, 10], [8, 15]];
+// BRO-9733: outside the opening window, non-Broadway shows (owner target: every review within ~12 hours) stretch to
+// one attempt every 4 hours after many misses. Broadway keeps the 60-minute cap (30-minute target). Dec 19-21 ledger:
+// ~630 Bright Data calls/day on TB, 68% failing, most for small Off-Broadway shows long after their opening week.
+const GAP_MINUTES_SLOW_TRICKLE = [[3, 15], [6, 30], [10, 60], [16, 240]];
 
-function minGapMs(misses, inOpeningWindow) {
-  const table = inOpeningWindow ? GAP_MINUTES_OPENING_WINDOW : GAP_MINUTES;
+/** Pick the inOpeningWindow flag for TB. A non-Broadway show with no openingDate can't be bounded, so it gets the
+ *  normal (not the always-aggressive) schedule; Broadway keeps the old fail-aggressive behaviour. */
+function tbInOpeningWindow(show, isInOpeningWindow, now = new Date()) {
+  if (!show) return false;
+  if (!show.openingDate && show.category !== 'broadway') return false;
+  return isInOpeningWindow(show, now);
+}
+
+function minGapMs(misses, inOpeningWindow, slowTrickle = false) {
+  const table = inOpeningWindow ? GAP_MINUTES_OPENING_WINDOW : slowTrickle ? GAP_MINUTES_SLOW_TRICKLE : GAP_MINUTES;
   let gap = 0;
   for (const [atLeast, minutes] of table) if (misses >= atLeast) gap = minutes;
   return gap * 60000;
 }
 
 /** Whether this pass should attempt TB discovery. `force` (--force-serp, an explicit URL) always attempts. */
-function shouldAttemptTb(state, { nowMs = Date.now(), inOpeningWindow = false, force = false } = {}) {
+function shouldAttemptTb(state, { nowMs = Date.now(), inOpeningWindow = false, force = false, slowTrickle = false } = {}) {
   if (force) return { attempt: true, waitMs: 0 };
   const misses = (state && state.misses) || 0;
   if (misses < TB_FREE_ATTEMPTS) return { attempt: true, waitMs: 0 };
   const last = Date.parse(state && state.lastAttemptAt);
   if (!Number.isFinite(last)) return { attempt: true, waitMs: 0 };
-  const waitMs = last + minGapMs(misses, inOpeningWindow) - nowMs;
+  const waitMs = last + minGapMs(misses, inOpeningWindow, slowTrickle) - nowMs;
   return waitMs > 0 ? { attempt: false, waitMs } : { attempt: true, waitMs: 0 };
 }
 
@@ -45,4 +57,4 @@ function nextTbState(state, result, nowMs = Date.now()) {
   return { misses: ((state && state.misses) || 0) + (budgetStop ? 0 : 1), lastAttemptAt: stamp };
 }
 
-module.exports = { shouldAttemptTb, nextTbState, minGapMs, TB_FREE_ATTEMPTS };
+module.exports = { shouldAttemptTb, nextTbState, minGapMs, tbInOpeningWindow, TB_FREE_ATTEMPTS };

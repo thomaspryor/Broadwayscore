@@ -80,7 +80,7 @@ const { discoverLboRoundupHtml } = require('./lib/lbo-roundup-discover');
 const { discoverTrRoundupHtml } = require('./lib/tr-roundup-discover');
 const { discoverWetRoundupRows } = require('./lib/wet-roundup-discover');
 const { tryTbDirectUrl, tbFileHoldsReview } = require('./lib/tb-direct-url');
-const { shouldAttemptTb, nextTbState } = require('./lib/tb-direct-backoff'); // BRO-8920
+const { shouldAttemptTb, nextTbState, tbInOpeningWindow } = require('./lib/tb-direct-backoff'); // BRO-8920, BRO-9733
 // Talkin' Broadway direct-discovery state for this run ({ misses, lastAttemptAt }); null until the TB step decides.
 let _tbDirectState = null;
 const { isInOpeningWindow, nextPollDelayMs } = require('./lib/opening-window-backoff');
@@ -904,7 +904,7 @@ async function runAggregators(show) {
         // After a few clean misses, attempts are spaced out (scripts/lib/tb-direct-backoff.js). An explicit URL or
         // --force-serp always attempts.
         const priorTb = loadBackoffState(show.id).tbDirect || { misses: 0, lastAttemptAt: null };
-        const gate = shouldAttemptTb(priorTb, { inOpeningWindow: isInOpeningWindow(show), force: !!overrideUrl || FORCE_SERP });
+        const gate = shouldAttemptTb(priorTb, { inOpeningWindow: tbInOpeningWindow(show, isInOpeningWindow), slowTrickle: show.category !== 'broadway', force: !!overrideUrl || FORCE_SERP });
         _tbDirectState = priorTb;
         const isRevival = !!show.isRevival;
         const tb = gate.attempt ? await tryTbDirectUrl({

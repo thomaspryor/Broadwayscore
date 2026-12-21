@@ -57,7 +57,10 @@ test('empty or missing ledger: exits 1 with a fixed line and writes nothing', (t
 
 test('the report workflow embeds the summary, shows a note when it is missing, keeps SB alerts, and is the only sender', (t) => {
   const report = fs.readFileSync(path.join(root, '.github/workflows/scraper-cost-report.yml'), 'utf8');
-  assert.match(report, /if node scripts\/send-weekly-scraper-cost-email\.js --html-out=\/tmp\/summary\.html --subject-out=\/tmp\/summary-subject\.txt; then/);
+  assert.match(report, /node scripts\/send-weekly-scraper-cost-email\.js --html-out=\/tmp\/summary\.html --subject-out=\/tmp\/summary-subject\.txt --breakdown-out=\/tmp\/breakdown\.html; then/);
+  // BRO-9733: the plain-English breakdown replaced the sampled "Cost This Week" table and the raw tables.
+  assert.match(report, /\$BREAKDOWN_HTML/);
+  assert.doesNotMatch(report, /Cost This Week|Provider-Reported|^\s*\$WORKFLOW_ROWS\s*$/m);
   assert.match(report, /SUMMARY_HTML='[^']*billed cost summary is missing this week/);
   assert.match(report, /<\/div>\s*\n\s*\$SUMMARY_HTML|\$SUMMARY_HTML/);
   assert.match(report, /COST_SB_PROJECTED/);

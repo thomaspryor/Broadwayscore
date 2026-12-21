@@ -389,11 +389,17 @@ jobs:
           # The ScrapingBee cycle HTML section was dropped (SB cancelled 2026-12); its SB_* vars above still feed the
           # alert router, so an SB problem still reaches the banner.
           SUMMARY_HTML=""
-          if node scripts/send-weekly-scraper-cost-email.js --html-out=/tmp/summary.html --subject-out=/tmp/summary-subject.txt; then
+          BREAKDOWN_HTML=""
+          # BRO-9733: --breakdown-out writes the plain-English "where it went" section (billed week split by job, run
+          # counts in words). It replaced the sampled weekly cost table (last 5 runs' log lines: it read Bright Data
+          # as $0.21 against a $21 bill), the raw provider table and the per-workflow run table.
+          if COST_RUNS_TOTAL="$TOTAL_RUNS" COST_TOTAL_FAILED="$TOTAL_FAILED" COST_TOTAL_CANCELLED="$TOTAL_CANCELLED" \
+            node scripts/send-weekly-scraper-cost-email.js --html-out=/tmp/summary.html --subject-out=/tmp/summary-subject.txt --breakdown-out=/tmp/breakdown.html; then
             SUMMARY_HTML=$(cat /tmp/summary.html)
+            [ -f /tmp/breakdown.html ] && BREAKDOWN_HTML=$(cat /tmp/breakdown.html)
           else
             rm -f /tmp/summary-subject.txt
-            SUMMARY_HTML='<p style="margin:0 0 12px;padding:8px 10px;background:#fef3c7;border-radius:6px;font-size:14px;">The billed cost summary is missing this week: the daily provider spend ledger had no rows. The tables below are traffic samples, not bills.</p>'
+            SUMMARY_HTML='<p style="margin:0 0 12px;padding:8px 10px;background:#fef3c7;border-radius:6px;font-size:14px;">The billed cost summary is missing this week: the daily provider spend ledger had no rows. </p>'
           fi
 
           # --- Build HTML email ---
@@ -406,32 +412,10 @@ jobs:
 
             $BANNER
 
-            <h3 style="font-size:15px;margin:20px 0 8px 0;border-bottom:1px solid #e5e7eb;padding-bottom:4px">Cost This Week</h3>
-            <table style="font-size:14px;border-collapse:collapse;width:100%">
-              <tr><td style="padding:6px 0;color:#6b7280">Playwright (free)</td><td style="padding:6px 0;text-align:right;font-weight:600">$PW_TOTAL requests</td><td style="padding:6px 0 6px 8px;color:#10b981;text-align:right">\$0</td></tr>
-              <tr><td style="padding:6px 0;color:#6b7280">BrightData</td><td style="padding:6px 0;text-align:right;font-weight:600">$BD_TOTAL requests</td><td style="padding:6px 0 6px 8px;text-align:right">~\$$BD_COST</td></tr>
-              <tr style="border-top:1px solid #e5e7eb"><td style="padding:6px 0;color:#6b7280">ScrapingBee</td><td style="padding:6px 0;text-align:right;font-weight:600">$SB_TOTAL requests</td><td style="padding:6px 0 6px 8px;text-align:right">$SB_CREDITS_TOTAL credits</td></tr>
-              <tr style="border-top:1px solid #e5e7eb"><td style="padding:6px 0;color:#6b7280">Browserbase</td><td style="padding:6px 0;text-align:right;font-weight:600">$BB_SESSIONS_TEXT</td><td style="padding:6px 0 6px 8px;text-align:right">\$$BB_COST ($BB_COST_LABEL)</td></tr>
-            </table>
+            $BREAKDOWN_HTML
 
-            <p style="font-size:12px;color:#9ca3af;margin:4px 0 0 0">SB breakdown (last collect run): page=$SB_PAGE, SERP=$SB_SERP</p>
-
-            <h3 style="font-size:15px;margin:20px 0 8px 0;border-bottom:1px solid #e5e7eb;padding-bottom:4px">Provider-Reported (billing ground truth)</h3>
-            <table style="font-size:13px;border-collapse:collapse;width:100%">
-              <tr><td style="padding:4px 0;color:#6b7280">ScrapingDog</td><td style="padding:4px 0 4px 8px">$SD_LINE</td></tr>
-              <tr><td style="padding:4px 0;color:#6b7280">Bright Data</td><td style="padding:4px 0 4px 8px">$BD_LINE</td></tr>
-            </table>
-            <p style="font-size:11px;color:#9ca3af;margin:4px 0 0 0">Telemetry tables above are sampled attribution; when they disagree with these numbers, an untelemetried path is burning.</p>
-
-
-            <h3 style="font-size:15px;margin:20px 0 8px 0;border-bottom:1px solid #e5e7eb;padding-bottom:4px">Spend Guards (last 7 days)</h3>
-            $GUARD_AUDIT_HTML
-
-            <h3 style="font-size:15px;margin:20px 0 8px 0;border-bottom:1px solid #e5e7eb;padding-bottom:4px">Workflow Runs ($TOTAL_RUNS total)</h3>
-            <table style="font-size:13px;border-collapse:collapse;width:100%">
-              <tr style="color:#6b7280"><th style="text-align:left;padding:4px 12px;font-weight:normal">Workflow</th><th style="padding:4px 12px;font-weight:normal">Runs</th><th style="padding:4px 12px;font-weight:normal">Issues</th></tr>
-              $WORKFLOW_ROWS
-            </table>
+            <p style="font-size:12px;color:#9ca3af;margin:24px 0 4px 0">Technical detail for worker sessions (nothing needed from you): spend limits, last 7 days.</p>
+            <div style="font-size:12px;color:#9ca3af">$GUARD_AUDIT_HTML</div>
 
             <p style="font-size:11px;color:#9ca3af;margin:20px 0 0 0">Broadway Scorecard automated report</p>
           </div>

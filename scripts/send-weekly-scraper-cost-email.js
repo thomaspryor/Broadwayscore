@@ -13,7 +13,7 @@
  */
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) {
-  console.log('Usage: node scripts/send-weekly-scraper-cost-email.js [--dry-run | --html-out=F --subject-out=G [--ledger=F] | --force]');
+  console.log('Usage: node scripts/send-weekly-scraper-cost-email.js [--dry-run | --html-out=F --subject-out=G [--breakdown-out=F] [--ledger=F] [--agg=F] | --force]');
   process.exit(0);
 }
 const billed = require('./lib/billed-spend-summary');
@@ -48,6 +48,20 @@ const argVal = (name) => { const a = process.argv.find((x) => x.startsWith(`--${
       ? `<p style="margin:0 0 12px;padding:8px 10px;background:#fef3c7;border-radius:6px;font-size:14px;">These billed numbers are ${ageDays} days old (newest ledger day ${newest}). The daily job that records the bills may have stopped.</p>`
       : '';
     if (htmlOut) fs.writeFileSync(htmlOut, stale + e.html);
+    // BRO-9733: --breakdown-out=F writes the plain-English "where it went" section (per-job split of the billed week).
+    // Run counts come from the workflow (COST_RUNS_TOTAL / COST_TOTAL_FAILED / COST_TOTAL_CANCELLED).
+    const breakdownOut = argVal('breakdown-out');
+    if (breakdownOut) {
+      const { buildCostBreakdown, readAgg } = require('./lib/scraper-cost-breakdown');
+      const aggArg = argVal('agg');
+      const n = (v) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+      const runs = n(process.env.COST_RUNS_TOTAL) != null
+        ? { total: n(process.env.COST_RUNS_TOTAL), failed: n(process.env.COST_TOTAL_FAILED) || 0, cancelled: n(process.env.COST_TOTAL_CANCELLED) || 0 }
+        : null;
+      const bd7 = billed.windowTotal(days, 'brightdata', 7);
+      const b = buildCostBreakdown(aggArg ? readAgg(aggArg) : readAgg(), { endDay: newest, bdBilled7: bd7.counted ? bd7.total : null, runs });
+      fs.writeFileSync(breakdownOut, b ? b.html : '');
+    }
     if (subjectOut) fs.writeFileSync(subjectOut, e.subject.replace(/^\[BWSC\] /, ''));
     console.log('Billed summary written.');
     return;
