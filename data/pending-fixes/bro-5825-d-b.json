@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-5825-d-b",
   "planId": "6acfb02d-3039-42c2-9a14-52c0f9bbd936",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-21T09:09:39.159Z",
   "submitter": {
     "name": null,
@@ -122,5 +122,69 @@
         "description": "hamlet-hail-to-the-thief-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-21T10:52:55.836Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "global-majority-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "global-majority-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReview: false -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "much-ado-about-nothing-2026/new-york-city-theatre--unknown.json isNonReviewReason: null -> \"manual (not a review): aggregator page collecting other critics' reviews (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "much-ado-about-nothing-2026/new-york-city-theatre--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cranford-off-west-end-2026/lovelondonloveculture--unknown.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cranford-off-west-end-2026/lovelondonloveculture--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "triumph-off-west-end-2026/almeidacouk--unknown.json isNonReviewReason: null -> \"manual (not a review): venue what's-on listing page (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "triumph-off-west-end-2026/almeidacouk--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "matthew-bournes-cinderella-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamlet-hail-to-the-thief-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamlet-hail-to-the-thief-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
