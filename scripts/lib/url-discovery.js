@@ -1006,7 +1006,8 @@ function _resetSerpQueryCountForTests() { _serpQueryCount = 0; _serpQueryCapLogg
 // e.g. the alternate-title retry rebuilding the original query). Nothing new can appear on Google in that minute, so
 // identical calls inside RUN_MEMO_TTL_MS share one answer (in-flight calls share the promise). This never spans runs
 // or ticks, so press-window freshness (the poller's per-tick re-asks, gather's opening-night mode) is untouched.
-// Failures (null results) are never memoized. Off switch: SERP_RUN_MEMO_DISABLED=1. Under node --test the memo is
+// Failures (null results) and EMPTY answers are never memoized: an empty can turn into a hit within the minute when a
+// review is indexed, and press-window callers deliberately re-ask (ship-check review, Dec 21). Off switch: SERP_RUN_MEMO_DISABLED=1. Under node --test the memo is
 // off unless a test sets globalThis.__SERP_RUN_MEMO_TEST__ (mocked chains expect each call to reach the provider).
 const RUN_MEMO_TTL_MS = 60 * 1000;
 const _runMemo = new Map();
@@ -1024,11 +1025,13 @@ function _storeId(store) {
 function _runMemoKey(query, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts) {
   const d = (x) => (x instanceof Date ? x.toISOString() : x || '');
   return JSON.stringify([query, dateRange ? [d(dateRange.dateMin), d(dateRange.dateMax)] : null, !!preferSpeed, geoOverride || '',
-    Array.isArray(skipProviders) ? [...skipProviders].sort() : skipProviders || null, emptyAuthoritative !== false,
+    skipProviders && typeof skipProviders === 'object' && typeof skipProviders[Symbol.iterator] === 'function' ? [...skipProviders].map(String).sort() : skipProviders || null, emptyAuthoritative !== false,
     negativeCacheTtlMs || null, page || 0, chainOpts && chainOpts.secondOpinion === false ? 0 : 1,
     // Every chainOpts field that changes the answer must be in the key (resolveOpaque returns more rows; the negative
     // store picks gather vs poller). A new chainOpts field needs adding here too.
-    !!(chainOpts && chainOpts.resolveOpaque), _storeId(chainOpts && chainOpts.negativeCacheStore)]);
+    !!(chainOpts && chainOpts.resolveOpaque), _storeId(chainOpts && chainOpts.negativeCacheStore),
+    // The live chain reads the spend-tagged show (market gates, press-window guard), so answers never cross shows.
+    currentSpendShowId() || null]);
 }
 async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative = true, negativeCacheTtlMs = null, page = 0, chainOpts = {}) {
   const run = () => _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts);
@@ -1037,10 +1040,12 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   const now = Date.now();
   for (const [k, v] of _runMemo) if (now - v.at > RUN_MEMO_TTL_MS) _runMemo.delete(k);
   const hit = _runMemo.get(key);
-  const copy = (r) => (r && Array.isArray(r.results) ? { ...r, results: r.results.slice() } : r);
+  const copy = (r) => (r && Array.isArray(r.results) ? { ...r, results: r.results.map((x) => (x && typeof x === 'object' ? { ...x } : x)) } : r);
+  const reusable = (r) => r && Array.isArray(r.results) && r.results.length > 0;
   if (hit) {
-    const r = await hit.promise;
-    if (r && Array.isArray(r.results)) {
+    let r = null;
+    try { r = await hit.promise; } catch (_) { r = null; } // the first caller's failure is its own; ask live below
+    if (reusable(r)) {
       (log || console.log)('    ↺ Same search ran under a minute ago in this run: reusing its answer (BRO-9733)');
       return copy(r);
     }
@@ -1048,8 +1053,8 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   const promise = run();
   _runMemo.set(key, { at: now, promise });
   let r;
-  try { r = await promise; } catch (e) { _runMemo.delete(key); throw e; }
-  if (!r || !Array.isArray(r.results)) _runMemo.delete(key);
+  try { r = await promise; } catch (e) { if (_runMemo.get(key) && _runMemo.get(key).promise === promise) _runMemo.delete(key); throw e; }
+  if (!reusable(r)) { if (_runMemo.get(key) && _runMemo.get(key).promise === promise) _runMemo.delete(key); }
   return copy(r);
 }
 function _resetSerpRunMemoForTests() { _runMemo.clear(); }

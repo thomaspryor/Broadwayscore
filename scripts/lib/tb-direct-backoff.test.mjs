@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { shouldAttemptTb, minGapMs, tbInOpeningWindow } = require('./tb-direct-backoff.js');
+const { shouldAttemptTb, minGapMs, tbInOpeningWindow, tbSlowTrickle } = require('./tb-direct-backoff.js');
 const { isInOpeningWindow } = require('./opening-window-backoff.js');
 
 const H = 3600000;
@@ -26,9 +26,13 @@ test('shouldAttemptTb honours the slow-trickle gap', () => {
   assert.equal(shouldAttemptTb(state, { nowMs: now, slowTrickle: false }).attempt, true);
   assert.equal(shouldAttemptTb(state, { nowMs: now, slowTrickle: true, force: true }).attempt, true);
 });
-test('missing openingDate: aggressive only for Broadway', () => {
-  assert.equal(tbInOpeningWindow({ category: 'off-broadway' }, isInOpeningWindow), false);
+test('missing openingDate or category: never slowed', () => {
+  assert.equal(tbInOpeningWindow({ category: 'off-broadway' }, isInOpeningWindow), true);
   assert.equal(tbInOpeningWindow({ category: 'broadway' }, isInOpeningWindow), true);
+  assert.equal(tbSlowTrickle({ category: 'off-broadway' }), false);
+  assert.equal(tbSlowTrickle({ openingDate: '2026-11-01' }), false);
+  assert.equal(tbSlowTrickle({ category: 'broadway', openingDate: '2026-11-01' }), false);
+  assert.equal(tbSlowTrickle({ category: 'west-end', openingDate: '2026-11-01' }), true);
   const now = new Date('2026-12-21T12:00:00Z');
   assert.equal(tbInOpeningWindow({ category: 'off-broadway', openingDate: '2026-12-20' }, isInOpeningWindow, now), true);
   assert.equal(tbInOpeningWindow({ category: 'off-broadway', openingDate: '2026-11-01' }, isInOpeningWindow, now), false);

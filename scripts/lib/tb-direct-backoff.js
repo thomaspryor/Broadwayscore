@@ -20,12 +20,16 @@ const GAP_MINUTES_OPENING_WINDOW = [[3, 10], [8, 15]];
 // ~630 Bright Data calls/day on TB, 68% failing, most for small Off-Broadway shows long after their opening week.
 const GAP_MINUTES_SLOW_TRICKLE = [[3, 15], [6, 30], [10, 60], [16, 240]];
 
-/** Pick the inOpeningWindow flag for TB. A non-Broadway show with no openingDate can't be bounded, so it gets the
- *  normal (not the always-aggressive) schedule; Broadway keeps the old fail-aggressive behaviour. */
+/** Pick the inOpeningWindow flag for TB. An undated show stays fail-aggressive (in window): its opening can't be
+ *  bounded, so it must not be slowed (ship-check review, Dec 21). */
 function tbInOpeningWindow(show, isInOpeningWindow, now = new Date()) {
-  if (!show) return false;
-  if (!show.openingDate && show.category !== 'broadway') return false;
+  if (!show) return true;
   return isInOpeningWindow(show, now);
+}
+
+/** Slow trickle only for a show we KNOW is non-Broadway and dated. Missing category or date keeps the normal cap. */
+function tbSlowTrickle(show) {
+  return !!(show && show.openingDate && typeof show.category === 'string' && show.category && show.category !== 'broadway');
 }
 
 function minGapMs(misses, inOpeningWindow, slowTrickle = false) {
@@ -57,4 +61,4 @@ function nextTbState(state, result, nowMs = Date.now()) {
   return { misses: ((state && state.misses) || 0) + (budgetStop ? 0 : 1), lastAttemptAt: stamp };
 }
 
-module.exports = { shouldAttemptTb, nextTbState, minGapMs, tbInOpeningWindow, TB_FREE_ATTEMPTS };
+module.exports = { shouldAttemptTb, nextTbState, minGapMs, tbInOpeningWindow, tbSlowTrickle, TB_FREE_ATTEMPTS };

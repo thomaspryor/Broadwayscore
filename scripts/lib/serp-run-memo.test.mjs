@@ -28,13 +28,15 @@ const require = createRequire(import.meta.url);
 const axios = require('axios');
 let sdCalls = 0;
 let sdFails = false;
+let sdEmpty = false;
 const ORGANIC = [{ title: 'Review', link: 'https://www.nytimes.com/2026/12/01/theater/x-review.html', snippet: '' }];
 const stub = async (url) => {
   const u = String(url);
   if (u.includes('scrapingdog')) {
     sdCalls++;
     if (sdFails) { const e = new Error('Request failed with status code 500'); e.response = { status: 500, data: {} }; throw e; }
-    return { status: 200, data: { organic_results: ORGANIC, organic_data: ORGANIC } };
+    const rows = sdEmpty ? [] : ORGANIC;
+    return { status: 200, data: { organic_results: rows, organic_data: rows } };
   }
   return { status: 200, data: { organic_results: [], organic_data: [] } };
 };
@@ -46,7 +48,7 @@ const log = () => {};
 const run = (q, emptyAuthoritative = true, dateRange = null, chainOpts = {}) =>
   chain(q, '', '', log, dateRange, false, undefined, undefined, emptyAuthoritative, null, 0, chainOpts);
 
-beforeEach(() => { sdCalls = 0; sdFails = false; ud._resetSerpRunMemoForTests(); delete process.env.SERP_RUN_MEMO_DISABLED; });
+beforeEach(() => { sdCalls = 0; sdFails = false; sdEmpty = false; ud._resetSerpRunMemoForTests(); delete process.env.SERP_RUN_MEMO_DISABLED; });
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 test('same query twice in a row reaches Scrapingdog once', async () => {
@@ -57,6 +59,25 @@ test('same query twice in a row reaches Scrapingdog once', async () => {
   b.results.push({ link: 'mutated' });
   const c = await run('site:nytimes.com "Memo Show" review');
   assert.equal(c.results.length, a.results.length, 'callers get copies, not the shared array');
+  const k = Object.keys(c.results[0])[0]; const orig = c.results[0][k]; c.results[0][k] = 'mutated-row';
+  const d = await run('site:nytimes.com "Memo Show" review');
+  assert.equal(d.results[0][k], orig, 'row objects are copied too');
+});
+
+test('an empty answer is never reused: a review indexed seconds later must still be found', async () => {
+  sdEmpty = true;
+  await run('"Empty Show" review', false);
+  await run('"Empty Show" review', false);
+  await run('"Empty Show" review', true);
+  await run('"Empty Show" review', true);
+  assert.equal(sdCalls, 4);
+});
+
+test('answers never cross shows', async () => {
+  const pt = require('./provider-telemetry');
+  await pt.withSpendShow('show-a', () => run('"Shared Query" review'));
+  await pt.withSpendShow('show-b', () => run('"Shared Query" review'));
+  assert.equal(sdCalls, 2);
 });
 
 test('concurrent identical calls share one in-flight request', async () => {

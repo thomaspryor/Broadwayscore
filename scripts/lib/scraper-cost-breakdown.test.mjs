@@ -29,7 +29,7 @@ test('plain words only: no file names, no ScrapingBee, no raw floats', () => {
   const b = buildCostBreakdown(rows, { endDay: '2026-12-20', bdBilled7: 20.123456, runs: { total: 1024, failed: 8, cancelled: 61 } });
   assert.doesNotMatch(b.text, /\.js|ScrapingBee|\d\.\d{3,}/);
   assert.match(b.text, /ran 1,024 times\. 8 failed/);
-  assert.match(b.text, /61 were stopped because a newer run/);
+  assert.match(b.text, /61 were cancelled \(usually replaced by a newer run/);
 });
 
 test('no rows: nothing to say', () => {
@@ -39,4 +39,10 @@ test('no rows: nothing to say', () => {
 
 test('unknown job falls back to words', () => {
   assert.equal(jobName('scrape-playbill-verdict.js'), 'scrape playbill verdict');
+});
+
+test('small shares never read "about under $1"; undated or null rows are skipped', () => {
+  const b = buildCostBreakdown([...rows, null, { provider: 'brightdata', script: 'x.js', calls: 99999 }],
+    { endDay: '2026-12-20', bdBilled7: 1.5, runs: { total: 1, failed: 0, cancelled: 0 } });
+  assert.doesNotMatch(b.text, /about under/);
 });

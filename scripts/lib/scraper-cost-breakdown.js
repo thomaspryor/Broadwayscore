@@ -36,7 +36,7 @@ function readAgg(file = AGG_PATH) {
   const out = [];
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     if (!line.trim()) continue;
-    try { out.push(JSON.parse(line)); } catch { /* skip a torn line */ }
+    try { const r = JSON.parse(line); if (r && typeof r === 'object' && typeof r.day === 'string') out.push(r); } catch { /* skip a torn line */ }
   }
   return out;
 }
@@ -47,7 +47,7 @@ function addDays(day, n) { const t = new Date(`${day}T00:00:00Z`); t.setUTCDate(
 function byJob(rows, provider, fromDay, toDay, metric) {
   const m = new Map(); let total = 0;
   for (const r of rows) {
-    if (r.provider !== provider || r.day < fromDay || r.day > toDay) continue;
+    if (!r || r.provider !== provider || typeof r.day !== 'string' || r.day < fromDay || r.day > toDay) continue;
     const v = Number(r[metric]) || 0;
     if (!v) continue;
     const k = jobName(r.script);
@@ -74,9 +74,10 @@ function buildCostBreakdown(rows, { endDay, bdBilled7 = null, runs = null } = {}
   if (bd.total > 0) {
     const top = bd.jobs.slice(0, 3).map(([name, calls]) => {
       const share = calls / bd.total;
-      return bdBilled7 != null ? `${name} (about ${usd(bdBilled7 * share)})` : `${name} (${pct(share)})`;
+      const amt = bdBilled7 != null ? bdBilled7 * share : null;
+      return amt != null && amt >= 1 ? `${name} (about ${usd(amt)})` : `${name} (${pct(share)})`;
     });
-    lines.push(`Bright Data${bdBilled7 != null ? ` (${usd(bdBilled7)} this week)` : ''} went mostly to ${listJoin(top)}. It charges for every page load, including ones that fail.`);
+    lines.push(`Bright Data${bdBilled7 != null && bdBilled7 >= 1 ? ` (${usd(bdBilled7)} this week)` : bdBilled7 != null ? ' (under $1 this week)' : ''} went mostly to ${listJoin(top)}. It charges for every page load, including ones that fail.`);
   }
 
   const sd = byJob(rows, 'scrapingdog', fromDay, endDay, 'credits');
@@ -93,8 +94,8 @@ function buildCostBreakdown(rows, { endDay, bdBilled7 = null, runs = null } = {}
   if (runs && Number.isFinite(runs.total) && runs.total > 0) {
     const f = Number(runs.failed) || 0; const c = Number(runs.cancelled) || 0;
     let s = `The scraper jobs ran ${runs.total.toLocaleString('en-US')} times.`;
-    s += f ? ` ${f} failed (a worker session is on it).` : ' None failed.';
-    if (c) s += ` ${c} were stopped because a newer run of the same job started, which is normal and costs almost nothing.`;
+    s += f ? ` ${f} failed.` : ' None failed.';
+    if (c) s += ` ${c} were cancelled (usually replaced by a newer run of the same job, sometimes a timeout).`;
     lines.push(s);
   }
 

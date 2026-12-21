@@ -19,10 +19,16 @@ function _loadShows() {
   if (_shows) return _shows;
   _shows = new Map();
   try {
-    const p = process.env.SERP_PRESS_WINDOW_SHOWS_PATH || path.join(__dirname, '..', '..', 'data', 'shows.json');
+    const local = path.join(__dirname, '..', '..', 'data', 'shows.json');
+    // A worktree may lack data/: fall back to the canonical checkout, as url-discovery.js does for the outlet registry.
+    const p = process.env.SERP_PRESS_WINDOW_SHOWS_PATH
+      || (fs.existsSync(local) ? local : path.join(require('./repo-root').MAIN_REPO_ROOT, 'data', 'shows.json'));
     const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
     for (const s of Array.isArray(raw) ? raw : raw.shows || []) if (s && s.id) _shows.set(s.id, s);
-  } catch { /* no shows file: guard stays off */ }
+  } catch (e) {
+    // Fail loud: without shows the opening-week guard is off and empties can be cached for 24h.
+    console.warn(`  ⚠️ press-window empty guard: shows.json unreadable (${e.code || e.message}); guard off this run (BRO-9733)`);
+  }
   return _shows;
 }
 
