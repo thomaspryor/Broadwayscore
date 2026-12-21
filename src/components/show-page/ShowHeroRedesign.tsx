@@ -350,7 +350,7 @@ function Inner({
     onOtherPendingAction: (pending) => {
       if (pending.type === 'watchlist') {
         addToWatchlist(show.id)
-          .then(() => showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'success'))
+          .then(() => showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'success'))
           .catch(() => showToast?.('Couldn’t add to To See.', 'error'));
       }
     },
@@ -403,10 +403,10 @@ function Inner({
     try {
       if (onWatchlist) {
         await removeFromWatchlist(show.id);
-        showToast?.(<>Removed from <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'info');
+        showToast?.(<>Removed from <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'info');
       } else {
         await addToWatchlist(show.id);
-        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'success');
+        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'success');
       }
     } catch {
       showToast?.('Couldn’t update To See.', 'error');
@@ -425,7 +425,7 @@ function Inner({
       url.searchParams.delete('save');
       safeReplaceState(url.pathname + url.search + url.hash, window.history.state);
     } catch { /* keep the parameter; the save below still runs once */ }
-    const already = () => showToast?.(<>Already on your <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a> list</>, 'info');
+    const already = () => showToast?.(<>Already on your <a href="/my-shows?tab=watchlist" className="underline">To See</a> list</>, 'info');
     void (async () => {
       if (!isAuthenticated) {
         if (isSavedLocally(show.id)) already();
@@ -435,7 +435,7 @@ function Inner({
       try {
         if ((await getWatchlist(true)).some(w => w.show_id === show.id)) { already(); return; }
         await addToWatchlist(show.id);
-        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline hover:text-white/90">To See</a></>, 'success');
+        showToast?.(<>Added to <a href="/my-shows?tab=watchlist" className="underline">To See</a></>, 'success');
       } catch {
         // Another tab or a double tap may have saved it first (the insert then
         // fails on the duplicate): saved is saved.
@@ -517,7 +517,7 @@ function Inner({
       // PostgREST returns 200 + [] when the filter matched nothing (e.g. the
       // review was deleted in another tab) — that's a failed save, not success.
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
-      showToast?.(<>Updated in <a href="/my-shows" className="underline hover:text-white/90">My Ratings &amp; Reviews</a></>, 'success');
+      showToast?.(<>Updated in <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
     } else {
       const { data: inserted, error } = await supabaseRestInsert<{ id?: string }>('reviews', {
         user_id: user.id,
@@ -528,7 +528,7 @@ function Inner({
         ...data.showtimeSeat,
       });
       if (error) throw new Error(error.message);
-      showToast?.(<>Added to <a href="/my-shows" className="underline hover:text-white/90">My Ratings &amp; Reviews</a></>, 'success');
+      showToast?.(<>Added to <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
       // Photos staged on a brand-new rating (BRO-6963, app parity): the review
       // exists now, so upload them. The rating is already saved, so a failed
       // photo is a toast, never a failed save.

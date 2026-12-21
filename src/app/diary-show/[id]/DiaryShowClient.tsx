@@ -176,7 +176,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
         ...data.showtimeSeat,
       });
       if (error) throw new Error(error.message);
-      showToast?.(<>Added to <a href="/my-shows" className="underline hover:text-white/90">My Ratings &amp; Reviews</a></>, 'success');
+      showToast?.(<>Added to <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
     }
     await getReviewsForShow(show.id);
   }, [user, authLoading, show.id, getReviewsForShow, showSignIn, showToast]);

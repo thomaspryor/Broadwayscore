@@ -41,7 +41,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
       {/* Toast container */}
-      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
+      <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 z-[100] flex flex-col items-stretch sm:items-end gap-2 pointer-events-none">
         {toasts.map(toast => (
           <ToastItem key={toast.id} toast={toast} onDismiss={removeToast} />
         ))}
@@ -66,36 +66,33 @@ function ToastItem({ toast, onDismiss }: { toast: ToastMessage; onDismiss: (id: 
     return () => clearTimeout(timer);
   }, [toast.id, onDismiss]);
 
-  const bgColor = toast.type === 'success'
-    ? 'bg-emerald-600/90'
-    : toast.type === 'error'
-    ? 'bg-red-600/90'
-    : 'bg-blue-600/90';
-
-  // Error uses "!" (not "✕"), so it can't be read as a second close button (BRO-7494).
-  const icon = toast.type === 'success' ? '✓' : toast.type === 'error' ? '!' : 'ℹ';
+  // Light bar with dark ink (BRO-9700): the owner found the old green/red/blue
+  // pills hard to see. Errors keep a red alert icon; the bar itself never changes color.
+  const icon = toast.type === 'error' ? (
+    <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0 text-toast-error" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
+      <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4.5v6m0 3.2v.3" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
 
   return (
     <div
-      className={`pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-lg ${bgColor} backdrop-blur-sm text-white text-sm font-medium shadow-lg transition-all duration-300 ${
+      className={`pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-[14px] bg-toast text-toast-ink text-sm font-semibold shadow-lg shadow-black/40 transition-all duration-300 ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
       }`}
     >
-      <span
-        className={toast.type === 'error'
-          ? 'shrink-0 inline-flex items-center justify-center w-4 h-4 rounded-full border-[1.5px] border-white text-[10px] font-bold leading-none'
-          : 'shrink-0 text-xs font-bold'}
-        aria-hidden="true"
-      >
-        {icon}
-      </span>
-      <span>{toast.message}</span>
+      {icon}
+      {/* Links and buttons inside a message take the action color here, so callers cannot drift (BRO-9700). */}
+      <span className="flex-1 min-w-0 [&_a]:!text-toast-action [&_button]:!text-toast-action [&_a:hover]:opacity-80 [&_button:hover]:opacity-80">{toast.message}</span>
       <button
         onClick={() => {
           setVisible(false);
           setTimeout(() => onDismiss(toast.id), 300);
         }}
-        className="ml-2 shrink-0 -m-1 p-1 text-white/90 hover:text-white transition-colors text-sm"
+        className="ml-2 shrink-0 -m-1 p-1 text-toast-ink/70 hover:text-toast-ink transition-colors text-sm"
         aria-label="Dismiss"
       >
         ✕
