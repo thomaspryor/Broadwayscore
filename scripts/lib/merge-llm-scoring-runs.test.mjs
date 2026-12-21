@@ -61,7 +61,7 @@ test('registered for the API fallback only: not MANAGED, never disqualifying', (
 
 test('push-via-git-api-merge.js CLI merges the file byte-compatibly with the writer', (t) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-runs-merge-'));
-  t.after(() => fs.rmSync(d, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const w = (n, v) => { const p = path.join(d, n); fs.writeFileSync(p, JSON.stringify(v, null, 2) + '\n'); return p; };
   const out = execFileSync(process.execPath, [path.join(here, 'push-via-git-api-merge.js'), 'data/llm-scoring-runs.json',
     w('ours.json', [...base, row(4)]), w('remote.json', [...base, row(5)]), w('base.json', base)], { encoding: 'utf8' });
@@ -72,7 +72,7 @@ test('local path: --always reconcile restores the row a clean rebase -X theirs d
   const reg = require('./core-data-merge-registry.js');
   assert.ok(reg.alwaysReconcileEntriesFor('public-repo').some((e) => e.file === 'llm-scoring-runs.json'), 'not flagged alwaysReconcile');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-runs-rebase-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const f = path.join(dir, 'data/llm-scoring-runs.json');
   fs.mkdirSync(path.dirname(f), { recursive: true });
