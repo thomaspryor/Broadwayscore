@@ -1075,5 +1075,59 @@
       }
     ],
     "queuedAt": "2026-12-20T23:58:51.123Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/root-cause-close.test.mjs::linear-brain update Done on a fix card repeats the advisory a#a528af5f2e",
+    "title": "Test red on main: linear-brain update Done on a fix card repeats the advisory as the last output line [testCodeFailure]",
+    "description": "scripts/lib/root-cause-close.test.mjs::linear-brain update Done on a fix card repeats the advisory as the last output line [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9682-critic-badge-guard. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50696690207",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/root-cause-close.test.mjs::linear-brain update Done on a fix card repeats the advisory as the last output line [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50696690207"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:07:19.195Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/root-cause-close.test.mjs::linear-session report --status=done also repeats the advisory#089c53f829",
+    "title": "Test red on main: linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review) [testCodeFailure]",
+    "description": "scripts/lib/root-cause-close.test.mjs::linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review) [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9682-critic-badge-guard. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50696690207",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/root-cause-close.test.mjs::linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50696690207"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:07:19.232Z"
   }
 ]
