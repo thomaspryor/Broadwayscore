@@ -16,8 +16,8 @@
       "other",
       "original"
     ],
-    "count": 918,
-    "updatedAt": "2026-12-07T20:07:24.202Z"
+    "count": 919,
+    "updatedAt": "2026-12-21T16:01:20.353Z"
   },
   "shows": {
     "110-in-the-shade-2007": {
@@ -20066,6 +20066,32 @@
       },
       "originalKind": "true-story",
       "originalKindNote": "LBJ and the Great Society era"
+    },
+    "the-heart-2027": {
+      "title": "The Heart",
+      "openingDate": "2027-03-21",
+      "path": [
+        "regional-us",
+        "off-broadway"
+      ],
+      "pathNote": "La Jolla Playhouse (2025) -> Roundabout Theatre Company, Laura Pels Theatre Off-Broadway (2026).",
+      "source": "book",
+      "sourceTitle": "Réparer les Vivants",
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/the-heart-548949",
+        "https://lajollaplayhouse.org/show/the-heart/"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-21",
+      "check": {
+        "path": [
+          "regional-us",
+          "off-broadway"
+        ],
+        "source": "book",
+        "model": "gemini-3.5-flash-lite"
+      }
     },
     "the-heidi-chronicles-2015": {
       "title": "The Heidi Chronicles",
