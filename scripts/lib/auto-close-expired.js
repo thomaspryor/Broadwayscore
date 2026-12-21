@@ -20,11 +20,30 @@ function getMarketDate(category, now = new Date(), venue) {
 // Most UK regional runs are 2-8 weeks and repertory seasons run longer, so 90 days; a sourced closingDate always wins over this guess.
 const UK_REGIONAL_NO_CLOSE_DAYS = 90;
 
+// BRO-7976: US regional rows (BWW local reviews, city hubs) have the same hole. A row flagged
+// closingDateSource 'estimated' already drops out of "Now playing" on the site after the assumed
+// run (src/lib/city-hub.ts, ESTIMATED_RUN_DAYS) but its status stayed 'open' forever, so the app,
+// show pages and the freshness alert kept treating runs that ended in October as running and
+// chased ticket links for them. Close those on the same 42-day rule the site uses. Rows with no
+// source at all are left alone (the site treats them as unknown, not estimated), and UK/AU rows
+// keep their own 90-day rule. harvest-hub-run-dates.js keeps re-reading an estimate-closed row for
+// 21 days, and reopens it if a later end turns up.
+const { ESTIMATED_RUN_DAYS } = require('./run-end-from-text');
+
 function isStaleUkRegionalRun(show, today) {
   if (show.category !== 'regional' || show.closingDate || !show.openingDate) return false;
   if (!isUkRegionalVenue(show.venue) && !isAuRegionalVenue(show.venue)) return false;
   const age = (Date.parse(today) - Date.parse(show.openingDate)) / 86400000;
   return age > UK_REGIONAL_NO_CLOSE_DAYS;
+}
+
+/** UK/AU regional: the 90-day rule. Elsewhere: only rows flagged 'estimated', after ESTIMATED_RUN_DAYS (site parity). */
+function isStaleRegionalRun(show, today) {
+  if (show.category !== 'regional' || show.closingDate || !show.openingDate) return false;
+  if (isUkRegionalVenue(show.venue) || isAuRegionalVenue(show.venue)) return isStaleUkRegionalRun(show, today);
+  if (show.closingDateSource !== 'estimated') return false;
+  const age = (Date.parse(today) - Date.parse(show.openingDate)) / 86400000;
+  return age > ESTIMATED_RUN_DAYS;
 }
 
 /** Returns [{id, closingDate, market}] for open (or previews, BRO-5489) shows past closingDate; mutates status only when apply=true. */
@@ -39,7 +58,7 @@ function closeExpiredShows(shows, { apply = false, now = new Date() } = {}) {
     // 2026-10-19) and four more on 2026-11-03, each still read as an in-window
     // show by the opening-window review-gap alert. A sourced closingDate closes it.
     const active = show.status === 'open' || (show.status === 'previews' && expired);
-    if (active && (expired || isStaleUkRegionalRun(show, today))) {
+    if (active && (expired || isStaleRegionalRun(show, today))) {
       closedList.push({ id: show.id, closingDate: show.closingDate || null, market: show.market || 'broadway' });
       if (apply) {
         show.status = 'closed';
@@ -50,4 +69,4 @@ function closeExpiredShows(shows, { apply = false, now = new Date() } = {}) {
   return closedList;
 }
 
-module.exports = { getMarketDate, closeExpiredShows, isStaleUkRegionalRun, UK_REGIONAL_NO_CLOSE_DAYS };
+module.exports = { getMarketDate, closeExpiredShows, isStaleUkRegionalRun, isStaleRegionalRun, UK_REGIONAL_NO_CLOSE_DAYS };

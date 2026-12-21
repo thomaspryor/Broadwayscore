@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { closeExpiredShows, isStaleUkRegionalRun } = require('./lib/auto-close-expired.js');
+const { closeExpiredShows, isStaleUkRegionalRun, isStaleRegionalRun } = require('./lib/auto-close-expired.js');
 
 const now = new Date('2026-10-11T12:00:00Z');
 const mk = () => ({
@@ -73,4 +73,42 @@ test('BRO-5489: a previews show past its closingDate closes; one with no or a fu
   assert.equal(shows.q.status, 'previews');
   assert.equal(shows.r.status, 'previews');
   assert.equal(shows.u.status, 'upcoming');
+});
+
+test('BRO-7976: US regional run flagged estimated closes after 42 days; unsourced and UK/AU rows do not use it', () => {
+  const us = (id, openingDate, extra = {}) => ({ id, status: 'open', category: 'regional', venue: 'Victory Theatre, Burbank, CA', openingDate, ...extra });
+  const t = '2026-12-20';
+  // flagged 'estimated': same 42-day rule src/lib/city-hub.ts uses to drop it from Now playing
+  assert.equal(isStaleRegionalRun(us('e42', '2026-11-08', { closingDateSource: 'estimated' }), t), false);
+  assert.equal(isStaleRegionalRun(us('e43', '2026-11-07', { closingDateSource: 'estimated' }), t), true);
+  // no source at all: the site treats it as unknown, so it is never closed on a guess
+  assert.equal(isStaleRegionalRun(us('n200', '2026-05-01'), t), false);
+  // UK/AU keep the 90-day rule even when flagged estimated
+  const uk = { id: 'uk', status: 'open', category: 'regional', venue: 'Royal Exchange Theatre', closingDateSource: 'estimated' };
+  assert.equal(isStaleRegionalRun({ ...uk, openingDate: '2026-11-01' }, t), false);
+  assert.equal(isStaleRegionalRun({ ...uk, openingDate: '2026-09-01' }, t), true);
+  // a sourced closingDate always wins; non-regional rows never use the guess
+  assert.equal(isStaleRegionalRun(us('dated', '2026-01-01', { closingDate: '2027-03-01', closingDateSource: 'estimated' }), t), false);
+  assert.equal(isStaleRegionalRun({ category: 'off-broadway', openingDate: '2020-01-01', closingDateSource: 'estimated' }, t), false);
+  const shows = { a: us('a', '2026-10-16', { closingDateSource: 'estimated' }), b: us('b', '2026-12-01', { closingDateSource: 'estimated' }) };
+  const list = closeExpiredShows(shows, { apply: true, now: new Date('2026-12-21T12:00:00Z') });
+  assert.deepEqual(list.map(s => s.id), ['a']);
+  assert.equal(shows.a.status, 'closed');
+  assert.equal(shows.b.status, 'open');
+});
+
+test('BRO-7976: an estimate-closed run stays in the harvester recheck window for 21 days', () => {
+  const { inScope } = require('./harvest-hub-run-dates.js');
+  const cities = new Set(['los-angeles-ca']);
+  const row = { status: 'closed', localOnly: true, city: 'los-angeles-ca', openingDate: '2026-10-16', closingDateSource: 'estimated' };
+  // estimated end 2026-11-27; 21 days later is 2026-12-18
+  assert.equal(inScope(row, cities, '2026-12-18'), true);
+  assert.equal(inScope(row, cities, '2026-12-19'), false);
+  assert.equal(inScope({ ...row, closingDateSource: undefined }, cities, '2026-12-01'), false);
+});
+
+test('BRO-7976: the 42-day estimate stays equal to the site rule', () => {
+  const { ESTIMATED_RUN_DAYS } = require('./lib/run-end-from-text.js');
+  const hub = fs.readFileSync(new URL('../src/lib/city-hub.ts', import.meta.url), 'utf8');
+  assert.match(hub, new RegExp(`ESTIMATED_RUN_DAYS = ${ESTIMATED_RUN_DAYS};`));
 });
