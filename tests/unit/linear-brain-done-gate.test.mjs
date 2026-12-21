@@ -78,7 +78,7 @@ function runUpdate({ argv, description, comments = [], updateShouldBeCalled, ver
       : "() => ({ verified: null, reason: 'stub: unknown' })";
   const script = `
     const { main } = require('./scripts/linear-brain.js');
-    const issue = ${JSON.stringify(makeIssue(description, comments))};
+    const issue = ${JSON.stringify(makeIssue(description, ['FOLLOW-UPS: none', ...comments]))};
     main(${JSON.stringify(argv)}, {
       verifyEvidence: ${verifier},
       verifyCmdEvidence: ${cmdVerifier},
@@ -215,7 +215,7 @@ function runWiringFixture(allowed) {
       };
     };
     const { main } = require('./scripts/linear-brain.js');
-    const issue = ${JSON.stringify(makeIssue('## Acceptance criteria\n- `node --test tests/unit/done-semantics-gate.test.mjs` passes'))};
+    const issue = ${JSON.stringify(makeIssue('## Acceptance criteria\n- `node --test tests/unit/done-semantics-gate.test.mjs` passes', ['FOLLOW-UPS: none']))};
     main(['update', 'BRO-9457', '--state', 'Done'], {
       getIssue: async () => issue,
       getTeam: async () => ({ states: ${JSON.stringify(TEAM_STATES)} }),
