@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-21",
   "sites": {
     "scripts/audit-creative-team.js::venue: show.venue,": {
       "file": "scripts/audit-creative-team.js",
-      "line": 250,
+      "line": 304,
       "kind": "literal",
       "snippet": "venue: show.venue,"
     },
@@ -63,7 +63,7 @@
     },
     "scripts/audit-images-llm.js::const systemPrompt = buildVerificationPrompt({ market, venue: showContext.venue });": {
       "file": "scripts/audit-images-llm.js",
-      "line": 162,
+      "line": 163,
       "kind": "literal",
       "snippet": "const systemPrompt = buildVerificationPrompt({ market, venue: showContext.venue });"
     },
@@ -135,13 +135,13 @@
     },
     "scripts/audit-wrong-production-reviews.js::venue: show.venue || null,": {
       "file": "scripts/audit-wrong-production-reviews.js",
-      "line": 170,
+      "line": 171,
       "kind": "literal",
       "snippet": "venue: show.venue || null,"
     },
     "scripts/backfill-cast.js::venue: show.venue,": {
       "file": "scripts/backfill-cast.js",
-      "line": 204,
+      "line": 206,
       "kind": "literal",
       "snippet": "venue: show.venue,"
     },
@@ -159,109 +159,115 @@
     },
     "scripts/collect-review-texts.js::venue: showMeta?.venue || null,": {
       "file": "scripts/collect-review-texts.js",
-      "line": 7487,
+      "line": 7510,
       "kind": "literal",
       "snippet": "venue: showMeta?.venue || null,"
     },
     "scripts/compute-gold-lists.js::season, venue: show.venue, type: show.type,": {
       "file": "scripts/compute-gold-lists.js",
-      "line": 167,
+      "line": 176,
       "kind": "literal",
       "snippet": "season, venue: show.venue, type: show.type,"
     },
     "scripts/compute-gold-lists.js::season, venue: show.venue, type: show.type, thumbnail: show.images?.thumbnail || null,": {
       "file": "scripts/compute-gold-lists.js",
-      "line": 291,
+      "line": 303,
       "kind": "literal",
       "snippet": "season, venue: show.venue, type: show.type, thumbnail: show.images?.thumbnail || null,"
     },
     "scripts/detect-show-changes.js::venue: show?.venue || null,": {
       "file": "scripts/detect-show-changes.js",
-      "line": 201,
+      "line": 227,
       "kind": "literal",
       "snippet": "venue: show?.venue || null,"
     },
     "scripts/discover-new-shows.js::const name = typeof venue === 'string' ? venue : venue?.name;": {
       "file": "scripts/discover-new-shows.js",
-      "line": 476,
+      "line": 486,
       "kind": "literal",
       "snippet": "const name = typeof venue === 'string' ? venue : venue?.name;"
     },
     "scripts/discover-new-shows.js::venue: bwayVenue,": {
       "file": "scripts/discover-new-shows.js",
-      "line": 595,
+      "line": 605,
       "kind": "literal",
       "snippet": "venue: bwayVenue,"
     },
     "scripts/discover-new-shows.js::venue: obVenue,": {
       "file": "scripts/discover-new-shows.js",
-      "line": 629,
+      "line": 639,
       "kind": "literal",
       "snippet": "venue: obVenue,"
     },
     "scripts/discover-new-shows.js::venue: { name: e.venue || VENUE_PLACEHOLDER },": {
       "file": "scripts/discover-new-shows.js",
-      "line": 775,
+      "line": 785,
       "kind": "literal",
       "snippet": "venue: { name: e.venue || VENUE_PLACEHOLDER },"
     },
     "scripts/discover-new-shows.js::title: normalizeShowTitle({ title: e.title, venue: e.venue }).title,": {
       "file": "scripts/discover-new-shows.js",
-      "line": 804,
+      "line": 814,
       "kind": "literal",
       "snippet": "title: normalizeShowTitle({ title: e.title, venue: e.venue }).title,"
     },
     "scripts/discover-new-shows.js::const genre = classifyGenre({ title, venue: weVenue, description });": {
       "file": "scripts/discover-new-shows.js",
-      "line": 916,
+      "line": 954,
       "kind": "literal",
       "snippet": "const genre = classifyGenre({ title, venue: weVenue, description });"
     },
     "scripts/discover-new-shows.js::venue: weVenue,": {
       "file": "scripts/discover-new-shows.js",
-      "line": 923,
+      "line": 958,
       "kind": "literal",
       "snippet": "venue: weVenue,"
     },
     "scripts/discover-new-shows.js::venue: cfg.name,": {
       "file": "scripts/discover-new-shows.js",
-      "line": 1477,
+      "line": 1639,
       "kind": "literal",
       "snippet": "venue: cfg.name,"
     },
     "scripts/discover-new-shows.js::venue: venue.name,": {
       "file": "scripts/discover-new-shows.js",
-      "line": 1696,
+      "line": 1889,
       "kind": "literal",
       "snippet": "venue: venue.name,"
     },
     "scripts/discover-new-shows.js::const genre = classifyGenre({ title, venue: venueName, description: ttShow.description || '' });": {
       "file": "scripts/discover-new-shows.js",
-      "line": 2114,
+      "line": 2308,
       "kind": "literal",
       "snippet": "const genre = classifyGenre({ title, venue: venueName, description: ttShow.description || '' });"
     },
+    "scripts/discover-new-shows.js::const category = settledLondonCategory({ category: candidate.category, venue: venueName }).category;": {
+      "file": "scripts/discover-new-shows.js",
+      "line": 2310,
+      "kind": "literal",
+      "snippet": "const category = settledLondonCategory({ category: candidate.category, venue: venueName }).category;"
+    },
     "scripts/discover-new-shows.js::venue: venueName,": {
       "file": "scripts/discover-new-shows.js",
-      "line": 2121,
+      "line": 2313,
       "kind": "literal",
       "snippet": "venue: venueName,"
     },
     "scripts/discover-new-shows.js::heldForTitleReview.push({ title: show.title, venue: show.venue, category: show.category || null, source: show._discoverySource || show.source || null });": {
       "file": "scripts/discover-new-shows.js",
-      "line": 2986,
+      "line": 2982,
       "kind": "literal",
       "snippet": "heldForTitleReview.push({ title: show.title, venue: show.venue, category: show.category || null, source: show._discoverySource || show.source || null });"
     },
     "scripts/discover-new-shows.js::venue: s.venue": {
       "file": "scripts/discover-new-shows.js",
-      "line": 3011,
+      "line": 3231,
       "kind": "literal",
       "snippet": "venue: s.venue"
     },
     "scripts/discover-new-shows.js::venue: show.venue,": {
       "file": "scripts/discover-new-shows.js",
-      "line": 3427,
+      "line": 3620,
       "kind": "literal",
       "snippet": "venue: show.venue,"
     },
@@ -297,19 +303,19 @@
     },
     "scripts/enrich-west-end-shows.js::return { venue: sanitized, reason: null };": {
       "file": "scripts/enrich-west-end-shows.js",
-      "line": 141,
+      "line": 145,
       "kind": "literal",
       "snippet": "return { venue: sanitized, reason: null };"
     },
     "scripts/enrich-west-end-shows.js::if (!DRY_RUN) show.venue = venueDecision.venue;": {
       "file": "scripts/enrich-west-end-shows.js",
-      "line": 191,
+      "line": 195,
       "kind": "assignment",
       "snippet": "if (!DRY_RUN) show.venue = venueDecision.venue;"
     },
     "scripts/fetch-show-images-auto.js::venue: show.venue,": {
       "file": "scripts/fetch-show-images-auto.js",
-      "line": 3107,
+      "line": 3178,
       "kind": "literal",
       "snippet": "venue: show.venue,"
     },
@@ -321,25 +327,25 @@
     },
     "scripts/generate-commercial-export.js::venue: show?.venue || null,": {
       "file": "scripts/generate-commercial-export.js",
-      "line": 85,
+      "line": 81,
       "kind": "literal",
       "snippet": "venue: show?.venue || null,"
     },
     "scripts/generate-diary-data.js::if (show.venue) entry.venue = show.venue;": {
       "file": "scripts/generate-diary-data.js",
-      "line": 57,
+      "line": 76,
       "kind": "assignment",
       "snippet": "if (show.venue) entry.venue = show.venue;"
     },
     "scripts/generate-guide-editorials.js::venue: s.venue,": {
       "file": "scripts/generate-guide-editorials.js",
-      "line": 127,
+      "line": 128,
       "kind": "literal",
       "snippet": "venue: s.venue,"
     },
     "scripts/generate-homepage-archive.js::venue: show.venue || '',": {
       "file": "scripts/generate-homepage-archive.js",
-      "line": 173,
+      "line": 175,
       "kind": "literal",
       "snippet": "venue: show.venue || '',"
     },
@@ -351,7 +357,7 @@
     },
     "scripts/generate-search-shows.js::if (show.venue) entry.venue = show.venue;": {
       "file": "scripts/generate-search-shows.js",
-      "line": 74,
+      "line": 76,
       "kind": "assignment",
       "snippet": "if (show.venue) entry.venue = show.venue;"
     },
@@ -375,19 +381,19 @@
     },
     "scripts/lib/discovery-reconcile.js::patch.venue = candidate.venue;": {
       "file": "scripts/lib/discovery-reconcile.js",
-      "line": 74,
+      "line": 131,
       "kind": "assignment",
       "snippet": "patch.venue = candidate.venue;"
     },
     "scripts/lib/generate-market-archive.js::venue: show.venue || '',": {
       "file": "scripts/lib/generate-market-archive.js",
-      "line": 154,
+      "line": 190,
       "kind": "literal",
       "snippet": "venue: show.venue || '',"
     },
     "scripts/lib/ibdb-dates.js::venue: show.venue,": {
       "file": "scripts/lib/ibdb-dates.js",
-      "line": 707,
+      "line": 711,
       "kind": "literal",
       "snippet": "venue: show.venue,"
     },
@@ -423,31 +429,31 @@
     },
     "scripts/lib/show-duplicate-detection.js::venue: v,": {
       "file": "scripts/lib/show-duplicate-detection.js",
-      "line": 233,
+      "line": 299,
       "kind": "literal",
       "snippet": "venue: v,"
     },
     "scripts/lib/show-title-normalize.js::venue: show.venue,": {
       "file": "scripts/lib/show-title-normalize.js",
-      "line": 178,
+      "line": 186,
       "kind": "literal",
       "snippet": "venue: show.venue,"
     },
     "scripts/lib/url-discovery.js::venue: showEntry.venue || showEntry.theater || null,": {
       "file": "scripts/lib/url-discovery.js",
-      "line": 257,
+      "line": 260,
       "kind": "literal",
       "snippet": "venue: showEntry.venue || showEntry.theater || null,"
     },
     "scripts/lib/venue-classification.js::const name = typeof venue === 'string' ? venue : venue?.name;": {
       "file": "scripts/lib/venue-classification.js",
-      "line": 271,
+      "line": 299,
       "kind": "literal",
       "snippet": "const name = typeof venue === 'string' ? venue : venue?.name;"
     },
     "scripts/lib/venue-listing-discover.js::venue: venue.name,": {
       "file": "scripts/lib/venue-listing-discover.js",
-      "line": 713,
+      "line": 719,
       "kind": "literal",
       "snippet": "venue: venue.name,"
     },
@@ -489,7 +495,7 @@
     },
     "scripts/llm-scoring/index.ts::reviewFile.venue = showMeta.venue ?? undefined;": {
       "file": "scripts/llm-scoring/index.ts",
-      "line": 2282,
+      "line": 2293,
       "kind": "assignment",
       "snippet": "reviewFile.venue = showMeta.venue ?? undefined;"
     },
@@ -603,7 +609,7 @@
     },
     "scripts/scrape-theatr-audience.js::venue: r.venue || null,": {
       "file": "scripts/scrape-theatr-audience.js",
-      "line": 479,
+      "line": 482,
       "kind": "literal",
       "snippet": "venue: r.venue || null,"
     },
@@ -615,7 +621,7 @@
     },
     "scripts/send-opening-night-broadcast.js::venue: show.venue,": {
       "file": "scripts/send-opening-night-broadcast.js",
-      "line": 606,
+      "line": 644,
       "kind": "literal",
       "snippet": "venue: show.venue,"
     },
@@ -669,25 +675,25 @@
     },
     "scripts/update-show-status.js::if (!dryRun) show.venue = ssData.venue;": {
       "file": "scripts/update-show-status.js",
-      "line": 682,
+      "line": 692,
       "kind": "assignment",
       "snippet": "if (!dryRun) show.venue = ssData.venue;"
     },
     "scripts/validate-show-venue.js::return { rawTitle: m[1].trim(), market: m[2], venue: m[3].trim(), year: parseInt(m[4], 10) };": {
       "file": "scripts/validate-show-venue.js",
-      "line": 724,
+      "line": 738,
       "kind": "literal",
       "snippet": "return { rawTitle: m[1].trim(), market: m[2], venue: m[3].trim(), year: parseInt(m[4], 10) };"
     },
     "scripts/validate-show-venue.js::id: show.id, title: show.title, venue: show.venue,": {
       "file": "scripts/validate-show-venue.js",
-      "line": 866,
+      "line": 882,
       "kind": "literal",
       "snippet": "id: show.id, title: show.title, venue: show.venue,"
     },
     "scripts/validate-show-venue.js::venue: c.venue,": {
       "file": "scripts/validate-show-venue.js",
-      "line": 917,
+      "line": 933,
       "kind": "literal",
       "snippet": "venue: c.venue,"
     },

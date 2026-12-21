@@ -13,7 +13,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.
 
 export async function GET() {
   const broadwayShows = getBroadwayShows();
-  const westEndShows = [...getWestEndShows(), ...getLondonEventShows().filter(s => s.category === 'west-end')];
+  const westEndShows = [...getWestEndShows(), ...getLondonEventShows().filter(s => s.category !== 'off-west-end')];
   const offWestEndShows = getOffWestEndShows();
   const shows = [...broadwayShows, ...westEndShows, ...offWestEndShows];
   const browseSlugs = getAllBrowseSlugs();

@@ -110,6 +110,7 @@ function settledLondonGenre(show) {
   if (show.type === 'musical' || show.type === 'opera') return null;
   const venue = (show.venue || '').trim();
   if (/^ballet shoes\b/i.test(show.title || '')) return null; // the Streatfeild play
+  // venue-write-guard-ok: reads the venue to classify, never writes one
   const coliseum = /^london coliseum\b/i.test(venue) ? venue : '';
   const fromTitle = classifyGenre({ title: show.title, venue: coliseum });
   if (fromTitle) return fromTitle;

@@ -44,14 +44,13 @@ export function buildHomepageExtra(): HomepageExtra {
   // ones come from the lazy public/data/west-end-archive.json
   // (scripts/generate-west-end-archive.js). Inlining closed shows let the West
   // End historical backfill grow this page by ~2.7KB per show (BRO-4872).
-  const activeScored = (s: ComputedShow) =>
-    s.status !== 'closed' &&
+  const hasShownScore = (s: ComputedShow) =>
     s.criticScore?.score != null && hasEnoughReviews(
       s.criticScore.reviewCount ?? 0, s.category,
       (s.criticScore.tier1Count ?? 0) + (s.criticScore.tier2Count ?? 0),
       scoreGateArg(s),
     );
-  const weShows = getWestEndShows().filter(activeScored);
+  const weShows = getWestEndShows().filter(s => s.status !== 'closed' && hasShownScore(s));
   // Opera shelf: small universe (typically 3-4 Met productions running concurrently),
   // so the reviewCount threshold is lower than OB (5) / WE (3). Currently-running
   // productions only — the /opera page shows the full archive including closed runs.
@@ -271,6 +270,6 @@ export function buildHomepageExtra(): HomepageExtra {
     featuredRows,
     offBroadwayShows: obShows.map(serializeShow),
     // Search only, so comedy, dance and events are in it too.
-    westEndShows: [...weShows, ...getLondonEventShows().filter(activeScored)].map(serializeShow),
+    westEndShows: [...weShows, ...getLondonEventShows().filter(s => s.status !== 'closed' && hasShownScore(s))].map(serializeShow),
   };
 }
