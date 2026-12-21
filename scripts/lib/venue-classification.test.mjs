@@ -39,3 +39,13 @@ test('getShowMarketPool: UK regional = london, US regional = nyc, else getMarket
   }
   assert.equal(getShowMarketPool(null), 'nyc');
 });
+
+// BRO-9671 regression lives in venue-classification-comma-inverted.test.mjs too; inline guard here
+// so the card acceptance command (this file) fails without the fix.
+test("BRO-9671: comma-inverted Haymarket classifies West End", () => {
+  const v = createRequire(import.meta.url)("./venue-classification.js");
+  for (const n of ["Haymarket, Theatre Royal", "Theatre Royal, Haymarket"]) {
+    assert.strictEqual(v.isWestEndVenue(n), true, n);
+    assert.strictEqual(v.isOffWestEndVenue(n), false, n);
+  }
+});

@@ -39,14 +39,34 @@ function normalizeVenueName(venue) {
     // 42nd street", not "duke", so it stays distinct from "The Public Theater" -> "public").
 }
 
+// BRO-9671: feeds write comma-inverted names ("Haymarket, Theatre Royal",
+// "Theatre Royal, Haymarket") that normalise to keys absent from the venue
+// lists, so heal-shows flipped those West End rows to off-west-end. For a
+// two-part "A, B" name, also try the comma-stripped "A B" and flipped "B A"
+// raw forms. Kept out of normalizeVenueName itself: ~20 callers use it as a
+// dedup/match key and a rewrite there would change their identities.
+function commaVariants(venue) {
+  if (typeof venue !== 'string') return [];
+  const parts = venue.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length !== 2) return [];
+  return [`${parts[0]} ${parts[1]}`, `${parts[1]} ${parts[0]}`];
+}
+
+// Returns the raw venue form whose normalised key is in `set`, or null.
+function matchVenueInSet(venue, set) {
+  if (set.has(normalizeVenueName(venue))) return venue;
+  for (const v of commaVariants(venue)) if (set.has(normalizeVenueName(v))) return v;
+  return null;
+}
+
 function isOffWestEndVenue(venue) {
   if (!venue || venue === 'TBA') return false;
-  return !WEST_END_VENUES.has(normalizeVenueName(venue));
+  return !isWestEndVenue(venue);
 }
 
 function isWestEndVenue(venue) {
   if (!venue || venue === 'TBA') return false;
-  return WEST_END_VENUES.has(normalizeVenueName(venue));
+  return matchVenueInSet(venue, WEST_END_VENUES) !== null;
 }
 
 // Off-West-End London PRODUCING houses (BRO-8120): subsidised/commissioning
@@ -144,7 +164,7 @@ function isNonNycVenue(venue) {
 function isKnownOffBroadwayVenue(venue) {
   const name = typeof venue === 'string' ? venue : venue?.name;
   if (!name || name === 'TBA') return false;
-  return OFF_BROADWAY_VENUES.has(normalizeVenueName(name));
+  return matchVenueInSet(name, OFF_BROADWAY_VENUES) !== null;
 }
 
 // Non-traditional NYC venues large/prestigious enough that content-verifier's
@@ -412,7 +432,14 @@ function isMisCategorisedNonNycRow(show) {
  */
 function sanitizeVenueForWrite(rawVenue) {
   if (isPlaceholderVenue(rawVenue).placeholder) return null;
-  return rawVenue.trim();
+  // BRO-9671: canonicalise a comma-inverted known venue at write time
+  // ("Haymarket, Theatre Royal" -> "Theatre Royal Haymarket").
+  const trimmed = rawVenue.trim();
+  if (!WEST_END_VENUES.has(normalizeVenueName(trimmed)) && !OFF_BROADWAY_VENUES.has(normalizeVenueName(trimmed))) {
+    const fixed = matchVenueInSet(trimmed, WEST_END_VENUES) || matchVenueInSet(trimmed, OFF_BROADWAY_VENUES);
+    if (fixed) return fixed;
+  }
+  return trimmed;
 }
 
 /**
