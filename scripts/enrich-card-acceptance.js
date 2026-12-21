@@ -619,6 +619,21 @@ function isDataOutcomeCard(card) {
     || /^(?:recover|restore|fetch|repair|clear|correct|add)\b.*\b(?:reviews?|images?|posters?|show entry|production entry|review flags?)\b/.test(title);
 }
 
+// BRO-9662: the press-night digest filer leaves a card unarmed only when a named review was late or missing, a
+// fact of a past night that no fix re-grades. `press-night-record.js --check` on that night exits 1 forever (a
+// night no outlet reviewed grades UNKNOWN, also exit 1), so a card armed with it can never close honestly and the
+// nightly acceptance re-check reopens it after the fix lands (Fly, You Fools!, 2026-12-19). Pure.
+const PRESS_NIGHT_CARD_KEY_RE = /^press-night-card-key: /m;
+const PRESS_NIGHT_RECORD_CHECK_RE = /^node scripts\/press-night-record\.js .*--check$/;
+function guardPressNightHistoryCheck(card, command) {
+  if (!PRESS_NIGHT_CARD_KEY_RE.test(String((card && card.notes) || ''))) return null;
+  if (!PRESS_NIGHT_RECORD_CHECK_RE.test(String(command || '').trim())) return null;
+  return {
+    kind: 'press-night-history',
+    reason: "this card's press-night record is history: its --check keeps failing after the fix, so it can never pass. Name the regression test the fix adds or changes (node --test on the press-night module's test file), not the record.",
+  };
+}
+
 function isDataVerifyCommand(command) {
   // The shared safety validator still vets every script and its exact flags.
   // A compiler, lint run or file-presence check cannot prove a data repair.
@@ -1379,6 +1394,13 @@ async function enrichOneCard(card, opts = {}) {
       continue;
     }
 
+    // BRO-9662: a press-night digest card's record is history; its --check stays red after any fix.
+    const historyRecord = guardPressNightHistoryCheck(card, finalCommand);
+    if (historyRecord) {
+      lastRejection = { command: finalCommand, ...historyRecord };
+      continue;
+    }
+
     // Everything from here to the verify-gate check is part of ACCEPTING a
     // draft, so it lives inside the loop: a section-level rejection is just
     // as recoverable by re-prompting as a command-level one, and leaving it
@@ -1941,7 +1963,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  isDataOutcomeCard,
+  isDataOutcomeCard, guardPressNightHistoryCheck,
   enrichOneCard, buildEnrichPrompt, buildEnrichRetryPrompt, repairDraftedCommand, truncateDetail,
   parseEnrichResponse, mergeTags, spliceNotes, allFailed,
   logEnrichmentWrite, ENRICHMENT_LOG_PATH, MODEL, DEFAULT_LIMIT, USAGE,

@@ -454,6 +454,21 @@ function listedMisses(texts) {
   return out;
 }
 
+// BRO-9662: review misses that name no review (a gate failed: first-live, a short census, review:other) are a
+// grade of the record, and the record re-grades under today's code, so a grading fix turns them green. The card
+// is armed with that re-grade (--reviews: exit 0 once the night's line names no miss). Only a named late or missing
+// review is history no fix can re-grade; that card stays unarmed and closes with PR-EVIDENCE. Unarmed, the
+// acceptance enricher once drafted `press-night-record.js --check` for the Fly, You Fools! card: a night with no
+// review grades UNKNOWN (exit 1) forever, so the nightly re-check reopened a fixed card.
+const GATE_REVIEW_MISS_KEYS = new Set(['review:other', 'review:first-live']);
+function cardAcceptance(entry, misses) {
+  const review = misses.filter((m) => m.kind === 'review');
+  if (review.some((m) => !GATE_REVIEW_MISS_KEYS.has(m.key))) {
+    return ['- The press-night record is history: its --check keeps failing after the fix. Close with PR-EVIDENCE (merged deployed checked) for the fix and its test.'];
+  }
+  return [`VERIFY: node scripts/produce-press-night-digest-snapshot.js --night=${entry.night} --check=${entry.showId}${review.length ? ' --reviews' : ''}`];
+}
+
 function cardNotes(entry, misses) {
   return [
     `The morning-email grade for ${entry.title} (show ${entry.showId}, press night ${entry.night}) failed (BRO-6645).`,
@@ -472,9 +487,7 @@ function cardNotes(entry, misses) {
     '',
     '## Acceptance criteria',
     '- The cause of each miss above is fixed, so the next opening does not repeat it.',
-    ...(misses.some((m) => m.kind === 'review')
-      ? ['- The press-night record is history: its --check keeps failing after the fix. Close with PR-EVIDENCE (merged deployed checked) for the fix and its test.']
-      : [`VERIFY: node scripts/produce-press-night-digest-snapshot.js --night=${entry.night} --check=${entry.showId}`]),
+    ...cardAcceptance(entry, misses),
   ].join('\n');
 }
 

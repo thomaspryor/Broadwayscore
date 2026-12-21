@@ -19,7 +19,8 @@
  *
  * --dry-run prints the section and the cards it would file; writes nothing, files nothing.
  * --check=SHOW_ID prints that show's line and exits 0 only when its emails have no miss now (the VERIFY of an
- * email-draft fix card); writes nothing, files nothing.
+ * email-draft fix card); writes nothing, files nothing. Add --reviews to count the review misses too (BRO-9662:
+ * the VERIFY of a card whose review miss was a failed gate, which a grading fix re-grades green).
  * Kill switch for filing: PRESS_NIGHT_FIX_CARDS_DISABLED=true.
  */
 'use strict';
@@ -145,9 +146,10 @@ async function main() {
     const e = section.entries.find((x) => x.showId === checkId);
     if (!e) { console.log(`${checkId}: no press night on ${night}`); return 1; }
     console.log(e.line);
-    const emailMisses = e.misses.filter((m) => m.kind === 'email');
-    for (const m of emailMisses) console.log(`email miss: ${m.text}`);
-    return emailMisses.length ? 1 : 0;
+    const withReviews = argv.includes('--reviews');
+    const counted = e.misses.filter((m) => m.kind === 'email' || (withReviews && m.kind === 'review'));
+    for (const m of counted) console.log(`${m.kind} miss: ${m.text}`);
+    return counted.length ? 1 : 0;
   }
   const previous = readJson(SNAPSHOT, {}) || {};
   const firstSeen = D.missFirstSeen(section, previous.missFirstSeen, new Date(nowMs).toISOString());

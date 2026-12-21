@@ -208,6 +208,11 @@ const SAFE_CHECK_FORMS = [
   // flag (no --dir/--base). Without it a press-night-miss card had no runnable check and a session
   // invented scripts/audit-press-night-record.js, a name the generic audit- form would accept.
   { re: new RegExp(`^node scripts/press-night-record\\.js --show=${SHOW_ID_RE} --night=\\d{4}-\\d{2}-\\d{2} --check$`) },
+  // BRO-9662: the morning-email grade of one show-night, read-only (--check returns before the snapshot write and
+  // card filing; it reads local files only). Exit 0 once the line names no email miss, or with --reviews no miss
+  // at all. The press-night digest filer arms its cards with it; it was not a safe form, so those cards reached
+  // the acceptance enricher, which drafted a press-night-record --check a no-review night can never pass.
+  { re: new RegExp(`^node scripts/produce-press-night-digest-snapshot\\.js --night=\\d{4}-\\d{2}-\\d{2} --check=${SHOW_ID_RE}(?: --reviews)?$`) },
   // BRO-7568: a West End season backfill's acceptance (BRO-6503 had none it could file).
   // Read-only by its header: prints pass/fail per check, writes nothing; exit 1 on SEASON FAIL.
   { re: /^node scripts\/audit-we-historical-season\.js --season=\d{4}-\d{4}$/ },
