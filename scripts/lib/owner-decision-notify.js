@@ -92,7 +92,12 @@ function bodiesOldestFirst(issue) {
     .map((c) => String(c.body || ''));
 }
 
-/** PURE. While the owner's newest answer defers this card to a future date: that time in ms; else null. */
+/**
+ * PURE. While the owner's newest answer defers this card to a future date: that time in ms; else null.
+ * Card-level on purpose: a worker's re-ask after the deferral is usually reworded (BRO-6915's Dec 20
+ * re-ask shared few words with the Dec 18 question), so question matching cannot tell it from a new
+ * one. A truly new question belongs on its own card. Same scope the deferring clear had before BRO-9670.
+ */
 function ownerDeferredUntil(issue, now = Date.now()) {
   const nowMs = now instanceof Date ? now.getTime() : now;
   // Lazy: owner-hold-sweep requires this module at load time.
@@ -121,7 +126,8 @@ function ownerDecisionClosedReason(issue, decision, { secret = process.env.APPRO
   // gate: no worker may take it), which put BRO-6915 back in front of the owner on Dec 21. On the
   // ask surfaces the deferral closes the ask until its date (the card's NOT-BEFORE line or the date
   // in the answer); an undated deferral stays askable, so an ask is never silenced for good.
-  if (ownerDeferredUntil(issue, now) !== null) return 'owner-deferred';
+  // Off switch: OWNER_DEFERRED_ASK_DISABLED=1 asks deferred questions again at once.
+  if (!/^(1|true)$/i.test(String((env || {}).OWNER_DEFERRED_ASK_DISABLED || '')) && ownerDeferredUntil(issue, now) !== null) return 'owner-deferred';
   const hold = holdReason(issue, decision, { secret, now });
   if (hold && hold.reason === 'answered') return 'answered';
   // BRO-8930 recheck: a question the armed owner-escalation gate refuses is not waiting on the owner. Without this
