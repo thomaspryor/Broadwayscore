@@ -1,32 +1,30 @@
 {
-  "generatedAt": "2026-12-20T23:13:32.084Z",
+  "generatedAt": "2026-12-21T01:09:07.577Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 395,
-  "clean": 394,
+  "checked": 394,
+  "clean": 393,
   "defective": 1,
   "byType": {
-    "missing-from-prod": 1
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
-      "title": "The Choir of Man",
-      "openingDate": "2026-12-10",
+      "showId": "mother-russia-off-west-end-2026",
+      "title": "Mother Russia",
+      "openingDate": "2026-12-11",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: musical-theatre-review"
+          "type": "score-drift",
+          "detail": "deployed cs 81.97 vs local 82.29 (Δ0.32)"
         }
       ],
-      "missingFromProd": [
-        "musical-theatre-review"
-      ],
-      "localCount": 24,
-      "deployedCount": 23,
-      "firstDefectAt": "2026-12-20T23:13:26.235Z"
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-21T01:08:58.072Z"
     }
   ],
   "persistentDefective": 0,

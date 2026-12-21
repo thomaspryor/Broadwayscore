@@ -19558,10 +19558,10 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-20T23:11:47.457Z",
-      "lastNotifiedAt": "2026-12-20T11:17:50.615Z",
+      "lastSeen": "2026-12-21T01:06:43.490Z",
+      "lastNotifiedAt": "2026-12-21T01:06:43.490Z",
       "lastSurfacedAt": null,
-      "notifyCount": 110,
+      "notifyCount": 111,
       "cardId": null,
       "linearIdentifier": "BRO-7756",
       "rollupMembers": [
@@ -19597,8 +19597,7 @@
         "penelope-an-epic-new-musical-off-broadway-2026",
         "private-jones-off-west-end-2026",
         "cirque-alice-west-end-2026"
-      ],
-      "silentRefires": 10
+      ]
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -61919,7 +61918,7 @@
       "resolveReason": "card BRO-9171 is completed; the branch was left behind (BRO-9066)"
     },
     "review-gap:opening-window:penelope-an-epic-new-musical-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"Penelope: An Epic New Musical\" missing 1 cited review(s)",
       "firstSeen": "2026-12-16T17:01:15.324Z",
@@ -61930,7 +61929,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-21T01:06:43.336Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "opening-night-placeholder-synopsis-sherlocks-last-tape-off-west-end-2026": {
       "status": "open",
@@ -63059,13 +63060,13 @@
       "title": "Live show has ZERO critic reviews on site: Fly, You Fools!",
       "firstSeen": "2026-12-19T12:26:09.269Z",
       "incidentOpenedAt": "2026-12-19T12:26:09.269Z",
-      "lastSeen": "2026-12-20T23:13:01.228Z",
+      "lastSeen": "2026-12-21T01:08:14.031Z",
       "lastNotifiedAt": "2026-12-19T12:26:09.269Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9618",
-      "silentRefires": 28
+      "silentRefires": 29
     },
     "land:land/bro-9577-sitelinks": {
       "status": "resolved",
