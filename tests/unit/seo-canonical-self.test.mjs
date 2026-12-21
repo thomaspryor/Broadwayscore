@@ -57,7 +57,7 @@ test('every indexable page declares its own canonical in exported metadata', () 
     const src = fs.readFileSync(file, 'utf8') + (fs.existsSync(layout) ? '\n' + fs.readFileSync(layout, 'utf8') : '');
     const exportsMetadata = /export\s+(async\s+)?function\s+generateMetadata|export\s+const\s+metadata\b/.test(src);
     // A page with no metadata export inherits the root layout's homepage canonical.
-    const declaresCanonical = /alternates\s*:|canonical\s*:|marketAlternates\(/.test(src);
+    const declaresCanonical = /canonical\s*:|marketAlternates\(/.test(src);
     if (!exportsMetadata || !declaresCanonical) offenders.push(route);
   }
   assert.deepEqual(
@@ -65,6 +65,56 @@ test('every indexable page declares its own canonical in exported metadata', () 
     [],
     `These pages have no own canonical and inherit the homepage canonical from the root layout: ${offenders.join(', ')}. Add alternates.canonical, or list the route in NOT_INDEXED / REDIRECT_ONLY with a reason.`
   );
+});
+
+// BRO-9695: NOT_INDEXED / REDIRECT_ONLY skip the check above, so a route listed
+// there must really be noindex. /auth/* and /gold were listed but served
+// "index, follow" with the homepage canonical.
+// Matched on code with comments stripped. A conditional notFound() does not
+// count: an authorised visitor still gets a 200 page.
+const NOINDEX_MARK = /robots\s*:\s*(\{[^}]*index\s*:\s*false|['"][^'"]*noindex)|privateShareMetadata|next-sanity\/studio/;
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+// Prefixes robots.txt keeps every crawler out of (src/app/robots.ts CRAWLABLE_SURFACE).
+const ROBOTS_DISALLOWED = (() => {
+  const robotsSrc = fs.readFileSync(path.join(APP_DIR, 'robots.ts'), 'utf8');
+  const m = robotsSrc.match(/CRAWLABLE_SURFACE\s*=\s*\{[\s\S]*?disallow:\s*\[([^\]]*)\]/);
+  return m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : [];
+})();
+// Primary redirect lives in vercel.json (a 308 before any HTML is served);
+// the test below checks each entry really has one.
+const VERCEL_REDIRECTED = ['/biz-buzz', '/gold'];
+
+test('routes skipped as private or redirect-only are really noindex', () => {
+  const offenders = [];
+  for (const file of pageFiles(APP_DIR)) {
+    const route = routeOf(file);
+    const skipped = NOT_INDEXED.some((p) => route === p || route.startsWith(p + '/')) || REDIRECT_ONLY.includes(route);
+    if (!skipped || VERCEL_REDIRECTED.includes(route)) continue;
+    // The page itself or any layout between it and src/app (root layout excluded).
+    let dir = path.dirname(file);
+    let src = fs.readFileSync(file, 'utf8');
+    while (dir !== APP_DIR) {
+      const layout = path.join(dir, 'layout.tsx');
+      if (fs.existsSync(layout)) src += '\n' + fs.readFileSync(layout, 'utf8');
+      dir = path.dirname(dir);
+    }
+    if (ROBOTS_DISALLOWED.some((p) => (route + '/').startsWith(p))) continue;
+    if (!NOINDEX_MARK.test(stripComments(src))) offenders.push(route);
+  }
+  assert.deepEqual(offenders, [], `Listed as never indexed but nothing sets noindex: ${offenders.join(', ')}. Add robots { index: false } in the page or a layout, or a robots.ts disallow.`);
+});
+
+test('routes trusted to a vercel.json redirect really have one', () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'vercel.json'), 'utf8'));
+  const sources = new Set((vercel.redirects || []).map((r) => r.source));
+  assert.deepEqual(VERCEL_REDIRECTED.filter((r) => !sources.has(r)), []);
+});
+
+test('WebSite JSON-LD has no SearchAction (Google crawls the template as a page)', () => {
+  // Google retired the sitelinks search box (Nov 2024) but still crawled
+  // /?q={search_term_string} and reported it in Search Console.
+  const seo = fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'seo.ts'), 'utf8');
+  assert.doesNotMatch(seo, /SearchAction|search_term_string/);
 });
 
 test('thin actor pages (one credit, no score) are not indexable', () => {
