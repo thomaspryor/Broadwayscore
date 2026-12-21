@@ -38230,13 +38230,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-21T02:30:30.437Z",
+      "lastSeen": "2026-12-21T03:52:57.770Z",
       "lastNotifiedAt": "2026-12-20T15:15:51.892Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
       "notifyCount": 28,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -47195,13 +47195,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-21T02:30:29.977Z",
+      "lastSeen": "2026-12-21T03:52:57.181Z",
       "lastNotifiedAt": "2026-12-20T15:15:51.489Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -61870,13 +61870,13 @@
       "firstSeen": "2026-12-16T16:11:59.583Z",
       "incidentOpenedAt": "2026-12-16T16:11:59.583Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-21T02:30:30.301Z",
+      "lastSeen": "2026-12-21T03:52:57.511Z",
       "lastNotifiedAt": "2026-12-20T10:54:49.090Z",
       "lastSurfacedAt": "2026-12-19T10:39:55.625Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9616",
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-9171-money-email-v8": {
       "status": "resolved",
@@ -63979,7 +63979,7 @@
       "silentRefires": 4
     },
     "live-data-test:scripts/lib/root-cause-close.test.mjs::linear-brain update Done on a fix card repeats the advisory as the last output line": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: linear-brain update Done on a fix card repeats the advisory as the last output line (scripts/lib/root-cause-close.test.mjs)",
       "firstSeen": "2026-12-21T02:30:29.903Z",
@@ -63990,10 +63990,12 @@
       "lastSurfacedAt": "2026-12-21T02:30:29.903Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T03:52:57.943Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:scripts/lib/root-cause-close.test.mjs::linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review) (scripts/lib/root-cause-close.test.mjs)",
       "firstSeen": "2026-12-21T02:30:29.943Z",
@@ -64004,7 +64006,9 @@
       "lastSurfacedAt": "2026-12-21T02:30:29.943Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T03:52:57.975Z",
+      "resolveReason": "live-data test green"
     },
     "test-yml:red:Unit Test Shard:f6f72ba6": {
       "status": "resolved",
