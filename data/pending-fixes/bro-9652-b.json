@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9652-b",
   "planId": "d10372bd-ce6d-489c-9ef2-8e5e033df937",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-21T01:56:15.437Z",
   "submitter": {
     "name": null,
@@ -223,5 +223,34 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-21T02:11:12.228Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added show-trial-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added how-to-put-down-the-weight-of-your-past-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-taming-of-the-shrew-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": false,
+      "reason": "add-show: id \"peter-panto-off-broadway-2026\" is in the retired-show registry (data/retired-show-ids.json); unretire it first if this is a deliberate re-add"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added class-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
