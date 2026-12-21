@@ -304,8 +304,10 @@ async function validateLondonShow(show, {
   // Every page that answered described another production: the providers answered, so this is
   // the definitive no-page outcome, not a SERP outage (rejections can fill the 3-fetch cap
   // before any query runs).
-  if (rejected.length) return { ...base, result: 'no-london-url', rejectedWrongPage: rejected[0] };
-  return { ...base, result: outOfTime() ? 'budget-exhausted' : fetchFailed ? 'fetch-error' : anyQueryCompleted ? 'no-london-url' : 'serp-error' };
+  // A budget cut or a failed fetch still wins: those are not an answer.
+  const answered = anyQueryCompleted || (rejected.length > 0 && tried.size >= 3);
+  const result = outOfTime() ? 'budget-exhausted' : fetchFailed ? 'fetch-error' : answered ? 'no-london-url' : 'serp-error';
+  return rejected.length ? { ...base, result, rejectedWrongPage: rejected[0] } : { ...base, result };
 }
 
 module.exports = { dropListingOpeningDateMismatch, isLondonShow, routeVenueValidation, londonSources, parseLondonEvidence, validateLondonShow };
