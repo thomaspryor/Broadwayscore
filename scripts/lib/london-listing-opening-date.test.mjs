@@ -39,3 +39,23 @@ test('BRO-7737 review: validateLondonShow end to end keeps a later-year run at t
   assert.equal((await run('2024-11-20', '2026-12-20')).result, 'mismatch');
   assert.equal((await run('2026-10-07', '2026-11-18')).result, 'match');
 });
+
+test('BRO-8432: a same-title listing for another production (other venue, a year+ away) is not a mismatch', async () => {
+  const { validateLondonShow } = require('./london-venue-validation.js');
+  const html = (start, end, venue) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'Event', name: 'Test Show', startDate: start, endDate: end, location: { name: venue } })}</script>`;
+  const run = async (show, page) => validateLondonShow(
+    { title: 'Test Show', category: 'west-end', officialUrl: OLT, ...show },
+    { fetchPage: async () => ({ content: page }), serpQuery: async () => [] });
+  // august-osage-county-national-theatre-west-end-2008 drew a 2027 Noel Coward Theatre listing.
+  const old = await run({ id: 'test-show-west-end-2008', venue: 'Lyttelton Theatre', openingDate: '2008-11-26', closingDate: '2009-01-21' },
+    html('2027-01-20', '2027-04-10', 'Noël Coward Theatre'));
+  assert.notEqual(old.result, 'mismatch');
+  // ballad-lines-off-west-end-2026 (Southwark, Jan-Mar 2026) drew its 2027 Other Palace transfer.
+  const transfer = await run({ id: 'test-show-off-west-end-2026', category: 'off-west-end', venue: 'Southwark Playhouse Elephant', openingDate: '2026-01-29', closingDate: '2026-03-21' },
+    html('2027-04-11', '2027-07-04', 'The Other Palace'));
+  assert.notEqual(transfer.result, 'mismatch');
+  // A wrong venue in the SAME run window is still a mismatch.
+  const wrongVenue = await run({ id: 'test-show-west-end-2026', venue: 'Lyttelton Theatre', openingDate: '2026-11-20', closingDate: '2027-01-10' },
+    html('2026-11-20', '2027-01-10', 'Noël Coward Theatre'));
+  assert.equal(wrongVenue.result, 'mismatch');
+});

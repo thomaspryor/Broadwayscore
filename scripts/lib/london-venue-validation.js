@@ -8,7 +8,7 @@ const { normalizeVenueName } = require('./venue-classification');
 const { venuesMatch } = require('./deduplication');
 const { parseJsonLd, hasJsonLdType } = require('./jsonld');
 const { parseDateRangeText } = require('./ob-listing-platforms');
-const { compareShow, classifyComparison } = require('./venue-date-compare');
+const { compareShow, classifyComparison, wrongProductionPage } = require('./venue-date-compare');
 // venue-write-guard-ok: validation report rows only; never writes shows.json.
 
 const LONDON_LISTINGS = ['londontheatre.co.uk', 'officiallondontheatre.com'];
@@ -254,6 +254,15 @@ async function validateLondonShow(show, {
         if (expectedYear && expectedYear !== sourceYear) {
           comparison.mismatches.push({ field: 'opening-year', shows: Number(expectedYear), playbill: Number(sourceYear) });
         }
+      }
+      // BRO-8432: the Playbill path drops a page that describes another production (other
+      // venue AND a year or more away, BRO-7737/8915); this path never did, so a same-title
+      // revival listing (August: Osage County 2008 vs a 2027 Noel Coward run, Ballad Lines
+      // 2026 vs a 2027 Other Palace transfer) failed audit-provisional-venues every night.
+      const wrongPage = wrongProductionPage({ mismatches: comparison.mismatches, venueCheck: comparison.venueCheck, category: show.category });
+      if (wrongPage) {
+        log(`  London source rejected: describes a different production (${wrongPage} far off): ${url}`);
+        return null;
       }
       const row = { ...base, ...comparison, parsed, sourceUrl: url, urlSource: 'london', result: classifyComparison(comparison) };
       if (row.result === 'match') return row;
