@@ -1,19 +1,134 @@
 {
-  "updatedAt": "2026-12-21T15:36:41.780Z",
-  "processed": 0,
-  "failed": 1,
-  "successRate": "0%",
+  "updatedAt": "2026-12-21T15:54:40.271Z",
+  "processed": 337,
+  "failed": 150,
+  "successRate": "69.2%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 230,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 10,
+    "directCookies": 4,
+    "scrapingdog": 27,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 0
+    "brightdata": 17,
+    "archiveToday": 27,
+    "archive": 64
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 10,
+  "recentActivity": [
+    {
+      "t": "2026-12-21T13:31:08.644Z",
+      "event": "bb-session",
+      "session": "6430c4b8",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-21T13:31:35.155Z",
+      "event": "bb-session",
+      "session": "cc0255f6",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-21T13:36:36.049Z",
+      "event": "bb-session",
+      "session": "909235e5",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-21T13:44:09.866Z",
+      "event": "bb-session",
+      "session": "2079ba4f",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-21T13:44:10.125Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-21T14:21:35.241Z",
+      "event": "bb-session",
+      "session": "c1ce5964",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/481191/theatre"
+    },
+    {
+      "t": "2026-12-21T14:21:35.520Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-21T14:29:00.688Z",
+      "event": "bb-session",
+      "session": "e459cb67",
+      "url": "https://www.ft.com/content/793deb01-35f9-40f5-9ac4-36bcd4354dfa?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2026-12-21T14:29:00.949Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    },
+    {
+      "t": "2026-12-21T14:32:24.023Z",
+      "event": "bb-session",
+      "session": "a7f47ae7",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-21T14:32:57.480Z",
+      "event": "bb-session",
+      "session": "86d3c542",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-21T14:33:30.527Z",
+      "event": "bb-session",
+      "session": "830b6d67",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-21T14:33:30.781Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-21T14:34:25.558Z",
+      "event": "bb-session",
+      "session": "6a83d847",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-21T14:36:32.049Z",
+      "event": "bb-session",
+      "session": "580e6251",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-21T14:36:32.340Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-21T15:35:40.466Z",
+      "event": "bb-session",
+      "session": "624e8052",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-21T15:40:06.507Z",
+      "event": "bb-session",
+      "session": "b6f84a88",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-21T15:46:04.666Z",
+      "event": "bb-session",
+      "session": "1ca033e2",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-21T15:46:04.979Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
