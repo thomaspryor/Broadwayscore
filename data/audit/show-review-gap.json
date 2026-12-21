@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-21T19:43:51.543Z",
+  "generatedAt": "2026-12-21T20:13:32.008Z",
   "windowDays": 1095,
-  "targets": 20,
-  "auditedThisRun": 20,
-  "carriedForward": 3228,
+  "targets": 9,
+  "auditedThisRun": 9,
+  "carriedForward": 3239,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -14,9 +14,9 @@
     "totalRecoverable": 41,
     "totalRecovered": 120,
     "humanExcluded": 62,
-    "automatedExcluded": 930,
+    "automatedExcluded": 932,
     "automatedExcludedListed": 718,
-    "priorProductionCitations": 9807
+    "priorProductionCitations": 9818
   },
   "results": [
     {
@@ -9061,18 +9061,18 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-20",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
+        "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays",
         "https://playbill.com/article/what-are-the-reviews-for-andy-karl-in-a-christmas-carol-off-broadway"
       ],
       "aggregatorListedUrls": [
-        "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
-        "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
-        "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
-        "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
-        "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
+        "https://dcmetrotheaterarts.com/2020/11/28/jefferson-mays-in-a-christmas-carol-live-is-the-perfect-christmas-present/",
+        "https://www.nytimes.com/2020/11/30/theater/a-christmas-carol-review.html",
+        "https://observer.com/2020/12/jefferson-mays-a-christmas-carol-streaming-review/",
+        "https://www.theatretalkboston.com/post/christmas-carol-streaming",
         "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
-        "https://theknockturnal.com/magic-is-found-in-a-christmas-carol-at-pac-nyc",
         "https://www.timeout.com/newyork/theater/a-christmas-carol-30",
+        "https://theknockturnal.com/magic-is-found-in-a-christmas-carol-at-pac-nyc/",
+        "https://theknockturnal.com/magic-is-found-in-a-christmas-carol-at-pac-nyc",
         "https://www.jonathanbaz.com/2026/11/a-christmas-carol-review",
         "https://airmail.news/arts-intel/events/a-christmas-carol-2",
         "https://www.thomascaruso.com/category/reviews/a-christmas-carol",
@@ -9085,53 +9085,52 @@
       "inReviewsJson": 6,
       "missing": [
         {
-          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
+          "url": "https://dcmetrotheaterarts.com/2020/11/28/jefferson-mays-in-a-christmas-carol-live-is-the-perfect-christmas-present/",
+          "host": "dcmetrotheaterarts.com",
+          "knownOutletId": "dc-theater-arts",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "publishDate": "2025-12-04T00:00:00-05:00",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
+          "url": "https://www.nytimes.com/2020/11/30/theater/a-christmas-carol-review.html",
           "host": "nytimes.com",
           "knownOutletId": "nytimes",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://observer.com/2020/12/jefferson-mays-a-christmas-carol-streaming-review/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatretalkboston.com/post/christmas-carol-streaming",
+          "host": "theatretalkboston.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
             }
           ],
           "priorRun": true,
@@ -9230,36 +9229,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
-          "host": "1minutecritic.com",
-          "knownOutletId": "one-minute-critic",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "one-minute-critic--ryan-leeds.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
-            }
-          ],
-          "reverify": false
-        },
-        {
           "url": "https://ilovemanchester.com/a-christmas-carol-goes-wrong-opera-house",
           "host": "ilovemanchester.com",
           "knownOutletId": "ilovemanchester",
@@ -9292,54 +9261,115 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Christmas Carol\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Christmas Carol\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A Christmas Carol\" review perelman",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Christmas Carol Perelman Performing Arts Center (PAC NYC) review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Christmas Carol Perelman Performing Arts Center (PAC NYC) review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Christmas Carol Perelman Performing Arts Center (PAC NYC) review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 410,
+        "count": 257,
         "byReason": {
-          "non-review-host": 50,
-          "not-http-url": 88,
-          "aggregator-internal-nav": 252,
+          "not-http-url": 27,
+          "production-database-listing": 19,
           "aggregator-section-root": 9,
-          "production-database-listing": 9,
-          "non-stage-review": 2
+          "aggregator-internal-nav": 89,
+          "non-review-host": 54,
+          "non-stage-review": 4,
+          "roundup-page": 51,
+          "ticketing-reseller": 1,
+          "stored-date-before-production": 2,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
-          "publishDate": "2025-12-04"
+          "url": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays",
+          "publishDate": "2020-11-30"
         }
       ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
-          "host": "vulture.com",
+          "url": "https://dcmetrotheaterarts.com/2020/11/28/jefferson-mays-in-a-christmas-carol-live-is-the-perfect-christmas-present/",
+          "host": "dcmetrotheaterarts.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
+          "url": "https://www.nytimes.com/2020/11/30/theater/a-christmas-carol-review.html",
           "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2020/12/jefferson-mays-a-christmas-carol-streaming-review/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatretalkboston.com/post/christmas-carol-streaming",
+          "host": "theatretalkboston.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -9394,8 +9424,8 @@
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=jonathanbaz.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "zeroChar": true,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=jonathanbaz.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
         },
         {
           "url": "https://airmail.news/arts-intel/events/a-christmas-carol-2",
@@ -9476,6 +9506,12 @@
             "firstSeenAt": "2026-12-05T19:11:44.189Z"
           },
           {
+            "url": "https://theknockturnal.com/magic-is-found-in-a-christmas-carol-at-pac-nyc/",
+            "outletId": "theknockturnal.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-21T20:13:32.008Z"
+          },
+          {
             "url": "https://theknockturnal.com/magic-is-found-in-a-christmas-carol-at-pac-nyc",
             "outletId": "theknockturnal.com",
             "state": "live",
@@ -9536,7 +9572,7 @@
         "liveCount": 2,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-21T08:03:49.560Z"
+      "computedAt": "2026-12-21T20:13:32.008Z"
     },
     {
       "showId": "a-christmas-carol-regional-2025",
@@ -93689,21 +93725,87 @@
       "status": "open",
       "category": "broadway",
       "previewsStartDate": "2025-02-21",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-did-critics-think-of-buena-vista-social-club-off-broadway"
+      ],
       "aggregatorListedUrls": [
+        "https://www.theaterpizzazz.com/buena-vista-social-club/",
+        "https://www.newyorktheatreguide.com/reviews/buena-vista-social-club-off-broadway-review",
+        "https://nystagereview.com/2023/12/13/buena-vista-social-club-from-album-to-screen-to-triumphant-musical/",
+        "https://cititour.com/NYC_Broadway/Buena-Vista-Social-Club/1191",
+        "https://www.thedailybeast.com/review-buena-vista-social-club-musical-sounds-great-but-lacks-a-story",
+        "https://nystagereview.com/2023/12/13/buena-vista-social-club-go-for-the-music-alone/",
+        "https://www.nysun.com/article/any-flaws-in-the-musical-adaptation-of-buena-vista-social-club-are-forgiven-once-the-music-kicks-in",
+        "https://www.nytimes.com/2023/12/13/theater/buena-vista-social-club-review.html",
+        "https://observer.com/2023/12/review-cubas-past-sings-out-in-buena-vista-social-club/",
+        "https://www.timeout.com/newyork/theater/buena-vista-social-club-musical-review-off-broadway",
+        "https://www.theatrely.com/post/buena-vista-social-clubs-rhythm-of-life-review",
+        "https://www.thewrap.com/buena-vista-social-club-off-broadway-review/",
         "https://www.nytimes.com/2025/03/19/theater/buena-vista-social-club-review-broadway.html",
         "https://www.newyorktheatreguide.com/reviews/buena-vista-social-club-broadway-review",
         "https://www.vulture.com/article/buena-vista-social-club-broadway-marco-ramirez-theater-review.html",
         "https://variety.com/2025/legit/reviews/buena-vista-social-club-review-broadway-musical-1236342624/",
         "https://nypost.com/2025/03/19/entertainment/buena-vista-social-club-review-electrifying-cuban-music-and-dance-on-broadway/",
         "https://www.theatermania.com/news/review-buena-vista-social-club-a-wild-cuban-dance-party-trapped-in-a-broadway-musical_1768054/",
-        "https://pagesonstages.com/2025/05/04/buena-vista-social-club/",
-        "https://www.thewrap.com/buena-vista-social-club-off-broadway-review/"
+        "https://pagesonstages.com/2025/05/04/buena-vista-social-club/"
       ],
-      "dirFiles": 49,
+      "dirFiles": 50,
       "dirClean": 34,
       "inReviewsJson": 33,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://nystagereview.com/2023/12/13/buena-vista-social-club-from-album-to-screen-to-triumphant-musical/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-buena-vista-social-club-off-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://cititour.com/NYC_Broadway/Buena-Vista-Social-Club/1191",
+          "host": "cititour.com",
+          "knownOutletId": "cititour",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-buena-vista-social-club-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thedailybeast.com/review-buena-vista-social-club-musical-sounds-great-but-lacks-a-story",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-buena-vista-social-club-off-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2023/12/13/buena-vista-social-club-go-for-the-music-alone/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-buena-vista-social-club-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
       "dirOnly": [
         {
           "host": "amny.com",
@@ -93714,15 +93816,7 @@
           "count": 1
         },
         {
-          "host": "cititour.com",
-          "count": 1
-        },
-        {
           "host": "culturesauce.com",
-          "count": 1
-        },
-        {
-          "host": "thedailybeast.com",
           "count": 1
         },
         {
@@ -93744,10 +93838,6 @@
         {
           "host": "nydailynews.com",
           "count": 1
-        },
-        {
-          "host": "nystagereview.com",
-          "count": 2
         },
         {
           "host": "newyorktheater.me",
@@ -93778,19 +93868,7 @@
           "count": 1
         },
         {
-          "host": "theaterpizzazz.com",
-          "count": 1
-        },
-        {
           "host": "theatrereviews.com",
-          "count": 1
-        },
-        {
-          "host": "theatrely.com",
-          "count": 1
-        },
-        {
-          "host": "timeout.com",
           "count": 1
         },
         {
@@ -93802,7 +93880,98 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.nysun.com/article/any-flaws-in-the-musical-adaptation-of-buena-vista-social-club-are-forgiven-once-the-music-kicks-in",
+          "host": "nysun.com",
+          "knownOutletId": "new-york-sun",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "new-york-sun--elysa-gardner.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.nysun.com/article/any-flaws-in-the-musical-adaptation-of-buena-vista-social-club-are-forgiven-once-the-music-kicks-in"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-buena-vista-social-club-off-broadway"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://observer.com/2023/12/review-cubas-past-sings-out-in-buena-vista-social-club/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "observer--david-cote.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://observer.com/2023/12/review-cubas-past-sings-out-in-buena-vista-social-club/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-buena-vista-social-club-off-broadway"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://www.theatrely.com/post/buena-vista-social-clubs-rhythm-of-life-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "theatrely--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.theatrely.com/post/buena-vista-social-clubs-rhythm-of-life-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-critics-think-of-buena-vista-social-club-off-broadway"
+            }
+          ],
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -93810,17 +93979,86 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 113,
+        "byReason": {
+          "not-http-url": 6,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 65,
+          "non-review-host": 23,
+          "non-stage-review": 4
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-did-critics-think-of-buena-vista-social-club-off-broadway",
+          "publishDate": "2023-12-14"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://nystagereview.com/2023/12/13/buena-vista-social-club-from-album-to-screen-to-triumphant-musical/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://cititour.com/NYC_Broadway/Buena-Vista-Social-Club/1191",
+          "host": "cititour.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thedailybeast.com/review-buena-vista-social-club-musical-sounds-great-but-lacks-a-story",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2023/12/13/buena-vista-social-club-go-for-the-music-alone/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.theaterpizzazz.com/buena-vista-social-club/",
+            "outletId": "theaterpizzazz.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-21T20:13:32.008Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/buena-vista-social-club-off-broadway-review",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-21T20:13:32.008Z"
+          },
+          {
+            "url": "https://www.timeout.com/newyork/theater/buena-vista-social-club-musical-review-off-broadway",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-21T20:13:32.008Z"
+          },
+          {
+            "url": "https://www.thewrap.com/buena-vista-social-club-off-broadway-review/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-21T10:23:53.851Z"
+          },
           {
             "url": "https://www.nytimes.com/2025/03/19/theater/buena-vista-social-club-review-broadway.html",
             "outletId": "nytimes.com",
@@ -93862,20 +94100,20 @@
             "outletId": "pagesonstages.com",
             "state": "live",
             "firstSeenAt": "2026-08-03T10:14:58.194Z"
-          },
-          {
-            "url": "https://www.thewrap.com/buena-vista-social-club-off-broadway-review/",
-            "outletId": "thewrap.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-21T10:23:53.851Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 8,
-        "candidateCount": 8
+        "excluded": [
+          {
+            "url": "https://www.nytimes.com/2023/12/13/theater/buena-vista-social-club-review.html",
+            "host": "nytimes.com",
+            "reason": "url-year-before-run"
+          }
+        ],
+        "liveCount": 10,
+        "candidateCount": 10
       },
-      "computedAt": "2026-12-14T19:46:39.871Z"
+      "computedAt": "2026-12-21T20:13:32.008Z"
     },
     {
       "showId": "buena-vista-social-club-off-broadway-2023",
@@ -119613,7 +119851,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-14T19:46:39.871Z"
+      "computedAt": "2026-12-21T20:13:32.008Z"
     },
     {
       "showId": "come-back-little-sheba-regional-2026",
@@ -259429,6 +259667,8 @@
       "aggregatorListedUrls": [
         "https://stageraw.com/stage-raw-review-inspecting-carol/",
         "https://stagescenela.com/2026/12/inspecting-carol",
+        "https://www.thejoyousliving.com/inspecting-carol-review/",
+        "https://www.thejoyousliving.com/inspecting-carol-review",
         "https://stagescenela.com/2026/12/inspecting-carol/",
         "https://stageraw.com/stage-raw-review-inspecting-carol",
         "https://variety.com/legit/reviews/inspecting-carol-2-1200519738",
@@ -259481,14 +259721,96 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Inspecting Carol\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Inspecting Carol\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Inspecting Carol\" review group",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Inspecting Carol The Group Rep Theatre, North Hollywood, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Inspecting Carol The Group Rep Theatre, North Hollywood, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Inspecting Carol The Group Rep Theatre, North Hollywood, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 12,
+        "byReason": {
+          "non-review-host": 2,
+          "roundup-page": 2,
+          "no-review-evidence": 2,
+          "tag-index-page": 2,
+          "bare-host": 2,
+          "non-review-path": 2
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.thejoyousliving.com/inspecting-carol-review/",
+          "host": "thejoyousliving.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2018-09-08"
+        },
+        {
+          "url": "https://www.thejoyousliving.com/inspecting-carol-review",
+          "host": "thejoyousliving.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2018-09-08"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
@@ -259505,7 +259827,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.theatreinla.com/inspecting-carol",
@@ -259613,11 +259935,22 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.thejoyousliving.com/inspecting-carol-review/",
+            "host": "thejoyousliving.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.thejoyousliving.com/inspecting-carol-review",
+            "host": "thejoyousliving.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-21T08:03:49.560Z"
+      "computedAt": "2026-12-21T20:13:32.008Z"
     },
     {
       "showId": "instructions-for-a-teenage-armageddon-west-end-2024",
@@ -282918,28 +283251,89 @@
       "openingDate": "2026-12-05",
       "status": "open",
       "category": "off-broadway",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+      ],
       "aggregatorListedUrls": [
+        "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
+        "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
+        "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
+        "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
+        "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
+        "https://oazis.app/en/event/kevin-new-york-2026-12-19",
+        "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
         "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin",
         "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin.html",
-        "https://stagebuddy.com/theater/theater-review/review-kevin",
-        "https://oazis.app/en/event/kevin-new-york-2026-12-19"
+        "https://stagebuddy.com/theater/theater-review/review-kevin"
       ],
       "dirFiles": 9,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
         {
-          "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
-          "host": "stagebuddy.com",
-          "knownOutletId": "stagebuddy",
-          "serpCensus": true,
+          "url": "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
+          "host": "amny.com",
+          "knownOutletId": "amny",
           "sources": [
             {
-              "source": "serp-census",
-              "sourceUrl": null
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
             }
-          ]
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
         },
         {
           "url": "https://oazis.app/en/event/kevin-new-york-2026-12-19",
@@ -282952,24 +283346,204 @@
               "sourceUrl": null
             }
           ]
+        },
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
+          "host": "stagebuddy.com",
+          "knownOutletId": "stagebuddy",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
         }
       ],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
+          "host": "soundsandstage.com",
+          "knownOutletId": "soundsandstage",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "soundsandstage--tim-todd.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"KEVIN!!!!!\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"KEVIN!!!!!\" Cutbacks review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "KEVIN!!!!! SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 128,
+        "byReason": {
+          "not-http-url": 6,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 65,
+          "non-review-host": 35,
+          "non-stage-review": 4,
+          "write-path-blocked": 1,
+          "show-hub": 2
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow",
+          "publishDate": "2017-06-16"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
       "ingestResults": [
+        {
+          "url": "https://oazis.app/en/event/kevin-new-york-2026-12-19",
+          "host": "oazis.app",
+          "outletId": "oazis",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        },
         {
           "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
           "host": "stagebuddy.com",
@@ -282984,21 +283558,6 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "spawnSync node ETIMEDOUT | ⚠️  Playwright failed: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://stagebuddy.com/theater/theater-review/review-kevin\", waiting until \"domcontentloaded\"\n\n⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com."
-        },
-        {
-          "url": "https://oazis.app/en/event/kevin-new-york-2026-12-19",
-          "host": "oazis.app",
-          "outletId": "oazis",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -283006,18 +283565,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "stagebuddy",
-            "outlet": "stagebuddy",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://stagebuddy.com/theater/theater-review/review-kevin"
-          },
-          {
             "outletId": "oazis",
             "outlet": "oazis",
             "critic": "Unknown",
             "stars": null,
             "url": "https://oazis.app/en/event/kevin-new-york-2026-12-19"
+          },
+          {
+            "outletId": "stagebuddy",
+            "outlet": "stagebuddy",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://stagebuddy.com/theater/theater-review/review-kevin"
           }
         ],
         "suppressedMissing": [],
@@ -283035,26 +283594,32 @@
             "firstSeenAt": "2026-12-16T13:03:42.893Z"
           },
           {
-            "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
-            "outletId": "stagebuddy",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-05T03:42:30.451Z"
-          },
-          {
             "url": "https://oazis.app/en/event/kevin-new-york-2026-12-19",
             "outletId": "oazis",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-19T08:34:55.542Z"
+          },
+          {
+            "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
+            "outletId": "stagebuddy",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-05T03:42:30.451Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
+            "host": "soundsandstage.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-21T08:03:49.560Z"
+      "computedAt": "2026-12-21T20:13:32.008Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -346552,7 +347117,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -346591,72 +347157,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Monument\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Monument\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Monument\" review court",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Monument Royal Court review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Monument Royal Court review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Monument Royal Court review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 7,
-          "ticketing-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -346824,7 +347330,7 @@
         "liveCount": 19,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-21T08:03:49.560Z"
+      "computedAt": "2026-12-21T20:13:32.008Z"
     },
     {
       "showId": "moon-man-walk-regional-2026",
@@ -401570,9 +402076,9 @@
         "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
         "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/",
         "https://www.pinkprincetheatre.com/post/review-pinocchio-shakespeare-s-globe",
-        "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
         "https://www.londontheatre1.com/reviews/pinocchio-shakespeares-globe/",
         "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
+        "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
         "https://www.whatsonstage.com/news/pinocchio-musical-at-shakespeares-globe-review_1705774/",
         "https://www.broadwayworld.com/westend/article/Review-PINOCCHIO-Globe-Theatre-20251222",
         "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/pinocchio-shakespeares-globe-b2880037.html",
@@ -401811,74 +402317,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Pinocchio - Globe\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Pinocchio - Globe\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Pinocchio - Globe\" review globe",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Pinocchio - Globe Globe Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Pinocchio - Globe Globe Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Pinocchio - Globe Globe Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 7,
-            "accepted": 3,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "write-path-blocked": 2,
-          "non-review-host": 4,
-          "roundup-page": 1,
-          "ticketing-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -401983,7 +402427,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-21T08:03:49.560Z"
+      "computedAt": "2026-12-21T20:13:32.008Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -561326,7 +561770,6 @@
       "aggregatorListedUrls": [
         "https://www.theguardian.com/stage/2026/dec/12/the-rise-and-fall-of-little-voice-national-theatre-london",
         "https://www.londontheatre.co.uk/reviews/the-rise-and-fall-of-little-voice-review-national-theatre",
-        "https://www.timeout.com/london/the-rise-and-fall-of-little-voice-8-review",
         "https://www.jonathanbaz.com/2026/12/the-rise-and-fall-of-little-voice-review",
         "https://www.thestage.co.uk/reviews/the-rise-and-fall-of-little-voice-review-dorfman-theatre-national-theatre-london",
         "https://www.allthatdazzles.co.uk/post/review-the-rise-and-fall-of-little-voice-dorfman-theatre",
@@ -561352,6 +561795,7 @@
         "https://dorsetview.co.uk/the-rise-and-fall-of-little-voice",
         "https://list.co.uk/event/the-rise-and-fall-of-little-voice-659733",
         "https://www.manchester-theatre.co.uk/reviews/the-rise-and-fall-of-little-voice",
+        "https://www.timeout.com/london/the-rise-and-fall-of-little-voice-8-review",
         "https://www.theatremonkey.com/show/the-rise-and-fall-of-little-voice",
         "https://northernartsreview.co.uk/central-north/rehearsal-images-released-for-jim-cartwrights-modern-classic-the-rise-and-fall-of-little-voice/",
         "https://www.ft.com/content/d1e5f8f4-3dee-48d8-b578-99ce34927b66"
@@ -561564,7 +562008,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -561607,83 +562052,13 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Rise and Fall of Little Voice\" review dorfman",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"The Rise and Fall of Little Voice\" Hastie review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 9,
+        "count": 1,
         "byReason": {
-          "write-path-blocked": 2,
-          "non-review-host": 5,
-          "venue-production-page": 1,
-          "bare-host": 1
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
@@ -561969,7 +562344,7 @@
         "liveCount": 19,
         "candidateCount": 25
       },
-      "computedAt": "2026-12-21T08:03:49.560Z"
+      "computedAt": "2026-12-21T20:13:32.008Z"
     },
     {
       "showId": "the-roaring-girl-regional-2026",
@@ -591019,19 +591394,22 @@
     {
       "showId": "tinderella-off-west-end-2026",
       "title": "Tinderella",
-      "openingDate": "2026-12-10",
+      "openingDate": "2026-12-14",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
         "https://www.thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
+        "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
+        "https://www.londontheatredirect.com/pantomime/tinderella-tickets",
         "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
+        "https://theatreandtonic.co.uk/blog/review-tinderella-union-theatre",
+        "https://westendwilma.com/tinderella-two-big-balls-one-happy-ending-riverside-studios/",
+        "https://www.bestoftheatre.co.uk/blog/post/tinderella-adult-pantomime-riverside-studios",
         "https://playstosee.com/reviews/tinderella/",
         "https://www.curtaincallreviews.co.uk/tinderella",
         "https://www.britishtheatreguide.info/tinderella-cin-above-the-stag-12348",
-        "https://www.londontheatredirect.com/pantomime/tinderella-tickets",
         "https://www.britishtheatreguide.info/news/tinderella-panto-fun-down-by-17482"
       ],
       "dirFiles": 9,
@@ -591081,6 +591459,39 @@
           ],
           "serpCensus": true,
           "reverify": true
+        },
+        {
+          "url": "https://westendwilma.com/tinderella-two-big-balls-one-happy-ending-riverside-studios/",
+          "host": "westendwilma.com",
+          "knownOutletId": "west-end-wilma",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "west-end-wilma--unknown.json",
+              "flag": "clean",
+              "urlInDir": "https://westendwilma.com/tinderella-two-big-balls-one-happy-ending-riverside-studios/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
         },
         {
           "url": "https://www.britishtheatreguide.info/news/tinderella-panto-fun-down-by-17482",
@@ -591159,14 +591570,91 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tinderella\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tinderella\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tinderella\" review riverside",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tinderella Riverside Studios review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tinderella Riverside Studios review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tinderella Riverside Studios review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 5
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://theatreandtonic.co.uk/blog/review-tinderella-union-theatre",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2023-11-29"
+        },
+        {
+          "url": "https://www.bestoftheatre.co.uk/blog/post/tinderella-adult-pantomime-riverside-studios",
+          "host": "bestoftheatre.co.uk",
+          "knownOutletId": "bestoftheatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-10-01"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "ingestResults": [
@@ -591215,16 +591703,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
-            "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T13:38:06.694Z"
-          },
-          {
             "url": "https://www.thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
             "outletId": "thestage.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T10:04:20.110Z"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T13:38:06.694Z"
           },
           {
             "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
@@ -591267,11 +591755,27 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://theatreandtonic.co.uk/blog/review-tinderella-union-theatre",
+            "host": "theatreandtonic.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.bestoftheatre.co.uk/blog/post/tinderella-adult-pantomime-riverside-studios",
+            "host": "bestoftheatre.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://westendwilma.com/tinderella-two-big-balls-one-happy-ending-riverside-studios/",
+            "host": "westendwilma.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-21T08:03:49.560Z"
+      "computedAt": "2026-12-21T20:13:32.008Z"
     },
     {
       "showId": "tiny-beautiful-things-off-broadway-2016",
@@ -637699,23 +638203,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-21T19:43:51.543Z",
+    "at": "2026-12-21T20:13:32.008Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "saigon-off-broadway-2026",
-      "whos-holiday-regional-2026",
-      "a-clockwork-orange-a-play-with-music-regional-2026"
+      "a-christmas-carol-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-jungle-book-west-end-2026",
-      "dick-whittington-adults-only-off-west-end-2026"
+      "buena-vista-social-club-2025"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "saigon-off-broadway-2026",
-      "computedAt": "2026-12-20T23:11:46.719Z",
-      "ageHours": 20.3
+      "showId": "buena-vista-social-club-2025",
+      "computedAt": "2026-12-14T19:46:39.871Z",
+      "ageHours": 168.3
     },
     "oldestDueRowAfterRun": null
   }

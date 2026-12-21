@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T19:46:01.078Z",
+  "generatedAt": "2026-12-21T20:15:45.046Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -88,20 +88,12 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
-      "outletId": "theatre-reviews-limited",
-      "error": "Timeout fetching https://www.theatrereviews.com/feed/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "off-off-online",
-      "error": "HTTP 503 for https://offoffonline.com/offoffonline?format=rss"
+      "outletId": "this-week-in-new-york",
+      "error": "connect ECONNREFUSED 162.241.218.46:443"
     },
     {
       "outletId": "theartsdispatch",
@@ -120,7 +112,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1349,
+  "itemsScanned": 1377,
   "matchedGaps": 4,
   "possibleGaps": 1,
   "gaps": [
