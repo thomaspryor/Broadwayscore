@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// BRO-9069: resolve land-preexisting alerts whose whole test file now passes on
-// this checkout (run it on fresh origin/main). Default is a dry run; --apply
+// BRO-9069: resolve land-preexisting alerts whose whole test file (or bare
+// lint-workflows audit) now passes on this checkout (run it on fresh origin/main). Default is a dry run; --apply
 // resolves through owner-alert-router.resolveCondition.
 //   node scripts/resolve-cleared-preexisting-alerts.js [--apply]
 const fs = require('fs');
@@ -9,7 +9,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) { console.log('Usage: node scripts/resolve-cleared-preexisting-alerts.js [--apply]'); process.exit(0); }
-const { openKeysByFile, needsTsx } = require('./lib/preexisting-alert-resolve.js');
+const { openKeysByFile, needsTsx, bareLintLabels, openKeysByLintLabel } = require('./lib/preexisting-alert-resolve.js');
 const ROOT = path.resolve(__dirname, '..');
 // The router writes its own per-machine ledger off CI; this sweep owns the tracked one.
 if (!process.env.ALERT_LEDGER_PATH) process.env.ALERT_LEDGER_PATH = path.join(ROOT, 'data/audit/alert-ledger.json');
@@ -36,6 +36,19 @@ for (const [file, keys] of Object.entries(groups)) {
   if (cnt('skipped') > 0 || cnt('todo') > 0) { red++; console.log(`has skipped/todo tests, left open: ${file}`); continue; }
   for (const k of keys) {
     if (apply && !resolveCondition(k, { reason: 'test file passes on main (BRO-9069)' })) { failedWrite++; console.log(`resolve failed to persist: ${k}`); continue; }
+    resolved++;
+    console.log(`${apply ? 'resolved' : 'would resolve'}: ${k}`);
+  }
+}
+// lint-workflows::<label> keys: re-run the gauntlet's own bare `node scripts/<label>.js`.
+const gauntlet = fs.readFileSync(path.join(ROOT, 'scripts/lib/land-gauntlet.sh'), 'utf8');
+for (const [label, keys] of Object.entries(openKeysByLintLabel(ledger.conditions, bareLintLabels(gauntlet)))) {
+  if (!fs.existsSync(path.join(ROOT, 'scripts', `${label}.js`))) { gone++; console.log(`missing lint, left open: ${label}`); continue; }
+  if (Date.now() > DEADLINE) { late++; continue; }
+  const r = spawnSync('node', [`scripts/${label}.js`], { cwd: ROOT, encoding: 'utf8', timeout: 180000, killSignal: 'SIGKILL', env: testEnv });
+  if (r.status !== 0) { red++; console.log(`lint still red or timed out (exit ${r.status}): ${label}`); continue; }
+  for (const k of keys) {
+    if (apply && !resolveCondition(k, { reason: 'lint passes on main (BRO-9069)' })) { failedWrite++; console.log(`resolve failed to persist: ${k}`); continue; }
     resolved++;
     console.log(`${apply ? 'resolved' : 'would resolve'}: ${k}`);
   }
