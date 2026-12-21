@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const SCRIPT = fileURLToPath(new URL('../gc-merged-worktrees.sh', import.meta.url));
 const REPOS_HELPER = fileURLToPath(new URL('../lib/worktree-gc-repos.js', import.meta.url));
-const { classifyIgnoredEntry, holdsNoFiles, committedUpstream, githubMainHeld, answerQueued, resolveExpensiveFacts } = require('../lib/worktree-ignored-inputs.js');
+const { classifyIgnoredEntry, holdsNoFiles, heldElsewhere, isEmptyReviewStub, normalizeReviewUrl, decideIgnoredInputs, committedUpstream, githubMainHeld, answerQueued, resolveExpensiveFacts } = require('../lib/worktree-ignored-inputs.js');
 
 const ROOTS = [];
 after(() => { for (const r of ROOTS) fs.rmSync(r, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); });
@@ -187,6 +187,70 @@ test('holdsNoFiles: links are not followed; any real file, or a tree over the ca
   write(t, 'd/e/.DS_Store', '');
   assert.equal(holdsNoFiles(path.join(t, 'd')), false);
   assert.equal(holdsNoFiles(path.join(t, 'missing')), false);
+});
+
+// BRO-9646: on 2026-12-20 two LBO roundup HTMLs and two empty review stubs
+// kept three landed job worktrees (~6.7GB) while the Mac sat under 30GB free.
+function reviewTextsFixture() {
+  const t = tmpRoot();
+  const rt = initRepo(t, 'rt');
+  commit(rt, 'aggregator-archive/lbo-roundups/pushed.html', '<html>pushed</html>', 'p');
+  write(rt, 'show-a/thestage--named-critic.json', JSON.stringify({ url: 'https://www.thestage.co.uk/reviews/show-a-review', fullText: '' }));
+  git(rt, 'add', '-A'); git(rt, 'commit', '-q', '-m', 'named');
+  git(rt, 'branch', '-M', 'main');
+  git(rt, 'push', '-q', '-u', 'origin', 'main');
+  commit(rt, 'aggregator-archive/lbo-roundups/unpushed.html', '<html>local</html>', 'l');
+  const main = path.join(t, 'main');
+  write(main, 'data/aggregator-archive/lbo-roundups/in-main.html', '<html>main</html>');
+  const wt = path.join(t, 'wt');
+  return { t, rt, main, wt };
+}
+
+test('heldElsewhere: every file identical to main, committed in the review-texts clone, or a superseded empty stub', () => {
+  const { rt, main, wt } = reviewTextsFixture();
+  const opts = { mainCheckout: main, reviewTextsDir: rt };
+  const aa = path.join(wt, 'data/aggregator-archive');
+  write(wt, 'data/aggregator-archive/lbo-roundups/pushed.html', '<html>pushed</html>');
+  write(wt, 'data/aggregator-archive/lbo-roundups/in-main.html', '<html>main</html>');
+  assert.equal(heldElsewhere(aa, 'data/aggregator-archive/', opts), true, 'pushed + identical to main');
+  write(wt, 'data/aggregator-archive/lbo-roundups/unpushed.html', '<html>local</html>');
+  assert.equal(heldElsewhere(aa, 'data/aggregator-archive/', opts), false, 'committed locally but not on origin/main keeps');
+  fs.rmSync(path.join(aa, 'lbo-roundups/unpushed.html'));
+  write(wt, 'data/aggregator-archive/lbo-roundups/pushed.html', '<html>edited</html>');
+  assert.equal(heldElsewhere(aa, 'data/aggregator-archive/', opts), false, 'different bytes keep');
+
+  const rtDir = path.join(wt, 'data/review-texts');
+  write(wt, 'data/review-texts/show-a/thestage--unknown.json', JSON.stringify({ url: 'https://thestage.co.uk/reviews/show-a-review/', fullText: '' }));
+  assert.equal(heldElsewhere(rtDir, 'data/review-texts/', opts), true, 'empty stub, same page held upstream (www/slash differ)');
+  write(wt, 'data/review-texts/show-a/thestage--unknown.json', JSON.stringify({ url: 'https://thestage.co.uk/reviews/show-a-review', fullText: 'real words' }));
+  assert.equal(heldElsewhere(rtDir, 'data/review-texts/', opts), false, 'a stub with body text keeps');
+  write(wt, 'data/review-texts/show-a/thestage--unknown.json', JSON.stringify({ url: 'https://thestage.co.uk/reviews/other', fullText: '' }));
+  assert.equal(heldElsewhere(rtDir, 'data/review-texts/', opts), false, 'URL nowhere upstream keeps');
+  write(wt, 'data/review-texts/show-b/x.json', JSON.stringify({ url: 'https://thestage.co.uk/reviews/show-a-review', fullText: '' }));
+  fs.rmSync(path.join(rtDir, 'show-a'), { recursive: true });
+  assert.equal(heldElsewhere(rtDir, 'data/review-texts/', opts), false, 'same URL in a different show folder keeps');
+
+  write(wt, 'data/finances/q.json', '{}');
+  assert.equal(heldElsewhere(path.join(wt, 'data/finances'), 'data/finances/', opts), false, 'unmapped dir, not in main, keeps');
+  write(main, 'data/finances/q.json', '{}');
+  assert.equal(heldElsewhere(path.join(wt, 'data/finances'), 'data/finances/', opts), true, 'unmapped dir identical to main goes');
+  assert.equal(heldElsewhere(aa, 'data/aggregator-archive/', { ...opts, reviewTextsDir: path.join(wt, 'nope') }), false, 'no clone keeps');
+  assert.equal(heldElsewhere(aa, 'data/aggregator-archive/', { ...opts, deadline: Date.now() - 1 }), false, 'out of time keeps');
+  assert.equal(heldElsewhere(path.join(wt, 'missing'), 'data/missing/', opts), false);
+});
+
+test('heldElsewhere is wired: a held review-texts / aggregator-archive dir no longer blocks, a real one still does', () => {
+  const { rt, main, wt } = reviewTextsFixture();
+  write(wt, 'data/aggregator-archive/lbo-roundups/pushed.html', '<html>pushed</html>');
+  write(wt, 'data/review-texts/show-a/thestage--unknown.json', JSON.stringify({ url: 'http://www.thestage.co.uk/reviews/show-a-review?x=1', fullText: '  ' }));
+  const items = () => [{ entry: 'data/aggregator-archive/', facts: {} }, { entry: 'data/review-texts/', facts: {} }];
+  const ok = resolveExpensiveFacts(wt, items(), { mainCheckout: main, reviewTextsDir: rt, coreDataDir: '' });
+  assert.deepEqual(decideIgnoredInputs(ok), { safe: true, blocker: null, discardedCopies: [], committedCopies: [] });
+  write(wt, 'data/review-texts/show-a/new.json', JSON.stringify({ url: 'https://x.com/r', fullText: 'unpushed review' }));
+  const kept = resolveExpensiveFacts(wt, items(), { mainCheckout: main, reviewTextsDir: rt, coreDataDir: '' });
+  assert.equal(decideIgnoredInputs(kept).blocker, 'data/review-texts/');
+  assert.equal(isEmptyReviewStub({ url: 'notaurl', fullText: '' }), false);
+  assert.equal(normalizeReviewUrl('HTTPS://WWW.A.com/x/#y'), 'a.com/x');
 });
 
 test('committedUpstream: origin/main only, top-level data/*.json only, any failure keeps', () => {
