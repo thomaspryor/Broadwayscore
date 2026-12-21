@@ -64166,6 +64166,25 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "test-yml:red:Unit Test Shard:5a8e3739": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "main test.yml red: Unit Test Shard (3) / Run unit tests (node batch shard) — \"every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read\"",
+      "firstSeen": "2026-12-21T21:21:36.358Z",
+      "incidentOpenedAt": "2026-12-21T21:21:36.358Z",
+      "lastSeen": "2026-12-21T21:21:36.358Z",
+      "lastNotifiedAt": "2026-12-21T21:21:36.358Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9730",
+      "dispatch": {
+        "requestedAt": "2026-12-21T21:21:36.358Z",
+        "mode": "dispatch-at-filing",
+        "runId": "50895796537",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50895796537"
+      }
     }
   }
 }
