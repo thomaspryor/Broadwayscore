@@ -735702,5 +735702,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-20T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-21T19:55:51.290Z",
+    "completedAt": "2026-12-21T20:07:01.800Z",
+    "totalReviews": 91583,
+    "processed": 22,
+    "skipped": 91553,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 150679,
+      "output": 8196,
+      "cacheRead": 98982,
+      "cacheWrite": 11331,
+      "total": 401147
+    },
+    "costUsd": 0.151335775,
+    "runId": "50885119239",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "the-phantom-of-the-opera-west-end-1986",
+        "outletId": "daily-mail",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-20T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-21T20:07:20.195Z",
+    "completedAt": "2026-12-21T20:10:51.569Z",
+    "totalReviews": 2,
+    "processed": 2,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 6567,
+      "output": 448,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 7015
+    },
+    "costUsd": 0.00562445,
+    "runId": "50885119239",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-20T00:00:00.000Z"
   }
 ]
