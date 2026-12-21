@@ -94,3 +94,24 @@ test('a result page that reaches the LIMIT is refused, not silently partial', ()
   const rows = Array.from({ length: ROW_LIMIT }, (_, i) => [`C${i}`, 1, 1, 1, '']);
   assert.throws(() => parsePosthogGeoRows(rows), /row limit/);
 });
+
+// BRO-9736: the Dec 2026 data-centre crawler (Chrome 152 on Linux, 945px window).
+test('fingerprint signature flags the Dec 2026 crawler and not real device groups', () => {
+  const { parsePosthogFingerprintRows, isPosthogBotFingerprint, buildFingerprintAlerts } = require('./posthog-geo-bots.js');
+  const rows = parsePosthogFingerprintRows([
+    ['Linux', 'Chrome', 945, 1660, 1660, 1660],   // the crawler
+    ['iOS', 'Mobile Safari', 390, 1100, 820, 3900], // real phones: repeats, many pages
+    ['Windows', 'Chrome', 1920, 400, 330, 610],     // real desktops
+    ['Linux', 'Chrome', 1280, 120, 120, 120],       // bot-shaped but under the 150 floor
+  ]);
+  assert.deepEqual(rows.filter((r) => isPosthogBotFingerprint(r)).map((r) => r.viewportWidth), [945]);
+  assert.equal(buildFingerprintAlerts(rows, []).length, 1);
+  assert.equal(buildFingerprintAlerts(rows, [{ os: 'Linux', browser: 'Chrome', viewportWidth: 945 }]).length, 0);
+});
+
+test('the shared Real Users lens excludes every known bot fingerprint', () => {
+  const { REAL_USERS_WHERE, BOT_FINGERPRINTS } = require('./posthog-query.js');
+  assert.ok(BOT_FINGERPRINTS.length >= 1);
+  for (const f of BOT_FINGERPRINTS) assert.ok(REAL_USERS_WHERE.includes(`= ${f.viewportWidth})`), `lens misses ${f.viewportWidth}`);
+  assert.match(REAL_USERS_WHERE, /AND NOT \(/);
+});

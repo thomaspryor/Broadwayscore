@@ -135,7 +135,70 @@ function buildGeoBotAlerts(gaNew, posthogNew, gaThresholdText) {
   });
 }
 
+// ── Device fingerprints (BRO-9736) ──────────────────────────────────────
+// Same signature, grouped by device instead of country: a crawler running from
+// US/UK/German data centres never trips the geo check. A real device group
+// (say iPhone Safari at 390px) has repeat visitors and several pages a visit,
+// so it never matches. Floor raised to 150: one fingerprint is a thinner slice.
+const FINGERPRINT_MIN_SESSIONS = 150;
+
+function buildPosthogFingerprintQuery(days = 7) {
+  const d = Math.max(1, Math.floor(Number(days) || 7));
+  return `
+    SELECT properties.$os AS os, properties.$browser AS browser,
+           JSONExtractInt(properties,'$viewport_width') AS vw,
+           count(DISTINCT $session_id) AS sessions,
+           count(DISTINCT person_id) AS users,
+           count() AS pageviews
+    FROM events
+    WHERE event = '$pageview'
+      AND timestamp >= now() - interval ${d} day
+      AND $session_id != ''
+      AND properties.$host = 'broadwayscorecard.com'
+      AND coalesce(JSONExtractString(properties,'is_owner'),'') != 'true'
+    GROUP BY os, browser, vw
+    HAVING sessions >= ${FINGERPRINT_MIN_SESSIONS}
+    ORDER BY sessions DESC
+    LIMIT ${ROW_LIMIT}`;
+}
+
+function parsePosthogFingerprintRows(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  if (list.length >= ROW_LIMIT) throw new Error(`PostHog fingerprint query hit the ${ROW_LIMIT}-row limit`);
+  return list.map(([os, browser, vw, sessions, users, pageviews]) => {
+    const s = Number(sessions) || 0; const u = Number(users) || 0; const pv = Number(pageviews) || 0;
+    return { os: String(os || ''), browser: String(browser || ''), viewportWidth: Number(vw) || 0, sessions: s, users: u, pageviews: pv,
+      usersPerSession: s > 0 ? u / s : 0, pageviewsPerSession: s > 0 ? pv / s : 0 };
+  });
+}
+
+function isPosthogBotFingerprint(row, t = POSTHOG_BOT_THRESHOLDS) {
+  if (!row || !row.os || !row.browser || !row.viewportWidth) return false;
+  return row.sessions >= FINGERPRINT_MIN_SESSIONS && row.usersPerSession >= t.minUsersPerSession && row.pageviewsPerSession <= t.maxPageviewsPerSession;
+}
+
+const fingerprintKey = (f) => `${f.os}|${f.browser}|${f.viewportWidth}`;
+
+/** New bot fingerprints (not already in BOT_FINGERPRINTS) as owner-alert-router payloads. */
+function buildFingerprintAlerts(rows, known) {
+  const knownKeys = new Set((known || []).map(fingerprintKey));
+  return rows.filter((r) => isPosthogBotFingerprint(r) && !knownKeys.has(fingerprintKey(r))).map((r) => ({
+    conditionKey: `bot-fingerprint:${fingerprintKey(r)}`,
+    title: `New bot device detected: ${r.browser} on ${r.os}, ${r.viewportWidth}px window`,
+    description: `Weekly audit: ${r.sessions.toLocaleString()} PostHog visits in 7 days from ${r.browser} on ${r.os} with a ${r.viewportWidth}px window, ` +
+      `${r.usersPerSession.toFixed(2)} new people per visit and ${r.pageviewsPerSession.toFixed(2)} pages per visit. ` +
+      `Add it to BOT_FINGERPRINTS in scripts/lib/posthog-query.js so the Monday email and dashboards stop counting it.`,
+    severity: 'warning',
+    disposition: 'digest',
+  }));
+}
+
 module.exports = {
+  FINGERPRINT_MIN_SESSIONS,
+  buildPosthogFingerprintQuery,
+  parsePosthogFingerprintRows,
+  isPosthogBotFingerprint,
+  buildFingerprintAlerts,
   POSTHOG_BOT_THRESHOLDS,
   buildPosthogGeoQuery,
   parsePosthogGeoRows,

@@ -31,9 +31,10 @@ const path = require('path');
 const { getGaClient } = require('./lib/ga4-client');
 const { routeAlert } = require('./lib/owner-alert-router');
 const { fetchAndQueueTrafficSummary } = require('./lib/daily-digest-ga4-traffic');
-const { phQuery } = require('./lib/posthog-query');
+const { phQuery, BOT_FINGERPRINTS } = require('./lib/posthog-query');
 const {
   buildPosthogGeoQuery, parsePosthogGeoRows, isPosthogBotGeo, formatPosthogStats,
+  buildPosthogFingerprintQuery, parsePosthogFingerprintRows, buildFingerprintAlerts,
   partitionByKnown, buildGeoBotAlerts,
 } = require('./lib/posthog-geo-bots');
 
@@ -152,6 +153,10 @@ async function main() {
       for (const b of split.knownSeen) console.log(`  ${b.country}: ${formatPosthogStats(b)}`);
       console.log(`New PostHog bot countries (${phNew.length}):`);
       for (const b of phNew) console.log(`  ${b.country}: ${formatPosthogStats(b)}`);
+      // BRO-9736: bots from data centres in ordinary countries, caught by device instead.
+      const fpAlerts = buildFingerprintAlerts(parsePosthogFingerprintRows(await phQuery(buildPosthogFingerprintQuery(7))), BOT_FINGERPRINTS);
+      console.log(`New PostHog bot devices (${fpAlerts.length}):`);
+      for (const a of fpAlerts) { console.log(`  ${a.title}`); await routeAlert(a); }
     } catch (err) {
       posthogError = err;
       console.error(`\nPostHog geo query failed: ${err.message}`);
