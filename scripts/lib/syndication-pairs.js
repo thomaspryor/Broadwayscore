@@ -312,6 +312,11 @@ function isCrossOutletSyndicationPair(a, b, normalize = (o) => o) {
  */
 function isRenameCollisionPair(a, b) {
   if (!a || !b || a.duplicateReason !== 'criticName-override-collided-at-rename') return false;
+  // An index can carry the same review text as its permalink, but the rebuild
+  // excludes that index. Do not protect a pointer that hides the usable copy.
+  const { listingPageUrlReason } = require('./non-review-url-patterns');
+  if (b.listingPageUrlManualClear !== true && listingPageUrlReason(b.url)
+      && a.url && !listingPageUrlReason(a.url)) return false;
   // Same outlet, and the target must not point back (a mutual pair would loop).
   if (String(a.outletId || a.outlet || '').toLowerCase() !== String(b.outletId || b.outlet || '').toLowerCase()) return false;
   if (b.duplicateOf) return false;
