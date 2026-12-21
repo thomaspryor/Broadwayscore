@@ -188,7 +188,9 @@ function toPostalAddress(address: string, country: string) {
   };
 }
 
-// WebSite Schema - For sitelinks search box
+// WebSite Schema. No site-search action (BRO-9695): Google retired the sitelinks
+// search box in Nov 2024, and it crawled the literal /?q=<search term> URL
+// template as a page, which Search Console then reported as an alternate page.
 export function generateWebSiteSchema() {
   return {
     '@context': 'https://schema.org',
@@ -197,14 +199,6 @@ export function generateWebSiteSchema() {
     url: BASE_URL,
     inLanguage: 'en',
     description: 'Comprehensive Broadway show ratings combining critic reviews, AudienceGrade ratings, and community buzz.',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${BASE_URL}/?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 

@@ -67,6 +67,44 @@ test('every indexable page declares its own canonical in exported metadata', () 
   );
 });
 
+// BRO-9695: NOT_INDEXED / REDIRECT_ONLY skip the check above, so a route listed
+// there must really be noindex. /auth/* and /gold were listed but served
+// "index, follow" with the homepage canonical.
+const NOINDEX_MARK = /index\s*:\s*false|noindex|privateShareMetadata|next-sanity\/studio|notFound\(/;
+// Primary redirect lives in vercel.json (a 308 before any HTML is served).
+const VERCEL_REDIRECTED = ['/biz-buzz'];
+
+test('routes skipped as private or redirect-only are really noindex', () => {
+  const offenders = [];
+  for (const file of pageFiles(APP_DIR)) {
+    const route = routeOf(file);
+    const skipped = NOT_INDEXED.some((p) => route === p || route.startsWith(p + '/')) || REDIRECT_ONLY.includes(route);
+    if (!skipped || VERCEL_REDIRECTED.includes(route)) continue;
+    // The page itself or any layout between it and src/app (root layout excluded).
+    let dir = path.dirname(file);
+    let src = fs.readFileSync(file, 'utf8');
+    while (dir !== APP_DIR) {
+      const layout = path.join(dir, 'layout.tsx');
+      if (fs.existsSync(layout)) src += '\n' + fs.readFileSync(layout, 'utf8');
+      dir = path.dirname(dir);
+    }
+    if (!NOINDEX_MARK.test(src)) offenders.push(route);
+  }
+  assert.deepEqual(offenders, [], `Listed as never indexed but nothing sets noindex: ${offenders.join(', ')}. Add robots { index: false } in the page or a layout.`);
+});
+
+test('the root layout sets no canonical for pages to inherit', () => {
+  const layout = fs.readFileSync(path.join(APP_DIR, 'layout.tsx'), 'utf8');
+  assert.doesNotMatch(layout, /canonical\s*:/, 'src/app/layout.tsx must not set alternates.canonical: every page without its own would point Google at the homepage');
+});
+
+test('WebSite JSON-LD has no SearchAction (Google crawls the template as a page)', () => {
+  // Google retired the sitelinks search box (Nov 2024) but still crawled
+  // /?q={search_term_string} and reported it in Search Console.
+  const seo = fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'seo.ts'), 'utf8');
+  assert.doesNotMatch(seo, /SearchAction|search_term_string/);
+});
+
 test('thin actor pages (one credit, no score) are not indexable', () => {
   assert.equal(isThinActorProfile({ showCount: 1, scoredShowCount: 0, avgScore: null }), true);
   assert.equal(isThinActorProfile({ showCount: 0, scoredShowCount: 0, avgScore: null }), true);

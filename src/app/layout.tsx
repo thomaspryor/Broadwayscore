@@ -58,8 +58,10 @@ export const metadata: Metadata = {
   // Declared as metadata (not a <link> in <head>) so a section can replace it:
   // the Fantasy League sets its own icons in src/app/fantasy/layout.tsx.
   icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
+  // No canonical here (BRO-9695): Next copies a root canonical into every page
+  // that omits its own, which told Google those pages were copies of the
+  // homepage. Each indexable page declares its own (seo-canonical-self.test.mjs).
   alternates: {
-    canonical: BASE_URL,
     types: {
       'application/rss+xml': `${BASE_URL}/rss.xml`,
     },
