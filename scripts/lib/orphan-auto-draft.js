@@ -38,13 +38,19 @@ const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
  * @param {string[]} failureKeys title|market keys the gate failed on
  * @param {Array<object>} rows data/audit/orphan-production-parked-clusters.json rows
  */
+/** Ledger rows that belong to one cluster: by cluster id (two runs of one title share a key), else the proposed id. */
+function rowsFor(p, rows) {
+  return rows.filter((r) => (r.clusterId ? r.clusterId === p.id : r.proposedId === p.proposedId));
+}
+
 function pendingClusters(proposals, failureKeys, rows, now) {
   const failing = new Set(failureKeys);
   const seen = new Set();
   return proposals.filter((p) => {
-    if (!failing.has(p.key) || seen.has(p.key)) return false;
-    seen.add(p.key);
-    const mine = rows.filter((r) => r.clusterKey === p.key || r.proposedId === p.proposedId);
+    // Per cluster, not per key: a second run of the same title (same title|market key) is its own production.
+    if (!failing.has(p.key) || seen.has(p.id)) return false;
+    seen.add(p.id);
+    const mine = rowsFor(p, rows);
     if (mine.some((r) => SETTLED_STATUSES.has(r.status))) return false;
     const held = mine.find((r) => r.status === HELD_STATUS);
     if (held && held.specPath) return false; // an add already started: unfinishedAdds finishes it, never a second draft
@@ -102,10 +108,10 @@ function estimatedDates(firstMs, lastMs, now) {
 
 /**
  * Return-engagement draft, or null. The host must be a same-title show at a named venue that at least half of the
- * cluster's reviews name in their URL or outlet (whole word), so the venue is never guessed.
+ * cluster's reviews name in their outlet or opening text (whole word, never the URL), so the venue is never guessed.
  * @param {{title:string, firstMs:number, lastMs:number}} cluster
  * @param {Array<object>} hosts shows.json rows holding the cluster's reviews
- * @param {Array<{url?:string, text?:string}>} evidence the cluster's review files
+ * @param {Array<{outlet?:string, text?:string}>} evidence the cluster's review files (text = headline + first ~800 chars)
  */
 function returnEngagementDraft(cluster, hosts, evidence, existingIds, now) {
   const need = Math.max(2, Math.ceil(evidence.length / 2));
@@ -113,9 +119,9 @@ function returnEngagementDraft(cluster, hosts, evidence, existingIds, now) {
     if (!h || normTitle(h.title) !== normTitle(cluster.title)) continue;
     const needle = venueNeedle(h.venue);
     if (!needle) continue;
-    // Counted only where the URL or outlet names the venue: body text alone mentions venues in passing (past runs,
-    // the critic's other shows), (the Merrily We Roll Along film-release reviews counted 4/7 for the Hudson Theatre when text counted).
-    const hits = evidence.filter((e) => hasNeedle(`${e.url || ''} ${e.outlet || ''}`, needle)).length;
+    // Counted from the outlet name and the TOP of the review's own text (headline + first ~800 chars, cut by the
+    // caller), whole word, never the URL (CLAUDE.md 3: no metadata from URLs). Deeper text mentions venues in passing.
+    const hits = evidence.filter((e) => hasNeedle(`${e.outlet || ''} ${e.text || ''}`, needle)).length;
     if (hits < need) continue;
     const year = new Date(cluster.firstMs).getUTCFullYear();
     const id = freeId(h.title, h.category, year, existingIds);
@@ -129,7 +135,7 @@ function returnEngagementDraft(cluster, hosts, evidence, existingIds, now) {
         openingDateSource: 'orphan-review-dates-estimate',
         evidenceUrls: evidence.map((e) => e.url).filter(Boolean).slice(0, 5),
       },
-      why: `${hits}/${evidence.length} review URLs/outlets name the host venue "${h.venue}" (${h.id})`,
+      why: `${hits}/${evidence.length} reviews name the host venue near the top "${h.venue}" (${h.id})`,
     };
   }
   return null;
@@ -157,6 +163,8 @@ function playbillDraft(cluster, validation, existingIds, now) {
   const d = p.dates || {};
   const mk = playbillMarket(t.market);
   if (!mk) return { refuse: `Playbill market "${t.market || '?'}" is not one this drafter adds` };
+  // A West End cluster must not pick up a Broadway page (or the reverse); an unknown cluster market is held.
+  if (!cluster.market || mk.market !== cluster.market) return { refuse: `Playbill page market ${mk.market} does not match the cluster market ${cluster.market || 'unknown'}` };
   if (!t.venue) return { refuse: 'Playbill page venue unreadable' };
   const start = parseDate(d.firstPreview || d.openingDate);
   if (!start) return { refuse: 'Playbill page has no run dates' };
@@ -176,6 +184,16 @@ function playbillDraft(cluster, validation, existingIds, now) {
     },
     why: `Playbill page ${validation.playbillUrl}`,
   };
+}
+
+/**
+ * May a model vote add this held draft? Only a return engagement (venue from a real host show), and only when
+ * validate-show-venue found NO page to compare with. A page that exists and contradicts the draft (mismatch, e.g. the
+ * Midnight announcements vs Playbill's October opening) is evidence against it, so the vote can then only park.
+ */
+const NO_PAGE_RESULTS = new Set(['no-playbill-url', 'exempt-no-playbill', 'no-london-url']);
+function voteCanAdd(draft, validation) {
+  return !!draft && draft.kind === 'return-engagement' && !!validation && NO_PAGE_RESULTS.has(validation.result);
 }
 
 /** What a validate-show-venue.js validateOne result means for a draft: only a clean match is added straight away. */
@@ -237,7 +255,7 @@ function absorbBaselineKey(baselineClusters, key, count) {
  */
 function addStartedRow(proposal, specId, specPath, now) {
   return {
-    proposedId: specId, clusterKey: proposal.key, market: proposal.market, reviews: proposal.reviewCount,
+    proposedId: specId, clusterId: proposal.id, clusterKey: proposal.key, market: proposal.market, reviews: proposal.reviewCount,
     hosts: Object.keys(proposal.hosts || {}), status: HELD_STATUS, specPath,
     reason: 'BRO-9657 auto-draft: add started', decidedAt: new Date(now).toISOString(),
   };
@@ -245,16 +263,39 @@ function addStartedRow(proposal, specId, specPath, now) {
 
 /** Replace this cluster's held row (or append). Mutates and returns rows. */
 function upsertHeldRow(rows, row) {
-  const i = rows.findIndex((r) => r.clusterKey === row.clusterKey && r.status === HELD_STATUS);
+  const i = rows.findIndex((r) => r.status === HELD_STATUS && (row.clusterId ? r.clusterId === row.clusterId : r.clusterKey === row.clusterKey));
   if (i >= 0) rows[i] = row; else rows.push(row);
   return rows;
 }
 
-/** apply-orphan-production.js --rehome outcome: ok only on exit 0; otherwise the entry exists but the move is unfinished. */
-function rehomeOutcome(status, stdout) {
-  const last = String(stdout || '').trim().split('\n').pop() || '';
-  if (status !== 0) return { ok: false, added: true, note: `rehome failed (exit ${status}); retried next run. ${last}`.trim() };
-  return { ok: true, added: true, note: last || 'rehome ok' };
+/**
+ * apply-orphan-production.js --rehome outcome, read from its REHOME_RESULT line. ok only on exit 0 AND at least one
+ * review moved (or already on the new show from an earlier try, alreadyHomed > 0): a 0-move rehome left the reviews
+ * hidden, so the add stays unfinished (held with its spec path) instead of settling.
+ */
+function rehomeOutcome(status, stdout, { alreadyHomed = 0 } = {}) {
+  const line = String(stdout || '').split('\n').reverse().find((l) => l.startsWith('REHOME_RESULT '));
+  let r = null;
+  try { r = line ? JSON.parse(line.slice('REHOME_RESULT '.length)) : null; } catch { r = null; }
+  if (status !== 0) return { ok: false, added: true, moved: r ? r.moved : null, note: `rehome failed (exit ${status}); retried next run` };
+  if (!r) return { ok: false, added: true, moved: null, note: 'rehome printed no REHOME_RESULT; retried next run' };
+  if (r.moved === 0 && !(alreadyHomed > 0)) return { ok: false, added: true, moved: 0, note: `rehome moved 0 reviews (rejected=${r.rejected}, dupes=${r.dupeLeft}, held=${r.heldLeft}); retried next run` };
+  return { ok: true, added: true, moved: r.moved, note: `rehome moved=${r.moved}${alreadyHomed ? ` (already on the show: ${alreadyHomed})` : ''}` };
+}
+
+/**
+ * Baseline total to absorb for a key once every gated cluster under it is settled, or null while any is still open
+ * (absorbing early would silence a second run of the same title before it is drafted). Clusters that became a show
+ * entry (a-auto-drafted / a-done) are left out: their reviews are covered now and leave the gate's key total.
+ */
+function baselineTotalForKey(proposals, key, rows) {
+  let total = 0;
+  for (const p of proposals.filter((x) => x.key === key)) {
+    const settled = rowsFor(p, rows).find((r) => SETTLED_STATUSES.has(r.status));
+    if (!settled) return null;
+    if (settled.status !== 'a-auto-drafted' && settled.status !== 'a-done') total += p.reviewCount;
+  }
+  return total;
 }
 
 /**
@@ -269,7 +310,7 @@ function clearOwnSentinel(sentinelPath, existedBefore, fsImpl = require('fs')) {
 }
 
 module.exports = {
-  pendingClusters, unfinishedAdds, venueNeedle, hasNeedle, freeId, returnEngagementDraft, playbillMarket, playbillDraft, validationDecision,
+  pendingClusters, unfinishedAdds, rowsFor, baselineTotalForKey, venueNeedle, hasNeedle, freeId, returnEngagementDraft, playbillMarket, playbillDraft, validationDecision, voteCanAdd,
   parseVote, buildVotePrompt, settleHeld, absorbBaselineKey, addStartedRow, upsertHeldRow, rehomeOutcome, clearOwnSentinel,
   SETTLED_STATUSES, HELD_STATUS, MAX_VOTE_TRIES, VOTE_RETRY_DAYS, FULL_PANEL,
 };

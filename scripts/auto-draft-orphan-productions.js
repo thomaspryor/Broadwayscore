@@ -20,6 +20,7 @@
  *                                                                # ledger, baseline, spec; votes on held drafts
  *   --keys=TITLEKEY|MARKET[,..]  dry run only: draft these clusters as if failing, ledger ignored (trying past cases)
  *   --limit=N (clusters per run, default 3)  --max-usd=N (vote spend cap, default 0.3)
+ *   --time-budget-sec=N (default 360): no new cluster or retry starts after N seconds
  * Kill switch: ORPHAN_AUTO_DRAFT_DISABLED=true. Exit 0 always except a crash (2): a monitor step, never a red job.
  * Wired into .github/workflows/check-corpus-drift.yml (daily cron), before the drift monitor runs the gate.
  */
@@ -38,6 +39,9 @@ const VOTE = APPLY || ARGV.includes('--vote');
 const num = (n, d) => { const a = ARGV.find((x) => x.startsWith(`${n}=`)); return a ? +a.split('=')[1] : d; };
 const LIMIT = num('--limit', 3);
 const MAX_USD = num('--max-usd', 0.3);
+// Stop starting new work after this many seconds, so the step's hard timeout never kills a validate-data mid-run.
+const TIME_BUDGET_MS = num('--time-budget-sec', 360) * 1000;
+const overBudget = () => Date.now() - NOW > TIME_BUDGET_MS;
 // --keys=k1,k2 (dry run only): treat these title|market keys as failing and ignore the ledger, to try past clusters.
 const KEYS_ARG = ARGV.find((x) => x.startsWith('--keys='));
 const KEYS = KEYS_ARG ? KEYS_ARG.slice(7).split(',').filter(Boolean) : null;
@@ -68,11 +72,32 @@ function loadEvidence(dir, p) {
   return p.reviews.map(({ hostId, file }) => {
     const j = readJson(path.join(dir, hostId, file), {});
     const ms = L.reviewDateMs(j);
-    return { hostId, url: j.url || null, outlet: j.outlet || j.outletId || null, date: ms ? new Date(ms).toISOString().slice(0, 10) : null, text: `${j.fullText || ''} ${j.excerpt || ''}` };
+    // text: headline + the first ~800 chars of the review's own words (venue evidence comes from here and the outlet,
+    // never the URL; CLAUDE.md 3). url is kept only to show the voting models which review is which.
+    const body = String(j.fullText || j.excerpt || '').slice(0, 800);
+    return { hostId, url: j.url || null, outlet: j.outlet || j.outletId || null, date: ms ? new Date(ms).toISOString().slice(0, 10) : null, text: `${j.headline || j.title || ''} ${body}` };
   });
 }
 
 const SENTINEL = path.join(process.env.RUNNER_TEMP || os.tmpdir(), '.skip-push-core-data');
+
+/** validate-data.js on the data as it is now; clears the push-refusal sentinel it leaves if this check created it. */
+function validateDataOk(why) {
+  const before = fs.existsSync(SENTINEL);
+  const v = node([path.join(__dirname, 'validate-data.js')]);
+  if (v.status === 0) return { ok: true };
+  const cleared = D.clearOwnSentinel(SENTINEL, before);
+  const errs = (v.stdout + v.stderr).split('\n').filter((l) => /error|✗|FAIL/i.test(l)).slice(0, 3).join(' | ').slice(0, 300);
+  console.log(`::warning::orphan auto-draft: validate-data failed ${why}${cleared ? ' (its push-refusal sentinel cleared)' : ''}: ${errs}`);
+  return { ok: false, errs };
+}
+
+/** Review files already moved onto the new show by an earlier try (reroutedFrom set): a retry that moves 0 is done. */
+function alreadyHomed(dir, id) {
+  try {
+    return fs.readdirSync(path.join(dir, id)).filter((f) => f.endsWith('.json') && readJson(path.join(dir, id, f), {}).reroutedFrom).length;
+  } catch { return 0; }
+}
 
 /** Spec file path for a draft (repo dir on --apply, scratch in a dry run). */
 const specPathFor = (id) => (APPLY ? path.join(SPEC_DIR, `auto-${id}.json`) : path.join(SCRATCH, `auto-${id}.json`));
@@ -91,24 +116,18 @@ function addAndRehome(spec) {
   const apply = path.join(__dirname, 'apply-orphan-production.js');
   const add = node([apply, specPath, '--add'], { SHOWS_FILE: target });
   process.stdout.write(add.stdout || ''); process.stderr.write(add.stderr || '');
-  if (add.status !== 0) return { ok: false, note: `apply --add refused (exit ${add.status})` };
+  // A refused or undone add leaves no spec behind, so a rejected spec is never committed.
+  const dropSpec = () => { try { fs.unlinkSync(specPath); } catch { /* already gone */ } };
+  if (add.status !== 0) { dropSpec(); return { ok: false, note: `apply --add refused (exit ${add.status})` }; }
   if (APPLY) {
-    // Same check every bot runs before push-core-data; a failure undoes the add so nothing bad is pushed.
-    const sentinelBefore = fs.existsSync(SENTINEL);
-    const v = node([path.join(__dirname, 'validate-data.js')]);
-    if (v.status !== 0) {
-      fs.copyFileSync(backup, target);
-      // validate-data's failure leaves the push-refusal sentinel, which would block every later push-core-data step
-      // in this job. The add it judged is undone, so the sentinel is ours to clear (never one that was already there).
-      if (D.clearOwnSentinel(SENTINEL, sentinelBefore)) {
-        console.log('::warning::orphan auto-draft: validate-data failed on the draft; add undone and its push-refusal sentinel cleared');
-      }
-      return { ok: false, note: `validate-data failed after add, add undone: ${(v.stdout + v.stderr).split('\n').filter((l) => /error|✗|FAIL/i.test(l)).slice(0, 3).join(' | ').slice(0, 300)}` };
-    }
+    // Same check every bot runs before push-core-data (the data was checked clean before this run's first add, so a
+    // failure now is the draft's): undo the add so nothing bad is pushed.
+    const v = validateDataOk('on the draft; add undone');
+    if (!v.ok) { fs.copyFileSync(backup, target); dropSpec(); return { ok: false, note: `validate-data failed after add, add undone: ${v.errs}` }; }
   }
   const re = node([apply, specPath, '--rehome', ...(APPLY ? [] : ['--dry-run'])], { SHOWS_FILE: target });
   process.stdout.write(re.stdout || ''); process.stderr.write(re.stderr || '');
-  return D.rehomeOutcome(re.status, re.stdout);
+  return D.rehomeOutcome(re.status, re.stdout, { alreadyHomed: APPLY ? alreadyHomed(resolveReviewTextsDir(), spec.id) : 0 });
 }
 
 async function vote(cluster, draft, evidence, host) {
@@ -128,20 +147,25 @@ async function main() {
   let baseline = readJson(BASELINE, null);
   // Written after every cluster, so a crash or the step timeout never loses a decision (or repeats a paid add).
   const save = () => { if (APPLY) { writeJson(LEDGER, { ...ledger, clusters: rows }); if (baseline) writeJson(BASELINE, baseline); } };
+  const gate = runGate(!!KEYS);
+  if (gate && KEYS) gate.failures = KEYS;
+  const unfinished = D.unfinishedAdds(rows);
+  const pending = gate && gate.failures && gate.failures.length ? D.pendingClusters(gate.proposals, gate.failures, KEYS ? [] : rows, NOW).slice(0, LIMIT) : [];
+  console.log(`auto-draft: ${gate && gate.failures ? gate.failures.length : 0} failing key(s), ${pending.length} to draft, ${unfinished.length} unfinished add(s) to retry`);
+  if (!pending.length && !unfinished.length) return;
+  // validate-data must already pass on the untouched data: if it fails for some other reason, every add would be
+  // undone for nothing, so skip the whole run (warned) instead.
+  if (APPLY && !validateDataOk('on the data before any add; skipping this run').ok) return;
   // An add that started but whose rehome never finished: the gate no longer fails on it (the entry covers its dates),
   // so finish it from the saved spec first.
-  for (const r of D.unfinishedAdds(rows)) {
+  for (const r of unfinished) {
+    if (overBudget()) { console.log('time budget reached: remaining retries wait for the next run'); return; }
     const spec = readJson(path.join(ROOT, r.specPath), [])[0];
     if (!spec) { console.log(`retry ${r.proposedId}: spec ${r.specPath} missing (crash before the add wrote it, so shows.json was never touched): dropping specPath so the cluster can be re-drafted`); delete r.specPath; save(); continue; }
     const res = addAndRehome(spec);
     console.log(`retry ${spec.id}: ${res.ok ? 'finished' : 'still unfinished'}; ${res.note}`);
     if (res.ok) { r.status = 'a-auto-drafted'; delete r.specPath; r.reason += `; finished on retry: ${res.note}`; save(); }
   }
-  const gate = runGate(!!KEYS);
-  if (gate && KEYS) gate.failures = KEYS;
-  if (!gate || !gate.failures || !gate.failures.length) { console.log('auto-draft: no failing orphan cluster'); return; }
-  const pending = D.pendingClusters(gate.proposals, gate.failures, KEYS ? [] : rows, NOW).slice(0, LIMIT);
-  console.log(`auto-draft: ${gate.failures.length} failing key(s), ${pending.length} to draft this run`);
   if (!pending.length) return;
   const { validateOne } = require('./validate-show-venue');
   const { cleanup } = require('./lib/scraper');
@@ -153,7 +177,8 @@ async function main() {
   const log = (m) => console.log(m);
   try {
     for (const p of pending) {
-      const cluster = { title: p.title, firstMs: p.firstMs, lastMs: p.lastMs };
+      if (overBudget()) { console.log('time budget reached: remaining clusters wait for the next run'); break; }
+      const cluster = { title: p.title, market: p.market, firstMs: p.firstMs, lastMs: p.lastMs };
       const evidence = loadEvidence(dir, p);
       const hosts = Object.keys(p.hosts).map((id) => byId.get(id)).filter(Boolean);
       console.log(`\n== ${p.key} (${p.reviewCount} reviews ${p.estimatedOpeningNoLaterThan}..${p.lastReviewDate}, hosts ${Object.keys(p.hosts).join(',')})`);
@@ -174,15 +199,15 @@ async function main() {
         validation = await validateOne({ ...draft.spec, provisional: true }, log);
         console.log(`  validate-show-venue: ${validation.result}`);
       } else console.log(`  no draft: ${refuse}`);
-      const prior = rows.find((r) => r.clusterKey === p.key && r.status === D.HELD_STATUS) || {};
+      const prior = D.rowsFor(p, rows).find((r) => r.status === D.HELD_STATUS) || {};
       let decision = draft && D.validationDecision(validation) === 'add' ? { outcome: 'add', tries: prior.tries || 0, by: 'validate-show-venue match' } : null;
       if (!decision) {
         const votes = await vote(cluster, draft, evidence, hosts[0]);
-        decision = votes ? { ...D.settleHeld(prior, votes, { canAdd: !!draft && draft.kind === 'return-engagement', now: NOW }), by: 'model vote', votes: votes.map((v) => ({ model: v.model, verdict: v.verdict })) }
+        decision = votes ? { ...D.settleHeld(prior, votes, { canAdd: D.voteCanAdd(draft, validation), now: NOW }), by: 'model vote', votes: votes.map((v) => ({ model: v.model, verdict: v.verdict })) }
           : { outcome: 'held', tries: prior.tries || 0, by: 'no vote this run' };
       }
       let note = '';
-      let unfinished = false;
+      let addUnfinished = false;
       if (decision.outcome === 'add') {
         // Record the add as started BEFORE writing shows.json: a crash after the add is then finished by the retry
         // pass from the saved spec instead of minting a second (-2) entry on the next run.
@@ -192,22 +217,22 @@ async function main() {
         const r = addAndRehome(draft.spec);
         note = r.note;
         if (r.ok) existingIds.add(draft.spec.id);
-        else if (r.added) { unfinished = true; existingIds.add(draft.spec.id); decision = { ...decision, outcome: 'held' }; }
+        else if (r.added) { addUnfinished = true; existingIds.add(draft.spec.id); decision = { ...decision, outcome: 'held' }; }
         else decision = { ...decision, outcome: 'held', nextTryAfter: new Date(NOW + D.VOTE_RETRY_DAYS * 864e5).toISOString() };
       }
       console.log(`  outcome: ${decision.outcome} (${decision.by})${note ? `; ${note}` : ''}`);
       const status = { add: 'a-auto-drafted', c: 'c', 'parked-no-source': 'parked-no-source', held: D.HELD_STATUS }[decision.outcome];
       const row = {
-        proposedId: draft ? draft.spec.id : p.proposedId, clusterKey: p.key, market: p.market, reviews: p.reviewCount,
+        proposedId: draft ? draft.spec.id : p.proposedId, clusterId: p.id, clusterKey: p.key, market: p.market, reviews: p.reviewCount,
         hosts: Object.keys(p.hosts), status,
         reason: `BRO-9657 auto-draft: ${draft ? `${draft.kind} draft (${draft.why}); validate-show-venue ${validation && validation.result}` : `no draft (${refuse})`}; decided by ${decision.by}${note ? `; ${note}` : ''}`,
-        tries: decision.tries, ...(unfinished ? { specPath: path.relative(ROOT, specPathFor(draft.spec.id)) } : {}), ...(decision.nextTryAfter ? { nextTryAfter: decision.nextTryAfter } : {}),
+        tries: decision.tries, ...(addUnfinished ? { specPath: path.relative(ROOT, specPathFor(draft.spec.id)) } : {}), ...(decision.nextTryAfter ? { nextTryAfter: decision.nextTryAfter } : {}),
         ...(decision.votes ? { votes: decision.votes } : {}), decidedAt: new Date(NOW).toISOString(),
       };
-      if ((decision.outcome === 'c' || decision.outcome === 'parked-no-source') && baseline) {
-        baseline = { ...baseline, clusters: D.absorbBaselineKey(baseline.clusters || {}, p.key, p.reviewCount) };
-      }
       D.upsertHeldRow(rows, row); // the finished row replaces the held (or add-started) row
+      // Absorb the key only once every gated cluster under it is settled, at the total the gate will still count.
+      const keyTotal = D.baselineTotalForKey(gate.proposals, p.key, rows);
+      if (baseline && keyTotal) baseline = { ...baseline, clusters: D.absorbBaselineKey(baseline.clusters || {}, p.key, keyTotal) };
       save();
     }
   } finally {

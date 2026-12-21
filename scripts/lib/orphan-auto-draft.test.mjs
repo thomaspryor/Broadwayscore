@@ -13,11 +13,13 @@ const NOW = Date.parse('2026-12-21');
 const ms = (d) => Date.parse(d);
 // Shape of the real BRO-9657 case: 3 Dec 2026 Chicago reviews parked on the 2025 Lifeline run.
 const host = { id: 'jacob-marleys-christmas-carol-regional-2025', title: "Jacob Marley's Christmas Carol", venue: 'Lifeline Theatre, Chicago, IL', category: 'regional', market: 'regional', type: 'play', openingDate: '2025-12-05', closingDate: '2025-12-21' };
-const cluster = { title: host.title, firstMs: ms('2026-12-02'), lastMs: ms('2026-12-15') };
+const cluster = { title: host.title, market: 'broadway', firstMs: ms('2026-12-02'), lastMs: ms('2026-12-15') };
+// Evidence = outlet + headline/first ~800 chars of the review text (all 3 real files name Lifeline near the top).
+// URLs carry no weight (CLAUDE.md 3), so these do not name the venue.
 const evidence = [
-  { url: 'https://chicagoreader.com/performing-arts/theater/theater-review/jacob-marleys-christmas-carol-lifeline-theatre-2026/', text: '' },
-  { url: 'https://www.chicagotheatrereview.com/2026/12/masterful-storytelling/', text: 'at Lifeline Theatre in Rogers Park' },
-  { url: 'https://thirdcoastreview.com/stages/2026/12/07/review-lifeline-theatre-jacob-marleys-christmas-carol', text: '' },
+  { outlet: 'Chicago Reader', url: 'https://chicagoreader.com/r1/', text: "Lifeline Theatre's Jacob Marley's Christmas Carol returns" },
+  { outlet: 'Chicago Theatre Review', url: 'https://www.chicagotheatrereview.com/2026/12/masterful-storytelling/', text: 'at Lifeline Theatre in Rogers Park' },
+  { outlet: 'Third Coast Review', url: 'https://thirdcoastreview.com/r3', text: 'a holiday staple at Lifeline Theatre' },
 ];
 
 test('return engagement: same venue, category and market as the host, new year id, priorRunOf, estimated dates', () => {
@@ -44,7 +46,7 @@ test('return engagement needs the venue named in at least half the reviews, and 
 
 test('playbill draft must cover every review date and come from a market this drafter adds', () => {
   const v = (dates, market = 'Off-Broadway') => ({ result: 'mismatch', playbillUrl: 'https://playbill.com/production/x', parsed: { titleParse: { market, venue: 'Daryl Roth Theatre', year: 2026 }, dates } });
-  const mid = { title: 'Midnight', firstMs: ms('2026-06-18'), lastMs: ms('2026-08-04') };
+  const mid = { title: 'Midnight', market: 'broadway', firstMs: ms('2026-06-18'), lastMs: ms('2026-08-04') };
   // Real past case: Playbill run opens 2026-10-15, reviews Jun-Aug were announcements -> refuse.
   assert.match(D.playbillDraft(mid, v({ firstPreview: '2026-09-20', openingDate: '2026-10-15', closingDate: '2027-01-03' }), new Set(), NOW).refuse, /does not cover/);
   const ok = D.playbillDraft(mid, v({ firstPreview: '2026-06-01', openingDate: '2026-06-15', closingDate: '2026-08-30' }), new Set(), NOW);
@@ -85,12 +87,12 @@ test('parseVote reads only the allowed verdicts', () => {
 });
 
 test('pendingClusters skips settled rows and held rows before their retry date', () => {
-  const p = (key, proposedId) => ({ key, proposedId });
+  const p = (key, proposedId) => ({ id: `${key}|2026-01`, key, proposedId });
   const props = [p('a|broadway', 'a-2026'), p('b|broadway', 'b-2026'), p('c|west-end', 'c-west-end-2026'), p('d|broadway', 'd-2026'), p('z|broadway', 'z-2026')];
   const rows = [
-    { proposedId: 'b-2026', status: 'c' },
-    { clusterKey: 'c|west-end', status: D.HELD_STATUS, nextTryAfter: '2027-01-01T00:00:00Z' },
-    { clusterKey: 'd|broadway', status: D.HELD_STATUS, nextTryAfter: '2026-12-01T00:00:00Z' },
+    { proposedId: 'b-2026', status: 'c' }, // an older hand-written row: matched by proposed id
+    { clusterId: 'c|west-end|2026-01', status: D.HELD_STATUS, nextTryAfter: '2027-01-01T00:00:00Z' },
+    { clusterId: 'd|broadway|2026-01', status: D.HELD_STATUS, nextTryAfter: '2026-12-01T00:00:00Z' },
   ];
   assert.deepEqual(D.pendingClusters(props, ['a|broadway', 'b|broadway', 'c|west-end', 'd|broadway'], rows, NOW).map((x) => x.key), ['a|broadway', 'd|broadway']);
 });
@@ -136,35 +138,80 @@ test('hasNeedle is a whole-word match', () => {
   assert.ok(!D.hasNeedle('https://x.com/pipeline-review/', 'pipeline-x'));
 });
 
-test('return engagement counts only URL/outlet hits: "public" / "new york" in text never makes one', () => {
+test('return engagement: "public" / "new york" in text never makes one, and a URL naming the venue does not count', () => {
   const pub = { ...host, id: 'hamlet-2024', title: 'Hamlet', venue: 'The Public Theater', category: 'off-broadway', market: 'broadway' };
-  const c = { title: 'Hamlet', firstMs: ms('2026-06-01'), lastMs: ms('2026-06-20') };
-  const ev = [1, 2, 3].map((i) => ({ url: `https://news.example/public-review-${i}`, text: 'the public loved it in new york' }));
+  const c = { title: 'Hamlet', market: 'broadway', firstMs: ms('2026-06-01'), lastMs: ms('2026-06-20') };
+  const ev = [1, 2, 3].map((i) => ({ outlet: 'News', url: `https://news.example/public-theater-review-${i}`, text: 'the public loved it in new york' }));
   assert.equal(D.returnEngagementDraft(c, [pub], ev, new Set(), NOW), null, 'no needle for The Public Theater');
   const nytw = { ...pub, venue: 'New York Theatre Workshop' };
-  assert.equal(D.returnEngagementDraft(c, [nytw], ev, new Set(), NOW), null, '"new york" in URLs/text is not the venue');
-  // Venue named only in body text (no URL/outlet): not enough.
-  const textOnly = evidence.map((e) => ({ url: 'https://x.example/review', text: 'at Lifeline Theatre' }));
-  assert.equal(D.returnEngagementDraft(cluster, [host], textOnly, new Set(), NOW), null);
+  assert.equal(D.returnEngagementDraft(c, [nytw], ev, new Set(), NOW), null, '"new york" in text is not the venue');
+  // CLAUDE.md 3: the venue only in the URL slug is not evidence.
+  const urlOnly = evidence.map((e) => ({ outlet: e.outlet, url: 'https://x.example/lifeline-theatre-review', text: 'a fine holiday show' }));
+  assert.equal(D.returnEngagementDraft(cluster, [host], urlOnly, new Set(), NOW), null);
+  // Named in the outlet counts (a venue's own house magazine, say).
+  const byOutlet = evidence.map(() => ({ outlet: 'Lifeline Theatre Blog', text: 'a fine holiday show' }));
+  assert.ok(D.returnEngagementDraft(cluster, [host], byOutlet, new Set(), NOW));
+});
+
+test('playbill draft must match the cluster market (a West End cluster never takes a Broadway page)', () => {
+  const v = { result: 'mismatch', playbillUrl: 'https://playbill.com/production/x', parsed: { titleParse: { market: 'Broadway', venue: 'Booth Theatre', year: 2026 }, dates: { openingDate: '2026-04-01' } } };
+  const we = { title: 'Some Play', market: 'west-end', firstMs: ms('2026-04-10'), lastMs: ms('2026-04-20') };
+  assert.match(D.playbillDraft(we, v, new Set(), NOW).refuse, /does not match the cluster market west-end/);
+  assert.match(D.playbillDraft({ ...we, market: undefined }, v, new Set(), NOW).refuse, /unknown/);
+  assert.equal(D.playbillDraft({ ...we, market: 'broadway' }, v, new Set(), NOW).spec.category, 'broadway');
+});
+
+test('two runs of one title (same key) are separate clusters; the key is absorbed only once both settle, at the remaining total', () => {
+  const a = { id: 'medea|west-end|2025-02', key: 'medea|west-end', proposedId: 'medea-west-end-2025', reviewCount: 4 };
+  const b = { id: 'medea|west-end|2026-03', key: 'medea|west-end', proposedId: 'medea-west-end-2026', reviewCount: 3 };
+  assert.deepEqual(D.pendingClusters([a, b], [a.key], [], NOW).map((x) => x.id), [a.id, b.id], 'second cluster under the key is not dropped');
+  const rows = [{ clusterId: a.id, status: 'c' }];
+  assert.deepEqual(D.pendingClusters([a, b], [a.key], rows, NOW).map((x) => x.id), [b.id]);
+  assert.equal(D.baselineTotalForKey([a, b], a.key, rows), null, 'b still open: do not absorb (would silence b)');
+  rows.push({ clusterId: b.id, status: 'parked-no-source' });
+  assert.equal(D.baselineTotalForKey([a, b], a.key, rows), 7, 'the gate total for the key, not one cluster');
+  rows[1].status = 'a-auto-drafted';
+  assert.equal(D.baselineTotalForKey([a, b], a.key, rows), 4, 'a drafted cluster leaves the key total (its reviews are covered)');
 });
 
 test('an add-started row blocks a second draft and is what the retry pass finishes', () => {
-  const p = { key: 'jacobmarleyschristmascarol|broadway', proposedId: 'jacob-marleys-christmas-carol-off-broadway-2026', market: 'broadway', reviewCount: 3, hosts: { [host.id]: 3 } };
-  const rows = [{ clusterKey: p.key, status: D.HELD_STATUS, tries: 1 }];
+  const p = { id: 'jacobmarleyschristmascarol|broadway|2026-12', key: 'jacobmarleyschristmascarol|broadway', proposedId: 'jacob-marleys-christmas-carol-off-broadway-2026', market: 'broadway', reviewCount: 3, hosts: { [host.id]: 3 } };
+  const rows = [{ clusterId: p.id, clusterKey: p.key, status: D.HELD_STATUS, tries: 1 }];
   D.upsertHeldRow(rows, D.addStartedRow(p, 'jacob-marleys-christmas-carol-regional-2026', 'data/orphan-production-specs/auto-x.json', NOW));
   assert.equal(rows.length, 1, 'replaces the held row');
   assert.deepEqual(D.pendingClusters([p], [p.key], rows, NOW), [], 'crash after add: never drafted again (no -2 entry)');
   assert.deepEqual(D.unfinishedAdds(rows).map((r) => r.specPath), ['data/orphan-production-specs/auto-x.json']);
-  D.upsertHeldRow(rows, { clusterKey: p.key, status: 'a-auto-drafted' });
+  D.upsertHeldRow(rows, { clusterId: p.id, clusterKey: p.key, status: 'a-auto-drafted' });
   assert.deepEqual(D.unfinishedAdds(rows), []);
   assert.equal(rows.length, 1);
 });
 
-test('rehomeOutcome: ok only on exit 0', () => {
-  assert.equal(D.rehomeOutcome(0, 'x: moved=3').ok, true);
+test('rehomeOutcome: ok only on exit 0 with reviews moved (REHOME_RESULT line)', () => {
+  const line = (moved) => `x: moved=${moved}\nREHOME_RESULT ${JSON.stringify({ id: 'x', moved, dupeLeft: 0, rejected: 2, heldLeft: 0, dry: false })}`;
+  assert.equal(D.rehomeOutcome(0, line(3)).ok, true);
+  const zero = D.rehomeOutcome(0, line(0));
+  assert.deepEqual([zero.ok, zero.added, zero.moved], [false, true, 0], 'exit 0 but nothing moved: unfinished, not settled');
+  assert.equal(D.rehomeOutcome(0, line(0), { alreadyHomed: 3 }).ok, true, 'a retry after an earlier move is done');
+  assert.equal(D.rehomeOutcome(0, 'no machine line').ok, false);
   const bad = D.rehomeOutcome(1, 'target missing');
   assert.deepEqual([bad.ok, bad.added], [false, true]);
   assert.match(bad.note, /exit 1/);
+});
+
+test('entryFrom (apply-orphan-production --add row): market passthrough, priorRunOf, discoverySource, provisional', () => {
+  const { entryFrom } = require('./orphan-production-entry.js');
+  const now = new Date('2026-12-21T00:00:00Z');
+  const base = { id: 'x-regional-2026', title: 'X', venue: 'Lifeline Theatre, Chicago, IL', openingDate: '2026-12-02', type: 'play', category: 'regional', market: 'regional' };
+  const e = entryFrom({ ...base, priorRunOf: 'x-regional-2025', discoverySource: 'orphan-auto-draft-bro-9657' }, new Set(), now);
+  assert.deepEqual([e.market, e.category, e.priorRunOf, e.discoverySource, e.provisional, e.status], ['regional', 'regional', 'x-regional-2025', 'orphan-auto-draft-bro-9657', true, 'open']);
+  assert.equal(entryFrom({ ...base, category: 'tour', market: 'tour', id: 'x-tour-2026' }, new Set(), now).market, 'tour');
+  // Hand-written BRO-7929 specs keep their old defaults.
+  const old = entryFrom({ ...base, category: undefined, market: 'broadway', id: 'x-off-broadway-2026' }, new Set(), now);
+  assert.deepEqual([old.market, old.category, old.discoverySource, old.priorRunOf], ['broadway', 'off-broadway', 'orphan-cluster-bro-7929', undefined]);
+  const we = entryFrom({ ...base, market: 'west-end', category: undefined, id: 'x-off-west-end-2026' }, new Set(), now);
+  assert.deepEqual([we.market, we.category], ['west-end', 'off-west-end']);
+  assert.equal(entryFrom({ ...base, closingDate: '2026-12-01' }, new Set(), now).status, 'closed');
+  assert.equal(entryFrom(base, new Set(['x-regional']), now).slug, 'x-regional-2026', 'taken year-stripped slug keeps the id');
 });
 
 test('clearOwnSentinel removes only a sentinel this check created', () => {
@@ -176,4 +223,13 @@ test('clearOwnSentinel removes only a sentinel this check created', () => {
   assert.ok(fs.existsSync(s));
   assert.equal(D.clearOwnSentinel(s, false), true);
   assert.ok(!fs.existsSync(s));
+});
+
+test('a vote may add only a return engagement with no page to compare against (a contradicting page blocks it)', () => {
+  const ret = { kind: 'return-engagement', spec: {} };
+  assert.equal(D.voteCanAdd(ret, { result: 'no-playbill-url' }), true);
+  assert.equal(D.voteCanAdd(ret, { result: 'mismatch' }), false, 'Midnight: Playbill says October, reviews were June announcements');
+  assert.equal(D.voteCanAdd(ret, { result: 'fetch-error' }), false);
+  assert.equal(D.voteCanAdd({ kind: 'playbill', spec: {} }, { result: 'no-playbill-url' }), false);
+  assert.equal(D.voteCanAdd(null, { result: 'no-playbill-url' }), false);
 });

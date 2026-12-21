@@ -59,7 +59,7 @@ jobs:
     # confirm against the first few real runs' logged durations and adjust
     # (see BRO-2706 for the measured-cost-model precedent this should follow
     # if 20 turns out to be wrong in either direction).
-    timeout-minutes: 102 # BRO-9657: 92->102 (orphan auto-draft step: 480s script + pushes). BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit), real runs reached the live-data step at 29m10s (Deepen 13m + monitor 6.5m), leaving no room for routing; BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
+    timeout-minutes: 104 # BRO-9657: 92->104 (orphan auto-draft step: 600s cap + two data pushes + ledger commit). BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit), real runs reached the live-data step at 29m10s (Deepen 13m + monitor 6.5m), leaving no room for routing; BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
 
     steps:
       - name: Checkout repository
@@ -210,7 +210,10 @@ jobs:
         # the reviews name, else the Playbill page; every draft goes through validate-show-venue.js validateOne and is
         # added provisional:true only on a match (then validate-data + --rehome). Anything else is held and settled by
         # Claude/OpenAI/Gemini vote, never a person (scripts/lib/orphan-auto-draft.js). One cluster a day for now.
+        # Writes only; the pushes below run on success, and the ledger is committed LAST, after both data pushes,
+        # so a failed push leaves the cluster unsettled for the next run to redo.
         # Kill switch: ORPHAN_AUTO_DRAFT_DISABLED=true. Daily cron or by hand only. Non-blocking like the heals above.
+        id: orphan_draft
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true # lint-allow-swallow: non-blocking self-heal; a held draft retries next run (BRO-9657)
         env:
@@ -224,22 +227,18 @@ jobs:
           SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
           SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
           SCRAPER_USE_SCRAPINGDOG: '1'
+          SB_CREDIT_BUDGET: '30'
           ORPHAN_AUTO_DRAFT_DISABLED: ${{ vars.ORPHAN_AUTO_DRAFT_DISABLED }}
         run: |
           # --limit=1 until real run durations are known (each cluster: SERP + page fetches + a vote + validate-data).
-          status=0; timeout 480 node scripts/auto-draft-orphan-productions.js --apply --limit=1 --max-usd=0.3 || status=$?
-          [ "$status" -ne 0 ] && echo "::warning::orphan auto-draft failed (exit $status); held clusters retry next run."
-          FILES="data/audit/orphan-production-parked-clusters.json data/audit/orphan-production-clusters-baseline.json data/orphan-production-specs"
-          if git status --porcelain $FILES 2>/dev/null | grep -q .; then
-            for f in $FILES; do [ -e "$f" ] && git add "$f"; done
-            git commit -m "data: Auto-draft missing productions from orphan clusters (corpus-drift, BRO-9657) [skip ci]"
-            bash scripts/lib/push-with-retry.sh
-          fi
-          exit "$status"
+          # The script stops starting new work at --time-budget-sec, well inside the hard timeout, so it exits cleanly
+          # instead of being killed mid validate-data (a kill fails this step, and the pushes below then skip).
+          timeout 600 node scripts/auto-draft-orphan-productions.js --apply --limit=1 --max-usd=0.3 --time-budget-sec=360
 
       - name: Push shows.json from the orphan auto-draft
-        # BRO-9657: the provisional entry goes to the private core-data repo. No-op when nothing was added.
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        # BRO-9657: the provisional entry goes to the private core-data repo, only after the auto-draft step finished.
+        id: orphan_draft_core
+        if: steps.orphan_draft.outcome == 'success'
         continue-on-error: true
         uses: ./.github/actions/push-core-data
         with:
@@ -248,12 +247,35 @@ jobs:
 
       - name: Push rehomed reviews from the orphan auto-draft
         # BRO-9657: apply-orphan-production.js --rehome moved the cluster's reviews onto the new entry. No-op otherwise.
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        id: orphan_draft_reviews
+        if: steps.orphan_draft.outcome == 'success' && steps.orphan_draft_core.outcome == 'success'
         continue-on-error: true
         uses: ./.github/actions/push-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: 'data: Rehome orphan-cluster reviews onto auto-drafted production (corpus-drift, BRO-9657)'
+
+      - name: Commit the orphan auto-draft ledger (after both data pushes)
+        # BRO-9657: the ledger row settles a cluster, so it lands only once shows.json and the rehomed reviews are
+        # pushed (and push-core-data was not refused by a validate sentinel). Otherwise the ledger edits are discarded
+        # and the cluster is drafted again next run.
+        if: always() && steps.orphan_draft.outcome != 'skipped'
+        continue-on-error: true # lint-allow-swallow: a lost ledger commit only means the cluster is redone next run (BRO-9657)
+        env:
+          PUSHED: ${{ steps.orphan_draft.outcome == 'success' && steps.orphan_draft_core.outcome == 'success' && steps.orphan_draft_reviews.outcome == 'success' }}
+        run: |
+          FILES="data/audit/orphan-production-parked-clusters.json data/audit/orphan-production-clusters-baseline.json data/orphan-production-specs"
+          if [ "$PUSHED" != "true" ] || [ -f "${RUNNER_TEMP:-/tmp}/.skip-push-core-data" ]; then
+            echo "::warning::orphan auto-draft: data not pushed; discarding its ledger/spec edits so the next run redoes the cluster."
+            git checkout -- data/audit/orphan-production-parked-clusters.json data/audit/orphan-production-clusters-baseline.json 2>/dev/null || true
+            git clean -fdq -- data/orphan-production-specs 2>/dev/null || true
+            exit 0
+          fi
+          if git status --porcelain $FILES 2>/dev/null | grep -q .; then
+            bash scripts/lib/git-add-existing.sh $FILES
+            git commit -m "data: Auto-draft missing productions from orphan clusters (corpus-drift, BRO-9657) [skip ci]"
+            bash scripts/lib/push-with-retry.sh
+          fi
 
       - name: Auto-heal slug-shaped outlet names before the live-data check
         # BRO-5728: rebuild-all-reviews.js auto-registers outlets offline and,

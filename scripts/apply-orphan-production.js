@@ -30,8 +30,8 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const L = require('./lib/orphan-production-clusters');
-const { sanitizeVenueForWrite } = require('./lib/venue-classification');
-const { setSynopsis } = require('./lib/synopsis-source');
+// BRO-9657: entryFrom moved to a lib so its fields are tested by requiring the real function.
+const { entryFrom } = require('./lib/orphan-production-entry');
 
 const ARGV = process.argv.slice(2);
 const specPath = ARGV.find((a) => !a.startsWith('--'));
@@ -43,47 +43,6 @@ const DRY = ARGV.includes('--dry-run');
 const specs = JSON.parse(fs.readFileSync(specPath, 'utf8'));
 const SHOWS_FILE = process.env.SHOWS_FILE || path.join(os.homedir(), 'broadway-scorecard-data', 'shows.json');
 const guard = createShowsWriteGuard(SHOWS_FILE);
-
-function entryFrom(s, takenSlugs = new Set()) {
-  const west = s.market === 'west-end';
-  return {
-    id: s.id,
-    title: s.title,
-    // BRO-7959: a sibling run can already own the year-stripped slug (alice-in-wonderland-west-end); validate-data fails on dupes.
-    slug: takenSlugs.has(s.id.replace(/-\d{4}$/, '')) ? s.id : s.id.replace(/-\d{4}$/, ''),
-    venue: sanitizeVenueForWrite(s.venue),
-    openingDate: s.openingDate,
-    closingDate: s.closingDate || null,
-    status: s.closingDate && s.closingDate < new Date().toISOString().slice(0, 10) ? 'closed' : 'open',
-    type: s.type,
-    isRevival: !!s.isRevival,
-    runtime: null,
-    intermissions: null,
-    images: { thumbnail: null, poster: null, hero: null },
-    ...setSynopsis({}, s.synopsis || null, 'manual'),
-    ageRecommendation: null,
-    previewsStartDate: s.previewsStartDate || null,
-    tags: s.isRevival ? ['revival'] : [],
-    theaterAddress: null,
-    ticketLinks: [],
-    cast: [],
-    creativeTeam: [],
-    category: west ? (s.category || 'off-west-end') : (s.category || 'off-broadway'),
-    // BRO-9657: a regional or touring return engagement keeps its own market (was forced to broadway).
-    market: west ? 'west-end' : (s.market === 'regional' || s.market === 'tour' ? s.market : 'broadway'),
-    season: s.season || null,
-    openingDateSource: s.openingDateSource || 'orphan-cluster-bro-7929',
-    discoverySource: 'orphan-cluster-bro-7929',
-    discoveredAt: new Date().toISOString(),
-    evidenceUrls: s.evidenceUrls || [],
-    provisional: true,
-    // BRO-7959: a transfer of the same title (new venue, later dates) trips the duplicate-row guard; name the sibling run.
-    ...(s.distinctFrom && s.distinctFrom.length ? { distinctFrom: s.distinctFrom } : {}),
-    // BRO-9657: a return engagement names its earlier run (validate-data's duplicate-row guard reads it).
-    ...(s.priorRunOf ? { priorRunOf: s.priorRunOf } : {}),
-    ...(s.discoverySource ? { discoverySource: s.discoverySource } : {}),
-  };
-}
 
 if (ARGV.includes('--add')) {
   const data = guard.loadShows();
@@ -187,5 +146,7 @@ if (ARGV.includes('--rehome')) {
     }
     report[s.id] = { moved, dupeLeft, rejected, heldLeft };
     console.log(`${DRY ? 'DRY ' : ''}${s.id}: moved=${moved} duplicatesLeftOnHosts=${dupeLeft} rejected(market/venue)=${rejected} heldApprovedFix=${heldLeft}`);
+    // BRO-9657: one machine-readable line per spec for scripts/auto-draft-orphan-productions.js.
+    console.log(`REHOME_RESULT ${JSON.stringify({ id: s.id, moved, dupeLeft, rejected, heldLeft, dry: DRY })}`);
   }
 }
