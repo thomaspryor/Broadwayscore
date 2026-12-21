@@ -1,25 +1,43 @@
 {
-  "updatedAt": "2026-12-21T22:56:04.838Z",
-  "processed": 0,
-  "failed": 1,
-  "successRate": "0%",
+  "updatedAt": "2026-12-21T23:06:42.588Z",
+  "processed": 48,
+  "failed": 8,
+  "successRate": "85.7%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 33,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 3,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 4,
+    "archive": 10
   },
   "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-21T22:55:46.670Z",
       "event": "bb-session",
-      "session": "ebb4a58d",
+      "session": "9ad14855",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-21T21:47:23.446Z",
+      "event": "bb-session",
+      "session": "39243dbd",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-21T22:06:19.927Z",
+      "event": "bb-session",
+      "session": "dbe2a942",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-21T22:59:14.729Z",
+      "event": "bb-session",
+      "session": "ab395d91",
       "url": "https://bachtrack.com/review-english-national-ballet-nutcracker-watkin-amith-col"
     }
   ]
