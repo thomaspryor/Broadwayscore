@@ -30,6 +30,7 @@
 
 import ReviewArrivalLine, { useArrivalActive } from './ReviewArrivalStatus';
 import type { ArrivalView } from '@/lib/review-arrival';
+import { isNonTheatricalGenre } from '@/lib/genre';
 import { CallTheScoreHeroLink, PreOpeningReviewStatus } from './CallTheScore';
 import { foldVenueName } from '@/lib/venue-fold';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
@@ -42,6 +43,7 @@ import {
   ScoreBadge,
   ScoreBreakdownBar,
   FormatPill,
+  GenrePill,
   ProductionPill,
   ReviewsSyncingBadge,
   CategoryBadge,
@@ -694,7 +696,7 @@ function Inner({
         </div>
         <div className={`flex-1 min-w-0 space-y-1.5`}>
           <HeroPillRow status={show.status}>
-            <FormatPill type={show.type} />
+            {isNonTheatricalGenre(show.genre) ? <GenrePill genre={show.genre} /> : <FormatPill type={show.type} />}
             {show.isRevival && <ProductionPill isRevival />}
             {show.limitedRun && <LimitedRunBadge />}
             {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />}

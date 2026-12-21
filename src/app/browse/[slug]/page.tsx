@@ -327,7 +327,10 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
 
   // Determine available sorts and filters for this page
   const availableSorts = getAvailableSorts(config);
-  const showTypeFilter = isMixedType;
+  // Comedy, dance and events: "Musicals / Plays" is no choice there, and the list mixes
+  // West End and Off-West End rooms, so each card says which.
+  const isEventsList = config.source === 'london-events';
+  const showTypeFilter = isMixedType && !isEventsList;
   // Show score toggle on pages that aren't specifically about critic rankings
   // Season pages, general browse, closing soon etc. all make sense for audience toggle.
   // Not on upcoming pages: those shows have neither a critic score nor an audience
@@ -381,7 +384,8 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
           <BrowseListClient
             shows={serializedShows}
             showRanks={!config.hideRanks && config.limit !== 1 && config.sort !== 'opening-date-asc' && config.sort !== 'opening-date' && config.sort !== 'closing-date'}
-            isMixedType={isMixedType}
+            isMixedType={isMixedType || isEventsList}
+            showMarketBadges={isEventsList}
             isMixedStatus={isMixedStatus}
             defaultSort={isTourHub ? 'opening-date' : config.customSort ? 'custom' : (config.sort || 'score')}
             hasPerformanceData={hasPerformanceData}

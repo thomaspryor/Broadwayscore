@@ -182,6 +182,7 @@ const { classifyPendingGapsByAge, DEFAULT_STUCK_PENDING_DAYS } = require('./lib/
 // Import deduplication module for duplicate detection
 const { isLondonMarket } = require('./lib/venue-classification');
 const { settledLondonCategory } = require('./lib/london-category');
+const { settledLondonGenre } = require('./lib/genre-classification');
 const { VENUE_ADDRESSES } = require('./lib/venue-addresses');
 const { reportVenueNameTypos, lowercaseVenues } = require('./lib/venue-typo-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -1111,10 +1112,6 @@ function validateDates(shows) {
     const domainSourceProblem = show.openingDate ? venuePageDomainSourceProblem(show) : null;
     if (domainSourceProblem) warn(`Show "${show.title}" (${show.id}) ${domainSourceProblem}`);
 
-    // (Non-theatrical genre on a west-end-category show is auto-fixed to
-    // off-west-end in the venue/category cross-check below — genre overrides
-    // venue. See that block for the §6 reversion fix.)
-
     // Inherited namesake date: this show's opening/previews date is byte-identical to a
     // DIFFERENT same-title production's — the date cloned from the namesake (a-few-good-men-2026
     // carried a-few-good-men-1989's 1989-11-15, 2026-06-28). An exact OPENING-night match is
@@ -1360,6 +1357,13 @@ function validateVenueCategory(shows) {
       show.category = fixed;
       autoFixed++;
     }
+    // Dance, magic, circus etc. that intake left untagged: tag it, so it is listed under Comedy, Dance & Events.
+    const genre = settledLondonGenre(show);
+    if (genre) {
+      info(`Auto-tagged "${show.title}" (${show.id}): genre ${genre}`);
+      show.genre = genre;
+      autoFixed++;
+    }
   }
 
   if (autoFixed > 0) {
@@ -1368,9 +1372,10 @@ function validateVenueCategory(shows) {
     for (const show of shows) {
       const match = showsData.shows.find(s => s.id === show.id);
       if (match) match.category = show.category;
+      if (match && show.genre && !match.genre) match.genre = show.genre;
     }
-    saveShows(showsData, { reason: 'validateVenueCategory (London venue/category fixes)' });
-    ok(`${autoFixVerb()} ${autoFixed} venue/category mismatches`);
+    saveShows(showsData, { reason: 'validateVenueCategory (London venue/category and genre fixes)' });
+    ok(`${autoFixVerb()} ${autoFixed} venue/category/genre mismatches`);
   } else {
     ok('All London show venues match their category');
   }

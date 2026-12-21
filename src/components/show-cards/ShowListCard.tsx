@@ -226,6 +226,7 @@ const ShowListCard = memo(function ShowListCard({
         {showFormatPill && (isNonTheatricalGenre(show.genre)
           ? <GenrePill genre={show.genre} />
           : <FormatPill type={show.type} />)}
+        {showCategoryBadge && <CategoryBadge category={category} isOpera={isOpera} />}
         {isRevival && <ProductionPill isRevival={true} />}
         {show.offOffBroadway && <OffOffBroadwayPill />}
       </div>
