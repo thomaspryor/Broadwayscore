@@ -496,5 +496,52 @@
     "tracked": "BRO-9331",
     "fields": [],
     "queuedAt": "2026-12-21T21:11:56.487Z"
+  },
+  {
+    "conditionKey": "opening-night-cv-wrongproduction-unhandled-nutcracker-west-end-2026",
+    "title": "Unhandled CV.wrongProduction on Nutcracker",
+    "description": "artsdesk/Jenny Gilbert (artsdesk--unknown.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid, well-written review of a ballet production, but it evaluates The Nutcracker by the Royal Ballet at the  — https://theartsdesk.com/dance/nutcracker-royal-ballet-review-still-cracking-production-more-40-years\nbritish-theatre/Vera Liber (british-theatre--vera-liber.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid review of Nutcracker by a critic who attended and evaluated a performance, but it reviews the New Englis — https://www.britishtheatreguide.info/reviews/the-nutcracker-lamda-sainsbur-26313\nthereviewshub/Namoo Chae Lee (thereviewshub--namoo-chae-lee.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid review of a dance performance, but it reviews English National Ballet's touring production of Nutcracker — https://www.thereviewshub.com/eno-nutcracker-london-coliseum/",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-21T21:54:41.663Z"
+  },
+  {
+    "conditionKey": "opening-night-publish-date-pre-opening:nutcracker-west-end-2026",
+    "title": "Pre-opening publishDate on Nutcracker",
+    "description": "artsdesk/Jenny Gilbert SHIPPED with publishDate 2026-12-09 (8d before openingDate 2026-12-17): https://theartsdesk.com/dance/nutcracker-royal-ballet-review-still-cracking-production-more-40-years",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-21T21:54:42.856Z"
+  },
+  {
+    "conditionKey": "broadcast-gate:checklist:nutcracker-west-end-2026",
+    "title": "Opening-night email draft on hold: a quality check flagged a review",
+    "description": "The opening-night email draft is on hold because the automatic quality check flagged at least one review (for example, a review of a different production). Nothing is sent while it is on hold. If the draft has not been made by 10am ET the day after opening, it is made anyway then and you get an email listing which reviews to check before you press Send.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Show",
+        "value": "Nutcracker"
+      }
+    ],
+    "queuedAt": "2026-12-21T21:54:44.205Z"
   }
 ]
