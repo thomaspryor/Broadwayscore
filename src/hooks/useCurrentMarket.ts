@@ -45,6 +45,14 @@ export function getMarketFromPath(pathname: string, showMarkets: ShowMarketOverr
   // the Australia row (not Pre-Broadway). useCurrentMarket() maps it back to 'regional'.
   if (pathname.startsWith('/browse/australian-theatre')) return 'au-regional';
   if (pathname === '/browse/beyond-london' || pathname === '/browse/beyond-london/') return 'uk-regional';
+  // Market lists under /browse ("best-off-west-end-plays", "upcoming-west-end-shows",
+  // "london-comedy-dance-events") wear their own market's header, not Broadway's (BRO-9731).
+  // Longer match first.
+  if (pathname.startsWith('/browse/')) {
+    if (pathname.includes('off-west-end')) return 'off-west-end';
+    if (pathname.includes('west-end') || pathname.startsWith('/browse/london-')) return 'west-end';
+    if (pathname.includes('off-broadway')) return 'off-broadway';
+  }
   // National tours hub (BRO-4211)
   if (pathname.startsWith('/browse/broadway-national-tours')) return 'tour';
 

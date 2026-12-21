@@ -89,3 +89,18 @@ test('a repertory ballet at the Coliseum is dance; the same title elsewhere and 
   assert.equal(classifyGenre({ title: 'Sleeping Beauty', venue: 'Oldham Coliseum' }), null);
   assert.equal(classifyGenre({ title: 'My Neighbour Totoro', venue: 'London Coliseum' }), null);
 });
+
+test('settledLondonGenre tags the rows intake left as plays, and leaves plays alone (BRO-9731)', () => {
+  const { settledLondonGenre } = createRequire(import.meta.url)('./genre-classification.js');
+  const row = (title, venue, extra = {}) => settledLondonGenre({ title, venue, category: 'off-west-end', type: 'play', ...extra });
+  assert.equal(row('Nutcracker', 'London Coliseum', { category: 'west-end' }), 'dance');
+  assert.equal(row("Matthew Bourne's Cinderella", "Sadler's Wells"), 'dance');
+  assert.equal(row('Cirque Alice', 'Royal Festival Hall'), 'circus');
+  assert.equal(row('Now You See Me Live', 'Troubadour Wembley Park Theatre', { type: 'special' }), 'magic');
+  assert.equal(row('Carmen', "Sadler's Wells", { synopsis: 'choreographer Johan Inger takes audiences deep' }), 'dance');
+  assert.equal(row('Mythos: Ragnarok', 'Peacock Theatre', { synopsis: 'Part play, part wrestling spectacle' }), null);
+  assert.equal(row('Ballet Shoes', 'National Theatre (Olivier)'), null);
+  assert.equal(row("Singin' in the Rain", "Sadler's Wells", { type: 'musical', synopsis: 'dancers' }), null);
+  assert.equal(row('Nutcracker', 'London Coliseum', { category: 'off-broadway' }), null);
+  assert.equal(row('Nutcracker', 'London Coliseum', { genre: 'comedy' }), null, 'a set genre wins');
+});

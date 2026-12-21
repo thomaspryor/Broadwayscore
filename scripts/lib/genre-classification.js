@@ -6,8 +6,8 @@
  * between the two files.
  *
  * Genre is a show's PERFORMANCE TYPE beyond play/musical/special: dance, magic,
- * comedy (stand-up), cabaret, concert, circus. These keep critic scores but live
- * on the Off-West End hub, not the West End plays/musicals listing.
+ * comedy (stand-up), cabaret, concert, circus. These keep critic scores and are
+ * listed under Comedy, Dance & Events, not the West End plays/musicals listing.
  *
  * classifyGenre() is intentionally CONSERVATIVE — it only returns a genre when a
  * venue or a high-confidence title/description signal makes it unambiguous, and
@@ -90,7 +90,28 @@ function classifyGenre(show) {
   return null;
 }
 
+const DANCE_COPY = /\b(?:choreograph\w*|dance (?:work|piece|comedy|company|production)|dancers)\b/i;
+
+/**
+ * The genre validate-data.js gives a London row that has none, or null. Intake classifies once, often before the row
+ * has a synopsis or from a feed that skips it, so Nutcracker, Cirque Alice and six more sat on the site as plays
+ * (BRO-9731). This runs on every validate pass over existing rows, so it is stricter than classifyGenre(): only a
+ * title signal, a ballet title at the Coliseum, or a dance house whose synopsis says dance. A venue alone is not
+ * enough here (musicals and plays tour through Sadler's Wells and the Peacock).
+ */
+function settledLondonGenre(show) {
+  if (!show || show.genre || !/^(off-)?west-end$/.test(show.category || '')) return null;
+  if (show.type === 'musical' || show.type === 'opera') return null;
+  if (/^ballet shoes\b/i.test(show.title || '')) return null; // the Streatfeild play
+  const venue = (show.venue || '').trim();
+  const coliseum = /^london coliseum\b/i.test(venue) ? venue : '';
+  const fromTitle = classifyGenre({ title: show.title, venue: coliseum });
+  if (fromTitle) return fromTitle;
+  return DANCE_VENUES.has(venue.toLowerCase()) && DANCE_COPY.test(show.synopsis || '') ? 'dance' : null;
+}
+
 module.exports = {
+  settledLondonGenre,
   NON_THEATRICAL_GENRES,
   isNonTheatricalGenre,
   classifyGenre,

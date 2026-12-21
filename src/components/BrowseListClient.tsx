@@ -75,6 +75,8 @@ interface BrowseListClientProps {
   availableSorts: SortOption[];
   /** Whether to show the type filter (All/Musicals/Plays) */
   showTypeFilter: boolean;
+  /** Label each card West End / Off-West End (lists that mix the two) */
+  showMarketBadges?: boolean;
   /** City-hub pills (Beyond London); omitted when the page has no city filter */
   cityFilterOptions?: { value: string; label: string }[];
   /** Whether to show the score mode toggle */
@@ -136,6 +138,7 @@ export default function BrowseListClient({
   hasPerformanceData,
   availableSorts,
   showTypeFilter,
+  showMarketBadges = false,
   cityFilterOptions,
   showScoreToggle,
   subtitle,
@@ -427,6 +430,7 @@ export default function BrowseListClient({
                   variant="compact"
                   rank={showRankNumbers ? index + 1 : undefined}
                   showFormatPill={isMixedType && typeFilter === 'all'}
+                  showCategoryBadge={showMarketBadges}
                   isMixedStatus={isMixedStatus}
                   scoreMode={scoreMode}
                   showPerformances={hasPerformanceData}

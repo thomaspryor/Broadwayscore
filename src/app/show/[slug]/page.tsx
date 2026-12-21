@@ -51,7 +51,7 @@ import { getVideoReviews } from '@/lib/data-video-reviews';
 import { getShowTakes } from '@/lib/data-show-takes';
 import TakeLists from '@/components/show-page/TakeLists';
 import { showsMarketBadge } from '../../../../scripts/lib/market-badge';
-import { StatusBadge, ReviewsSyncingBadge, FormatPill, ProductionPill, CategoryBadge, OffOffBroadwayPill, ScoreBadge, getScoreTier, getScoreTextColorClass, ScoreBreakdownBar } from '@/components/show-cards';
+import { StatusBadge, ReviewsSyncingBadge, FormatPill, GenrePill, ProductionPill, CategoryBadge, OffOffBroadwayPill, ScoreBadge, getScoreTier, getScoreTextColorClass, ScoreBreakdownBar } from '@/components/show-cards';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
 import { computeShowTBD } from '@/lib/show-score-tbd';
 import { selectHotShows } from '../../../../scripts/lib/live-score/core';
@@ -77,6 +77,7 @@ import { getShowRanks } from '@/lib/data-show-ranks';
 import { getBrowseSlug } from '@/lib/browse-slugs';
 import HeroRankLine from '@/components/show-page/HeroRankLine';
 import { AwardsNavLink } from '@/components/AwardsNavLink';
+import { belongsInLondonEvents, isNonTheatricalGenre } from '@/lib/genre';
 import { showFormatTitle, showFormatTextClass, showFormatPlural } from '@/lib/show-format';
 import { getTourSchedule, getTourScheduleSource, getTourNowNextForShow, getTourTicketLinks, getTourStopTickets } from '@/lib/data-tour-schedule';
 import { stopForReview, stopKey } from '@/lib/tour-schedule';
@@ -353,8 +354,10 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
   // /west-end 404s when the westEnd flag is off; fall back to home there.
   const homeHref = isWestEnd || (isUkRegional && featureFlags.westEnd) ? '/west-end' : isOffBroadway ? '/off-broadway' : '/';
   // An AU show crumbs to its own shelf (only while the regional flag keeps that page alive).
+  const isLondonEvent = belongsInLondonEvents(show);
   const browseSlug = isUkRegional ? null
     : isAuRegionalShow(show) ? (featureFlags.regional ? 'australian-theatre' : null)
+    : isLondonEvent ? 'london-comedy-dance-events'
     : getBrowseSlug(show.category, show.type);
   const breadcrumbHome = { name: 'Home', url: `${BASE_URL}${homeHref === '/' ? '' : homeHref}` };
   const breadcrumbSchema = isOpera
@@ -365,7 +368,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
       ])
     : generateBreadcrumbSchema(browseSlug ? [
         breadcrumbHome,
-        { name: isTour ? 'Tours' : isAuRegionalShow(show) ? 'Australian Theatre' : showFormatPlural(show.type), url: `${BASE_URL}/browse/${browseSlug}` },
+        { name: isTour ? 'Tours' : isAuRegionalShow(show) ? 'Australian Theatre' : isLondonEvent ? 'Comedy, Dance & Events' : showFormatPlural(show.type), url: `${BASE_URL}/browse/${browseSlug}` },
         { name: isTour ? `${show.title} (Tour)` : show.title, url: `${BASE_URL}/show/${show.slug}` },
       ] : [
         breadcrumbHome,
@@ -596,7 +599,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
           { label: show.title },
         ] : browseSlug ? [
           { label: 'Home', href: homeHref },
-          { label: isTour ? 'Tours' : isAuRegionalShow(show) ? 'Australian Theatre' : showFormatPlural(show.type), href: `/browse/${browseSlug}` },
+          { label: isTour ? 'Tours' : isAuRegionalShow(show) ? 'Australian Theatre' : isLondonEvent ? 'Comedy, Dance & Events' : showFormatPlural(show.type), href: `/browse/${browseSlug}` },
           { label: isTour ? `${show.title} (Tour)` : show.title },
         ] : [
           { label: 'Home', href: homeHref },
@@ -681,7 +684,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
               {/* Pills row — desktop only (mobile pills moved below poster) */}
               <div className="hidden sm:flex flex-wrap items-center gap-1.5 mb-2" data-testid="show-pills-row">
                 {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOpera} />}
-                <FormatPill type={show.type} />
+                {isNonTheatricalGenre(show.genre) ? <GenrePill genre={show.genre} /> : <FormatPill type={show.type} />}
                 <ProductionPill isRevival={show.isRevival === true} />
                 {show.limitedRun && <LimitedRunBadge />}
                 <StatusBadge status={show.status} />

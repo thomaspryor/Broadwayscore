@@ -53,3 +53,12 @@ test('the browse page lists the same events', () => {
   const list = core.getBrowseList('london-comedy-dance-events');
   assert.deepEqual(list.shows.map(s => s.id).sort(), events.filter(s => s.status !== 'closed').map(s => s.id).sort());
 });
+
+test('every London and Off-Broadway list page wears its own market header', () => {
+  const { BROWSE_PAGES } = require('../../src/config/browse-pages');
+  const { getMarketFromPath } = require('../../src/hooks/useCurrentMarket');
+  const want = { 'west-end': 'west-end', 'london-events': 'west-end', 'off-west-end': 'off-west-end', 'off-broadway': 'off-broadway' };
+  const pages = Object.values(BROWSE_PAGES).filter(p => want[p.source]);
+  assert.ok(pages.length > 10);
+  for (const p of pages) assert.equal(getMarketFromPath(`/browse/${p.slug}`), want[p.source], p.slug);
+});

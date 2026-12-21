@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { minReviews } from './min-reviews-for-show.mjs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { implausibleAudienceEntry, unexplainedAudienceSwing } from './audience-mover-guard.mjs';
@@ -339,16 +340,6 @@ const aggregateScore = createCompositeScoreLoader(
 const publishedReviewScores = createReviewScoresLoader(_testCompositesDir || path.join(repo, 'public/data/shows'));
 const publishedReviews = createPublishedReviewsLoader(_testCompositesDir || path.join(repo, 'public/data/shows'));
 
-function minReviews(category) {
-  // Match the site: OB/OWE shows display a Critic Score at 3+ reviews, so a
-  // 3-review opening is score-backed and newsletter-eligible. Requiring 5 kept
-  // legitimately-scored small shows out (Misterman, 94.89 on 3 reviews, missed
-  // both eligible 2026 issues — owner request 2026-07-12). Broadway stays at 5:
-  // a Broadway opening with <5 reviews is a data gap, not a small show.
-  // Regional and tour also score at 3 on the site (getMarketMinReviews), so
-  // a 3-review tryout or tour printed "Pending" here (BRO-4757).
-  return ['off-broadway', 'off-west-end', 'regional', 'tour'].includes(category) ? 3 : 5;
-}
 
 function getImage(show) {
   // The shared email tile image (2:3 poster or its crop), BRO-9344.
@@ -709,7 +700,7 @@ function openMarketRank(show) {
   if (peers.length < 5) return null;
   const scored = peers.map(s => {
     const a = aggregateScore(s.id);
-    return { id: s.id, score: a && a.count >= minReviews(s.category) ? a.avg : null };
+    return { id: s.id, score: a && a.count >= minReviews(s) ? a.avg : null };
   }).filter(x => x.score != null);
   // Competition ranking (1,1,3) per memory feedback_competition_rank_for_leaderboards
   scored.sort((a, b) => b.score - a.score);
@@ -754,7 +745,7 @@ function clampTake(text, max = 70) {
 // SHOW ROW — uses POSTER image (2:3) on left for vertical fill; audience chip lives in score column under the critic badge
 function showRow(show, opts = {}) {
   const a = aggregateScore(show.id);
-  const eligible = a && a.count >= minReviews(show.category);
+  const eligible = a && a.count >= minReviews(show);
   const score = eligible ? a.avg : null;
   const rank = score != null ? openMarketRank(show) : null;
   // opts.showMarket: render the market pill (e.g. WEST END / OFF WEST END) inline.
@@ -866,7 +857,7 @@ function broadwayOpenings() {
   // Only feature shows we actually have reviews for (never name a no-review show).
   const events = openingEventsForWeek('broadway', { lateWeekend: true })
     .filter(e => notFeatured(e.show.id) && !excludedShowIds.has(e.show.id))
-    .filter(e => { const a = aggregateScore(e.show.id); return a && a.count >= minReviews('broadway'); })
+    .filter(e => { const a = aggregateScore(e.show.id); return a && a.count >= minReviews(e.show); })
     // Same fresh-run gate as the three London/OB opening sections (BRO-3822).
     // Missed on the first pass, which left the BROADWAY edition's own
     // headline section — the one most readers see — announcing a returning
@@ -1764,7 +1755,7 @@ function announcedClosingsSection() {
   const rows = announcements.map((a, i, arr) => {
     const isLast = i === arr.length - 1;
     const agg = aggregateScore(a.show.id);
-    const score = agg && agg.count >= minReviews(a.show.category) ? agg.avg : null;
+    const score = agg && agg.count >= minReviews(a.show) ? agg.avg : null;
     const closingFmt = fmt(a.closingDate) + ', ' + a.closingDate.slice(0, 4);
     return `<tr>
       <td valign="middle" width="68" style="padding:12px 10px 12px 0;${!isLast?'border-bottom:1px solid rgba(255,255,255,0.05);':''}">${thumb(a.show, 56)}</td>
@@ -1853,14 +1844,14 @@ function closingSection() {
     if (!notFeatured(s.id)) return false; // already surfaced in a higher section
     // Must have a qualifying critic score (drop pending/no-score shows)
     const a = aggregateScore(s.id);
-    return a && a.count >= minReviews(s.category);
+    return a && a.count >= minReviews(s);
   }).sort((a, b) => a.closingDate.localeCompare(b.closingDate));
   if (!list.length) return null;
   _closingLede = { title: list[0].title, id: list[0].id, slug: list[0].slug, closingDate: list[0].closingDate, count: list.length };
   markFeatured(...list.map(s => s.id));
   const rowFor = (s, isLast) => {
     const a = aggregateScore(s.id);
-    const score = a && a.count >= minReviews(s.category) ? a.avg : null;
+    const score = a && a.count >= minReviews(s) ? a.avg : null;
     const borderBottom = !isLast ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : '';
     return `<tr>
       <td valign="middle" width="68" style="padding:12px 10px 12px 0;${borderBottom}">${thumb(s, 56)}</td>
@@ -1921,7 +1912,7 @@ function catchupOpeningsSection() {
     if (s.status !== 'open') return false;
     if (!s.openingDate || s.openingDate < start || s.openingDate >= weekStartStr) return false; // before this week's window
     if (!notFeatured(s.id) || excludedShowIds.has(s.id)) return false; // not already a hero card or a closing-this-week row
-    return a && a.count >= minReviews(s.category) && hasFreshRunCoverage(s);
+    return a && a.count >= minReviews(s) && hasFreshRunCoverage(s);
   }).sort((a, b) => b.a.avg - a.a.avg)
     .slice(0, 6);
   if (!list.length) return null;
@@ -2369,7 +2360,7 @@ function seasonStandingFor(openedShow, isReopening) {
     && s.openingDate <= weekEndStr
   );
   if (peers.length < 3) return null;
-  const scored = peers.map(s => ({ s, agg: aggregateScore(s.id) })).filter(x => x.agg && x.agg.count >= minReviews(x.s.category));
+  const scored = peers.map(s => ({ s, agg: aggregateScore(s.id) })).filter(x => x.agg && x.agg.count >= minReviews(x.s));
   if (scored.length < 3) return null;
   scored.sort((a, b) => b.agg.avg - a.agg.avg);
   // Category label
@@ -2464,7 +2455,7 @@ function weOpeningStories() {
   const ranked = shows
     .filter(s => (s.category === 'west-end' || s.category === 'off-west-end') && !isOperaShow(s) && inLondonOpeningWindow(s) && !excludedShowIds.has(s.id))
     .map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !isWeekNews(s) }))
-    .filter(x => x.agg && x.agg.count >= minReviews(x.s.category) && hasFreshRunCoverage(x.s) && (IS_WE || quietBroadwayWeek || x.agg.avg >= 75))
+    .filter(x => x.agg && x.agg.count >= minReviews(x.s) && hasFreshRunCoverage(x.s) && (IS_WE || quietBroadwayWeek || x.agg.avg >= 75))
     // Genuine in-week openings always outrank a grace-window catch-up show
     // (openingDate outside this week — see inLondonOpeningWindow()), however
     // many reviews the catch-up show has: a catch-up show is there to be
@@ -2486,7 +2477,7 @@ function londonSection() {
   // Opera Openings section lower down, in both editions.
   const list = shows.filter(s => (s.category === 'west-end' || s.category === 'off-west-end') && !isOperaShow(s) && inLondonOpeningWindow(s) && !excludedShowIds.has(s.id));
   if (!list.length) return null;
-  const withScore = list.map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !isWeekNews(s) })).filter(x => x.agg && x.agg.count >= minReviews(x.s.category) && hasFreshRunCoverage(x.s));
+  const withScore = list.map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !isWeekNews(s) })).filter(x => x.agg && x.agg.count >= minReviews(x.s) && hasFreshRunCoverage(x.s));
   if (!withScore.length) return null;
   // Sort: genuine in-week openings before grace-window catch-up shows (see
   // weOpeningStories()), then West End before Off West End (see weTierRank),
@@ -2633,7 +2624,7 @@ function weBroadwaySection() {
   if (!list.length) return { html: null, list: [] };
   const withScore = list
     .map(s => ({ s, agg: aggregateScore(s.id), isCatchUp: !isWeekNews(s) }))
-    .filter(x => x.agg && x.agg.count >= minReviews('broadway') && hasFreshRunCoverage(x.s));
+    .filter(x => x.agg && x.agg.count >= minReviews(x.s) && hasFreshRunCoverage(x.s));
   if (!withScore.length) return { html: null, list: [] };
   // Sort: genuine in-week openings before grace-window catch-up shows, then
   // Gold first, then by score desc, ties broken by review count — same
@@ -3022,7 +3013,7 @@ const { scoreCandidates, buildSubjectFromCandidates, buildLedeFromCandidates, bu
 // verbiage matches the section's "Reopened" verb. broadwayOpenings()/
 // offBroadwayOpenings() return shows-only; we re-derive the flag here.
 // Never advertise a show in the subject/lede that has no reviews yet.
-const _subjHasScore = (s) => { const a = aggregateScore(s.id); return a && a.count >= minReviews(s.category); };
+const _subjHasScore = (s) => { const a = aggregateScore(s.id); return a && a.count >= minReviews(s); };
 // Subject/lede must describe the SAME shows the body actually renders. Use the
 // section's returned lists (bwO.list / obO.list) — these already apply the
 // review gate AND the OB 14-day grace window. Recomputing with the strict
@@ -3295,7 +3286,7 @@ let _weOpener = '';
 if (IS_WE && !process.env.LEDE_OVERRIDE) {
   // Typical = scored London openings per week (matches weOpeningStories()'s gate).
   const _weTypical = _typicalWeekly(s => (s.category === 'west-end' || s.category === 'off-west-end')
-    && (() => { const a = aggregateScore(s.id); return a && a.count >= minReviews(s.category); })());
+    && (() => { const a = aggregateScore(s.id); return a && a.count >= minReviews(s); })());
   _weOpener = composeWeOpener(weOpeningStories(), { typical: _weTypical });
   process.stderr.write(`[newsletter] WE week size: ${weOpeningStories().filter(x => !x.isCatchUp).length} openings vs typical ${_weTypical}\n`);
 }
@@ -3591,7 +3582,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
   }
   const closing = shows.filter(s => isPrimaryMarket(s) && !isOperaShow(s) && s.status === 'open' && s.closingDate && s.closingDate > weekEndStr && s.closingDate <= horizon7Str && !seen.has(s.id))
     .map(s => ({ s, a: aggregateScore(s.id) }))
-    .filter(x => x.a && x.a.count >= minReviews(x.s.category) && x.a.avg >= 70 && inBody(x.s.title))
+    .filter(x => x.a && x.a.count >= minReviews(x.s) && x.a.avg >= 70 && inBody(x.s.title))
     .sort((x, y) => y.a.avg - x.a.avg).slice(0, 6);
   for (const { s, a } of closing) {
     use(s);
@@ -3621,7 +3612,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     lines.push(`Coming up: ${_upcomingLede.title} ${_upcomingLede.eventLabel === 'Opens' ? 'opens' : 'starts previews'} ${DAY(_upcomingLede.eventDate)}.`);
   }
   const primaryCats = IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadway'];
-  const scored = (s) => { const a = aggregateScore(s.id); return a && a.count >= minReviews(s.category); };
+  const scored = (s) => { const a = aggregateScore(s.id); return a && a.count >= minReviews(s); };
   // Count only the in-week openings this email shows, so the count matches
   // the cards the reader sees (review, 2026-11-08: sheet said 9, body had 7).
   const nNow = [...seen].map(id => shows.find(x => x.id === id))
