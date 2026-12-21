@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T01:54:04.331Z",
+  "generatedAt": "2026-12-21T03:06:01.965Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,26 +7,24 @@
   "clean": 393,
   "defective": 1,
   "byType": {
-    "missing-from-prod": 1
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "maybe-happy-ending-tour-2026",
-      "title": "Maybe Happy Ending",
-      "openingDate": "2026-09-13",
+      "showId": "cirque-alice-west-end-2026",
+      "title": "Cirque Alice",
+      "openingDate": "2026-12-15",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: foxcitiespac"
+          "type": "score-drift",
+          "detail": "deployed cs 75.39 vs local 75.33 (Δ0.06)"
         }
       ],
-      "missingFromProd": [
-        "foxcitiespac"
-      ],
-      "localCount": 14,
-      "deployedCount": 13,
-      "firstDefectAt": "2026-12-21T01:54:00.889Z"
+      "missingFromProd": [],
+      "localCount": 21,
+      "deployedCount": 21,
+      "firstDefectAt": "2026-12-21T03:05:58.121Z"
     }
   ],
   "persistentDefective": 0,
