@@ -63800,13 +63800,13 @@
       "title": "Test red on main: linear-brain update Done on a fix card repeats the advisory as the last output line [testCodeFailure]",
       "firstSeen": "2026-12-21T00:07:19.194Z",
       "incidentOpenedAt": "2026-12-21T00:07:19.194Z",
-      "lastSeen": "2026-12-21T01:27:35.297Z",
+      "lastSeen": "2026-12-21T01:35:10.879Z",
       "lastNotifiedAt": "2026-12-21T00:07:19.194Z",
       "lastSurfacedAt": "2026-12-21T00:07:19.194Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land-preexisting:scripts/lib/root-cause-close.test.mjs::linear-session report --status=done also repeats the advisory#089c53f829": {
       "status": "open",
@@ -63814,13 +63814,13 @@
       "title": "Test red on main: linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review) [testCodeFailure]",
       "firstSeen": "2026-12-21T00:07:19.232Z",
       "incidentOpenedAt": "2026-12-21T00:07:19.232Z",
-      "lastSeen": "2026-12-21T01:27:35.326Z",
+      "lastSeen": "2026-12-21T01:35:10.912Z",
       "lastNotifiedAt": "2026-12-21T00:07:19.232Z",
       "lastSurfacedAt": "2026-12-21T00:07:19.232Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land-preexisting:scripts/tests/cloud-env-test-isolation.test.mjs::every Linear-driving suite gives the same result in#0cc4121a59": {
       "status": "open",
@@ -63828,13 +63828,13 @@
       "title": "Test red on main: every Linear-driving suite gives the same result in a simulated cloud container as in a clean world [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.593Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.593Z",
-      "lastSeen": "2026-12-21T01:27:34.989Z",
+      "lastSeen": "2026-12-21T01:35:10.537Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.593Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.593Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/codex-retry-backfill.test.mjs::planRetry: open cards only, once, newest bounce decides, l#cc49ab4688": {
       "status": "open",
@@ -63842,13 +63842,13 @@
       "title": "Test red on main: planRetry: open cards only, once, newest bounce decides, leave-alone list honoured [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.618Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.618Z",
-      "lastSeen": "2026-12-21T01:27:35.028Z",
+      "lastSeen": "2026-12-21T01:35:10.578Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.618Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.618Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: a safe-form verify command in the acceptance cr#0ffb8e4be9": {
       "status": "open",
@@ -63856,13 +63856,13 @@
       "title": "Test red on main: allowed: a safe-form verify command in the acceptance criteria [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.640Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.640Z",
-      "lastSeen": "2026-12-21T01:27:35.060Z",
+      "lastSeen": "2026-12-21T01:35:10.614Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.640Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.640Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds th#8836f4b592": {
       "status": "open",
@@ -63870,13 +63870,13 @@
       "title": "Test red on main: wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorde",
       "firstSeen": "2026-12-21T00:48:21.661Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.661Z",
-      "lastSeen": "2026-12-21T01:27:35.090Z",
+      "lastSeen": "2026-12-21T01:35:10.646Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.661Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.661Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: a PR-EVIDENCE marker recording merged+deployed+#cb8a24671c": {
       "status": "open",
@@ -63884,13 +63884,13 @@
       "title": "Test red on main: allowed: a PR-EVIDENCE marker recording merged+deployed+checked [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.683Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.683Z",
-      "lastSeen": "2026-12-21T01:27:35.120Z",
+      "lastSeen": "2026-12-21T01:35:10.683Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.683Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.683Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE arrives via the --comment posted in#575c4a9963": {
       "status": "open",
@@ -63898,13 +63898,13 @@
       "title": "Test red on main: allowed: PR-EVIDENCE arrives via the --comment posted in the same call, not the description [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.702Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.702Z",
-      "lastSeen": "2026-12-21T01:27:35.150Z",
+      "lastSeen": "2026-12-21T01:35:10.717Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.702Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.702Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a PAST comment (no --co#15b05879a1": {
       "status": "open",
@@ -63912,13 +63912,13 @@
       "title": "Test red on main: allowed: PR-EVIDENCE recorded in a PAST comment (no --comment on this call) — getIssue()'s comments(first: 20) read must",
       "firstSeen": "2026-12-21T00:48:21.722Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.722Z",
-      "lastSeen": "2026-12-21T01:27:35.180Z",
+      "lastSeen": "2026-12-21T01:35:10.750Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.722Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.722Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/linear-session-done-gate.test.mjs::allowed: a safe-form verify command in the issue descr#f267c79af8": {
       "status": "open",
@@ -63926,13 +63926,13 @@
       "title": "Test red on main: allowed: a safe-form verify command in the issue description [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.743Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.743Z",
-      "lastSeen": "2026-12-21T01:27:35.209Z",
+      "lastSeen": "2026-12-21T01:35:10.782Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.743Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.743Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/linear-session-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds #474952dba3": {
       "status": "open",
@@ -63940,13 +63940,13 @@
       "title": "Test red on main: wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorde",
       "firstSeen": "2026-12-21T00:48:21.763Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.763Z",
-      "lastSeen": "2026-12-21T01:27:35.239Z",
+      "lastSeen": "2026-12-21T01:35:10.814Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.763Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.763Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:tests/unit/linear-session-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a past comment (not t#1ad386567b": {
       "status": "open",
@@ -63954,13 +63954,13 @@
       "title": "Test red on main: allowed: PR-EVIDENCE recorded in a past comment (not the description or this report) [testCodeFailure]",
       "firstSeen": "2026-12-21T00:48:21.784Z",
       "incidentOpenedAt": "2026-12-21T00:48:21.784Z",
-      "lastSeen": "2026-12-21T01:27:35.268Z",
+      "lastSeen": "2026-12-21T01:35:10.847Z",
       "lastNotifiedAt": "2026-12-21T00:48:21.784Z",
       "lastSurfacedAt": "2026-12-21T00:48:21.784Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     }
   }
 }
