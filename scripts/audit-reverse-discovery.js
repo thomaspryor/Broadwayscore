@@ -87,7 +87,7 @@ async function main(argv = process.argv.slice(2)) {
     extractShowTitleFromWetRoundup, extractGuardianReview, parseGuardianReviewsRss, titleFromDtliSlug, extractShowTitleFromBwwRoundup,
     extractShowTitleFromPlaybillRoundup, isPlaybillNonNycRoundup, resolveMatchedShowId,
     isBwwNonStageTieIn, isBwwNonNycRoundup, extractOpeningsFromNytheaterPost,
-    buildShowTitleIndex, findUnmatchedCandidates, bwwRoundupCataloguedElsewhere, resolveBwwRoundupUrlShowId, candidateKey,
+    buildShowTitleIndex, isCandidateStillMissing, resolveBwwRoundupUrlShowId, candidateKey,
   } = require('./lib/reverse-discovery');
   const { loadReviewEvidence, mergeEvidence, saveReviewEvidence } = require('./lib/review-evidence');
   const { ukFlagshipShows, isSameProduction } = require('./lib/uk-regional-guardian');
@@ -386,19 +386,9 @@ async function main(argv = process.argv.slice(2)) {
   }
   console.log(`\nEvidence: ${evidenceItems.length} roundup item(s) matched to catalogued shows`);
 
-  const candidates = [
-    ...findUnmatchedCandidates(items.filter(i => i.market === 'west-end'), weIndex),
-    ...findUnmatchedCandidates(items.filter(i => i.market === 'nyc' && i.source !== 'bww-roundup'), nycIndex),
-    ...findUnmatchedCandidates(
-      items.filter(i => i.market === 'nyc' && i.source === 'bww-roundup'), nycIndex,
-      { allowClosedRevival: true }
-    ).filter(c => !resolveBwwRoundupUrlShowId(c, shows) && !bwwRoundupCataloguedElsewhere(c.title, shows, c.date)),
-    // Flagship UK houses outside London (BRO-4923): matched on house + title +
-    // run dates (isSameProduction), so a same-title Globe/Broadway/US-regional
-    // run, another house's run, or last year's revival cannot hide it.
-    // promote-ob-venue-candidates.js --regional-only stages and promotes these.
-    ...items.filter(i => i.market === 'uk-regional' && !ukShows.some(s => isSameProduction(i, s))),
-  ];
+  // One shared predicate with the health-check row (BRO-9707).
+  const missingCtx = { shows, nycIndex, weIndex, ukShows, isSameProduction };
+  const candidates = items.filter(i => isCandidateStillMissing(i, missingCtx));
   console.log(`\n${candidates.length} missing-show candidate(s) of ${items.length} recent items:`);
   for (const c of candidates) console.log(`  [${c.source}] "${c.title}" — ${c.url}`);
 
