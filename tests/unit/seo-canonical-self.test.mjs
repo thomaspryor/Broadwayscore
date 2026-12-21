@@ -57,7 +57,7 @@ test('every indexable page declares its own canonical in exported metadata', () 
     const src = fs.readFileSync(file, 'utf8') + (fs.existsSync(layout) ? '\n' + fs.readFileSync(layout, 'utf8') : '');
     const exportsMetadata = /export\s+(async\s+)?function\s+generateMetadata|export\s+const\s+metadata\b/.test(src);
     // A page with no metadata export inherits the root layout's homepage canonical.
-    const declaresCanonical = /alternates\s*:|canonical\s*:|marketAlternates\(/.test(src);
+    const declaresCanonical = /canonical\s*:|marketAlternates\(/.test(src);
     if (!exportsMetadata || !declaresCanonical) offenders.push(route);
   }
   assert.deepEqual(
@@ -70,9 +70,13 @@ test('every indexable page declares its own canonical in exported metadata', () 
 // BRO-9695: NOT_INDEXED / REDIRECT_ONLY skip the check above, so a route listed
 // there must really be noindex. /auth/* and /gold were listed but served
 // "index, follow" with the homepage canonical.
-const NOINDEX_MARK = /index\s*:\s*false|noindex|privateShareMetadata|next-sanity\/studio|notFound\(/;
-// Primary redirect lives in vercel.json (a 308 before any HTML is served).
-const VERCEL_REDIRECTED = ['/biz-buzz'];
+// Matched on code with comments stripped. A conditional notFound() does not
+// count: an authorised visitor still gets a 200 page.
+const NOINDEX_MARK = /robots\s*:\s*(\{[^}]*index\s*:\s*false|['"][^'"]*noindex)|privateShareMetadata|next-sanity\/studio/;
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+// Primary redirect lives in vercel.json (a 308 before any HTML is served);
+// the test below checks each entry really has one.
+const VERCEL_REDIRECTED = ['/biz-buzz', '/gold'];
 
 test('routes skipped as private or redirect-only are really noindex', () => {
   const offenders = [];
@@ -88,9 +92,15 @@ test('routes skipped as private or redirect-only are really noindex', () => {
       if (fs.existsSync(layout)) src += '\n' + fs.readFileSync(layout, 'utf8');
       dir = path.dirname(dir);
     }
-    if (!NOINDEX_MARK.test(src)) offenders.push(route);
+    if (!NOINDEX_MARK.test(stripComments(src))) offenders.push(route);
   }
   assert.deepEqual(offenders, [], `Listed as never indexed but nothing sets noindex: ${offenders.join(', ')}. Add robots { index: false } in the page or a layout.`);
+});
+
+test('routes trusted to a vercel.json redirect really have one', () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'vercel.json'), 'utf8'));
+  const sources = new Set((vercel.redirects || []).map((r) => r.source));
+  assert.deepEqual(VERCEL_REDIRECTED.filter((r) => !sources.has(r)), []);
 });
 
 test('the root layout sets no canonical for pages to inherit', () => {

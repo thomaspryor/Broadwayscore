@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Page Not Found',
   description: 'The page you are looking for does not exist.',
   robots: { index: false, follow: false },
-  // The root layout sets canonical to the homepage; a 404 must not claim it.
+  // A 404 claims no canonical (the root layout no longer sets one, BRO-9695).
   alternates: { canonical: null },
 };
 
