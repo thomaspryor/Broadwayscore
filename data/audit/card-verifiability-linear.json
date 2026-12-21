@@ -1,14 +1,40 @@
 {
-  "generatedAt": "2026-12-20T11:02:15.087Z",
-  "total": 314,
-  "armedCount": 294,
-  "refusedCount": 20,
+  "generatedAt": "2026-12-21T13:25:19.839Z",
+  "total": 324,
+  "armedCount": 305,
+  "refusedCount": 19,
   "byKind": {
-    "shape": 16,
-    "no-section": 3,
+    "shape": 18,
     "no-command": 1
   },
   "refused": [
+    {
+      "id": "BRO-9712",
+      "name": "Push fallback disqualified by poller/guardian audit files (nyt-spotlight-check, poller-backoff, cross-show-fingerprint-collisions)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9712/push-fallback-disqualified-by-pollerguardian-audit-files-nyt-spotlight",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const R=require('./scripts/lib/reconcile-merged-json.js');const {disqualifyingPath}=require('./scripts/lib/api-)",
+      "kind": "shape",
+      "createdAt": "2026-12-21T11:22:24.609Z"
+    },
+    {
+      "id": "BRO-9691",
+      "name": "Codex runner parks plain Mac shell steps as owner steps (should go to the Mac lane)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9691/codex-runner-parks-plain-mac-shell-steps-as-owner-steps-should-go-to",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test tests/unit/codex-runner\\*.test.mjs)",
+      "kind": "shape",
+      "createdAt": "2026-12-21T00:25:26.523Z"
+    },
+    {
+      "id": "BRO-9689",
+      "name": "TodayTix '(Dec-Jan)' title suffix minted into a show id (Degenerates return run)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9689/todaytix-dec-jan-title-suffix-minted-into-a-show-id-degenerates-return",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const s=require('./data/shows.json').shows;process.exit(s.some(x=>/-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|no)",
+      "kind": "shape",
+      "createdAt": "2026-12-20T22:18:44.335Z"
+    },
     {
       "id": "BRO-9653",
       "name": "Residue tail: Word 'Font Definitions div.Section1' stubs, Blogger archive widgets, blogger/glsr CSS in ~40 stored texts",
@@ -37,33 +63,6 @@
       "createdAt": "2026-12-19T22:56:48.421Z"
     },
     {
-      "id": "BRO-9638",
-      "name": "App parity (BRO-9611): bring \"feat(BRO-9611): upcoming cards drop the theatre name; weekday rides on the tile'\" to the iPhone app",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9638/app-parity-bro-9611-bring-featbro-9611-upcoming-cards-drop-the-theatre",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-19T19:17:42.583Z"
-    },
-    {
-      "id": "BRO-9637",
-      "name": "App parity (BRO-9584): bring \"feat: pick-a-date page, /browse/whats-playing (BRO-9584)\" to the iPhone app",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9637/app-parity-bro-9584-bring-feat-pick-a-date-page-browsewhats-playing",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-19T19:17:34.206Z"
-    },
-    {
-      "id": "BRO-9636",
-      "name": "App parity (BRO-9579): bring \"feat: day and month headings on upcoming lists, clearer follow promise (BRO-9579\" to the iPhone app",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9636/app-parity-bro-9579-bring-feat-day-and-month-headings-on-upcoming",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section",
-      "createdAt": "2026-12-19T19:17:25.697Z"
-    },
-    {
       "id": "BRO-9627",
       "name": "Mac Studio short on disk: every app simulator test is refused (needs 23 GiB free, has 12-19)",
       "priority": null,
@@ -80,15 +79,6 @@
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: mcp__github__merge_pull_request(repo:...))",
       "kind": "shape",
       "createdAt": "2026-12-19T13:36:10.517Z"
-    },
-    {
-      "id": "BRO-9622",
-      "name": "App simulator tests: run a full test across 2-3 simulators at once on the Mac Studio, re-run only failed journeys",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9622/app-simulator-tests-run-a-full-test-across-2-3-simulators-at-once-on",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: unit tests (lanes, suite parsing, covers), npm test; real Mac runs per ramp; ship-gate/runs on the all-run; one delibera)",
-      "kind": "shape",
-      "createdAt": "2026-12-19T12:45:28.186Z"
     },
     {
       "id": "BRO-9621",
@@ -167,7 +157,7 @@
       "name": "Landed changes without run proof",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9099/landed-changes-without-run-proof",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=6e864b395c,b7e891fce7,1da6d71e6c,a5b6fbdd53,941fd50a0a,493c5e4)",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=bd0cd90f88,55cff7037a,7d782aa621,fa0a3481a1,c1aa0f4882,39a98d1)",
       "kind": "shape",
       "createdAt": "2026-12-09T18:02:50.194Z"
     },
@@ -191,12 +181,66 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 122,
-    "checked": 122,
+    "total": 131,
+    "checked": 131,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
+    {
+      "id": "BRO-9720",
+      "name": "Deferred owner answers reappear on Tom's ask list after the dispatch-gate change",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9720/deferred-owner-answers-reappear-on-toms-ask-list-after-the-dispatch",
+      "cmd": "node --test scripts/lib/owner-deferred-ask.test.mjs",
+      "missingPaths": [
+        "scripts/lib/owner-deferred-ask.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9711",
+      "name": "abandoned-review-rescue showEvidence only matches the full show title (short-titled shows never retried)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9711/abandoned-review-rescue-showevidence-only-matches-the-full-show-title",
+      "cmd": "node --test tests/unit/abandoned-review-rescue-core-title.test.mjs",
+      "missingPaths": [
+        "tests/unit/abandoned-review-rescue-core-title.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9698",
+      "name": "Owner deferral hold: never expires and a supplied sweep question can re-ask despite it",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9698/owner-deferral-hold-never-expires-and-a-supplied-sweep-question-can-re",
+      "cmd": "node --test scripts/lib/owner-deferral-followup.test.mjs",
+      "missingPaths": [
+        "scripts/lib/owner-deferral-followup.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9686",
+      "name": "Sunday newsletter refresh: retry after a pre-send hard fail instead of leaving the Saturday draft (missing poster blocked Cirque Alice)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9686/sunday-newsletter-refresh-retry-after-a-pre-send-hard-fail-instead-of",
+      "cmd": "node --test scripts/newsletter-retry-hard-fail.test.mjs",
+      "missingPaths": [
+        "scripts/newsletter-retry-hard-fail.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9678",
+      "name": "Plan followable collections with push alerts (NYT Critic's Pick, venues, themes)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9678/plan-followable-collections-with-push-alerts-nyt-critics-pick-venues",
+      "cmd": "node --test tests/unit/followable-collections-alerts.test.mjs",
+      "missingPaths": [
+        "tests/unit/followable-collections-alerts.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9675",
+      "name": "App: let a first launch pick up an OTA fix (fallbackToCacheTimeout), measured with the launch bench (follow-up BRO-9592)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9675/app-let-a-first-launch-pick-up-an-ota-fix-fallbacktocachetimeout",
+      "cmd": "node --test scripts/launch-bench-fallback-timeout.test.mjs",
+      "missingPaths": [
+        "scripts/launch-bench-fallback-timeout.test.mjs"
+      ]
+    },
     {
       "id": "BRO-9652",
       "name": "Catalogue gaps: New York shows reviewed by tracked outlets that we do not list",
@@ -216,12 +260,21 @@
       ]
     },
     {
-      "id": "BRO-9647",
-      "name": "App parity cards are filed with no runnable check, so workers skip them",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9647/app-parity-cards-are-filed-with-no-runnable-check-so-workers-skip-them",
-      "cmd": "node --test scripts/lib/app-parity-card.test.mjs",
+      "id": "BRO-9638",
+      "name": "App parity (BRO-9611): bring \"feat(BRO-9611): upcoming cards drop the theatre name; weekday rides on the tile'\" to the iPhone app",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9638/app-parity-bro-9611-bring-featbro-9611-upcoming-cards-drop-the-theatre",
+      "cmd": "node --test tests/unit/show-card-parity.test.mjs",
       "missingPaths": [
-        "scripts/lib/app-parity-card.test.mjs"
+        "tests/unit/show-card-parity.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9637",
+      "name": "App parity (BRO-9584): bring \"feat: pick-a-date page, /browse/whats-playing (BRO-9584)\" to the iPhone app",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9637/app-parity-bro-9584-bring-feat-pick-a-date-page-browsewhats-playing",
+      "cmd": "node --test tests/unit/app-parity-pick-a-date.test.mjs",
+      "missingPaths": [
+        "tests/unit/app-parity-pick-a-date.test.mjs"
       ]
     },
     {
@@ -252,24 +305,6 @@
       ]
     },
     {
-      "id": "BRO-9601",
-      "name": "promo_click counted twice when PostHog SDK is loaded (beacon + SDK capture)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9601/promo-click-counted-twice-when-posthog-sdk-is-loaded-beacon-sdk",
-      "cmd": "node --test tests/unit/promo-tracking-dedup.test.mjs",
-      "missingPaths": [
-        "tests/unit/promo-tracking-dedup.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9592",
-      "name": "App releases: check the JavaScript that actually ships on the OTA and Expo cloud-build paths too, and let a first launch pick up an OTA fix (follow-up BRO-9581)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9592/app-releases-check-the-javascript-that-actually-ships-on-the-ota-and",
-      "cmd": "node --test scripts/lib/bundle-guards.test.mjs",
-      "missingPaths": [
-        "scripts/lib/bundle-guards.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-9586",
       "name": "Check the iOS app works on iPhone Duo (foldable)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9586/check-the-ios-app-works-on-iphone-duo-foldable",
@@ -285,15 +320,6 @@
       "cmd": "node --test tests/unit/onboarding-account-creation.test.mjs",
       "missingPaths": [
         "tests/unit/onboarding-account-creation.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9578",
-      "name": "Promote the iPhone app now that it is live on the App Store (owner request)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9578/promote-the-iphone-app-now-that-it-is-live-on-the-app-store-owner",
-      "cmd": "node --test tests/unit/app-store-promo.test.mjs",
-      "missingPaths": [
-        "tests/unit/app-store-promo.test.mjs"
       ]
     },
     {
@@ -330,15 +356,6 @@
       "cmd": "test -f memory/workflows-disabled-dec17-investigation.md",
       "missingPaths": [
         "memory/workflows-disabled-dec17-investigation.md"
-      ]
-    },
-    {
-      "id": "BRO-9518",
-      "name": "Count user star ratings and decide on Audience Grades",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9518/count-user-star-ratings-and-decide-on-audience-grades",
-      "cmd": "node --test scripts/count-user-ratings.test.mjs",
-      "missingPaths": [
-        "scripts/count-user-ratings.test.mjs"
       ]
     },
     {
@@ -483,15 +500,6 @@
       "cmd": "test -f docs/sprint-plan-adsense.md",
       "missingPaths": [
         "docs/sprint-plan-adsense.md"
-      ]
-    },
-    {
-      "id": "BRO-4939",
-      "name": "Tours follow-ups after the BRO-4931 launch (reviews to confirm, five open tour decisions, wiring)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-4939/tours-follow-ups-after-the-bro-4931-launch-reviews-to-confirm-five",
-      "cmd": "node --test tests/unit/audit-tour-pages.test.mjs",
-      "missingPaths": [
-        "tests/unit/audit-tour-pages.test.mjs"
       ]
     },
     {
