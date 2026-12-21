@@ -1403,6 +1403,11 @@ function awardScoreMoversSection(market) {
     // (≥3 pts, full stop) — a 1-pt award-score wobble shouldn't be able to
     // claim a show via markFeatured() and bump it out of Closing This Week.
     .filter((m) => Math.abs(m.delta) >= 3)
+    // Owner rule (Dec 21 2026): only shows going UP. Awards aren't taken
+    // back, so a drop only ever comes from a data or formula change on our
+    // side (Dec 19: BVSC 78 to 75 and MJ 77 to 74 came from the Dec 14
+    // snapshot scorer swap), never something worth telling subscribers.
+    .filter((m) => m.delta > 0)
     .map((m) => ({ ...m, show: shows.find((s) => s.id === m.showId) }))
     .filter((m) => m.show && isPrimaryMarket(m.show) && notFeatured(m.show.id))
     // A show closing THIS issue's week is a more actionable "last chance to

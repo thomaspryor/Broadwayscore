@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 const repo = path.resolve(import.meta.dirname, '../..');
 const week = '2026-10-26';
 
-function fixture(t, westEndDates = ['2026-10-24', '2026-10-31'], londonOpening = false) {
+function fixture(t, westEndDates = ['2026-10-24', '2026-10-31'], londonOpening = false, scores = [50, 75]) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'newsletter-award-movers-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const history = path.join(dir, 'history');
@@ -32,7 +32,7 @@ function fixture(t, westEndDates = ['2026-10-24', '2026-10-31'], londonOpening =
       const filename = `${date}${show.category === 'west-end' ? '-west-end' : ''}.json`;
       fs.writeFileSync(path.join(history, filename), JSON.stringify({
         snapshotDate: date, market: show.category,
-        shows: { [show.id]: { title: show.title, displayScore: i ? 75 : 50, badge: i ? 'decorated' : 'nominated' } },
+        shows: { [show.id]: { title: show.title, displayScore: scores[i], badge: scores[i] >= 70 ? 'decorated' : 'honored' } },
       }));
     });
   }
@@ -101,3 +101,15 @@ for (const dates of [[], ['2026-10-31']]) {
     assert.doesNotMatch(html, /Award Score Movers|Tony race/);
   });
 }
+
+// Owner rule (Dec 21 2026): never show a show moving DOWN on Award Score. A
+// drop only ever comes from a data or formula change on our side (awards
+// aren't taken back), so it is never news for subscribers.
+test('a show whose Award Score went down never appears in Award Score Movers', (t) => {
+  const { generate } = fixture(t, undefined, false, [78, 75]);
+  for (const edition of ['broadway', 'west-end']) {
+    const { html, meta } = generate(edition, edition === 'west-end' ? '2026-11-02' : week);
+    assert.equal(meta.sections.find((s) => s.name === 'award-score-movers').fired, false, edition);
+    assert.doesNotMatch(html, /Award Score Movers|▼/, edition);
+  }
+});
