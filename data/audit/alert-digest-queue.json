@@ -325,5 +325,104 @@
     "tracked": "BRO-8077",
     "fields": [],
     "queuedAt": "2026-12-21T20:35:25.638Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:scrape-wp-blogs",
+    "title": "scrape-wp-blogs has stopped updating (15 days) — still happening after 7 days",
+    "description": "Filed BRO-9729: this has been happening for 7+ days without clearing.\n\nA scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-12-06, 15 days ago. It has never before gone quiet for more than 6 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 8d, from 5 productive day(s) / 5 item(s) between 2026-11-07 and 2026-12-06.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9729",
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-06"
+      },
+      {
+        "name": "Silent for",
+        "value": "15 days (threshold 8)"
+      }
+    ],
+    "queuedAt": "2026-12-21T21:14:11.300Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:app-health-watch.yml",
+    "title": "app-health-watch.yml is running 15% of the time it should",
+    "description": "In the last 14 days GitHub started 52 runs (scheduled or redispatched) of app-health-watch.yml. Its cron (7,37 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "52 / 336 (15%)"
+      }
+    ],
+    "queuedAt": "2026-12-21T21:15:32.779Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:process-feedback.yml",
+    "title": "process-feedback.yml is running 36% of the time it should",
+    "description": "In the last 14 days GitHub started 122 runs (scheduled or redispatched) of process-feedback.yml. Its cron (*/10 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "122 / 336 (36%)"
+      }
+    ],
+    "queuedAt": "2026-12-21T21:15:32.834Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:money-signup-notify.yml",
+    "title": "money-signup-notify.yml is running 39% of the time it should",
+    "description": "In the last 14 days GitHub started 130 runs (scheduled or redispatched) of money-signup-notify.yml. Its cron (7,22,37,52 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:1h), which needs at least 336 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "130 / 336 (39%)"
+      }
+    ],
+    "queuedAt": "2026-12-21T21:15:32.886Z"
+  },
+  {
+    "conditionKey": "cron-cancelled:scrape-new-aggregators.yml",
+    "title": "scrape-new-aggregators.yml: 5 of its 15 runs were cancelled",
+    "description": "Cancelled runs skip failure notification (`if: always()` does not run on cancel), so a workflow killed at its timeout cap or by a concurrency group is silent. 5 of 15 runs in the last 14 days were cancelled.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Cancelled / scheduled runs",
+        "value": "5 / 15"
+      }
+    ],
+    "queuedAt": "2026-12-21T21:15:35.469Z"
   }
 ]
