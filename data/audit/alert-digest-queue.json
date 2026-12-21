@@ -1129,5 +1129,275 @@
       }
     ],
     "queuedAt": "2026-12-21T00:07:19.232Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/tests/cloud-env-test-isolation.test.mjs::every Linear-driving suite gives the same result in#0cc4121a59",
+    "title": "Test red on main: every Linear-driving suite gives the same result in a simulated cloud container as in a clean world [testCodeFailure]",
+    "description": "scripts/tests/cloud-env-test-isolation.test.mjs::every Linear-driving suite gives the same result in a simulated cloud container as in a clean world [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "scripts/tests/cloud-env-test-isolation.test.mjs::every Linear-driving suite gives the same result in a simulated cloud container as in a clean world [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.594Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/codex-retry-backfill.test.mjs::planRetry: open cards only, once, newest bounce decides, l#cc49ab4688",
+    "title": "Test red on main: planRetry: open cards only, once, newest bounce decides, leave-alone list honoured [testCodeFailure]",
+    "description": "tests/unit/codex-retry-backfill.test.mjs::planRetry: open cards only, once, newest bounce decides, leave-alone list honoured [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/codex-retry-backfill.test.mjs::planRetry: open cards only, once, newest bounce decides, leave-alone list honoured [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.618Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: a safe-form verify command in the acceptance cr#0ffb8e4be9",
+    "title": "Test red on main: allowed: a safe-form verify command in the acceptance criteria [testCodeFailure]",
+    "description": "tests/unit/linear-brain-done-gate.test.mjs::allowed: a safe-form verify command in the acceptance criteria [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/linear-brain-done-gate.test.mjs::allowed: a safe-form verify command in the acceptance criteria [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.640Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds th#8836f4b592",
+    "title": "Test red on main: wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorde",
+    "description": "tests/unit/linear-brain-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorded command [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/linear-brain-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorded command [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.665Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: a PR-EVIDENCE marker recording merged+deployed+#cb8a24671c",
+    "title": "Test red on main: allowed: a PR-EVIDENCE marker recording merged+deployed+checked [testCodeFailure]",
+    "description": "tests/unit/linear-brain-done-gate.test.mjs::allowed: a PR-EVIDENCE marker recording merged+deployed+checked [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/linear-brain-done-gate.test.mjs::allowed: a PR-EVIDENCE marker recording merged+deployed+checked [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.683Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE arrives via the --comment posted in#575c4a9963",
+    "title": "Test red on main: allowed: PR-EVIDENCE arrives via the --comment posted in the same call, not the description [testCodeFailure]",
+    "description": "tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE arrives via the --comment posted in the same call, not the description [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE arrives via the --comment posted in the same call, not the description [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.703Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a PAST comment (no --co#15b05879a1",
+    "title": "Test red on main: allowed: PR-EVIDENCE recorded in a PAST comment (no --comment on this call) — getIssue()'s comments(first: 20) read must",
+    "description": "tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a PAST comment (no --comment on this call) — getIssue()'s comments(first: 20) read must be consulted, not just description [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/linear-brain-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a PAST comment (no --comment on this call) — getIssue()'s comments(first: 20) read must be consulted, not just description "
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.723Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/linear-session-done-gate.test.mjs::allowed: a safe-form verify command in the issue descr#f267c79af8",
+    "title": "Test red on main: allowed: a safe-form verify command in the issue description [testCodeFailure]",
+    "description": "tests/unit/linear-session-done-gate.test.mjs::allowed: a safe-form verify command in the issue description [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/linear-session-done-gate.test.mjs::allowed: a safe-form verify command in the issue description [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.743Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/linear-session-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds #474952dba3",
+    "title": "Test red on main: wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorde",
+    "description": "tests/unit/linear-session-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorded command [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/linear-session-done-gate.test.mjs::wiring: with NO verifyCmdEvidence dep, the CLI builds the executor from linear-cmd-execution.js and hands it the recorded command [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.763Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/linear-session-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a past comment (not t#1ad386567b",
+    "title": "Test red on main: allowed: PR-EVIDENCE recorded in a past comment (not the description or this report) [testCodeFailure]",
+    "description": "tests/unit/linear-session-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a past comment (not the description or this report) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9681-template-lede. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/linear-session-done-gate.test.mjs::allowed: PR-EVIDENCE recorded in a past comment (not the description or this report) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50695226937"
+      }
+    ],
+    "queuedAt": "2026-12-21T00:48:21.784Z"
   }
 ]
