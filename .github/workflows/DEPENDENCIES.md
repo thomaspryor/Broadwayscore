@@ -190,7 +190,7 @@ Every workflow that pushes to a private repo. Each must carry a concurrency grou
 | `bulk-collect-review-texts.yml` | scraping | broadway-scorecard-data, broadway-review-texts | `bulk-collect-review-texts-${{ github.run_id }}` (false) |
 | `bulk-reddit-sentiment.yml` | other | broadway-scorecard-data | `reddit-sentiment` (false) |
 | `bulk-show-score.yml` | other | broadway-scorecard-data | `show-score` (false) |
-| `check-corpus-drift.yml` | other | broadway-scorecard-data | `check-corpus-drift` (false) |
+| `check-corpus-drift.yml` | other | broadway-scorecard-data, broadway-review-texts | `check-corpus-drift` (false) |
 | `check-show-freshness.yml` | other | broadway-scorecard-data | `shows-json-writer` (false) |
 | `cleanup-multishow-flags.yml` | other | broadway-review-texts | `cleanup-multishow-flags` (false) |
 | `clear-stale-duplicate-of.yml` | other | broadway-review-texts | `clear-stale-duplicate-of` (false) |
