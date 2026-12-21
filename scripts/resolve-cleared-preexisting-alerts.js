@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 // The router writes its own per-machine ledger off CI; this sweep owns the tracked one.
 if (!process.env.ALERT_LEDGER_PATH) process.env.ALERT_LEDGER_PATH = path.join(ROOT, 'data/audit/alert-ledger.json');
 const apply = process.argv.includes('--apply');
-const ledger = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/audit/alert-ledger.json'), 'utf8'));
+const ledger = JSON.parse(fs.readFileSync(process.env.ALERT_LEDGER_PATH, 'utf8'));
 const groups = openKeysByFile(ledger.conditions);
 const { resolveCondition } = apply ? require('./lib/owner-alert-router.js') : {};
 const DEADLINE = Date.now() + 15 * 60 * 1000; // total budget: runs inside the daily health job
@@ -28,7 +28,7 @@ const refiredSince = (key) => {
   try {
     const now = JSON.parse(fs.readFileSync(process.env.ALERT_LEDGER_PATH, 'utf8')).conditions[key];
     return !!now && String(now.lastSeen || '') !== String((ledger.conditions[key] || {}).lastSeen || '');
-  } catch { return false; }
+  } catch (e) { console.log(`ledger re-read failed (${e.message}), left open: ${key}`); return true; }
 };
 // lint-workflows::<label> keys: re-run the gauntlet's own bare `node scripts/<label>.js`.
 // Runs before the test files (each lint takes seconds) so slow tests cannot starve it.
