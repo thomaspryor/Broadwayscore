@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-15T00:06:34.073Z",
+    "generatedAt": "2026-12-21T14:10:09.595Z",
     "description": "Flagged shows with potential anomalies",
-    "totalFlagged": 5489
+    "totalFlagged": 5568
   },
   "shows": {
     "the-lost-boys-2026": {
@@ -130,12 +130,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (42) > maxAggregator (19) * 1.5",
+          "message": "localCount (43) > maxAggregator (19) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 42 local",
+          "message": "Show Score has 0 reviews but we have 43 local",
           "severity": "warning"
         }
       ]
@@ -145,12 +145,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (53) > maxAggregator (22) * 1.5",
+          "message": "localCount (54) > maxAggregator (22) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 53 local",
+          "message": "Show Score has 0 reviews but we have 54 local",
           "severity": "warning"
         }
       ]
@@ -170,12 +170,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (58) > maxAggregator (16) * 1.5",
+          "message": "localCount (59) > maxAggregator (16) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 58 local",
+          "message": "Show Score has 0 reviews but we have 59 local",
           "severity": "warning"
         }
       ]
@@ -405,7 +405,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (33) > maxAggregator (16) * 1.5",
+          "message": "localCount (32) > maxAggregator (16) * 1.5",
           "severity": "warning"
         }
       ]
@@ -495,7 +495,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (38) > maxAggregator (16) * 1.5",
+          "message": "localCount (37) > maxAggregator (16) * 1.5",
           "severity": "warning"
         }
       ]
@@ -555,7 +555,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (42) > maxAggregator (16) * 1.5",
+          "message": "localCount (43) > maxAggregator (16) * 1.5",
           "severity": "warning"
         }
       ]
@@ -575,7 +575,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (42) > maxAggregator (19) * 1.5",
+          "message": "localCount (41) > maxAggregator (19) * 1.5",
           "severity": "warning"
         }
       ]
@@ -665,7 +665,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (62) > maxAggregator (19) * 1.5",
+          "message": "localCount (61) > maxAggregator (19) * 1.5",
           "severity": "warning"
         }
       ]
@@ -715,12 +715,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (45) > maxAggregator (19) * 1.5",
+          "message": "localCount (44) > maxAggregator (19) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-dtli-url",
-          "message": "DTLI has 0 reviews but we have 45 local",
+          "message": "DTLI has 0 reviews but we have 44 local",
           "severity": "warning"
         }
       ]
@@ -815,7 +815,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (43) > maxAggregator (18) * 1.5",
+          "message": "localCount (44) > maxAggregator (18) * 1.5",
           "severity": "warning"
         }
       ]
@@ -855,7 +855,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (36) > maxAggregator (14) * 1.5",
+          "message": "localCount (37) > maxAggregator (14) * 1.5",
           "severity": "warning"
         }
       ]
@@ -1960,7 +1960,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (48) < maxAggregator (74) * 0.8 - missing ~26 reviews",
+          "message": "localCount (49) < maxAggregator (74) * 0.8 - missing ~25 reviews",
           "severity": "info"
         }
       ]
@@ -2151,16 +2151,6 @@
         {
           "type": "possibly-missing",
           "message": "localCount (40) < maxAggregator (75) * 0.8 - missing ~35 reviews",
-          "severity": "info"
-        }
-      ]
-    },
-    "a-view-from-the-bridge-2015": {
-      "title": "A View From the Bridge",
-      "flags": [
-        {
-          "type": "possibly-missing",
-          "message": "localCount (51) < maxAggregator (64) * 0.8 - missing ~13 reviews",
           "severity": "info"
         }
       ]
@@ -2900,7 +2890,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (20) > maxAggregator (5) * 1.5",
+          "message": "localCount (19) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -2916,6 +2906,16 @@
         {
           "type": "check-show-score-url",
           "message": "Show Score has 0 reviews but we have 23 local",
+          "severity": "warning"
+        }
+      ]
+    },
+    "death-of-a-salesman-2012": {
+      "title": "Death of a Salesman",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (37) > maxAggregator (24) * 1.5",
           "severity": "warning"
         }
       ]
@@ -3210,7 +3210,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (43) > maxAggregator (23) * 1.5",
+          "message": "localCount (47) > maxAggregator (23) * 1.5",
           "severity": "warning"
         }
       ]
@@ -3355,7 +3355,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (29) > maxAggregator (14) * 1.5",
+          "message": "localCount (28) > maxAggregator (14) * 1.5",
           "severity": "warning"
         }
       ]
@@ -3365,7 +3365,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (32) > maxAggregator (12) * 1.5",
+          "message": "localCount (31) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -3375,7 +3375,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (24) > maxAggregator (5) * 1.5",
+          "message": "localCount (23) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -3580,7 +3580,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (27) > maxAggregator (10) * 1.5",
+          "message": "localCount (26) > maxAggregator (10) * 1.5",
           "severity": "warning"
         }
       ]
@@ -3715,7 +3715,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (8) < maxAggregator (19) * 0.8 - missing ~11 reviews",
+          "message": "localCount (9) < maxAggregator (19) * 0.8 - missing ~10 reviews",
           "severity": "info"
         }
       ]
@@ -3990,12 +3990,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (18) > maxAggregator (5) * 1.5",
+          "message": "localCount (17) > maxAggregator (5) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 18 local",
+          "message": "Show Score has 0 reviews but we have 17 local",
           "severity": "warning"
         }
       ]
@@ -4730,7 +4730,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (24) > maxAggregator (6) * 1.5",
+          "message": "localCount (22) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -4940,7 +4940,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (3) > maxAggregator (1) * 1.5",
+          "message": "localCount (2) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -4952,6 +4952,16 @@
           "type": "likely-duplicates",
           "message": "localCount (3) > maxAggregator (1) * 1.5",
           "severity": "warning"
+        }
+      ]
+    },
+    "medea-2002": {
+      "title": "Medea",
+      "flags": [
+        {
+          "type": "possibly-missing",
+          "message": "localCount (0) < maxAggregator (1) * 0.8 - missing ~1 reviews",
+          "severity": "info"
         }
       ]
     },
@@ -5130,7 +5140,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (5) > maxAggregator (1) * 1.5",
+          "message": "localCount (4) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -5140,7 +5150,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (6) > maxAggregator (1) * 1.5",
+          "message": "localCount (5) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -15740,7 +15750,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (3) < maxAggregator (5) * 0.8 - missing ~2 reviews",
+          "message": "localCount (2) < maxAggregator (5) * 0.8 - missing ~3 reviews",
           "severity": "info"
         }
       ]
@@ -16270,7 +16280,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (40) > maxAggregator (13) * 1.5",
+          "message": "localCount (41) > maxAggregator (13) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16280,7 +16290,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (37) > maxAggregator (15) * 1.5",
+          "message": "localCount (41) > maxAggregator (15) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16330,7 +16340,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (4) * 1.5",
+          "message": "localCount (16) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16370,7 +16380,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (20) > maxAggregator (9) * 1.5",
+          "message": "localCount (21) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16440,12 +16450,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (36) > maxAggregator (10) * 1.5",
+          "message": "localCount (37) > maxAggregator (10) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 36 local",
+          "message": "Show Score has 0 reviews but we have 37 local",
           "severity": "warning"
         }
       ]
@@ -16455,7 +16465,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (24) > maxAggregator (11) * 1.5",
+          "message": "localCount (23) > maxAggregator (11) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16505,7 +16515,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (17) > maxAggregator (9) * 1.5",
+          "message": "localCount (18) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16555,7 +16565,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (4) * 1.5",
+          "message": "localCount (15) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16675,12 +16685,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (16) > maxAggregator (10) * 1.5",
+          "message": "localCount (17) > maxAggregator (10) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 16 local",
+          "message": "Show Score has 0 reviews but we have 17 local",
           "severity": "warning"
         }
       ]
@@ -16720,7 +16730,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (26) > maxAggregator (12) * 1.5",
+          "message": "localCount (27) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16865,16 +16875,6 @@
         }
       ]
     },
-    "la-ternura-off-broadway-2025": {
-      "title": "La ternura",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
-        }
-      ]
-    },
     "the-monsters-off-broadway-2026": {
       "title": "The Monsters",
       "flags": [
@@ -16900,7 +16900,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (28) > maxAggregator (13) * 1.5",
+          "message": "localCount (29) > maxAggregator (13) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16950,7 +16950,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (27) > maxAggregator (7) * 1.5",
+          "message": "localCount (28) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16960,7 +16960,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (17) > maxAggregator (6) * 1.5",
+          "message": "localCount (18) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17050,12 +17050,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (18) > maxAggregator (3) * 1.5",
+          "message": "localCount (19) > maxAggregator (3) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 18 local",
+          "message": "Show Score has 0 reviews but we have 19 local",
           "severity": "warning"
         }
       ]
@@ -17095,7 +17095,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (19) > maxAggregator (8) * 1.5",
+          "message": "localCount (20) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17125,7 +17125,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (18) > maxAggregator (10) * 1.5",
+          "message": "localCount (17) > maxAggregator (10) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17141,16 +17141,6 @@
         {
           "type": "check-show-score-url",
           "message": "Show Score has 0 reviews but we have 26 local",
-          "severity": "warning"
-        }
-      ]
-    },
-    "my-joy-is-heavy-off-broadway-2025": {
-      "title": "My Joy Is Heavy",
-      "flags": [
-        {
-          "type": "likely-duplicates",
-          "message": "localCount (17) > maxAggregator (11) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17215,7 +17205,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (19) > maxAggregator (7) * 1.5",
+          "message": "localCount (21) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17225,7 +17215,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (29) > maxAggregator (12) * 1.5",
+          "message": "localCount (30) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17280,7 +17270,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (39) > maxAggregator (11) * 1.5",
+          "message": "localCount (40) > maxAggregator (11) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17310,7 +17300,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (48) > maxAggregator (11) * 1.5",
+          "message": "localCount (49) > maxAggregator (11) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17330,7 +17320,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (35) > maxAggregator (12) * 1.5",
+          "message": "localCount (36) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17425,7 +17415,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (31) > maxAggregator (16) * 1.5",
+          "message": "localCount (32) > maxAggregator (16) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17435,7 +17425,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (37) > maxAggregator (14) * 1.5",
+          "message": "localCount (38) > maxAggregator (14) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17455,7 +17445,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (23) > maxAggregator (11) * 1.5",
+          "message": "localCount (25) > maxAggregator (11) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17485,7 +17475,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (20) > maxAggregator (9) * 1.5",
+          "message": "localCount (21) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17515,7 +17505,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (46) > maxAggregator (1) * 1.5",
+          "message": "localCount (45) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17555,7 +17545,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (34) > maxAggregator (15) * 1.5",
+          "message": "localCount (37) > maxAggregator (15) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17575,7 +17565,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (40) > maxAggregator (9) * 1.5",
+          "message": "localCount (41) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17645,7 +17635,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (45) > maxAggregator (12) * 1.5",
+          "message": "localCount (47) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17655,7 +17645,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (61) > maxAggregator (17) * 1.5",
+          "message": "localCount (63) > maxAggregator (17) * 1.5",
           "severity": "warning"
         },
         {
@@ -17680,7 +17670,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (23) > maxAggregator (6) * 1.5",
+          "message": "localCount (25) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17720,7 +17710,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (26) > maxAggregator (5) * 1.5",
+          "message": "localCount (28) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17915,7 +17905,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (18) > maxAggregator (7) * 1.5",
+          "message": "localCount (19) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17985,7 +17975,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 23 local",
+          "message": "Show Score has 0 reviews but we have 24 local",
           "severity": "warning"
         }
       ]
@@ -18100,7 +18090,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 17 local",
+          "message": "Show Score has 0 reviews but we have 26 local",
           "severity": "warning"
         }
       ]
@@ -18140,7 +18130,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 29 local",
+          "message": "Show Score has 0 reviews but we have 28 local",
           "severity": "warning"
         }
       ]
@@ -18170,7 +18160,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (31) > maxAggregator (9) * 1.5",
+          "message": "localCount (31) > maxAggregator (10) * 1.5",
           "severity": "warning"
         }
       ]
@@ -18190,7 +18180,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (32) > maxAggregator (17) * 1.5",
+          "message": "localCount (34) > maxAggregator (17) * 1.5",
           "severity": "warning"
         }
       ]
@@ -18424,9 +18414,9 @@
       "title": "Balkan Erotic Epic",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
+          "type": "likely-duplicates",
+          "message": "localCount (8) > maxAggregator (1) * 1.5",
+          "severity": "warning"
         }
       ]
     },
@@ -18445,12 +18435,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (18) > maxAggregator (1) * 1.5",
+          "message": "localCount (19) > maxAggregator (1) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 18 local",
+          "message": "Show Score has 0 reviews but we have 19 local",
           "severity": "warning"
         }
       ]
@@ -18560,7 +18550,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (23) > maxAggregator (5) * 1.5",
+          "message": "localCount (24) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -18630,7 +18620,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (29) > maxAggregator (11) * 1.5",
+          "message": "localCount (32) > maxAggregator (11) * 1.5",
           "severity": "warning"
         }
       ]
@@ -18640,7 +18630,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 34 local",
+          "message": "Show Score has 0 reviews but we have 35 local",
           "severity": "warning"
         }
       ]
@@ -18660,18 +18650,8 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (18) > maxAggregator (4) * 1.5",
+          "message": "localCount (20) > maxAggregator (4) * 1.5",
           "severity": "warning"
-        }
-      ]
-    },
-    "bill-bailey-vaudevillean-off-west-end-2026": {
-      "title": "Bill Bailey: Vaudevillean",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
         }
       ]
     },
@@ -18770,7 +18750,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 43 local",
+          "message": "Show Score has 0 reviews but we have 44 local",
           "severity": "warning"
         }
       ]
@@ -18945,12 +18925,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (47) > maxAggregator (15) * 1.5",
+          "message": "localCount (48) > maxAggregator (15) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 47 local",
+          "message": "Show Score has 0 reviews but we have 48 local",
           "severity": "warning"
         }
       ]
@@ -18970,7 +18950,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (4) * 1.5",
+          "message": "localCount (10) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -19165,7 +19145,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 41 local",
+          "message": "Show Score has 0 reviews but we have 43 local",
           "severity": "warning"
         }
       ]
@@ -19275,7 +19255,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 38 local",
+          "message": "Show Score has 0 reviews but we have 39 local",
           "severity": "warning"
         }
       ]
@@ -19285,7 +19265,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 12 local",
+          "message": "Show Score has 0 reviews but we have 14 local",
           "severity": "warning"
         }
       ]
@@ -19465,7 +19445,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 45 local",
+          "message": "Show Score has 0 reviews but we have 47 local",
           "severity": "warning"
         }
       ]
@@ -19710,16 +19690,6 @@
         }
       ]
     },
-    "cinderella-west-end-2026": {
-      "title": "Cinderella",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
-        }
-      ]
-    },
     "the-peculiar-patriot-off-broadway-2026": {
       "title": "The Peculiar Patriot",
       "flags": [
@@ -19736,6 +19706,16 @@
         {
           "type": "likely-duplicates",
           "message": "localCount (4) > maxAggregator (2) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "david-copperfield-59e59-theaters-off-broadway-2026": {
+      "title": "David Copperfield",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (8) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -19795,7 +19775,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (38) > maxAggregator (13) * 1.5",
+          "message": "localCount (41) > maxAggregator (13) * 1.5",
           "severity": "warning"
         }
       ]
@@ -19827,6 +19807,16 @@
           "type": "no-archives",
           "message": "No aggregator archives exist for this show",
           "severity": "info"
+        }
+      ]
+    },
+    "a-christmas-carol-off-broadway-2026": {
+      "title": "A Christmas Carol",
+      "flags": [
+        {
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 14 local",
+          "severity": "warning"
         }
       ]
     },
@@ -19865,12 +19855,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (26) > maxAggregator (5) * 1.5",
+          "message": "localCount (27) > maxAggregator (5) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 26 local",
+          "message": "Show Score has 0 reviews but we have 27 local",
           "severity": "warning"
         }
       ]
@@ -19880,7 +19870,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 28 local",
+          "message": "Show Score has 0 reviews but we have 29 local",
           "severity": "warning"
         }
       ]
@@ -20025,7 +20015,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (2) * 1.5",
+          "message": "localCount (9) > maxAggregator (2) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20045,7 +20035,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 49 local",
+          "message": "Show Score has 0 reviews but we have 50 local",
           "severity": "warning"
         }
       ]
@@ -20075,7 +20065,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (5) * 1.5",
+          "message": "localCount (15) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20095,7 +20085,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 35 local",
+          "message": "Show Score has 0 reviews but we have 36 local",
           "severity": "warning"
         }
       ]
@@ -20155,7 +20145,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (40) > maxAggregator (13) * 1.5",
+          "message": "localCount (41) > maxAggregator (13) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20165,7 +20155,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (8) * 1.5",
+          "message": "localCount (15) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20205,7 +20195,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (25) > maxAggregator (7) * 1.5",
+          "message": "localCount (26) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20215,7 +20205,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (42) > maxAggregator (9) * 1.5",
+          "message": "localCount (44) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20225,7 +20215,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (0) < maxAggregator (31) * 0.8 - missing ~31 reviews",
+          "message": "localCount (1) < maxAggregator (31) * 0.8 - missing ~30 reviews",
           "severity": "info"
         }
       ]
@@ -20385,7 +20375,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (9) > maxAggregator (2) * 1.5",
+          "message": "localCount (10) > maxAggregator (2) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20475,7 +20465,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 21 local",
+          "message": "Show Score has 0 reviews but we have 22 local",
           "severity": "warning"
         }
       ]
@@ -20545,7 +20535,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (10) > maxAggregator (6) * 1.5",
+          "message": "localCount (11) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20565,7 +20555,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (53) > maxAggregator (8) * 1.5",
+          "message": "localCount (54) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20575,7 +20565,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 32 local",
+          "message": "Show Score has 0 reviews but we have 41 local",
           "severity": "warning"
         }
       ]
@@ -20665,7 +20655,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (1) * 1.5",
+          "message": "localCount (15) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20675,7 +20665,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (17) > maxAggregator (7) * 1.5",
+          "message": "localCount (18) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20725,7 +20715,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 47 local",
+          "message": "Show Score has 0 reviews but we have 48 local",
           "severity": "warning"
         }
       ]
@@ -20745,7 +20735,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (4) * 1.5",
+          "message": "localCount (15) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21070,12 +21060,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (53) > maxAggregator (8) * 1.5",
+          "message": "localCount (54) > maxAggregator (8) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 53 local",
+          "message": "Show Score has 0 reviews but we have 54 local",
           "severity": "warning"
         }
       ]
@@ -21115,7 +21105,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (27) > maxAggregator (6) * 1.5",
+          "message": "localCount (28) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21215,7 +21205,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (16) > maxAggregator (9) * 1.5",
+          "message": "localCount (15) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21365,7 +21355,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (3) * 1.5",
+          "message": "localCount (15) > maxAggregator (3) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21415,12 +21405,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (15) > maxAggregator (3) * 1.5",
+          "message": "localCount (18) > maxAggregator (3) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 15 local",
+          "message": "Show Score has 0 reviews but we have 18 local",
           "severity": "warning"
         }
       ]
@@ -21430,7 +21420,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (64) > maxAggregator (25) * 1.5",
+          "message": "localCount (65) > maxAggregator (25) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21520,12 +21510,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (12) > maxAggregator (2) * 1.5",
+          "message": "localCount (13) > maxAggregator (2) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 12 local",
+          "message": "Show Score has 0 reviews but we have 13 local",
           "severity": "warning"
         }
       ]
@@ -21545,7 +21535,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (49) > maxAggregator (17) * 1.5",
+          "message": "localCount (52) > maxAggregator (17) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21655,7 +21645,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (27) > maxAggregator (9) * 1.5",
+          "message": "localCount (28) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21665,7 +21655,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 34 local",
+          "message": "Show Score has 0 reviews but we have 35 local",
           "severity": "warning"
         }
       ]
@@ -21675,7 +21665,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 32 local",
+          "message": "Show Score has 0 reviews but we have 34 local",
           "severity": "warning"
         }
       ]
@@ -21705,7 +21695,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (23) > maxAggregator (9) * 1.5",
+          "message": "localCount (25) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21765,7 +21755,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (39) > maxAggregator (7) * 1.5",
+          "message": "localCount (40) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21775,7 +21765,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (21) > maxAggregator (7) * 1.5",
+          "message": "localCount (23) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21790,9 +21780,24 @@
         }
       ]
     },
+    "that-math-show-off-broadway-2026": {
+      "title": "That Math Show",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (4) > maxAggregator (2) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
     "one-day-the-musical-west-end-2026": {
       "title": "One Day – The Musical",
       "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (57) > maxAggregator (7) * 1.5",
+          "severity": "warning"
+        },
         {
           "type": "show-score-error",
           "message": "Show Score extraction error: west-end-page",
@@ -21815,7 +21820,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (48) > maxAggregator (17) * 1.5",
+          "message": "localCount (49) > maxAggregator (17) * 1.5",
           "severity": "warning"
         }
       ]
@@ -21825,12 +21830,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (48) > maxAggregator (9) * 1.5",
+          "message": "localCount (49) > maxAggregator (9) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 48 local",
+          "message": "Show Score has 0 reviews but we have 49 local",
           "severity": "warning"
         }
       ]
@@ -21960,12 +21965,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (25) > maxAggregator (6) * 1.5",
+          "message": "localCount (27) > maxAggregator (6) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 25 local",
+          "message": "Show Score has 0 reviews but we have 27 local",
           "severity": "warning"
         }
       ]
@@ -21985,7 +21990,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (60) > maxAggregator (20) * 1.5",
+          "message": "localCount (61) > maxAggregator (20) * 1.5",
           "severity": "warning"
         }
       ]
@@ -22060,7 +22065,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (10) > maxAggregator (3) * 1.5",
+          "message": "localCount (11) > maxAggregator (3) * 1.5",
+          "severity": "warning"
+        },
+        {
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 11 local",
           "severity": "warning"
         }
       ]
@@ -22180,7 +22190,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 21 local",
+          "message": "Show Score has 0 reviews but we have 23 local",
           "severity": "warning"
         }
       ]
@@ -22290,7 +22300,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (15) > maxAggregator (6) * 1.5",
+          "message": "localCount (16) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -22300,7 +22310,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 43 local",
+          "message": "Show Score has 0 reviews but we have 44 local",
           "severity": "warning"
         }
       ]
@@ -22400,7 +22410,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 36 local",
+          "message": "Show Score has 0 reviews but we have 37 local",
           "severity": "warning"
         }
       ]
@@ -22479,9 +22489,9 @@
       "title": "The Animals Come to the Table",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 20 local",
+          "severity": "warning"
         }
       ]
     },
@@ -22570,12 +22580,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (17) > maxAggregator (9) * 1.5",
-          "severity": "warning"
-        },
-        {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 17 local",
+          "message": "localCount (25) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -22585,7 +22590,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (33) > maxAggregator (11) * 1.5",
+          "message": "localCount (34) > maxAggregator (11) * 1.5",
           "severity": "warning"
         }
       ]
@@ -22610,7 +22615,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (30) > maxAggregator (8) * 1.5",
+          "message": "localCount (32) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -22670,7 +22675,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 45 local",
+          "message": "Show Score has 0 reviews but we have 46 local",
           "severity": "warning"
         }
       ]
@@ -22760,7 +22765,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (36) > maxAggregator (7) * 1.5",
+          "message": "localCount (37) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -22800,7 +22805,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (41) > maxAggregator (12) * 1.5",
+          "message": "localCount (42) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -22929,9 +22934,9 @@
       "title": "The King’s Ransom",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 28 local",
+          "severity": "warning"
         }
       ]
     },
@@ -23095,7 +23100,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (16) > maxAggregator (4) * 1.5",
+          "message": "localCount (17) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -23105,7 +23110,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (19) > maxAggregator (4) * 1.5",
+          "message": "localCount (20) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -23185,7 +23190,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 29 local",
+          "message": "Show Score has 0 reviews but we have 30 local",
           "severity": "warning"
         }
       ]
@@ -23564,9 +23569,9 @@
       "title": "Private Jones",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 30 local",
+          "severity": "warning"
         }
       ]
     },
@@ -23605,7 +23610,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (2) * 1.5",
+          "message": "localCount (9) > maxAggregator (2) * 1.5",
           "severity": "warning"
         }
       ]
@@ -23645,7 +23650,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (35) > maxAggregator (7) * 1.5",
+          "message": "localCount (36) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -23675,7 +23680,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (33) > maxAggregator (7) * 1.5",
+          "message": "localCount (34) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -23685,7 +23690,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 30 local",
+          "message": "Show Score has 0 reviews but we have 32 local",
           "severity": "warning"
         }
       ]
@@ -23715,12 +23720,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (36) > maxAggregator (3) * 1.5",
+          "message": "localCount (37) > maxAggregator (3) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 36 local",
+          "message": "Show Score has 0 reviews but we have 37 local",
           "severity": "warning"
         }
       ]
@@ -23740,7 +23745,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 26 local",
+          "message": "Show Score has 0 reviews but we have 30 local",
           "severity": "warning"
         }
       ]
@@ -23750,7 +23755,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (35) > maxAggregator (8) * 1.5",
+          "message": "localCount (36) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -23770,7 +23775,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (57) > maxAggregator (17) * 1.5",
+          "message": "localCount (61) > maxAggregator (17) * 1.5",
           "severity": "warning"
         }
       ]
@@ -24035,22 +24040,12 @@
         }
       ]
     },
-    "anthony-devito-jersey-boy-off-broadway-2026": {
-      "title": "Anthony DeVito: Jersey Boy",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
-        }
-      ]
-    },
     "fly-you-fools-off-broadway-2026": {
       "title": "Fly, You Fools!",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
+          "type": "possibly-missing",
+          "message": "localCount (0) < maxAggregator (4) * 0.8 - missing ~4 reviews",
           "severity": "info"
         }
       ]
@@ -24160,7 +24155,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (46) > maxAggregator (13) * 1.5",
+          "message": "localCount (47) > maxAggregator (13) * 1.5",
           "severity": "warning"
         }
       ]
@@ -24335,6 +24330,16 @@
         }
       ]
     },
+    "penelope-an-epic-new-musical-off-broadway-2026": {
+      "title": "Penelope: An Epic New Musical",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (8) > maxAggregator (2) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
     "mcmusical-off-broadway-2026": {
       "title": "McMusical",
       "flags": [
@@ -24350,7 +24355,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (4) > maxAggregator (2) * 1.5",
+          "message": "localCount (5) > maxAggregator (2) * 1.5",
           "severity": "warning"
         }
       ]
@@ -24369,8 +24374,18 @@
       "title": "Spring Awakening",
       "flags": [
         {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 11 local",
+          "type": "likely-duplicates",
+          "message": "localCount (19) > maxAggregator (11) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "wild-rose-off-broadway-2026": {
+      "title": "Wild Rose",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (19) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -24440,7 +24455,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (15) > maxAggregator (5) * 1.5",
+          "message": "localCount (19) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -24520,7 +24535,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (27) > maxAggregator (7) * 1.5",
+          "message": "localCount (30) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -24570,13 +24585,8 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (4) * 1.5",
+          "message": "localCount (15) > maxAggregator (4) * 1.5",
           "severity": "warning"
-        },
-        {
-          "type": "show-score-error",
-          "message": "Show Score extraction error: wrong-show",
-          "severity": "error"
         }
       ]
     },
@@ -24700,7 +24710,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (22) > maxAggregator (6) * 1.5",
+          "message": "localCount (23) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -24900,7 +24910,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (16) > maxAggregator (8) * 1.5",
+          "message": "localCount (17) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -24980,7 +24990,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (3) < maxAggregator (5) * 0.8 - missing ~2 reviews",
+          "message": "localCount (2) < maxAggregator (5) * 0.8 - missing ~3 reviews",
           "severity": "info"
         }
       ]
@@ -24990,7 +25000,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (9) < maxAggregator (35) * 0.8 - missing ~26 reviews",
+          "message": "localCount (10) < maxAggregator (35) * 0.8 - missing ~25 reviews",
           "severity": "info"
         }
       ]
@@ -25049,9 +25059,9 @@
       "title": "Fourteen Again",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
+          "type": "show-score-error",
+          "message": "Show Score extraction error: west-end-page",
+          "severity": "error"
         }
       ]
     },
@@ -25160,7 +25170,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (15) > maxAggregator (4) * 1.5",
+          "message": "localCount (16) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -25630,7 +25640,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (20) > maxAggregator (8) * 1.5",
+          "message": "localCount (21) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -26060,16 +26070,6 @@
         }
       ]
     },
-    "buena-vista-social-club-tour-2026": {
-      "title": "Buena Vista Social Club",
-      "flags": [
-        {
-          "type": "possibly-missing",
-          "message": "localCount (12) < maxAggregator (16) * 0.8 - missing ~4 reviews",
-          "severity": "info"
-        }
-      ]
-    },
     "hells-kitchen-tour-2025": {
       "title": "Hell's Kitchen",
       "flags": [
@@ -26085,7 +26085,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (6) * 1.5",
+          "message": "localCount (15) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -26095,7 +26095,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (22) > maxAggregator (14) * 1.5",
+          "message": "localCount (23) > maxAggregator (14) * 1.5",
           "severity": "warning"
         }
       ]
@@ -26115,7 +26115,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (51) > maxAggregator (10) * 1.5",
+          "message": "localCount (53) > maxAggregator (10) * 1.5",
           "severity": "warning"
         }
       ]
@@ -26125,7 +26125,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (87) > maxAggregator (52) * 1.5",
+          "message": "localCount (88) > maxAggregator (52) * 1.5",
           "severity": "warning"
         }
       ]
@@ -26135,7 +26135,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (82) > maxAggregator (37) * 1.5",
+          "message": "localCount (86) > maxAggregator (37) * 1.5",
           "severity": "warning"
         }
       ]
@@ -26155,18 +26155,8 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (82) > maxAggregator (38) * 1.5",
+          "message": "localCount (83) > maxAggregator (38) * 1.5",
           "severity": "warning"
-        }
-      ]
-    },
-    "peppa-pigs-big-family-show-off-west-end-2026": {
-      "title": "Peppa Pig's Big Family Show!",
-      "flags": [
-        {
-          "type": "possibly-missing",
-          "message": "localCount (0) < maxAggregator (1) * 0.8 - missing ~1 reviews",
-          "severity": "info"
         }
       ]
     },
@@ -26192,16 +26182,6 @@
     },
     "machine-learning-off-broadway-2026": {
       "title": "Machine Learning",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
-        }
-      ]
-    },
-    "the-very-gay-christmas-prince-off-broadway-2026": {
-      "title": "The (Very Gay) Christmas Prince",
       "flags": [
         {
           "type": "no-archives",
@@ -26430,7 +26410,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (1) < maxAggregator (4) * 0.8 - missing ~3 reviews",
+          "message": "localCount (2) < maxAggregator (4) * 0.8 - missing ~2 reviews",
           "severity": "info"
         }
       ]
@@ -26492,16 +26472,6 @@
           "type": "likely-duplicates",
           "message": "localCount (9) > maxAggregator (2) * 1.5",
           "severity": "warning"
-        }
-      ]
-    },
-    "tim-and-scrooge-off-broadway-2026": {
-      "title": "Tim and Scrooge",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
         }
       ]
     },
@@ -26739,9 +26709,9 @@
       "title": "Sherlock's Last Tape",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 30 local",
+          "severity": "warning"
         }
       ]
     },
@@ -27355,7 +27325,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (34) > maxAggregator (11) * 1.5",
+          "message": "localCount (37) > maxAggregator (11) * 1.5",
           "severity": "warning"
         }
       ]
@@ -27420,16 +27390,6 @@
         }
       ]
     },
-    "hamilton-tour-2024": {
-      "title": "Hamilton",
-      "flags": [
-        {
-          "type": "likely-duplicates",
-          "message": "localCount (55) > maxAggregator (4) * 1.5",
-          "severity": "warning"
-        }
-      ]
-    },
     "the-lion-king-tour-2021": {
       "title": "The Lion King",
       "flags": [
@@ -27475,7 +27435,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (5) < maxAggregator (12) * 0.8 - missing ~7 reviews",
+          "message": "localCount (6) < maxAggregator (12) * 0.8 - missing ~6 reviews",
           "severity": "info"
         }
       ]
@@ -27715,7 +27675,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (16) > maxAggregator (7) * 1.5",
+          "message": "localCount (18) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -27735,7 +27695,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (34) > maxAggregator (15) * 1.5",
+          "message": "localCount (35) > maxAggregator (15) * 1.5",
           "severity": "warning"
         },
         {
@@ -27980,7 +27940,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (25) > maxAggregator (10) * 1.5",
+          "message": "localCount (26) > maxAggregator (10) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28070,7 +28030,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (27) > maxAggregator (10) * 1.5",
+          "message": "localCount (28) > maxAggregator (10) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28195,7 +28155,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (29) > maxAggregator (9) * 1.5",
+          "message": "localCount (30) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28345,7 +28305,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (36) > maxAggregator (20) * 1.5",
+          "message": "localCount (37) > maxAggregator (20) * 1.5",
           "severity": "warning"
         },
         {
@@ -28440,7 +28400,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (10) > maxAggregator (1) * 1.5",
+          "message": "localCount (11) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28520,7 +28480,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (26) > maxAggregator (12) * 1.5",
+          "message": "localCount (27) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28740,7 +28700,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (24) > maxAggregator (12) * 1.5",
+          "message": "localCount (26) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28750,7 +28710,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (22) > maxAggregator (1) * 1.5",
+          "message": "localCount (23) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28830,7 +28790,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (33) > maxAggregator (10) * 1.5",
+          "message": "localCount (34) > maxAggregator (10) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28850,7 +28810,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (28) > maxAggregator (11) * 1.5",
+          "message": "localCount (29) > maxAggregator (11) * 1.5",
           "severity": "warning"
         },
         {
@@ -28875,7 +28835,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (8) * 1.5",
+          "message": "localCount (15) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28950,7 +28910,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (22) > maxAggregator (11) * 1.5",
+          "message": "localCount (23) > maxAggregator (11) * 1.5",
           "severity": "warning"
         }
       ]
@@ -28992,6 +28952,16 @@
           "type": "likely-duplicates",
           "message": "localCount (22) > maxAggregator (8) * 1.5",
           "severity": "warning"
+        }
+      ]
+    },
+    "a-christmas-carol-west-end-2022": {
+      "title": "A Christmas Carol",
+      "flags": [
+        {
+          "type": "possibly-missing",
+          "message": "localCount (11) < maxAggregator (14) * 0.8 - missing ~3 reviews",
+          "severity": "info"
         }
       ]
     },
@@ -29210,7 +29180,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (32) > maxAggregator (13) * 1.5",
+          "message": "localCount (33) > maxAggregator (13) * 1.5",
           "severity": "warning"
         }
       ]
@@ -29560,7 +29530,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (34) > maxAggregator (9) * 1.5",
+          "message": "localCount (35) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -29635,7 +29605,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (9) > maxAggregator (2) * 1.5",
+          "message": "localCount (10) > maxAggregator (2) * 1.5",
           "severity": "warning"
         }
       ]
@@ -29705,7 +29675,17 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (30) > maxAggregator (7) * 1.5",
+          "message": "localCount (31) > maxAggregator (7) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "four-quartets-west-end-2021": {
+      "title": "Four Quartets",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (8) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -29780,7 +29760,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (33) > maxAggregator (10) * 1.5",
+          "message": "localCount (34) > maxAggregator (10) * 1.5",
           "severity": "warning"
         }
       ]
@@ -29800,7 +29780,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (20) > maxAggregator (9) * 1.5",
+          "message": "localCount (21) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -29940,7 +29920,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (22) > maxAggregator (12) * 1.5",
+          "message": "localCount (23) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -30070,7 +30050,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (22) > maxAggregator (9) * 1.5",
+          "message": "localCount (23) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -30160,7 +30140,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (11) > maxAggregator (1) * 1.5",
+          "message": "localCount (12) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -30180,7 +30160,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (23) > maxAggregator (9) * 1.5",
+          "message": "localCount (24) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -30220,7 +30200,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (17) > maxAggregator (6) * 1.5",
+          "message": "localCount (18) > maxAggregator (6) * 1.5",
           "severity": "warning"
         },
         {
@@ -30235,7 +30215,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (6) * 1.5",
+          "message": "localCount (15) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -30650,7 +30630,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (27) > maxAggregator (10) * 1.5",
+          "message": "localCount (26) > maxAggregator (10) * 1.5",
           "severity": "warning"
         },
         {
@@ -31170,7 +31150,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 21 local",
+          "message": "Show Score has 0 reviews but we have 22 local",
           "severity": "warning"
         }
       ]
@@ -31180,7 +31160,7 @@
       "flags": [
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 17 local",
+          "message": "Show Score has 0 reviews but we have 18 local",
           "severity": "warning"
         }
       ]
@@ -31220,7 +31200,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (21) > maxAggregator (8) * 1.5",
+          "message": "localCount (22) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -31370,7 +31350,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (20) > maxAggregator (5) * 1.5",
+          "message": "localCount (21) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -32265,7 +32245,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (31) > maxAggregator (5) * 1.5",
+          "message": "localCount (30) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -32604,9 +32584,9 @@
       "title": "A Dickens of a Christmas",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
+          "type": "show-score-error",
+          "message": "Show Score extraction error: west-end-page",
+          "severity": "error"
         }
       ]
     },
@@ -32875,7 +32855,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (22) > maxAggregator (8) * 1.5",
+          "message": "localCount (21) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -33785,7 +33765,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (17) > maxAggregator (9) * 1.5",
+          "message": "localCount (18) > maxAggregator (9) * 1.5",
           "severity": "warning"
         },
         {
@@ -33910,7 +33890,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (10) < maxAggregator (19) * 0.8 - missing ~9 reviews",
+          "message": "localCount (13) < maxAggregator (19) * 0.8 - missing ~6 reviews",
           "severity": "info"
         }
       ]
@@ -34370,7 +34350,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (11) < maxAggregator (25) * 0.8 - missing ~14 reviews",
+          "message": "localCount (12) < maxAggregator (25) * 0.8 - missing ~13 reviews",
           "severity": "info"
         }
       ]
@@ -34830,7 +34810,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (6) > maxAggregator (1) * 1.5",
+          "message": "localCount (5) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -34885,16 +34865,6 @@
         }
       ]
     },
-    "uncle-vanya-west-end-2012": {
-      "title": "Uncle Vanya",
-      "flags": [
-        {
-          "type": "possibly-missing",
-          "message": "localCount (7) < maxAggregator (13) * 0.8 - missing ~6 reviews",
-          "severity": "info"
-        }
-      ]
-    },
     "dreamboats-and-petticoats-west-end-2012": {
       "title": "Dreamboats and Petticoats",
       "flags": [
@@ -34920,7 +34890,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (9) > maxAggregator (2) * 1.5",
+          "message": "localCount (15) > maxAggregator (2) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35190,7 +35160,17 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (5) > maxAggregator (1) * 1.5",
+          "message": "localCount (10) > maxAggregator (1) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "much-ado-about-nothing-west-end-2013": {
+      "title": "Much Ado About Nothing",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (14) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35260,7 +35240,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (12) > maxAggregator (5) * 1.5",
+          "message": "localCount (18) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35290,7 +35270,22 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (11) > maxAggregator (5) * 1.5",
+          "message": "localCount (17) > maxAggregator (5) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "fatal-attraction-west-end-2014": {
+      "title": "Fatal Attraction",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (11) > maxAggregator (7) * 1.5",
+          "severity": "warning"
+        },
+        {
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 11 local",
           "severity": "warning"
         }
       ]
@@ -35311,16 +35306,6 @@
         {
           "type": "no-archives",
           "message": "No aggregator archives exist for this show",
-          "severity": "info"
-        }
-      ]
-    },
-    "good-people-west-end-2014": {
-      "title": "Good People",
-      "flags": [
-        {
-          "type": "possibly-missing",
-          "message": "localCount (3) < maxAggregator (5) * 0.8 - missing ~2 reviews",
           "severity": "info"
         }
       ]
@@ -35350,7 +35335,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (2) > maxAggregator (1) * 1.5",
+          "message": "localCount (3) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35360,7 +35345,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (5) * 1.5",
+          "message": "localCount (14) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35375,12 +35360,22 @@
         }
       ]
     },
+    "the-importance-of-being-earnest-west-end-2014": {
+      "title": "The Importance of Being Earnest",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (12) > maxAggregator (5) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
     "great-britain-west-end-2014": {
       "title": "Great Britain",
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (7) > maxAggregator (4) * 1.5",
+          "message": "localCount (15) > maxAggregator (4) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35390,7 +35385,17 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (10) > maxAggregator (5) * 1.5",
+          "message": "localCount (20) > maxAggregator (5) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "daytona-west-end-2014": {
+      "title": "Daytona",
+      "flags": [
+        {
+          "type": "check-bww-url",
+          "message": "BWW has 0 reviews but we have 12 local",
           "severity": "warning"
         }
       ]
@@ -35430,7 +35435,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (4) > maxAggregator (1) * 1.5",
+          "message": "localCount (9) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35440,7 +35445,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (5) * 1.5",
+          "message": "localCount (14) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35450,7 +35455,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (6) > maxAggregator (1) * 1.5",
+          "message": "localCount (14) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35490,7 +35495,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (5) > maxAggregator (1) * 1.5",
+          "message": "localCount (8) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35555,6 +35560,16 @@
         }
       ]
     },
+    "the-elephant-man-west-end-2015": {
+      "title": "The Elephant Man",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (12) > maxAggregator (7) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
     "violence-and-son-west-end-2015": {
       "title": "Violence and Son",
       "flags": [
@@ -35590,7 +35605,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (5) * 1.5",
+          "message": "localCount (12) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35612,6 +35627,16 @@
           "type": "no-archives",
           "message": "No aggregator archives exist for this show",
           "severity": "info"
+        }
+      ]
+    },
+    "farinelli-and-the-king-west-end-2015": {
+      "title": "Farinelli and the King",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (18) > maxAggregator (6) * 1.5",
+          "severity": "warning"
         }
       ]
     },
@@ -35660,7 +35685,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (1) * 1.5",
+          "message": "localCount (9) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35680,7 +35705,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (12) > maxAggregator (1) * 1.5",
+          "message": "localCount (16) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -35720,12 +35745,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (11) > maxAggregator (7) * 1.5",
+          "message": "localCount (17) > maxAggregator (7) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 11 local",
+          "message": "Show Score has 0 reviews but we have 17 local",
           "severity": "warning"
         }
       ]
@@ -35805,8 +35830,23 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (5) < maxAggregator (13) * 0.8 - missing ~8 reviews",
+          "message": "localCount (8) < maxAggregator (13) * 0.8 - missing ~5 reviews",
           "severity": "info"
+        }
+      ]
+    },
+    "guys-and-dolls-west-end-2016": {
+      "title": "Guys and Dolls",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (13) > maxAggregator (5) * 1.5",
+          "severity": "warning"
+        },
+        {
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 13 local",
+          "severity": "warning"
         }
       ]
     },
@@ -35826,6 +35866,16 @@
         {
           "type": "likely-duplicates",
           "message": "localCount (10) > maxAggregator (1) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "the-war-of-the-worlds-west-end-2016": {
+      "title": "The War of the Worlds",
+      "flags": [
+        {
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 13 local",
           "severity": "warning"
         }
       ]
@@ -35865,7 +35915,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (11) > maxAggregator (7) * 1.5",
+          "message": "localCount (12) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -36695,7 +36745,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (1) * 1.5",
+          "message": "localCount (12) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -36875,7 +36925,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (16) > maxAggregator (6) * 1.5",
+          "message": "localCount (17) > maxAggregator (6) * 1.5",
           "severity": "warning"
         }
       ]
@@ -37060,16 +37110,6 @@
         }
       ]
     },
-    "the-curious-incident-of-the-dog-in-the-night-time-west-end-2012": {
-      "title": "The Curious Incident of the Dog in the Night-Time",
-      "flags": [
-        {
-          "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (5) * 1.5",
-          "severity": "warning"
-        }
-      ]
-    },
     "julius-caesar-west-end-2012": {
       "title": "Julius Caesar",
       "flags": [
@@ -37085,7 +37125,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (1) < maxAggregator (5) * 0.8 - missing ~4 reviews",
+          "message": "localCount (0) < maxAggregator (5) * 0.8 - missing ~5 reviews",
           "severity": "info"
         }
       ]
@@ -37205,7 +37245,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (15) > maxAggregator (5) * 1.5",
+          "message": "localCount (12) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -37285,12 +37325,12 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (14) > maxAggregator (5) * 1.5",
+          "message": "localCount (13) > maxAggregator (5) * 1.5",
           "severity": "warning"
         },
         {
           "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 14 local",
+          "message": "Show Score has 0 reviews but we have 13 local",
           "severity": "warning"
         }
       ]
@@ -37385,6 +37425,16 @@
         }
       ]
     },
+    "when-we-are-married-west-end-2010": {
+      "title": "When We Are Married",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (16) > maxAggregator (8) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
     "men-should-weep-west-end-2010": {
       "title": "Men Should Weep",
       "flags": [
@@ -37469,9 +37519,9 @@
       "title": "Twelfth Night",
       "flags": [
         {
-          "type": "possibly-missing",
-          "message": "localCount (0) < maxAggregator (2) * 0.8 - missing ~2 reviews",
-          "severity": "info"
+          "type": "likely-duplicates",
+          "message": "localCount (9) > maxAggregator (2) * 1.5",
+          "severity": "warning"
         }
       ]
     },
@@ -37510,7 +37560,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (13) > maxAggregator (5) * 1.5",
+          "message": "localCount (12) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -39239,8 +39289,8 @@
       "title": "Othello",
       "flags": [
         {
-          "type": "possibly-missing",
-          "message": "localCount (3) < maxAggregator (9) * 0.8 - missing ~6 reviews",
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
           "severity": "info"
         }
       ]
@@ -45505,13 +45555,18 @@
         }
       ]
     },
-    "father-christmas-needs-a-wee-off-west-end-2026": {
-      "title": "Father Christmas Needs a Wee!",
+    "divine-beyond-the-flamingos-off-broadway-2026": {
+      "title": "Divine Beyond The Flamingos",
       "flags": [
         {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
+          "type": "likely-duplicates",
+          "message": "localCount (11) > maxAggregator (2) * 1.5",
+          "severity": "warning"
+        },
+        {
+          "type": "check-show-score-url",
+          "message": "Show Score has 0 reviews but we have 11 local",
+          "severity": "warning"
         }
       ]
     },
@@ -50061,7 +50116,7 @@
       ]
     },
     "degenerates-dec-jan-off-broadway-2026": {
-      "title": "Degenerates (Dec-Jan)",
+      "title": "Degenerates",
       "flags": [
         {
           "type": "no-archives",
@@ -50525,7 +50580,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (5) < maxAggregator (12) * 0.8 - missing ~7 reviews",
+          "message": "localCount (4) < maxAggregator (12) * 0.8 - missing ~8 reviews",
           "severity": "info"
         }
       ]
@@ -53410,7 +53465,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (15) > maxAggregator (8) * 1.5",
+          "message": "localCount (16) > maxAggregator (8) * 1.5",
           "severity": "warning"
         }
       ]
@@ -53450,7 +53505,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (18) > maxAggregator (1) * 1.5",
+          "message": "localCount (19) > maxAggregator (1) * 1.5",
           "severity": "warning"
         }
       ]
@@ -53470,7 +53525,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (18) > maxAggregator (9) * 1.5",
+          "message": "localCount (21) > maxAggregator (9) * 1.5",
           "severity": "warning"
         }
       ]
@@ -53790,7 +53845,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (18) > maxAggregator (10) * 1.5",
+          "message": "localCount (19) > maxAggregator (10) * 1.5",
           "severity": "warning"
         }
       ]
@@ -54120,7 +54175,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (47) > maxAggregator (7) * 1.5",
+          "message": "localCount (48) > maxAggregator (7) * 1.5",
           "severity": "warning"
         }
       ]
@@ -54910,16 +54965,6 @@
         }
       ]
     },
-    "evita-2027": {
-      "title": "EVITA",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
-        }
-      ]
-    },
     "fiddler-on-the-roof-off-west-end-2027": {
       "title": "Fiddler on the Roof",
       "flags": [
@@ -55165,7 +55210,7 @@
       "flags": [
         {
           "type": "possibly-missing",
-          "message": "localCount (2) < maxAggregator (8) * 0.8 - missing ~6 reviews",
+          "message": "localCount (4) < maxAggregator (8) * 0.8 - missing ~4 reviews",
           "severity": "info"
         }
       ]
@@ -55252,16 +55297,6 @@
     },
     "alice-in-wonderland-regional-2026": {
       "title": "Alice in Wonderland",
-      "flags": [
-        {
-          "type": "no-archives",
-          "message": "No aggregator archives exist for this show",
-          "severity": "info"
-        }
-      ]
-    },
-    "monument-upstairs-west-end-2026": {
-      "title": "Monument Upstairs",
       "flags": [
         {
           "type": "no-archives",
@@ -55522,6 +55557,776 @@
     },
     "a-midsummer-nights-dream-harman-regional-2026": {
       "title": "A Midsummer Night's Dream",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "machinal-off-broadway-2026": {
+      "title": "Machinal",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "simps-off-broadway-2027": {
+      "title": "SIMPS",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "joyce-didonato-and-nicholas-phan-purcells-dido-and-aeneas-off-broadway-2027": {
+      "title": "Joyce DiDonato and Nicholas Phan: Purcell's Dido and Aeneas",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "specky-clark-off-broadway-2026": {
+      "title": "Specky Clark",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "derangements-off-broadway-2026": {
+      "title": "Derangements",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "time-passes-for-ellen-brody-off-broadway-2026": {
+      "title": "Time Passes (for Ellen Brody)",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "edward-off-broadway-2026": {
+      "title": "Edward",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "maedeup-weaving-shin-yun-bok-off-broadway-2026": {
+      "title": "maedeup: Weaving Shin Yun-bok",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "what-to-wear-off-broadway-2026": {
+      "title": "What to Wear",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "voyage-into-infinity-off-broadway-2026": {
+      "title": "Voyage Into Infinity",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "tituba-regional-2026": {
+      "title": "Tituba",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "terce-a-practical-breviary-off-broadway-2027": {
+      "title": "Terce: A Practical Breviary",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-stand-in-off-broadway-2027": {
+      "title": "The Stand In",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "tituba-regional-2026-court-theatre": {
+      "title": "Tituba",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "step-afrikas-magical-musical-holiday-step-show-regional-2026": {
+      "title": "Step Afrika's! Magical Musical Holiday Step Show",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "acclaimed-director-boyd-j-belmont-iii-presents-a-christmas-carol-performed-by-the-turtle-springs-community-players-regional-2026": {
+      "title": "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "inspecting-carol-regional-2026": {
+      "title": "Inspecting Carol",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "a-wonderful-life-regional-2026": {
+      "title": "A Wonderful Life",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "heartwood-off-west-end-2027": {
+      "title": "Heartwood",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "mtfestuk-off-west-end-2026": {
+      "title": "Mtfestuk",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "carmilla-off-west-end-2026": {
+      "title": "Carmilla",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "who-the-f-are-you-off-west-end-2026": {
+      "title": "Who The F*** Are You?",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "mother-off-west-end-2026": {
+      "title": "Mother!",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "marty-gleeson-dog-ear-off-west-end-2027": {
+      "title": "Marty Gleeson: Dog Ear",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-owl-and-the-pussycat-off-west-end-2027": {
+      "title": "The Owl And The Pussycat",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-paddington-bear-experience-off-west-end-2026": {
+      "title": "The Paddington Bear Experience",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "john-proctor-is-the-villain-regional-2026": {
+      "title": "John Proctor is the Villain",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "motorway-off-west-end-2027": {
+      "title": "Motorway",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "crashtest-off-west-end-2027": {
+      "title": "CRASH_TEST",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "potatopotatopotato-off-west-end-2027": {
+      "title": "POTATOPOTATOPOTATO",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "nuns-off-west-end-2027": {
+      "title": "Nuns!",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-most-evil-man-in-the-world-off-broadway-2027": {
+      "title": "The Most Evil Man in the World",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "deadclass-ohio-off-broadway-2027": {
+      "title": "DEADCLASS, OHIO",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "spider-rabbit-off-broadway-2027": {
+      "title": "Spider Rabbit",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "rusalka-off-broadway-2027": {
+      "title": "Rusalka",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "fire-in-the-new-world-off-broadway-2027": {
+      "title": "Fire in the New World",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-santa-switch-regional-2026": {
+      "title": "The Santa Switch",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "rebel-rebel-off-west-end-2027": {
+      "title": "Rebel, Rebel",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-snail-and-the-whale-west-end-2027": {
+      "title": "The Snail And The Whale",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "la-traviata-west-end-2027": {
+      "title": "La Traviata",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "tristan-and-yseult-off-west-end-2027": {
+      "title": "Tristan & Yseult",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-wind-in-the-willows-off-west-end-2026": {
+      "title": "The Wind In The Willows",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "little-eyolf-off-west-end-2015": {
+      "title": "Little Eyolf",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "medea-off-west-end-2015": {
+      "title": "Medea",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "teddy-ferrara-off-west-end-2015": {
+      "title": "Teddy Ferrara",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "people-places-and-things-west-end-2015": {
+      "title": "People, Places and Things",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "here-we-go-west-end-2015": {
+      "title": "Here We Go",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "twelfth-night-off-broadway-2027": {
+      "title": "Twelfth Night",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "boobytrapped-off-west-end-2027": {
+      "title": "boobytrapped",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "one-last-dance-rehearsed-reading-off-west-end-2026": {
+      "title": "One Last Dance (Rehearsed Reading)",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "everybody-off-west-end-2027": {
+      "title": "Everybody",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "company-off-west-end-2027": {
+      "title": "Company",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "mrs-dalloway-off-west-end-2027": {
+      "title": "Mrs Dalloway",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "theres-something-about-adam-black-off-west-end-2027": {
+      "title": "There's Something About Adam Black",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "creation-story-off-broadway-2026": {
+      "title": "Creation Story",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "two-women-two-lifetimes-one-evening-off-broadway-2026": {
+      "title": "Two Women, Two Lifetimes, One Evening",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "mountain-girl-off-broadway-2026": {
+      "title": "Mountain Girl",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "livia-a-roman-tragedy-off-broadway-2026": {
+      "title": "Livia: A Roman Tragedy",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-bald-soprano-off-broadway-2026": {
+      "title": "The Bald Soprano",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "shelter-inn-place-off-broadway-2026": {
+      "title": "Shelter Inn Place",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "public-record-off-broadway-2026": {
+      "title": "Public Record",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "to-have-and-to-hold-off-broadway-2026": {
+      "title": "To Have and To Hold",
+      "flags": [
+        {
+          "type": "show-score-error",
+          "message": "Show Score extraction error: west-end-page",
+          "severity": "error"
+        }
+      ]
+    },
+    "obit-off-broadway-2026": {
+      "title": "Obit",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "a-night-of-chekhov-off-broadway-2026": {
+      "title": "A Night of Chekhov",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "mano-a-mano-off-broadway-2026": {
+      "title": "Mano A Mano",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "constance-a-confession-off-broadway-2026": {
+      "title": "Constance: A Confession",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "dear-john-off-broadway-2026": {
+      "title": "Dear John",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "heathers-the-musical-tour-2027": {
+      "title": "Heathers The Musical",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "cirque-alice-west-end-2026": {
+      "title": "Cirque Alice",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-secret-garden-regional-2026": {
+      "title": "The Secret Garden",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "bobs-holiday-office-party-regional-2026": {
+      "title": "Bob's Holiday Office Party",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "a-christmas-carol-regional-2026-south-coast-repertory": {
+      "title": "A Christmas Carol",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "moby-dick-off-broadway-2026": {
+      "title": "Moby Dick",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (4) > maxAggregator (2) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "high-spirits-off-broadway-2026": {
+      "title": "High Spirits",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (12) > maxAggregator (6) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "show-trial-off-broadway-2026": {
+      "title": "Show Trial",
+      "flags": [
+        {
+          "type": "no-archives",
+          "message": "No aggregator archives exist for this show",
+          "severity": "info"
+        }
+      ]
+    },
+    "the-taming-of-the-shrew-off-broadway-2026": {
+      "title": "The Taming of the Shrew",
+      "flags": [
+        {
+          "type": "likely-duplicates",
+          "message": "localCount (2) > maxAggregator (1) * 1.5",
+          "severity": "warning"
+        }
+      ]
+    },
+    "class-off-broadway-2026": {
+      "title": "Class",
       "flags": [
         {
           "type": "no-archives",
