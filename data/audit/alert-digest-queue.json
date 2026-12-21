@@ -1385,5 +1385,35 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-21T01:54:15.069Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/root-cause-close.test.mjs::linear-brain update Done on a fix card repeats the advisory as the last output line",
+    "title": "Live-data test failing: linear-brain update Done on a fix card repeats the advisory as the last output line (scripts/lib/root-cause-close.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"linear-brain update Done on a fix card repeats the advisory as the last output line\" in scripts/lib/root-cause-close.test.mjs is red against the live corpus.\n\n⚠️  BRO-1 looks like a fix card but its close does not show the root cause was fixed. Missing: ROOT-CAUSE, RED-THEN-GREEN, COUSINS, EFFECT.\n- landed diff unknown here, so CLASS-GUARD was not checked against it\nAdd these lines to the close comment (BRO-7103):\nROOT-CAUSE: why the defect was possible\nCLASS-GUARD: <path> (the test, lint rule, gate or type in this diff that catches the whole class)\nRED-THEN-GREEN: the guard failed with the fix reverted and passed with it\nCOUSINS: where else you searched for the pattern, what you found and fixed\nEFFECT: what you measured on real data after landing, before and after (a new check, gate or rule: its dry run over real past inputs and hit rate)\n(or NO-EFFECT-CHECK: <reason>, BRO-7138)\n(A `PREVENTION: <path> ; cousins: <...>` line counts as CLASS-GUARD + COUSINS.)\nOr for a spot fix: NO-ROOT-CAUSE: <reason>, plus COUSINS, plus EFFECT or NO-EFFECT-CHECK.\nAdvisory now; blocking from 2026-12-22.\n\n❌ REFUSED (no-follow-ups) — BRO-1 not moved to Done\n\nfollow-ups (BRO-9330): no FOLLOW-UPS line on this card. Add one line to the closing comment: \"FOLLOW-UPS: none\" if nothing is left over, or file each leftover (\"do the same for X\", deferred scope, a problem you noticed) as its own card (node scripts/linear-brain.js create \"<title>\" --dispatch|--park \"<reason>\" --notes \"...\") and list them: \"FOLLOW-UPS: BRO-123, BRO-456\".\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/root-cause-close.test.mjs::linear-brain update Done on a fix card repeats the advisory as the last output line",
+    "fields": [],
+    "queuedAt": "2026-12-21T02:30:29.904Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/root-cause-close.test.mjs::linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review)",
+    "title": "Live-data test failing: linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review) (scripts/lib/root-cause-close.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review)\" in scripts/lib/root-cause-close.test.mjs is red against the live corpus.\n\n⚠️  BRO-1 looks like a fix card but its close does not show the root cause was fixed. Missing: ROOT-CAUSE, RED-THEN-GREEN, COUSINS, EFFECT.\n- landed diff unknown here, so CLASS-GUARD was not checked against it\nAdd these lines to the close comment (BRO-7103):\nROOT-CAUSE: why the defect was possible\nCLASS-GUARD: <path> (the test, lint rule, gate or type in this diff that catches the whole class)\nRED-THEN-GREEN: the guard failed with the fix reverted and passed with it\nCOUSINS: where else you searched for the pattern, what you found and fixed\nEFFECT: what you measured on real data after landing, before and after (a new check, gate or rule: its dry run over real past inputs and hit rate)\n(or NO-EFFECT-CHECK: <reason>, BRO-7138)\n(A `PREVENTION: <path> ; cousins: <...>` line counts as CLASS-GUARD + COUSINS.)\nOr for a spot fix: NO-ROOT-CAUSE: <reason>, plus COUSINS, plus EFFECT or NO-EFFECT-CHECK.\nAdvisory now; blocking from 2026-12-22.\n\n❌ REFUSED (no-follow-ups) — BRO-1 stays in \"In Progress\", not moved to Done\n\nfollow-ups (BRO-9330): no FOLLOW-UPS line on this card. Add one line to the closing comment: \"FOLLOW-UPS: none\" if nothing is left over, or file each leftover (\"do the same for X\", deferred scope, a problem you noticed) as its own card (node scripts/linear-brain.js create \"<title>\" --dispatch|--park \"<reason>\" --notes \"...\") and list them: \"FOLLOW-UPS: BRO-123, BRO-456\".\n\nTo move it anyway, pass --force=\"<reason ≥10 chars>\", or set LINEAR_DONE_GATE_DISABLED=1 for automation",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/root-cause-close.test.mjs::linear-session report --status=done also repeats the advisory as the last line (BRO-7132 review)",
+    "fields": [],
+    "queuedAt": "2026-12-21T02:30:29.943Z"
   }
 ]
