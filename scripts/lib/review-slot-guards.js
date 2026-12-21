@@ -510,7 +510,32 @@ function priorRunSlotSupersededBy(existing, incoming, show) {
   return Number.isFinite(inMs) && Number.isFinite(openingMs) && inMs >= startMs - 30 * DAY_MS && inMs <= openingMs + 365 * DAY_MS;
 }
 
+/**
+ * BRO-9696: a Theatre Record print row (TR text, its publishDate is TR's print date) holds
+ * the critic's review of ONE production. An incoming article by the same outlet + critic,
+ * dated a year or more away and at another url, is a different review: merging it swapped
+ * the url, cleared the print date and stamped the new article's date (Wicked West End: the
+ * 2006 Daily Mail review took a 2021 Mail+ edition url and date, and read as a review of the
+ * 2021 US tour). PURE.
+ * @returns {string|null} reason to refuse the merge, or null
+ */
+const PRINT_ROW_OTHER_YEAR_DAYS = 365;
+function printRowOtherYearArticle(existingData, input) {
+  if (!existingData || !input || !input.url || !input.publishDate) return null;
+  const printRow = existingData.source === 'theatre-record' || !!existingData.theatreRecordUrl;
+  if (!printRow || !existingData.publishDate) return null;
+  if (existingData.url && existingData.url === input.url) return null;
+  const a = Date.parse(String(existingData.publishDate).slice(0, 10));
+  const b = Date.parse(String(input.publishDate).slice(0, 10));
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  const days = Math.round(Math.abs(b - a) / 86400000);
+  return days >= PRINT_ROW_OTHER_YEAR_DAYS
+    ? `print-row-other-year: Theatre Record row dated ${String(existingData.publishDate).slice(0, 10)}, incoming article ${String(input.publishDate).slice(0, 10)} (${days}d apart)`
+    : null;
+}
+
 module.exports = {
+  printRowOtherYearArticle,
   priorRunSlotSupersededBy,
   embeddedUrlDateMs,
   isAggregatorPageUrl,

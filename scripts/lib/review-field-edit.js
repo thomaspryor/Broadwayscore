@@ -399,8 +399,13 @@ const FIELD_VALUE_CHECKS = {
     const printRow = record.source === 'theatre-record' || !!record.theatreRecordUrl;
     const dmUrlPredatesPrint = printRow && !!current
       && !!require('./dailymail-url-discovery').dailyMailUrlPredatesReview(current, record.publishDate);
+    // BRO-9696: a print row whose url's own text was already judged another production and
+    // replaced by the print text (BRO-6154 trim): that url is not this review's page.
+    const printTextReplacedUrlText = printRow && !!current
+      && /wrong-production text replaced \(BRO-6154\)/.test(String(record.fullTextTrimmed?.reason || ''));
     const currentWrong = currentAggregator
       || dmUrlPredatesPrint
+      || printTextReplacedUrlText
       || (current && classifyReviewUrl(current).ok === false)
       // A tag / category / author index (theatermania.com/tags/<show>/): the
       // rebuild already drops a row on it (rebuild-all-reviews.js listingPageUrlReason),

@@ -1411,6 +1411,19 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     }
   }
 
+  // --- BRO-9696: a dated Theatre Record print row is one production's review ---
+  // Another article by the same critic a year+ away is a different review; merging it would
+  // swap the url and the date onto the old text. Refuse (the old row stays as it is).
+  {
+    let slot = existing && existing.data ? existing.data : null;
+    if (!slot && fs.existsSync(filepath)) { try { slot = JSON.parse(fs.readFileSync(filepath, 'utf8')); } catch { /* the normal path decides */ } }
+    const why = require('./review-slot-guards').printRowOtherYearArticle(slot, { url: input.url, publishDate: input.publishDate || fields.publishDate });
+    if (why) {
+      console.warn(`  ⊘ ${filename}: ${why}`);
+      return { action: 'skipped', reason: why, guardRefused: true };
+    }
+  }
+
   // --- Slot collision for a LANE review (BRO-4805, BRO-4782 wiring A) ---
   // The slot (outlet + critic) already holds a DIFFERENT review that the corpus flagged (wrongProduction, rejected,
   // duplicateOf...). Merging the lane review into it would inherit the flag and hide a review an aggregator already
