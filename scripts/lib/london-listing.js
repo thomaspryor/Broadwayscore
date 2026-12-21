@@ -15,8 +15,7 @@ function belongsOnWestEndArchive(show) {
 
 /** @param {{ category?: string, type?: string, genre?: string|null }} show */
 function belongsOnOffWestEndArchive(show) {
-  return show.type !== 'opera' && (show.category === 'off-west-end' ||
-    (isNonTheatricalGenre(show.genre) && isLondonCategory(show.category)));
+  return show.type !== 'opera' && show.category === 'off-west-end';
 }
 
 module.exports = { belongsOnWestEndArchive, belongsOnOffWestEndArchive, isLondonCategory };

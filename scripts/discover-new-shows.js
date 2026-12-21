@@ -55,7 +55,8 @@ const { cleanSearchTitle } = require('./lib/title-normalization');
 const { splitCombinedCredits } = require('./lib/credit-splitting');
 const { verifyCreativeTeamViaSerp } = require('./lib/creative-team-verify');
 const { scrapeCurrentRuntimes, matchRuntimesToShows, batchScrapeAgeRecommendations } = require('./lib/broadway-com-runtimes');
-const { classifyGenre, applyGenreCategoryOverride } = require('./lib/genre-classification');
+const { classifyGenre } = require('./lib/genre-classification');
+const { settledLondonCategory } = require('./lib/london-category');
 const { isLondonMarket, isOffWestEndVenue, isWestEndVenue, isKnownOffBroadwayVenue, isNonNycVenue, isNonTheatreVenue, isLondonReceivingHouse, isBroadwayCategory, sanitizeVenueForWrite } = require('./lib/venue-classification');
 const { BROADWAY_THEATERS, normalizeVenueName: normalizeBroadwayVenue } = require('./lib/broadway-theaters');
 const { duplicateOfCandidate, fragmentDuplicateOfCandidate } = require('./lib/shows-duplicate-rule');
@@ -951,10 +952,7 @@ async function fetchShowsFromTodayTixLondon() {
     const weStart = classifyTodayTixStartDate(show.startDate, title);
     const description = show.description || '';
     const genre = classifyGenre({ title, venue: weVenue, description });
-    const category = applyGenreCategoryOverride(
-      isOffWestEndVenue(weVenue) ? 'off-west-end' : 'west-end',
-      genre
-    );
+    const category = isOffWestEndVenue(weVenue) ? 'off-west-end' : 'west-end';
     showsList.push({
       title,
       venue: weVenue,
@@ -1155,7 +1153,7 @@ async function fetchShowsFromTheatremonkey(existingShows = []) {
       previewsStartDate: entry.showingFrom || null,
       closingDate: entry.showingTo || null,
       ...(genre ? { genre } : {}),
-      category: applyGenreCategoryOverride(baseCategory, genre),
+      category: baseCategory,
       description: '',
     });
   }
@@ -1253,7 +1251,7 @@ function oltShowsFromHtml(html) {
       // dick-whittington-and-his-cat-west-end-2026 for the King's Head, which
       // validate-data then re-categorised off-west-end — leaving the id suffix
       // wrong for good (the S8-T1 rename class, 96 rows by the audit's count).
-      category: applyGenreCategoryOverride(isOffWestEndVenue(venue) && !isWestEndVenue(venue) ? 'off-west-end' : 'west-end', genre),
+      category: isOffWestEndVenue(venue) && !isWestEndVenue(venue) ? 'off-west-end' : 'west-end',
       description,
     });
   }
@@ -2303,15 +2301,13 @@ async function consumeShowScoreCandidatesFile() {
         continue;
       }
       // Genre: tag non-play/musical performance types (dance/magic/comedy/cabaret/
-      // concert/circus) so the WE/OWE routing keeps them off the West End
-      // plays/musicals listing and on the Off-West End hub (see src/lib/genre.ts).
+      // concert/circus) so the London pages list them under Comedy, Dance & Events
+      // instead of the plays/musicals list (see src/lib/genre.ts).
       // Conservative classifier — returns null unless a venue/title signal is
       // unambiguous, so plays/musicals are never mislabelled.
       const genre = classifyGenre({ title, venue: venueName, description: ttShow.description || '' });
-      // Apply the genre-overrides-venue category rule at intake too, so a
-      // non-theatrical show (dance at Sadler's Wells, etc.) never ships with
-      // category="west-end" even momentarily — see applyGenreCategoryOverride.
-      const category = applyGenreCategoryOverride(candidate.category, genre);
+      // The venue decides the market; genre never does (owner, 2026-12-21, BRO-9727).
+      const category = settledLondonCategory({ category: candidate.category, venue: venueName }).category;
       validated.push({
         title,
         venue: venueName,

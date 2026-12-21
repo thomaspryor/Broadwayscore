@@ -2,19 +2,16 @@
 //
 // 2026-12-14 West End issue: it told readers the week had no West End opening
 // while English National Ballet's Nutcracker had opened at the Coliseum on
-// 2026-12-17 with 13 reviews. update-show-status.js holds a review-derived
-// openingDate back for 3 days (so it can never trigger an opening-night
-// broadcast), so anything that opens Thursday to Sunday was still undated when
-// the Sunday draft was built, and the roundup skipped it.
+// 2026-12-17 with 13 reviews. update-show-status.js then held review-derived
+// dates back for 3 days. That hold is gone, but reviews can still land between
+// its run and the draft, so the roundup reads the press wave itself too.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { openingDateFixForOpenShow, dayOutletsFromDiscoveredReviews } = require('../lib/opening-signal.js');
-const { isNonTheatricalGenre } = require('../lib/genre-classification.js');
-const { isWestEndVenue } = require('../lib/venue-classification.js');
 
 /**
  * Fill a missing openingDate, in memory only, from the show's own press wave.
- * Same rule as update-show-status Check 2f, minus the broadcast hold.
+ * Same rule as update-show-status Check 2f.
  * @returns {Array<{id:string, date:string, outlets:number}>} what was filled
  */
 export function fillOpeningDatesFromReviews(shows, reviews, asOf) {
@@ -35,16 +32,4 @@ export function fillOpeningDatesFromReviews(shows, reviews, asOf) {
     filled.push({ id, date: fix.date, outlets: fix.outlets });
   }
   return filled;
-}
-
-/**
- * The market an email label should name. The site files stand-up, dance and
- * magic on the Off West End page even in a West End theatre (src/lib/genre.ts),
- * but a reader knows the Theatre Royal Haymarket is the West End. Labels only:
- * score thresholds and tiers keep using show.category.
- */
-export function emailMarket(show) {
-  if (!show) return undefined;
-  if (show.category === 'off-west-end' && isNonTheatricalGenre(show.genre) && isWestEndVenue(show.venue)) return 'west-end';
-  return show.category;
 }

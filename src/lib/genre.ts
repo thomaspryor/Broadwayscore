@@ -4,10 +4,12 @@
  * West End / Broadway plays-and-musicals listings (they'd otherwise show up with
  * a critic score next to plays and musicals — category-error screenshot bait).
  *
- * Per product decision: dance, magic, comedy, cabaret, concert, and circus shows
- * KEEP their critic scores (critics do review them) but render only on the
- * Off-West End hub, labelled by genre. Opera is deliberately excluded here — it
- * has its own /opera route and isOperaShow() handling.
+ * Owner decision (2026-12-21, BRO-9727): dance, magic, comedy, cabaret, concert
+ * and circus shows keep their critic scores and get their own section, "Comedy,
+ * Dance & Events" (a /west-end shelf and /browse/london-comedy-dance-events).
+ * Genre never changes the market: one in a West End theatre is labelled West End,
+ * and one in an Off-West End venue also stays on the Off-West End hub. Opera is
+ * deliberately excluded here: it has its own /opera route and isOperaShow() handling.
  *
  * The discovery-side classifier (scripts/lib/genre-classification.js) mirrors
  * NON_THEATRICAL_GENRES; tests/unit/genre-policy-parity.test.mjs fails if the two
@@ -17,8 +19,8 @@
 
 /**
  * Genres that are performances rather than plays/musicals. A show carrying one of
- * these is routed to the Off-West End hub regardless of its venue-derived
- * category, and excluded from the West End plays/musicals listing.
+ * these is listed under Comedy, Dance & Events and excluded from the West End
+ * plays/musicals listing.
  */
 export const NON_THEATRICAL_GENRES = [
   'dance',
@@ -45,7 +47,7 @@ function isLondonCategory(category?: string): boolean {
 }
 
 /**
- * Pure per-show routing decisions for the two London hubs. data-core's
+ * Pure per-show routing decisions for the London pages. data-core's
  * getWestEndShows() / getOffWestEndShows() map these over the catalog (plus a
  * HIDDEN_LONDON_IDS exclusion). Extracted here so the routing invariant is
  * unit-testable without loading the full data pipeline (see
@@ -53,8 +55,9 @@ function isLondonCategory(category?: string): boolean {
  *
  * Invariants the two predicates jointly guarantee (tested):
  *  - A non-theatrical-genre show is NEVER on the West End listing.
- *  - A non-theatrical-genre London show is ALWAYS on the Off-West End hub.
- *  - Every London-category show is on at least one hub (none orphaned).
+ *  - A non-theatrical-genre London show is ALWAYS in the events section.
+ *  - The Off-West End hub never lists a West End category show.
+ *  - Every London-category show is in at least one of the three (none orphaned).
  *  - An Off-West End *theatrical* show is intentionally on BOTH (the /west-end
  *    page shows WE + OWE via a venue toggle); only the West End *listing* is
  *    genre-filtered.
@@ -67,6 +70,11 @@ export function belongsOnWestEndListing(show: LondonRoutable): boolean {
 
 export function belongsOnOffWestEndHub(show: LondonRoutable): boolean {
   if (show.type === 'opera') return false;
-  return show.category === 'off-west-end' ||
-    (isNonTheatricalGenre(show.genre) && isLondonCategory(show.category));
+  return show.category === 'off-west-end';
+}
+
+/** The London "Comedy, Dance & Events" section: West End and Off-West End alike. */
+export function belongsInLondonEvents(show: LondonRoutable): boolean {
+  if (show.type === 'opera') return false;
+  return isLondonCategory(show.category) && isNonTheatricalGenre(show.genre);
 }

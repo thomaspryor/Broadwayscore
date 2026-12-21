@@ -563,13 +563,23 @@ test('BRO-8446: the same review under different outlet keys in two layers is one
   assert.equal(wave.openingDateFixForOpenShow(show, merged, on('2026-11-28')), null); // one review twice is not a wave
 });
 
-test('BRO-8446: fix needs previewsStartDate, respects closingDate, and stays out of the broadcast window', () => {
+test('BRO-8446: fix needs previewsStartDate, respects closingDate', () => {
   const w = items(['2026-11-20', 'a'], ['2026-11-20', 'b']);
   const reached = on('2026-11-28');
   assert.equal(wave.openingDateFixForOpenShow({ status: 'closed', openingDate: null }, w, reached), null);
   assert.equal(wave.openingDateFixForOpenShow({ status: 'closed', openingDate: null, previewsStartDate: '2026-11-01', closingDate: '2026-11-15' }, w, reached), null);
-  const we = { status: 'open', openingDate: null, previewsStartDate: '2026-11-01', category: 'west-end' };
-  assert.equal(wave.openingDateFixForOpenShow(we, w, reached, { broadcastSafeBefore: '2026-11-25' }).date, '2026-11-20');
-  assert.equal(wave.openingDateFixForOpenShow(we, w, reached, { broadcastSafeBefore: '2026-11-19' }), null);
-  assert.equal(wave.openingDateFixForOpenShow({ ...we, category: 'off-west-end' }, w, reached, { broadcastSafeBefore: '2026-11-19' }).date, '2026-11-20');
+});
+
+test('BRO-9727: a West End or Broadway opening is dated the day after its press wave, not 3 days later', () => {
+  // Nutcracker: opened Thu 2026-12-17, still undated on Sunday, so the roundup said the week had no West End opening.
+  const w = items(['2026-12-17', 'a'], ['2026-12-17', 'b']);
+  for (const category of ['west-end', 'broadway', 'off-west-end']) {
+    const show = { status: 'open', openingDate: null, previewsStartDate: '2026-12-10', category };
+    assert.equal(wave.openingDateFixForOpenShow(show, w, on('2026-12-18')).date, '2026-12-17', category);
+  }
+});
+
+test('BRO-9727: update-show-status passes no hold to the opening date fix', () => {
+  const src = _readFileSync(new URL('../update-show-status.js', import.meta.url), 'utf8');
+  assert.match(src, /openingDateFixForOpenShow\(show, items, isDateReached\);/);
 });

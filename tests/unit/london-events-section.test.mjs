@@ -1,0 +1,55 @@
+// LIVE-DATA-LANE: reads data/shows.json via data-core. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
+// Owner, 2026-12-21: comedy, dance and magic get their own section, and one in a
+// West End theatre is labelled West End.
+import '../../scripts/lib/skip-file-unless-core-data.mjs';
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const previousFeatures = process.env.NEXT_PUBLIC_FEATURES;
+process.env.NEXT_PUBLIC_FEATURES = [previousFeatures, 'westEnd'].filter(Boolean).join(',');
+const unregister = require('tsx/cjs/api').register();
+const previousReact = globalThis.React;
+globalThis.React = require('react');
+const core = require('../../src/lib/data-core');
+const { isNonTheatricalGenre } = require('../../src/lib/genre');
+const { settledLondonCategory } = require('../../scripts/lib/london-category');
+const { SHELF_MAX_ITEMS } = require('../../src/lib/market-list-window');
+const WestEndPage = require('../../src/app/west-end/page').default;
+after(() => {
+  unregister();
+  if (previousReact === undefined) delete globalThis.React; else globalThis.React = previousReact;
+  if (previousFeatures === undefined) delete process.env.NEXT_PUBLIC_FEATURES; else process.env.NEXT_PUBLIC_FEATURES = previousFeatures;
+});
+
+const events = core.getLondonEventShows();
+const live = events.filter(s => s.status !== 'closed' && s.status !== 'announced');
+
+test('every London event keeps the market its theatre gives it', () => {
+  assert.ok(events.length > 0, 'real London events exist');
+  for (const s of events) assert.equal(settledLondonCategory(s).category, s.category, `${s.id} at ${s.venue}`);
+});
+
+test('no comedy, dance or magic in the plays and musicals list', () => {
+  for (const s of core.getWestEndShows()) assert.ok(!isNonTheatricalGenre(s.genre), s.id);
+});
+
+test('/west-end gives live events their own shelf, open shows first', () => {
+  let client;
+  (function walk(node) {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!node?.props) return;
+    if (node.props.marketOpenCounts) client = node;
+    walk(node.props.children);
+  })(WestEndPage());
+  const got = client.props.eventShows;
+  assert.equal(got.length, Math.min(live.length, SHELF_MAX_ITEMS));
+  const firstUpcoming = got.findIndex(s => s.status === 'upcoming');
+  if (firstUpcoming >= 0) assert.ok(got.slice(firstUpcoming).every(s => s.status === 'upcoming'));
+});
+
+test('the browse page lists the same events', () => {
+  const list = core.getBrowseList('london-comedy-dance-events');
+  assert.deepEqual(list.shows.map(s => s.id).sort(), events.filter(s => s.status !== 'closed').map(s => s.id).sort());
+});

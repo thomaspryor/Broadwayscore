@@ -24,7 +24,6 @@
 
 // Mirror of the MIN_REVIEWS_FOR_SCORE* / T3_ONLY_EXTRA_REVIEWS constants in
 // src/config/score-buckets.ts.
-const { isBroadwayCategory } = require('./venue-classification');
 const { foldDiacritics } = require('./title-match');
 
 const MIN_REVIEWS_BY_CATEGORY = {
@@ -568,7 +567,7 @@ function isEarlyOpeningPollCandidate(show, now) {
 
 /**
  * BRO-8446: fix an openingDate on a show that is already open (or closed) from its press wave.
- * Status-neutral by design: it never flips status, so it cannot reach opening-night automation.
+ * Status-neutral by design: it never flips status, so it cannot count as an opening flip.
  *  - null date + a 2+ outlet wave on one day -> fill it (the single-review flip left it null).
  *  - review-derived date + a 3+ outlet wave on a different day within CONTRADICT_MAX_DAYS, while the stored
  *    day itself has at most one outlet -> move it to the wave day.
@@ -577,25 +576,25 @@ function isEarlyOpeningPollCandidate(show, now) {
  * @param items [{date, outlet}] from clean reviews of THIS show
  * @returns {{date, kind: 'fill'|'correct', outlets}|null}
  */
-function openingDateFixForOpenShow(show, items, isDateReached, { broadcastSafeBefore = null } = {}) {
+function openingDateFixForOpenShow(show, items, isDateReached) {
   if (!show || (show.status !== 'open' && show.status !== 'closed')) return null;
   if (show.humanCorrectedOpeningDate) return null;
   // Without previews start a prior production's reviews cannot be told apart from this run's.
   if (!show.previewsStartDate) return null;
   const inBounds = (d) => !(show.closingDate && /^\d{4}-\d{2}-\d{2}$/.test(show.closingDate) && d > show.closingDate);
-  // Opening-night broadcasts select open West End / Broadway shows by recent openingDate (lookback 2 days):
-  // never move a date into that window for those markets, so this fix cannot make a show eligible.
-  const broadcastBlocked = (d) => broadcastSafeBefore && (show.category === 'west-end' || isBroadwayCategory(show)) && d >= broadcastSafeBefore;
+  // No hold on recent dates (BRO-9727). A 3-day hold used to keep a Thursday-to-Sunday opening undated
+  // until after the Sunday roundup. A fresh date can only make an opening-night DRAFT (the script never
+  // sends), and West End ones ride the roundup instead (BRO-9683).
   const run = runDayOutlets(show, items);
   const stored = show.openingDate;
   if (!stored) {
     const date = pressWaveNight(run, PRESS_WAVE_MIN_OUTLETS);
-    if (!date || !isDateReached(date) || !inBounds(date) || broadcastBlocked(date)) return null;
+    if (!date || !isDateReached(date) || !inBounds(date)) return null;
     return { date, kind: 'fill', outlets: new Set(run.filter((i) => i.date === date).map((i) => i.outlet)).size };
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(stored) || !REVIEW_DERIVED_SOURCES.has(show.openingDateSource)) return null;
   const date = pressWaveNight(run, CONTRADICT_MIN_OUTLETS);
-  if (!date || date === stored || !isDateReached(date) || !inBounds(date) || broadcastBlocked(date)) return null;
+  if (!date || date === stored || !isDateReached(date) || !inBounds(date)) return null;
   const gap = Math.abs(Date.parse(date + 'T00:00:00Z') - Date.parse(stored + 'T00:00:00Z')) / 86400000;
   if (!(gap <= CONTRADICT_MAX_DAYS)) return null;
   const storedOutlets = new Set(run.filter((i) => i.date === stored).map((i) => i.outlet)).size;

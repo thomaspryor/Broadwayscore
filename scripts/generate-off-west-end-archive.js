@@ -10,9 +10,7 @@
  * fetches on demand when the user filters to ALL/CLOSED or searches.
  *
  * Market membership mirrors getOffWestEndShows()/belongsOnOffWestEndHub() in
- * src/lib/data-core.ts + src/lib/genre.ts: category 'off-west-end', plus any
- * West End-category show with a non-theatrical genre (dance/magic/comedy/
- * cabaret/concert/circus) routed here instead of the plays/musicals listing.
+ * src/lib/data-core.ts + src/lib/genre.ts: category 'off-west-end', any genre.
  *
  * Output format matches the OffWestEndShow interface from
  * OffWestEndPageClient.tsx. Shared generation logic lives in
