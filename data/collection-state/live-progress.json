@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-21T02:09:40.550Z",
-  "processed": 28,
-  "failed": 3,
-  "successRate": "90.3%",
+  "updatedAt": "2026-12-21T02:55:00.424Z",
+  "processed": 29,
+  "failed": 4,
+  "successRate": "87.9%",
   "tierBreakdown": {
-    "playwright": 24,
+    "playwright": 25,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 1,
     "directCookies": 0,
     "scrapingdog": 1,
     "scrapingbee": 0,
@@ -14,6 +14,13 @@
     "archiveToday": 0,
     "archive": 3
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-21T02:54:34.008Z",
+      "event": "bb-session",
+      "session": "f133cba7",
+      "url": "https://littlelondonwhispers.substack.com/p/one-day"
+    }
+  ]
 }

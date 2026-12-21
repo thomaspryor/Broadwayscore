@@ -27,12 +27,14 @@
     "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
     "lear-off-west-end-2026/the-jewish-chronicle--john-nathan.json",
     "the-jungle-book-west-end-2026/the-jewish-chronicle--john-nathan.json",
-    "the-jungle-book-west-end-2026/theatre-news--unknown.json"
+    "the-jungle-book-west-end-2026/theatre-news--unknown.json",
+    "the-jungle-book-west-end-2026/telegraph--unknown.json"
   ],
   "failed": [
     "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
     "one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
-    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json"
+    "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
+    "one-day-the-musical-west-end-2026/littlelondonwhispers--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -60,10 +62,13 @@
       "global-majority-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
       "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
       "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
-      "the-jungle-book-west-end-2026/theatre-news--unknown.json"
+      "the-jungle-book-west-end-2026/theatre-news--unknown.json",
+      "the-jungle-book-west-end-2026/telegraph--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/one-day-the-musical-west-end-2026/littlelondonwhispers--unknown.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
       "lear-off-west-end-2026/the-jewish-chronicle--john-nathan.json"
@@ -78,6 +83,13 @@
     ]
   },
   "startTime": "2026-12-21T01:52:47.733Z",
-  "lastProcessed": "the-jungle-book-west-end-2026/theatre-news--unknown.json",
-  "log": []
+  "lastProcessed": "the-jungle-book-west-end-2026/telegraph--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-21T02:54:34.008Z",
+      "event": "bb-session",
+      "session": "f133cba7",
+      "url": "https://littlelondonwhispers.substack.com/p/one-day"
+    }
+  ]
 }
