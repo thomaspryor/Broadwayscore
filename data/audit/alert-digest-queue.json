@@ -100,5 +100,32 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-21T10:08:33.123Z"
+  },
+  {
+    "conditionKey": "land-preexisting:lint-workflows::lint-committed-pii",
+    "title": "Test red on main: lint-committed-pii",
+    "description": "lint-workflows::lint-committed-pii fails on origin/main itself (lint-workflows), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9560-quiet-window. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50773084723",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "test",
+        "value": "lint-workflows::lint-committed-pii"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50773084723"
+      }
+    ],
+    "queuedAt": "2026-12-21T10:21:48.821Z"
   }
 ]
