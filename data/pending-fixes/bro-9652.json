@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9652",
   "planId": "9c52d43c-a28f-4a65-8bd4-b3e9c8c87e5f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-21T01:05:33.578Z",
   "submitter": {
     "name": null,
@@ -135,5 +135,19 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-21T01:45:52.044Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added moby-dick-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added high-spirits-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
