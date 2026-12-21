@@ -107,3 +107,10 @@ test('NON_THEATRICAL_GENRES matches the TS source in src/lib/genre.ts', () => {
     'JS and TS NON_THEATRICAL_GENRES lists must match',
   );
 });
+
+test('a repertory ballet at the Coliseum is dance; the same title elsewhere and other Coliseum shows are not (BRO-9727)', () => {
+  assert.equal(classifyGenre({ title: 'Nutcracker', venue: 'London Coliseum' }), 'dance');
+  assert.equal(classifyGenre({ title: 'Swan Lake', venue: 'London Coliseum' }), 'dance');
+  assert.equal(classifyGenre({ title: 'The Nutcracker And The Mouse King', venue: 'Soho Theatre Walthamstow' }), null);
+  assert.equal(classifyGenre({ title: 'My Neighbour Totoro', venue: 'London Coliseum' }), null);
+});

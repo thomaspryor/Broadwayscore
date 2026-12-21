@@ -134,6 +134,9 @@ const BANNED = [
   // email talking about itself, and "hearing" for how critics received a show.
   [/\b(?:in|of) this (?:email|issue|newsletter|edition)\b/i, 'the email talking about itself ("lowest score in this email"); just give the score'],
   [/\bhearings?\b/i, 'the odd word "hearing" for how critics received a show (say reception, or how critics felt)'],
+  // The sheet only lists openings with enough reviews, so "without a single West
+  // End opening" was false (owner, 2026-12-21: Google listed four, BRO-9727).
+  [/\b(?:no|zero|without (?:an? |any |one )?(?:single )?|not (?:an? |one )(?:single )?)(?:new )?[^.]{0,30}?\b(?:West End|Broadway|London|New York)\b[^.]{0,12}\bopen(?:ing|ings|ed|s)?\b|\b(?:all|every|each)\b[^.]{0,40}\bopen(?:ing|ings|ers?)\b[^.]{0,40}\b(?:are|is|was|were)\b[^.]{0,10}\bOff[- ](?:West End|Broadway)\b/i, 'a claim that a market had no openings, or that every opening was in one market (openings without enough reviews are not in the facts)'],
   // The send day moves (late owner sends, recovery runs): name the weekday.
   [/\b(?:today|tonight|tomorrow|yesterday|this weekend|next weekend|this morning|this evening)\b/i, 'a relative date (name the weekday instead)'],
 ];

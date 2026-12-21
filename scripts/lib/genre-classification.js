@@ -70,6 +70,8 @@ const GENRE_PATTERNS = [
 // musicals / gig-theatre — e.g. "...The Chaka Khan Musical" at the Peacock).
 const NOT_DANCE_DESPITE_VENUE = /\b(musical|in concert|the concert|gig theatre)\b/i;
 
+const BALLET_TITLES = /\b(?:nutcracker|swan lake|giselle|copp[eé]lia|sleeping beauty|la bayad[eè]re|le corsaire)\b/i;
+
 /**
  * Infer a show's genre, or null when no high-confidence signal exists.
  * @param {object} show - needs at least { title, venue, description }.
@@ -91,6 +93,10 @@ function classifyGenre(show) {
   }
 
   const venue = (show.venue || '').trim().toLowerCase();
+  // The Coliseum programmes opera and musicals too, so the venue alone says
+  // nothing, but a repertory ballet title there is the ballet (English National
+  // Ballet's Nutcracker sat on the site as a play, BRO-9727).
+  if (/\bcoliseum\b/.test(venue) && BALLET_TITLES.test(show.title || '')) return 'dance';
   if (DANCE_VENUES.has(venue) && !NOT_DANCE_DESPITE_VENUE.test(hay)) return 'dance';
 
   return null;

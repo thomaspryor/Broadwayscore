@@ -99,6 +99,11 @@ if (!argDate) { console.error('Usage: node gen-newsletter.mjs YYYY-MM-DD'); proc
 const weekStartStr = argDate;
 const weekEndDate = new Date(argDate + 'T12:00:00'); weekEndDate.setDate(weekEndDate.getDate() + 6);
 const weekEndStr = weekEndDate.toISOString().slice(0, 10);
+// Openings the data has not dated yet (BRO-9727): in memory only.
+const { classifyGenre } = cjsRequire(path.join(repo, 'scripts/lib/genre-classification'));
+for (const s of shows) if (s.status !== 'closed' && !s.genre && (s.category === 'west-end' || s.category === 'off-west-end') && classifyGenre(s) === 'dance') s.genre = 'dance'; // so a ballet is not tagged PLAY
+const { fillOpeningDatesFromReviews, emailMarket } = await import('./opening-gaps.mjs');
+for (const f of fillOpeningDatesFromReviews(shows, reviews, weekEndStr)) console.error(`[newsletter] ${f.id}: no openingDate on file, using ${f.date} from ${f.outlets} same-day reviews`);
 const horizon7Date = new Date(weekEndDate); horizon7Date.setDate(horizon7Date.getDate() + 7);
 const horizon7Str = horizon7Date.toISOString().slice(0, 10);
 
@@ -757,7 +762,7 @@ function showRow(show, opts = {}) {
   // the pill would be redundant. Enabled only where one section mixes markets (London
   // Openings carries both west-end and off-west-end, and the gold cards must be
   // distinguishable from the off-west-end ones).
-  const marketTag = opts.showMarket ? marketPill(show.category) : '';
+  const marketTag = opts.showMarket ? marketPill(emailMarket(show)) : '';
   const formatPill = show.type ? pill(resolveShowFormatForShow(show).label, resolveShowFormatForShow(show).emailColor, 'rgba(168,85,247,0.15)') : '';
   const revivalPill = show.isRevival ? pill('REVIVAL', '#d4a574', 'rgba(212,165,116,0.15)') : '';
   const reopenPill = opts.isReopening ? pill('REOPENED', '#a78bfa', 'rgba(167,139,250,0.18)') : '';
@@ -1065,7 +1070,7 @@ function upcomingOpeningsSection() {
     return `<tr>
       <td valign="middle" width="72" style="padding:${i===0?'14':'10'}px 0 ${isLast?'14':'10'}px 16px;">${thumb(s, 56)}</td>
       <td valign="middle" style="padding:${i===0?'14':'10'}px 8px ${isLast?'14':'10'}px 12px;">
-        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(s, s.title)} ${marketPill(s.category)} ${formatPill}${revivalPill}</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(s, s.title)} ${marketPill(emailMarket(s))} ${formatPill}${revivalPill}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:6px;line-height:1.4;">
           ${it.eventLabel} ${dayOf(it.eventDate)} ${fmt(it.eventDate)}${venue ? ` · ${venue}` : ''}
         </div>
@@ -1285,7 +1290,7 @@ function biggestMoverSection() {
     return `<tr>
       <td valign="middle" width="48" style="padding:12px 0 12px 12px;border-bottom:1px solid rgba(255,255,255,0.05);">${thumb(m.show, 48)}</td>
       <td valign="middle" style="padding:12px 6px 12px 10px;overflow-wrap:anywhere;word-break:break-word;border-bottom:1px solid rgba(255,255,255,0.05);">
-        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(m.show, m.show.title)} ${marketPill(m.show.category)}</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(m.show, m.show.title)} ${marketPill(emailMarket(m.show))}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:6px;">${m.reviewDelta > 0 ? '+' : ''}${m.reviewDelta} audience ${pluralNoun(Math.abs(m.reviewDelta), 'review')}</div>
       </td>
       <td valign="middle" width="96" align="center" style="padding:12px 10px 12px 4px;border-bottom:1px solid rgba(255,255,255,0.05);">
@@ -1310,7 +1315,7 @@ function biggestMoverSection() {
     return `<tr>
       <td valign="middle" width="48" style="padding:12px 0 12px 12px;border-bottom:1px solid rgba(255,255,255,0.05);">${thumb(m.show, 48)}</td>
       <td valign="middle" style="padding:12px 6px 12px 10px;overflow-wrap:anywhere;word-break:break-word;border-bottom:1px solid rgba(255,255,255,0.05);">
-        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(m.show, m.show.title)} ${marketPill(m.show.category)}</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(m.show, m.show.title)} ${marketPill(emailMarket(m.show))}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:6px;">+${m.newCount} review${m.newCount!==1?'s':''}</div>
       </td>
       <td valign="middle" width="96" align="center" style="padding:12px 10px 12px 4px;border-bottom:1px solid rgba(255,255,255,0.05);">
@@ -1620,7 +1625,7 @@ function outlierSection() {
       <td valign="middle" width="68" style="padding:14px 0 14px 14px;">${thumb(best.show, 56)}</td>
       <td valign="middle" style="padding:14px 8px 14px 10px;">
         <div style="font-size:13px;color:#fff;font-weight:700;line-height:1.25;">${criticLink(r.criticName, r.criticName || 'Unknown critic')} <span style="color:#9ca3af;font-weight:400;">· ${outletLink(r.outlet, r.outlet)}</span></div>
-        <div style="font-size:13px;color:#d1d5db;margin-top:2px;">on <strong style="color:#fff;">${showLink(best.show, best.show.title)}</strong> ${marketPill(best.show.category)}</div>
+        <div style="font-size:13px;color:#d1d5db;margin-top:2px;">on <strong style="color:#fff;">${showLink(best.show, best.show.title)}</strong> ${marketPill(emailMarket(best.show))}</div>
       </td>
       <td valign="middle" width="60" align="center" style="padding:14px 14px 14px 4px;">
         ${smallBadge(r.assignedScore, 48, best.show)}
@@ -1722,7 +1727,7 @@ function ravePanSection() {
         <td valign="top" style="padding:10px 16px 14px 12px;">
           <div style="font-size:15px;line-height:1.5;color:#e5e7eb;font-style:italic;border-left:2px solid ${accent};padding-left:12px;">&ldquo;${pick.quote}&rdquo;</div>
           <div style="font-size:12px;color:#9ca3af;margin-top:10px;">${criticLink(r.criticName, r.criticName || 'Unknown critic')} <span style="color:#6b7280;">· ${outletLink(r.outlet, r.outlet)}</span></div>
-          <div style="font-size:13px;color:#d1d5db;margin-top:3px;">on <strong style="color:#fff;">${showLink(s, s.title)}</strong> ${marketPill(s.category)} <span style="color:#6b7280;font-size:12px;">· scored it <strong style="color:${scoreColor};font-size:15px;">${Math.round(r.assignedScore)}</strong></span></div>
+          <div style="font-size:13px;color:#d1d5db;margin-top:3px;">on <strong style="color:#fff;">${showLink(s, s.title)}</strong> ${marketPill(emailMarket(s))} <span style="color:#6b7280;font-size:12px;">· scored it <strong style="color:${scoreColor};font-size:15px;">${Math.round(r.assignedScore)}</strong></span></div>
         </td>
       </tr>
     </table>`;
@@ -1894,7 +1899,7 @@ function recentOpeningRows(list) {
     return `<tr>
       <td valign="middle" width="68" style="padding:12px 10px 12px 0;${border}">${thumb(s, 56)}</td>
       <td valign="middle" style="padding:12px 0;${border}">
-        <div style="font-size:16px;color:#fff;font-weight:700;line-height:1.25;">${showLink(s, s.title)} ${marketPill(s.category)}</div>
+        <div style="font-size:16px;color:#fff;font-weight:700;line-height:1.25;">${showLink(s, s.title)} ${marketPill(emailMarket(s))}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Opened ${fmt(s.openingDate)} · ${a.count} reviews</div>
       </td>
       <td valign="middle" width="48" align="right" style="padding:12px 0;${border}">${smallBadge(a.avg, 48, s)}</td>
@@ -2297,7 +2302,7 @@ function buzziestSection() {
     return `<tr>
       <td valign="middle" width="68" style="padding:6px 10px 6px 0;${!isLast?'border-bottom:1px solid rgba(255,255,255,0.05);':''}">${thumb(c.show, 56)}</td>
       <td valign="middle" style="padding:6px 0;${!isLast?'border-bottom:1px solid rgba(255,255,255,0.05);':''}">
-        <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.25;">${showLink(c.show, c.show.title)} ${marketPill(c.show.category)}</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.25;">${showLink(c.show, c.show.title)} ${marketPill(emailMarket(c.show))}</div>
         <div style="font-size:11px;color:#9ca3af;margin-top:2px;">${metaLine}</div>
       </td>
       ${rc && c.rank ? `<td valign="middle" width="60" align="center" style="padding:6px 0;${!isLast?'border-bottom:1px solid rgba(255,255,255,0.05);':''}">
@@ -2312,7 +2317,7 @@ function buzziestSection() {
   const heroRow = `<tr>
       <td valign="middle" width="68" style="padding:6px 10px 6px 0;">${thumb(top.show, 56)}</td>
       <td valign="middle" style="padding:6px 0;">
-        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(top.show, top.show.title)} ${marketPill(top.show.category)}</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(top.show, top.show.title)} ${marketPill(emailMarket(top.show))}</div>
         <div style="font-size:11px;color:#9ca3af;margin-top:3px;">${top.rank ? `in <span style="color:#d1d5db;font-weight:600;">${top.rank.market}</span> social buzz` : display.sub}</div>
       </td>
       ${rankColors && top.rank ? `<td valign="middle" width="60" align="center" style="padding:6px 0;">
@@ -2732,7 +2737,7 @@ function mostReadSection(climberList) {
     <td valign="middle" width="68" style="padding:7px 10px 7px 0;${border}">${thumb(it.show, 56)}</td>
     <td valign="middle" style="padding:7px 0;${border}">
       <a href="${SITE}/show/${it.slug}" style="text-decoration:none;display:block;">
-        <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.3;">${it.title} ${marketPill(it.category)}</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.3;">${it.title} ${marketPill(emailMarket(it))}</div>
         <div style="font-size:11px;color:#22c55e;margin-top:2px;font-weight:600;">${fmtGrowth(it.growth)}</div>
       </a>
     </td>
@@ -3543,6 +3548,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
   };
   const scoreBit = (s, a) => `Critic Score ${Math.round(a.raw ?? a.avg)}/100 from ${a.count} critics`;
   lines.push(`The email covers the week of ${DAY(weekStartStr)} to ${DAY(weekEndStr)}.`);
+  lines.push('Openings without enough reviews for a score are left out of this sheet, so never say a market had no openings, or that every opening was in one market.');
   lines.push(IS_WE
     ? 'Editorial: this is the London edition. Lead with this week\'s London openings (West End and Off West End). Opera and Broadway have their own sections lower down and should not lead.'
     : 'Editorial: this is the New York edition. Lead with this week\'s Broadway and Off-Broadway openings. London and opera have their own sections lower down and should not lead.');
@@ -3554,7 +3560,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     const s = shows.find(x => x.id === r.id); const a = s && aggregateScore(s.id);
     if (!s || !a || !inBody(s.title)) continue;
     seen.add(s.id); use(s);
-    const where = isOperaShow(s) ? 'opera (secondary section)' : (IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadway']).includes(s.category) ? MKT[s.category] : `${MKT[s.category] || s.category} (secondary section)`;
+    const where = isOperaShow(s) ? 'opera (secondary section)' : (IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadway']).includes(s.category) ? MKT[emailMarket(s)] : `${MKT[emailMarket(s)] || s.category} (secondary section)`;
     const fresh = !isWeekNews(s) && _freshReturns.get(s.id);
     // oldCount 0: the earlier link was a pre-review mention, so nothing to say about it.
     const when = !s.openingDate ? 'opened recently'
@@ -3578,7 +3584,7 @@ function buildSubjectFacts({ receptionOf, receptionLine, closedFactLine, NOT_STI
     .sort((x, y) => y.a.avg - x.a.avg).slice(0, 6);
   for (const { s, a } of closing) {
     use(s);
-    lines.push(`Closing soon: ${s.title}, ${MKT[s.category]}${s.venue ? ` at ${s.venue}` : ''}${s.openingDate ? `, opened ${DAY(s.openingDate)}` : ''}. Final performance ${DAY(s.closingDate)}. ${scoreBit(s, a)}.`);
+    lines.push(`Closing soon: ${s.title}, ${MKT[emailMarket(s)]}${s.venue ? ` at ${s.venue}` : ''}${s.openingDate ? `, opened ${DAY(s.openingDate)}` : ''}. Final performance ${DAY(s.closingDate)}. ${scoreBit(s, a)}.`);
   }
   if (ravepan) {
     const { rave, pan } = findWeekRavePan();
