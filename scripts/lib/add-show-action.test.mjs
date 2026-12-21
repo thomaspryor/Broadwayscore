@@ -317,11 +317,17 @@ test('BRO-8968: the predicate reads the REAL applyAddShow refusals (a reworded m
 }
 
 // BRO-9687 class guard: retired show re-added under a new id must be refused (title+venue, venue suffix folded).
+// Uses injected entries so it does not depend on the gitignored private registry.
+const retiredCirque = [{ id: 'cirque-alice-off-west-end-2026', title: 'Cirque Alice', venue: 'Royal Festival Hall - Southbank Centre' }];
+const cirqueRow = () => ({ id: 'cirque-alice-off-west-end-2027', slug: 'cirque-alice-off-west-end-2027', title: 'Cirque Alice', venue: 'Royal Festival Hall', category: 'off-west-end', market: 'west-end', status: 'upcoming', type: 'play', openingDate: '2027-12-15', tags: [] });
 test('refuses a retired show re-added under a new id (Cirque Alice)', () => {
-  const row = { id: 'cirque-alice-off-west-end-2027', slug: 'cirque-alice-off-west-end-2027', title: 'Cirque Alice', venue: 'Royal Festival Hall', category: 'off-west-end', market: 'west-end', status: 'upcoming', type: 'play', openingDate: '2027-12-15', tags: [] };
-  const r = applyAddShow([], { show: row });
+  const r = applyAddShow([], { show: cirqueRow() }, { retiredEntries: retiredCirque });
   assert.equal(r.ok, false);
   assert.match(r.reason, /matches retired show "cirque-alice-off-west-end-2026"/);
-  const r2 = applyAddShow([], { show: row, unretireOf: 'cirque-alice-off-west-end-2026' });
-  assert.doesNotMatch(r2.reason || '', /matches retired show/);
+});
+test('unretireOf must name the matched id; a different venue room is not folded away', () => {
+  assert.equal(applyAddShow([], { show: cirqueRow(), unretireOf: 'something-else' }, { retiredEntries: retiredCirque }).ok, false);
+  assert.doesNotMatch(applyAddShow([], { show: cirqueRow(), unretireOf: 'cirque-alice-off-west-end-2026' }, { retiredEntries: retiredCirque }).reason || '', /matches retired show/);
+  const other = [{ id: 'x-old', title: 'Cirque Alice', venue: 'Theatre Royal, Drury Lane' }];
+  assert.doesNotMatch(applyAddShow([], { show: { ...cirqueRow(), venue: 'Theatre Royal, Haymarket' } }, { retiredEntries: other }).reason || '', /matches retired show/);
 });

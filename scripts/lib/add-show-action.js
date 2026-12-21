@@ -126,7 +126,7 @@ function newRowDuplicate(shows, show, distinctFrom, { ticketOnly = false } = {})
   return null;
 }
 
-function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
+function applyAddShow(shows, action, { isRetired, root, synopsisSource, retiredEntries } = {}) {
   const show = action && action.show;
   if (!show || typeof show !== 'object') return { ok: false, reason: 'add-show: missing show object' };
   // A Broadway production announced before its theater is booked has no venue yet
@@ -149,14 +149,14 @@ function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
   const retired = typeof isRetired === 'function' ? isRetired(show.id) : require('./retired-show-ids').isRetiredId(show.id);
   if (retired) return { ok: false, reason: `add-show: id "${show.id}" is in the retired-show registry (data/retired-show-ids.json); unretire it first if this is a deliberate re-add` };
   // BRO-9687: a retired show re-added under a NEW id (cirque-alice-west-end-2026 vs retired cirque-alice-off-west-end-2026)
-  // slipped past the id check. Match on title + venue, folding "X - Southbank Centre" / "X, City" to "X". Opt-out: action.unretireOf.
+  // slipped past the id check. Match on title + venue, folding "X - Southbank Centre" to "X". Opt-out: action.unretireOf equal to the matched id.
   // venue-write-guard-ok: retired-registry comparison objects, never written to shows.json
-  if (!action.unretireOf && show.title && show.venue) {
+  if (show.title && show.venue) {
     const rs = require('./retired-show-ids');
-    const fold = (v) => String(v).split(/\s+[-–—]\s+|,/)[0];
-    const entries = rs.loadRetiredIds().filter(e => e.title && e.venue).map(e => ({ ...e, venue: fold(e.venue) }));
+    const fold = (v) => String(v).split(/\s+[-–—]\s+/)[0];
+    const entries = (retiredEntries || rs.loadRetiredIds()).filter(e => e.title && e.venue).map(e => ({ ...e, venue: fold(e.venue) }));
     const hit = rs.matchesRetired({ title: show.title, venue: fold(show.venue) }, entries);
-    if (hit && hit.matchedBy === 'title+venue') return { ok: false, reason: `add-show: "${show.title}" at "${show.venue}" matches retired show "${hit.id}" (data/retired-show-ids.json); unretire it and rename onto that id (action.unretireOf) instead of minting a new id` };
+    if (hit && hit.matchedBy === 'title+venue' && action.unretireOf !== hit.id) return { ok: false, reason: `add-show: "${show.title}" at "${show.venue}" matches retired show "${hit.id}" (data/retired-show-ids.json); unretire it and rename onto that id instead of minting a new id (a deliberate re-add names it as action.unretireOf)` };
   }
   if (shows.some(s => s.slug === show.slug)) return { ok: false, reason: `add-show: slug "${show.slug}" already exists` };
   // BRO-9317: a shouted title (BWW listing "THE FULL MONTY") fails validate-data the moment it lands, and that error
