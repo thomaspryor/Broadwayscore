@@ -1,7 +1,11 @@
 // BRO-9728: a new fix on a root-cause card must answer for every past case, not only the newest one.
-import { test } from 'node:test';
+import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { guardProcessExit } from '../../tests/helpers/process-exit-guard.mjs';
+
+afterEach(() => { process.exitCode = 0; });
+guardProcessExit();
 const require = createRequire(import.meta.url);
 const cc = require('./root-cause-cases-covered.js');
 const d = require('../recurrence-detector.js');
