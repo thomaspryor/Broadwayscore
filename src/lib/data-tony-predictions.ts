@@ -3,6 +3,8 @@
  * Extracted from src/app/tony-awards/page.tsx to avoid duplication.
  */
 
+import { applyCategoryRuling } from './tony-season-groups';
+import { getTonyCategoryRuling } from './tony-category-rulings';
 import { getBroadwayShows } from '@/lib/data-core';
 import type { ComputedShow } from '@/lib/engine';
 import { getAudienceBuzz, getAudienceGrade, hasFullConfidenceAudienceReviews } from '@/lib/data-audience';
@@ -1247,10 +1249,11 @@ export function getIneligibleShows(allShows: ComputedShow[], season: TonySeasonW
     if (ruling?.season !== awardsSeason || ruling.eligible !== false) continue;
     if (!ruling.note) continue; // no explanation = don't surface
     let categoryKey: TonyCategoryKey;
-    if (show.type === 'musical' && !show.isRevival) categoryKey = 'best-musical';
-    else if (show.type === 'play' && !show.isRevival) categoryKey = 'best-play';
-    else if (show.type === 'musical' && show.isRevival) categoryKey = 'best-revival-musical';
-    else if (show.type === 'play' && show.isRevival) categoryKey = 'best-revival-play';
+    const shape = applyCategoryRuling(show, getTonyCategoryRuling(show.id));
+    if (shape.type === 'musical' && !shape.isRevival) categoryKey = 'best-musical';
+    else if (shape.type === 'play' && !shape.isRevival) categoryKey = 'best-play';
+    else if (shape.type === 'musical' && shape.isRevival) categoryKey = 'best-revival-musical';
+    else if (shape.type === 'play' && shape.isRevival) categoryKey = 'best-revival-play';
     else continue;
     out.push({ slug: show.slug, title: show.title, categoryKey, note: ruling.note });
   }
@@ -1413,11 +1416,15 @@ export function groupIntoCategories(
       if (nomineeIds && nomineeIds.size > 0) {
         matching = eligible.filter(s => nomineeIds.has(s.id));
       } else {
-        // Fallback (no nominees yet for this category): use the type filter.
-        matching = eligible.filter(cat.filter);
+        // Fallback (no nominees yet for this category): use the type filter,
+        // with any committee category ruling applied.
+        matching = eligible.filter(s => cat.filter(applyCategoryRuling(s, getTonyCategoryRuling(s.id))));
       }
     } else {
-      matching = eligible.filter(cat.filter);
+      // Before nominations: the Administration Committee's category ruling,
+      // where there is one, beats shows.json's type/isRevival guess (BRO-9735:
+      // Downstate was ruled a revival but listed under Best Play).
+      matching = eligible.filter(s => cat.filter(applyCategoryRuling(s, getTonyCategoryRuling(s.id))));
     }
 
     const scored = matching
