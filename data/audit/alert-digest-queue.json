@@ -1429,5 +1429,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-21T03:04:53.320Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9699-owner-wording",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9699-owner-wording",
+    "description": "land.yml did not land land/bro-9699-owner-wording: the scripts-lib-tests gate went red at 42ffbfe3b7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50724771952",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9699-owner-wording"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "42ffbfe3b709b394b901ca57cb8be2f1459ed0be"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50724771952"
+      }
+    ],
+    "queuedAt": "2026-12-21T04:07:45.794Z"
   }
 ]
