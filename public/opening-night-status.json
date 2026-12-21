@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T08:36:16.567Z",
+  "generatedAt": "2026-12-21T10:43:54.204Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -572,6 +572,248 @@
           "p": 3,
           "m": 1,
           "n": 1,
+          "bc": "waiting"
+        }
+      ]
+    },
+    {
+      "id": "the-animals-come-to-the-table-globe-off-west-end-2026",
+      "title": "The Animals Come to the Table",
+      "market": "west-end",
+      "category": "off-west-end",
+      "type": "play",
+      "openingDate": "2026-12-18",
+      "status": "open",
+      "slug": "the-animals-come-to-the-table-globe-off-west-end",
+      "thumbnail": "/images/shows/the-animals-come-to-the-table-globe-off-west-end-2026/thumbnail.jpg",
+      "siteScore": 55.07,
+      "liveScore": 55,
+      "scoreDrift": -0.07000000000000028,
+      "belowThreshold": false,
+      "reviewsNeeded": 0,
+      "siteFileExists": true,
+      "total": 16,
+      "t1": 6,
+      "t2": 5,
+      "t3": 5,
+      "positive": 3,
+      "mixed": 7,
+      "negative": 6,
+      "readiness": {
+        "ready": true,
+        "reasons": [],
+        "highConfidence": 16,
+        "thresholds": {
+          "minReviews": 8,
+          "minT1": 3,
+          "minT2": 2,
+          "minHiConf": 6
+        }
+      },
+      "broadcast": {
+        "state": "waiting",
+        "detail": "Ready — awaiting send"
+      },
+      "missingT1": [
+        {
+          "name": "The Guardian",
+          "isDualMarket": true
+        },
+        {
+          "name": "Observer",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Sunday Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Independent",
+          "isDualMarket": true
+        },
+        {
+          "name": "The i",
+          "isDualMarket": false
+        },
+        {
+          "name": "Daily Mail",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Mail on Sunday",
+          "isDualMarket": true
+        }
+      ],
+      "missingT2": [
+        {
+          "name": "The New York Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Variety",
+          "isDualMarket": true
+        },
+        {
+          "name": "BroadwayWorld",
+          "isDualMarket": true
+        },
+        {
+          "name": "New York Theatre Guide",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Arts Desk",
+          "isDualMarket": false
+        },
+        {
+          "name": "BritishTheatre.com",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Spectator (UK)",
+          "isDualMarket": false
+        },
+        {
+          "name": "LondonTheatre1",
+          "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-12-21T10:43:54.204Z",
+          "rc": 16,
+          "s": 55.07,
+          "t1": 6,
+          "t2": 5,
+          "t3": 5,
+          "p": 3,
+          "m": 7,
+          "n": 6,
+          "bc": "waiting"
+        }
+      ]
+    },
+    {
+      "id": "mother-russia-off-west-end-2026",
+      "title": "Mother Russia",
+      "market": "west-end",
+      "category": "off-west-end",
+      "type": "play",
+      "openingDate": "2026-12-18",
+      "status": "open",
+      "slug": "mother-russia-off-west-end",
+      "thumbnail": "/images/shows/mother-russia-off-west-end-2026/thumbnail.webp",
+      "siteScore": 82.67,
+      "liveScore": 83,
+      "scoreDrift": 0.3299999999999983,
+      "belowThreshold": false,
+      "reviewsNeeded": 0,
+      "siteFileExists": true,
+      "total": 13,
+      "t1": 3,
+      "t2": 5,
+      "t3": 5,
+      "positive": 11,
+      "mixed": 2,
+      "negative": 0,
+      "readiness": {
+        "ready": true,
+        "reasons": [],
+        "highConfidence": 13,
+        "thresholds": {
+          "minReviews": 8,
+          "minT1": 3,
+          "minT2": 2,
+          "minHiConf": 6
+        }
+      },
+      "broadcast": {
+        "state": "waiting",
+        "detail": "Ready — awaiting send"
+      },
+      "missingT1": [
+        {
+          "name": "Observer",
+          "isDualMarket": true
+        },
+        {
+          "name": "Financial Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Telegraph",
+          "isDualMarket": true
+        },
+        {
+          "name": "Evening Standard",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Independent",
+          "isDualMarket": true
+        },
+        {
+          "name": "The i",
+          "isDualMarket": false
+        },
+        {
+          "name": "Time Out London",
+          "isDualMarket": false
+        },
+        {
+          "name": "Daily Mail",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Mail on Sunday",
+          "isDualMarket": true
+        }
+      ],
+      "missingT2": [
+        {
+          "name": "The New York Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Variety",
+          "isDualMarket": true
+        },
+        {
+          "name": "New York Theatre Guide",
+          "isDualMarket": true
+        },
+        {
+          "name": "WhatsOnStage",
+          "isDualMarket": true
+        },
+        {
+          "name": "British Theatre Guide",
+          "isDualMarket": false
+        },
+        {
+          "name": "BritishTheatre.com",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Spectator (UK)",
+          "isDualMarket": false
+        },
+        {
+          "name": "LondonTheatre1",
+          "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-12-21T10:43:54.204Z",
+          "rc": 13,
+          "s": 82.67,
+          "t1": 3,
+          "t2": 5,
+          "t3": 5,
+          "p": 11,
+          "m": 2,
+          "n": 0,
           "bc": "waiting"
         }
       ]
