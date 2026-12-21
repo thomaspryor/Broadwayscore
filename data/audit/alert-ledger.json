@@ -63560,13 +63560,13 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-21T18:20:40.405Z",
-      "lastSeen": "2026-12-21T20:48:58.878Z",
+      "lastSeen": "2026-12-21T21:28:24.239Z",
       "lastNotifiedAt": "2026-12-21T18:20:40.405Z",
       "lastSurfacedAt": "2026-12-21T18:20:40.405Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "open",
@@ -64185,6 +64185,32 @@
         "runId": "50895796537",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50895796537"
       }
+    },
+    "land:land/bro-9728-cover-every-case": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9728-cover-every-case",
+      "firstSeen": "2026-12-21T21:28:24.114Z",
+      "incidentOpenedAt": "2026-12-21T21:28:24.114Z",
+      "lastSeen": "2026-12-21T21:28:24.114Z",
+      "lastNotifiedAt": "2026-12-21T21:28:24.114Z",
+      "lastSurfacedAt": "2026-12-21T21:28:24.114Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/trace-excludes-bulk-data.test.mjs::every tracked data/ dir over 1MB is excluded from func#db8560fd13": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read [testCodeFailure]",
+      "firstSeen": "2026-12-21T21:28:24.274Z",
+      "incidentOpenedAt": "2026-12-21T21:28:24.274Z",
+      "lastSeen": "2026-12-21T21:28:24.274Z",
+      "lastNotifiedAt": "2026-12-21T21:28:24.274Z",
+      "lastSurfacedAt": "2026-12-21T21:28:24.274Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
