@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-20T08:23:53.776Z",
-  "scanned": 5265,
-  "showsWithViolations": 197,
-  "totalViolations": 217,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-21T09:13:22.349Z",
+  "scanned": 5272,
+  "showsWithViolations": 198,
+  "totalViolations": 218,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "hamilton-tour-2024::https://hamiltonmusical.com/us-tour/home/"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -96,6 +98,7 @@
     "starstruck-regional-2026::https://www.theatermania.com/news/review-indigo-girl-emily-saliers-gives-cyrano-a-major-nose-job-in-starstuck_1826767/",
     "arcadia-duke-of-yorks-west-end-2026::https://www.telegraph.co.uk/theatre/what-to-see/stoppards-masterpiece-dazzling-return/",
     "very-blue-light-off-broadway-2026::https://www.theatrely.com/post/a-september-review-roundup",
+    "hamilton-tour-2024::https://hamiltonmusical.com/us-tour/home/",
     "here-we-are-west-end-2025::https://www.dailymail.co.uk/tvshowbiz/article-14694097/PATRICK-MARMION-reviews-National-Theatre-notch-cast-Sondheims-send-flimsy-forgettable.html",
     "the-shitheads-west-end-2026::https://www.allthatdazzles.co.uk/post/review-the-sh-theads-royal-court-jerwood-theatre-upstairs",
     "the-shitheads-west-end-2026::https://www.whatsonstage.com/news/the-shtheads-at-the-royal-court-review_1712175/",
@@ -1327,6 +1330,21 @@
           "criticName": "Joey Sims",
           "url": "https://www.theatrely.com/post/a-september-review-roundup",
           "urlSlug": "post a-september-review-roundup",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "hamilton-tour-2024",
+      "title": "Hamilton",
+      "openingDate": "2024-08-16",
+      "message": "Review URL for the-lebanon-reporter/Scott L. Miley does not mention show slug (checked: hamilton-tour-2024, hamilton, hamilton-tour): https://hamiltonmusical.com/us-tour/home/",
+      "violations": [
+        {
+          "outletId": "the-lebanon-reporter",
+          "criticName": "Scott L. Miley",
+          "url": "https://hamiltonmusical.com/us-tour/home/",
+          "urlSlug": "us-tour home",
           "namesOtherShow": null
         }
       ]

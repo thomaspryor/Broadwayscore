@@ -1,10 +1,17 @@
 {
-  "updatedAt": "2026-12-20T08:21:45.266Z",
-  "scanned": 5265,
-  "showsWithViolations": 508,
-  "totalViolations": 689,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-21T09:11:15.000Z",
+  "scanned": 5272,
+  "showsWithViolations": 509,
+  "totalViolations": 694,
+  "newSinceLastRun": 6,
+  "newViolationKeys": [
+    "dark-of-the-moon-off-west-end-2026::artsdesk--gary-naylor.json",
+    "high-society-off-west-end-2026::theatrecat--libby-purves-and-friends.json",
+    "hamilton-tour-2024::edge-media-network--will-demers.json",
+    "hamilton-tour-2024::the-lebanon-reporter--scott-l-miley.json",
+    "im-not-running-west-end-2018::daily-mail--quentin-letts.json",
+    "im-not-running-west-end-2018::sunday-times--david-jays.json"
+  ],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -261,7 +268,7 @@
     "a-month-in-the-country-off-west-end-2026::standard--nick-curtis.json",
     "a-month-in-the-country-off-west-end-2026::whatsonstage--alex-wood.json",
     "a-month-in-the-country-off-west-end-2026::whatsonstage--sarah-crompton.json",
-    "dark-of-the-moon-off-west-end-2026::artsdesk--unknown.json",
+    "dark-of-the-moon-off-west-end-2026::artsdesk--gary-naylor.json",
     "evening-all-afternoon-off-west-end-2026::financialtimes--sarah-hemming.json",
     "evening-all-afternoon-off-west-end-2026::guardian--arifa-akbar.json",
     "evening-all-afternoon-off-west-end-2026::thestage--sam-marlowe.json",
@@ -319,6 +326,7 @@
     "dog-mom-off-west-end-2026::thestage--neil-norman.json",
     "barcelona-west-end-2024::times-uk--clive-davis.json",
     "high-society-off-west-end-2026::guardian--arifa-akbar.json",
+    "high-society-off-west-end-2026::theatrecat--libby-purves-and-friends.json",
     "guess-how-much-i-love-you-west-end-2026::i-paper--fiona-mountford.json",
     "american-psycho-off-west-end-2026::thestage--sam-marlowe.json",
     "ballad-lines-off-west-end-2026::guardian--emma-john.json",
@@ -334,6 +342,8 @@
     "youre-so-special-off-west-end-2026::thestage--holly-omahony.json",
     "palesteenian-off-west-end-2026::guardian--arifa-akbar.json",
     "tinderella-off-west-end-2026::thestage--paul-vale.json",
+    "hamilton-tour-2024::edge-media-network--will-demers.json",
+    "hamilton-tour-2024::the-lebanon-reporter--scott-l-miley.json",
     "the-legends-of-them-west-end-2024::guardian--arifa-akbar.json",
     "here-we-are-west-end-2025::times-uk--clive-davis.json",
     "waiting-for-godot-west-end-2024::times-uk--clive-davis.json",
@@ -487,7 +497,9 @@
     "the-visit-or-the-old-lady-comes-to-call-west-end-2020::thestage--tim-bano.json",
     "the-prince-of-egypt-west-end-2020::artsdesk--marianka-swain.json",
     "the-prince-of-egypt-west-end-2020::times-uk--clive-davis.json",
+    "im-not-running-west-end-2018::daily-mail--quentin-letts.json",
     "im-not-running-west-end-2018::guardian--michael-billington.json",
+    "im-not-running-west-end-2018::sunday-times--david-jays.json",
     "im-not-running-west-end-2018::whatsonstage--whatsonstage-reviewer.json",
     "when-we-have-sufficiently-tortured-each-other-west-end-2019::the-jewish-chronicle--john-nathan.json",
     "9-to-5-the-musical-west-end-2019::guardian--michael-billington.json",
@@ -5957,13 +5969,13 @@
       "showId": "dark-of-the-moon-off-west-end-2026",
       "title": "Dark of the Moon",
       "openingDate": "2026-05-26",
-      "message": "artsdesk/Unknown (artsdesk--unknown.json) SHIPPED but fullText never mentions 'Dark of the Moon' (5989 chars): https://theartsdesk.com/theatre/dark-moon-charing-cross-theatre-review-immortals-inject-life-quiet-tennessee-village",
+      "message": "artsdesk/Gary Naylor (artsdesk--gary-naylor.json) SHIPPED but fullText never mentions 'Dark of the Moon' (5989 chars): https://theartsdesk.com/theatre/dark-moon-charing-cross-theatre-review-immortals-inject-life-quiet-tennessee-village",
       "violations": [
         {
-          "filename": "artsdesk--unknown.json",
+          "filename": "artsdesk--gary-naylor.json",
           "url": "https://theartsdesk.com/theatre/dark-moon-charing-cross-theatre-review-immortals-inject-life-quiet-tennessee-village",
           "outletId": "artsdesk",
-          "criticName": "Unknown",
+          "criticName": "Gary Naylor",
           "haystackLength": 5989,
           "textIssuesFlag": false,
           "triage": {
@@ -7197,7 +7209,7 @@
       "showId": "high-society-off-west-end-2026",
       "title": "High Society",
       "openingDate": "2026-06-03",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'High Society' (3119 chars): https://www.theguardian.com/stage/2026/jun/04/high-society-review-barbican-theatre-london",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'High Society' (3119 chars): https://www.theguardian.com/stage/2026/jun/04/high-society-review-barbican-theatre-london\ntheatrecat/Libby Purves and friends (theatrecat--libby-purves-and-friends.json) SHIPPED but fullText never mentions 'High Society' (3799 chars, textIssues flag set): https://theatrecat.com/2026/06/04/high-society-barbican-ec2/",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -7206,6 +7218,22 @@
           "criticName": "Arifa Akbar",
           "haystackLength": 3119,
           "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "theatrecat--libby-purves-and-friends.json",
+          "url": "https://theatrecat.com/2026/06/04/high-society-barbican-ec2/",
+          "outletId": "theatrecat",
+          "criticName": "Libby Purves and friends",
+          "haystackLength": 3799,
+          "textIssuesFlag": true,
           "triage": {
             "bucket": "unresolved",
             "evidence": [
@@ -7548,7 +7576,7 @@
     {
       "showId": "tinderella-off-west-end-2026",
       "title": "Tinderella",
-      "openingDate": "2026-12-10",
+      "openingDate": "2026-12-14",
       "message": "thestage/Paul Vale (thestage--paul-vale.json) SHIPPED but fullText never mentions 'Tinderella' (1652 chars, textIssues flag set): https://thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
       "violations": [
         {
@@ -7564,6 +7592,46 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "hamilton-tour-2024",
+      "title": "Hamilton",
+      "openingDate": "2024-08-16",
+      "message": "edge-media-network/Will Demers (edge-media-network--will-demers.json) SHIPPED but fullText never mentions 'Hamilton' (500 chars): https://providence.edgemedianetwork.com/story.php?ch=entertainment&sc=theatre&id=311087&review:_hamilton_continues_to_amaze_in_revisit_to_providence\nthe-lebanon-reporter/Scott L. Miley (the-lebanon-reporter--scott-l-miley.json) SHIPPED but fullText never mentions 'Hamilton' (378 chars): https://hamiltonmusical.com/us-tour/home/",
+      "violations": [
+        {
+          "filename": "edge-media-network--will-demers.json",
+          "url": "https://providence.edgemedianetwork.com/story.php?ch=entertainment&sc=theatre&id=311087&review:_hamilton_continues_to_amaze_in_revisit_to_providence",
+          "outletId": "edge-media-network",
+          "criticName": "Will Demers",
+          "haystackLength": 500,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "the-lebanon-reporter--scott-l-miley.json",
+          "url": "https://hamiltonmusical.com/us-tour/home/",
+          "outletId": "the-lebanon-reporter",
+          "criticName": "Scott L. Miley",
+          "haystackLength": 378,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -10805,14 +10873,46 @@
       "showId": "im-not-running-west-end-2018",
       "title": "I'm Not Running",
       "openingDate": "2018-10-08",
-      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'I'm Not Running' (3336 chars): https://www.theguardian.com/stage/2018/oct/10/im-not-running-review-david-hare-lyttelton-national-theatre\nwhatsonstage/WhatsOnStage Reviewer (whatsonstage--whatsonstage-reviewer.json) SHIPPED but fullText never mentions 'I'm Not Running' (2925 chars): https://www.whatsonstage.com/news/review-im-not-running-national-theatre_47767/",
+      "message": "daily-mail/Quentin Letts (daily-mail--quentin-letts.json) SHIPPED but fullText never mentions 'I'm Not Running' (2391 chars): https://www.dailymail.com/tvshowbiz/article-6267483/QUENTIN-LETTS-reviews-Im-Not-Running-Royal-National-Theatre.html\nguardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'I'm Not Running' (3336 chars): https://www.theguardian.com/stage/2018/oct/10/im-not-running-review-david-hare-lyttelton-national-theatre\nsunday-times/David Jays (sunday-times--david-jays.json) SHIPPED but fullText never mentions 'I'm Not Running' (7590 chars): https://www.thetimes.com/culture/theatre-dance/article/theatre-review-i-m-not-running-lyttelton-national-theatre-london-qfmdtwxbc\nwhatsonstage/WhatsOnStage Reviewer (whatsonstage--whatsonstage-reviewer.json) SHIPPED but fullText never mentions 'I'm Not Running' (2925 chars): https://www.whatsonstage.com/news/review-im-not-running-national-theatre_47767/",
       "violations": [
+        {
+          "filename": "daily-mail--quentin-letts.json",
+          "url": "https://www.dailymail.com/tvshowbiz/article-6267483/QUENTIN-LETTS-reviews-Im-Not-Running-Royal-National-Theatre.html",
+          "outletId": "daily-mail",
+          "criticName": "Quentin Letts",
+          "haystackLength": 2391,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
         {
           "filename": "guardian--michael-billington.json",
           "url": "https://www.theguardian.com/stage/2018/oct/10/im-not-running-review-david-hare-lyttelton-national-theatre",
           "outletId": "guardian",
           "criticName": "Michael Billington",
           "haystackLength": 3336,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "sunday-times--david-jays.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-i-m-not-running-lyttelton-national-theatre-london-qfmdtwxbc",
+          "outletId": "sunday-times",
+          "criticName": "David Jays",
+          "haystackLength": 7590,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
@@ -15803,11 +15903,11 @@
     }
   ],
   "triage": {
-    "total": 689,
+    "total": 694,
     "counts": {
-      "excerpt": 113,
+      "excerpt": 115,
       "wrong-production": 9,
-      "unresolved": 534,
+      "unresolved": 537,
       "truncated": 33
     },
     "outletPlans": [
@@ -16170,7 +16270,7 @@
             "requiresArticleReview": true
           },
           {
-            "file": "dark-of-the-moon-off-west-end-2026/artsdesk--unknown.json",
+            "file": "dark-of-the-moon-off-west-end-2026/artsdesk--gary-naylor.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -16856,12 +16956,21 @@
       },
       {
         "outletId": "daily-mail",
-        "total": 3,
+        "total": 4,
         "counts": {
-          "unresolved": 3
+          "unresolved": 4
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "im-not-running-west-end-2018/daily-mail--quentin-letts.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
           {
             "file": "lemons-lemons-lemons-lemons-lemons-west-end-2023/daily-mail--patrick-marmion.json",
             "bucket": "unresolved",
@@ -16923,6 +17032,25 @@
             "bucket": "truncated",
             "evidence": [
               "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        ]
+      },
+      {
+        "outletId": "edge-media-network",
+        "total": 1,
+        "counts": {
+          "excerpt": 1
+        },
+        "requiresArticleReview": true,
+        "candidates": [
+          {
+            "file": "hamilton-tour-2024/edge-media-network--will-demers.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
@@ -20398,13 +20526,22 @@
       },
       {
         "outletId": "sunday-times",
-        "total": 6,
+        "total": 7,
         "counts": {
-          "unresolved": 5,
+          "unresolved": 6,
           "truncated": 1
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "im-not-running-west-end-2018/sunday-times--david-jays.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
           {
             "file": "marriage-material-off-west-end-2025/sunday-times--clive-davis.json",
             "bucket": "unresolved",
@@ -20695,6 +20832,25 @@
         ]
       },
       {
+        "outletId": "the-lebanon-reporter",
+        "total": 1,
+        "counts": {
+          "excerpt": 1
+        },
+        "requiresArticleReview": true,
+        "candidates": [
+          {
+            "file": "hamilton-tour-2024/the-lebanon-reporter--scott-l-miley.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        ]
+      },
+      {
         "outletId": "the-nation",
         "total": 1,
         "counts": {
@@ -20819,14 +20975,23 @@
       },
       {
         "outletId": "theatrecat",
-        "total": 6,
+        "total": 7,
         "counts": {
-          "unresolved": 6
+          "unresolved": 7
         },
         "requiresArticleReview": true,
         "candidates": [
           {
             "file": "a-small-and-quiet-light-off-west-end-2026/theatrecat--unknown.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "high-society-off-west-end-2026/theatrecat--libby-purves-and-friends.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"

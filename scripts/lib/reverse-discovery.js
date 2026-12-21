@@ -902,7 +902,37 @@ function candidateKey(c) {
   return `${c.source}:${normalizeTitle(c.title)}`;
 }
 
+/**
+ * ONE definition of "this discovery candidate is not catalogued" (BRO-9707).
+ * The audit (candidate list) and the health-check row ("reviewed shows missing
+ * from shows.json") each carried their own copy of this decision chain, and
+ * every fix (BRO-8149, BRO-9134, BRO-9668) patched one copy, so the row kept
+ * disagreeing with the audit. Both now call this; do not inline matcher calls
+ * in either (reverse-discovery-single-predicate.test.mjs enforces it).
+ *
+ * ctx: { shows, nycIndex, weIndex, ukShows, isSameProduction }
+ * opts.rowOnly: extra health-row-only proof (venue-tail match) too loose to suppress the audit itself.
+ */
+function isCandidateStillMissing(c, ctx, opts = {}) {
+  if (!c || !c.title) return false; // untitled items were never candidates (findUnmatchedCandidates filtered them)
+  const { shows, nycIndex, weIndex, ukShows, isSameProduction } = ctx;
+  if (c.market === 'uk-regional') return !ukShows.some((s) => isSameProduction(c, s));
+  if (c.market && c.market !== 'west-end' && c.market !== 'nyc') return false; // missing market = nyc (legacy report rows)
+  const index = c.market === 'west-end' ? weIndex : nycIndex;
+  const bww = c.source === 'bww-roundup' && c.market !== 'west-end';
+  if (c.source === 'bww-roundup' && resolveBwwRoundupUrlShowId(c, shows)) return false;
+  if (titleMatchesIndex(c.title, index, bww ? { allowClosedRevival: true } : {})) return false;
+  // BWW files West End / tour roundups as 'nyc' (see bwwRoundupCataloguedElsewhere).
+  if (c.source === 'bww-roundup' && bwwRoundupCataloguedElsewhere(c.title, shows, c.date)) return false;
+  if (opts.rowOnly) {
+    // BRO-8149: "SHOW at Venue" roundup titles, proven by the catalogued venue.
+    if (c.source === 'bww-roundup' && venueTailShowId(c.title, index)) return false;
+  }
+  return true;
+}
+
 module.exports = {
+  isCandidateStillMissing,
   decodeEntities: decodeDiscoveryText,
   extractShowTitleFromWetRoundup,
   extractGuardianReview,

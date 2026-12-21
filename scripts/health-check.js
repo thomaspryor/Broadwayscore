@@ -4894,7 +4894,7 @@ function checkCloudMemoryDrift() {
 // "missing" means; hand-rolled title matching gets this wrong (verified).
 function buildStillMissingPredicate() {
   try {
-    const { buildShowTitleIndex, resolveMatchedShowId } = require('./lib/reverse-discovery');
+    const { buildShowTitleIndex } = require('./lib/reverse-discovery');
     const shows = JSON.parse(
       fs.readFileSync(path.join(__dirname, '../data/shows.json'), 'utf8')
     ).shows;
@@ -4902,18 +4902,9 @@ function buildStillMissingPredicate() {
     const weIndex = buildShowTitleIndex(shows, 'we'); // 'we' is the market key; 'west-end' indexed every category
     const ukGuardian = require('./lib/uk-regional-guardian'); // uk-regional Guardian items (BRO-4923)
     const ukShows = ukGuardian.ukFlagshipShows(shows);
-    const { bwwRoundupCataloguedElsewhere, venueTailShowId, resolveBwwRoundupUrlShowId } = require('./lib/reverse-discovery');
-    return (c) => {
-      if (c && c.market === 'uk-regional') return !ukShows.some((s) => ukGuardian.isSameProduction(c, s));
-      const index = c && c.market === 'west-end' ? weIndex : nycIndex;
-      if (resolveBwwRoundupUrlShowId(c, shows)) return false;
-      if (resolveMatchedShowId(c && c.title, index)) return false;
-      // BRO-8149: "SHOW at Venue" roundup titles, proven by the catalogued venue (row-only, see venueTailShowId).
-      if (c && c.source === 'bww-roundup' && venueTailShowId(c.title, index)) return false;
-      // BWW files West End / tour roundups as 'nyc' (see the helper).
-      if (c && c.source === 'bww-roundup' && bwwRoundupCataloguedElsewhere(c.title, shows, c.date)) return false;
-      return true;
-    };
+    const { isCandidateStillMissing } = require('./lib/reverse-discovery');
+    const ctx = { shows, nycIndex, weIndex, ukShows, isSameProduction: ukGuardian.isSameProduction };
+    return (c) => isCandidateStillMissing(c, ctx, { rowOnly: true }); // BRO-9707: shared with the audit
   } catch {
     // shows.json unreadable — do not silence the backlog, just stop gating.
     return undefined;

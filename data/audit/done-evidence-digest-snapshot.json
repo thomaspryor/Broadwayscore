@@ -1,10 +1,20 @@
 {
-  "generatedAt": "2026-12-20T08:16:47.671Z",
-  "bannerText": "137/148 Done(14d) verified on main · 2 FAILED · 0 vacuous · 7 stuck-but-done · 4 mis-armed, needs re-arming (BRO-8769, BRO-9521, BRO-9359, +1 more)",
+  "generatedAt": "2026-12-21T09:06:32.518Z",
+  "bannerText": "137/153 Done(14d) verified on main · 5 FAILED · 0 vacuous · 10 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9318, BRO-9592)",
   "items": [
     {
+      "title": "FAILED BRO-9441 — City hub audit boston-ma 2026-W51: 3 new finding(s)",
+      "detail": "== boston-ma findings 6 {\"1\":0,\"2\":0,\"3\":6,\"4\":0,\"6\":0}; new 1 {\"1\":0,\"2\":0,\"3\":1,\"4\":0,\"6\":0}; class 5 unprovenanced 0 (new 0) NEW c3 wrong-production frozen-regional-2026|https:…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9441/city-hub-audit-boston-ma-2026-w51-3-new-findings"
+    },
+    {
+      "title": "FAILED BRO-9139 — BSC Daily: Quality: expected critics missing",
+      "detail": "[check-health-row-absent] FAIL: \"Quality: expected critics missing\" still listed in the 2026-12-21T08:57:31.451Z health snapshot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9139/bsc-daily-quality-expected-critics-missing"
+    },
+    {
       "title": "FAILED BRO-5532 — T1 Coverage — new gaps past 24h",
-      "detail": "[check-alert-condition-absent] FAIL: \"t1-coverage:new-gaps-24h\" still firing — open, last fired 2026-12-15T03:02:51.125Z (125.2h ago, within 168h)",
+      "detail": "[check-alert-condition-absent] FAIL: \"t1-coverage:new-gaps-24h\" still firing — open, last fired 2026-12-15T03:02:51.125Z (150.1h ago, within 168h)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-5532/t1-coverage-new-gaps-past-24h"
     },
     {
@@ -13,35 +23,25 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9590/backfill-wrong-publish-dates-on-existing-lsa-reviews-and-unknown"
     },
     {
-      "title": "STUCK BRO-9142 — Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9142/default-critic-diversity-1-outlet-credit-blank-bylines-to-one-of"
+      "title": "FAILED BRO-9575 — Fill review gaps found by outside benchmark: 108 missed NYC reviews, 11 missing Off-Broadway shows, blank/truncated critic names, LSA publish dates",
+      "detail": "FAIL maybe-happy-ending-tour-2026: 19 live, 1 cited not live, 1 automated exclusion(s) to re-verify; info: 0 census | FAIL boop-tour-2026: 11 live, 1 cited not live; info: 0 censu…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9575/fill-review-gaps-found-by-outside-benchmark-108-missed-nyc-reviews-11"
     },
     {
-      "title": "STUCK BRO-8632 — P2: ~22 recovered review texts lost and reopened per night; find and fix what overwrites them",
+      "title": "STUCK BRO-9560 — From the inbox: 12 shipped fixes past their check date with no verification done",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8632/p2-22-recovered-review-texts-lost-and-reopened-per-night-find-and-fix"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9560/from-the-inbox-12-shipped-fixes-past-their-check-date-with-no"
     },
     {
-      "title": "STUCK BRO-4053 — Daily Mail reviews not found since November: fix discovery (0 of 14 big West End openings)",
+      "title": "STUCK BRO-9511 — BSC Daily: Data quality: cv-wrongproduction lifetime sweep",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-4053/daily-mail-reviews-not-found-since-november-fix-discovery-0-of-14-big"
-    },
-    {
-      "title": "STUCK BRO-9543 — BSC Daily: Quality: coverageExpectation drift",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9543/bsc-daily-quality-coverageexpectation-drift"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9511/bsc-daily-data-quality-cv-wrongproduction-lifetime-sweep"
     },
     {
       "title": "STUCK BRO-9484 — Re-extract Theatre Record texts for rejected run-on files after the BRO-9443 parser fix",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9484/re-extract-theatre-record-texts-for-rejected-run-on-files-after-the"
-    },
-    {
-      "title": "STUCK BRO-9418 — Strip leaked image markup (srcset/data-*) from 283 stored review bodies across ~20 outlets",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9418/strip-leaked-image-markup-srcsetdata-from-283-stored-review-bodies"
     }
   ],
-  "moreCount": 1
+  "moreCount": 7
 }
