@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261221-r44",
   "planId": "42958b36-6d43-4d00-8c99-417358c396d0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-21T22:14:49.816Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-21T22:21:19.004Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added odyssey-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
