@@ -366,12 +366,9 @@ jobs:
           fi
           git commit -m "chore(newsletter): update de-dup state for ${{ steps.week.outputs.weekStart }} (Sunday refresh)"
           # BRO-5509: the other matrix job pushes this file in parallel.
-          PUSH_RECONCILE_MERGED_JSON=1 bash scripts/lib/push-with-retry.sh 5 main || {
-            echo "::warning::newsletter-state push failed"
-            # BRO-9699: the draft already has the new wording but main does not, so the next refresh would undo it.
-            if [ "${{ steps.wording.outputs.used }}" = "1" ]; then echo "::error::Draft has the new wording but it was not saved to main; re-dispatch the same wording or the next refresh reverts it."; fi
-            exit 1
-          }
+          # BRO-9699: on a wording run the draft already has the new words; if this push fails, main does not, and the next refresh would undo them.
+          if [ "${{ steps.wording.outputs.used }}" = "1" ]; then FAIL_MSG="::error::Draft has the new wording but it was not saved to main; re-dispatch the same wording or the next refresh reverts it."; else FAIL_MSG="::warning::newsletter-state push failed"; fi
+          PUSH_RECONCILE_MERGED_JSON=1 bash scripts/lib/push-with-retry.sh 5 main || { echo "$FAIL_MSG"; exit 1; }
 
       # BRO-6775: decide whether this run emails the owner a preview. Yes when
       # dispatched with sendPreview=1 (the Sunday 9am ET scheduled task). On the
