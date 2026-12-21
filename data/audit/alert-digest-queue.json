@@ -244,5 +244,19 @@
       }
     ],
     "queuedAt": "2026-12-21T18:20:40.406Z"
+  },
+  {
+    "conditionKey": "traffic:ga4-engaged-sessions",
+    "title": "Traffic (7d): 3,830 engaged sessions; 8.1x raw-session inflation (30,924 raw sessions). Weekly update 2026-12-21.",
+    "description": "GA4 engaged sessions across all channels for the seven completed days ending yesterday. Inflation is raw sessions divided by engaged sessions.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-21T18:41:25.353Z"
   }
 ]
