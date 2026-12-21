@@ -61,6 +61,7 @@ const { mergeFeedbackLedger } = require('./merge-feedback-ledger');
 const { mergeBwwRoundupLedger } = require('./merge-bww-roundup-ledger');
 const { mergeCrossShowUrlLedger } = require('./merge-cross-show-url-ledger');
 const { mergeScraperSpendLedger } = require('./merge-scraper-spend-ledger');
+const { mergeLlmScoringRuns } = require('./merge-llm-scoring-runs');
 const { mergeOwnerEmailLog } = require('./merge-owner-email-log');
 const { mergeCensusRecallTrend } = require('./merge-census-recall-trend');
 const { mergeCoverageAdversarialProbeTrend } = require('./merge-coverage-adversarial-probe-trend');
@@ -2187,6 +2188,16 @@ const CORE_DATA_MERGE_REGISTRY = [
   // fallback. Rows are whole-record unique (ts + runId + script + model), so
   // the scraper ledger's full-record union merge fits as-is.
   { file: 'audit/gemini-usage-ledger.jsonl', surface: 'public-repo', status: 'active', merge: mergeScraperSpendLedger, format: 'jsonl', apiFallbackMerge: true },
+  // BRO-9632: the scoring run log (100-row capped JSON array) was overlaid whole by
+  // push-via-git-api.sh, deleting rows a concurrent scoring run had appended, so
+  // scoring-chain-budget.js undercounted the day's spend. Base-aware append merge
+  // (json-three-way-merge appendArrays, as the local autostash path uses); throws on
+  // real divergence so the fallback aborts instead of clobbering. The LOCAL path lost
+  // rows too: two runs append at the array tail, `rebase -X theirs` keeps only ours
+  // without reporting a conflict (873 tail rows replaced on main Dec 14-21), so
+  // alwaysReconcile re-merges it after every rebase. optInReconcile:false keeps it out
+  // of the opt-in PUSH_RECONCILE_MERGED_JSON sweep (--always reaches it explicitly).
+  { file: 'llm-scoring-runs.json', surface: 'public-repo', status: 'active', merge: mergeLlmScoringRuns, format: 'json', newline: true, apiFallbackMerge: true, alwaysReconcile: true, optInReconcile: false },
   // BRO-8356: session reviewer rows (folded from Mac/cloud home files). Same whole-record
   // unique rows, so the same union merge; lets push-session-llm-usage.sh's push-with-retry
   // use the Git Data API fallback under contention.

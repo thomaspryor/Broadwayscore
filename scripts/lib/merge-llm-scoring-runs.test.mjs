@@ -1,0 +1,82 @@
+// BRO-9632: data/llm-scoring-runs.json must be merged (not overlaid) by the
+// Git Data API push fallback, so a concurrent scoring run's row survives.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const here = path.dirname(fileURLToPath(import.meta.url));
+const { mergeLlmScoringRuns } = require('./merge-llm-scoring-runs.js');
+const { apiFallbackMergerFor, MANAGED } = require('./reconcile-merged-json.js');
+const { disqualifyingPath } = require('./api-fallback-disqualifier-core.js');
+
+const row = (i) => ({ startedAt: `2026-12-19T00:00:${String(i).padStart(2, '0')}.000Z`, processed: i });
+const base = [1, 2, 3].map(row);
+const ids = (arr) => arr.map((r) => r.processed);
+
+test('keeps the concurrent run row and ours', () => {
+  assert.deepEqual(ids(mergeLlmScoringRuns([...base, row(4)], [...base, row(5)], base).merged), [1, 2, 3, 5, 4]);
+});
+
+test('tolerates both sides trimming the 100-row cap', () => {
+  assert.deepEqual(ids(mergeLlmScoringRuns([...base.slice(1), row(4)], [...base.slice(1), row(5)], base).merged), [2, 3, 5, 4]);
+});
+
+test('refuses (throws) on a non-append divergence or a missing base', () => {
+  assert.throws(() => mergeLlmScoringRuns([row(9)], [...base, row(5)], base));
+  assert.throws(() => mergeLlmScoringRuns([...base, row(4)], [...base, row(5)], null));
+});
+
+test('an absent side stands in for nothing; identical sides need no base', () => {
+  assert.deepEqual(ids(mergeLlmScoringRuns([...base, row(4)], null, base).merged), [1, 2, 3, 4]);
+  assert.deepEqual(ids(mergeLlmScoringRuns(null, [...base, row(5)], undefined).merged), [1, 2, 3, 5]);
+  assert.deepEqual(ids(mergeLlmScoringRuns(base, base, null).merged), [1, 2, 3]);
+});
+
+test('registered for the API fallback only: not MANAGED, never disqualifying', () => {
+  assert.ok(apiFallbackMergerFor('data/llm-scoring-runs.json'), 'apiFallbackMerge entry missing');
+  assert.ok(!MANAGED.some((m) => m.file === 'data/llm-scoring-runs.json'), 'must stay out of the opt-in reconcile sweep');
+  const R = require('./reconcile-merged-json.js');
+  assert.equal(disqualifyingPath(['data/llm-scoring-runs.json', 'data/collection-state/scoring-progress.json'], R), null);
+});
+
+test('push-via-git-api-merge.js CLI merges the file byte-compatibly with the writer', (t) => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-runs-merge-'));
+  t.after(() => fs.rmSync(d, { recursive: true, force: true }));
+  const w = (n, v) => { const p = path.join(d, n); fs.writeFileSync(p, JSON.stringify(v, null, 2) + '\n'); return p; };
+  const out = execFileSync(process.execPath, [path.join(here, 'push-via-git-api-merge.js'), 'data/llm-scoring-runs.json',
+    w('ours.json', [...base, row(4)]), w('remote.json', [...base, row(5)]), w('base.json', base)], { encoding: 'utf8' });
+  assert.equal(out, JSON.stringify([...base, row(5), row(4)], null, 2) + '\n');
+});
+
+test('local path: --always reconcile restores the row a clean rebase -X theirs dropped', (t) => {
+  const reg = require('./core-data-merge-registry.js');
+  assert.ok(reg.alwaysReconcileEntriesFor('public-repo').some((e) => e.file === 'llm-scoring-runs.json'), 'not flagged alwaysReconcile');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-runs-rebase-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const f = path.join(dir, 'data/llm-scoring-runs.json');
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  const write = (arr) => fs.writeFileSync(f, JSON.stringify(arr, null, 2) + '\n');
+  const read = () => JSON.parse(fs.readFileSync(f, 'utf8'));
+  git('init', '-q', '-b', 'main'); git('config', 'user.email', 't@t'); git('config', 'user.name', 't');
+  write(base); git('add', '-A'); git('commit', '-qm', 'base');
+  const baseSha = git('rev-parse', 'HEAD').trim();
+  git('checkout', '-qb', 'local'); write([...base, row(4)]); git('commit', '-qam', 'ours');
+  git('checkout', '-q', 'main'); write([...base, row(5)]); git('commit', '-qam', 'concurrent run');
+  git('checkout', '-q', 'local'); git('rebase', '-X', 'theirs', 'main');
+  assert.deepEqual(ids(read()), [1, 2, 3, 4], 'precondition: -X theirs silently dropped the concurrent row');
+  execFileSync(process.execPath, [path.join(here, 'reconcile-merged-json.js'), 'main', '--always'],
+    { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PUSH_RECONCILE_BASE: baseSha } });
+  assert.deepEqual(ids(read()), [1, 2, 3, 5, 4]);
+  // No true base: skip (today's behaviour), never guess.
+  write([...base, row(4)]);
+  execFileSync(process.execPath, [path.join(here, 'reconcile-merged-json.js'), 'main', '--always'],
+    { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PUSH_RECONCILE_BASE: '' } });
+  assert.deepEqual(ids(read()), [1, 2, 3, 4]);
+});
