@@ -1,26 +1,54 @@
 {
-  "updatedAt": "2026-12-21T12:45:02.827Z",
-  "processed": 61,
-  "failed": 40,
-  "successRate": "60.4%",
+  "updatedAt": "2026-12-21T13:17:09.915Z",
+  "processed": 114,
+  "failed": 57,
+  "successRate": "66.7%",
   "tierBreakdown": {
-    "playwright": 42,
+    "playwright": 87,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 5,
     "directCookies": 1,
-    "scrapingdog": 5,
+    "scrapingdog": 8,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 4,
-    "archive": 10
+    "brightdata": 4,
+    "archiveToday": 6,
+    "archive": 16
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
       "t": "2026-12-21T12:25:09.282Z",
       "event": "bb-session",
       "session": "c83814a5",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-21T12:52:11.570Z",
+      "event": "bb-session",
+      "session": "be6e6627",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    },
+    {
+      "t": "2026-12-21T13:12:25.490Z",
+      "event": "bb-session",
+      "session": "57a87f51",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/472292/nicely-ripped-jos"
+    },
+    {
+      "t": "2026-12-21T13:12:25.798Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-21T13:16:42.121Z",
+      "event": "bb-session",
+      "session": "8a9767a0",
+      "url": "https://www.nytimes.com/2026/08/22/theater/rocky-horror-show-in-one-image.html"
+    },
+    {
+      "t": "2026-12-21T13:16:42.360Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
