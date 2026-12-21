@@ -512,8 +512,12 @@ test('BRO-9560: past stamp inside the class quiet window is dated-future, outsid
     state: { name: 'Paused', type: 'backlog' },
     comments: { nodes: [{ body: 'RECHECK-AFTER: 2026-10-20', createdAt: stampCommentAt, user: { name: 'bot' } }] },
   });
-  assert.equal(categoryOf(mk('2026-10-10T00:00:00Z')), 'dated-future', 'fix 17 days old, class needs 28');
-  assert.equal(categoryOf(mk('2026-09-01T00:00:00Z')), 'dated-past', 'quiet window over: genuinely overdue');
+  const held = mk('2026-10-10T00:00:00Z');
+  assert.equal(categoryOf(held), 'dated-past', 'no recheck pass on record: stays overdue');
+  STATUS.set(held.identifier, 'pass');
+  assert.equal(categoryOf(held), 'dated-future', 'passed, fix 17 days old, class needs 28');
+  const old = mk('2026-09-01T00:00:00Z'); STATUS.set(old.identifier, 'pass');
+  assert.equal(categoryOf(old), 'dated-past', 'quiet window over: genuinely overdue');
   const plain = withDesc('RECHECK-AFTER: 2026-10-20', { state: { name: 'Paused', type: 'backlog' } });
   assert.equal(categoryOf(plain), 'dated-past', 'no detector check: unchanged');
   assert.equal(bc.quietWindowHold(plain, NOW.getTime()), false);
@@ -522,8 +526,27 @@ test('BRO-9560: past stamp inside the class quiet window is dated-future, outsid
 test('BRO-9560: a backticked detector command still holds, and a recorded failure stays dated-past-failed', () => {
   const mk = (desc) => card({ description: desc, state: { name: 'Paused', type: 'backlog' }, comments: { nodes: [{ body: 'RECHECK-AFTER: 2026-10-20', createdAt: '2026-10-10T00:00:00Z', user: { name: 'bot' } }] } });
   const cmd = 'node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-nytg';
-  assert.equal(categoryOf(mk('RECHECK-AFTER: 2026-10-20\nVERIFY: `' + cmd + '`')), 'dated-future');
+  const tick = mk('RECHECK-AFTER: 2026-10-20\nVERIFY: `' + cmd + '`'); STATUS.set(tick.identifier, 'pass');
+  assert.equal(categoryOf(tick), 'dated-future');
+  const retr = mk('RECHECK-AFTER: 2026-10-20\nVERIFY: retracted\n' + cmd); STATUS.set(retr.identifier, 'pass');
+  assert.equal(categoryOf(retr), 'dated-past', 'retracted check holds nothing');
   const failed = mk('RECHECK-AFTER: 2026-10-20\nVERIFY: ' + cmd);
   STATUS.set(failed.identifier, 'fail');
   assert.equal(categoryOf(failed), 'dated-past-failed');
+});
+
+test('BRO-9560: the digest line does not count a quiet-window card as already past its date', () => {
+  const hs = require('./board-health-summary.js');
+  const c = card({ description: `${VERIFY}\nRECHECK-AFTER: 2026-10-20\nVERIFY: node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-nytg`, state: { name: 'Paused', type: 'backlog' }, comments: { nodes: [{ body: 'RECHECK-AFTER: 2026-10-20', createdAt: '2026-10-10T00:00:00Z', user: { name: 'bot' } }] } });
+  const run = () => hs.summarizeBoardHealth({ report: bc.categorizeBoard([c], { now: NOW, lastRecheckStatusById: STATUS }), now: NOW });
+  assert.equal(run().datePassed, 1, 'no pass on record: counted overdue');
+  STATUS.set(c.identifier, 'pass');
+  assert.equal(run().datePassed, 0, 'held by the quiet window: not overdue');
+});
+
+test('BRO-9560: the digest headline counter also treats a passed quiet-window card as waiting', () => {
+  const bs = require('./board-summary.js');
+  const c = card({ description: `${VERIFY}\nRECHECK-AFTER: 2026-10-20\nVERIFY: node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-nytg`, state: { name: 'Paused', type: 'backlog' }, comments: { nodes: [{ body: 'RECHECK-AFTER: 2026-10-20', createdAt: '2026-10-10T00:00:00Z', user: { name: 'bot' } }] } });
+  assert.equal(bs.summarizeAwaitingCheck([c], { now: NOW }).overdue, 1);
+  assert.equal(bs.summarizeAwaitingCheck([c], { now: NOW, lastRecheckStatusById: new Map([[c.identifier, 'pass']]) }).overdue, 0);
 });

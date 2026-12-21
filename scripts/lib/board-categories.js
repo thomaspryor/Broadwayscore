@@ -165,7 +165,7 @@ function quietWindowHold(issue, nowMs) {
   // Newest text first, like the recheck's own pick; backticks never belong in the slug.
   const text = [...sortedComments(issue).map((c) => String(c.body || '')).reverse(), String(issue && issue.description || '')].join('\n');
   const m = /(?:^|[\s`])(node\s+\S*recurrence-detector\.js\b[^\n`]*--check-class[= ][^\s`]+)/.exec(text);
-  if (!m) return false;
+  if (!m || /VERIFY:\s*retracted/i.test(text)) return false;
   try {
     const card = mapIssueToCard(issue);
     return !!require('./autonomous-recheck-core.js').checkClassFixTooRecent(card, m[1], nowMs);
@@ -204,6 +204,7 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
 
   // The recheck only reads paused (Paused/Backlog) cards, so an old stamp on a
   // card back in Todo or In Progress is history, not a date it waits on.
+  let quietHeld = false;
   const stamp = (stateName === 'Paused' || stateName === 'Backlog')
     ? parseRecheckAfterFromCard({ comments: bodies, notes: description }) : null;
   if (stamp != null) {
@@ -217,7 +218,7 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
     else if (!pastDateHold(mapIssueToCard(issue), nowMs)) {
       // BRO-9560: the stamp can fall before the class's quiet window after the fix (21 or 28 days). The nightly
       // recheck passes the card but keeps it open on purpose until then, so it is waiting, not overdue.
-      if (quietWindowHold(issue, nowMs)) traits.add('dated-future');
+      if (lastRecheckStatus === 'pass' && quietWindowHold(issue, nowMs)) { traits.add('dated-future'); quietHeld = true; }
       else traits.add('dated-past');
     }
   }
@@ -255,7 +256,8 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
 
   const reason = skip || history || (bounced ? 'codex-bounced' : null) || `state-${stateType || 'unknown'}`;
   // BRO-8964: the date a waiting card's check is due (ms, UTC day start), so the board health summary can say how many come due this week.
-  return { traits, reason, dueMs: stamp != null && Number.isFinite(stamp) ? stamp : null };
+  // A card held by the quiet window has no date it is overdue against (BRO-9560): the digest counts dueMs < today.
+  return { traits, reason, dueMs: stamp != null && Number.isFinite(stamp) && !quietHeld ? stamp : null };
 }
 
 function emptyPriorities() { return { urgent: 0, high: 0, medium: 0, low: 0, none: 0 }; }
