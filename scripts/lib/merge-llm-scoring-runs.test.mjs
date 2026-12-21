@@ -94,3 +94,40 @@ test('local path: --always reconcile restores the row a clean rebase -X theirs d
     { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PUSH_RECONCILE_BASE: '' } });
   assert.deepEqual(ids(read()), [1, 2, 3, 4]);
 });
+
+test('API fallback end to end: push-via-git-api.sh merges the run log instead of overlaying it', (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-runs-api-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t.t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t.t' };
+  const g = (cwd, ...a) => execFileSync('git', a, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const origin = path.join(tmp, 'origin.git');
+  const seed = path.join(tmp, 'seed');
+  const runner = path.join(tmp, 'runner');
+  const write = (dir, arr) => {
+    fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'data/llm-scoring-runs.json'), JSON.stringify(arr, null, 2) + '\n');
+  };
+  g(tmp, 'init', '-q', '--bare', origin);
+  g(tmp, 'init', '-q', '-b', 'main', seed);
+  write(seed, base);
+  g(seed, 'add', '-A'); g(seed, 'commit', '-q', '-m', 'base');
+  g(seed, 'push', '-q', origin, 'main');
+  g(tmp, 'clone', '-q', '--branch', 'main', origin, runner);
+  const baseSha = g(runner, 'rev-parse', 'HEAD').trim();
+  write(runner, [...base, row(4)]);
+  g(runner, 'commit', '-q', '-am', 'our scoring run');
+  write(seed, [...base, row(5)]);
+  g(seed, 'commit', '-q', '-am', 'concurrent scoring run');
+  g(seed, 'push', '-q', origin, 'main');
+  // Pass-through `timeout` shim (GNU shape `timeout -k 10 <secs> cmd...`), as push-via-git-api.test.mjs uses.
+  const bin = path.join(tmp, 'bin');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'timeout'), '#!/bin/bash\nshift 3\nexec "$@"\n');
+  fs.chmodSync(path.join(bin, 'timeout'), 0o755);
+  execFileSync('bash', [path.join(here, 'push-via-git-api.sh'), 'main', baseSha, '3'], {
+    cwd: runner, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...env, PATH: `${bin}:${process.env.PATH}`, PUSH_API_TIMEOUT_BACKOFF_BASE_SEC: '0', PUSH_API_TIMEOUT_BACKOFF_MAX_SEC: '0' },
+  });
+  const landed = JSON.parse(g(origin, 'show', 'main:data/llm-scoring-runs.json'));
+  assert.deepEqual(ids(landed), [1, 2, 3, 5, 4], 'the concurrent run row must survive the fallback push');
+});
