@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T12:42:30.727Z",
+  "generatedAt": "2026-12-21T14:22:57.669Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -727,17 +727,17 @@
       "status": "open",
       "slug": "mother-russia-off-west-end",
       "thumbnail": "/images/shows/mother-russia-off-west-end-2026/thumbnail.webp",
-      "siteScore": 82.67,
-      "liveScore": 83,
-      "scoreDrift": 0.3299999999999983,
+      "siteScore": 82.43,
+      "liveScore": 82,
+      "scoreDrift": -0.4300000000000068,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 13,
-      "t1": 3,
+      "total": 14,
+      "t1": 4,
       "t2": 5,
       "t3": 5,
-      "positive": 11,
+      "positive": 12,
       "mixed": 2,
       "negative": 0,
       "readiness": {
@@ -758,10 +758,6 @@
       "missingT1": [
         {
           "name": "Observer",
-          "isDualMarket": true
-        },
-        {
-          "name": "Financial Times",
           "isDualMarket": true
         },
         {
@@ -839,6 +835,18 @@
           "m": 2,
           "n": 0,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-12-21T14:22:57.669Z",
+          "rc": 14,
+          "s": 82.43,
+          "t1": 4,
+          "t2": 5,
+          "t3": 5,
+          "p": 12,
+          "m": 2,
+          "n": 0,
+          "bc": "waiting"
         }
       ]
     },
@@ -852,25 +860,25 @@
       "status": "open",
       "slug": "private-jones-off-west-end",
       "thumbnail": "/images/shows/private-jones-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 79.5,
-      "liveScore": 80,
-      "scoreDrift": 0.5,
+      "siteScore": 77.55,
+      "liveScore": 78,
+      "scoreDrift": 0.45000000000000284,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 22,
-      "t1": 1,
+      "total": 23,
+      "t1": 2,
       "t2": 6,
       "t3": 15,
       "positive": 19,
-      "mixed": 3,
+      "mixed": 4,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "T1:1/3"
+          "T1:2/3"
         ],
-        "highConfidence": 22,
+        "highConfidence": 23,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -906,10 +914,6 @@
         {
           "name": "The Sunday Times",
           "isDualMarket": true
-        },
-        {
-          "name": "Evening Standard",
-          "isDualMarket": false
         },
         {
           "name": "The Independent",
@@ -1128,6 +1132,18 @@
           "t3": 15,
           "p": 19,
           "m": 3,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-21T14:22:57.669Z",
+          "rc": 23,
+          "s": 77.55,
+          "t1": 2,
+          "t2": 6,
+          "t3": 15,
+          "p": 19,
+          "m": 4,
           "n": 0,
           "bc": "waiting"
         }
