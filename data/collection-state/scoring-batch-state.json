@@ -1,0 +1,50 @@
+{
+  "submittedAt": "2026-12-21T23:14:03.541Z",
+  "itemCount": 5,
+  "claudeBatchId": "msgbatch_018x3cFbfEvepeySUmxrWzpw",
+  "openaiBatchId": "batch_6b29b2b88ecc8190a0486fe064b0a01d",
+  "geminiBatchId": "batches/nj615c1ax1a3e7rfrc50wvm0112g9vqg8v5v",
+  "manifest": [
+    {
+      "index": 0,
+      "showId": "downstate-2026",
+      "outletId": "la-voce-di-new-york",
+      "filePath": "data/review-texts/downstate-2026/la-voce-di-new-york--elise-nussbaum.json",
+      "inputHash": "63ca3e01bade3019a9ed75d991418cac"
+    },
+    {
+      "index": 1,
+      "showId": "summer-1976-regional-2026",
+      "outletId": "berkshire-edge",
+      "filePath": "data/review-texts/summer-1976-regional-2026/berkshire-edge--j-peter-bergman.json",
+      "inputHash": "67be139ca331e3548a9bf172f8f89fea"
+    },
+    {
+      "index": 2,
+      "showId": "the-curious-case-of-benjamin-button-off-broadway-2026",
+      "outletId": "theater-life",
+      "filePath": "data/review-texts/the-curious-case-of-benjamin-button-off-broadway-2026/theater-life--david-sheward.json",
+      "inputHash": "f0cdc9b7cb053f648559e52e0bd97575"
+    },
+    {
+      "index": 3,
+      "showId": "wiping-my-mothers-arse-pitlochry-festival-regional-2026",
+      "outletId": "a-youngish-perspective",
+      "filePath": "data/review-texts/wiping-my-mothers-arse-pitlochry-festival-regional-2026/a-youngish-perspective--hannahbethjackson1.json",
+      "inputHash": "df00315f6fdaa8622cb72bea45dc09a8"
+    },
+    {
+      "index": 4,
+      "showId": "wiping-my-mothers-arse-pitlochry-festival-regional-2026",
+      "outletId": "lisa-in-the-theatre",
+      "filePath": "data/review-texts/wiping-my-mothers-arse-pitlochry-festival-regional-2026/lisa-in-the-theatre--lisa-rusling.json",
+      "inputHash": "16e1e826c4fbc8e202f021df82becdc4"
+    }
+  ],
+  "models": {
+    "claude": "claude-sonnet-4-6",
+    "openai": "gpt-5.6-luna",
+    "gemini": "gemini-3.5-flash-lite"
+  },
+  "promptVersion": "5.4.0"
+}
