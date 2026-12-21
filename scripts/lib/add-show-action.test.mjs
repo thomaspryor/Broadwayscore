@@ -315,3 +315,13 @@ test('BRO-8968: the predicate reads the REAL applyAddShow refusals (a reworded m
     assert.equal(settledLondonCategory({ category: 'broadway', venue: 'Royal Festival Hall' }).category, 'broadway');
   });
 }
+
+// BRO-9687 class guard: retired show re-added under a new id must be refused (title+venue, venue suffix folded).
+test('refuses a retired show re-added under a new id (Cirque Alice)', () => {
+  const row = { id: 'cirque-alice-off-west-end-2027', slug: 'cirque-alice-off-west-end-2027', title: 'Cirque Alice', venue: 'Royal Festival Hall', category: 'off-west-end', market: 'west-end', status: 'upcoming', type: 'play', openingDate: '2027-12-15', tags: [] };
+  const r = applyAddShow([], { show: row });
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /matches retired show "cirque-alice-off-west-end-2026"/);
+  const r2 = applyAddShow([], { show: row, unretireOf: 'cirque-alice-off-west-end-2026' });
+  assert.doesNotMatch(r2.reason || '', /matches retired show/);
+});

@@ -148,6 +148,15 @@ function applyAddShow(shows, action, { isRetired, root, synopsisSource } = {}) {
   // A retired id comes back only after an explicit unretire (BRO-5557: promoters re-minted retired rows).
   const retired = typeof isRetired === 'function' ? isRetired(show.id) : require('./retired-show-ids').isRetiredId(show.id);
   if (retired) return { ok: false, reason: `add-show: id "${show.id}" is in the retired-show registry (data/retired-show-ids.json); unretire it first if this is a deliberate re-add` };
+  // BRO-9687: a retired show re-added under a NEW id (cirque-alice-west-end-2026 vs retired cirque-alice-off-west-end-2026)
+  // slipped past the id check. Match on title + venue, folding "X - Southbank Centre" / "X, City" to "X". Opt-out: action.unretireOf.
+  if (!action.unretireOf && show.title && show.venue) {
+    const rs = require('./retired-show-ids');
+    const fold = (v) => String(v).split(/\s+[-–—]\s+|,/)[0];
+    const entries = rs.loadRetiredIds().filter(e => e.title && e.venue).map(e => ({ ...e, venue: fold(e.venue) }));
+    const hit = rs.matchesRetired({ title: show.title, venue: fold(show.venue) }, entries);
+    if (hit && hit.matchedBy === 'title+venue') return { ok: false, reason: `add-show: "${show.title}" at "${show.venue}" matches retired show "${hit.id}" (data/retired-show-ids.json); unretire it and rename onto that id (action.unretireOf) instead of minting a new id` };
+  }
   if (shows.some(s => s.slug === show.slug)) return { ok: false, reason: `add-show: slug "${show.slug}" already exists` };
   // BRO-9317: a shouted title (BWW listing "THE FULL MONTY") fails validate-data the moment it lands, and that error
   // blocks every workflow that validates before pushing core data. Refuse it here with the test validate-data runs
