@@ -738,3 +738,13 @@ test('BRO-8855: a writer call that times out also costs one round', async () => 
   assert.equal(calls, 2);
   assert.equal(r && r.subject, good.subject);
 });
+
+test('the email talking about itself, and "hearing" for a reception, are rejected (owner, 2026-12-21)', () => {
+  const bad = [
+    'The Revlon Girl (83) closes Saturday, and The Bridge holds the lowest score in this email at 76.',
+    'The Revlon Girl (83) closes Saturday, and The Bridge (76) got a far cooler and more torn hearing.',
+  ];
+  for (const lede of bad) assert.ok(checkCandidate({ ...good, lede }, pool).length, lede);
+  // Tom's own wording passes.
+  assert.deepEqual(checkCandidate({ ...good, lede: 'The Revlon Girl (83) closes Saturday. The Bridge (76) got a far cooler reception, and it closes Wednesday.' }, pool), []);
+});

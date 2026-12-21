@@ -129,6 +129,11 @@ const BANNED = [
   // 2026-12-06, BRO-8855). The writer says it in its own words.
   [/\bbroadly\b/i, 'the fact sheet\'s stock phrase "broadly liked" (say how critics felt in your own words)'],
   [/!/, 'an exclamation mark'],
+  // Owner, 2026-12-21: "got a far cooler and more torn hearing, and Spring
+  // Awakening holds the lowest score in this email at 59" read as weird. The
+  // email talking about itself, and "hearing" for how critics received a show.
+  [/\b(?:in|of) this (?:email|issue|newsletter|edition)\b/i, 'the email talking about itself ("lowest score in this email"); just give the score'],
+  [/\bhearings?\b/i, 'the odd word "hearing" for how critics received a show (say reception, or how critics felt)'],
   // The send day moves (late owner sends, recovery runs): name the weekday.
   [/\b(?:today|tonight|tomorrow|yesterday|this weekend|next weekend|this morning|this evening)\b/i, 'a relative date (name the weekday instead)'],
 ];
