@@ -518,3 +518,12 @@ test('BRO-9560: past stamp inside the class quiet window is dated-future, outsid
   assert.equal(categoryOf(plain), 'dated-past', 'no detector check: unchanged');
   assert.equal(bc.quietWindowHold(plain, NOW.getTime()), false);
 });
+
+test('BRO-9560: a backticked detector command still holds, and a recorded failure stays dated-past-failed', () => {
+  const mk = (desc) => card({ description: desc, state: { name: 'Paused', type: 'backlog' }, comments: { nodes: [{ body: 'RECHECK-AFTER: 2026-10-20', createdAt: '2026-10-10T00:00:00Z', user: { name: 'bot' } }] } });
+  const cmd = 'node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-nytg';
+  assert.equal(categoryOf(mk('RECHECK-AFTER: 2026-10-20\nVERIFY: `' + cmd + '`')), 'dated-future');
+  const failed = mk('RECHECK-AFTER: 2026-10-20\nVERIFY: ' + cmd);
+  STATUS.set(failed.identifier, 'fail');
+  assert.equal(categoryOf(failed), 'dated-past-failed');
+});

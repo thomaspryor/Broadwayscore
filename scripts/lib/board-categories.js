@@ -162,8 +162,9 @@ function startedWaitsOnRecheck(comments, nowMs) {
  * the newest fix (the same rule autoclose applies, checkClassFixTooRecent), so a past RECHECK-AFTER date is not overdue.
  */
 function quietWindowHold(issue, nowMs) {
-  const text = [String(issue && issue.description || ''), ...sortedComments(issue).map((c) => String(c.body || ''))].join('\n');
-  const m = /(?:^|\s)(node\s+\S*recurrence-detector\.js\b[^\n`]*--check-class[= ]\S+)/.exec(text);
+  // Newest text first, like the recheck's own pick; backticks never belong in the slug.
+  const text = [...sortedComments(issue).map((c) => String(c.body || '')).reverse(), String(issue && issue.description || '')].join('\n');
+  const m = /(?:^|[\s`])(node\s+\S*recurrence-detector\.js\b[^\n`]*--check-class[= ][^\s`]+)/.exec(text);
   if (!m) return false;
   try {
     const card = mapIssueToCard(issue);
