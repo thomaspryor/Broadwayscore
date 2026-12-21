@@ -273,5 +273,43 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-21T20:14:09.050Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Commercial Weekly Orchestrator",
+    "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator — still happening after 7 days",
+    "description": "Filed BRO-9726: this has been happening for 7+ days without clearing.\n\nCommercial Weekly Orchestrator: Latest run failed (last success 99h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50893985719",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9726",
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/50893985719)"
+      }
+    ],
+    "queuedAt": "2026-12-21T20:42:01.924Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Check Cutoff Freshness",
+    "title": "Cron's latest run failed (not yet stale): Check Cutoff Freshness",
+    "description": "Check Cutoff Freshness: Latest run failed (last success 164h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50893985719",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/50893985719)"
+      }
+    ],
+    "queuedAt": "2026-12-21T20:42:01.952Z"
   }
 ]

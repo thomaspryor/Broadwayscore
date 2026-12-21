@@ -1,5 +1,3 @@
-{"ts":"2026-11-21T20:28:45.707Z","conditionKey":"test-yml:red:E2E Tests:c02b7b47","title":"main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/smoke.spec.ts › Post-deploy smoke tests › signed-out visitor can open the sign-in options at 1280px\"","ok":true,"error":null}
-{"ts":"2026-11-21T20:33:50.133Z","conditionKey":"test-yml:red:Unit Test Shard:0e0a79a5","title":"main test.yml red: Unit Test Shard (1) / Run scripts/lib tests shard — \"REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption\"","ok":true,"error":null}
 {"ts":"2026-11-22T07:51:17.571Z","conditionKey":"live-data-test:scripts/lib/autoclear-vs-ensemble.test.mjs::corpus: 0 files where an auto-clear overrode a live unanimous ensemble verdict (wrongProduction + wrongShow)","title":"Live-data test failing: corpus: 0 files where an auto-clear overrode a live unanimous ensemble verdict (wrongProduction + wrongShow) (scripts/lib/autoclear-vs-ensemble.test.mjs)","ok":true,"error":null}
 {"ts":"2026-11-22T09:54:34.376Z","conditionKey":"prod-data-parity:mismatch","title":"Production show pages disagree with deployed critic data","ok":true,"error":null}
 {"ts":"2026-11-22T09:58:59.530Z","conditionKey":"health-check:Data quality: cross-outlet attribution drift","title":"BSC Daily: Data quality: cross-outlet attribution drift","ok":true,"error":null}
@@ -275,3 +273,4 @@
 {"ts":"2026-12-21T08:59:50.254Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-12-21T08:59:48.952Z","ok":true,"error":null}
 {"ts":"2026-12-21T08:59:51.471Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-12-21T08:59:50.413Z","ok":true,"error":null}
 {"ts":"2026-12-21T20:19:20.947Z","conditionKey":"theater-newsletter-facts:7cc71f2dfec48f5d","title":"Review 1 Broadway business fact from theater newsletters","ok":true,"error":null}
+{"ts":"2026-12-21T20:42:01.923Z","conditionKey":"cron-health-failed:Commercial Weekly Orchestrator","title":"Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator","ok":true,"error":null}

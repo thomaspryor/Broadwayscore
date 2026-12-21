@@ -21029,16 +21029,16 @@
     },
     "cron-health-failed:Commercial Weekly Orchestrator": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator",
       "firstSeen": "2026-10-18T15:12:15.173Z",
       "incidentOpenedAt": "2026-12-14T03:02:23.827Z",
-      "lastSeen": "2026-12-20T16:39:12.537Z",
-      "lastNotifiedAt": "2026-12-20T16:39:12.537Z",
-      "lastSurfacedAt": "2026-12-20T16:39:12.537Z",
-      "notifyCount": 6,
+      "lastSeen": "2026-12-21T20:42:00.289Z",
+      "lastNotifiedAt": "2026-12-21T20:42:00.289Z",
+      "lastSurfacedAt": "2026-12-21T20:42:00.289Z",
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": "BRO-9726"
     },
     "cron-health-failed:Account Metrics": {
       "status": "resolved",
@@ -55638,7 +55638,7 @@
       "resolvedAt": "2026-12-04T16:25:54.674Z"
     },
     "cron-health-failed:Update Theatr": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Update Theatr",
       "firstSeen": "2026-12-04T20:12:20.569Z",
@@ -55648,7 +55648,9 @@
       "lastSurfacedAt": "2026-12-17T17:31:41.631Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T20:42:01.979Z",
+      "resolveReason": "latest run no longer failing"
     },
     "arm-yield-collapse:workflow:collect-talkinbroadway-index": {
       "status": "resolved",
@@ -62411,7 +62413,7 @@
       "resolvedAt": "2026-12-17T18:41:37.379Z"
     },
     "cron-health-failed:Daily Inbox Review": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Daily Inbox Review",
       "firstSeen": "2026-12-17T17:31:41.590Z",
@@ -62421,10 +62423,12 @@
       "lastSurfacedAt": "2026-12-17T17:31:41.590Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T20:42:01.979Z",
+      "resolveReason": "latest run no longer failing"
     },
     "cron-health-failed:Publish Show Refresh": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Publish Show Refresh",
       "firstSeen": "2026-12-17T17:31:41.704Z",
@@ -62434,7 +62438,9 @@
       "lastSurfacedAt": "2026-12-17T17:31:41.704Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-21T20:42:01.979Z",
+      "resolveReason": "latest run no longer failing"
     },
     "arm-yield:workflow:scrape-new-aggregators": {
       "status": "resolved",
@@ -64145,6 +64151,19 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9724"
+    },
+    "cron-health-failed:Check Cutoff Freshness": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Check Cutoff Freshness",
+      "firstSeen": "2026-12-21T20:42:01.952Z",
+      "incidentOpenedAt": "2026-12-21T20:42:01.952Z",
+      "lastSeen": "2026-12-21T20:42:01.952Z",
+      "lastNotifiedAt": "2026-12-21T20:42:01.952Z",
+      "lastSurfacedAt": "2026-12-21T20:42:01.952Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
