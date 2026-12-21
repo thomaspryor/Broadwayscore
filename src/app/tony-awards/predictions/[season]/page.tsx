@@ -5,7 +5,8 @@ import { getBroadwayShows } from '@/lib/data-core';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { BlendedTrioDisplay, ShowListCard } from '@/components/show-cards';
 import { createShowSerializer } from '@/lib/serialize-show';
-import { groupShowsByTonyShape } from '@/lib/tony-season-groups';
+import { groupShowsByTonyShape, applyCategoryRuling, rankEarlyContenders } from '@/lib/tony-season-groups';
+import { getTonyCategoryRuling, getSeasonCategoryRulings } from '@/lib/tony-category-rulings';
 import { generateBreadcrumbSchema, BASE_URL, fitMetaDescription } from '@/lib/seo';
 import { featureFlags } from '@/config/feature-flags';
 import { SeasonSelect } from '@/components/SeasonSelect';
@@ -56,17 +57,20 @@ export async function generateMetadata(props: { params: Promise<{ season: string
   // model has something to say. See tony-nominees-premature, 2026-08-11.
   const preSeason = season.label === getTonySeasonWindow().label && !hasNominationsBeenAnnounced(season);
 
+  // Since BRO-9735 (owner, 2026-12-21) the pre-nominations page ranks the
+  // shows that have opened as an early read and lists every other contender,
+  // so it has something real to offer that search and can be indexed. Win
+  // probabilities still wait for nominations.
   const title = preSeason
-    ? `Tony Awards ${season.ceremonyYear}: Eligible Shows So Far`
+    ? `${season.ceremonyYear} Tony Awards Predictions: Early Contenders`
     : `Tony Awards ${season.ceremonyYear} Predictions, Odds & Predicted Winners`;
   const description = fitMetaDescription(preSeason
-    ? `Broadway shows that have opened in the ${season.label} Tony season so far, plus those announced without a date. Tony eligibility has not been ruled on yet and predictions are not available until nominations are announced.`
+    ? `Early ${season.ceremonyYear} Tony Awards contenders: every Broadway show in the running for Best Musical, Best Play and the revival prizes, with the shows that have opened ranked by critic and audience scores. Full predictions start once nominations are announced.`
     : `${season.ceremonyYear} Tony Award odds and predicted winners for every category. Per-category model blends critic, audience, and precursor signal, tuned on 11 years of Tony history. Updated daily.`);
 
   return {
     title,
     description,
-    ...(preSeason && { robots: { index: false, follow: true } }),
     alternates: {
       canonical: `${BASE_URL}/tony-awards/predictions/${season.label}`,
     },
@@ -242,7 +246,54 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
   // categories take. Grouping is on facts we store (type, isRevival), NOT on
   // Tony eligibility — that's an Administration Committee ruling nobody has made
   // yet, which is what the disclaimer below the heading still says.
-  const seasonGroups = groupShowsByTonyShape(openingThisSeasonCards);
+  const seasonGroups = groupShowsByTonyShape(
+    openingThisSeasonCards.map(c => applyCategoryRuling(c, getTonyCategoryRuling(c.id))),
+  );
+
+  // Early contenders (BRO-9735, owner 2026-12-21): before nominations, each
+  // Tony category lists every contender. Shows that have opened and been
+  // reviewed are ranked by critic + audience score as an early read; every
+  // other show in the category still gets a full card (TBD score) because
+  // "people want to see all of the contenders, not just the ones that have
+  // opened". A show the committee reviewed without naming a category is listed
+  // but not ranked. Each card says whether its category is the committee's
+  // ruling or our guess from shows.json.
+  const earlyMode = isCurrent && !nominationsAnnounced;
+  const CATEGORY_SHAPE: Record<string, string> = {
+    'best-musical': 'new-musical',
+    'best-play': 'new-play',
+    'best-revival-musical': 'revival-musical',
+    'best-revival-play': 'revival-play',
+  };
+  const cardForSlug = (slug: string) => {
+    const full = showBySlug.get(slug);
+    if (!full) return null;
+    const card = serializeCard(full);
+    return applyCategoryRuling(card, getTonyCategoryRuling(card.id));
+  };
+  const { ruledOnDates } = getSeasonCategoryRulings(`${season.label.slice(0, 5)}${season.label.slice(7)}`);
+  const earlyBlocks = earlyMode
+    ? categories.map(cat => {
+        const reviewed = cat.shows.filter(s => !getTonyCategoryRuling(showBySlug.get(s.slug)?.id ?? '')?.uncertain);
+        const unranked = cat.shows
+          .map(s => showBySlug.get(s.slug))
+          .filter((s): s is NonNullable<typeof s> => !!s && !!getTonyCategoryRuling(s.id)?.uncertain);
+        const ranked = rankEarlyContenders(reviewed)
+          .map(s => cardForSlug(s.slug))
+          .filter((c): c is NonNullable<typeof c> => c != null);
+        const rankedIds = new Set([...ranked.map(c => c.id), ...unranked.map(s => s.id)]);
+        // Everything else in this category: in previews, upcoming, announced,
+        // or opened without enough reviews for a score yet.
+        const groupForCat = seasonGroups.find(g => g.key === CATEGORY_SHAPE[cat.key]);
+        const notReviewed = (groupForCat?.shows ?? []).filter(c => !rankedIds.has(c.id));
+        return { cat, ranked, unranked, notReviewed };
+      })
+    : [];
+  const otherSeasonGroup = earlyMode ? seasonGroups.find(g => !Object.values(CATEGORY_SHAPE).includes(g.key)) : undefined;
+  const reviewedCount = earlyBlocks.reduce((n, b) => n + b.ranked.length + b.unranked.length, 0);
+  const contenderCount = earlyBlocks.reduce((n, b) => n + b.ranked.length + b.unranked.length + b.notReviewed.length, 0);
+  const firstRulingDate = ruledOnDates[0] ?? null;
+  const fmtDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const awaitingOpeningNight = previewsThisSeason.length;
 
   // Softmax win probabilities per major category (T=7) — same logic as Nominations Center,
@@ -456,7 +507,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
               <h1 className="text-3xl sm:text-4xl font-bold text-white">
                 {/* Saying "Predictions" while the page states predictions aren't available
                     was the same overclaim in the largest type on the page. */}
-                {isCurrent && !nominationsAnnounced ? 'Tony Awards Season Tracker' : 'Tony Awards Predictions'}
+                {earlyMode ? `${season.ceremonyYear} Tony Awards Predictions` : 'Tony Awards Predictions'}
               </h1>
               <SeasonSelect
                 basePath="/tony-awards/predictions"
@@ -492,7 +543,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                   // Pre-nominations this page has no predictions on it, so the old
                   // "Data-driven predictions … Updated daily" line contradicted both the
                   // eligibility banner below and the FAQ schema. Describe the real content.
-                  ? `Broadway shows opening in the ${season.label} season, tracked as they open. Predictions start once Tony nominations are announced.`
+                  ? <><span className="block text-brand font-semibold mb-1">Early contenders</span>Every Broadway show in the running for the top four Tonys this season. {reviewedCount} of {contenderCount} have opened and been reviewed; they&apos;re ranked by critic and audience scores. The rest show TBD until reviews land.</>
                   : 'Data-driven predictions powered by per-category blends of critic, audience, and precursor-award signal, tuned on 11 years of Tony history. Updated daily.'}
           </p>
           {ceremonyDate && isCurrent && (
@@ -511,14 +562,37 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
             or eligible at all) for any of them yet. Those rulings land closer to
             nominations (typically spring). See plan in tony-nominees-premature
             investigation, 2026-08-11. */}
-        {isCurrent && !nominationsAnnounced && (
-          <div className="mb-4 px-4 py-3 rounded-xl border border-white/10 bg-surface-overlay text-sm text-gray-300">
-            <span className="font-semibold text-white">Eligibility not yet determined.</span>{' '}
-            Shows below are grouped by Broadway opening date only. The Tony Awards Administration
-            Committee hasn&apos;t ruled on category eligibility (new vs. revival, play vs. musical, or
-            eligible at all) for the {season.label} season. Those rulings, and official nominations,
-            come later in the season.
-          </div>
+        {earlyMode && (
+          <>
+            <div className="mb-4 px-4 py-3 rounded-xl border border-brand/20 bg-brand/5 text-sm text-gray-300 leading-relaxed">
+              <span className="font-semibold text-brand">Early read, not a forecast yet.</span>{' '}
+              Most big musicals open in March and April, so these leaders will change. Our full model, with
+              win chances, switches on once nominations are announced. A check mark means the Tonys have
+              already ruled which category the show competes in.
+            </div>
+            <div className="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Key dates">
+              {[
+                firstRulingDate
+                  ? { when: fmtDay(firstRulingDate), what: 'First eligibility rulings', known: true }
+                  : { when: 'TBA', what: 'Eligibility rulings', known: false },
+                seasonRecord?.cutoffProvisional
+                  ? { when: 'Late April', what: 'Last day to open', known: false }
+                  : { when: fmtDay(season.end), what: 'Last day to open', known: true },
+                { when: 'Early May', what: 'Nominations', known: false },
+                (ceremonyDate ?? seasonRecord?.announcedCeremonyDate)
+                  ? { when: fmtDay((ceremonyDate ?? seasonRecord?.announcedCeremonyDate) as string), what: 'Ceremony', known: true }
+                  : { when: 'June', what: 'Ceremony', known: false },
+              ].map(d => (
+                <div key={d.what} className="card p-3 text-center">
+                  <div className="text-base font-bold text-white">{d.when}</div>
+                  <div className="text-xs text-fg-muted mt-0.5">{d.what}</div>
+                  <div className={`mt-1.5 text-xs font-semibold uppercase tracking-wide ${d.known ? 'text-status-open' : 'text-status-previews'}`}>
+                    {d.known ? (d.what === 'Ceremony' ? 'Confirmed' : d.what.startsWith('First') ? 'Happened' : 'Announced') : 'Not announced yet'}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
 
         {/* Link to winners page — visible for current season in the run-up to
@@ -710,7 +784,75 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
             predictions. Kept deliberately compact: it used to be the ONLY thing on the
             page in this state, which is why a season with 9 dated shows looked empty.
             The real season list renders below it. */}
-        {totalScored < 2 && winnerCount === 0 ? (
+        {earlyMode ? (
+          <>
+            {earlyBlocks.map(({ cat, ranked, unranked, notReviewed }) => {
+              const total = ranked.length + unranked.length + notReviewed.length;
+              if (total === 0) return null;
+              // Only say something when it adds information: a committee ruling,
+              // or a show whose category is genuinely unsettled. Most shows are
+              // plainly a new musical, new play or revival (owner, 2026-12-21:
+              // "many of those don't seem like we need to guess on them").
+              const tag = (id: string) => {
+                const r = getTonyCategoryRuling(id);
+                if (r?.category) return <span className="text-status-open font-semibold">&#10003; Category ruled by the Tonys</span>;
+                if (r?.uncertain) return <span className="text-status-previews font-semibold">Category not settled yet</span>;
+                return null;
+              };
+              return (
+                <section key={cat.key} id={cat.key} className="mb-10 scroll-mt-20">
+                  <div className="flex items-baseline justify-between gap-3 mb-1">
+                    <h2 className="text-lg font-bold text-white">{cat.title}</h2>
+                    <span className="text-xs text-fg-muted tabular-nums whitespace-nowrap">{ranked.length + unranked.length} of {total} reviewed</span>
+                  </div>
+                  <p className="text-sm text-gray-400 mb-4">{cat.description}</p>
+                  {ranked.length > 0 && (
+                    <div className="space-y-3" role="list" aria-label={`${cat.title}: ranked so far`}>
+                      {ranked.map((show, i) => (
+                        <ShowListCard
+                          key={show.id}
+                          show={show}
+                          index={i}
+                          scoreMode="critics"
+                          footnote={<span className="flex flex-wrap gap-x-2 gap-y-0.5"><span className="text-brand font-semibold">#{i + 1}{i === 0 ? ' · Early leader' : ''}</span>{tag(show.id)}</span>}
+                        />
+                      ))}
+                    </div>
+                  )}
+                  {unranked.map(show => (
+                    <p key={show.id} className="mt-3 text-sm text-gray-400">
+                      <Link href={`/show/${show.slug}`} className="text-white font-semibold hover:text-brand transition-colors">{show.title}</Link>
+                      {' '}isn&apos;t ranked yet. {getTonyCategoryRuling(show.id)?.note}
+                    </p>
+                  ))}
+                  {notReviewed.length > 0 && (
+                    <>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mt-6 mb-3">
+                        Not reviewed yet<span className="ml-2 text-fg-muted tabular-nums">{notReviewed.length}</span>
+                      </h3>
+                      <div className="space-y-3" role="list" aria-label={`${cat.title}: not reviewed yet`}>
+                        {notReviewed.map((show, i) => (
+                          <ShowListCard key={show.id} show={show} index={i} scoreMode="critics" footnote={tag(show.id)} />
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </section>
+              );
+            })}
+            {otherSeasonGroup && (
+              <section className="mb-10">
+                <h2 className="text-lg font-bold text-white mb-1">Other Broadway shows this season</h2>
+                <p className="text-sm text-gray-400 mb-4">Shows that don&apos;t fit the four show categories, such as concerts and specials.</p>
+                <div className="space-y-3" role="list" aria-label="Other Broadway shows this season">
+                  {otherSeasonGroup.shows.map((show, i) => (
+                    <ShowListCard key={show.id} show={show} index={i} scoreMode="critics" />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        ) : totalScored < 2 && winnerCount === 0 ? (
           <div className="rounded-xl border border-white/10 bg-surface-overlay p-5 mb-8">
             <h2 className="text-base font-bold text-white mb-1">Predictions start after nominations</h2>
             <p className="text-gray-400 text-sm">
@@ -768,7 +910,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
         {/* Gate on the CARD list, not on `openingThisSeason`: in an early season
             whose only entries are previews-dated or dateless announcements, the
             old gate hid the whole section and the page showed no shows at all. */}
-        {openingThisSeasonCards.length > 0 && (
+        {!earlyMode && openingThisSeasonCards.length > 0 && (
           <section className="mb-10">
             <h2 className="text-lg font-bold text-white mb-1">This season&apos;s Broadway shows</h2>
             <p className="text-sm text-gray-400 mb-6">

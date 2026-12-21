@@ -61,6 +61,9 @@ export interface ShowListCardProps {
    *  tile in its score column, already names the day, so the date line shows
    *  the theater instead (BRO-9579, BRO-9611). */
   openingDayInHeading?: boolean;
+  /** Extra line under the date line (both variants), e.g. the Tony predictions
+   *  page's "ruled by the Tonys / our guess" tag (BRO-9735). */
+  footnote?: ReactNode;
 }
 
 function RankBadge({ rank }: { rank: number }) {
@@ -95,6 +98,7 @@ const ShowListCard = memo(function ShowListCard({
   scoreSlot,
   metaSlot,
   openingDayInHeading = false,
+  footnote,
 }: ShowListCardProps) {
   const isRevival = show.isRevival === true;
   const category = show.category ?? 'broadway';
@@ -284,6 +288,7 @@ const ShowListCard = memo(function ShowListCard({
       </div>
       {ticketCtaMobile}
       {tourLine}
+      {footnote && <div className="mt-1 text-xs">{footnote}</div>}
     </div>
   ) : (
     // Default variant (Home, OB, WE): formatOpeningDate style
@@ -355,6 +360,7 @@ const ShowListCard = memo(function ShowListCard({
           </>
         )}
       </p>}
+      {footnote && <div className="mt-1 text-xs">{footnote}</div>}
     </div>
   );
 
