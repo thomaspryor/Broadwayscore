@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T01:09:29.698Z",
+  "generatedAt": "2026-12-21T01:54:26.473Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -73,6 +73,10 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -93,8 +97,8 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1388,
-  "matchedGaps": 5,
+  "itemsScanned": 1381,
+  "matchedGaps": 4,
   "possibleGaps": 1,
   "gaps": [
     {
@@ -132,15 +136,6 @@
       "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
       "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
       "publishDate": "2026-12-17"
-    },
-    {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "level": "matched",
-      "outletId": "plays-international",
-      "url": "https://playsinternational.org.uk/the-kings-ransom-donmar-warehouse/",
-      "headline": "“The King’s Ransom” at Donmar Warehouse",
-      "publishDate": "2026-12-21"
     },
     {
       "showId": "cinderella-west-end-2026",
