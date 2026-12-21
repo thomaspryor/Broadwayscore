@@ -1,59 +1,32 @@
 {
-  "updatedAt": "2026-12-21T03:01:30.914Z",
-  "processed": 14,
-  "failed": 2,
-  "successRate": "87.5%",
+  "updatedAt": "2026-12-21T03:06:12.278Z",
+  "processed": 43,
+  "failed": 5,
+  "successRate": "89.6%",
   "tierBreakdown": {
-    "playwright": 5,
+    "playwright": 32,
     "amp": 0,
-    "browserbase": 6,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 1,
-    "archive": 3
+    "brightdata": 0,
+    "archiveToday": 0,
+    "archive": 7
   },
   "browserbaseSessions": 4,
   "recentActivity": [
     {
       "t": "2026-12-21T02:55:04.723Z",
       "event": "bb-session",
-      "session": "0955f33e",
-      "url": "https://www.nytimes.com/2026/04/30/theater/moby-dick-review-robert-wilsons-bam.h"
+      "session": "f133cba7",
+      "url": "https://littlelondonwhispers.substack.com/p/one-day"
     },
     {
-      "t": "2026-12-21T02:55:05.466Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-21T02:56:38.715Z",
+      "t": "2026-12-21T03:03:17.884Z",
       "event": "bb-session",
-      "session": "774fd886",
-      "url": "https://www.nytimes.com/2026/02/06/theater/high-spirits-review-a-ghostly-delight"
-    },
-    {
-      "t": "2026-12-21T02:56:39.424Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-21T02:57:18.105Z",
-      "event": "bb-session",
-      "session": "cbfa64a8",
-      "url": "https://www.nytimes.com/2026/02/06/theater/high-spirits-review-a-ghostly-delight"
-    },
-    {
-      "t": "2026-12-21T02:57:18.720Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-21T03:01:06.064Z",
-      "event": "bb-session",
-      "session": "e0553c96",
-      "url": "https://www.theaterscene.net/musicals/offbway/high-spirits/tony-marinelli/"
+      "session": "380b8168",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
