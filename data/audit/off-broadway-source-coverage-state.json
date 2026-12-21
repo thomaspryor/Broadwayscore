@@ -1,16 +1,16 @@
 {
   "guard": {
     "blind": false,
-    "count": 1,
+    "count": 0,
     "reason": "ok",
-    "at": "2026-12-20T14:01:34.931Z"
+    "at": "2026-12-21T17:29:04.970Z"
   },
   "venueReaders": {
-    "at": "2026-12-20T14:01:34.931Z",
+    "at": "2026-12-21T17:29:04.970Z",
     "readers": 54,
-    "active": 204,
-    "activeCovered": 109,
-    "activeDated": 82,
+    "active": 206,
+    "activeCovered": 110,
+    "activeDated": 83,
     "uncovered": {
       "irish arts center": {
         "firstSeen": "2026-11-02T12:40:14.355Z",
@@ -19,6 +19,10 @@
       "la mama experimental theatre club": {
         "firstSeen": "2026-10-03T12:53:57.507Z",
         "venue": "La MaMa Experimental Theatre Club"
+      },
+      "tank": {
+        "firstSeen": "2026-10-01T15:00:20.501Z",
+        "venue": "The Tank"
       },
       "theatre row theatre 5": {
         "firstSeen": "2026-09-30T01:29:53.899Z",
@@ -71,10 +75,6 @@
       "secret": {
         "firstSeen": "2026-10-27T13:47:25.490Z",
         "venue": "The Secret Theatre"
-      },
-      "tank": {
-        "firstSeen": "2026-10-01T15:00:20.501Z",
-        "venue": "The Tank"
       },
       "theater 154": {
         "firstSeen": "2026-12-20T14:01:34.931Z",
@@ -139,9 +139,9 @@
     ]
   },
   "venueReadersLondon": {
-    "at": "2026-12-20T14:01:34.931Z",
+    "at": "2026-12-21T17:29:04.970Z",
     "readers": 25,
-    "active": 102,
+    "active": 101,
     "activeCovered": 35,
     "activeDated": 29,
     "uncovered": {
@@ -164,10 +164,6 @@
       "royal court theatre upstairs": {
         "firstSeen": "2026-11-12T16:31:58.693Z",
         "venue": "Royal Court Theatre Upstairs"
-      },
-      "theatre royal haymarket": {
-        "firstSeen": "2026-10-28T12:31:12.035Z",
-        "venue": "Theatre Royal Haymarket"
       },
       "unicorn": {
         "firstSeen": "2026-10-26T14:45:07.145Z",
@@ -269,7 +265,7 @@
       },
       {
         "venue": "Marylebone Theatre",
-        "recentShows": 9,
+        "recentShows": 10,
         "reader": "Marylebone Theatre"
       }
     ]
@@ -283,8 +279,8 @@
     "title": "Heart of a Dog"
   },
   "londonNearOpening": {
-    "at": "2026-12-20T14:01:34.931Z",
-    "rows": 511,
+    "at": "2026-12-21T17:29:04.970Z",
+    "rows": 510,
     "gaps": 0,
     "partial": [],
     "seen": {}

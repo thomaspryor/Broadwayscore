@@ -43,11 +43,11 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-20T14:02:12.003Z",
+    "at": "2026-12-21T17:29:38.243Z",
     "gateOk": true,
     "open": 2,
     "splitFinal": 0,
-    "rechecksLeft": 20
+    "rechecksLeft": 18
   },
   "london:jack-and-the-beanstalk-off-west-end-2026:jack-and-the-beanstalk-theatre-on-kew-off-west-end-2026": {
     "at": "2026-12-19T13:49:26.085Z",
@@ -95,5 +95,18 @@
     "distinct": [
       "liberation-royal-exchange-regional-2025>liberation-2025"
     ]
+  },
+  "recheck:the-sound-of-music-pitlochry-festival-regional-2024>the-sound-of-music-2027": {
+    "at": "2026-12-21T17:29:31.397Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "the-sound-of-music-pitlochry-festival-regional-2024>the-sound-of-music-2027"
+    ]
+  },
+  "recheck:much-ado-about-nothing-royal-shakespeare-regional-2025>much-ado-about-nothing-2026": {
+    "at": "2026-12-21T17:29:37.454Z",
+    "outcome": "split"
   }
 }
