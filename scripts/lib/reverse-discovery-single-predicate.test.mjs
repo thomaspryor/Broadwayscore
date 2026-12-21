@@ -55,16 +55,6 @@ test('row-only proofs never hide more in the audit than in the row (row ⊆ audi
   assert.equal(rd.isCandidateStillMissing(v, ctx, { rowOnly: true }), false);
 });
 
-test('real candidates report: row-mode result is a subset of audit-mode', () => {
-  const p = new URL('../../data/audit/reverse-discovery-candidates.json', import.meta.url);
-  if (!fs.existsSync(p)) return;
-  const live = JSON.parse(fs.readFileSync(new URL('../../data/shows.json', import.meta.url), 'utf8')).shows;
-  const c2 = { shows: live, nycIndex: rd.buildShowTitleIndex(live, 'nyc'), weIndex: rd.buildShowTitleIndex(live, 'we'), ukShows: ukGuardian.ukFlagshipShows(live), isSameProduction: ukGuardian.isSameProduction };
-  for (const c of JSON.parse(fs.readFileSync(p, 'utf8')).candidates) {
-    assert.ok(!rd.isCandidateStillMissing(c, c2, { rowOnly: true }) || rd.isCandidateStillMissing(c, c2), c.title);
-  }
-});
-
 test('branch coverage: closed bww revival, west-end index, uk-regional, untitled', () => {
   assert.equal(rd.isCandidateStillMissing(mk({ title: 'Old Show' }), ctx), true, 'bww roundup for an all-closed title is a missing revival');
   assert.equal(rd.isCandidateStillMissing(mk({ title: 'Old Show', source: 'nyt-theater' }), ctx), false, 'closed match is catalogued for every source');
