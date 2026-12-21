@@ -73,6 +73,8 @@ const VENDOR_DOMAINS = new Set(['scrapingdog.com']);
 // row: these ledgers are merge=union jsonl, and the Mac's preserved local copy
 // re-appended the unredacted row on the next nightly push (2026-12-21), so a
 // data-level redaction of a non-PII org address cannot hold.
+// Add an address here ONLY if it is a public organisation contact mailbox quoted
+// in our own text, never a person's address.
 const ORG_MAILBOXES = new Set(['info@archive.org']);
 
 /** True when a matched address is a placeholder, a known vendor mailbox or a public org mailbox. */
