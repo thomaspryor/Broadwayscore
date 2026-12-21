@@ -1566,26 +1566,6 @@
         "note": "auto (BRO-7312): 3 targeted searches of theatermania for the-dead-1904-off-broadway-2026 found no review (2026-12-11, 2026-12-13, 2026-12-16)"
       }
     },
-    "galileo-2026::talkinbroadway": {
-      "showId": "galileo-2026",
-      "outletId": "talkinbroadway",
-      "openingDate": "2026-12-06",
-      "firstSeenMissingAt": "2026-12-11T12:48:09.838Z",
-      "attempts": [
-        {
-          "at": "2026-12-11T12:49:12.448Z",
-          "outcome": "no_evidence"
-        },
-        {
-          "at": "2026-12-14T01:17:30.378Z",
-          "outcome": "existing_file"
-        },
-        {
-          "at": "2026-12-17T16:01:18.532Z",
-          "outcome": "existing_file"
-        }
-      ]
-    },
     "galileo-2026::timeout": {
       "showId": "galileo-2026",
       "outletId": "timeout",
@@ -1599,8 +1579,16 @@
         {
           "at": "2026-12-14T01:17:30.378Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-21T19:27:01.937Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-21T19:27:01.937Z",
+        "note": "auto (BRO-7312): 3 targeted searches of timeout for galileo-2026 found no review (2026-12-12, 2026-12-14, 2026-12-21)"
+      }
     },
     "maria-stuarda-off-broadway-2026::theatermania": {
       "showId": "maria-stuarda-off-broadway-2026",
@@ -1615,8 +1603,16 @@
         {
           "at": "2026-12-14T01:17:34.298Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-21T19:27:07.498Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-21T19:27:07.498Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theatermania for maria-stuarda-off-broadway-2026 found no review (2026-12-12, 2026-12-14, 2026-12-21)"
+      }
     },
     "potted-panto-west-end-2026::broadwayworld": {
       "showId": "potted-panto-west-end-2026",
@@ -1787,9 +1783,13 @@
         {
           "at": "2026-12-20T15:30:05.784Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-21T19:27:11.138Z",
+          "outcome": "no_evidence"
         }
       ]
     }
   },
-  "lastSyncAt": "2026-12-20T15:29:59.828Z"
+  "lastSyncAt": "2026-12-21T19:26:56.989Z"
 }
