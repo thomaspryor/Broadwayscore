@@ -158,6 +158,20 @@ function startedWaitsOnRecheck(comments, nowMs) {
 }
 
 /**
+ * BRO-9560. PURE-ish: true when the card's recurrence-detector check is still inside the class's quiet days after
+ * the newest fix (the same rule autoclose applies, checkClassFixTooRecent), so a past RECHECK-AFTER date is not overdue.
+ */
+function quietWindowHold(issue, nowMs) {
+  const text = [String(issue && issue.description || ''), ...sortedComments(issue).map((c) => String(c.body || ''))].join('\n');
+  const m = /(?:^|\s)(node\s+\S*recurrence-detector\.js\b[^\n`]*--check-class[= ]\S+)/.exec(text);
+  if (!m) return false;
+  try {
+    const card = mapIssueToCard(issue);
+    return !!require('./autonomous-recheck-core.js').checkClassFixTooRecent(card, m[1], nowMs);
+  } catch { return false; }
+}
+
+/**
  * PURE. Every trait one card has, and why it is in "Other" when it lands there.
  * -> { traits: Set<key>, reason }
  */
@@ -199,7 +213,12 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
     // and a card already handed off is the worker's. Neither is "waiting for its check": it falls
     // through to its parked-* row (owner-hold-sweep can then act on it) or Paused. Same rule as the
     // digest headline (board-summary.js, BRO-7686).
-    else if (!pastDateHold(mapIssueToCard(issue), nowMs)) traits.add('dated-past');
+    else if (!pastDateHold(mapIssueToCard(issue), nowMs)) {
+      // BRO-9560: the stamp can fall before the class's quiet window after the fix (21 or 28 days). The nightly
+      // recheck passes the card but keeps it open on purpose until then, so it is waiting, not overdue.
+      if (quietWindowHold(issue, nowMs)) traits.add('dated-future');
+      else traits.add('dated-past');
+    }
   }
 
   const reasons = parkReasons(description);
@@ -552,7 +571,7 @@ function parseReportArgs(argv) {
 module.exports = {
   sortedComments,
   CATEGORIES, GROUPS, groupBoard, REAL_BLOCK_RE, lastRecheckStatuses, readRecheckLedgerStatuses, readDoneHeldLine,
-  cardTraits, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
+  cardTraits, quietWindowHold, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
   countUncategorizable, flowLine, formatMarkdown, formatCompareMarkdown, parseReportArgs,
   fetchOpenBoard, fetchIssueComments, fetchFlow24h, fetchFlowWindow,
 };

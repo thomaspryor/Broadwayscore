@@ -503,3 +503,18 @@ test('BRO-7689: a held card whose check failed still shows as failed; an owner-w
   assert.equal(categoryOf(ownerWorded), 'parked-owner-wording');
   assert.deepEqual(sweep.selectHolds([ownerWorded], { now: NOW }).map((h) => h.row), ['parked-owner-wording']);
 });
+
+// BRO-9560: a RECHECK-AFTER date that falls before the class's quiet window after the fix is waiting, not overdue.
+// The nightly recheck passes such a card but keeps it open on purpose (checkClassFixTooRecent), so the board must agree.
+test('BRO-9560: past stamp inside the class quiet window is dated-future, outside it dated-past', () => {
+  const det = 'VERIFY: node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-nytg';
+  const mk = (stampCommentAt) => withDesc(`RECHECK-AFTER: 2026-10-20\n${det}`, {
+    state: { name: 'Paused', type: 'backlog' },
+    comments: { nodes: [{ body: 'RECHECK-AFTER: 2026-10-20', createdAt: stampCommentAt, user: { name: 'bot' } }] },
+  });
+  assert.equal(categoryOf(mk('2026-10-10T00:00:00Z')), 'dated-future', 'fix 17 days old, class needs 28');
+  assert.equal(categoryOf(mk('2026-09-01T00:00:00Z')), 'dated-past', 'quiet window over: genuinely overdue');
+  const plain = withDesc('RECHECK-AFTER: 2026-10-20', { state: { name: 'Paused', type: 'backlog' } });
+  assert.equal(categoryOf(plain), 'dated-past', 'no detector check: unchanged');
+  assert.equal(bc.quietWindowHold(plain, NOW.getTime()), false);
+});
