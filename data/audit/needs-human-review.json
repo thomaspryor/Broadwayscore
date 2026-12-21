@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-21T12:27:18.572Z",
-    "totalFlagged": 31,
+    "generatedAt": "2026-12-21T12:39:25.110Z",
+    "totalFlagged": 23,
     "reasons": {
-      "originalScore-llm-conflict": 15,
+      "originalScore-llm-conflict": 7,
       "venue-url-mismatch": 9,
       "aggregatorStars-excerpt-mismatch": 2,
       "possible-tour-fulltext": 1,
@@ -70,62 +70,6 @@
       "flaggedAt": "2026-12-21T10:36:23.690Z"
     },
     {
-      "showId": "cleansed-west-end-2016",
-      "outletId": "times-uk",
-      "criticName": "Ann Treneman",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"1/5 stars\" (=20, bucket=negative) vs LLM 71 (bucket=positive, conf=medium) [HIGH-reliability: unicode-stars — kept]",
-      "llmScore": 71,
-      "llmBucket": "Positive",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:36:40.874Z"
-    },
-    {
-      "showId": "collaborators-west-end-2012",
-      "outletId": "daily-mail",
-      "criticName": "Quentin Letts",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 71 (bucket=positive, conf=medium) [HIGH-reliability: word-stars — kept]",
-      "llmScore": 71,
-      "llmBucket": "Positive",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:36:46.214Z"
-    },
-    {
-      "showId": "crazy-for-you-west-end-2011",
-      "outletId": "thestage",
-      "criticName": "Mark Shenton",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 93 (bucket=positive, conf=high) [HIGH-reliability: stage-star-svg — kept]",
-      "llmScore": 93,
-      "llmBucket": "Rave",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:36:56.933Z"
-    },
-    {
-      "showId": "daytona-west-end-2014",
-      "outletId": "standard",
-      "criticName": "Henry Hitchings",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"4/5 stars\" (=80, bucket=positive) vs LLM 37 (bucket=negative, conf=high) [HIGH-reliability: unicode-stars — kept]",
-      "llmScore": 37,
-      "llmBucket": "Negative",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:37:09.618Z"
-    },
-    {
       "showId": "dracula-west-end-2025",
       "outletId": "broadwayworld",
       "criticName": "Cindy Marcolina",
@@ -138,20 +82,6 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-21T10:37:38.334Z"
-    },
-    {
-      "showId": "driving-miss-daisy-west-end-2011",
-      "outletId": "daily-mail",
-      "criticName": "Quentin Letts",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 76 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
-      "llmScore": 76,
-      "llmBucket": "Positive",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:37:40.216Z"
     },
     {
       "showId": "east-is-east-west-end-2021",
@@ -361,7 +291,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-21T12:27:05.500Z"
+      "flaggedAt": "2026-12-21T12:38:59.941Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -390,48 +320,6 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-21T10:48:22.493Z"
-    },
-    {
-      "showId": "the-village-bike-west-end-2011",
-      "outletId": "thestage",
-      "criticName": "Alexandra Coghlan",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 89 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
-      "llmScore": 89,
-      "llmBucket": "Rave",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:49:03.086Z"
-    },
-    {
-      "showId": "three-days-in-may-west-end-2011",
-      "outletId": "daily-mail",
-      "criticName": "Quentin Letts",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 77 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
-      "llmScore": 77,
-      "llmBucket": "Positive",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:49:22.011Z"
-    },
-    {
-      "showId": "twelfth-night-west-end-2012",
-      "outletId": "thestage",
-      "criticName": "Ben Dowell",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 88 (bucket=positive, conf=medium) [HIGH-reliability: llm-v6 — kept]",
-      "llmScore": 88,
-      "llmBucket": "Rave",
-      "llmConfidence": "medium",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-21T10:49:50.332Z"
     },
     {
       "showId": "wit-2012",
