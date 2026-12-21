@@ -38234,12 +38234,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-21T18:08:52.183Z",
+      "lastSeen": "2026-12-21T18:56:24.740Z",
       "lastNotifiedAt": "2026-12-21T18:08:52.183Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
       "notifyCount": 29,
       "cardId": null,
-      "linearIdentifier": "BRO-9034"
+      "linearIdentifier": "BRO-9034",
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -47202,12 +47203,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-21T18:08:51.748Z",
+      "lastSeen": "2026-12-21T18:56:23.825Z",
       "lastNotifiedAt": "2026-12-21T18:08:51.748Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": "BRO-9551"
+      "linearIdentifier": "BRO-9551",
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -61889,13 +61891,13 @@
       "firstSeen": "2026-12-16T16:11:59.583Z",
       "incidentOpenedAt": "2026-12-16T16:11:59.583Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-21T18:08:52.023Z",
+      "lastSeen": "2026-12-21T18:56:24.245Z",
       "lastNotifiedAt": "2026-12-21T12:33:28.076Z",
       "lastSurfacedAt": "2026-12-19T10:39:55.625Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-9616",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-9171-money-email-v8": {
       "status": "resolved",
@@ -63556,21 +63558,18 @@
       "linearIdentifier": null
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: the matcher agrees with every hand-checked match in best-of-2026 (scripts/discover-collection-lists.test.mjs)",
       "firstSeen": "2026-12-20T15:15:51.421Z",
-      "incidentOpenedAt": "2026-12-20T15:15:51.421Z",
+      "incidentOpenedAt": "2026-12-21T18:56:23.786Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T22:11:32.838Z",
-      "lastNotifiedAt": "2026-12-20T15:15:51.421Z",
-      "lastSurfacedAt": "2026-12-20T15:15:51.421Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-21T18:56:23.786Z",
+      "lastNotifiedAt": "2026-12-21T18:56:23.786Z",
+      "lastSurfacedAt": "2026-12-21T18:56:23.786Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-20T23:00:30.753Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "dependabot-pr:1250": {
       "status": "open",

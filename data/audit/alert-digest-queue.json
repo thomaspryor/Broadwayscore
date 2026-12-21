@@ -246,6 +246,21 @@
     "queuedAt": "2026-12-21T18:20:40.406Z"
   },
   {
+    "conditionKey": "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026",
+    "title": "Live-data test failing: the matcher agrees with every hand-checked match in best-of-2026 (scripts/discover-collection-lists.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"the matcher agrees with every hand-checked match in best-of-2026\" in scripts/discover-collection-lists.test.mjs is red against the live corpus.\n\nDegenerates\n+ actual - expected\n\n+ null\n- 'degenerates-off-broadway-2026'\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026",
+    "fields": [],
+    "queuedAt": "2026-12-21T18:56:23.787Z"
+  },
+  {
     "conditionKey": "traffic:ga4-engaged-sessions",
     "title": "Traffic (7d): 3,830 engaged sessions; 8.1x raw-session inflation (30,924 raw sessions). Weekly update 2026-12-21.",
     "description": "GA4 engaged sessions across all channels for the seven completed days ending yesterday. Inflation is raw sessions divided by engaged sessions.",
