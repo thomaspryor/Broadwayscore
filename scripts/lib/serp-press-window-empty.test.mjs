@@ -31,6 +31,9 @@ delete process.env.BD_SERP_CACHE_DISABLED;
 delete process.env.SERP_PRESS_WINDOW_EMPTY_GUARD_DISABLED;
 
 const require = createRequire(import.meta.url);
+// Point every shared guard at the same fixture (live-data-lane, BRO-8107).
+const { useShowsFixture: setShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', setShowsFixture(JSON.parse(fs.readFileSync(process.env.SERP_PRESS_WINDOW_SHOWS_PATH, 'utf8'))));
 const axios = require('axios');
 let sdCalls = 0;
 const stub = async (url) => {

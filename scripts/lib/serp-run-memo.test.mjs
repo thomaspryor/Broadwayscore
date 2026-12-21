@@ -25,6 +25,9 @@ delete process.env.SCRAPER_SPEND_PURPOSE;
 delete process.env.SERP_RUN_MEMO_DISABLED;
 
 const require = createRequire(import.meta.url);
+// Fixture shows.json so no shared guard reads live data (live-data-lane, BRO-8107).
+const { useShowsFixture: setShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', setShowsFixture([]));
 const axios = require('axios');
 let sdCalls = 0;
 let sdFails = false;
