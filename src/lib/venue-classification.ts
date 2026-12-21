@@ -12,7 +12,17 @@ export { isLondonMarket, isOffMarket, getMarketMinReviews, getMarketCountry, get
 
 const WEST_END_VENUES = new Set(venueList as string[]);
 
+// BRO-9671: a two-part "A, B" name ("Haymarket, Theatre Royal") also matches
+// via its comma-stripped "A B" and flipped "B A" forms. Mirrors
+// scripts/lib/venue-classification.js matchVenueInSet.
+function isListedWestEndVenue(venue: string): boolean {
+  if (WEST_END_VENUES.has(normalizeVenueKey(venue))) return true;
+  const parts = venue.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length !== 2) return false;
+  return [`${parts[0]} ${parts[1]}`, `${parts[1]} ${parts[0]}`].some((v) => WEST_END_VENUES.has(normalizeVenueKey(v)));
+}
+
 export function isOffWestEndVenue(venue?: string): boolean {
   if (!venue || venue === 'TBA') return false;
-  return !WEST_END_VENUES.has(normalizeVenueKey(venue));
+  return !isListedWestEndVenue(venue);
 }

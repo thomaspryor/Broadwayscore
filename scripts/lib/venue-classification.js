@@ -435,11 +435,7 @@ function sanitizeVenueForWrite(rawVenue) {
   // BRO-9671: canonicalise a comma-inverted known venue at write time
   // ("Haymarket, Theatre Royal" -> "Theatre Royal Haymarket").
   const trimmed = rawVenue.trim();
-  if (!WEST_END_VENUES.has(normalizeVenueName(trimmed)) && !OFF_BROADWAY_VENUES.has(normalizeVenueName(trimmed))) {
-    const fixed = matchVenueInSet(trimmed, WEST_END_VENUES) || matchVenueInSet(trimmed, OFF_BROADWAY_VENUES);
-    if (fixed) return fixed;
-  }
-  return trimmed;
+  return matchVenueInSet(trimmed, WEST_END_VENUES) || matchVenueInSet(trimmed, OFF_BROADWAY_VENUES) || trimmed;
 }
 
 /**
