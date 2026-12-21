@@ -83,16 +83,20 @@ function loadEvidence(dir, p) {
 
 const SENTINEL = path.join(process.env.RUNNER_TEMP || os.tmpdir(), '.skip-push-core-data');
 
-/** validate-data.js on the data as it is now; clears the push-refusal sentinel it leaves if this check created it. */
-function validateDataOk(why) {
+/**
+ * validate-data.js on the data as it is now -> its error lines. Clears the push-refusal sentinel it leaves if this
+ * check created it. BRO-9723: errors already present are not a draft's fault, so callers compare sets, not exit codes.
+ */
+function validateDataErrors() {
   const before = fs.existsSync(SENTINEL);
   const v = node([path.join(__dirname, 'validate-data.js')]);
-  if (v.status === 0) return { ok: true };
-  const cleared = D.clearOwnSentinel(SENTINEL, before);
-  const errs = (v.stdout + v.stderr).split('\n').filter((l) => /error|✗|FAIL/i.test(l)).slice(0, 3).join(' | ').slice(0, 300);
-  console.log(`::warning::orphan auto-draft: validate-data failed ${why}${cleared ? ' (its push-refusal sentinel cleared)' : ''}: ${errs}`);
-  return { ok: false, errs };
+  const errs = D.validateErrorSet(v.status, v.stdout + v.stderr);
+  if (errs.length) D.clearOwnSentinel(SENTINEL, before);
+  return errs;
 }
+
+/** Errors validate-data already reported before this run's first add (refreshed after each clean add). */
+let knownErrs = null;
 
 /** Review files already moved onto the new show by an earlier try (reroutedFrom set): a retry that moves 0 is done. */
 function alreadyHomed(dir, id) {
@@ -122,10 +126,15 @@ function addAndRehome(spec) {
   const dropSpec = () => { try { fs.unlinkSync(specPath); } catch { /* already gone */ } };
   if (add.status !== 0) { dropSpec(); return { ok: false, note: `apply --add refused (exit ${add.status})` }; }
   if (APPLY) {
-    // Same check every bot runs before push-core-data (the data was checked clean before this run's first add, so a
-    // failure now is the draft's): undo the add so nothing bad is pushed.
-    const v = validateDataOk('on the draft; add undone');
-    if (!v.ok) { fs.copyFileSync(backup, target); dropSpec(); return { ok: false, note: `validate-data failed after add, add undone: ${v.errs}` }; }
+    // Same check every bot runs before push-core-data, but only errors the add introduces count (BRO-9723: an
+    // unrelated pre-existing error must not block a clean draft): undo the add if it brought a NEW error.
+    const fresh = D.newErrors(knownErrs, validateDataErrors());
+    if (fresh.length) {
+      fs.copyFileSync(backup, target); dropSpec();
+      const errs = fresh.slice(0, 3).join(' | ').slice(0, 300);
+      console.log(`::warning::orphan auto-draft: draft added new validate-data error(s); add undone: ${errs}`);
+      return { ok: false, note: `validate-data failed after add, add undone: ${errs}` };
+    }
   }
   const re = node([apply, specPath, '--rehome', ...(APPLY ? [] : ['--dry-run'])], { SHOWS_FILE: target });
   process.stdout.write(re.stdout || ''); process.stderr.write(re.stderr || '');
@@ -170,9 +179,12 @@ async function main() {
   const pending = gate && gate.failures && gate.failures.length ? D.pendingClusters(gate.proposals, gate.failures, KEYS ? [] : rows, NOW).slice(0, LIMIT) : [];
   console.log(`auto-draft: ${gate && gate.failures ? gate.failures.length : 0} failing key(s), ${pending.length} to draft, ${unfinished.length} unfinished add(s) to retry`);
   if (!pending.length && !unfinished.length) return;
-  // validate-data must already pass on the untouched data: if it fails for some other reason, every add would be
-  // undone for nothing, so skip the whole run (warned) instead.
-  if (APPLY && !validateDataOk('on the data before any add; skipping this run').ok) return;
+  // Snapshot validate-data's existing errors (BRO-9723): the run proceeds with them, and an add is undone only if it
+  // introduces an error outside this set.
+  if (APPLY) {
+    knownErrs = validateDataErrors();
+    if (knownErrs.length) console.log(`::warning::orphan auto-draft: ${knownErrs.length} pre-existing validate-data error(s), not blocking: ${knownErrs[0].slice(0, 200)}`);
+  }
   // An add that started but whose rehome never finished: the gate no longer fails on it (the entry covers its dates),
   // so finish it from the saved spec first.
   for (const r of unfinished) {

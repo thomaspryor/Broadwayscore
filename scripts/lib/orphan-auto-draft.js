@@ -313,6 +313,22 @@ function clearOwnSentinel(sentinelPath, existedBefore, fsImpl = require('fs')) {
 }
 
 /**
+ * BRO-9723: the error lines validate-data.js printed ("❌ ERROR: ..."), de-duplicated. A non-zero exit that printed no
+ * error line (crash) yields one synthetic entry so it still counts as a failure. Exit 0 -> [].
+ */
+function validateErrorSet(status, output) {
+  if (status === 0) return [];
+  const lines = [...new Set(String(output || '').split('\n').filter((l) => /❌ ERROR:/.test(l)).map((l) => l.trim()))];
+  return lines.length ? lines : [`validate-data exited ${status} without an error line`];
+}
+
+/** Errors in `after` that were not already in `before` (the draft's own, as opposed to pre-existing ones). */
+function newErrors(before, after) {
+  const known = new Set(before || []);
+  return (after || []).filter((e) => !known.has(e));
+}
+
+/**
  * Workflow fallback (BRO-9657): shows.json was pushed but the rehomed reviews were not. Rows this run settled as
  * a-auto-drafted (not settled that way in rowsBefore, the committed ledger) go back to held with the spec path, so the
  * next run's retry pass re-runs --add (a no-op, the entry exists) and --rehome and finishes the move. Returns the
@@ -335,6 +351,6 @@ function demoteUnpushedAdds(rows, rowsBefore, specPathOf) {
 
 module.exports = {
   pendingClusters, unfinishedAdds, rowsFor, baselineTotalForKey, venueNeedle, hasNeedle, freeId, returnEngagementDraft, playbillMarket, playbillDraft, validationDecision, voteCanAdd,
-  parseVote, buildVotePrompt, settleHeld, absorbBaselineKey, addStartedRow, upsertHeldRow, rehomeOutcome, clearOwnSentinel, demoteUnpushedAdds,
+  parseVote, buildVotePrompt, settleHeld, absorbBaselineKey, addStartedRow, upsertHeldRow, rehomeOutcome, clearOwnSentinel, validateErrorSet, newErrors, demoteUnpushedAdds,
   SETTLED_STATUSES, HELD_STATUS, MAX_VOTE_TRIES, VOTE_RETRY_DAYS, FULL_PANEL,
 };
