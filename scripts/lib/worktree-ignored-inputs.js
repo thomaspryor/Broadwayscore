@@ -27,7 +27,13 @@
  *   - a directory whose whole tree is only directories and symlinks, and a
  *     top-level data/*.json whose exact bytes are committed on origin/main of
  *     the core-data clone (BRO-9627; both probed only for entries nothing
- *     cheaper cleared, see resolveExpensiveFacts).
+ *     cheaper cleared, see resolveExpensiveFacts),
+ *   - a data/review-texts/ or data/aggregator-archive/ copy (or any ignored
+ *     directory) whose every file is byte-identical to the main checkout's
+ *     copy or committed at the same path on origin/main of the review-texts
+ *     clone, or is an empty review stub whose URL a file in the same show
+ *     folder already holds (BRO-9646: 4 such files pinned 3 landed job
+ *     worktrees, ~6.7GB, on 2026-12-20).
  * Anything else (data/finances/, a non-empty data/review-texts/ copy that may
  * hold unpushed review edits, a differing .env, a nested repo) keeps the
  * worktree.
@@ -125,8 +131,8 @@ const PREBUILD_OUTPUTS = {
 /**
  * Pure verdict for one entry.
  * @param {string} entry path as printed by `git ls-files --others --ignored --directory`
- * @param {{isSymlink?:boolean, isEmptyDir?:boolean, identicalToMain?:boolean, untouchedSinceSetup?:boolean, holdsNoFiles?:boolean, committedUpstream?:boolean}} facts
- * @returns {'symlink'|'empty-dir'|'disposable'|'prebuild-output'|'setup-copy'|'identical-to-main'|'holds-no-files'|'committed-upstream'|null} null = must keep
+ * @param {{isSymlink?:boolean, isEmptyDir?:boolean, identicalToMain?:boolean, untouchedSinceSetup?:boolean, holdsNoFiles?:boolean, committedUpstream?:boolean, heldElsewhere?:boolean}} facts
+ * @returns {'symlink'|'empty-dir'|'disposable'|'prebuild-output'|'setup-copy'|'identical-to-main'|'holds-no-files'|'committed-upstream'|'held-elsewhere'|null} null = must keep
  */
 function classifyIgnoredEntry(entry, facts = {}) {
   const e = String(entry || '');
@@ -140,6 +146,7 @@ function classifyIgnoredEntry(entry, facts = {}) {
   if (facts.identicalToMain) return 'identical-to-main';
   if (facts.holdsNoFiles) return 'holds-no-files';
   if (facts.committedUpstream && CORE_DATA_FILE_RE.test(e)) return 'committed-upstream';
+  if (facts.heldElsewhere) return 'held-elsewhere';
   return null;
 }
 
@@ -231,6 +238,109 @@ function holdsNoFiles(dir, max = MAX_TREE_ENTRIES) {
     }
     return true;
   } catch { return false; }
+}
+
+// BRO-9646: the private review-texts repo holds review JSON at its root and the
+// aggregator archive under aggregator-archive/. Worktree path prefix -> path
+// inside that clone.
+const REVIEW_TEXTS_MAP = [
+  ['data/review-texts/', ''],
+  ['data/aggregator-archive/', 'aggregator-archive/'],
+];
+const MAX_HELD_FILES = 500;
+
+function defaultReviewTextsDir(env = process.env) {
+  if (env.WORKTREE_GC_REVIEW_TEXTS_DIR) return env.WORKTREE_GC_REVIEW_TEXTS_DIR;
+  if (env.WORKTREE_GC_REPOS_JSON) return '';
+  return env.HOME ? path.join(env.HOME, 'broadway-review-texts') : '';
+}
+
+function cloneRel(rel) {
+  for (const [from, to] of REVIEW_TEXTS_MAP) if (rel.startsWith(from)) return to + rel.slice(from.length);
+  return null;
+}
+
+/** Pure: an empty review stub (no body text) adds nothing a file holding the
+ *  same URL does not already have. */
+function isEmptyReviewStub(json) {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return false;
+  if (typeof json.url !== 'string' || !/^https?:\/\//.test(json.url)) return false;
+  return !String(json.fullText || '').trim();
+}
+
+/** Pure: scheme, www., query, hash and trailing slash do not change the page. */
+function normalizeReviewUrl(u) {
+  return String(u || '').trim().toLowerCase()
+    .replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+}
+
+/** I/O: does some JSON in `showDir` carry the same page URL? The stub has no
+ *  body, so the holder needs none either: it is the same review's record. */
+function showDirHoldsUrl(showDir, url) {
+  const want = normalizeReviewUrl(url);
+  if (!want) return false;
+  try {
+    for (const name of fs.readdirSync(showDir)) {
+      if (!name.endsWith('.json')) continue;
+      try {
+        const j = JSON.parse(fs.readFileSync(path.join(showDir, name), 'utf8'));
+        if (j && normalizeReviewUrl(j.url) === want) return true;
+      } catch { /* unreadable sibling: not proof */ }
+    }
+  } catch { /* no folder */ }
+  return false;
+}
+
+/** I/O (BRO-9646): true iff every regular file under the ignored entry exists
+ *  elsewhere: byte-identical at the same path in the main checkout, committed
+ *  at the mapped path on origin/main of the review-texts clone, or an empty
+ *  review stub whose URL a file in the same show folder of the clone already holds.
+ *  Links are never followed. Any error, an unknown file, a tree over `max`
+ *  files, or running out of time reads as "not held" (keep). */
+function heldElsewhere(abs, entry, { mainCheckout = '', reviewTextsDir = defaultReviewTextsDir(), max = MAX_HELD_FILES, deadline = Infinity } = {}) {
+  const base = entry.replace(/\/$/, '');
+  const files = [];
+  try {
+    const st = fs.lstatSync(abs);
+    if (st.isSymbolicLink()) return true;
+    if (st.isFile()) files.push(base);
+    else if (st.isDirectory()) {
+      const stack = [''];
+      while (stack.length) {
+        const sub = stack.pop();
+        for (const ent of fs.readdirSync(path.join(abs, sub), { withFileTypes: true })) {
+          const rel = sub ? `${sub}/${ent.name}` : ent.name;
+          if (ent.isSymbolicLink()) continue;
+          if (ent.isDirectory()) { stack.push(rel); continue; }
+          if (!ent.isFile()) return false;
+          if (files.push(`${base}/${rel}`) > max) return false;
+        }
+      }
+    } else return false;
+  } catch { return false; }
+  if (!files.length) return false; // holdsNoFiles covers that case
+  const wtRoot = abs.slice(0, abs.length - base.length);
+  let cloneGit = null;
+  const clone = (...a) => execFileSync('git', ['--no-optional-locks', '-C', reviewTextsDir, ...a],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: Math.max(1, Math.min(10000, deadline - Date.now())) }).trim();
+  for (const rel of files) {
+    if (Date.now() >= deadline) return false;
+    const file = path.join(wtRoot, rel);
+    if (mainCheckout && sameBytes(file, path.join(mainCheckout, rel))) continue;
+    const cr = reviewTextsDir ? cloneRel(rel) : null;
+    if (cr === null) return false;
+    try {
+      if (cloneGit === null) cloneGit = clone('rev-parse', '--verify', 'origin/main^{commit}') ? true : false;
+      if (cloneGit && clone('rev-parse', `origin/main:${cr}`) === clone('hash-object', '--no-filters', '--', file)) continue;
+    } catch { cloneGit = cloneGit === null ? false : cloneGit; }
+    if (rel.startsWith('data/review-texts/') && rel.endsWith('.json')) {
+      let j = null;
+      try { j = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* not JSON */ }
+      if (isEmptyReviewStub(j) && showDirHoldsUrl(path.dirname(path.join(reviewTextsDir, cr)), j.url)) continue;
+    }
+    return false;
+  }
+  return true;
 }
 
 /** I/O: are these exact bytes in a commit on origin/main of the core-data
@@ -347,7 +457,7 @@ function defaultCoreDataDir(env = process.env) {
 
 /** I/O, second phase (BRO-9627): probe only the entries the cheap facts left as
  *  blockers, stop at the first real one, one shared budget per worktree. */
-function resolveExpensiveFacts(wt, items, { coreDataDir = defaultCoreDataDir(), budgetMs = EXPENSIVE_BUDGET_MS } = {}) {
+function resolveExpensiveFacts(wt, items, { coreDataDir = defaultCoreDataDir(), budgetMs = EXPENSIVE_BUDGET_MS, mainCheckout = '', reviewTextsDir = defaultReviewTextsDir() } = {}) {
   const deadline = Date.now() + budgetMs;
   for (const item of items) {
     if (classifyIgnoredEntry(item.entry, item.facts) !== null) continue;
@@ -355,6 +465,11 @@ function resolveExpensiveFacts(wt, items, { coreDataDir = defaultCoreDataDir(), 
     const abs = path.join(wt, item.entry.replace(/\/$/, ''));
     if (item.entry.endsWith('/')) item.facts.holdsNoFiles = holdsNoFiles(abs);
     else item.facts.committedUpstream = committedUpstream(abs, item.entry, coreDataDir, deadline - Date.now());
+    // BRO-9646: a directory, or a file under a review-texts-mapped prefix, may
+    // hold only copies that already exist elsewhere.
+    if (classifyIgnoredEntry(item.entry, item.facts) === null && (item.entry.endsWith('/') || cloneRel(item.entry) !== null)) {
+      item.facts.heldElsewhere = heldElsewhere(abs, item.entry, { mainCheckout, reviewTextsDir, deadline });
+    }
     // A core-data copy that stays a blocker may only be queued: go on, so all of
     // this worktree's questions are asked in the same run.
     if (classifyIgnoredEntry(item.entry, item.facts) === null && !CORE_DATA_FILE_RE.test(item.entry)) break;
@@ -375,7 +490,7 @@ function main(argv) {
   const mainCheckout = get('main');
   if (!wt) { console.error('usage: worktree-ignored-inputs.js --worktree=<path> [--main=<main checkout>]'); return 2; }
   let items;
-  try { items = resolveExpensiveFacts(wt, gatherIgnoredInputs(wt, mainCheckout)); } catch (err) {
+  try { items = resolveExpensiveFacts(wt, gatherIgnoredInputs(wt, mainCheckout), { mainCheckout }); } catch (err) {
     console.error(`probe failed: ${String(err.message).split('\n')[0]}`);
     return 1;
   }
@@ -392,4 +507,4 @@ function main(argv) {
 
 if (require.main === module) require('./exit-flushed.js').exitFlushed(main(process.argv.slice(2)));
 
-module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, resolveExpensiveFacts, holdsNoFiles, committedUpstream, githubMainHeld, answerQueued, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS, PREBUILD_OUTPUTS };
+module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, resolveExpensiveFacts, holdsNoFiles, heldElsewhere, isEmptyReviewStub, normalizeReviewUrl, committedUpstream, githubMainHeld, answerQueued, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS, PREBUILD_OUTPUTS };
