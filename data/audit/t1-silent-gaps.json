@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T21:48:04.452Z",
+  "generatedAt": "2026-12-21T23:03:35.352Z",
   "windowDays": 45,
   "showsScanned": 298,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 1022.7469730555556,
+      "fileAgeHours": 1024.0106116666666,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 1000.2167088888889,
+      "nonTerminalAgeHours": 1001.4752922222223,
       "needsManualRecovery": true
     },
     {
@@ -38,13 +38,13 @@
         "ok": false,
         "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 50 cookies for wsj.com from bundle\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
       },
-      "recoveryCount": 0,
+      "recoveryCount": 1,
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=a-view-from-the-bridge-regional-2026 --url=https://www.wsj.com/articles/a-view-from-the-bridge-review-sam-rockwell-stars-in-a-tragedy-16b50bcf?eafs_enabled=false --outlet=wsj   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-12-21T20:11:38.792Z",
-      "fileAgeHours": 1.6020205555555556,
+      "fileAgeHours": 2.8656955555555554,
       "gapSeenAt": "2026-12-21T21:48:04.452Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 1.2585833333333334,
       "needsManualRecovery": false
     }
   ],

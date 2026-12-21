@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T21:49:25.525Z",
+  "generatedAt": "2026-12-21T23:05:05.611Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -44,6 +44,11 @@
       "openingDate": "2026-12-16"
     },
     {
+      "id": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "openingDate": "2026-12-17"
+    },
+    {
       "id": "the-very-gay-christmas-prince-off-broadway-2026",
       "title": "The (Very Gay) Christmas Prince",
       "openingDate": "2026-12-16"
@@ -77,6 +82,11 @@
       "id": "the-santa-switch-regional-2026",
       "title": "The Santa Switch",
       "openingDate": "2026-12-15"
+    },
+    {
+      "id": "odyssey-regional-2026",
+      "title": "Odyssey",
+      "openingDate": "2026-12-20"
     }
   ],
   "skipped": [
@@ -88,16 +98,12 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
-    },
-    {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -118,15 +124,11 @@
     {
       "outletId": "stagebuddy",
       "error": "Timeout fetching https://stagebuddy.com/feed"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1313,
-  "matchedGaps": 5,
-  "possibleGaps": 1,
+  "itemsScanned": 1338,
+  "matchedGaps": 7,
+  "possibleGaps": 3,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -165,6 +167,15 @@
       "publishDate": "2026-12-18"
     },
     {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "level": "matched",
+      "outletId": "seeing-dance",
+      "url": "https://www.seeingdance.com/clara-the-nutcracker-261221/",
+      "headline": "Clara & The Nutcracker: An Immersive Experience",
+      "publishDate": "2026-12-21"
+    },
+    {
       "showId": "private-jones-off-west-end-2026",
       "title": "Private Jones",
       "level": "matched",
@@ -174,6 +185,15 @@
       "publishDate": "2026-12-17"
     },
     {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "level": "matched",
+      "outletId": "viewfromthegods",
+      "url": "https://viewfromthegods.co.uk/2026/12/19/sherlocks-last-tape-southwark-playhouse-borough/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=sherlocks-last-tape-southwark-playhouse-borough",
+      "headline": "“Sherlock’s Last  Tape” Southwark Playhouse Borough",
+      "publishDate": "2026-12-19"
+    },
+    {
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",
       "level": "possible",
@@ -181,6 +201,24 @@
       "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
       "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
       "publishDate": "2026-12-16"
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "level": "possible",
+      "outletId": "artsdesk",
+      "url": "https://theartsdesk.com/dance/nutcracker-english-national-ballet-london-coliseum-review-blizzard-bright-ideas",
+      "headline": "The Nutcracker, English National Ballet, London Coliseum review - a blizzard of bright ideas",
+      "publishDate": null
+    },
+    {
+      "showId": "odyssey-regional-2026",
+      "title": "Odyssey",
+      "level": "possible",
+      "outletId": "one-minute-critic",
+      "url": "https://1minutecritic.com/penelope-musical-review-grace-mclean/",
+      "headline": "Homer’s most patient wife finally grabs the mic in ‘Penelope’",
+      "publishDate": "2026-12-21"
     }
   ]
 }
