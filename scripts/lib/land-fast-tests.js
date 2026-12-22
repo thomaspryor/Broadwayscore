@@ -258,11 +258,12 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
     if (strong ? have.filter((p) => !p.near).length >= maxStrong : have.filter((p) => p.tier > 1 && !p.near).length >= maxTargeted) { overCap++; if (t.graph) graphCut++; continue; }
     picked.set(t.file, t);
   }
-  return { files: [...picked.values()].map(({ file, gate, why }) => ({ file, gate, why })), skipped: { slow: slowSkipped, overCap, graphCut, wideDiff: wide ? changed.length : 0 } };
+  const e2e = universe.e2eSet ? selectFastTests({ changed, universe: { nodeSet: universe.e2eSet, tsxSet: new Set(), libFiles: [] }, readText, invariants: [], maxTargeted, maxStrong, slow, skip, maxChanged, graph, maxGraphDist, maxGraphNear }).files.map((f) => ({ ...f, gate: 'unit-tests-e2e' })) : [];
+  return { files: [...picked.values()].map(({ file, gate, why }) => ({ file, gate, why })).concat(e2e), skipped: { slow: slowSkipped, overCap, graphCut, wideDiff: wide ? changed.length : 0 } };
 }
 
 /** The tree's own test universe (the collector it ships, its tsx manifest, scripts/lib/*.test.mjs). */
-function universeFor(root) {
+function universeFor(root, { includeE2e = false } = {}) {
   let nodeList = [];
   try {
     const C = require(path.join(root, 'scripts/lib/unit-test-collection.js'));
@@ -274,7 +275,9 @@ function universeFor(root) {
     : [];
   const libDir = path.join(root, 'scripts/lib');
   const libFiles = fs.existsSync(libDir) ? fs.readdirSync(libDir).filter((f) => f.endsWith('.test.mjs')).map((f) => `scripts/lib/${f}`) : [];
-  return { nodeSet: new Set(nodeList), tsxSet: new Set(tsx), libFiles };
+  const e2ePath = path.join(root, 'tests/e2e-unit-test-manifest.txt');
+  const e2eSet = includeE2e ? new Set(fs.readFileSync(e2ePath, 'utf8').split('\n').map((l) => l.trim().replace(/^\.\//, '')).filter((l) => l && !l.startsWith('#'))) : undefined;
+  return { nodeSet: new Set(nodeList), tsxSet: new Set(tsx), libFiles, e2eSet };
 }
 
 function git(cwd, args) {
@@ -294,10 +297,10 @@ function changedFiles(cwd, base, tip) {
 }
 
 /** Select for <root> at base...tip. -> selection (see selectFastTests) or null when the diff fails. */
-function selectForTree(root, base, tip, { profile = 'ci', extra = [], useGraph = process.env.LAND_IMPORT_GRAPH_DISABLE !== '1' } = {}) {
+function selectForTree(root, base, tip, { profile = 'ci', extra = [], includeE2e = false, useGraph = process.env.LAND_IMPORT_GRAPH_DISABLE !== '1' } = {}) {
   const changed = changedFiles(root, base, tip);
   if (!changed) return null;
-  const universe = universeFor(root);
+  const universe = universeFor(root, { includeE2e });
   const skip = profile === 'local' ? LOCAL_SKIP : new Set();
   // Local (pre-push) only: in land.yml the Land job's own colocated-tests check already runs these,
   // and a scoped CI gate must not grow files its full gauntlet never runs.

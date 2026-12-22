@@ -35,6 +35,19 @@ test('default scopes every unit lane, keeps invariants and related tests on real
   }
 });
 
+test('local e2e scope selects related manifest tests and writes an empty scope', (t) => {
+  for (const changed of [[], ['tests/unit/data-core.test.ts'], ['scripts/lib/land-local-check.js']]) {
+    const dir = makeTmpDir(t, 'llc-e2e-');
+    const universe = F.universeFor(root, { includeE2e: true });
+    const selection = F.selectFastTests({ changed, universe, readText: f => fs.readFileSync(path.join(root, f), 'utf8') });
+    C.prepareLocalScope(root, 'base', 'tip', dir, { select: () => selection });
+    const files = fs.readFileSync(path.join(dir, 'unit-tests-e2e.files'), 'utf8').trim().split('\n').filter(Boolean);
+    if (!changed.length) assert.deepEqual(files, []);
+    if (changed.includes('tests/unit/data-core.test.ts')) assert.ok(files.includes('tests/unit/data-core.test.ts'));
+    assert.ok(files.length < universe.e2eSet.size);
+  }
+});
+
 test('full is explicit; failed selection never falls back to the whole suite', (t) => {
   const dir = path.join(makeTmpDir(t, 'llc-scope-'), 'scope');
   assert.deepEqual(C.prepareLocalScope(root, 'base', 'tip', dir, { full: true, select: () => assert.fail('full does not select') }), { dir: '', count: null });

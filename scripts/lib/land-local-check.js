@@ -50,7 +50,9 @@ const LOCAL_SKIPPED_GATES = {
   'toplevel-regression': 'slow top-level regression scripts (run with --all)',
 };
 const isAdvisory = (g) => !!(ADVISORY_GATES[g] && ADVISORY_GATES[g]());
-const DEFAULT_GATES = GATES.filter((g) => !isAdvisory(g) && !LOCAL_SKIPPED_GATES[g]);
+// Land has armed this gate via a repo variable that local shells cannot read.
+const DEFAULT_GATES = GATES.filter((g) => (g === 'unit-tests-e2e' || !isAdvisory(g)) && !LOCAL_SKIPPED_GATES[g]);
+const localGateEnv = (env) => ({ ...env, LAND_E2E_UNIT_BLOCKING: '1' });
 // Gates whose test files run under plain `node --test`; a tsx gate's .mjs files import .ts
 // source through `@/` aliases, so a lone `node --test` re-run fails for another reason.
 const NODE_RERUN_GATES = new Set(['unit-tests-node', 'scripts-lib-tests']);
@@ -214,10 +216,10 @@ function parseArgs(argv) {
 // scope file means "run everything" to the gauntlet, costing 26 minutes for node alone.
 function prepareLocalScope(root, base, head, dir, { full = false, select = require('./land-fast-tests.js').selectForTree } = {}) {
   if (full) return { dir: '', count: null };
-  const selection = select(root, base, head, { profile: 'ci' });
+  const selection = select(root, base, head, { profile: 'ci', includeE2e: true });
   if (!selection || !selection.files.length) throw new Error('could not select related tests and repo-wide invariants');
   const { FAST_GATES } = require('./land-fast-tests.js');
-  writeScopeFiles(dir, FAST_GATES.map((gate) => ({ gate, files: selection.files.filter((f) => f.gate === gate).map((f) => f.file) })));
+  writeScopeFiles(dir, [...FAST_GATES, 'unit-tests-e2e'].map((gate) => ({ gate, files: selection.files.filter((f) => f.gate === gate).map((f) => f.file) })));
   return { dir, count: selection.files.length };
 }
 
@@ -735,7 +737,7 @@ function main(argv = process.argv.slice(2)) {
           console.error(`land-local-check: base run failed (${e.message}); the verdict below has no base to compare against`);
         }
       }
-      const d = run('node', ['scripts/lib/land-gate-delta.js', '--base-dir', baseDir, '--branch-dir', branchDir, '--gates', opts.gates.join(','), '--base-source', depsChanged ? 'skipped: deps changed vs base (BRO-6114)' : red ? `ran locally for ${red}` : 'not needed (every gate green on HEAD)'], { stdio: ['ignore', 'pipe', 'inherit'] });
+      const d = run('node', ['scripts/lib/land-gate-delta.js', '--base-dir', baseDir, '--branch-dir', branchDir, '--gates', opts.gates.join(','), '--base-source', depsChanged ? 'skipped: deps changed vs base (BRO-6114)' : red ? `ran locally for ${red}` : 'not needed (every gate green on HEAD)'], { env: localGateEnv(env), stdio: ['ignore', 'pipe', 'inherit'] });
       console.log(d.stdout);
       let clean = d.code === 0;
       // BRO-7186: disk filled during the run, or the raw gate logs show ENOSPC (on either side, clean or not):
@@ -770,7 +772,7 @@ function main(argv = process.argv.slice(2)) {
   }
 }
 
-module.exports = { prepareLocalScope, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
+module.exports = { localGateEnv, prepareLocalScope, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);
