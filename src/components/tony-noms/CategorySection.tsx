@@ -637,3 +637,71 @@ export function CategorySection({ category, winProbs, ceremonyDate, sectionId, d
     </section>
   );
 }
+
+/**
+ * Early-season contender rows (before nominations, BRO-9735). Same compact
+ * row language as the nominee table (small thumb, w-11 critic + audience
+ * boxes), without the odds / Award Score / Press Picks columns that are all
+ * empty before nominations. Unopened shows get the same row with a TBD badge.
+ */
+export function EarlyContenderHeader() {
+  return (
+    <div className="flex items-end gap-3 px-3 pt-2 pb-1.5 border-b border-white/5">
+      <div className="w-5 flex-shrink-0" aria-hidden="true" />
+      <div className="w-11 flex-shrink-0" aria-hidden="true" />
+      <div className="flex-1 min-w-0" />
+      <div className="flex items-end gap-2 flex-shrink-0">
+        <div className="w-11 lg:w-[68px] text-center">
+          <span className={HEADER_LINE}>Critic</span><span className={HEADER_LINE}>Score</span>
+        </div>
+        <div className="w-11 lg:w-[68px] text-center">
+          <span className={HEADER_LINE}>Audience</span><span className={HEADER_LINE}>Grade</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
+  show: TonyCategory['shows'][number];
+  rank?: number;
+  sub?: React.ReactNode;
+  /** Not reviewed yet: always show TBD in the critic box. */
+  tbd?: boolean;
+}) {
+  return (
+    <Link
+      href={`/show/${show.slug}`}
+      className="flex items-center gap-3 px-3 py-2 hover:bg-white/[0.03] transition-colors group"
+    >
+      <span className="w-5 flex-shrink-0 text-center text-sm font-bold text-brand tabular-nums">{rank ?? ''}</span>
+      <div className="w-11 h-11 rounded-md overflow-hidden bg-surface-raised flex-shrink-0">
+        {show.thumbnailPath ? (
+          <img
+            src={getOptimizedImageUrl(show.thumbnailPath, 'thumbnail')}
+            alt=""
+            className="w-full h-full object-cover"
+            width={44}
+            height={44}
+            loading="lazy"
+          />
+        ) : (
+          <PosterPlaceholder />
+        )}
+      </div>
+      <div className="flex-1 min-w-0">
+        <h3 className="text-sm font-bold text-white leading-snug line-clamp-2 group-hover:text-brand transition-colors">{show.title}</h3>
+        {sub && <div className="text-xs text-fg-muted mt-0.5 leading-snug">{sub}</div>}
+      </div>
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <ScoreBadge
+          score={tbd ? null : show.compositeScore}
+          size="sm"
+          reviewCount={tbd ? undefined : show.reviewCount}
+          status={tbd ? 'upcoming' : show.status}
+        />
+        <AudienceBox grade={show.audienceGrade} size="md" />
+      </div>
+    </Link>
+  );
+}
