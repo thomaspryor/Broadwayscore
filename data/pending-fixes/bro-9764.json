@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9764",
   "planId": "fdbe307a-92f6-4cb7-a0ae-99abb65ee26c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-22T18:36:27.483Z",
   "submitter": {
     "name": null,
@@ -61,5 +61,34 @@
         "description": "BRO-9764: review is of The Ruth (Orem, Utah) A Christmas Carol, not Olney Theatre Center (dual-model audit matchesProduction=no)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-22T18:53:07.920Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for entre-dos-sombras-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for entre-dos-sombras-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for entre-dos-sombras-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for entre-dos-sombras-regional-2026"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-christmas-carol-regional-2026-olney-theatre-center/rachelsreviewstheatre--unknown.json"
+    }
+  ],
+  "executedIn": "ci"
 }
