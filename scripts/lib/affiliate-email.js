@@ -1,292 +1,382 @@
+'use strict';
 /**
- * affiliate-email.js
+ * affiliate-email.js (BRO-9749): the owner's weekly ticket-commission email.
  *
- * HTML email template for the weekly affiliate performance report.
- * Matches the dark-theme design system from email-templates.js and the
- * card/table layout from the admin/affiliate Dashboard.tsx.
+ * Replaces the plain dump that scripts/affiliate-report.js sends. Same look and rules as the
+ * cost emails (expense-report-email.js): a lead sentence, tiles that say whether each number is
+ * inside its normal range (judge(): last week against the 8 weeks before), one trend chart, then
+ * what moved it. Owner-only transactional send, never a broadcast (CLAUDE.md rule 17).
+ *
+ * Sources, all already used elsewhere:
+ *   - getAffiliateStats (affiliate-stats.js): last week's totals, customer mix, sales by page.
+ *   - Impact actions since tracking began: the weekly history (same Pacific-day weeks).
+ *   - PostHog ticket clicks, real-visitor lens (fetchPosthogDailyClicks).
+ *   - revenue-ledger.json (finance dashboard): commission by month, paid or not yet.
  */
+const { escapeHtml, FONT } = require('./email-templates');
+const { sendOwnerEmail, findEarlierSend } = require('./owner-email-send');
+const { renderChartPng } = require('./quickchart');
+const { judge, money } = require('./expense-report');
+const { analyzeTodaytixMix } = require('./affiliate-stats');
 
-const FONT = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
-const DASHBOARD_URL = 'https://broadwayscorecard.com/admin/affiliate';
-const { SURFACE_NOTE } = require('./affiliate-surfaces');
+const FROM_NAME = 'BWSC Revenue';
+const GREEN = '#047857';
+const RED = '#b91c1c';
+const GREY = '#6b7280';
+const INK = '#111827';
+const BAR = '#4f46e5';
+const DAY = 864e5;
+const TRACKING_SINCE = '2026-03-30'; // first week of Impact data (weekly-brief-gather.js)
+const HISTORY_WEEKS = 8;             // weeks judge() compares against
+const CHART_WEEKS = 26;
+const PAGE_NAMES = { Unmatched: 'Page not known', 'No visitor id': 'Page not known (no visitor id)' };
 
-function esc(str) {
-  if (str == null) return '';
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const H2 = '<h2 style="font-size:18px;margin:24px 0 8px;">';
+const attr = (v) => escapeHtml(v).replace(/"/g, '&quot;');
+const addDays = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
+const pacificDay = (ts) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date(ts));
+const shortDate = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const monthLabel = (ym) => new Date(`${ym}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+const n0 = (v) => Math.round(Number(v) || 0).toLocaleString('en-US');
+const cents = (v) => `$${(Number(v) || 0).toFixed(2)}`;
+
+// ---------------------------------------------------------------- history (network)
+
+/**
+ * Weekly Impact totals for the weeks before `weekStart` (a YYYY-MM-DD Pacific day, the start of
+ * the reported week), oldest first. Weeks are 7 Pacific days, the same days getAffiliateStats
+ * uses for the reported week, so the last bar and the tiles agree. Throws on any failed piece:
+ * a half history would make a normal week look unusual.
+ */
+async function gatherHistory(weekStart, { fetchRange = require('./affiliate-stats').fetchImpactActionsRange, timeoutMs = require('./affiliate-stats').CI_FETCH_TIMEOUT_MS } = {}) {
+  const weeks = [];
+  for (let w = addDays(weekStart, -7); w >= addDays(TRACKING_SINCE, -6) && weeks.length < CHART_WEEKS - 1; w = addDays(w, -7)) weeks.unshift(w);
+  if (!weeks.length) return [];
+  // Impact caps one call at 45 days; 35-day pieces, a day of slack either side for time zones.
+  const from = addDays(weeks[0], -1); const to = addDays(weekStart, 1);
+  const pieces = [];
+  for (let a = from; a < to; a = addDays(a, 35)) pieces.push([a, addDays(a, 35) < to ? addDays(a, 35) : to]);
+  const retry = require('./provider-fetch-retry').fetchWithOneRetry;
+  const acts = [];
+  for (let i = 0; i < pieces.length; i += 3) {
+    const got = await Promise.all(pieces.slice(i, i + 3).map(([a, b]) => retry(() => fetchRange(new Date(`${a}T00:00:00Z`), new Date(`${b}T00:00:00Z`), { timeoutMs }), 'impact', { logPrefix: '[affiliate-email]' })));
+    for (const rows of got) acts.push(...rows);
+  }
+  return bucketWeeks(acts, weeks);
 }
-// Sign before the symbol (-$12.34); NaN/Infinity from a zero divisor read as a dash.
-function formatUsd(n) {
-  if (!Number.isFinite(n)) return '\u2014';
-  const abs = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${n < 0 && abs !== '0.00' ? '-' : ''}$${abs}`;
+
+/** Pure: Impact actions into the given week starts. Duplicate ids (piece overlap) count once. */
+function bucketWeeks(actions, weeks) {
+  const index = new Map(weeks.map((w, i) => [w, i]));
+  const out = weeks.map((w) => ({ weekStart: w, orders: 0, commission: 0, sales: 0, newCustomers: 0, tt: [] }));
+  const seen = new Set();
+  for (const a of actions) {
+    if (a.Id && seen.has(a.Id)) continue;
+    if (a.Id) seen.add(a.Id);
+    const d = pacificDay(a.EventDate || a.CreationDate);
+    // Which week: the latest start on or before d.
+    const daysFromFirst = Math.floor((Date.parse(`${d}T12:00:00Z`) - Date.parse(`${weeks[0]}T12:00:00Z`)) / DAY);
+    if (daysFromFirst < 0) continue;
+    const i = index.get(addDays(weeks[0], Math.floor(daysFromFirst / 7) * 7));
+    if (i == null) continue;
+    const b = out[i];
+    b.orders += 1;
+    b.commission += parseFloat(a.Payout) || 0;
+    b.sales += parseFloat(a.Amount) || 0;
+    if (a.CampaignName === 'TodayTix') b.tt.push(a);
+  }
+  for (const b of out) { b.newCustomers = b.tt.length ? analyzeTodaytixMix(b.tt).newCount : 0; delete b.tt; }
+  return out;
 }
-function htmlInt(n) { return Number.isFinite(n) ? n.toLocaleString() : '\u2014'; }
-function htmlPct(n) { return Number.isFinite(n) ? `${(n * 100).toFixed(1)}%` : '\u2014'; }
 
-function buildAffiliateReportHtml(stats) {
-  const { window: win, funnel, unitEconomics, perPlatform, impact, errors, wowDelta, context } = stats;
+/** Pure: daily click rows into week sums for the given week starts. */
+function weeklyClicks(rows, weekStarts) {
+  return weekStarts.map((w) => {
+    let clicks = 0; let tt = 0;
+    for (const r of rows) if (r.date >= w && r.date <= addDays(w, 6)) { clicks += r.clicks; tt += r.ttClicks; }
+    return { clicks, ttClicks: tt };
+  });
+}
 
-  // Small green/red ▲▼ delta chip for week-over-week movement.
-  // null pct (no prior-window activity) renders an em dash so the row stays aligned.
-  const wowChip = (pct) => {
-    if (pct == null) return `<span style="color:rgba(255,255,255,0.3);">—</span>`;
-    const up = pct >= 0;
-    const color = up ? '#22c55e' : '#f87171';
-    const sym = up ? '▲' : '▼';
-    const val = `${up ? '+' : ''}${pct.toFixed(1)}%`;
-    return `<span style="color:${color};font-weight:700;">${sym} ${esc(val)}</span>`;
+// ---------------------------------------------------------------- report (pure)
+
+/**
+ * @param stats   getAffiliateStats({days:7, completeDays:true, includeSurfaces:true})
+ * @param history gatherHistory() output (weeks before stats.window.startDate)
+ * @param clicks  {current:{clicks,ttClicks}, history:[{clicks,ttClicks}] aligned with history}, or null
+ * @param ledger  revenue-ledger.json rows, or null
+ */
+function buildAffiliateReport({ stats, history, clicks = null, ledger = null }) {
+  if (!stats || !stats.window || !stats.totals) throw new Error('affiliate stats missing');
+  const impactErr = (stats.errors || []).find((e) => e.provider === 'impact');
+  if (impactErr || !stats.impact || stats.impact.skipped) throw new Error(`Impact did not load (${impactErr ? impactErr.message : 'skipped'}); not sending a report with no sales in it`);
+  const weekStart = stats.window.startDate;
+  const mix = stats.impact.todaytixMix || null;
+  const cur = {
+    commission: stats.totals.commission || 0,
+    orders: stats.totals.conversions || 0,
+    sales: stats.totals.revenue || 0,
+    newCustomers: mix ? mix.newCount : 0,
   };
+  const recent = history.slice(-HISTORY_WEEKS);
+  const j = (k) => judge(cur[k], recent.map((h) => h[k]));
+  const verdicts = { commission: j('commission'), orders: j('orders'), newCustomers: j('newCustomers') };
 
-  const card = (title, body) => `
-  <tr><td style="padding-bottom:16px;">
-    <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#1a1a24;border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
-      <tr><td style="padding:20px 24px 4px;">
-        <p style="margin:0;font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.8px;font-family:${FONT};">${esc(title)}</p>
-      </td></tr>
-      <tr><td style="padding:12px 24px 20px;">${body}</td></tr>
-    </table>
-  </td></tr>`;
-
-  const funnelCell = (label, value, rate, accent) => `
-  <td style="padding:8px;vertical-align:top;">
-    <table width="100%" cellpadding="0" cellspacing="0" style="background-color:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;">
-      <tr><td style="padding:12px;">
-        <p style="margin:0;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:rgba(255,255,255,0.35);font-family:${FONT};">${esc(label)}</p>
-        <p style="margin:4px 0 0;font-size:22px;font-weight:800;color:${accent ? '#22c55e' : '#ffffff'};font-family:${FONT};line-height:1.2;">${esc(value)}</p>
-        <p style="margin:4px 0 0;font-size:11px;color:rgba(255,255,255,0.35);font-family:${FONT};min-height:14px;">${rate ? esc(rate) : ''}</p>
-      </td></tr>
-    </table>
-  </td>`;
-
-  const unitCell = (label, value, hint) => `
-  <td style="padding:8px;vertical-align:top;">
-    <p style="margin:0;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:rgba(255,255,255,0.35);font-family:${FONT};">${esc(label)}</p>
-    <p style="margin:4px 0 0;font-size:20px;font-weight:700;color:#ffffff;font-family:${FONT};">${esc(value)}</p>
-    <p style="margin:2px 0 0;font-size:10px;color:rgba(255,255,255,0.35);font-family:${FONT};">${esc(hint)}</p>
-  </td>`;
-
-  // Commission hero
-  const wowLine = wowDelta ? `
-    <p style="margin:12px 0 0;font-size:12px;color:rgba(255,255,255,0.45);font-family:${FONT};line-height:1.6;">
-      <span style="display:inline-block;margin-right:14px;">Commission ${wowChip(wowDelta.commissionPct)}</span>
-      <span style="display:inline-block;margin-right:14px;">Conversions ${wowChip(wowDelta.conversionsPct)}</span>
-      <span style="display:inline-block;margin-right:14px;">New customers ${wowChip(wowDelta.newCustomersPct)}</span>
-      <span style="display:inline-block;">Sales ${wowChip(wowDelta.revenuePct)}</span>
-      <br><span style="font-size:11px;color:rgba(255,255,255,0.3);">vs prior ${win.days}d (${esc(wowDelta.priorStartDate)} \u2013 ${esc(wowDelta.priorEndDate)}) \u00b7 Impact only</span>
-    </p>` : '';
-  // Baseline line: WoW vs a single (possibly outlier-inflated) prior week is
-  // panic-prone \u2014 the trailing-baseline per-day average is the stable anchor.
-  let baselineLine = '';
-  if (context && context.baseline && context.baseline.payoutVsBaselinePct != null) {
-    const b = context.baseline;
-    baselineLine = `
-    <p style="margin:8px 0 0;font-size:11px;color:rgba(255,255,255,0.35);font-family:${FONT};">
-      vs trailing ${b.baseline.days}d baseline: ${wowChip(context.baseline.payoutVsBaselinePct)}
-      &nbsp;(${esc(formatUsd(b.windowPerDay ? b.windowPerDay.payout : null))}/day now &middot; ${esc(formatUsd(b.baselinePerDay ? b.baselinePerDay.payout : null))}/day baseline)
-    </p>`;
+  // Clicks: real visitors, the same lens for this week and the weeks before.
+  let clickInfo = null;
+  if (clicks && clicks.current && clicks.history && clicks.history.length) {
+    const ch = clicks.history.slice(-HISTORY_WEEKS);
+    const hs = history.slice(-ch.length);
+    const perClick = (c, h) => (c.clicks ? h.commission / c.clicks : null);
+    const rate = (c, h) => (c.ttClicks ? (h.ttOrders != null ? h.ttOrders : h.orders) / c.ttClicks : null);
+    clickInfo = {
+      clicks: clicks.current.clicks,
+      verdict: judge(clicks.current.clicks, ch.map((c) => c.clicks)),
+      perClick: perClick(clicks.current, cur),
+      perClickUsual: (() => { const xs = ch.map((c, i) => perClick(c, hs[i])).filter((x) => x != null); return xs.length >= 4 ? xs.reduce((a, b) => a + b, 0) / xs.length : null; })(),
+      orderRate: rate(clicks.current, cur),
+      orderRateUsual: (() => { const xs = ch.map((c, i) => rate(c, hs[i])).filter((x) => x != null); return xs.length >= 4 ? xs.reduce((a, b) => a + b, 0) / xs.length : null; })(),
+    };
   }
-  const partialBanner = context && context.partial ? `
-    <p style="margin:10px 0 0;font-size:11px;font-weight:700;color:#f87171;font-family:${FONT};">PARTIAL DATA \u2014 baseline/outlier context unavailable this week; treat deltas with caution.</p>` : '';
-  // New TodayTix customers pay 5% vs 1% for existing ones: most of the money.
-  const mix = impact && !impact.skipped ? impact.todaytixMix : null;
-  const newCustomersNote = mix ? ` (${esc(htmlInt(mix.newCount))} new to TodayTix)` : '';
-  const commissionHtml = card(`Our earnings \u2014 last ${win.days} days`, `
-    <p style="margin:0;font-size:42px;font-weight:800;color:#ffffff;font-family:${FONT};line-height:1;">${esc(formatUsd(stats.totals.commission))}</p>
-    <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.5);font-family:${FONT};">${esc(htmlInt(stats.totals.conversions))} conversion${stats.totals.conversions !== 1 ? 's' : ''}${newCustomersNote} &middot; ${esc(formatUsd(stats.totals.revenue))} attributed sales</p>
-    ${wowLine}
-    ${baselineLine}
-    ${partialBanner}
-  `);
 
-  // Context notes: outlier days, multi-order buyers, bot-click divergence \u2014
-  // the three annotations that would have made the 2026-08-03 "-77.6%" email
-  // explain itself instead of causing a fire drill.
-  let contextHtml = '';
-  if (context && !context.partial) {
-    const notes = [];
-    for (const d of context.outlierDays || []) {
-      notes.push(`Single day ${esc(d.day)} contributed ${Math.round(d.shareOfWindow * 100)}% of this window's commission (${esc(formatUsd(d.payout))}).`);
+  // What drove the week.
+  const drivers = [];
+  if (mix && (mix.newCount || mix.existingCount)) {
+    drivers.push({ kind: 'mix', newCount: mix.newCount, newPayout: mix.newPayout, existingCount: mix.existingCount, existingPayout: mix.existingPayout });
+  }
+  const big = ((stats.context || {}).repeatBuyers || []).filter((b) => b.conversions >= 3).sort((a, b) => b.payout - a.payout);
+  if (big.length) drivers.push({ kind: 'repeat', buyers: big.length, orders: big.reduce((a, b) => a + b.conversions, 0), payout: big.reduce((a, b) => a + b.payout, 0), top: big[0] });
+  const app = (stats.impact.bySource || {}).app;
+  if (app && app.count) drivers.push({ kind: 'app', count: app.count, payout: app.payout });
+
+  // Sales by page (only pages with sales).
+  const sb = stats.surfaceBreakdown;
+  const pages = sb && !sb.unavailable && Array.isArray(sb.rows) ? sb.rows.filter((r) => r.conversions > 0).sort((a, b) => b.commission - a.commission) : null;
+
+  // Clicks that go to sellers who pay nothing.
+  // PostHog labels vary ("Official Site", "show website", "AladdinTheMusical.com"): group the show sites.
+  const unpaidMap = new Map();
+  for (const p of (stats.perPlatform || []).filter((x) => x.affiliate === false && x.clicks > 0)) {
+    const name = /official|website|\.com$/i.test(p.platform) ? 'show websites' : /^unknown$/i.test(p.platform) ? 'unknown' : p.platform;
+    unpaidMap.set(name, (unpaidMap.get(name) || 0) + p.clicks);
+  }
+  const unpaid = [...unpaidMap].map(([platform, clicks]) => ({ platform, clicks }));
+  const unpaidClicks = unpaid.reduce((a, p) => a + p.clicks, 0);
+  const allClicks = (stats.perPlatform || []).reduce((a, p) => a + (p.clicks || 0), 0);
+
+  // Commission by month, from the finance dashboard's ledger.
+  let months = null;
+  if (Array.isArray(ledger)) {
+    const byMonth = new Map();
+    for (const r of ledger) {
+      if (r.sourceKey !== 'affiliate' || !/^\d{4}-\d{2}$/.test(r.month || '')) continue;
+      const m = byMonth.get(r.month) || { month: r.month, paid: 0, pending: 0 };
+      if (r.status === 'pending') m.pending += Number(r.amountUsd) || 0; else m.paid += Number(r.amountUsd) || 0;
+      byMonth.set(r.month, m);
     }
-    for (const b of context.repeatBuyers || []) {
-      notes.push(`One buyer placed ${b.conversions} of this window's orders (${esc(formatUsd(b.sales))} in sales, ${esc(formatUsd(b.payout))} commission).`);
-    }
-    if (context.clickDivergenceRatio != null && context.clickDivergenceRatio > 2) {
-      notes.push(`Impact recorded ${esc(htmlInt(context.impactClicks))} clicks vs ${esc(htmlInt(funnel ? funnel.ticketClicks : null))} on-site ticket clicks (${context.clickDivergenceRatio.toFixed(1)}x) \u2014 likely bot hits on tracking links diluting EPC.`);
-    }
-    if (notes.length) {
-      contextHtml = card('Context \u2014 read before reacting to the deltas', `
-        <ul style="margin:0;padding-left:18px;font-size:13px;color:rgba(255,255,255,0.7);font-family:${FONT};line-height:1.7;">
-          ${notes.map((n) => `<li style="margin:4px 0;">${n}</li>`).join('')}
-        </ul>`);
-    }
+    months = [...byMonth.values()].sort((a, b) => a.month.localeCompare(b.month)).slice(-6);
   }
 
-  // Funnel
-  const funnelHtml = funnel ? card('Conversion funnel', `
-    <table width="100%" cellpadding="0" cellspacing="0">
-      <tr>
-        ${funnelCell('Show views', htmlInt(funnel.showPageviews), null, false)}
-        ${funnelCell('Ticket clicks', htmlInt(funnel.ticketClicks),
-          funnel.rates.clicksPerShowView != null ? `${(funnel.rates.clicksPerShowView * 100).toFixed(2)}% of views` : null, false)}
-      </tr><tr>
-        ${funnelCell('Conversions', htmlInt(funnel.conversions),
-          funnel.rates.convsPerClick != null ? `${(funnel.rates.convsPerClick * 100).toFixed(2)}% of clicks` : null, false)}
-        ${funnelCell('Commission', formatUsd(funnel.commission),
-          funnel.rates.epc != null ? `$${funnel.rates.epc.toFixed(3)} / click` : null, true)}
-      </tr>
-    </table>
-  `) : '';
-
-  // Unit economics
-  const unitHtml = unitEconomics && unitEconomics.avgOrderValue != null ? card('Unit economics', `
-    <table width="100%" cellpadding="0" cellspacing="0">
-      <tr>
-        ${unitCell('Avg order', formatUsd(unitEconomics.avgOrderValue), 'ticket sale value')}
-        ${unitCell('Avg commission', formatUsd(unitEconomics.avgCommissionPerConv), 'we earn')}
-      </tr><tr>
-        ${unitCell('Take rate', unitEconomics.takeRate != null ? `${(unitEconomics.takeRate * 100).toFixed(2)}%` : '\u2014', 'commission \u00F7 sale')}
-        ${unitCell('EPC', unitEconomics.earningsPerClick != null ? `$${unitEconomics.earningsPerClick.toFixed(3)}` : '\u2014', 'commission \u00F7 click')}
-      </tr>
-    </table>
-  `) : '';
-
-  // Per-platform table
-  let platformHtml = '';
-  if (perPlatform && perPlatform.length > 0) {
-    // Tight padding: six columns at 8px padding pushed the whole email to
-    // ~556px on a 390px phone.
-    const hs = 'font-size:10px;text-transform:uppercase;letter-spacing:0.3px;color:rgba(255,255,255,0.35);font-weight:600;padding:0 4px 8px;font-family:' + FONT;
-    const cs = 'font-size:13px;color:rgba(255,255,255,0.85);padding:10px 4px;font-family:' + FONT + ';border-top:1px solid rgba(255,255,255,0.06)';
-    const dash = '<span style="color:rgba(255,255,255,0.25)">\u2014</span>';
-    // Unmonetized platforms are all dashes past the clicks column, so they
-    // go in one line under the table instead of a row each.
-    const unpaid = perPlatform.filter(r => !r.affiliate);
-    const unpaidClicks = unpaid.reduce((n, r) => n + (r.clicks || 0), 0);
-    const rows = perPlatform.filter(r => r.affiliate).map(r => {
-      return `<tr>
-        <td style="${cs};font-weight:600;color:#ffffff;">${esc(r.platform)}</td>
-        <td align="right" style="${cs};font-variant-numeric:tabular-nums;">${htmlInt(r.clicks)}</td>
-        <td align="right" style="${cs};font-variant-numeric:tabular-nums;">${r.conversions != null ? htmlInt(r.conversions) : dash}</td>
-        <td align="right" style="${cs};font-variant-numeric:tabular-nums;">${r.conversionRate != null ? htmlPct(r.conversionRate) : dash}</td>
-        <td align="right" style="${cs};font-weight:600;font-variant-numeric:tabular-nums;">${r.commission != null ? formatUsd(r.commission) : dash}</td>
-        <td align="right" style="${cs};font-variant-numeric:tabular-nums;">${r.epc != null ? '$' + r.epc.toFixed(3) : dash}</td>
-      </tr>`;
-    }).join('');
-    const table = rows ? `
-      <table width="100%" cellpadding="0" cellspacing="0">
-        <tr>
-          <th align="left" style="${hs}">Platform</th>
-          <th align="right" style="${hs}">Clicks</th>
-          <th align="right" style="${hs}">Conv</th>
-          <th align="right" style="${hs}">CR</th>
-          <th align="right" style="${hs}">Comm</th>
-          <th align="right" style="${hs}">EPC</th>
-        </tr>
-        ${rows}
-      </table>` : '';
-    platformHtml = card('By platform', `${table}
-      ${unpaid.length ? `<p style="margin:12px 0 0;font-size:12px;color:rgba(255,255,255,0.5);font-family:${FONT};line-height:1.5;">${htmlInt(unpaidClicks)} clicks went to sellers with no affiliate program: ${unpaid.map(r => `${esc(r.platform)} ${htmlInt(r.clicks)}`).join(', ')}.</p>` : ''}
-      ${rows ? `<p style="margin:8px 0 0;font-size:11px;color:rgba(255,255,255,0.25);font-family:${FONT};">CR = conversion rate. EPC = earnings per click.</p>` : ''}
-    `);
-  }
-
-  let surfaceHtml = '';
-  const surfaces = stats.surfaceBreakdown;
-  if (surfaces) {
-    const body = surfaces.unavailable
-      ? '<p>UNAVAILABLE: Impact or PostHog attribution data missing.</p>'
-      : `<table width="100%" cellpadding="4" cellspacing="0" style="font-size:12px;color:inherit;">
-          <tr><th align="left">Surface</th><th>Orders</th><th>Sales</th><th>Commission</th><th>Share</th></tr>
-          ${surfaces.rows.map(r => `<tr><td>${esc(r.label)}</td><td align="right">${htmlInt(r.conversions)}</td><td align="right">${formatUsd(r.revenue)}</td><td align="right">${formatUsd(r.commission)}</td><td align="right">${r.commissionShare == null ? 'n/a' : htmlPct(r.commissionShare)}</td></tr>`).join('')}
-        </table><p style="font-size:11px;line-height:1.5;">${esc(SURFACE_NOTE)} Share is of non-reversed Impact commission. Excluded reversed actions: ${htmlInt(surfaces.excludedReversed)}.</p>`;
-    surfaceHtml = card('By site surface', `<div style="color:rgba(255,255,255,0.85);font-family:${FONT};">${body}</div>`);
-  }
-
-  // TodayTix customer mix
-  let todaytixMixHtml = '';
-  if (impact && !impact.skipped && impact.todaytixMix) {
-    const m = impact.todaytixMix;
-    const total = m.newCount + m.existingCount;
-    if (total > 0) {
-      const newPct = Math.round((m.newCount / total) * 100);
-      const sr = (label, value, accent) => `
-        <tr>
-          <td style="padding:6px 0;font-size:14px;color:rgba(255,255,255,0.5);font-family:${FONT};">${esc(label)}</td>
-          <td align="right" style="padding:6px 0;font-size:14px;font-weight:600;color:${accent === 'pos' ? '#22c55e' : '#ffffff'};font-family:${FONT};font-variant-numeric:tabular-nums;">${esc(value)}</td>
-        </tr>`;
-      todaytixMixHtml = card('TodayTix customer mix', `
-        <p style="margin:0 0 12px;font-size:11px;color:rgba(255,255,255,0.35);font-family:${FONT};">Inferred from payout rate (5% = new, 1% = existing)</p>
-        <table width="100%" cellpadding="0" cellspacing="0">
-          ${sr(`New (${newPct}%)`, `${m.newCount} \u00B7 ${formatUsd(m.newPayout)} commission`)}
-          ${sr(`Existing (${100 - newPct}%)`, `${m.existingCount} \u00B7 ${formatUsd(m.existingPayout)} commission`)}
-          ${m.promoZeroCount > 0 ? sr('Promo-code orders ($0 by contract)', `${m.promoZeroCount} \u00B7 ${formatUsd(m.promoZeroRevenue)} in sales`) : ''}
-          ${m.rateBumpUplift > 0 ? sr('Rate-bump uplift vs old 2%', `+${formatUsd(m.rateBumpUplift)}`, 'pos') : ''}
-        </table>
-      `);
-    }
-  }
-
-  // iPhone app vs website (BRO-9150: the app tags its Impact clicks subId3=ios-app)
-  let sourceHtml = '';
-  if (impact && !impact.skipped && impact.bySource && impact.conversions > 0) {
-    const { app, web } = impact.bySource;
-    const row = (label, v) => `
-        <tr>
-          <td style="padding:6px 0;font-size:14px;color:rgba(255,255,255,0.5);font-family:${FONT};">${esc(label)}</td>
-          <td align="right" style="padding:6px 0;font-size:14px;font-weight:600;color:#ffffff;font-family:${FONT};font-variant-numeric:tabular-nums;">${esc(`${v.count} \u00B7 ${formatUsd(v.payout)} commission`)}</td>
-        </tr>`;
-    sourceHtml = card('iPhone app vs website', `
-        <p style="margin:0 0 12px;font-size:11px;color:rgba(255,255,255,0.35);font-family:${FONT};">Impact sales by where the click came from. App clicks before Dec 10, 2026 (or from app versions not yet updated) carry no tag and fall under Website or untagged.</p>
-        <table width="100%" cellpadding="0" cellspacing="0">
-          ${row('iPhone app', app)}
-          ${row('Website or untagged', web)}
-        </table>
-      `);
-  }
-
-  // Provider errors
-  let errorsHtml = '';
-  if (errors.length > 0) {
-    const items = errors.map(e => `<li style="margin:4px 0;"><strong>${esc(e.provider)}:</strong> ${esc(e.message)}</li>`).join('');
-    errorsHtml = card('Provider errors', `<ul style="margin:0;padding-left:18px;font-size:13px;color:#f87171;font-family:${FONT};">${items}</ul>`);
-  }
-
-  return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>
-<body bgcolor="#0f0f14" style="margin:0;padding:0;background-color:#0f0f14;background:#0f0f14;font-family:${FONT};">
-<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#0f0f14" style="background-color:#0f0f14;background:#0f0f14;padding:32px 16px;">
-<tr><td align="center" bgcolor="#0f0f14">
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
-  <tr><td style="padding-bottom:20px;border-bottom:1px solid rgba(212,165,116,0.2);">
-    <span style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;font-family:${FONT};">Broadway</span><span style="font-size:22px;font-weight:800;color:#d4a574;letter-spacing:-0.02em;font-family:${FONT};">Scorecard</span>
-  </td></tr>
-  <tr><td style="padding:28px 0 8px;">
-    <h1 style="margin:0;font-size:24px;font-weight:700;color:#ffffff;line-height:1.3;font-family:${FONT};">Affiliate Report</h1>
-    <p style="margin:6px 0 0;font-size:14px;color:rgba(255,255,255,0.4);font-family:${FONT};">${esc(win.startDate)} \u2014 ${esc(win.endDate)}</p>
-  </td></tr>
-  <tr><td style="padding:20px 0 0;">
-    ${commissionHtml}
-    ${contextHtml}
-    ${funnelHtml}
-    ${unitHtml}
-    ${platformHtml}
-    ${surfaceHtml}
-    ${todaytixMixHtml}
-    ${sourceHtml}
-    ${errorsHtml}
-  </td></tr>
-  <tr><td style="padding:8px 0 32px;" align="center">
-    <a href="${DASHBOARD_URL}" style="display:inline-block;padding:12px 32px;background-color:#d4a574;color:#0f0f14;font-size:14px;font-weight:700;text-decoration:none;border-radius:8px;font-family:${FONT};">View Live Dashboard</a>
-  </td></tr>
-  <tr><td style="padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
-    <p style="margin:0;font-size:12px;color:rgba(255,255,255,0.2);line-height:1.6;font-family:${FONT};">
-      This report was auto-generated from <a href="https://broadwayscorecard.com" style="color:#d4a574;">Broadway Scorecard</a> affiliate data.<br>
-      <a href="${DASHBOARD_URL}" style="color:rgba(255,255,255,0.3);">Open the live dashboard</a> for real-time stats and 30-day views.
-    </p>
-  </td></tr>
-</table>
-</td></tr></table>
-</body></html>`;
+  const partners = ['partnerize'].filter((p) => (stats.errors || []).some((e) => e.provider === p) || (stats[p] && stats[p].skipped && stats[p].reason !== 'missing credentials'));
+  return {
+    weekStart, weekEnd: stats.window.endDate, cur, verdicts, history, clickInfo, drivers, pages, months,
+    unpaid: unpaid.sort((a, b) => b.clicks - a.clicks).slice(0, 4), unpaidClicks, allClicks,
+    botRatio: (stats.context || {}).clickDivergenceRatio || null,
+    missing: [...partners, ...((stats.errors || []).filter((e) => e.provider !== 'impact').map((e) => e.provider))].filter((v, i, a) => a.indexOf(v) === i),
+    weeksOfHistory: recent.length,
+  };
 }
 
-module.exports = { buildAffiliateReportHtml, formatUsd };
+// ---------------------------------------------------------------- render
+
+function tile(label, value, sub, color = GREY) {
+  return `<div style="display:inline-block;box-sizing:border-box;width:48.5%;min-height:96px;margin:0 1.5% 8px 0;padding:10px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;vertical-align:top;font-size:14px;line-height:1.3;">`
+    + `<div style="font-size:14px;color:${GREY};">${escapeHtml(label)}</div>`
+    + `<div style="font-size:24px;font-weight:700;color:${INK};margin:2px 0;">${escapeHtml(value)}</div>`
+    + `<div style="font-size:14px;color:${color};${color !== GREY ? 'font-weight:600;' : ''}">${escapeHtml(sub)}</div>`
+    + '</div>';
+}
+const tiles = (...ts) => `<div style="font-size:0;margin:4px 0 4px;">${ts.join('')}</div>`;
+
+function table(head, rows, { alignRight = [] } = {}) {
+  const th = head.map((h, i) => `<th style="padding:6px 4px;border-bottom:2px solid #e5e7eb;text-align:${alignRight.includes(i) ? 'right' : 'left'};font-size:14px;color:${GREY};font-weight:600;white-space:nowrap;">${escapeHtml(h)}</th>`).join('');
+  const tr = rows.map((r) => `<tr>${r.map((c, i) => `<td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;font-size:14px;text-align:${alignRight.includes(i) ? 'right' : 'left'};color:${INK};">${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
+  return `<table role="presentation" style="width:100%;border-collapse:collapse;margin:4px 0;"><tr>${th}</tr>${tr}</table>`;
+}
+
+const wrap = (parts) => require('./email-type-floor').enforceTypeFloor(`<div style="font-family:${FONT};font-size:15px;line-height:1.5;color:${INK};max-width:640px;">${parts.join('')}</div>`);
+
+/** "usual $90 to $250" line plus a colour only when outside it. */
+function usualLine(v, fmt) {
+  if (!v || v.verdict === 'too-few' || v.verdict === 'no-data') return ['Not enough weeks yet to say what is usual', GREY];
+  const range = `usual ${fmt(v.low)} to ${fmt(v.high)}`;
+  if (v.verdict === 'up') return [`Above the ${range}`, GREEN];
+  if (v.verdict === 'down') return [`Below the ${range}`, RED];
+  return [`Normal (${range})`, GREY];
+}
+
+function verdictWord(v) {
+  return v.verdict === 'up' ? 'above its usual range' : v.verdict === 'down' ? 'below its usual range' : v.verdict === 'normal' ? 'inside its usual range' : 'with too few weeks to judge';
+}
+
+function leadSentence(r) {
+  const v = r.verdicts.commission;
+  let s = `Ticket sales through the site earned ${money(r.cur.commission)} in commission last week, ${verdictWord(v)}`;
+  if (v.mean != null && v.verdict !== 'too-few') s += ` (a usual week is about ${money(v.mean)})`;
+  s += '.';
+  const mix = r.drivers.find((d) => d.kind === 'mix');
+  if (mix && r.cur.commission > 0 && mix.newPayout / r.cur.commission >= 0.5 && v.verdict === 'up') {
+    s += ` Most of it came from ${mix.newCount} new TodayTix customer${mix.newCount === 1 ? '' : 's'}, who pay us 5% instead of 1%.`;
+  } else if (v.verdict === 'down' && r.verdicts.orders.verdict !== 'down') {
+    s += ` Orders held up, so the drop is mostly fewer new customers or smaller orders.`;
+  }
+  return s;
+}
+
+function buildAffiliateSubject(r) {
+  const v = r.verdicts.commission.verdict;
+  const tag = v === 'up' ? 'above usual' : v === 'down' ? 'below usual' : v === 'normal' ? 'normal week' : 'new';
+  return `Ticket commission, week of ${shortDate(r.weekStart)}: ${money(r.cur.commission)}, ${tag}`;
+}
+
+function buildAffiliateHtml(r, { images = {} } = {}) {
+  const parts = [];
+  parts.push(`<h1 style="font-size:22px;margin:0 0 4px;">Ticket commission, ${escapeHtml(shortDate(r.weekStart))} to ${escapeHtml(shortDate(r.weekEnd))}</h1>`);
+  parts.push(`<p style="margin:0 0 12px;font-size:16px;"><strong>${escapeHtml(leadSentence(r))}</strong></p>`);
+
+  const dollars = (v) => money(Math.round(v));
+  const [cLine, cCol] = usualLine(r.verdicts.commission, dollars);
+  const [oLine, oCol] = usualLine(r.verdicts.orders, n0);
+  const [nLine, nCol] = usualLine(r.verdicts.newCustomers, n0);
+  const ts = [
+    tile('Commission', money(r.cur.commission), cLine, cCol),
+    tile('Ticket orders', n0(r.cur.orders), oLine, oCol),
+    tile('New TodayTix customers', n0(r.cur.newCustomers), nLine, nCol),
+    tile('Tickets sold', money(r.cur.sales), r.cur.orders ? `${money(r.cur.sales / r.cur.orders)} an order` : ''),
+  ];
+  if (r.clickInfo) {
+    const [kLine, kCol] = usualLine(r.clickInfo.verdict, n0);
+    ts.push(tile('Ticket clicks', n0(r.clickInfo.clicks), kLine, kCol));
+    ts.push(tile('Earned per click', r.clickInfo.perClick != null ? cents(r.clickInfo.perClick) : 'n/a', r.clickInfo.perClickUsual != null ? `usual ${cents(r.clickInfo.perClickUsual)}` : ''));
+  }
+  parts.push(tiles(...ts));
+
+  if (images.trend) parts.push(`<p style="margin:12px 0 8px;"><img src="${attr(images.trend)}" alt="Commission by week" width="360" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
+
+  parts.push(`${H2}What drove it</h2>`);
+  const items = [];
+  for (const d of r.drivers) {
+    if (d.kind === 'mix') items.push(`<strong>${n0(d.newCount)} new TodayTix customers</strong> earned ${money(d.newPayout)}; ${n0(d.existingCount)} orders from people who already use TodayTix earned ${money(d.existingPayout)}. New customers pay 5%, returning ones 1%, so new sign-ups move this number most.`);
+    if (d.kind === 'repeat') items.push(`<strong>${d.buyers} buyer${d.buyers === 1 ? '' : 's'} placed 3 or more orders</strong> (${n0(d.orders)} orders, ${money(d.payout)} commission). The biggest placed ${d.top.conversions} orders worth ${money(d.top.sales)}. One-off big buyers make a single week jump, so read the trend, not the week.`);
+    if (d.kind === 'app') items.push(`<strong>${n0(d.count)} order${d.count === 1 ? '' : 's'} came from the iPhone app</strong> (${money(d.payout)}).`);
+  }
+  if (r.clickInfo && r.clickInfo.orderRate != null && r.clickInfo.orderRateUsual != null) {
+    items.push(`Of every 100 clicks to TodayTix, <strong>${Math.round(r.clickInfo.orderRate * 100)} became an order</strong> (usual ${Math.round(r.clickInfo.orderRateUsual * 100)}).`);
+  }
+  parts.push(items.length ? `<ul style="margin:0;padding-left:20px;">${items.map((i) => `<li style="margin:0 0 6px;">${i}</li>`).join('')}</ul>` : '<p style="margin:0;">No sales last week.</p>');
+
+  if (r.pages && r.pages.length) {
+    parts.push(`${H2}Where the sales started</h2>`);
+    parts.push(table(['Page', 'Orders', 'Commission'], r.pages.map((p) => [PAGE_NAMES[p.label] || p.label, n0(p.conversions), money(p.commission)]), { alignRight: [1, 2] }));
+  }
+
+  if (r.months && r.months.length) {
+    parts.push(`${H2}Commission by month</h2>`);
+    if (images.months) parts.push(`<p style="margin:4px 0 8px;"><img src="${attr(images.months)}" alt="Commission by month, paid and not paid yet" width="360" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
+    else parts.push(table(['Month', 'Paid', 'Not paid yet'], r.months.map((m) => [monthLabel(m.month), m.paid ? money(m.paid) : '', m.pending ? money(m.pending) : '']), { alignRight: [1, 2] }));
+    parts.push(`<p style="margin:0;font-size:14px;color:${GREY};">From your finance dashboard. TodayTix pays about two months after the sale, so recent months show as not paid yet.</p>`);
+  }
+
+  if (r.unpaidClicks > 0 && r.allClicks > 0) {
+    parts.push(`${H2}Clicks that earn nothing</h2>`);
+    parts.push(`<p style="margin:0;">${n0(r.unpaidClicks)} of ${n0(r.allClicks)} ticket clicks (${Math.round(r.unpaidClicks / r.allClicks * 100)}%) went to sellers with no affiliate deal: ${escapeHtml(r.unpaid.map((p) => `${p.platform} ${n0(p.clicks)}`).join(', '))}.</p>`);
+  }
+
+  const notes = [`Commission is what Impact recorded for each sale (TodayTix; SeatPlan through Partnerize). Usual ranges come from the ${r.weeksOfHistory} weeks before, and a number only counts as unusual when it is well outside them.`];
+  if (r.clickInfo) notes.push('Ticket clicks count real visitors only (your own visits and known bot countries are left out).');
+  if (r.botRatio && r.botRatio > 1.5) notes.push(`Impact counted ${r.botRatio.toFixed(1)} times as many clicks as visitors made on the site, most likely bots, so earnings per click use the site's own count.`);
+  if (r.missing.length) notes.push(`Did not load this week: ${r.missing.join(', ')}.`);
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">${escapeHtml(notes.join(' '))}</p>`);
+  return wrap(parts);
+}
+
+function trendChart(r) {
+  const weeks = [...r.history.slice(-(CHART_WEEKS - 1)), { weekStart: r.weekStart, commission: r.cur.commission }];
+  const v = r.verdicts.commission;
+  const datasets = [{ type: 'bar', label: 'Commission', data: weeks.map((w) => Math.round(w.commission)), backgroundColor: weeks.map((_, i) => (i === weeks.length - 1 ? BAR : '#c7d2fe')) }];
+  if (v.verdict !== 'too-few' && v.high != null) {
+    // The range comes from the last 8 weeks, so draw it over those weeks and this one only.
+    const band = (x) => weeks.map((_, i) => (i >= weeks.length - 1 - r.weeksOfHistory ? Math.round(x) : null));
+    datasets.push({ type: 'line', label: 'Usual range', data: band(v.high), borderColor: GREY, borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false });
+    datasets.push({ type: 'line', label: 'hidden', data: band(v.low), borderColor: GREY, borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false });
+  }
+  return {
+    type: 'bar',
+    data: { labels: weeks.map((w) => shortDate(w.weekStart)), datasets },
+    options: {
+      title: { display: true, text: 'Commission by week', fontSize: 18 },
+      legend: { position: 'bottom', labels: { boxWidth: 14, fontSize: 15, filter: "__FILTER__" } },
+      scales: {
+        xAxes: [{ ticks: { fontSize: 13, maxTicksLimit: 7, maxRotation: 0 }, gridLines: { display: false } }],
+        yAxes: [{ ticks: { min: 0, beginAtZero: true, fontSize: 14, maxTicksLimit: 5, callback: '__DOLLAR__' } }],
+      },
+    },
+  };
+}
+
+function monthsChart(r) {
+  const ms = r.months;
+  return {
+    type: 'bar',
+    data: {
+      labels: ms.map((m) => monthLabel(m.month)),
+      datasets: [
+        { label: 'Paid', data: ms.map((m) => Math.round(m.paid)), backgroundColor: BAR },
+        { label: 'Not paid yet', data: ms.map((m) => Math.round(m.pending)), backgroundColor: '#c7d2fe' },
+      ],
+    },
+    options: {
+      legend: { position: 'bottom', labels: { boxWidth: 14, fontSize: 15 } },
+      scales: {
+        xAxes: [{ stacked: true, ticks: { fontSize: 15 }, gridLines: { display: false } }],
+        yAxes: [{ stacked: true, ticks: { min: 0, beginAtZero: true, fontSize: 14, maxTicksLimit: 5, callback: '__DOLLAR__' } }],
+      },
+    },
+  };
+}
+
+// QuickChart accepts a JavaScript chart string, so callbacks survive the trip as functions.
+function chartSource(cfg) {
+  return JSON.stringify(cfg)
+    .replace('"__FILTER__"', 'function(item){return item.text!=="hidden";}')
+    .replace(/"__DOLLAR__"/g, 'function(v){return "$"+v;}');
+}
+
+/** Render, then send to the owner (or `to`). dryRun returns the html and chart PNGs. */
+async function sendAffiliateEmail(r, { to, subjectPrefix = '', dryRun = false, fetchImpl, idempotent = true, findEarlier } = {}) {
+  const attachments = []; const images = {}; const pngs = {};
+  const charts = [['trend', trendChart(r), 260]];
+  if (r.months && r.months.length) charts.push(['months', monthsChart(r), 220]);
+  for (const [k, cfg, h] of charts) {
+    const png = await renderChartPng(chartSource(cfg), { width: 360, height: h, ...(fetchImpl ? { fetchImpl } : {}) });
+    if (png) { pngs[k] = png; images[k] = `cid:aff-${k}`; attachments.push({ filename: `aff-${k}.png`, content: png.toString('base64'), content_id: `aff-${k}` }); }
+  }
+  const html = buildAffiliateHtml(r, { images });
+  const subject = `${subjectPrefix}${buildAffiliateSubject(r)}`;
+  const owner = to || process.env.OWNER_EMAIL;
+  if (dryRun) return { sent: false, reason: 'dry-run', subject, html, pngs };
+  if (!process.env.RESEND_API_KEY || !owner) throw new Error('RESEND_API_KEY or OWNER_EMAIL not set');
+  if (idempotent) {
+    // One email per week: Resend's own sent list is the record (the Idempotency-Key lasts 24h only).
+    const needle = `Ticket commission, week of ${shortDate(r.weekStart)}:`;
+    const earlier = await (findEarlier || findEarlierSend)({ subjectNeedle: needle, to: owner, sinceMs: Date.parse(`${r.weekStart}T00:00:00Z`), startsWith: true });
+    if (earlier) return { sent: false, alreadySent: true, reason: `already sent (${earlier.id})`, subject, html, pngs };
+  }
+  const { id } = await sendOwnerEmail({ fromName: FROM_NAME, subject, html, attachments, to: owner, keyPrefix: 'affiliate-weekly', weekKey: r.weekStart, payloadHash: idempotent ? '' : String(Date.now()) });
+  return { sent: true, id, subject, to: owner, html, pngs };
+}
+
+module.exports = {
+  gatherHistory, bucketWeeks, weeklyClicks, buildAffiliateReport, buildAffiliateHtml, buildAffiliateSubject,
+  trendChart, monthsChart, chartSource, sendAffiliateEmail, leadSentence, addDays, TRACKING_SINCE, HISTORY_WEEKS,
+};
