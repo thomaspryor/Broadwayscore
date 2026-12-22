@@ -21,7 +21,41 @@ function looksLikeBrief(prompt) {
   if (!raw) return false;
   if (/^\[SYSTEM NOTIFICATION|^<task-notification|^<system-reminder>/i.test(raw) && !OC.ownerText(raw)) return true;
   const t = OC.ownerText(raw) || raw;
+  // An envelope says nothing about whether the session has a human: the owner may write in the next one.
+  if (/^<(wake|agent-message|cross-session-message|teammate-message|relay)\b/i.test(t)) return false;
   return WORKER_BRIEF.test(t) || BRIEF_MARKERS.test(t) || t.length > BRIEF_MAX_LEN;
+}
+
+// Text a harness, another agent or the session itself wrote (BRO-9032 first review: half the captured rows were this).
+const MACHINE_START = /^\s*(<(agent-message|cross-session-message|teammate-message|relay)\b|New board-workers firing|Permission granted for this exact command only|\[Latest talk,|Continue (BRO-\d+( [\w ]{1,30})?:|board-workers (BRO|section)|(?!the\b)[\w-]+ handover ?[:(])|Check BRO-\d+ (headless job|land\d* \()|Hourly BRO-\d+ watch \()/i;
+// Self-written wake-ups and handovers point at agent scratch files; nobody types these by hand.
+const MACHINE_ANYWHERE = /\/private\/tmp\/claude-|\/tmp\/claude-\d|~\/\.broadwayscore-state\/|\(bg task \w+|\bheadless job verdict\b|\bYou OWN end-to-end delivery\b|^Check\b.{0,80}\brun \d{9,}\b|^Check whether commit [0-9a-f]{7,40} landed on origin/i;
+
+/**
+ * Owner's own words inside a prompt, or '' when a machine wrote it. A project-chat <wake> envelope is unwrapped to the
+ * verified owner's (from="human" trust="principal") triggering message. PURE.
+ */
+function humanWords(text) {
+  let t = String(text || '').trim();
+  if (/^<wake\b/i.test(t)) {
+    t = [...t.slice(-20000).matchAll(/<message\b((?:[^>"]|"[^"]*")*)>([\s\S]*?)<\/message>/gi)]
+      .filter(([, a]) => /\btrigger="true"/.test(a) && /\bfrom="human"/.test(a) && /\btrust="principal"/.test(a))
+      .map((m) => m[2].trim()).join('\n')
+      .replace(/&#39;/g, "'").replace(/&#34;|&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
+  }
+  return !t || MACHINE_START.test(t) || MACHINE_ANYWHERE.test(t) ? '' : t;
+}
+
+/**
+ * Saved rows -> only the owner's rows, for rows captured before the filter above existed. The first row of a
+ * scheduled (remote_trigger) session is the routine's own prompt; later ones may be the owner replying. v2 rows were
+ * captured after the hook began skipping that prompt, so their first row counts. PURE.
+ */
+function ownerRows(rows) {
+  const first = new Map();
+  for (const r of rows) if (r.surface === 'remote_trigger' && !(r.v >= 2) && !(first.get(r.sessionId) <= r.at)) first.set(r.sessionId, r.at);
+  return rows.filter((r) => !(r.surface === 'remote_trigger' && !(r.v >= 2) && first.get(r.sessionId) === r.at))
+    .map((r) => ({ ...r, text: humanWords(r.text) })).filter((r) => r.text);
 }
 
 /**
@@ -31,12 +65,12 @@ function looksLikeBrief(prompt) {
 function captureTurn(payload, { env = process.env, now = new Date() } = {}) {
   if (!payload || typeof payload !== 'object') return null;
   if (env.BSC_WORKER === '1' || env.OWNER_VOICE_DISABLED === '1') return null;
-  const text = OC.ownerText(typeof payload.prompt === 'string' ? payload.prompt : '');
+  const text = humanWords(OC.ownerText(typeof payload.prompt === 'string' ? payload.prompt : ''));
   if (!text) return null;
   if (WORKER_BRIEF.test(text) || BRIEF_MARKERS.test(text) || text.length > BRIEF_MAX_LEN) return null;
   if (!payload.session_id) return null;
   return {
-    v: 1,
+    v: 2,
     sessionId: String(payload.session_id),
     at: now.toISOString(),
     surface: env.CLAUDE_CODE_ENTRYPOINT || 'unknown',
@@ -116,4 +150,4 @@ function themeDropped(rank, minDrop = 0.25) {
   return rank.week <= rank.prior4Avg * (1 - minDrop);
 }
 
-module.exports = { looksLikeBrief, LABELS, captureTurn, keywordLabel, toPublicRow, assertPublicRow, weekCounts, rankThemes, themeDropped, PUBLIC_KEYS };
+module.exports = { looksLikeBrief, humanWords, ownerRows, LABELS, captureTurn, keywordLabel, toPublicRow, assertPublicRow, weekCounts, rankThemes, themeDropped, PUBLIC_KEYS };

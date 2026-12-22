@@ -30,6 +30,11 @@ function run(stdinText, env = process.env) {
   let verdict = null;
   if (vf) { try { verdict = fs.readFileSync(vf, 'utf8').trim(); } catch { /* none yet */ } }
   if (verdict === 'worker') return null;
+  // A routine's first prompt is its stored instructions, never the owner typing; a later reply in that session may be.
+  if (vf && !verdict && env.CLAUDE_CODE_ENTRYPOINT === 'remote_trigger') {
+    try { fs.mkdirSync(vdir, { recursive: true, mode: 0o700 }); fs.writeFileSync(vf, 'routine', { mode: 0o600 }); } catch { /* best effort */ }
+    return null;
+  }
   const row = OV.captureTurn(payload, { env });
   if (vf && !verdict) {
     const v = row ? 'human' : (OV.looksLikeBrief(payload.prompt) ? 'worker' : 'unknown');

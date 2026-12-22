@@ -187,7 +187,7 @@ test('verdicts: concurrent sessions each keep their own verdict (no shared file 
   const { spawn } = await import('node:child_process');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ov-conc-'));
   const mk = (sid, prompt) => new Promise((res) => {
-    const c = spawn('node', [path.join(ROOT, 'scripts/owner-voice-capture.js')], { env: { ...process.env, OWNER_VOICE_SPOOL_DIR: dir, OWNER_VOICE_NO_SINK: '1' } });
+    const c = spawn('node', [path.join(ROOT, 'scripts/owner-voice-capture.js')], { env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: 'cli', OWNER_VOICE_SPOOL_DIR: dir, OWNER_VOICE_NO_SINK: '1' } });
     c.on('close', res); c.stdin.end(JSON.stringify({ session_id: sid, prompt }));
   });
   await Promise.all([
@@ -199,4 +199,52 @@ test('verdicts: concurrent sessions each keep their own verdict (no shared file 
     assert.equal(fs.readFileSync(path.join(dir, 'verdicts', `worker-${i}`), 'utf8'), 'worker');
   }
   assert.equal(fs.readFileSync(path.join(dir, 'spool.jsonl'), 'utf8').trim().split('\n').length, 6);
+});
+
+test('machine-written prompts are not owner turns (BRO-9032 first review)', () => {
+  const skip = [
+    'New board-workers firing. You are running in a fresh session',
+    '<agent-message from="a1">\n[Subagent hand-back] report</agent-message>',
+    '<cross-session-message from="bridge:x">hi</cross-session-message>',
+    '<relay from="coordinator">hi</relay>',
+    'Continue BRO-1: land script (bg task b1) should be done; read its output',
+    'Read /Users/x/handover.md. You OWN end-to-end delivery of everything in it',
+    'Check app CI run 48651514282 and ship run 1 for commit 3a09f57',
+    'Check hook-replay (bmq) and land run 48666162775 results',
+    'Check whether commit 2286a9a64f8 landed on origin/main',
+    'Permission granted for this exact command only, as one whole string: "x"',
+  ];
+  for (const p of skip) assert.equal(OV.captureTurn({ session_id: 's', prompt: p }, { env: {}, now }), null, p);
+  for (const p of ['Continue with option A', 'Check the poster is live', 'Continue', 'Read the reviews again please',
+    'Continue BRO-9032 but skip the tests', 'Continue the handover', 'Check BRO-9032 landed?', 'Check commit 3a09f57 is live', 'Why is ~/Library/Logs/x.log empty?']) {
+    assert.equal(OV.captureTurn({ session_id: 's', prompt: p }, { env: {}, now })?.text, p);
+  }
+});
+
+test('a project-chat envelope is unwrapped to the verified owner message only', () => {
+  const msg = (attrs, t) => `<wake reason="mention"><project type="project"><message ${attrs}>${t}</message></project></wake>`;
+  assert.equal(OV.humanWords(msg('trigger="true" from="human" trust="principal"', 'where&#39;s the poster?')), "where's the poster?");
+  assert.equal(OV.humanWords(msg('trigger="true" from="agent" trust="peer"', 'done')), '');
+  assert.equal(OV.humanWords(msg('name="a>b" trigger="true" from="human" trust="principal"', 'ship it')), 'ship it');
+  assert.equal(OV.looksLikeBrief('<wake>' + 'x '.repeat(2000)), false);
+  assert.equal(OV.looksLikeBrief('<system-reminder>c</system-reminder>\n<wake>' + 'x '.repeat(2000)), false);
+  assert.equal(OV.humanWords(`<wake><message from="agent">${'a'.repeat(20000)}</message><message trigger="true" from="human" trust="principal">did you test this?</message></wake>`), 'did you test this?');
+  const t0 = Date.now(); OV.humanWords('<wake>' + '<message '.repeat(100000)); assert.ok(Date.now() - t0 < 2000);
+  assert.equal(OV.humanWords(msg('from="human" trust="principal"', 'older context')), '');
+});
+
+test('a routine session: its stored prompt is skipped, a later owner reply is kept', async () => {
+  const os = await import('node:os');
+  const { run } = require('../owner-voice-capture.js');
+  const env = { OWNER_VOICE_SPOOL_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'ov-')), OWNER_VOICE_NO_SINK: '1', CLAUDE_CODE_ENTRYPOINT: 'remote_trigger' };
+  assert.equal(run(JSON.stringify({ session_id: 'r1', prompt: 'Weekly job: REPORT-BACK ' + 'step. '.repeat(500) }), env), null);
+  const row = run(JSON.stringify({ session_id: 'r1', prompt: 'Yes, option A' }), env);
+  assert.equal(row.text, 'Yes, option A');
+  assert.deepEqual(OV.ownerRows([row]).map((r) => r.text), ['Yes, option A']);
+});
+
+test('ownerRows cleans rows saved before the filter (v1) without dropping owner replies', () => {
+  const row = (at, text, surface = 'remote_trigger') => ({ v: 1, sessionId: 's', at, surface, text });
+  const kept = OV.ownerRows([row('2026-12-10T02:00:00Z', 'Yes'), row('2026-12-10T01:00:00Z', 'Scheduled job text'), row('2026-12-10T03:00:00Z', '<relay from="x">y</relay>', 'cli')]);
+  assert.deepEqual(kept.map((r) => r.text), ['Yes']);
 });
