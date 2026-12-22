@@ -38235,13 +38235,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T09:07:45.440Z",
+      "lastSeen": "2026-12-22T12:02:36.892Z",
       "lastNotifiedAt": "2026-12-21T18:08:52.183Z",
       "lastSurfacedAt": "2026-12-15T00:30:47.402Z",
       "notifyCount": 29,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -45985,13 +45985,13 @@
       "firstSeen": "2026-11-18T13:11:44.559Z",
       "incidentOpenedAt": "2026-12-22T03:54:00.720Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T09:07:44.966Z",
+      "lastSeen": "2026-12-22T12:02:36.398Z",
       "lastNotifiedAt": "2026-12-22T03:54:00.720Z",
       "lastSurfacedAt": "2026-12-22T03:54:00.720Z",
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -47200,13 +47200,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T09:07:45.038Z",
+      "lastSeen": "2026-12-22T12:02:36.454Z",
       "lastNotifiedAt": "2026-12-21T18:08:51.748Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -61918,13 +61918,13 @@
       "firstSeen": "2026-12-16T16:11:59.583Z",
       "incidentOpenedAt": "2026-12-16T16:11:59.583Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T09:07:45.325Z",
+      "lastSeen": "2026-12-22T12:02:36.767Z",
       "lastNotifiedAt": "2026-12-21T12:33:28.076Z",
       "lastSurfacedAt": "2026-12-19T10:39:55.625Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-9616",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-9171-money-email-v8": {
       "status": "resolved",
@@ -63603,13 +63603,13 @@
       "firstSeen": "2026-12-20T15:15:51.421Z",
       "incidentOpenedAt": "2026-12-21T18:56:23.786Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T09:07:44.993Z",
+      "lastSeen": "2026-12-22T12:02:36.427Z",
       "lastNotifiedAt": "2026-12-21T18:56:23.786Z",
       "lastSurfacedAt": "2026-12-21T18:56:23.786Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "dependabot-pr:1250": {
       "status": "open",
@@ -64474,7 +64474,7 @@
       "resolvedAt": "2026-12-22T04:26:35.722Z"
     },
     "live-data-test:scripts/lib/linear-done-gate.test.mjs::BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line (scripts/lib/linear-done-gate.test.mjs)",
       "firstSeen": "2026-12-22T03:54:00.771Z",
@@ -64486,7 +64486,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-22T12:02:37.037Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate": {
       "status": "open",
@@ -64495,13 +64497,13 @@
       "firstSeen": "2026-12-22T03:54:01.105Z",
       "incidentOpenedAt": "2026-12-22T03:54:01.105Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T09:07:45.303Z",
+      "lastSeen": "2026-12-22T12:02:36.743Z",
       "lastNotifiedAt": "2026-12-22T03:54:01.105Z",
       "lastSurfacedAt": "2026-12-22T03:54:01.105Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "review-gap:opening-window:taylor-mac-holiday-sauce-off-west-end-2026": {
       "status": "open",
