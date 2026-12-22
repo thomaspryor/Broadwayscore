@@ -230,7 +230,7 @@ function shortOutlet(outlet) {
     'the new york times': 'NYT', 'new york times': 'NYT', 'the wall street journal': 'WSJ', 'wall street journal': 'WSJ',
     vulture: 'VULT', 'entertainment weekly': 'EW', 'slant': 'SLNT', 'slant magazine': 'SLNT', 'time out': 'TO', 'time out new york': 'TO',
     'new york post': 'POST', 'the new yorker': 'NYER', 'variety': 'VAR', 'the hollywood reporter': 'THR', 'the washington post': 'WAPO',
-    'washington post': 'WAPO', 'the guardian': 'GUAR', 'new york magazine': 'VULT', 'new york mag': 'VULT', 'theatermania': 'TMAN', 'broadwayworld': 'BWW',
+    'washington post': 'WAPO', 'the guardian': 'GUAR', 'new york magazine': 'VULT', 'new york mag': 'VULT', 'theatermania': 'TMAN', 'theatremania': 'TMAN', 'theater mania': 'TMAN', 'broadwayworld': 'BWW',
     'new york theater': 'NYTH', 'new york theatre': 'NYTH', 'the daily beast': 'BEAST', 'associated press': 'AP', 'the new york sun': 'SUN', 'deadline': 'DEAD',
     'newsday': 'NDAY', 'the stage': 'STAGE', 'observer': 'OBS', 'new york stage review': 'NYSR', 'culture sauce': 'SAUCE',
   };
