@@ -4,10 +4,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stopHookDecision, missingRootCauseParts, blockMessage, commitSubjects, isFixSubject, cardTitles, hasRootCauseAnswer, answerTexts, blockBudget, main, chunkStart } from './root-cause-stop.mjs';
 import { landedPushIndices, runShellCode } from './review-coverage.mjs';
+
+process.on('exit', createRequire(import.meta.url)('./shows-json-fixture.js').useShowsFixture([])); // no live show data here
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CLOUD = { CLAUDE_CODE_REMOTE: 'true' };
