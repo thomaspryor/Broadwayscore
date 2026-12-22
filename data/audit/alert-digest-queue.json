@@ -895,5 +895,50 @@
       }
     ],
     "queuedAt": "2026-12-22T03:34:19.285Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
+    "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed T1/T2 fullText-present cross-outlet suspects remain (first 5): [\n{\n\"file\": \"the-pass-off-broadway-2026/broadwayworld--jonathan-mandell.json\",\n\"criticName\": \"Jonathan Mandell\",\n\"defaultCriticOf\": [\n\"nyt-theater\",\n\"faster-times\"\n],\n\"source\": \"broad-web-serp\",\n\"url\": \"https://www.broadwayworld.com/article/Review-Roundup-THE-PASS-Opens-at-La-MaMa-20260804\",\n\"mode\": \"fulltext\"\n}\n]\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
+    "fields": [],
+    "queuedAt": "2026-12-22T03:54:00.720Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/linear-done-gate.test.mjs::BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line",
+    "title": "Live-data test failing: BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line (scripts/lib/linear-done-gate.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line\" in scripts/lib/linear-done-gate.test.mjs is red against the live corpus.\n\nBRO-8090: root-cause-missing BRO-8090 looks like a fix card but its close does not show the root cause was fixed. Missing: ROOT-CAUSE, CLASS-GUARD, RED-THEN-GREEN, COUSINS.\nAdd these lines to the close comment (BRO-7103):\nROOT-CAUSE: why the defect was possible\nCLASS-GUARD: <path> (the test, lint rule, gate or type in this diff that catches the whole class)\nRED-THEN-GREEN: the guard failed with the fix reverted and passed with it\nCOUSINS: where else you searched for the pattern, what you found and fixed\nEFFECT: what you measured on real data after landing, before and after (a new check, gate or rule: its dry run over real past inputs and hit rate)\n(or NO-EFFECT-CHECK: <reason>, BRO-7138)\n(A `PREVENTION: <path> ; cousins: <...>` line counts as CLASS-GUARD + COUSINS.)\nOr for a spot fix: NO-ROOT-CAUSE: <reason>, plus COUSINS, plus EFFECT or NO-EFFECT-CHECK.\nBlocking since 2026-12-22. Rollback: ROOT_CAUSE_CLOSE_GATE=advisory.\n\nfalse !== true\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/linear-done-gate.test.mjs::BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line",
+    "fields": [],
+    "queuedAt": "2026-12-22T03:54:00.771Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate",
+    "title": "Live-data test failing: BRO-3792: closed West End shows always carry a closingDate (tests/unit/audit-we-closing-dates.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"BRO-3792: closed West End shows always carry a closingDate\" in tests/unit/audit-we-closing-dates.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'liberace-and-liza-a-tribute-off-west-end-2026'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate",
+    "fields": [],
+    "queuedAt": "2026-12-22T03:54:01.105Z"
   }
 ]
