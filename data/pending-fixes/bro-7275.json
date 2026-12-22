@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7275",
   "planId": "d9307358-3533-46bc-8f13-575332c5ead8",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-22T05:24:20.431Z",
   "submitter": {
     "name": null,
@@ -114,5 +114,59 @@
         "description": "shows.json: stranger-things-the-first-shadow-west-end-2023.humanCorrectedClosingDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-22T08:55:00.932Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for inter-alia-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for my-neighbour-totoro-west-end-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for my-neighbour-totoro-west-end-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for stranger-things-the-first-shadow-west-end-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for stranger-things-the-first-shadow-west-end-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue updated for black-is-the-color-of-my-voice-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": false,
+      "reason": "Field \"closingDateUpdatedAt\" not allowed in shows.json"
+    },
+    {
+      "action": "data-edit",
+      "ok": false,
+      "reason": "Field \"humanCorrectedClosingDate\" not allowed in shows.json"
+    },
+    {
+      "action": "data-edit",
+      "ok": false,
+      "reason": "Field \"closingDateUpdatedAt\" not allowed in shows.json"
+    },
+    {
+      "action": "data-edit",
+      "ok": false,
+      "reason": "Field \"humanCorrectedClosingDate\" not allowed in shows.json"
+    }
+  ],
+  "executedIn": "ci"
 }
