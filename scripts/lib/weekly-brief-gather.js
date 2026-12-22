@@ -171,7 +171,7 @@ async function buildBriefData({ now = new Date(), win, bots = [], impactFree = n
   let demand = null;
   const [tickets, search, [app, site]] = await Promise.all([
     // After the commission fetch in weekly-extras-gather.js: both ask Impact, which limits its rate.
-    Promise.resolve(impactFree).then(() => bounded(4.5 * MIN, gather.gatherTicketWeeks(win), 'ticket sales')),
+    Promise.resolve(impactFree).then(() => bounded(6 * MIN, gather.gatherTicketWeeks(win), 'ticket sales')),
     (async () => {
       const s = await bounded(3 * MIN, gather.gatherSearchWeeks(today), 'Search Console');
       if (s && !s.error) demand = await bounded(2 * MIN, gather.gatherDemand(s.lastFinal, 17), 'Google Trends');

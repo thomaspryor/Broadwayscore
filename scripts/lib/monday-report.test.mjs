@@ -318,5 +318,14 @@ test('an outage week neither hides a real drop, nor lowers the usual week, nor b
 
 test('return rates start from the day someone first counts, with no filter on who came back', () => {
   const q = siteQueries(week.end, '1');
-  for (const k of ['cohorts', 'comeback']) { assert.doesNotMatch(q[k], /WHERE q=ds\[1\]/); assert.match(q[k], /x->x-q BETWEEN 1 AND 28/); }
+  for (const k of ['cohorts', 'comeback']) { assert.doesNotMatch(q[k], /WHERE q=ds\[1\]/); assert.match(q[k], /x->x>ds\[1\] AND x-q BETWEEN 1 AND 28/); }
+});
+
+test('a single outage week never reads as a rise or a fall in the 4-week and 6-month verdicts', () => {
+  const { levelVerdict, shareVerdict } = require('./trend-judge.js');
+  for (let k = 0; k < 26; k++) {
+    const a = [...Array(26)].map((_, i) => (i === k ? 0 : 5000 + (i % 3) * 80));
+    assert.equal(levelVerdict(a).word, 'Normal', `level, week ${k}`);
+    assert.equal(shareVerdict(a.map((x) => x * 0.7), a).word, 'Normal', `share, week ${k}`);
+  }
 });

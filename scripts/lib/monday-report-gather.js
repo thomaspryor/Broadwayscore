@@ -64,9 +64,10 @@ function siteQueries(end, realWhere) {
     roll: `SELECT e, countIf(c) act, countIf(c AND NOT o) nw, countIf(c AND o AND p AND po) stayed, countIf(c AND o AND p AND NOT po) werenew, countIf(c AND o AND NOT p) back, countIf(p AND po) prevold, countIf(c AND o AND n>=2) multi FROM (SELECT e, arrayCount(x->x>e-28 AND x<=e,ds) n, n>0 AND q<=e c, q<=e-28 o, q<=e-28 AND arrayExists(x->x>e-56 AND x<=e-28,ds) p, q<=e-56 po FROM (SELECT ds, q, arrayJoin(arrayMap(i->${E}-28*i,range(7))) e FROM (${people})) WHERE ds[1]<=e) GROUP BY e ORDER BY e LIMIT 100`,
     // Counted from q, the day someone first counts as a visitor, like "new" everywhere else. Starting at the
     // first page view would add people whose only silent view we skip, but only the ones who came back.
-    cohorts: `SELECT intDiv(${E}-q,28) k, count() n, countIf(arrayExists(x->x-q BETWEEN 1 AND 7,ds)) b7, countIf(arrayExists(x->x-q BETWEEN 1 AND 28,ds)) b28, countIf(arrayExists(x->x-q BETWEEN 29 AND 56,ds)) b56 FROM (${people}) WHERE q<=${E} GROUP BY k ORDER BY k LIMIT 100`,
+    // x>ds[1]: a tap can be logged before the first page view, and that first view is not a return.
+    cohorts: `SELECT intDiv(${E}-q,28) k, count() n, countIf(arrayExists(x->x>ds[1] AND x-q BETWEEN 1 AND 7,ds)) b7, countIf(arrayExists(x->x>ds[1] AND x-q BETWEEN 1 AND 28,ds)) b28, countIf(arrayExists(x->x>ds[1] AND x-q BETWEEN 29 AND 56,ds)) b56 FROM (${people}) WHERE q<=${E} GROUP BY k ORDER BY k LIMIT 100`,
     // New visitors who first came 28 to 83 days ago (so everyone has had 28 days to return), by first source.
-    comeback: `SELECT src, count() n, countIf(arrayExists(x->x-q BETWEEN 1 AND 28,ds)) k FROM (${people}) WHERE q BETWEEN ${E - 83} AND ${E - 28} GROUP BY src LIMIT 100`,
+    comeback: `SELECT src, count() n, countIf(arrayExists(x->x>ds[1] AND x-q BETWEEN 1 AND 28,ds)) k FROM (${people}) WHERE q BETWEEN ${E - 83} AND ${E - 28} GROUP BY src LIMIT 100`,
     weeks: `SELECT intDiv(${E}-d,7) k, uniq(p) visitors, count() visits, sum(pv) pages, uniqIf(p,q<=${E}-7*intDiv(${E}-d,7)-7) returning FROM (${visits}) WHERE d>${E - 182} GROUP BY k ORDER BY k LIMIT 100`,
     months: `SELECT toString(toStartOfMonth(toDate('${EPOCH}')+d)) m, uniq(p) visitors FROM (${monthVisits}) GROUP BY m ORDER BY m LIMIT 200`,
     sources: `SELECT intDiv(${E}-d,7) k, s, count() visits FROM (${visits}) WHERE d>${E - 182} GROUP BY k, s ORDER BY k LIMIT 1000`,
