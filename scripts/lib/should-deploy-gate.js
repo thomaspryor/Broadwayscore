@@ -133,6 +133,7 @@ const SITE_DATA_FILES = [
   'data/social-autopost-ledger.json',
   'data/theater-metadata.json',
   'data/todaytix-showtimes.json',
+  'data/tony-category-rulings.json', // Tony committee category rulings (BRO-9735)
   'data/tony-ceremony-dates.json',
   'data/tony-critic-picks.json',
   'data/tony-frozen-audience-grades.json',
