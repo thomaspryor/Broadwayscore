@@ -92,13 +92,13 @@ function judge(value, history) {
   return { verdict, mean: round2(mean), low: round2(Math.max(0, mean - band)), high: round2(mean + band) };
 }
 
-/** Recurring subscriptions: vendors charged in at least 2 of the last 3 full months. */
 /** A refund of (most of) a plan's latest charge within 10 days means the plan was cancelled. */
 function refundOf(rows, last) {
   return rows.find((r) => r.kind === 'refund' && r.vendorKey === last.vendorKey && r.date >= last.date
     && r.date <= addDays(last.date, 10) && Math.abs(amount(r)) >= 0.9 * Math.abs(amount(last))) || null;
 }
 
+/** Recurring subscriptions: vendors charged in at least 2 of the last 3 full months. */
 function recurringVendors(rows, asOf) {
   const thisMonth = monthOf(asOf);
   const months = [1, 2, 3].map((n) => shiftMonth(thisMonth, -n));
