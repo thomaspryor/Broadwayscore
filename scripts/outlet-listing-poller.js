@@ -62,6 +62,7 @@ const { normalizeUrl, sameArticleUrl } = require('./lib/url-utils');
 const { dailyLaneFeedConfigs, laneFeedAccepts } = require('./lib/daily-lane-feeds');
 const { extractPublishDate } = require('./lib/article-extractor');
 const ow = require('./lib/outlet-opening-window');
+const { decideFiling, pageBudgetFor } = require('./lib/outlet-item-filing');
 const { cdnStaleness } = require('./lib/cdn-staleness'); // BRO-7470
 const { describeSkip } = require('./lib/ingest-skip-classify');
 const censusListing = require('./lib/outlet-listing-census');
@@ -83,6 +84,7 @@ const {
   deriveQualifyingOutlets,
   mergeAlwaysOnOutlets,
   parseRssFeed,
+  outletCritics, // BRO-8125
   feedItemCritic,
   collisionBylineRetry, // BRO-7821
   looksLikeFeed,
@@ -204,7 +206,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-8125: NYT review headlines rarely say "Review" ("In 'Much Ado,' Tom Hiddleston and Hayley
   // Atwell Will Make You Swoon"); the word is in the URL slug (.../waiting-for-lefty-review-odets.html).
   // A headline-only filter dropped Waiting for Lefty and Ms. Blakk, found later by audit-aggregator-gap.
-  nytimes:             { strategy: 'rss', url: 'https://rss.nytimes.com/services/xml/rss/nyt/Theater.xml', urlFilter: /nytimes\.com\/\d{4}\/\d{2}\/\d{2}\/theater\//, titleOrUrlFilter: /\b(review|critic['’]?s[\s-]+pick)\b/i },
+  nytimes:             { strategy: 'rss', url: 'https://rss.nytimes.com/services/xml/rss/nyt/Theater.xml', urlFilter: /nytimes\.com\/\d{4}\/\d{2}\/\d{2}\/theater\//, titleOrUrlFilter: /\b(review|critic['’]?s[\s-]+pick)\b/i, unlabeledByCritic: true },
   // TheaterMania: /rss.xml → 302 → sitemap.rss (site-wide feed, no reviews).
   // Listing page at /news/?categories=reviews is SSR; plain fetch returns review anchors.
   // theatermania: WP_API_CONFIG below (BRO-6921). The /news/?categories=reviews
@@ -970,6 +972,15 @@ function applyRssFilters(items, config) {
   return out;
 }
 
+// BRO-8125: items the review-word filter dropped, for an outlet that prints some reviews without the word. Candidates
+// only: decideFiling still needs a critic's byline, the show named by the headline or a feed tag (never the URL), a date
+// 0-10 days after opening, and an article page that names the show and reads as a review. Page unreadable: not filed.
+function unlabeledFeedItems(items, config) {
+  if (!config.unlabeledByCritic || !config.titleOrUrlFilter) return [];
+  const labeled = new Set(applyRssFilters(items, config).map(i => i.url));
+  return applyRssFilters(items, { ...config, titleOrUrlFilter: null }).filter(i => !labeled.has(i.url)).map(i => ({ ...i, unlabeled: true }));
+}
+
 // An extraUrls entry (BRO-7435): a bare url reads with the outlet's own filters; an object overrides urlFilter/reviewsOnly.
 function extraFeedConfig(config, entry) {
   if (typeof entry === 'string') return { url: entry, cfg: config };
@@ -1001,7 +1012,8 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
     console.warn(`  ⚠ primary feed ${url} failed: ${err.message}`);
     if (health) (health.feedErrors = health.feedErrors || []).push({ url, error: String(err.message).slice(0, 200) });
   }
-  let items = xml ? applyRssFilters(parseRssFeed(xml, cutoff), config) : [];
+  const primary = xml ? parseRssFeed(xml, cutoff) : [];
+  let items = [...applyRssFilters(primary, config), ...unlabeledFeedItems(primary, config)];
   let healthXml = xml;
   let extraOk = false;
   // extraUrls (BRO-7435): more feeds of the same outlet (Theater Scene runs .net and .com). A dead extra feed never
@@ -1311,7 +1323,14 @@ function loadUnconfirmedCache(file = UNCONFIRMED_CACHE, nowMs = Date.now(), logi
   }
   return live;
 }
-function isUnconfirmedCached(cache, url, showId) { return !!(cache[unconfirmedKey(url, showId)] || cache[unconfirmedKey(url, FAILED_SHOW_ID)]); }
+// BRO-8125: a label-less item's failed page is held for its own shows only (same one-day life), so it cannot hold back
+// another show, or a labeled copy of the article matched to one.
+const heldKey = (url, showId) => `${unconfirmedKey(url, showId)}|${FAILED_SHOW_ID}`;
+function isUnconfirmedCached(cache, url, showId) { return [unconfirmedKey(url, showId), heldKey(url, showId), unconfirmedKey(url, FAILED_SHOW_ID)].some((k) => !!cache[k]); }
+/** Is this show not to be tried for this item: already filed, rejected by the writer, or recently not confirmed? */
+function skipFilingCandidate({ showId, outletId, url, unconfirmedCache = null }) {
+  return alreadyFiled(showId, outletId, url) || isRejectedCached(url, showId) || (!!unconfirmedCache && isUnconfirmedCached(unconfirmedCache, url, showId));
+}
 function saveUnconfirmedCache(cache, file = UNCONFIRMED_CACHE, logic = confirmLogicFingerprint()) {
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -1327,10 +1346,15 @@ function saveUnconfirmedCache(cache, file = UNCONFIRMED_CACHE, logic = confirmLo
  * @param {{fetcher?: (url: string) => Promise<string>, activeShows?: Array,
  *   publishDate?: string|null, unconfirmedCache?: object}} [opts]
  */
-async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null } = {}) {
+async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null } = {}) {
   if (stats.fetched >= maxFetches) { stats.overBudget += candidates.length; return []; }
   stats.fetched++;
-  const markUnreadable = () => { stats.failed++; if (unconfirmedCache) unconfirmedCache[unconfirmedKey(url, FAILED_SHOW_ID)] = new Date().toISOString(); return []; };
+  const markUnreadable = () => {
+    stats.failed++;
+    const keys = readsAsReview ? candidates.map(({ show }) => heldKey(url, show.id)) : [unconfirmedKey(url, FAILED_SHOW_ID)];
+    if (unconfirmedCache) for (const k of keys) unconfirmedCache[k] = new Date().toISOString();
+    return [];
+  };
   const namesACandidate = (h) => { const t = pageText(h); return candidates.some(({ show }) => pageNamesTitle(t, show)); };
   let html;
   try { html = await fetcher(url, namesACandidate); } catch (err) {
@@ -1343,6 +1367,11 @@ async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtm
   // No candidate's title anywhere on the page: not a verdict on the show, an
   // unreadable page. Never record it as "does not confirm" for a week.
   if (!candidates.some(({ show }) => pageNamesTitle(text, show))) return markUnreadable();
+  // BRO-8125: a label-less item must also read as a review. A cut-off page looks the same as a feature, so it is held a day, not a week.
+  if (readsAsReview && !readsAsReview(text)) {
+    console.log(`  [page-confirm] held, page does not read as a review: ${url}`);
+    return markUnreadable();
+  }
   // Undated (listing) items: the page's own date stands in, and must be in the run.
   const pageDate = publishDate ? null : extractPublishDate(html, url);
   const nowMs = toDateMs(publishDate || pageDate) || Date.now();
@@ -1500,6 +1529,7 @@ async function main() {
   // Per-outlet rss/sitemap feed health (BRO-6352), written to OUTLET_FEED_HEALTH_REL.
   const feedHealth = {};
   const pageConfirmStats = { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 };
+  const latePageStats = { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 }; // BRO-8125: shows past the normal window
   const unconfirmedCache = loadUnconfirmedCache();
   const feedHealthFor = (outletId, sc) => (feedHealth[outletId] = { strategy: sc.strategy, url: null, newestAny: null, oldestAny: null, newestFiltered: null, directBlocked: false });
 
@@ -1648,93 +1678,33 @@ async function main() {
 
     // --- Match each article to shows ---
     let outletNewStubs = 0;
+    const critics = articles.some(a => a.unlabeled) ? outletCritics(allReviews, outletId) : new Set();
 
-    for (const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, notReviewsOnly, dateUntrusted } of articles) {
+    const outletCfg = WP_API_CONFIG[outletId] || OUTLET_STRATEGY_CONFIG[outletId] || {};
+    for (const article of articles) {
+      const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus } = article;
+      const fromFeed = !viaSerp && !itemViaSerp;
       // Census items run report-only unless CENSUS_LISTING_WRITE=1: dry writer, plain fetches, no cache writes.
       const { censusDry, itemDry } = censusListing.censusItemMode({ viaCensus, censusWrite, dryRun: opts.dryRun, added: censusStats.added, maxAdds: CENSUS_MAX_ADDS });
-      const showPool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows) : feedPool);
-      // BRO-7402: a closed show in the pool (daily: recently closed; window: by days past opening) needs a dated
-      // item and yields to a running same-market show of the same title. Closed pool shows are page-confirm rivals too.
-      const closedOk = (show) => ow.closedShowMatchOk(show, { liveShows, publishDate });
-      const rivalPool = [...liveShows, ...showPool.filter(s => s.status === 'closed')];
-      const censusOk = (show) => closedOk(show) && (!viaCensus || (censusListing.censusMarketOk(outletId, show, outletMarkets) && censusListing.censusItemAccepted({ url, headline, description, publishDate }, show)));
-      const urlSlug = (() => { try { return new URL(url).pathname; } catch { return url; } })();
-      const outletCfg = WP_API_CONFIG[outletId] || OUTLET_STRATEGY_CONFIG[outletId] || {};
-      const fromFeed = !viaSerp && !itemViaSerp;
-      // BRO-8640: an item naming one production's house belongs to that production only.
-      // The shows it drops stay out of the page-confirm and venue-headline paths below too.
-      // BRO-9541: an outlet's recurring misspelling of a title ("Miss Bennett") is rewritten for matching only (headlineAliases).
-      const aliasFix = (t) => (outletCfg.headlineAliases || []).reduce((x, [re, to]) => x.replace(re, to), String(t || ''));
-      const titleMatched = preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug));
-      // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
-      const slugOtherHouse = (show) => {
-        if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;
-        console.log(`  [venue-veto] ${show.id}: slug names another house, item dropped: ${urlSlug.slice(0, 100)}`);
-        return true;
-      };
-      // BRO-9286: after the named-house rule (an item naming the closed show's house keeps it), a closed show yields
-      // to a running same-country production when the item names only the running title ("Lear", never "King Lear").
-      const venueKept = ow.yieldClosedToRunningRelated(
-        preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s)),
-        { text: `${headline || ''} ${urlSlug || ''}`, log: console.log });
-      const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
-      let feedMatched = venueKept.filter(censusOk);
-      // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
-      // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
-      if (feedMatched.length === 0 && !viaCensus && venueDropped.size === 0) {
-        feedMatched = venueHeadlineMatches(headline, [...showPool, ...announcedShows], publishDate, { allShows }).filter(censusOk);
-        if (feedMatched.length) console.log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
-      }
-      // A mixed review/news feed: a match must also read as a review (BRO-6921 follow-up).
-      // notReviewsOnly: an item from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435), read the same way.
-      const titleLed = fromFeed && (!!outletCfg.titleLedReviews || !!notReviewsOnly);
-      if (titleLed) {
-        feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show));
-      } else if (outletCfg.titleLedReviews && headlineLooksLikeNews(headline)) {
-        // The SERP sweep on these outlets returns their news too ("Memoirs of
-        // Amorous Gentlemen Offers a First Look ..."): keep its old recall, minus news.
-        feedMatched = [];
-      }
-      // Feeds taken from LANE_FEEDS (BRO-6965) file only what the lane would file.
-      if (fromFeed && outletCfg.laneRules) {
-        feedMatched = feedMatched.filter(show => laneFeedAccepts(outletCfg, outletId, { url, headline, description }, show));
-      }
-      // pageConfirmAll outlets: feed matches go through the page check too.
-      // Census items are matched on a slug or headline only, so every one is page-confirmed.
-      // BRO-7402: so is a title match on a closed show. A title alone filed other productions to closed shows
-      // (a Dublin "Good Girls" onto Girls, a Bay Street To Kill a Mockingbird onto the Boston run).
-      // BRO-7470: a sitemap item whose lastmod was dropped (bulk-touched / ignoreLastmod) may be an old review: page-check it.
-      const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted;
-      const matchedShows = confirmAll ? [] : feedMatched.filter(show => show.status !== 'closed');
-
-      // BRO-6921: subtitled or short titles the headline alone cannot prove.
-      // notReviewsOnly: the item came from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435).
-      const reviewOnlyFeed = fromFeed && !viaCensus && !notReviewsOnly && !!outletCfg.reviewsOnly;
-      const candidates = [
-        ...feedMatchCandidates(feedMatched, { confirmAll, publishDate }), // undated → page date must be in the run (BRO-7470)
-        ...findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed }),
-      ].filter(c => censusOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
-        .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
-        .filter(c => !alreadyFiled(c.show.id, outletId, url) && !isRejectedCached(url, c.show.id)
-          && !(!censusDry && isUnconfirmedCached(unconfirmedCache, url, c.show.id)));
-      let stubDate = publishDate;
-      if (candidates.length > 0) {
-        const confirmed = await confirmOnPage(url, candidates, viaCensus ? censusPageStats : pageConfirmStats, {
-          activeShows: showPool, rivalShows: rivalPool, publishDate, maxFetches: viaCensus ? censusPageBase + CENSUS_PAGE_MAX : PAGE_CONFIRM_MAX_FETCHES,
-          titleOnly: viaCensus ? (show) => censusListing.censusTitleOnly({ url, headline, publishDate }, show, showPool, { siblingOk: (o) => censusListing.censusMarketOk(outletId, o, outletMarkets) })
-            : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)
-          unconfirmedCache: censusDry ? null : unconfirmedCache,
-          // A dry run never spends paid scraper fetches: plain fetch only.
-          fetcher: itemDry ? (u => fetchSimple(u, 20000)) : viaCensus ? censusFetch.fetcher : fetchArticleHtml,
-        });
-        if (!publishDate && confirmed.pageDate) stubDate = confirmed.pageDate;
-        for (const show of confirmed) {
-          console.log(`  Page-confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`);
-          matchedShows.push(show);
-        }
-        // BRO-9420: a title-only match in another market yields to the page-confirmed show.
-        if (confirmed.length) matchedShows.splice(0, matchedShows.length, ...dropShowsOutrankedByConfirmed(matchedShows, confirmed));
-      }
+      // The filing decision is scripts/lib/outlet-item-filing.js; this loop owns the budgets, caches and writes.
+      const { matchedShows, stubDate } = await decideFiling(article, {
+        outletId, outletCfg, win, activeShows, lateShows, feedPool, censusShows, liveShows, announcedShows, allShows, outletMarkets, critics, viaSerp,
+        skipCandidate: (showId) => skipFilingCandidate({ showId, outletId, url, unconfirmedCache: censusDry ? null : unconfirmedCache }),
+        confirm: (u, candidates, { lateOnly, ...o }) => {
+          const { stats, maxFetches } = pageBudgetFor({ viaCensus, lateOnly }, {
+            main: { stats: pageConfirmStats, maxFetches: PAGE_CONFIRM_MAX_FETCHES },
+            late: { stats: latePageStats, maxFetches: ow.LATE_PAGE_CHECKS_PER_RUN },
+            census: { stats: censusPageStats, maxFetches: censusPageBase + CENSUS_PAGE_MAX },
+          });
+          return confirmOnPage(u, candidates, stats, {
+            ...o,
+            maxFetches,
+            unconfirmedCache: censusDry ? null : unconfirmedCache,
+            // A dry run never spends paid scraper fetches: plain fetch only.
+            fetcher: itemDry ? (x => fetchSimple(x, 20000)) : viaCensus ? censusFetch.fetcher : fetchArticleHtml,
+          });
+        },
+      });
 
       if (matchedShows.length === 0) continue;
 
@@ -1805,6 +1775,7 @@ async function main() {
   if (win) console.log(`OPENING_WINDOW_STATS fetches=${windowFetches} paid=${paidBudget.used} paidRefused=${paidBudget.refused} cap=${paidBudget.max} paidTotal=${paidBudget.used + (paidBudget.reserveUsed || 0)} reservedUsed=${paidBudget.reserveUsed || 0}/${(paidBudget.reserved || []).length}`);
   if (pageConfirmStats.overBudget > 0) console.warn(`⚠ Page-confirm budget (${PAGE_CONFIRM_MAX_FETCHES} pages${paidBudget && paidBudget.refused ? ', paid cap ' + paidBudget.max : ''}) ran out: ${pageConfirmStats.overBudget} candidate(s) not checked this run`);
   console.log(`Census listing (BRO-7076): ${censusStats.outlets} outlet(s) read, ${censusStats.items} extra item(s), ${censusStats.wouldAdd} would-add, ${censusStats.added} added; page-confirm ${censusPageStats.fetched} fetched/${censusPageStats.confirmed} confirmed/${censusPageStats.overBudget} over cap; paid ${censusFetch.stats.paid}/${censusFetch.stats.paidRefused} refused; add cap ${CENSUS_MAX_ADDS}; mode=${censusDisabled ? 'disabled' : censusWrite ? 'write' : 'report-only'}; reasons=${JSON.stringify(censusStats.reasons)}; incomplete=${censusStats.incomplete.length}${censusStats.incomplete.length ? ' [' + censusStats.incomplete.join(',') + ']' : ''}`);
+  if (win) console.log(`Page-confirm, shows past the normal window (BRO-8125): ${latePageStats.fetched}/${ow.LATE_PAGE_CHECKS_PER_RUN} pages, ${latePageStats.confirmed} confirmed, ${latePageStats.unconfirmed} not confirmed, ${latePageStats.overBudget} left for the next run, ${latePageStats.failed} unreadable`);
   console.log(`Page-confirm (BRO-6921): ${pageConfirmStats.fetched} pages fetched, ${pageConfirmStats.confirmed} confirmed, ${pageConfirmStats.unconfirmed} not confirmed, ${pageConfirmStats.overBudget} over budget, ${pageConfirmStats.failed} fetch failures`);
   if (outletsFailed > 0) console.warn(`Outlets with errors: ${outletsFailed}`);
   if (serpOnlyEmpty.length > 0) {
@@ -1912,6 +1883,7 @@ if (require.main === module) {
 
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
+  unlabeledFeedItems, // BRO-8125
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
@@ -1919,7 +1891,7 @@ module.exports = {
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
-  confirmOnPage, loadUnconfirmedCache, isUnconfirmedCached,
+  confirmOnPage, skipFilingCandidate, loadUnconfirmedCache, isUnconfirmedCached,
   alreadyFiled, stubCriticName,
   buildFeedHealthReport, fetchViaSerpPerShow, fetchViaListingConfigWithSerp,
 };

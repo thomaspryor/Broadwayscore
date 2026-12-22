@@ -1,0 +1,125 @@
+/**
+ * Which shows is one outlet item filed to? The decision the outlet poller's match loop makes for every item
+ * (scripts/outlet-listing-poller.js), in one function so tests run the real rule (BRO-8125; CLAUDE.md rule 15).
+ * No network and no files: the page check and the "already filed / rejected" lookups come in through ctx.
+ */
+const ow = require('./outlet-opening-window');
+const censusListing = require('./outlet-listing-census');
+const { laneFeedAccepts } = require('./daily-lane-feeds');
+const {
+  findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, slugNamesOtherHouse,
+  findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
+  titleOnlyHookFor, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
+} = require('./outlet-listing-helpers');
+
+/**
+ * @param {object} item  one feed/listing/census item
+ * @param {object} ctx   outletId, outletCfg, the show pools (activeShows, lateShows, feedPool, censusShows, liveShows,
+ *   announcedShows, allShows), win (opening-window mode), viaSerp, critics, outletMarkets, now, log,
+ *   skipCandidate(showId) (already filed / rejected / recently unconfirmed), and
+ *   confirm(url, candidates, opts) -> the shows the article page confirms (confirmOnPage); opts.lateOnly says every
+ *   candidate is past the outlet's normal window, so the caller can hold those checks to their own small budget.
+ * @returns {Promise<{matchedShows: Array, stubDate: string|null}>}
+ */
+async function decideFiling(item, ctx) {
+  const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted } = item;
+  const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
+    outletMarkets = null, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, confirm } = ctx;
+  if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
+  const showPool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool);
+  const lateOnly = win ? ow.lateOnlyShowIds(outletId, activeShows, showPool) : new Set();
+  // BRO-7402: a closed show in the pool (daily: recently closed; window: by days past opening) needs a dated
+  // item and yields to a running same-market show of the same title. Closed pool shows are page-confirm rivals too.
+  const closedOk = (show) => ow.closedShowMatchOk(show, { liveShows, publishDate });
+  const rivalPool = [...liveShows, ...showPool.filter(s => s.status === 'closed')];
+  const censusOk = (show) => closedOk(show) && (!unlabeled || unlabeledReviewDateOk(publishDate, show)) && (!viaCensus || (censusListing.censusMarketOk(outletId, show, outletMarkets) && censusListing.censusItemAccepted({ url, headline, description, publishDate }, show)));
+  // BRO-8125: a label-less item is matched on its headline and feed tags, never on URL words.
+  const urlSlug = unlabeled ? playTagTitles(categories).join(' | ') : (() => { try { return new URL(url).pathname; } catch { return url; } })();
+  const fromFeed = !viaSerp && !itemViaSerp;
+  // BRO-8640: an item naming one production's house belongs to that production only.
+  // The shows it drops stay out of the page-confirm and venue-headline paths below too.
+  // BRO-9541: an outlet's recurring misspelling of a title ("Miss Bennett") is rewritten for matching only (headlineAliases).
+  const aliasFix = (t) => (outletCfg.headlineAliases || []).reduce((x, [re, to]) => x.replace(re, to), String(t || ''));
+  const titleMatched = preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug));
+  // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
+  const slugOtherHouse = (show) => {
+    if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;
+    log(`  [venue-veto] ${show.id}: slug names another house, item dropped: ${urlSlug.slice(0, 100)}`);
+    return true;
+  };
+  // BRO-9286: after the named-house rule (an item naming the closed show's house keeps it), a closed show yields
+  // to a running same-country production when the item names only the running title ("Lear", never "King Lear").
+  const venueKept = ow.yieldClosedToRunningRelated(
+    preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s)),
+    { text: `${headline || ''} ${urlSlug || ''}`, log });
+  const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
+  let feedMatched = venueKept.filter(censusOk);
+  // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
+  // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
+  if (feedMatched.length === 0 && !viaCensus && venueDropped.size === 0) {
+    feedMatched = venueHeadlineMatches(headline, [...showPool, ...announcedShows], publishDate, { allShows }).filter(censusOk);
+    if (feedMatched.length) log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
+  }
+  // A mixed review/news feed: a match must also read as a review (BRO-6921 follow-up).
+  // notReviewsOnly: an item from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435), read the same way.
+  const titleLed = fromFeed && (!!outletCfg.titleLedReviews || !!notReviewsOnly);
+  if (titleLed) {
+    feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show));
+  } else if (outletCfg.titleLedReviews && headlineLooksLikeNews(headline)) {
+    // The SERP sweep on these outlets returns their news too ("Memoirs of
+    // Amorous Gentlemen Offers a First Look ..."): keep its old recall, minus news.
+    feedMatched = [];
+  }
+  // Feeds taken from LANE_FEEDS (BRO-6965) file only what the lane would file.
+  if (fromFeed && outletCfg.laneRules) {
+    feedMatched = feedMatched.filter(show => laneFeedAccepts(outletCfg, outletId, { url, headline, description }, show));
+  }
+  // BRO-8125: a show past the outlet's normal window always needs a page check, whatever the outlet, and an item that is
+  // news or a feature by its headline is not for it at all.
+  const lateOk = (show) => !lateOnly.has(show.id) || !headlineReadsAsFeature(headline);
+  feedMatched = feedMatched.filter(lateOk);
+  // pageConfirmAll outlets: feed matches go through the page check too.
+  // Census items are matched on a slug or headline only, so every one is page-confirmed.
+  // BRO-7402: so is a title match on a closed show. A title alone filed other productions to closed shows
+  // (a Dublin "Good Girls" onto Girls, a Bay Street To Kill a Mockingbird onto the Boston run).
+  // BRO-7470: a sitemap item whose lastmod was dropped (bulk-touched / ignoreLastmod) may be an old review: page-check it.
+  // BRO-8125: so is a label-less item: a critic's feature or profile names the show in its headline too.
+  const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted || !!unlabeled;
+  const matchedShows = confirmAll ? [] : feedMatched.filter(show => show.status !== 'closed' && !lateOnly.has(show.id));
+
+  // BRO-6921: subtitled or short titles the headline alone cannot prove.
+  // notReviewsOnly: the item came from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435).
+  const reviewOnlyFeed = fromFeed && !viaCensus && !notReviewsOnly && !!outletCfg.reviewsOnly;
+  const candidates = [
+    ...feedMatchCandidates(feedMatched, { confirmAll, publishDate, needsPage: (show) => lateOnly.has(show.id) }), // undated → page date must be in the run (BRO-7470)
+    ...(unlabeled ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed })),
+  ].filter(c => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
+    .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
+    .filter(c => !skipCandidate(c.show.id));
+  let stubDate = publishDate;
+  if (candidates.length > 0) {
+    const confirmed = await confirm(url, candidates, {
+      activeShows: showPool, rivalShows: rivalPool, publishDate,
+      titleOnly: viaCensus ? (show) => censusListing.censusTitleOnly({ url, headline, publishDate }, show, showPool, { siblingOk: (o) => censusListing.censusMarketOk(outletId, o, outletMarkets) })
+        : unlabeled ? (show, { pageText }) => infoBoxNamesShow(pageText, show)
+        : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)
+      readsAsReview: unlabeled ? unlabeledPageReadsAsReview : null,
+      lateOnly: candidates.every(c => lateOnly.has(c.show.id)),
+    });
+    if (!publishDate && confirmed.pageDate) stubDate = confirmed.pageDate;
+    for (const show of confirmed) {
+      log(`  Page-confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`);
+      matchedShows.push(show);
+    }
+    // BRO-9420: a title-only match in another market yields to the page-confirmed show.
+    if (confirmed.length) matchedShows.splice(0, matchedShows.length, ...dropShowsOutrankedByConfirmed(matchedShows, confirmed));
+  }
+  return { matchedShows, stubDate };
+}
+
+/** The page-check budget an item draws on: census items and shows past the normal window each have their own. */
+function pageBudgetFor({ viaCensus, lateOnly }, { main, late, census }) {
+  return viaCensus ? census : lateOnly ? late : main;
+}
+
+module.exports = { decideFiling, pageBudgetFor };

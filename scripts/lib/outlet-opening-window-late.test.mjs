@@ -23,11 +23,13 @@ test('late window includes The Visitors and polls one-minute-critic', () => {
   assert.deepEqual(ow.lateOutletsToPoll(late, strategies, {}), ['one-minute-critic']);
 });
 
-test('one-minute-critic matches The Visitors; other outlets keep the 0-3 day pool', () => {
+test('one-minute-critic matches The Visitors; other outlets get it title-match only (BRO-8125)', () => {
   const win = ow.selectWindowShows(shows, now);
   const late = ow.selectLateWindowShows(shows, now);
   assert.deepEqual(ow.poolForOutlet('one-minute-critic', win, late, now).map((s) => s.id), ['the-visitors-off-broadway-2026']);
-  assert.deepEqual(ow.poolForOutlet('variety', win, late, now), win);
+  const pool = ow.poolForOutlet('variety', win, late, now);
+  assert.deepEqual(pool.map((s) => s.id), ['the-visitors-off-broadway-2026']);
+  assert.deepEqual([...ow.lateOnlyShowIds('variety', win, pool)], ['the-visitors-off-broadway-2026']);
 });
 
 test('one-minute-critic window ends: no match 11+ days past opening', () => {

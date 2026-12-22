@@ -1255,7 +1255,11 @@ function parseRssFeed(xml, cutoff) {
     if (pubDate && pubDate < cutoff) continue;
     if (!url.startsWith('http')) continue;
     const author = feedText(body, ['dc:creator', 'author']) || null; // BRO-7471: read by feedItemCritic for allow-listed outlets only
-    items.push({ url, headline, publishDate: pubDate ? publishedStampToLocalDate(pubDate, url) : null, description: feedText(body, ['description']), author });
+    const categories = [...body.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)]
+      .map((m) => decodeEntities(m[1].replace(/<!\[CDATA\[|\]\]>/g, '')).trim())
+      .filter((c) => PLAY_TAG_RE.test(c) || CONTENT_TYPE_TAG_RE.test(c)); // BRO-8125: the only tags read
+    items.push({ url, headline, publishDate: pubDate ? publishedStampToLocalDate(pubDate, url) : null, description: feedText(body, ['description']), author,
+      ...(categories.length ? { categories } : {}) });
   }
 
   // Atom entries
@@ -1278,6 +1282,86 @@ function parseRssFeed(xml, cutoff) {
   }
 
   return items;
+}
+
+// BRO-8125: NYT reviews with no "review" in the headline or slug (35 of 229 since 2025-06 have none in the slug: The
+// Lives of Others, "A Vibrating Rage Runs Through 'Elektra' and 'La Distance'"). The feed's own data tells them from
+// features and news: the byline (one critic who reviews for the outlet; reporters write the closing and recoupment news)
+// and the show tags ("Spring Awakening (Play)"). A tag names the show, so the URL slug is never read for these items.
+const PLAY_TAG_RE = /^(.+?)\s+\(Play\)$/;
+const CONTENT_TYPE_TAG_RE = /^Content Type:/i; // "Personal Profile", "Service": features, never on a review
+// Critics write features too: "How Frankie Valli and 'Jersey Boys' Hit a High Note", "To Look Military Sharp, 'A Few Good Men' ...".
+const FEATURE_LEAD_RE = /^(?:how|why|what|when|where|who|meet|inside|behind|to)\b/i;
+const UNLABELED_MAX_SHOW_TAGS = 3; // a combined review; the "closing in January" lists carry a dozen
+const UNLABELED_DAYS_PAST = 10;
+const OUTLET_CRITIC_MIN_REVIEWS = 3;
+const criticKey = (n) => foldDiacritics(String(n || '')).toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+
+/** The show titles an item's feed tags name, as one match text ("Penelope (Play)" -> "Penelope"). */
+function playTagTitles(categories) {
+  return (categories || []).map((c) => (PLAY_TAG_RE.exec(c) || [])[1]).filter(Boolean);
+}
+
+/** Folded names of critics with OUTLET_CRITIC_MIN_REVIEWS+ reviews on file for the outlet. */
+function outletCritics(allReviews, outletId) {
+  const n = new Map();
+  for (const r of allReviews || []) {
+    if (!r || r.outletId !== outletId || !r.criticName) continue;
+    const k = criticKey(r.criticName);
+    n.set(k, (n.get(k) || 0) + 1);
+  }
+  return new Set([...n].filter(([k, c]) => k && k !== 'unknown' && c >= OUTLET_CRITIC_MIN_REVIEWS).map(([k]) => k));
+}
+
+/** May an item with no review word be a review at all? One critic's byline, no profile/service tag, no news or list wording. */
+function unlabeledItemMayBeReview(item, critics) {
+  if (!item || !item.author || !critics.has(criticKey(item.author))) return false;
+  const cats = item.categories || [];
+  if (cats.some((c) => CONTENT_TYPE_TAG_RE.test(c)) || playTagTitles(cats).length > UNLABELED_MAX_SHOW_TAGS) return false;
+  const { isListicleHeadline } = require('./listicle-headline');
+  const headline = String(item.headline || '').trim();
+  return !FEATURE_LEAD_RE.test(headline) && !headlineLooksLikeNews(headline) && !isListicleHeadline(headline);
+}
+
+/** "Why <Show> Is Extending": news or a feature by its headline alone. A page check cannot tell (the page names the show and
+ *  its cast), so items for shows past the normal window are refused on it. A headline that says "review" never is. */
+function headlineReadsAsFeature(headline) {
+  const t = String(headline || '').trim();
+  return !/\breview\b/i.test(t) && (FEATURE_LEAD_RE.test(t) || headlineLooksLikeNews(t));
+}
+
+/** ...and of this show: published 0-10 days after its stored opening date (features run before or long after). */
+function unlabeledReviewDateOk(publishDate, show) {
+  const pub = Date.parse(String(publishDate || '').slice(0, 10));
+  const open = Date.parse(String((show && show.openingDate) || '').slice(0, 10));
+  const d = (pub - open) / 86400000;
+  return d >= 0 && d <= UNLABELED_DAYS_PAST; // NaN (no date) is false
+}
+
+// ...and its page must read as a review: NYT reviews close with an info box ("Through Dec. 20 at the Lortel, Manhattan;
+// ... Running time: 2 hours"). Of NYT pieces since 2025-06, 189 of 201 labeled and 22 of 34 label-less reviews on the
+// site have it; 5 of 34 label-less pieces marked as non-reviews do, 4 of those by a reporter or in a list (refused earlier).
+// The "at <house>" is required: "through Dec. 20" alone turns up in any feature. No page (NYT blocks the fetch) or no box means not filed: the item is tried again
+// the next day, and the aggregator gap sweep still files what this never confirms.
+const INFO_BOX_RUN_RE = /(?:Through|Until)\s+(?:Jan|Feb|March|April|May|June|July|Aug|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:,\s+\d{4})?,?\s+at\s/;
+// An open run has no end date: "At the Shubert Theater, Manhattan; galileomusical.com . Running time: 2 hours".
+const INFO_BOX_OPEN_RUN_RE = /;\s+[\w.-]+\.[a-z]{2,}\s*\.\s+Running time:/;
+function unlabeledPageReadsAsReview(text) {
+  const t = String(text || '');
+  return INFO_BOX_RUN_RE.test(t) || INFO_BOX_OPEN_RUN_RE.test(t);
+}
+
+/** The info box names this production by title and house ("Elektra Through Dec. 13 at the Polonsky Shakespeare Center"):
+ *  proof enough when the review names none of the cast on file. */
+function infoBoxNamesShow(text, show) {
+  const t = String(text || '');
+  const houses = venueForms(show).filter((f) => f.split(/\s+/).length >= 2);
+  for (const m of t.matchAll(new RegExp(INFO_BOX_RUN_RE.source, 'g'))) {
+    const before = pageHay(t.slice(Math.max(0, m.index - 100), m.index));
+    const after = pageHay(t.slice(m.index, m.index + 160));
+    if (titleForms(show).some((f) => formInHay(f, before)) && houses.some((f) => after.includes(` ${f} `))) return true;
+  }
+  return false;
 }
 
 // BRO-7471: where a feed item names the critic. The poller filed every feed stub as critic "Unknown", so
@@ -1463,8 +1547,8 @@ function undateItems(items, days = null) {
  * publish date inside the show's run (needsPageDate). Census items read with ignoreLastmod
  * or bulk-touched lastmod are undated; before this they were confirmed with no date check.
  */
-function feedMatchCandidates(feedMatched, { confirmAll = false, publishDate = null } = {}) {
-  return (feedMatched || []).filter((show) => confirmAll || show.status === 'closed')
+function feedMatchCandidates(feedMatched, { confirmAll = false, publishDate = null, needsPage = () => false } = {}) {
+  return (feedMatched || []).filter((show) => confirmAll || show.status === 'closed' || needsPage(show))
     .map((show) => (publishDate ? { show, form: 'feed-match' } : { show, form: 'feed-match', needsPageDate: true }));
 }
 
@@ -1732,6 +1816,7 @@ module.exports = {
   namesShowVenue,
   venueForms,
   looksLikeBookReview,
+  headlineReadsAsFeature, playTagTitles, outletCritics, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow, // BRO-8125
   findMatchingShows,
   venueHeadlineMatches,
   headlineIsTitleAtVenue,
