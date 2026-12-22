@@ -644,16 +644,20 @@ export function CategorySection({ category, winProbs, ceremonyDate, sectionId, d
  * Early-season contender rows (before nominations, BRO-9735). Same compact
  * row language as the nominee table (small thumb, w-11 critic + audience
  * boxes), plus TBD Award Score and empty betting-odds placeholders (owner,
- * Dec 22) so readers know they arrive after nominations. Unopened shows get
+ * Dec 22) so readers know they arrive after nominations. Phones drop the
+ * thumbnail so five columns still leave the title room. Unopened shows get
  * the same row with a TBD badge.
  */
 export function EarlyContenderHeader() {
   return (
     <div className="flex items-end gap-2 sm:gap-3 px-2 sm:px-3 pt-2 pb-1.5 border-b border-white/5">
       <div className="w-4 sm:w-5 flex-shrink-0" aria-hidden="true" />
-      <div className="w-10 sm:w-11 flex-shrink-0" aria-hidden="true" />
+      <div className="hidden sm:block w-11 flex-shrink-0" aria-hidden="true" />
       <div className="flex-1 min-w-0" />
       <div className="flex items-end gap-1 sm:gap-2 flex-shrink-0">
+        <div className="w-8 sm:w-11 lg:w-[68px] text-center">
+          <span className={`${EARLY_HEAD} !text-amber-400/80`}>Our</span><span className={`${EARLY_HEAD} !text-amber-400/80`}>Pick</span>
+        </div>
         <div className="w-11 lg:w-[68px] text-center">
           <span className={EARLY_HEAD}>Critic</span><span className={EARLY_HEAD}>Score</span>
         </div>
@@ -684,7 +688,7 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
       className="flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-2 hover:bg-white/[0.03] transition-colors group"
     >
       <span className="w-4 sm:w-5 flex-shrink-0 text-center text-sm font-bold text-brand tabular-nums">{rank ?? ''}</span>
-      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-md overflow-hidden bg-surface-raised flex-shrink-0">
+      <div className="hidden sm:block w-11 h-11 rounded-md overflow-hidden bg-surface-raised flex-shrink-0">
         {show.thumbnailPath ? (
           <img
             src={getOptimizedImageUrl(show.thumbnailPath, 'thumbnail')}
@@ -703,6 +707,12 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
         {sub && <div className="text-xs text-fg-muted mt-0.5 leading-snug">{sub}</div>}
       </div>
       <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+        {/* Our model's pick: arrives once every show has opened (owner, Dec 22). */}
+        <div
+          className="w-8 h-11 sm:w-11 lg:w-[68px] lg:h-[68px] rounded-lg border border-amber-400/20 text-amber-300/70 text-[9px] sm:text-xs lg:text-base font-bold flex items-center justify-center flex-shrink-0"
+          style={{ background: 'rgba(245, 158, 11, 0.08)' }}
+          title="Our win pick arrives once every show has opened" aria-label="Our pick: arrives once every show has opened"
+        >TBD</div>
         <ScoreBadge
           score={tbd ? null : show.compositeScore}
           size="sm"
