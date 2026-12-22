@@ -369,3 +369,11 @@ test('engagement rate: above normal only when above every earlier week', () => {
   assert.equal(r2.tiles.rate.verdict, 'up');
   assert.match(buildHtml(r2), /Above normal \(usual [\d.]+%\)/);
 });
+
+test('site actions: weeks the query did not cover are left out of the usual, not counted as zero', () => {
+  const funnel = { '2026-12-07': { search: { people: 1000, multi: 300, back: 50, buyers: 50 } }, '2026-12-14': { search: { people: 900, multi: 300, back: 50, buyers: 50 } } };
+  const { report } = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), funnel, now: NOW });
+  const g = report.funnel.find((f) => f.group === 'search');
+  assert.equal(g.usual, 1000);
+  assert.equal(g.weeks, 1);
+});

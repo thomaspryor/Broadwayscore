@@ -343,7 +343,8 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // share carries a trend (latest half of the weeks against the half before).
   // Reddit and Google don't depend on the autoposts, so they use all 8 weeks.
   const funnelRows = funnel && ['posts', 'reddit', 'search'].map((g) => {
-    const ws = g === 'posts' && judged.length ? judged : prior;
+    // Only weeks the query covered: a week missing from the data is unknown, not zero.
+    const ws = (g === 'posts' && judged.length ? judged : prior).filter((w) => w in funnel);
     const h = Math.floor(ws.length / 2);
     const cur = funnelSum(g, [week]);
     const r = funnelSum(g, h >= 3 ? ws.slice(-h) : []); const e = funnelSum(g, h >= 3 ? ws.slice(-2 * h, -h) : []);
