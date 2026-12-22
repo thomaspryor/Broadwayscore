@@ -471,7 +471,7 @@ function describeStandouts(standouts, rows, prior, out = {}) {
     if (mine.length >= LANE_MIN_POSTS && rest.length >= LANE_MIN_POSTS) {
       const rateM = hitM / mine.length;
       const rateR = hitR / rest.length;
-      const record = `Over the 8 weeks before, ${hitM} of ${mine.length} ${name} broke out, against ${hitR} of ${rest.length} other posts.`;
+      const record = `Over the 8 weeks before, ${hitM} of ${mine.length} ${name} broke out, against ${hitR} of ${rest.length} other posts with a view count.`;
       const p = fisherGreater(hitM, mine.length, hitR, rest.length);
       if (rateM > rateR && p < 0.05) { lines.push(`${record} That is more than chance, so post more ${name}.`); out.proven = name; }
       else if (rateM > rateR) lines.push(`${record} Leaning toward ${name}, not proven yet.`);
