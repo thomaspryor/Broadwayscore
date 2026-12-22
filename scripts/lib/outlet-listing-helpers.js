@@ -1113,7 +1113,7 @@ function pageHay(text) { return ` ${hyphenSpaced(String(text || '').replace(/[_/
 /** Does the page text carry one of the show's title forms at all? (A bot wall or paywall stub does not.) */
 function pageNamesTitle(text, show) { const hay = pageHay(text); return titleForms(show).some((f) => formInHay(f, hay)); }
 
-function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [] } = {}) {
+function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], headline = '' } = {}) {
   const hay = pageHay(text);
   if (!titleForms(show).some((f) => formInHay(f, hay))) return false;
   const credits = creditNames(show, nowMs);
@@ -1130,7 +1130,18 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [] } = 
   const named = (o) => titleForms(o).some((t) => formInHay(t, hay));
   // Same house = the rival carries this exact form among its own ("Marylebone Theatre/Main Stage"
   // also yields "Marylebone Theatre"); then only a rival the page names voids it.
-  const voids = (f, o) => { const g = venueForms(o); return g.includes(f) ? named(o) : g.some((x) => formWithin(f, x)); };
+  // BRO-8820: a form inside a longer house name ("Park Theatre" in "Troubadour Wembley Park Theatre") is not
+  // ambiguous when the item's own headline names this house and not the longer one, and the page never names the
+  // rival: The Spy in the Stalls' "MISS BENNET: CHRISTMAS AT PEMBERLEY ★★★★ Park Theatre". A headline with no
+  // house in it (the Old Vic film review below) keeps the old rule.
+  const headHay = headline ? pageHay(String(headline).replace(RATING_GLYPHS_RE, ' ')) : '';
+  const headlineNamesOnly = (f, x) => headHay.includes(` ${f} `)
+    && !x.split(/\s+/).filter((w) => w.length >= 3 && !f.split(/\s+/).includes(w)).some((w) => headHay.includes(` ${w} `));
+  const voids = (f, o) => {
+    const g = venueForms(o);
+    if (g.includes(f)) return named(o);
+    return g.some((x) => formWithin(f, x) && (named(o) || hay.includes(` ${x} `) || !headlineNamesOnly(f, x)));
+  };
   return venueForms(show)
     .filter((f) => f.split(/\s+/).length >= 2 && !rivals.some((o) => voids(f, o)))
     .some((f) => hay.includes(` ${f} `));

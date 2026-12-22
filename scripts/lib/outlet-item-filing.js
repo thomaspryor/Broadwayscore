@@ -105,6 +105,9 @@ async function decideFiling(item, ctx) {
   if (candidates.length > 0) {
     const confirmed = await confirm(url, candidates, {
       activeShows: showPool, rivalShows: rivalPool, publishDate,
+      // BRO-8820: the publisher's headline can name the house (pageConfirmsShow). Census headlines can be built from
+      // the URL slug, which is not house evidence.
+      headline: viaCensus ? '' : (headline || ''),
       titleOnly: viaCensus ? (show) => censusListing.censusTitleOnly({ url, headline, publishDate }, show, showPool, { siblingOk: (o) => censusListing.censusMarketOk(outletId, o, outletMarkets) })
         : unlabeled ? (show, { pageText }) => infoBoxNamesShow(pageText, show)
         : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)

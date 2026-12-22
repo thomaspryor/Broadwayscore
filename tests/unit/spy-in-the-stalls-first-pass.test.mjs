@@ -61,3 +61,22 @@ test('a West End show stays in the Spy window 5 days after press night (Little V
   assert.ok(pool.some((s) => s.id === show.id), 'Little Voice must be in the Spy pool at +5d');
   assert.ok(ow.lateOutletsToPoll(late, poller.OUTLET_STRATEGY_CONFIG, poller.WP_API_CONFIG, poller.SKIP_OUTLETS).includes('the-spy-in-the-stalls'));
 });
+
+// BRO-8820: past the veto, the page check still refused Miss Bennet. It has no credits on file, so only its venue can
+// confirm it, and "Park Theatre" sits inside a running rival's house ("Troubadour Wembley Park Theatre", High School
+// Musical), which voided the form whatever the page said. The item's own headline names Park Theatre and not Wembley.
+const HSM = { id: 'high-school-musical-off-west-end-2026', title: 'High School Musical', venue: 'Troubadour Wembley Park Theatre', category: 'off-west-end', openingDate: '2026-11-01', status: 'open' };
+const MB = { ...MISS_BENNET, openingDate: '2026-12-08', status: 'open', cast: [], creativeTeam: [] };
+const PAGE = ' MISS BENNET: CHRISTMAS AT PEMBERLEY review. Park Theatre. Lauren Gunderson and Margot Melcon wrote it; at the Park Theatre until January. ';
+const NOW_MB = Date.parse('2026-12-09T12:00:00Z');
+
+test('a headline naming the exact house clears a longer rival house that contains it (Miss Bennet)', () => {
+  const opts = { nowMs: NOW_MB, otherShows: [MB, HSM] };
+  assert.equal(helpers.pageConfirmsShow(PAGE, MB, { ...opts, headline: 'MISS BENNET: CHRISTMAS AT PEMBERLEY \u2605\u2605\u2605\u2605 Park Theatre' }), true);
+  assert.equal(helpers.pageConfirmsShow(PAGE, MB, { ...opts, headline: 'MISS BENNET: CHRISTMAS AT PEMBERLEY\u2605\u2605\u2605\u2605Park Theatre' }), true);
+  // No house in the headline, or the longer house in it: still ambiguous.
+  assert.equal(helpers.pageConfirmsShow(PAGE, MB, opts), false);
+  assert.equal(helpers.pageConfirmsShow(PAGE, MB, { ...opts, headline: 'Miss Bennet at Wembley Park Theatre' }), false);
+  // The page naming the rival still voids it.
+  assert.equal(helpers.pageConfirmsShow(`${PAGE} Next door, High School Musical plays on. `, MB, { ...opts, headline: 'MISS BENNET: CHRISTMAS AT PEMBERLEY \u2605\u2605\u2605\u2605 Park Theatre' }), false);
+});
