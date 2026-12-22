@@ -45,6 +45,7 @@ const NOT_PENDING = new Set(['sent', 'error', 'draft']);
 async function fetchPosts(orgIds, sinceIso, { maxPages = MAX_PAGES } = {}) {
   const sent = [];
   const pending = [];
+  const failed = [];
   let truncated = false;
   for (const orgId of orgIds) {
     let after = null;
@@ -68,6 +69,8 @@ async function fetchPosts(orgIds, sinceIso, { maxPages = MAX_PAGES } = {}) {
             isVideo: (node.assets || []).some((x) => x.__typename === 'VideoAsset'),
             metrics: node.metrics || [],
           });
+        } else if (status === 'error') {
+          failed.push({ id: node.id, dueAt: node.dueAt, service });
         } else if (!NOT_PENDING.has(status)) {
           pending.push({ id: node.id, text: node.text, dueAt: node.dueAt, service });
         }
@@ -77,7 +80,7 @@ async function fetchPosts(orgIds, sinceIso, { maxPages = MAX_PAGES } = {}) {
       after = d.posts.pageInfo.endCursor;
     }
   }
-  return { sent, pending, truncated };
+  return { sent, pending, failed, truncated };
 }
 
 async function fetchVisits(days) {

@@ -94,7 +94,7 @@ test('history keeps this week as a snapshot and drops weeks older than 12', () =
 test('the email names what Buffer cannot report, and slow calls only in the first email of a month', () => {
   const { report } = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), now: NOW });
   const html = buildHtml({ ...report, monthly: false, decisions: [{ kind: 'network', text: 'CUT-THIS' }] });
-  assert.match(html, /follower counts/);
+  assert.match(html, /Threads, Facebook and X don't show one/);
   assert.ok(!html.includes('CUT-THIS'));
   assert.ok(buildHtml({ ...report, monthly: true, decisions: [{ kind: 'network', text: 'CUT-THIS' }] }).includes('CUT-THIS'));
 });
@@ -176,7 +176,7 @@ test('email: plain verdict words with the usual figure, no ranges, one line per 
   }));
   const html = buildHtml(report);
   assert.match(html, /Normal week \(usual 2,321\)/);
-  assert.match(html, /Above normal \(usual 39\)/);
+  assert.match(html, /color:#047857;">81</); // likes above normal: coloured in the funnel strip
   assert.doesNotMatch(html, /4,679|normal swing up to|anything from/);
   const cells = html.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
   assert.ok(cells.length >= 5);
@@ -206,4 +206,78 @@ test('on-time cutoff counts from 00:00 UTC Monday, the end of a UTC week', () =>
   const at = (h) => buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), now: end + h * 3600e3 }).history.weeks['2026-12-14'];
   assert.ok(!at(41).backfilled, '41h after the week ended is on time');
   assert.ok(at(43).backfilled, '43h after is late');
+});
+
+test('follower counts parse from each public profile page', () => {
+  const { PARSERS, parseCount } = require('./social-followers.js');
+  assert.equal(PARSERS.instagram('<meta content="1,378 Followers, 12 Following, 52 Posts - See">'), 1378);
+  assert.equal(PARSERS.instagram('<meta content="1.2K Followers, 3 Following">'), 1200);
+  assert.equal(PARSERS.tiktok('{"stats":{"followerCount":24,"heartCount":147}}'), 24);
+  assert.equal(PARSERS.youtube('<span>2 subscribers</span>'), 2);
+  assert.equal(PARSERS.youtube('<span>1 subscriber</span>'), 1);
+  assert.equal(PARSERS.instagram('<title>Page Not Found</title>'), null);
+  assert.equal(parseCount('3M'), 3000000);
+  assert.equal(parseCount('n/a'), null);
+});
+
+test('followers: a page that did not answer carries last week, and the change counts only fresh readings', () => {
+  const history = { weeks: { '2026-12-07': { networks: {}, followers: { instagram: 378, tiktok: 20, bluesky: 10 } } } };
+  const posts = [...steadyPosts(), { id: 'ig1', service: 'instagram', sentAt: '2026-12-15T17:00:00Z', lane: 'score', title: 'IG', metrics: [{ type: 'views', value: 80 }] }];
+  const { report, history: next } = buildChannelsReport({ posts, people: steadyPeople(), followers: { tiktok: 24, bluesky: 10 }, history, now: NOW });
+  const by = Object.fromEntries(report.audience.map((a) => [a.network, a]));
+  assert.equal(by.instagram.followers, 378);
+  assert.equal(by.instagram.carried, true);
+  assert.equal(by.instagram.change, null);
+  assert.equal(by.tiktok.change, 4);
+  assert.equal(report.followersTotal, 378 + 24 + 10);
+  assert.equal(report.followersChange, 4);
+  assert.deepEqual(report.followersMissing, []);
+  assert.deepEqual(next.weeks['2026-12-14'].followers, { tiktok: 24, bluesky: 10 }); // only what was read is stored
+  const html = buildHtml(report);
+  assert.match(html, /\+4 this week/);
+});
+
+test('followers: a readable network with no reading ever is named, not counted as zero', () => {
+  const posts = [...steadyPosts(), { id: 'ig1', service: 'instagram', sentAt: '2026-12-15T17:00:00Z', lane: 'score', title: 'IG', metrics: [{ type: 'views', value: 80 }] }];
+  const { report } = buildChannelsReport({ posts, people: steadyPeople(), followers: { tiktok: 24 }, now: NOW });
+  assert.deepEqual(report.followersMissing, ['Bluesky', 'Instagram']);
+  assert.match(buildHtml(report), /First reading, Bluesky and Instagram unreadable/);
+});
+
+test('post types: compared with other posts on the same network; a type that is all a network posts gets no figure', () => {
+  const posts = steadyPosts();
+  // On X, closing-soon posts reach twice the score posts.
+  for (let w = 0; w < 8; w++) for (const d of [2, 4]) posts.push({ id: `c${w}${d}`, service: 'twitter', sentAt: new Date(Date.parse('2026-10-19T17:00:00Z') + w * 7 * DAY + d * DAY).toISOString(), lane: 'closing-soon', title: 'Closing', metrics: [{ type: 'impressions', value: 210 }] });
+  const { report } = buildChannelsReport({ posts, people: steadyPeople(), now: NOW });
+  const by = Object.fromEntries(report.types.map((t) => [t.lane, t]));
+  assert.equal(by.video.index, null); // TikTok posts only videos: nothing to compare with
+  assert.ok(by['closing-soon'].index > 1.9 && by['closing-soon'].index < 2.2, String(by['closing-soon'].index));
+});
+
+test('best posts: ranked against their own network, with a floor on views', () => {
+  const posts = steadyPosts({ tiktokThisWeek: 900 });
+  for (let w = 0; w < 8; w++) posts.push({ id: `f${w}`, service: 'facebook', sentAt: new Date(Date.parse('2026-10-20T17:00:00Z') + w * 7 * DAY).toISOString(), lane: 'score', title: 'FB', metrics: [{ type: 'impressions', value: 4 }] });
+  posts.push({ id: 'fbig', service: 'facebook', sentAt: '2026-12-15T17:00:00Z', lane: 'score', title: 'Tiny FB hit', metrics: [{ type: 'impressions', value: 41 }] });
+  const { report } = buildChannelsReport({ posts, people: steadyPeople(), now: NOW });
+  assert.ok(!report.topPosts.some((p) => p.title === 'Tiny FB hit'));
+  assert.equal(report.topPosts[0].network, 'tiktok');
+  assert.equal(report.topPosts[0].breakout, true);
+});
+
+test('site actions: 8 weeks summed per source; under 20 people shows counts, not a share; failed posts named', () => {
+  const funnel = {};
+  for (let i = 0; i < 9; i++) {
+    const w = new Date(Date.parse('2026-10-19T12:00:00Z') + i * 7 * DAY).toISOString().slice(0, 10);
+    funnel[w] = { posts: { people: 2, multi: 1, back: 0, buyers: i === 8 ? 1 : 0 }, search: { people: 1000, multi: 340, back: 50, buyers: 50 } };
+  }
+  const failed = [{ id: 'e1', service: 'twitter', dueAt: '2026-12-16T15:00:00Z' }, { id: 'e0', service: 'twitter', dueAt: '2026-12-02T15:00:00Z' }];
+  const { report } = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), funnel, failed, now: NOW });
+  const posts = report.funnel.find((f) => f.group === 'posts');
+  assert.deepEqual(posts.week, { people: 2, multi: 1, back: 0, buyers: 1 });
+  assert.equal(posts.eight.people, 16);
+  assert.deepEqual(report.failed, [{ network: 'twitter', name: 'X' }]);
+  const html = buildHtml(report);
+  assert.match(html, /8 of 16/); // 16 people: a count, not 50%
+  assert.match(html, />34%</); // Google: 2,720 of 8,000
+  assert.match(html, /1 failed to post \(X\)/);
 });
