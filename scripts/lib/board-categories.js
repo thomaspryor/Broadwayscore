@@ -402,8 +402,8 @@ function lastRecheckStatuses(entries) {
 
 /**
  * BRO-8611. PURE. Card ids whose newest nightly verdict was "hand-off held: quiet window not over"
- * (a recheck-handoff-held row newer than the card's last recheck-handoff, within the last 48h, so
- * one missed run does not keep a card held). The digest counts them as waiting, not overdue,
+ * (a recheck-handoff-held row newer than the card's last recheck-handoff, within the last 30h, so
+ * one later run does not keep a card held). The digest counts them as waiting, not overdue,
  * matching decideHandoff (recheck-handoff.js earlyWindowHold).
  */
 function earlyHeldCardIds(entries, nowMs = Date.now()) {
@@ -414,7 +414,7 @@ function earlyHeldCardIds(entries, nowMs = Date.now()) {
     if (!prev || String(e.ts || '') >= String(prev.ts || '')) last.set(e.cardId, e);
   }
   const out = new Set();
-  for (const [id, e] of last) if (e.event === 'recheck-handoff-held' && nowMs - Date.parse(e.ts || '') < 48 * 3_600_000) out.add(id);
+  for (const [id, e] of last) if (e.event === 'recheck-handoff-held' && nowMs - Date.parse(e.ts || '') < 30 * 3_600_000) out.add(id);
   return out;
 }
 

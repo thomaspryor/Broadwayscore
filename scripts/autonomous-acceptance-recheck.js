@@ -63,7 +63,7 @@ const { selectRecheckTargets, summarize, decideAutoClose, describeResult, should
 // Linear candidate source (BRO-3373), the only source since BRO-3488 removed
 // the frozen Notion mirror's leg (mirror froze 2026-08-20, CLAUDE.md §6).
 const { closeCardAfterPass } = require('./lib/recheck-autoclose.js');
-const { decideHandoff, handoffCard } = require('./lib/recheck-handoff.js');
+const { decideHandoff, handoffCard, earlyWindowHold, HANDOFF_STATE_NAMES } = require('./lib/recheck-handoff.js');
 const { decideLevelRule, levelRulesMode } = require('./lib/recheck-level-rules.js');
 const reopenLib = require('./lib/recheck-reopen.js');
 const { earliestPassFor } = require('./lib/recheck-earliest-pass.js');
@@ -811,7 +811,12 @@ async function main(argv = process.argv.slice(2)) {
 
   // BRO-8403: same hold rule decideHandoff applies, so an owner-blocked Paused card is never routed.
   // BRO-8611: plus the cards held tonight because their quiet window is not over (same rule decideHandoff applied).
-  const held = [...new Set([...heldForOwner(results, cardsById), ...earlyHeld])];
+  // Evaluated over every failing result, not only the ones that reached the hand-off step (its switch, cap or deadline).
+  const quietHeld = earlyHold ? results.filter((x) => {
+    const c = x && x.cardId && cardsById.get(x.cardId);
+    return c && HANDOFF_STATE_NAMES.includes(c.status) && earlyWindowHold({ card: c, result: x });
+  }).map((x) => x.cardId) : [];
+  const held = [...new Set([...heldForOwner(results, cardsById), ...earlyHeld, ...quietHeld])];
   await routeRealFailures({ runId, results, handedOff: [...handedOff, ...reopened, ...parked, ...queued], held, sha: (checkout && checkout.sha) || null, coverIndex, openIssues, fold: { createComment: linearClient.createComment, updateIssue: linearClient.updateIssue, getIssue: linearClient.getIssue, markDuplicate: markBatchDuplicate }, maxBatches: args.backlog ? 3 : 1 });
 
   const counts = summarize(results, { noCriteria: dropped.length });

@@ -339,7 +339,7 @@ test('BRO-8611: a past-date card whose hand-off the recheck held (quiet window n
   const nowMs = NOW.getTime();
   const ids = earlyHeldCardIds([
     { ts: '2026-10-24T09:00:00Z', event: 'recheck-handoff-held', cardId: 'BRO-1' },
-    { ts: '2026-10-20T09:00:00Z', event: 'recheck-handoff-held', cardId: 'BRO-2' }, // stale: older than 48h
+    { ts: '2026-10-20T09:00:00Z', event: 'recheck-handoff-held', cardId: 'BRO-2' }, // stale: older than 30h (a later nightly run did not hold it)
     { ts: '2026-10-23T09:00:00Z', event: 'recheck-handoff-held', cardId: 'BRO-3' },
     { ts: '2026-10-24T09:00:00Z', event: 'recheck-handoff', cardId: 'BRO-3', handedOff: true }, // handed off since
   ], nowMs);
