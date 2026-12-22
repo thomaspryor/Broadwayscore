@@ -22,7 +22,7 @@ const PAYLOAD = 'analytics/ceo-dashboard.json';
 const STALE_DAYS = 3;
 const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (fallback !== undefined) return fallback; throw e; } };
 /** Our own short codes pass; a provider's text (which can carry a person's data) never does. */
-const code = (e) => (/^(no \w+( \w+)?|HTTP \d{3}|query \w+( came back empty)?|too few days|took too long|incomplete|unreadable list)$/.test(e && e.message) ? e.message : 'failed');
+const code = (e) => (/^(no \w+( \w+)?|HTTP \d{3}|query \w+( came back (empty|cut short))?|too few days|took too long|incomplete|unreadable list)$/.test(e && e.message) ? e.message : 'failed');
 
 /** Emails, account ids and visitor ids must never reach the page. */
 function privacyProblem(text) {
@@ -85,12 +85,18 @@ async function build({ now = new Date(), dataDir, prev = null, log = console.log
   return { text, stale: staleSources(kept, today), view };
 }
 
+/** The shared readers print a provider's own error text. In a public log only our `log` may speak. */
+async function muted(run) {
+  const kept = {}; for (const k of ['log', 'info', 'warn', 'error']) { kept[k] = console[k]; console[k] = () => {}; }
+  try { return await run(kept.log); } finally { Object.assign(console, kept); }
+}
+
 async function main(argv = process.argv.slice(2)) {
   const arg = (n) => (argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3);
   const dataDir = arg('data') || '/tmp/core-data-checkout'; const out = arg('out') || 'ceo-dashboard.json';
   const prev = readJson(path.join(dataDir, PAYLOAD), null);
   if (argv.includes('--skip-if-current') && prev && prev.day === nyDay(new Date()) && !Object.values(prev.cache || {}).some((c) => c.since)) { console.log('Today’s page is already built and complete.'); return; }
-  const { text, stale, view } = await build({ dataDir, prev });
+  const { text, stale, view } = await muted((log) => build({ dataDir, prev, log }));
   fs.writeFileSync(out, text);
   if (stale.length) fs.writeFileSync(`${out}.stale`, `${stale.map((s) => SOURCE_NAMES[s] || s).join(', ')}\n`);
   console.log(`Built the page: ${view.sections.length} sections, week to ${view.end}, ${Math.round(text.length / 1024)} KB.`);
@@ -98,4 +104,4 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) main().catch((e) => { console.error(`::error::dashboard not built (${/^(required source: [\w ]+|refused: .*)$/.test(e.message) ? e.message : 'unexpected error'})`); if (process.env.CI !== 'true') console.error(e); process.exit(1); });
 
-module.exports = { build, refresh, staleSources, privacyProblem, code, PAYLOAD };
+module.exports = { build, muted, refresh, staleSources, privacyProblem, code, PAYLOAD };

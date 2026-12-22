@@ -126,3 +126,35 @@ test('a page is named by its show, and a closed production says so', () => {
   const name = V.pageNamer([...SHOWS, { slug: 'dolly-regional', title: 'Dolly', status: 'closed' }]);
   assert.equal(name('/show/wicked'), 'Wicked'); assert.equal(name('/show/dolly-regional'), 'Dolly (closed)'); assert.equal(name('/'), 'Home page'); assert.equal(name('/browse/best-off-broadway-shows'), 'Best Off-Broadway Shows');
 });
+
+test('answers cut short by a row limit are refused, except in top lists', async () => {
+  const rows = (n) => ({ phQuery: async () => ({ results: span(n, (i) => [i]) }) });
+  await assert.rejects(S.runQueries({ taps: 'SELECT x LIMIT 30' }, rows(30)), /query taps came back cut short/);
+  assert.equal((await S.runQueries({ taps: 'SELECT x LIMIT 30' }, rows(29))).taps.length, 29);
+  assert.equal((await S.runQueries({ showViewers: 'SELECT x LIMIT 30' }, rows(30))).showViewers.length, 30);
+  for (const [n, q] of Object.entries(S.funnelQueries(END))) assert.ok(+(/LIMIT (\d+)$/.exec(q) || [0, 99999])[1] <= 50000, `${n} asks for more than PostHog returns`);
+  await assert.rejects(S.gatherOrders('2026-12-01', new Date('2026-12-20T00:00:00Z'), { fetchRange: async () => span(100, (i) => ({ Id: String(i) })) }), /incomplete/);
+});
+
+test('a shared reader cannot print into the public log, and the console comes back', async () => {
+  const seen = []; const real = { log: console.log, error: console.error }; console.log = (x) => seen.push(x); console.error = (x) => seen.push(x);
+  try {
+    await B.muted(async (log) => { console.error('PostHog API 500: jane@example.com'); console.log('raw'); log('ours'); });
+    await assert.rejects(B.muted(async () => { console.error('jane'); throw new Error('x'); })); console.error('after');
+  } finally { Object.assign(console, real); }
+  assert.deepEqual(seen, ['ours', 'after']);
+});
+
+test('New York midnight in winter and summer', () => { assert.equal(D.nyMidnight('2026-12-21'), '2026-12-21T05:00:00Z'); assert.equal(D.nyMidnight('2026-07-06'), '2026-07-06T04:00:00Z'); assert.equal(D.nyMidnight('2027-03-14'), '2027-03-14T05:00:00Z'); assert.equal(D.nyMidnight('2027-03-15'), '2027-03-15T04:00:00Z'); });
+
+test('a month with both kinds of commission is split, not labelled by the bigger half', () => {
+  const list = [order(1, 1, { Payout: '60.00' }), order(2, 1, { Payout: '40.00', State: 'PENDING' })]; const m = M.buildModel(fixture({ orders: list }));
+  const months = span(7, (i) => ({ month: `2026-${String(6 + i).padStart(2, '0')}`, cost: 100, overage: 0, scraping: {} }));
+  const v = view(m, { money: { fresh: true, asOf: '2026-12-22', data: { months, vendorsLast: [], vendorsNow: [] } } }); assert.doesNotMatch(text(v), /NaN|Infinity|undefined/);
+  assert.deepEqual(v.sections.flatMap((s) => s.cards).find((c) => c.id === 'money-pending').blocks[0].rows, [['December', '$40', 'Pending'], ['December', '$60', 'Confirmed']]);
+});
+
+test('six months on, the sign-ups chart still shows its weeks', () => {
+  const END2 = '2027-06-06'; const f = fixture(); const site = { ...f.site, end: END2 };
+  const v = view(M.buildModel({ ...f, end: END2, today: '2027-06-07', site })); const c = v.sections.flatMap((s) => s.cards).find((x) => x.id === 'signups'); assert.equal(c.blocks[0].series[0].d.length, 26);
+});

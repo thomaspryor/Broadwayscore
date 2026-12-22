@@ -126,7 +126,7 @@ export default function Chart({ data, height = 170, spark = false }: { data: Cha
       <span id={uid} className="sr-only">{N > 0 && `${data.xn} ${x[N - 1]}: ${series.map((s) => `${s.n} ${s.d[N - 1] == null ? 'not tracked' : f(at(s, N - 1))}`).join(', ')}`}</span>
       {/* On the body: a card's layout containment would pin a fixed label to the card. */}
       {tip && createPortal(
-        <div className="fixed z-[70] pointer-events-none bg-surface-elevated text-white rounded-lg px-3 py-2 text-sm shadow-card max-w-[260px] -translate-y-full" style={{ left: Math.max(8, Math.min(window.innerWidth - 220, tip.x - 90)), top: Math.max(90, tip.y - 6) }}>
+        <div className="fixed z-[70] pointer-events-none bg-surface-elevated text-white rounded-lg px-3 py-2 text-sm shadow-card max-w-[260px] -translate-y-full" style={{ left: Math.max(8, Math.min(window.innerWidth - 268, tip.x - 90)), top: Math.max(90, tip.y - 6) }}>
           <b>{`${data.xn} ${x[tip.i]}`}{data.partialLast && tip.i === N - 1 ? ' (so far)' : ''}</b>
           {series.map((s) => (
             <div key={s.n}><i className="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style={{ background: TONE[s.tone] }} />{s.n}: {s.d[tip.i] == null ? 'not tracked' : f(at(s, tip.i))}</div>

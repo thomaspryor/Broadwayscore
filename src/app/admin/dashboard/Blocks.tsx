@@ -41,12 +41,13 @@ function Table({ head, rows, min }: { head: string[]; rows: Cell[][]; min?: numb
               <tr key={k} className="border-b border-white/[0.06] last:border-0">
                 {r.map((c, i) => {
                   const o = typeof c === 'string' ? { v: c } : c;
+                  const Tag = i ? 'td' : 'th';
                   return (
-                    <td key={i} className={`py-2 align-top ${pad(i)} ${i ? '' : 'text-white'} ${o.b ? 'font-bold text-white' : ''}`}>
+                    <Tag key={i} scope={i ? undefined : 'row'} className={`py-2 align-top ${pad(i)} ${i ? '' : 'text-white'} ${o.b ? 'font-bold text-white' : 'font-normal'}`}>
                       {o.v}
                       {o.s && <span className="block text-xs sm:text-[13px] text-fg-muted font-normal">{o.s}</span>}
                       {o.p && <span className="block mt-1"><Pill p={o.p} /></span>}
-                    </td>
+                    </Tag>
                   );
                 })}
               </tr>
@@ -69,7 +70,7 @@ function ChartBlock({ data }: { data: ChartData }) {
         </div>
       )}
       <Chart data={data} />
-      <details className="mt-2"><summary className="cursor-pointer text-sm text-fg-muted py-1.5">See the numbers</summary><Table head={[data.xn, ...data.series.map((s) => s.n)]} rows={rows} /></details>
+      <details className="mt-1"><summary className="cursor-pointer text-sm text-fg-muted py-3">See the numbers</summary><Table head={[data.xn, ...data.series.map((s) => s.n)]} rows={rows} /></details>
     </div>
   );
 }
