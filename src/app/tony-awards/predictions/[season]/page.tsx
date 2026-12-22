@@ -798,7 +798,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                     <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{cat.title}</h2>
                     <span className="text-xs text-fg-muted tabular-nums whitespace-nowrap">{ranked.length + unranked.length} of {total} reviewed</span>
                   </div>
-                  <div className="bg-surface-raised rounded-xl border border-white/5 overflow-x-auto"><div className="min-w-[460px] divide-y divide-white/5">
+                  <div className="bg-surface-raised rounded-xl border border-white/5 overflow-x-auto"><div className="divide-y divide-white/5">
                     <EarlyContenderHeader />
                     {ranked.map((r, i) => (
                       <EarlyContenderRow
@@ -846,7 +846,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                   <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Other Broadway shows this season</h2>
                   <p className="text-xs text-fg-muted mt-0.5">Concerts, specials and other shows outside the four show categories.</p>
                 </div>
-                <div className="bg-surface-raised rounded-xl border border-white/5 overflow-x-auto"><div className="min-w-[460px] divide-y divide-white/5">
+                <div className="bg-surface-raised rounded-xl border border-white/5 overflow-x-auto"><div className="divide-y divide-white/5">
                   <EarlyContenderHeader />
                   {otherRows.map(r => (
                     <EarlyContenderRow key={r.slug} show={r} tbd={r.compositeScore == null} sub={r.compositeScore == null ? notReviewedLine(r) : undefined} />
