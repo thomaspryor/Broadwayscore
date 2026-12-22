@@ -98,7 +98,8 @@ function recurringVendors(rows, asOf) {
   const out = [];
   for (const [vendorKey, rs] of byVendor) {
     const monthsHit = new Set(rs.map((r) => monthOf(r.date)));
-    if (monthsHit.size < 2) continue;
+    // Must also have billed last month: a plan that already stopped is not "due" or "missing".
+    if (monthsHit.size < 2 || !monthsHit.has(months[0])) continue;
     out.push({
       vendorKey,
       vendor: rs[rs.length - 1].vendor,
@@ -280,6 +281,7 @@ function buildMonthlyReport({ expenses, revenue = [], visitsDaily = [], sessionC
     const rev = revOf(m);
     return { month: m, cost: costOf(m), byGroup, revenue: round2(rev.realized + rev.pending), revenueRealized: rev.realized, visits: visitsOf(m) };
   });
+  while (trend.length > 4 && trend[0].cost === 0 && trend[0].revenue === 0) trend.shift();
   const cur = trend[trend.length - 1];
   const prev = trend[trend.length - 2];
   const last3 = trend.slice(-4, -1);
@@ -337,7 +339,7 @@ function buildMonthlyReport({ expenses, revenue = [], visitsDaily = [], sessionC
   const sess = (sessionCost || []).filter((s) => monthOf(s.date) === month);
   const sessTotal = sum(sess.map((s) => Number(s.costUsd) || 0));
   const claudeReceipts = costOf(month, (r) => r.vendorKey === 'anthropic');
-  const topSessions = [...sess.reduce((acc, s) => acc.set(s.origin || 'Unnamed', (acc.get(s.origin || 'Unnamed') || 0) + (Number(s.costUsd) || 0)), new Map())]
+  const topSessions = [...sess.reduce((acc, s) => acc.set(s.origin || 'Sessions without a name', (acc.get(s.origin || 'Sessions without a name') || 0) + (Number(s.costUsd) || 0)), new Map())]
     .sort((a, b) => b[1] - a[1]).slice(0, 5).map(([origin, cost]) => ({ origin, cost: round2(cost) }));
 
   const per1k = (v, visits) => (visits > 0 ? round2(v / visits * 1000) : null);
@@ -348,9 +350,10 @@ function buildMonthlyReport({ expenses, revenue = [], visitsDaily = [], sessionC
     cost: cur.cost, prevCost: prev.cost, avg3Cost: avg3('cost'),
     revenue: revenueTotal, revenueRealized: rev.realized, revenuePending: rev.pending, revenueBySource: rev.bySource,
     prevRevenue: prev.revenue,
-    net, coverage: cur.cost > 0 ? round2(revenueTotal / cur.cost * 100) : null,
+    net, coverage: cur.cost > 0 ? Math.round(revenueTotal / cur.cost * 100) : null,
     visits: cur.visits,
     costPer1k: per1k(cur.cost, cur.visits), revenuePer1k: per1k(revenueTotal, cur.visits),
+    firstRevenueMonth: (revenue || []).map((r) => r.month || monthOf(r.date)).filter(Boolean).sort()[0] || month,
     trend, bridge, movers, subs, subsMonthly, forecast,
     claude: { receipts: claudeReceipts, sessions: sessTotal, sessionCount: sess.length, topSessions },
     groups: Object.values(GROUPS),
@@ -360,7 +363,7 @@ function buildMonthlyReport({ expenses, revenue = [], visitsDaily = [], sessionC
 function money(n) {
   const v = Number(n) || 0;
   const abs = Math.abs(v);
-  const s = abs >= 1000 ? `$${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}K` : `$${abs >= 100 ? Math.round(abs) : abs.toFixed(abs % 1 ? 2 : 0)}`;
+  const s = abs >= 1000 ? `$${(abs / 1000).toFixed(abs >= 100000 ? 0 : 1)}K` : `$${abs >= 100 ? Math.round(abs) : abs.toFixed(abs % 1 ? 2 : 0)}`;
   return v < 0 ? `-${s}` : s;
 }
 function ordinal(n) { const s = ['th', 'st', 'nd', 'rd']; const v = n % 100; return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`; }
