@@ -207,7 +207,10 @@ export default function Dashboard() {
   }, [months, withOverage, load]);
 
   const cur = stats?.current;
-  const maxTrend = stats ? Math.max(...stats.trend.map(t => Math.max(t.expense, t.revenue)), 1) : 1;
+  // Owner (Dec 22): show earned revenue including commission not paid out yet, labelled as such.
+  const earned = (t: TrendMonth | null | undefined) => (t ? t.revenue + (t.revenuePending || 0) : 0);
+  const netEarned = (t: TrendMonth | null | undefined) => (t ? earned(t) - t.expense : 0);
+  const maxTrend = stats ? Math.max(...stats.trend.map(t => Math.max(t.expense, earned(t))), 1) : 1;
   // First month with any tracked revenue — Impact's API only reaches back 45
   // days, so earlier months genuinely have no revenue data (not $0 earned).
   const revenueSince = stats?.trend.find(t => t.revenue > 0 || t.revenuePending > 0)?.month ?? null;
@@ -267,14 +270,14 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <BigStat
                 label="Net"
-                value={fmtMoney(cur?.net)}
-                accent={cur == null ? null : cur.net >= 0 ? 'pos' : 'neg'}
-                sub={cur?.marginPct != null ? `${cur.marginPct.toFixed(0)}% margin` : null}
+                value={cur ? fmtMoney(netEarned(cur)) : fmtMoney(undefined)}
+                accent={cur == null ? null : netEarned(cur) >= 0 ? 'pos' : 'neg'}
+                sub={cur && cur.revenuePending > 0 ? 'counts revenue not paid yet' : cur?.marginPct != null ? `${cur.marginPct.toFixed(0)}% margin` : null}
               />
               <BigStat
                 label="Revenue"
-                value={fmtMoney(cur?.revenue)}
-                sub={cur && cur.revenuePending > 0 ? `+${fmtMoney(cur.revenuePending)} pending` : null}
+                value={cur ? fmtMoney(earned(cur)) : fmtMoney(undefined)}
+                sub={cur && cur.revenuePending > 0 ? `${fmtMoney(cur.revenuePending)} not paid yet` : null}
               />
               <BigStat
                 label="Expenses"
@@ -307,7 +310,7 @@ export default function Dashboard() {
                     >
                       <span className="text-fg-muted text-xs">{isOpen ? '▾ ' : '▸ '}{fmtMonth(t.month)}</span>
                       <div className="space-y-1">
-                        <div className="h-2 rounded-sm bg-green-400/80" style={{ width: `${Math.max((t.revenue / maxTrend) * 100, t.revenue > 0 ? 2 : 0)}%` }} />
+                        <div className="h-2 rounded-sm bg-green-400/80" style={{ width: `${Math.max((earned(t) / maxTrend) * 100, earned(t) > 0 ? 2 : 0)}%` }} />
                         <div className="flex items-center gap-1">
                           <div className="h-2 rounded-sm bg-red-400/70" style={{ width: `${Math.max((gross / maxTrend) * 100, gross > 0 ? 2 : 0)}%` }} />
                           {refunds < 0 && (
@@ -317,14 +320,14 @@ export default function Dashboard() {
                       </div>
                       <span
                         className={`text-right tabular-nums font-semibold ${
-                          t.revenue === 0 && t.expense === 0
+                          earned(t) === 0 && t.expense === 0
                             ? 'text-fg-muted'
-                            : t.net >= 0
+                            : netEarned(t) >= 0
                             ? 'text-green-400'
                             : 'text-red-400'
                         }`}
                       >
-                        {fmtMoney(t.net)}
+                        {fmtMoney(netEarned(t))}
                       </span>
                     </button>
                     {isOpen && <MonthDetail rows={monthRows} />}
@@ -442,7 +445,7 @@ export default function Dashboard() {
 
           <div className="text-xs text-fg-muted">
             {stats.ledgerCounts.expenses} expense rows · {stats.ledgerCounts.revenue} revenue rows · amounts USD ·
-            businessPct applied · pending revenue excluded from net.
+            businessPct applied · revenue includes commission not paid out yet.
             {stats.excluded?.count > 0 && (
               <> {stats.excluded.count} charge{stats.excluded.count === 1 ? '' : 's'} ({fmtMoney(stats.excluded.totalUsd)})
               excluded. They are not business costs (family-paid early overages, personal subscriptions).</>
