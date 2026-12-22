@@ -98,21 +98,30 @@ async function loadPeople() {
  * What people did on the site, by where they came from, per UTC week: people
  * who arrived from the automatic posts, from Reddit and from Google, and of
  * them how many viewed 2+ pages that week, were on the site on 2+ days that
- * week, and clicked through to buy tickets that week. ticket_click events carry
- * no session, so actions are matched by person and week.
+ * week, and clicked through to buy tickets that week, counting only from their
+ * first visit from that source on. ticket_click events carry no session, so
+ * actions are matched by person and week.
  */
 async function loadFunnel() {
-  const nets = [...NETWORKS, 'ig'].map((n) => `'${n}'`).join(', ');
+  // Same networks as loadPeople, so the funnel's people match the Site visits count.
+  const nets = NETWORKS.map((n) => `'${n}'`).join(', ');
   const grp = `multiIf((session.$entry_utm_medium = 'social' OR session.$entry_pathname = '/links') AND session.$entry_utm_source IN (${nets}), 'posts',
     match(lower(${ENTRY_DOMAIN}), '${REDDIT_DOMAIN_RE}'), 'reddit', session.$channel_type = 'Organic Search', 'search', '')`;
   const wk = "toStartOfWeek(toDate(toTimeZone(timestamp, 'UTC')), 1)";
-  const rows = await phQuery(`SELECT toString(a.w), a.g, count(), countIf(s.pages >= 2), countIf(s.days >= 2), countIf(s.tix > 0)
-    FROM (SELECT ${wk} w, person_id, ${grp} g FROM events
-          WHERE event = '$pageview' AND timestamp > now() - INTERVAL ${DAYS} DAY AND ${REAL_USERS_WHERE} GROUP BY w, person_id, g HAVING g != '') a
-    LEFT JOIN (SELECT ${wk} w, person_id, countIf(event = '$pageview') pages, count(DISTINCT if(event = '$pageview', toDate(timestamp), NULL)) days, countIf(event = 'ticket_click') tix
-          FROM events WHERE event IN ('$pageview', 'ticket_click') AND timestamp > now() - INTERVAL ${DAYS} DAY GROUP BY w, person_id) s
-      ON s.person_id = a.person_id AND s.w = a.w
-    GROUP BY a.w, a.g LIMIT 500`);
+  // Actions count only from the person's first visit from that source that week
+  // on, so a ticket click before they arrived from a post is not credited to it.
+  const rows = await phQuery(`SELECT toString(w), g, count(), countIf(pages >= 2), countIf(days >= 2), countIf(tix > 0) FROM (
+      SELECT a.w w, a.g g, a.person_id pid,
+        countIf(e.event = '$pageview' AND e.timestamp >= a.t0) pages,
+        count(DISTINCT if(e.event = '$pageview' AND e.timestamp >= a.t0, toDate(toTimeZone(e.timestamp, 'UTC')), NULL)) days,
+        countIf(e.event = 'ticket_click' AND e.timestamp >= a.t0) tix
+      FROM (SELECT ${wk} w, person_id, ${grp} g, min(timestamp) t0 FROM events
+            WHERE event = '$pageview' AND timestamp > now() - INTERVAL ${DAYS} DAY AND ${REAL_USERS_WHERE} GROUP BY w, person_id, g HAVING g != '') a
+      LEFT JOIN (SELECT ${wk} w, person_id, event, timestamp FROM events
+            WHERE event IN ('$pageview', 'ticket_click') AND timestamp > now() - INTERVAL ${DAYS} DAY) e
+        ON e.person_id = a.person_id AND e.w = a.w
+      GROUP BY a.w, a.g, a.person_id)
+    GROUP BY w, g LIMIT 500`);
   const funnel = {};
   for (const [w, g, people, multi, back, buyers] of rows) (funnel[w] ||= {})[g] = { people: Number(people), multi: Number(multi), back: Number(back), buyers: Number(buyers) };
   return funnel;
@@ -161,11 +170,12 @@ async function main() {
   const posts = buildPostRows(bufferPosts, ledger, shows).map((r) => ({ ...r, metrics: metricsById.get(r.id) || [] }));
   const { people, peopleTotal, reddit } = await loadPeople();
   // The funnel is extra detail: a failed query leaves that section out, never the email.
-  let funnel = {};
+  let funnel = null;
   try { funnel = await loadFunnel(); } catch (e) { console.log(`::warning::site-actions query failed (${e.message}); that section is left out`); }
   // Follower counts are read today, so a replay of an earlier week leaves them out.
   const followers = str(args.now) || args['no-followers'] ? null : await fetchFollowers();
   const { report, history: next } = buildChannelsReport({ posts, people, peopleTotal, reddit, funnel, followers, failed, history, now });
+  for (const r of report.followersRejected || []) console.log(`::warning::followers: ${r.network} read ${r.read}, last ${r.last}; dropped as a misread page`);
   console.log(`[social-channels] week of ${report.week}: ${report.posted} posts; ${report.verdict}`);
 
   const out = str(args.out) || 'traffic-analysis/social-channels.json';

@@ -216,7 +216,7 @@ function buildHtml(report, { images = {} } = {}) {
   }
 
   const held = report.realWeeks < report.minRealWeeks ? ` Drops are flagged once ${report.minRealWeeks} weeks are measured the same way (${report.realWeeks} so far).` : '';
-  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">Usual is the network's average week over the last 8. Engagement is likes, comments and shares per view. Views are impressions on X and Facebook; Bluesky reports none. Followers are read from public profiles (grey: last week's reading); Threads, Facebook and X don't show one. A visit counts a person once a day; "came back" means on another day that week; tickets means clicked through to buy.${held}</p>`);
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">Usual is the network's average week over the last 8. Engagement is likes, comments and shares per view. Views are impressions on X and Facebook; Bluesky reports none. Followers are read from public profiles (grey: the last reading, when a page did not answer; the change is against last week's reading); Threads, Facebook and X don't show one. A visit counts a person once a day; "came back" means on another day that week; tickets means clicked through to buy.${held}</p>`);
   const body = `<div style="font-family:${FONT};font-size:15px;line-height:1.5;color:#111827;max-width:640px;">${parts.join('')}</div>`;
   return require('./email-type-floor').enforceTypeFloor(body);
 }
@@ -239,13 +239,13 @@ async function sendSocialChannelsEmail(report, { to, subjectPrefix = '', dryRun 
   const html = buildHtml(report, { images: { ...(png ? { people: 'cid:social-people' } : {}), ...(reachPng ? { reach: 'cid:social-reach' } : {}) } });
   const owner = to || process.env.OWNER_EMAIL;
   if (dryRun) return { sent: false, reason: 'dry-run', subject, html, png, reachPng };
-  if (!process.env.RESEND_API_KEY || !owner) return { sent: false, reason: 'RESEND_API_KEY or OWNER_EMAIL not set', html, png };
+  if (!process.env.RESEND_API_KEY || !owner) return { sent: false, reason: 'RESEND_API_KEY or OWNER_EMAIL not set', html, png, reachPng };
   try {
     // Real sends share one key per week (Resend drops a repeat within 24h); previews get a unique one.
     const { id } = await sendOwnerEmail({ fromName: FROM_NAME, subject, html, attachments, to: owner, keyPrefix: 'social-channels', weekKey: report.week, payloadHash: idempotent ? '' : String(Date.now()) });
-    return { sent: true, id, subject, to: owner, html, png };
+    return { sent: true, id, subject, to: owner, html, png, reachPng };
   } catch (e) {
-    return { sent: false, reason: `Resend API error: ${e.message}`, html, png };
+    return { sent: false, reason: `Resend API error: ${e.message}`, html, png, reachPng };
   }
 }
 

@@ -107,6 +107,7 @@ function summarize(posts, service) {
     likes: posts.reduce((s, p) => s + p.likes, 0),
     comments: posts.reduce((s, p) => s + p.comments, 0),
     likeRate: reach > 0 ? likesOnReach / reach : null,
+    likesOnReach,
     clicks: clicks.length ? clicks.reduce((s, p) => s + p.clicks, 0) : null,
     follows: follows.length ? follows.reduce((s, p) => s + p.follows, 0) : null,
     watch: watch.length ? median(watch.map((p) => p.watch)) : null,
@@ -139,7 +140,7 @@ function weeklyFromPosts(posts, weeks) {
  * @param now     ms; the report covers the last full Mon-Sun week (UTC) before now
  * @returns {report, history} report for the email, history with this week's snapshot added
  */
-function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit = {}, funnel = {}, followers = null, failed = [], history = { weeks: {} }, now = Date.now() } = {}) {
+function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit = {}, funnel = null, followers = null, failed = [], history = { weeks: {} }, now = Date.now() } = {}) {
   const week = addWeeks(weekKey(now), -1);
   const prior = Array.from({ length: WEEKS }, (_, i) => addWeeks(week, i - WEEKS)); // oldest first
   const rows = posts.map((p) => ({ ...p, ...postNumbers(p.metrics), week: weekKey(Date.parse(p.sentAt)) }));
@@ -155,9 +156,23 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   const existing = stored[week] || null; // kept as is, backfilled or not: never re-measured
   const late = now - Date.parse(`${addWeeks(week, 1)}T00:00:00Z`) > LATE_MS;
   weekData[week] = existing || { networks: rebuilt[week], measuredAt: new Date(now).toISOString(), ...(late ? { backfilled: true } : {}) };
-  // Follower counts are read live each run (public profile pages). The first
-  // reading of a week is kept, like the rest of the snapshot.
-  if (followers && Object.keys(followers).length && !weekData[week].followers) weekData[week] = { ...weekData[week], followers };
+  // Follower counts are read live each run (public profile pages). A network's
+  // first reading of a week is kept; a re-run only fills networks the first run
+  // could not read. A reading under half (or over 3x + 100) the last one is
+  // taken for a misread page and dropped, so it cannot stick and skew later weeks.
+  const lastReading = (n) => { for (let i = prior.length - 1; i >= 0; i--) { const v = ((stored[prior[i]] || {}).followers || {})[n]; if (Number.isFinite(v)) return { v, week: prior[i] }; } return null; };
+  const followersRejected = [];
+  if (followers) {
+    const have = weekData[week].followers || {};
+    const add = {};
+    for (const [n, v] of Object.entries(followers)) {
+      if (!Number.isFinite(v) || Number.isFinite(have[n])) continue;
+      const last = lastReading(n);
+      if (last && last.v >= 20 && (v < last.v * 0.5 || v > last.v * 3 + 100)) { followersRejected.push({ network: n, read: v, last: last.v }); continue; }
+      add[n] = v;
+    }
+    if (Object.keys(add).length) weekData[week] = { ...weekData[week], followers: { ...have, ...add } };
+  }
   const realWeeks = prior.filter((w) => !weekData[w].backfilled).length;
   const firstWeek = (net) => rows.filter((r) => !net || r.service === net).reduce((m, r) => (m && m < r.week ? m : r.week), null);
   // Weeks before an account's first post are not "zero weeks" (per network too).
@@ -194,7 +209,9 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // report views. Shown with its pooled 8-week usual, not judged: the weekly
   // noise gate is built for counts, not rates.
   const reachSum = (ws) => ws.reduce((s, w) => s + sum(w, 'reach', reachNets), 0);
-  const likesOnReach = (ws) => ws.reduce((s, w) => s + reachNets.reduce((t, n) => t + (((weekData[w].networks[n] || {}).reach) ? ((weekData[w].networks[n] || {}).likes || 0) : 0), 0), 0);
+  // Only likes on posts that reported views count (as in the network table);
+  // snapshots stored before that field existed fall back to the network's likes.
+  const likesOnReach = (ws) => ws.reduce((s, w) => s + reachNets.reduce((t, n) => { const x = weekData[w].networks[n] || {}; return t + (x.likesOnReach ?? (x.reach ? x.likes || 0 : 0)); }, 0), 0);
   tiles.rate = { key: 'rate', value: reachSum([week]) > 0 ? likesOnReach([week]) / reachSum([week]) : null, usual: reachSum(judged) > 0 ? likesOnReach(judged) / reachSum(judged) : null };
   const posted = sum(week, 'posts');
   const postedNormal = median(judged.map((w) => sum(w, 'posts')));
@@ -247,17 +264,17 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   }
   lanes.sort((a, b) => b.index - a.index);
 
-  // Audience: followers where the network shows a public count, against the
-  // last earlier week that has a reading of that network.
-  // A network whose page did not answer this week shows last week's reading,
-  // marked carried, so one failed read does not shrink the total.
+  // Audience: followers where the network shows a public count. A network whose
+  // page did not answer shows its latest earlier reading, marked carried, so a
+  // failed read does not shrink the total. The change is shown only against
+  // last week's reading, so it is always one week's change.
   const audience = NETWORKS.map((n) => {
-    const readings = [...prior].reverse().map((w) => ((stored[w] || {}).followers || {})[n]);
     const own = ((weekData[week].followers || {})[n]);
-    const carried = !Number.isFinite(own) && Number.isFinite(readings[0]);
-    const nowN = Number.isFinite(own) ? own : carried ? readings[0] : null;
-    const before = readings.slice(carried ? 1 : 0).find(Number.isFinite);
-    return { network: n, name: networkName(n), followers: nowN, carried, change: !carried && nowN != null && Number.isFinite(before) ? nowN - before : null };
+    const last = lastReading(n);
+    const carried = !Number.isFinite(own) && !!last;
+    const nowN = Number.isFinite(own) ? own : carried ? last.v : null;
+    const change = Number.isFinite(own) && last && last.week === prior[prior.length - 1] ? own - last.v : null;
+    return { network: n, name: networkName(n), followers: nowN, carried, carriedFrom: carried ? last.week : null, change };
   }).filter((a) => networks.some((r) => r.network === a.network));
   const knownFollowers = audience.filter((a) => a.followers != null);
 
@@ -298,7 +315,8 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // (the site's biggest source) and from Reddit. 8 earlier weeks summed, since one
   // week of posts brings too few people to read a rate.
   const funnelSum = (g, weeks) => weeks.reduce((acc, w) => { const f = (funnel[w] || {})[g] || {}; for (const k of ['people', 'multi', 'back', 'buyers']) acc[k] += f[k] || 0; return acc; }, { people: 0, multi: 0, back: 0, buyers: 0 });
-  const funnelRows = ['posts', 'reddit', 'search'].map((g) => ({ group: g, week: funnelSum(g, [week]), eight: funnelSum(g, judged.length ? judged : prior) }));
+  // A failed query (funnel null) shows as unavailable, never as zeros.
+  const funnelRows = funnel && ['posts', 'reddit', 'search'].map((g) => ({ group: g, week: funnelSum(g, [week]), eight: funnelSum(g, judged.length ? judged : prior) }));
 
   // Video watching: TikTok and Instagram report average seconds watched.
   const video = networks.filter((r) => r.watch != null || r.normal.watch != null).map((r) => ({ network: r.network, name: r.name, watch: r.watch, usual: r.normal.watch }));
@@ -346,7 +364,8 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
     audience, followersKnown: knownFollowers.length,
     // Networks whose public page normally shows a count but gave none this week (and none to carry).
     followersMissing: audience.filter((a) => a.followers == null && FOLLOWER_NETWORKS.includes(a.network)).map((a) => a.name), followersTotal: knownFollowers.reduce((s, a) => s + a.followers, 0),
-    followersChange: knownFollowers.length && knownFollowers.every((a) => a.change != null || a.carried) && knownFollowers.some((a) => a.change != null) ? knownFollowers.reduce((s, a) => s + (a.change || 0), 0) : null,
+    followersChange: knownFollowers.some((a) => a.change != null) ? knownFollowers.reduce((s, a) => s + (a.change || 0), 0) : null,
+    followersRejected,
     topPosts, types, funnel: funnelRows, video, clicks, failed: failedThisWeek.map((f) => ({ network: f.service, name: networkName(f.service) })),
     judgedWeeks: judged.length,
     series: {

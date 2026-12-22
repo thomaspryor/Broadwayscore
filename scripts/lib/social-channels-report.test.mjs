@@ -281,3 +281,45 @@ test('site actions: 8 weeks summed per source; under 20 people shows counts, not
   assert.match(html, />34%</); // Google: 2,720 of 8,000
   assert.match(html, /1 failed to post \(X\)/);
 });
+
+test('followers: an older reading is carried across a two-week gap, and a change is only ever one week', () => {
+  const history = { weeks: { '2026-11-23': { networks: {}, followers: { instagram: 360, tiktok: 15 } }, '2026-12-07': { networks: {}, followers: { tiktok: 20 } } } };
+  const posts = [...steadyPosts(), { id: 'ig1', service: 'instagram', sentAt: '2026-12-15T17:00:00Z', lane: 'score', title: 'IG', metrics: [{ type: 'views', value: 80 }] }];
+  // Instagram was last read three weeks back: carried, not missing. YouTube's first reading has no change.
+  const { report } = buildChannelsReport({ posts, people: steadyPeople(), followers: { tiktok: 24, youtube: 2 }, history, now: NOW });
+  const by = Object.fromEntries(report.audience.map((a) => [a.network, a]));
+  assert.equal(by.instagram.followers, 360);
+  assert.equal(by.instagram.carried, true);
+  assert.equal(by.instagram.carriedFrom, '2026-11-23');
+  assert.equal(by.tiktok.change, 4);
+  // A network back after a gap shows no change rather than several weeks' growth as "this week".
+  const r2 = buildChannelsReport({ posts, people: steadyPeople(), followers: { instagram: 380, tiktok: 24 }, history, now: NOW }).report;
+  assert.equal(Object.fromEntries(r2.audience.map((a) => [a.network, a])).instagram.change, null);
+  assert.equal(r2.followersChange, 4);
+  assert.match(buildHtml(r2), /\+4 this week/); // a mix of fresh and first readings still shows the change
+});
+
+test('followers: a re-run fills networks the first run missed, and a misread page is dropped', () => {
+  const history = { weeks: { '2026-12-07': { networks: {}, followers: { instagram: 378, tiktok: 20 } } } };
+  const first = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), followers: { tiktok: 24 }, history, now: NOW });
+  const again = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), followers: { tiktok: 99, instagram: 380 }, history: first.history, now: NOW + 3600000 });
+  assert.deepEqual(again.history.weeks['2026-12-14'].followers, { tiktok: 24, instagram: 380 }); // first reading kept, gap filled
+  const bad = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), followers: { instagram: 2, tiktok: 24 }, history, now: NOW });
+  assert.deepEqual(bad.history.weeks['2026-12-14'].followers, { tiktok: 24 });
+  assert.deepEqual(bad.report.followersRejected, [{ network: 'instagram', read: 2, last: 378 }]);
+});
+
+test('site actions: a failed query shows a dash, never zero ticket clicks', () => {
+  const { report } = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), funnel: null, now: NOW });
+  assert.equal(report.funnel, null);
+  const html = buildHtml(report);
+  assert.match(html, />–<\/div><div[^>]*>Ticket clicks</);
+  assert.doesNotMatch(html, /What visitors did/);
+});
+
+test('engagement rate counts only likes on posts that reported views', () => {
+  const posts = [{ id: 'a', service: 'instagram', sentAt: '2026-12-15T17:00:00Z', lane: 'score', title: 'A', metrics: [{ type: 'views', value: 100 }, { type: 'reactions', value: 5 }] },
+    { id: 'b', service: 'instagram', sentAt: '2026-12-16T17:00:00Z', lane: 'score', title: 'B', metrics: [{ type: 'reactions', value: 50 }] }];
+  const { report } = buildChannelsReport({ posts, now: NOW });
+  assert.equal(report.tiles.rate.value, 0.05);
+});
