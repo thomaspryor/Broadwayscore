@@ -89,7 +89,7 @@ function buildView({ m, aux, scores, shows, updated }) {
   const of = (s, what) => [`${pc(s.now)}`, `of ${what}, was ${pc(s.before)}`];
   const rateNote = (s, n, what) => `${pc(s.before)} to ${pc(s.now)} ${Math.abs(s.z) >= 3 ? 'is a real change.' : Math.abs(s.z) >= 2 ? `is probably a real change, but on ${n0(n)} ${what} it is not certain yet.` : 'is within normal noise.'}`;
   const share = (a, b, min = 10) => (a < min ? 'too few' : pc(div(a, b)));
-  const segment = (r, label) => [{ v: label, s: `${n0(r.vis)} visitors, was ${n0(r.visB)}` }, { v: pc(div(r.tap, r.vis)), s: `was ${share(r.tapB, r.visB)}` }, { v: n0(r.now.orders), s: `${n0(r.now.new)} new` }, { v: usd(r.now.pay), s: r.half.orders >= 30 ? `${usd2(1000 * div(r.half.pay, r.vis6))} per 1,000, 24 wks` : 'too few to rate' }];
+  const segment = (r, label) => [{ v: label, s: `${n0(r.vis)} visitors, was ${n0(r.visB)}` }, { v: pc(div(r.tap, r.vis)), s: `was ${share(r.tapB, r.visB)}` }, { v: n0(r.now.orders), s: `${n0(r.now.new)} new` }, { v: usd(r.now.pay), s: r.half.orders >= 30 ? `${usd2(1000 * div(r.half.pay, r.vis6))} per 1,000` : 'too few to rate' }];
   const unmatched = now.orders - sum(fn.source.map((s) => s.now.orders));
   const rate = (t) => div(t.pay, t.amt); const newValue = (o) => div(o.new.amt, sum(Object.values(o).map((t) => t.amt)));
   const pays = (fn.sellers.TodayTix || 0) + (fn.sellers.SeatPlan || 0);

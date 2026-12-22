@@ -195,7 +195,8 @@ async function gatherAppStore({ fetchImpl = fetch, token = process.env.APP_REPO_
   const get = async (url, ms) => { const r = await fetchImpl(url, { headers: h, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; };
   const list = await (await get('https://api.github.com/repos/thomaspryor/BroadwayScorecard-app/actions/artifacts?name=app-downloads&per_page=5', 20000)).json();
   const art = (list.artifacts || []).find((a) => !a.expired);
-  if (!art) throw new Error('no report');
+  // The app repo makes one a day; an old one would read as days without a download.
+  if (!art || Date.now() - Date.parse(art.created_at) > 3 * 864e5) throw new Error('no recent report');
   const tmp = require('path').join(require('os').tmpdir(), `app-downloads-${process.pid}.zip`);
   require('fs').writeFileSync(tmp, Buffer.from(await (await get(art.archive_download_url, 30000)).arrayBuffer()));
   const d = JSON.parse(require('child_process').execFileSync('unzip', ['-p', tmp, 'app-downloads.json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));

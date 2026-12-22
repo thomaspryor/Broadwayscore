@@ -9,7 +9,7 @@
  * Website analytics, orders and accounts are required: without one, nothing is written and the last
  * page stays (exit 1). Every other source falls back to its last good answer, dated on the page. One
  * that has been failing for more than 3 days is named in <out>.stale, so the workflow can fail loudly
- * AFTER publishing. This log is public: source names, counts of rows and fixed codes only.
+ * AFTER publishing. This log is public: source names and fixed codes only.
  */
 const fs = require('fs');
 const path = require('path');
@@ -64,7 +64,7 @@ async function build({ now = new Date(), dataDir, prev = null, log = console.log
   const site = await need('website', async () => { const s = await src.gatherSite({ end }); if (s.error) throw new Error('failed'); return s; });
   const funnel = await need('funnel', () => src.runQueries(src.funnelQueries(end)));
   const soFarRows = soFar ? (await need('this week', () => src.runQueries({ soFar: src.soFarQuery(yesterday, soFar) }))).soFar : null;
-  log(`required sources in: ${orders.length} orders, ${funnel.taps.length} taps, ${users.length} accounts`);
+  log('required sources are in');
   const m = M.buildModel({ end, today, site, funnel, orders, users, shows, soFar: soFar ? { rows: soFarRows, yesterday, days: soFar } : null });
 
   const ledger = (f) => { const l = readJson(path.join(dataDir, 'data/finances', f)); const rows = Array.isArray(l) ? l : l.rows; if (!rows || !rows.length) throw new Error('no rows'); return rows; };
@@ -74,7 +74,7 @@ async function build({ now = new Date(), dataDir, prev = null, log = console.log
     emailClicks: () => src.gatherEmailClicks(),
     subscribers: (known) => src.gatherSubscribers(end, known || {}),
     social: () => src.gatherSocial(end),
-    app: async () => M.appModel(end, await src.runQueries(src.appQueries(end, ownerIds))),
+    app: async () => { const q = await src.runQueries(src.appQueries(end, ownerIds)); return q.days.length ? M.appModel(end, q) : null; }, // no rows at all is a fault, not a quiet app
     appStore: () => src.gatherAppStore(),
   }, (prev && prev.cache) || {}, today, log);
   const scores = await src.gatherScores(m.shows.low.map((r) => r.id));
