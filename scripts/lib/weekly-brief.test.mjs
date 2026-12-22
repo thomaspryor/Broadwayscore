@@ -51,13 +51,14 @@ test('signed-in readers come from the daily account rows, a daily share uses the
   assert.deepEqual(b.readers.map((r) => r.value), ['33', '121', '319', '10%']);
 });
 
-test('a slow Google slide is judged against weeks 9-16 back, so it cannot become its own normal', () => {
+test('Google share is judged against the 8 weeks before, like every other number', () => {
   const demand = Array(17).fill(500);
-  const clicks = [...Array(9).fill(2500), 2300, 2200, 2100, 2050, 2000, 1950, 1900, 1850];
+  const clicks = [...Array(8).fill(2600), ...[2480, 2520, 2500, 2450, 2550, 2490, 2510, 2500], 1900];
   const labels = clicks.map((_, i) => new Date(Date.parse('2026-08-28T00:00:00Z') + i * 7 * 864e5).toISOString().slice(0, 10));
   const s = searchShare(clicks, demand, labels);
   assert.equal(s.verdict, 'down');
-  assert.equal(s.current, 74);
+  assert.equal(s.current, 76);
+  assert.ok(s.band[0] > 85 && s.band[1] < 115, `tight band, got ${s.band}`);
   assert.ok(shareChartConfig(s).data.datasets.length === 3);
 });
 
@@ -65,7 +66,8 @@ test('a page under the click norm for its position becomes a table row and an ac
   const b = buildBrief({ week, visits, search: { weeks: Array(9).fill(2500), under: [{ page: 'https://broadwayscorecard.com/show/dolly', position: 6.2, clicks: 107, expected: 214.2, beyondChance: true }] }, pageName: () => 'Dolly page' });
   assert.equal(b.clickRows.length, 1);
   assert.equal(b.clickRows[0].expected, 214);
-  assert.match(b.actions[0], /Dolly page.*107 Google clicks vs 214/);
+  assert.equal(b.clickRows[0].page, 'Dolly page');
+  assert.match(b.actions[0], /Google titles:.*the page in the table above/);
 });
 
 test('app numbers under 20 users get no percentage, and a missing downloads link says so', () => {
@@ -114,6 +116,19 @@ test('too few Google clicks makes no share claim and the email still renders', (
 
 test('page names are escaped and the subject lists what the body flags', () => {
   const b = buildBrief({ week, visits, tickets, search: { weeks: Array(9).fill(2500), under: [{ page: 'https://x.com/show/a', position: 6, clicks: 1, expected: 100, beyondChance: true }] }, pageName: () => 'A & B <i>' });
-  assert.match(b.actions[0], /A &amp; B &lt;i&gt;/);
+  assert.match(briefHtml(b, { title: 't' }), /A &amp; B &lt;i&gt;/);
   assert.equal(b.subject, 'Your week, Dec 14–20: ticket sales up, 1 page to check');
+});
+
+test('a growth spurt before the last 8 weeks does not widen the Google band; a range starting at 0 reads "up to"', () => {
+  const demand = Array(17).fill(500);
+  // Sep-Oct shape: clicks grew 50% in the older weeks, then settled.
+  const clicks = [1600, 1700, 1800, 1950, 2100, 2250, 2400, 2500, 2480, 2520, 2500, 2450, 2550, 2490, 2510, 2500, 2460];
+  const labels = clicks.map((_, i) => new Date(Date.parse('2026-08-30T00:00:00Z') + i * 7 * 864e5).toISOString().slice(0, 10));
+  const s = searchShare(clicks, demand, labels);
+  assert.equal(s.verdict, 'normal');
+  assert.ok(s.band[1] - s.band[0] < 30, `band ${s.band}`);
+  assert.equal(s.refLabel, 'Oct 19 to Dec 13');
+  const b = buildBrief({ week, visits, accounts: { daily: daily('2026-12-20', 63, (i) => ({ newAccounts: i >= 14 && i < 21 ? 93 : 6, signedInUsers: 20 })), active: { dau: 1, wau: 1, mau: 1 } } });
+  assert.match(b.tiles.find((t) => t.label === 'New accounts').lines[1], /^Normal: up to /);
 });

@@ -40,7 +40,7 @@ function changeLine(j, what = '8-week average') {
   if (j.pct == null) return null;
   return { text: `${signed(j.pct)} vs ${what}`, tone: j.verdict === 'up' || j.verdict === 'down' ? j.verdict : null };
 }
-const rangeLine = (j) => (j && j.low != null ? `Normal: ${fmtK(j.low)} to ${fmtK(j.high)}` : null);
+const rangeLine = (j) => (j && j.low != null ? (Math.round(j.low) <= 0 ? `Normal: up to ${fmtK(j.high)}` : `Normal: ${fmtK(j.low)} to ${fmtK(j.high)}`) : null);
 
 /** Weekly totals from account-dashboard.json `daily` rows ({date,newAccounts,signedInUsers}) for Monday weeks ending weekEnd. */
 function accountWeeks(daily, weekEnd, n = 9) {
@@ -57,13 +57,14 @@ function accountWeeks(daily, weekEnd, n = 9) {
 
 /**
  * Google clicks per unit of Google demand, indexed so the reference weeks average 100.
- * clicks/demand: weekly arrays, oldest first, last = this week. Reference = the 8 weeks
- * that end 9 weeks before this week (a slow slide must not become its own "normal").
+ * clicks/demand: weekly arrays, oldest first, last = this week. Reference = the 8 weeks before.
  */
 function searchShare(clicks, demand, labels) {
   if (!Array.isArray(clicks) || !Array.isArray(demand) || clicks.length !== demand.length || clicks.length < 13) return null;
   const n = clicks.length;
-  const refWeeks = [Math.max(0, n - 17), n - 9];
+  // Reference = the 8 weeks before this one, the same rule as every other number here. (A fixed
+  // older window was tried first: the Sep-Oct growth spurt made its normal band 18 to 182.)
+  const refWeeks = [Math.max(0, n - 9), n - 1];
   const j = judgeAgainstDemand(clicks, demand, { refWeeks });
   const ratio = clicks.map((c, i) => (demand[i] ? c / demand[i] : null));
   const ref = ratio.slice(refWeeks[0], refWeeks[1]).filter(Number.isFinite);
@@ -80,7 +81,6 @@ function searchShare(clicks, demand, labels) {
   };
 }
 
-const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const pageLabel = (url, nameOf) => (nameOf ? nameOf(url.replace(/^https?:\/\/[^/]+/, '')) : url.replace(/^https?:\/\/[^/]+/, ''));
 
 /**
@@ -135,10 +135,9 @@ function buildBrief(x) {
 
   // Google pages getting far fewer clicks than our other pages at the same position.
   const clickRows = (s.under || []).filter((r) => r.beyondChance).slice(0, 5).map((r) => ({ page: pageLabel(r.page, x.pageName), position: r.position, clicks: r.clicks, expected: Math.round(r.expected) }));
-  for (const r of clickRows) {
-    acting.push({ text: `<b>${esc(r.page)}:</b> ${fmtN(r.clicks)} Google clicks vs ${fmtN(r.expected)} usual at position ${r.position}. Check its title and description in Google.`, comparison: 'our pages at the same position', verdict: 'down', action: 'check title and description' });
+  if (clickRows.length) {
+    acting.push({ text: `<b>Google titles:</b> rewrite the title and description Google shows for ${clickRows.length === 1 ? 'the page' : `the ${clickRows.length} pages`} in the table above.`, comparison: 'our pages at the same position', verdict: 'down', action: 'rewrite titles' });
   }
-
   const actions = acting.filter((c) => keepInsight(c).keep).map((c) => c.text);
   const bullets = unusual.length ? unusual : ['Nothing outside its normal range this week.'];
 
