@@ -63559,7 +63559,7 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-21T18:20:40.405Z",
-      "lastSeen": "2026-12-22T00:21:04.456Z",
+      "lastSeen": "2026-12-22T00:29:40.280Z",
       "lastNotifiedAt": "2026-12-21T18:20:40.405Z",
       "lastSurfacedAt": "2026-12-21T18:20:40.405Z",
       "notifyCount": 2,
@@ -64192,7 +64192,7 @@
       "title": "Test red on main: every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read [testCodeFailure]",
       "firstSeen": "2026-12-21T21:30:37.556Z",
       "incidentOpenedAt": "2026-12-21T21:30:37.556Z",
-      "lastSeen": "2026-12-22T00:21:04.508Z",
+      "lastSeen": "2026-12-22T00:29:40.320Z",
       "lastNotifiedAt": "2026-12-21T21:30:37.556Z",
       "lastSurfacedAt": "2026-12-21T21:30:37.556Z",
       "notifyCount": 1,
@@ -64284,7 +64284,7 @@
       "resolvedAt": "2026-12-21T23:47:16.628Z"
     },
     "land:land/bro-9733-scraper-dupes": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/bro-9733-scraper-dupes",
       "firstSeen": "2026-12-21T23:44:19.667Z",
@@ -64294,7 +64294,8 @@
       "lastSurfacedAt": "2026-12-21T23:44:19.667Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-22T00:29:40.130Z"
     },
     "land-preexisting:scripts/lib/linear-done-gate.test.mjs::BRO-8079 reopen: the same five cards are ALLOWED with a measu#3b9c0b8eba": {
       "status": "open",
@@ -64302,7 +64303,7 @@
       "title": "Test red on main: BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.238Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.238Z",
-      "lastSeen": "2026-12-22T00:21:04.528Z",
+      "lastSeen": "2026-12-22T00:29:40.355Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.238Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.238Z",
       "notifyCount": 1,
@@ -64316,7 +64317,7 @@
       "title": "Test red on main: main(): blocks within its budget, then lets go [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.256Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.256Z",
-      "lastSeen": "2026-12-22T00:21:04.548Z",
+      "lastSeen": "2026-12-22T00:29:40.387Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.256Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.256Z",
       "notifyCount": 1,
@@ -64330,7 +64331,7 @@
       "title": "Test red on main: BRO-7349: main() gives each chunk its own block budget [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.274Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.274Z",
-      "lastSeen": "2026-12-22T00:21:04.568Z",
+      "lastSeen": "2026-12-22T00:29:40.424Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.274Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.274Z",
       "notifyCount": 1,
