@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/shows.json and data/critic-registry.json through the real lane/scraper modules. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // BRO-8920 acceptance: exercise the real lane adapter, fetch wrapper and scraper.
 // Only the HTTP transports are replaced. No provider keys or live requests.
 import { test, beforeEach, afterEach } from 'node:test';
