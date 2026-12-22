@@ -30,6 +30,7 @@ function parts(series, [a, b]) {
 /** One odd week is not a trend: without the most extreme one, the rest must still have moved. */
 function holds(weeks, before, dir) {
   const rest = [...weeks].sort((a, b) => (dir === 'up' ? a - b : b - a)).slice(0, -1);
+  if (!before) return rest.filter((x) => x > 0).length >= 2; // from nothing: at least 3 weeks with traffic
   return dir === 'up' ? mean(rest) >= before * (1 + MIN_REL) : mean(rest) <= before * (1 - MIN_REL);
 }
 
@@ -54,10 +55,12 @@ function judgeShare(counts, totals, win) {
 function judgeLevel(series, win, { rate = false } = {}) {
   const s = parts(series, win);
   if (!s) return null;
-  // In a series that normally has 50+ a week, a zero (or a rate with nothing under it) is an outage, not a low week.
+  // In a series that normally has 50+ a week, one zero (or a rate with nothing under it) is an outage,
+  // not a low week. Two or more recent zeros are news, so they stay in and the row reads as falling.
   const mid = [...s.r, ...s.p].filter(Number.isFinite).sort((a, b) => a - b); const usual = mid[Math.floor(mid.length / 2)] || 0;
   const seen = (a) => a.filter((x) => (rate ? Number.isFinite(x) : x > 0 || usual < 50));
-  s.r = seen(s.r); s.p = seen(s.p);
+  if (rate || s.r.filter((x) => !(x > 0)).length < 2) s.r = seen(s.r);
+  s.p = seen(s.p);
   if (s.r.length < win[0] - 1 || s.p.length < Math.ceil(win[1] * 0.6)) return null;
   const now = mean(s.r); const before = mean(s.p);
   const floor = rate ? 0 : Math.sqrt(Math.max(before, 1));

@@ -79,3 +79,10 @@ test('one spike or one outage week is not a 6-month trend, and an outage does no
   const v = levelVerdict(at(19, 0).map((x, i) => (i >= 22 ? 1315 : x)));
   assert.equal(v.recent, 'up'); assert.ok(v.before > 1000);
 });
+
+test('one burst from nothing is not a rise, and traffic going to zero is a fall, not a missing row', () => {
+  const burst = [...Array(25).fill(0), 300];
+  assert.equal(shareVerdict(burst, Array(26).fill(6000)).dir, null);
+  assert.equal(levelVerdict(burst).dir, null);
+  for (const n of [2, 3, 4]) assert.equal(levelVerdict([...Array(26)].map((_, i) => (i >= 26 - n ? 0 : 1000 + (i % 2) * 40))).recent, 'down', `${n} zero weeks`);
+});
