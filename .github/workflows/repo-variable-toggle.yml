@@ -15,10 +15,10 @@ on:
       name:
         description: 'Repo variable to change'
         type: choice
-        options: ['DEPLOY_SHOW_REFRESH_SKIP_ENABLED', 'FREEZE_CLOCK_LIVE', 'LAND_PRESS_HOLD']
+        options: ['DEPLOY_SHOW_REFRESH_SKIP_ENABLED', 'FREEZE_CLOCK_LIVE', 'LAND_PRESS_HOLD', 'EXPENSE_EMAIL_ENABLED', 'SCRAPER_COST_EMAIL_ENABLED']
         required: true
       value:
-        description: 'true/false for the first two, enforce/off for LAND_PRESS_HOLD, read = print only'
+        description: 'true/false, except enforce/off for LAND_PRESS_HOLD; read = print only'
         type: choice
         options: ['true', 'false', 'enforce', 'off', 'read']
         required: true

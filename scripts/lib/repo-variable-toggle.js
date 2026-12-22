@@ -9,6 +9,8 @@ const TOGGLES = {
   DEPLOY_SHOW_REFRESH_SKIP_ENABLED: ['true', 'false'], // should-deploy-gate.js / vercel-deploy.yml
   FREEZE_CLOCK_LIVE: ['true', 'false'], // automation-freeze.yml
   LAND_PRESS_HOLD: ['enforce', 'off'], // land.yml
+  EXPENSE_EMAIL_ENABLED: ['true', 'false'], // finance-ingest.yml owner cost emails (BRO-9749)
+  SCRAPER_COST_EMAIL_ENABLED: ['true', 'false'], // scraper-cost-report.yml scheduled email, retired BRO-9749
 };
 const READ = 'read';
 
