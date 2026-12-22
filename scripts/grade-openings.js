@@ -110,6 +110,27 @@ function loadSweepPathHistory(rtDir, commits, sinceIso, untilIso) {
   return out;
 }
 
+/**
+ * BRO-8618: when the show's review-texts folder got its first file (ms), or null when unknown. A first add
+ * at or before the shallow boundary is the boundary commit listing every file as added, not a real birth.
+ * sinceIso bounds the walk (a folder older than it returns null: it existed before the window, not late).
+ * Never throws: without it a show is simply not judged late.
+ */
+function showFirstFileMs(rtDir, showId, historyFromMs, sinceIso = null) {
+  try {
+    if (sinceIso) {
+      // A folder already present at the window start existed before the window: not late.
+      const base = git(rtDir, ['rev-list', '-1', `--before=${sinceIso}`, 'HEAD']).trim();
+      if (base && git(rtDir, ['ls-tree', '--name-only', base, '--', `${showId}/`]).trim()) return null;
+    }
+    const out = git(rtDir, ['log', 'HEAD', ...(sinceIso ? [`--since=${sinceIso}`] : []), '--diff-filter=A', '--format=%cI', '--', `${showId}/`]).trim().split('\n').filter(Boolean);
+    const t = out.length ? Date.parse(out[out.length - 1]) : NaN;
+    if (!Number.isFinite(t)) return null;
+    if (historyFromMs != null && t <= historyFromMs) return null;
+    return t;
+  } catch { return null; }
+}
+
 function loadFiles(rtDir, showId) {
   const dir = path.join(rtDir, showId);
   let names = [];
@@ -165,6 +186,7 @@ function main() {
     commits,
     pathHistory,
     historyFromMs: hist,
+    showFirstFileMs: showFirstFileMs(rtDir, show.id, hist, new Date(sinceMs).toISOString()),
     pressNight: pn,
     gapResult: gapById.get(show.id) || null,
     // BRO-7147: aggregator-cited reviews the gap audit still lists as missing,
@@ -209,4 +231,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { historyFrom, loadCommits, loadFiles };
+module.exports = { historyFrom, loadCommits, loadFiles, showFirstFileMs };

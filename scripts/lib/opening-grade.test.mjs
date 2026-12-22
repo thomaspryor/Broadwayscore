@@ -432,3 +432,43 @@ test('BRO-9286: a model-vote settler\'s approvedFixes entry is automation; a han
   const hand = og.gradeOpening({ show, files: [file('fix-plan-2026-12-05')], commits: [], nowMs: emb + 48 * 3600000 });
   assert.ok((hand.signals || []).some((s) => s.kind === 'approved-fix'), 'a hand fix plan must still count');
 });
+
+// BRO-8618: Cirque Alice (Off-West End, opened 2026-12-15) was added to shows.json on 2026-12-20 at 15:53 UTC.
+// Its first review file landed at 16:01; the sweep filed theatre-weekly at 16:33. No outlet path could have found
+// a review for a show that was not in the pool, so that is the show's miss, not a theatre-weekly first-pass miss.
+test('BRO-8618: finds that arrive with a late-added show are not per-outlet first-pass misses', () => {
+  const ca = { id: 'cirque-alice-west-end-2026', title: 'Cirque Alice', category: 'off-west-end', openingDate: '2026-12-15' };
+  const emb = og.estimateEmbargoMs(ca.openingDate, ca.category);
+  const firstFile = Date.parse('2026-12-20T16:01:20Z');
+  const BODY2 = 'A dazzling, precise and joyful circus evening on the South Bank. '.repeat(20);
+  const f = (o, pd) => ({ _file: `${ca.id}/${o}--x.json`, outletId: o, publishDate: pd, firstSeenAt: '2026-12-20T16:00:00Z', fullText: BODY2, contentTier: 'complete' });
+  const files = [f('theatre-weekly', '2026-12-15'), f('guardian', '2026-12-16'), f('telegraph', '2026-12-16'), f('thestage', '2026-12-16'), f('broadwayworld', '2026-12-17')];
+  const sweep = { sha: '83ea04b4aa', at: '2026-12-20T16:33:01Z', author: 'github-actions[bot]', email: 'github-actions[bot]@users.noreply.github.com',
+    subject: 'ingest: audit-aggregator-gap auto-ingested review-texts', files: [`${ca.id}/theatre-weekly--x.json`, `${ca.id}/broadwayworld--x.json`], added: [`${ca.id}/theatre-weekly--x.json`, `${ca.id}/broadwayworld--x.json`] };
+  const now = Date.parse('2026-12-22T09:00:00Z');
+  const run = (showFirstFileMs) => og.gradeOpening({ show: ca, files, commits: [sweep], showFirstFileMs, nowMs: now });
+  const late = run(firstFile);
+  assert.equal(late.showArrivedLateAt, '2026-12-20T16:01:20.000Z');
+  assert.equal((late.sweepFinds || []).length, 2, 'finds stay visible on the grade');
+  assert.deepEqual(og.firstPassMisses([late]).filter((r) => r.outletId === 'theatre-weekly'), []);
+  // Unknown folder birth (or a show whose folder existed in time) keeps the per-outlet miss.
+  assert.equal(og.firstPassMisses([run(null)]).filter((r) => r.outletId === 'theatre-weekly').length, 1);
+  // A sweep find long after the show arrived (beyond the grace) is a real outlet miss again.
+  const later = { ...sweep, sha: '99aa88bb77', at: '2026-12-21T12:00:00Z' };
+  const g2 = og.gradeOpening({ show: ca, files, commits: [later], showFirstFileMs: firstFile, nowMs: now });
+  assert.equal(og.firstPassMisses([g2]).filter((r) => r.outletId === 'theatre-weekly').length, 1);
+  assert.equal(og.showArrivedLateAt({ files, show: ca, embargoMs: emb, firstFileMs: emb + 24 * 3600000 }), null, 'folder within 48h of embargo is not late');
+});
+
+test('BRO-8618: a small show whose few reviews came late (folder born with them) is not judged late', () => {
+  const fr = { id: 'fringe-off-west-end-2026', title: 'Fringe', category: 'off-west-end', openingDate: '2026-12-01' };
+  const emb = og.estimateEmbargoMs(fr.openingDate, fr.category);
+  const firstFile = emb + 72 * 3600000;
+  const mk = (o, pd) => ({ _file: `${fr.id}/${o}--x.json`, publishDate: pd });
+  // published day 2-3, folder day 3: the first pass had days to read them, the outlets missed them
+  assert.equal(og.showArrivedLateAt({ files: [mk('a', '2026-12-03'), mk('b', '2026-12-03'), mk('c', '2026-12-04')], show: fr, embargoMs: emb, firstFileMs: firstFile }), null);
+  // only two early outlets: not enough to blame the show
+  assert.equal(og.showArrivedLateAt({ files: [mk('a', '2026-12-01'), mk('b', '2026-12-01')], show: fr, embargoMs: emb, firstFileMs: emb + 120 * 3600000 }), null);
+  // an earlier run's reviews (months before) never make a show look late
+  assert.equal(og.showArrivedLateAt({ files: [mk('a', '2026-08-01'), mk('b', '2026-08-01'), mk('c', '2026-08-02')], show: fr, embargoMs: emb, firstFileMs: emb + 120 * 3600000 }), null);
+});

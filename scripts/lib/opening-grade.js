@@ -229,6 +229,36 @@ function sweepReAddedRenamedPath(p, atMs, commits, showId, outletId) {
 // caught its miss (2026-11-11 data: 68 of 194 finds were pre-embargo).
 const SWEEP_GRACE_H = 6;
 
+// BRO-8618: a show added to shows.json days after it opened cannot be found by any first-pass outlet path
+// (the poller only reads for shows in its pool). Cirque Alice (Off-West End, opened 2026-12-15) was added
+// on 2026-12-20 at 15:53 UTC; the aggregator-gap sweep filed its theatre-weekly review 38 min later, and
+// that counted as a theatre-weekly first-pass miss although the window poller page-confirms it once the
+// show exists. The signal: the show's review-texts folder first appeared SHOW_LATE_H or more after at
+// least SHOW_LATE_MIN_OUTLETS outlets had already published. Finds that arrive with the show (within
+// SWEEP_GRACE_H of its first file) are the show's miss, not each outlet's.
+const SHOW_LATE_H = 48;
+const SHOW_LATE_MIN_OUTLETS = 3;
+/**
+ * PURE. ms of the show's first review file when the show itself arrived late, else null.
+ * firstFileMs: first commit adding any file under <showId>/ (null = unknown; shallow boundaries are the
+ * caller's job). Publish dates count from the end of their day (UTC), and only from 3 days before the
+ * embargo, so an earlier run's reviews cannot make a show look late.
+ */
+function showArrivedLateAt({ files = [], show, embargoMs, firstFileMs }) {
+  if (firstFileMs == null || embargoMs == null || firstFileMs < embargoMs + SHOW_LATE_H * HOUR) return null;
+  const early = new Set();
+  for (const f of files || []) {
+    const d = String((f && f.publishDate) || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+    const endOfDay = Date.parse(`${d}T23:59:59Z`);
+    if (!Number.isFinite(endOfDay) || endOfDay < embargoMs - 3 * 24 * HOUR) continue;
+    if (endOfDay + SHOW_LATE_H * HOUR > firstFileMs) continue;
+    const o = outletIdFromFile(f._file || '', show.id);
+    if (o) early.add(o);
+  }
+  return early.size >= SHOW_LATE_MIN_OUTLETS ? firstFileMs : null;
+}
+
 /**
  * Cause of one commit signal (BRO-7375). The file status beats the subject:
  * a commit that CREATED the outlet's file found a review the first pass
@@ -344,7 +374,7 @@ const median = (a) => {
  *   when there is no audit row
  * @param {number} p.nowMs
  */
-function gradeOpening({ show, files = [], publishedReviews = null, commits = [], pathHistory = null, historyFromMs = null, pressNight = null, gapResult = null, missingCited = null, rtDir = null, expectedMissing = null, nowMs = Date.now() }) {
+function gradeOpening({ show, files = [], publishedReviews = null, commits = [], pathHistory = null, historyFromMs = null, showFirstFileMs = null, pressNight = null, gapResult = null, missingCited = null, rtDir = null, expectedMissing = null, nowMs = Date.now() }) {
   const { embargoMs, lo, hi } = openingWindow(show, pressNight);
   const inWin = (t) => t != null && t >= lo && t <= hi;
 
@@ -503,6 +533,14 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
       sweepFinds.push({ kind: 'sweep-find', at: new Date(at).toISOString(), outletId: o, cause: 'discovery-gap', fileChange: 'added', source: `${String(c.sha).slice(0, 8)} ${String(c.subject).slice(0, 120)}` });
     }
   }
+  // BRO-8618: finds that came with a show added late are the show's miss, not the outlet's.
+  const showLateAt = showArrivedLateAt({ files, show, embargoMs, firstFileMs: showFirstFileMs });
+  if (showLateAt != null) {
+    for (const s of [...sweepFinds, ...signals]) {
+      const at = toMs(s.at);
+      if (s.outletId && at != null && at <= showLateAt + SWEEP_GRACE_H * HOUR) s.showLate = true;
+    }
+  }
   // BRO-7145: a hand ingest that only re-adds an outlet the pipeline already had
   // live is a false alarm answered by hand, not a review the opening missed
   // (Desire Under the Elms 2026-11-19: the coverage probe listed a dead Guardian
@@ -601,6 +639,7 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
     onlyIngestDispatches: verdict === 'needed-hands' && hard.length === 0,
     signals,
     ...(sweepFinds.length ? { sweepFinds } : {}),
+    ...(showLateAt != null ? { showArrivedLateAt: new Date(showLateAt).toISOString() } : {}),
     ...(redundantHands.length ? { redundantHands } : {}),
     historyCovers,
     // BRO-7166: usual critics (standing set) with no review yet; never moves the verdict.
@@ -651,6 +690,8 @@ function firstPassMisses(grades) {
       // checked against the poller's grace window, so they never feed the
       // first-pass recurrence classes (BRO-7145 ship-check).
       if (s.kind === 'hand-step') continue;
+      // BRO-8618: the show was not in shows.json when this outlet published; no outlet path could find it.
+      if (s.showLate) continue;
       let cause = s.cause || null;
       if (COMMIT_SIGNAL_KINDS.has(s.kind) && s.source) cause = causeOfSignal(s);
       else if (s.kind === 'hand-created-file') cause = 'discovery-gap';
@@ -804,6 +845,6 @@ function renderOpeningGradesBlock(snapshot, { esc = defaultEsc, nowMs = Date.now
 }
 
 module.exports = {
-  MARKETS, MARKET_LABEL, BEFORE_H, AFTER_H, SWEEP_SHOWS, SWEEP_CEILING, STALE_AUDIT_H, isLiveFile, isSweepCommit, isAutomatedRecoveryCommit, AUTOMATED_RECOVERY_SUBJECT, isAutomatedMaintenanceCommit, MODEL_VOTE_SETTLERS, openingWindow,
+  MARKETS, MARKET_LABEL, BEFORE_H, AFTER_H, SWEEP_SHOWS, SWEEP_CEILING, STALE_AUDIT_H, isLiveFile, isSweepCommit, isAutomatedRecoveryCommit, AUTOMATED_RECOVERY_SUBJECT, isAutomatedMaintenanceCommit, MODEL_VOTE_SETTLERS, openingWindow, showArrivedLateAt, SHOW_LATE_H,
   estimateEmbargoMs, selectOpenings, CAUSE_LABEL, causeOfFields, causeOfSubject, causeOfSignal, firstPassMisses, mergeMissHistory, MISS_HISTORY_DAYS, outletOfFile, causeSummary, pickPressNight, showsTouched, isExcludedFile, gradeOpening, gradeLine, summarize, tallyLine, renderOpeningGradesBlock, ATTACHED_REPORT_POINTER,
 };
