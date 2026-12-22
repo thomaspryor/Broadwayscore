@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "lastUpdated": "2026-12-20",
+    "lastUpdated": "2026-12-22",
     "source": "westendtheatre.com via SERP (scripts/lib/westend-slug-discovery.js)",
-    "matchedShows": 61
+    "matchedShows": 63
   },
   "shows": {
     "avenue-q-west-end-2026": {
@@ -238,12 +238,22 @@
       "notFoundAt": "2026-12-18"
     },
     "nutcracker-west-end-2026": {
-      "url": "https://www.westendtheatre.com/14329/shows/matthew-bournes-nutcracker-tickets/",
-      "discoveredAt": "2026-12-18"
+      "rejectedUrls": {
+        "https://www.westendtheatre.com/14329/shows/matthew-bournes-nutcracker-tickets/": "2026-12-22",
+        "https://www.westendtheatre.com/188544/shows/nutcracker-tickets-the-mconie-company/": "2026-12-22"
+      },
+      "rejectedReason": "page run ended 2024-01-06, before this production began 2026-12-17"
     },
     "peppa-pigs-big-family-show-off-west-end-2026": {
       "url": "https://www.westendtheatre.com/50183/shows/peppa-pig-tickets/",
       "discoveredAt": "2026-12-20"
+    },
+    "bill-bailey-vaudevillean-off-west-end-2026": {
+      "url": "https://www.westendtheatre.com/342291/shows/bill-bailey-vaudevillean-tickets/",
+      "discoveredAt": "2026-12-22"
+    },
+    "derren-brown-only-human-off-west-end-2026": {
+      "notFoundAt": "2026-12-22"
     }
   }
 }
