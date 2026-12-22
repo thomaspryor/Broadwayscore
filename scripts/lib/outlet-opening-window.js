@@ -3,7 +3,7 @@
  * Opening-window mode for scripts/outlet-listing-poller.js (BRO-7051).
  *
  * The daily poller found a Theater Pizzazz review 18h late because it runs once a day.
- * Opening-window mode runs every 3h but only for shows 0-3 days past opening, only for
+ * Opening-window mode runs every 3h but only for shows 0-3 days past opening (London 0-7), only for
  * outlets that review those shows' markets, and only through free feeds / listing pages.
  * No SERP, and paid page fetches are capped per run.
  *
@@ -18,7 +18,10 @@ const WINDOW_DAYS_PAST = 3;
 // since 2026-06, 81% were published within 3 days of opening and 92% within 7; Everything Theatre's
 // Dogstar review (opened 2026-11-09) went up on day 5, after this window had closed, and the
 // aggregator-gap sweep found it first. Off-West End shows stay in the window for 7 days.
-const WINDOW_DAYS_BY_CATEGORY = Object.freeze({ 'off-west-end': 7 });
+// BRO-8828: West End reviews lag the same way (1,641 since 2026-06-15: 80% within 3 days, 92% within 7), but West End
+// still had the 3-day default. West End Best Friend posted Monument (opened 2026-12-09) at 07:33 UTC on 2026-12-13,
+// day 4: the 08:27 and 10:45 window runs read the item and dropped it (show out of the pool), and the sweep filed it at 11:09.
+const WINDOW_DAYS_BY_CATEGORY = Object.freeze({ 'off-west-end': 7, 'west-end': 7 });
 const DAY_MS = 24 * 60 * 60 * 1000;
 // BRO-7574: outlets that publish well after press night. One Minute Critic posted The Visitors 5
 // days after opening (The Heart and Slanted Floors the day after), past the 0-3 day window, so the
@@ -26,8 +29,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // BRO-8035: LondonTheatre1 posts late and in bursts (106 reviews since 2026-05: 94% within 3 days, the rest to
 // +12). Lives of Others and The Moth were both posted 2026-11-02 ~00:10 UTC, between the daily poller's runs
 // (16:56 on 11-01, 20:33 on 11-02), so the sweep found them first; The Bridge (posted 11-04 14:14) was the same.
-// The 3-hourly window poller (2026-11-06) now covers the 0-3/0-7 day cases; this 10-day window also covers a
-// West End review posted on day 4+ (Lives of Others, press night 10-29). Same 10-day window as One Minute Critic.
+// The window poller (2026-11-06) now covers the 0-3/0-7 day cases (West End 0-7 since BRO-8828); this 10-day window
+// covers a London review posted on day 8-10. Same 10-day window as One Minute Critic.
 // BRO-7402: Front Row Center posts late too. Of 229 reviews of shows opened since 2025-06, 58% went up
 // within 3 days of opening, 85% within 10 (median day 2, p90 day 12). Tristan & Yseult (+4d) and
 // Wuthering Heights (opened 2026-11-19, reviewed 11-24, +5d) fell past the 3-day window and the sweep found them.
@@ -41,7 +44,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Ghost Story were all found by the sweep 2.6-6.4 days after press night, past the 0-3 day window.
 // BRO-9079: The Stage posts late too. Of 447 reviews of shows opened since 2025-06, 79% went up within 3 days of opening,
 // 93% within 10. The Lives of Others (West End, press night 10-29, reviewed 11-02, +4d) fell past the 3-day West End window
-// and the audit sweep found it.
+// and the audit sweep found it. (BRO-8828 made that window 7 days; this entry now covers days 8-10.)
 const LATE_PUBLISHER_WINDOW_DAYS = { thestage: 10, 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14 };
 // Markets with a press night. Tours and regional stops have none (BRO-4724).
 const WINDOW_CATEGORIES = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
