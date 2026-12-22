@@ -363,6 +363,8 @@ async function main(argv = process.argv.slice(2)) {
   const handoffOn = process.env.RECHECK_HANDOFF_DISABLED !== 'true';
   // BRO-8966: RECHECK_REHANDOFF_DISABLED=true stops only the second and third hand-off of a still-failing card.
   const rehandoff = process.env.RECHECK_REHANDOFF_DISABLED !== 'true';
+  // BRO-8611: RECHECK_EARLY_HOLD_DISABLED=true hands off a failing card even while its quiet window is not over.
+  const earlyHold = process.env.RECHECK_EARLY_HOLD_DISABLED !== 'true';
   // BRO-8803: RECHECK_LEVEL_RULES=off|shadow|on (repo variable, default on) arms the level close rule.
   const levelMode = levelRulesMode();
   const maxCards = args.backlog ? MAX_CARDS_BACKLOG : MAX_CARDS;
@@ -755,7 +757,12 @@ async function main(argv = process.argv.slice(2)) {
       if (handoffOn && !t.rewatch && handedOff.length < MAX_HANDOFFS && (!t.verifyCmd || deadline - Date.now() >= MIN_REMAINING_MS_TO_START)) {
         const card = cardsById.get(t.cardId);
         const closeVerdict = !r.skip && r.status === 'pass' ? decideAutoClose({ card, target: t, result: r, botReceipts, levelRule }) : null;
-        const h = decideHandoff({ card, target: t, result: r, closeVerdict, closeRefused, rehandoff });
+        const h = decideHandoff({ card, target: t, result: r, closeVerdict, closeRefused, rehandoff, earlyHold });
+        // BRO-8611: a held card stays Paused; this row makes the hold countable and tells it apart from a stall.
+        if (h.held) {
+          ledger.appendEntry({ event: 'recheck-handoff-held', runId, cardId: t.cardId, name: t.name, reason: h.reason, verifyCmd: t.verifyCmd || null }, RECHECK_LEDGER_PATH);
+          console.error(`[recheck] ${t.cardId} hand-off held: ${h.reason}`);
+        }
         if (h.handoff) {
           const out = await handoffCard({ identifier: t.cardId, why: h.why });
           if (out.handedOff) handedOff.push(t.cardId);
