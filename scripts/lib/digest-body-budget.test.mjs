@@ -50,6 +50,38 @@ test('heavy Monday: body stays under the readable-text budget and passes body in
   assert.deepEqual(assertBodyInvariants(parts.body).violations, []);
 });
 
+// RULE21 / BRO-9623: the earlier fixture omitted the board narrative added
+// after the decision caps, so every section passed while the combined body grew.
+test('heavy Monday plus board health and new shows keeps actions visible and full detail in the report', (t) => {
+  const { summarizeBoardHealth } = require('./board-health-summary.js');
+  const { CATEGORIES } = require('./board-categories.js');
+  const { BOARD_TARGETS } = require('./board-numbers.js');
+  const cards = CATEGORIES.map((c, i) => ({ category: c.key, createdAt: '2026-09-01T00:00:00Z', identifier: `BRO-${10000 + i}` }));
+  const boardHealth = summarizeBoardHealth({
+    report: { open: cards.length, cards, categories: CATEGORIES.map(c => ({ ...c, exclusive: 1 })) },
+    flow: { created: 500, done: 700, canceled: 60 }, targets: BOARD_TARGETS, now: MONDAY,
+  });
+  const sections = heavySections();
+  sections.newShowTypes = { items: [{
+    title: 'A new pre-Broadway production', detail: 'Pre-Broadway', url: 'https://example.org/show',
+    reddit: { subreddit: 'Broadway', title: 'New production announced', body: 'The new production has announced its cast, creative team and dates ahead of the planned Broadway transfer. '.repeat(35), url: 'https://example.org/post' },
+  }] };
+  sections.inboxCheck = { at: MONDAY.toISOString(), checked: { reports: 20 }, inboxChecked: true, problems: [], fixed: [], drafts: [], waiting: [{ from: 'Example sender', subject: 'A reply needs attention', age: '1 day', url: 'https://example.org/mail' }] };
+  const parts = buildHtmlParts({ sections, boardHealth, now: MONDAY });
+  t.diagnostic(`Combined body: ${bodyVisibleChars(parts.body)} readable characters`);
+  assert.ok(bodyVisibleChars(parts.body) <= BODY_TEXT_BUDGET, `combined body has ${bodyVisibleChars(parts.body)} chars`);
+  assert.deepEqual(assertBodyInvariants(parts.body).violations, []);
+  assert.match(parts.body, /The cards, honestly/);
+  assert.ok(parts.body.includes(boardHealth.headline));
+  for (const sentence of boardHealth.sentences) assert.ok(parts.report.includes(sentence), 'full board wording remains in report');
+  for (const id of ['BRO-9000', 'BRO-9007', 'BRO-9020']) assert.ok(parts.body.includes(id), `${id} remains visible`);
+  assert.match(parts.body, /https:\/\/example.org\/mail/, 'inbox reply link stays visible');
+  assert.match(parts.body, /A new pre-Broadway production/);
+  assert.ok(parts.report.includes(sections.newShowTypes.items[0].reddit.body), 'full suggested post remains in report');
+  const { stripAttachmentClaims } = require('../send-morning-digest.js');
+  assert.doesNotMatch(stripAttachmentClaims(parts.body), /attached report|is attached to this email/);
+});
+
 test('at most 3 decision cards render in full per block; the rest are one line with Open', () => {
   const parts = buildHtmlParts({ sections: heavySections(), now: MONDAY });
   const fullCards = (parts.body.match(/Why it is yours:/g) || []).length;
@@ -57,6 +89,19 @@ test('at most 3 decision cards render in full per block; the rest are one line w
   // The first 8 reach the body (full or one line); the rest are counted, never silently dropped.
   for (let i = 0; i < 8; i += 1) assert.ok(parts.body.includes(`BRO-${9000 + i}`), `BRO-${9000 + i} missing from body`);
   assert.match(parts.body, /\+22 more waiting/);
+});
+
+test('long decision explanations compact only when necessary and retain full wording in the attachment', () => {
+  const sections = heavySections();
+  for (const block of [sections.needsYou, sections.awaitingOwner]) {
+    block.items = block.items.map(it => ({ ...it, decision: { ...it.decision, why: why.repeat(15) } }));
+  }
+  const parts = buildHtmlParts({ sections, now: MONDAY });
+  assert.ok(bodyVisibleChars(parts.body) <= BODY_TEXT_BUDGET);
+  assert.match(parts.body, /BRO-9000/);
+  assert.match(parts.body, /Chat with Claude/);
+  assert.doesNotMatch(parts.body, /Why it is yours:/);
+  assert.ok(parts.report.includes(why.repeat(15)), 'full explanation remains readable in report');
 });
 
 test('openings: body names only the ones that needed a person; the attachment lists every opening', () => {

@@ -677,21 +677,22 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   // Without autofix rows the fallback count also folds freshness/stuck in,
   // exactly like the technical "issues detected" line below.
   if (!Array.isArray(autofixRows)) view.tracked = fixing;
-  const decisionBlocksHtml = [
+  const renderDecisionBlocks = (maxFull) => [
     renderNeedsAttentionBlock(view.decisionQueued),
     // "Needs You" tab triage (card #870) — the owner's own pending decisions.
-    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
+    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull, maxItems: BODY_MAX_ROWS }) : '',
     decisionsListLinkHtml(sections.needsYou),
     // Waiting on your approval (BRO-282) — Linear issues carrying the
     // 'awaiting-owner' label (work finished, blocked on a plain-language yes,
     // e.g. the /visual-qa pre-push gate). Distinct from "Needs your decision"
     // above (session-scoped cmux state, dies with the tab): this is
     // issue-scoped and survives the originating session closing.
-    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
+    sections.awaitingOwner ? renderNamedDigestBlock('Waiting on your approval', sections.awaitingOwner, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull, maxItems: BODY_MAX_ROWS }) : '',
     // Parked in review (BRO-3376) — finished work waiting on the owner with
     // no opt-in marker; de-duplicated against awaitingOwner in buildOwnerView.
-    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull: BODY_MAX_FULL_CARDS, maxItems: BODY_MAX_ROWS }) : '',
+    view.reviewQueue ? renderNamedDigestBlock('Review queue', view.reviewQueue, { actionCards: true, showBanner: true, compactOld: !view.isMonday , maxFull, maxItems: BODY_MAX_ROWS }) : '',
   ].filter(Boolean).join('\n');
+  const decisionBlocksHtml = renderDecisionBlocks(BODY_MAX_FULL_CARDS);
   // Last night's openings (BRO-6645): one grade per press night, reviews live
   // and opening-night emails ready. Nights with no openings render nothing.
   let lastNightHtml = '';
@@ -720,8 +721,10 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   // New tour / pre-Broadway / UK regional shows with suggested Reddit posts
   // (BRO-6542). Quiet days render nothing; a stale snapshot is flagged by the
   // freshness banner like every other digest snapshot.
+  let newShowsHtml = '';
   try {
-    head.push(renderNewShowTypesBlock(sections.newShowTypes, { esc, now }));
+    newShowsHtml = renderNewShowTypesBlock(sections.newShowTypes, { esc, now });
+    head.push(newShowsHtml);
   } catch (err) {
     console.error(`[digest] WARN new-show-types block failed: ${String(err.message).slice(0, 120)}`);
   }
@@ -995,7 +998,20 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
     reportInner ? `<p style="font-size:15px;color:#444;margin:6px 0 0;">${REPORT_ATTACHED_NOTE}</p>` : '',
     ...footer].filter(Boolean).join('\n');
   const full = [...head, `<div style="margin:18px 0 0;border-top:1px solid #e5e5e5;padding-top:8px;">`, reportInner, `</div>`, ...footer].join('\n');
-  return { body: enforceBodyTypeFloor(body), full, report: reportInner ? buildReportDocument({ dateLabel, inner: reportInner }) : null };
+  // BRO-9623: account for ALL body sections, including board health and the
+  // inbox check, before deciding how much detail fits on a phone. Preserve
+  // owner actions; move informational detail first, then compact decisions
+  // using the existing linked-card renderer. Full wording stays in the report.
+  const { ATTACHED_REPORT_POINTER } = require('./lib/opening-grade.js');
+  const pointer = `<p style="font-size:14px;color:#666;">More detail is ${ATTACHED_REPORT_POINTER}.</p>`;
+  const { fitDigestBody } = require('./lib/digest-body-fit.js');
+  const fitted = fitDigestBody(body, [
+    { html: healthHtml, compactHtml: healthHtml ? require('./lib/board-health-summary.js').renderOwnerHtml({ ...boardHealth, sentences: boardHealth.sentences.slice(0, boardHealth.cancelShrink ? 3 : 2) }, esc) + pointer : '', alreadyInReport: true },
+    { html: newShowsHtml, compactHtml: newShowsHtml ? renderNewShowTypesBlock({ ...sections.newShowTypes, items: sections.newShowTypes.items.map(({ reddit, ...item }) => item) }, { esc, now }) + pointer : '' },
+    { html: decisionBlocksHtml, compactHtml: renderDecisionBlocks(0) + pointer },
+  ]);
+  const fittedReport = [reportInner, ...fitted.reportBlocks].filter(Boolean).join('\n');
+  return { body: enforceBodyTypeFloor(fitted.body), full, report: fittedReport ? buildReportDocument({ dateLabel, inner: fittedReport }) : null };
 }
 
 /**
