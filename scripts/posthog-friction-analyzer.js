@@ -183,12 +183,7 @@ function summarizeTicketClicks(rows) {
   return top.map(([show, platform, n]) => `  ${show} (${platform}): ${n}`).join('\n');
 }
 
-function summarizePromoClicks(rows) {
-  if (!rows.length) return '  (no promo clicks with placement data)';
-  return rows.slice(0, 8).map(([placement, variant, n]) =>
-    `  ${placement || '(unknown)'}${variant ? ` [${variant}]` : ''}: ${n}`
-  ).join('\n');
-}
+const { summarizePromoClicks } = require('./lib/promo-placement-metrics');
 
 function summarizeClosedShowTicketClicks(rows) {
   if (!rows.length) return null;

@@ -291,7 +291,7 @@ async function getPromoClicks() {
     FROM events
     WHERE event = 'promo_click' AND timestamp > now() - interval 7 day
       AND properties.placement IS NOT NULL
-    GROUP BY placement, variant ORDER BY n DESC LIMIT 15
+    GROUP BY placement, variant ORDER BY n DESC
   `);
 }
 
