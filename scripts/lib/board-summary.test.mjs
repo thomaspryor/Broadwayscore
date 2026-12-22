@@ -332,3 +332,18 @@ test('BRO-9301: the compact Stuck tile says what the cards are, not a vague poin
   const full = tilesFor(model({}), { startedIdle: 9 }).find((t) => t[0] === 'Stuck');
   assert.match(full[2], /"Started, but no update" row below/);
 });
+
+test('BRO-8611: a past-date card whose hand-off the recheck held (quiet window not over) is waiting, not overdue', () => {
+  const { summarizeAwaitingCheck } = require('./board-summary.js');
+  const { earlyHeldCardIds } = require('./board-categories.js');
+  const nowMs = NOW.getTime();
+  const ids = earlyHeldCardIds([
+    { ts: '2026-10-24T09:00:00Z', event: 'recheck-handoff-held', cardId: 'BRO-1' },
+    { ts: '2026-10-20T09:00:00Z', event: 'recheck-handoff-held', cardId: 'BRO-2' }, // stale: older than 48h
+    { ts: '2026-10-23T09:00:00Z', event: 'recheck-handoff-held', cardId: 'BRO-3' },
+    { ts: '2026-10-24T09:00:00Z', event: 'recheck-handoff', cardId: 'BRO-3', handedOff: true }, // handed off since
+  ], nowMs);
+  assert.deepEqual([...ids], ['BRO-1']);
+  assert.deepEqual(summarizeAwaitingCheck([paused('2026-10-20')], { now: NOW, earlyHeldIds: ids }), { waiting: 1, overdue: 0, parkedPastDate: 0, handedOffPastDate: 0, waitingAddedInWindow: 0 });
+  assert.equal(summarizeAwaitingCheck([paused('2026-10-20')], { now: NOW }).overdue, 1);
+});

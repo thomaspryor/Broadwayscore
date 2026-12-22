@@ -307,6 +307,8 @@ async function printRouteDryRun() {
     if (got.error) console.log(`(could not read the failing cards from Linear, owner holds not applied: ${got.error})`);
     held = heldForOwner(rows, new Map((got.cards || []).map((c) => [c.id, c])));
   }
+  // BRO-8611: the live run also holds back cards whose quiet window was not over.
+  held = [...new Set([...held, ...entries.filter((e) => e && e.event === 'recheck-handoff-held' && e.runId === lastRun.runId).map((e) => e.cardId)])];
   const batch = buildRouteBatch({ rows, handedOff, held, sha, ledgerEntries: before });
   console.log(`Run ${lastRun.runId}: ${rows.length} rechecked; mode tonight: ${mode.mode} (${mode.why})`);
   console.log(`Not routed: ${batch.skipped.env} could not run here, ${batch.skipped.handedOff} handed off, ${batch.skipped.held || 0} held for the owner, ${batch.skipped.routed} routed before, ${batch.skipped.coveredOpen} covered by an open card, ${batch.skipped.exhausted} retried the maximum times`);
@@ -617,6 +619,8 @@ async function main(argv = process.argv.slice(2)) {
   const reopenCounts = reopenLib.reopenCounts(reopenEntries);
   const reopenParked = reopenLib.parkedIds(reopenEntries);
   const queued = [];
+  // BRO-8611: cards whose hand-off was held because their quiet window is not over; never routed as regressions.
+  const earlyHeld = [];
   let reopenBudget = Math.max(0, reopenLib.reopenCap() - reopenLib.reopenedWithin(reopenEntries));
   const reopened = [];
   const parked = [];
@@ -760,6 +764,7 @@ async function main(argv = process.argv.slice(2)) {
         const h = decideHandoff({ card, target: t, result: r, closeVerdict, closeRefused, rehandoff, earlyHold });
         // BRO-8611: a held card stays Paused; this row makes the hold countable and tells it apart from a stall.
         if (h.held) {
+          earlyHeld.push(t.cardId);
           ledger.appendEntry({ event: 'recheck-handoff-held', runId, cardId: t.cardId, name: t.name, reason: h.reason, verifyCmd: t.verifyCmd || null }, RECHECK_LEDGER_PATH);
           console.error(`[recheck] ${t.cardId} hand-off held: ${h.reason}`);
         }
@@ -805,7 +810,8 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   // BRO-8403: same hold rule decideHandoff applies, so an owner-blocked Paused card is never routed.
-  const held = heldForOwner(results, cardsById);
+  // BRO-8611: plus the cards held tonight because their quiet window is not over (same rule decideHandoff applied).
+  const held = [...new Set([...heldForOwner(results, cardsById), ...earlyHeld])];
   await routeRealFailures({ runId, results, handedOff: [...handedOff, ...reopened, ...parked, ...queued], held, sha: (checkout && checkout.sha) || null, coverIndex, openIssues, fold: { createComment: linearClient.createComment, updateIssue: linearClient.updateIssue, getIssue: linearClient.getIssue, markDuplicate: markBatchDuplicate }, maxBatches: args.backlog ? 3 : 1 });
 
   const counts = summarize(results, { noCriteria: dropped.length });
@@ -813,7 +819,7 @@ async function main(argv = process.argv.slice(2)) {
   // BRO-8966: the shadow hit count that decides when RECHECK_BOT_RECEIPTS goes 'on', in the line people read.
   const botWouldClose = keptOpen.filter((k) => k.botReceiptsWouldClose === true).length;
   const closeNote = autoclose ? `; auto-close: ${closed.length} closed, ${keptOpen.length} passed but stayed open${botReceipts === 'shadow' && botWouldClose ? ` (${botWouldClose} would close once bot receipts are excused, RECHECK_BOT_RECEIPTS shadow)` : ''}` : '';
-  ledger.appendEntry({ event: 'recheck-summary', runId, counts, autoclose: autoclose ? { closed, keptOpen } : null, handedOff, reopened, parked, note: `${counts.pass} still work, ${counts.fail} do not, ${counts.unverifiable} not machine-verifiable (${couldNotRun} of them could not run on this machine), ${counts.skipped} skipped, ${counts.noCriteria} had no criteria to check${closeNote}${handedOff.length ? `; ${handedOff.length} handed to a worker` : ''}${reopened.length ? `; ${reopened.length} reopened` : ''}${parked.length ? `; ${parked.length} parked` : ''}` }, RECHECK_LEDGER_PATH);
+  ledger.appendEntry({ event: 'recheck-summary', runId, counts, autoclose: autoclose ? { closed, keptOpen } : null, handedOff, reopened, parked, note: `${counts.pass} still work, ${counts.fail} do not, ${counts.unverifiable} not machine-verifiable (${couldNotRun} of them could not run on this machine), ${counts.skipped} skipped, ${counts.noCriteria} had no criteria to check${closeNote}${handedOff.length ? `; ${handedOff.length} handed to a worker` : ''}${reopened.length ? `; ${reopened.length} reopened` : ''}${parked.length ? `; ${parked.length} parked` : ''}${earlyHeld.length ? `; ${earlyHeld.length} held until their quiet window ends` : ''}` }, RECHECK_LEDGER_PATH);
   console.error(`[recheck] done: ${JSON.stringify(counts)}${autoclose ? ` autoclose=${JSON.stringify({ closed, keptOpen })}` : ''}`);
 }
 
