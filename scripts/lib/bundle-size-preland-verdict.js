@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+'use strict';
+// BRO-9137: the page-size cap rule and the pre-land verdict, in one place.
+//
+// Five "Bundle Size Check is red on main" incidents (BRO-7830, BRO-8416,
+// BRO-9120, the Dec 11 BRO-9240 regression, BRO-9628). land.yml measured the
+// rebased tree before landing from 2026-12-10, but only as a warning: on
+// 2026-12-19 it printed "/my-shows: 332.2kB exceeds 330kB absolute cap" for
+// land/bro-9614-four-designs (run 50494473527) and the land went through,
+// leaving main red for two days. Now a cap breach refuses the land.
+//
+// Fail open: no report (build crash, timeout, cancelled job) or an unreadable
+// one is `allow`. check-performance.yml on main stays the backstop for those
+// and for merge-train combinations, which are measured one branch at a time.
+const fs = require('fs');
+
+/** Pages over the cap, heaviest first. exemptRe pages (internal tools) never count. */
+function findCapBreaches(pages, cap, exemptRe) {
+  return Object.entries(pages || {})
+    .filter(([page, size]) => typeof size === 'number' && size > cap && !(exemptRe && exemptRe.test(page)))
+    .map(([page, size]) => ({ page, size }))
+    .sort((a, b) => b.size - a.size);
+}
+
+/**
+ * @param {string|null} reportText contents of check-bundle-size.js --report-json, or null if absent
+ * @returns {{verdict: 'pass'|'refuse'|'allow', reason: string}}
+ */
+function decidePrelandVerdict(reportText) {
+  if (reportText == null || String(reportText).trim() === '') {
+    return { verdict: 'allow', reason: 'no bundle-size report (the check crashed, timed out or did not run); not judged' };
+  }
+  let report;
+  try { report = JSON.parse(reportText); } catch {
+    return { verdict: 'allow', reason: 'bundle-size report is not valid JSON; not judged' };
+  }
+  if (!report || !Array.isArray(report.capBreaches) || typeof report.cap !== 'number') {
+    return { verdict: 'allow', reason: 'bundle-size report has no capBreaches/cap; not judged' };
+  }
+  if (report.capBreaches.length === 0) {
+    return { verdict: 'pass', reason: `every page is under the ${report.cap}kB first-load JS cap` };
+  }
+  const list = report.capBreaches.map((b) => `${b.page} ${b.size}kB`).join(', ');
+  return { verdict: 'refuse', reason: `over the ${report.cap}kB first-load JS cap: ${list}` };
+}
+
+if (require.main === module) {
+  const i = process.argv.indexOf('--report');
+  const file = i > -1 ? process.argv[i + 1] : null;
+  let text = null;
+  if (file) { try { text = fs.readFileSync(file, 'utf8'); } catch { text = null; } }
+  const { verdict, reason } = decidePrelandVerdict(text);
+  // One line each, safe for $GITHUB_OUTPUT.
+  console.log(`verdict=${verdict}`);
+  console.log(`reason=${reason.replace(/[\r\n]+/g, ' ')}`);
+}
+
+module.exports = { findCapBreaches, decidePrelandVerdict };
