@@ -413,11 +413,18 @@ function venueWordsOf(show) {
 // The house an "at ..." phrase names: its words up to the last house word in the next five ("Hackney Empire",
 // "Young Vic Maria Theatre"), or "Theatre Royal <Town>". null when no house word follows.
 function atHousePhrase(rest) {
-  const words = rest.split(/\s(?:review|reviews|reviewed)(?:\s|$)/)[0].trim().split(/\s+/).filter((w) => w && w !== 'the').slice(0, 5);
+  // BRO-7821: a leading "review" word is the headline's label, not part of the house: "– review: Theatre Royal
+  // Stratford East" made the house "review theatre", whose only distinctive word ("review") vetoed the show's own house.
+  // After a stripped label the house must start the phrase (house word within three words, or "Theatre Royal ..."):
+  // "– review: Kelsey Grammer English National Opera" is a subtitle naming people, not a house.
+  const unlabelled = ` ${rest}`.replace(/^(?:\s+(?:review|reviews|reviewed))+(?=\s|$)/, '');
+  const labelled = unlabelled.length !== rest.length + 1;
+  const words = unlabelled.split(/\s(?:review|reviews|reviewed)(?:\s|$)/)[0].trim().split(/\s+/).filter((w) => w && w !== 'the').slice(0, 5);
   let i = -1;
   words.forEach((w, k) => { if (AT_HOUSE_WORD_RE.test(w)) i = k; });
   // "and" joins titles in a roundup ("Taken at Midnight and The Ruling Class"), never a house name.
   if (i < 0 || words.slice(0, i + 1).includes('and')) return null;
+  if (labelled && i > 2 && !(words[0] === 'theatre' && words[1] === 'royal')) return null;
   if (words[0] === 'theatre' && words[1] === 'royal') return words.slice(0, Math.max(3, i + 1)).join(' ');
   return words.slice(0, i + 1).join(' ');
 }
