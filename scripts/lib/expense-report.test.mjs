@@ -1,0 +1,74 @@
+// BRO-9749: owner cost emails. Requires the real functions (CLAUDE.md rule 15).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { buildWeeklyCheck, buildMonthlyReport, firstBusinessDay, money } = require('./expense-report.js');
+const { buildWeeklyHtml, buildMonthlyHtml } = require('./expense-report-email.js');
+
+const row = (date, vendorKey, amt, kind = 'subscription', category = 'hosting', extra = {}) => ({ date, vendorKey, vendor: vendorKey, kind, category, amountUsd: amt, amountBusiness: amt, ...extra });
+
+function ledger() {
+  const rows = [];
+  for (const m of ['2026-08', '2026-09', '2026-10', '2026-11']) {
+    rows.push(row(`${m}-05`, 'host', 20));
+    rows.push(row(`${m}-03`, 'llm', 1000, 'usage-recharge', 'llm'));
+    rows.push(row(`${m}-17`, 'llm', 1000, 'usage-recharge', 'llm'));
+  }
+  rows.push(row('2026-09-08', 'stopped', 8)); rows.push(row('2026-10-08', 'stopped', 8)); // stopped before Nov
+  return rows;
+}
+
+test('weekly: a quiet week has no flags and says so', () => {
+  const rows = [...ledger(), row('2026-12-05', 'host', 20), row('2026-12-03', 'llm', 1000, 'usage-recharge', 'llm'), row('2026-12-15', 'host', 0.01, 'usage')];
+  const r = buildWeeklyCheck({ expenses: rows, asOf: '2026-12-21' });
+  assert.deepEqual(r.flags.map((f) => f.kind), []);
+  assert.match(buildWeeklyHtml(r), /Nothing this week/);
+});
+
+test('weekly: big charge, new vendor, missed bill, stale reader', () => {
+  const rows = [...ledger(), row('2026-12-03', 'llm', 1000, 'usage-recharge', 'llm'), row('2026-12-02', 'host', 80), row('2026-12-04', 'newco', 30)];
+  const r = buildWeeklyCheck({ expenses: rows, asOf: '2026-12-07' });
+  const kinds = r.flags.map((f) => f.kind).sort();
+  assert.ok(kinds.includes('big-charge'), kinds.join());
+  assert.ok(kinds.includes('new-vendor'), kinds.join());
+  const late = buildWeeklyCheck({ expenses: ledger(), asOf: '2026-12-21' });
+  assert.ok(late.flags.some((f) => f.kind === 'missing' && f.vendor === 'host'));
+  assert.ok(late.flags.some((f) => f.kind === 'reader'));
+  // A plan that already stopped in November is neither missing nor upcoming.
+  assert.ok(!late.flags.some((f) => f.vendor === 'stopped'));
+  assert.ok(!late.upcoming.some((u) => u.vendor === 'stopped'));
+});
+
+test('weekly: a flat plan billed early in the month is not a pace alarm', () => {
+  const rows = [...ledger().filter((r) => r.vendorKey !== 'llm'), row('2026-11-25', 'sd', 50, 'extra-topup', 'scraping')];
+  for (const m of ['2026-09', '2026-10', '2026-11', '2026-12']) rows.push(row(`${m}-03`, 'sd', 200, 'subscription', 'scraping'));
+  const r = buildWeeklyCheck({ expenses: rows, asOf: '2026-12-14' });
+  assert.ok(!r.flags.some((f) => f.kind === 'pace'), JSON.stringify(r.flags));
+});
+
+test('weekly: personal mail in the review queue never reaches the email', () => {
+  const q = [{ date: '2026-12-16T10:00:00Z', from: 'Some Clinic <billing@clinic.example>', subject: 'Thank you for your payment' }, { date: '2026-12-16T10:00:00Z', from: 'The Buffer Team <hello@buffer.com>', subject: 'Your invoice' }];
+  const r = buildWeeklyCheck({ expenses: ledger(), reviewQueue: q, asOf: '2026-12-21' });
+  const html = buildWeeklyHtml(r);
+  assert.match(html, /Buffer/);
+  assert.doesNotMatch(html, /Clinic|clinic/);
+});
+
+test('monthly: P&L, coverage and subscriptions', () => {
+  const rev = [{ month: '2026-11', sourceKey: 'affiliate', source: 'Affiliate commissions', amountUsd: 500, status: 'realized' }];
+  const r = buildMonthlyReport({ expenses: ledger(), revenue: rev, month: '2026-11' });
+  assert.equal(r.cost, 2020);
+  assert.equal(r.net, -1520);
+  assert.equal(r.coverage, 25);
+  assert.ok(r.subs.find((s) => s.vendor === 'host').stillActive);
+  assert.ok(!r.subs.find((s) => s.vendor === 'stopped').stillActive);
+  assert.match(buildMonthlyHtml(r), /Money in and out, November 2026/);
+});
+
+test('helpers', () => {
+  assert.equal(firstBusinessDay('2027-01-15'), '2027-01-01');
+  assert.equal(firstBusinessDay('2026-11-10'), '2026-11-02');
+  assert.equal(money(11795.23), '$11.8K');
+  assert.equal(money(6.53), '$6.53');
+});

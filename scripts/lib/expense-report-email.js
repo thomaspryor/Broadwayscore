@@ -1,0 +1,252 @@
+'use strict';
+/**
+ * expense-report-email.js (BRO-9749): render and send the owner's cost emails.
+ *
+ *   weekly  — "Costs, week of Dec 14": normal or not, anything off, what renews this week.
+ *   monthly — "Money in and out, November": profit and loss, what moved, subscriptions.
+ *
+ * Same look as the other Monday owner emails (social-channels-email.js): light theme,
+ * tiles two-three across on a phone, colour only for a result outside its normal range.
+ * Owner-only transactional send (never a broadcast, CLAUDE.md rule 17).
+ */
+const { escapeHtml, FONT } = require('./email-templates');
+const { sendOwnerEmail } = require('./owner-email-send');
+const { renderChartPng } = require('./traffic-report-email');
+const { money, shortDate, monthName, ordinal } = require('./expense-report');
+
+const FROM_NAME = 'BWSC Costs';
+const GREEN = '#047857';
+const RED = '#b91c1c';
+const GREY = '#6b7280';
+const INK = '#111827';
+const GROUP_COLORS = {
+  'AI models': '#4f46e5',
+  'Hosting and apps': '#0d9488',
+  'Review gathering (scraping)': '#f59e0b',
+  'News and data subscriptions': '#db2777',
+  Email: '#2563eb',
+  Analytics: '#9ca3af',
+  'Other tools': '#6b7280',
+};
+
+const H2 = '<h2 style="font-size:18px;margin:24px 0 8px;">';
+const attr = (v) => escapeHtml(v).replace(/"/g, '&quot;');
+const pctChange = (now, was) => (was ? Math.round((now - was) / was * 100) : null);
+
+function tile(label, value, sub, color = GREY) {
+  return `<div style="display:inline-block;box-sizing:border-box;width:32%;margin:0 1.3% 8px 0;padding:10px 8px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;vertical-align:top;font-size:14px;line-height:1.3;">`
+    + `<div style="font-size:14px;color:${GREY};">${escapeHtml(label)}</div>`
+    + `<div style="font-size:24px;font-weight:700;color:${INK};margin:2px 0;">${escapeHtml(value)}</div>`
+    + `<div style="font-size:14px;color:${color};${color !== GREY ? 'font-weight:600;' : ''}">${escapeHtml(sub)}</div>`
+    + '</div>';
+}
+const tiles = (...ts) => `<div style="font-size:0;margin:4px 0 4px;">${ts.join('')}</div>`;
+
+function table(head, rows, { alignRight = [] } = {}) {
+  const th = head.map((h, i) => `<th style="padding:6px 4px;border-bottom:2px solid #e5e7eb;text-align:${alignRight.includes(i) ? 'right' : 'left'};font-size:14px;color:${GREY};font-weight:600;white-space:nowrap;">${escapeHtml(h)}</th>`).join('');
+  const tr = rows.map((r) => `<tr>${r.map((c, i) => {
+    const cell = typeof c === 'object' && c ? c : { text: c };
+    return `<td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;font-size:14px;text-align:${alignRight.includes(i) ? 'right' : 'left'};${alignRight.includes(i) ? 'white-space:nowrap;' : ''}color:${cell.color || INK};${cell.bold ? 'font-weight:600;' : ''}">${escapeHtml(cell.text)}</td>`;
+  }).join('')}</tr>`).join('');
+  return `<table role="presentation" style="width:100%;border-collapse:collapse;margin:4px 0;"><tr>${th}</tr>${tr}</table>`;
+}
+
+const wrap = (parts) => require('./email-type-floor').enforceTypeFloor(`<div style="font-family:${FONT};font-size:15px;line-height:1.5;color:${INK};max-width:640px;">${parts.join('')}</div>`);
+
+// ---------------------------------------------------------------- weekly
+
+function weeklyVerdict(r) {
+  const issues = r.flags.filter((f) => !f.good).length;
+  if (!issues && r.weekJudge.verdict !== 'up') return 'Spending is normal and nothing looks off.';
+  if (!issues) return 'Spending ran above its normal range this week.';
+  return issues === 1 ? '1 thing is worth a look.' : `${issues} things are worth a look.`;
+}
+
+function buildWeeklyHtml(r) {
+  const parts = [];
+  const j = r.weekJudge;
+  parts.push(`<h1 style="font-size:22px;margin:0 0 4px;">Costs, week of ${escapeHtml(shortDate(r.weekStart))}</h1>`);
+  parts.push(`<p style="margin:0 0 12px;font-size:16px;"><strong>${escapeHtml(weeklyVerdict(r))}</strong></p>`);
+
+  const weekSub = j.verdict === 'too-few' ? 'Not enough weeks to judge'
+    : j.verdict === 'up' ? `Above normal (usual ${money(j.mean)})`
+      : j.verdict === 'down' ? `Below normal (usual ${money(j.mean)})` : `Normal week (usual ${money(j.mean)})`;
+  const weekColor = j.verdict === 'up' ? RED : j.verdict === 'down' ? GREEN : GREY;
+  const mtdChange = pctChange(r.mtd, r.prevMtd);
+  const monthLabel = new Date(`${r.month}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+  const mtdSub = r.prevMtd ? `vs ${money(r.prevMtd)} by the ${ordinal(r.monthDay)} last month` : 'First month on record';
+  const sw = r.scrapingWeek; const sp = r.scrapingPrev;
+  parts.push(tiles(
+    tile('This week', money(r.weekTotal), weekSub, weekColor),
+    tile(`${monthLabel} so far`, money(r.mtd), mtdSub, mtdChange != null && mtdChange > 30 ? RED : GREY),
+    tile('Scraping (billed daily)', sw.days ? money(sw.total) : 'n/a', sp.days ? `week before ${money(sp.total)}` : 'No daily billing data'),
+  ));
+
+  const issues = r.flags.filter((f) => !f.good);
+  const good = r.flags.filter((f) => f.good);
+  parts.push(`${H2}Worth a look</h2>`);
+  if (issues.length) parts.push(`<ul style="margin:0;padding-left:20px;font-size:15px;">${issues.map((f) => `<li style="margin:6px 0;">${escapeHtml(f.text)}</li>`).join('')}</ul>`);
+  else parts.push('<p style="margin:0;font-size:15px;">Nothing this week: no unusual charges, no new vendors, no missed bills.</p>');
+  if (good.length) parts.push(`<p style="margin:8px 0 0;font-size:15px;color:${GREEN};">${good.map((f) => escapeHtml(f.text)).join(' ')}</p>`);
+
+  if (r.upcoming.length) {
+    parts.push(`${H2}Coming up this week</h2>`);
+    parts.push(table(['Date', 'What', 'Usual amount'], r.upcoming.map((u) => [shortDate(u.date), `${u.vendor}${u.note === 'plan cycle ends' ? ' (plan cycle ends)' : ''}`, u.amount == null ? '–' : money(u.amount)]), { alignRight: [2] }));
+  }
+
+  if (r.topVendors.length) {
+    parts.push(`${H2}Charged this week</h2>`);
+    parts.push(table(['Vendor', 'Charges', 'Amount'], r.topVendors.slice(0, 8).map((v) => [v.vendor, String(v.count), money(v.amount)]), { alignRight: [1, 2] }));
+  }
+
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">From the receipts in your finance dashboard (business share only), newest ${r.newestReceipt ? escapeHtml(shortDate(r.newestReceipt)) : 'none'}. Claude API is bought as prepaid credit, so a week shows when credit was bought, not used. Usual is the average of the last 8 weeks. The full picture comes in the monthly report.</p>`);
+  return wrap(parts);
+}
+
+function buildWeeklySubject(r) {
+  const issues = r.flags.filter((f) => !f.good).length;
+  return `Costs, week of ${shortDate(r.weekStart)}: ${money(r.weekTotal)}, ${issues ? `${issues} to look at` : 'nothing off'}`;
+}
+
+// ---------------------------------------------------------------- monthly
+
+function trendChart(r) {
+  const labels = r.trend.map((t) => new Date(`${t.month}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }));
+  const groups = r.groups.filter((g) => r.trend.some((t) => t.byGroup[g] > 0));
+  return {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { type: 'line', label: 'Revenue', data: r.trend.map((t) => (t.month < r.firstRevenueMonth ? null : t.revenue)), spanGaps: false, borderColor: GREEN, backgroundColor: GREEN, fill: false, borderWidth: 3, pointRadius: 3 },
+        ...groups.map((g) => ({ label: g, data: r.trend.map((t) => t.byGroup[g]), backgroundColor: GROUP_COLORS[g] || GREY })),
+      ],
+    },
+    options: {
+      title: { display: true, text: 'Costs by group and revenue, by month', fontSize: 16 },
+      legend: { position: 'bottom', labels: { boxWidth: 12, fontSize: 12 } },
+      scales: {
+        xAxes: [{ stacked: true, ticks: { fontSize: 13 }, gridLines: { display: false } }],
+        yAxes: [{ stacked: true, ticks: { min: 0, beginAtZero: true, fontSize: 13 } }],
+      },
+    },
+  };
+}
+
+/** Waterfall: last month's total, each group's change, this month's total. */
+function bridgeChart(r) {
+  const steps = [{ label: 'Last month', base: 0, value: r.prevCost, color: '#9ca3af' }];
+  let running = r.prevCost;
+  for (const b of r.bridge.slice(0, 5)) {
+    const next = running + b.change;
+    steps.push({ label: b.group.replace(/ \(.*\)/, ''), base: Math.min(running, next), value: Math.abs(b.change), color: b.change < 0 ? GREEN : RED });
+    running = next;
+  }
+  steps.push({ label: 'This month', base: 0, value: r.cost, color: '#4b5563' });
+  // Start the axis below the lower total so the changes are visible, not slivers on a tall bar.
+  const lowest = Math.min(r.prevCost, r.cost, ...steps.slice(1, -1).map((s) => s.base));
+  const axisMin = Math.max(0, Math.floor(lowest * 0.8 / 1000) * 1000);
+  return {
+    type: 'bar',
+    data: {
+      labels: steps.map((s) => s.label),
+      datasets: [
+        { label: 'base', data: steps.map((s) => s.base), backgroundColor: 'rgba(0,0,0,0)' },
+        { label: 'change', data: steps.map((s) => Math.round(s.value)), backgroundColor: steps.map((s) => s.color) },
+      ],
+    },
+    options: {
+      title: { display: true, text: 'What moved total cost from last month', fontSize: 16 },
+      legend: { display: false },
+      scales: {
+        xAxes: [{ stacked: true, ticks: { fontSize: 12 }, gridLines: { display: false } }],
+        yAxes: [{ stacked: true, ticks: { min: axisMin, fontSize: 13 } }],
+      },
+    },
+  };
+}
+
+function buildMonthlyHtml(r, { images = {} } = {}) {
+  const parts = [];
+  const name = monthName(r.month);
+  const ch = pctChange(r.cost, r.prevCost);
+  parts.push(`<h1 style="font-size:22px;margin:0 0 4px;">Money in and out, ${escapeHtml(name)}</h1>`);
+  const lead = `Costs were ${money(r.cost)}${ch != null ? `, ${Math.abs(ch)}% ${ch < 0 ? 'less' : 'more'} than ${monthName(r.trend[r.trend.length - 2].month).split(' ')[0]}` : ''}. Revenue was ${money(r.revenue)}${r.revenuePending ? ' (some still pending)' : ''}, which covered ${r.coverage}% of costs.`;
+  parts.push(`<p style="margin:0 0 12px;font-size:16px;"><strong>${escapeHtml(lead)}</strong></p>`);
+
+  parts.push(tiles(
+    tile('Costs', money(r.cost), `3 months before: ${money(r.avg3Cost)} avg`),
+    tile('Revenue', money(r.revenue), r.prevRevenue ? `month before ${money(r.prevRevenue)}` : ''),
+    tile('Net', money(r.net), r.net < 0 ? 'Loss' : 'Profit', r.net < 0 ? RED : GREEN),
+  ));
+  if (r.visits) {
+    parts.push(tiles(
+      tile('Cost per 1,000 visits', money(r.costPer1k), `${r.visits.toLocaleString('en-US')} visits`),
+      tile('Revenue per 1,000 visits', money(r.revenuePer1k), 'Ticket commission'),
+      tile('Subscriptions', money(r.subsMonthly), 'a month, fixed'),
+    ));
+  }
+
+  if (images.trend) parts.push(`<p style="margin:12px 0 8px;"><img src="${attr(images.trend)}" alt="Costs by group and revenue, by month" width="600" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
+
+  parts.push(`${H2}What moved</h2>`);
+  if (images.bridge) parts.push(`<p style="margin:4px 0 8px;"><img src="${attr(images.bridge)}" alt="What moved total cost from last month" width="600" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
+  if (r.movers.length) {
+    parts.push(table(['Vendor', 'This month', 'Last month', 'Change'], r.movers.map((m) => [
+      `${m.vendor}${m.chargesNow !== m.chargesWas && /Claude API|Gemini|OpenAI/.test(m.vendor) ? ` (${m.chargesNow} top-ups vs ${m.chargesWas})` : ''}`,
+      money(m.now), money(m.was), { text: `${m.change > 0 ? '+' : ''}${money(m.change)}`, color: m.change > 0 ? RED : GREEN, bold: true },
+    ]), { alignRight: [1, 2, 3] }));
+  }
+
+  if (r.claude.receipts > 0) {
+    parts.push(`${H2}Where the Claude money went</h2>`);
+    const share = r.claude.sessions && r.claude.receipts ? Math.round(r.claude.sessions / r.claude.receipts * 100) : null;
+    parts.push(`<p style="margin:0 0 6px;font-size:15px;">Claude API credit bought: <strong>${money(r.claude.receipts)}</strong>. Worker sessions used an estimated <strong>${money(r.claude.sessions)}</strong> across ${r.claude.sessionCount} sessions${share != null ? ` (about ${share}% of what was bought)` : ''}; the rest went to site pipelines like review scoring, or is still unused credit.</p>`);
+    if (r.claude.topSessions.length) parts.push(table(['Biggest sessions', 'Estimated'], r.claude.topSessions.map((s) => [s.origin, money(s.cost)]), { alignRight: [1] }));
+  }
+
+  if (r.revenueBySource.length) {
+    parts.push(`${H2}Revenue</h2>`);
+    parts.push(table(['Source', 'Amount', 'Status'], r.revenueBySource.map((s) => [s.source, money(s.amount), s.status === 'pending' ? 'Pending' : 'Paid']), { alignRight: [1] }));
+  }
+
+  parts.push(`${H2}Subscriptions</h2>`);
+  parts.push(table(['Service', 'Price', 'Next bill'], r.subs.map((s) => [
+    s.vendor, money(s.amount), s.stillActive ? shortDate(s.nextDate) : { text: `None since ${shortDate(s.lastDate)}`, color: GREY },
+  ]), { alignRight: [1, 2] }));
+
+  parts.push(`${H2}Next month</h2>`);
+  parts.push(`<p style="margin:0;font-size:15px;">Likely <strong>${money(r.forecast.low)} to ${money(r.forecast.high)}</strong>: ${money(r.forecast.subscriptions)} of fixed subscriptions plus usage bills at the low and high of the last three months.</p>`);
+
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">From the receipts in your finance dashboard (business share only). Receipts are dated when a card was charged; Claude API is prepaid credit, so a month shows when credit was bought. Yearly fees with no email receipt (Apple Developer, domains) are not counted. Session figures are estimates from each session's token use.</p>`);
+  return wrap(parts);
+}
+
+function buildMonthlySubject(r) {
+  return `Money in and out, ${monthName(r.month)}: costs ${money(r.cost)}, revenue ${money(r.revenue)}`;
+}
+
+/** Render, then send to the owner (or `to`). dryRun returns the html and chart PNGs. */
+async function sendExpenseEmail(report, { to, subjectPrefix = '', dryRun = false, fetchImpl, idempotent = true } = {}) {
+  const attachments = []; const images = {}; const pngs = {};
+  let html; let subject;
+  if (report.kind === 'monthly') {
+    for (const [k, cfg, h] of [['trend', trendChart(report), 340], ['bridge', bridgeChart(report), 280]]) {
+      const png = await renderChartPng(cfg, { width: 600, height: h, ...(fetchImpl ? { fetchImpl } : {}) });
+      if (png) { pngs[k] = png; images[k] = `cid:cost-${k}`; attachments.push({ filename: `cost-${k}.png`, content: png.toString('base64'), content_id: `cost-${k}` }); }
+    }
+    html = buildMonthlyHtml(report, { images });
+    subject = `${subjectPrefix}${buildMonthlySubject(report)}`;
+  } else {
+    html = buildWeeklyHtml(report);
+    subject = `${subjectPrefix}${buildWeeklySubject(report)}`;
+  }
+  const owner = to || process.env.OWNER_EMAIL;
+  if (dryRun) return { sent: false, reason: 'dry-run', subject, html, pngs };
+  if (!process.env.RESEND_API_KEY || !owner) return { sent: false, reason: 'RESEND_API_KEY or OWNER_EMAIL not set', subject, html, pngs };
+  const periodKey = report.kind === 'monthly' ? report.month : report.weekStart;
+  const { id } = await sendOwnerEmail({ fromName: FROM_NAME, subject, html, attachments, to: owner, keyPrefix: `expense-${report.kind}`, weekKey: periodKey, payloadHash: idempotent ? '' : String(Date.now()) });
+  return { sent: true, id, subject, to: owner, html, pngs };
+}
+
+module.exports = { buildWeeklyHtml, buildWeeklySubject, buildMonthlyHtml, buildMonthlySubject, trendChart, bridgeChart, sendExpenseEmail };
