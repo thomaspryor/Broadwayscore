@@ -81,7 +81,7 @@ function badge(t) {
   const on = t.dir && t.label !== 'One person';
   const col = !on ? C.muted : t.dir === 'up' ? '#1d4ed8' : '#c2410c';
   // A level row whose 6-month move is the news says both, or "2,741 → 2,517 ▲ Up" reads as a mistake.
-  return `${on && !t.recent ? 'Normal now,<br>' : ''}<span style="color:${col};${on ? 'font-weight:600;' : ''}">${on ? (t.dir === 'up' ? '▲ ' : '▼ ') : ''}${t.label}</span>`;
+  return `${on && !t.recent ? `<span style="color:${C.muted};">Normal now</span><br>` : ''}<span style="color:${col};${on ? 'font-weight:600;' : ''}">${on ? (t.dir === 'up' ? '▲ ' : '▼ ') : ''}${t.label}</span>`;
 }
 /** rows: [{name, series, fmt, now, before, dir, label}] */
 function trendTable(rows, head = ['', '6 months', 'Before → now', 'Real change?']) {
@@ -97,7 +97,7 @@ function heat(rate, lo, hi) {
 }
 
 /** Long moves name the old level: the 8-week 'before' column can't show them. */
-const longLabel = (v, fmt) => (!v.recent && v.long ? `${v.long === 'up' ? 'up' : 'down'} from ${fmt(v.longBefore)} over 6 months` : v.word);
+const longLabel = (v, fmt) => (!v.recent && v.long ? `from ${fmt(v.longBefore)}<br>in 6 months` : v.word);
 /** One row per item of a share table, with its verdict and (for a real recent move) what drove it. */
 function shareTrends(site, dim, n, nameOf, pageName) {
   const totals = totalsOf(site[dim]);

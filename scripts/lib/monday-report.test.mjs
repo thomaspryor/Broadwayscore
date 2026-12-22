@@ -334,7 +334,7 @@ test('a level number with a 6-month move says both, and no page is shown as a ra
   const s = site();
   s.weeks = s.weeks.map((w, i) => ({ ...w, visitors: (i < 18 ? 3000 : 5000) + (i % 3) * 50, visits: 7000, pages: 20000 }));
   const html = build({ site: s }).html({});
-  assert.match(html, /Normal now,<br><span[^>]*>▲ up from 3,0\d\d over 6 months/);
+  assert.match(html, /Normal now<\/span><br><span[^>]*>▲ from 3,0\d\d<br>in 6 months/);
   assert.match(html, /a typical week has gone from 3,0\d\d to 5,0\d\d visitors over 6 months/);
   const { pageName } = require('./traffic-report-human.js');
   for (const p of ['/my-shows', '/tony-awards/2026/predictions', '/rush']) assert.doesNotMatch(pageName(p), /\//);
