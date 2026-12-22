@@ -419,7 +419,29 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   // The visits series must end on the same Monday as every other number in the brief.
   const visitsAligned = extras && extras.week && ds.labels && ds.labels.length
     && ds.labels[ds.labels.length - 1] === new Date(`${extras.week.start}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  if (extras && extras.brief && !extras.brief.error && metricsJson) try {
+  if (extras && extras.brief && extras.brief.site && !extras.brief.site.error) try {
+    // BRO-9736: website first, then people. Any fault falls back to the short layout below.
+    const M = require('./monday-report');
+    const H = require('./traffic-report-human');
+    const shows = H.loadShows();
+    const raw = loadAccountsRaw(accountsPath);
+    const m = M.buildMondayReport({ week: extras.week, ...extras.brief, accountTotal: raw && raw.accounts ? raw.accounts.total : null, pageName: (path) => H.pageName(path, shows).replace(/^the /, '').replace(/ page$/, '').replace(/^./, (c) => c.toUpperCase()) });
+    const img = {}; const files = [];
+    for (const [k, c] of Object.entries(m.charts)) {
+      const png = await renderChartPng(c.config, { width: 420, height: c.height });
+      if (png) { img[k] = `monday-${k}`; files.push({ filename: `monday-${k}.png`, content: png.toString('base64'), content_id: `monday-${k}` }); }
+    }
+    const links = (dashboardUrl ? `<p style="margin:12px 0 0;font-size:14px;"><a href="${attr(dashboardUrl)}" style="${LINK}">Full dashboard</a>${accountsUrl ? ` · <a href="${attr(accountsUrl)}" style="${LINK}">Accounts page</a>` : ''}</p>` : '')
+      + (runUrl ? `<p style="margin:6px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${attr(runUrl)}">${escapeHtml(runUrl)}</a></p>` : '');
+    html = M.wrap(m.html(img) + require('./competitor-watch-section').competitorHtml(competitors) + m.foot + links);
+    subject = `${subjectPrefix}${m.subject}`;
+    charts = { images: Object.values(img), attachments: [] };
+    extraAttachments.push(...files, { filename: 'traffic-summary.md', content: Buffer.from(body).toString('base64') });
+  } catch (e) {
+    console.error(`[email] website-and-people layout failed (${e.message}); trying the short layout`);
+    html = null; extraAttachments.length = 0;
+  }
+  if (!html && extras && extras.brief && !extras.brief.error && metricsJson) try {
     // BRO-9736: the short layout. The long human summary goes into the attachment.
     const H = require('./traffic-report-human');
     const shows = H.loadShows();
