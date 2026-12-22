@@ -50,10 +50,11 @@ function run(show, context) {
       if (data) saved.push({ filename, filePath, data });
     } catch { /* unreadable file: skipped */ }
   }
-  for (const { filename, data } of saved) {
+  for (const file of saved) {
+    const { filename, filePath, data } = file;
     if (!data.url || !shippedByUrl.has(data.url)) continue;
     // BRO-8697: an excluded copy that shares the live review's URL did not ship.
-    if (shippedByAnotherFile(filename, data, saved, show)) continue;
+    if (shippedByAnotherFile(file, saved, show, context.reviewsDoc[show.id] || [])) continue;
 
     // Concatenate signals that could carry a title mention
     const haystack = [
@@ -84,7 +85,7 @@ function run(show, context) {
         outletId: data.outletId,
         criticName: data.criticName,
         haystackLength: haystack ? haystack.length : 0,
-        triage: classifyUnmatchedReview(data, haystack.length),
+        triage: classifyUnmatchedReview(data, haystack.length, { show, filePath }),
       });
       continue;
     }
@@ -130,7 +131,7 @@ function run(show, context) {
       criticName: data.criticName,
       haystackLength: haystack.length,
       textIssuesFlag: hasTitleMissingFlag,
-      triage: classifyUnmatchedReview(data, haystack.length),
+      triage: classifyUnmatchedReview(data, haystack.length, { show, filePath }),
     });
   }
 

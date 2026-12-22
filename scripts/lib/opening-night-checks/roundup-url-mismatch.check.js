@@ -42,7 +42,8 @@ function run(show, context) {
       if (data) saved.push({ filename, filePath, data });
     } catch { /* unreadable file: skipped */ }
   }
-  for (const { filename, data } of saved) {
+  for (const file of saved) {
+    const { filename, data } = file;
     const roundupUrl = data.bwwRoundupUrl;
     if (!roundupUrl) continue;
 
@@ -50,7 +51,8 @@ function run(show, context) {
     if (urlMentionsAnySlug(urlSlug, acceptSlugs)) continue;
 
     // BRO-8697: an excluded copy that shares the live review's URL did not ship.
-    const shipped = data.url && shippedByUrl.has(data.url) && !shippedByAnotherFile(filename, data, saved, show);
+    const shipped = data.url && shippedByUrl.has(data.url)
+      && !shippedByAnotherFile(file, saved, show, context.reviewsDoc[show.id] || []);
     mismatches.push({
       filename,
       bwwRoundupUrl: roundupUrl,

@@ -1,25 +1,23 @@
 'use strict';
 
-const { wrongProductionStands, wrongShowStands } = require('./shipped-source.js');
+const { standingFlags } = require('./shipped-source.js');
 
 // BRO-3634: triage hints, never exclusion decisions. An absent title alone
 // cannot distinguish a legitimate excerpt from another production's article.
 // Keep evidence to field names/enums/counts so the public audit never copies
 // copyrighted fullText, quotes, or verifier reasoning out of review-texts.
-function classifyUnmatchedReview(record, haystackLength) {
+function classifyUnmatchedReview(record, haystackLength, { show, filePath } = {}) {
   let bucket = 'unresolved';
   const evidence = [];
   const tier = record.contentTier;
   const quality = record.textQuality;
-  // BRO-8697: the rebuild ignores a flag that was cleared (the review ships on
-  // purpose), so it is not evidence here either. An approved clear sets
-  // wrongProductionManualClear and leaves wrongProduction=true on disk.
-  const wrongProduction = wrongProductionStands(record);
-  const wrongShow = wrongShowStands(record);
-  if (wrongProduction || wrongShow) {
+  // BRO-8697: the rebuild ignores a flag that was cleared or vetoed (the review
+  // ships on purpose), so it is not evidence here either. An approved clear
+  // sets wrongProductionManualClear and leaves wrongProduction=true on disk.
+  const flags = standingFlags({ data: record, filePath }, show);
+  if (flags.length > 0) {
     bucket = 'wrong-production';
-    if (wrongProduction) evidence.push('wrongProduction=true');
-    if (wrongShow) evidence.push('wrongShow=true');
+    evidence.push(...flags.map((f) => `${f}=true`));
   } else if (record.isRoundupArticle === true) {
     bucket = 'roundup';
     evidence.push('isRoundupArticle=true');

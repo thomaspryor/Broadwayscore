@@ -5,23 +5,63 @@
 // is live". The checks that compared URLs only reported excluded twins, and
 // flags the rebuild ignores, as shipped contamination.
 
-const { explainExclusion, humanClearsWrongProduction, wrongShowExplicitlyCleared } = require('../review-guards');
+const {
+  explainExclusion, humanClearsWrongProduction, wrongShowExplicitlyCleared,
+  canonicalizeUrlForDedup, areSameCriticFuzzy, textsConfirmedDifferent,
+} = require('../review-guards');
 
-/** Any of the three clears the rebuild's own gate accepts (rebuild-all-reviews.js). */
+/** The canonical exclusion verdict, with duplicate pointers read the way the rebuild reads them. */
+const exclusionReason = (file, show) => explainExclusion(file.data, show, file.filePath, { alignDuplicateOfWithRebuild: true });
+
 const wrongProductionCleared = (data) => !!(data.wrongProductionManualClear || data.wrongProductionOverride)
   || humanClearsWrongProduction(data);
 
-/** wrongProduction is set and nothing cleared it. */
-function wrongProductionStands(data) {
-  return !!data && data.wrongProduction === true && !wrongProductionCleared(data);
+/**
+ * The wrongProduction/wrongShow flags on this file that still count.
+ * explainExclusion decides: a file it includes had its flag cleared, freshly
+ * auto-cleared or vetoed (in-window / single classifier), so nothing stands.
+ * When it names an unrelated reason that may only be masking the flag (e.g.
+ * previewPlaceholder is checked first), the flag stands unless explicitly
+ * cleared. wrongShow is checked after wrongProduction, so that reason means
+ * the wrongProduction flag was already let through.
+ *
+ * @param {{data: object, filePath?: string}} file
+ * @param {object} [show]
+ * @returns {Array<'wrongProduction'|'wrongShow'>}
+ */
+function standingFlags(file, show) {
+  const { data } = file;
+  if (!data || (data.wrongProduction !== true && data.wrongShow !== true)) return [];
+  const reason = exclusionReason(file, show);
+  if (reason === null) return [];
+  const out = [];
+  if (data.wrongProduction === true && reason !== 'wrongShow' && !wrongProductionCleared(data)) out.push('wrongProduction');
+  if (data.wrongShow === true && !wrongShowExplicitlyCleared(data)) out.push('wrongShow');
+  return out;
 }
 
-/** wrongShow is set and nothing cleared it. */
-function wrongShowStands(data) {
-  return !!data && data.wrongShow === true && !wrongShowExplicitlyCleared(data);
-}
+// Verdicts that this copy's own content is unusable. Structural reasons
+// (duplicateOf, no text) are left out: the checks have their own rules there.
+const UNUSABLE_COPY_REASONS = new Set([
+  'wrongProduction', 'wrongShow', 'isRoundupArticle', 'roundupPageAsReview', 'nonReview', 'previewPlaceholder',
+  'contentTierInvalid', 'wrongContentFlagsUncleared',
+]);
 
-const flagStands = (data) => wrongProductionStands(data) || wrongShowStands(data);
+const criticKey = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const isUnnamed = (name) => ['', 'unknown', 'unnamed'].includes(criticKey(name));
+
+/**
+ * Did `sibling` win the rebuild's one-row-per-URL dedup? The live row says so:
+ * it carries the winner's byline. An unnamed copy can also be behind a named
+ * row (the rebuild lends it a twin's byline), but only when its text is not a
+ * different article from the excluded file.
+ */
+function isLiveRowOwner(sibling, file, rows) {
+  return rows.some((r) => {
+    if (isUnnamed(sibling.data.criticName)) return !textsConfirmedDifferent(sibling.data.fullText, file.data.fullText || file.data.wrongFullText);
+    return criticKey(r.criticName) === criticKey(sibling.data.criticName) || areSameCriticFuzzy(r.criticName, sibling.data.criticName);
+  });
+}
 
 const normText = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 
@@ -43,21 +83,23 @@ function sameCondemnedArticle(data, sibling) {
 }
 
 /**
- * True when `data` carries a standing wrong-production/wrong-show flag, so the
- * rebuild leaves it out, and another file with the same URL that the rebuild
- * does include is what put the row live. Unflagged files, and flagged files
- * with no such sibling, return false and stay reportable.
+ * True when the rebuild leaves `file` out because of its own content and
+ * another file with the same URL, which the rebuild includes, is what put the
+ * row live. Anything else returns false and stays reportable.
  *
- * @param {string} filename
- * @param {object} data
- * @param {Array<{filename: string, data: object, filePath: string}>} saved - every readable file of the show
+ * @param {{filename: string, filePath: string, data: object}} file
+ * @param {Array<{filename: string, filePath: string, data: object}>} saved - every readable file of the show
  * @param {object} show
+ * @param {Array<object>} shippedReviews - the show's reviews.json rows
  */
-function shippedByAnotherFile(filename, data, saved, show) {
-  if (!data || !data.url || !flagStands(data)) return false;
-  const owners = saved.filter((s) => s.filename !== filename && s.data.url === data.url
-    && !flagStands(s.data) && explainExclusion(s.data, show, s.filePath, { alignDuplicateOfWithRebuild: true }) === null);
-  return owners.length > 0 && !owners.some((s) => sameCondemnedArticle(data, s.data));
+function shippedByAnotherFile(file, saved, show, shippedReviews) {
+  const url = canonicalizeUrlForDedup(file.data.url);
+  if (!url) return false;
+  const siblings = saved.filter((s) => s.filename !== file.filename && canonicalizeUrlForDedup(s.data.url) === url);
+  if (siblings.length === 0 || !UNUSABLE_COPY_REASONS.has(exclusionReason(file, show))) return false;
+  const rows = shippedReviews.filter((r) => canonicalizeUrlForDedup(r.url) === url);
+  const owners = siblings.filter((s) => exclusionReason(s, show) === null && isLiveRowOwner(s, file, rows));
+  return owners.length > 0 && !owners.some((s) => sameCondemnedArticle(file.data, s.data));
 }
 
-module.exports = { wrongProductionStands, wrongShowStands, shippedByAnotherFile };
+module.exports = { standingFlags, shippedByAnotherFile };

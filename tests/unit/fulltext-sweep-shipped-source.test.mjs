@@ -77,6 +77,43 @@ test('a flagged file whose only same-URL sibling is excluded too still alarms', 
   assert.ok(evidence(res).includes('variety--other-name.json'));
 });
 
+test('an unnamed sibling holding a different article does not own the live row; the named winner does', (t) => {
+  // A real different article: textsConfirmedDifferent needs 60+ distinct words.
+  const words = (seed) => Array.from({ length: 200 }, (_, i) => `${seed}${i}`).join(' ');
+  const files = (critic) => ({
+    'variety--other-name.json': flagged({ fullText: words('alpha') }),
+    'variety--sibling.json': live({ criticName: critic, fullText: `Synthetic Title ${words('beta')}` }),
+  });
+  assert.deepEqual(evidence(run(t, files('Unknown'))), ['variety--other-name.json']);
+  assert.deepEqual(evidence(run(t, files('Somebody Else'))), ['variety--other-name.json']);
+  assert.equal(run(t, files('Real Critic')).ok, true);
+  assert.equal(run(t, files('Real Critik')).ok, true); // typo of the live byline
+});
+
+test('copies excluded as roundup, invalid tier, placeholder or non-review are not shipped, and never own the row', (t) => {
+  for (const extra of [{ isRoundupArticle: true }, { contentTier: 'invalid' }, { isPreviewPlaceholder: true }, { isNonReview: true }]) {
+    const label = JSON.stringify(extra);
+    const copy = live({ criticName: 'Other Name', fullText: body('elsewhere'), ...extra });
+    assert.equal(run(t, { 'variety--real-critic.json': live(), 'variety--other-name.json': copy }).ok, true, label);
+    const asOwner = run(t, { 'variety--real-critic.json': live(extra), 'variety--other-name.json': flagged() });
+    assert.deepEqual(evidence(asOwner), ['variety--other-name.json'], label);
+  }
+});
+
+test('auto-cleared and vetoed flags are not evidence; a masked flag still is', () => {
+  const at = { show: SHOW, filePath: '/nowhere/variety--real-critic.json' };
+  const base = { ...live(), fullText: body('throughout'), wrongProduction: true };
+  const bucket = (extra) => classifyUnmatchedReview({ ...base, ...extra }, 500, at).bucket;
+  assert.equal(bucket({}), 'wrong-production');
+  assert.equal(bucket({ wrongProductionAutoCleared: 'rebuild: in window', wrongProductionAutoClearedAt: new Date().toISOString() }), 'unresolved');
+  assert.equal(bucket({ wrongProductionAutoCleared: 'rebuild: in window', wrongProductionAutoClearedAt: '2020-01-01' }), 'wrong-production');
+  // In-window veto: classifier flag, URL names the show, current verdict no longer agrees.
+  const vetoed = { url: 'https://example.com/reviews/synthetic-title-review', wrongProductionReason: 'CV-promoted: other run', contentVerification: { wrongProduction: false, confidence: 'high' } };
+  assert.equal(bucket(vetoed), 'unresolved');
+  assert.equal(bucket({ ...vetoed, publishDate: '2019-01-10' }), 'wrong-production');
+  assert.equal(bucket({ isPreviewPlaceholder: true }), 'wrong-production');
+});
+
 test('wrongShow clears are honored without masking a standing wrongProduction', () => {
   const bucket = (r) => classifyUnmatchedReview({ contentTier: 'excerpt', ...r }, 500);
   assert.equal(bucket({ wrongShow: true }).bucket, 'wrong-production');
