@@ -7665,6 +7665,7 @@ module.exports = {
   duplicateOfInheritedFlag,
   ownContentFlagExclusion,
   textsConfirmedDifferent,
+  ownCvAffirmsReview,
   hasStructuralStarScore,
   hasIndependentExcerptScore,
   isDefiniteThumb,

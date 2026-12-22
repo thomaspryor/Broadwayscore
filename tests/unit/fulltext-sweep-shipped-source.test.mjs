@@ -11,16 +11,19 @@ import { test } from 'node:test';
 const require = createRequire(import.meta.url);
 const check = require('../../scripts/lib/opening-night-checks/fulltext-mentions-show.check.js');
 const roundup = require('../../scripts/lib/opening-night-checks/roundup-url-mismatch.check.js');
+const { standingFlags } = require('../../scripts/lib/opening-night-checks/shipped-source.js');
 const { isContaminationEvidence, classifyUnmatchedReview } = require('../../scripts/lib/opening-night-checks/fulltext-mention-triage.js');
 
 const SHOW = { id: 'synthetic-title-2026', title: 'Synthetic Title', category: 'broadway', status: 'open', openingDate: '2026-01-10', previewsStartDate: '2026-01-01' };
 const URL_ = 'https://example.com/reviews/an-evening-out';
-const body = (s) => `The cast is excellent and the direction is brisk ${s}. `.repeat(60);
+// Distinct words per seed, so two seeds are confirmed different articles.
+const body = (seed) => Array.from({ length: 200 }, (_, i) => `${seed}${i}`).join(' ');
 const live = (extra) => ({
   showId: SHOW.id, url: URL_, outletId: 'variety', outlet: 'Variety', criticName: 'Real Critic', publishDate: '2026-01-10',
   fullText: `Synthetic Title is a triumph. ${body('throughout')}`, contentTier: 'complete', assignedScore: 80, ...extra,
 });
 const flagged = (extra) => ({ ...live(), criticName: 'Other Name', fullText: body('elsewhere'), wrongProduction: true, contentTier: 'invalid', ...extra });
+const CV_OK = { isValid: true, confidence: 'high', articleType: 'review', wrongProduction: false, wrongArticle: false };
 const CV_WRONG = { isValid: false, confidence: 'high', wrongProduction: true, verifiedBy: 'llm:x' };
 
 function run(t, files, module = check) {
@@ -57,16 +60,17 @@ test('BRO-9132 (wonderful-town): a manually cleared flag is not evidence, an unc
   assert.equal(run(t, file({ wrongProductionManualClear: true })).details.violations.length, 1);
 });
 
-test('BRO-8676 (my-fair-lady): the flagged article live through an unflagged copy still alarms', (t) => {
-  const files = (copy) => ({
-    'variety--other-name.json': flagged({ contentVerification: CV_WRONG }),
-    'variety--unknown.json': live({ criticName: 'Unknown', fullText: body('elsewhere'), ...copy }),
-  });
-  assert.deepEqual(evidence(run(t, files({}))), ['variety--other-name.json']);
-  // The live copy's own verdict or clear settles it.
-  const ownOk = { isValid: true, confidence: 'high', wrongProduction: false };
-  assert.deepEqual(evidence(run(t, files({ contentVerification: ownOk }))), []);
-  assert.deepEqual(evidence(run(t, files({ wrongProductionManualClear: true }))), []);
+test('BRO-8676 (my-fair-lady): the flagged article live through an unnamed copy always alarms', (t) => {
+  // Same text, different text, even a clean verification: an unnamed copy never owns the row.
+  for (const copy of [{ fullText: body('elsewhere') }, { fullText: body('elsewhere'), contentVerification: CV_OK }, { contentVerification: CV_OK }]) {
+    for (const criticName of ['Unknown', '', null]) {
+      const res = run(t, {
+        'variety--other-name.json': flagged({ contentVerification: CV_WRONG }),
+        'variety--unknown.json': live({ criticName, ...copy }),
+      });
+      assert.ok(evidence(res).includes('variety--other-name.json'), JSON.stringify([criticName, Object.keys(copy)]));
+    }
+  }
 });
 
 test('a flagged file whose only same-URL sibling is excluded too still alarms', (t) => {
@@ -77,17 +81,64 @@ test('a flagged file whose only same-URL sibling is excluded too still alarms', 
   assert.ok(evidence(res).includes('variety--other-name.json'));
 });
 
-test('an unnamed sibling holding a different article does not own the live row; the named winner does', (t) => {
-  // A real different article: textsConfirmedDifferent needs 60+ distinct words.
-  const words = (seed) => Array.from({ length: 200 }, (_, i) => `${seed}${i}`).join(' ');
-  const files = (critic) => ({
-    'variety--other-name.json': flagged({ fullText: words('alpha') }),
-    'variety--sibling.json': live({ criticName: critic, fullText: `Synthetic Title ${words('beta')}` }),
-  });
-  assert.deepEqual(evidence(run(t, files('Unknown'))), ['variety--other-name.json']);
-  assert.deepEqual(evidence(run(t, files('Somebody Else'))), ['variety--other-name.json']);
-  assert.equal(run(t, files('Real Critic')).ok, true);
-  assert.equal(run(t, files('Real Critik')).ok, true); // typo of the live byline
+// One flagged file next to a named, included sibling; returns whether the finding was kept.
+const kept = (t, file, sibling) => evidence(run(t, {
+  'variety--a.json': flagged(file), 'variety--z-sibling.json': live(sibling),
+})).includes('variety--a.json');
+
+test('the byline must point at the sibling and away from the flagged file', (t) => {
+  assert.equal(kept(t, {}, {}), false);
+  assert.equal(kept(t, {}, { criticName: 'Real Critik' }), false); // typo of the live byline
+  assert.equal(kept(t, {}, { criticName: 'Somebody Else' }), true);
+  // Same URL, same byline, different text: the flagged file may itself be the live row.
+  assert.equal(kept(t, { criticName: 'Real Critic' }, {}), true);
+  assert.equal(kept(t, { criticName: 'Real Critic' }, { contentVerification: CV_OK }), true);
+});
+
+test('the sibling must hold real text of a different article, whatever raised the flag', (t) => {
+  const flags = [{}, { wrongProduction: undefined, wrongShow: true }, { contentVerification: CV_WRONG }];
+  for (const flag of flags) {
+    const label = JSON.stringify(flag);
+    const same = { fullText: body('elsewhere'), contentVerification: CV_OK };
+    assert.equal(kept(t, flag, same), true, label);
+    // A slightly different scrape is still the same article.
+    assert.equal(kept(t, flag, { ...same, fullText: `Subscribe now. ${body('elsewhere')} More from this critic.` }), true, label);
+    assert.equal(kept(t, { ...flag, fullText: body('third'), wrongFullText: body('elsewhere') }, same), true, label);
+    assert.equal(kept(t, flag, { fullText: 'Synthetic Title is good.', contentVerification: CV_OK }), true, label);
+    assert.equal(kept(t, flag, { fullText: null, bwwExcerpt: 'Synthetic Title is good. '.repeat(5), contentVerification: CV_OK }), true, label);
+    assert.equal(kept(t, flag, { contentVerification: CV_OK }), false, label);
+  }
+  // No text on the flagged copy: nothing to compare, so the finding stays.
+  assert.equal(kept(t, { fullText: null, bwwExcerpt: body('elsewhere') }, { contentVerification: CV_OK }), true);
+});
+
+test('a weak verification on the sibling never suppresses; an unverified one only for a non-content flag', (t) => {
+  for (const weak of [{ confidence: 'low' }, { confidence: 'medium' }, { confidence: undefined }, { isValid: undefined }, { articleType: 'preview' }, { articleType: undefined }]) {
+    assert.equal(kept(t, {}, { contentVerification: { ...CV_OK, ...weak } }), true, JSON.stringify(weak));
+  }
+  assert.equal(kept(t, { contentVerification: CV_WRONG }, {}), true);
+  assert.equal(kept(t, {}, {}), false);
+});
+
+test('an explicit clear vouches for the sibling, wrongShow clears included, but not for the same article', (t) => {
+  const file = { contentVerification: CV_WRONG };
+  for (const clear of [{ wrongProductionManualClear: true }, { wrongShow: true, wrongShowManualClear: true }, { wrongShow: true, wrongShowOverride: true }]) {
+    assert.equal(kept(t, file, clear), false, JSON.stringify(clear));
+    assert.equal(kept(t, file, { ...clear, fullText: body('elsewhere') }), true, JSON.stringify(clear));
+  }
+  // A wrongShow clear says nothing about a standing wrong-production verdict.
+  assert.equal(kept(t, file, { wrongShowManualClear: true, contentVerification: CV_WRONG }), true);
+});
+
+test('standingFlags never throws without a filePath', () => {
+  const data = { ...live(), wrongProduction: true };
+  for (const extra of [{}, { duplicateOf: 'x.json' }, { duplicateOf: 'x.json', duplicateTextOf: 'y.json' }, { duplicateOf: 7 },
+    { isSyndicatedDuplicate: true, syndicatedPrimaryFile: 'x.json' }, { crossOutletDuplicate: true, crossOutletPrimary: 'x.json' }]) {
+    assert.deepEqual(standingFlags({ data: { ...data, ...extra } }, SHOW), ['wrongProduction'], JSON.stringify(extra));
+    // Past the flag gates, so the filePath-dependent rules run.
+    assert.deepEqual(standingFlags({ data: { ...data, ...extra, wrongProductionManualClear: true } }, SHOW), [], JSON.stringify(extra));
+  }
+  assert.equal(classifyUnmatchedReview({ wrongProduction: true, duplicateOf: 'x.json' }, 500).bucket, 'wrong-production');
 });
 
 test('copies excluded as roundup, invalid tier, placeholder or non-review are not shipped, and never own the row', (t) => {

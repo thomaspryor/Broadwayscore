@@ -7,11 +7,11 @@
 
 const {
   explainExclusion, humanClearsWrongProduction, wrongShowExplicitlyCleared,
-  canonicalizeUrlForDedup, areSameCriticFuzzy, textsConfirmedDifferent,
+  canonicalizeUrlForDedup, areSameCriticFuzzy, textsConfirmedDifferent, ownCvAffirmsReview,
 } = require('../review-guards');
 
 /** The canonical exclusion verdict, with duplicate pointers read the way the rebuild reads them. */
-const exclusionReason = (file, show) => explainExclusion(file.data, show, file.filePath, { alignDuplicateOfWithRebuild: true });
+const exclusionReason = (file, show) => explainExclusion(file.data, show, file.filePath || '', { alignDuplicateOfWithRebuild: true });
 
 const wrongProductionCleared = (data) => !!(data.wrongProductionManualClear || data.wrongProductionOverride)
   || humanClearsWrongProduction(data);
@@ -50,42 +50,53 @@ const UNUSABLE_COPY_REASONS = new Set([
 const criticKey = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const isUnnamed = (name) => ['', 'unknown', 'unnamed'].includes(criticKey(name));
 
+const sameByline = (a, b) => !isUnnamed(a) && !isUnnamed(b)
+  && (criticKey(a) === criticKey(b) || areSameCriticFuzzy(a, b));
+
 /**
- * Did `sibling` win the rebuild's one-row-per-URL dedup? The live row says so:
- * it carries the winner's byline. An unnamed copy can also be behind a named
- * row (the rebuild lends it a twin's byline), but only when its text is not a
- * different article from the excluded file.
+ * Both files hold real text and it is confirmed to be two different articles.
+ * Missing or short text on either side proves nothing, so it returns false.
+ * The overlap test treats a slightly different scrape as the same article.
  */
-function isLiveRowOwner(sibling, file, rows) {
-  return rows.some((r) => {
-    if (isUnnamed(sibling.data.criticName)) return !textsConfirmedDifferent(sibling.data.fullText, file.data.fullText || file.data.wrongFullText);
-    return criticKey(r.criticName) === criticKey(sibling.data.criticName) || areSameCriticFuzzy(r.criticName, sibling.data.criticName);
-  });
+function holdsDifferentArticle(sibling, file) {
+  const own = [file.data.fullText, file.data.wrongFullText].filter(Boolean);
+  return own.length > 0 && own.every((text) => textsConfirmedDifferent(sibling.data.fullText, text));
 }
 
-const normText = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+/**
+ * Something vouches for the sibling: an explicit clear, or its own
+ * verification affirming it at high confidence. One that was never verified is
+ * accepted only when `file`'s flag is not a verdict on the article (a date
+ * guard, say). A weak or negative verification without a clear never is.
+ */
+function siblingVouchedFor(sibling, file) {
+  const own = sibling.data.contentVerification;
+  const productionCleared = wrongProductionCleared(sibling.data);
+  if (own && own.wrongProduction === true && !productionCleared) return false;
+  if (productionCleared || wrongShowExplicitlyCleared(sibling.data)) return true;
+  if (own) return ownCvAffirmsReview(sibling.data);
+  const cv = file.data.contentVerification || {};
+  return cv.wrongProduction !== true && cv.wrongShow !== true && cv.wrongArticle !== true;
+}
 
 /**
- * The flag is a verdict on the article itself and `sibling` holds that same
- * article with no verdict of its own saying it is fine. Then the live row IS
- * the flagged article (my-fair-lady-regional-2026: The Stage's Pitlochry
- * review was live in December 2026 through its "unknown" copy).
+ * Positive evidence that `sibling`, not `file`, is the live row: the row
+ * carries the sibling's byline and not this file's, and the sibling holds a
+ * different article that is vouched for. An unnamed sibling never qualifies:
+ * the my-fair-lady-regional-2026 leak (December 2026) was the flagged article
+ * live through its "unknown" copy.
  */
-function sameCondemnedArticle(data, sibling) {
-  const cv = data.contentVerification || {};
-  if (cv.wrongProduction !== true && cv.wrongShow !== true && cv.wrongArticle !== true) return false;
-  const text = normText(sibling.fullText);
-  if (!text || (text !== normText(data.fullText) && text !== normText(data.wrongFullText))) return false;
-  const own = sibling.contentVerification;
-  const ownClean = !!own && own.isValid === true
-    && own.wrongProduction !== true && own.wrongShow !== true && own.wrongArticle !== true;
-  return !ownClean && !wrongProductionCleared(sibling);
+function isLiveRowOwner(sibling, file, rows) {
+  return rows.length > 0
+    && rows.every((r) => sameByline(r.criticName, sibling.data.criticName) && !sameByline(r.criticName, file.data.criticName))
+    && holdsDifferentArticle(sibling, file)
+    && siblingVouchedFor(sibling, file);
 }
 
 /**
  * True when the rebuild leaves `file` out because of its own content and
- * another file with the same URL, which the rebuild includes, is what put the
- * row live. Anything else returns false and stays reportable.
+ * there is positive evidence that another file with the same URL, which the
+ * rebuild includes, is the live row. Any doubt returns false: the hit stays.
  *
  * @param {{filename: string, filePath: string, data: object}} file
  * @param {Array<{filename: string, filePath: string, data: object}>} saved - every readable file of the show
@@ -98,8 +109,7 @@ function shippedByAnotherFile(file, saved, show, shippedReviews) {
   const siblings = saved.filter((s) => s.filename !== file.filename && canonicalizeUrlForDedup(s.data.url) === url);
   if (siblings.length === 0 || !UNUSABLE_COPY_REASONS.has(exclusionReason(file, show))) return false;
   const rows = shippedReviews.filter((r) => canonicalizeUrlForDedup(r.url) === url);
-  const owners = siblings.filter((s) => exclusionReason(s, show) === null && isLiveRowOwner(s, file, rows));
-  return owners.length > 0 && !owners.some((s) => sameCondemnedArticle(file.data, s.data));
+  return siblings.some((s) => isLiveRowOwner(s, file, rows) && exclusionReason(s, show) === null);
 }
 
 module.exports = { standingFlags, shippedByAnotherFile };
