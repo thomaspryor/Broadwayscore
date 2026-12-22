@@ -551,5 +551,36 @@
       }
     ],
     "queuedAt": "2026-12-22T13:08:49.342Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9749-cost-emails",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9749-cost-emails",
+    "description": "land.yml did not land land/bro-9749-cost-emails: the unit-tests-node gate went red at b228026e2c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51064098838",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9749-cost-emails"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "b228026e2c4d9a32567f9cd6f58eb651dbaf01ef"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51064098838"
+      }
+    ],
+    "queuedAt": "2026-12-22T13:11:02.164Z"
   }
 ]
