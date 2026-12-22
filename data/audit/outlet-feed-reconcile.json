@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T04:42:49.588Z",
+  "generatedAt": "2026-12-22T06:41:32.090Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -54,6 +54,11 @@
       "openingDate": "2026-12-16"
     },
     {
+      "id": "tim-and-scrooge-off-broadway-2026",
+      "title": "Tim and Scrooge",
+      "openingDate": "2026-12-21"
+    },
+    {
       "id": "sherlocks-last-tape-off-west-end-2026",
       "title": "Sherlock's Last Tape",
       "openingDate": "2026-12-16"
@@ -74,6 +79,11 @@
       "openingDate": "2026-12-17"
     },
     {
+      "id": "standing-on-the-corner-off-broadway-2026",
+      "title": "Standing On the Corner",
+      "openingDate": "2026-12-17"
+    },
+    {
       "id": "odyssey-regional-2026",
       "title": "Odyssey",
       "openingDate": "2026-12-20"
@@ -83,14 +93,14 @@
     {
       "showId": "how-to-write-a-holiday-regional-2026",
       "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "west-end-does-christmas-2026-off-west-end-2026",
+      "reason": "no data/review-texts directory for this show"
     }
   ],
   "feedsChecked": 106,
   "feedsFailed": [
-    {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -112,8 +122,8 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1340,
-  "matchedGaps": 7,
+  "itemsScanned": 1350,
+  "matchedGaps": 8,
   "possibleGaps": 3,
   "gaps": [
     {
@@ -151,6 +161,15 @@
       "url": "https://theatreandtonic.co.uk/blog/cinderella-at-orchard-theatre-dartford-review",
       "headline": "Cinderella at Orchard Theatre, Dartford Review",
       "publishDate": "2026-12-18"
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "level": "matched",
+      "outletId": "theater-life",
+      "url": "https://theaterlife.com/new-american-youth-ballet-presents-nutcracker-gone-nuts-december-19-at-bmcc-tribeca-performing-arts-center/",
+      "headline": "New American Youth Ballet Presents Nutcracker Gone Nuts December 19 at BMCC Tribeca Performing Arts Center",
+      "publishDate": "2026-12-14"
     },
     {
       "showId": "nutcracker-west-end-2026",
