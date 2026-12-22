@@ -128,6 +128,69 @@ function recurringVendors(rows, asOf) {
 }
 
 /**
+ * Scraping section of the Monday check (owner, Dec 22: "a significant section on scraping costs
+ * and usage, so we can check if anything is getting out of hand"). Daily provider readings
+ * (data/audit/provider-spend-daily.jsonl) summed per week; each metric judged against the 8 weeks
+ * before; plan allowances projected to their renewal date; plan fees from the receipt ledger.
+ */
+function buildScrapingSection({ providerDaily = [], rows = [], weekStart, weekEnd }) {
+  const byDay = new Map(providerDaily.map((r) => [r.day, r]));
+  const weekSum = (from, pick) => {
+    let t = 0; let days = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = byDay.get(addDays(from, i));
+      if (!d) continue;
+      const v = pick(d.providers || {}, d);
+      if (Number.isFinite(v)) { t += v; days++; }
+    }
+    return days ? round2(t) : null;
+  };
+  const usd = (n) => money(n);
+  const count = (n) => (n == null ? 'n/a' : Math.round(n).toLocaleString('en-US'));
+  const defs = [
+    { key: 'brightdata', label: 'Bright Data cost', pick: (p) => p.brightdata && p.brightdata.cost, fmt: usd },
+    { key: 'brightdataReqs', label: 'Bright Data requests', pick: (p) => p.brightdata && ((p.brightdata.serpReqs || 0) + (p.brightdata.unlockerReqs || 0)), fmt: count },
+    { key: 'browserbase', label: 'Browserbase cost', pick: (p) => p.browserbase && p.browserbase.cost, fmt: usd },
+    { key: 'browserbaseMin', label: 'Browserbase minutes', pick: (p) => p.browserbase && p.browserbase.minutes, fmt: count },
+    { key: 'scrapingdog', label: 'Scrapingdog credits', pick: (p) => p.scrapingdog && p.scrapingdog.dayCredits, fmt: count },
+    { key: 'scoring', label: 'Review scoring (AI) cost', pick: (p, d) => d.llmScoring && d.llmScoring.cost, fmt: usd },
+  ];
+  const weeks = []; // oldest first, 9 weeks ending with this one
+  for (let i = 8; i >= 0; i--) weeks.push(addDays(weekStart, -7 * i));
+  const metrics = defs.map((m) => {
+    const series = weeks.map((w) => weekSum(w, m.pick));
+    const value = series[series.length - 1];
+    return { ...m, value, series, judge: judge(value == null ? NaN : value, series.slice(0, -1).filter((x) => x != null)) };
+  }).filter((m) => m.value != null || m.series.some((x) => x != null));
+
+  // Plan allowances: credits used this cycle vs the cap, projected to the renewal date at the last 7 days' pace.
+  const latest = [...providerDaily].sort((a, b) => (a.day < b.day ? -1 : 1)).filter((r) => r.day <= weekEnd).pop();
+  const plans = [];
+  for (const [key, name] of [['scrapingdog', 'Scrapingdog'], ['scrapingbee', 'ScrapingBee']]) {
+    const p = latest && latest.providers && latest.providers[key];
+    if (!p || !p.cap) continue;
+    const last7 = weekSum(weekStart, (pp) => pp[key] && pp[key].dayCredits) || 0;
+    const daysLeft = p.renewalDate ? Math.max(0, Math.round((Date.parse(`${p.renewalDate}T00:00:00Z`) - Date.parse(`${latest.day}T00:00:00Z`)) / DAY)) : null;
+    const projected = daysLeft == null ? null : Math.round(p.cycleUsed + (last7 / 7) * daysLeft);
+    const usedPct = Math.round(p.cycleUsed / p.cap * 100);
+    const projPct = projected == null ? null : Math.round(projected / p.cap * 100);
+    const cancelled = key === 'scrapingbee'; // cancelled Dec 2026 (memory: scrapingbee-off); any use is a leak
+    let flag = null;
+    if (cancelled && last7 > 0) flag = `ScrapingBee is cancelled but used ${count(last7)} credits this week.`;
+    else if (!cancelled && projPct != null && projPct > 100) flag = `${name} is on pace to use ${projPct}% of its plan by ${shortDate(p.renewalDate)}, which would run out before renewal.`;
+    plans.push({ name, used: p.cycleUsed, cap: p.cap, usedPct, projPct, renewalDate: p.renewalDate, weekCredits: last7, cancelled, flag });
+  }
+
+  // Plan fees (receipts) for scraping vendors: this month so far vs the 3 months before.
+  const m = monthOf(weekEnd);
+  const isScrape = (r) => r.category === 'scraping';
+  const feesMtd = sum(rows.filter((r) => isScrape(r) && monthOf(r.date) === m && r.date <= weekEnd).map(amount));
+  const feesAvg = round2([1, 2, 3].map((k) => sum(rows.filter((r) => isScrape(r) && monthOf(r.date) === shiftMonth(m, -k)).map(amount))).reduce((a, b) => a + b, 0) / 3);
+  const usageCostSeries = weeks.map((w, i) => ({ week: w, brightdata: metrics.find((x) => x.key === 'brightdata')?.series[i] || 0, browserbase: metrics.find((x) => x.key === 'browserbase')?.series[i] || 0, scoring: metrics.find((x) => x.key === 'scoring')?.series[i] || 0 }));
+  return { metrics, plans, feesMtd, feesAvg, weeks: usageCostSeries, newestDay: latest ? latest.day : null };
+}
+
+/**
  * Monday check. asOf = the Monday it is sent; the week is the 7 days before it.
  * @returns {object} report
  */
@@ -256,6 +319,11 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
   };
   const scrapingWeek = scrape(weekStart, weekEnd);
   const scrapingPrev = scrape(addDays(weekStart, -7), addDays(weekEnd, -7));
+  const scraping = buildScrapingSection({ providerDaily, rows, weekStart, weekEnd });
+  for (const m of scraping.metrics) {
+    if (m.judge.verdict === 'up') flags.push({ kind: 'scraping-up', vendor: m.label, text: `${m.label}: ${m.fmt(m.value)} this week, above its normal range (usual ${m.fmt(m.judge.mean)}).` });
+  }
+  for (const pl of scraping.plans) if (pl.flag) flags.push({ kind: 'scraping-plan', vendor: pl.name, text: pl.flag });
 
   const topVendors = [...week.reduce((acc, r) => acc.set(r.vendor, round2((acc.get(r.vendor) || 0) + amount(r))), new Map())]
     .sort((a, b) => b[1] - a[1]).map(([vendor, amt]) => ({ vendor, amount: amt, count: week.filter((r) => r.vendor === vendor).length }));
@@ -267,7 +335,7 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
     month: m, mtd, prevMtd, avgMtd, prevMonthTotal, monthDay: d,
     charges: week.length, topVendors,
     flags, upcoming,
-    scrapingWeek, scrapingPrev,
+    scrapingWeek, scrapingPrev, scraping,
     overage: {
       week: sum(inRange(overageRows, weekStart, weekEnd).map(amount)),
       mtd: sum(inRange(overageRows, `${m}-01`, weekEnd).map(amount)),
