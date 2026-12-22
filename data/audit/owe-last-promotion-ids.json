@@ -1,6 +1,12 @@
 {
-  "generatedAt": "2026-12-21T22:41:27.598Z",
-  "promoted": [],
+  "generatedAt": "2026-12-22T20:55:19.881Z",
+  "promoted": [
+    {
+      "id": "cruising-off-west-end-2027",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": "https://riversidestudios.co.uk/whats-on/"
+    }
+  ],
   "rejected": [
     {
       "title": "Desire Under the Elms",
@@ -617,14 +623,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as chamber-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "It's Beginning To Look A Lot Like...",
-      "venue": "Park Theatre",
-      "source": "venue-page:park-theatre",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2026-12-21))"
     },
     {
       "title": "Jimmy",
