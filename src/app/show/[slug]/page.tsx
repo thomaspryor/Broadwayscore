@@ -170,7 +170,9 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const tryoutParent = isUsTryoutMeta && show.tourParent ? getShowById(show.tourParent) : undefined;
   const tryoutTargetId = isUsTryoutMeta ? (show.transferredTo || tryoutParent?.transferredTo) : undefined;
   const tryoutTarget = tryoutTargetId ? getShowById(tryoutTargetId) : undefined;
-  const isBroadwayTryout = tryoutTarget?.category === 'broadway' && directorRule(tryoutParent ?? show, tryoutTarget) === 'same';
+  // Both rows must point at each other (the settler unlinks a pair by clearing both sides).
+  const isBroadwayTryout = tryoutTarget?.category === 'broadway' && tryoutTarget.transferOf === (tryoutParent ?? show).id
+    && directorRule(tryoutParent ?? show, tryoutTarget) === 'same';
   const tryoutWord = isBroadwayTryout ? ' Tryout' : '';
   const cityTitle = `${addsCity ? `${show.title} ${regionalCity}` : show.title}${tryoutWord}`;
   const cityLabel = addsCity ? getRegionalCityLabel(show) : undefined;
@@ -238,7 +240,9 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     : isTourMeta ? ` ${label} on tour.` : show.venue ? ` ${label} at ${show.venue}.` : ` ${label}.`);
   const statusPart = statusLabel ? venuePhrase(statusLabel) : '';
   // A regional production's description names its city too ("My Fair Lady in Melbourne, Australia").
-  const descTitle = cityLabel ? (isBroadwayTryout ? `${show.title}'s ${cityLabel} tryout` : `${show.title} in ${cityLabel}`) : show.title;
+  const descTitle = isBroadwayTryout ? `${show.title}'s ${cityLabel ?? 'pre-Broadway'} tryout` : cityLabel ? `${show.title} in ${cityLabel}` : show.title;
+  // The description already says where (a city, or "pre-Broadway tryout"): no market label after it.
+  const descNamesPlace = !!cityLabel || isBroadwayTryout;
   const SENTIMENT_PHRASES: Record<string, string> = {
     'Critical Gold': `Critics rave about ${descTitle}: ${roundedScore}/100 from ${reviewCount} reviews.`,
     'Recommended': `${descTitle} earns positive reviews: ${roundedScore}/100 from ${reviewCount} critics.`,
@@ -247,22 +251,23 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     'Critical Miss': `${descTitle} gets poor reviews from critics: ${roundedScore}/100 from ${reviewCount} reviews.`,
   };
   const descriptionLead = (score && roundedScore && tier
-    ? SENTIMENT_PHRASES[tier.label] ?? `${descTitle}${cityLabel ? '' : ` ${marketLabel}`} scores ${roundedScore}/100 from ${reviewCount} critic reviews.`
+    ? SENTIMENT_PHRASES[tier.label] ?? `${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`} scores ${roundedScore}/100 from ${reviewCount} critic reviews.`
     : `${noCriticReviewsExpected(show, reviewCount)
-      ? `${descTitle}${cityLabel ? '' : ` ${marketLabel}`}: no critic reviews were found for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
+      ? `${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`}: no critic reviews were found for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
       : isLiveTour(show) && reviewCount === 0
       ? `Reviews of ${descTitle} ${marketLabel} are coming in as local critics see it in each city.`
-      : `Read ${reviewCount > 0 ? `${reviewCount} ` : ''}critic reviews for ${descTitle}${cityLabel ? '' : ` ${marketLabel}`}.`}`
+      : `Read ${reviewCount > 0 ? `${reviewCount} ` : ''}critic reviews for ${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`}.`}`
   ).trim();
   // BRO-9742: a Broadway show with no score yet whose US tryout was scored says so in its
   // description, so the Broadway result answers a "[show] broadway reviews" search before opening.
   const tryoutSource = show.category === 'broadway' && isTBD && show.transferOf ? getShowById(show.transferOf) : undefined;
-  const tryoutScore = tryoutSource && reviewCount === 0 && isUsRegionalShow(tryoutSource) && directorRule(tryoutSource, show) === 'same'
+  const tryoutScore = tryoutSource && reviewCount === 0 && isUsRegionalShow(tryoutSource) && tryoutSource.transferredTo === show.id
+    && directorRule(tryoutSource, show) === 'same'
     && !computeShowTBD(tryoutSource) && tryoutSource.criticScore?.score
     ? Math.round(tryoutSource.criticScore.score) : null;
   const tryoutCity = tryoutSource ? getRegionalTitleCity(tryoutSource) : undefined;
   const tryoutPart = tryoutScore && tryoutSource
-    ? ` Its ${tryoutCity ? `${tryoutCity} tryout` : 'pre-Broadway tryout'} scored ${tryoutScore}/100 from ${tryoutSource.criticScore?.reviewCount} critics.`
+    ? ` Its ${tryoutCity ? `${tryoutCity} tryout` : 'pre-Broadway tryout'} scored ${tryoutScore}/100 from ${tryoutSource.criticScore?.reviewCount} ${tryoutSource.criticScore?.reviewCount === 1 ? 'critic' : 'critics'}.`
     : '';
   // Put the date immediately after the verdict, ahead of venue and synopsis.
   const hd = await getLiveInHdForRender(params.slug);
