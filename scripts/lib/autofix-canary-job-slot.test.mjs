@@ -1,7 +1,7 @@
 // BRO-9725: the daily autofix canary must wait for a free Mac job slot
 // (BRO-9649 one-job limit) instead of dispatching into a refusal, and must not
 // use up its daily attempt while it waits.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -15,8 +15,12 @@ const NOW = new Date('2026-12-21T12:31:00Z');
 const LATER = new Date('2026-12-21T15:05:00Z');
 const NEXT_DAY = new Date('2026-12-22T00:05:00Z');
 
+const tmpDirs = [];
+after(() => { for (const d of tmpDirs) fs.rmSync(d, { recursive: true, force: true }); });
+
 function harness(slotsRef) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'canary-slot-'));
+  tmpDirs.push(dir);
   const calls = { file: [], dispatch: [] };
   const dispatchLedger = [];
   const deps = {
