@@ -145,10 +145,11 @@ jobs:
       # weekly check on Mondays and the monthly report on the first business day
       # (New York date) and exits quietly otherwise; one Resend idempotency key per
       # period. Runs even if the Gmail ingest failed (yesterday's ledgers are fine).
-      # Logs carry no amounts. Off switch: repo variable EXPENSE_EMAIL_DISABLED=true.
+      # Logs carry no amounts. On switch: repo variable EXPENSE_EMAIL_ENABLED=true
+      # (set once the owner approves the previews; unset it to stop the emails).
       - name: Send owner cost email (weekly Mon / monthly 1st business day)
         id: cost_email
-        if: ${{ !cancelled() && github.event_name == 'schedule' && vars.EXPENSE_EMAIL_DISABLED != 'true' }}
+        if: ${{ !cancelled() && github.event_name == 'schedule' && vars.EXPENSE_EMAIL_ENABLED == 'true' }}
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
