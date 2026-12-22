@@ -520,5 +520,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-22T12:01:28.763Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9137-bundle-gate",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9137-bundle-gate",
+    "description": "land.yml did not land land/bro-9137-bundle-gate: the unit-tests-node gate went red at ca508b5936. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51063699518",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9137-bundle-gate"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "ca508b5936729e11e29fbf24d4df68452585db5d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51063699518"
+      }
+    ],
+    "queuedAt": "2026-12-22T13:08:49.342Z"
   }
 ]
