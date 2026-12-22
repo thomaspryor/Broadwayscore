@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { buildChannelsReport, weekKey, postNumbers } = require('./social-channels-report.js');
+const { buildChannelsReport, weekKey, postNumbers, shareTrend } = require('./social-channels-report.js');
 const { buildHtml } = require('./social-channels-email.js');
 
 const NOW = Date.parse('2026-12-22T14:00:00Z'); // Tuesday; report week = Mon Dec 14
@@ -322,4 +322,47 @@ test('engagement rate counts only likes on posts that reported views', () => {
     { id: 'b', service: 'instagram', sentAt: '2026-12-16T17:00:00Z', lane: 'score', title: 'B', metrics: [{ type: 'reactions', value: 50 }] }];
   const { report } = buildChannelsReport({ posts, now: NOW });
   assert.equal(report.tiles.rate.value, 0.05);
+});
+
+test('trends: a share moves only when the change beats chance, with enough people on both sides', () => {
+  assert.equal(shareTrend(60, 100, 30, 100), 'up');
+  assert.equal(shareTrend(30, 100, 60, 100), 'down');
+  assert.equal(shareTrend(35, 100, 30, 100), null); // within normal variation
+  assert.equal(shareTrend(9, 10, 1, 10), null); // too few people to say
+});
+
+test('site actions: people this week judged against a usual week, and a share that rose gets an arrow', () => {
+  const funnel = {};
+  for (let i = 0; i < 9; i++) {
+    const w = new Date(Date.parse('2026-10-19T12:00:00Z') + i * 7 * DAY).toISOString().slice(0, 10);
+    // Google: 2+ pages climbs from 30% to 40% in the latest 4 weeks; tickets stay flat.
+    funnel[w] = { search: { people: 1000, multi: i >= 4 ? 400 : 300, back: 50, buyers: 50 } };
+  }
+  const { report } = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), funnel, now: NOW });
+  const g = report.funnel.find((f) => f.group === 'search');
+  assert.equal(g.usual, 1000);
+  assert.equal(g.trend.multi, 'up');
+  assert.equal(g.trend.buyers, null);
+  const html = buildHtml(report);
+  assert.match(html, />\d+% ↑</);
+  assert.match(html, /moved against the 4 before by more than chance/);
+});
+
+test('post types: a type that started beating its network gets an up arrow', () => {
+  const posts = steadyPosts();
+  // On X, closing-soon posts trail the score posts for 4 weeks, then beat them.
+  for (let w = 0; w < 8; w++) for (const d of [1, 2, 3, 4, 5]) posts.push({ id: `c${w}${d}`, service: 'twitter', sentAt: new Date(Date.parse('2026-10-19T17:00:00Z') + w * 7 * DAY + d * DAY).toISOString(), lane: 'closing-soon', title: 'Closing', metrics: [{ type: 'impressions', value: w >= 4 ? 300 : 20 }] });
+  const { report } = buildChannelsReport({ posts, people: steadyPeople(), now: NOW });
+  const t = report.types.find((x) => x.lane === 'closing-soon');
+  assert.equal(t.trend, 'up');
+  assert.match(buildHtml(report), /x ↑</);
+});
+
+test('engagement rate: above normal only when above every earlier week', () => {
+  const posts = steadyPosts();
+  const { report } = buildChannelsReport({ posts, people: steadyPeople(), now: NOW });
+  assert.ok(['normal', 'up', 'down', 'too-few'].includes(report.tiles.rate.verdict));
+  const r2 = buildChannelsReport({ posts: [...posts, { id: 'hot', service: 'instagram', sentAt: '2026-12-16T17:00:00Z', lane: 'score', title: 'Hot', metrics: [{ type: 'views', value: 100 }, { type: 'reactions', value: 90 }] }], people: steadyPeople(), now: NOW }).report;
+  assert.equal(r2.tiles.rate.verdict, 'up');
+  assert.match(buildHtml(r2), /Above normal \(usual [\d.]+%\)/);
 });

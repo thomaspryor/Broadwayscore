@@ -178,6 +178,10 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // Weeks before an account's first post are not "zero weeks" (per network too).
   const judgedFor = (net) => { const f = firstWeek(net); return f ? prior.filter((w) => w >= f) : []; };
   const judged = judgedFor(null);
+  // Trends compare the latest half of the judged weeks with the half before it.
+  const half = Math.floor(judged.length / 2);
+  const recentHalf = half >= 3 ? judged.slice(-half) : [];
+  const earlierHalf = half >= 3 ? judged.slice(-2 * half, -half) : [];
 
   // Buffer metrics: a drop counts only against weeks measured the same way (real
   // snapshots), and only once MIN_REAL_WEEKS of them exist. Backfilled weeks are
@@ -213,6 +217,10 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // snapshots stored before that field existed fall back to the network's likes.
   const likesOnReach = (ws) => ws.reduce((s, w) => s + reachNets.reduce((t, n) => { const x = weekData[w].networks[n] || {}; return t + (x.likesOnReach ?? (x.reach ? x.likes || 0 : 0)); }, 0), 0);
   tiles.rate = { key: 'rate', value: reachSum([week]) > 0 ? likesOnReach([week]) / reachSum([week]) : null, usual: reachSum(judged) > 0 ? likesOnReach(judged) / reachSum(judged) : null };
+  // Beyond normal only when this week's rate is above (or below) every one of
+  // the 4+ earlier weeks: a rate has no count to run the weekly noise gate on.
+  const weekRates = judged.filter((w) => reachSum([w]) > 0).map((w) => likesOnReach([w]) / reachSum([w]));
+  if (tiles.rate.value != null) tiles.rate.verdict = weekRates.length < 4 ? 'too-few' : tiles.rate.value > Math.max(...weekRates) ? 'up' : tiles.rate.value < Math.min(...weekRates) ? 'down' : 'normal';
   const posted = sum(week, 'posts');
   const postedNormal = median(judged.map((w) => sum(w, 'posts')));
 
@@ -302,9 +310,14 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
       const rest = win8.filter((r) => r.service === n && r.lane !== lane && r.reach != null).map((r) => r.reach);
       if (m.length >= 3 && rest.length >= 3) ratios.push(median(m) / Math.max(1, median(rest)));
     }
+    // Trend: the share of this type's posts that beat their network's other
+    // posts (median), latest half of the weeks against the half before.
+    const restMedian = Object.fromEntries(NETWORKS.map((n) => [n, median(win8.filter((r) => r.service === n && r.lane !== lane && r.reach != null).map((r) => r.reach))]));
+    const beats = (ws) => { const ps = mine.filter((r) => ws.includes(r.week) && r.reach != null && restMedian[r.service] != null); return [ps.filter((r) => r.reach > restMedian[r.service]).length, ps.length]; };
+    const [bA, nA] = beats(recentHalf); const [bB, nB] = beats(earlierHalf);
     const withReach = mine.filter((r) => r.reach != null);
     const reachSum = withReach.reduce((s, r) => s + r.reach, 0);
-    types.push({ lane, name: LANE_SHORT[lane] || cap(LANE_NAMES[lane] || lane), posts: mine.length, index: ratios.length ? median(ratios) : null,
+    types.push({ trend: shareTrend(bA, nA, bB, nB, { minN: 8 }), lane, name: LANE_SHORT[lane] || cap(LANE_NAMES[lane] || lane), posts: mine.length, index: ratios.length ? median(ratios) : null,
       likeRate: reachSum > 0 ? withReach.reduce((s, r) => s + r.likes, 0) / reachSum : null,
       strong: lanes.some((l) => l.lane === lane && l.networks.every((x) => x.ratio >= LANE_GAP)),
       weak: lanes.some((l) => l.lane === lane && l.networks.every((x) => x.ratio <= 1 / LANE_GAP)) });
@@ -316,7 +329,16 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // week of posts brings too few people to read a rate.
   const funnelSum = (g, weeks) => weeks.reduce((acc, w) => { const f = (funnel[w] || {})[g] || {}; for (const k of ['people', 'multi', 'back', 'buyers']) acc[k] += f[k] || 0; return acc; }, { people: 0, multi: 0, back: 0, buyers: 0 });
   // A failed query (funnel null) shows as unavailable, never as zeros.
-  const funnelRows = funnel && ['posts', 'reddit', 'search'].map((g) => ({ group: g, week: funnelSum(g, [week]), eight: funnelSum(g, judged.length ? judged : prior) }));
+  // Each source's people this week are judged against its own weeks; each
+  // share carries a trend (latest half of the weeks against the half before).
+  const funnelRows = funnel && ['posts', 'reddit', 'search'].map((g) => {
+    const cur = funnelSum(g, [week]);
+    const r = funnelSum(g, recentHalf); const e = funnelSum(g, earlierHalf);
+    return { group: g, week: cur, eight: funnelSum(g, judged.length ? judged : prior),
+      usual: median(judged.map((w) => funnelSum(g, [w]).people)),
+      peopleJudge: judgeWeek(cur.people, judged.map((w) => funnelSum(g, [w]).people)),
+      trend: Object.fromEntries(['multi', 'back', 'buyers'].map((k) => [k, shareTrend(r[k], r.people, e[k], e.people)])) };
+  });
 
   // Video watching: TikTok and Instagram report average seconds watched.
   const video = networks.filter((r) => r.watch != null || r.normal.watch != null).map((r) => ({ network: r.network, name: r.name, watch: r.watch, usual: r.normal.watch }));
@@ -366,6 +388,9 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
     followersMissing: audience.filter((a) => a.followers == null && FOLLOWER_NETWORKS.includes(a.network)).map((a) => a.name), followersTotal: knownFollowers.reduce((s, a) => s + a.followers, 0),
     followersChange: knownFollowers.some((a) => a.change != null) ? knownFollowers.reduce((s, a) => s + (a.change || 0), 0) : null,
     followersRejected,
+    trendWeeks: half >= 3 ? half : null,
+    // The usual week's follower change, once 4 week-on-week pairs were read.
+    followersUsual: (() => { const ch = []; for (let i = 1; i < prior.length; i++) { const a = (stored[prior[i - 1]] || {}).followers || {}; const b = (stored[prior[i]] || {}).followers || {}; const both = Object.keys(b).filter((n) => Number.isFinite(a[n]) && Number.isFinite(b[n])); if (both.length) ch.push(both.reduce((t, n) => t + b[n] - a[n], 0)); } return ch.length >= 4 ? median(ch) : null; })(),
     topPosts, types, funnel: funnelRows, video, clicks, failed: failedThisWeek.map((f) => ({ network: f.service, name: networkName(f.service) })),
     judgedWeeks: judged.length,
     series: {
@@ -435,7 +460,20 @@ function fisherGreater(a, nA, b, nB) {
   for (let i = a; i <= Math.min(k, nA); i++) p += Math.exp(lnC(nA, i) + lnC(nB, k - i) - denom);
   return Math.min(1, p);
 }
-function lnFact(x) { let s = 0; for (let i = 2; i <= x; i++) s += Math.log(i); return s; }
+const LN_FACT = [0];
+function lnFact(x) { for (let i = LN_FACT.length; i <= x; i++) LN_FACT[i] = LN_FACT[i - 1] + Math.log(i); return LN_FACT[x]; }
+
+/**
+ * Did a share move between two periods by more than chance? hits a of nA
+ * (recent) against b of nB (earlier): 'up' or 'down' when a two-sided Fisher
+ * test gives p < 0.05, else null. Each period needs 20+ people or posts.
+ */
+function shareTrend(a, nA, b, nB, { minN = 20, alpha = 0.05 } = {}) {
+  if (nA < minN || nB < minN) return null;
+  if (fisherGreater(a, nA, b, nB) < alpha / 2) return 'up';
+  if (fisherGreater(b, nB, a, nA) < alpha / 2) return 'down';
+  return null;
+}
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function fmt(n) { return n == null ? 'n/a' : Math.round(n).toLocaleString('en-US'); }
@@ -448,4 +486,4 @@ function markEmailed(history, week, at) {
   return h;
 }
 
-module.exports = { REDDIT_DOMAIN_RE, fisherGreater, describeStandouts, buildChannelsReport, markEmailed, weekKey, addWeeks, postNumbers, summarize, median, networkName, NETWORKS, NETWORK_NAMES, fmt };
+module.exports = { REDDIT_DOMAIN_RE, fisherGreater, shareTrend, describeStandouts, buildChannelsReport, markEmailed, weekKey, addWeeks, postNumbers, summarize, median, networkName, NETWORKS, NETWORK_NAMES, fmt };

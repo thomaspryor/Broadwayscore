@@ -34,8 +34,18 @@ function judgeLine(j) {
   return { text: `Normal week${usual}`, color: GREY };
 }
 
+/** The engagement-rate tile's line: verdict words with the usual rate. */
+function rateNote(r) {
+  if (!r || r.usual == null) return '';
+  const usual = ` (usual ${per100(r.usual)}%)`;
+  if (r.verdict === 'up') return { text: `Above normal${usual}`, color: GREEN };
+  if (r.verdict === 'down') return { text: `Below normal${usual}`, color: RED };
+  if (r.verdict === 'normal') return { text: `Normal week${usual}`, color: GREY };
+  return { text: `Usual ${per100(r.usual)}%`, color: GREY };
+}
+
 function tile(label, value, j, note) {
-  const l = j ? judgeLine(j) : { text: note || '', color: GREY };
+  const l = j ? judgeLine(j) : note && typeof note === 'object' ? note : { text: note || '', color: GREY };
   return `<div style="display:inline-block;box-sizing:border-box;width:48%;margin:0 2% 8px 0;padding:10px 8px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;vertical-align:top;font-size:14px;line-height:1.3;">`
     + `<div style="font-size:14px;color:${GREY};">${escapeHtml(label)}</div>`
     + `<div style="font-size:24px;font-weight:700;color:#111827;margin:2px 0;">${escapeHtml(value)}</div>`
@@ -81,6 +91,9 @@ function responseTable(report) {
       // Video networks' posts carry no link, so a zero there is not a result.
       !r.people && NO_LINK.includes(r.network) ? { text: '–', color: GREY } : judged(fmt(r.people), r.peopleJudge)]));
 }
+
+const arrow = (t) => (t === 'up' ? ' ↑' : t === 'down' ? ' ↓' : '');
+const trendColor = (t) => (t === 'up' ? GREEN : t === 'down' ? RED : '#111827');
 
 /** Views → engagement → link clicks → site visits → ticket clicks, this week. */
 function funnelStrip(report) {
@@ -155,11 +168,11 @@ function buildHtml(report, { images = {} } = {}) {
   // Scorecard: audience, reach, engagement, site visits.
   const fc = report.followersChange;
   const missing = (report.followersMissing || []).length ? `, ${report.followersMissing.join(' and ')} unreadable` : '';
-  const folNote = report.followersKnown ? `${fc == null ? 'First reading' : `${fc >= 0 ? '+' : ''}${fc} this week`}${missing}` : 'Not readable this week';
+  const folNote = report.followersKnown ? `${fc == null ? 'First reading' : `${fc >= 0 ? '+' : ''}${fc} this week${report.followersUsual != null ? ` (usual ${report.followersUsual >= 0 ? '+' : ''}${Math.round(report.followersUsual)})` : ''}`}${missing}` : 'Not readable this week';
   parts.push('<div style="font-size:0;margin:4px 0 4px;">'
     + tile('Followers', report.followersKnown ? fmt(report.followersTotal) : '–', null, folNote)
     + tile('Views', fmt(t.reach.value), t.reach)
-    + tile('Engagement rate', t.rate && t.rate.value != null ? `${per100(t.rate.value)}%` : '–', null, t.rate && t.rate.usual != null ? `Usual ${per100(t.rate.usual)}%` : '')
+    + tile('Engagement rate', t.rate && t.rate.value != null ? `${per100(t.rate.value)}%` : '–', null, rateNote(t.rate))
     + tile('Site visits from posts', fmt(t.people.value), t.people)
     + '</div>');
 
@@ -188,10 +201,10 @@ function buildHtml(report, { images = {} } = {}) {
 
   if ((report.types || []).length) {
     parts.push(`${H2}What kind of post works</h2>`);
-    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">Last ${report.judgedWeeks || 8} weeks. Views against other posts on the same network (– where a type is all a network posts).</p>`);
+    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">Last ${report.judgedWeeks || 8} weeks. Views against other posts on the same network (– where a type is all a network posts). ↑ or ↓: beating the network more or less often in the latest ${report.trendWeeks || 4} weeks than in the ${report.trendWeeks || 4} before, by more than chance.</p>`);
     parts.push(table([{ h: 'Type', wrap: true }, { h: 'Posts', right: true }, { h: 'Views', right: true }, { h: 'Engagement', right: true }],
       report.types.map((x) => [{ text: x.name }, { text: x.posts },
-        { text: x.index == null ? '–' : `${x.index.toFixed(1)}x`, color: x.strong ? GREEN : x.weak ? RED : '#111827', bold: x.strong || x.weak },
+        { text: x.index == null ? '–' : `${x.index.toFixed(1)}x${arrow(x.trend)}`, color: x.strong ? GREEN : x.weak ? RED : '#111827', bold: x.strong || x.weak },
         { text: x.likeRate == null ? '–' : `${per100(x.likeRate)}%` }])));
   }
 
@@ -203,9 +216,10 @@ function buildHtml(report, { images = {} } = {}) {
   const fun = (report.funnel || []).filter((f) => f.eight.people > 0);
   if (fun.length) {
     parts.push(`${H2}What visitors did on the site</h2>`);
-    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">Last ${report.judgedWeeks || 8} weeks, by where they came from. Reddit is your own posting; Google is the site's main source, for comparison.</p>`);
-    parts.push(table([{ h: 'Came from', wrap: true }, { h: 'People', right: true }, { h: '2+ pages', right: true }, { h: 'Came back', right: true }, { h: 'Tickets', right: true }],
-      fun.map((f) => [{ text: FUNNEL_NAMES[f.group], bold: f.group === 'posts' }, { text: fmt(f.eight.people) }, { text: share(f.eight.multi, f.eight.people) }, { text: share(f.eight.back, f.eight.people) }, { text: share(f.eight.buyers, f.eight.people) }])));
+    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">People this week against a usual week; shares over the last ${report.judgedWeeks || 8} weeks (back: came back another day). ↑ or ↓: the latest ${report.trendWeeks || 4} weeks moved against the ${report.trendWeeks || 4} before by more than chance. Reddit is your own posting; Google is the site's main source.</p>`);
+    const trendCell = (f, k) => ({ text: `${share(f.eight[k], f.eight.people)}${arrow((f.trend || {})[k])}`, color: trendColor((f.trend || {})[k]) });
+    parts.push(table([{ h: 'From', wrap: true }, { h: 'Week', right: true }, { h: 'Usual', right: true }, { h: '2+ pages', right: true }, { h: 'Back', right: true }, { h: 'Tickets', right: true }],
+      fun.map((f) => [{ text: FUNNEL_NAMES[f.group], bold: f.group === 'posts' }, judged(fmt(f.week.people), f.peopleJudge), { text: f.usual == null ? '–' : fmt(f.usual), color: GREY }, trendCell(f, 'multi'), trendCell(f, 'back'), trendCell(f, 'buyers')])));
   }
 
   // Slow-moving 8-week calls go in the first email of each month only, so they don't repeat weekly.
