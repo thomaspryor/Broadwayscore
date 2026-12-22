@@ -96,14 +96,17 @@ test('main(): blocks within its budget, then lets go', () => {
   const tp = path.join(dir, 't.jsonl');
   const row = (type, content) => JSON.stringify({ type, message: { content } }) + '\n';
   fs.writeFileSync(tp, row('assistant', [{ type: 'tool_use', name: 'Bash', id: 'p', input: { command: 'git push origin HEAD:refs/heads/land/z' } }]) + row('user', [{ type: 'tool_result', tool_use_id: 'p', content: 'ok' }]));
-  const run = (now) => spawnSync(process.execPath, [path.join(ROOT, 'scripts/lib/root-cause-stop.mjs'), '--stop-hook'], {
+  const run = () => spawnSync(process.execPath, [path.join(ROOT, 'scripts/lib/root-cause-stop.mjs'), '--stop-hook'], {
     input: JSON.stringify({ transcript_path: tp, session_id: 't', last_assistant_message: SAFE }),
     encoding: 'utf8', env: { ...process.env, ...CLOUD, ROOT_CAUSE_STOP_DISABLE: '' },
   });
-  const a = run();
-  assert.equal(a.status, 2);
-  assert.match(a.stderr, /BRO-7294/);
-  assert.equal(run().status, 0, 'one reminder before the arming date, then it lets go');
+  // The budget is 1 or 2 depending on today's date, so ask for it: a literal 1 turned main red on the arming date.
+  for (let i = 0; i < blockBudget(); i++) {
+    const a = run();
+    assert.equal(a.status, 2, `block ${i + 1}`);
+    assert.match(a.stderr, /BRO-7294/);
+  }
+  assert.equal(run().status, 0, 'budget spent, then it lets go');
   assert.equal(main(['--other']), 0);
   fs.rmSync(dir, { recursive: true, force: true });
   for (const f of fs.readdirSync(os.tmpdir())) if (f.startsWith('root-cause-stop-')) fs.rmSync(path.join(os.tmpdir(), f), { force: true });
@@ -256,7 +259,7 @@ test('BRO-7349: main() gives each chunk its own block budget', () => {
     encoding: 'utf8', env: { ...process.env, ...CLOUD, ROOT_CAUSE_STOP_DISABLE: '' },
   });
   fs.writeFileSync(tp, landRows(1, 'fix: a'));
-  assert.equal(run().status, 2);
+  for (let i = 0; i < blockBudget(); i++) assert.equal(run().status, 2, `chunk 1 block ${i + 1}`);
   assert.equal(run().status, 0, 'chunk 1 budget spent');
   fs.appendFileSync(tp, row('assistant', [{ type: 'text', text: 'CLASS-GUARD: scripts/lib/a.test.mjs\nCOUSINS: grepped data/, none\n\n' + SAFE }], 'claim-1') + landRows(2, 'fix: b'));
   const b = run();
