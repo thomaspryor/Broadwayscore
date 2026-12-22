@@ -21030,14 +21030,14 @@
     },
     "cron-health-failed:Commercial Weekly Orchestrator": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator",
       "firstSeen": "2026-10-18T15:12:15.173Z",
       "incidentOpenedAt": "2026-12-14T03:02:23.827Z",
-      "lastSeen": "2026-12-21T20:42:00.289Z",
-      "lastNotifiedAt": "2026-12-21T20:42:00.289Z",
+      "lastSeen": "2026-12-22T18:37:58.803Z",
+      "lastNotifiedAt": "2026-12-22T18:37:58.803Z",
       "lastSurfacedAt": "2026-12-21T20:42:00.289Z",
-      "notifyCount": 7,
+      "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": "BRO-9726"
     },
@@ -21057,7 +21057,7 @@
       "resolveReason": "latest run no longer failing"
     },
     "cron-health-failed:Audit Aggregator Review Gap": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Audit Aggregator Review Gap",
       "firstSeen": "2026-10-18T15:12:15.211Z",
@@ -21067,7 +21067,9 @@
       "lastSurfacedAt": "2026-12-18T17:15:12.142Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-22T18:37:58.940Z",
+      "resolveReason": "latest run no longer failing"
     },
     "land:land/bro-5632-uncited-cost": {
       "status": "resolved",
@@ -63248,10 +63250,10 @@
       "title": "Cron's latest run failed (not yet stale): Deep Research Commercial (daily gaps)",
       "firstSeen": "2026-12-19T16:23:32.133Z",
       "incidentOpenedAt": "2026-12-19T16:23:32.133Z",
-      "lastSeen": "2026-12-19T16:23:32.133Z",
-      "lastNotifiedAt": "2026-12-19T16:23:32.133Z",
-      "lastSurfacedAt": "2026-12-19T16:23:32.133Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-22T18:37:58.857Z",
+      "lastNotifiedAt": "2026-12-22T18:37:58.857Z",
+      "lastSurfacedAt": "2026-12-22T18:37:58.857Z",
+      "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null
     },
@@ -64191,10 +64193,10 @@
       "title": "Cron's latest run failed (not yet stale): Check Cutoff Freshness",
       "firstSeen": "2026-12-21T20:42:01.952Z",
       "incidentOpenedAt": "2026-12-21T20:42:01.952Z",
-      "lastSeen": "2026-12-21T20:42:01.952Z",
-      "lastNotifiedAt": "2026-12-21T20:42:01.952Z",
-      "lastSurfacedAt": "2026-12-21T20:42:01.952Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-22T18:37:58.897Z",
+      "lastNotifiedAt": "2026-12-22T18:37:58.897Z",
+      "lastSurfacedAt": "2026-12-22T18:37:58.897Z",
+      "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null
     },
