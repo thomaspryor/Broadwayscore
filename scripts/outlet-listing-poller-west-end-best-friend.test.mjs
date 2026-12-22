@@ -1,7 +1,10 @@
 /**
- * BRO-8828: west-end-best-friend's Squarespace RSS holds only the latest 20 posts (~3 days), so
- * Lear (reviewed 2026-12-02, found 2026-12-05 by audit-aggregator-gap), Cranford and The Lives of
- * Others scrolled off before a poll saw them. The poller must also read ?page=2.. of the feed.
+ * BRO-8828, two gaps:
+ * 1. Match window: Monument (West End, opened 2026-12-09) was reviewed on day 4, past the old 3-day West End window.
+ * 2. Feed depth: the Squarespace RSS holds only the latest 20 posts (~3 days). Lear (posted 2026-12-02) had scrolled
+ *    off page 1 when the show was added to shows.json on 2026-12-05, so the poller must also read ?page=2.. .
+ * Not gaps: Cranford's 2026-11-04 "miss" was a casting announcement (the poller filed the real 11-15 review), and
+ * The Lives of Others was filed by the daily poller in the same minutes as the sweep, before the window poller existed.
  * The fixture is a trimmed live copy of https://www.westendbestfriend.co.uk/news?format=rss&page=2 (2026-12-06).
  */
 import { test } from 'node:test';
@@ -10,7 +13,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const poller = require('./outlet-listing-poller.js');
-const { parseRssFeed } = require('./lib/outlet-listing-helpers');
+const { parseRssFeed, findMatchingShows } = require('./lib/outlet-listing-helpers');
+const ow = require('./lib/outlet-opening-window');
 
 const cfg = poller.OUTLET_STRATEGY_CONFIG['west-end-best-friend'];
 
@@ -40,4 +44,18 @@ test('every Squarespace ?format=rss outlet reads older pages', () => {
     // unmissabletheatre return 0 items to a plain fetch (a separate fault, not feed depth).
     .filter((id) => !['off-off-online', 'unmissabletheatre', 'reviewsgate'].includes(id));
   assert.deepEqual(missing, []);
+});
+
+// Monument went up 2026-12-13 07:33 UTC. The 08:27 window run read the item and dropped it: the show, on day 4, was
+// not in the match pool. BRO-8828: main's FEED_LATE_DAYS pool (BRO-8125) is what keeps a day 4-7 West End show matchable; shrinking it fails this.
+const monument = { id: 'monument-west-end-2026', title: 'Monument', venue: 'Royal Court Theatre', category: 'west-end', market: 'west-end', status: 'open', openingDate: '2026-12-09' };
+const poolAt = (show, iso) => {
+  const t = Date.parse(iso);
+  return ow.poolForOutlet('west-end-best-friend', ow.selectWindowShows([show], t), ow.selectLateWindowShows([show], t), t);
+};
+
+test('a day-4 West End review (Monument) is matched by the opening-window run', () => {
+  const pool = poolAt(monument, '2026-12-13T08:27:00Z');
+  const hit = findMatchingShows('Review: MONUMENT, Royal Court Theatre', '/news/review-monument-royal-court-theatre', pool, '', { publishDate: '2026-12-13' });
+  assert.deepEqual(hit.map((s) => s.id), ['monument-west-end-2026']);
 });
