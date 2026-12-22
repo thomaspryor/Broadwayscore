@@ -96,7 +96,7 @@ function scrapingHtml(r, images) {
   const avg = prior.length ? prior.reduce((a, b) => a + b, 0) / prior.length : null;
   const ups = sc.metrics.filter((m) => m.judge.verdict === 'up');
   const verdict = ups.length ? `${ups.map((m) => m.label).join(', ')} ran above normal.` : 'Everything is inside its normal range.';
-  parts.push(`<p style="margin:0 0 8px;font-size:15px;">Usage-billed scraping this week: <strong>${money(total)}</strong>${avg != null ? ` (usual ${money(avg)})` : ''}. ${escapeHtml(verdict)}</p>`);
+  parts.push(`<p style="margin:0 0 8px;font-size:15px;">Usage-billed scraping this week: <strong>${money(total)}</strong>${avg != null ? ` (usual ${money(avg)})` : ''}, on top of the totals above. ${escapeHtml(verdict)}</p>`);
   if (images.scraping) parts.push(`<p style="margin:4px 0 8px;"><img src="${attr(images.scraping)}" alt="Usage-billed scraping by week" width="360" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
   parts.push(table(['This week', 'Amount', 'Usual'], sc.metrics.map((m) => {
     const j = m.judge;
