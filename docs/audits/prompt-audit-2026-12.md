@@ -11,7 +11,7 @@ Built-in `/doctor prompt-audit`, run headless (`claude -p "/doctor prompt-audit"
 - **Conflicts:** `/right-problem` and `/ship-check` told sessions to use private temp files, then used shared ones. `/what-else` kept a P2 backlog that `/wrap-up` bans; `/wrap-up` wins, matching the owner's December rule.
 - **Emphasis:** "(MANDATORY)" dropped from 10 CLAUDE.md headings. Kept on worktree scope and email safety. No rule was removed or weakened. CLAUDE.md went from 14,326 to 14,316 bytes with the new facts added, so the token saving is nil; the gain is accuracy.
 
-Not applied: the emphasis edits in `last30days` (third-party, an update would overwrite them); trimming incident history from `.github/workflows/CLAUDE.md` (it explains the rules, and sessions no longer auto-load it, BRO-9352). Five `memory/` notes named in CLAUDE.md exist only on the Mac; CLAUDE.md now says so.
+Not applied: the emphasis edits in `last30days` (third-party; only its broken script lookup and two wrong options were fixed, and an upstream update would undo those); trimming incident history from `.github/workflows/CLAUDE.md` (it explains the rules, and sessions no longer auto-load it, BRO-9352). Five `memory/` notes named in CLAUDE.md exist only on the Mac; CLAUDE.md now says so.
 
 ## Tech Scorecard
 
@@ -33,7 +33,7 @@ Not applied: the emphasis edits in `last30days` (third-party, an update would ov
 | §3 never raw-mean critic scores | `scripts/audit-raw-mean-scores.js` | advisory |
 | §4 no zinc/slate, design tokens | `scripts/lint-design-tokens.js` | blocks |
 | §4 use shared card components | none | prose only |
-| Never the theater masks emoji (owner, Dec 10) | newsletters: `scripts/newsletter/copy-bans.mjs`; app: its own test; site: **new rule in `scripts/lint-design-tokens.js`** | blocks, was prose only on the site |
+| Never the theater masks emoji (owner, Dec 10) | newsletters: `scripts/newsletter/copy-bans.mjs`; app: its own test; site source code: **new rule in `scripts/lint-design-tokens.js`** | blocks in code; text that arrives as data (a quoted review) is not checked |
 | §5 owner's yes on visual changes | `.claude/hooks/pre-push-visual-gate.sh` | blocks |
 | §6 one Linear card per session | `.claude/hooks/verify-edits.sh` | blocks |
 | §8 test 5 before a big dispatch | `.claude/hooks/bulk-dispatch-loop-guard.sh` | advisory |

@@ -78,11 +78,13 @@ spreadsheet so nothing is lost or judged twice. Broadway Scorecard comes first; 
    - Own-code, reversible, no approval needed: file the card (`node scripts/linear-brain.js create "<title>"
      --self --notes "...## Acceptance criteria ... VERIFY: <cmd>"`, `CREATES:` for new files, id in column O),
      then do it in this thread once all rows are written. Big: ask the coordinator for its own thread.
-     Never leave it only in the worker queue.
+     Never leave it only in the worker queue. More than 3 accepted: take the top 3 by Priority, set the rest to
+     `Accepted, start next run`, and start those first next time.
    - Needs approval: one `request_decision` card per idea in this thread (what we have, what would change,
      your recommendation). Set Status to `Asked Tom <date>`. Never leave an ask only in the sheet or report.
    - Older open rows (`Proposed`, `Waiting for Tom`, `Card filed for the worker`): never asked on a card = ask
-     now; its Linear card untouched for 3 days = stalled, start it. Skip a row whose Status names a thread
+     now. Already approved, or needing no approval, with its Linear card untouched for 3 days and no session
+     on it = stalled, start it. Never start a row that still waits for his yes. Skip a row whose Status names a thread
      that is still working or a do-not-ask-before date.
    - Owner answered (card or column N): yes = note it in N and start the work as above; no = Status
      `Declined by Tom` (never propose it again); later = re-ask in 4 weeks at most.
