@@ -1,13 +1,59 @@
 {
-  "generatedAt": "2026-12-21T13:25:19.839Z",
-  "total": 324,
-  "armedCount": 305,
-  "refusedCount": 19,
+  "generatedAt": "2026-12-22T12:56:38.460Z",
+  "total": 351,
+  "armedCount": 328,
+  "refusedCount": 23,
   "byKind": {
-    "shape": 18,
+    "no-section": 2,
+    "shape": 20,
     "no-command": 1
   },
   "refused": [
+    {
+      "id": "BRO-9762",
+      "name": "Opening-night audit 2026-12-22",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9762/opening-night-audit-2026-12-22",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-22T12:05:03.516Z"
+    },
+    {
+      "id": "BRO-9749",
+      "name": "Owner digests: inventory, improvement plan, new expenses email",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9749/owner-digests-inventory-improvement-plan-new-expenses-email",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-22T06:13:15.886Z"
+    },
+    {
+      "id": "BRO-9748",
+      "name": "First pass drops Time Out New York reviews linked as bare show pages (/newyork/theater/<show>)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9748/first-pass-drops-time-out-new-york-reviews-linked-as-bare-show-pages",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test tests/unit/timeout-ny-bare-show-page.test.mjs (replays slam-frank on the index fixture; fails with the fix r)",
+      "kind": "shape",
+      "createdAt": "2026-12-22T05:12:46.255Z"
+    },
+    {
+      "id": "BRO-9746",
+      "name": "Repair 555 bare contentVerification verdicts (flags only, no confidence/verifiedAt) from review-texts history",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9746/repair-555-bare-contentverification-verdicts-flags-only-no",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/repair-bare-cv-verdicts.js --count --max=100)",
+      "kind": "shape",
+      "createdAt": "2026-12-22T03:45:49.544Z"
+    },
+    {
+      "id": "BRO-9743",
+      "name": "Poller: UK regional Reviews Hub items file under US/other productions of the same title (A Christmas Carol x8)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9743/poller-uk-regional-reviews-hub-items-file-under-usother-productions-of",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/lib/outlet-listing-uk-regional-veto.test.mjs (new test: 'A Christmas Carol – The Lowry, Salford' mat)",
+      "kind": "shape",
+      "createdAt": "2026-12-22T02:03:46.361Z"
+    },
     {
       "id": "BRO-9712",
       "name": "Push fallback disqualified by poller/guardian audit files (nyt-spotlight-check, poller-backoff, cross-show-fingerprint-collisions)",
@@ -16,15 +62,6 @@
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const R=require('./scripts/lib/reconcile-merged-json.js');const {disqualifyingPath}=require('./scripts/lib/api-)",
       "kind": "shape",
       "createdAt": "2026-12-21T11:22:24.609Z"
-    },
-    {
-      "id": "BRO-9691",
-      "name": "Codex runner parks plain Mac shell steps as owner steps (should go to the Mac lane)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9691/codex-runner-parks-plain-mac-shell-steps-as-owner-steps-should-go-to",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test tests/unit/codex-runner\\*.test.mjs)",
-      "kind": "shape",
-      "createdAt": "2026-12-21T00:25:26.523Z"
     },
     {
       "id": "BRO-9689",
@@ -157,7 +194,7 @@
       "name": "Landed changes without run proof",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9099/landed-changes-without-run-proof",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=bd0cd90f88,55cff7037a,7d782aa621,fa0a3481a1,c1aa0f4882,39a98d1)",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=0a363962cd,a30c3c0abd,3c0a4758e9 --expect-proven)",
       "kind": "shape",
       "createdAt": "2026-12-09T18:02:50.194Z"
     },
@@ -181,37 +218,117 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 131,
-    "checked": 131,
+    "total": 146,
+    "checked": 146,
     "complete": true,
-    "cards": []
+    "cards": [
+      {
+        "id": "BRO-9366",
+        "name": "Email gate 71% dismissal rate — 2.5% conversion",
+        "priority": 3,
+        "url": "https://linear.app/broadway-scorecard/issue/BRO-9366/email-gate-71percent-dismissal-rate-25percent-conversion",
+        "source": "description"
+      }
+    ]
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-9720",
-      "name": "Deferred owner answers reappear on Tom's ask list after the dispatch-gate change",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9720/deferred-owner-answers-reappear-on-toms-ask-list-after-the-dispatch",
-      "cmd": "node --test scripts/lib/owner-deferred-ask.test.mjs",
+      "id": "BRO-9774",
+      "name": "Resolve land alerts whose work already reached main through another ref",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9774/resolve-land-alerts-whose-work-already-reached-main-through-another",
+      "cmd": "node --test scripts/lib/land-alert-work-on-main.test.mjs",
       "missingPaths": [
-        "scripts/lib/owner-deferred-ask.test.mjs"
+        "scripts/lib/land-alert-work-on-main.test.mjs"
       ]
     },
     {
-      "id": "BRO-9711",
-      "name": "abandoned-review-rescue showEvidence only matches the full show title (short-titled shows never retried)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9711/abandoned-review-rescue-showevidence-only-matches-the-full-show-title",
-      "cmd": "node --test tests/unit/abandoned-review-rescue-core-title.test.mjs",
+      "id": "BRO-9759",
+      "name": "audit-workflow-secret-gaps trace silently drops its key reader past a 60-file cap",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9759/audit-workflow-secret-gaps-trace-silently-drops-its-key-reader-past-a",
+      "cmd": "node --test scripts/lib/workflow-secret-scan-truncation.test.mjs",
       "missingPaths": [
-        "tests/unit/abandoned-review-rescue-core-title.test.mjs"
+        "scripts/lib/workflow-secret-scan-truncation.test.mjs"
       ]
     },
     {
-      "id": "BRO-9698",
-      "name": "Owner deferral hold: never expires and a supplied sweep question can re-ask despite it",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9698/owner-deferral-hold-never-expires-and-a-supplied-sweep-question-can-re",
-      "cmd": "node --test scripts/lib/owner-deferral-followup.test.mjs",
+      "id": "BRO-9758",
+      "name": "Fix-plan checks accept disallowed fields; execute-approved-fix fails a no-changes re-run",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9758/fix-plan-checks-accept-disallowed-fields-execute-approved-fix-fails-a",
+      "cmd": "node --test scripts/lib/pending-fix-plan-checks.test.mjs",
       "missingPaths": [
-        "scripts/lib/owner-deferral-followup.test.mjs"
+        "scripts/lib/pending-fix-plan-checks.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9739",
+      "name": "Visual push gate misses the owner's card tap when the coordinator posted the screenshots",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9739/visual-push-gate-misses-the-owners-card-tap-when-the-coordinator",
+      "cmd": "node --test scripts/lib/transcript-scan-card-then-question.test.mjs",
+      "missingPaths": [
+        "scripts/lib/transcript-scan-card-then-question.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9738",
+      "name": "iOS app: give London comedy, dance and events their own section like the website",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9738/ios-app-give-london-comedy-dance-and-events-their-own-section-like-the",
+      "cmd": "node --test tests/unit/london-events.test.mjs",
+      "missingPaths": [
+        "tests/unit/london-events.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9737",
+      "name": "land-local-check skips the unit-tests-e2e gate that land.yml blocks on",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9737/land-local-check-skips-the-unit-tests-e2e-gate-that-landyml-blocks-on",
+      "cmd": "node --test scripts/lib/land-local-check-e2e-gate.test.mjs",
+      "missingPaths": [
+        "scripts/lib/land-local-check-e2e-gate.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9733",
+      "name": "Scraper costs: before/after check and next savings",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9733/scraper-costs-beforeafter-check-and-next-savings",
+      "cmd": "test -f memory/scraper-costs-before-after.md",
+      "missingPaths": [
+        "memory/scraper-costs-before-after.md"
+      ]
+    },
+    {
+      "id": "BRO-9732",
+      "name": "App: simulator journeys for the six untested screens (buzz, collections, explore, gold lists, lottery, notification settings)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9732/app-simulator-journeys-for-the-six-untested-screens-buzz-collections",
+      "cmd": "node --test tests/e2e/provider-buttons-are-tapped.test.mjs",
+      "missingPaths": [
+        "tests/e2e/provider-buttons-are-tapped.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9725",
+      "name": "P1: Daily autofix canary is refused every day by the Mac one-job limit",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9725/p1-daily-autofix-canary-is-refused-every-day-by-the-mac-one-job-limit",
+      "cmd": "node --test scripts/lib/autofix-canary-job-slot.test.mjs",
+      "missingPaths": [
+        "scripts/lib/autofix-canary-job-slot.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9722",
+      "name": "Ticket links concentrated on 8 shows — no mid-page CTA on show pages",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9722/ticket-links-concentrated-on-8-shows-no-mid-page-cta-on-show-pages",
+      "cmd": "node --test tests/unit/mid-page-ticket-cta.test.mjs",
+      "missingPaths": [
+        "tests/unit/mid-page-ticket-cta.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9721",
+      "name": "Promo placements driving near-zero clicks (6 total)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9721/promo-placements-driving-near-zero-clicks-6-total",
+      "cmd": "node --test scripts/promo-placement-metrics.test.mjs",
+      "missingPaths": [
+        "scripts/promo-placement-metrics.test.mjs"
       ]
     },
     {
@@ -257,15 +374,6 @@
       "cmd": "node --test scripts/lib/mac-storage-budget.test.mjs",
       "missingPaths": [
         "scripts/lib/mac-storage-budget.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-9638",
-      "name": "App parity (BRO-9611): bring \"feat(BRO-9611): upcoming cards drop the theatre name; weekday rides on the tile'\" to the iPhone app",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9638/app-parity-bro-9611-bring-featbro-9611-upcoming-cards-drop-the-theatre",
-      "cmd": "node --test tests/unit/show-card-parity.test.mjs",
-      "missingPaths": [
-        "tests/unit/show-card-parity.test.mjs"
       ]
     },
     {
@@ -428,15 +536,6 @@
       "cmd": "node --test scripts/lib/scraper-spend-audit.test.mjs",
       "missingPaths": [
         "scripts/lib/scraper-spend-audit.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8924",
-      "name": "BRO-7139 acceptance recheck 2026-12-22: land audit-fairness patch, rerun judge",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8924/bro-7139-acceptance-recheck-2026-12-22-land-audit-fairness-patch-rerun",
-      "cmd": "node --test scripts/lib/llm-triage-audit-fairness.test.mjs",
-      "missingPaths": [
-        "scripts/lib/llm-triage-audit-fairness.test.mjs"
       ]
     },
     {
