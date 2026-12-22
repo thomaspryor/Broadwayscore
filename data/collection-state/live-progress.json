@@ -1,33 +1,21 @@
 {
-  "updatedAt": "2026-12-22T16:58:17.332Z",
-  "processed": 79,
-  "failed": 51,
-  "successRate": "60.8%",
+  "updatedAt": "2026-12-22T17:00:01.552Z",
+  "processed": 474,
+  "failed": 207,
+  "successRate": "69.6%",
   "tierBreakdown": {
-    "playwright": 55,
-    "amp": 0,
-    "browserbase": 0,
-    "directCookies": 3,
-    "scrapingdog": 3,
+    "playwright": 273,
+    "amp": 1,
+    "browserbase": 7,
+    "directCookies": 2,
+    "scrapingdog": 25,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 2,
-    "archive": 16
+    "brightdata": 21,
+    "archiveToday": 27,
+    "archive": 122
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 2,
   "recentActivity": [
-    {
-      "t": "2026-12-22T13:00:27.098Z",
-      "event": "bb-session",
-      "session": "c0665c7b",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
-    },
-    {
-      "t": "2026-12-22T13:00:54.698Z",
-      "event": "bb-session",
-      "session": "4559715f",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
     {
       "t": "2026-12-22T13:01:23.678Z",
       "event": "bb-session",
@@ -130,6 +118,18 @@
       "t": "2026-12-22T14:57:32.756Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-22T16:57:00.871Z",
+      "event": "bb-session",
+      "session": "59c80e96",
+      "url": "https://www.hollywoodreporter.com/movies/movie-reviews/jumanji-open-world-review"
+    },
+    {
+      "t": "2026-12-22T16:57:10.792Z",
+      "event": "bb-session",
+      "session": "b14519e8",
+      "url": "http://www.hollywoodreporter.com/review/dead-1904-954670"
     }
   ]
 }
