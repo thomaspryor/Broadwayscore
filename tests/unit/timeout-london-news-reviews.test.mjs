@@ -26,14 +26,10 @@ const ONE_DAY = { id: 'one-day-the-musical-west-end-2026', title: 'One Day – T
 
 async function quiet(fn) { const log = console.log; console.log = () => {}; try { return await fn(); } finally { console.log = log; } }
 
-async function readAllPages(sc) {
-  const pages = { [sc.url]: INDEX, 'https://www.timeout.com/london/theatre': HUB };
-  const out = [];
-  for (const url of [sc.url, ...(sc.extraUrls || [])]) {
-    const html = pages[url] || INDEX;
-    out.push(...await quiet(() => poller.fetchViaListingHtml('timeout-london', url, sc.urlFilter, sc.usePlainFetch, { plainFetch: async () => html })));
-  }
-  return out;
+// The production orchestrator (fetchViaListingConfig), with only the network read swapped for the fixtures.
+async function readAllPages(sc, pages = { [sc.url]: INDEX, 'https://www.timeout.com/london/theatre': HUB }) {
+  const listingFetch = (o, url, filter, plain, opts) => poller.fetchViaListingHtml(o, url, filter, plain, { ...opts, plainFetch: async () => pages[url] || INDEX });
+  return quiet(() => poller.fetchViaListingConfig('timeout-london', sc, { listingFetch }));
 }
 
 test('timeout-london reads a page that links the news-form press-night reviews (One Day replay)', async () => {
@@ -45,19 +41,37 @@ test('timeout-london reads a page that links the news-form press-night reviews (
   assert.deepEqual(m.map((x) => (x.show || x).id), [ONE_DAY.id]);
 });
 
-test('timeout-london filter keeps both review forms and drops hub guide/listing links', () => {
-  const re = poller.TIMEOUT_LONDON_REVIEW_URL_FILTER;
+test('timeout-london hub keeps only news-form reviews; the index keeps every link it had before', async () => {
+  const sc = poller.OUTLET_STRATEGY_CONFIG['timeout-london'];
+  const items = await readAllPages(sc);
+  const urls = items.map((i) => i.url);
+  assert.ok(urls.some((u) => /cirque-alice-review$/.test(u)), 'index review kept');
+  assert.ok(!urls.some((u) => /a-z-west-end-theatre-shows|london-theatre-reviews$/.test(u)), `hub guide links must be dropped: ${urls}`);
+  assert.equal(new Set(urls).size, urls.length, 'no duplicate items');
+  const re = poller.TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER;
   for (const u of [
     'https://www.timeout.com/london/news/one-day-musical-garrick-theatre-review-2026-121126',
     'https://www.timeout.com/london/news/the-lives-of-others-review-keira-knightley-stars-in-a-west-end-adaptation-of-the-east-german-thriller-110326',
-    'https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem-review',
-    'https://www.timeout.com/london/theatre/nine-night-1-review',
-    'https://www.timeout.com/london/theatre/hamilton-tickets-and-review',
+    'https://www.timeout.com/london/news/one-day-musical-garrick-theatre-review-2026-121126/',
+    'https://www.timeout.com/london/news/one-day-musical-garrick-theatre-review-2026-121126?utm_source=x',
   ]) assert.ok(re.test(u), u);
   for (const u of [
+    'https://www.timeout.com/london/theatre/hamilton-tickets-and-review',
     'https://www.timeout.com/london/theatre/london-theatre-reviews',
-    'https://www.timeout.com/london/theatre/a-z-west-end-theatre-shows-on-now-in-london',
-    'https://www.timeout.com/london/theatre/london-theatre-critics-choice',
+    'https://www.timeout.com/london/news/london-theatre-reviews-roundup',
     'https://www.timeout.com/newyork/news/broadway-review-something-120126',
   ]) assert.ok(!re.test(u), u);
+});
+
+test('a failing hub read does not lose the index results', async () => {
+  const sc = poller.OUTLET_STRATEGY_CONFIG['timeout-london'];
+  const warn = console.warn; console.warn = () => {};
+  try {
+    const listingFetch = async (o, url, filter, plain, opts) => {
+      if (url !== sc.url) throw new Error('HTTP 403');
+      return poller.fetchViaListingHtml(o, url, filter, plain, { ...opts, plainFetch: async () => INDEX });
+    };
+    const items = await quiet(() => poller.fetchViaListingConfig('timeout-london', sc, { listingFetch }));
+    assert.ok(items.some((i) => /cirque-alice-review$/.test(i.url)));
+  } finally { console.warn = warn; }
 });
