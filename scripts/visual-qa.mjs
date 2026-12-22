@@ -914,6 +914,11 @@ Then re-run this command.`);
     for (const s of screenshots.slice(0, 3)) console.log(`     Read ${s.file}`);
   }
   console.log('  2. Paste the above paths + verdict summary in your next message to the user.');
+  // BRO-9788: advice only (never in verdict.json, never changes the exit code).
+  try {
+    const flowAdvice = createRequire(import.meta.url)('./lib/flow-recording.js').adviceFor(getChangedSourceFiles());
+    if (flowAdvice) console.log(`  🎬 ${flowAdvice.split('\n').join('\n     ')}`);
+  } catch { /* advice is optional */ }
   console.log(OWNER_APPROVAL_INSTRUCTION);
   console.log(`     OR: a description of what to fix.`);
   console.log('━'.repeat(60));
