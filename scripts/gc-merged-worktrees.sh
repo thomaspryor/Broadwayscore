@@ -1572,7 +1572,10 @@ run_headroom_tiers
 
 total_freed_kb=$((floor_freed_kb + strip_freed_kb + orphan_freed_kb + removed_freed_kb + headroom_freed_kb))
 log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total_freed_kb") (dry_run=$DRY_RUN)"
-if [ "$clone_dedupe_mib" -gt 0 ]; then log "CLONE-DEDUPE  total ${clone_dedupe_mib}MiB of worktree files now share blocks with the main checkout (dry_run=$DRY_RUN)"; fi
+if [ "$clone_dedupe_mib" -gt 0 ]; then
+  if [ "$DRY_RUN" = "1" ]; then log "CLONE-DEDUPE  total ${clone_dedupe_mib}MiB of worktree files would be cloned from the main checkout (dry_run=1)"
+  else log "CLONE-DEDUPE  total ${clone_dedupe_mib}MiB of worktree files now share blocks with the main checkout (dry_run=0)"; fi
+fi
 
 # BRO-8178: publish free disk, worktree count and top consumers for the
 # GitHub-sent morning digest (mac/disk commit status, throttled to 6h inside
