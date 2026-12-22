@@ -61,6 +61,22 @@ test('isSafeCacheTarget: allowlisted caches only; never credentials, cookies, pr
     assert.equal(tiers.isSafeCacheTarget(path.join(h, bad), h), false, bad);
   }
   assert.equal(tiers.isSafeCacheTarget('/Users/other/Library/Caches/CocoaPods', h), false, 'outside home');
+  // BRO-9646: Chrome's HTTP/JS cache leaves for a scraper profile are safe; the logins
+  // (Application Support profile) and every other browser-profiles path are not.
+  for (const ok of ['Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cache',
+    'Library/Caches/BroadwayScorecard/browser-profiles/thetimes/Default/Code Cache',
+    'Library/Caches/BroadwayScorecard/browser-profiles/ft/Profile 1/GPUCache']) assert.equal(tiers.isSafeCacheTarget(path.join(h, ok), h), true, ok);
+  for (const bad of ['Library/Application Support/BroadwayScorecard/browser-profiles/nyt/Default/Cache',
+    'Library/Caches/BroadwayScorecard/browser-profiles/nyt', 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default',
+    'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cookies', 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Local Storage',
+    'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Cache', 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cache/x',
+    'Library/Caches/BroadwayScorecard/browser-profiles/../../Keychains/x/Cache', 'Library/Caches/BroadwayScorecard/browser-profiles/Cookies/Default/Cache',
+    'Library/Caches/Other/browser-profiles/nyt/Default/Cache']) {
+    assert.equal(tiers.isSafeCacheTarget(path.join(h, bad), h), false, bad);
+  }
+  assert.equal(tiers.isSafeCacheTarget(`${h}/Library/Caches/BroadwayScorecard/browser-profiles/../../../.ssh/Default/Cache`, h), false, 'raw .. path');
+  assert.equal(tiers.argsBusy('scraper-chrome', ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/Users/u/Library/Application Support/BroadwayScorecard/browser-profiles/nyt']), true);
+  assert.equal(tiers.argsBusy('scraper-chrome', ['/Applications/Brave Browser.app/Contents/MacOS/Brave Browser']), false);
   for (const t of tiers.defaultTiers(h)) for (const p of t.targets || []) assert.equal(tiers.isSafeCacheTarget(p, h), true, `default target ${p} allowlisted`);
 });
 
@@ -93,17 +109,24 @@ test('run(): real deletes in a temp home, re-measures per tier, spares unlisted,
     mk('.npm/_cacache', 2); mk('Library/Caches/CocoaPods', 1); mk('Library/Caches/com.openai.codex', 1);
     mk('Library/Caches/ms-playwright/chromium-1', 1);
     mk('Library/Caches/BroadwayScorecard/browser-profiles', 1);
+    mk('Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cache', 1);
+    mk('Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Code Cache', 1);
+    mk('Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cookies', 1);
+    mk('Library/Application Support/BroadwayScorecard/browser-profiles/nyt/Default/Cache', 1);
     mk('victim', 1, outside);
     fs.symlinkSync(path.join(outside, 'victim'), path.join(home, 'Library/Caches/Yarn'));
     const lines = [];
     // Floor 1GB above a faked 0GB start: 2MB+1MB never reach it, so every tier runs.
     const r = tiers.run({ floorGb: 1, freeGbOverride: 0, home, log: (l) => lines.push(l), isRunning: () => false });
-    assert.deepEqual(r.picked, ['package-caches', 'codex-caches']);
-    for (const gone of ['.npm/_cacache', 'Library/Caches/CocoaPods', 'Library/Caches/com.openai.codex']) assert.ok(!fs.existsSync(path.join(home, gone)), gone);
+    assert.deepEqual(r.picked, ['package-caches', 'codex-caches', 'scraper-browser-caches']);
+    for (const gone of ['.npm/_cacache', 'Library/Caches/CocoaPods', 'Library/Caches/com.openai.codex',
+      'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cache', 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Code Cache']) assert.ok(!fs.existsSync(path.join(home, gone)), gone);
+    assert.ok(fs.existsSync(path.join(home, 'Library/Caches/BroadwayScorecard/browser-profiles/nyt/Default/Cookies/blob')), 'non-cache profile dirs kept');
+    assert.ok(fs.existsSync(path.join(home, 'Library/Application Support/BroadwayScorecard/browser-profiles/nyt/Default/Cache/blob')), 'login profile untouched');
     assert.ok(fs.existsSync(path.join(home, 'Library/Caches/ms-playwright/chromium-1/blob')), 'playwright browsers are not a tier');
     assert.ok(fs.existsSync(path.join(home, 'Library/Caches/BroadwayScorecard/browser-profiles/blob')), 'scraper profiles kept');
     assert.ok(fs.existsSync(path.join(outside, 'victim/blob')), 'symlinked cache target not followed');
-    assert.ok(lines.some((l) => /^ESCALATE  headroom floor 1GB: tiers=package-caches,codex-caches freed /.test(l)), lines.join('\n'));
+    assert.ok(lines.some((l) => /^ESCALATE  headroom floor 1GB: tiers=package-caches,codex-caches,scraper-browser-caches freed /.test(l)), lines.join('\n'));
     assert.equal(r.below, 1);
     // Above the floor: nothing runs, nothing is deleted.
     mk('.npm/_cacache', 1);

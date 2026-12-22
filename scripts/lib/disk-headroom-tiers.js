@@ -13,9 +13,18 @@
  *
  * Safety: every target must pass isSafeCacheTarget() (a fixed allowlist under
  * ~/Library/Caches, ~/.npm/_cacache and a few tool caches). Credentials,
- * cookies, browser profiles (BroadwayScorecard/browser-profiles holds scraper
- * logins) and anything outside the allowlist are refused even if a tier
- * names them. Worktrees and unmerged work are never touched here.
+ * cookies, browser profiles and anything outside the allowlist are refused
+ * even if a tier names them. Worktrees and unmerged work are never touched.
+ *
+ * BRO-9646: the scraper logins live in ~/Library/Application Support/
+ * BroadwayScorecard/browser-profiles/<outlet> (cookie-renew.js profileDir).
+ * Chrome on macOS puts that profile's HTTP + JS caches under the mirrored
+ * ~/Library/Caches/BroadwayScorecard/browser-profiles/<outlet>/<Profile>/
+ * {Cache,Code Cache}: no cookies, no logins, regrown on the next visit. The
+ * old blanket browser-profiles refusal kept those 3.9GB (and growing) out of
+ * every tier while the Mac sat under 30GB free. Only those exact leaf cache
+ * dirs under ~/Library/Caches are allowed; the Application Support profile
+ * and every other browser-profiles path stay refused.
  *
  * CLI: disk-headroom-tiers.js --floor-gb=40 [--dry-run] [--free-gb=N]
  * (Playwright browsers are deliberately not a tier; see defaultTiers.)
@@ -38,7 +47,23 @@ function defaultTiers(home = os.homedir()) {
   return [
     { id: 'package-caches', busy: ['npm', 'npx', 'yarn', 'pip', 'pip3', 'pod'], targets: [path.join(home, '.npm/_cacache'), c('Yarn'), c('pip'), c('node-gyp'), c('CocoaPods')] },
     { id: 'codex-caches', busy: ['Codex', 'codex'], targets: [c('com.openai.codex'), c('Codex')] },
+    { id: 'scraper-browser-caches', busy: ['scraper-chrome'], targets: scraperBrowserCacheDirs(home) },
   ];
+}
+
+const BROWSER_CACHE_LEAVES = ['Cache', 'Code Cache', 'GPUCache'];
+/** I/O: the HTTP/JS cache leaf dirs Chrome keeps for each scraper profile
+ *  (<outlet>/<Profile>/{Cache,Code Cache,GPUCache}); never the profile itself. */
+function scraperBrowserCacheDirs(home) {
+  const root = path.join(home, 'Library/Caches/BroadwayScorecard/browser-profiles');
+  const dirs = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); } catch { return []; } };
+  const out = [];
+  for (const outlet of dirs(root)) {
+    for (const prof of dirs(path.join(root, outlet))) {
+      for (const leaf of BROWSER_CACHE_LEAVES) out.push(path.join(root, outlet, prof, leaf));
+    }
+  }
+  return out;
 }
 
 const SAFE_CACHE_RE = [
@@ -46,12 +71,19 @@ const SAFE_CACHE_RE = [
   /\/Library\/Caches\/(Yarn|pip|node-gyp|CocoaPods|com\.openai\.codex|Codex)$/,
 ];
 const FORBIDDEN_RE = /(\/\.ssh|\/\.aws|\/\.gnupg|\/\.keys|\/Keychains|\/Cookies|browser-profiles|\/\.config\/gh|\/\.netrc|\.claude\/worktrees)/;
+// Home-relative and fully anchored: exactly one outlet and one profile segment,
+// then a cache leaf. Application Support (the logins) can never match.
+const SCRAPER_BROWSER_CACHE_REL_RE = /^Library\/Caches\/BroadwayScorecard\/browser-profiles\/[^/]+\/[^/]+\/(Cache|Code Cache|GPUCache)$/;
 
 /** Pure: may this exact path be deleted by the floor? */
 function isSafeCacheTarget(p, home = os.homedir()) {
   const s = path.resolve(String(p || ''));
   if (!s.startsWith(path.resolve(home) + path.sep)) return false;
-  if (s.includes('..') || FORBIDDEN_RE.test(s)) return false;
+  if (s.includes('..')) return false;
+  if (SCRAPER_BROWSER_CACHE_REL_RE.test(path.relative(path.resolve(home), s))) {
+    return !FORBIDDEN_RE.test(s.replace(/\/browser-profiles\//, '/'));
+  }
+  if (FORBIDDEN_RE.test(s)) return false;
   return SAFE_CACHE_RE.some((re) => re.test(s));
 }
 
@@ -118,6 +150,9 @@ const BUSY_ARGS = {
   pip: /(^|\/)pip3?(\s+\S+)*?\s+(install|download|wheel)(\s|$)|\s-m\s+pip(\s+\S+)*?\s+(install|download|wheel)(\s|$)/,
   pip3: /(^|\/)pip3(\s+\S+)*?\s+(install|download|wheel)(\s|$)/,
   pod: /(^|\/)pod\s+(install|update|repo|cache)\b/,
+  // A scraper Chrome (paywall-browser-*, recover-*-browser, cookie renew) has a
+  // --user-data-dir under the scraper profiles: leave its caches alone.
+  'scraper-chrome': /BroadwayScorecard\/browser-profiles\//,
 };
 /** Pure: is a cache-writing `name` command among these `ps -axo args=` lines? */
 function argsBusy(name, lines) {
