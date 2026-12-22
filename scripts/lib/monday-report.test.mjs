@@ -239,3 +239,9 @@ test('visits our own social posts bring count as social even when the app hides 
   const q = siteQueries('2026-12-20', '1=1').sources;
   assert.ok(q.indexOf("='social','Social'") > 0 && q.indexOf("='social','Social'") < q.indexOf("'Direct','Other sites'"));
 });
+
+test('small ticket sales are shown as too few to judge, never as normal', () => {
+  const m = build({ tickets: { ...tickets, weeks: [12, 14, 13, 16, 12, 15, 14, 13, 57] } }).html({});
+  assert.match(m, /Ticket sales: 57, 14 in a usual week\. Too few to judge/);
+  assert.doesNotMatch(m, /No unusual swing in [^.]*ticket sales/);
+});

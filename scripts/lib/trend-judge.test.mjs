@@ -71,3 +71,11 @@ test('a week with nothing recorded does not wipe out the trend rows', () => {
   const x = [...Array(26)].map((_, i) => (i === 19 ? 0 : i >= 22 ? 400 : 140 + (i % 3) * 5));
   assert.equal(shareVerdict(x, total).recent, 'up');
 });
+
+test('one spike or one outage week is not a 6-month trend, and an outage does not hide a real rise', () => {
+  const flat = [...Array(26)].map((_, i) => 1000 + (i % 2) * 40);
+  const at = (i, v) => flat.map((x, k) => (k === i ? v : x));
+  for (const s of [at(25, 3000), at(24, 0), at(19, 0)]) { assert.equal(levelVerdict(s).word, 'Normal'); assert.equal(shareVerdict(s, Array(26).fill(9000)).dir, null); }
+  const v = levelVerdict(at(19, 0).map((x, i) => (i >= 22 ? 1315 : x)));
+  assert.equal(v.recent, 'up'); assert.ok(v.before > 1000);
+});

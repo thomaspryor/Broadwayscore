@@ -27,9 +27,8 @@ function parts(series, [a, b]) {
   return { r: series.slice(-a), p: series.slice(-a - b, -a) };
 }
 
-/** Over 4 weeks, one odd week is not a trend: without the most extreme one, the rest must still have moved. */
-function holds(weeks, before, dir, win) {
-  if (win[0] > 4) return true;
+/** One odd week is not a trend: without the most extreme one, the rest must still have moved. */
+function holds(weeks, before, dir) {
   const rest = [...weeks].sort((a, b) => (dir === 'up' ? a - b : b - a)).slice(0, -1);
   return dir === 'up' ? mean(rest) >= before * (1 + MIN_REL) : mean(rest) <= before * (1 - MIN_REL);
 }
@@ -48,20 +47,25 @@ function judgeShare(counts, totals, win) {
   const enough = Math.max(sum(c.r), before * sum(t.r)) >= MIN_COUNT;
   const real = enough && noise > 0 && Math.abs(now - before) >= CUT * noise && rel >= MIN_REL;
   const dir = now > before ? 'up' : 'down';
-  return { now, before, real: real && holds(c.r.map((x, i) => (t.r[i] ? x / t.r[i] : null)).filter((x) => x != null), before, dir, win) ? dir : null };
+  return { now, before, real: real && holds(c.r.map((x, i) => (t.r[i] ? x / t.r[i] : null)).filter((x) => x != null), before, dir) ? dir : null };
 }
 
 /** A weekly level: a count (visitors, sales), or with {rate:true} any other number. */
 function judgeLevel(series, win, { rate = false } = {}) {
   const s = parts(series, win);
-  if (!s || [...s.r, ...s.p].some((x) => !Number.isFinite(x))) return null;
+  if (!s) return null;
+  // In a series that normally has 50+ a week, a zero (or a rate with nothing under it) is an outage, not a low week.
+  const mid = [...s.r, ...s.p].filter(Number.isFinite).sort((a, b) => a - b); const usual = mid[Math.floor(mid.length / 2)] || 0;
+  const seen = (a) => a.filter((x) => (rate ? Number.isFinite(x) : x > 0 || usual < 50));
+  s.r = seen(s.r); s.p = seen(s.p);
+  if (s.r.length < win[0] - 1 || s.p.length < Math.ceil(win[1] * 0.6)) return null;
   const now = mean(s.r); const before = mean(s.p);
   const floor = rate ? 0 : Math.sqrt(Math.max(before, 1));
   const noise = Math.max(wobble(s.p), floor) * Math.sqrt(1 / win[0] + 1 / win[1]);
   const enough = rate || Math.max(sum(s.r), before * win[0]) >= MIN_COUNT;
   const real = enough && (noise > 0 || (before === 0 && now > 0)) && Math.abs(now - before) >= (win[1] <= 8 ? 4 : CUT) * noise && (before === 0 || Math.abs(now / before - 1) >= MIN_REL);
   const dir = now > before ? 'up' : 'down';
-  return { now, before, real: real && holds(s.r, before, dir, win) ? dir : null };
+  return { now, before, real: real && holds(s.r, before, dir) ? dir : null };
 }
 
 /** Both questions at once, with the words the email uses. */

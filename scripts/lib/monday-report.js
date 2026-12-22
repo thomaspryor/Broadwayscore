@@ -164,13 +164,15 @@ function trackingNote(site, search, cutovers = require('./analytics-cutovers').C
 }
 
 const listOf = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} or ${a[a.length - 1]}` : a[0]);
+const avg8 = (a) => sum(a.slice(0, 8)) / 8;
 const UNUSUAL = (j) => j && (j.verdict === 'up' || j.verdict === 'down');
 
 /** Lines for "What moved": only series outside their normal weekly range. */
 function whatMoved({ site, tickets, search, accountsNew }) {
-  const out = []; const names = [];
+  const out = []; const names = []; const judged = []; const few = [];
   const add = (name, series, fmt = n0) => {
     const j = judgeSeries(series);
+    (j && j.verdict !== 'too-few' ? judged : few).push(name.toLowerCase());
     if (!UNUSUAL(j)) return;
     names.push(`${name.replace(/^(?!Google)./, (c) => c.toLowerCase())} ${j.verdict}`);
     const hist = j.history; const best = hist.length >= 8 && (j.verdict === 'up' ? j.current > Math.max(...hist) : j.current < Math.min(...hist));
@@ -181,7 +183,7 @@ function whatMoved({ site, tickets, search, accountsNew }) {
   for (const [k, l] of SOURCES) if (site.sources[k]) add(`Visits from ${k === 'Direct' ? 'direct' : k === 'Email' ? 'our emails' : k === 'Other search' ? 'Bing and others' : l}`, site.sources[k].slice(-9));
   if (search && !search.error && search.weeks) add('Google search clicks', search.weeks);
   if (accountsNew) add('New accounts', accountsNew);
-  return { lines: out, names };
+  return { lines: out, names, judged, few };
 }
 
 /**
@@ -280,7 +282,7 @@ function buildMondayReport(x) {
   const html = (img) => {
     const pic = (k) => (img[k] ? `<img src="cid:${img[k]}" alt="${escapeHtml(charts[k].alt)}" width="420" style="display:block;width:100%;max-width:560px;height:auto;margin:6px 0 2px;">` : '');
     let h = `<div style="color:#4b5563;font-size:14px;">Broadway Scorecard · your Monday report</div><h1 style="font-size:20px;margin:0 0 10px;">Week of ${weekLabel}</h1>`;
-    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'sources', T && 'ticket sales', signups && 'new accounts'].filter(Boolean))}.`}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
+    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, change(c, d)]));
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${why(tickets.error)})` : ''}.`);
