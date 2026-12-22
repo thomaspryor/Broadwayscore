@@ -431,8 +431,13 @@ jobs:
           # a size confirmation; the report travels by email.
           echo "Report built: $(wc -c < /tmp/report.html) bytes of HTML"
 
+      # BRO-9749 (owner's pick 2026-12-22): the Monday email is retired. The weekly
+      # cost email from finance-ingest.yml carries scraping cost and usage now. The
+      # run still builds the report, files and resolves worker cards on schedule.
+      # A manual run still emails; repo var SCRAPER_COST_EMAIL_ENABLED=true brings
+      # the scheduled email back.
       - name: Email report
-        if: success()
+        if: ${{ success() && (github.event_name == 'workflow_dispatch' || vars.SCRAPER_COST_EMAIL_ENABLED == 'true') }}
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
