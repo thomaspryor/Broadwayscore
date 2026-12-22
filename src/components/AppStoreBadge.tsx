@@ -5,13 +5,13 @@ import { trackPromoClick } from '@/lib/promo-tracking';
 
 /** Apple's official "Download on the App Store" badge. `placement` names the
  *  surface for the promo_click event so taps can be compared (BRO-9578). */
-export default function AppStoreBadge({ placement, height = 40 }: { placement: string; height?: number }) {
+export default function AppStoreBadge({ placement, height = 40, showId }: { placement: string; height?: number; showId?: string }) {
   return (
     <a
       href={APP_STORE_URL}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => trackPromoClick(placement, { destination: 'app_store' })}
+      onClick={() => trackPromoClick(placement, { destination: 'app_store', ...(showId ? { show_id: showId } : {}) })}
       className="inline-flex shrink-0"
       aria-label="Download Broadway Scorecard on the App Store"
     >

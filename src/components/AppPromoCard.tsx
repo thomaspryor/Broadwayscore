@@ -1,24 +1,33 @@
+'use client';
+
 import AppStoreBadge from '@/components/AppStoreBadge';
 import Link from 'next/link';
+import { trackPromoClick } from '@/lib/promo-tracking';
 
-/** Homepage card for the iPhone app (BRO-9578, option C). Sits below the show
- *  lists so it never moves the hero or score badges. The QR code shows from md
- *  up, where a reader at a computer can scan it with their phone; on a phone
- *  the badge is the way in. */
-export default function AppPromoCard() {
+/** Shared app card: below the homepage lists or the show page's reviews.
+ * Desktop readers can scan the QR code; phone readers can tap the badge. */
+export default function AppPromoCard({ show }: { show?: { id: string; title: string } }) {
+  const headingId = show ? 'show-app-promo-heading' : 'app-promo-heading';
   return (
-    <section aria-labelledby="app-promo-heading" className="card mt-8 p-5 sm:p-6">
+    <section aria-labelledby={headingId} className={`card ${show ? 'mb-5 sm:mb-8' : 'mt-8'} p-5 sm:p-6`}>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
         <div className="min-w-0 flex-1">
-          <h2 id="app-promo-heading" className="text-base font-bold text-white">
+          <h2 id={headingId} className="text-base font-bold text-white">
             Broadway Scorecard for iPhone
           </h2>
           <p className="mt-1 text-sm text-gray-400">
-            Log every show you see, rate it, and check the critic score before you buy tickets. Free.
+            {show
+              ? <>Log {show.title}, rate it, and keep your theatre memories in the free iPhone app.</>
+              : <>Log every show you see, rate it, and check the critic score before you buy tickets. Free.</>}
           </p>
           <div className="mt-3 flex items-center gap-4">
-            <AppStoreBadge placement="homepage_card_badge" height={44} />
-            <Link href="/app" className="inline-flex min-h-[44px] items-center text-sm text-gray-400 hover:text-white underline underline-offset-2 transition-colors">
+            {show
+              ? <AppStoreBadge placement="show_midpage_badge" showId={show.id} height={44} />
+              : <AppStoreBadge placement="homepage_card_badge" height={44} />}
+            <Link href="/app" onClick={() => trackPromoClick(show ? 'show_midpage_link' : 'homepage_card_link', {
+              destination: 'app_page',
+              ...(show ? { show_id: show.id } : {}),
+            })} className="inline-flex min-h-[44px] items-center text-sm text-gray-400 hover:text-white underline underline-offset-2 transition-colors">
               See the app
             </Link>
           </div>

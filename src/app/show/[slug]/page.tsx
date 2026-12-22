@@ -46,6 +46,7 @@ import ReviewsList from '@/components/ReviewsList';
 import { getReviewListItems, REVIEWS_INLINE_COUNT } from '@/lib/show-review-items';
 import Breadcrumb from '@/components/Breadcrumb';
 import ShowFollowBanner from '@/components/ShowFollowBanner';
+import AppPromoCard from '@/components/AppPromoCard';
 import ShowPageBelowFoldLoader from '@/components/show-page/ShowPageBelowFoldLoader';
 import { getVideoReviews } from '@/lib/data-video-reviews';
 import { getShowTakes } from '@/lib/data-show-takes';
@@ -1129,6 +1130,8 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
         )}
 
         <LiveReviewsSectionIfAbsent category={getTierMarket(show) ?? ''} showId={show.id} showTiers={!isOpera} staticHasReviews={!!(show.criticScore && show.criticScore.reviews.length > 0)} />
+
+        <AppPromoCard show={{ id: show.id, title: show.title }} />
 
         {/* One fixed 300x250 AdSense unit (BRO-5893). Renders nothing unless the
             PostHog `ads` flag, auth, region and automation checks all pass and
