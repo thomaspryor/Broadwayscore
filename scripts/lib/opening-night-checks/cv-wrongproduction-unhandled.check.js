@@ -119,6 +119,10 @@ function isCorroboratedTemporalOverride(data, show) {
  *   purpose. Before this class, every new own-cast-evidence review re-fired the
  *   daily digest row (BRO-5437/6459/6523/7836).
  *
+ * - 'awaiting-live-vote' / 'awaiting-rebuild' (BRO-7894): under AWAITING_VOTE_GRACE_HOURS old
+ *   and queued for the 6-hourly live wrong-production vote, or excluded by the rebuild's own
+ *   promotion gate on its next run (awaitingSettlement). Past the window it alarms again.
+ *
  * Only the lifetime sweep sets these aside (context.setAsideHandled); the
  * opening-night checklist's ±2-day run still reports every one for a human.
  */
@@ -195,7 +199,53 @@ function handledReason(data, show, filePath, opts = {}) {
     if (reason === 'own-cast-evidence' && cv.wrongArticle === true) return null;
     if (handledSet.has(reason)) return `rebuild-declined:${reason}`;
   }
+  const pending = awaitingSettlement(data, show, opts.now);
+  if (pending) return pending;
   return null;
+}
+
+// BRO-7894: hours a fresh row may wait for the live wrong-production vote (enrich-reviews.yml,
+// every 6h, 30 rows a run) before the sweep calls it unhandled. Every daily-row card from
+// 2026-12-10 to 2026-12-21 was a review the sweep caught 1-12h before that vote (or the rebuild
+// after it) settled it; the vote ruled on each within this window.
+const AWAITING_VOTE_GRACE_HOURS = 36;
+
+/**
+ * BRO-7894: the pipeline is still settling this review and its verdict is under
+ * AWAITING_VOTE_GRACE_HOURS old (newest of cv.verifiedAt, firstSeenAt, textFetchedAt):
+ * - 'awaiting-rebuild': the rebuild's own promotion gate (cvWrongProductionPromotion) excludes it
+ *   on its next run; the reviews.json the sweep read predates the verdict.
+ * - 'awaiting-live-vote': it is in the live vote's queue right now (the settler's own rowInScope
+ *   and whyNotRow, so a carve-out added there is honored here).
+ * Past the window, or once the vote keeps failing on it (whyNotRow 'settler-failing'), it is a
+ * violation again, so a stalled vote or rebuild still alarms. Returns the class or null.
+ */
+function awaitingSettlement(data, show, now = Date.now()) {
+  if (!show) return null;
+  const cv = data.contentVerification || {};
+  const stamps = [cv.verifiedAt, data.firstSeenAt, data.textFetchedAt]
+    .map((t) => Date.parse(t || '')).filter(Number.isFinite);
+  if (stamps.length === 0) return null;
+  const ageMs = now - Math.max(...stamps);
+  if (ageMs < 0 || ageMs > AWAITING_VOTE_GRACE_HOURS * 3600000) return null;
+  const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
+  let laneHolds = false;
+  let promotion = null;
+  try {
+    laneHolds = laneBypasses(data, 'wrongProduction', show);
+    promotion = cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds });
+  } catch { return null; }
+  if (promotion && promotion.promote === true && !computeCvIsStale(data)) return 'awaiting-rebuild';
+  const S = require('../live-wrong-production-settlement');
+  if (!S.rowInScope(show, data, { now })) return null;
+  // live: true — the sweep only reaches here for a row that shipped in reviews.json.
+  if (S.whyNotRow(data, { live: true, promotion, laneHolds, now }) !== null) return null;
+  return 'awaiting-live-vote';
+}
+
+/** Back-compat boolean for the live-vote half (tests). */
+function awaitingLiveVote(data, show, now = Date.now()) {
+  return awaitingSettlement(data, show, now) === 'awaiting-live-vote';
 }
 
 function run(show, context) {
@@ -283,7 +333,7 @@ function run(show, context) {
       continue;
     }
     const handled = context.setAsideHandled
-      ? handledReason(data, show, path.join(showDir, filename), { exactShipped })
+      ? handledReason(data, show, path.join(showDir, filename), { exactShipped, now: context.now })
       : null;
     if (handled) {
       handledCounts[handled] = (handledCounts[handled] || 0) + 1;
@@ -353,4 +403,4 @@ function run(show, context) {
   };
 }
 
-module.exports = { name, description, run, handledReason, isCorroboratedTemporalOverride, unanimousLiveKeep, CLEAR_FLAGS };
+module.exports = { name, description, run, handledReason, awaitingSettlement, awaitingLiveVote, AWAITING_VOTE_GRACE_HOURS, isCorroboratedTemporalOverride, unanimousLiveKeep, CLEAR_FLAGS };

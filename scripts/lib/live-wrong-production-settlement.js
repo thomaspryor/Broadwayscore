@@ -120,6 +120,34 @@ function whyNotRow(d, { live, promotion, venueMismatch = false, laneHolds = fals
   return null;
 }
 
+/** The settler's scope (scripts/settle-live-wrong-production.js, default --recent-days=90): is the show in scope: opened within `recentDays` of now, or not opened yet. */
+function inScope(show, { recentDays, all, now = Date.now() }) {
+  if (!show) return false;
+  if (all) return true;
+  const open = Date.parse(show.openingDate || '');
+  if (!Number.isFinite(open)) return /^(upcoming|previews|open)/i.test(String(show.status || ''));
+  return open >= now - recentDays * 864e5;
+}
+
+/** Default --recent-days of the settler run in enrich-reviews.yml (every 6h). */
+const DEFAULT_RECENT_DAYS = 90;
+
+// BRO-7894: a verdict stamped this recently is in scope whatever the show's age. A re-verification
+// of an older show's review (Angry Alan 2025, Les Mis arena concert, Nov 2026) otherwise had no
+// vote to settle it and re-fired the daily cv-wrongproduction lifetime-sweep row.
+const FRESH_VERDICT_DAYS = 7;
+
+/** Was this record's content-check verdict stamped within FRESH_VERDICT_DAYS of now? */
+function freshVerdict(d, now = Date.now()) {
+  const t = Date.parse((d && d.contentVerification && d.contentVerification.verifiedAt) || '');
+  return Number.isFinite(t) && t <= now && now - t <= FRESH_VERDICT_DAYS * 864e5;
+}
+
+/** One record's scope for the vote: its show is in scope, or its verdict is fresh. */
+function rowInScope(show, d, { recentDays = DEFAULT_RECENT_DAYS, all = false, now = Date.now() } = {}) {
+  return !!show && (inScope(show, { recentDays, all, now }) || freshVerdict(d, now));
+}
+
 const recheck = (now, days) => new Date(now + days * 864e5).toISOString();
 function stampOf(d, fields, now) {
   return { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() };
@@ -239,5 +267,5 @@ function buildPrompt(show, d, siblings, { venueMismatch = null } = {}) {
 
 module.exports = {
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SPLIT_RECHECK_DAYS, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
-  binding, liveSettlement, failureCount, whyNotRow, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, failureCount, whyNotRow, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
 };

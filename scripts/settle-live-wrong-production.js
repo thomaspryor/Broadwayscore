@@ -26,14 +26,8 @@ const S = require('./lib/live-wrong-production-settlement');
 
 const ROOT = path.join(__dirname, '..');
 
-/** Is the show in scope: opened within `recentDays` of now, or not opened yet. */
-function inScope(show, { recentDays, all, now = Date.now() }) {
-  if (!show) return false;
-  if (all) return true;
-  const open = Date.parse(show.openingDate || '');
-  if (!Number.isFinite(open)) return /^(upcoming|previews|open)/i.test(String(show.status || ''));
-  return open >= now - recentDays * 864e5;
-}
+// inScope lives in the pure lib so the lifetime sweep reads the same scope (BRO-7894).
+const { inScope } = S;
 
 /**
  * BRO-9511: kept-copy filename -> the contentVerification of a same-url duplicate copy (duplicateOf names the kept
@@ -60,7 +54,7 @@ function duplicateCopyVerdicts(records) {
  * The settler's rows: live advisory wrong-production reviews in scope, fewer failed attempts first, newest show first.
  * @returns {{rows:Array<{show:string,file:string,failures:number}>, stuck:Array<{show:string,file:string,failures:number}>, showsById:object, shows:Array, scanned:number}}
  */
-function collectRows({ only = null, recentDays = 90, all = false, now = Date.now(), reviewDir = path.join(ROOT, 'data', 'review-texts'), showsPath = path.join(ROOT, 'data', 'shows.json') } = {}) {
+function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = false, now = Date.now(), reviewDir = path.join(ROOT, 'data', 'review-texts'), showsPath = path.join(ROOT, 'data', 'shows.json') } = {}) {
   const { explainExclusion } = require('./lib/review-guards');
   const { cvWrongProductionPromotion } = require('./lib/cv-wrongproduction-promotion');
   const { hasStrongDifferentShowSignal } = require('./lib/review-guards');
@@ -80,8 +74,10 @@ function collectRows({ only = null, recentDays = 90, all = false, now = Date.now
     if (!show) continue;
     // BRO-9400: venue-url-mismatch rows are settled for every West End / Off-West End show, whatever its date (the
     // rebuild re-flags them on every run, so an old show's row is as stuck as a new one's).
-    const venueOnly = !only && !inScope(show, { recentDays, all, now });
-    if (venueOnly && show.category !== 'west-end' && show.category !== 'off-west-end') continue;
+    // BRO-7894: an out-of-scope show is still read: a review whose verdict was stamped in the last
+    // FRESH_VERDICT_DAYS is a row too (S.rowInScope), so a re-verified older review gets its vote.
+    const showScoped = !!only || inScope(show, { recentDays, all, now });
+    const weVenue = show.category === 'west-end' || show.category === 'off-west-end';
     let names = [];
     try { names = fs.readdirSync(path.join(reviewDir, dir)).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort(); } catch { continue; }
     const records = [];
@@ -94,9 +90,11 @@ function collectRows({ only = null, recentDays = 90, all = false, now = Date.now
     const dupVerdicts = duplicateCopyVerdicts(records);
     for (const [name, raw] of records) {
       const filePath = path.join(reviewDir, dir, name);
+      const venueOnly = !showScoped && !S.freshVerdict(raw, now);
+      if (venueOnly && !weVenue) continue;
       // BRO-9511: a kept copy never content-checked borrows the wrong-production verdict of its same-url duplicate
       // copy (a byline rename can leave the checked copy as the duplicate), so the vote judges the copy that ships.
-      const borrowed = !raw.contentVerification && !venueOnly ? dupVerdicts.get(name) : null;
+      const borrowed = !raw.contentVerification && showScoped ? dupVerdicts.get(name) : null;
       const d = borrowed ? { ...raw, contentVerification: borrowed } : raw;
       let venueMismatch = false;
       try { venueMismatch = !!(d.url && isVenueMismatch(d.url, show.venue, show.category || 'broadway').isMismatch); } catch { venueMismatch = false; }
@@ -141,7 +139,7 @@ async function main() {
   };
   if (process.argv.includes('--stuck')) {
     // Audit mode (check-corpus-drift.yml): no votes, only the rows the settler keeps failing on. Exit 0 once it ran.
-    const { stuck, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 90), all: process.argv.includes('--all') });
+    const { stuck, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || S.DEFAULT_RECENT_DAYS), all: process.argv.includes('--all') });
     assertCorpusScanned(scanned, { gate: !arg('show') });
     console.log(`[settle-live-wp] ${stuck.length} live review(s) the model vote keeps failing on`);
     for (const r of stuck) console.log(`  ${r.file}  (vote failed ${r.failures}x)`);
@@ -153,7 +151,7 @@ async function main() {
     return;
   }
 
-  const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 90), all: process.argv.includes('--all') });
+  const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || S.DEFAULT_RECENT_DAYS), all: process.argv.includes('--all') });
   assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
   console.log(`[settle-live-wp] ${rows.length} live review(s) the content check or the URL's venue called another production; voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);

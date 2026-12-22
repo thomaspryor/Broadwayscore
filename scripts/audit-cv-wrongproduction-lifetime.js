@@ -39,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs.js');
-const { shouldWriteSnapshot } = require('./lib/cv-lifetime-snapshot-mode.js');
+const { shouldWriteSnapshot, newViolationKeysSince, violationUrlsByKey } = require('./lib/cv-lifetime-snapshot-mode.js');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard.js');
 const cvWrongProductionUnhandled = require('./lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
 
@@ -76,6 +76,10 @@ version of this check already surfaces as a low-urgency digest-disposition
 alert (see data/audit/alert-ledger.json), not a real-time page. This script
 runs it corpus-wide so that population is visible at all for older shows, but
 does not hard-fail CI on it (see data-health-check.yml step comment).
+
+BRO-7894: a hit counts as new only when neither its key nor its review url was in the
+last snapshot, and a review queued for the 6-hourly live wrong-production vote is
+set aside as awaiting-live-vote for 36h (the vote settles it inside that window).
 
 BRO-5437: the check now sets aside files already handled by a documented
 pipeline decision (check.handledReason: the verifier's low-confidence temporal
@@ -196,14 +200,15 @@ function main() {
   let newSinceLastRun = currentKeys.size;
   let newViolationKeys = [...currentKeys];
   if (shouldWriteSnapshot(argv, showArg)) {
-    let previousKeys = new Set();
+    let prev = null;
     try {
-      const prev = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'));
-      previousKeys = new Set(prev.violationKeys || []);
+      prev = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'));
     } catch {
       // No prior snapshot (first run) — every current hit counts as "new".
     }
-    newViolationKeys = [...currentKeys].filter((k) => !previousKeys.has(k));
+    // BRO-7894: new = neither the key nor the review url was in the last run (a show-id or
+    // byline rename no longer re-lists a known violation as new).
+    newViolationKeys = newViolationKeysSince(hits, prev);
     newSinceLastRun = newViolationKeys.length;
 
     try {
@@ -217,6 +222,7 @@ function main() {
         handled,
         newViolationKeys: newViolationKeys.slice(0, 50),
         violationKeys: [...currentKeys],
+        violationUrls: [...new Set([...violationUrlsByKey(hits).values()].filter(Boolean))],
         hits,
       }, null, 2) + '\n');
     } catch (e) {
