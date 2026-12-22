@@ -10,7 +10,7 @@
  *  3. postbuild runs scripts/lib/dev-only-routes.js, which fails the build if
  *     the route or the fixture marker appears anywhere in .next.
  */
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,6 +21,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const lib = require(path.join(ROOT, 'scripts/lib/dev-only-routes.js'));
+const { makeTmpDir } = require(path.join(ROOT, 'scripts/lib/tmpdir-for-tests.js'));
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 test('page.dev.tsx is a route only under next dev', () => {
@@ -82,7 +83,7 @@ test('postbuild fails the build on a leak (check runs first, not swallowed by ||
 });
 
 function fakeNext({ markerInChunk = false, routeInManifest = false, routeDir = false, traced = false } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-only-routes-'));
+  const dir = makeTmpDir(after, 'dev-only-routes-');
   fs.mkdirSync(path.join(dir, 'server/app/show'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'static/chunks'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'server/app/show/page.js'), `export const x = ${JSON.stringify(markerInChunk ? lib.DEV_SHOW_STATES_MARKER : 'clean')};`);
@@ -109,7 +110,7 @@ test('build check CLI exits 1 on a leak and 0 on a clean build', () => {
   const missing = path.join(os.tmpdir(), `no-next-${process.pid}-${Date.now()}`);
   execFileSync(process.execPath, [cli, `--next-dir=${missing}`], { stdio: 'pipe' });
   assert.throws(() => execFileSync(process.execPath, [cli, `--next-dir=${missing}`, '--require-build'], { stdio: 'pipe' }), /Command failed/);
-  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'empty-next-'));
+  const empty = makeTmpDir(after, 'empty-next-');
   assert.throws(() => execFileSync(process.execPath, [cli, `--next-dir=${empty}`, '--require-build'], { stdio: 'pipe' }), /Command failed/);
   // Kill switch: a leak warns instead of failing.
   execFileSync(process.execPath, [cli, `--next-dir=${fakeNext({ markerInChunk: true })}`], { stdio: 'pipe', env: { ...process.env, DEV_ONLY_ROUTES_CHECK_ADVISORY: '1' } });
