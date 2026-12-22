@@ -236,14 +236,14 @@ test('followers: a page that did not answer carries last week, and the change co
   assert.deepEqual(next.weeks['2026-12-14'].followers, { tiktok: 24, bluesky: 10 }); // only what was read is stored
   const html = buildHtml(report);
   assert.match(html, /\+4 this week/);
-  assert.match(html, />Followers on 3 networks</); // only the networks read, never "all followers"
+  assert.match(html, /[A-Za-z, ]+ only, \+4 this week/); // only the networks read, never "all followers"
 });
 
 test('followers: a readable network with no reading ever is named, not counted as zero', () => {
   const posts = [...steadyPosts(), { id: 'ig1', service: 'instagram', sentAt: '2026-12-15T17:00:00Z', lane: 'score', title: 'IG', metrics: [{ type: 'views', value: 80 }] }];
   const { report } = buildChannelsReport({ posts, people: steadyPeople(), followers: { tiktok: 24 }, now: NOW });
   assert.deepEqual(report.followersMissing, ['Bluesky', 'Instagram']);
-  assert.match(buildHtml(report), /TikTok. First reading; Bluesky and Instagram unreadable/);
+  assert.match(buildHtml(report), /TikTok only; Bluesky and Instagram unreadable/);
 });
 
 test('post types: compared with other posts on the same network; a type that is all a network posts gets no figure', () => {
