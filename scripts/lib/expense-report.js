@@ -174,9 +174,12 @@ function buildScrapingSection({ providerDaily = [], rows = [], weekStart, weekEn
     const p = latest && latest.providers && latest.providers[key];
     if (!p || !p.cap) continue;
     if (key === 'scrapingbee' && p.renewalDate && p.renewalDate < weekStart) continue; // cancelled plan has ended
-    const last7 = weekSum(weekStart, (pp) => pp[key] && pp[key].dayCredits) || 0;
+    // Plans use whatever days exist (a partial week must not hide a leak or zero the pace).
+    let last7 = 0; let seen = 0;
+    for (let i = 0; i < 7; i++) { const d = byDay.get(addDays(weekStart, i)); const v = d && d.providers && d.providers[key] && d.providers[key].dayCredits; if (Number.isFinite(v)) { last7 += v; seen++; } }
+    const pace = seen ? last7 / seen : 0;
     const daysLeft = p.renewalDate ? Math.max(0, Math.round((Date.parse(`${p.renewalDate}T00:00:00Z`) - Date.parse(`${latest.day}T00:00:00Z`)) / DAY)) : null;
-    const projected = daysLeft == null ? null : Math.round(p.cycleUsed + (last7 / 7) * daysLeft);
+    const projected = daysLeft == null ? null : Math.round(p.cycleUsed + pace * daysLeft);
     const usedPct = Math.round(p.cycleUsed / p.cap * 100);
     const projPct = projected == null ? null : Math.round(projected / p.cap * 100);
     const cancelled = key === 'scrapingbee'; // cancelled Dec 2026 (memory: scrapingbee-off); any use is a leak
@@ -269,7 +272,8 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
   }
 
   // 5. A monthly subscription that hasn't billed yet, days after its usual date.
-  const recurring = recurringVendors(rows, asOf);
+  // Anchor on the week's last day: on a Monday the 1st, asOf's month is the new one and last month's misses would vanish.
+  const recurring = recurringVendors(rows, weekEnd);
   for (const s of recurring) {
     const charged = rows.some((r) => r.vendorKey === s.vendorKey && monthOf(r.date) === m);
     if (!charged && d > s.usualDay + 5) {
@@ -331,6 +335,9 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
     if (m.judge.verdict === 'up' && !flaggedProvider.has(provider) && flaggedProvider.add(provider)) flags.push({ kind: 'scraping-up', vendor: m.label, text: `${m.label}: ${m.fmt(m.value)} this week, above its normal range (usual ${m.fmt(m.judge.mean)}).` });
   }
   for (const pl of scraping.plans) if (pl.flag) flags.push({ kind: 'scraping-plan', vendor: pl.name, text: pl.flag });
+  // No full week of readings means the daily usage log stopped: say so rather than look quiet.
+  const noData = [...new Set(scraping.metrics.filter((m) => m.judge.verdict === 'no-data').map((m) => m.label.split(' ')[0]))];
+  if (noData.length) flags.push({ kind: 'scraping-nodata', vendor: noData.join(', '), text: `No full week of usage readings for ${noData.join(', ')}, so their spend can't be checked. The daily usage log may have stopped.` });
 
   const topVendors = [...week.reduce((acc, r) => acc.set(r.vendor, round2((acc.get(r.vendor) || 0) + amount(r))), new Map())]
     .sort((a, b) => b[1] - a[1]).map(([vendor, amt]) => ({ vendor, amount: amt, count: week.filter((r) => r.vendor === vendor).length }));

@@ -36,7 +36,10 @@ async function main() {
   const modes = args.auto ? autoModes(asOf) : [args.mode];
   if (!modes.length) { console.log(`[expense-report] ${asOf}: not a Monday or first business day, nothing to send`); return; }
   if (!modes.every((m) => ['weekly', 'monthly'].includes(m))) throw new Error('--mode=weekly|monthly (or --auto) is required');
-  for (const mode of modes) await runMode(mode, asOf);
+  // Each report on its own: a monthly failure must not stop that Monday's weekly email.
+  for (const mode of modes) {
+    try { await runMode(mode, asOf); } catch (e) { console.error(`[expense-report] ${mode}: ${e.message}`); process.exitCode = 1; }
+  }
 }
 
 /** Monthly on the first business day, weekly on Mondays; a Monday that is both gets both. */
@@ -54,7 +57,7 @@ async function runMode(mode, asOf) {
   if (!Array.isArray(expenses) || !expenses.length) throw new Error(`no expense ledger at ${dir}/expense-ledger.json`);
   // Missing inputs must fail loudly: a silent [] would send "no revenue" or drop the scraping section.
   const revenue = readJson(path.join(dir, 'revenue-ledger.json'), null);
-  if (!Array.isArray(revenue)) throw new Error(`no revenue ledger at ${dir}/revenue-ledger.json`);
+  if (mode === 'monthly' && !Array.isArray(revenue)) throw new Error(`no revenue ledger at ${dir}/revenue-ledger.json`);
   const reviewQueue = readJson(path.join(dir, 'review-queue.json'), []);
   const providerPath = args['provider-daily'] || 'data/audit/provider-spend-daily.jsonl';
   if (mode === 'weekly' && !fs.existsSync(providerPath)) throw new Error(`no provider usage file at ${providerPath}`);
@@ -65,7 +68,7 @@ async function runMode(mode, asOf) {
     report = buildWeeklyCheck({ expenses, providerDaily, reviewQueue, asOf });
   } else {
     // A path given on purpose (CI) must exist: a silent {} would send a report with no visit numbers.
-    if (args.traffic && !fs.existsSync(args.traffic)) { console.error(`[expense-report] --traffic file not found: ${args.traffic}`); process.exit(1); }
+    if (args.traffic && !fs.existsSync(args.traffic)) throw new Error(`--traffic file not found: ${args.traffic}`);
     const traffic = readJson(args.traffic || 'analytics/traffic-history.json', {});
     const sessions = readJsonl(args.sessions || 'data/audit/claude-session-cost.jsonl');
     report = buildMonthlyReport({ expenses, revenue, visitsDaily: traffic.daily || [], sessionCost: sessions, month: shiftMonth(asOf.slice(0, 7), -1) });

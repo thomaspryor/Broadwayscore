@@ -90,14 +90,15 @@ function scrapingHtml(r, images) {
   const sc = r.scraping;
   if (!sc || !sc.metrics.length) return '';
   const parts = [`${H2}Scraping</h2>`];
-  const usage = (k) => (sc.metrics.find((m) => m.key === k) || {}).value || 0;
-  const total = usage('brightdata') + usage('browserbase') + usage('scoring');
-  // "Usual" is the sum of the same per-service usuals the table shows, so the lead and table agree.
-  const costMeans = sc.metrics.filter((m) => ['brightdata', 'browserbase', 'scoring'].includes(m.key)).map((m) => m.judge.mean).filter((x) => Number.isFinite(x));
+  // Only services with a full week of readings go into the total and its "usual", so both cover the same services.
+  const costMetrics = sc.metrics.filter((m) => ['brightdata', 'browserbase', 'scoring'].includes(m.key) && m.value != null);
+  const total = costMetrics.reduce((a, m) => a + m.value, 0);
+  const costMeans = costMetrics.map((m) => m.judge.mean).filter((x) => Number.isFinite(x));
   const avg = costMeans.length ? costMeans.reduce((a, b) => a + b, 0) : null;
   const ups = sc.metrics.filter((m) => m.judge.verdict === 'up');
   const missing = sc.metrics.filter((m) => m.judge.verdict === 'no-data');
-  let verdict = ups.length ? `${ups.map((m) => m.label).join(', ')} ran above normal.` : missing.length ? 'The rest are inside their normal range.' : 'Usage-billed costs are inside their normal range.';
+  const allMissing = missing.length === sc.metrics.length;
+  let verdict = ups.length ? `${ups.map((m) => m.label).join(', ')} ran above normal.` : allMissing ? '' : missing.length ? 'The rest are inside their normal range.' : 'Usage-billed costs are inside their normal range.';
   if (missing.length) verdict = `No full week of readings for ${missing.map((m) => m.label).join(', ')}, so those are left out. ${verdict}`;
   parts.push(`<p style="margin:0 0 8px;font-size:15px;">Usage-billed scraping this week: <strong>${money(total)}</strong>${avg != null ? ` (usual ${money(avg)})` : ''}, on top of the totals above. ${escapeHtml(verdict)}</p>`);
   if (images.scraping) parts.push(`<p style="margin:4px 0 8px;"><img src="${attr(images.scraping)}" alt="Usage-billed scraping by week" width="360" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
@@ -321,7 +322,7 @@ async function sendExpenseEmail(report, { to, subjectPrefix = '', dryRun = false
     // Resend's own sent list is the per-period record: one email per week or month.
     const needle = report.kind === 'monthly' ? `Money in and out, ${monthName(report.month)}:` : `Costs, week of ${shortDate(report.weekStart)}:`;
     const since = Date.parse(`${report.kind === 'monthly' ? `${report.month}-01` : report.weekStart}T00:00:00Z`);
-    const earlier = await (findEarlier || findEarlierSend)({ subjectNeedle: needle, to: owner, sinceMs: since });
+    const earlier = await (findEarlier || findEarlierSend)({ subjectNeedle: needle, to: owner, sinceMs: since, startsWith: true }); // a "[Preview] " copy never counts
     if (earlier) return { sent: false, alreadySent: true, reason: `already sent (${earlier.id})`, subject, html, pngs };
   }
   const { id } = await sendOwnerEmail({ fromName: FROM_NAME, subject, html, attachments, to: owner, keyPrefix: `expense-${report.kind}`, weekKey: periodKey, payloadHash: idempotent ? '' : String(Date.now()) });

@@ -183,3 +183,19 @@ test('a real send is skipped when Resend already has this period\'s email', asyn
     assert.ok(res.subject.startsWith(needle));
   } finally { process.env.RESEND_API_KEY = old.k || ''; if (!old.k) delete process.env.RESEND_API_KEY; if (old.o) process.env.OWNER_EMAIL = old.o; else delete process.env.OWNER_EMAIL; }
 });
+
+test('Resend sent-list lookup: startsWith ignores a [Preview] copy of the same subject', async () => {
+  const { findEarlierSend } = require('./owner-email-send.js');
+  const list = [{ id: 'p', subject: '[Preview] Costs, week of Dec 14: $482', to: ['o@x.com'], created_at: '2026-12-22T10:00:00Z', last_event: 'delivered' }];
+  const fetchFn = async () => ({ ok: true, json: async () => ({ data: list }) });
+  assert.equal(await findEarlierSend({ subjectNeedle: 'Costs, week of Dec 14:', to: 'o@x.com', startsWith: true, apiKey: 'k', fetchFn }), null);
+  assert.deepEqual(await findEarlierSend({ subjectNeedle: 'Costs, week of Dec 14:', to: 'o@x.com', apiKey: 'k', fetchFn }), { id: 'p', last_event: 'delivered' });
+});
+
+test('scraping with no readings this week raises an issue instead of looking quiet', () => {
+  const { buildWeeklyCheck } = require('./expense-report.js');
+  const providerDaily = [];
+  for (let i = 0; i < 70; i++) { const d = new Date(Date.UTC(2026, 9, 12) + i * 864e5).toISOString().slice(0, 10); if (d < '2026-12-14') providerDaily.push({ day: d, providers: { brightdata: { cost: 3, serpReqs: 100 } } }); }
+  const r = buildWeeklyCheck({ expenses: [{ date: '2026-12-16', vendorKey: 'x', vendor: 'X', amountUsd: 50, businessPct: 100, kind: 'subscription', category: 'other' }], providerDaily, reviewQueue: [], asOf: '2026-12-21' });
+  assert.ok(r.flags.some((f) => f.kind === 'scraping-nodata'), JSON.stringify(r.flags));
+});
