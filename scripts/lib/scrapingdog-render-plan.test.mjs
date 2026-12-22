@@ -48,6 +48,7 @@ test('listing pages, other hosts and an explicit renderJs:false are unchanged', 
   assert.deepEqual(await requestFor(review, { renderJs: false }), { dynamic: 'false', wait: null });
   assert.equal(sdRenderPlan('not a url'), null);
   assert.equal(sdRenderPlan(review, { wait: 12000 }).wait, 12000);
+  assert.equal(sdRenderPlan(review, { wait: 40000 }).wait, 8000, "a wait the adapter would drop falls back to the default");
 });
 
 // Context/page-wide headers go on every request a page makes. Chromium refuses a sub-request carrying a scripted

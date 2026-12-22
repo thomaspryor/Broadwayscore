@@ -9,6 +9,9 @@
  * Pure: no fs, no network.
  */
 
+// The provider adapter (scraper.js _providerPassthroughParams) drops any wait above this, which would leave a paid render with no wait.
+const MAX_WAIT_MS = 35000;
+
 // Review pages only: listing pages (/find-reviews/...) are complete in plain HTML at 1 credit instead of 5.
 const RENDER_WAIT_PAGES = [
   { host: 'bachtrack.com', path: /^\/(?:[a-z]{2}_[A-Z]{2}\/)?review-/, waitMs: 8000 },
@@ -26,7 +29,7 @@ function sdRenderPlan(url, options = {}) {
   const host = u.hostname.toLowerCase().replace(/^www\./, '');
   const page = RENDER_WAIT_PAGES.find((p) => p.host === host && p.path.test(u.pathname));
   if (!page) return null;
-  return { renderJs: true, wait: Number(options.wait) > 0 ? Number(options.wait) : page.waitMs };
+  return { renderJs: true, wait: Number(options.wait) > 0 && Number(options.wait) <= MAX_WAIT_MS ? Number(options.wait) : page.waitMs };
 }
 
 module.exports = { RENDER_WAIT_PAGES, sdRenderPlan };
