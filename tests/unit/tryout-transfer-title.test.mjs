@@ -4,6 +4,7 @@
 // "Tryout" in its <title>/description, and a Broadway page with no score yet names its tryout's score
 // in its description. Runs the REAL generateMetadata on synthetic rows (CLAUDE.md rule 15), so
 // reverting the page change reddens it.
+// LIVE-DATA-LANE: generateMetadata imports data-core, which loads the private core data (reviews, grosses) even though the rows asserted on are synthetic.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
