@@ -56,8 +56,10 @@ function judgeLevel(series, win, { rate = false } = {}) {
 
 /** Both questions at once, with the words the email uses. */
 function verdict(judge) {
-  const now = judge(NOW); const long = judge(LONG);
+  const now = judge(NOW); let long = judge(LONG);
   if (!now) return null;
+  // The row prints the last 4 weeks as "now": a spike that has already gone is not "up over 6 months".
+  if (long && long.real && (long.real === 'up' ? now.now < long.before * (1 + MIN_REL) : now.now > long.before * (1 - MIN_REL))) long = { ...long, real: null };
   const word = now.real === 'up' ? 'Rising now' : now.real === 'down' ? 'Falling now'
     : long && long.real === 'up' ? 'Up over 6 months' : long && long.real === 'down' ? 'Down over 6 months' : 'Normal';
   return { now: now.now, before: now.before, recent: now.real, long: long ? long.real : null, longBefore: long ? long.before : null, longNow: long ? long.now : null, dir: now.real || (long && long.real) || null, word };

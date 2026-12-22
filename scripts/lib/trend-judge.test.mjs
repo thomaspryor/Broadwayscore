@@ -47,3 +47,9 @@ test('a climb that began inside the older weeks still counts as a climb', () => 
   const clicks = [1173, 989, 1125, 1043, 1205, 1141, 1085, 953, 1107, 1134, 1106, 1345, 1964, 2558, 2418, 2676, 3214, 2901, 2812, 3046, 2731, 2128, 2163, 2685, 2769, 2449]; // Google search clicks to Dec 20 2026
   assert.equal(levelVerdict(clicks).word, 'Up over 6 months');
 });
+
+test('a spike that has already gone is not called up over 6 months', () => {
+  const x = [...[...Array(18)].map((_, i) => 1000 + (i % 2) * 20), ...Array(4).fill(3000), ...Array(4).fill(900)];
+  assert.notEqual(levelVerdict(x).dir, 'up');
+  assert.notEqual(shareVerdict(x, Array(26).fill(7000)).dir, 'up');
+});

@@ -138,6 +138,8 @@ test('a hole in the numbers throws instead of printing NaN, and the email falls 
   globalThis.fetch = async () => { throw new Error('no network in tests'); };
   try {
     const run = (s) => sendTrafficReportEmail({ reportPath, dryRun: true, extrasPath: f('x.json', JSON.stringify({ builtAt: new Date().toISOString(), week, brief: { tickets, site: s } })) });
+    const down = await run({ error: 'website analytics did not load (PostHog took over 4 minutes)' });
+    assert.match(down.html, /full visitor report is missing this week.*PostHog took over 4 minutes/);
     const bad = await run(broken);
     assert.match(bad.html, /old layout text/);
     assert.doesNotMatch(bad.html, /The people/);
@@ -225,4 +227,14 @@ test('things the page does by itself never make a visitor', () => {
   const re = new RegExp(siteQueries('2026-12-20', '1=1').weeks.match(/match\(event,'([^']+)'\)/)[1]);
   for (const e of ['$feature_flag_called', 'money_gate_bypassed', 'one_tap_not_displayed', 'sign_in_prompt_shown', 'related_shows_ab_exposed', 'ad_slot_rendered', 'welcome_email_sent', '$experiment_exposure', 'experiment_exposure']) assert.match(e, re);
   for (const e of ['$pageleave', '$autocapture', 'ticket_click', 'search_performed', 'watchlist_add', 'rating_editor_opened']) assert.doesNotMatch(e, re);
+});
+
+test('a show called "Voyage Into Infinity" is a name, not a broken number', () => {
+  const m = build({ pageName: () => 'Voyage Into Infinity' });
+  assert.match(assertClean(m.html({})), /Voyage Into I\u200bnfinity/);
+});
+
+test('visits our own social posts bring count as social even when the app hides where they came from', () => {
+  const q = siteQueries('2026-12-20', '1=1').sources;
+  assert.ok(q.indexOf("='social','Social'") > 0 && q.indexOf("='social','Social'") < q.indexOf("'Direct','Other sites'"));
 });

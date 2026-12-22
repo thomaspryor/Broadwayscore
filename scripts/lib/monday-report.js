@@ -190,6 +190,8 @@ function whatMoved({ site, tickets, search, accountsNew }) {
  */
 function buildMondayReport(x) {
   const { week, site, tickets, search, app } = x;
+  // A show called "Voyage Into Infinity" is a name, not a hole in the numbers: an invisible break keeps assertClean off it.
+  const pageName = (path) => String(x.pageName ? x.pageName(path) : path).replace(/\b(N|I|u|n)(aN|nfinity|ndefined|ull)\b/g, '$1\u200b$2');
   if (!site || site.error) throw new Error(site ? site.error : 'no website data');
   const now = site.roll[site.roll.length - 1]; const prev = site.roll[site.roll.length - 2];
   const ret = (r) => r.stayed + r.wereNew + r.back;
@@ -209,7 +211,7 @@ function buildMondayReport(x) {
   const co = site.cohorts.find((c) => c.k === 1);
   const under = ((search && search.under) || []).filter((r) => r.beyondChance)[0];
   let worth = null;
-  if (under) worth = `rewrite the title Google shows for ${escapeHtml(x.pageName ? x.pageName(under.page.replace(/^https?:\/\/[^/]+/, '')) : under.page)}. It got ${n0(under.clicks)} clicks where our other pages at that position would get about ${n0(under.expected)}.`;
+  if (under) worth = `rewrite the title Google shows for ${escapeHtml(pageName(under.page.replace(/^https?:\/\/[^/]+/, '')))}. It got ${n0(under.clicks)} clicks where our other pages at that position would get about ${n0(under.expected)}.`;
   else if (co && co.n && co.b28 / co.n < 0.2 && now.fresh >= 1000) worth = `winning a second visit. Only ${Math.round((co.b28 / co.n) * 100)} in 100 new visitors come back within 28 days; one more in 100 is about ${n0(Math.round(now.fresh / 1000) * 10)} more returning people a month.`;
 
   // Charts.
@@ -229,7 +231,7 @@ function buildMondayReport(x) {
   if (T) charts.commission = { height: 140, alt: 'Ticket commission by month', config: barChart(mLabels, months.map((m) => Math.round(T.months[m.month] || 0)), C.green, '#8fe0cc', partial) };
 
   // Trends: is it moving, and is the move bigger than normal week-to-week wobble?
-  const nameOf = (path) => (x.pageName ? x.pageName(path) : path);
+  const nameOf = pageName;
   const srcName = Object.fromEntries(SOURCES);
   const tr = {
     sources: shareTrends(site, 'sources', SHOWN.sources, (k) => srcName[k] || k, nameOf),

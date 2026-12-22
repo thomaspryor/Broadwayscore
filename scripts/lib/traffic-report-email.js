@@ -419,6 +419,7 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   // The visits series must end on the same Monday as every other number in the brief.
   const visitsAligned = extras && extras.week && ds.labels && ds.labels.length
     && ds.labels[ds.labels.length - 1] === new Date(`${extras.week.start}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  let olderWhy = extras && extras.brief && extras.brief.site ? extras.brief.site.error : null; // why the older layout is going out
   if (extras && extras.brief && extras.brief.site && !extras.brief.site.error) try {
     // BRO-9736: website first, then people. Any fault falls back to the short layout below.
     const M = require('./monday-report');
@@ -439,6 +440,7 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
     extraAttachments.push(...files, { filename: 'traffic-summary.md', content: Buffer.from(body).toString('base64') });
   } catch (e) {
     console.error(`[email] website-and-people layout failed (${e.message}); trying the short layout`);
+    olderWhy = `the new layout failed: ${e.message}`;
     html = null; extraAttachments.length = 0;
   }
   if (!html && extras && extras.brief && !extras.brief.error && metricsJson) try {
@@ -469,6 +471,10 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   }
   if (!html) {
     html = buildHtml(body, { runUrl, tiles, images: charts.images, dashboardUrl, accounts, social, competitors });
+  }
+  if (olderWhy) {
+    console.error(`::warning::[email] older layout sent: ${olderWhy}`);
+    html = `<p style="margin:0 0 12px;font-size:14px;color:#c2410c;">The full visitor report is missing this week, so this is the older, shorter version (${escapeHtml(olderWhy)}).</p>${html}`;
   }
   html = require('./email-type-floor.js').enforceTypeFloor(html);
   if (Buffer.byteLength(html) > 100000) console.error(`::warning::[email] ${Buffer.byteLength(html)} bytes: Gmail cuts emails off at 102,000, so the end will be hidden behind a link`);

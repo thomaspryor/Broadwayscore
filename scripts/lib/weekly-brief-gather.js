@@ -163,18 +163,21 @@ const bounded = (ms, p, what) => within(ms, p, what).catch((e) => ({ error: errT
 
 async function buildBriefData({ now = new Date(), win, bots = [], gather = { gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, gatherSite: require('./monday-report-gather').gatherSite } } = {}) {
   const today = isoDay(now);
-  // Side by side, each with its own limit: about 8 minutes at the very worst, 30 seconds normally.
+  // Side by side, each with its own limit: 7 minutes at the very worst, 30 seconds normally.
+  let demand = null;
   const [tickets, search, [app, site]] = await Promise.all([
     bounded(3 * MIN, gather.gatherTicketWeeks(win), 'ticket sales'),
-    bounded(3 * MIN, gather.gatherSearchWeeks(today), 'Search Console'),
+    (async () => {
+      const s = await bounded(3 * MIN, gather.gatherSearchWeeks(today), 'Search Console');
+      if (s && !s.error) demand = await bounded(2 * MIN, gather.gatherDemand(s.lastFinal, 17), 'Google Trends');
+      return s;
+    })(),
     (async () => { // both use PostHog, so one after the other
       const a = await bounded(2 * MIN, gather.gatherApp(win), 'app analytics');
       return [a, gather.gatherSite ? await gather.gatherSite(win, { limitMs: 4 * MIN, whyMs: MIN, realWhere: require('./posthog-query').realUsersWhere(bots) }) : null];
     })(),
   ]);
-  let demand = null;
   if (search && !search.error) {
-    demand = await gather.gatherDemand(search.lastFinal, 17);
     if (demand && !demand.error) {
       // Both series on the same 7-day windows, ending at the earlier of the two last full days.
       const end = demand.lastFull < search.lastFinal ? demand.lastFull : search.lastFinal;
