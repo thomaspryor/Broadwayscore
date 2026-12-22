@@ -69,6 +69,14 @@ function usable(expenses) {
   return (expenses || []).filter((r) => r && !r.excluded && r.date && r.kind !== 'ignore');
 }
 
+/**
+ * Anthropic overage (owner, Dec 22): the Claude usage top-ups beyond the plan. The owner wants
+ * costs WITHOUT it, so every cost figure leaves it out and it is reported on its own line.
+ * The Claude Max plan itself (vendorKey anthropic-max) stays in costs.
+ */
+const isAnthropicOverage = (r) => r.vendorKey === 'anthropic' && r.kind === 'usage-recharge';
+
+
 function inRange(rows, from, to) { // inclusive YYYY-MM-DD
   return rows.filter((r) => r.date >= from && r.date <= to);
 }
@@ -85,6 +93,12 @@ function judge(value, history) {
 }
 
 /** Recurring subscriptions: vendors charged in at least 2 of the last 3 full months. */
+/** A refund of (most of) a plan's latest charge within 10 days means the plan was cancelled. */
+function refundOf(rows, last) {
+  return rows.find((r) => r.kind === 'refund' && r.vendorKey === last.vendorKey && r.date >= last.date
+    && r.date <= addDays(last.date, 10) && Math.abs(amount(r)) >= 0.9 * Math.abs(amount(last))) || null;
+}
+
 function recurringVendors(rows, asOf) {
   const thisMonth = monthOf(asOf);
   const months = [1, 2, 3].map((n) => shiftMonth(thisMonth, -n));
@@ -99,6 +113,9 @@ function recurringVendors(rows, asOf) {
     const monthsHit = new Set(rs.map((r) => monthOf(r.date)));
     // Must also have billed last month: a plan that already stopped is not "due" or "missing".
     if (monthsHit.size < 2 || !monthsHit.has(months[0])) continue;
+    const latest = [...rs].sort((a, b) => (a.date < b.date ? -1 : 1)).pop();
+    if (refundOf(rows, latest)) continue; // cancelled and refunded
+
     out.push({
       vendorKey,
       vendor: rs[rs.length - 1].vendor,
@@ -115,7 +132,9 @@ function recurringVendors(rows, asOf) {
  * @returns {object} report
  */
 function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf }) {
-  const rows = usable(expenses);
+  const all = usable(expenses);
+  const rows = all.filter((r) => !isAnthropicOverage(r));
+  const overageRows = all.filter(isAnthropicOverage);
   const weekEnd = addDays(asOf, -1);
   const weekStart = addDays(asOf, -7);
   const week = inRange(rows, weekStart, weekEnd);
@@ -204,7 +223,8 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
   }
 
   // 7. The receipt reader itself: no new receipt for a week means it may have stopped.
-  const newest = rows.map((r) => r.date).sort().pop() || null;
+  // Any receipt (overage included) proves the reader is alive.
+  const newest = all.map((r) => r.date).sort().pop() || null;
   const staleDays = newest ? Math.round((Date.parse(`${weekEnd}T00:00:00Z`) - Date.parse(`${newest}T00:00:00Z`)) / DAY) : null;
   const readerOk = staleDays != null && staleDays <= 6;
   if (!readerOk) flags.push({ kind: 'reader', text: newest ? `No new receipts booked since ${shortDate(newest)}. The daily receipt reader may have stopped, so costs could be missing.` : 'No receipts in the ledger at all.' });
@@ -248,6 +268,10 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
     charges: week.length, topVendors,
     flags, upcoming,
     scrapingWeek, scrapingPrev,
+    overage: {
+      week: sum(inRange(overageRows, weekStart, weekEnd).map(amount)),
+      mtd: sum(inRange(overageRows, `${m}-01`, weekEnd).map(amount)),
+    },
     newestReceipt: newest, readerOk,
   };
 }
@@ -258,7 +282,9 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
  * estimates [{date, costUsd, origin}] to say where Claude spend went.
  */
 function buildMonthlyReport({ expenses, revenue = [], visitsDaily = [], sessionCost = [], month }) {
-  const rows = usable(expenses);
+  const all = usable(expenses);
+  const rows = all.filter((r) => !isAnthropicOverage(r));
+  const overageOf = (m) => sum(all.filter((r) => isAnthropicOverage(r) && monthOf(r.date) === m).map(amount));
   const months = [];
   for (let i = 11; i >= 0; i--) months.push(shiftMonth(month, -i));
   const costOf = (m, filter = () => true) => sum(rows.filter((r) => monthOf(r.date) === m && filter(r)).map(amount));
@@ -311,8 +337,10 @@ function buildMonthlyReport({ expenses, revenue = [], visitsDaily = [], sessionC
     const last = rs[rs.length - 1];
     const usualDay = Math.round(median(rs.map((r) => dayOf(r.date))));
     const nextMonth = shiftMonth(month, 1);
-    const billedThisMonth = monthOf(last.date) === month;
+    const refund = refundOf(rows, last);
+    const billedThisMonth = monthOf(last.date) === month && !refund;
     return {
+      refundedOn: refund ? refund.date : null,
       vendor: last.vendor, group: groupOf(last), amount: round2(amount(last)),
       lastDate: last.date, monthsBilled: new Set(rs.map((r) => monthOf(r.date))).size,
       nextDate: billedThisMonth ? `${nextMonth}-${String(Math.min(usualDay, daysInMonth(nextMonth))).padStart(2, '0')}` : null,
@@ -335,7 +363,7 @@ function buildMonthlyReport({ expenses, revenue = [], visitsDaily = [], sessionC
   // Where Claude spend went (estimates from worker-session cost records).
   const sess = (sessionCost || []).filter((s) => monthOf(s.date) === month);
   const sessTotal = sum(sess.map((s) => Number(s.costUsd) || 0));
-  const claudeReceipts = costOf(month, (r) => r.vendorKey === 'anthropic');
+  const claudeReceipts = overageOf(month);
   const topSessions = [...sess.reduce((acc, s) => acc.set(s.origin || 'Sessions without a name', (acc.get(s.origin || 'Sessions without a name') || 0) + (Number(s.costUsd) || 0)), new Map())]
     .sort((a, b) => b[1] - a[1]).slice(0, 5).map(([origin, cost]) => ({ origin, cost: round2(cost) }));
 
@@ -352,6 +380,7 @@ function buildMonthlyReport({ expenses, revenue = [], visitsDaily = [], sessionC
     costPer1k: per1k(cur.cost, cur.visits), revenuePer1k: per1k(revenueTotal, cur.visits),
     firstRevenueMonth: (revenue || []).map((r) => r.month || monthOf(r.date)).filter(Boolean).sort()[0] || month,
     trend, bridge, movers, subs, subsMonthly, forecast,
+    overage: { month: overageOf(month), prev: overageOf(shiftMonth(month, -1)), avg3: Math.round([1, 2, 3].map((k) => overageOf(shiftMonth(month, -k))).reduce((a, b) => a + b, 0) / 3) },
     claude: { receipts: claudeReceipts, sessions: sessTotal, sessionCount: sess.length, topSessions },
     groups: Object.values(GROUPS),
   };
@@ -380,5 +409,5 @@ function firstBusinessDay(date) {
 
 module.exports = {
   buildWeeklyCheck, buildMonthlyReport, judge, recurringVendors, firstBusinessDay,
-  money, ordinal, shortDate, monthName, shiftMonth, addDays, GROUPS, BUSINESS_HINTS,
+  money, ordinal, shortDate, monthName, shiftMonth, addDays, GROUPS, BUSINESS_HINTS, isAnthropicOverage,
 };

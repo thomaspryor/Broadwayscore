@@ -12,7 +12,7 @@
 const { escapeHtml, FONT } = require('./email-templates');
 const { sendOwnerEmail } = require('./owner-email-send');
 const { renderChartPng } = require('./traffic-report-email');
-const { money, shortDate, monthName, ordinal } = require('./expense-report');
+const { money, shortDate, monthName, ordinal, shiftMonth: shiftMonthLocal } = require('./expense-report');
 
 const FROM_NAME = 'BWSC Costs';
 const GREEN = '#047857';
@@ -83,6 +83,8 @@ function buildWeeklyHtml(r) {
   ));
   if (sw.days) parts.push(`<p style="margin:4px 0 0;font-size:15px;">Scraping usage, billed daily by the providers: <strong>${money(sw.total)}</strong> this week${sp.days ? ` (week before ${money(sp.total)})` : ''}. This is on top of the plan fees above.</p>`);
 
+  if (r.overage && (r.overage.week || r.overage.mtd)) parts.push(`<p style="margin:4px 0 0;font-size:15px;">Anthropic overage, left out of the figures above: <strong>${money(r.overage.week)}</strong> this week, ${money(r.overage.mtd)} so far in ${escapeHtml(monthLabel)}.</p>`);
+
   const issues = r.flags.filter(isIssue);
   const notes = r.flags.filter((f) => f.note);
   const good = r.flags.filter((f) => f.good);
@@ -105,7 +107,7 @@ function buildWeeklyHtml(r) {
     parts.push(table(['Vendor', 'Charges', 'Amount'], r.topVendors.slice(0, 8).map((v) => [v.vendor, String(v.count), money(v.amount)]), { alignRight: [1, 2] }));
   }
 
-  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">From the receipts in your finance dashboard (business share only), newest ${r.newestReceipt ? escapeHtml(shortDate(r.newestReceipt)) : 'none'}. Claude API is bought as prepaid credit, so a week shows when credit was bought, not used. Usual week is the average of the last 8 weeks; usual month so far is the same days averaged over the last 3 months. The full picture comes in the monthly report.</p>`);
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">From the receipts in your finance dashboard (business share only), newest ${r.newestReceipt ? escapeHtml(shortDate(r.newestReceipt)) : 'none'}. Every figure leaves out Anthropic overage, which is shown on its own line. Usual week is the average of the last 8 weeks; usual month so far is the same days averaged over the last 3 months. The full picture comes in the monthly report.</p>`);
   return wrap(parts);
 }
 
@@ -207,9 +209,10 @@ function buildMonthlyHtml(r, { images = {} } = {}) {
   }
 
   if (r.claude.receipts > 0) {
-    parts.push(`${H2}Where the Claude money went</h2>`);
+    parts.push(`${H2}Anthropic overage (not in the costs above)</h2>`);
     const share = r.claude.sessions && r.claude.receipts ? Math.round(r.claude.sessions / r.claude.receipts * 100) : null;
-    parts.push(`<p style="margin:0 0 6px;font-size:15px;">Claude API credit bought: <strong>${money(r.claude.receipts)}</strong>. Claude building and fixing the site used an estimated <strong>${money(r.claude.sessions)}</strong>${share != null ? ` (about ${share}% of it)` : ''}. The rest went to the automatic jobs that read and score reviews, or is credit not used yet.</p>`);
+    const ov = r.overage;
+    parts.push(`<p style="margin:0 0 6px;font-size:15px;"><strong>${money(ov.month)}</strong> this month (${monthName(shiftMonthLocal(r.month, -1)).split(' ')[0]} ${money(ov.prev)}, 3-month average ${money(ov.avg3)}). Claude building and fixing the site used an estimated <strong>${money(r.claude.sessions)}</strong>${share != null ? ` (about ${share}% of it)` : ''}. The rest went to the automatic jobs that read and score reviews, or is not used yet.</p>`);
   }
 
   if (r.revenueBySource.length) {
@@ -219,13 +222,13 @@ function buildMonthlyHtml(r, { images = {} } = {}) {
 
   parts.push(`${H2}Subscriptions</h2>`);
   parts.push(table(['Service', 'Price', 'Next bill'], r.subs.map((s) => [
-    s.vendor, money(s.amount), s.stillActive ? shortDate(s.nextDate) : { text: `None since ${shortDate(s.lastDate)}`, color: GREY },
+    s.vendor, money(s.amount), s.stillActive ? shortDate(s.nextDate) : { text: s.refundedOn ? `Cancelled, refunded ${shortDate(s.refundedOn)}` : `None since ${shortDate(s.lastDate)}`, color: GREY },
   ]), { alignRight: [1, 2] }));
 
   parts.push(`${H2}Next month</h2>`);
   parts.push(`<p style="margin:0;font-size:15px;">Likely <strong>${money(r.forecast.low)} to ${money(r.forecast.high)}</strong>: subscriptions plus usage bills at the low and high of the last three months.</p>`);
 
-  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">From the receipts in your finance dashboard (business share only). Receipts are dated when a card was charged; Claude API is prepaid credit, so a month shows when credit was bought. Yearly fees with no email receipt (Apple Developer, domains) are not counted. Claude usage figures are estimates.</p>`);
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">From the receipts in your finance dashboard (business share only). Receipts are dated when a card was charged; Anthropic overage is left out of costs, net and the chart, and shown on its own. Yearly fees with no email receipt (Apple Developer, domains) are not counted. Claude usage figures are estimates.</p>`);
   return wrap(parts);
 }
 
