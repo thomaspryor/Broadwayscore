@@ -547,9 +547,9 @@ dedupe_worktree_clones() {
   local out rc=0 line mib err_file
   err_file="$(mktemp "${TMPDIR:-/tmp}/gc-clone-dedupe-err.XXXXXX")" || err_file=/dev/null
   if [ -n "$TIMEOUT_BIN" ]; then
-    out=$("$TIMEOUT_BIN" "$((CLONE_DEDUPE_BUDGET_MIN * 60 + 180))s" node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" "${args[@]}" 2>"$err_file") || rc=$?
+    out=$("$TIMEOUT_BIN" "$((CLONE_DEDUPE_BUDGET_MIN * 60 + 180))s" node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" ${args[@]+"${args[@]}"} 2>"$err_file") || rc=$?
   else
-    out=$(node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" "${args[@]}" 2>"$err_file") || rc=$?
+    out=$(node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" ${args[@]+"${args[@]}"} 2>"$err_file") || rc=$?
   fi
   if [ "$rc" != "0" ]; then
     log "WARN  [$CURRENT_REPO_NAME] clone dedupe exited $rc (timeout or error; next run resumes from its checkpoint): $(tail -c 300 "$err_file" 2>/dev/null | tr '\n' ' ')"
