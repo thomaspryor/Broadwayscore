@@ -146,7 +146,8 @@ async function main() {
     const verdict = fireRateVerdict({ workflow: wf, expected: basis.expected, actual, cancelled: cancelled ?? 0, minRatio: basis.minRatio, minExpected: MIN_JUDGED_FIRES });
     // BRO-9755: a redispatch-covered row whose last 3 days already meet the band is the 14-day window catching up.
     let recovering = false;
-    if (verdict.shortfall && basis.anyEvent) {
+    // Only bands short enough that 3 days hold several expected runs (a 72h band could legitimately show none).
+    if (verdict.shortfall && basis.anyEvent && basis.expected / args.days * RECENT_DAYS >= 6) {
       const rFrom = new Date(to - RECENT_DAYS * 86400000).toISOString().replace(/\.\d+Z$/, 'Z');
       recovering = recoveringWindow({ expectedPerDay: basis.expected / args.days, recentActual: countRuns(wf, rFrom, toIso, null, true), recentDays: RECENT_DAYS, minRatio: basis.minRatio });
       if (recovering) { verdict.shortfall = false; verdict.status = 'recovering-window'; }
@@ -184,6 +185,8 @@ async function main() {
         hint: `Dropped schedules are a GitHub platform behavior (memory feedback_github_cron_delays.md). Fix: opt the workflow into scripts/cron-redispatch.js (a \`redispatched\` workflow_dispatch input plus a check-cron-health.yml CRITICAL_CRONS entry) or add a launchd backup trigger. Re-measure: node scripts/check-cron-fire-rate.js --workflows=${r.workflow} --dry-run`,
         fields: [{ name: 'Fired / expected', value: `${r.actual} / ${r.expected} (${pct}%)` }],
       });
+    } else if (r.recovering) {
+      // BRO-9755: leave any open condition as it is while the long window catches up (no resolve/reopen flapping).
     } else resolveCondition(fKey, { reason: `fire rate ${pct}%` });
     if (r.cancelAlert) {
       await routeAlert({
