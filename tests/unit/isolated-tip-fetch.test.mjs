@@ -51,7 +51,7 @@ test('image-pointers.fileOnOriginMain reads main without making the checkout sha
     assert.equal(fileOnOriginMain('/images/shows/new-show/poster.webp', { cwd: work }), true, 'new image on main not seen');
     assert.equal(fileOnOriginMain('/images/shows/nope/poster.webp', { cwd: work }), false);
     assertComplete(work);
-  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+  } finally { fs.rmSync(base, { recursive: true, force: true, maxRetries: 3 }); }
 });
 
 test('check-direct-push-to-main.fetchOriginLandings reads main without making the checkout shallow', () => {
@@ -62,17 +62,17 @@ test('check-direct-push-to-main.fetchOriginLandings reads main without making th
     assert.equal(r.available, true);
     assert.equal(r.rows.length, 1);
     assertComplete(work);
-  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+  } finally { fs.rmSync(base, { recursive: true, force: true, maxRetries: 3 }); }
 });
 
 test('withIsolatedTip: unreachable origin throws, checkout untouched', () => {
   const { base, origin, work } = fixture();
   try {
-    fs.rmSync(origin, { recursive: true, force: true });
+    fs.rmSync(origin, { recursive: true, force: true, maxRetries: 3 });
     const { withIsolatedTip } = require(path.join(ROOT, 'scripts/lib/isolated-tip-fetch.js'));
     assert.throws(() => withIsolatedTip(work, () => 'x', { timeoutMs: 20_000 }));
     assert.equal(git(work, 'rev-parse', '--is-shallow-repository'), 'false');
-  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+  } finally { fs.rmSync(base, { recursive: true, force: true, maxRetries: 3 }); }
 });
 
 test('an inherited GIT_DIR cannot point the isolated fetch back at the checkout', () => {
@@ -88,7 +88,7 @@ test('an inherited GIT_DIR cannot point the isolated fetch back at the checkout'
     assertComplete(work);
   } finally {
     if (saved === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = saved;
-    fs.rmSync(base, { recursive: true, force: true });
+    fs.rmSync(base, { recursive: true, force: true, maxRetries: 3 });
   }
 });
 
@@ -101,5 +101,5 @@ test('authEnv carries extraheader via GIT_CONFIG_* env, appended after existing 
     assert.equal(env.GIT_CONFIG_COUNT, '2');
     assert.equal(env.GIT_CONFIG_KEY_1, 'http.https://github.com/.extraheader');
     assert.equal(env.GIT_CONFIG_VALUE_1, 'AUTHORIZATION: basic xyz');
-  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+  } finally { fs.rmSync(base, { recursive: true, force: true, maxRetries: 3 }); }
 });

@@ -77,7 +77,7 @@ function withIsolatedTip(cwd, fn, { branch = 'main', timeoutMs = 60_000, remote 
     require('./git-proc-guard.js').runGitOrThrow(args, { env, stdio: 'ignore', timeout: timeoutMs });
     return fn((a) => g(a, timeoutMs));
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
   }
 }
 
