@@ -419,7 +419,33 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   // The visits series must end on the same Monday as every other number in the brief.
   const visitsAligned = extras && extras.week && ds.labels && ds.labels.length
     && ds.labels[ds.labels.length - 1] === new Date(`${extras.week.start}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  if (extras && extras.brief && !extras.brief.error && metricsJson) try {
+  const wantsSite = Boolean(extrasPath); // the Monday run always asks for the website numbers
+  let olderWhy = !wantsSite ? null : !extras ? 'the numbers file is missing or out of date' : !extras.brief ? 'the numbers step crashed' : extras.brief.error || (extras.brief.site ? extras.brief.site.error : 'no website numbers'); // why the older layout is going out
+  if (extras && extras.brief && extras.brief.site && !extras.brief.site.error) try {
+    // BRO-9736: website first, then people. Any fault falls back to the short layout below.
+    const M = require('./monday-report');
+    const H = require('./traffic-report-human');
+    const shows = H.loadShows();
+    const raw = loadAccountsRaw(accountsPath);
+    const m = M.buildMondayReport({ week: extras.week, ...extras.brief, accountTotal: raw && raw.accounts ? raw.accounts.total : null, // Only once Sunday has ended in New York: an older file holds half a day of it.
+      signups: raw && raw.generatedAt && require('./monday-report-gather').nyDay(raw.generatedAt) > extras.week.end ? raw.nyDaily : null, pageName: (path) => H.pageName(path, shows).replace(/^the /, '').replace(/ page$/, '').replace(/^./, (c) => c.toUpperCase()) });
+    const img = {}; const files = [];
+    for (const [k, c] of Object.entries(m.charts)) {
+      const png = await renderChartPng(c.config, { width: 420, height: c.height });
+      if (png) { img[k] = `monday-${k}`; files.push({ filename: `monday-${k}.png`, content: png.toString('base64'), content_id: `monday-${k}` }); }
+    }
+    const links = (dashboardUrl ? `<p style="margin:12px 0 0;font-size:14px;"><a href="${attr(dashboardUrl)}" style="${LINK}">Full dashboard</a>${accountsUrl ? ` · <a href="${attr(accountsUrl)}" style="${LINK}">Accounts page</a>` : ''}</p>` : '')
+      + (runUrl ? `<p style="margin:6px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${attr(runUrl)}">${escapeHtml(runUrl)}</a></p>` : '');
+    html = M.wrap(M.assertClean(m.html(img)) + (social && social.error ? socialHtml(social) : '') + require('./competitor-watch-section').competitorHtml(competitors) + m.foot + links);
+    subject = `${subjectPrefix}${m.subject}`;
+    charts = { images: Object.values(img), attachments: [] };
+    extraAttachments.push(...files, { filename: 'traffic-summary.md', content: Buffer.from(body).toString('base64') });
+  } catch (e) {
+    console.error(`[email] website-and-people layout failed (${e.message}); trying the short layout`);
+    olderWhy = `the new layout failed: ${e.message}`;
+    html = null; extraAttachments.length = 0;
+  }
+  if (!html && extras && extras.brief && !extras.brief.error && metricsJson) try {
     // BRO-9736: the short layout. The long human summary goes into the attachment.
     const H = require('./traffic-report-human');
     const shows = H.loadShows();
@@ -448,7 +474,12 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   if (!html) {
     html = buildHtml(body, { runUrl, tiles, images: charts.images, dashboardUrl, accounts, social, competitors });
   }
+  if (olderWhy) {
+    console.error(`::warning::[email] older layout sent: ${olderWhy}`);
+    html = `<p style="margin:0 0 12px;font-size:14px;color:#c2410c;">The full visitor report is missing this week, so this is the older, shorter version (${escapeHtml(olderWhy)}).</p>${html}`;
+  }
   html = require('./email-type-floor.js').enforceTypeFloor(html);
+  if (Buffer.byteLength(html) > 100000) console.error(`::warning::[email] ${Buffer.byteLength(html)} bytes: Gmail cuts emails off at 102,000, so the end will be hidden behind a link`);
   charts.attachments.push(...extraAttachments.filter((a) => a.content_id));
   if (dryRun) {
     console.log(`[email] DRY RUN — would send "${subject}" to ${OWNER_EMAIL} (${html.length} bytes HTML, ${tiles ? tiles.length : 0} tiles, ${charts.images.length} charts, ${md.length} bytes attachment)`);

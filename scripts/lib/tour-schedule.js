@@ -710,17 +710,20 @@ function pruneOrphanSchedules(tours, shows) {
 }
 
 /**
- * A closed tour keeps no stop that starts after its closingDate. Closed tours
- * with saved stops are never re-fetched, so stops saved while the tour was
- * still open (And Juliet: Kansas City 2027 after a Nov 2026 close, BRO-8575)
- * would otherwise stay on its page forever. Mutates; returns the dropped
- * [{id, city, start}]. Never empties a schedule.
+ * A tour keeps no stop that starts after its closingDate. Closed tours with
+ * saved stops are never re-fetched, so stops saved while the tour was still
+ * open (And Juliet: Kansas City 2027 after a Nov 2026 close, BRO-8575) would
+ * otherwise stay on its page forever, and an open tour whose fetch failed
+ * would keep them until the next one that works (BRO-7118). A stop that starts
+ * before the closing and ends after it is left as published: it is how
+ * tour-closure-guards.js spots a tour closed by mistake while still playing.
+ * Mutates; returns the dropped [{id, city, start}]. Never empties a schedule.
  */
 function trimStopsAfterClose(tours, shows) {
   const dropped = [];
   for (const s of shows) {
     const t = tours[s.id];
-    if (s.category !== 'tour' || s.status !== 'closed' || !s.closingDate || !t || !Array.isArray(t.stops)) continue;
+    if (s.category !== 'tour' || !s.closingDate || !t || !Array.isArray(t.stops)) continue;
     const cut = String(s.closingDate).slice(0, 10);
     const kept = t.stops.filter(x => String(x.start) <= cut);
     if (!kept.length || kept.length === t.stops.length) continue;

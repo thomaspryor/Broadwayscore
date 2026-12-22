@@ -1,29 +1,10 @@
 {
-  "generatedAt": "2026-12-21T09:14:06.078Z",
+  "generatedAt": "2026-12-22T09:24:21.641Z",
   "staleDaysThreshold": 30,
   "reviewTextsAvailable": true,
-  "flaggedCount": 1,
-  "flagged": [
-    {
-      "id": "rowling-in-it-villain-in-progress-off-broadway-2026",
-      "title": "Rowling In It: Villain in Progress",
-      "venue": "Asylum NYC",
-      "category": "off-broadway",
-      "status": "previews",
-      "previewsStartDate": "2026-12-18",
-      "openingDate": null,
-      "todaytixId": 48475,
-      "reasons": [
-        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
-      ],
-      "firstFlaggedAt": "2026-12-21T09:14:06.078Z"
-    }
-  ],
+  "flaggedCount": 0,
+  "flagged": [],
   "firstFlaggedHistory": {
-    "room-on-the-broom-live-on-stage-west-end-2026": {
-      "firstFlaggedAt": "2026-12-09T14:48:37.789Z",
-      "lastSeenAt": "2026-12-14T17:48:24.266Z"
-    },
     "tinderella-off-west-end-2026": {
       "firstFlaggedAt": "2026-12-11T18:33:54.288Z",
       "lastSeenAt": "2026-12-16T13:58:33.564Z"
@@ -55,13 +36,17 @@
     "dickens-christmas-off-west-end-2026": {
       "firstFlaggedAt": "2026-12-20T08:24:13.473Z",
       "lastSeenAt": "2026-12-20T08:24:13.473Z"
+    },
+    "rowling-in-it-villain-in-progress-off-broadway-2026": {
+      "firstFlaggedAt": "2026-12-21T09:14:06.078Z",
+      "lastSeenAt": "2026-12-21T09:14:06.078Z"
     }
   },
   "postponedCount": 0,
   "postponed": [],
   "orphanAckCount": 0,
   "orphanAcks": [],
-  "silencedByContaminationCount": 7,
+  "silencedByContaminationCount": 6,
   "silencedByContamination": [
     {
       "id": "private-lives-2025",
@@ -92,12 +77,6 @@
       "title": "The Railway Children",
       "reviewFiles": 2,
       "excludedFiles": 2
-    },
-    {
-      "id": "the-white-factory-off-west-end-2026",
-      "title": "The White Factory",
-      "reviewFiles": 3,
-      "excludedFiles": 3
     },
     {
       "id": "carmilla-off-west-end-2026",

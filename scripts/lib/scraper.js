@@ -156,7 +156,7 @@ const PLAYWRIGHT_FIRST_DOMAINS = new Set([
   // Playwright (headless, even with stealth) cannot solve it. BrightData goes first.
   'stagebuddy.com',     // WordPress blog — free Playwright works reliably
   'londontheatre.co.uk', // React SPA (Material-UI) — BD returns empty, Playwright renders JS
-  'bachtrack.com',      // review body (.pcm-walled-full) renders only in a real browser; BD/SB (even render_js) get a shell with meta description only. Verified Playwright renders full body 2026-07-13 (Met opera backfill)
+  'bachtrack.com',      // review body (.pcm-walled-full) renders only in a real browser; BD/SB (even render_js) get a shell with meta description only. Verified Playwright renders full body 2026-07-13 (Met opera backfill). From GitHub (403) Scrapingdog renders it with a wait: scrapingdog-render-plan.js
   'sfchronicle.com',    // F5 "Client Challenge" wall answers SD/BD/SB with a 3KB JS page (BRO-9103); Playwright renders the full review (verified 2026-12-13)
   'todaytix.com',       // Public server-rendered show pages (run time, metadata) — no anti-bot; keeps bulk runtime audits off BD/SB credits
 ]);
@@ -285,6 +285,7 @@ function isTollbitGate(content) {
 // isRobotBlockPage (WAF / Akamai "Access Denied", BRO-5133, BRO-716) lives in cookie-probes.js
 // so the bot-check detector there (isBotChallenge) and this chain share one definition (BRO-7962).
 const { isRobotBlockPage } = require('./cookie-probes');
+const { sdRenderPlan } = require('./scrapingdog-render-plan');
 
 function _isJsRequiredDomain(url) {
   try {
@@ -792,6 +793,8 @@ async function fetchWithScrapingdog(url, options = {}) {
     return null;
   }
 
+  // BRO-8696: a page whose body loads after the page does (Bachtrack reviews) needs a rendered fetch that waits.
+  options = { ...options, ...sdRenderPlan(url, options) };
   const renderJs = options.renderJs === true ? true :
                    options.renderJs === false ? false :
                    _isJsRequiredDomain(url);

@@ -1,35 +1,28 @@
 {
-  "updatedAt": "2026-12-21T09:13:29.519Z",
-  "scanned": 5272,
-  "showsWithViolations": 10,
-  "totalViolations": 10,
+  "updatedAt": "2026-12-22T09:24:05.990Z",
+  "scanned": 5276,
+  "showsWithViolations": 9,
+  "totalViolations": 9,
   "newSinceLastRun": 1,
   "newViolationKeys": [
-    "degenerates-dec-jan-off-broadway-2026"
+    "the-secret-garden-regional-2026"
   ],
-  "actionableViolations": 1,
-  "newActionableSinceLastRun": 1,
-  "newActionableKeys": [
-    "degenerates-dec-jan-off-broadway-2026"
-  ],
-  "openActionableCount": 1,
-  "actionableOpen": {
-    "degenerates-dec-jan-off-broadway-2026": "2026-12-21T09:13:26.595Z"
-  },
-  "actionableKeys": [
-    "degenerates-dec-jan-off-broadway-2026"
-  ],
+  "actionableViolations": 0,
+  "newActionableSinceLastRun": 0,
+  "newActionableKeys": [],
+  "openActionableCount": 0,
+  "actionableOpen": {},
+  "actionableKeys": [],
   "violationKeys": [
     "book-of-mormon-2011",
     "galileo-2026",
     "matthew-bournes-cinderella-off-west-end-2026",
-    "degenerates-dec-jan-off-broadway-2026",
     "annie-regional-2026-drury-lane-oakbrook",
     "a-midsummer-nights-dream-jentes-regional-2026",
     "its-a-wonderful-life-off-west-end-2026",
     "the-christmas-schooner-regional-2026",
     "a-view-from-the-bridge-regional-2026",
-    "tituba-regional-2026"
+    "the-secret-garden-regional-2026"
   ],
   "hits": [
     {
@@ -48,11 +41,11 @@
       "showId": "galileo-2026",
       "title": "Galileo",
       "openingDate": "2026-12-06",
-      "message": "galileo-2026 review text mentions \"revival\" 5x but isRevival is not true — verify and set isRevival if this is a revival",
+      "message": "galileo-2026 review text mentions \"revival\" 7x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
           "titleMatch": false,
-          "mentionCount": 5
+          "mentionCount": 7
         }
       ]
     },
@@ -65,18 +58,6 @@
         {
           "titleMatch": false,
           "mentionCount": 11
-        }
-      ]
-    },
-    {
-      "showId": "degenerates-dec-jan-off-broadway-2026",
-      "title": "Degenerates",
-      "openingDate": null,
-      "message": "degenerates-dec-jan-off-broadway-2026 shares canonical title with another show in the same market but isRevival is not true — verify and set isRevival if this is a revival",
-      "violations": [
-        {
-          "titleMatch": true,
-          "mentionCount": 0
         }
       ]
     },
@@ -141,10 +122,10 @@
       ]
     },
     {
-      "showId": "tituba-regional-2026",
-      "title": "Tituba",
-      "openingDate": "2026-12-13",
-      "message": "tituba-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "showId": "the-secret-garden-regional-2026",
+      "title": "The Secret Garden",
+      "openingDate": "2026-12-11",
+      "message": "the-secret-garden-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
           "titleMatch": false,

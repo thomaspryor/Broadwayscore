@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T04:42:49.588Z",
+  "generatedAt": "2026-12-22T09:04:28.212Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -54,6 +54,11 @@
       "openingDate": "2026-12-16"
     },
     {
+      "id": "tim-and-scrooge-off-broadway-2026",
+      "title": "Tim and Scrooge",
+      "openingDate": "2026-12-21"
+    },
+    {
       "id": "sherlocks-last-tape-off-west-end-2026",
       "title": "Sherlock's Last Tape",
       "openingDate": "2026-12-16"
@@ -74,6 +79,11 @@
       "openingDate": "2026-12-17"
     },
     {
+      "id": "standing-on-the-corner-off-broadway-2026",
+      "title": "Standing On the Corner",
+      "openingDate": "2026-12-17"
+    },
+    {
       "id": "odyssey-regional-2026",
       "title": "Odyssey",
       "openingDate": "2026-12-20"
@@ -82,6 +92,10 @@
   "skipped": [
     {
       "showId": "how-to-write-a-holiday-regional-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "west-end-does-christmas-2026-off-west-end-2026",
       "reason": "no data/review-texts directory for this show"
     }
   ],
@@ -112,8 +126,8 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1340,
-  "matchedGaps": 7,
+  "itemsScanned": 1338,
+  "matchedGaps": 8,
   "possibleGaps": 3,
   "gaps": [
     {
@@ -178,6 +192,15 @@
       "url": "https://viewfromthegods.co.uk/2026/12/19/sherlocks-last-tape-southwark-playhouse-borough/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=sherlocks-last-tape-southwark-playhouse-borough",
       "headline": "“Sherlock’s Last  Tape” Southwark Playhouse Borough",
       "publishDate": "2026-12-19"
+    },
+    {
+      "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
+      "title": "The Animals Come to the Table",
+      "level": "matched",
+      "outletId": "guardian",
+      "url": "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
+      "headline": "What do you get if you cross a chicken, a rat and a snow leopard? A wild new play, The Animals Come to the Table",
+      "publishDate": "2026-12-22"
     },
     {
       "showId": "cinderella-west-end-2026",

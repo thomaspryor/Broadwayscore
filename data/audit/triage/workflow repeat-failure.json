@@ -1,20 +1,25 @@
 {
   "system": "workflow repeat-failure",
   "status": "error",
-  "lastChecked": "2026-12-18T08:18:53.100Z",
+  "lastChecked": "2026-12-22T09:05:48.498Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
   "details": [
     {
-      "name": "Workflow repeat-failure: Publish Show Refresh / publish / Publish",
+      "name": "Workflow repeat-failure: Test Suite / Data Validation / Run data validation",
       "status": "error",
-      "message": "Publish Show Refresh / publish / Publish failed 3 times in the last 24h — likely broken, not transient."
+      "message": "Test Suite / Data Validation / Run data validation failed 9 times in the last 24h — likely broken, not transient."
     },
     {
-      "name": "Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed",
-      "status": "warn",
-      "message": "Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed failed 2 times in the last 24h — likely broken, not transient."
+      "name": "Workflow repeat-failure: Test Suite / Unit Test Shard (2) / Run scripts/lib tests shard",
+      "status": "error",
+      "message": "Test Suite / Unit Test Shard (2) / Run scripts/lib tests shard failed 9 times in the last 24h — likely broken, not transient."
+    },
+    {
+      "name": "Workflow repeat-failure: Test Suite / Test Summary / Check results",
+      "status": "error",
+      "message": "Test Suite / Test Summary / Check results failed 9 times in the last 24h — likely broken, not transient."
     }
   ]
 }

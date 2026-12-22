@@ -491,7 +491,9 @@ function signaturesToResolve(openConditionKeys, run, currentSignatures) {
   const byName = new Map();
   for (const j of ((run && run.jobs) || [])) {
     const n = normalizeJobName(j?.name);
-    byName.set(n, (byName.get(n) ?? true) && j?.conclusion === 'success');
+    // BRO-9750: an hourly-throttled E2E job is green without testing the site.
+    const throttled = n === 'E2E Tests' && (j?.steps || []).some((s) => s?.name === 'Run E2E tests' && s?.conclusion === 'skipped');
+    byName.set(n, (byName.get(n) ?? true) && j?.conclusion === 'success' && !throttled);
   }
   const confirmedGreenJobPrefixes = [...byName].filter(([, green]) => green)
     .map(([n]) => `${RED_SIGNATURE_PREFIX}${n}:`);

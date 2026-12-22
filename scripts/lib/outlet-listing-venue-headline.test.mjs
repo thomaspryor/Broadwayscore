@@ -14,7 +14,7 @@ const flyYouFools = { id: 'fly-you-fools-off-west-end-2026', title: 'Fly You Foo
 const ids = (h, shows, pub, extra = {}) => venueHeadlineMatches(h, shows, pub, { nowMs: Date.parse(pub || '2026-11-06') + 86400000, ...extra }).map((s) => s.id);
 
 test('the poller calls the fallback, offering announced shows to it', () => {
-  const src = fs.readFileSync(new URL('../outlet-listing-poller.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('./outlet-item-filing.js', import.meta.url), 'utf8');
   assert.match(src, /venueHeadlineMatches\(headline, \[\.\.\.showPool, \.\.\.announcedShows\]/);
 });
 

@@ -30,6 +30,7 @@ const { loadBlocklist } = require('./lib/poller-blocklist');
 const { findExpectedCriticGaps, expectedMissingForShow } = require('./lib/expected-critics');
 const { loadAcks } = require('./lib/t1-scoreboard');
 const recovery = require('./lib/expected-critics-recovery');
+const { showFirstFileTimes } = require('./lib/show-first-file-times');
 
 const ROOT = path.join(__dirname, '..');
 const arg = (k) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
@@ -154,6 +155,8 @@ function main() {
   const commits = openings.length ? loadCommits(rtDir, new Date(sinceMs).toISOString(), new Date(untilMs).toISOString()) : [];
   const pathHistory = commits.length ? loadSweepPathHistory(rtDir, commits, new Date(sinceMs).toISOString(), new Date(untilMs).toISOString()) : [];
 
+  const firstFiles = showFirstFileTimes(rtDir, openings.map((s) => s.id), hist, new Date(sinceMs).toISOString());
+
   // BRO-7166: usual critics still missing per opening (search-free, from reviews.json + the registry's standing sets).
   const expectedGaps = expectedCriticGaps(openings, nowMs);
 
@@ -165,6 +168,7 @@ function main() {
     commits,
     pathHistory,
     historyFromMs: hist,
+    showFirstFileMs: firstFiles.get(show.id) ?? null,
     pressNight: pn,
     gapResult: gapById.get(show.id) || null,
     // BRO-7147: aggregator-cited reviews the gap audit still lists as missing,

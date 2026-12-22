@@ -52,8 +52,10 @@ const { fetchPage, cleanup } = require('./lib/scraper');
 const { discoverAnnouncedClosingDate } = require('./lib/closing-date-discovery');
 const { writeClosingDate, canWriteClosingDate } = require('./lib/closing-date-guard');
 const { classifyScheduleEvidence, AMBIGUOUS_DELTA_THRESHOLD_DAYS } = require('./lib/closing-date-evidence');
-const { classifyMissingSchedule, possiblyClosedPressAgreement } = require('./lib/closing-audit-classify');
+const { classifyMissingSchedule } = require('./lib/closing-audit-classify');
 const { pageMatchesShowTitle } = require('./lib/show-title-match');
+const { triageClosingFinding, decidePressWrite, storedCloseAsOf } = require('./lib/closing-audit-triage');
+const { createShowIndexLoader, resolveSchedule } = require('./lib/broadway-com-slug');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
@@ -96,11 +98,10 @@ const POSSIBLY_CLOSED_MIN_DAYS = 5;
 // the 2027 Tony Awards date) than a real extension. Fall through to
 // ambiguous review instead of writing a fabricated date.
 // Triple-signal auto-fix: when broadway.com schedule + press article + LLM
-// extraction agree within ±7 days, auto-apply the new closingDate. Bounds
-// hallucination risk: a single wrong article can't move the date unless the
-// schedule and a second source corroborate. See clusterDates() in
+// extraction agree, auto-apply the new closingDate. The rule, including the 180d
+// cap and the publication-date check, is decidePressWrite() in
+// scripts/lib/closing-audit-triage.js; clustering is clusterDates() in
 // scripts/lib/closing-date-discovery.js.
-const TRIPLE_SIGNAL_TOLERANCE_DAYS = 7;
 // Cap auto-fix attempts per run. With ~$0.10 of SERP+SB+LLM per show, this
 // caps a runaway audit (e.g., 50 ambiguous after a broadway.com layout
 // change) at ~$1. Excess flows through to the Notion card path normally.
@@ -174,7 +175,24 @@ function parseScheduleDates(html) {
 // schedule). Shared with the WE audit and press discovery (BRO-4753).
 const pageMatchesShow = pageMatchesShowTitle;
 
-async function fetchLatestSchedule(show, slug) {
+// broadway.com's own list of show pages, fetched only when a guessed slug misses (BRO-7275).
+function fetchShowIndexPage(url) {
+  return fetchPage(url, { source: 'audit-closing-dates' });
+}
+const loadShowIndex = createShowIndexLoader(fetchShowIndexPage);
+
+function fetchLatestSchedule(show, slug) {
+  return resolveSchedule({
+    title: show.name || show.title || '', slug,
+    // A slug pinned by hand was pinned to avoid another production's page.
+    pinned: !!SLUG_OVERRIDES[show.id],
+    fetchSchedule: s => fetchSchedulePage(show, s),
+    loadIndex: loadShowIndex,
+    log: msg => console.log(`  ${show.id}: ${msg}`),
+  });
+}
+
+async function fetchSchedulePage(show, slug) {
   const url = `https://www.broadway.com/shows/${slug}/schedule/`;
   const r = await fetchPage(url, { source: 'audit-closing-dates' });
   const content = r.content || '';
@@ -235,10 +253,9 @@ async function notifyLinear(ambiguous, todayStr) {
   const brain = path.join(__dirname, 'linear-brain.js');
 
   // Dedup: skip create if a prior closing-date audit issue is already OPEN.
-  // linear-brain.js's `find` searches title+body over open (non-completed,
-  // non-canceled) issues only — the same "not Done" scope the old
-  // multi-status Notion search covered with three separate calls.
-  const dedup = spawnSync('node', [brain, 'find', 'Closing date audit'], { encoding: 'utf8', timeout: 60_000 });
+  // --title-prefix, not a body search: the root-cause card BRO-7275 quotes these
+  // titles, and matching it silenced the opening-date audit for six weeks.
+  const dedup = spawnSync('node', [brain, 'find', 'Closing date audit:', '--title-prefix'], { encoding: 'utf8', timeout: 60_000 });
   if (dedup.status !== 0) {
     throw new Error(`notifyLinear: dedup search failed (exit ${dedup.status}): ${(dedup.stderr || dedup.stdout || '').slice(0, 500)}`);
   }
@@ -267,7 +284,7 @@ async function notifyLinear(ambiguous, todayStr) {
       if (a.tripleSignalConflict) {
         const c = a.tripleSignalConflict;
         const sourceLinks = c.sources.slice(0, 3).map(s => s.url).join(', ');
-        row += `\n  📰 Press cluster: **${c.pressDate}** (${c.sources.length} source${c.sources.length > 1 ? 's' : ''}: ${sourceLinks}) — did not meet the possibly-closed auto-apply bar (must be earlier than stored, and already past for removed pages); review.`;
+        row += `\n  📰 Press cluster: **${c.pressDate}** (${c.sources.length} source${c.sources.length > 1 ? 's' : ''}: ${sourceLinks}) — not applied: ${c.reason}; review.`;
       } else if (a.tripleSignalWriteFailed) {
         row += `\n  ⚠️ Triple-signal would have applied ${a.tripleSignalWriteFailed.newDate} but write was skipped (${a.tripleSignalWriteFailed.reason}). Apply manually.`;
       }
@@ -278,7 +295,7 @@ async function notifyLinear(ambiguous, todayStr) {
     if (a.tripleSignalConflict) {
       const c = a.tripleSignalConflict;
       const sourceLinks = c.sources.slice(0, 3).map(s => s.url).join(', ');
-      line += `\n  📰 Press cluster: **${c.pressDate}** (${c.sources.length} source${c.sources.length > 1 ? 's' : ''}: ${sourceLinks}) — ${c.dayDelta}d off broadway.com schedule.`;
+      line += `\n  📰 Press cluster: **${c.pressDate}** (${c.sources.length} source${c.sources.length > 1 ? 's' : ''}: ${sourceLinks}) — ${c.dayDelta}d off broadway.com schedule, not applied: ${c.reason}.`;
       if (c.sources[0] && c.sources[0].quote) {
         line += `\n  💬 “${c.sources[0].quote.replace(/[\n\r]+/g, ' ').slice(0, 200)}”`;
       }
@@ -382,6 +399,17 @@ async function main() {
     const slug = slugFor(show);
     try {
       const r = await fetchLatestSchedule(show, slug);
+      if (r.indexUnavailable) {
+        // Wrong slug or closed show: without broadway.com's list we cannot tell.
+        errors.push({ id: show.id, reason: 'broadway_com_show_list_unavailable', url: r.url });
+        continue;
+      }
+      // Where the stored close came from and when it was last checked: decidePressWrite()
+      // will not let an older story replace it.
+      const provenance = {
+        storedSource: show.closingDateSource || null,
+        storedAsOf: storedCloseAsOf({ updatedAt: show.closingDateUpdatedAt, source: show.closingDateSource, todayStr: TODAY }),
+      };
       if (r.error === 'title_mismatch' || !r.latest) {
         // No usable future dates. Two kinds:
         //   title_mismatch — the slug's page no longer mentions this show.
@@ -414,7 +442,7 @@ async function main() {
             continue;
           }
           ambiguous.push({
-            id: show.id, name: show.name, stored: show.closingDate || null,
+            id: show.id, name: show.name, stored: show.closingDate || null, ...provenance,
             latestScheduled: null, url: r.url,
             delta: verdict.daysUntilStored == null ? null : -verdict.daysUntilStored,
             action: 'POSSIBLY_CLOSED_NEEDS_REVIEW',
@@ -429,7 +457,7 @@ async function main() {
       }
 
       const stored = show.closingDate;
-      const verdict = { id: show.id, name: show.name, stored, latestScheduled: r.latest, url: r.url };
+      const verdict = { id: show.id, name: show.name, stored, ...provenance, latestScheduled: r.latest, url: r.url };
 
       if (!stored) {
         // Shows with no closingDate are typically open-run musicals (Wicked,
@@ -484,8 +512,7 @@ async function main() {
     // suspicious-large-jump extensions (EXTENSION_EXCEEDS_CAP_NEEDS_REVIEW) —
     // a real 200-day extension shouldn't be locked out of the LLM rescue path —
     // and POSSIBLY_CLOSED (empty/removed page): those have no schedule date to
-    // corroborate, so they use possiblyClosedPressAgreement() below instead of
-    // the ±7d schedule check.
+    // corroborate; decidePressWrite() treats the missing page as the second signal.
     const byUrgency = ambiguous
       .filter(a => a.action === 'NEEDS_HUMAN_REVIEW' || a.action === 'EXTENSION_EXCEEDS_CAP_NEEDS_REVIEW' || a.action === 'EXTENSION_SCHEDULE_ONLY_NEEDS_REVIEW' || a.action === 'POSSIBLY_CLOSED_NEEDS_REVIEW')
       // stored=null (no-closingDate possibly-closed rows) sorts LAST, not as
@@ -510,34 +537,17 @@ async function main() {
       }
       if (!discovery) continue;
 
-      let dayDelta = null;
-      if (a.action === 'POSSIBLY_CLOSED_NEEDS_REVIEW') {
-        // No schedule date exists (page empty or removed) — the missing page
-        // is itself the corroborating signal. Auto-apply only when the press
-        // cluster announces a close EARLIER than stored, confirming the
-        // possibly-closed hypothesis; anything else goes to human review.
-        if (!possiblyClosedPressAgreement(a.stored, discovery.date, { kind: a.missingScheduleKind, todayStr: TODAY })) {
-          a.tripleSignalConflict = {
-            pressDate: discovery.date,
-            scheduleDate: null,
-            dayDelta: null,
-            sources: discovery.sources,
-          };
-          continue;
-        }
-      } else {
-        dayDelta = Math.abs((new Date(discovery.date) - new Date(a.latestScheduled)) / 86400000);
-        if (dayDelta > TRIPLE_SIGNAL_TOLERANCE_DAYS) {
-          // Press article disagrees with broadway.com schedule. Don't apply;
-          // log for human review (the Notion card will surface it).
-          a.tripleSignalConflict = {
-            pressDate: discovery.date,
-            scheduleDate: a.latestScheduled,
-            dayDelta,
-            sources: discovery.sources,
-          };
-          continue;
-        }
+      const { apply, reason, dayDelta } = decidePressWrite(a, discovery, { todayStr: TODAY });
+      if (!apply) {
+        // Don't write; the card shows the press date and why it was not applied.
+        a.tripleSignalConflict = {
+          pressDate: discovery.date,
+          scheduleDate: a.latestScheduled,
+          dayDelta,
+          reason,
+          sources: discovery.sources,
+        };
+        continue;
       }
 
       // All three signals agree (stored disagrees by definition since this
@@ -594,6 +604,15 @@ async function main() {
     console.log('\nTriple-signal auto-fix: skipped (ANTHROPIC_API_KEY not set)');
   }
 
+  // BRO-7275: a card is for a finding someone can act on. The rest stays in the
+  // report and is looked at again tomorrow.
+  const noCard = [];
+  for (let i = ambiguous.length - 1; i >= 0; i--) {
+    const triage = triageClosingFinding(ambiguous[i], { todayStr: TODAY });
+    ambiguous[i].triage = triage.reason;
+    if (!triage.card) noCard.unshift(...ambiguous.splice(i, 1));
+  }
+
   const report = {
     generatedAt: new Date().toISOString(),
     mode: DRY_RUN ? 'dry-run' : 'live',
@@ -603,6 +622,7 @@ async function main() {
       autoFixedTripleSignal: autoFixedTripleSignal.length,
       newClosings: newClosings.length,
       ambiguous: ambiguous.length,
+      noCard: noCard.length,
       matches: matches.length,
       errors: errors.length,
       budgetExit,
@@ -612,6 +632,7 @@ async function main() {
     autoFixedTripleSignal,
     newClosings,
     ambiguous,
+    noCard,
     matches,
     errors,
   };
@@ -632,6 +653,7 @@ async function main() {
   for (const f of autoFixedTripleSignal) console.log(`  AUTO ${f.id}: ${f.previousStored} → ${f.newClosingDate} (3-signal: ${f.scheduleSignal || 'broadway.com'} + ${f.sources.length} press source(s))`);
   for (const n of newClosings) console.log(`  NEW  ${n.id}: null → schedule ends ${n.latestScheduled} (review — may be open run)`);
   for (const a of ambiguous) console.log(`  AMB  ${describeAmbiguous(a)}`);
+  for (const a of noCard) console.log(`  NOCARD ${describeAmbiguous(a)} [${a.triage}]`);
 
   const changed = extensions.length + autoFixedTripleSignal.length;
   if (changed > 0 && !DRY_RUN) {

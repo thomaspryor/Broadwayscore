@@ -5,7 +5,7 @@
  * Usage:
  *   node scripts/email-social-report.js --history=<path> [--out=traffic-analysis/social-channels.json]
  *     [--dry-run] [--html-out=file.html] [--subject-prefix="[Preview] "] [--send-to=you@example.com]
- *     [--posts-file=posts.json] [--no-save-history] [--force]
+ *     [--posts-file=posts.json] [--no-save-history] [--force] [--no-followers]
  *
  * Reads every sent Buffer post of the last 10 weeks (one paged query, the same
  * one scripts/build-social-report.js makes), the autopost ledger (post types),
@@ -34,6 +34,7 @@ const { phQuery, REAL_USERS_WHERE } = require('./lib/posthog-query');
 const { buildPostRows } = require('./lib/social-report');
 const { buildChannelsReport, markEmailed, NETWORKS, REDDIT_DOMAIN_RE } = require('./lib/social-channels-report');
 const { sendSocialChannelsEmail } = require('./lib/social-channels-email');
+const { fetchFollowers } = require('./lib/social-followers');
 
 const DAYS = 77; // 9 ET weeks plus a few days' margin
 // Monday-start weeks of the session's start date in UTC (the PostHog project clock is not UTC).
@@ -48,14 +49,15 @@ function parseArgs(argv) {
 async function loadPosts(postsFile, sinceIso) {
   if (postsFile) {
     const raw = JSON.parse(fs.readFileSync(postsFile, 'utf8'));
-    return { truncated: false, sent: raw.filter((n) => String(n.status).toLowerCase() === 'sent' && n.sentAt && n.sentAt >= sinceIso).map((n) => ({
+    const failed = raw.filter((n) => String(n.status).toLowerCase() === 'error').map((n) => ({ id: n.id, dueAt: n.dueAt, service: n.channel && n.channel.service }));
+    return { truncated: false, failed, sent: raw.filter((n) => String(n.status).toLowerCase() === 'sent' && n.sentAt && n.sentAt >= sinceIso).map((n) => ({
       id: n.id, text: n.text, sentAt: n.sentAt, externalLink: n.externalLink, service: n.channel && n.channel.service,
       isVideo: (n.assets || []).some((x) => x.__typename === 'VideoAsset'), metrics: n.metrics || [],
     })) };
   }
   const { fetchOrgIds, fetchPosts } = require('./build-social-report');
-  const { sent, truncated } = await fetchPosts(await fetchOrgIds(), sinceIso, { maxPages: 30 });
-  return { sent, truncated };
+  const { sent, failed, truncated } = await fetchPosts(await fetchOrgIds(), sinceIso, { maxPages: 30 });
+  return { sent, failed: failed || [], truncated };
 }
 
 /**
@@ -92,6 +94,39 @@ async function loadPeople() {
   return { people, peopleTotal, reddit };
 }
 
+/**
+ * What people did on the site, by where they came from, per UTC week: people
+ * who arrived from the automatic posts, from Reddit and from Google, and of
+ * them how many viewed 2+ pages that week, were on the site on 2+ days that
+ * week, and clicked through to buy tickets that week, counting only from their
+ * first visit from that source on. ticket_click events carry no session, so
+ * actions are matched by person and week.
+ */
+async function loadFunnel() {
+  // Same networks as loadPeople, so the funnel's people match the Site visits count.
+  const nets = NETWORKS.map((n) => `'${n}'`).join(', ');
+  const grp = `multiIf((session.$entry_utm_medium = 'social' OR session.$entry_pathname = '/links') AND session.$entry_utm_source IN (${nets}), 'posts',
+    match(lower(${ENTRY_DOMAIN}), '${REDDIT_DOMAIN_RE}'), 'reddit', session.$channel_type = 'Organic Search', 'search', '')`;
+  const wk = "toStartOfWeek(toDate(toTimeZone(timestamp, 'UTC')), 1)";
+  // Actions count only from the person's first visit from that source that week
+  // on, so a ticket click before they arrived from a post is not credited to it.
+  const rows = await phQuery(`SELECT toString(w), g, count(), countIf(pages >= 2), countIf(days >= 2), countIf(tix > 0) FROM (
+      SELECT a.w w, a.g g, a.person_id pid,
+        countIf(e.event = '$pageview' AND e.timestamp >= a.t0) pages,
+        count(DISTINCT if(e.event = '$pageview' AND e.timestamp >= a.t0, toDate(toTimeZone(e.timestamp, 'UTC')), NULL)) days,
+        countIf(e.event = 'ticket_click' AND e.timestamp >= a.t0) tix
+      FROM (SELECT ${wk} w, person_id, ${grp} g, min(timestamp) t0 FROM events
+            WHERE event = '$pageview' AND timestamp > now() - INTERVAL ${DAYS} DAY AND ${REAL_USERS_WHERE} GROUP BY w, person_id, g HAVING g != '') a
+      LEFT JOIN (SELECT ${wk} w, person_id, event, timestamp FROM events
+            WHERE event IN ('$pageview', 'ticket_click') AND timestamp > now() - INTERVAL ${DAYS} DAY) e
+        ON e.person_id = a.person_id AND e.w = a.w
+      GROUP BY a.w, a.g, a.person_id)
+    GROUP BY w, g LIMIT 500`);
+  const funnel = {};
+  for (const [w, g, people, multi, back, buyers] of rows) (funnel[w] ||= {})[g] = { people: Number(people), multi: Number(multi), back: Number(back), buyers: Number(buyers) };
+  return funnel;
+}
+
 const str = (v) => (typeof v === 'string' ? v : undefined);
 
 /** Write via a temp file and rename, so a crash never leaves half a history file. */
@@ -123,7 +158,7 @@ async function main() {
     // A corrupt history must not be replaced by one week: stop and leave it for a person to see.
     try { history = JSON.parse(fs.readFileSync(historyPath, 'utf8')); } catch (e) { throw new Error(`social history at ${historyPath} is unreadable (${e.message}); not sending or overwriting it`); }
   }
-  const { sent: bufferPosts, truncated } = await loadPosts(str(args['posts-file']), sinceIso);
+  const { sent: bufferPosts, failed, truncated } = await loadPosts(str(args['posts-file']), sinceIso);
   // An incomplete fetch would be stored as a real week and skew every later comparison.
   if (truncated) throw new Error('Buffer returned more posts than the page cap; refusing to send or save a partial week');
   if (!bufferPosts.length) throw new Error(`Buffer returned no sent posts in ${DAYS} days; refusing to send or save (key or API problem?)`);
@@ -134,7 +169,13 @@ async function main() {
   const metricsById = new Map(bufferPosts.map((p) => [p.id, p.metrics || []]));
   const posts = buildPostRows(bufferPosts, ledger, shows).map((r) => ({ ...r, metrics: metricsById.get(r.id) || [] }));
   const { people, peopleTotal, reddit } = await loadPeople();
-  const { report, history: next } = buildChannelsReport({ posts, people, peopleTotal, reddit, history, now });
+  // The funnel is extra detail: a failed query leaves that section out, never the email.
+  let funnel = null;
+  try { funnel = await loadFunnel(); } catch (e) { console.log(`::warning::site-actions query failed (${e.message}); that section is left out`); }
+  // Follower counts are read today, so a replay of an earlier week leaves them out.
+  const followers = str(args.now) || args['no-followers'] ? null : await fetchFollowers();
+  const { report, history: next } = buildChannelsReport({ posts, people, peopleTotal, reddit, funnel, followers, failed, history, now });
+  for (const r of report.followersRejected || []) console.log(`::warning::followers: ${r.network} read ${r.read}, last ${r.last}; dropped as a misread page`);
   console.log(`[social-channels] week of ${report.week}: ${report.posted} posts; ${report.verdict}`);
 
   const out = str(args.out) || 'traffic-analysis/social-channels.json';
@@ -154,7 +195,8 @@ async function main() {
   });
   if (args['html-out']) {
     // Preview file: the chart inlined so the page opens on its own.
-    const html = (res.html || '').replace('cid:social-people', res.png ? `data:image/png;base64,${res.png.toString('base64')}` : '');
+    const html = (res.html || '').replace('cid:social-people', res.png ? `data:image/png;base64,${res.png.toString('base64')}` : '')
+      .replace('cid:social-reach', res.reachPng ? `data:image/png;base64,${res.reachPng.toString('base64')}` : '');
     fs.writeFileSync(args['html-out'], `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;padding:16px;background:#fff;">${html}</body>`);
     console.log(`[social-channels] wrote ${args['html-out']}`);
   }

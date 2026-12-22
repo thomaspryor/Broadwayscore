@@ -101,7 +101,7 @@ test('class guard: a .org (notReviewsOnly) match must read as a review before it
   const show = { id: 'wicked', title: 'Wicked' };
   assert.ok(itemReadsAsReview({ url: 'https://theaterscene.org/2026/11/wicked/', headline: 'Wicked' }, show), 'a bare-title headline is the review');
   assert.ok(!itemReadsAsReview({ url: 'https://theaterscene.org/2026/11/a-star-of-wicked-dies/', headline: 'A Star of Wicked Dies at 61' }, show), 'news naming the show is not');
-  const src = require('node:fs').readFileSync(new URL('../../scripts/outlet-listing-poller.js', import.meta.url), 'utf8');
+  const src = require('node:fs').readFileSync(new URL('../../scripts/lib/outlet-item-filing.js', import.meta.url), 'utf8');
   assert.match(src, /const titleLed = fromFeed && \(!!outletCfg\.titleLedReviews \|\| !!notReviewsOnly\);\s*\n\s*if \(titleLed\) \{\s*\n\s*feedMatched = feedMatched\.filter\(show => itemReadsAsReview/);
 });
 

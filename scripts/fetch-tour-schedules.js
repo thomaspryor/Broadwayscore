@@ -147,10 +147,6 @@ async function main() {
     console.log(`::warning::${id}: not in shows.json; saved schedule dropped`);
     changed++;
   }
-  for (const d of trimStopsAfterClose(out.tours, shows)) {
-    console.log(`::warning::${d.id}: dropped stop ${d.city} ${d.start} (after closingDate)`);
-    changed++;
-  }
   const targets = shows.filter(s => s.category === 'tour'
     && (only ? s.id === only : (s.status !== 'closed' || !(out.tours[s.id] && out.tours[s.id].stops && out.tours[s.id].stops.length))));
 
@@ -191,6 +187,11 @@ async function main() {
   }
   // Tours kept from a previous run (fetch failed / not reached) also get the fixes.
   changed += applyAllOverrides(out.tours, overrides.overrides, reportOverride).length;
+  // Last, over saved, fetched and hand-fixed stops alike.
+  for (const d of trimStopsAfterClose(out.tours, shows)) {
+    console.log(`::warning::${d.id}: dropped stop ${d.city} ${d.start} (after closingDate)`);
+    changed++;
+  }
   if (changed) fs.writeFileSync(OUT_PATH, JSON.stringify(out, null, 2) + '\n');
   console.log(`${changed} changed, ${failed} failed of ${targets.length}`);
   if (targets.length && failed / targets.length > 0.5) {

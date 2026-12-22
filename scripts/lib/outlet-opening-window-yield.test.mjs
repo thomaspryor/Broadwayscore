@@ -57,8 +57,10 @@ test('a yield is logged with both ids', () => {
 });
 test('the poller applies it after the named-house rule on the headline and slug, and yielded shows stay out of page-confirm', async () => {
   const fs = await import('node:fs');
-  const src = fs.readFileSync(new URL('../outlet-listing-poller.js', import.meta.url), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
-  assert.match(src, /const venueKept = ow\.yieldClosedToRunningRelated\(\s*preferNamedVenue\(titleMatched/);
+  const src = fs.readFileSync(new URL('./outlet-item-filing.js', import.meta.url), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  // BRO-8742: the yield output passes through the home-market tie-break, which only narrows it, before venueDropped.
+  assert.match(src, /const houseKept = ow\.yieldClosedToRunningRelated\(\s*preferNamedVenue\(titleMatched/);
+  assert.match(src, /const venueKept = preferOutletHomeMarket\(houseKept,/);
   assert.match(src, /text: `\$\{headline \|\| ''\} \$\{urlSlug \|\| ''\}`/);
   assert.match(src, /const venueDropped = new Set\(titleMatched\.filter\(\(s\) => !venueKept\.includes\(s\)\)/);
 });

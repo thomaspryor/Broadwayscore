@@ -4,6 +4,7 @@
 // this file. Every gather returns {error} instead of throwing, so one source can never stop the email.
 const { execFileSync } = require('child_process');
 const { addDays, errText } = require('./weekly-extras');
+const { nyDay, TZ, within } = require('./monday-report-gather');
 
 const DAY = 864e5;
 const isoDay = (d) => new Date(d).toISOString().slice(0, 10);
@@ -27,29 +28,35 @@ function windowSums(byDate, end, n) {
  */
 const TICKETS_SINCE = '2026-03-30'; // first Monday of Impact data
 
-async function gatherTicketWeeks(win, { fetchRange = require('./affiliate-stats').fetchImpactActionsRange } = {}) {
+async function gatherTicketWeeks(win, { fetchRange = require('./affiliate-stats').fetchImpactActionsRange, sleep } = {}) {
   try {
     const first = mondayOf(TICKETS_SINCE);
     const opts = { timeoutMs: require('./affiliate-stats').CI_FETCH_TIMEOUT_MS };
     const acts = [];
     // Impact caps one call at 45 days: walk the whole history in 35-day pieces.
-    for (let from = first; from <= win.end; from = addDays(from, 35)) {
-      const to = addDays(from, 35) > addDays(win.end, 1) ? addDays(win.end, 1) : addDays(from, 35);
-      acts.push(...await fetchRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`), opts));
+    const pieces = [];
+    for (let from = first; from < addDays(win.end, 2); from = addDays(from, 35)) {
+      // Two days past Sunday: a Sunday-evening New York sale is already Monday in UTC.
+      const to = addDays(from, 35) > addDays(win.end, 2) ? addDays(win.end, 2) : addDays(from, 35);
+      pieces.push([new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`)]);
     }
+    // Three at a time, one retry each, after a pause if Impact is rate-limiting or down: the history grows by a piece every 35 days.
+    const one = ([a, b]) => require('./provider-fetch-retry').fetchWithOneRetry(() => fetchRange(a, b, opts), 'impact', { logPrefix: '[monday-email]', ...(sleep ? { sleep } : {}) });
+    for (let i = 0; i < pieces.length; i += 3) for (const rows of await Promise.all(pieces.slice(i, i + 3).map(one))) acts.push(...rows);
     const seen = new Set();
-    const byWeek = {}; const pay = {};
+    const byWeek = {}; const pay = {}; const byMonth = {};
     for (const a of acts) {
       if (seen.has(a.Id)) continue; seen.add(a.Id);
-      const d = isoDay(a.EventDate || a.CreationDate);
+      const d = nyDay(a.EventDate || a.CreationDate); // New York days, like every other number
       if (d < first || d > win.end) continue;
       const w = mondayOf(d);
       byWeek[w] = (byWeek[w] || 0) + 1;
       pay[w] = (pay[w] || 0) + (parseFloat(a.Payout) || 0);
+      byMonth[d.slice(0, 7)] = (byMonth[d.slice(0, 7)] || 0) + (parseFloat(a.Payout) || 0);
     }
-    const all = [];
-    for (let w = first; w <= win.start; w = addDays(w, 7)) all.push(byWeek[w] || 0);
-    return { weeks: all.slice(-9), commission: pay[win.start] || 0, allTimeMax: Math.max(0, ...all.slice(0, -1)), since: first };
+    const all = []; const allPay = [];
+    for (let w = first; w <= win.start; w = addDays(w, 7)) { all.push(byWeek[w] || 0); allPay.push(pay[w] || 0); }
+    return { weeks: all.slice(-9), payWeeks: allPay.slice(-9), long: { sales: all.slice(-26), pay: allPay.slice(-26) }, months: byMonth, commission: pay[win.start] || 0, allTimeMax: Math.max(0, ...all.slice(0, -1)), since: first };
   } catch (e) { return { error: `ticket sales did not load (${errText(e)})` }; }
 }
 
@@ -64,7 +71,7 @@ async function gatherSearchWeeks(today, { client } = {}) {
     const G = require('./gsc-query');
     const C = require('./gsc-context');
     const q = client || G.gscClient(await G.gscToken());
-    const daily = await q({ startDate: addDays(today, -140), endDate: today, dimensions: ['date'], rowLimit: 1000 });
+    const daily = await q({ startDate: addDays(today, -200), endDate: today, dimensions: ['date'], rowLimit: 1000 });
     if (!daily.length) return { error: 'Search Console returned no data' };
     const lastFinal = daily[daily.length - 1].keys[0];
     const byDate = Object.fromEntries(daily.map((r) => [r.keys[0], r.clicks]));
@@ -117,14 +124,14 @@ async function gatherApp(win, { phQuery = require('./posthog-query').phQueryFull
   try {
     const { REAL_USERS_WHERE } = require('./posthog-query');
     const A = `properties.$lib = 'posthog-react-native' AND properties.$app_build NOT IN ('', '1') AND properties.$app_build IS NOT NULL AND ${REAL_USERS_WHERE}`;
-    const W = `timestamp >= toDateTime('${win.start} 00:00:00') AND timestamp < toDateTime('${addDays(win.end, 1)} 00:00:00')`;
+    const W = `timestamp >= toDateTime('${win.start} 00:00:00', '${TZ}') AND timestamp < toDateTime('${addDays(win.end, 1)} 00:00:00', '${TZ}')`;
     const r1 = await phQuery(`SELECT count(DISTINCT person_id), count(DISTINCT if(properties.user_id IS NOT NULL AND properties.user_id != '', person_id, NULL)),
       count(DISTINCT if(event IN ('rating_submitted', 'post_rating_sheet_action'), person_id, NULL)),
       count(DISTINCT if(event = 'watchlist_add', person_id, NULL)),
       count(DISTINCT if(event IN ('ticket_tapped', 'ticket_browser_opened'), person_id, NULL))
       FROM events WHERE ${A} AND ${W}`);
     const [users, signedIn, rated, saved, ticketTaps] = (r1.results || [])[0] || [];
-    const r2 = await phQuery(`SELECT count(), countIf(days >= 2) FROM (SELECT person_id, min(timestamp) AS first, count(DISTINCT if(${W}, toDate(timestamp), NULL)) AS days FROM events WHERE ${A} GROUP BY person_id) WHERE first >= toDateTime('${win.start} 00:00:00') AND first < toDateTime('${addDays(win.end, 1)} 00:00:00')`);
+    const r2 = await phQuery(`SELECT count(), countIf(days >= 2) FROM (SELECT person_id, min(timestamp) AS first, count(DISTINCT if(${W}, toDate(toTimeZone(timestamp, '${TZ}')), NULL)) AS days FROM events WHERE ${A} GROUP BY person_id) WHERE first >= toDateTime('${win.start} 00:00:00', '${TZ}') AND first < toDateTime('${addDays(win.end, 1)} 00:00:00', '${TZ}')`);
     const [newUsers, cameBack] = (r2.results || [])[0] || [];
     Object.assign(out, { users, signedIn, rated, saved, ticketTaps, newUsers, cameBack });
   } catch (e) { return { error: `app analytics did not load (${errText(e)})` }; }
@@ -154,12 +161,28 @@ async function gatherApp(win, { phQuery = require('./posthog-query').phQueryFull
   return out;
 }
 
-async function buildBriefData({ now = new Date(), win, gather = { gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp } } = {}) {
+/** A source that hangs is named in the email like any other failure; the job has 15 minutes for everything. */
+const MIN = 60000;
+const bounded = (ms, p, what) => within(ms, p, what).catch((e) => ({ error: errText(e) }));
+
+async function buildBriefData({ now = new Date(), win, bots = [], impactFree = null, gather = { gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, gatherSite: require('./monday-report-gather').gatherSite } } = {}) {
   const today = isoDay(now);
-  const [tickets, search, app] = [await gather.gatherTicketWeeks(win), await gather.gatherSearchWeeks(today), await gather.gatherApp(win)];
+  // Side by side, each with its own limit: 8.5 minutes at the very worst, 30 seconds normally.
   let demand = null;
+  const [tickets, search, [app, site]] = await Promise.all([
+    // After the commission fetch in weekly-extras-gather.js: both ask Impact, which limits its rate.
+    Promise.resolve(impactFree).then(() => bounded(6 * MIN, gather.gatherTicketWeeks(win), 'ticket sales')),
+    (async () => {
+      const s = await bounded(3 * MIN, gather.gatherSearchWeeks(today), 'Search Console');
+      if (s && !s.error) demand = await bounded(2 * MIN, gather.gatherDemand(s.lastFinal, 17), 'Google Trends');
+      return s;
+    })(),
+    (async () => { // both use PostHog, so one after the other
+      const a = await bounded(3.5 * MIN, gather.gatherApp(win), 'app analytics');
+      return [a, gather.gatherSite ? await gather.gatherSite(win, { limitMs: 4 * MIN, whyMs: MIN, realWhere: require('./posthog-query').realUsersWhere(bots) }) : null];
+    })(),
+  ]);
   if (search && !search.error) {
-    demand = await gather.gatherDemand(search.lastFinal, 17);
     if (demand && !demand.error) {
       // Both series on the same 7-day windows, ending at the earlier of the two last full days.
       const end = demand.lastFull < search.lastFinal ? demand.lastFull : search.lastFinal;
@@ -167,10 +190,11 @@ async function buildBriefData({ now = new Date(), win, gather = { gatherTicketWe
       search.demand = windowSums(demand.byDate, end, 17);
       search.terms = demand.terms;
     } else search.demandError = demand ? demand.error : 'not gathered';
+    search.long = windowSums(search.byDate, search.lastFinal, 26); // for the 6-month trend
     delete search.byDate;
     search.labels = [...Array(17)].map((_, i) => addDays(search.lastFinal, -7 * (16 - i)));
   }
-  return { tickets, search, app };
+  return { tickets, search, app, site };
 }
 
-module.exports = { windowSums, gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, buildBriefData, TREND_TERMS };
+module.exports = { bounded, windowSums, gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, buildBriefData, TREND_TERMS };

@@ -1,16 +1,7 @@
 {
   "_comment": "Outlets seen on included reviews that the rebuild REFUSED to auto-register (BRO-4370): no resolvable domain, a critic name, or a domain collision. Resolve by adding the outlet to data/outlet-registry.json with a domain, merging it into the right outlet, or fixing the review files; the rebuild prunes resolved rows on its next run.",
-  "updatedAt": "2026-12-22T03:45:03.359Z",
+  "updatedAt": "2026-12-22T09:27:42.426Z",
   "staged": [
-    {
-      "outletId": "clevelandtheaterreviews",
-      "reason": "name-unresolved",
-      "domainHint": "clevelandtheaterreviews.blogspot.com",
-      "reviewCount": 1,
-      "exampleShowId": "wicked-tour-2021",
-      "firstSeenAt": "2026-12-22T03:45:03.359Z",
-      "lastSeenAt": "2026-12-22T03:45:03.359Z"
-    },
     {
       "outletId": "foxcitiespac",
       "reason": "name-unresolved",
@@ -18,7 +9,7 @@
       "reviewCount": 1,
       "exampleShowId": "maybe-happy-ending-tour-2026",
       "firstSeenAt": "2026-12-21T01:41:32.293Z",
-      "lastSeenAt": "2026-12-22T03:45:03.359Z"
+      "lastSeenAt": "2026-12-22T09:27:42.426Z"
     }
   ]
 }

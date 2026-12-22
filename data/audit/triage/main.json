@@ -1,30 +1,30 @@
 {
   "system": "main",
-  "status": "pass",
-  "lastChecked": "2026-12-21T08:57:25.605Z",
+  "status": "error",
+  "lastChecked": "2026-12-22T09:05:48.496Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Main: red streak",
-      "status": "pass",
-      "message": "Last run green"
+      "status": "error",
+      "message": "main's Test Suite has had no confirmed-green run in AT LEAST 7.3h (no green run found in the runs checked — actual gap may be longer) (29 failing runs) — first red commit 6510d1fd4, job \"Unit Test Shard (3), Test Summary\". Nobody has looked; every session keeps pushing onto a red trunk."
     },
     {
       "name": "Main: green rate",
-      "status": "pass",
-      "message": "rate 80.9% (green 394 / red 93, 488 runs, 1 cancelled, 13 hung (cancelled >= 10 min, counted red)), 7d trend from 88.6%, day 38 of 14 at ≥80% → PASS"
+      "status": "warn",
+      "message": "rate 74.1% (green 338 / red 118, 457 runs, 1 cancelled, 4 hung (cancelled >= 10 min, counted red)), 7d trend from 88.2%, day 0 of 14 at ≥80% → FAIL"
     },
     {
       "name": "Main: mid-setup cancels",
       "status": "pass",
-      "message": "0% of the last 20 test.yml main runs cancelled mid-setup (threshold 30%)"
+      "message": "0% of the last 19 test.yml main runs cancelled mid-setup (threshold 30%)"
     },
     {
       "name": "Main: job time headroom",
       "status": "pass",
-      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: E2E Tests p90 32 of 55 min (58%, n=20))"
+      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: E2E Tests p90 32 of 55 min (58%, n=19))"
     }
   ]
 }

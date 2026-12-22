@@ -53,10 +53,10 @@ test('a one-word house form never decides ("Yard" alone)', () => {
 });
 
 test('the poller applies it to feed matches', () => {
-  const src = fs.readFileSync(new URL('../outlet-listing-poller.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('./outlet-item-filing.js', import.meta.url), 'utf8');
   assert.match(src, /preferNamedVenue\(titleMatched, headline, urlSlug, \{ allShows, publishDate \}\)/);
   // a dropped show must not come back through page-confirm or the venue-headline fallback
-  assert.match(src, /censusOk\(c\.show\) && !venueDropped\.has\(c\.show\.id\)/);
+  assert.match(src, /censusOk\(c\.show\) && lateOk\(c\.show\) && !venueDropped\.has\(c\.show\.id\)/);
   assert.match(src, /feedMatched\.length === 0 && !viaCensus && venueDropped\.size === 0/);
 });
 

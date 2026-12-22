@@ -20,7 +20,6 @@
  * come from the same helpers the detailed report uses (analyze-traffic-sources.js).
  */
 const fs = require('fs');
-const path = require('path');
 
 const { CUTOVERS, cutoverWeeks, weekStart } = require('./analytics-cutovers');
 
@@ -84,7 +83,7 @@ function titleCase(slug) {
 
 /** Load {slug -> show} from data/shows.json if present; empty map otherwise. */
 function loadShows(showsPath) {
-  const p = showsPath || path.join(__dirname, '..', '..', 'data', 'shows.json');
+  const p = showsPath || require('./shows-json-path').showsJsonPath();
   try {
     const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
     const arr = Array.isArray(raw) ? raw : raw.shows || [];

@@ -1,20 +1,20 @@
 {
   "system": "coverage",
-  "status": "warn",
-  "lastChecked": "2026-12-21T08:57:25.603Z",
+  "status": "pass",
+  "lastChecked": "2026-12-22T09:05:48.494Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Coverage: SERP census recall",
-      "status": "warn",
-      "message": "Review coverage dropped — a plain Google search now finds 7% vs 34% recently (across 5 recent opening(s); 104 review pages any of our searches could find). New shows may be going live with published reviews missing."
+      "status": "pass",
+      "message": "a plain Google search found 10%, reviews already collected found 90%, our targeted searches found 13% — across 5 recent opening(s); 70 review pages any of our searches could find; 2 search method(s) steady vs recent weeks (13h ago)"
     },
     {
       "name": "Coverage: adversarial probe",
       "status": "pass",
-      "message": "Every discovered review URL was live or named-excluded (6d ago)"
+      "message": "Every discovered review URL was live or named-excluded (12h ago) — 2 consecutive clean weeks, acceptance bar cleared"
     }
   ]
 }

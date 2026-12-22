@@ -1,22 +1,7 @@
 {
-  "generatedAt": "2026-12-21T09:06:32.518Z",
-  "bannerText": "137/153 Done(14d) verified on main · 5 FAILED · 0 vacuous · 10 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9318, BRO-9592)",
+  "generatedAt": "2026-12-22T09:16:21.555Z",
+  "bannerText": "115/129 Done(14d) verified on main · 4 FAILED · 0 vacuous · 11 stuck-but-done · 1 mis-armed, needs re-arming (BRO-9592)",
   "items": [
-    {
-      "title": "FAILED BRO-9441 — City hub audit boston-ma 2026-W51: 3 new finding(s)",
-      "detail": "== boston-ma findings 6 {\"1\":0,\"2\":0,\"3\":6,\"4\":0,\"6\":0}; new 1 {\"1\":0,\"2\":0,\"3\":1,\"4\":0,\"6\":0}; class 5 unprovenanced 0 (new 0) NEW c3 wrong-production frozen-regional-2026|https:…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9441/city-hub-audit-boston-ma-2026-w51-3-new-findings"
-    },
-    {
-      "title": "FAILED BRO-9139 — BSC Daily: Quality: expected critics missing",
-      "detail": "[check-health-row-absent] FAIL: \"Quality: expected critics missing\" still listed in the 2026-12-21T08:57:31.451Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9139/bsc-daily-quality-expected-critics-missing"
-    },
-    {
-      "title": "FAILED BRO-5532 — T1 Coverage — new gaps past 24h",
-      "detail": "[check-alert-condition-absent] FAIL: \"t1-coverage:new-gaps-24h\" still firing — open, last fired 2026-12-15T03:02:51.125Z (150.1h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5532/t1-coverage-new-gaps-past-24h"
-    },
     {
       "title": "FAILED BRO-9590 — Backfill wrong publish dates on existing LSA reviews and 'unknown' critic names on Cititour/theater-scene files (BRO-9575 follow-up)",
       "detail": "FAIL cititour-2026: show missing; scored reviews 0 < 1 PASS the-imaginary-invalid-2026: 35 scored reviews",
@@ -24,23 +9,38 @@
     },
     {
       "title": "FAILED BRO-9575 — Fill review gaps found by outside benchmark: 108 missed NYC reviews, 11 missing Off-Broadway shows, blank/truncated critic names, LSA publish dates",
-      "detail": "FAIL maybe-happy-ending-tour-2026: 19 live, 1 cited not live, 1 automated exclusion(s) to re-verify; info: 0 census | FAIL boop-tour-2026: 11 live, 1 cited not live; info: 0 censu…",
+      "detail": "FAIL maybe-happy-ending-tour-2026: 19 live, 1 cited not live, 1 automated exclusion(s) to re-verify; info: 0 census | FAIL boop-tour-2026: 12 live, 1 cited not live; info: 0 censu…",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9575/fill-review-gaps-found-by-outside-benchmark-108-missed-nyc-reviews-11"
     },
     {
-      "title": "STUCK BRO-9560 — From the inbox: 12 shipped fixes past their check date with no verification done",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9560/from-the-inbox-12-shipped-fixes-past-their-check-date-with-no"
+      "title": "FAILED BRO-9441 — City hub audit boston-ma 2026-W51: 3 new finding(s)",
+      "detail": "== boston-ma findings 6 {\"1\":0,\"2\":0,\"3\":6,\"4\":0,\"6\":0}; new 1 {\"1\":0,\"2\":0,\"3\":1,\"4\":0,\"6\":0}; class 5 unprovenanced 0 (new 0) NEW c3 wrong-production frozen-regional-2026|https:…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9441/city-hub-audit-boston-ma-2026-w51-3-new-findings"
     },
     {
-      "title": "STUCK BRO-9511 — BSC Daily: Data quality: cv-wrongproduction lifetime sweep",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9511/bsc-daily-data-quality-cv-wrongproduction-lifetime-sweep"
+      "title": "FAILED BRO-7365 — BSC Daily: Stuck pipeline items",
+      "detail": "[check-health-row-absent] --live FAIL: \"Stuck pipeline items\" still flagged (warn): 1 pipeline signal(s) flagged possibly-stuck by the overnight digest. Shows losing scored review…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7365/bsc-daily-stuck-pipeline-items"
     },
     {
-      "title": "STUCK BRO-9484 — Re-extract Theatre Record texts for rejected run-on files after the BRO-9443 parser fix",
+      "title": "STUCK BRO-9733 — Scraper costs: before/after check and next savings",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9484/re-extract-theatre-record-texts-for-rejected-run-on-files-after-the"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9733/scraper-costs-beforeafter-check-and-next-savings"
+    },
+    {
+      "title": "STUCK BRO-9711 — abandoned-review-rescue showEvidence only matches the full show title (short-titled shows never retried)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9711/abandoned-review-rescue-showevidence-only-matches-the-full-show-title"
+    },
+    {
+      "title": "STUCK BRO-9698 — Owner deferral hold: never expires and a supplied sweep question can re-ask despite it",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9698/owner-deferral-hold-never-expires-and-a-supplied-sweep-question-can-re"
+    },
+    {
+      "title": "STUCK BRO-9687 — add-show lets a retired show back in under a new id (Cirque Alice)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9687/add-show-lets-a-retired-show-back-in-under-a-new-id-cirque-alice"
     }
   ],
   "moreCount": 7

@@ -1,20 +1,33 @@
 {
-  "generatedAt": "2026-12-21T09:06:25.290Z",
+  "generatedAt": "2026-12-22T09:16:07.073Z",
   "shadow": true,
-  "checkoutSha": "5e534bfddb5aa3ccec834f1e8aa83b2dcc063362",
-  "totalCandidates": 323,
-  "eligibleCandidates": 177,
+  "checkoutSha": "7d2164b0a9e356e1fc1d83938cb85bfd2268e6a1",
+  "totalCandidates": 335,
+  "eligibleCandidates": 174,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 11,
-    "fail": 10,
-    "unverifiable": 9,
-    "generic": 0,
-    "prepassed": 5
+    "pass": 6,
+    "fail": 11,
+    "unverifiable": 13,
+    "generic": 2,
+    "prepassed": 2
   },
-  "genericVerify": [],
+  "genericVerify": [
+    {
+      "id": "BRO-9688",
+      "name": "Junk 1-2 char venues in shows.json leak into diary-search (12 rows)",
+      "verifyCmd": "node scripts/validate-data.js --strict",
+      "status": "fail"
+    },
+    {
+      "id": "BRO-9636",
+      "name": "App parity (BRO-9579): bring \"feat: day and month headings on upcoming lists, clearer follow promise (BRO-9579\" to the iPhone app",
+      "verifyCmd": "npx tsc --noEmit",
+      "status": "pass"
+    }
+  ],
   "prepassed": [
     {
       "id": "BRO-9641",
@@ -22,24 +35,9 @@
       "verifyCmd": "node --test scripts/lib/push-stagger.test.mjs"
     },
     {
-      "id": "BRO-9625",
-      "name": "Recurring session friction: hook:pre:Bash:msg-land-preflight-refused",
-      "verifyCmd": "node scripts/recurrence-detector.js --check"
-    },
-    {
       "id": "BRO-9602",
       "name": "health-row-probe.test.mjs times out in cloud land-local-check (pre-existing on main)",
       "verifyCmd": "node --test scripts/lib/health-row-probe.test.mjs"
-    },
-    {
-      "id": "BRO-9493",
-      "name": "One-shot repeat of the 30-row stratified text-gap hand audit (after BRO-9489 end-marker fix)",
-      "verifyCmd": "node --test scripts/lib/gap-audit-sample.test.mjs"
-    },
-    {
-      "id": "BRO-9488",
-      "name": "Nightly gap digest: say when retry spacing, not capacity, holds the backlog",
-      "verifyCmd": "node --test scripts/lib/gap-throttle-line.test.mjs"
     }
   ],
   "alreadyDone": [
@@ -50,27 +48,21 @@
       "detail": null
     },
     {
+      "id": "BRO-9636",
+      "name": "App parity (BRO-9579): bring \"feat: day and month headings on upcoming lists, clearer follow promise (BRO-9579\" to the iPhone app",
+      "verifyCmd": "npx tsc --noEmit",
+      "detail": null
+    },
+    {
       "id": "BRO-9628",
       "name": "Bundle Size Check is red on main",
       "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 d29ya2Zsb3ctYWxlcnQ6YnVuZGxlLXNpemUtcmVkLW9uLW1haW4",
       "detail": null
     },
     {
-      "id": "BRO-9625",
-      "name": "Recurring session friction: hook:pre:Bash:msg-land-preflight-refused",
-      "verifyCmd": "node scripts/recurrence-detector.js --check",
-      "detail": null
-    },
-    {
       "id": "BRO-9602",
       "name": "health-row-probe.test.mjs times out in cloud land-local-check (pre-existing on main)",
       "verifyCmd": "node --test scripts/lib/health-row-probe.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9601",
-      "name": "promo_click counted twice when PostHog SDK is loaded (beacon + SDK capture)",
-      "verifyCmd": "node --test tests/unit/promo-tracking-dedup.test.mjs",
       "detail": null
     },
     {
@@ -84,95 +76,107 @@
       "name": "From the inbox: Spring Awakening funded amount: tracker says $2.8M, producers say $3M",
       "verifyCmd": "node --test scripts/inbox-review.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-9493",
-      "name": "One-shot repeat of the 30-row stratified text-gap hand audit (after BRO-9489 end-marker fix)",
-      "verifyCmd": "node --test scripts/lib/gap-audit-sample.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9488",
-      "name": "Nightly gap digest: say when retry spacing, not capacity, holds the backlog",
-      "verifyCmd": "node --test scripts/lib/gap-throttle-line.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9482",
-      "name": "From the inbox: Expo Free plan risks build queue delays and hitting 15-build monthly cap",
-      "verifyCmd": "node --test scripts/inbox-review.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-9467",
-      "name": "Root cause: \"Feedback #: Galileo\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class feedback-galileo --quiet",
-      "detail": null
     }
   ],
   "failing": [
     {
-      "id": "BRO-9663",
-      "name": "main test.yml red: Lint Workflows / Audit — no submitter PII in committed data/audit files",
-      "verifyCmd": "node scripts/lint-committed-pii.js",
-      "detail": "❌ Possible submitter PII in a committed, PUBLIC-repo data/audit file:\n\n  data/audit/gap-recovery-nightly.jsonl\n    • line45.alerts[1].text → email-shaped string (i**redacted@archive.org)\n\nNever store submitter name/email in a file committed to the PUBLIC thomaspryor/Broadwayscore repo — see scripts/lib/feedback-request-ledger.js. If this is a genuine non-PII case (an outlet contact address, a critic byli"
+      "id": "BRO-9755",
+      "name": "Root cause: \"process-feedback.yml is running % of the time it should\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class process-feedback-yml-running-time-should --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
     },
     {
-      "id": "BRO-9662",
-      "name": "P1: Opening night miss: Fly, You Fools! (2026-12-19)",
-      "verifyCmd": "node scripts/press-night-record.js --show=fly-you-fools-off-broadway-2026 --night=2026-12-19 --check",
-      "detail": "[press-night] fly-you-fools-off-broadway-2026 2026-12-19: UNKNOWN\n  UNKNOWN first-live: no review of the night live 360 min after the embargo, and no census or lane discovery shows any outlet published\n  UNKNOWN coverage-2h: no census (no-census-yet), cannot judge coverage\n  UNKNOWN same-night-completeness: review files all live in time, but no census at +2h to check the aggregator listings agains"
+      "id": "BRO-9754",
+      "name": "Root cause: \"App parity: bring to the iPhone app\" keeps coming back (4 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class bring-iphone-app --quiet",
+      "detail": "FAIL: last case 0d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9707",
+      "name": "Root cause: \"Data: reviewed shows missing from shows.json\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class reviewed-shows-missing-from-json --quiet",
+      "detail": "FAIL: last case 1d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-9688",
+      "name": "Junk 1-2 char venues in shows.json leak into diary-search (12 rows)",
+      "verifyCmd": "node scripts/validate-data.js --strict",
+      "detail": "❌ ERROR: Show \"Liberace & Liza: A Tribute\" (liberace-and-liza-a-tribute-off-west-end-2026) is a closed West End show wit | ⚠️  WARNING: Tour \"clue-tour-2025\" has no tourOf but 1 non-tour show(s) share its title (clue-regional-2026); set tourOf if it tours one of them\n⚠️  WARNING: Tour \"the-bodyguard-tour-2026\" has no tourOf but 2 non-tour show(s) share its title (the-bodyguard-west-end-2016, the-bodyguard-west-end-2012); set tourOf if it tours one of them\n⚠️  WARNING: 20 new show(s) cannot be told apart from a same-ti"
     },
     {
       "id": "BRO-9656",
       "name": "Root cause: first pass keeps missing theatre-south-east reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-theatre-south-east --quiet",
-      "detail": "FAIL: last case 4d ago, needs 28\n"
+      "detail": "FAIL: last case 5d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9632",
+      "name": "Parallel shard bursts lose every push race (LLM Ensemble fan-out, fallback attempts slower than main moves)",
+      "verifyCmd": "node scripts/check-health-row-absent.js --row-b64 UHVzaC1yZXRyeSBkZWFkbWFu",
+      "detail": "[check-health-row-absent] FAIL: \"Push-retry deadman\" still listed in the 2026-12-22T09:05:54.649Z health snapshot"
+    },
+    {
+      "id": "BRO-9617",
+      "name": "Opening-night audit 2026-12-19",
+      "verifyCmd": "node scripts/press-night-record.js --show=taylor-mac-holiday-sauce-off-west-end-2026 --night=2026-12-18 --check",
+      "detail": "[press-night] taylor-mac-holiday-sauce-off-west-end-2026 2026-12-18: UNKNOWN\n  PASS    first-live: first review of the night (The Guardian via probe) live -30 min after the embargo (bar 30)\n  UNKNOWN coverage-2h: no census (no-census-yet), cannot judge coverage\n  UNKNOWN same-night-completeness: review files all live in time, but no census at +2h to check the aggregator listings against\n  PASS    "
     },
     {
       "id": "BRO-9605",
       "name": "Root cause: \"Dispatch: owner-judgment cards without owner notification\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class owner-judgment-cards-without-notification --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
+      "detail": "FAIL: last case 4d ago, needs 21\n"
     },
     {
       "id": "BRO-9604",
       "name": "Root cause: \"Opening-night reviews stuck ≥ min\" keeps coming back (6 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class opening-night-reviews-stuck-min --quiet",
-      "detail": "FAIL: last case 2d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9600",
-      "name": "P1: Opening night miss: Taylor Mac: Holiday Sauce (2026-12-18)",
-      "verifyCmd": "node scripts/press-night-record.js --show=taylor-mac-holiday-sauce-off-west-end-2026 --night=2026-12-18 --check",
-      "detail": "[press-night] taylor-mac-holiday-sauce-off-west-end-2026 2026-12-18: UNKNOWN\n  PASS    first-live: first review of the night (The Guardian via probe) live -30 min after the embargo (bar 30)\n  UNKNOWN coverage-2h: no census (no-census-yet), cannot judge coverage\n  UNKNOWN same-night-completeness: review files all live in time, but no census at +2h to check the aggregator listings against\n  PASS    "
+      "detail": "FAIL: last case 3d ago, needs 21\n"
     },
     {
       "id": "BRO-9564",
       "name": "Stop workflows leaving multi-writer files uncommitted before push (autostash conflicts, 34 in 7d)",
       "verifyCmd": "node scripts/check-health-row-absent.js --row-b64 UHVzaC1yZXRyeSBkZWFkbWFu",
-      "detail": "[check-health-row-absent] FAIL: \"Push-retry deadman\" still listed in the 2026-12-21T08:57:31.451Z health snapshot"
+      "detail": "[check-health-row-absent] FAIL: \"Push-retry deadman\" still listed in the 2026-12-22T09:05:54.649Z health snapshot"
     },
     {
       "id": "BRO-9542",
       "name": "Root cause: \"Placeholder synopsis\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class placeholder-synopsis --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9541",
-      "name": "Root cause: first pass keeps missing musicaltheatremusings reviews (Off-West End, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-musicaltheatremusings --quiet",
-      "detail": "FAIL: last case 4d ago, needs 28\n"
-    },
-    {
-      "id": "BRO-9494",
-      "name": "Root cause: first pass keeps missing nytg reviews (all markets, 3 shows in 60 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-nytg --quiet",
-      "detail": "FAIL: last case 7d ago, needs 28\n"
+      "detail": "FAIL: last case 0d ago, needs 21\n"
     }
   ],
   "unverifiable": [
+    {
+      "id": "BRO-9753",
+      "name": "From the inbox: sb-circuit-breaker has no data: ScrapingBee spend guard blind",
+      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=scraper-spend-guard-missing",
+      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
+    },
+    {
+      "id": "BRO-9752",
+      "name": "From the inbox: bd-web_unlocker spend cap set below required safety margin",
+      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=scraper-spend-guard-misconfiguration",
+      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
+    },
+    {
+      "id": "BRO-9751",
+      "name": "From the inbox: Scrapingdog credits-used count disagrees between summary and billing table",
+      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=scraper-billing-data-inconsistency",
+      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
+    },
+    {
+      "id": "BRO-9734",
+      "name": "App parity (BRO-9700): bring \"Website toast: same light bar as the app (BRO-9700)\" to the iPhone app",
+      "verifyCmd": "node scripts/check-app-parity-resolved.js --key=BRO9700",
+      "detail": "the check is not read-only (sandbox denied it): Error: read-only check sandbox refused: spawnSync(gh api repos/thomaspryor/BroadwayScorecard-app/commits?sha=main&per_page=100&page=1)"
+    },
+    {
+      "id": "BRO-9725",
+      "name": "P1: Daily autofix canary is refused every day by the Mac one-job limit",
+      "verifyCmd": "node --test scripts/lib/autofix-canary-job-slot.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/autofix-canary-job-slot.test.mjs"
+    },
     {
       "id": "BRO-9706",
       "name": "From the inbox: Penelope: 4 of 7 reviews arrived after opening, 3 were late",
@@ -180,28 +184,16 @@
       "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
     },
     {
-      "id": "BRO-9705",
-      "name": "From the inbox: Hamilton box office: attendance shows 100.6% capacity",
-      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=box-office-capacity-figure-error",
-      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
-    },
-    {
-      "id": "BRO-9704",
-      "name": "From the inbox: Creation Story: audience score missing while all other opened shows have one",
-      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=audience-score-missing",
-      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
-    },
-    {
       "id": "BRO-9690",
       "name": "Owner step from BRO-9331: Dispatch paused: the Mac keeps refusing new workers",
       "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 ZGlzcGF0Y2gtbGF1bmNoLXJlZnVzYWxz",
-      "detail": "check exited 3 (cannot verify — evidence unavailable): [check-alert-condition-absent] CANNOT TELL: \"dispatch-launch-refusals\" is in no alert ledger (/tmp/open-backlog-sweep-KNC7MF/main/data/audit/alert-ledger.json) — never a vacuous pass\n"
+      "detail": "check exited 3 (cannot verify — evidence unavailable): [check-alert-condition-absent] CANNOT TELL: \"dispatch-launch-refusals\" is in no alert ledger (/tmp/open-backlog-sweep-sPY63T/main/data/audit/alert-ledger.json) — never a vacuous pass\n"
     },
     {
-      "id": "BRO-9660",
-      "name": "From the inbox: The King's Ransom: URL says West End but show is tagged Off-West-End",
-      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=market-label-mismatch",
-      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
+      "id": "BRO-9675",
+      "name": "App: let a first launch pick up an OTA fix (fallbackToCacheTimeout), measured with the launch bench (follow-up BRO-9592)",
+      "verifyCmd": "node --test scripts/launch-bench-fallback-timeout.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/launch-bench-fallback-timeout.test.mjs"
     },
     {
       "id": "BRO-9652",
@@ -210,22 +202,28 @@
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/validate-catalog-gaps.test.mjs"
     },
     {
+      "id": "BRO-9637",
+      "name": "App parity (BRO-9584): bring \"feat: pick-a-date page, /browse/whats-playing (BRO-9584)\" to the iPhone app",
+      "verifyCmd": "node --test tests/unit/app-parity-pick-a-date.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/app-parity-pick-a-date.test.mjs"
+    },
+    {
       "id": "BRO-9635",
       "name": "Recheck 8 held off-off-Broadway leads for reviews (from BRO-9589)",
       "verifyCmd": "test -f docs/specs/bro-9589-lead-recheck-2027-01.md",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: docs/specs/bro-9589-lead-recheck-2027-01.md"
     },
     {
+      "id": "BRO-9571",
+      "name": "App: bring the /biz season table and season box office to the app's money screen",
+      "verifyCmd": "node --test scripts/lib/mobile-biz-season.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/mobile-biz-season.test.mjs"
+    },
+    {
       "id": "BRO-9567",
       "name": "WE closing date audit: 1 show need review (2026-12-18)",
       "verifyCmd": "node scripts/audit-we-closing-dates.js",
-      "detail": "could not run here (credential-withheld): FATAL: Error: LINEAR_API_KEY not set: the audit could not file its findings, so it refuses to run (set the secret, or pass --dry-run)\n    at missingKeyError (/tmp/open-backlog-sweep-KNC7MF/main/scripts/lib/audit-board-notify.js:24:13)\n    at assertBoardConfigured (/tmp/open-backlog-sweep-KNC7MF/main/scripts/lib/audit-board-notify.js:38:11)\n    at main (/tmp/open-backlog-sweep-KNC7MF/main/scripts/a"
-    },
-    {
-      "id": "BRO-9531",
-      "name": "Investigate: 132 workflows disabled Dec 17 18:03 UTC (press-night freeze)",
-      "verifyCmd": "test -f memory/workflows-disabled-dec17-investigation.md",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: memory/workflows-disabled-dec17-investigation.md"
+      "detail": "could not run here (credential-withheld): FATAL: Error: LINEAR_API_KEY not set: the audit could not file its findings, so it refuses to run (set the secret, or pass --dry-run)\n    at missingKeyError (/tmp/open-backlog-sweep-sPY63T/main/scripts/lib/audit-board-notify.js:24:13)\n    at assertBoardConfigured (/tmp/open-backlog-sweep-sPY63T/main/scripts/lib/audit-board-notify.js:38:11)\n    at main (/tmp/open-backlog-sweep-sPY63T/main/scripts/a"
     }
   ],
   "landedButOpen": [
@@ -235,13 +233,6 @@
       "branch": "land/bro-9628-bundle-cap",
       "sha": "52e0de4185f3e76405a103d58812030ecd799e81",
       "landedAt": "2026-12-21T04:11:18.758Z"
-    },
-    {
-      "id": "BRO-9601",
-      "name": "promo_click counted twice when PostHog SDK is loaded (beacon + SDK capture)",
-      "branch": "land/codex-bro-9601",
-      "sha": "eb9d15f08675e7adf63e0ca81f6e48c99774cd32",
-      "landedAt": "2026-12-20T22:04:13.906Z"
     },
     {
       "id": "BRO-9596",
@@ -256,20 +247,6 @@
       "branch": "land/codex-bro-9558",
       "sha": "bb4c41e36c1fd60fdf5f3973c39f109decebadae",
       "landedAt": "2026-12-20T02:36:02.745Z"
-    },
-    {
-      "id": "BRO-9482",
-      "name": "From the inbox: Expo Free plan risks build queue delays and hitting 15-build monthly cap",
-      "branch": "land/codex-bro-9482",
-      "sha": "f2bc812e24f068f0b1ecffb3834a3cc68235943f",
-      "landedAt": "2026-12-18T10:24:56.378Z"
-    },
-    {
-      "id": "BRO-9467",
-      "name": "Root cause: \"Feedback #: Galileo\" keeps coming back (3 cards in 30 days)",
-      "branch": "land/job/linear-BRO-9467-mxq6fzpp",
-      "sha": "8d0f0089f7a33cf0f6150a01977b2c2e8c51540c",
-      "landedAt": "2026-12-16T15:23:26.639Z"
     }
   ]
 }

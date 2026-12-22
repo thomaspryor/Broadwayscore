@@ -425,7 +425,7 @@ test('BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT li
   for (const [id, card] of Object.entries(REAL_CARDS)) {
     const gate = checkLinearDoneTransition({
       targetStateType: 'completed', identifier: id, title: card.title, description: card.description,
-      commentText: 'Outcome: fixed.\nEFFECT: open candidates 946 -> 120, measured by `node scripts/query.js --by-era`\nNO-SAMPLE-AUDIT: fixture, no rate claimed here',
+      commentText: 'Outcome: fixed.\nEFFECT: open candidates 946 -> 120, measured by `node scripts/query.js --by-era`\nNO-SAMPLE-AUDIT: fixture, no rate claimed here\nNO-ROOT-CAUSE: fixture, this test is about the EFFECT line only\nCOUSINS: fixture, none searched',
       verifyCmdEvidence: passingVerify, env: {},
     });
     assert.equal(gate.allowed, true, `${id}: ${gate.verdict} ${gate.reason}`);

@@ -10,9 +10,9 @@ const plan = require('../../data/pending-fixes/bro-8984.json');
 
 test('the returning Stick Man plan clears its warning without clearing another revival', () => {
   const data = { shows: [
-    { id: 'stick-man-off-west-end-2025', title: 'Stick Man', category: 'off-west-end', openingDate: '2025-12-04', status: 'closed' },
+    { id: 'stick-man-off-west-end-2025', title: 'Stick Man', category: 'off-west-end', openingDate: '2025-12-04', status: 'closed', isRevival: true },
     { id: 'stick-man-off-west-end-2026', title: 'Stick Man', category: 'off-west-end', openingDate: '2026-12-06', status: 'open' },
-    { id: 'other-2025', title: 'Other', category: 'broadway', openingDate: '2025-01-01', status: 'closed' },
+    { id: 'other-2025', title: 'Other', category: 'broadway', openingDate: '2025-01-01', status: 'closed', isRevival: true },
     { id: 'other-2026', title: 'Other', category: 'broadway', openingDate: '2026-01-01', status: 'open' },
   ] };
   const context = { shows: data.shows, reviewTextsRoot: '/nonexistent' };

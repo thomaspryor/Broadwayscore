@@ -1,0 +1,118 @@
+{
+  "issueNumber": "bro-7275",
+  "planId": "d9307358-3533-46bc-8f13-575332c5ead8",
+  "status": "applied",
+  "createdAt": "2026-12-22T05:24:20.431Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Four stale show facts found while fixing the date audits (BRO-7275), each re-checked on 2026-12-22: Inter Alia's first preview slipped to November 11 (IBDB, Playbill); My Neighbour Totoro ends January 3 (totoroshow.com, westendtheatre.com) and Stranger Things in London December 23 (westendtheatre.com), both pinned by the closingDate edit itself, so a ticket feed cannot move them back; Black Is The Color Of My Voice plays the Garrick on Mondays January 11 and 18 (westendtheatre.com, nimaxtheatres.com).",
+    "steps": [
+      "shows.json: inter-alia-2026.previewsStartDate",
+      "shows.json: my-neighbour-totoro-west-end-2025.closingDate",
+      "shows.json: my-neighbour-totoro-west-end-2025.closingDateSource",
+      "shows.json: stranger-things-the-first-shadow-west-end-2023.closingDate",
+      "shows.json: stranger-things-the-first-shadow-west-end-2023.closingDateSource",
+      "shows.json: black-is-the-color-of-my-voice-west-end-2026.venue"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "inter-alia-2026",
+        "field": "previewsStartDate",
+        "oldValue": "2026-11-10",
+        "newValue": "2026-11-11",
+        "description": "shows.json: inter-alia-2026.previewsStartDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "my-neighbour-totoro-west-end-2025",
+        "field": "closingDate",
+        "oldValue": "2027-01-10",
+        "newValue": "2027-01-03",
+        "description": "shows.json: my-neighbour-totoro-west-end-2025.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "my-neighbour-totoro-west-end-2025",
+        "field": "closingDateSource",
+        "oldValue": null,
+        "newValue": "totoroshow.com: leaves the UK for good on 3 January 2027 (TodayTix and westendtheatre.com agree, 2026-12-22)",
+        "description": "shows.json: my-neighbour-totoro-west-end-2025.closingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stranger-things-the-first-shadow-west-end-2023",
+        "field": "closingDate",
+        "oldValue": "2026-12-27",
+        "newValue": "2026-12-23",
+        "description": "shows.json: stranger-things-the-first-shadow-west-end-2023.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "stranger-things-the-first-shadow-west-end-2023",
+        "field": "closingDateSource",
+        "oldValue": "TodayTix (London (West End + Off-West End))",
+        "newValue": "TodayTix last performance 23 December 2026 (westendtheatre.com agrees, 2026-12-22)",
+        "description": "shows.json: stranger-things-the-first-shadow-west-end-2023.closingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "black-is-the-color-of-my-voice-west-end-2026",
+        "field": "venue",
+        "oldValue": "Duchess Theatre",
+        "newValue": "Garrick Theatre",
+        "description": "shows.json: black-is-the-color-of-my-voice-west-end-2026.venue"
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T09:21:21.988Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate already \"2026-11-11\", pins refreshed for inter-alia-2026",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate already \"2027-01-03\", pins refreshed for my-neighbour-totoro-west-end-2025",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource already \"totoroshow.com: leaves the UK for good on 3 January 2027 (TodayTix and westendtheatre.com agree, 2026-12-22)\", pins refreshed for my-neighbour-totoro-west-end-2025",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate already \"2026-12-23\", pins refreshed for stranger-things-the-first-shadow-west-end-2023",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource already \"TodayTix last performance 23 December 2026 (westendtheatre.com agrees, 2026-12-22)\", pins refreshed for stranger-things-the-first-shadow-west-end-2023",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue already \"Garrick Theatre\", pins refreshed for black-is-the-color-of-my-voice-west-end-2026",
+      "noop": true
+    }
+  ],
+  "executedIn": "ci"
+}

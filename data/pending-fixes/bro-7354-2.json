@@ -1,0 +1,67 @@
+{
+  "issueNumber": "bro-7354-2",
+  "planId": "3b92b896-e9df-4f6a-ac15-4efbffbcf599",
+  "status": "applied",
+  "createdAt": "2026-12-22T05:08:33.900Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7354: three runs flagged revival only because a recent run of the same original exists. John Proctor transfers from the Royal Court 2026 (https://www.londontheatre.co.uk/theatre-news/news/john-proctor-is-the-villain-to-transfer-to-the-west-end), Ballad Lines from Southwark Playhouse 2026 (https://www.britishtheatre.com/posts/ballad-lines-carrie-hope-fletcher-other-palace), The Infinite Wrench is one continuing weekly show changing house (https://www.broadwayworld.com/off-broadway/article/The-New-York-Neo-futurists-To-Take-Residence-At-Asylum-NYC-With-THE-INFINITE-WRENCH-20260628).",
+    "steps": [
+      "shows.json: john-proctor-is-the-villain-west-end-2027.isRevival",
+      "shows.json: ballad-lines-off-west-end-2027.isRevival",
+      "shows.json: the-infinite-wrench-off-broadway-2026.isRevival"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "john-proctor-is-the-villain-west-end-2027",
+        "field": "isRevival",
+        "oldValue": true,
+        "newValue": false,
+        "description": "shows.json: john-proctor-is-the-villain-west-end-2027.isRevival"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ballad-lines-off-west-end-2027",
+        "field": "isRevival",
+        "oldValue": true,
+        "newValue": false,
+        "description": "shows.json: ballad-lines-off-west-end-2027.isRevival"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-infinite-wrench-off-broadway-2026",
+        "field": "isRevival",
+        "oldValue": true,
+        "newValue": false,
+        "description": "shows.json: the-infinite-wrench-off-broadway-2026.isRevival"
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T06:40:07.686Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for john-proctor-is-the-villain-west-end-2027 (tags: [\"upcoming\"])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for ballad-lines-off-west-end-2027 (tags: [])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for the-infinite-wrench-off-broadway-2026 (tags: [])"
+    }
+  ],
+  "executedIn": "ci"
+}
