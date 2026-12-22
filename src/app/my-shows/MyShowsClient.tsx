@@ -11,6 +11,7 @@ import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import StarRating from '@/components/user/StarRating';
 import type { RatingEditorSaveData } from '@/components/user/RatingEditor';
 import { supabaseRestDelete, supabaseRestInsert, supabaseRestSelect, supabaseRestUpdate } from '@/lib/supabase-rest';
+import { newReviewId, saveNewReview } from '@/lib/review-save';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { diaryDetailText } from '@/lib/review-showtime';
 import { prepareAppleSignIn } from '@/lib/apple-auth';
@@ -352,6 +353,7 @@ export default function MyShowsClient() {
   // Save handler for the inline rating modal (diary-only shows). Simpler than
   // ShowHeroRedesign's handleSaveReview — no auth-gating needed since /my-shows
   // already requires sign-in to reach this component at all.
+  const pendingInsertIdRef = useRef<string | null>(null);
   const handleInlineRatingSave = useCallback(async (data: RatingEditorSaveData) => {
     if (isMockMode) { setRatingTarget(null); return; }
     if (!user || !ratingTarget) return;
@@ -367,15 +369,16 @@ export default function MyShowsClient() {
       if (error) throw new Error(error.message);
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
     } else {
-      const { error } = await supabaseRestInsert('reviews', {
-        user_id: user.id,
-        show_id: ratingTarget.id,
-        rating: data.rating,
-        review_text: data.reviewText || null,
-        date_seen: data.dateSeen || null,
-        ...data.showtimeSeat,
+      // One id per save, kept across Retry (BRO-9790): see lib/review-save.ts.
+      const insertId = pendingInsertIdRef.current ?? (pendingInsertIdRef.current = newReviewId());
+      const saved = await saveNewReview({
+        userId: user.id,
+        showId: ratingTarget.id,
+        insertId,
+        fields: { rating: data.rating, review_text: data.reviewText || null, date_seen: data.dateSeen || null, ...data.showtimeSeat },
       });
-      if (error) throw new Error(error.message);
+      if (saved.error) throw new Error(saved.error.message);
+      pendingInsertIdRef.current = null;
       // Rating a show means you've seen it — drop any watchlist entry (parity
       // with ShowHeroRedesign.handleSaveReview). Best-effort: rating already saved.
       try { await effectiveRemoveFromWatchlist(ratingTarget.id); } catch { /* non-fatal */ }
