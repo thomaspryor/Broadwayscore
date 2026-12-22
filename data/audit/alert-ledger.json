@@ -63582,13 +63582,13 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-21T18:20:40.405Z",
-      "lastSeen": "2026-12-22T14:03:11.338Z",
+      "lastSeen": "2026-12-22T14:17:54.313Z",
       "lastNotifiedAt": "2026-12-21T18:20:40.405Z",
       "lastSurfacedAt": "2026-12-21T18:20:40.405Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 67
+      "silentRefires": 68
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "open",
@@ -64395,13 +64395,13 @@
       "title": "Test red on main: BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
       "firstSeen": "2026-12-22T00:21:04.484Z",
       "incidentOpenedAt": "2026-12-22T00:21:04.484Z",
-      "lastSeen": "2026-12-22T14:03:11.297Z",
+      "lastSeen": "2026-12-22T14:17:54.268Z",
       "lastNotifiedAt": "2026-12-22T00:21:04.484Z",
       "lastSurfacedAt": "2026-12-22T00:21:04.484Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 56
+      "silentRefires": 57
     },
     "land:land/bro-9735-tony-early-contenders": {
       "status": "resolved",
@@ -64638,7 +64638,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9137-bundle-gate": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9137-bundle-gate",
       "firstSeen": "2026-12-22T13:08:49.342Z",
@@ -64649,7 +64649,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-22T14:17:54.103Z"
     },
     "land:land/bro-9749-cost-emails": {
       "status": "open",
