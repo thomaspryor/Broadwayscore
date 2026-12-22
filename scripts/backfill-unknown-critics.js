@@ -334,6 +334,10 @@ function phaseA(unknownOutlets) {
 // creative, not an aggregator URL, no sibling with this URL/critic, rename at
 // once). Nothing is ever deleted here.
 const CRITIC_RETRY_DAYS = 14;
+// Which generation of stored-text readers a no-author stamp was made with (BRO-7165). Bump it when an
+// outlet reader is added to byline-from-text.js / critic-byline-backfill.js: files stamped by an older
+// generation whose text now names the critic skip the cooldown once. 3 = The 100 Word Review sign-off.
+const STORED_TEXT_VERSION = 3;
 // A fetch error says nothing about the page (scraper outage, credits out),
 // so it cools down for a day, not two weeks, and a run stops after this many
 // in a row instead of stamping its whole batch.
@@ -355,7 +359,7 @@ function orderCriticCandidates(entries, { openShowIds = new Set(), now = Date.no
     if (!at) return true;
     // BRO-7165: a cooldown exists to avoid re-fetching a page; a name the stored text already
     // prints costs no fetch, so a no-author stamp from before a pattern existed must not hide it.
-    if (attempt.result === 'no-author' && attempt.textV !== 2 && d.fullText && extractCriticFromFullText(u.outletId || d.outletId, d.fullText, { showTitle: d.showTitle })) return true;
+    if (attempt.result === 'no-author' && attempt.textV !== STORED_TEXT_VERSION && d.fullText && extractCriticFromFullText(u.outletId || d.outletId, d.fullText, { showTitle: d.showTitle })) return true;
     const days = attempt.result === 'fetch-error' ? FETCH_ERROR_RETRY_DAYS : retryDays;
     return at <= now - days * 24 * 3600 * 1000;
   });
@@ -413,7 +417,7 @@ function loadOpenShowIds() {
 
 function stampAttempt(u, result) {
   if (dryRun) return;
-  u.data.criticBackfillAttempt = { at: new Date().toISOString(), result, textV: 2 }; // textV 2 (BRO-7165): stored-text patterns already tried, the cooldown bypass fires once
+  u.data.criticBackfillAttempt = { at: new Date().toISOString(), result, textV: STORED_TEXT_VERSION };
   const r = safeWriteReview(u.filePath, u.data);
   if (r && r.lockedSkipped) lockedSkipCount++;
 }
@@ -550,7 +554,7 @@ async function main() {
   console.log('\nDone.');
 }
 
-module.exports = { updateReviewFile, orderCriticCandidates, storedBylineFor, CRITIC_RETRY_DAYS, FETCH_ERROR_RETRY_DAYS };
+module.exports = { updateReviewFile, orderCriticCandidates, storedBylineFor, CRITIC_RETRY_DAYS, FETCH_ERROR_RETRY_DAYS, STORED_TEXT_VERSION };
 
 if (require.main === module) {
   main()

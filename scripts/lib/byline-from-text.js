@@ -296,6 +296,18 @@ function extractChicagoTheaterAndArtsByline(text) {
   return name && !/^jodie jacobs$/i.test(name) ? { name, known: true } : null;
 }
 
+// The 100 Word Review (the100wordreview.com) has no author metadata; the critic is a closing sign-off,
+// "... does its best. – Adam Z. Horvath At 59E59 Theaters, through Dec. 27, 2026; 59e59.org". Some pages
+// are unsigned. The dash must follow the end of a sentence and the name must run straight into the venue
+// line, a photo credit or the end of the text, so a dash aside in the prose is never read as a name.
+const HWR_SIGNOFF_RE = new RegExp(String.raw`[.!?…]["”’')]*\s*[–—-]\s*(${PRINTED_NAME}?)\.?\s*(?=(?:At|Presented by|Produced by)\s|\(\s*[Pp]hoto|$)`, "u");
+function extractHundredWordReviewByline(text) {
+  if (!text) return null;
+  const m = HWR_SIGNOFF_RE.exec(String(text).replace(/\s+/g, " ").trim().slice(-450));
+  const name = m && printedPerson(m[1]);
+  return name ? { name, known: true } : null;
+}
+
 const BYLINE_EXTRACTORS = {
   "plays-international": extractPlaysInternationalByline,
   "theater-scene": extractTheaterSceneByline,
@@ -313,6 +325,7 @@ const BYLINE_EXTRACTORS = {
   "sierz-co-uk": extractSierzByline,
   "the-morning-star": extractMorningStarByline,
   "chicagotheaterandarts": extractChicagoTheaterAndArtsByline,
+  "the-100-word-review": extractHundredWordReviewByline,
 };
 
 /**
@@ -425,6 +438,8 @@ function otherNamedCriticAtOutlet(seenKeys, outletKey, criticKey) {
 }
 
 module.exports = {
+  BYLINE_READER_OUTLETS: Object.keys(BYLINE_EXTRACTORS),
+  extractHundredWordReviewByline,
   extractChicagoTheaterAndArtsByline,
   extractMorningStarByline,
   otherNamedCriticAtOutlet,
