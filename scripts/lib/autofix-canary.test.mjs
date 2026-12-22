@@ -295,7 +295,8 @@ test('REGRESSION: isPathAbsentFromTreeError classifies the REAL `git cat-file -e
 // later, as the very starvation this module exists to detect.
 test('every dispatchDetached call site passes allowAutofixFiled (BRO-2499)', () => {
   const src = readFileSync(new URL('./autofix-canary.js', import.meta.url), 'utf8');
-  const calls = src.match(/dispatchDetached\([^)]*\)/g) || [];
+  // BRO-9725: call sites go through the injectable dispatchFn (default dispatchDetached).
+  const calls = src.match(/dispatch(?:Detached|Fn)\((?!taskId)[^)]*\)/g) || [];
   assert.ok(calls.length >= 2, `expected at least 2 dispatchDetached call sites, found ${calls.length}`);
   for (const call of calls) {
     assert.match(call, /allowAutofixFiled:\s*true/, `dispatchDetached call site missing the BRO-2499 waiver: ${call}`);
@@ -309,7 +310,8 @@ test('every dispatchDetached call site passes allowAutofixFiled (BRO-2499)', () 
 // every day. Same source-level pin as the test above, for the same reason.
 test('every dispatchDetached call site passes allowAutomationParked (BRO-3060)', () => {
   const src = readFileSync(new URL('./autofix-canary.js', import.meta.url), 'utf8');
-  const calls = src.match(/dispatchDetached\([^)]*\)/g) || [];
+  // BRO-9725: call sites go through the injectable dispatchFn (default dispatchDetached).
+  const calls = src.match(/dispatch(?:Detached|Fn)\((?!taskId)[^)]*\)/g) || [];
   assert.ok(calls.length >= 2, `expected at least 2 dispatchDetached call sites, found ${calls.length}`);
   for (const call of calls) {
     assert.match(call, /allowAutomationParked:\s*true/, `dispatchDetached call site missing the BRO-3060 waiver: ${call}`);
