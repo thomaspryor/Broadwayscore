@@ -217,15 +217,19 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // snapshots stored before that field existed fall back to the network's likes.
   const likesOnReach = (ws) => ws.reduce((s, w) => s + reachNets.reduce((t, n) => { const x = weekData[w].networks[n] || {}; return t + (x.likesOnReach ?? (x.reach ? x.likes || 0 : 0)); }, 0), 0);
   tiles.rate = { key: 'rate', value: reachSum([week]) > 0 ? likesOnReach([week]) / reachSum([week]) : null, usual: reachSum(judged) > 0 ? likesOnReach(judged) / reachSum(judged) : null };
-  // Beyond normal only when this week's rate sits more than 2.5 standard
-  // deviations from the earlier weeks' rates (6+ weeks; about 1 week in 80 by
-  // chance). Being merely the highest of 8 happens 2 weeks in 9.
+  // Beyond normal only when this week's rate is outside a 99% prediction
+  // interval from the earlier weeks' rates (6+ weeks; Student t, so about 1
+  // week in 100 by chance). Being merely the highest of 8 happens 2 weeks in 9.
+  // A drop waits for MIN_REAL_WEEKS measured the same way, like the counts.
   const weekRates = judged.filter((w) => reachSum([w]) > 0).map((w) => likesOnReach([w]) / reachSum([w]));
   if (tiles.rate.value != null) {
     const mu = weekRates.reduce((a, b) => a + b, 0) / (weekRates.length || 1);
     const sd = Math.sqrt(weekRates.reduce((a, b) => a + (b - mu) ** 2, 0) / Math.max(1, weekRates.length - 1));
-    const z = sd > 0 ? (tiles.rate.value - mu) / sd : 0;
-    tiles.rate.verdict = weekRates.length < 6 ? 'too-few' : z > 2.5 ? 'up' : z < -2.5 ? 'down' : 'normal';
+    const n = weekRates.length;
+    const T995 = { 5: 4.03, 6: 3.71, 7: 3.5, 8: 3.36, 9: 3.25, 10: 3.17, 11: 3.11 }; // two-sided 99%, by degrees of freedom
+    const lim = sd * Math.sqrt(1 + 1 / Math.max(1, n)) * (T995[n - 1] || 3.11);
+    const d = tiles.rate.value - mu;
+    tiles.rate.verdict = n < 6 ? 'too-few' : sd > 0 && d > lim ? 'up' : sd > 0 && d < -lim && realWeeks >= MIN_REAL_WEEKS ? 'down' : 'normal';
   }
   const posted = sum(week, 'posts');
   const postedNormal = median(judged.map((w) => sum(w, 'posts')));
@@ -397,7 +401,8 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // 8-week calls in the first email of each month. Empty means nothing qualified.
   const nextSteps = [];
   if (patternOut.proven) nextSteps.push(`Post more ${patternOut.proven}: they break out more often than other posts, by more than chance.`);
-  for (const t of types) {
+  // Only types the table can show a figure for, so advice never sits beside a dash.
+  for (const t of types.filter((x) => x.index != null)) {
     if (t.trend === 'up') nextSteps.push(`${t.name} posts have been beating their network more often lately, by more than chance. Post a few more and see if it holds.`);
     if (t.trend === 'down') nextSteps.push(`${t.name} posts have been beating their network less often lately, by more than chance. Worth a look at what changed in them.`);
   }

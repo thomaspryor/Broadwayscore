@@ -114,7 +114,9 @@ function funnelStrip(report) {
 
 /** Chart.js config: views by network, by week. */
 function reachChart(report) {
-  const weeks = report.series.reach.filter((w) => Object.values(w.byNetwork || {}).some((v) => v > 0));
+  // From the first week with views on, so a quiet week in between shows as a zero bar.
+  const first = report.series.reach.findIndex((w) => Object.values(w.byNetwork || {}).some((v) => v > 0));
+  const weeks = first < 0 ? [] : report.series.reach.slice(first);
   const nets = Object.keys(NETWORK_NAMES).filter((n) => weeks.some((w) => (w.byNetwork || {})[n] > 0));
   return {
     type: 'bar',

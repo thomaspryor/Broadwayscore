@@ -381,3 +381,10 @@ test('site actions: weeks the query did not cover are left out of the usual, not
   assert.equal(g.usual, 1000);
   assert.equal(g.weeks, 1);
 });
+
+test('engagement rate: a drop is held until 4 weeks were measured the same way', () => {
+  const posts = steadyPosts().map((p) => (p.sentAt >= '2026-12-14' ? { ...p, metrics: p.metrics.map((m) => (m.type === 'reactions' ? { ...m, value: 0 } : m)) } : p));
+  const { report } = buildChannelsReport({ posts, people: steadyPeople(), now: NOW });
+  assert.equal(report.realWeeks, 0);
+  assert.notEqual(report.tiles.rate.verdict, 'down');
+});
