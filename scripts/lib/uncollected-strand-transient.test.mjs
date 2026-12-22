@@ -84,3 +84,32 @@ test('two files for one URL count once toward the 2-URL blackout threshold', () 
   assert.equal(r.discovered, 1);
   assert.equal(r.totalBlackout, false);
 });
+
+test('a fresh stub cannot extend the grace once an older counted URL has waited maxAgeHours', () => {
+  const old = { url: 'https://a.test/old', fullText: '', incompleteReason: 'scraper_timeout', fetchAttempts: [{}], firstSeenAt: '2026-11-17T06:00:00Z' };
+  const r = assessShow(theater, files(old, fresh('https://a.test/new', '2026-11-17T19:50:00Z')), { nowMs: Date.parse('2026-11-17T20:09:00Z') });
+  assert.equal(r.pendingCollection, 1);
+  assert.equal(r.totalBlackout, true);
+});
+
+test('stubs the collector skips by design are never pending (duplicate, sibling-fetched, future-dated)', () => {
+  const nowMs = Date.parse('2026-11-17T20:09:00Z');
+  const fetched = { url: 'https://a.test/x', fullText: 'short', textFetchedAt: '2026-11-17T19:00:00Z', firstSeenAt: '2026-11-17T19:00:00Z' };
+  const reseed = fresh('https://a.test/x', '2026-11-17T19:55:00Z');
+  const dup = { ...fresh('https://a.test/y', '2026-11-17T19:55:00Z'), duplicateOf: 'f9.json' };
+  const future = fresh('https://a.test/z', '2026-11-18T20:00:00Z');
+  const other = { url: 'https://a.test/w', fullText: '', incompleteReason: 'paywalled', fetchAttempts: [{}], firstSeenAt: '2026-11-17T19:00:00Z' };
+  for (const stub of [reseed, dup, future]) {
+    const r = assessShow(theater, files(fetched, other, stub), { nowMs });
+    assert.equal(r.pendingCollection, 0, stub.url);
+    assert.equal(r.totalBlackout, true, stub.url);
+  }
+});
+
+test('previews collapsed onto the opening are not trusted: the 90-day gap applies (Mother Russia shape)', () => {
+  const collapsed = { id: 'mr', status: 'open', previewsStartDate: '2026-03-03', openingDate: '2026-03-03', category: 'off-broadway' };
+  const real = (u) => ({ url: u, publishDate: '2026-02-23', fullText: '', wrongProduction: true, wrongProductionReason: 'anticipatory_pre_opening_post', firstSeenAt: '2026-02-24T00:00:00Z' });
+  const r = assessShow(collapsed, files(real('https://a.test/1'), real('https://a.test/2')), { nowMs: Date.parse('2026-03-10T00:00:00Z') });
+  assert.equal(r.discovered, 2);
+  assert.equal(r.totalBlackout, true);
+});
