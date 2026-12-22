@@ -69,6 +69,7 @@ const {
   findMatchingShows,
   venueHeadlineMatches,
   preferNamedMarket,
+  preferOutletHomeMarket, outletHomeMarketCounts,
   preferNamedVenue,
   findPageConfirmCandidates,
   dropShowsOutrankedByConfirmed,
@@ -1406,6 +1407,7 @@ async function main() {
   const { reviews: allReviews } = JSON.parse(fs.readFileSync(REVIEWS_PATH, 'utf-8'));
   const { outlets: outletRegistry } = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf-8'));
   const outletMarkets = censusListing.outletMarketCounts(allReviews, allShows); // BRO-7083 census wrong-city guard
+  const outletHomeMarkets = outletHomeMarketCounts(allReviews, allShows); // BRO-8742 same-title cross-market tie-break
 
   // Active shows only (open or previews), optionally filtered by market
   let activeShows = allShows.filter(s => s.status === 'open' || s.status === 'previews');
@@ -1678,7 +1680,7 @@ async function main() {
       // The shows it drops stay out of the page-confirm and venue-headline paths below too.
       // BRO-9541: an outlet's recurring misspelling of a title ("Miss Bennett") is rewritten for matching only (headlineAliases).
       const aliasFix = (t) => (outletCfg.headlineAliases || []).reduce((x, [re, to]) => x.replace(re, to), String(t || ''));
-      const titleMatched = preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug));
+      const titleMatched = preferOutletHomeMarket(preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug)), outletId, outletHomeMarkets, { text: `${headline || ''} ${urlSlug || ''}` });
       // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
       const slugOtherHouse = (show) => {
         if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;

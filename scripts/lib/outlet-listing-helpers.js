@@ -353,6 +353,49 @@ function preferNamedMarket(shows, headline, urlSlug) {
   return kept.length ? kept : shows;
 }
 
+// BRO-8742: one item matched same-titled productions in different markets ("A View from the Bridge" at La MaMa
+// and at Chicago's Chopin Theatre) and names neither city. Keep the productions in markets the outlet reviews:
+// 3+ of its reviews, or 2%+ of its history, in that market (regional shows count per city). Outlets with under
+// minReviews reviews, a set where every or no production is home, or differing titles: unchanged.
+// counts: outletHomeMarketCounts(reviews, shows). Never drops a sole match. An item naming the city of a production
+// it would drop ("London Dispatch: ... Romeo and Juliet" from a New York outlet) keeps every match.
+function homeMarketKey(show) {
+  const m = (show && show.market) || 'unknown';
+  return m === 'regional' ? `regional:${(show && show.city) || ''}` : m;
+}
+function outletHomeMarketCounts(reviews = [], shows = []) {
+  const byId = new Map(shows.map((s) => [s.id, s]));
+  const counts = new Map();
+  for (const r of reviews) {
+    if (!r || !r.outletId) continue;
+    const key = homeMarketKey(byId.get(r.showId));
+    const c = counts.get(r.outletId) || { total: 0 };
+    c.total++;
+    c[key] = (c[key] || 0) + 1;
+    counts.set(r.outletId, c);
+  }
+  return counts;
+}
+function itemNamesPlaceOf(show, text) {
+  const m = show && show.market;
+  if (m === 'west-end') return /\b(london|west[\s-]+end)\b/i.test(text);
+  if (m === 'broadway') return /\b(new[\s-]+york|nyc|manhattan|broadway)\b/i.test(text);
+  const city = String((show && show.city) || '').replace(/-[a-z]{2}$/i, '').replace(/-/g, ' ').trim();
+  return city.length >= 3 && new RegExp(`\\b${city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text.replace(/[-_/.]+/g, ' '));
+}
+function preferOutletHomeMarket(shows, outletId, counts, { minReviews = 20, text = '' } = {}) {
+  if (!Array.isArray(shows) || shows.length < 2) return shows;
+  const titles = new Set(shows.map((s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '))));
+  if (titles.size !== 1) return shows;
+  const c = counts && counts.get(outletId);
+  if (!c || c.total < minReviews) return shows;
+  const home = (s) => { const n = c[homeMarketKey(s)] || 0; return n >= 3 || n / c.total >= 0.02; };
+  const kept = shows.filter(home);
+  if (!kept.length || kept.length === shows.length) return shows;
+  const named = decodeEntities(String(text || '')).replace(/[-_/.]+/g, ' ');
+  return shows.some((s) => !kept.includes(s) && itemNamesPlaceOf(s, named)) ? shows : kept;
+}
+
 // BRO-8640: a headline or slug that names one production's house says which production it reviews.
 // Liam O'Dell's "lear-review-the-yard-theatre-london-...-king-lear-..." matched the Yard's Lear AND the
 // Sheffield Crucible King Lear by title; filed under both, the Crucible stub claimed the URL first and the
@@ -1736,6 +1779,7 @@ module.exports = {
   venueHeadlineMatches,
   headlineIsTitleAtVenue,
   preferNamedMarket,
+  preferOutletHomeMarket, outletHomeMarketCounts, // BRO-8742
   preferNamedVenue,
   headlineNamesOtherHouse,
   slugNamesOtherHouse, // BRO-9179
