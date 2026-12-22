@@ -118,3 +118,31 @@ test('dry run changes nothing', () => {
     assert.equal(fs.statSync(path.join(wt, 'public/a.txt')).ino, ino);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('a killed run leaves no file git can see, and its temp dir is swept next run', () => {
+  const { root, main, wt } = fixture();
+  try {
+    const gitDir = sh(wt, 'rev-parse', '--absolute-git-dir').trim();
+    fs.mkdirSync(path.join(gitDir, 'bsc-clone-tmp'), { recursive: true });
+    fs.writeFileSync(path.join(gitDir, 'bsc-clone-tmp', 'clone-999'), 'half');
+    assert.equal(sh(wt, 'status', '--porcelain'), '', 'leftover invisible to git');
+    m.dedupeWorktree(wt, main, { cloneFn });
+    assert.equal(fs.existsSync(path.join(gitDir, 'bsc-clone-tmp')), false);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a deadline-cut run keeps its progress and the next run finishes the rest', () => {
+  const { root, main, wt } = fixture();
+  try {
+    let calls = 0;
+    const counting = (s, d) => { calls++; (cloneFn || ((a, b) => execFileSync('/bin/cp', ['-c', a, b])))(s, d); };
+    const first = m.dedupeWorktree(wt, main, { cloneFn: counting, deadlineMs: 0 });
+    assert.equal(first.stoppedEarly, true);
+    assert.equal(first.cloned, 0);
+    const second = m.dedupeWorktree(wt, main, { cloneFn: counting, checkpointEvery: 1 });
+    assert.equal(second.cloned, 4);
+    const third = m.dedupeWorktree(wt, main, { cloneFn: counting });
+    assert.equal(third.already, 4);
+    assert.equal(calls, 4, 'no file cloned twice');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});

@@ -23,8 +23,10 @@
  * made, so hourly reruns only stat files instead of re-reading them.
  *
  * Usage:
- *   node scripts/lib/worktree-clone-dedupe.js --path=<worktree> [--main=<checkout>] [--dry-run]
- *   node scripts/lib/worktree-clone-dedupe.js --gc --main=<checkout> [--idle-min=60] [--dry-run]
+ *   node scripts/lib/worktree-clone-dedupe.js --path=<worktree> [--main=<checkout>] [--idle-min=60] [--dry-run]
+ *   node scripts/lib/worktree-clone-dedupe.js --gc --main=<checkout> [--idle-min=60] [--budget-min=N] [--dry-run]
+ * Both CLI modes apply the liveness gates; the provisioner calls dedupeWorktree()
+ * directly with a deadline, before the job starts.
  * Prints one JSON line per worktree. Exit 0 = ran (even if nothing to do),
  * 2 = usage error, 3 = platform cannot clone (not darwin).
  */
@@ -37,7 +39,12 @@ const STATE_FILE = 'bsc-clone-dedupe.json';
 const GIT_MAX_BUFFER = 256 * 1024 * 1024;
 
 function git(cwd, args) {
-  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'buffer', maxBuffer: GIT_MAX_BUFFER, stdio: ['ignore', 'pipe', 'ignore'] });
+  // GIT_OPTIONAL_LOCKS=0: `git status` must never take index.lock in the main
+  // checkout (or a worktree) and make a live session's commit fail.
+  return execFileSync('git', ['-C', cwd, ...args], {
+    encoding: 'buffer', maxBuffer: GIT_MAX_BUFFER, stdio: ['ignore', 'pipe', 'ignore'],
+    env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' },
+  });
 }
 
 /** Parse `git ls-files -s -z` output into Map(path -> {mode, blob}). Stage>0 (conflict) entries are dropped. */
@@ -138,7 +145,7 @@ function readState(file) {
  * Clone one file. Returns 'cloned' | 'already' | 'differs' | 'skipped' | 'missing' (slim checkout).
  * cloneFn(src, dst) must create dst as a clone of src (cp -c on macOS).
  */
-function cloneOne(wtFile, mainFile, prior, { dryRun, cloneFn }) {
+function cloneOne(wtFile, mainFile, prior, { dryRun, cloneFn, tmpDir }) {
   let ws; let ms;
   try { ws = fs.lstatSync(wtFile); ms = fs.lstatSync(mainFile); } catch { return 'missing'; }
   if (!ws.isFile() || !ms.isFile() || ws.dev !== ms.dev) return 'skipped';
@@ -146,13 +153,15 @@ function cloneOne(wtFile, mainFile, prior, { dryRun, cloneFn }) {
   if (prior && prior[0] === ws.ino && prior[1] === ms.ino) return 'already';
   if (ws.ino === ms.ino) return 'already'; // hard link: already shared
   if (dryRun) return filesEqual(wtFile, mainFile, ws.size) ? 'cloned' : 'differs';
-  const tmp = path.join(path.dirname(wtFile), `.${path.basename(wtFile)}.bsc-clone-${process.pid}`);
+  // Temp clone lives in the worktree's git dir (same filesystem, so rename is
+  // atomic; invisible to git status/add if a timeout kills us mid-copy).
+  const tmp = path.join(tmpDir || path.dirname(wtFile), `clone-${process.pid}`);
   try {
     cloneFn(mainFile, tmp);
     const ts = fs.lstatSync(tmp);
     if (!ts.isFile() || ts.size !== ws.size || !filesEqual(tmp, wtFile, ws.size)) { fs.rmSync(tmp, { force: true }); return 'differs'; }
     fs.chmodSync(tmp, ws.mode & 0o7777);
-    fs.utimesSync(tmp, ws.atime, ws.mtime);
+    fs.utimesSync(tmp, ws.atimeMs / 1000, ws.mtimeMs / 1000);
     // Last guard: the worktree file must not have changed while we compared.
     const again = fs.lstatSync(wtFile);
     if (!sameStat(again, ws)) { fs.rmSync(tmp, { force: true }); return 'skipped'; }
@@ -169,7 +178,7 @@ function cpClone(src, dst) {
 }
 
 /** Dedupe one worktree against main. No liveness checks here: callers decide. */
-function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn = cpClone } = {}) {
+function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn = cpClone, deadlineMs = Infinity, checkpointEvery = 2000 } = {}) {
   const t0 = Date.now();
   const wtReal = fs.realpathSync(wt);
   const mainReal = fs.realpathSync(main);
@@ -180,15 +189,30 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
   const dirtyWt = parseStatusPaths(git(wtReal, ['status', '--porcelain', '-z', '--untracked-files=no', '--', ...dirs]));
   const dirtyMain = parseStatusPaths(git(mainReal, ['status', '--porcelain', '-z', '--untracked-files=no', '--', ...dirs]));
   const candidates = selectCandidates(wtIndex, mainIndex, dirtyWt, dirtyMain);
-  const stateFile = path.join(gitDirOf(wtReal), STATE_FILE);
+  const gitDir = gitDirOf(wtReal);
+  const stateFile = path.join(gitDir, STATE_FILE);
+  const tmpDir = path.join(gitDir, 'bsc-clone-tmp');
+  // Leftovers of a killed run: only ever our own clone temp files.
+  if (!dryRun) { fs.rmSync(tmpDir, { recursive: true, force: true }); fs.mkdirSync(tmpDir, { recursive: true }); }
   const state = readState(stateFile);
   const next = {};
+  const writeState = () => {
+    // Keep entries not yet revisited, so a deadline-cut run loses no progress.
+    const files = { ...state.files, ...next };
+    const tmp = `${stateFile}.${process.pid}`;
+    fs.writeFileSync(tmp, JSON.stringify({ updatedAt: new Date().toISOString(), main: mainReal, files }));
+    fs.renameSync(tmp, stateFile);
+  };
+  let stoppedEarly = false;
+  let sinceCheckpoint = 0;
   const counts = { cloned: 0, already: 0, differs: 0, skipped: 0, missing: 0 };
   let clonedBytes = 0;
   for (const rel of candidates) {
+    if (Date.now() >= deadlineMs) { stoppedEarly = true; break; }
     const wf = path.join(wtReal, rel);
     const mf = path.join(mainReal, rel);
-    const r = cloneOne(wf, mf, state.files[rel], { dryRun, cloneFn });
+    const r = cloneOne(wf, mf, state.files[rel], { dryRun, cloneFn, tmpDir });
+    if (r === 'cloned' && !dryRun && ++sinceCheckpoint >= checkpointEvery) { writeState(); sinceCheckpoint = 0; }
     counts[r]++;
     if (r === 'cloned' || r === 'already') {
       try {
@@ -199,16 +223,20 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
     }
   }
   if (!dryRun) {
-    const tmp = `${stateFile}.${process.pid}`;
-    fs.writeFileSync(tmp, JSON.stringify({ updatedAt: new Date().toISOString(), main: mainReal, files: next }));
-    fs.renameSync(tmp, stateFile);
+    if (stoppedEarly) writeState();
+    else { // full pass: drop entries for paths no longer candidates
+      const tmp = `${stateFile}.${process.pid}`;
+      fs.writeFileSync(tmp, JSON.stringify({ updatedAt: new Date().toISOString(), main: mainReal, files: next }));
+      fs.renameSync(tmp, stateFile);
+    }
+    fs.rmSync(tmpDir, { recursive: true, force: true });
     // Inodes changed, so refresh git's stat cache once now instead of on the
     // session's next `git status`. Content is identical: no entry changes.
-    if (counts.cloned > 0 && !fs.existsSync(path.join(gitDirOf(wtReal), 'index.lock'))) {
+    if (counts.cloned > 0 && !fs.existsSync(path.join(gitDir, 'index.lock'))) {
       try { git(wtReal, ['update-index', '-q', '--refresh']); } catch { /* status refreshes it later */ }
     }
   }
-  return { path: wt, candidates: candidates.length, ...counts, clonedMiB: Math.round(clonedBytes / 1048576), dryRun, ms: Date.now() - t0 };
+  return { path: wt, candidates: candidates.length, ...counts, clonedMiB: Math.round(clonedBytes / 1048576), dryRun, stoppedEarly, ms: Date.now() - t0 };
 }
 
 /** Newest-file check: true iff no file outside node_modules/Pods/.git changed in the last idleMin minutes. */
@@ -220,10 +248,25 @@ function isIdle(wt, idleMin) {
   } catch { return null; }
 }
 
-function gcMode(main, { idleMin, dryRun, dirs }) {
-  const { parseWorktreePorcelain } = require('./worktree-lock-parse.js');
+/** Liveness gates for one worktree; returns decideDedupe() verdict. */
+function gateWorktree(real, mainReal, isLocked, idleMin) {
   const { hasLiveLease } = require('./worktree-live-lease-check.js');
   const { cwdPinStatus } = require('./gc-worktree-liveness.js');
+  const isMain = real === mainReal;
+  // Only the repo's own session worktrees: temp fixtures and foreign checkouts are not ours.
+  if (!isMain && !real.startsWith(path.join(mainReal, '.claude', 'worktrees') + path.sep)) return { ok: false, reason: 'outside .claude/worktrees' };
+  let lease = null; let pin = 'unknown'; let idle = null;
+  if (!isMain && !isLocked) {
+    try { lease = hasLiveLease(real); } catch { lease = null; }
+    if (lease === false) { try { pin = cwdPinStatus(real).pin; } catch { pin = 'unknown'; } }
+    if (lease === false && pin === 'none') idle = isIdle(real, idleMin);
+  }
+  return decideDedupe({ isMain, isLocked, hasLiveLease: lease, cwdPin: pin, idle });
+}
+
+function gcMode(main, { idleMin, dryRun, dirs, budgetMs = Infinity }) {
+  const start = Date.now();
+  const { parseWorktreePorcelain } = require('./worktree-lock-parse.js');
   const mainReal = fs.realpathSync(main);
   const entries = parseWorktreePorcelain(git(mainReal, ['worktree', 'list', '--porcelain']).toString('utf8'));
   const results = [];
@@ -231,18 +274,10 @@ function gcMode(main, { idleMin, dryRun, dirs }) {
     const p = e.path;
     if (!p || !fs.existsSync(p)) continue;
     let real; try { real = fs.realpathSync(p); } catch { continue; }
-    const isMain = real === mainReal;
-    // Only the repo's own session worktrees: temp fixtures and foreign checkouts are not ours.
-    if (!isMain && !real.startsWith(path.join(mainReal, '.claude', 'worktrees') + path.sep)) { results.push({ path: p, skipped: 'outside .claude/worktrees' }); continue; }
-    let lease = null; let pin = 'unknown'; let idle = null;
-    if (!isMain && !e.locked) {
-      try { lease = hasLiveLease(real); } catch { lease = null; }
-      if (lease === false) { try { pin = cwdPinStatus(real).pin; } catch { pin = 'unknown'; } }
-      if (lease === false && pin === 'none') idle = isIdle(real, idleMin);
-    }
-    const d = decideDedupe({ isMain, isLocked: !!e.locked, hasLiveLease: lease, cwdPin: pin, idle });
+    if (Date.now() - start >= budgetMs) { results.push({ path: p, skipped: 'run budget spent; next run continues' }); continue; }
+    const d = gateWorktree(real, mainReal, !!e.locked, idleMin);
     if (!d.ok) { results.push({ path: p, skipped: d.reason }); continue; }
-    try { results.push(dedupeWorktree(real, mainReal, { dirs, dryRun })); } catch (err) { results.push({ path: p, error: String(err.message || err).slice(0, 200) }); }
+    try { results.push(dedupeWorktree(real, mainReal, { dirs, dryRun, deadlineMs: start + budgetMs })); } catch (err) { results.push({ path: p, error: String(err.message || err).slice(0, 200) }); }
   }
   return results;
 }
@@ -257,7 +292,9 @@ function main(argv) {
     if (!m) { console.error('usage: --gc --main=<checkout>'); return 2; }
     const idleMin = Number(get('idle-min') || 60);
     if (!Number.isFinite(idleMin) || idleMin < 1) { console.error('--idle-min must be >= 1'); return 2; }
-    for (const r of gcMode(m, { idleMin, dryRun, dirs })) console.log(JSON.stringify(r));
+    const budgetMin = Number(get('budget-min') || 0);
+    const budgetMs = budgetMin > 0 ? budgetMin * 60000 : Infinity;
+    for (const r of gcMode(m, { idleMin, dryRun, dirs, budgetMs })) console.log(JSON.stringify(r));
     return 0;
   }
   const p = get('path');
@@ -267,10 +304,29 @@ function main(argv) {
     // Main checkout = first entry of `git worktree list`.
     m = git(p, ['worktree', 'list', '--porcelain']).toString('utf8').split('\n')[0].replace(/^worktree /, '');
   }
+  // By hand, a worktree must pass the same gates as the hourly GC.
+  const pReal = fs.realpathSync(p);
+  const locked = require('./worktree-lock-parse.js').parseWorktreePorcelain(git(pReal, ['worktree', 'list', '--porcelain']).toString('utf8'))
+    .some((e) => e.locked && fs.existsSync(e.path) && fs.realpathSync(e.path) === pReal);
+  const d = gateWorktree(pReal, fs.realpathSync(m), locked, Number(get('idle-min') || 60));
+  if (!d.ok) { console.log(JSON.stringify({ path: p, skipped: d.reason })); return 0; }
   console.log(JSON.stringify(dedupeWorktree(p, m, { dirs, dryRun })));
   return 0;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { parseLsFilesStage, parseStatusPaths, selectCandidates, decideDedupe, cloneOne, dedupeWorktree, filesEqual, isIdle, gcMode, STATE_FILE };
+/** Best-effort hook for freshly added worktrees: never throws, bounded by budgetMs. */
+function dedupeFreshWorktree(wt, main, { budgetMs = 90000, log = () => {} } = {}) {
+  if (process.platform !== 'darwin' || process.env.BSC_CLONE_DEDUPE_DISABLED === '1') return null;
+  try {
+    const r = dedupeWorktree(wt, main, { deadlineMs: Date.now() + budgetMs });
+    log(`clone-dedupe: ${JSON.stringify(r)}`);
+    return r;
+  } catch (err) {
+    log(`clone-dedupe skipped: ${String(err && err.message || err).slice(0, 200)}`);
+    return null;
+  }
+}
+
+module.exports = { parseLsFilesStage, parseStatusPaths, selectCandidates, decideDedupe, gateWorktree, cloneOne, dedupeWorktree, dedupeFreshWorktree, filesEqual, isIdle, gcMode, STATE_FILE };
