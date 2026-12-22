@@ -43,9 +43,9 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-22T04:35:30.499Z",
+    "at": "2026-12-22T05:09:19.472Z",
     "gateOk": true,
-    "open": 3,
+    "open": 4,
     "splitFinal": 0,
     "rechecksLeft": 0
   },
@@ -123,8 +123,13 @@
     ]
   },
   "recheck:joe-turners-come-and-gone-regional-2024>joe-turners-come-and-gone-2026": {
-    "at": "2026-12-22T04:34:39.860Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:09:18.736Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "joe-turners-come-and-gone-regional-2024>joe-turners-come-and-gone-2026"
+    ]
   },
   "recheck:english-regional-2024>english-2025": {
     "at": "2026-12-22T04:34:42.020Z",
@@ -142,20 +147,40 @@
     ]
   },
   "recheck:the-rocky-horror-show-regional-2025>the-rocky-horror-show-2026": {
-    "at": "2026-12-22T04:34:46.249Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:09:18.736Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "the-rocky-horror-show-regional-2025>the-rocky-horror-show-2026"
+    ]
   },
   "recheck:death-of-a-salesman-regional-2025>death-of-a-salesman-2026": {
-    "at": "2026-12-22T04:34:48.301Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:09:18.736Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "death-of-a-salesman-regional-2025>death-of-a-salesman-2026"
+    ]
   },
   "recheck:damn-yankees-regional-2026>damn-yankees-2027": {
-    "at": "2026-12-22T04:34:53.180Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:09:18.736Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "damn-yankees-regional-2026>damn-yankees-2027"
+    ]
   },
   "recheck:art-royal-bath-regional-2024>art-2025": {
-    "at": "2026-12-22T04:34:56.842Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:09:18.736Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "art-royal-bath-regional-2024>art-2025"
+    ]
   },
   "recheck:good-night-oscar-regional-2022>good-night-oscar-2023": {
     "at": "2026-12-22T04:34:59.709Z",
@@ -164,8 +189,13 @@
     "via": "model vote"
   },
   "recheck:school-girls-or-the-african-mean-girls-play-regional-2021>school-girls-or-the-african-mean-girls-play-2026": {
-    "at": "2026-12-22T04:35:02.972Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:09:18.736Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "school-girls-or-the-african-mean-girls-play-regional-2021>school-girls-or-the-african-mean-girls-play-2026"
+    ]
   },
   "recheck:the-notebook-regional-2022>the-notebook-2024": {
     "at": "2026-12-22T04:35:05.654Z",
@@ -178,12 +208,22 @@
     "outcome": "split"
   },
   "recheck:ohio-state-murders-regional-2021>ohio-state-murders-2022": {
-    "at": "2026-12-22T04:35:13.972Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:09:18.736Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "ohio-state-murders-regional-2021>ohio-state-murders-2022"
+    ]
   },
   "recheck:camelot-regional-2022>camelot-2023": {
-    "at": "2026-12-22T04:35:17.470Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:09:18.736Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "camelot-regional-2022>camelot-2023"
+    ]
   },
   "recheck:once-upon-a-mattress-regional-2022>once-upon-a-mattress-2024": {
     "at": "2026-12-22T04:35:20.022Z",
@@ -210,7 +250,21 @@
     ]
   },
   "recheck:its-a-wonderful-life-a-live-radio-play-regional-2025>its-a-wonderful-life-a-live-radio-play-2026": {
-    "at": "2026-12-22T04:35:29.864Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:09:18.736Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "its-a-wonderful-life-a-live-radio-play-regional-2025>its-a-wonderful-life-a-live-radio-play-2026"
+    ]
+  },
+  "regional:ragtime-regional-2021:ragtime-2025": {
+    "at": "2026-12-22T05:09:15.967Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "ragtime-regional-2021>ragtime-2025"
+    ]
   }
 }
