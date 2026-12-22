@@ -119,6 +119,11 @@ function fireRateVerdict(a) {
  */
 function recoveringWindow(a) {
   if (a.recentActual == null || !(a.expectedPerDay > 0) || !(a.recentDays > 0)) return false;
+  // The long window must be longer than the trailing one, or the trailing runs reach outside what is being judged.
+  if (a.days != null && !(a.days > a.recentDays)) return false;
+  // Volume over 3 days is not enough: a sweep that ran 1.5 days and then died must not read as recovering, so the
+  // last day alone has to meet the ratio too (REVIEW 2026-12-22: Codex, Gemini, Claude all flagged these).
+  if (a.lastDayActual !== undefined && (a.lastDayActual == null || a.lastDayActual < a.expectedPerDay * a.minRatio)) return false;
   return a.recentActual >= a.expectedPerDay * a.recentDays * a.minRatio;
 }
 

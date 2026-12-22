@@ -149,7 +149,11 @@ async function main() {
     // Only bands short enough that 3 days hold several expected runs (a 72h band could legitimately show none).
     if (verdict.shortfall && basis.anyEvent && basis.expected / args.days * RECENT_DAYS >= 6) {
       const rFrom = new Date(to - RECENT_DAYS * 86400000).toISOString().replace(/\.\d+Z$/, 'Z');
-      recovering = recoveringWindow({ expectedPerDay: basis.expected / args.days, recentActual: countRuns(wf, rFrom, toIso, null, true), recentDays: RECENT_DAYS, minRatio: basis.minRatio });
+      const dFrom = new Date(to - 86400000).toISOString().replace(/\.\d+Z$/, 'Z');
+      const recentActual = countRuns(wf, rFrom, toIso, null, true);
+      const lastDayActual = countRuns(wf, dFrom, toIso, null, true);
+      if (recentActual === null || lastDayActual === null) apiFailures++;
+      recovering = recoveringWindow({ days: args.days, expectedPerDay: basis.expected / args.days, recentActual, lastDayActual, recentDays: RECENT_DAYS, minRatio: basis.minRatio });
       if (recovering) { verdict.shortfall = false; verdict.status = 'recovering-window'; }
     }
     rows.push({ ...verdict, crons, basis: basis.basis, redispatchCovered: basis.anyEvent, recovering });
