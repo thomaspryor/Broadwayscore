@@ -1057,7 +1057,7 @@
       "resolvedAt": "2026-11-25T05:08:36.068Z"
     },
     "test-yml:main-streak": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Main test.yml red — no confirmed-green run in 7.3h",
       "firstSeen": "2026-08-12T22:51:32.068Z",
@@ -1069,7 +1069,8 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 76,
-      "sweptTracker": "BRO-6812"
+      "sweptTracker": "BRO-6812",
+      "resolvedAt": "2026-12-22T09:51:03.071Z"
     },
     "opening-night-placeholder-synopsis-anansi-the-spider-west-end-2026": {
       "status": "resolved",
@@ -64422,7 +64423,7 @@
       "resolvedAt": "2026-12-22T01:28:41.720Z"
     },
     "test-yml:red:Unit Test Shard:bff57ce0": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"main(): blocks within its budget, then lets go\"",
       "firstSeen": "2026-12-22T02:08:27.528Z",
@@ -64440,7 +64441,9 @@
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50949106772"
       },
       "silentRefires": 11,
-      "absentRunIds": []
+      "absentRunIds": [],
+      "resolvedAt": "2026-12-22T09:51:02.774Z",
+      "resolveReason": "job-green"
     },
     "land:land/bro-9736-short-email": {
       "status": "resolved",
