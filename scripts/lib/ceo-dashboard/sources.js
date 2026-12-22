@@ -113,6 +113,8 @@ async function gatherUsers(ownerEmails, { fetchImpl = fetch, env = process.env }
 
 /** Google clicks by day, and the pages that get fewer clicks than their position usually brings. */
 async function gatherSearch(end, today) {
+  // Checked here because the key loader ends the whole process when the key is missing or unreadable.
+  try { JSON.parse(Buffer.from(process.env.GOOGLE_INDEXING_KEY || '', 'base64').toString('utf8')); } catch { throw new Error('no key'); }
   const { gscClient, gscAllRows, gscToken } = require('../gsc-query');
   const { ctrByPosition, clickShortfall } = require('../gsc-context');
   const q = gscClient(await gscToken());
