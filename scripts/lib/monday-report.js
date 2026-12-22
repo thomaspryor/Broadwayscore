@@ -81,13 +81,13 @@ function badge(t) {
   const on = t.dir && t.label !== 'One person';
   const col = !on ? C.muted : t.dir === 'up' ? '#1d4ed8' : '#c2410c';
   // A level row whose 6-month move is the news says both, or "2,741 → 2,517 ▲ Up" reads as a mistake.
-  return `${on && !t.recent ? `<span style="color:${C.muted};">Normal now</span><br>` : ''}<span style="color:${col};${on ? 'font-weight:600;' : ''}">${on ? (t.dir === 'up' ? '▲ ' : '▼ ') : ''}${t.label}</span>`;
+  return `${on && !t.recent ? `<span style="color:${C.muted};">Normal</span><br>` : ''}<span style="color:${col};white-space:nowrap;${on ? 'font-weight:600;' : ''}">${on ? (t.dir === 'up' ? '▲ ' : '▼ ') : ''}${t.label}</span>`;
 }
 /** rows: [{name, series, fmt, now, before, dir, label}] */
 function trendTable(rows, head = ['', '6 months', 'Before → now', 'Real change?']) {
   const td = 'padding:7px 3px;border-top:1px solid #eef0f3;font-size:14px;vertical-align:middle;';
   const th = `text-align:left;font-weight:500;color:${C.muted};font-size:14px;padding:4px 3px;`;
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:4px;"><tr>${head.map((h) => `<th style="${th}">${h}</th>`).join('')}</tr>${rows.map((t) => `<tr><td style="${td}">${escapeHtml(t.name)}</td><td style="${td}">${spark(t.series)}</td><td style="${td}white-space:nowrap;">${t.fmt(t.before)} → <b>${t.fmt(t.now)}</b></td>${t.label ? `<td style="${td}line-height:1.2;">${badge(t)}</td>` : ''}</tr>`).join('')}</table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:4px;"><tr>${head.map((h) => `<th style="${th}">${h}</th>`).join('')}</tr>${rows.map((t) => `<tr><td style="${td}">${escapeHtml(t.name)}</td><td style="${td}">${spark(t.series)}</td><td style="${td}white-space:nowrap;">${t.fmt(t.before)} → <b>${t.fmt(t.now)}</b>${t.old == null ? '' : `<br><span style="color:${C.muted};">earlier: ${t.fmt(t.old)}</span>`}</td>${t.label ? `<td style="${td}line-height:1.2;">${badge(t)}</td>` : ''}</tr>`).join('')}</table>`;
 }
 function heat(rate, lo, hi) {
   if (rate == null) return `<span style="color:${C.muted};">too soon</span>`;
@@ -97,7 +97,8 @@ function heat(rate, lo, hi) {
 }
 
 /** Long moves name the old level: the 8-week 'before' column can't show them. */
-const longLabel = (v, fmt) => (!v.recent && v.long ? `from ${fmt(v.longBefore)}<br>in 6 months` : v.word);
+const oldLevel = (v) => (!v.recent && v.long ? v.longBefore : null);
+const longLabel = (v, fmt) => (!v.recent && v.long ? '6 months' : v.word);
 /** One row per item of a share table, with its verdict and (for a real recent move) what drove it. */
 function shareTrends(site, dim, n, nameOf, pageName) {
   const totals = totalsOf(site[dim]);
@@ -108,7 +109,7 @@ function shareTrends(site, dim, n, nameOf, pageName) {
     const raw = v.recent ? (site.why || {})[`${dim}:${key}`] : null; const d = driver(raw, v.recent);
     const one = d && d.kind === 'one-person';
     const early = totals.slice(0, 8).every(Boolean) ? sum(series.slice(0, 8)) / sum(totals.slice(0, 8)) : null; // about 6 months ago
-    const t = { name: nameOf(key).replace('Bing, DuckDuckGo, Yahoo', 'Bing and others').replace('ChatGPT and other AI', 'ChatGPT, other AI'), series: shares, fmt: p1, now: v.now, before: v.before, dir: v.dir, recent: v.recent, label: one ? 'One person' : longLabel(v, p1), one, unchecked: Boolean(v.recent && !raw) };
+    const t = { name: nameOf(key).replace('Bing, DuckDuckGo, Yahoo', 'Bing and others').replace('ChatGPT and other AI', 'ChatGPT, other AI'), series: shares, fmt: p1, now: v.now, before: v.before, dir: v.dir, recent: v.recent, old: oldLevel(v), label: one ? 'One person' : longLabel(v, p1), one, unchecked: Boolean(v.recent && !raw) };
     const move = `${p1(v.before)} to ${p1(v.now)}`;
     const names = d && d.kind === 'pages' ? d.pages.map((p) => escapeHtml(pageName(p))) : [];
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
@@ -246,7 +247,7 @@ function buildMondayReport(x) {
     devices: shareTrends(site, 'devices', SHOWN.devices, (k) => k, nameOf),
     sections: shareTrends(site, 'sections', SHOWN.sections, (k) => k, nameOf),
   };
-  const level = (name, series, fmt, opts) => { const v = series && levelVerdict(series, opts); return v ? { name, series, fmt, now: v.now, before: v.before, dir: v.dir, recent: v.recent, longBefore: v.longBefore, label: longLabel(v, fmt) } : null; };
+  const level = (name, series, fmt, opts) => { const v = series && levelVerdict(series, opts); return v ? { name, series, fmt, now: v.now, before: v.before, dir: v.dir, recent: v.recent, longBefore: v.longBefore, old: oldLevel(v), label: longLabel(v, fmt) } : null; };
   const all = site.weeks; const L = T && T.long;
   tr.levels = [
     level('Visitors', all.map((w) => w.visitors), n0), level('Visits', all.map((w) => w.visits), n0), level('Page views', all.map((w) => w.pages), n0),
@@ -297,7 +298,7 @@ function buildMondayReport(x) {
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f, small]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, small ? `was ${f(d)}` : change(c, d)]));
     if (outs) h += say(`<b>Tracking was down for ${outs === 1 ? 'a week' : `${outs} weeks`}</b> in this period: left out of the 8-week average, but the 28-day totals are missing those visits.`);
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${why(tickets.error)})` : ''}.`);
-    h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). The verdict also looks back 6 months.') + trendTable(tr.levels) + trackingNote(site, search);
+    h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). ▲ or ▼ 6 months: a real move from the earlier level, 2 to 6 months ago.') + trendTable(tr.levels) + trackingNote(site, search);
     h += sub(`Visitors by month, in thousands${mNote}`, 'margin-top:14px;') + pic('visitors');
     h += sec('Where visits come from', 'Visits each week') + pic('sources') + sub('Last 28 days, against the 28 days before', 'margin-top:12px;');
     h += table(['', 'Visits', 'Share', 'Change', 'Come back*'], src);
