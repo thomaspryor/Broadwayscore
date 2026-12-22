@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-21T18:38:21.971Z",
+  "generatedAt": "2026-12-22T16:32:16.583Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-21T17:51:25.458Z",
-    "reviewsJsonAgeHours": 0.8,
+    "reviewsJsonLastUpdated": "2026-12-22T16:21:30.333Z",
+    "reviewsJsonAgeHours": 0.2,
     "freshnessBreach": false,
-    "showsScanned": 15,
-    "allShowsScanned": 5270,
-    "filesScanned": 91053,
+    "showsScanned": 17,
+    "allShowsScanned": 5275,
+    "filesScanned": 91229,
     "showsOverThreshold": 0,
-    "newOffenders": 1,
+    "newOffenders": 2,
     "blindShows": 34,
     "orphanReviews": 2
   },
@@ -20,20 +20,25 @@
   "showsOverThreshold": [],
   "newOffenders": [
     {
-      "showDir": "julius-caesar-globe-off-west-end-2026",
-      "suppressed": 4,
-      "actual": 23,
+      "showDir": "awake-and-sing-2026",
+      "suppressed": 1,
+      "actual": 0,
       "files": [
-        "daily-mail--patrick-marmion-and-georgina-brown.json",
-        "daily-mail--unknown.json",
-        "standard--nick-curtis.json",
-        "times-uk--kate-maltby.json"
+        "bobs-theater-blog--unknown.json"
       ],
       "newFiles": [
-        "daily-mail--patrick-marmion-and-georgina-brown.json",
-        "daily-mail--unknown.json",
-        "standard--nick-curtis.json",
-        "times-uk--kate-maltby.json"
+        "bobs-theater-blog--unknown.json"
+      ]
+    },
+    {
+      "showDir": "twilight-los-angeles-1992-1994",
+      "suppressed": 1,
+      "actual": 0,
+      "files": [
+        "variety--greg-evans.json"
+      ],
+      "newFiles": [
+        "variety--greg-evans.json"
       ]
     }
   ],
@@ -66,17 +71,33 @@
   ],
   "perShow": [
     {
+      "showDir": "awake-and-sing-2026",
+      "actual": 0,
+      "scanned": 1,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "bobs-theater-blog--unknown.json",
+          "outletId": "bobs-theater-blog",
+          "criticName": "Unknown",
+          "publishDate": "2026-12-21",
+          "url": "https://gotham-playgoer.blogspot.com/2026/12/awake-and-sing.html"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
       "showDir": "bill-bailey-vaudevillean-off-west-end-2026",
       "actual": 3,
-      "scanned": 8,
+      "scanned": 9,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "cinderella-west-end-2026",
-      "actual": 2,
-      "scanned": 72,
+      "actual": 7,
+      "scanned": 77,
       "suppressedCount": 1,
       "suppressed": [
         {
@@ -90,56 +111,11 @@
       "overThreshold": false
     },
     {
-      "showDir": "cirque-alice-west-end-2026",
-      "actual": 23,
-      "scanned": 24,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "dickens-christmas-off-west-end-2026",
       "actual": 5,
       "scanned": 6,
       "suppressedCount": 0,
       "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "julius-caesar-globe-off-west-end-2026",
-      "actual": 23,
-      "scanned": 57,
-      "suppressedCount": 4,
-      "suppressed": [
-        {
-          "file": "daily-mail--patrick-marmion-and-georgina-brown.json",
-          "outletId": "daily-mail",
-          "criticName": "Patrick Marmion & Georgina Brown",
-          "publishDate": "2026-11-27",
-          "url": null
-        },
-        {
-          "file": "daily-mail--unknown.json",
-          "outletId": "daily-mail",
-          "criticName": "Unknown",
-          "publishDate": "2026-11-13",
-          "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/479472/theatre"
-        },
-        {
-          "file": "standard--nick-curtis.json",
-          "outletId": "standard",
-          "criticName": "Nick Curtis",
-          "publishDate": "2026-11-19",
-          "url": null
-        },
-        {
-          "file": "times-uk--kate-maltby.json",
-          "outletId": "times-uk",
-          "criticName": "Kate Maltby",
-          "publishDate": "2026-11-12",
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/julius-caesar-review-harriet-walker-phyllida-lloyd-qrbstxwc0"
-        }
-      ],
       "overThreshold": false
     },
     {
@@ -151,25 +127,41 @@
       "overThreshold": false
     },
     {
+      "showDir": "nutcracker-west-end-2026",
+      "actual": 15,
+      "scanned": 32,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "odyssey-regional-2026",
+      "actual": 1,
+      "scanned": 1,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
       "showDir": "private-jones-off-west-end-2026",
-      "actual": 23,
-      "scanned": 33,
+      "actual": 27,
+      "scanned": 36,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "sherlocks-last-tape-off-west-end-2026",
-      "actual": 27,
-      "scanned": 31,
+      "actual": 28,
+      "scanned": 34,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "taylor-mac-holiday-sauce-off-west-end-2026",
-      "actual": 5,
-      "scanned": 8,
+      "actual": 7,
+      "scanned": 10,
       "suppressedCount": 1,
       "suppressed": [
         {
@@ -184,17 +176,17 @@
     },
     {
       "showDir": "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "actual": 17,
-      "scanned": 21,
+      "actual": 18,
+      "scanned": 23,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "the-choir-of-man-marble-arch-off-west-end-2026",
-      "actual": 25,
-      "scanned": 38,
-      "suppressedCount": 1,
+      "actual": 26,
+      "scanned": 39,
+      "suppressedCount": 2,
       "suppressed": [
         {
           "file": "all-that-dazzles-uk--unknown.json",
@@ -202,6 +194,13 @@
           "criticName": "Unknown",
           "publishDate": "2026-12-17",
           "url": "https://www.allthatdazzles.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch"
+        },
+        {
+          "file": "newsbreak--unknown.json",
+          "outletId": "newsbreak",
+          "criticName": "Unknown",
+          "publishDate": "2026-12-18",
+          "url": "https://www.newsbreak.com/broadwayworld-417742930/5077875290303-review-the-choir-of-man-the-arts-at-marble-arch"
         }
       ],
       "overThreshold": false
@@ -215,19 +214,35 @@
       "overThreshold": false
     },
     {
-      "showDir": "the-santa-switch-regional-2026",
-      "actual": 1,
-      "scanned": 1,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "the-very-gay-christmas-prince-off-broadway-2026",
       "actual": 1,
       "scanned": 3,
       "suppressedCount": 0,
       "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "tim-and-scrooge-off-broadway-2026",
+      "actual": 4,
+      "scanned": 7,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "twilight-los-angeles-1992-1994",
+      "actual": 0,
+      "scanned": 7,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "variety--greg-evans.json",
+          "outletId": "variety",
+          "criticName": "Greg Evans",
+          "publishDate": "1994-03-25",
+          "url": "https://variety.com/1994/legit/reviews/twilight-los-angeles-1992-2-1200436134/"
+        }
+      ],
       "overThreshold": false
     }
   ]
