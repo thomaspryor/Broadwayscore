@@ -309,3 +309,19 @@ test('a typo within two letters matches one show; short titles never fuzz', () =
 test('TheaterMania spellings fold to one outlet (Theatremania split it, Dec 2026)', () => {
   assert.equal(shortOutlet('Theatremania'), shortOutlet('TheaterMania'));
 });
+
+test('staff lists keep the anti-fabrication checks and dedupe by article (ship-check)', () => {
+  const pageText = 'The Playbill team picks: Downstate. The Wild Party. Othello.';
+  const base = { outlet: 'Playbill', critic: 'Playbill staff', staff: true, ranked: false, entries: ['Downstate', 'The Wild Party', 'Othello'] };
+  assert.equal(invalidReason({ ...base, url: 'https://p/a', entries: ['Downstate', 'Gone', 'Elsewhere'] }, pageText), 'shows not on the page');
+  assert.equal(invalidReason({ ...base, url: 'https://r/a', outlet: 'Reddit', critic: 'Reddit staff' }, pageText), 'staff list outlet not named on the page');
+  const lists = [{ ...base, url: 'https://p/a', pageText }, { ...base, url: 'https://p/b', pageText }, { ...base, url: 'https://p/a?utm=x', pageText }];
+  const { added } = mergeExtracted({ year: 2026, lists: [] }, lists, SHOWS, '2026-12-17');
+  assert.equal(added.length, 2, 'two articles from one outlet are two lists; the same article twice is one');
+});
+
+test('typo matching: one letter for mid-length titles, so Dog Day never becomes Doll Day', () => {
+  const shows = [{ id: 'doll', title: 'Doll Day Afternoon', category: 'off-broadway', openingDate: '2026-03-01' }];
+  assert.equal(matchShowId('Dog Day Afternoon', shows, 2026), null);
+  assert.equal(matchShowId('Doll Day Afternon', shows, 2026), 'doll');
+});
