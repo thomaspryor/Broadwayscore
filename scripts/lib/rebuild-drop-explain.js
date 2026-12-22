@@ -15,4 +15,10 @@ function hasLoggedExclusion(byShow, showId, file) {
   return Array.isArray(ex) && ex.some(e => e && e.file === file && !NOT_AN_EXPLANATION.has(e.reason));
 }
 
-module.exports = { hasLoggedExclusion, NOT_AN_EXPLANATION };
+// A file the run lost to an error: no fallback prediction may explain it away.
+function hasErrorExclusion(byShow, showId, file) {
+  const ex = byShow && byShow[showId] && byShow[showId].exclusions;
+  return Array.isArray(ex) && ex.some(e => e && e.file === file && NOT_AN_EXPLANATION.has(e.reason));
+}
+
+module.exports = { hasLoggedExclusion, hasErrorExclusion, NOT_AN_EXPLANATION };

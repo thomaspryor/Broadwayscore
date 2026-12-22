@@ -28,7 +28,7 @@
 
 // BRO-8503: per-show row cache, off unless REBUILD_ROW_CACHE=on|write (scripts/lib/rebuild-row-cache.js).
 // Read tracking starts before every other require so their load-time data reads are in the cache's input manifest.
-const { hasLoggedExclusion } = require('./lib/rebuild-drop-explain');
+const { hasLoggedExclusion, hasErrorExclusion } = require('./lib/rebuild-drop-explain');
 const rowCacheLib = require('./lib/rebuild-row-cache');
 const rowCacheTracker = process.argv.some(a => a.startsWith('--show=') || a === '--help' || a === '-h')
   ? rowCacheLib.startReadTracking({ env: {} })
@@ -6848,6 +6848,8 @@ if (fs.existsSync(reviewsJsonPath)) {
                   const prims = getSyndicationPrimariesInDir(criticLc, outletLc, () => fs.readdirSync(showDir), normalizeOutletCanonical, { show: showById[showId] });
                   if (prims.length && hasIncludableSyndicationPrimary(d, showById[showId], path.join(showDir, f), { primaries: prims })) wouldBeExcluded = true;
                 }
+                // Error-driven losses (crash, vanished score) are never explained away by a prediction.
+                if (hasErrorExclusion(stats.byShow, showId, f)) wouldBeExcluded = false;
                 if (wouldBeExcluded) {
                   inlineGuardWouldExclude++;
                 } else {
