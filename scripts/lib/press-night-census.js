@@ -37,14 +37,19 @@ function roundupLinksOf(html, pageUrl) {
 const BWW_ROUNDUP_STORY = '.disnep-area';
 
 /**
- * @param {{showId:string, market?:string, show:object|null, bwwUrl?:string|null, noFetch?:boolean, timeoutMs?:number}} input
+ * @param {{showId:string, market?:string, show:object|null, bwwUrl?:string|null, noFetch?:boolean, timeoutMs?:number, archiveDir?:string}} input
  *   bwwUrl: a roundup URL already known (skips discovery). timeoutMs bounds discovery and the page fetch each.
  * @returns {Promise<{census:object, note:string}>}  census.bwwRoundupUrl (and census.roundupLinks, BRO-8672) are set when
  *   the live roundup was merged.
  */
-async function buildPressNightCensus({ showId, market = 'broadway', show, bwwUrl = null, noFetch = false, timeoutMs = 0 }) {
-  const { buildCensusFromArchives, unionCensus, parseBwwRoundup } = require('./review-census');
-  const archive = buildCensusFromArchives(showId, { market, show: show || undefined, dropLegacyArchive: true });
+async function buildPressNightCensus({ showId, market = 'broadway', show, bwwUrl = null, noFetch = false, timeoutMs = 0, archiveDir }) {
+  const { buildCensusFromArchives, requireArchiveDirectory, sourceExtractors, unionCensus, parseBwwRoundup } = require('./review-census');
+  // BRO-9617: a missing checkout is a collection failure, not "no roundup yet".
+  // Check only this market's sources. Callers retain an error or the last census;
+  // a reference rebuild must fail before replacing historical evidence.
+  const sources = sourceExtractors(market);
+  requireArchiveDirectory(archiveDir, sources);
+  const archive = buildCensusFromArchives(showId, { market, sources, archiveDir, show: show || undefined, dropLegacyArchive: true });
   const nyc = ['broadway', 'off-broadway', 'nyc'].includes(market);
   if (!nyc || noFetch || archive.sourcesPresent.includes('bww-roundup') || !show) return { census: archive, note: 'archive only' };
   let url = bwwUrl || null;

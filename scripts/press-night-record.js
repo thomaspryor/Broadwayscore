@@ -9,8 +9,8 @@
  *                        --until (ISO) or --until-offset-hours past the embargo; resumes
  *                        from the record file if it exists. One long-running job, no cron.
  *   --capture-reference  stamp census coverage vs the deployed JSON as of now
- *                        (--label=2h|end). Needs data/aggregator-archive; without it the
- *                        label reads no-census-yet (unknown, never a pass).
+ *                        (--label=2h|end). Needs data/aggregator-archive; an unavailable
+ *                        checkout is an error. No roundup for the show stays no-census-yet.
  *                        Census = archived roundups plus the BWW roundup fetched live by this
  *                        script (BRO-6067: no other workflow had archived it by +2h). --label=end
  *                        also fills a missing +2h coverage from the record's live timeline, and (BRO-6863)
