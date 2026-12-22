@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-22T03:05:17.590Z",
+  "generatedAt": "2026-12-22T04:42:27.480Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 367,
-  "clean": 366,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "taylor-mac-holiday-sauce-off-west-end-2026",
-      "title": "Taylor Mac: Holiday Sauce",
-      "openingDate": "2026-12-18",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 71.95 vs local 71.45 (Δ0.5)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 6,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-22T03:05:08.014Z"
-    }
-  ],
+  "clean": 367,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
