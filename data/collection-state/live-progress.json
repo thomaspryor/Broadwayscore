@@ -1,26 +1,38 @@
 {
-  "updatedAt": "2026-12-22T09:01:41.458Z",
-  "processed": 26,
-  "failed": 5,
-  "successRate": "83.9%",
+  "updatedAt": "2026-12-22T09:40:58.747Z",
+  "processed": 42,
+  "failed": 6,
+  "successRate": "87.5%",
   "tierBreakdown": {
-    "playwright": 21,
+    "playwright": 26,
     "amp": 0,
-    "browserbase": 1,
+    "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 6,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 2,
-    "archive": 4
+    "archive": 8
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
       "t": "2026-12-22T08:55:39.743Z",
       "event": "bb-session",
       "session": "0429d465",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-22T09:37:09.268Z",
+      "event": "bb-session",
+      "session": "962518b8",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-22T09:40:20.542Z",
+      "event": "bb-session",
+      "session": "b440e970",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
