@@ -19556,7 +19556,7 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-22T22:23:45.878Z",
+      "lastSeen": "2026-12-22T23:02:16.734Z",
       "lastNotifiedAt": "2026-12-22T16:01:23.744Z",
       "lastSurfacedAt": null,
       "notifyCount": 114,
@@ -40089,7 +40089,7 @@
       "firstSeen": "2026-11-09T03:33:12.490Z",
       "incidentOpenedAt": "2026-12-22T00:18:37.185Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T22:28:24.588Z",
+      "lastSeen": "2026-12-22T23:20:33.768Z",
       "lastNotifiedAt": "2026-12-22T00:18:37.185Z",
       "lastSurfacedAt": "2026-12-22T00:18:37.185Z",
       "notifyCount": 31,
@@ -40097,7 +40097,7 @@
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 56
+      "silentRefires": 58
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -64409,13 +64409,13 @@
       "title": "Test red on main: BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
       "firstSeen": "2026-12-22T00:21:04.484Z",
       "incidentOpenedAt": "2026-12-22T00:21:04.484Z",
-      "lastSeen": "2026-12-22T22:54:23.873Z",
+      "lastSeen": "2026-12-22T23:12:08.577Z",
       "lastNotifiedAt": "2026-12-22T00:21:04.484Z",
       "lastSurfacedAt": "2026-12-22T00:21:04.484Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 77
+      "silentRefires": 78
     },
     "land:land/bro-9735-tony-early-contenders": {
       "status": "resolved",
@@ -64696,7 +64696,7 @@
       "silentRefires": 2
     },
     "land:land/bro-9788-flow-videos": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-9788-flow-videos",
       "firstSeen": "2026-12-22T22:29:44.470Z",
@@ -64704,6 +64704,33 @@
       "lastSeen": "2026-12-22T22:29:44.470Z",
       "lastNotifiedAt": "2026-12-22T22:29:44.470Z",
       "lastSurfacedAt": "2026-12-22T22:29:44.470Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-22T23:11:15.875Z"
+    },
+    "reddit-drafts:posted-detection-down": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Reddit drafts: posted-detection has been failing for a day or more",
+      "firstSeen": "2026-12-22T23:02:58.345Z",
+      "incidentOpenedAt": "2026-12-22T23:02:58.345Z",
+      "lastSeen": "2026-12-22T23:02:58.345Z",
+      "lastNotifiedAt": "2026-12-22T23:02:58.345Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9796"
+    },
+    "land:land/bro-9787-show-states": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: scripts-lib-tests red on land/bro-9787-show-states",
+      "firstSeen": "2026-12-22T23:11:28.052Z",
+      "incidentOpenedAt": "2026-12-22T23:11:28.052Z",
+      "lastSeen": "2026-12-22T23:11:28.052Z",
+      "lastNotifiedAt": "2026-12-22T23:11:28.052Z",
+      "lastSurfacedAt": "2026-12-22T23:11:28.052Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

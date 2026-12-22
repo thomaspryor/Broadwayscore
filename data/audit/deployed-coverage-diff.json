@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T22:25:48.443Z",
+  "generatedAt": "2026-12-22T23:04:06.801Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -17,17 +17,14 @@
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: dc-theater-arts, stageandcinema"
+          "type": "score-drift",
+          "detail": "deployed cs 73.86 vs local 71.19 (Δ2.67)"
         }
       ],
-      "missingFromProd": [
-        "dc-theater-arts",
-        "stageandcinema"
-      ],
-      "localCount": 6,
-      "deployedCount": 4,
-      "firstDefectAt": "2026-12-22T22:25:42.445Z"
+      "missingFromProd": [],
+      "localCount": 7,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-22T20:23:06.213Z"
     }
   ],
   "persistentDefective": 0,

@@ -117,3 +117,18 @@ Otherwise the gate is firm. If you genuinely cannot run /visual-qa (cloud sandbo
 ## Optional before/after check (BRO-7491, trial run only)
 
 With a dev server on origin/main and one on your change, `node scripts/visual-identical.mjs --base-url=<main> --head-url=<change> --paths=/,/x [--states=states.json]` screenshots both at every width (and in listed states such as a panel open) and writes `identical.json`. `visual-approval.js request` then notes the result on the card. This phase only collects evidence: the owner is still asked every time. States JSON: `{ "/route": [ { "name": "panel open", "click": "<selector>", "waitFor": "<selector>" } ] }`.
+
+## Interactive flows: before/after video (BRO-9788, owner ask 2026-12-22)
+
+When the change touches the rating editor, the diary (My Shows) or the importer, the owner also gets a short phone-width video of the flow on the live code and on the change, side by side. `visual-qa.mjs` prints a 🎬 line with the exact command when the changed files match a flow (advice only; it gates nothing).
+
+```bash
+# 3001 = dev server on origin/main (a worktree of origin/main), 3000 = this change. Both http://localhost (mock pages need it).
+node scripts/visual-record.mjs --base-url=http://localhost:3001 --head-url=http://localhost:3000 --flow=rating   # or diary, import, or a flow .json
+```
+
+- Presets and the flow format: `scripts/lib/flow-recording.js` (mock/fixture pages only, never a signed-in account). For another flow, write a small `.json` with `route`, `ready`, `steps`.
+- Output: `.claude/visual-qa/<branch>/videos/<flow>-side-by-side.mp4` (plus before/after files). H.264, plays on an iPhone.
+- Look at a few frames before sending (`ffmpeg -i <video> -vf fps=1,scale=600:-1,tile=4x3 -frames:v 1 /tmp/contact.png`, then Read it).
+- **In a project thread:** copy the side-by-side mp4 into `/mnt/project-files/<topic>/` and attach it to the same message as the screenshots (next to the decision card). One video per flow, not per width.
+- If the live side fails because the flow is new, send only the after video and say so. If the change side fails, fix the flow or the code; never send a video of an error page.
