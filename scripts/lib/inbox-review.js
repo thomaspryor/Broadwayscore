@@ -436,21 +436,13 @@ function cardsForKey(issues, key) {
 /**
  * Whether to file a card for a root cause now: not while one is open, and not within
  * `coolDays` of the last one closing (the fix needs a few days to reach new emails; a noisy
- * panel must not refile the same key daily). A fresh report after Done is a
- * recurrence, exempt from cooldown and the refile limit. Returns {file, cameBack}. PURE.
+ * panel must not refile the same key daily). Returns {file, cameBack}. PURE.
  */
-function filingDecision(issues, key, { nowMs = Date.now(), coolDays = 3, maxRefiles = 2, windowDays = 60, reportAt = null } = {}) {
+function filingDecision(issues, key, { nowMs = Date.now(), coolDays = 3, maxRefiles = 2, windowDays = 60 } = {}) {
   const mine = cardsForKey(issues, key);
   if (mine.some((i) => !isTerminalStateType(i.state && i.state.type))) return { file: false, why: 'open' };
   const closedAt = (i) => Date.parse(i.completedAt || i.canceledAt || '') || 0;
   const closed = mine.filter((i) => closedAt(i)).sort((a, b) => closedAt(b) - closedAt(a));
-  // RULE21 BRO-9706: the daily reader promises a new card when a fix recurs.
-  // Only a report received after the latest Done counts; replayed mail and
-  // canceled cards retain the existing noise controls.
-  if (key.startsWith(ISSUE_PREFIX) && closed[0]?.state?.type === 'completed'
-    && Number.isFinite(reportAt) && reportAt > closedAt(closed[0]) && reportAt <= nowMs) {
-    return { file: true, cameBack: closed[0].identifier };
-  }
   if (closed[0] && nowMs - closedAt(closed[0]) < coolDays * 86400e3) return { file: false, why: 'cooling' };
   // A key that keeps coming back is not fixable by another card; stop refiling and let the note show it.
   if (closed.filter((i) => nowMs - closedAt(i) < windowDays * 86400e3).length > maxRefiles) return { file: false, why: 'gave-up' };

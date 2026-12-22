@@ -203,13 +203,8 @@ async function findProblems(reports, { facts, panel, work, knownTopics = [] }) {
     const m = R.mergeVerify(answers);
     if (!m) continue;
     if (m.handledBy && !openIds.has(m.handledBy)) m.handledBy = null; // an id the models made up hides nothing
-    if (m.duplicateOf && found[m.duplicateOf - 1]) {
-      const previous = found[m.duplicateOf - 1];
-      previous.seen += 1;
-      previous.reportAt = Math.max(previous.reportAt, c.email.at);
-      continue;
-    }
-    found.push({ ...c, ...m, key: R.issueKey(m.topic), seen: 1, reportAt: c.email.at });
+    if (m.duplicateOf && found[m.duplicateOf - 1]) { found[m.duplicateOf - 1].seen += 1; continue; }
+    found.push({ ...c, ...m, key: R.issueKey(m.topic), seen: 1 });
   }
   return found;
 }
@@ -254,7 +249,7 @@ async function fileCards(problems, prior, { workKnown = true } = {}) {
   for (const p of problems) {
     if (p.handledBy) { p.status = 'handled'; continue; }
     if (!workKnown) { p.status = 'unchecked'; continue; }
-    const d = R.filingDecision(mine, p.key, { reportAt: p.reportAt });
+    const d = R.filingDecision(mine, p.key);
     if (!d.file) { p.status = d.why; continue; }
     if (open >= MAX_CARDS) { p.held = true; p.status = 'held'; continue; }
     const card = R.issueCardFor(p, { cameBack: d.cameBack });
@@ -411,4 +406,4 @@ if (require.main === module) {
   main().catch((err) => { const m = String((err && err.message) || ''); log(`failed: ${/^gmail \d+ [\w.:]+(?: [A-Za-z_]+)*$/.test(m) ? m : (err && err.name) || 'error'}`); process.exit(1); });
 }
 
-module.exports = { bodyOf, findProblems };
+module.exports = { bodyOf };
