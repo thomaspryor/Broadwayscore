@@ -436,13 +436,21 @@ function cardsForKey(issues, key) {
 /**
  * Whether to file a card for a root cause now: not while one is open, and not within
  * `coolDays` of the last one closing (the fix needs a few days to reach new emails; a noisy
- * panel must not refile the same key daily). Returns {file, cameBack}. PURE.
+ * panel must not refile the same key daily). A fresh report after Done is a
+ * recurrence, exempt from cooldown and the refile limit. Returns {file, cameBack}. PURE.
  */
-function filingDecision(issues, key, { nowMs = Date.now(), coolDays = 3, maxRefiles = 2, windowDays = 60 } = {}) {
+function filingDecision(issues, key, { nowMs = Date.now(), coolDays = 3, maxRefiles = 2, windowDays = 60, reportAt = null } = {}) {
   const mine = cardsForKey(issues, key);
   if (mine.some((i) => !isTerminalStateType(i.state && i.state.type))) return { file: false, why: 'open' };
   const closedAt = (i) => Date.parse(i.completedAt || i.canceledAt || '') || 0;
   const closed = mine.filter((i) => closedAt(i)).sort((a, b) => closedAt(b) - closedAt(a));
+  // RULE21 BRO-9706: the daily reader promises a new card when a fix recurs.
+  // Only a report received after the latest Done counts; replayed mail and
+  // canceled cards retain the existing noise controls.
+  if (key.startsWith(ISSUE_PREFIX) && closed[0]?.state?.type === 'completed'
+    && Number.isFinite(reportAt) && reportAt > closedAt(closed[0]) && reportAt <= nowMs) {
+    return { file: true, cameBack: closed[0].identifier };
+  }
   if (closed[0] && nowMs - closedAt(closed[0]) < coolDays * 86400e3) return { file: false, why: 'cooling' };
   // A key that keeps coming back is not fixable by another card; stop refiling and let the note show it.
   if (closed.filter((i) => nowMs - closedAt(i) < windowDays * 86400e3).length > maxRefiles) return { file: false, why: 'gave-up' };
@@ -612,6 +620,15 @@ const MARKET_EVIDENCE = [
 // A seat-based capacity percentage can exceed 100 when standing room is sold.
 const BOX_OFFICE_EVIDENCE = 'For Broadway box office reports, attendance can exceed the number of seats offered because of standing room or extra seating. Capacity above 100% alone is not evidence of an error. Check the arithmetic when attendance and seats offered are provided: flag a calculation that disagrees with those figures, or other independent evidence of a data error; do not assume the reason for a particular excess without evidence.';
 
+// RULE21 BRO-9706: weekly publication counts were mistaken for collection delays.
+// Apply the same evidence rule when proposing a finding and when verifying it.
+const REVIEW_TIMING_EVIDENCE = [
+  'Publication timing is not collection timing. Newsletter counts of new reviews this week use publishDate, not when the site discovered, collected or scored a review. Reviews may legitimately be published after opening night.',
+  'An opening date plus a weekly review count or a growing total alone does not establish missing or late collection. If 4 of 7 reviews were published this week, the other 3 fall outside that week; it does not mean those 3 were late. Do not assume all eventual reviews existed at opening.',
+  'Require independent evidence for a collection delay: a review known to be published and available but absent from the site, a failed collection job, or publication and first-seen timestamps showing a delay. Unknown collection timestamps are uncertainty, not proof that collection was prompt or late.',
+  'Still flag explicit missing-review coverage, an opened show with zero reviews, lost reviews, failed collection, or a confirmed collection delay. Do not dismiss such evidence just because reviews can publish after opening.',
+].join('\n');
+
 // RULE21 BRO-9704: the opening digest can correctly show no audience grade.
 // Both active review stages need the distinction, using the site's threshold.
 const AUDIENCE_EVIDENCE = [
@@ -641,6 +658,7 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     MARKET_EVIDENCE,
     BOX_OFFICE_EVIDENCE,
     AUDIENCE_EVIDENCE,
+    REVIEW_TIMING_EVIDENCE,
     factsNote ? `Live facts as of now:\n${factsNote}` : '',
     '',
     `REPORT (${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
@@ -684,6 +702,7 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     MARKET_EVIDENCE,
     BOX_OFFICE_EVIDENCE,
     AUDIENCE_EVIDENCE,
+    REVIEW_TIMING_EVIDENCE,
     '1. real: should someone look into this? Never for: a reader reply draft waiting for Tom to send, a Reddit post or Resend draft waiting for him, a decision the email asks him to make, or something a report merely does not mention. Tom wants a fix card for anything he would otherwise have to notice and ask about himself. "yes" for: a drop or jump of 25% or more in money, sales, conversions, sign-ups or traffic (the card finds the cause; it may turn out to be fine); anything failed, broken, missing, late, stale or partial; numbers that disagree; work stuck for a long time. "no" only for: visits during previews before an official opening, the normal falloff of a show page in the weeks after its opening, wording or layout complaints, a small wobble under 25%, or a claim the report does not support.',
     '2. handledBy: is one of these open work items already about this same problem? Give its id, or null.',
     openWork.length ? openWork.slice(0, 250).map((w) => `- ${w.id}: ${scrubForModels(w.title)}`).join('\n') : '(no open work listed)',
