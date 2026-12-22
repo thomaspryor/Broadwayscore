@@ -15,21 +15,15 @@
  */
 'use strict';
 require('./lib/cli-help').exitOnHelp(module);
-const { getAccessToken, loadServiceAccount, SCOPE_WEBMASTERS, SITE_URL_GSC } = require('./submit-google-indexing');
+const { gscClient, gscAllRows, gscToken } = require('./lib/gsc-query');
 const { addDays, weekly, sameWeekLastYear, movers, brandSplit, ctrByPosition, clickShortfall, isZeroClickSuspect } = require('./lib/gsc-context');
 
-const URL = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE_URL_GSC)}/searchAnalytics/query`;
 const pct = (a, b) => (b ? `${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)}%` : 'n/a');
 
 async function main() {
   const pagesArg = (process.argv.find((a) => a.startsWith('--pages=')) || '').slice(8).split(',').filter(Boolean);
   const weeksArg = Number((process.argv.find((a) => a.startsWith('--weeks=')) || '').split('=')[1]) || 12;
-  const token = await getAccessToken(loadServiceAccount(), SCOPE_WEBMASTERS);
-  const q = async (body) => {
-    const res = await fetch(URL, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
-    if (!res.ok) throw new Error(`Search Console ${res.status}: ${(await res.text()).slice(0, 200)}`);
-    return (await res.json()).rows || [];
-  };
+  const q = gscClient(await gscToken());
   const today = new Date().toISOString().slice(0, 10);
   if (pagesArg.length) {
     // --pages=/a,/b: which searches each page shows for, and in what kind of result, last 28 days.
@@ -86,12 +80,7 @@ async function main() {
   const ctrStart = addDays(lastFinal, -27);
   // Search Console returns at most 25,000 rows a call, most-clicked first: page through them, or
   // the zero-click tail (the very rows that show under-clicking) would silently drop out.
-  const qp = [];
-  for (let startRow = 0; startRow < 250000; startRow += 25000) {
-    const part = await q({ startDate: ctrStart, endDate: lastFinal, dimensions: ['query', 'page'], rowLimit: 25000, startRow });
-    qp.push(...part);
-    if (part.length < 25000) break;
-  }
+  const qp = await gscAllRows(q, { startDate: ctrStart, endDate: lastFinal, dimensions: ['query', 'page'] });
   const curve = ctrByPosition(qp);
   const order = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11-15', '16-20', '21+'];
   console.log(`\nClick rate by Google position, ${ctrStart}..${lastFinal}, non-brand (${qp.length} query+page rows; anonymised queries not included):`);

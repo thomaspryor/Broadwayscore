@@ -133,6 +133,14 @@ function tilesHtml(tiles) {
   if (!Array.isArray(tiles) || !tiles.length) return '';
   const tile = (t) => {
     const lines = (t.lines || []).map((l) => {
+      // BRO-9736: a {text, tone} line colours its leading figure only when tone is 'up'/'down'
+      // (outside the normal range, insight-gate.js); a plain change stays grey.
+      if (l && typeof l === 'object') {
+        const m2 = String(l.text).match(/^([+−±-]\d+%)(.*)$/);
+        const c = l.tone === 'up' ? '#047857' : l.tone === 'down' ? '#b91c1c' : null;
+        if (!m2 || !c) return `<div style="font-size:12px;color:#6b7280;">${escapeHtml(l.text)}</div>`;
+        return `<div style="font-size:12px;color:#6b7280;"><span style="color:${c};font-weight:600;">${escapeHtml(m2[1])}</span>${escapeHtml(m2[2])}</div>`;
+      }
       // Colour only the leading change figure: green up, red down.
       const m = String(l).match(/^([+−-]\d+%)(.*)$/);
       if (!m) return `<div style="font-size:12px;color:#6b7280;">${escapeHtml(l)}</div>`;
@@ -174,6 +182,51 @@ function buildHtml(md, { runUrl, tiles, images, dashboardUrl, accounts, social, 
   const safeUrl = runUrl ? attr(runUrl) : '';
   const link = runUrl ? `<p style="margin:16px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${safeUrl}">${safeUrl}</a></p>` : '';
   return `<div style="font-family:${FONT};font-size:14px;line-height:1.5;color:#111827;max-width:720px;">${title ? markdownToHtml(title) : ''}${block}${markdownToHtml(rest)}${acct}${dash}${link}</div>`;
+}
+
+/**
+ * The short Monday email (BRO-9736, the layout the owner approved Dec 22 2026): a short-version
+ * box, tiles that colour only unusual weeks, Google in context, the visits chart, the iPhone app,
+ * signed-in readers, then the existing Social and competitor sections, and a method footnote.
+ * `b` is scripts/lib/weekly-brief.js buildBrief output; `shareImage`/`images` are rendered charts.
+ */
+function briefHtml(b, { title, shareImage, images, social, competitors, dashboardUrl, accountsUrl, runUrl }) {
+  const p = (t, extra = '') => `<p style="margin:6px 0;${extra}">${t}</p>`;
+  const small = 'font-size:12px;color:#6b7280;';
+  const box = `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;margin:8px 0 12px;"><div style="font-weight:700;margin-bottom:4px;">The short version</div><ul style="margin:0;padding-left:18px;">${b.bullets.map((x) => `<li style="margin:3px 0;">${x}</li>`).join('')}</ul></div>`;
+  let html = `<h2 style="font-size:20px;margin:4px 0 8px;">${escapeHtml(title)}</h2>${box}${tilesHtml(b.tiles)}`;
+  // Google in context: the share chart and only the pages that call for a decision.
+  if (b.share || b.clickRows.length) {
+    html += `${H2}Google search, in context</h2>`;
+    if (b.share) html += p(`Clicks per Broadway search: ${b.share.current}, usual range ${b.share.band[0]} to ${b.share.band[1]}.`);
+    if (shareImage) html += chartsHtml([shareImage]);
+    if (b.clickRows.length) {
+      const td = 'padding:6px 4px;border-bottom:1px solid #e5e7eb;font-size:13px;';
+      html += `${H3}Pages Google shows but people skip</h3><table style="border-collapse:collapse;width:100%;"><tr><th style="${td}text-align:left;color:#6b7280;">Page</th><th style="${td}text-align:right;color:#6b7280;">Position</th><th style="${td}text-align:right;color:#6b7280;">Clicks</th><th style="${td}text-align:right;color:#6b7280;">Usual there</th></tr>`
+        + b.clickRows.map((r) => `<tr><td style="${td}">${escapeHtml(r.page)}</td><td style="${td}text-align:right;">${r.position}</td><td style="${td}text-align:right;color:#b91c1c;font-weight:600;">${r.clicks}</td><td style="${td}text-align:right;">${r.expected}</td></tr>`).join('') + '</table>';
+    }
+  }
+  if (b.actions.length) html += `${H2}Worth acting on</h2><ul style="margin:0;padding-left:20px;">${b.actions.map((x) => `<li style="margin:4px 0;">${x}</li>`).join('')}</ul>`;
+  if (images && images.length) html += `${H2}Visits per week</h2>${chartsHtml(images.slice(0, 1))}`;
+  if (b.appTiles.length || b.appLine) html += `${H2}iPhone app</h2>${tilesHtml(b.appTiles)}${b.appLine ? p(escapeHtml(b.appLine)) : ''}`;
+  if (b.readers.length) html += `${H2}Signed-in readers</h2>${tilesHtml(b.readers)}${accountsUrl ? p(`<a href="${attr(accountsUrl)}" style="${LINK}">Accounts page</a> for the daily numbers.`, small) : ''}`;
+  // Social: the one-line takeaway; every post and comment moves to the separate social email.
+  if (social && social.weekly && social.weekly.takeaway) html += `${H2}Social</h2>${p(escapeHtml(social.weekly.takeaway))}${p('Every post, comment and channel is in the weekly social email.', small)}`;
+  else if (social && social.error) html += socialHtml(social);
+  html += require('./competitor-watch-section').competitorHtml(competitors);
+  html += `<div style="margin-top:20px;border-top:1px solid #e5e7eb;padding-top:8px;">${b.footnote.map((f) => p(escapeHtml(f), small)).join('')}${p('The full report, every page and every show, is attached.', small)}</div>`;
+  if (dashboardUrl) html += p(`<a href="${attr(dashboardUrl)}" style="${LINK}font-weight:600;">See the dashboard</a> for the full charts.`);
+  if (runUrl) html += p(`Run log (for debugging only): <a href="${attr(runUrl)}">${escapeHtml(runUrl)}</a>`, 'color:#9ca3af;font-size:11px;');
+  return `<div style="font-family:${FONT};font-size:14px;line-height:1.5;color:#111827;max-width:720px;">${html}</div>`;
+}
+
+/** account-dashboard.json as-is (null when absent, unreadable or older than 3 days). */
+function loadAccountsRaw(accountsPath, now = Date.now()) {
+  if (!accountsPath || !fs.existsSync(accountsPath)) return null;
+  try {
+    const d = JSON.parse(fs.readFileSync(accountsPath, 'utf8'));
+    return d.generatedAt && now - Date.parse(d.generatedAt) <= 3 * 86400000 ? d : null;
+  } catch { return null; }
 }
 
 /**
@@ -343,10 +396,12 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   // The GA-style block is optional: an older artifact (or a failed metrics
   // write) still sends the plain summary.
   let tiles = null;
+  let metricsJson = null;
   let charts = { images: [], attachments: [] };
   if (metricsPath && fs.existsSync(metricsPath)) {
     try {
       const m = JSON.parse(fs.readFileSync(metricsPath, 'utf8'));
+      metricsJson = m;
       tiles = m.tiles;
       charts = await renderCharts(m.charts);
     } catch (e) { console.error(`[email] metrics at ${metricsPath} unreadable (${e.message}); sending without tiles`); }
@@ -358,7 +413,43 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   if (extras) { body = X.insertExtras(body, extras); tiles = X.mergeTiles(tiles, extras); }
   const competitors = require('./competitor-watch-section').loadCompetitorSection(competitorsPath);
   subject = `${subjectPrefix}${subject}`;
-  const html = require('./email-type-floor.js').enforceTypeFloor(buildHtml(body, { runUrl, tiles, images: charts.images, dashboardUrl, accounts, social, competitors }));
+  let html = null;
+  const extraAttachments = [];
+  const ds = ((((metricsJson || {}).charts || {}).weekly || {}).data || {});
+  // The visits series must end on the same Monday as every other number in the brief.
+  const visitsAligned = extras && extras.week && ds.labels && ds.labels.length
+    && ds.labels[ds.labels.length - 1] === new Date(`${extras.week.start}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  if (extras && extras.brief && !extras.brief.error && metricsJson) try {
+    // BRO-9736: the short layout. The long human summary goes into the attachment.
+    const H = require('./traffic-report-human');
+    const shows = H.loadShows();
+    const sets = ds.datasets || [];
+    if (!visitsAligned) console.error('[email] visits chart does not end on the brief week; leaving the visits tile out');
+    const b = require('./weekly-brief').buildBrief({
+      week: extras.week, visits: visitsAligned && sets[0] ? sets[0].data.slice(-9) : null,
+      tickets: extras.brief.tickets, search: extras.brief.search, app: extras.brief.app,
+      accounts: loadAccountsRaw(accountsPath), pageName: (path) => H.pageName(path, shows).replace(/^the /, '').replace(/^./, (c) => c.toUpperCase()),
+    });
+    let shareImage = null;
+    const cfg = require('./weekly-brief').shareChartConfig(b.share);
+    if (cfg) {
+      const png = await renderChartPng(cfg, { height: 280 });
+      if (png) { shareImage = { cid: 'google-share', alt: 'Google clicks per Broadway search' }; extraAttachments.push({ filename: 'google-share.png', content: png.toString('base64'), content_id: 'google-share' }); }
+    }
+    const title = `Your week: ${b.weekLabel}`;
+    subject = `${subjectPrefix}${b.subject}`;
+    html = briefHtml(b, { title, shareImage, images: charts.images, social, competitors, dashboardUrl, accountsUrl, runUrl });
+    extraAttachments.push({ filename: 'traffic-summary.md', content: Buffer.from(body).toString('base64') });
+  } catch (e) {
+    // Any fault in the short layout falls back to the old one: the email must still go out.
+    console.error(`[email] short layout failed (${e.message}); sending the full layout`);
+    html = null; extraAttachments.length = 0; subject = `${subjectPrefix}${summaryPath ? buildHumanSubject(body) : buildSubject(md)}`;
+  }
+  if (!html) {
+    html = buildHtml(body, { runUrl, tiles, images: charts.images, dashboardUrl, accounts, social, competitors });
+  }
+  html = require('./email-type-floor.js').enforceTypeFloor(html);
+  charts.attachments.push(...extraAttachments.filter((a) => a.content_id));
   if (dryRun) {
     console.log(`[email] DRY RUN — would send "${subject}" to ${OWNER_EMAIL} (${html.length} bytes HTML, ${tiles ? tiles.length : 0} tiles, ${charts.images.length} charts, ${md.length} bytes attachment)`);
     return { sent: false, reason: 'dry-run', subject, html, attachments: charts.attachments };
@@ -369,7 +460,7 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
       to: [OWNER_EMAIL],
       subject,
       html,
-      attachments: [...charts.attachments, { filename: 'traffic-sources-report.md', content: Buffer.from(md).toString('base64') }],
+      attachments: [...charts.attachments, ...extraAttachments.filter((a) => !a.content_id), { filename: 'traffic-sources-report.md', content: Buffer.from(md).toString('base64') }],
     }, { Authorization: `Bearer ${RESEND_API_KEY}` });
     return { sent: true, subject, to: OWNER_EMAIL };
   } catch (e) {
@@ -377,4 +468,4 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   }
 }
 
-module.exports = { sendTrafficReportEmail, accountsHtml, loadAccountsSection, socialHtml, loadSocialSection, markdownToHtml, splitReport, buildSubject, buildHumanSubject, buildHtml, tilesHtml, chartsHtml, renderChartPng, renderCharts };
+module.exports = { briefHtml, loadAccountsRaw, sendTrafficReportEmail, accountsHtml, loadAccountsSection, socialHtml, loadSocialSection, markdownToHtml, splitReport, buildSubject, buildHumanSubject, buildHtml, tilesHtml, chartsHtml, renderChartPng, renderCharts };

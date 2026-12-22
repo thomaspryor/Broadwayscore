@@ -365,6 +365,10 @@ jobs:
           PARTNERIZE_PUBLISHER_ID: ${{ secrets.PARTNERIZE_PUBLISHER_ID }}
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
           POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          # BRO-9736: Google Trends demand (one ScrapingDog call a week) and the iPhone app's
+          # App Store downloads (read-only: the app repo's app-downloads artifact).
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          APP_REPO_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
         run: node scripts/build-weekly-extras.js --out=traffic-analysis/weekly-extras.json
 
       # The owner reads email, not GitHub. Transactional to OWNER_EMAIL only; never a broadcast.

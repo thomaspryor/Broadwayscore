@@ -41,10 +41,13 @@ async function gatherSearch(today, { fetchImpl = fetch } = {}) {
   } catch (e) { return { error: `Search Console did not load (${errText(e)})` }; }
 }
 
-async function buildExtras({ now = new Date(), gather = { gatherAffiliate, gatherSearch } } = {}) {
+async function buildExtras({ now = new Date(), gather = { gatherAffiliate, gatherSearch, buildBriefData: (o) => require('./weekly-brief-gather').buildBriefData(o) } } = {}) {
   const win = lastFullWeek(now);
   const [affiliate, search] = [await gather.gatherAffiliate(win), await gather.gatherSearch(new Date(now).toISOString().slice(0, 10))];
-  return { builtAt: new Date().toISOString(), week: { start: win.start, end: win.end }, calendar: calendarContext(win), affiliate, search };
+  // BRO-9736: weekly series for the short top of the email (weekly-brief.js judges them).
+  let brief;
+  if (gather.buildBriefData) { try { brief = await gather.buildBriefData({ now, win }); } catch (e) { brief = { error: errText(e) }; } }
+  return { builtAt: new Date().toISOString(), week: { start: win.start, end: win.end }, calendar: calendarContext(win), affiliate, search, brief };
 }
 
 module.exports = { gatherAffiliate, gatherSearch, buildExtras };
