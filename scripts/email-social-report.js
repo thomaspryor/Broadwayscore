@@ -32,11 +32,14 @@ const path = require('path');
 require('./lib/load-env').loadEnv();
 const { phQuery, REAL_USERS_WHERE } = require('./lib/posthog-query');
 const { buildPostRows } = require('./lib/social-report');
-const { buildChannelsReport, markEmailed, NETWORKS } = require('./lib/social-channels-report');
+const { buildChannelsReport, markEmailed, NETWORKS, REDDIT_DOMAIN_RE } = require('./lib/social-channels-report');
 const { sendSocialChannelsEmail } = require('./lib/social-channels-email');
 
 const DAYS = 77; // 9 ET weeks plus a few days' margin
-const NY_WEEK = "toString(toStartOfWeek(toTimeZone(timestamp, 'America/New_York'), 1))";
+// Monday-start weeks of the session's start date in UTC (the PostHog project clock is not UTC).
+const UTC_WEEK = "toString(toStartOfWeek(toDate(toTimeZone(session.$start_timestamp, 'UTC')), 1))";
+const PERSON_DAYS = "count(DISTINCT concat(toString(person_id), toString(toDate(toTimeZone(session.$start_timestamp, 'UTC')))))";
+const ENTRY_DOMAIN = "coalesce(nullIf(session.$entry_referring_domain, ''), '$direct')";
 
 function parseArgs(argv) {
   return Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), true] : [a.slice(2, i), a.slice(i + 1)]; }));
@@ -61,19 +64,30 @@ async function loadPosts(postsFile, sinceIso) {
  * clicks through /links tagged with the network. Reddit by referrer.
  */
 async function loadPeople() {
+  // A visit is one person arriving from a source on a day (UTC, by session
+  // start), on real-user pageviews, credited by the session's entry UTM tags or
+  // referrer. Counting sessions instead let one reader who kept reopening the
+  // same tagged X link count as 110 visits over Dec 2-20 (59 of the 59 "X
+  // visits" in the week of Nov 30 came from 2 people), so a person counts once
+  // a day per source.
   const base = `event = '$pageview' AND timestamp > now() - INTERVAL ${DAYS} DAY AND ${REAL_USERS_WHERE}`;
   // Every link the posting code writes carries utm_medium=social (autopost,
   // brief, roundup and video campaigns alike); the bio page keeps the network tag.
-  const social = `(properties.utm_medium = 'social' OR properties.$pathname = '/links')
-    AND properties.utm_source IN (${NETWORKS.map((n) => `'${n}'`).join(', ')})`;
-  const rows = await phQuery(`SELECT ${NY_WEEK}, properties.utm_source, count(DISTINCT person_id)
+  const social = `(session.$entry_utm_medium = 'social' OR session.$entry_pathname = '/links')
+    AND session.$entry_utm_source IN (${NETWORKS.map((n) => `'${n}'`).join(', ')})`;
+  const rows = await phQuery(`SELECT ${UTC_WEEK}, session.$entry_utm_source, ${PERSON_DAYS}
     FROM events WHERE ${base} AND ${social} GROUP BY 1, 2 LIMIT 1000`);
   const people = {};
   for (const [week, net, n] of rows) (people[week] ||= {})[net] = Number(n);
-  const tot = await phQuery(`SELECT ${NY_WEEK}, count(DISTINCT person_id) FROM events WHERE ${base} AND ${social} GROUP BY 1 LIMIT 100`);
+  // The total counts a person once a day however many networks they came from,
+  // so it can be less than the network rows added up.
+  const tot = await phQuery(`SELECT ${UTC_WEEK}, ${PERSON_DAYS} FROM events WHERE ${base} AND ${social} GROUP BY 1 LIMIT 100`);
   const peopleTotal = Object.fromEntries(tot.map(([w, n]) => [w, Number(n)]));
-  const red = await phQuery(`SELECT ${NY_WEEK}, count(DISTINCT person_id) FROM events
-    WHERE ${base} AND properties.$referring_domain ILIKE '%reddit%' GROUP BY 1 LIMIT 100`);
+  // Reddit = the domains sourceName() calls Reddit (www/old/new.reddit.com and
+  // the app, com.reddit.*), matched in the query so a person on two of them
+  // the same day still counts once.
+  const red = await phQuery(`SELECT ${UTC_WEEK}, ${PERSON_DAYS} FROM events
+    WHERE ${base} AND match(lower(${ENTRY_DOMAIN}), '${REDDIT_DOMAIN_RE}') GROUP BY 1 LIMIT 100`);
   const reddit = Object.fromEntries(red.map(([w, n]) => [w, Number(n)]));
   return { people, peopleTotal, reddit };
 }
@@ -143,8 +157,11 @@ async function main() {
   }
   if (args['dry-run']) { console.log(`[social-channels] DRY RUN: "${res.subject}"`); return; }
   // Resend refuses a reused Idempotency-Key whose body changed (a backup run
-  // re-measures): the email already went out, so record it as sent.
-  if (!res.sent && /\b409\b|idempoten/i.test(String(res.reason)) && !preview) {
+  // re-measures): the email already went out, so record it as sent. A
+  // concurrent-request conflict means the other send may still fail, so it is
+  // not taken as sent; the next run retries.
+  const reason = String(res.reason || '');
+  if (!res.sent && !preview && (/invalid_idempotent_request/i.test(reason) || (/\b409\b/.test(reason) && !/concurrent/i.test(reason)))) {
     console.log(`[social-channels] Resend says this week was already sent (${res.reason}); recording it`);
     res.sent = true;
   }

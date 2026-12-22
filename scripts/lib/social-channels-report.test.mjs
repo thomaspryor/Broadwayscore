@@ -29,9 +29,10 @@ function steadyPosts({ weeks = 9, tiktokThisWeek = 160, xReach = 100 } = {}) {
 }
 const steadyPeople = () => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [new Date(Date.parse('2026-10-19T12:00:00Z') + i * 7 * DAY).toISOString().slice(0, 10), { twitter: 4, bluesky: 1 }]));
 
-test('weekKey is the ET Monday, also late Sunday night ET', () => {
-  assert.equal(weekKey(Date.parse('2026-12-21T04:30:00Z')), '2026-12-14'); // Sun 11:30 PM ET
-  assert.equal(weekKey(Date.parse('2026-12-21T05:30:00Z')), '2026-12-21'); // Mon 12:30 AM ET
+test('weekKey is the UTC Monday, as the traffic email counts weeks', () => {
+  assert.equal(weekKey(Date.parse('2026-12-20T23:59:00Z')), '2026-12-14'); // Sun, last minute UTC
+  assert.equal(weekKey(Date.parse('2026-12-21T00:00:00Z')), '2026-12-21'); // Mon 00:00 UTC
+  assert.equal(weekKey(Date.parse('2026-12-17T12:00:00Z')), '2026-12-14'); // midweek
 });
 
 test('Buffer metrics: views or impressions are reach; Bluesky has none', () => {
@@ -54,7 +55,8 @@ test('a post far above its own network normal is a standout; one in line is not'
   assert.equal(report.standouts.length, 1);
   assert.equal(report.standouts[0].service, 'tiktok');
   assert.ok(report.standouts[0].times > 9);
-  assert.match(report.verdict, /One post broke out: TikTok/);
+  assert.match(report.verdict, /broke out on TikTok/);
+  assert.doesNotMatch(report.verdict, /\dx a typical/, 'numbers live in the breakout section, not the headline too');
   // 2x normal is ordinary swing for a small account, not a standout.
   const two = buildChannelsReport({ posts: steadyPosts({ tiktokThisWeek: 320 }), people: steadyPeople(), now: NOW }).report;
   assert.equal(two.standouts.length, 0);
@@ -139,4 +141,69 @@ test('the total of people sent to the site uses the deduplicated count when give
   const peopleTotal = Object.fromEntries(Object.keys(people).map((w) => [w, 4])); // the X and Bluesky reader overlap
   const { report } = buildChannelsReport({ posts: steadyPosts(), people, peopleTotal, now: NOW });
   assert.equal(report.tiles.people.value, 4);
+});
+
+test('breakout pattern: same post on two networks, and a post type checked against chance', async () => {
+  const { describeStandouts, fisherGreater } = await import('./social-channels-report.js').then((m) => m.default || m);
+  const prior = ['2026-11-02', '2026-11-09'];
+  const mk = (service, lane, reach, week = '2026-11-02') => ({ service, lane, reach, week });
+  // Videos broke out 2 of 10 times, other posts 2 of 40: leans, but could be chance.
+  const past = [
+    ...Array.from({ length: 8 }, () => mk('tiktok', 'video', 100)), mk('tiktok', 'video', 900), mk('tiktok', 'video', 900),
+    ...Array.from({ length: 38 }, () => mk('tiktok', 'score', 100)), mk('tiktok', 'score', 900), mk('tiktok', 'score', 900),
+  ];
+  const standouts = [{ service: 'tiktok', lane: 'video', title: 'Spring Awakening (video)' }, { service: 'youtube', lane: 'video', title: 'Spring Awakening (video)' }];
+  const leaning = describeStandouts(standouts, past, prior);
+  assert.match(leaning, /Same video on TikTok and YouTube/);
+  assert.match(leaning, /2 of 10 videos broke out, against 2 of 40 other posts/);
+  assert.match(leaning, /not proven yet/);
+  // Videos 6 of 10 against 1 of 40: well past chance, so it says do more.
+  const strong = [
+    ...Array.from({ length: 4 }, () => mk('tiktok', 'video', 100)), ...Array.from({ length: 6 }, () => mk('tiktok', 'video', 900)),
+    ...Array.from({ length: 39 }, () => mk('tiktok', 'score', 100)), mk('tiktok', 'score', 900),
+  ];
+  assert.match(describeStandouts(standouts, strong, prior), /more than chance, so post more videos/);
+  assert.ok(fisherGreater(6, 10, 1, 40) < 0.05);
+  assert.equal(describeStandouts([], past, prior), null);
+});
+
+test('email: plain verdict words with the usual figure, no ranges, one line per table cell', () => {
+  const report = JSON.parse(JSON.stringify({
+    week: '2026-12-14', verdict: 'Nothing moved outside its normal range this week.', posted: 10, postedNormal: 10, realWeeks: 1, minRealWeeks: 4, monthly: false,
+    tiles: { reach: { value: 2756, verdict: 'normal', mean: 2321, low: 0, high: 4679 }, likes: { value: 81, verdict: 'up', mean: 39, low: 10, high: 70 }, people: { value: 25, verdict: 'normal', mean: 41, low: 0, high: 90 }, reddit: { value: 211, verdict: 'normal', mean: 147, low: 60, high: 230 } },
+    networks: [{ network: 'twitter', name: 'X', posts: 5, reach: 900, likes: 0, people: 20, reachJudge: { verdict: 'normal', mean: 1000.4 }, peopleJudge: { verdict: 'too-few', mean: 12 }, normal: { postsPerWeek: 5, peoplePerWeek: 0.1 } }],
+    standouts: [], standoutPattern: null, decisions: [], series: { people: [] },
+  }));
+  const html = buildHtml(report);
+  assert.match(html, /Normal week \(usual 2,321\)/);
+  assert.match(html, /Above normal \(usual 39\)/);
+  assert.doesNotMatch(html, /4,679|normal swing up to|anything from/);
+  const cells = html.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
+  assert.ok(cells.length >= 5);
+  for (const c of cells) assert.doesNotMatch(c, /<div|<br/, `cell holds one line: ${c}`);
+  assert.doesNotMatch(html, /0\.1/);
+});
+
+test('Reddit query matches exactly the domains the traffic email calls Reddit', () => {
+  const { REDDIT_DOMAIN_RE } = require('./social-channels-report.js');
+  const { sourceName } = require('./traffic-report-human.js');
+  const re = new RegExp(REDDIT_DOMAIN_RE.replace(/\\\\/g, '\\'));
+  for (const d of ['www.reddit.com', 'old.reddit.com', 'reddit.com', 'com.reddit.frontpage', 'new.reddit.com', 'google.com', 'notreddit.com', '$direct', 'out.reddit.com']) {
+    assert.equal(re.test(d.toLowerCase()), sourceName(d) === 'Reddit', d);
+  }
+});
+
+test('breakout text: one network twice is not "travelled", and a non-video says post', async () => {
+  const { describeStandouts } = require('./social-channels-report.js');
+  const one = describeStandouts([{ service: 'twitter', lane: 'score', title: 'X' }, { service: 'twitter', lane: 'score', title: 'X' }], [], []);
+  assert.ok(!one || !/travelled|X and X/.test(one));
+  const two = describeStandouts([{ service: 'twitter', lane: 'score', title: 'X' }, { service: 'threads', lane: 'score', title: 'X' }], [], []);
+  assert.match(two, /Same post on X and Threads/);
+});
+
+test('on-time cutoff counts from 00:00 UTC Monday, the end of a UTC week', () => {
+  const end = Date.parse('2026-12-21T00:00:00Z');
+  const at = (h) => buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), now: end + h * 3600e3 }).history.weeks['2026-12-14'];
+  assert.ok(!at(41).backfilled, '41h after the week ended is on time');
+  assert.ok(at(43).backfilled, '43h after is late');
 });

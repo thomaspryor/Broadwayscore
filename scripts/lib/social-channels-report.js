@@ -47,17 +47,20 @@ const LANE_MIN_POSTS = 8;
 const LANE_GAP = 1.5;
 const LANE_MIN_NETWORKS = 2;
 // A week first measured more than this long after it ended is not comparable.
-const LATE_MS = 36 * 3600 * 1000;
+// Weeks end at 00:00 UTC Monday; the run is Monday 09:30 UTC (13:30 backup), so a
+// first measurement up to Tuesday afternoon UTC still counts as on time.
+// HogQL match() pattern for the domains the traffic email's sourceName() calls Reddit.
+const REDDIT_DOMAIN_RE = '(^|\\\\.)reddit\\\\.|^com\\\\.reddit\\\\.';
+const LATE_MS = 42 * 3600 * 1000;
 
 const networkName = (s) => NETWORK_NAMES[s] || s;
 
-/** Monday 00:00 America/New_York of the week holding ms, as YYYY-MM-DD. */
+/** Monday of the UTC week holding ms, as YYYY-MM-DD. */
 function weekKey(ms) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(new Date(ms));
-  const get = (t) => parts.find((p) => p.type === t).value;
-  const day = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[get('weekday')];
-  const d = new Date(Date.UTC(+get('year'), +get('month') - 1, +get('day')) - day * DAY_MS);
-  return d.toISOString().slice(0, 10);
+  // Monday-start weeks in UTC, matching how the Monday traffic email dates visits.
+  const d = new Date(ms);
+  const day = (d.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - day * DAY_MS).toISOString().slice(0, 10);
 }
 const addWeeks = (key, n) => new Date(Date.parse(`${key}T12:00:00Z`) + n * 7 * DAY_MS).toISOString().slice(0, 10);
 
@@ -127,7 +130,7 @@ function weeklyFromPosts(posts, weeks) {
  * @param peopleTotal {week: uniquePeople} the same across all networks, deduplicated
  * @param reddit  {week: uniquePeople} people from Reddit (the owner's own posts; shown apart)
  * @param history {weeks: {week: {backfilled?, networks: {network: summary}}}} stored snapshots
- * @param now     ms; the report covers the last full Mon-Sun week (ET) before now
+ * @param now     ms; the report covers the last full Mon-Sun week (UTC) before now
  * @returns {report, history} report for the email, history with this week's snapshot added
  */
 function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit = {}, history = { weeks: {} }, now = Date.now() } = {}) {
@@ -144,7 +147,7 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // more than LATE_MS after the week ended is not comparable either, so it is
   // stored as backfilled.
   const existing = stored[week] || null; // kept as is, backfilled or not: never re-measured
-  const late = now - Date.parse(`${addWeeks(week, 1)}T05:00:00Z`) > LATE_MS;
+  const late = now - Date.parse(`${addWeeks(week, 1)}T00:00:00Z`) > LATE_MS;
   weekData[week] = existing || { networks: rebuilt[week], measuredAt: new Date(now).toISOString(), ...(late ? { backfilled: true } : {}) };
   const realWeeks = prior.filter((w) => !weekData[w].backfilled).length;
   const firstWeek = (net) => rows.filter((r) => !net || r.service === net).reduce((m, r) => (m && m < r.week ? m : r.week), null);
@@ -195,6 +198,7 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
       reachJudge: cur.reach == null ? null : judgeBuffer(cur.reach, own, val('reach')),
       likesJudge: judgeBuffer(cur.likes, own, val('likes')),
       peopleJudge: judgeWeek(peopleIn(week, n), own.map((w) => peopleIn(w, n))),
+      weeksJudged: own.length,
       normal: { medianReach: eight.medianReach, likeRate: eight.likeRate, watch: eight.watch, postsPerWeek: own.length ? eight.posts / own.length : null, peoplePerWeek: own.length ? own.reduce((s, w) => s + peopleIn(w, n), 0) / own.length : null },
     };
   }).filter((r) => r.posts > 0 || r.normal.postsPerWeek > 0);
@@ -206,6 +210,8 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
     return { ...r, typical, times: typical ? r.reach / typical : null, baseline: base.length };
   }).filter((r) => r.baseline >= STANDOUT_MIN_BASELINE && r.reach >= STANDOUT_MIN_REACH && r.times >= STANDOUT_X)
     .sort((a, b) => b.times - a.times).slice(0, 3);
+
+  const standoutPattern = describeStandouts(standouts, rows, prior);
 
   // Post types over the 8 earlier weeks (this week's young posts left out, so
   // a type posted mostly lately is not judged on half-grown numbers). Compared
@@ -237,18 +243,22 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
       ? `${cap(l.name)} reached about ${l.index.toFixed(1)} times as many as other posts on the same network, on every network with enough of them (${names}; ${l.posts} posts, last ${WEEKS} weeks). Worth posting more of them.`
       : `${cap(l.name)} reached about ${Math.round(l.index * 100)}% of what other posts reach on the same network, on every network with enough of them (${names}; ${l.posts} posts, last ${WEEKS} weeks). Worth posting fewer, or changing them.` });
   }
-  const zeroSite = networks.filter((r) => r.normal.postsPerWeek >= 2 && (r.normal.peoplePerWeek || 0) < 1 && !['tiktok', 'youtube', 'instagram'].includes(r.network));
-  for (const r of zeroSite) decisions.push({ kind: 'network', text: `${r.name} sent fewer than 1 person a week to the site over ${WEEKS} weeks while posting ${r.normal.postsPerWeek.toFixed(0)} times a week. If site visits are the goal, it is the first network to cut.` });
+  const zeroSite = networks.filter((r) => r.weeksJudged >= WEEKS && r.normal.postsPerWeek >= 2 && (r.normal.peoplePerWeek || 0) < 1 && !['tiktok', 'youtube', 'instagram'].includes(r.network));
+  for (const r of zeroSite) decisions.push({ kind: 'network', text: `${r.name} sent fewer than 1 visit a week to the site over ${WEEKS} weeks while posting ${r.normal.postsPerWeek.toFixed(0)} times a week. If site visits are the goal, it is the first network to cut.` });
   for (const s of standouts) decisions.push({ kind: 'standout', text: `"${s.title}" on ${networkName(s.service)} reached ${fmt(s.reach)}, ${s.times.toFixed(1)} times a typical ${networkName(s.service)} post. One post proves little, but it is worth a look at what made it travel.` });
 
   // The headline uses only the three totals and the strict standout test. The
   // per-network table colours its own cells, but with ~20 per-network checks a
   // week one would trip by chance most weeks, so they never drive the headline.
   const flagged = [tiles.reach, tiles.likes, tiles.people].filter((t) => t.verdict === 'up' || t.verdict === 'down');
-  const tileFlags = flagged.map((t) => `${{ reach: 'Views and impressions', likes: 'Likes and shares', people: 'People sent to the site' }[t.key]} ${t.verdict === 'up' ? 'above' : 'below'} normal`);
-  const standoutLine = standouts.length
-    ? `${standouts.length === 1 ? 'One post' : `${standouts.length} posts`} broke out: ${standouts.map((s) => `${networkName(s.service)} (${s.times.toFixed(1)}x a typical post)`).join(', ')}`
-    : null;
+  const tileFlags = flagged.map((t) => `${{ reach: 'Views and impressions', likes: 'Likes and comments', people: 'Site visits from posts' }[t.key]} ${t.verdict === 'up' ? 'above' : 'below'} normal`);
+  // Name the post once; the numbers live in the breakout section, not here too.
+  const titles = [...new Set(standouts.map((s) => s.title))];
+  const nets = standouts.map((s) => networkName(s.service));
+  const andList = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
+  const standoutLine = !standouts.length ? null
+    : titles.length === 1 ? `${titles[0].replace(/ \(video\)$/, ' video')} broke out on ${andList([...new Set(nets)])}`
+      : `${standouts.length === 1 ? 'One post' : `${standouts.length} posts`} broke out, on ${andList([...new Set(nets)])}`;
   const lines = [...tileFlags, standoutLine].filter(Boolean);
   const verdict = lines.length ? `${lines.join('. ')}.` : 'Nothing moved outside its normal range this week.';
 
@@ -257,7 +267,7 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
     week, weekEnd: addWeeks(week, 1), prior, realWeeks, minRealWeeks: MIN_REAL_WEEKS,
     // First email of the month carries the slow 8-week calls (post types, networks to cut).
     monthly: new Date(now).getUTCDate() <= 7,
-    verdict, posted, postedNormal, tiles, networks, standouts, lanes, decisions,
+    verdict, posted, postedNormal, tiles, networks, standouts, standoutPattern, lanes, decisions,
     series: {
       people: [...prior, week].map((w) => ({ week: w, byNetwork: Object.fromEntries(NETWORKS.map((n) => [n, peopleIn(w, n)])) })),
       reddit: [...prior, week].map((w) => ({ week: w, people: reddit[w] || 0 })),
@@ -270,6 +280,63 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   return { report, history: newHistory };
 }
 
+/**
+ * What this week's breakout posts share, and whether past weeks back it up.
+ * Same title on several networks means the content travelled, not one network.
+ * A shared post type is checked against the 8 earlier weeks: how often that
+ * type broke out (STANDOUT_X its network's typical post) against everything
+ * else. "Do more" is said only when the type broke out at least twice and at
+ * twice the rate of other posts; otherwise the line says it is not a pattern yet.
+ */
+function describeStandouts(standouts, rows, prior) {
+  if (!standouts.length) return null;
+  const lines = [];
+  const byTitle = {};
+  for (const s of standouts) (byTitle[s.title] ||= []).push(s);
+  const shared = Object.entries(byTitle).find(([, list]) => list.length >= 2);
+  if (shared) {
+    const nets = [...new Set(shared[1].map((s) => networkName(s.service)))];
+    const what = shared[1].every((s) => s.lane === 'video') ? 'video' : 'post';
+    if (nets.length > 1) lines.push(`${shared[1].length === standouts.length ? `Same ${what} on ` : `The same ${what} went big on `}${nets.slice(0, -1).join(', ')} and ${nets[nets.length - 1]}, so the content travelled, not one network.`);
+  }
+  const lanesSeen = [...new Set(standouts.map((s) => s.lane))];
+  if (lanesSeen.length === 1 && lanesSeen[0]) {
+    const lane = lanesSeen[0];
+    const past = rows.filter((r) => prior.includes(r.week) && r.reach != null);
+    const typicalBy = {};
+    for (const n of new Set(past.map((r) => r.service))) typicalBy[n] = median(past.filter((r) => r.service === n).map((r) => r.reach));
+    const broke = (r) => typicalBy[r.service] && r.reach >= STANDOUT_MIN_REACH && r.reach / typicalBy[r.service] >= STANDOUT_X;
+    const mine = past.filter((r) => r.lane === lane);
+    const rest = past.filter((r) => r.lane !== lane);
+    const hitM = mine.filter(broke).length;
+    const hitR = rest.filter(broke).length;
+    const name = LANE_NAMES[lane] || lane;
+    if (mine.length >= LANE_MIN_POSTS && rest.length >= LANE_MIN_POSTS) {
+      const rateM = hitM / mine.length;
+      const rateR = hitR / rest.length;
+      const record = `Over the 8 weeks before, ${hitM} of ${mine.length} ${name} broke out, against ${hitR} of ${rest.length} other posts.`;
+      const p = fisherGreater(hitM, mine.length, hitR, rest.length);
+      if (rateM > rateR && p < 0.05) lines.push(`${record} That is more than chance, so post more ${name}.`);
+      else if (rateM > rateR) lines.push(`${record} Leaning toward ${name}, not proven yet.`);
+      else lines.push(`${record} So ${name} are not a pattern yet.`);
+    }
+  }
+  // Views are not visits: posts on these networks carry no link to the site.
+  if (standouts.every((s) => ['tiktok', 'youtube', 'instagram'].includes(s.service))) lines.push(`${standouts.length === 1 ? 'It carries' : 'These carry'} no link, so views here bring no site visits.`);
+  return lines.length ? lines.join(' ') : null;
+}
+
+/** One-sided Fisher exact test: chance of a hits share in group A at least this high if A and B were alike. */
+function fisherGreater(a, nA, b, nB) {
+  const k = a + b, n = nA + nB;
+  const lnC = (x, y) => lnFact(x) - lnFact(y) - lnFact(x - y);
+  const denom = lnC(n, k);
+  let p = 0;
+  for (let i = a; i <= Math.min(k, nA); i++) p += Math.exp(lnC(nA, i) + lnC(nB, k - i) - denom);
+  return Math.min(1, p);
+}
+function lnFact(x) { let s = 0; for (let i = 2; i <= x; i++) s += Math.log(i); return s; }
+
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function fmt(n) { return n == null ? 'n/a' : Math.round(n).toLocaleString('en-US'); }
 
@@ -281,4 +348,4 @@ function markEmailed(history, week, at) {
   return h;
 }
 
-module.exports = { buildChannelsReport, markEmailed, weekKey, addWeeks, postNumbers, summarize, median, networkName, NETWORKS, NETWORK_NAMES, fmt };
+module.exports = { REDDIT_DOMAIN_RE, fisherGreater, describeStandouts, buildChannelsReport, markEmailed, weekKey, addWeeks, postNumbers, summarize, median, networkName, NETWORKS, NETWORK_NAMES, fmt };

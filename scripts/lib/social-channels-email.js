@@ -25,46 +25,44 @@ const attr = (v) => escapeHtml(v).replace(/"/g, '&quot;');
 const shortDate = (ymd) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const pct = (x) => (x == null ? 'n/a' : `${(x * 100).toFixed(x < 0.01 ? 1 : 0)}%`);
 
-/** "Normal: 140 to 4,500" / "Too few to call a change" / coloured "+19%, above normal". */
+/** "Normal week (usual 2,300)" / coloured "Above normal (usual 2,300)". Never a range. */
 function judgeLine(j) {
-  if (!j || j.verdict === 'too-few') return { text: j && j.mean != null ? `Too few to call a change (usual ${fmt(j.mean)})` : 'Not enough weeks yet to judge', color: GREY };
-  if (j.verdict === 'up') return { text: `Above normal: usual ${fmt(j.mean)}, normal swing up to ${fmt(j.high)}`, color: GREEN };
-  if (j.verdict === 'down') return { text: `Below normal: usual ${fmt(j.mean)}, normal swing down to ${fmt(j.low)}`, color: RED };
-  return { text: `Usual ${fmt(j.mean)}; anything from ${fmt(j.low)} to ${fmt(j.high)} is normal swing`, color: GREY };
+  const usual = j && j.mean != null ? ` (usual ${fmt(j.mean)})` : '';
+  if (!j || j.verdict === 'too-few') return { text: j && j.mean != null ? `Too few to judge${usual}` : 'Not enough weeks yet to judge', color: GREY };
+  if (j.verdict === 'up') return { text: `Above normal${usual}`, color: GREEN };
+  if (j.verdict === 'down') return { text: `Below normal${usual}`, color: RED };
+  return { text: `Normal week${usual}`, color: GREY };
 }
 
-function tile(label, value, j, note) {
+function tile(label, value, j) {
   const l = judgeLine(j);
-  return `<div style="display:inline-block;box-sizing:border-box;width:48%;min-width:150px;min-height:104px;margin:0 2% 8px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;vertical-align:top;font-size:14px;line-height:1.35;">`
+  return `<div style="display:inline-block;box-sizing:border-box;width:32%;margin:0 1.3% 8px 0;padding:10px 8px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;vertical-align:top;font-size:14px;line-height:1.3;">`
     + `<div style="font-size:14px;color:${GREY};">${escapeHtml(label)}</div>`
-    + `<div style="font-size:26px;font-weight:700;color:#111827;margin:2px 0;">${escapeHtml(value)}</div>`
+    + `<div style="font-size:24px;font-weight:700;color:#111827;margin:2px 0;">${escapeHtml(value)}</div>`
     + `<div style="font-size:14px;color:${l.color};${l.color !== GREY ? 'font-weight:600;' : ''}">${escapeHtml(l.text)}</div>`
-    + (note ? `<div style="font-size:14px;color:${GREY};">${escapeHtml(note)}</div>` : '')
     + '</div>';
 }
 
-function cell(text, { color = '#111827', bold = false, align = 'right' } = {}) {
-  return `<td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;text-align:${align};font-size:14px;color:${color};${bold ? 'font-weight:600;' : ''}">${escapeHtml(text)}</td>`;
-}
+const NO_LINK = ['tiktok', 'youtube', 'instagram'];
 const verdictColor = (j) => (j && j.verdict === 'up' ? GREEN : j && j.verdict === 'down' ? RED : '#111827');
 
-/** One row per network: this week, with its typical week beside it. */
+/** One row per network, one line per cell: this week beside that network's usual week. */
 function networkTable(networks) {
-  const head = ['Network', 'Posts', 'Reach', 'Likes', 'To site'].map((h, i) => `<th style="padding:6px 4px;border-bottom:2px solid #e5e7eb;text-align:${i ? 'right' : 'left'};font-size:14px;color:${GREY};font-weight:600;">${h}</th>`).join('');
+  const th = (h, i) => `<th style="padding:6px 4px;border-bottom:2px solid #e5e7eb;text-align:${i ? 'right' : 'left'};font-size:14px;color:${GREY};font-weight:600;white-space:nowrap;">${h}</th>`;
+  const head = ['Network', 'Posts', 'Views', 'Usual views', 'Visits'].map(th).join('');
+  const td = (text, j, color) => `<td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;white-space:nowrap;color:${color || verdictColor(j)};${j && ['up', 'down'].includes(j.verdict) ? 'font-weight:600;' : ''}">${escapeHtml(text)}</td>`;
   const rows = networks.map((r) => {
-    const sub = (v) => `<div style="font-size:14px;color:${GREY};font-weight:400;">${escapeHtml(v)}</div>`;
-    const td = (main, typical, j) => `<td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;color:${verdictColor(j)};${j && ['up', 'down'].includes(j.verdict) ? 'font-weight:600;' : ''}">${escapeHtml(main)}${sub(typical)}</td>`;
-    const n = r.normal;
-    const avgReach = r.reachJudge && r.reachJudge.mean != null ? r.reachJudge.mean : null;
-    return `<tr><td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;font-size:14px;font-weight:600;"><span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${NET_COLORS[r.network] || GREY};margin-right:6px;"></span>${escapeHtml(r.name)}</td>`
-      + td(String(r.posts), `usual ${n.postsPerWeek == null ? 'n/a' : n.postsPerWeek.toFixed(0)}`)
-      + td(r.reach == null ? 'n/a' : fmt(r.reach), r.reach == null ? 'not reported' : `usual ${fmt(avgReach)}`, r.reachJudge)
-      + td(fmt(r.likes), r.likeRate == null || !r.likes ? '' : `${pct(r.likeRate)} of reach`, r.likesJudge)
-      + td(fmt(r.people), `usual ${n.peoplePerWeek == null ? 'n/a' : n.peoplePerWeek.toFixed(n.peoplePerWeek < 10 ? 1 : 0)}`, r.peopleJudge)
+    const usual = r.reachJudge && r.reachJudge.mean != null ? fmt(r.reachJudge.mean) : '–';
+    return `<tr><td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;font-size:14px;font-weight:600;white-space:nowrap;"><span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${NET_COLORS[r.network] || GREY};margin-right:6px;"></span>${escapeHtml(r.name)}</td>`
+      + td(String(r.posts))
+      + td(r.reach == null ? '–' : fmt(r.reach), r.reachJudge)
+      + td(r.reach == null ? '–' : usual, null, GREY)
+      // Video networks' posts carry no link, so a zero there is not a result.
+      + td(!r.people && NO_LINK.includes(r.network) ? '–' : fmt(r.people), r.peopleJudge)
       + '</tr>';
   }).join('');
   return `<table role="presentation" style="width:100%;border-collapse:collapse;margin:4px 0 4px;"><tr>${head}</tr>${rows}</table>`
-    + `<p style="margin:4px 0 0;font-size:14px;color:${GREY};">Grey numbers under each figure are that network's typical week over the last 8. Reach is views (impressions on X and Facebook). Likes counts every like, comment, share, repost and save.</p>`;
+    ;
 }
 
 /** Chart.js config: people the automatic posts sent to the site, by week and network. */
@@ -78,9 +76,15 @@ function peopleChart(report) {
       labels: weeks.map((w) => shortDate(w.week)),
       datasets: nets.map((n) => ({ label: NETWORK_NAMES[n], data: weeks.map((w) => w.byNetwork[n] || 0), backgroundColor: NET_COLORS[n] })),
     },
+    // QuickChart renders Chart.js 2 by default (renderChartPng sends no version), so v2 option names.
     options: {
-      plugins: { title: { display: true, text: 'People sent to the site by automatic posts, per week', font: { size: 18 } }, legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 16 } } } },
-      scales: { x: { stacked: true, ticks: { font: { size: 15 } } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0, font: { size: 15 } } } },
+      title: { display: true, text: 'Visits from automatic posts, per week', fontSize: 16 },
+      layout: { padding: 4 },
+      legend: { position: 'bottom', labels: { boxWidth: 12, fontSize: 14 } },
+      scales: {
+        xAxes: [{ stacked: true, ticks: { fontSize: 13 }, gridLines: { display: false } }],
+        yAxes: [{ stacked: true, ticks: { beginAtZero: true, precision: 0, fontSize: 13 } }],
+      },
     },
   };
 }
@@ -91,18 +95,21 @@ function buildHtml(report, { images = {} } = {}) {
   const parts = [];
   parts.push(`<h1 style="font-size:22px;margin:0 0 4px;">Your social channels, week of ${escapeHtml(shortDate(report.week))}</h1>`);
     parts.push(`<p style="margin:0 0 12px;font-size:16px;"><strong>${escapeHtml(report.verdict)}</strong> ${report.posted} posts went out (usual ${report.postedNormal == null ? 'n/a' : Math.round(report.postedNormal)}).</p>`);
-  parts.push('<div style="font-size:0;margin:4px 0 8px;">'
-    + tile('Views and impressions', fmt(t.reach.value), t.reach, 'All networks but Bluesky')
-    + tile('Likes, comments, shares', fmt(t.likes.value), t.likes)
-    + tile('Sent to the site', fmt(t.people.value), t.people, 'People, from automatic posts')
-    + tile('From Reddit', fmt(t.reddit.value), t.reddit, 'People from any Reddit link, mostly your own posts')
+  parts.push('<div style="font-size:0;margin:4px 0 4px;">'
+    + tile('Views', fmt(t.reach.value), t.reach)
+    + tile('Likes and shares', fmt(t.likes.value), t.likes)
+    + tile('Site visits from posts', fmt(t.people.value), t.people)
     + '</div>');
-  if (images.people) parts.push(`<p style="margin:8px 0;"><img src="${attr(images.people)}" alt="People sent to the site by automatic posts, per week" width="600" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
+  const rj = judgeLine(t.reddit);
+  parts.push(`<p style="margin:0 0 8px;font-size:15px;">Reddit, mostly your own posts, sent <strong>${fmt(t.reddit.value)}</strong> visits: <span style="color:${rj.color};">${escapeHtml(rj.text.charAt(0).toLowerCase() + rj.text.slice(1))}</span>.</p>`);
 
   if (report.standouts.length) {
-    parts.push(`${H2}Posts that beat their network's normal</h2>`);
-    parts.push(report.standouts.map((s) => `<p style="margin:6px 0;font-size:15px;"><strong>${escapeHtml(NETWORK_NAMES[s.service])}:</strong> ${s.link ? `<a href="${attr(s.link)}" style="color:#2563eb;">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}<br><span style="color:${GREEN};font-weight:600;">${fmt(s.reach)} reached, ${s.times.toFixed(1)}x a typical ${escapeHtml(NETWORK_NAMES[s.service])} post</span> <span style="color:${GREY};">(typical ${fmt(s.typical)}, from ${s.baseline} posts)</span></p>`).join(''));
+    parts.push(`${H2}Posts that broke out</h2>`);
+    parts.push(report.standouts.map((s) => `<p style="margin:6px 0;font-size:15px;"><strong>${escapeHtml(NETWORK_NAMES[s.service])}:</strong> ${s.link ? `<a href="${attr(s.link)}" style="color:#2563eb;">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}<br><span style="color:${GREEN};font-weight:600;">${fmt(s.reach)} views, ${s.times.toFixed(1)}x a typical ${escapeHtml(NETWORK_NAMES[s.service])} post</span> <span style="color:${GREY};">(typical post ${fmt(s.typical)})</span></p>`).join(''));
+    if (report.standoutPattern) parts.push(`<p style="margin:8px 0;font-size:15px;padding:8px 10px;background:#f0fdf4;border-radius:6px;">${escapeHtml(report.standoutPattern)}</p>`);
   }
+
+  if (images.people) parts.push(`<p style="margin:12px 0 8px;"><img src="${attr(images.people)}" alt="Visits from automatic posts, per week" width="600" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
 
   parts.push(`${H2}By network</h2>`);
   parts.push(networkTable(report.networks));
@@ -114,15 +121,8 @@ function buildHtml(report, { images = {} } = {}) {
     parts.push(`<ul style="margin:0;padding-left:20px;font-size:15px;">${decisions.map((d) => `<li style="margin:6px 0;">${escapeHtml(d.text)}</li>`).join('')}</ul>`);
   }
 
-  const notes = [
-    'Buffer does not report follower counts for any network, so follower growth is not in this email. Instagram is the only network that reports new follows from a post.',
-    'Bluesky reports no views, so it has no reach number.',
-    'TikTok, YouTube and Instagram posts carry no link, so site visits from them are only people who tapped the link in the profile.',
-    'Sent to the site counts each person once a week; a network row counts the people that network sent, so rows can add up to more than the total.',
-    'Reddit counts everyone who came from a Reddit link, which is mostly your own posting outside Buffer. It is shown on its own and not compared with the automatic posts.',
-  ];
-  if (report.realWeeks < report.minRealWeeks) notes.unshift(`Earlier weeks were rebuilt from today's totals, which flatters them a little, so a drop in reach or likes is not flagged until ${report.minRealWeeks} weeks have been measured the same way (${report.realWeeks} so far).`);
-  parts.push(`${H2}What these numbers can't tell you</h2><ul style="margin:0;padding-left:20px;font-size:14px;color:${GREY};">${notes.map((n) => `<li style="margin:4px 0;">${escapeHtml(n)}</li>`).join('')}</ul>`);
+  const held = report.realWeeks < report.minRealWeeks ? ` Drops are flagged once ${report.minRealWeeks} weeks are measured the same way (${report.realWeeks} so far).` : '';
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">Usual views is each network's average week over the last 8. A visit counts a person once a day. Views count impressions on X and Facebook; Buffer gives no follower counts.${held}</p>`);
   const body = `<div style="font-family:${FONT};font-size:15px;line-height:1.5;color:#111827;max-width:640px;">${parts.join('')}</div>`;
   return require('./email-type-floor').enforceTypeFloor(body);
 }
