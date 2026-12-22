@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-22T12:45:09.146Z",
-  "processed": 64,
-  "failed": 42,
-  "successRate": "60.4%",
+  "updatedAt": "2026-12-22T13:02:06.518Z",
+  "processed": 136,
+  "failed": 64,
+  "successRate": "68.0%",
   "tierBreakdown": {
-    "playwright": 39,
-    "amp": 0,
-    "browserbase": 4,
+    "playwright": 86,
+    "amp": 2,
+    "browserbase": 8,
     "directCookies": 1,
-    "scrapingdog": 8,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 5,
-    "archive": 13
+    "brightdata": 8,
+    "archiveToday": 7,
+    "archive": 24
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 8,
   "recentActivity": [
     {
       "t": "2026-12-22T12:05:11.886Z",
@@ -33,6 +33,41 @@
       "event": "bb-session",
       "session": "3d367d7e",
       "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-22T12:37:02.038Z",
+      "event": "bb-session",
+      "session": "f8e3d864",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    },
+    {
+      "t": "2026-12-22T13:00:19.515Z",
+      "event": "bb-session",
+      "session": "6e340fd6",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-22T13:00:20.132Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-22T13:00:27.098Z",
+      "event": "bb-session",
+      "session": "c0665c7b",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-22T13:00:54.698Z",
+      "event": "bb-session",
+      "session": "4559715f",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-22T13:01:23.678Z",
+      "event": "bb-session",
+      "session": "eab581a0",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
     }
   ]
 }
