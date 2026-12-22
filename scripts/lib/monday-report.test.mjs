@@ -123,13 +123,13 @@ test('older weeks are not judged with evidence from later weeks', () => {
   assert.match(q.months, /q<=dateDiff\('day',toDate\('2026-01-01'\),toLastDayOfMonth/);
 });
 
-test('a hole in the numbers throws instead of printing NaN, and the email falls back to the older layout', async () => {
+test('a hole in the numbers throws instead of printing NaN, and the email falls back to the older layout', async (t) => {
   assert.throws(() => assertClean('<b>NaN visitors</b>'), /NaN/);
   assert.equal(assertClean('<img alt="null">ok'), '<img alt="null">ok');
-  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const fs = require('fs'); const path = require('path');
   const { sendTrafficReportEmail } = require('./traffic-report-email.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'monday-'));
-  const f = (n, t) => { const p = path.join(dir, n); fs.writeFileSync(p, t); return p; };
+  const dir = require('./tmpdir-for-tests.js').makeTmpDir(t, 'monday-');
+  const f = (n, text) => { const p = path.join(dir, n); fs.writeFileSync(p, text); return p; };
   const reportPath = f('r.md', '# Traffic sources — x\n\n## What changed\n\nold layout text\n');
   const broken = { ...site(), roll: [] };
   const keep = { ...process.env }; const realFetch = globalThis.fetch;
