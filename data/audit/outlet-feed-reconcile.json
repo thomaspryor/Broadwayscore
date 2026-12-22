@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T11:13:15.866Z",
+  "generatedAt": "2026-12-22T12:13:56.363Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -102,6 +102,14 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
+      "outletId": "british-theatre",
+      "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -122,9 +130,9 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1358,
-  "matchedGaps": 11,
-  "possibleGaps": 3,
+  "itemsScanned": 1333,
+  "matchedGaps": 8,
+  "possibleGaps": 4,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -163,24 +171,6 @@
       "publishDate": "2026-12-18"
     },
     {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "whatsonstage",
-      "url": "https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/",
-      "headline": "Cinderella pantomime at The London Palladium review – French & Saunders are having a ball",
-      "publishDate": "2026-12-22"
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "level": "matched",
-      "outletId": "theater-life",
-      "url": "https://theaterlife.com/new-american-youth-ballet-presents-nutcracker-gone-nuts-december-19-at-bmcc-tribeca-performing-arts-center/",
-      "headline": "New American Youth Ballet Presents Nutcracker Gone Nuts December 19 at BMCC Tribeca Performing Arts Center",
-      "publishDate": "2026-12-14"
-    },
-    {
       "showId": "nutcracker-west-end-2026",
       "title": "Nutcracker",
       "level": "matched",
@@ -199,15 +189,6 @@
       "publishDate": "2026-12-17"
     },
     {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "matched",
-      "outletId": "guardian",
-      "url": "https://www.theguardian.com/stage/2026/dec/22/private-jones-star-sniper-nurse-gwenolyn-bsl",
-      "headline": "Private Jones review: star sniper sets his sights on Nurse Gwenolyn in a stirring trench warfare musical",
-      "publishDate": "2026-12-22"
-    },
-    {
       "showId": "sherlocks-last-tape-off-west-end-2026",
       "title": "Sherlock's Last Tape",
       "level": "matched",
@@ -217,13 +198,22 @@
       "publishDate": "2026-12-19"
     },
     {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
       "level": "matched",
-      "outletId": "theupcoming",
-      "url": "https://www.theupcoming.co.uk/2026/12/17/sherlocks-last-tape-at-southwark-playhouse-theatre-review/",
-      "headline": "Sherlock’s Last Tape at Southwark Playhouse | Theatre review",
-      "publishDate": "2026-12-17"
+      "outletId": "all-that-dazzles-uk",
+      "url": "https://www.allthatdazzles.co.uk/post/daz-gale-to-host-the-choir-of-man-post-show-q-a-on-january-7th",
+      "headline": "Daz Gale To Host 'The Choir Of Man' Post-Show Q&A On January 7th",
+      "publishDate": "2026-12-22"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "possible",
+      "outletId": "london-theatre",
+      "url": "https://londontheatre.co.uk/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto",
+      "headline": "'Cinderella' review — French and Saunders are a glass act in the Palladium panto",
+      "publishDate": null
     },
     {
       "showId": "cinderella-west-end-2026",
