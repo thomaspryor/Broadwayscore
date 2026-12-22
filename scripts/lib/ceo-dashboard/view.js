@@ -37,7 +37,7 @@ function pageNamer(shows) {
   return (path) => {
     const p = path.replace(/[?#].*$/, '').replace(/(.)\/$/, '$1'); const show = /^\/show\/([^/]+)$/.exec(p); const s = show && by.get(show[1]);
     if (s) return s.status === 'closed' ? `${s.title} (closed)` : s.title;
-    return FIXED[p] || p.split('/').pop().replace(/-/g, ' ').replace(/(^|\s)(?!(?:of|the|in|on|and|for)\b)\w/g, (c) => c.toUpperCase()).replace(/^\w/, (c) => c.toUpperCase());
+    return FIXED[p] || p.split('/').pop().replace(/-/g, ' ').replace(/(^|\s)(?!(?:of|the|in|on|and|for)\b)\w/g, (c) => c.toUpperCase()).replace(/^\w/, (c) => c.toUpperCase()).replace('Off Broadway', 'Off-Broadway');
   };
 }
 
@@ -260,7 +260,7 @@ function appSection(m, aux) {
 
 const SOURCE_NAMES = { money: 'Costs', search: 'Google search', emailClicks: 'Email clicks', subscribers: 'Email list', social: 'Social posts', app: 'iPhone app usage', appStore: 'App Store downloads' };
 function aboutSection(m, aux) {
-  const month = aux.app && aux.app.data && aux.app.data.weeks[aux.app.data.weeks.length - 1].mau == null ? ` A full month of the app before ${dayLong(aux.app.data.monthFrom)}.` : '';
+  const month = aux.app && aux.app.data && aux.app.data.weeks[aux.app.data.weeks.length - 1].mau == null ? ` The iPhone app has no full month of counts until ${dayLong(aux.app.data.monthFrom)}.` : '';
   return { id: 'about', nav: 'About', title: 'How to read this page', sub: '', cards: [
     card('verdicts', 'What the labels mean', '', [note('“Above usual” and “Below usual” compare last week with the highest and lowest of the 8 weeks before.'), note('“Up” or “Down” on a trend compares the last 4 weeks with the 8 before, or the last 8 with the 18 before. It shows only when the change is at least three times the normal weekly wobble.'), note('“Really up” or “Really down” on a funnel step means chance is very unlikely to explain it. “Probably” means a swing this big would show up by luck less than 1 time in 20.'), note('We cannot see sales at sellers that do not pay you, or followers on Threads, Facebook and X. TodayTix does not label customers, so new or existing is worked out from the rate it paid.' + month)]),
     card('freshness', 'How fresh each source is', '', [table(['Source', 'Updated'], [['Website, orders and accounts', day(m.today)], ...Object.entries(SOURCE_NAMES).map(([k, n]) => [n, !aux[k] || !aux[k].data ? { v: 'No data yet', p: pill('Not answering', 'bad') } : aux[k].fresh ? day(aux[k].asOf) : { v: day(aux[k].asOf), p: pill('Not updating', 'bad') }])])]),
