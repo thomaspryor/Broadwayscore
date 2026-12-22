@@ -1,10 +1,16 @@
-import test from 'node:test';
+import test, { before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { fetchPage } = require('../../scripts/lib/scraper');
 const { laneFetchPage } = require('../../scripts/lib/opening-night-lane/browserbase-fetch');
+
+// scraper.js logs progress to stdout, which carries the runner's own result frames; that
+// drew "Unable to deserialize cloned data" and refused two landings (BRO-9066).
+let quiet;
+before(() => { quiet = mock.method(console, 'log', () => {}); });
+after(() => quiet.mock.restore());
 
 test('free index fetch uses one bounded HTTP request and bypasses Browserbase even for a routed host', async (t) => {
   const url = 'https://www.talkinbroadway.com/page/index.html';
@@ -55,4 +61,13 @@ test('free fetch names itself: a site that serves a nameless client an empty pag
     assert.equal(result.content, body);
     assert.equal(result.source, 'direct');
   } finally { srv.close(); }
+});
+
+test('BRO-9066: scraper progress lines stay off stdout in this file (node test runner frames share it)', async (t) => {
+  const url = 'https://www.talkinbroadway.com/page/index.html';
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, url, text: async () => `<html><body><main>${'Theatre review index. '.repeat(50)}</main></body></html>` }));
+  const earlier = quiet.mock.callCount();
+  await fetchPage(url, { directOnly: true });
+  assert.equal(console.log, quiet, 'console.log is the silent mock');
+  assert.ok(quiet.mock.callCount() > earlier, 'the progress line went to the mock, not stdout');
 });
