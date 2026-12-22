@@ -227,6 +227,20 @@ function stripHtml(html) {
     .trim();
 }
 
+/**
+ * When the article was published (YYYY-MM-DD), from its own metadata, or null. With
+ * several datePublished values (related stories) the oldest wins: callers use this to
+ * prove a story is newer than what we store, so a doubt must read as old (BRO-7275).
+ */
+function publishedDateOf(html) {
+  const h = String(html || '');
+  const meta = /<meta\b[^>]*(?:property|name)=["']article:published_time["'][^>]*>/i.exec(h);
+  const content = meta && /content=["'](\d{4}-\d{2}-\d{2})/i.exec(meta[0]);
+  if (content) return content[1];
+  const all = [...h.matchAll(/["']datePublished["']\s*:\s*["'](\d{4}-\d{2}-\d{2})/g)].map(m => m[1]);
+  return all.sort()[0] || null;
+}
+
 // Cluster dates by proximity: returns the date with the most agreements
 // within ±CLUSTER_TOLERANCE_DAYS, plus the contributing sources. Tie-broken
 // by distinct-host count (more independent publishers > more agreeing
@@ -279,7 +293,7 @@ function clusterDates(extractions, opts = {}) {
  * (optional, BRO-5261) makes both checks stop while that much budget is
  * still left (budget.canStartItem): pass one SERP + fetchPage() worst case so
  * the last fetch never starts with seconds to go and overruns the step.
- * @returns null OR { date: 'YYYY-MM-DD', sources: [{url, title, quote}], extractions: [...], fieldType }
+ * @returns null OR { date: 'YYYY-MM-DD', sources: [{url, title, quote, date, publishedAt}], extractions: [...], fieldType }
  */
 async function discoverAnnouncedDate(showTitle, fieldType, opts = {}, budget = null, minRemainingMs = 0) {
   const budgetStops = () => !!budget && (minRemainingMs > 0 && typeof budget.canStartItem === 'function'
@@ -343,7 +357,7 @@ async function discoverAnnouncedDate(showTitle, fieldType, opts = {}, budget = n
       if (parsed && cfg.verifyQuote && (!parsed.quote || !norm(fullText).includes(norm(parsed.quote).slice(0, 60)))) {
         log(`  [discovery:${fieldType}] quote not found in article, dropped: ${c.url}`);
       } else if (parsed) {
-        extractions.push({ ...parsed, sourceUrl: c.url, sourceTitle: c.title || null });
+        extractions.push({ ...parsed, sourceUrl: c.url, sourceTitle: c.title || null, publishedAt: publishedDateOf(page.content) });
       }
     } catch (e) {
       log(`  [discovery:${fieldType}] candidate ${c.url} failed: ${e.message.slice(0, 80)}`);
@@ -362,7 +376,7 @@ async function discoverAnnouncedDate(showTitle, fieldType, opts = {}, budget = n
   }
   return {
     date: cluster.centerDate,
-    sources: cluster.cluster.map(c => ({ url: c.sourceUrl, title: c.sourceTitle, quote: c.quote, date: c.date })),
+    sources: cluster.cluster.map(c => ({ url: c.sourceUrl, title: c.sourceTitle, quote: c.quote, date: c.date, publishedAt: c.publishedAt || null })),
     extractions,
     fieldType,
   };
@@ -381,6 +395,7 @@ async function discoverWestEndClosingDate(showTitle, opts = {}, budget = null, m
 }
 
 module.exports = {
+  publishedDateOf,
   discoverAnnouncedDate,
   discoverAnnouncedClosingDate,
   discoverWestEndClosingDate,

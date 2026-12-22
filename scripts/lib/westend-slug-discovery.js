@@ -34,6 +34,17 @@ const WET_URL_RE = /westendtheatre\.com\/\d+\/shows\/[a-z0-9-]+\/?/i;
 // so this is a retry-after, not a permanent skip.
 const NEGATIVE_CACHE_RETRY_DAYS = 14;
 
+// WET keeps one address per title and refreshes it for the next season, so "this page is
+// another production" is true only for a while. After this the page is read again, and
+// rejected again if it still is (BRO-7275).
+const REJECTED_URL_DAYS = 30;
+
+/** Rejections still in force: { url: 'YYYY-MM-DD' rejected on }. */
+function liveRejections(entry, nowMs = Date.now()) {
+  return Object.fromEntries(Object.entries((entry && entry.rejectedUrls) || {})
+    .filter(([, at]) => nowMs - Date.parse(at) < REJECTED_URL_DAYS * 86400000));
+}
+
 function loadSlugMap(mapPath) {
   try {
     return JSON.parse(fs.readFileSync(mapPath, 'utf8'));
@@ -126,30 +137,53 @@ async function discoverWestEndTheatreUrl(show, mapPath, opts = {}) {
   }
   // BRO-4060: one WET booking page is one production. Candidates another show
   // id already owns are skipped so the next matching result is tried.
-  const isClaimed = (u) => findConflictingKey(map.shows, show.id, u) !== null;
+  // BRO-7275: nor is a page the audit already found to be another production.
+  const rejectedUrls = liveRejections(cached, opts.nowMs);
+  const isRejected = u => Object.hasOwn(rejectedUrls, u);
+  const keepRejected = Object.keys(rejectedUrls).length ? { rejectedUrls } : {};
+  const isClaimed = (u) => isRejected(u) || findConflictingKey(map.shows, show.id, u) !== null;
   const url = pickBestWetUrl(results, title, { isClaimed });
-  const claimedBest = url ? null : pickBestWetUrl(results, title);
+  const claimedBest = url ? null : pickBestWetUrl(results, title, { isClaimed: isRejected });
   if (claimedBest) {
     // Every matching candidate is owned by another show: negative-cache with
     // the reason, so this show is retried after the usual window.
     const owner = findConflictingKey(map.shows, show.id, claimedBest);
     log(`  [we-slug-discovery] ${claimedBest} already mapped to ${owner} — not assigning to ${show.id}`);
-    map.shows[show.id] = { notFoundAt: new Date().toISOString().slice(0, 10), collidedWith: owner, collidedUrl: claimedBest };
+    map.shows[show.id] = { notFoundAt: new Date().toISOString().slice(0, 10), collidedWith: owner, collidedUrl: claimedBest, ...keepRejected };
     saveSlugMap(mapPath, map);
     return null;
   }
   if (!url) {
-    map.shows[show.id] = { notFoundAt: new Date().toISOString().slice(0, 10) };
+    // A page we rejected is not a collision with another show; say which it was.
+    const rejected = keepRejected.rejectedUrls && pickBestWetUrl(results, title);
+    const why = rejected && isRejected(rejected) ? { onlyMatchRejected: rejected } : {};
+    if (why.onlyMatchRejected) log(`  [we-slug-discovery] ${rejected} is another production (rejected ${rejectedUrls[rejected]}), nothing else for ${show.id}`);
+    map.shows[show.id] = { notFoundAt: new Date().toISOString().slice(0, 10), ...why, ...keepRejected };
     saveSlugMap(mapPath, map);
     return null;
   }
 
-  map.shows[show.id] = { url, discoveredAt: new Date().toISOString().slice(0, 10) };
+  map.shows[show.id] = { url, discoveredAt: new Date().toISOString().slice(0, 10), ...keepRejected };
   saveSlugMap(mapPath, map);
   return url;
 }
 
+/**
+ * Forget a cached page that turned out to be another production of the title, and
+ * remember it for REJECTED_URL_DAYS so the next lookup skips it (BRO-7275).
+ */
+function rejectWestEndTheatreUrl(showId, url, mapPath, reason, nowMs = Date.now()) {
+  const map = loadSlugMap(mapPath);
+  const prior = map.shows[showId] || {};
+  map.shows[showId] = {
+    rejectedUrls: { ...liveRejections(prior, nowMs), [url]: new Date(nowMs).toISOString().slice(0, 10) },
+    rejectedReason: reason,
+  };
+  saveSlugMap(mapPath, map);
+}
+
 module.exports = {
+  rejectWestEndTheatreUrl,
   loadSlugMap,
   saveSlugMap,
   pickBestWetUrl,

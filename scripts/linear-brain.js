@@ -153,7 +153,7 @@ Usage:
 const LINEAR_BRAIN_FLAGS = {
   probe: ['probe', 'timeout-ms'],
   get: [],
-  find: ['exact-title', 'ignore-numbers'],
+  find: ['exact-title', 'ignore-numbers', 'title-prefix'],
   update: ['state', 'comment', 'priority', 'force', 'cancel-reason', 'duplicate-of'],
   create: ['dispatch', 'self', 'child', 'park', 'priority', 'project-id', 'model', 'source', 'notes',
     'new-anyway', 'no-verify', 'verify-already-passes', 'dedupe-opt-out', 'mac-only', 'not-before', 'covers-row', 'condition-key'],
@@ -342,7 +342,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   if (command === 'find') {
     const term = args._positional[1];
     if (!term) {
-      console.error('Usage: linear-brain find "search term" [--exact-title [--ignore-numbers]]');
+      console.error('Usage: linear-brain find "search term" [--exact-title [--ignore-numbers] | --title-prefix]');
       process.exit(1);
     }
     // Read-only. Two modes (verify-pass P2, 2026-08-12):
@@ -351,12 +351,17 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     //    here misrouted: a hand-filed issue QUOTING a row title in its body,
     //    or a superset title ("Cron failed: X (WE)" vs "Cron failed: X"),
     //    would reattach the row to the wrong issue and silently never file.
+    //  --title-prefix: an open issue whose title STARTS with term (BRO-7275). For
+    //    a daily filer whose titles carry a count and a date; the default search
+    //    also matched a root-cause card that only quotes the title.
     //  default: searchIssues' first title/body substring match — the
     //    conditionKey-marker semantics the alert-router dedupe uses.
     const linearClient = require('./lib/linear-client');
     try {
       let match;
-      if (args['exact-title']) {
+      if (args['title-prefix']) {
+        match = require('./lib/card-dedupe').findOpenTitlePrefix(await linearClient.listOpenIssues(), term);
+      } else if (args['exact-title']) {
         // BRO-7595 titleCore fallback and BRO-6081 --ignore-numbers fallback: see findOpenTitleMatch.
         const open = await linearClient.listOpenIssues();
         match = require('./lib/card-dedupe').findOpenTitleMatch(open, term, { ignoreNumbers: !!args['ignore-numbers'] });

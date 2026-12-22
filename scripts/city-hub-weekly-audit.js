@@ -72,7 +72,7 @@ function fileCard(card) {
   if (!process.env.LINEAR_API_KEY) { throw new Error('LINEAR_API_KEY not set: card not filed'); } // throws so the findings stay unseen and next run retries (BRO-7319)
   const brain = path.join(__dirname, 'linear-brain.js');
   const prefix = card.title.split(':')[0];
-  const dedup = spawnSync('node', [brain, 'find', prefix], { encoding: 'utf8', timeout: 60_000, cwd: ROOT });
+  const dedup = spawnSync('node', [brain, 'find', `${prefix}:`, '--title-prefix'], { encoding: 'utf8', timeout: 60_000, cwd: ROOT });
   if (dedup.status === 0 && dedup.stdout && dedup.stdout.trim() !== 'null') { console.log(`  card: "${prefix}" already open, not filed again`); return 'existing'; }
   const c = spawnSync('node', [brain, 'create', card.title, '--priority', '2', '--notes', card.body, '--dispatch'], { encoding: 'utf8', timeout: 400_000, cwd: ROOT });
   if (c.status !== 0) throw new Error(`linear-brain create failed (exit ${c.status}): ${(c.stderr || c.stdout || '').slice(0, 400)}`);

@@ -41,10 +41,11 @@
 const fs = require('fs');
 const path = require('path');
 const { fetchPage, cleanup } = require('./lib/scraper');
-const { extractWestEndClosingDateDetailed } = require('./lib/we-closing-date-extract');
-const { classifyWeClosingDelta, routeWeAuditResult } = require('./lib/we-closing-date-classify');
-const { classifyMissingSchedule } = require('./lib/closing-audit-classify');
-const { discoverWestEndTheatreUrl } = require('./lib/westend-slug-discovery');
+const { extractWestEndClosingDateDetailed, stripHtml } = require('./lib/we-closing-date-extract');
+const { routeWeAuditResult } = require('./lib/we-closing-date-classify');
+const { decideWeRow } = require('./lib/we-closing-audit-decision');
+const { discoverWestEndTheatreUrl, rejectWestEndTheatreUrl } = require('./lib/westend-slug-discovery');
+const { parseWetRun } = require('./lib/wet-page-evidence');
 const { writeClosingDate, canWriteClosingDate } = require('./lib/closing-date-guard');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -71,14 +72,6 @@ const DRY_RUN = argv.includes('--dry-run');
 const SHOWS_FILTER = (argv.find(a => a.startsWith('--shows=')) || '').replace('--shows=', '').split(',').filter(Boolean);
 const timeBudget = createRunBudget(parseTimeBudgetMin(argv));
 
-const AMBIGUOUS_DELTA_THRESHOLD_DAYS = 30;
-const MAX_AUTO_EXTENSION_DAYS = 180;
-// Mirrors audit-closing-dates.js's POSSIBLY_CLOSED_MIN_DAYS: a page that no
-// longer confirms the show (or confirms it with no bookable date) is only a
-// meaningful "possibly closed" signal if the show claims to still be running
-// for a clear stretch. Below this, an empty page during a show's final days
-// is normal (last performances sell out / drop off the booking site).
-const POSSIBLY_CLOSED_MIN_DAYS = 5;
 const TITLE_MISMATCH_FLOOD_CAP = 5;
 // BRO-7993: press-confirmation of new-closing candidates. Each attempt costs one
 // SERP query + up to 5 fetches + up to 5 Sonnet extractions, so cap per run
@@ -116,7 +109,7 @@ async function resolveBookingUrl(show, log) {
   return null;
 }
 
-async function auditOneShow(show) {
+async function auditOneShow(show, { retried = false } = {}) {
   const resolved = await resolveBookingUrl(show, console.log);
   if (!resolved) {
     return { id: show.id, name: show.name, stored: show.closingDate || null, action: 'ERROR', reason: 'no_booking_url_discovered' };
@@ -129,54 +122,21 @@ async function auditOneShow(show) {
     return { id: show.id, name: show.name, stored: show.closingDate || null, url: resolved.url, action: 'ERROR', reason: `fetch_error: ${e.message.slice(0, 120)}` };
   }
   const content = page && page.content ? page.content : '';
-  const extraction = extractWestEndClosingDateDetailed(content, show.name || show.title || '');
-  const stored = show.closingDate || null;
-
-  if (!extraction.date) {
-    // 'title_mismatch' (page fetched but doesn't confirm the show) maps
-    // straight onto classifyMissingSchedule's own kind vocabulary;
-    // 'no_date_found' (page confirms the show but has no anchored date) is
-    // the WE analogue of Broadway's 'empty_schedule' — the classifier
-    // string-matches on that exact literal, so it's reused verbatim rather
-    // than inventing a new kind name.
-    const kind = extraction.kind === 'title_mismatch' ? 'title_mismatch' : 'empty_schedule';
-    const verdict = classifyMissingSchedule({
-      closingDate: stored,
-      todayStr: TODAY,
-      minDays: POSSIBLY_CLOSED_MIN_DAYS,
-      allowlisted: isAllowlisted(show.id, stored),
-      kind,
-      openingDate: show.openingDate || null,
-    });
-    if (verdict.action === 'POSSIBLY_CLOSED_NEEDS_REVIEW') {
-      return {
-        id: show.id, name: show.name, stored, url: resolved.url, urlSource: resolved.source,
-        delta: verdict.daysUntilStored == null ? null : -verdict.daysUntilStored,
-        action: 'POSSIBLY_CLOSED_NEEDS_REVIEW',
-        missingKind: kind,
-      };
-    }
-    const reason = kind === 'title_mismatch' ? 'wet_title_mismatch' : 'no_date_found_on_page';
-    return { id: show.id, name: show.name, stored, url: resolved.url, urlSource: resolved.source, action: 'ERROR', reason };
-  }
-
-  const verdict = { id: show.id, name: show.name, stored, extracted: extraction.date, quote: extraction.quote, url: resolved.url, urlSource: resolved.source };
-
-  if (stored && isAllowlisted(show.id, stored)) {
-    const delta = Math.round((new Date(extraction.date) - new Date(stored)) / 86400000);
-    if (delta < 0 && Math.abs(delta) > AMBIGUOUS_DELTA_THRESHOLD_DAYS) {
-      return { ...verdict, delta, action: 'MATCH', allowlistedFalsePositive: true };
-    }
-  }
-
-  const { action, delta } = classifyWeClosingDelta({
-    stored,
-    extracted: extraction.date,
-    ambiguousDeltaThresholdDays: AMBIGUOUS_DELTA_THRESHOLD_DAYS,
-    maxAutoExtensionDays: MAX_AUTO_EXTENSION_DAYS,
+  const row = decideWeRow({
+    show, resolved, todayStr: TODAY,
+    extraction: extractWestEndClosingDateDetailed(content, show.name || show.title || ''),
+    run: parseWetRun(stripHtml(content)),
+    allowlisted: isAllowlisted(show.id, show.closingDate || null),
   });
-
-  return { ...verdict, delta, action };
+  if (row.otherProduction) {
+    // Drop the cached match and look once more (BRO-7275).
+    console.log(`  ${show.id}: ${resolved.url} is another production (${row.otherProduction})`);
+    if (!DRY_RUN) {
+      rejectWestEndTheatreUrl(show.id, resolved.url, SLUG_MAP_FILE, row.otherProduction);
+      if (!retried) return auditOneShow(show, { retried: true });
+    }
+  }
+  return row;
 }
 
 async function notifyLinear(ambiguous, todayStr) {
@@ -187,7 +147,7 @@ async function notifyLinear(ambiguous, todayStr) {
   const { spawnSync } = require('child_process');
   const brain = path.join(__dirname, 'linear-brain.js');
 
-  const dedup = spawnSync('node', [brain, 'find', 'WE closing date audit'], { encoding: 'utf8', timeout: 60_000 });
+  const dedup = spawnSync('node', [brain, 'find', 'WE closing date audit:', '--title-prefix'], { encoding: 'utf8', timeout: 60_000 });
   if (dedup.status !== 0) {
     throw new Error(`notifyLinear: dedup search failed (exit ${dedup.status}): ${(dedup.stderr || dedup.stdout || '').slice(0, 500)}`);
   }
@@ -201,7 +161,7 @@ async function notifyLinear(ambiguous, todayStr) {
     if (a.action === 'POSSIBLY_CLOSED_NEEDS_REVIEW') {
       const evidence = a.missingKind === 'title_mismatch'
         ? 'booking page no longer mentions this show (removed/moved, or a slug collision)'
-        : 'booking page confirms the show but states no booking-until date';
+        : 'booking page names the show but gives no booking-until date, or says "No longer booking"';
       const storedDesc = a.stored ? `stored=${a.stored} (${Math.abs(a.delta)}d out)` : 'no stored closingDate';
       return `- **${a.id}** (POSSIBLY-CLOSED): ${storedDesc} but ${evidence} — possibly closed. ${a.url}`;
     }
@@ -331,6 +291,8 @@ async function main() {
   } else {
     let attempts = 0;
     for (const n of newClosings) {
+      // The booking date is half the evidence for a write; it must be about this run.
+      if (n.identityDoubt) { n.pressCheck = `page_identity_uncertain: ${n.identityDoubt}`; continue; }
       if (attempts >= MAX_PRESS_CONFIRMATIONS) { n.pressCheck = 'cap_reached'; continue; }
       const show = data.shows.find(s => s.id === n.id);
       if (!show) { n.pressCheck = 'show_not_found'; continue; }
