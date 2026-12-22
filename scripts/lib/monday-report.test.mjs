@@ -30,6 +30,7 @@ const WHY = {
 };
 const site = () => Object.assign(shapeSite(JSON.parse(JSON.stringify(rows)), week.end), { why: WHY });
 const tickets = { weeks: [25, 19, 23, 35, 23, 36, 27, 21, 57], payWeeks: [135, 142, 225, 343, 195, 228, 227, 131, 400], months: { '2026-11': 1016, '2026-12': 732 } };
+const perDay = (n) => [...Array(90)].map((_, i) => ({ date: new Date(Date.parse(week.end) - i * 864e5).toISOString().slice(0, 10), newAccounts: n }));
 const build = (o = {}) => buildMondayReport({ week, site: site(), tickets, app: { users: 14, newUsers: 12, downloads: 22 }, accountTotal: 455, ...o });
 
 test('website comes before the people, with visitors, sources and pages', () => {
@@ -188,12 +189,11 @@ test('a source error that says "undefined" is named without losing the layout', 
 });
 
 test('new accounts come from sign-ups, not from who PostHog first saw', () => {
-  const s = site(); const weeks = s.accountWeeks.map((w) => ({ week: new Date(Date.parse(w.end) - 6 * 864e5).toISOString().slice(0, 10), newAccounts: 5 }));
-  const signups = { weeks, daily: [{ date: '2026-12-20', newAccounts: 5 }, { date: '2026-11-22', newAccounts: 90 }] };
+  const s = site(); const signups = perDay(1);
   s.accountWeeks[s.accountWeeks.length - 1].fresh = 500; // old members seen for the first time
   assert.ok(!build({ site: s, signups }).moved.some((l) => /New accounts/.test(l)));
   assert.ok(!build({ site: s }).moved.some((l) => /New accounts/.test(l)), 'no sign-up data, no claim');
-  assert.match(build({ site: s, signups }).html({}), /and 5 people signed up/);
+  assert.match(build({ site: s, signups }).html({}), /and 28 people signed up/);
 });
 
 test('a real-looking move whose cause could not be checked stays out of the top box', () => {
@@ -260,14 +260,24 @@ test('a week with nothing recorded still sends the new layout', () => {
 
 test('few ticket sales get the old number, not a percentage, and Google clicks name their own dates', () => {
   const h = build({ tickets: { ...tickets, weeks: [10, 12, 9, 11, 10, 14, 11, 10, 20] } }).html({});
-  assert.match(h, /Ticket sales<\/td>(?:(?!<\/tr>).)*was 44/);
+  assert.match(h, /Ticket sales<\/td>(?:(?!<\/tr>).)*was 42/);
   const m = build({ search: { weeks: [...Array(8).fill(0).map((_, i) => 2600 + i * 10), 3900], lastFinal: '2026-12-18' } });
   assert.ok(m.moved.some((l) => /3,900 in the 7 days to Dec 18/.test(l)));
 });
 
 test('the accounts chart adds up to everyone active that week', () => {
   const s = site(); const i = s.accountWeeks.length - 1;
-  const signups = { weeks: s.accountWeeks.map((w) => ({ week: new Date(Date.parse(w.end) - 6 * 864e5).toISOString().slice(0, 10), newAccounts: 5 })), daily: [] };
+  const signups = perDay(1);
   const [ret, fresh] = build({ site: s, signups }).charts.accounts.config.data.datasets.map((d) => d.data[i]);
   assert.equal(ret + fresh, s.accountWeeks[i].fresh + s.accountWeeks[i].returning);
+});
+
+test('lists and social referrers are sorted the way the attached report names them', () => {
+  const q = siteQueries('2026-12-20', '1=1');
+  const re = (sql, start) => { const at = sql.indexOf(`'${start}`) + 1; return new RegExp(sql.slice(at, sql.indexOf("'", at)).replace(/\\\\/g, '\\')); };
+  const lists = re(q.sections, '^/(browse'); const social = re(q.sources, '(reddit');
+  for (const x of ['/browse/x', '/best/musicals', '/best-of-2026', '/lists/x', '/rankings']) assert.match(x, lists);
+  for (const x of ['/listings', '/show/best']) assert.doesNotMatch(x, lists);
+  for (const x of ['x.com', 't.co', 'youtu.be', 'forum.broadwayworld.com', 'com.twitter.android', 'com.facebook.katana', 'www.reddit.com']) assert.match(x, social);
+  for (const x of ['netflix.com', 'www.google.com', 'nytimes.com']) assert.doesNotMatch(x, social);
 });

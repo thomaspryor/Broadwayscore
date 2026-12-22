@@ -137,13 +137,13 @@ function cohortNote(cs) {
 const why = (e) => escapeHtml(String(e).replace(/\b(NaN|Infinity|undefined|null)\b/g, 'nothing'));
 
 /**
- * Real sign-ups per week from the accounts data ({week: Monday, newAccounts}), lined up with the
+ * Real sign-ups per week from the accounts data ({date: New York day, newAccounts}), lined up with the
  * signed-in weeks. PostHog only knows accounts since October, so its "first seen" can call a member
  * from July new. Null when any week is missing: then "New accounts" makes no claim.
  */
-function signupWeeks(aw, weeks) {
-  const by = Object.fromEntries((weeks || []).filter((w) => !w.partial).map((w) => [w.week, w.newAccounts]));
-  const out = aw.map((w) => by[addDays(w.end, -6)]);
+function signupWeeks(aw, daily) {
+  const by = Object.fromEntries((daily || []).map((d) => [d.date, d.newAccounts]));
+  const out = aw.map((w) => [0, 1, 2, 3, 4, 5, 6].reduce((t, k) => t + by[addDays(w.end, -k)], 0));
   return out.length && out.every((n) => Number.isFinite(n)) ? out : null;
 }
 
@@ -206,8 +206,8 @@ function buildMondayReport(x) {
   const weekLabel = range(week.start, week.end);
 
   // Short box.
-  const signups = signupWeeks(site.accountWeeks, x.signups && x.signups.weeks);
-  const signups28 = signups ? sum(x.signups.daily.filter((d) => d.date > addDays(week.end, -28) && d.date <= week.end).map((d) => d.newAccounts)) : null;
+  const signups = signupWeeks(site.accountWeeks, x.signups);
+  const signups28 = signups ? sum(x.signups.filter((d) => d.date > addDays(week.end, -28) && d.date <= week.end).map((d) => d.newAccounts)) : null;
   const moved = whatMoved({ site, tickets, search, accountsNew: signups && signups.slice(-9) });
   const p = now.visitors / prev.visitors - 1;
   const levelLine = `${n0(now.visitors)} visitors in the last 28 days, ${Math.abs(p) < 0.05 ? 'level with' : `${change(now.visitors, prev.visitors)} on`} the 28 before.`;

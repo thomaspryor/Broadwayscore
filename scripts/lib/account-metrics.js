@@ -458,6 +458,11 @@ function summarizeAccounts(allUsers, activity, now = Date.now(), days = 60) {
   const byDay = new Map();
   for (let i = days - 1; i >= 0; i--) byDay.set(isoDay(now - i * DAY), 0);
   const byWeek = new Map();
+  // Sign-ups by New York day, for the Monday email (BRO-9736): its other numbers are New York days,
+  // and a Sunday-evening sign-up is already Monday in UTC. 90 days covers the 11 weeks it charts.
+  const nyDay = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const byNyDay = new Map();
+  for (let t = Date.parse(`${nyDay(now)}T00:00:00Z`), i = 89; i >= 0; i--) byNyDay.set(isoDay(t - i * DAY), 0);
   const providers = {};
   let last7 = 0, last30 = 0, signedIn7 = 0, signedIn30 = 0;
   for (const u of users) {
@@ -466,6 +471,7 @@ function summarizeAccounts(allUsers, activity, now = Date.now(), days = 60) {
     if (Number.isFinite(c)) {
       const d = isoDay(c);
       if (byDay.has(d)) byDay.set(d, byDay.get(d) + 1);
+      if (byNyDay.has(nyDay(c))) byNyDay.set(nyDay(c), byNyDay.get(nyDay(c)) + 1);
       const w = mondayOf(d);
       byWeek.set(w, (byWeek.get(w) || 0) + 1);
       if (now - c < 7 * DAY) last7++;
@@ -512,6 +518,7 @@ function summarizeAccounts(allUsers, activity, now = Date.now(), days = 60) {
     watchlistItems: watch.n,
     lists: lists.n,
     daily: [...byDay.entries()].map(([date, newAccounts]) => ({ date, newAccounts })),
+    nyDaily: [...byNyDay.entries()].map(([date, newAccounts]) => ({ date, newAccounts })),
     weeks,
   };
 }
@@ -679,8 +686,9 @@ function buildDashboardData({ now = Date.now(), accounts, ph }) {
   const active = phOk('active') ? (ph.active[0] || {}) : null;
   return {
     generatedAt: new Date(now).toISOString(),
-    accounts: accounts ? { ...accounts, daily: undefined } : null,
+    accounts: accounts ? { ...accounts, daily: undefined, nyDaily: undefined } : null,
     daily: accounts ? mergeDaily(accounts.daily, phOk('daily') ? ph.daily : null) : [],
+    nyDaily: accounts ? accounts.nyDaily : [],
     weeks: accounts ? accounts.weeks : [],
     active: active ? { dau: num(active.dau), wau: num(active.wau), mau: num(active.mau) } : null,
     actions: phOk('actions') ? summarizeActions(ph.actions) : null,
