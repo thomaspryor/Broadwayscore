@@ -32,6 +32,7 @@ const { titleVariantInfo, venueTokens } = require('./show-title-tokens');
 const { venueForms } = require('./outlet-listing-helpers');
 const { GEMINI_FLASH, GPT4O_MINI } = require('./models');
 const { openaiChatBody, geminiThinkingOff } = require('./llm-batch');
+const { productionYearsIn } = require('./title-year');
 
 // Confidence threshold below which the LLM tiebreaker fires
 const LLM_CONFIDENCE_THRESHOLD = 0.75;
@@ -276,9 +277,9 @@ async function validatePageMatchesShow(html, showTitle, options = {}) {
   // If headings mention a specific year that's far from the show's opening year,
   // this is very likely the wrong production or wrong show entirely.
   if (options.openingYear) {
-    const yearsInHeading = headingText.match(/\b(19\d{2}|20\d{2})\b/g);
-    if (yearsInHeading && yearsInHeading.length > 0) {
-      const headingYears = yearsInHeading.map(Number);
+    // A year in the show's own name ("The Dead, 1904") is not a production year (BRO-8990).
+    const headingYears = productionYearsIn(headingText, showTitle);
+    if (headingYears.length > 0) {
       const closestDiff = Math.min(...headingYears.map(y => Math.abs(y - options.openingYear)));
       if (closestDiff >= 4) {
         // BRO-7065: a subtitle can date the source material, not this run.

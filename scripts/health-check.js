@@ -1620,15 +1620,18 @@ function checkQuality() {
         return { name, status: 'pass', message: 'Skipped (shows, show-score-urls or audience-buzz not present)' };
       }
       const { findShowScoreGaps } = require('./lib/showscore-gap-detector');
-      let shows, urls, buzz;
+      let shows, urls, buzz, pageRows;
       try {
         shows = readJSON(files[0])?.shows;
         urls = readJSON(files[1])?.shows;
         buzz = readJSON(files[2])?.shows;
+        const pagePath = path.join(DATA_DIR, 'show-score.json');
+        pageRows = fs.existsSync(pagePath) ? readJSON(pagePath)?.shows : {};
       } catch (parseErr) {
         return { name, status: 'warn', message: `Could not parse data: ${parseErr.message}`, hint: 'Likely a mid-write file, should clear on the next run' };
       }
-      const gaps = findShowScoreGaps(shows, urls, buzz);
+      const gaps = findShowScoreGaps(shows, urls, buzz, Date.now(), pageRows);
+      const refused = gaps.filter((g) => g.scoreOnPage != null).map((g) => `${g.id} (${g.scoreOnPage}%)`);
       if (gaps.length === 0) {
         return { name, status: 'pass', message: 'Every opened Broadway/off-Broadway show with a cached Show Score URL has a Show Score audience score' };
       }
@@ -1637,7 +1640,8 @@ function checkQuality() {
         name,
         status: 'warn',
         message: `${gaps.length} opened show(s) have a cached Show Score URL but no Show Score audience score (${ids}${gaps.length > 5 ? ', ...' : ''})`,
-        hint: 'No Show Score audience source despite a cached URL: the URL may be dead, the page may have no ratings yet, or the show shares a page with a sibling production. Check the page, then re-run update-show-score for the show (the scraper self-heals dead URLs, BRO-4358) and check data/show-score-urls.json.',
+        hint: (refused.length ? `The page HAS ratings and our page checks refuse it (a code bug, re-running will not help): ${refused.join(', ')}. Run scrape-show-score-audience.js --show=ID --dry-run and read the SKIP reason. ` : '')
+          + 'No Show Score audience source despite a cached URL: the URL may be dead, the page may have no ratings yet, or the show shares a page with a sibling production. Check the page, then re-run update-show-score for the show (the scraper self-heals dead URLs, BRO-4358) and check data/show-score-urls.json.',
       };
     }),
 
