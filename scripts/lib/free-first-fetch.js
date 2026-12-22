@@ -238,8 +238,8 @@ function freeSearchAnchorDate(openingDate, show, now = Date.now(), maxDays = 120
 }
 
 /**
- * DTLI direct-GET outcome for a /shows/<slug>/ page:
- *  'page'      - 200, closed HTML, review blocks present: use it.
+ * DTLI direct-GET outcome for the homepage or a /shows/<slug>/ page:
+ *  'page'      - 200, closed HTML, review blocks (or homepage title and show links): use it.
  *  'not-found' - DTLI's own "Page not found" document (HTTP 404, closed HTML,
  *                the site's 404 title). The show has no DTLI page yet. The paid
  *                chain fetches this same 404 document and returns it as a
@@ -250,8 +250,15 @@ function freeSearchAnchorDate(openingDate, show, now = Date.now(), maxDays = 120
  *  'fallback'  - anything else (403, bare 404, challenge, truncated): paid chain.
  */
 const DTLI_404_TITLE = /<title>\s*Page not found\s*[-–|]\s*Did They Like It\?\s*<\/title>/i;
-function dtliDirectOutcome(status, content) {
+function dtliDirectOutcome(status, content, pathname) {
   if (typeof content !== 'string' || !/<\/html\s*>/i.test(content)) return 'fallback';
+  // BRO-8920: the lane reads the homepage on every pass. It has show links,
+  // not review blocks, so it needs its own positive content markers.
+  if (pathname === '/') {
+    const title = /<title>\s*Did They Like It\?\s*[-–|]\s*Official Site\s*<\/title>/i;
+    const showLink = /href=["'](?:https:\/\/(?:www\.)?didtheylikeit\.com)?\/shows\/[^/"'?#]+\/?["']/i;
+    return status === 200 && title.test(content) && showLink.test(content) ? 'page' : 'fallback';
+  }
   if (status === 200 && /<div class="(?:poster-)?review-item">/.test(content)) return 'page';
   if (status === 404 && DTLI_404_TITLE.test(content) && !/review-item/.test(content)) return 'not-found';
   return 'fallback';

@@ -199,13 +199,12 @@ test('explicit preferPlaywright retains the caller-selected route', async () => 
 for (const url of [
   'https://example.com/shows/hamilton/',
   'https://didtheylikeit.com.example.com/shows/hamilton/',
-  'https://didtheylikeit.com/',
   'https://didtheylikeit.com/shows/',
   'https://didtheylikeit.com/shows-sitemap.xml',
   'http://didtheylikeit.com/shows/hamilton/',
 ]) {
   test(`existing routing remains unchanged for ${url}`, async () => {
-    global.fetch = async () => assert.fail('direct route must be limited to HTTPS DTLI show pages');
+    global.fetch = async () => assert.fail('direct route must be limited to the HTTPS DTLI homepage and show pages');
     paidHtml = paidHtml.replace('https://didtheylikeit.com/shows/hamilton/', url);
     assert.equal((await scraper.fetchPage(url)).source,
       'scrapingdog'); // BRO-8920: DTLI is no longer skip-listed for Scrapingdog, so it routes like every other host
