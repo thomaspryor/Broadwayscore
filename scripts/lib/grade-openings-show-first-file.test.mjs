@@ -36,12 +36,12 @@ test('first file of a folder born inside the window; null for a folder older tha
   assert.equal(showFirstFileTimes(dir, ids, Date.parse('2026-12-20T16:01:20Z'), since).has('cirque-alice-west-end-2026'), false);
   // unreadable repo: empty map, never a throw
   assert.equal(showFirstFileTimes(path.join(dir, 'nope'), ids, null, since).size, 0);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test('no commit before the window in a full clone: folder ages unknowable, nothing judged late', () => {
   const { dir, add } = repo();
   add('cirque-alice-west-end-2026/thestage--o.json', '2026-12-20T16:01:20Z');
   assert.equal(showFirstFileTimes(dir, ['cirque-alice-west-end-2026'], null, '2026-12-01T00:00:00Z').size, 0);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
