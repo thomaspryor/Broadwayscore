@@ -16,13 +16,13 @@
       "verdict": "false-positive",
       "status": "",
       "item": "show:little-bear-ridge-road-regional-2024:opening-date",
-      "reason": "Theatre page run \"Jun 13 – Aug 4, 2024\" starts at the first performance; our openingDate 2024-06-24 is the press opening (first reviews dated 2024-06-24). Both models read previewStart = opening = run start. BRO-7319."
+      "reason": "Theatre page run \"Jun 13 \u2013 Aug 4, 2024\" starts at the first performance; our openingDate 2024-06-24 is the press opening (first reviews dated 2024-06-24). Both models read previewStart = opening = run start. BRO-7319."
     },
     "show:42-balloons-regional-2025:opening-date": {
       "verdict": "false-positive",
       "status": "",
       "item": "show:42-balloons-regional-2025:opening-date",
-      "reason": "Theatre page run \"May 24–June 29, 2025\" starts at the first performance, equal to our previewsStartDate 2025-05-24; press opening 2025-06-10 (reviews 2025-06-07 to 2025-06-11). BRO-7319."
+      "reason": "Theatre page run \"May 24\u2013June 29, 2025\" starts at the first performance, equal to our previewsStartDate 2025-05-24; press opening 2025-06-10 (reviews 2025-06-07 to 2025-06-11). BRO-7319."
     },
     "show:paranormal-activity-chicago-regional-2025:opening-date": {
       "verdict": "false-positive",
@@ -77,6 +77,12 @@
       "status": "planned",
       "item": "show:little-shop-of-horrors-biograph-regional-2026:review-text-later-closing-unconfirmed",
       "reason": "Porchlight theatre page says \"Show closes December 20\" (extended). status+closingDate fixed by pending-fix plan bro-9437. BRO-9437."
+    },
+    "review:a-christmas-carol-regional-2026-paramount-theatre|https://chicagoreader.com/performing-arts/theater/theater-review/christmas-carol-goodman-theatre-paramount-theatre-2026|kerry reid:non-review:roundup": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "review:a-christmas-carol-regional-2026-paramount-theatre|https://chicagoreader.com/performing-arts/theater/theater-review/christmas-carol-goodman-theatre-paramount-theatre-2026|kerry reid:non-review:roundup",
+      "reason": "Kerry Reid reviews both Goodman and Paramount productions in one Chicago Reader piece, but gives a full, Paramount-specific assessment (Trent Stork adaptation/direction); both models report matchesProduction=yes. A two-production review of this show, not a roundup of unrelated shows. BRO-9763."
     }
   }
 }
