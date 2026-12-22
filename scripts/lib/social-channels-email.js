@@ -62,7 +62,7 @@ const dot = (n) => `<span style="display:inline-block;width:8px;height:8px;borde
 function table(cols, rows) {
   const th = cols.map((c) => `<th style="padding:6px 4px;border-bottom:2px solid #e5e7eb;text-align:${c.right ? 'right' : 'left'};font-size:14px;color:${GREY};font-weight:600;white-space:nowrap;">${escapeHtml(c.h)}</th>`).join('');
   const body = rows.map((r) => `<tr>${r.map((c, i) => `<td style="padding:6px 4px;border-bottom:1px solid #e5e7eb;text-align:${cols[i].right ? 'right' : 'left'};font-size:14px;${cols[i].wrap ? '' : 'white-space:nowrap;'}color:${c.color || '#111827'};${c.bold ? 'font-weight:600;' : ''}">${c.html || escapeHtml(c.text == null ? '–' : String(c.text))}</td>`).join('')}</tr>`).join('');
-  return `<table role="presentation" style="width:100%;border-collapse:collapse;margin:4px 0 4px;"><tr>${th}</tr>${body}</table>`;
+  return `<table role="presentation" style="width:98%;border-collapse:collapse;margin:4px 0 4px;"><tr>${th}</tr>${body}</table>`;
 }
 const judged = (text, j) => ({ text, color: verdictColor(j), bold: !!(j && ['up', 'down'].includes(j.verdict)) });
 const netCell = (r) => ({ html: `${dot(r.network)}${escapeHtml(r.name)}`, bold: true });
@@ -154,7 +154,7 @@ function peopleChart(report) {
   };
 }
 
-const img = (src, alt) => (src ? `<p style="margin:12px 0 8px;"><img src="${attr(src)}" alt="${attr(alt)}" width="600" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>` : '');
+const img = (src, alt) => (src ? `<p style="margin:12px 0 8px;"><img src="${attr(src)}" alt="${attr(alt)}" width="600" style="max-width:98%;height:auto;border:1px solid #e5e7eb;border-radius:6px;box-sizing:border-box;"></p>` : '');
 const FUNNEL_NAMES = { posts: 'Auto posts', reddit: 'Reddit', search: 'Google' };
 /** A share of people, or the bare count when too few people to give a share (under 20). */
 const share = (n, of) => (of < 20 ? `${n} of ${of}` : `${Math.round((n / of) * 100)}%`);
@@ -193,7 +193,7 @@ function buildHtml(report, { images = {} } = {}) {
     parts.push(table([{ h: 'Post', wrap: true }, { h: 'Network' }, { h: 'Views', right: true }, { h: 'vs typical', right: true }],
       report.topPosts.map((p) => [{ html: p.link ? `<a href="${attr(p.link)}" style="color:#2563eb;">${escapeHtml(title(p))}</a>` : escapeHtml(title(p)) }, { html: `${dot(p.network)}${escapeHtml(p.name)}` }, { text: fmt(p.reach) },
         { text: `${p.times.toFixed(1)}x`, color: p.breakout ? GREEN : GREY, bold: p.breakout }])));
-    if (report.standoutPattern) parts.push(`<p style="margin:8px 0;font-size:15px;padding:8px 10px;background:#f0fdf4;border-radius:6px;">${escapeHtml(report.standoutPattern)}</p>`);
+    if (report.standoutPattern) parts.push(`<p style="margin:8px 0;width:98%;box-sizing:border-box;font-size:15px;padding:8px 10px;background:#f0fdf4;border-radius:6px;">${escapeHtml(report.standoutPattern)}</p>`);
   }
 
   parts.push(`${H2}By network</h2>`);
@@ -234,7 +234,7 @@ function buildHtml(report, { images = {} } = {}) {
     : `<p style="margin:0;font-size:15px;">Nothing cleared the bar for a change this week, so keep the current mix. One good post or one odd week proves little.</p>`);
 
   const held = report.realWeeks < report.minRealWeeks ? ` Falls are flagged once ${report.minRealWeeks} weeks are measured the same way, ${report.minRealWeeks - report.realWeeks} more weekly email${report.minRealWeeks - report.realWeeks === 1 ? '' : 's'} from now.` : '';
-  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">Usual is the average week over the last 8. Green or red means beyond normal variation; plain means a normal week. A rate counts as above normal only far outside earlier weeks. Reactions are likes, comments and shares; engagement is reactions per view. Clicks are what X and Facebook report; visits are what the site saw, bio links included. Views are impressions on X and Facebook; Bluesky reports none. Followers are read from public profiles (grey: an older reading when a page did not answer); Threads, Facebook and X don't show one. A visit counts a person once a day; tickets means clicked through to buy.${held}</p>`);
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">Usual is the average week over the last 8. Green or red means beyond normal variation; plain means a normal week. A rate counts as above normal only far outside earlier weeks. Reactions are likes, comments and shares; engagement is reactions per view, on posts that report views (so not Bluesky). Clicks are what X and Facebook report; visits are what the site saw, bio links included. Views are impressions on X and Facebook; Bluesky reports none. Followers are read from public profiles (grey: an older reading when a page did not answer); Threads, Facebook and X don't show one. A visit counts a person once a day; tickets means clicked through to buy.${held}</p>`);
   const body = `<div style="font-family:${FONT};font-size:15px;line-height:1.5;color:#111827;max-width:640px;">${parts.join('')}</div>`;
   return require('./email-type-floor').enforceTypeFloor(body);
 }
