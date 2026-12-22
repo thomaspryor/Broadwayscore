@@ -34,11 +34,15 @@ async function gatherTicketWeeks(win, { fetchRange = require('./affiliate-stats'
     const opts = { timeoutMs: require('./affiliate-stats').CI_FETCH_TIMEOUT_MS };
     const acts = [];
     // Impact caps one call at 45 days: walk the whole history in 35-day pieces.
+    const pieces = [];
     for (let from = first; from < addDays(win.end, 2); from = addDays(from, 35)) {
       // Two days past Sunday: a Sunday-evening New York sale is already Monday in UTC.
       const to = addDays(from, 35) > addDays(win.end, 2) ? addDays(win.end, 2) : addDays(from, 35);
-      acts.push(...await fetchRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`), opts));
+      pieces.push([new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`)]);
     }
+    // Three at a time, one retry each: the history grows by a piece every 35 days.
+    const one = async ([a, b]) => { try { return await fetchRange(a, b, opts); } catch { return fetchRange(a, b, opts); } };
+    for (let i = 0; i < pieces.length; i += 3) for (const rows of await Promise.all(pieces.slice(i, i + 3).map(one))) acts.push(...rows);
     const seen = new Set();
     const byWeek = {}; const pay = {}; const byMonth = {};
     for (const a of acts) {

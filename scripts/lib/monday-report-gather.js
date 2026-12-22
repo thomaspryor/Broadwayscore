@@ -125,8 +125,11 @@ async function explain(site, q, phQuery, ms) {
 }
 
 const totalsOf = (g) => [...Array(26)].map((_, i) => Object.values(g).reduce((t, s) => t + (s[i] || 0), 0));
-/** The biggest rows of a {name: 26 weekly counts} table by the last 4 weeks. */
-const ranked = (g, n) => Object.entries(g).filter(([k]) => k !== '?').sort((a, b) => last4(b[1]) - last4(a[1])).slice(0, n);
+/** The biggest rows of a {name: 26 weekly counts} table, now OR in the 8 weeks before (so one that collapsed still shows), listed by size now. */
+const ranked = (g, n) => {
+  const size = (s) => Math.max(last4(s), s.slice(-12, -4).reduce((t, x) => t + x, 0) / 2);
+  return Object.entries(g).filter(([k]) => k !== '?').sort((a, b) => size(b[1]) - size(a[1])).slice(0, n).sort((a, b) => last4(b[1]) - last4(a[1]));
+};
 const last4 = (s) => s.slice(-4).reduce((t, x) => t + x, 0);
 
 const N = Number;

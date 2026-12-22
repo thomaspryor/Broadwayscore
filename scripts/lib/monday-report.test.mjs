@@ -281,3 +281,16 @@ test('lists and social referrers are sorted the way the attached report names th
   for (const x of ['x.com', 't.co', 'youtu.be', 'forum.broadwayworld.com', 'com.twitter.android', 'com.facebook.katana', 'www.reddit.com']) assert.match(x, social);
   for (const x of ['netflix.com', 'www.google.com', 'nytimes.com']) assert.doesNotMatch(x, social);
 });
+
+test('a source that collapses to nothing is still shown, as falling', () => {
+  const s = site();
+  s.sources = Object.fromEntries([['Google', 3000], ['Direct', 2500], ['Other search', 2000], ['Social', 200], ['AI', 60], ['Other sites', 50]].map(([k, v]) => [k, [...Array(26)].map((_, i) => v + (i % 2) * 5)]));
+  s.sources.Email = [...Array(26)].map((_, i) => (i >= 22 ? 0 : 800 + (i % 2) * 10));
+  assert.equal(build({ site: s }).trends.sources.find((t) => t.name === 'Our emails').recent, 'down');
+});
+
+test('one failed Impact call is retried before ticket sales are given up', async () => {
+  let n = 0;
+  const r = await gatherTicketWeeks(week, { fetchRange: async () => { if (n++ === 0) throw new Error('timeout'); return []; } });
+  assert.equal(r.error, undefined);
+});

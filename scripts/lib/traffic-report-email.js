@@ -427,7 +427,8 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
     const H = require('./traffic-report-human');
     const shows = H.loadShows();
     const raw = loadAccountsRaw(accountsPath);
-    const m = M.buildMondayReport({ week: extras.week, ...extras.brief, accountTotal: raw && raw.accounts ? raw.accounts.total : null, signups: raw ? raw.nyDaily : null, pageName: (path) => H.pageName(path, shows).replace(/^the /, '').replace(/ page$/, '').replace(/^./, (c) => c.toUpperCase()) });
+    const m = M.buildMondayReport({ week: extras.week, ...extras.brief, accountTotal: raw && raw.accounts ? raw.accounts.total : null, // Only once Sunday has ended in New York: an older file holds half a day of it.
+      signups: raw && raw.generatedAt && require('./monday-report-gather').nyDay(raw.generatedAt) > extras.week.end ? raw.nyDaily : null, pageName: (path) => H.pageName(path, shows).replace(/^the /, '').replace(/ page$/, '').replace(/^./, (c) => c.toUpperCase()) });
     const img = {}; const files = [];
     for (const [k, c] of Object.entries(m.charts)) {
       const png = await renderChartPng(c.config, { width: 420, height: c.height });
