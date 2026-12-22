@@ -16,7 +16,7 @@
 'use strict';
 require('./lib/cli-help').exitOnHelp(module);
 const { getAccessToken, loadServiceAccount, SCOPE_WEBMASTERS, SITE_URL_GSC } = require('./submit-google-indexing');
-const { addDays, weekly, sameWeekLastYear, movers, brandSplit, ctrByPosition, clickShortfall } = require('./lib/gsc-context');
+const { addDays, weekly, sameWeekLastYear, movers, brandSplit, ctrByPosition, clickShortfall, isZeroClickSuspect } = require('./lib/gsc-context');
 
 const URL = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE_URL_GSC)}/searchAnalytics/query`;
 const pct = (a, b) => (b ? `${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)}%` : 'n/a');
@@ -99,6 +99,10 @@ async function main() {
     if (!curve[kind]) continue;
     console.log(`  ${kind.padEnd(5)} ` + order.filter((b) => curve[kind][b]).map((b) => `${b}:${(curve[kind][b].ctr * 100).toFixed(1)}%/${curve[kind][b].impressions}`).join('  '));
   }
+  const suspect = qp.filter(isZeroClickSuspect).sort((a, b) => b.impressions - a.impressions);
+  const allImpr = qp.reduce((t, r) => t + r.impressions, 0), susImpr = suspect.reduce((t, r) => t + r.impressions, 0);
+  console.log(`\nZero-click searches set aside (1,000+ showings on page one, no clicks): ${suspect.length}, ${susImpr} of ${allImpr} showings (${allImpr ? Math.round((susImpr / allImpr) * 100) : 0}%)`);
+  suspect.slice(0, 10).forEach((r) => console.log(`  "${r.keys[0]}" -> ${r.keys[1].replace(/^https:\/\/(www\.)?broadwayscorecard\.com/, '')}  impr ${r.impressions}  pos ${r.position.toFixed(1)}`));
   const sf = clickShortfall(qp, curve);
   const strip = (u) => u.replace(/^https:\/\/(www\.)?broadwayscorecard\.com/, '');
   console.log('\nPages under the norm for their positions by more than chance:');

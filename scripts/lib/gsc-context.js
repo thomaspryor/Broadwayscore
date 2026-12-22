@@ -57,11 +57,18 @@ function brandSplit(queryRows) {
 const posBucket = (p) => (p < 10.5 ? String(Math.max(1, Math.round(p))) : p < 15.5 ? '11-15' : p < 20.5 ? '16-20' : '21+');
 const pageKind = (url) => { const path = url.replace(/^https?:\/\/[^/]+/, ''); return /^\/show\//.test(path) ? 'show' : /^\/(best|browse|lists?|rankings?)\b/.test(path) ? 'list' : 'other'; };
 
+// One search showing a page 1,000+ times near the top with zero clicks is not people: real
+// searchers click results on page one (our lowest norm at positions 1-10 is ~0.4%, so 1,000
+// showings would expect 4+ clicks and zero is under a 2% chance; usually far more). Dec 2026: "jukebox musical" showed our
+// guide 28,441 times, all on computers, 0 clicks. Such rows are left out of the norm and the
+// page check, and listed on their own (BRO-9736).
+const isZeroClickSuspect = (r) => r.clicks === 0 && r.impressions >= 1000 && r.position <= 10;
+
 /** rows: query+page rows ({keys:[query,page], clicks, impressions, position}). Returns {kind:{bucket:{clicks,impressions,ctr}}}, non-brand only. */
 function ctrByPosition(rows) {
   const out = {};
   for (const r of rows) {
-    if (BRAND_RE.test(r.keys[0])) continue;
+    if (BRAND_RE.test(r.keys[0]) || isZeroClickSuspect(r)) continue;
     for (const kind of ['all', pageKind(r.keys[1])]) {
       const b = ((out[kind] = out[kind] || {})[posBucket(r.position)] = out[kind][posBucket(r.position)] || { clicks: 0, impressions: 0 });
       b.clicks += r.clicks; b.impressions += r.impressions;
@@ -79,7 +86,7 @@ function ctrByPosition(rows) {
  */
 function clickShortfall(rows, curve, { minImpressions = 1000, minBucketImpressions = 500, top = 10 } = {}) {
   const own = new Map(); // page -> kind -> bucket -> {clicks, impressions}: taken out of the norm (leave-one-out)
-  const nb = rows.filter((r) => !BRAND_RE.test(r.keys[0]));
+  const nb = rows.filter((r) => !BRAND_RE.test(r.keys[0]) && !isZeroClickSuspect(r));
   for (const r of nb) {
     const b = posBucket(r.position);
     const pk = own.get(r.keys[1]) || {}; own.set(r.keys[1], pk);
@@ -114,4 +121,4 @@ function clickShortfall(rows, curve, { minImpressions = 1000, minBucketImpressio
   return { under: all.filter((p) => p.beyondChance).slice(0, top), all };
 }
 
-module.exports = { posBucket, pageKind, ctrByPosition, clickShortfall, addDays, mondayOf, weekly, sameWeekLastYear, movers, brandSplit, BRAND_RE };
+module.exports = { isZeroClickSuspect, posBucket, pageKind, ctrByPosition, clickShortfall, addDays, mondayOf, weekly, sameWeekLastYear, movers, brandSplit, BRAND_RE };

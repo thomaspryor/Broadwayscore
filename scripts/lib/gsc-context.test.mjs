@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { ctrByPosition, clickShortfall, pageKind, weekly, sameWeekLastYear, movers, brandSplit, mondayOf } = require('./gsc-context.js');
+const { isZeroClickSuspect, ctrByPosition, clickShortfall, pageKind, weekly, sameWeekLastYear, movers, brandSplit, mondayOf } = require('./gsc-context.js');
 
 test('weekly buckets Monday weeks with impression-weighted position', () => {
   const rows = [
@@ -61,4 +61,20 @@ test('a page that dominates its bucket does not set its own norm', () => {
   const rows = [row('a', '/best/big', 20, 9000, 3), row('b', '/best/x', 60, 1000, 3), row('c', '/best/y', 55, 1000, 3)];
   const s = clickShortfall(rows, ctrByPosition(rows), { minImpressions: 500, minBucketImpressions: 500 });
   assert.deepEqual(s.under.map((p) => p.page), ['https://broadwayscorecard.com/best/big']);
+});
+
+test('one search with 1,000+ showings and zero clicks is set aside, not counted as people', () => {
+  const row = (q, page, clicks, impressions, position) => ({ keys: [q, `https://broadwayscorecard.com${page}`], clicks, impressions, position });
+  const rows = [
+    row('jukebox musical', '/guides/jukebox', 0, 28441, 8.4),
+    row('best jukebox musicals', '/guides/jukebox', 6, 900, 8.2),
+    row('other guide', '/guides/other', 7, 1000, 8.1),
+    row('third guide', '/guides/third', 6, 1000, 8.3),
+  ];
+  assert.ok(isZeroClickSuspect(rows[0]));
+  assert.ok(!isZeroClickSuspect(row('x', '/a', 0, 1500, 14)));
+  const curve = ctrByPosition(rows);
+  assert.equal(curve.other['8'].impressions, 2900);
+  const s = clickShortfall(rows, curve, { minImpressions: 500, minBucketImpressions: 500 });
+  assert.equal(s.under.length, 0);
 });
