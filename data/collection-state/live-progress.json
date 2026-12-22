@@ -1,26 +1,21 @@
 {
-  "updatedAt": "2026-12-22T03:40:57.478Z",
-  "processed": 256,
-  "failed": 123,
-  "successRate": "67.5%",
+  "updatedAt": "2026-12-22T03:54:24.404Z",
+  "processed": 336,
+  "failed": 142,
+  "successRate": "70.3%",
   "tierBreakdown": {
-    "playwright": 171,
+    "playwright": 215,
     "amp": 0,
     "browserbase": 9,
     "directCookies": 4,
-    "scrapingdog": 20,
+    "scrapingdog": 26,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 17,
-    "archive": 57
+    "brightdata": 9,
+    "archiveToday": 23,
+    "archive": 84
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-22T01:47:27.165Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
     {
       "t": "2026-12-22T01:48:00.578Z",
       "event": "bb-session",
@@ -130,6 +125,12 @@
       "event": "bb-session",
       "session": "2d101682",
       "url": "https://www.uktw.co.uk/archive/London/The-Coronet/Play/De-Profundis/L1410119577/"
+    },
+    {
+      "t": "2026-12-22T03:44:22.843Z",
+      "event": "bb-session",
+      "session": "33b18f41",
+      "url": "http://www.publictheater.org/"
     }
   ]
 }
