@@ -99,6 +99,8 @@ const nextConfig = {
   },
   outputFileTracingExcludes: {
     '**/*': [
+      // BRO-9787: dev-only made-up shows; the build drops the code that loads them.
+      'src/lib/dev-show-states/**',
       'data/audit/**',
       'data/review-texts/**',
       // ~2400 cast files (~300MB total). Tony pages now consume cast data

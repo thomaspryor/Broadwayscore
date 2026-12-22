@@ -72,18 +72,23 @@ test('leak marker matches between the fixtures and the build check', () => {
   assert.match(read('src/lib/dev-show-states/states.ts'), /devFixture: DEV_SHOW_STATES_MARKER/, 'marker sits in a field every state uses');
 });
 
+test('next.config excludes the fixture folder from function file tracing', () => {
+  assert.match(read('next.config.js'), /outputFileTracingExcludes: \{\n\s*'\*\*\/\*': \[[\s\S]*?'src\/lib\/dev-show-states\/\*\*'/);
+});
+
 test('postbuild fails the build on a leak (check runs first, not swallowed by || true)', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.match(pkg.scripts.postbuild, /^node scripts\/check-dev-only-routes\.js && /);
 });
 
-function fakeNext({ markerInChunk = false, routeInManifest = false, routeDir = false } = {}) {
+function fakeNext({ markerInChunk = false, routeInManifest = false, routeDir = false, traced = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dev-only-routes-'));
   fs.mkdirSync(path.join(dir, 'server/app/show'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'static/chunks'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'server/app/show/page.js'), `export const x = ${JSON.stringify(markerInChunk ? lib.DEV_SHOW_STATES_MARKER : 'clean')};`);
   fs.writeFileSync(path.join(dir, 'static/chunks/main.js'), 'console.log(1)');
   fs.writeFileSync(path.join(dir, 'app-path-routes-manifest.json'), JSON.stringify({ '/show/[slug]/page': '/show/[slug]', ...(routeInManifest ? { '/dev/show-states/page': '/dev/show-states' } : {}) }));
+  fs.writeFileSync(path.join(dir, 'server/app/show/page.js.nft.json'), JSON.stringify({ version: 1, files: ['../../../src/lib/show-render.ts', ...(traced ? ['../../../src/lib/dev-show-states/render.ts'] : [])] }));
   if (routeDir) fs.mkdirSync(path.join(dir, 'server/app/dev/show-states'), { recursive: true });
   return dir;
 }
@@ -93,6 +98,7 @@ test('build check: clean build passes, each kind of leak fails (red then green)'
   assert.equal(lib.findDevOnlyLeaks(fakeNext({ markerInChunk: true })).leaks.length, 1);
   assert.equal(lib.findDevOnlyLeaks(fakeNext({ routeInManifest: true })).leaks.length, 1);
   assert.equal(lib.findDevOnlyLeaks(fakeNext({ routeDir: true })).leaks.length, 1);
+  assert.equal(lib.findDevOnlyLeaks(fakeNext({ traced: true })).leaks.length, 1, 'fixture source traced into a function');
 });
 
 test('build check CLI exits 1 on a leak and 0 on a clean build', () => {

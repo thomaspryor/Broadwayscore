@@ -19,6 +19,8 @@ const DEV_ONLY_EXTENSIONS = ['dev.tsx', 'dev.ts'];
 
 /** Must match DEV_SHOW_STATES_MARKER in src/lib/dev-show-states/states.ts. */
 const DEV_SHOW_STATES_MARKER = '__DEV_SHOW_STATES_FIXTURE__';
+/** Fixture source folder that must never be traced into a deployed function. */
+const DEV_FIXTURE_DIR = 'src/lib/dev-show-states/';
 /** Route paths that must never appear in a production build. */
 const DEV_ONLY_ROUTES = ['/dev/show-states'];
 
@@ -33,16 +35,17 @@ const MANIFESTS = [
   path.join('server', 'app-paths-manifest.json'),
 ];
 
-function walkJs(dir, out) {
+function walkExt(dir, ext, out) {
   let entries;
   try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }
   for (const e of entries) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) walkJs(p, out);
-    else if (e.name.endsWith('.js')) out.push(p);
+    if (e.isDirectory()) walkExt(p, ext, out);
+    else if (e.name.endsWith(ext)) out.push(p);
   }
   return out;
 }
+const walkJs = (dir, out) => walkExt(dir, '.js', out);
 
 /**
  * @param {string} nextDir  path to a built .next directory
@@ -62,6 +65,12 @@ function findDevOnlyLeaks(nextDir) {
     const dir = path.join(nextDir, 'server', 'app', ...route.split('/').filter(Boolean));
     if (fs.existsSync(dir)) leaks.push(`server/app${route} exists`);
   }
+  // Traced function files (.nft.json): the fixture source must not ship inside a serverless function either.
+  for (const f of walkExt(path.join(nextDir, 'server'), '.nft.json', [])) {
+    if (fs.readFileSync(f, 'utf8').includes(DEV_FIXTURE_DIR)) {
+      leaks.push(`${path.relative(nextDir, f)} traces ${DEV_FIXTURE_DIR} into a deployed function`);
+    }
+  }
   const files = [...walkJs(path.join(nextDir, 'server'), []), ...walkJs(path.join(nextDir, 'static'), [])];
   for (const f of files) {
     if (fs.readFileSync(f, 'utf8').includes(DEV_SHOW_STATES_MARKER)) {
@@ -76,6 +85,7 @@ module.exports = {
   DEV_ONLY_EXTENSIONS,
   DEV_SHOW_STATES_MARKER,
   DEV_ONLY_ROUTES,
+  DEV_FIXTURE_DIR,
   pageExtensionsFor,
   findDevOnlyLeaks,
 };
