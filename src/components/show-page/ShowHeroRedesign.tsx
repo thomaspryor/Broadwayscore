@@ -80,7 +80,8 @@ import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import { saveLocalRating } from '@/lib/local-ratings';
 import { useLocalRatings } from '@/hooks/useLocalRatings';
 import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
-import { supabaseRestInsert, supabaseRestUpdate } from '@/lib/supabase-rest';
+import { supabaseRestUpdate } from '@/lib/supabase-rest';
+import { insertIdFor, saveNewReview } from '@/lib/review-save';
 import { newPhotoId } from '@/lib/review-photo-model';
 import { featureFlags } from '@/config/feature-flags';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -475,6 +476,7 @@ function Inner({
   // open with the typed note intact when this rejects. So on the authed path we
   // THROW on failure (no swallow, no close-in-finally) and let a resolved promise
   // signal success — the editor then calls onSaved to close.
+  const pendingInsertIdRef = useRef<{ key: string; id: string } | null>(null);
   const handleSaveReview = useCallback(async (data: RatingEditorSaveData): Promise<void | 'auth-gated' | 'saved-local'> => {
     if (!user) {
       if (authLoading) {
@@ -521,21 +523,29 @@ function Inner({
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
       showToast?.(<>Updated in <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
     } else {
-      const { data: inserted, error } = await supabaseRestInsert<{ id?: string }>('reviews', {
-        user_id: user.id,
-        show_id: show.id,
+      // One id per save, kept across Retry: a retry after a lost reply hits the
+      // primary key instead of adding a second copy (BRO-9790, app parity).
+      const fields = {
         rating: data.rating,
         review_text: data.reviewText || null,
         date_seen: data.dateSeen || null,
         ...data.showtimeSeat,
+      };
+      const saved = await saveNewReview({
+        userId: user.id,
+        showId: show.id,
+        insertId: insertIdFor(pendingInsertIdRef, show.id, fields),
+        fields,
       });
-      if (error) throw new Error(error.message);
+      if (saved.error) throw new Error(saved.error.message);
+      pendingInsertIdRef.current = null;
+      const inserted = { id: saved.id };
       showToast?.(<>Added to <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
       // Photos staged on a brand-new rating (BRO-6963, app parity): the review
       // exists now, so upload them. The rating is already saved, so a failed
       // photo is a toast, never a failed save.
       if (data.photos?.length) {
-        const newReviewId = inserted?.id;
+        const savedReviewId = inserted?.id;
         let failed = 0;
         // Loaded only when a photo was staged, so the upload pipeline stays out of first-load JS (BRO-7486).
         // The review row already exists, so a failed chunk load must not throw out of the save
@@ -543,10 +553,10 @@ function Inner({
         let photos: typeof import('@/lib/review-photos') | null = null;
         try { photos = await import('@/lib/review-photos'); } catch { photos = null; }
         for (const file of data.photos) {
-          if (!newReviewId || !photos) { failed++; continue; }
-          try { await photos.uploadReviewPhoto({ userId: user.id, reviewId: newReviewId, photoId: newPhotoId(), file }); } catch { failed++; }
+          if (!savedReviewId || !photos) { failed++; continue; }
+          try { await photos.uploadReviewPhoto({ userId: user.id, reviewId: savedReviewId, photoId: newPhotoId(), file }); } catch { failed++; }
         }
-        if (newReviewId && photos) photos.emitReviewPhotosChanged(newReviewId);
+        if (savedReviewId && photos) photos.emitReviewPhotosChanged(savedReviewId);
         if (failed) showToast?.(`${failed === 1 ? 'A photo' : `${failed} photos`} didn’t upload. Add ${failed === 1 ? 'it' : 'them'} from your entry in My Ratings & Reviews.`, 'error');
       }
       // Watchlist = shows you WANT to see. Rating a show means you've seen it,

@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useMemo, useRef } from 'react';
 import type Fuse from 'fuse.js';
-import { supabaseRestInsert, supabaseRestUpdate } from '@/lib/supabase-rest';
+import { supabaseRestInsert, supabaseRestSelect, supabaseRestUpdate } from '@/lib/supabase-rest';
+import { buildReviewKeySet, claimReviewKey, fetchAllPages, reviewDedupeKey, type ReviewKeyRow } from '@/lib/import-dedupe';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { Modal, ModalCloseButton } from '@/components/show-cards';
 import {
@@ -127,6 +128,20 @@ type FindItCandidate =
 type LiveResolveState = { status: 'searching' } | { status: 'results'; candidates: FindItCandidate[] } | { status: 'empty' } | { status: 'error'; message: string };
 
 export type ImportSourceId = 'mezzanine' | 'show-score' | 'theatr';
+/** Every (show_id, date_seen) already in the account, read from the database
+ *  (the page's own list can be stale after edits in another tab). An empty set
+ *  when the read fails: the in-file check still runs. */
+async function loadExistingReviewKeys(userId: string): Promise<Set<string>> {
+  const rows = await fetchAllPages<ReviewKeyRow>(async (offset, limit) => {
+    const { data, error } = await supabaseRestSelect<ReviewKeyRow>(
+      'reviews',
+      `user_id=eq.${encodeURIComponent(userId)}&select=show_id,date_seen,rating,review_text&order=id.asc&limit=${limit}&offset=${offset}`,
+    );
+    return error || !Array.isArray(data) ? null : data;
+  }).catch(() => null);
+  return rows ? buildReviewKeySet(rows) : new Set<string>();
+}
+
 type ImportStep = 'closed' | 'source' | 'matching' | 'preview' | 'importing' | 'done';
 
 interface ImportShowsProps {
@@ -634,6 +649,14 @@ export default function ImportShows({
     let skipped = 0;
     let errors = 0;
 
+    // reviews has no unique key, so the database never refuses a repeat. Skip an
+    // exact copy (show, date seen, rating, note) the account already has or that
+    // appears twice in the file (BRO-9790). If the account read fails, only the
+    // in-file check runs.
+    const reviewKeys = selectedDiary.some(e => e.match && e.sourceRating && e.sourceRating > 0)
+      ? await loadExistingReviewKeys(userId)
+      : new Set<string>();
+
     // Import diary entries (reviews) — only entries with a rating
     // Unrated entries become watchlist items (handled below)
     const unratedDiary: typeof selectedDiary = [];
@@ -642,6 +665,10 @@ export default function ImportShows({
       if (!entry.sourceRating || entry.sourceRating <= 0) {
         // No rating — add to watchlist with planned_date instead
         unratedDiary.push(entry);
+        continue;
+      }
+      if (claimReviewKey(reviewKeys, entry.match.id, entry.sourceDate, entry.sourceRating, entry.sourceReview)) {
+        skipped++;
         continue;
       }
       try {
@@ -653,6 +680,8 @@ export default function ImportShows({
           date_seen: entry.sourceDate || null,
         });
         if (insertErr) {
+          // A failed row gives its key back so an identical row later in the file can still land.
+          reviewKeys.delete(reviewDedupeKey(entry.match.id, entry.sourceDate, entry.sourceRating, entry.sourceReview));
           if (insertErr.code === '23505') { // unique constraint violation
             skipped++;
           } else {
@@ -662,6 +691,7 @@ export default function ImportShows({
           imported++;
         }
       } catch {
+        reviewKeys.delete(reviewDedupeKey(entry.match.id, entry.sourceDate, entry.sourceRating, entry.sourceReview));
         errors++;
       }
     }
