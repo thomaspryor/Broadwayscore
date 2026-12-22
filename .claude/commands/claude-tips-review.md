@@ -82,7 +82,7 @@ spreadsheet so nothing is lost or judged twice. Broadway Scorecard comes first; 
    item count, skipped count, top 3 recommendations, asks for the owner, this session's card or id.
 8. **Report** in plain English, phone-short: every new idea in one line with its verdict and why, rejected
    ones included; what you started; anything only the owner can use and how. Link the ledger sheet. No ids,
-   paths or commands. Asks are the cards from step 6, never a line in the report. Remind once about a card
+   paths or commands. In the project, asks are the cards from step 6, never a line in the report. Remind once about a card
    unanswered after 24 hours. Resolve the thread yourself when no card or work is open.
 
 ## If something is missing
