@@ -29,7 +29,8 @@ function looksLikeBrief(prompt) {
 // Text a harness, another agent or the session itself wrote (BRO-9032 first review: half the captured rows were this).
 const MACHINE_START = /^\s*(<(agent-message|cross-session-message|teammate-message|relay)\b|New board-workers firing|Permission granted for this exact command only|\[Latest talk,|Continue (BRO-\d+( [\w ]{1,30})?:|board-workers (BRO|section)|(?!the\b)[\w-]+ handover ?[:(])|Check BRO-\d+ (headless job|land\d* \()|Hourly BRO-\d+ watch \()/i;
 // Self-written wake-ups and handovers point at agent scratch files; nobody types these by hand.
-const MACHINE_ANYWHERE = /\/private\/tmp\/claude-|\/tmp\/claude-\d|~\/\.broadwayscore-state\/|\(bg task \w+|\bheadless job verdict\b|\bYou OWN end-to-end delivery\b|^Check\b.{0,80}\brun \d{9,}\b|^Check whether commit [0-9a-f]{7,40} landed on origin/i;
+const MACHINE_PATHS = /\/private\/tmp\/claude-|\/tmp\/claude-\d|~\/\.broadwayscore-state\//;
+const MACHINE_ANYWHERE = /\(bg task \w+|\bheadless job verdict\b|\bYou OWN end-to-end delivery\b|^Check\b.{0,80}\brun \d{9,}\b|^Check whether commit [0-9a-f]{7,40} landed on origin/i;
 
 /**
  * Owner's own words inside a prompt, or '' when a machine wrote it. A project-chat <wake> envelope is unwrapped to the
@@ -43,7 +44,7 @@ function humanWords(text) {
       .map((m) => m[2].trim()).join('\n')
       .replace(/&#39;/g, "'").replace(/&#34;|&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
   }
-  return !t || MACHINE_START.test(t) || MACHINE_ANYWHERE.test(t) ? '' : t;
+  return !t || MACHINE_START.test(t) || MACHINE_ANYWHERE.test(t) || (t.length < 600 && MACHINE_PATHS.test(t)) ? '' : t;
 }
 
 /**

@@ -248,3 +248,8 @@ test('ownerRows cleans rows saved before the filter (v1) without dropping owner 
   const kept = OV.ownerRows([row('2026-12-10T02:00:00Z', 'Yes'), row('2026-12-10T01:00:00Z', 'Scheduled job text'), row('2026-12-10T03:00:00Z', '<relay from="x">y</relay>', 'cli')]);
   assert.deepEqual(kept.map((r) => r.text), ['Yes']);
 });
+
+test('humanWords: a long owner message pasting a scratch path is kept', () => {
+  const long = 'This log is broken, please look: /tmp/claude-1000/x.log ' + 'detail '.repeat(100);
+  assert.equal(OV.humanWords(long), long.trim());
+});
