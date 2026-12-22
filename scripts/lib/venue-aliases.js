@@ -207,11 +207,12 @@ const PARENT_BUILDINGS = [
   // Centre, London"; without this entry the poller's other-house veto read it as another production and dropped it
   // (and the same item from three more outlets) until the sweep filed it four days later.
   { parent: 'Southbank Centre', region: 'london',
-    parentNames: ['Southbank Centre', 'South Bank Centre', 'Southbank'],
+    // No spaced "South Bank" form: its words (south, bank) would join the London house-word set and veto unrelated slugs.
+    parentNames: ['Southbank Centre', 'Southbank'],
     stages: ['Royal Festival Hall', 'Queen Elizabeth Hall', 'Purcell Room'],
     stageKeys: ['royal festival hall', 'queen elizabeth hall', 'purcell room'] },
   { parent: 'Royal Opera House', region: 'london',
-    parentNames: ['Royal Opera House', 'Royal Opera House Covent Garden'],
+    parentNames: ['Royal Opera House'], // no "Covent Garden" form: "garden" is not a distinctive house word
     stages: ['Royal Opera House Main Stage', 'Linbury Theatre'],
     stageKeys: ['linbury', 'royal opera house main stage'] },
   // BRO-6945: NYC multi-stage buildings. Keys avoid bare generic words
