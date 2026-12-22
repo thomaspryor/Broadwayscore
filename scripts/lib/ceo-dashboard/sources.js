@@ -9,7 +9,7 @@
  */
 const { phQueryFull, REAL_USERS_WHERE } = require('../posthog-query');
 const { siteQueries, gatherSite } = require('../monday-report-gather');
-const { addDays, dayIndex, nyDay, parseTs, TZ } = require('./dates');
+const { addDays, dayIndex, nyDay, parseTs, nyMidnight, TZ } = require('./dates');
 
 const WEEKS = 26;
 const APP_FROM = '2026-12-14'; // earlier App Store builds sent no usage data (BRO-9242)
@@ -23,16 +23,16 @@ function funnelQueries(end) {
   const span = WEEKS * 7;
   const from = `timestamp>=${nyBound(addDays(end, 1 - span))}`; const to = `timestamp<${nyBound(addDays(end, 1))}`;
   const shows = "countIf(event='$pageview' AND startsWith(properties.$pathname,'/show/'))";
-  const by = (n, dims = '') => `SELECT per${dims ? `,${dims}` : ''}, count(), countIf(sp>0), countIf(tc>0), countIf(pc>0) FROM (SELECT v.per per, v.src src, v.dev dev, v.sp sp, v.tc tc, v.pc pc FROM (SELECT person_id, intDiv(${E}-${D},${n}) per, argMinIf(${SRC},timestamp,event='$pageview') src, anyIf(properties.$device_type,event='$pageview') dev, countIf(event='$pageview') pv, ${shows} sp, countIf(event='ticket_click') tc, countIf(event='ticket_click' AND properties.platform='TodayTix') pc FROM events WHERE ${SEEN} AND ${D}>${E}-${span} GROUP BY person_id,per HAVING pv>0) v INNER JOIN (${people}) w ON v.person_id=w.person_id WHERE w.q<=${E}-${n}*v.per) GROUP BY per${dims ? `,${dims}` : ''} ORDER BY per LIMIT 2000`;
+  const by = (n, dims = '') => `SELECT per${dims ? `,${dims}` : ''}, count(), countIf(sp>0), countIf(tc>0), countIf(pc>0) FROM (SELECT v.per per, v.src src, v.dev dev, v.sp sp, v.tc tc, v.pc pc FROM (SELECT person_id, intDiv(${E}-${D},${n}) per, argMinIf(${SRC},timestamp,event='$pageview') src, anyIf(properties.$device_type,event='$pageview') dev, countIf(event='$pageview') pv, ${shows} sp, countIf(event='ticket_click') tc, countIf(event='ticket_click' AND properties.platform IN ('TodayTix','SeatPlan')) pc FROM events WHERE ${SEEN} AND ${D}>${E}-${span} GROUP BY person_id,per HAVING pv>0) v INNER JOIN (${people}) w ON v.person_id=w.person_id WHERE w.q<=${E}-${n}*v.per) GROUP BY per${dims ? `,${dims}` : ''} ORDER BY per LIMIT 2000`;
   return {
     weekly: by(7), monthly: by(28), bySource: by(28, 'src'), byDevice: by(28, 'dev'), daily: by(1),
     landings: `SELECT per,src,count(),countIf(startsWith(lp,'/show/')) FROM (SELECT v.per per, v.src src, v.lp lp FROM (SELECT person_id, intDiv(${E}-${D},28) per, argMinIf(${SRC},timestamp,event='$pageview') src, argMinIf(properties.$pathname,timestamp,event='$pageview') lp, countIf(event='$pageview') pv FROM events WHERE ${SEEN} AND ${D}>${E}-56 GROUP BY person_id,per HAVING pv>0) v INNER JOIN (${people}) w ON v.person_id=w.person_id WHERE w.q<=${E}-28*v.per) GROUP BY per,src ORDER BY per LIMIT 100`,
     byAccount: `SELECT if(a.person_id IS NULL OR toString(a.person_id)='00000000-0000-0000-0000-000000000000','anon','acct') k, count(), countIf(v.sp>0), countIf(v.tc>0) FROM (SELECT person_id, countIf(event='$pageview') pv, ${shows} sp, countIf(event='ticket_click') tc FROM events WHERE ${SEEN} AND ${D}>${E}-28 GROUP BY person_id HAVING pv>0) v INNER JOIN (${people}) w ON v.person_id=w.person_id LEFT JOIN (SELECT DISTINCT person_id FROM events WHERE event='sign_in_completed') a ON a.person_id=v.person_id WHERE w.q<=${E} GROUP BY k LIMIT 10`,
     signedInTappers: `SELECT DISTINCT distinct_id FROM events WHERE event='ticket_click' AND person_id IN (SELECT person_id FROM events WHERE event='sign_in_completed') LIMIT 20000`,
     taps: `SELECT toUnixTimestamp64Milli(timestamp),distinct_id,toString(person_id),properties.platform,properties.page_type,properties.show_id FROM events WHERE event='ticket_click' AND ${from} AND ${to} AND ${REAL_USERS_WHERE} LIMIT 50000`,
-    tapperVisits: `SELECT toString(person_id) p, min(toUnixTimestamp64Milli(timestamp)) s, argMin(${SRC},timestamp) src, any(properties.$device_type) FROM events WHERE event='$pageview' AND ${from} AND ${to} AND ${REAL_USERS_WHERE} AND person_id IN (SELECT person_id FROM events WHERE event='ticket_click' AND ${from} AND ${to}) GROUP BY p, properties.$session_id LIMIT 100000`,
+    tapperVisits: `SELECT toString(person_id) p, min(toUnixTimestamp64Milli(timestamp)) s, argMin(${SRC},timestamp) src, any(properties.$device_type) FROM events WHERE event='$pageview' AND ${from} AND ${to} AND ${REAL_USERS_WHERE} AND person_id IN (SELECT person_id FROM events WHERE event='ticket_click' AND ${from} AND ${to}) GROUP BY p, properties.$session_id LIMIT 50000`,
     showViewers: `SELECT properties.$pathname p, uniq(person_id) FROM events WHERE event='$pageview' AND properties.$host='broadwayscorecard.com' AND startsWith(p,'/show/') AND timestamp>=${nyBound(addDays(end, -27))} AND ${to} AND ${REAL_USERS_WHERE} GROUP BY p ORDER BY 2 DESC LIMIT 1500`,
-    accountDays: `SELECT toString(properties.user_id) u, toString(toDate(toTimeZone(timestamp,'${TZ}'))) d FROM events WHERE timestamp>=${nyBound(ACCOUNTS_FROM)} AND ${to} AND properties.user_id IS NOT NULL AND toString(properties.user_id)!='' AND properties.$lib IS NOT NULL AND ${REAL_USERS_WHERE} GROUP BY u,d LIMIT 200000`,
+    accountDays: `SELECT toString(properties.user_id) u, toString(toDate(toTimeZone(timestamp,'${TZ}'))) d FROM events WHERE timestamp>=${nyBound(ACCOUNTS_FROM)} AND ${to} AND properties.user_id IS NOT NULL AND toString(properties.user_id)!='' AND properties.$lib IS NOT NULL AND ${REAL_USERS_WHERE} GROUP BY u,d LIMIT 50000`,
     actions: `SELECT intDiv(${E}-${D},7) k, event, count(), count(DISTINCT person_id) FROM events WHERE event IN ('sign_in_prompt_shown','sign_in_started','sign_in_completed','rating_submitted','watchlist_add','email_captured','money_gate_unlocked','search_performed','page_crash') AND ${from} AND ${to} AND ${REAL_USERS_WHERE} AND ifNull(properties.$lib,'web')!='posthog-react-native' GROUP BY 1,2 LIMIT 2000`,
   };
 }
@@ -50,7 +50,7 @@ function appQueries(end, ownerIds) {
   const to = `timestamp<${nyBound(addDays(end, 1))}`; const week = `timestamp>=${nyBound(addDays(end, -6))} AND ${to}`;
   const nyd = (x) => `toString(toDate(toTimeZone(${x},'${TZ}')))`;
   return {
-    days: `SELECT e.id, e.d, fi.fd FROM (SELECT DISTINCT distinct_id AS id, ${nyd('timestamp')} AS d FROM events WHERE ${W} AND timestamp>=${nyBound(APP_FROM)} AND ${to}) e JOIN (SELECT distinct_id AS id, ${nyd('min(timestamp)')} AS fd FROM events WHERE ${W} GROUP BY distinct_id) fi ON fi.id=e.id LIMIT 200000`,
+    days: `SELECT e.id, e.d, fi.fd FROM (SELECT DISTINCT distinct_id AS id, ${nyd('timestamp')} AS d FROM events WHERE ${W} AND timestamp>=${nyBound(APP_FROM)} AND ${to}) e JOIN (SELECT distinct_id AS id, ${nyd('min(timestamp)')} AS fd FROM events WHERE ${W} GROUP BY distinct_id) fi ON fi.id=e.id LIMIT 50000`,
     counts: `SELECT event, count(), count(DISTINCT distinct_id) FROM events WHERE ${W} AND ${week} GROUP BY event ORDER BY count() DESC LIMIT 1000`,
     launch: `SELECT quantile(0.5)(toFloat(properties.process_to_home_ms)), count() FROM events WHERE ${W} AND ${week} AND event='app_launch_timing' AND toString(properties.start_type)='cold'`,
     cold: `SELECT id, person, ts, build, version, prevEvent, prevTs FROM (SELECT toString(uuid) AS id, distinct_id AS person, timestamp AS ts, event, toString(properties.$app_build) AS build, toString(properties.$app_version) AS version, lagInFrame(event) OVER (PARTITION BY distinct_id ORDER BY timestamp ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS prevEvent, lagInFrame(timestamp) OVER (PARTITION BY distinct_id ORDER BY timestamp ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS prevTs FROM events WHERE ${W} AND timestamp>=${nyBound(addDays(end, -7))} AND ${to} AND event!='app_launch_timing') WHERE event='Application Opened' AND ts>=${nyBound(addDays(end, -6))} ORDER BY ts LIMIT 5000`,
@@ -60,6 +60,10 @@ function appQueries(end, ownerIds) {
 /** Which queries may never come back empty: an empty answer there is a fault, not a quiet week. */
 const NEVER_EMPTY = ['weekly', 'monthly', 'bySource', 'byDevice', 'daily', 'landings', 'taps', 'tapperVisits', 'showViewers', 'accountDays', 'actions', 'soFar'];
 
+/** PostHog returns at most 50,000 rows. As many rows as asked for means some are missing. */
+const TOP_LISTS = ['showViewers', 'counts']; // ordered, so only the smallest are cut
+const isCut = (name, sql, rows) => { const n = /LIMIT (\d+)$/.exec(sql); return !!n && !TOP_LISTS.includes(name) && rows.length >= Math.min(+n[1], 50000); };
+
 /** Three at a time (PostHog refuses more), each retried by phQueryFull; the first failure ends it. */
 async function runQueries(queries, { phQuery = phQueryFull } = {}) {
   const names = Object.keys(queries); const out = {};
@@ -68,6 +72,7 @@ async function runQueries(queries, { phQuery = phQueryFull } = {}) {
       const n = names.shift();
       try { out[n] = (await phQuery(queries[n])).results || []; } catch (e) { names.length = 0; throw Object.assign(new Error(`query ${n}`), { cause: e }); }
       if (NEVER_EMPTY.includes(n) && !out[n].length) { names.length = 0; throw new Error(`query ${n} came back empty`); }
+      if (isCut(n, queries[n], out[n])) { names.length = 0; throw new Error(`query ${n} came back cut short`); }
     }
   };
   await Promise.all([worker(), worker(), worker()]);
@@ -80,7 +85,8 @@ async function gatherOrders(fromIso, now, { fetchRange = require('../affiliate-s
   const get = async (a, b) => {
     const rows = await fetchRange(new Date(a), new Date(b), { timeoutMs: 60000 });
     // The API gives one page and no total. A round hundred may be a full page: ask again in halves.
-    if (rows.length >= 100 && rows.length % 100 === 0 && b - a > 2 * DAY) { const m = a + Math.round((b - a) / 2 / DAY) * DAY; await get(a, m); await get(m, b); return; }
+    if (rows.length >= 100 && rows.length % 100 === 0 && b - a > DAY) { const m = a + Math.round((b - a) / 2 / DAY) * DAY; await get(a, m); await get(m, b); return; }
+    if (rows.length >= 100 && rows.length % 100 === 0) throw new Error('incomplete'); // one day still fills a page
     for (const r of rows) byId.set(r.Id, r);
   };
   for (let t = Date.parse(`${fromIso}T00:00:00Z`); t < stop; t += 30 * DAY) await get(t, Math.min(t + 30 * DAY, stop));
@@ -137,7 +143,7 @@ async function gatherEmailClicks({ fetchImpl = fetch, env = process.env, sleep =
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const j = await r.json();
     for (const e of j.data || []) { const k = `${nyDay(parseTs(e.created_at))}|${e.subject}`; const g = groups[k] = groups[k] || { got: 0, clicked: 0 }; if (e.last_event === 'clicked') { g.got++; g.clicked++; } else if (e.last_event === 'delivered' || e.last_event === 'opened') g.got++; }
-    if (!j.has_more || !(j.data || []).length) break;
+    if (!j.has_more || !(j.data || []).length || parseTs(j.data[j.data.length - 1].created_at) < Date.now() - 30 * 864e5) break; // newest first
     after = j.data[j.data.length - 1].id; await sleep(200);
   }
   // 100+ people got it, so it went to a list: a one-to-one email's subject never reaches the page.
@@ -169,7 +175,7 @@ async function gatherSubscribers(end, known = {}, { fetchImpl = fetch, token = p
   if (!token) throw new Error('no key');
   const get = async (url, accept) => { const r = await fetchImpl(url, { headers: { Authorization: `Bearer ${token}`, Accept: accept }, signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
   const at = async (file, day) => {
-    const [c] = await get(`${DATA_REPO}/commits?path=${file}&until=${addDays(day, 1)}T05:00:00Z&per_page=1`, 'application/vnd.github+json');
+    const [c] = await get(`${DATA_REPO}/commits?path=${file}&until=${nyMidnight(addDays(day, 1))}&per_page=1`, 'application/vnd.github+json');
     if (!c) return 0;
     const n = (await get(`${DATA_REPO}/contents/${file}?ref=${c.sha}`, 'application/vnd.github.raw+json')).subscribers;
     if (!Array.isArray(n)) throw new Error('unreadable list');
@@ -186,12 +192,13 @@ async function gatherSubscribers(end, known = {}, { fetchImpl = fetch, token = p
 async function gatherAppStore({ fetchImpl = fetch, token = process.env.APP_REPO_TOKEN || process.env.REVIEW_TEXTS_TOKEN } = {}) {
   if (!token) throw new Error('no key');
   const h = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
-  const list = await (await fetchImpl('https://api.github.com/repos/thomaspryor/BroadwayScorecard-app/actions/artifacts?name=app-downloads&per_page=5', { headers: h, signal: AbortSignal.timeout(20000) })).json();
+  const get = async (url, ms) => { const r = await fetchImpl(url, { headers: h, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; };
+  const list = await (await get('https://api.github.com/repos/thomaspryor/BroadwayScorecard-app/actions/artifacts?name=app-downloads&per_page=5', 20000)).json();
   const art = (list.artifacts || []).find((a) => !a.expired);
   if (!art) throw new Error('no report');
   const tmp = require('path').join(require('os').tmpdir(), `app-downloads-${process.pid}.zip`);
-  require('fs').writeFileSync(tmp, Buffer.from(await (await fetchImpl(art.archive_download_url, { headers: h, signal: AbortSignal.timeout(30000) })).arrayBuffer()));
-  const d = JSON.parse(require('child_process').execFileSync('unzip', ['-p', tmp, 'app-downloads.json'], { encoding: 'utf8' }));
+  require('fs').writeFileSync(tmp, Buffer.from(await (await get(art.archive_download_url, 30000)).arrayBuffer()));
+  const d = JSON.parse(require('child_process').execFileSync('unzip', ['-p', tmp, 'app-downloads.json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   const byDate = ((d.reports || {})['App Downloads Standard'] || {}).firstTimeByDate;
   if (!byDate) throw new Error('no daily downloads');
   let ratings = null;

@@ -70,7 +70,6 @@ function buildModel({ end, site, funnel, orders, users, shows, soFar = null, tod
   const pay = weekly(() => 1, (o) => o.pay);
   const lastWeek = half.filter((o) => o.w === LAST); const spend = {}; const times = {};
   for (const o of lastWeek) { spend[o.buyer] = (spend[o.buyer] || 0) + o.pay; times[o.buyer] = (times[o.buyer] || 0) + 1; }
-  // The last two days (a weekend), as a share of the week's commission.
   const customers = {
     now: Object.fromEntries(TYPES.map((k) => [k, totals(O28.filter((o) => o.type === k))])),
     before: Object.fromEntries(TYPES.map((k) => [k, totals(B28.filter((o) => o.type === k))])),
@@ -80,6 +79,7 @@ function buildModel({ end, site, funnel, orders, users, shows, soFar = null, tod
     market: splitBy(half, 'market'), region: splitBy(half.filter((o) => o.country === 'US'), 'region'), country: splitBy(half, 'country'), page: splitBy(half, 'page'),
     market28: splitBy(O28, 'market'),
     biggestBuyer: Math.max(0, ...Object.values(spend)), repeat: Object.values(times).filter((n) => n > 1).sort((a, b) => b - a),
+    // Saturday and Sunday, as a share of the week's commission.
     weekend: div(sum(lastWeek.filter((o) => back(o.day) < 2).map((o) => o.pay)), sum(lastWeek.map((o) => o.pay))),
     appWeeks: totals(half.filter((o) => o.app)), app28: totals(O28.filter((o) => o.app)),
   };
@@ -136,7 +136,7 @@ function buildModel({ end, site, funnel, orders, users, shows, soFar = null, tod
     k: {
       pay: level(pay), orders: level(weekly(() => 1)), newOrders: level(customers.weekly.new), existingOrders: level(customers.weekly.existing), newPay: level(customers.weekly.newPay), existingPay: level(customers.weekly.existingPay),
       per1k: level(zeros().map((_, i) => 1000 * div(pay[i], visitors[i])), { rate: true }), visitors: level(visitors), tapped: level(wk(3)), dau: level(dau),
-      signups: level(accounts.signups, { from: wkOf(ACCOUNTS_FROM) }), activeAccounts: level(zeros(N - accounts.weeks.length).concat(accounts.weeks.map((x) => x.wau)), { from: N - accounts.weeks.length }),
+      signups: level(accounts.signups, { from: Math.max(0, wkOf(ACCOUNTS_FROM)) }), activeAccounts: level(zeros(N - accounts.weeks.length).concat(accounts.weeks.map((x) => x.wau)), { from: N - accounts.weeks.length }),
     },
     customers,
     funnel: { periods, now, was, steps: { show: step(now.show, now.vis, was.show, was.vis), tap: step(now.tap, now.vis, was.tap, was.vis), paid: step(now.paid, now.tap, was.paid, was.tap), buy: step(now.buyers, now.paid, was.buyers, was.paid) }, source: seg(funnel.bySource, 'src'), device: seg(funnel.byDevice, 'dev'), sellers, tapsTotal: taps28.length, sellerOrders: Object.fromEntries(splitBy(O28, 'seller').map((x) => [x.k, x])), landed: { now: land(0), before: land(1), googleNow: land(0, 'Google'), googleBefore: land(1, 'Google') } },

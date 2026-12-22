@@ -57,7 +57,7 @@ function funnel({ m }) {
   if (Math.abs(x.z) < 2) return { id: 'funnel', title: 'The ticket funnel is steady: no step moved beyond normal noise.', text: `${STEPS.map(([k, , f]) => f(s[k])).join(', ')}.` };
   const up = x.now > x.before; const t = [];
   const moved = L.now - L.before; const google = L.googleNow - L.googleBefore; const share = div(google, moved);
-  if (key === 'show' && L.before >= 500 && Math.abs(div(moved, L.before)) >= 0.05 && (moved > 0) === up && share >= 0.3 && share <= 1) t.push(`People landing straight on a show page ${up ? 'rose' : 'fell'} ${pc(Math.abs(div(moved, L.before)), 0)}, and ${pc(share, 0)} of that came through Google: ${n0(L.googleBefore)} people then, ${n0(L.googleNow)} now.`);
+  if (key === 'show' && L.before >= 500 && Math.abs(div(moved, L.before)) >= 0.05 && (moved > 0) === up && share >= 0.3 && share <= 1) t.push(`The biggest change is in people whose visit starts on a show page. From Google, that ${up ? 'rose' : 'fell'} from ${n0(L.googleBefore)} to ${n0(L.googleNow)} people, which is ${pc(share, 0)} of the ${up ? 'rise' : 'fall'} in such visitors.`);
   if (key === 'buy') t.push(`${n0(m.funnel.now.buyers)} people bought, against ${n0(m.funnel.was.buyers)} in the 28 days before.`);
   t.push(Math.abs(x.z) >= 3 ? 'Chance is very unlikely to explain it.' : 'It is probably real, but not certain yet.');
   return { id: 'funnel', title: `${up ? 'More' : 'Fewer'} ${name}: ${pc(x.now)}, was ${pc(x.before)}.`, text: t.join(' ') };
@@ -103,7 +103,7 @@ function app({ aux }) {
 function betterMarket({ m }) {
   const c = m.customers; const r = ['Broadway', 'Off-Broadway', 'London'].map((k) => { const x = c.market28.find((y) => y.k === k); const v = m.shows.marketViewers[k] || 0; return x && v >= 1000 && x.orders >= 10 ? { k, per: 1000 * div(x.pay, v), each: div(x.pay, x.orders) } : null; }).filter(Boolean).sort((a, b) => b.per - a.per);
   if (r.length < 2 || r[0].per < 1.5 * r[1].per) return null;
-  return { id: 'market', title: `Test putting ${r[0].k} shows first in “you may also like” spots.`, text: `For every 1,000 people who opened a show page in the last 28 days, ${r.map((x) => `${x.k} earned ${usd(x.per)}`).join(', ')}. An order pays ${r.map((x) => `${usd2(x.each)} for ${x.k}`).join(', ')}. Judge the test on commission per 1,000 visitors.` };
+  return { id: 'market', title: `Test putting ${r[0].k} shows first in “you may also like” spots.`, text: `For every 1,000 people who opened a show page in the last 28 days, ${r.map((x) => `${x.k} earned ${usd(x.per)}`).join(', ')}. In the same days an order paid ${r.map((x) => `${usd2(x.each)} for ${x.k}`).join(', ')}. Judge the test on commission per 1,000 visitors.` };
 }
 function googlePages({ aux, pageName }) {
   if (!aux.search || !aux.search.fresh) return null;

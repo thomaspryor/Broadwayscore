@@ -9,6 +9,9 @@ const addDays = (iso, n) => isoOf(dayIndex(iso) + n);
 /** A stamp with no zone (PostHog, Resend) is UTC. */
 const parseTs = (s) => Date.parse(/Z$|[+-]\d\d(:?\d\d)?$/.test(String(s)) ? String(s).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00') : `${String(s).replace(' ', 'T')}Z`);
 
+/** The instant a New York day begins (4 or 5 AM UTC, by the season). */
+const nyMidnight = (iso) => ['04', '05'].map((h) => `${iso}T${h}:00:00Z`).find((t) => nyDay(Date.parse(t)) === iso && nyDay(Date.parse(t) - 1) !== iso);
+
 /** The last full week, and how many full days of the current one have passed (0 on a Monday). */
 function windowFor(now = new Date()) {
   const today = nyDay(now);
@@ -36,4 +39,4 @@ function holidayIn(end) {
   return null;
 }
 
-module.exports = { TZ, dayIndex, nyDay, isoOf, addDays, parseTs, windowFor, day, dayLong, mon, monLong, holidayIn };
+module.exports = { TZ, dayIndex, nyDay, isoOf, addDays, parseTs, nyMidnight, windowFor, day, dayLong, mon, monLong, holidayIn };
