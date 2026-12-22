@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, isScheduleDead, SCHEDULE_DEAD_DAYS } = require('./lib/re-dispatcher');
+const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, redispatchRunTitle, lastRunCreatedAt, isScheduleDead, SCHEDULE_DEAD_DAYS } = require('./lib/re-dispatcher');
 
 const USAGE = 'usage: node scripts/cron-redispatch.js [--dry-run] [--no-throttle]';
 const argv = process.argv.slice(2);
@@ -38,10 +38,11 @@ const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
 const WF_DIR = path.join(__dirname, '..', '.github', 'workflows');
 const SELF = 'cron-redispatch.yml';
 
+// maxBuffer: a page of runs is well over Node's 1 MB default, and an overflow reads as "run query failed" (BRO-8882).
 function ghJson(apiPath, token) {
   const env = { ...process.env };
   if (token) env.GH_TOKEN = token;
-  return JSON.parse(execFileSync('gh', ['api', apiPath], { encoding: 'utf8', env, timeout: 30000 }));
+  return JSON.parse(execFileSync('gh', ['api', apiPath], { encoding: 'utf8', env, timeout: 30000, maxBuffer: 32 * 1024 * 1024 }));
 }
 
 // created_at of this run and of the newest earlier run that was not cancelled
@@ -95,8 +96,9 @@ function main() {
   for (const e of entries) {
     try {
       // Any event, any status: a queued or in-progress run also counts.
-      const runs = ghJson(`repos/${repo}/actions/workflows/${e.workflow}/runs?branch=main&per_page=1`).workflow_runs || [];
-      lastRuns[e.workflow] = { lastCreatedAt: runs[0] ? runs[0].created_at : null };
+      const title = redispatchRunTitle(workflowYaml[e.workflow]);
+      const runs = ghJson(`repos/${repo}/actions/workflows/${e.workflow}/runs?branch=main&per_page=${title ? 50 : 1}`).workflow_runs || [];
+      lastRuns[e.workflow] = { lastCreatedAt: lastRunCreatedAt(runs, title) };
     } catch {
       lastRuns[e.workflow] = { lastCreatedAt: null, error: true };
     }
@@ -121,10 +123,12 @@ function main() {
       continue;
     }
     try {
-      const sr = ghJson(`repos/${repo}/actions/workflows/${d.workflow}/runs?event=schedule&branch=main&per_page=1`).workflow_runs || [];
-      if (isScheduleDead(sr[0] && sr[0].created_at, Date.now(), createdAt[d.workflow])) {
+      const title = redispatchRunTitle(workflowYaml[d.workflow]);
+      const sr = ghJson(`repos/${repo}/actions/workflows/${d.workflow}/runs?event=schedule&branch=main&per_page=${title ? 50 : 1}`).workflow_runs || [];
+      const lastScheduled = lastRunCreatedAt(sr, title);
+      if (isScheduleDead(lastScheduled, Date.now(), createdAt[d.workflow])) {
         dead.push(d.name);
-        lines.push(`  - its schedule has not fired in ${SCHEDULE_DEAD_DAYS}d (last: ${sr[0] ? sr[0].created_at : 'never'}); kept alive only by re-dispatch`);
+        lines.push(`  - its schedule has not fired in ${SCHEDULE_DEAD_DAYS}d (last: ${lastScheduled || 'never'}); kept alive only by re-dispatch`);
       }
     } catch (e) {
       lines.push(`  - schedule-run query failed: ${String(e.message).split('\n')[0]}`);

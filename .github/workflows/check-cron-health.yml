@@ -123,6 +123,10 @@ jobs:
             "historical-backfill.yml|60|Historical Review Backfill"
             # BRO-9539: was cancelled at the rebuild job's 15-min cap 12-13..17 (cap raised to 30); now redispatched like the rest.
             "scrape-new-aggregators.yml|60|Scrape New Aggregators"
+            # BRO-8882: listed so cron-redispatch replaces a dropped daily recovery (it matches the run title). The check
+            # here sees any run of the file, so it only catches the whole file stopping; a recovery that runs but fails
+            # shows as "Quality: expected critics missing" in the digest.
+            "collect-outlet-reviews.yml|60|Expected Critics Recovery"
             "llm-ensemble-score.yml|48|LLM Ensemble Score"
             "test.yml|48|Test Suite"
             # Daily 02:15 UTC (BRO-4800; was 06:45). Card #364 (owner merge decision 2026-07-26) moved this

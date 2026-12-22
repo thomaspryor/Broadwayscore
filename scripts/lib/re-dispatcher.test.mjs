@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, acceptsRedispatch, redispatchBandHours, isScheduleDead, DEFAULT_MAX_PER_SWEEP } = require('./re-dispatcher.js');
+const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, acceptsRedispatch, redispatchBandHours, redispatchRunTitle, lastRunCreatedAt, isScheduleDead, DEFAULT_MAX_PER_SWEEP } = require('./re-dispatcher.js');
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const NOW = Date.parse('2026-10-12T10:00:00Z');
@@ -223,4 +223,33 @@ test('BRO-6351: owner-facing frequent crons are opted in at 0.75h and a redispat
   const live = fs.readFileSync(path.join(dir, 'owner-decision-emails.yml'), 'utf8').replace(/^\s*#.*$/gm, '');
   assert.match(live, /REDISPATCHED: \$\{\{ inputs\.redispatched \}\}/);
   assert.match(live, /\[ "\$ROUNDUP" = "true" \] \|\| \{ \[ "\$REDISPATCHED" != "true" \] && \[ "\$SCHEDULE" = "17 15 \*\/3 \* \*" \]; \}/, 'the schedule-string roundup must be gated on REDISPATCHED != true');
+});
+
+test('BRO-8882: a declared run title picks the runs that did the watched job, whatever else the file ran since', () => {
+  const T = 'Expected-critics recovery';
+  assert.equal(redispatchRunTitle(`x: 1\n# redispatch-run-title: ${T}\n`), T);
+  assert.equal(redispatchRunTitle('x: 1\n'), null);
+  const run = (h, display_title) => ({ created_at: hoursAgo(h), display_title });
+  const runs = [run(2, 'Collect Outlet Reviews (SERP)'), run(40, T), run(64, T)];
+  assert.equal(lastRunCreatedAt(runs, T), hoursAgo(40));
+  assert.equal(lastRunCreatedAt(runs), hoursAgo(2));
+  assert.equal(lastRunCreatedAt([], T), null);
+  // Never seen under the title: any run counts, so a fresh title starts once and a broken one cannot loop.
+  assert.equal(lastRunCreatedAt([run(2, 'other'), run(9, 'other')], T), hoursAgo(2));
+});
+
+test('BRO-8882: the sweep itself dispatches a dropped recovery although other runs of the file are newer (real-size API page)', async () => {
+  const os = await import('node:os');
+  const { spawnSync } = await import('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'redispatch-'));
+  const ago = (h) => new Date(Date.now() - h * 3600000).toISOString();
+  const pad = 'x'.repeat(40000); // a real run record is ~20-40 KB, so a page is over Node's 1 MB default buffer
+  const page = [{ created_at: ago(0), display_title: 'Collect Outlet Reviews (SERP)', pad },
+    ...Array.from({ length: 49 }, (_, i) => ({ created_at: ago(40 + i), display_title: 'Expected-critics recovery', pad }))];
+  fs.writeFileSync(path.join(dir, 'page.json'), JSON.stringify({ workflow_runs: page }));
+  fs.writeFileSync(path.join(dir, 'gh'), `#!/bin/sh\ncase "$2" in\n*collect-outlet-reviews.yml/runs*) cat "${dir}/page.json" ;;\n*) echo '{"workflows":[],"workflow_runs":[]}' ;;\nesac\n`, { mode: 0o755 });
+  const env = { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_STEP_SUMMARY: '' };
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/cron-redispatch.js'), '--dry-run', '--no-throttle'], { encoding: 'utf8', env });
+  fs.rmSync(dir, { recursive: true, force: true });
+  assert.match(r.stdout, /would dispatch: Expected Critics Recovery \(collect-outlet-reviews\.yml\): no run created for 40h \(band 32h\)/);
 });
