@@ -472,3 +472,25 @@ test('BRO-8618: a small show whose few reviews came late (folder born with them)
   // an earlier run's reviews (months before) never make a show look late
   assert.equal(og.showArrivedLateAt({ files: [mk('a', '2026-08-01'), mk('b', '2026-08-01'), mk('c', '2026-08-02')], show: fr, embargoMs: emb, firstFileMs: emb + 120 * 3600000 }), null);
 });
+
+test('BRO-8618 review: rejected files, renamed-in folders and text fixes never make a late-show exemption', () => {
+  const ca = { id: 'cirque-alice-west-end-2026', title: 'Cirque Alice', category: 'off-west-end', openingDate: '2026-12-15' };
+  const emb = og.estimateEmbargoMs(ca.openingDate, ca.category);
+  const firstFile = Date.parse('2026-12-20T16:01:20Z');
+  const f = (o, extra = {}) => ({ _file: `${ca.id}/${o}--x.json`, publishDate: '2026-12-16', firstSeenAt: '2026-12-20T16:00:00Z', ...extra });
+  const args = (files) => ({ files, show: ca, embargoMs: emb, firstFileMs: firstFile });
+  assert.equal(og.showArrivedLateAt(args([f('a'), f('b'), f('c')])), firstFile);
+  // three other-production / invalid files are no evidence
+  assert.equal(og.showArrivedLateAt(args([f('a', { wrongProduction: true }), f('b', { contentTier: 'invalid' }), f('c', { isNonReview: true }), f('d')])), null);
+  // a show id rename: files first seen days before the folder existed were moved in
+  assert.equal(og.showArrivedLateAt(args([f('a', { firstSeenAt: '2026-12-16T09:00:00Z' }), f('b'), f('c')])), null);
+  assert.equal(og.showArrivedLateAt({ ...args([f('a'), f('b'), f('c')]), firstFileMs: NaN }), null);
+  // a text fix (modified file) right after the late add stays a first-pass text miss
+  const BODY3 = 'A dazzling, precise and joyful circus evening on the South Bank. '.repeat(20);
+  const files = ['a', 'b', 'c', 'theatre-weekly'].map((o) => ({ ...f(o), outletId: o, fullText: BODY3, contentTier: 'complete' }));
+  const fix = { sha: '1234abcd99', at: '2026-12-20T17:00:00Z', author: 'github-actions[bot]', email: 'github-actions[bot]@users.noreply.github.com',
+    subject: 'feat: gap-recovery driver checkpoint 2 - 1 accepted (BRO-7171 Stage 2)', files: [`${ca.id}/theatre-weekly--x.json`], modified: [`${ca.id}/theatre-weekly--x.json`], added: [] };
+  const g = og.gradeOpening({ show: ca, files, commits: [fix], showFirstFileMs: firstFile, nowMs: Date.parse('2026-12-22T09:00:00Z') });
+  assert.ok(g.showArrivedLateAt);
+  for (const s of [...(g.sweepFinds || []), ...g.signals]) if (s.cause === 'text-gap') assert.notEqual(s.showLate, true, JSON.stringify(s));
+});

@@ -245,9 +245,14 @@ const SHOW_LATE_MIN_OUTLETS = 3;
  * embargo, so an earlier run's reviews cannot make a show look late.
  */
 function showArrivedLateAt({ files = [], show, embargoMs, firstFileMs }) {
-  if (firstFileMs == null || embargoMs == null || firstFileMs < embargoMs + SHOW_LATE_H * HOUR) return null;
+  if (!Number.isFinite(firstFileMs) || !Number.isFinite(embargoMs) || firstFileMs < embargoMs + SHOW_LATE_H * HOUR) return null;
   const early = new Set();
   for (const f of files || []) {
+    // Rejected files (other production, duplicate, invalid, non-review) are no evidence the show was late.
+    if (!f || isExcludedFile(f) || f.isNonReview || f.isPreviewPlaceholder) continue;
+    // A file first seen well before the folder existed was moved or renamed in (show id rename), not born late.
+    const seen = toMs(f.firstSeenAt);
+    if (seen != null && seen < firstFileMs - SWEEP_GRACE_H * HOUR) return null;
     const d = String((f && f.publishDate) || '').slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
     const endOfDay = Date.parse(`${d}T23:59:59Z`);
@@ -538,7 +543,9 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
   if (showLateAt != null) {
     for (const s of [...sweepFinds, ...signals]) {
       const at = toMs(s.at);
-      if (s.outletId && at != null && at <= showLateAt + SWEEP_GRACE_H * HOUR) s.showLate = true;
+      // Discovery misses only: a late show says nothing about whether text collection worked.
+      const discovery = s.cause === 'discovery-gap' || s.fileChange === 'added' || s.kind === 'hand-created-file';
+      if (s.outletId && discovery && at != null && at <= showLateAt + SWEEP_GRACE_H * HOUR) s.showLate = true;
     }
   }
   // BRO-7145: a hand ingest that only re-adds an outlet the pipeline already had

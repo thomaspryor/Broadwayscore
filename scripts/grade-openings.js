@@ -123,15 +123,17 @@ function showFirstFileTimes(rtDir, showIds, historyFromMs, sinceIso) {
     const want = new Set(showIds);
     if (!want.size) return out;
     const base = git(rtDir, ['rev-list', '-1', `--before=${sinceIso}`, 'HEAD']).trim();
-    const older = new Set(base ? git(rtDir, ['ls-tree', '--name-only', base]).split('\n').filter(Boolean) : []);
-    const log = git(rtDir, ['log', 'HEAD', `--since=${sinceIso}`, '--diff-filter=A', '--no-renames', '--format=>%cI', '--name-only']);
+    // No commit before the window and no shallow boundary to filter on: folder ages are unknowable.
+    if (!base && historyFromMs == null) return out;
+    const older = new Set(base ? git(rtDir, ['-c', 'core.quotepath=false', 'ls-tree', '--name-only', base]).split('\n').filter(Boolean) : []);
+    const log = git(rtDir, ['-c', 'core.quotepath=false', 'log', 'HEAD', `--since=${sinceIso}`, '--diff-filter=A', '--no-renames', '--format=>%cI', '--name-only']);
     let at = null;
     for (const line of log.split('\n')) {
       if (line.startsWith('>')) { at = Date.parse(line.slice(1)); continue; }
       const id = line.split('/')[0];
       if (!line.includes('/') || !want.has(id) || older.has(id) || !Number.isFinite(at)) continue;
-      // git log is newest first: the last time seen is the first add.
-      out.set(id, at);
+      // Earliest add wins (git log order is not strictly by committer time).
+      if (!out.has(id) || at < out.get(id)) out.set(id, at);
     }
     for (const [id, t] of out) if (historyFromMs != null && t <= historyFromMs) out.delete(id);
   } catch (e) {
