@@ -313,7 +313,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
     if (nytPickIds.has(full.id)) out.push(<span key="nyt" className="text-gray-300">NYT Pick</span>);
     if (full.closingDate && full.status !== 'upcoming') {
       const past = full.status === 'closed' || full.closingDate < todayIso;
-      out.push(<span key="close">{past ? 'Closed' : 'Closes'} {fmtFactDay(full.closingDate)}</span>);
+      out.push(<span key="close">{past ? 'Closed' : `Closes ${fmtFactDay(full.closingDate)}`}</span>);
     }
     return out;
   };
