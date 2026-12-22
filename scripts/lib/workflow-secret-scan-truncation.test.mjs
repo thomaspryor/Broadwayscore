@@ -9,8 +9,9 @@ const require = createRequire(import.meta.url);
 const { collectTransitiveSource } = require('./workflow-secret-scan.js');
 const { findGaps } = require('../audit-workflow-secret-gaps.js');
 
-test('collectTransitiveSource reports truncated=true when the cap leaves files unvisited', () => {
+test('collectTransitiveSource reports truncated=true when the cap leaves files unvisited', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trunc-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (let i = 0; i < 5; i++) fs.writeFileSync(path.join(dir, `m${i}.js`), `require('./m${i + 1}.js');\n`);
   fs.writeFileSync(path.join(dir, 'm5.js'), 'process.env.KEY_AT_END;\n');
   const small = {}; collectTransitiveSource(path.join(dir, 'm0.js'), { maxFiles: 3, report: small });
