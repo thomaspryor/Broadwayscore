@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { buildWeeklyCheck, buildMonthlyReport, firstBusinessDay, money } = require('./expense-report.js');
-const { buildWeeklyHtml, buildMonthlyHtml } = require('./expense-report-email.js');
+const { buildWeeklyHtml, buildWeeklySubject, buildMonthlyHtml } = require('./expense-report-email.js');
 
 const row = (date, vendorKey, amt, kind = 'subscription', category = 'hosting', extra = {}) => ({ date, vendorKey, vendor: vendorKey, kind, category, amountUsd: amt, amountBusiness: amt, ...extra });
 
@@ -53,6 +53,16 @@ test('weekly: personal mail in the review queue never reaches the email', () => 
   const html = buildWeeklyHtml(r);
   assert.match(html, /Buffer/);
   assert.doesNotMatch(html, /Clinic|clinic/);
+  // A missing-from-tracking note is not an "issue": it must not make a normal week read as a problem.
+  const real = r.flags.filter((f) => !f.good && !f.note).length;
+  assert.ok(r.flags.some((f) => f.note && f.vendor === 'Buffer'));
+  assert.match(buildWeeklySubject(r), new RegExp(`, ${real} to look at$`));
+});
+
+test('weekly: a consumer news subscription is never assumed to be a business cost', () => {
+  const q = [{ date: '2026-12-17T10:00:00Z', from: 'DailyMail+ <noreply@mailsubscriptions.co.uk>', subject: 'Your Subscription Confirmation' }];
+  const html = buildWeeklyHtml(buildWeeklyCheck({ expenses: ledger(), reviewQueue: q, asOf: '2026-12-21' }));
+  assert.doesNotMatch(html, /Daily ?Mail/i);
 });
 
 test('monthly: P&L, coverage and subscriptions', () => {

@@ -53,7 +53,6 @@ const groupOf = (r) => GROUPS[r.category] || GROUPS.other;
  */
 const BUSINESS_HINTS = [
   { re: /buffer\.com/i, name: 'Buffer' },
-  { re: /dailymail|mailsubscriptions|mail\+|mailplus/i, name: 'Daily Mail (Mail+)' },
   { re: /developer\.apple|apple developer/i, name: 'Apple Developer' },
   { re: /namecheap|cloudflare|godaddy|porkbun/i, name: 'Domains' },
   { re: /linear\.app/i, name: 'Linear' },
@@ -134,6 +133,9 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
   const mtd = sum(inRange(rows, `${m}-01`, weekEnd).map(amount));
   const prevMtd = sum(inRange(rows, `${pm}-01`, `${pm}-${String(Math.min(d, daysInMonth(pm))).padStart(2, '0')}`).map(amount));
   const prevMonthTotal = sum(rows.filter((r) => monthOf(r.date) === pm).map(amount));
+  // Fairer baseline than one month (Claude credit is bought in lumps): the same days, averaged over 3 months.
+  const sameDays = (mm) => sum(inRange(rows, `${mm}-01`, `${mm}-${String(Math.min(d, daysInMonth(mm))).padStart(2, '0')}`).map(amount));
+  const avgMtd = round2([1, 2, 3].map((k) => sameDays(shiftMonth(m, -k))).reduce((a, b) => a + b, 0) / 3);
 
   const flags = [];
 
@@ -198,7 +200,7 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
     if (hit && !rows.some((r) => (r.vendor || '').toLowerCase().includes(hit.name.toLowerCase().split(' ')[0]))) unbooked.set(hit.name, true);
   }
   for (const name of unbooked.keys()) {
-    flags.push({ kind: 'unbooked', vendor: name, text: `A ${name} billing email arrived, but ${name} isn't in the cost ledger, so its cost isn't counted.` });
+    flags.push({ kind: 'unbooked', vendor: name, note: true, text: `${name} sent a billing email, but it isn't in your cost tracking yet, so the totals leave it out.` });
   }
 
   // 7. The receipt reader itself: no new receipt for a week means it may have stopped.
@@ -217,11 +219,6 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
         upcoming.push({ date: day, vendor: s.vendor, amount: s.usualAmount, note: 'monthly' });
       }
     }
-  }
-  const latestProv = [...providerDaily].sort((a, b) => (a.day < b.day ? -1 : 1)).pop();
-  for (const [key, name] of [['scrapingbee', 'ScrapingBee'], ['scrapingdog', 'Scrapingdog']]) {
-    const rd = latestProv && latestProv.providers && latestProv.providers[key] && latestProv.providers[key].renewalDate;
-    if (rd && rd >= asOf && rd <= addDays(asOf, 6) && !upcoming.some((u) => u.vendor === name)) upcoming.push({ date: rd, vendor: name, amount: null, note: 'plan cycle ends' });
   }
   upcoming.sort((a, b) => (a.date < b.date ? -1 : 1));
 
@@ -247,7 +244,7 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
     kind: 'weekly',
     asOf, weekStart, weekEnd,
     weekTotal, weekJudge, history,
-    month: m, mtd, prevMtd, prevMonthTotal, monthDay: d,
+    month: m, mtd, prevMtd, avgMtd, prevMonthTotal, monthDay: d,
     charges: week.length, topVendors,
     flags, upcoming,
     scrapingWeek, scrapingPrev,
