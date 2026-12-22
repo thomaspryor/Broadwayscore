@@ -77,6 +77,7 @@ test('isSafeCacheTarget: allowlisted caches only; never credentials, cookies, pr
   assert.equal(tiers.isSafeCacheTarget(`${h}/Library/Caches/BroadwayScorecard/browser-profiles/../../../.ssh/Default/Cache`, h), false, 'raw .. path');
   assert.equal(tiers.argsBusy('scraper-chrome', ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/Users/u/Library/Application Support/BroadwayScorecard/browser-profiles/nyt']), true);
   assert.equal(tiers.argsBusy('scraper-chrome', ['/Applications/Brave Browser.app/Contents/MacOS/Brave Browser']), false);
+  assert.equal(tiers.argsBusy('scraper-chrome', ['tail -f /Users/u/Library/Caches/BroadwayScorecard/browser-profiles/nyt/x.log']), false, 'a tail/editor on the path does not pin the tier');
   for (const t of tiers.defaultTiers(h)) for (const p of t.targets || []) assert.equal(tiers.isSafeCacheTarget(p, h), true, `default target ${p} allowlisted`);
 });
 

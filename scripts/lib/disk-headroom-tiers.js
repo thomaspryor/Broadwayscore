@@ -152,7 +152,7 @@ const BUSY_ARGS = {
   pod: /(^|\/)pod\s+(install|update|repo|cache)\b/,
   // A scraper Chrome (paywall-browser-*, recover-*-browser, cookie renew) has a
   // --user-data-dir under the scraper profiles: leave its caches alone.
-  'scraper-chrome': /BroadwayScorecard\/browser-profiles\//,
+  'scraper-chrome': /--user-data-dir=.*BroadwayScorecard\/browser-profiles\//,
 };
 /** Pure: is a cache-writing `name` command among these `ps -axo args=` lines? */
 function argsBusy(name, lines) {
