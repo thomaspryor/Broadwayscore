@@ -648,39 +648,50 @@ export function CategorySection({ category, winProbs, ceremonyDate, sectionId, d
  * thumbnail so five columns still leave the title room. Unopened shows get
  * the same row with a TBD badge.
  */
-export function EarlyContenderHeader() {
+/** placeholders=false drops the Our Pick, Award Score and Betting Odds columns:
+ *  for shows outside the four show categories (concerts, specials), which never
+ *  get a pick or odds. */
+export function EarlyContenderHeader({ placeholders = true }: { placeholders?: boolean } = {}) {
   return (
     <div className="flex items-end gap-2 sm:gap-3 px-2 sm:px-3 pt-2 pb-1.5 border-b border-white/5">
       <div className="w-4 sm:w-5 flex-shrink-0" aria-hidden="true" />
       <div className="hidden sm:block w-11 flex-shrink-0" aria-hidden="true" />
       <div className="flex-1 min-w-0" />
       <div className="flex items-end gap-1 sm:gap-2 flex-shrink-0">
-        <div className="w-8 sm:w-11 lg:w-[68px] text-center">
-          <span className={`${EARLY_HEAD} !text-amber-400/80`}>Our</span><span className={`${EARLY_HEAD} !text-amber-400/80`}>Pick</span>
-        </div>
+        {placeholders && (
+          <div className="w-8 sm:w-11 lg:w-[68px] text-center">
+            <span className={`${EARLY_HEAD} !text-amber-400/80`}>Our</span><span className={`${EARLY_HEAD} !text-amber-400/80`}>Pick</span>
+          </div>
+        )}
         <div className="w-11 lg:w-[68px] text-center">
           <span className={EARLY_HEAD}>Critic</span><span className={EARLY_HEAD}>Score</span>
         </div>
         <div className="w-11 lg:w-[68px] text-center">
           <span className={EARLY_HEAD}>Audience</span><span className={EARLY_HEAD}>Grade</span>
         </div>
-        <div className="w-8 sm:w-11 lg:w-[68px] text-center">
-          <span className={EARLY_HEAD}>Award</span><span className={EARLY_HEAD}>Score</span>
-        </div>
-        <div className="w-8 sm:w-11 lg:w-[68px] text-center">
-          <span className={EARLY_HEAD}>Betting</span><span className={EARLY_HEAD}>Odds</span>
-        </div>
+        {placeholders && (
+          <>
+            <div className="w-8 sm:w-11 lg:w-[68px] text-center">
+              <span className={EARLY_HEAD}>Award</span><span className={EARLY_HEAD}>Score</span>
+            </div>
+            <div className="w-8 sm:w-11 lg:w-[68px] text-center">
+              <span className={EARLY_HEAD}>Betting</span><span className={EARLY_HEAD}>Odds</span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
+export function EarlyContenderRow({ show, rank, sub, tbd = false, placeholders = true }: {
   show: TonyCategory['shows'][number];
   rank?: number;
   sub?: React.ReactNode;
   /** Not reviewed yet: always show TBD in the critic box. */
   tbd?: boolean;
+  /** false: no Our Pick / Award Score / Betting Odds cells (match the header). */
+  placeholders?: boolean;
 }) {
   return (
     <Link
@@ -708,11 +719,13 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
       </div>
       <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
         {/* Our model's pick: arrives in May once every show has opened and nominations are out (owner, Dec 22). */}
+        {placeholders && (
         <div
           className="w-8 h-11 sm:w-11 lg:w-[68px] lg:h-[68px] rounded-lg border border-amber-400/20 text-amber-300/70 text-[9px] sm:text-xs lg:text-base font-bold flex items-center justify-center flex-shrink-0"
           style={{ background: 'rgba(245, 158, 11, 0.08)' }}
-          title="Our win pick arrives in May, after nominations" aria-label="Our pick: arrives in May, after nominations"
+          role="img" title="Our win pick arrives in May, after nominations" aria-label="Our pick: arrives in May, after nominations"
         >TBD</div>
+        )}
         <ScoreBadge
           score={tbd ? null : show.compositeScore}
           size="sm"
@@ -722,11 +735,15 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
         <AudienceBox grade={show.audienceGrade} size="md" />
         {/* Placeholders so readers see what arrives after nominations
             (owner, Dec 22): Award Score and betting-market odds. */}
+        {placeholders && (
+          <>
         <div
           className="w-8 h-8 sm:w-11 sm:h-11 lg:w-[68px] lg:h-[68px] rounded-full bg-surface-overlay text-fg-muted text-[9px] sm:text-xs lg:text-base font-bold flex items-center justify-center flex-shrink-0"
-          title="Award Score arrives after Tony nominations" aria-label="Award Score: arrives after Tony nominations"
+          role="img" title="Award Score arrives after Tony nominations" aria-label="Award Score: arrives after Tony nominations"
         >TBD</div>
-        <div className="w-8 h-11 sm:w-11 lg:w-[68px] lg:h-[68px] rounded-lg bg-surface-overlay text-fg-muted text-base sm:text-lg font-bold flex items-center justify-center flex-shrink-0" title="Betting market odds arrive after Tony nominations" aria-label="Betting odds: arrive after Tony nominations">–</div>
+        <div className="w-8 h-11 sm:w-11 lg:w-[68px] lg:h-[68px] rounded-lg bg-surface-overlay text-fg-muted text-base sm:text-lg font-bold flex items-center justify-center flex-shrink-0" role="img" title="Betting market odds arrive after Tony nominations" aria-label="Betting odds: arrive after Tony nominations">–</div>
+          </>
+        )}
       </div>
     </Link>
   );

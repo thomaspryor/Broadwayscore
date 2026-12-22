@@ -298,8 +298,11 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
   // the published retrospective, never a backtest). Shown only when it exists.
   const lastSeasonHits = (() => {
     const ours = getRetrospective(season.ceremonyYear - 1)?.bigFour?.rows?.find(r => r.group === 'Our Model');
-    if (!ours?.hits?.length) return null;
-    return { hits: ours.hits.filter(Boolean).length, total: ours.hits.length };
+    // A null hit means no pick was made (no market); count only real picks,
+    // matching the retrospective's own N/M on the linked page.
+    const picked = (ours?.hits ?? []).filter(h => h !== null && h !== undefined);
+    if (!picked.length) return null;
+    return { hits: picked.filter(h => h === true).length, total: picked.length };
   })();
   const { ruledOnDates } = getSeasonCategoryRulings(toAwardsSeason(season.label));
   const ineligibleShows = getIneligibleShows(allShows, season);
@@ -855,9 +858,9 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                   <p className="text-xs text-fg-muted mt-0.5">Concerts, specials and other shows outside the four show categories.</p>
                 </div>
                 <div className="bg-surface-raised rounded-xl border border-white/5 overflow-x-auto"><div className="divide-y divide-white/5">
-                  <EarlyContenderHeader />
+                  <EarlyContenderHeader placeholders={false} />
                   {otherRows.map(r => (
-                    <EarlyContenderRow key={r.slug} show={r} tbd={r.compositeScore == null} sub={r.compositeScore == null ? notReviewedLine(r) : undefined} />
+                    <EarlyContenderRow key={r.slug} show={r} placeholders={false} tbd={r.compositeScore == null} sub={r.compositeScore == null ? notReviewedLine(r) : undefined} />
                   ))}
                 </div></div>
               </section>
