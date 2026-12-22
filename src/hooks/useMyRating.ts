@@ -87,22 +87,28 @@ export function useMyRating(userId: string | null, showId: string): number | nul
 /**
  * The whole show_id → rating map for the signed-in user (shares the one fetch
  * above), or null while loading / signed out. Every key is a show the user has
- * marked seen, rated or not (BRO-7628). Used by "How many have you seen?" on
+ * marked seen, rated or not (BRO-7628). 'failed' when the fetch failed. Used by "How many have you seen?" on
  * the critics' list tally (owner 2026-12-22).
  */
-export function useMyRatingsMap(userId: string | null): Map<string, number> | null {
-  const [map, setMap] = useState<Map<string, number> | null>(null);
+export function useMyRatingsMap(userId: string | null): Map<string, number> | null | 'failed' {
+  const [state, setState] = useState<{ userId: string | null; map: Map<string, number> | null | 'failed' }>({ userId: null, map: null });
 
   useEffect(() => {
-    if (!userId) { setMap(null); return; }
+    // A new user starts blank: never show the previous account's map (ship-check).
+    setState({ userId, map: null });
+    if (!userId) return;
     let alive = true;
+    let generation = 0;
     const load = () => {
-      getRatingsMap(userId).then(m => { if (alive) setMap(m); }).catch(() => { if (alive) setMap(null); });
+      const mine = ++generation;
+      getRatingsMap(userId)
+        .then(m => { if (alive && mine === generation) setState({ userId, map: m }); })
+        .catch(() => { if (alive && mine === generation) setState({ userId, map: 'failed' }); });
     };
     load();
     document.addEventListener(RATINGS_SYNC_EVENT, load);
     return () => { alive = false; document.removeEventListener(RATINGS_SYNC_EVENT, load); };
   }, [userId]);
 
-  return map;
+  return state.userId === userId ? state.map : null;
 }

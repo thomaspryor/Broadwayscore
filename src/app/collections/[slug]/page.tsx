@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getAllCollections, getCollection, getCollectionTally, getCalendarYearRank, isCollectionStillUpdating, type CollectionList, type CollectionTallyRow } from '@/lib/data-collections';
 import { getShowById, getAllShows } from '@/lib/data-core';
+import { normalizeTitle } from '../../../../scripts/lib/collection-tally';
 import SeenCount from '@/components/collections/SeenCount';
 import SeenMark from '@/components/collections/SeenMark';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
@@ -125,7 +126,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
 
   // Charts of our own (owner 2026-12-22: not Broadway Radar's plays/musicals split).
   // Opera is left out: the critics' theater lists don't cover it.
-  const named = new Set(tally.rows.map(r => r.showId).filter(Boolean) as string[]);
+  const namedIds = new Set(tally.rows.map(r => r.showId).filter(Boolean) as string[]);
   const todayIso = new Date().toISOString().slice(0, 10);
   const yearShows = year
     ? getAllShows().filter(s => (s.category === 'broadway' || s.category === 'off-broadway') && s.openingDate?.startsWith(String(year)) && s.openingDate <= todayIso && !isOperaShow(s))
@@ -134,24 +135,35 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
   const byMonth = MONTHS.map((label, i) => {
     const mm = String(i + 1).padStart(2, '0');
     const opened = yearShows.filter(s => s.openingDate!.slice(5, 7) === mm);
-    const onLists = opened.filter(s => named.has(s.id)).length;
+    const onLists = opened.filter(s => namedIds.has(s.id)).length;
     return { label, opened: opened.length, onLists, pct: opened.length ? onLists / opened.length : 0, mm };
   // Months after the first list came out are left off: most critics wrote before those shows opened.
   }).filter(m => m.opened > 0 && (!firstListMonth || `${year}-${m.mm}` < firstListMonth));
   const maxPct = Math.max(0.01, ...byMonth.map(m => m.pct));
-  const rate = (ms: typeof byMonth) => {
-    const o = ms.reduce((a, m) => a + m.opened, 0);
-    return o ? ms.reduce((a, m) => a + m.onLists, 0) / o : 0;
+  const halfOf = (ms: typeof byMonth) => {
+    const opened = ms.reduce((a, m) => a + m.opened, 0);
+    return { opened, rate: opened ? ms.reduce((a, m) => a + m.onLists, 0) / opened : 0 };
   };
-  const firstHalf = rate(byMonth.filter(m => MONTHS.indexOf(m.label) < 6));
-  const secondHalf = rate(byMonth.filter(m => MONTHS.indexOf(m.label) >= 6));
+  const h1 = halfOf(byMonth.filter(m => MONTHS.indexOf(m.label) < 6));
+  const h2 = halfOf(byMonth.filter(m => MONTHS.indexOf(m.label) >= 6));
+  // Compare halves only when each has enough openings to mean something.
+  const halvesComparable = h1.opened >= 20 && h2.opened >= 20;
+  const [firstHalf, secondHalf] = [h1.rate, h2.rate];
+  // Bars scale to at least 50% so a 25% month doesn't fill the chart.
+  const barScale = Math.max(0.5, maxPct);
   // Ten or more reviews: a 94 from three reviews is not "loved on opening".
   const wellReviewed = (s: ReturnType<typeof getAllShows>[number]) => hasShownScore(s) && (s.criticScore!.reviewCount ?? 0) >= 10;
-  const snubbed = yearShows.filter(s => !named.has(s.id) && wellReviewed(s))
+  // Every title on every list, so a show a list named without a show-page match never reads "On no list".
+  const namedTitles = new Set(tally.rows.map(r => normalizeTitle(r.title)));
+  const yearIds = new Set(yearShows.map(s => s.id));
+  const snubbed = yearShows
+    .filter(s => !namedIds.has(s.id) && !namedTitles.has(normalizeTitle(s.title)) && wellReviewed(s) && (s.criticScore!.score as number) >= 80)
+    // Opened before the first list came out, so the critics had the chance to name it.
+    .filter(s => !firstListMonth || s.openingDate!.slice(0, 7) < firstListMonth)
     .sort((a, b) => (b.criticScore!.score as number) - (a.criticScore!.score as number)).slice(0, 5);
   const lateLove = tally.rows
     .map(r => ({ row: r, show: r.showId ? getShowById(r.showId) : undefined }))
-    .filter(({ show }) => show && wellReviewed(show) && (show.criticScore!.score as number) < 70)
+    .filter(({ show }) => show && yearIds.has(show.id) && wellReviewed(show) && (show.criticScore!.score as number) < 70)
     .slice(0, 5);
 
   const breadcrumbSchema = generateBreadcrumbSchema([
@@ -190,14 +202,14 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             )}
           </header>
           {leader && (
-            <aside aria-label="Top of the tally" className="card shrink-0 overflow-hidden sm:w-56 lg:w-64 flex sm:block">
-              <div className="relative w-28 sm:w-full aspect-[2/3] shrink-0 bg-surface-overlay">
+            <aside aria-label="Top of the tally" className="card shrink-0 overflow-hidden flex sm:w-[23rem]">
+              <div className="relative w-28 sm:w-40 aspect-[2/3] shrink-0 bg-surface-overlay">
                 {(() => {
                   const sources = leaderShow?.images
                     ? [leaderShow.images.poster ? getOptimizedImageUrl(leaderShow.images.poster, 'poster') : null, leaderShow.images.thumbnail ? getOptimizedImageUrl(leaderShow.images.thumbnail, 'thumbnail') : null]
                     : leader.image ? [leader.image] : [];
                   return sources.some(Boolean)
-                    ? <ShowImage sizes="(max-width: 640px) 112px, 256px" sources={sources} alt={`${leader.title} poster`} className="absolute inset-0 w-full h-full object-cover" fallback={<PosterPlaceholder className="bg-surface-overlay" />} />
+                    ? <ShowImage sizes="(max-width: 640px) 112px, 160px" sources={sources} alt={`${leader.title} poster`} className="absolute inset-0 w-full h-full object-cover" fallback={<PosterPlaceholder className="bg-surface-overlay" />} />
                     : <PosterPlaceholder className="bg-surface-overlay" />;
                 })()}
                 <span className="absolute left-0 top-0 bg-brand px-2 py-1 text-sm font-extrabold text-surface">No. 1</span>
@@ -221,7 +233,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
           )}
           </div>
 
-          <nav aria-label="The lists in this tally" className="mt-6 -mx-4 px-4 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
+          <nav aria-label="The lists in this tally" className="mt-4 -mx-4 px-4 pt-2 pb-1 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
             <ul className="flex gap-2 sm:grid sm:grid-cols-3 lg:grid-cols-4 sm:gap-3 w-max sm:w-auto">
               {lists.map(l => {
                 const isNew = !!l.addedAt && l.addedAt >= newSince;
@@ -244,9 +256,9 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
           </nav>
 
           <SeenCount
-            showIds={tally.rows.map(r => r.showId).filter((id): id is string => !!id)}
-            total={tally.showCount}
-            topIds={tally.rows.filter(r => placeOf(r) <= 10).map(r => r.showId).filter((id): id is string => !!id).slice(0, 10)}
+            showIds={[...namedIds]}
+            unmatched={tally.rows.filter(r => !r.showId).length}
+            topIds={tally.rows.filter(r => r.showId && placeOf(r) <= 10).map(r => r.showId as string)}
           />
 
           <section aria-labelledby="grid-title" className="mt-8">
@@ -333,9 +345,9 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                                 rank != null ? (
                                   <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded bg-cta px-1 text-xs font-extrabold tabular-nums text-white text-shadow-cta" title={`No. ${rank} on ${l.critic}'s list`}>{rank}</span>
                                 ) : l.staff ? (
-                                  <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-brand" title={`A ${l.outlet} staff pick`} aria-label={`A ${l.outlet} staff pick`} />
+                                  <span role="img" className="inline-block h-2.5 w-2.5 rounded-full border-2 border-brand" title={`A ${l.outlet} staff pick`} aria-label={`A ${l.outlet} staff pick`} />
                                 ) : (
-                                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-brand" title={`On ${l.critic}'s list`} aria-label={`On ${l.critic}'s list`} />
+                                  <span role="img" className="inline-block h-2.5 w-2.5 rounded-full bg-brand" title={`On ${l.critic}'s list`} aria-label={`On ${l.critic}'s list`} />
                                 )
                               ) : (
                                 <span className="text-white/15" aria-hidden="true">·</span>
@@ -379,7 +391,9 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
               <h2 id="by-month" className="text-lg font-bold text-white">Does opening late help?</h2>
               <p className="mt-1 max-w-3xl text-sm text-gray-300">
                 Share of each month&rsquo;s New York openings (Broadway and Off-Broadway) that made at least one list. Openings after the first list came out are left off.
-                {secondHalf > firstHalf * 1.2
+                {!halvesComparable
+                  ? ''
+                  : secondHalf > firstHalf * 1.2
                   ? ` Shows that opened from July on made the lists ${Math.round(secondHalf * 100)}% of the time, against ${Math.round(firstHalf * 100)}% for the first half of the year.`
                   : firstHalf > secondHalf * 1.2
                     ? ` This year the spring did better: ${Math.round(firstHalf * 100)}% of first-half openings made a list, against ${Math.round(secondHalf * 100)}% from July on.`
@@ -390,7 +404,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                   {byMonth.map(m => (
                     <div key={m.label} className="flex h-full flex-1 flex-col items-center justify-end">
                       <span className="mb-1 text-[10px] sm:text-xs font-bold tabular-nums text-white">{Math.round(m.pct * 100)}%</span>
-                      <div className="w-full max-w-[2.5rem] rounded-t bg-brand/80" style={{ height: `${Math.max(2, (m.pct / maxPct) * 100)}%` }} />
+                      <div className="w-full max-w-[2.5rem] rounded-t bg-brand/80" style={{ height: `${Math.max(2, (m.pct / barScale) * 100)}%` }} />
                     </div>
                   ))}
                 </div>
@@ -398,7 +412,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
                   {byMonth.map(m => (
                     <div key={m.label} className="flex-1 text-center">
                       <span className="block text-[10px] sm:text-xs font-semibold text-gray-300">{m.label}</span>
-                      <span className="block text-[9px] sm:text-[10px] tabular-nums text-fg-muted">{m.onLists}/{m.opened}</span>
+                      <span className="block text-[10px] sm:text-xs tabular-nums text-gray-300">{m.onLists}/{m.opened}</span>
                     </div>
                   ))}
                 </div>
@@ -409,11 +423,11 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
           {(snubbed.length > 0 || lateLove.length > 0) && (
             <section className="mt-10" aria-labelledby="reviews-vs-lists">
               <h2 id="reviews-vs-lists" className="text-lg font-bold text-white">Reviews vs. the year-end lists</h2>
-              <p className="mt-1 max-w-3xl text-sm text-gray-300">Where the critics&rsquo; December picks part ways with our Critic Score from opening-night reviews.</p>
+              <p className="mt-1 max-w-3xl text-sm text-gray-300">Where the critics&rsquo; year-end picks part ways with our Critic Score, built from every review we track. Only shows with 10 or more reviews.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {[
                   { key: 'snub', title: 'Loved on opening, left off every list', items: snubbed.map(s => ({ show: s, note: 'On no list' })) },
-                  { key: 'late', title: 'Mixed reviews, but critics remembered them', items: lateLove.map(({ row, show }) => ({ show: show!, note: `${fmtPoints(row.points)} pts on ${row.count} ${row.count === 1 ? 'list' : 'lists'}` })) },
+                  { key: 'late', title: 'Mixed reviews, but on the lists', items: lateLove.map(({ row, show }) => ({ show: show!, note: `${fmtPoints(row.points)} pts on ${row.count} ${row.count === 1 ? 'list' : 'lists'}` })) },
                 ].filter(g => g.items.length).map(g => (
                   <div key={g.key} className="card p-4">
                     <h3 className="text-sm font-bold text-white">{g.title}</h3>

@@ -9,10 +9,12 @@ import { useSeenShowIds } from './useSeenShowIds';
  * inspired by Broadway Radar). Counts the shows on the lists the visitor has
  * marked seen; signed out with nothing saved on this device, it offers sign-in.
  */
-export default function SeenCount({ showIds, total, topIds }: { showIds: string[]; total: number; topIds: string[] }) {
+export default function SeenCount({ showIds, unmatched, topIds }: { showIds: string[]; unmatched: number; topIds: string[] }) {
   const { showSignIn } = useAuth();
-  const { ready, signedIn, seen } = useSeenShowIds();
+  const { ready, failed, signedIn, seen } = useSeenShowIds();
   if (!featureFlags.userAccounts) return null;
+  // Only shows with a page can be marked seen, so they are the total (100% is reachable).
+  const total = showIds.length;
 
   const seenCount = showIds.filter(id => seen.has(id)).length;
   const seenTop = topIds.filter(id => seen.has(id)).length;
@@ -25,16 +27,19 @@ export default function SeenCount({ showIds, total, topIds }: { showIds: string[
         <div className="min-w-[7rem]">
           <h2 id="seen-title" className="text-xs font-bold uppercase tracking-wider text-fg-muted">You&rsquo;ve seen</h2>
           <p className="mt-1 text-4xl sm:text-5xl font-extrabold tabular-nums leading-none text-brand" aria-live="polite">
-            {ready && !askSignIn ? seenCount : '?'}<span className="text-white/40">/{total}</span>
+            {ready && !askSignIn && !failed ? seenCount : '?'}<span className="text-fg-muted">/{total}</span>
           </p>
         </div>
         <div className="flex-1 min-w-[14rem]">
           {!ready ? (
             <p className="text-sm text-fg-muted">Counting your shows&hellip;</p>
+          ) : failed ? (
+            <p className="text-sm text-gray-300">We couldn&rsquo;t load your shows just now. Reload the page to try again.</p>
           ) : askSignIn ? (
             <>
               <p className="text-base font-bold text-white">How many of these {total} shows have you seen?</p>
               <p className="mt-1 text-sm text-gray-300">Sign in and we&rsquo;ll count them from the shows you&rsquo;ve marked seen.</p>
+              {unmatched > 0 && <p className="mt-1 text-xs text-fg-muted">{unmatched} {unmatched === 1 ? 'pick has' : 'picks have'} no show page yet, so {unmatched === 1 ? 'it isn’t' : 'they aren’t'} counted.</p>}
               <button
                 type="button"
                 onClick={() => showSignIn('generic', 'collection_seen_count')}
@@ -56,7 +61,7 @@ export default function SeenCount({ showIds, total, topIds }: { showIds: string[
               {!signedIn && (
                 <p className="mt-1 text-xs text-fg-muted">
                   Counted from this device.{' '}
-                  <button type="button" onClick={() => showSignIn('generic', 'collection_seen_count')} className="text-brand underline underline-offset-2">Sign in</button> to keep it.
+                  <button type="button" onClick={() => showSignIn('generic', 'collection_seen_count')} className="inline-flex min-h-[44px] items-center text-brand underline underline-offset-2">Sign in</button> to keep it.
                 </p>
               )}
             </>

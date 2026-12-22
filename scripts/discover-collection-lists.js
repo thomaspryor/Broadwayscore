@@ -105,12 +105,14 @@ function matchShowId(title, shows, year, asOf) {
 /**
  * A typo in a critic's list ("Jue Turner Come and Gone", The Contending 2026) left a
  * show as its own row. When no title matches exactly, accept a title within two
- * letters of exactly one show of the year, for titles of 12+ letters only, so short
- * titles ("Hair" / "Heir") never collide.
+ * letters of exactly one show of the year (one letter for shorter titles, see maxEdits).
  */
 function typoMatch(title, shows, year, asOf) {
   const want = normalizeTitle(title);
-  if (want.replace(/ /g, '').length < 12) return null;
+  // Two letters off only for long titles (20+ characters); one letter for 15-19; never shorter,
+  // so "Dog Day Afternoon" never becomes "Doll Day Afternoon".
+  const maxEdits = want.length >= 20 ? 2 : want.length >= 15 ? 1 : 0;
+  if (!maxEdits) return null;
   const nyc = new Set(['broadway', 'off-broadway']);
   const ids = new Set();
   for (const s of shows) {
@@ -118,7 +120,7 @@ function typoMatch(title, shows, year, asOf) {
     const d = s.openingDate || s.previewsStartDate || '';
     if (!(d && d <= `${year}-12-31` && (s.closingDate || '9999') >= `${year}-01-01`)) continue;
     if (/^\d{4}-\d{2}-\d{2}$/.test(asOf || '') && (s.previewsStartDate || s.openingDate) > asOf) continue;
-    if (titleVariants(s.title).some(v => Math.abs(v.length - want.length) <= 2 && editDistance(v, want) <= 2)) ids.add(s.id);
+    if (titleVariants(s.title).some(v => Math.abs(v.length - want.length) <= maxEdits && editDistance(v, want) <= maxEdits)) ids.add(s.id);
   }
   return ids.size === 1 ? [...ids][0] : null;
 }
@@ -202,7 +204,10 @@ function invalidReason(list, pageText) {
   // A staff list (owner 2026-12-22): one outlet's team picks, each credited to a named
   // staff member (Playbill, New York Theatre Guide). It counts half (collection-tally.js).
   const staff = list.staff === true;
-  if (staff && !/\bstaff\b/i.test(list.critic)) return 'staff list without a staff byline';
+  // The byline must be exactly "<Outlet> staff", and the outlet must be named on the page it
+  // was read from, so a readers' poll or a hallucinated list can't pass as one (ship-check).
+  if (staff && normalizeTitle(list.critic) !== normalizeTitle(`${list.outlet} staff`)) return 'staff list without a staff byline';
+  if (staff && pageText != null && !normalizeTitle(pageText).includes(normalizeTitle(list.outlet).replace(/^the /, ''))) return 'staff list outlet not named on the page';
   if (!staff && normalizeTitle(list.critic).split(' ').length < 2) return 'critic is not a full name';
   if (!staff && /\b(staff|editors?|readers?|critics)\b/i.test(list.critic)) return 'unsigned list';
   // The extractor must not invent attribution: the critic's name has to be on the page it read.
@@ -216,8 +221,8 @@ function invalidReason(list, pageText) {
   if (!Array.isArray(list.entries) || list.entries.length < 3) return 'fewer than 3 shows';
   if (list.entries.length > 30) return 'more than 30 shows';
   if (list.entries.some(e => typeof e !== 'string' || !e.trim() || e.length > 120)) return 'bad show title';
-  // The shows must be on the page too, or the extractor made the list up.
-  if (pageText != null && !staff) {
+  // The shows must be on the page too, or the extractor made the list up (staff lists too).
+  if (pageText != null) {
     const page = normalizeTitle(pageText);
     const found = list.entries.filter(e => page.includes(normalizeTitle(e))).length;
     if (found / list.entries.length < MIN_ENTRIES_ON_PAGE) return 'shows not on the page';
@@ -268,9 +273,13 @@ function mergeExtracted(collection, extracted, shows, today) {
     if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, source: raw && raw.source, why }); continue; }
     // A forum post is anyone's words: a list read from one needs the critic's own article link.
     if (isForumUrl(raw.url)) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'no article link (forum post only)' }); continue; }
-    if (have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
-    if (sameListByByline(collection.lists.concat(added), raw.outlet, raw.critic)) continue; // same list, other byline
-    if (!shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && [...(haveUrls.get(cleanUrl(raw.url)) || [])].some(n => bylineNames(raw.critic).some(m => nearlySame(n, m) || lastName(n) === lastName(m)))) continue;
+    if (raw.staff === true) {
+      // A staff list's identity is its article: every one is bylined "<Outlet> staff", so
+      // two from one outlet (Broadway and Off-Broadway roundups) are two lists.
+      if (collection.lists.concat(added).some(l => l.staff && cleanUrl(l.url) === cleanUrl(raw.url))) continue;
+    } else if (have.has(listIdentity(raw.outlet, raw.critic))) continue; // already on the page
+    if (raw.staff !== true && sameListByByline(collection.lists.concat(added), raw.outlet, raw.critic)) continue; // same list, other byline
+    if (raw.staff !== true && !shared.has(cleanUrl(raw.url)) && raw.url !== raw.source && [...(haveUrls.get(cleanUrl(raw.url)) || [])].some(n => bylineNames(raw.critic).some(m => nearlySame(n, m) || lastName(n) === lastName(m)))) continue;
     const ident = listIdentity(raw.outlet, raw.critic);
     if (added.length >= MAX_NEW_LISTS_PER_RUN) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'per-run cap', retry: true }); continue; }
     let id = `${slugify(shortOutlet(raw.outlet))}-${slugify(raw.critic)}`;
