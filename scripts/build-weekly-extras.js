@@ -23,5 +23,6 @@ const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith
   try { x = await buildExtras({ now }); } catch (e) { x = { builtAt: new Date().toISOString(), search: { error: `the extras step crashed (${String(e.message).slice(0, 80)})` } }; }
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(x, null, 2));
-  console.log(extrasMarkdown(x) || '(nothing to add)');
+  // Exit now: a query that ran past its limit must not hold the step (and the email) open.
+  process.stdout.write(`${extrasMarkdown(x) || '(nothing to add)'}\n`, () => process.exit(0));
 })();

@@ -16,7 +16,7 @@ const { escapeHtml, FONT } = require('./email-templates');
 const { judgeSeries, searchShare } = require('./weekly-brief');
 const { addDays } = require('./weekly-extras');
 const { shareVerdict, levelVerdict, driver } = require('./trend-judge');
-const { totalsOf, ranked } = require('./monday-report-gather');
+const { SHOWN, totalsOf, ranked } = require('./monday-report-gather');
 
 const C = { blue: '#257de0', orange: '#f47230', green: '#00b894', grey: '#b6bcc6', amber: '#f2a600', ink: '#111827', muted: '#6b7280', line: '#e5e7eb' };
 const sum = (a) => a.reduce((t, x) => t + x, 0);
@@ -110,11 +110,11 @@ function shareTrends(site, dim, n, nameOf, pageName) {
     const move = `${p1(v.before)} to ${p1(v.now)}`;
     const names = d && d.kind === 'pages' ? d.pages.map((p) => escapeHtml(pageName(p))) : [];
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
-    if (one) t.note = `<b>${t.name}</b> ${move}: one person made ${n0(d.visits)} of the ${n0(d.of)} visits. Ignore it.`;
-    else if (v.recent) t.note = `<b>${t.name} ${v.recent}:</b> ${move}${raw ? `, ${n0(raw.now)} ${dim === 'sections' ? 'views' : 'visits'} from ${n0(raw.people)} people` : ''}.${list ? ` The biggest ${raw.now >= raw.before ? 'gains' : 'drops'}: ${list}.` : d && d.kind === 'spread' ? ' Spread across many pages.' : ''}${early != null && v.recent === 'up' && v.now < early * 0.9 ? ` Still below six months ago (${p1(early)}).` : ''}${early != null && v.recent === 'down' && v.now > early * 1.1 ? ` Still above six months ago (${p1(early)}).` : ''}`;
+    if (one) t.note = `<b>${escapeHtml(t.name)}</b> ${move}: one person made ${n0(d.visits)} of the ${n0(d.of)} visits. Ignore it.`;
+    else if (v.recent) t.note = `<b>${escapeHtml(t.name)} ${v.recent}:</b> ${move}${raw ? `, ${n0(raw.now)} ${dim === 'sections' ? 'views' : 'visits'} from ${n0(raw.people)} people` : ''}.${list ? ` The biggest ${raw.now >= raw.before ? 'gains' : 'drops'}: ${list}.` : d && d.kind === 'spread' ? ' Spread across many pages.' : ''}${early != null && v.recent === 'up' && v.now < early * 0.9 ? ` Still below six months ago (${p1(early)}).` : ''}${early != null && v.recent === 'down' && v.now > early * 1.1 ? ` Still above six months ago (${p1(early)}).` : ''}`;
     else if (!v.dir && Math.abs(v.now / v.before - 1) >= 0.15 && sum(series.slice(-4)) >= 200) {
       const p = shares.slice(-12, -4);
-      t.wobble = `<b>${t.name}</b> ${move}: not a clear change. Single weeks before that ran from ${p1(Math.min(...p))} to ${p1(Math.max(...p))}${early != null ? `, and six months ago it was ${p1(early)}` : ''}.`;
+      t.wobble = `<b>${escapeHtml(t.name)}</b> ${move}: not a clear change. Single weeks before that ran from ${p1(Math.min(...p))} to ${p1(Math.max(...p))}${early != null ? `, and six months ago it was ${p1(early)}` : ''}.`;
     }
     return t;
   }).filter(Boolean);
@@ -197,10 +197,10 @@ function buildMondayReport(x) {
   const nameOf = (path) => (x.pageName ? x.pageName(path) : path);
   const srcName = Object.fromEntries(SOURCES);
   const tr = {
-    sources: shareTrends(site, 'sources', 6, (k) => srcName[k] || k, nameOf),
-    countries: shareTrends(site, 'countries', 8, country, nameOf),
-    devices: shareTrends(site, 'devices', 3, (k) => k, nameOf),
-    sections: shareTrends(site, 'sections', 9, (k) => k, nameOf),
+    sources: shareTrends(site, 'sources', SHOWN.sources, (k) => srcName[k] || k, nameOf),
+    countries: shareTrends(site, 'countries', SHOWN.countries, country, nameOf),
+    devices: shareTrends(site, 'devices', SHOWN.devices, (k) => k, nameOf),
+    sections: shareTrends(site, 'sections', SHOWN.sections, (k) => k, nameOf),
   };
   const level = (name, series, fmt, opts) => { const v = series && levelVerdict(series, opts); return v ? { name, series, fmt, now: v.now, before: v.before, dir: v.dir, recent: v.recent, label: longLabel(v, fmt) } : null; };
   const all = site.weeks; const L = T && T.long;
@@ -245,7 +245,7 @@ function buildMondayReport(x) {
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, change(c, d)]));
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${escapeHtml(tickets.error)})` : ''}.`);
-    h += sec('Trends, in a typical week', 'Last 4 weeks (blue) against the 8 before') + trendTable(tr.levels);
+    h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). The verdict also looks back 6 months.') + trendTable(tr.levels);
     h += sub(`Visitors by month, in thousands${mNote}`, 'margin-top:14px;') + pic('visitors');
     h += sec('Where visits come from', 'Visits each week') + pic('sources') + sub('Last 28 days, against the 28 days before', 'margin-top:12px;');
     h += table(['', 'Visits', 'Share', 'Change', 'Come back*'], src);
@@ -261,7 +261,7 @@ function buildMondayReport(x) {
     h += sec('What they use', 'Each device as a share of visits') + trendTable(tr.devices) + notes(tr.devices);
 
     h += part('The people') + sub('Last 28 days, against the 28 days before');
-    h += cards([[n0(ret(now)), `returning visitors, ${change(ret(now), ret(prev))}`], [n0(now.fresh), `new visitors, ${change(now.fresh, prev.fresh)}`], [pct(now.multi / Math.max(1, ret(now))), 'of returning came on 2+ days']]);
+    h += cards([[n0(ret(now)), `returning visitors, ${change(ret(now), ret(prev))}`], [n0(now.fresh), `new visitors, ${change(now.fresh, prev.fresh)}`], [pct(now.multi / Math.max(1, ret(now))), 'of returning came on 2 or more days']]);
     h += sec('Why returning visitors moved') + table(null, [['Returning before', n0(now.before)], [`${swatch(C.grey)}Lost: no visit this time`, `−${n0(now.before - now.stayed)}`], [`${swatch(C.blue)}Were new last time, came back`, `+${n0(now.wereNew)}`], [`${swatch(C.orange)}Back after a longer gap`, `+${n0(now.back)}`], ['Returning now', n0(ret(now))]], { totalLast: true });
     h += pic('returning') + say(`<b>${gained(now).toFixed(1)} gained for each 1 lost</b>, ${gained(prev).toFixed(1)} in the 28 days before. ${pct(stay(now))} stayed${Math.abs(stayDiff) <= 2 ? ', about the same as before' : `, from ${pct(stay(prev))}`}.`);
     h += sec('Do new visitors come back?', 'Share who returned, by when they first came') + table(['First visit', 'In 7 days', 'In 28 days', 'Days 29–56'], site.cohorts.map((c) => [range(c.from, c.to), heat((c.b7 / c.n) * 100, 3, 7), heat((c.b28 / c.n) * 100, 4, 10), heat(c.k > 1 ? (c.b56 / c.n) * 100 : null, 0, 4)])) + cohortNote(site.cohorts);

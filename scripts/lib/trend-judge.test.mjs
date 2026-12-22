@@ -13,7 +13,7 @@ test('steady shares and levels with normal weekly swings are rarely called real'
     const v = levelVerdict([...Array(26)].map(() => 1000 * (1 + 0.15 * g())));
     if (v.dir) real++;
   }
-  assert.ok(real / N < 0.03, `${real} false alarms in ${N}`);
+  assert.ok(real / N < 0.02, `${real} false alarms in ${N}`);
 });
 
 test('a clear step up is caught, a slow climb is caught over 6 months, a tiny one is left alone', () => {

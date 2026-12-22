@@ -160,10 +160,21 @@ test('the email stays under the size where Gmail cuts it off', async () => {
   const { enforceTypeFloor } = require('./email-type-floor.js');
   const s = site();
   s.pages = Array(10).fill(s.pages[0]);
-  for (const c of 'ABCDE') s.countries[`A${c}`] = Array(26).fill(200);
-  for (let i = 0; i < 7; i++) s.sections[`Part ${i}`] = Array(26).fill(500);
-  for (const k of ['Direct', 'Other search', 'Social', 'Email', 'Other sites']) s.sources[k] = Array(26).fill(900);
+  // Worst case: every row swings enough to carry its "not a clear change" sentence.
+  const swing = (v) => [...Array(26)].map((_, i) => (i >= 22 ? v * 1.4 : i % 2 ? v * 1.6 : v * 0.4));
+  for (const c of 'ABCDE') s.countries[`A${c}`] = swing(200);
+  for (let i = 0; i < 7; i++) s.sections[`Part ${i}`] = swing(500);
+  for (const k of ['Direct', 'Other search', 'Social', 'Email', 'Other sites']) s.sources[k] = swing(900);
   const long = { sales: Array(26).fill(30), pay: Array(26).fill(200) };
   const html = enforceTypeFloor(build({ site: s, tickets: { ...tickets, long } }).html({}));
-  assert.ok(Buffer.byteLength(html) < 85000, `${Buffer.byteLength(html)} bytes, Gmail clips at 102,000`);
+  assert.ok((html.match(/not a clear change/g) || []).length >= 10, 'the fixture carries the long notes');
+  assert.ok(Buffer.byteLength(html) < 97000, `${Buffer.byteLength(html)} bytes, Gmail clips at 102,000`);
+});
+
+test('a hung PostHog costs the new layout, never the email: the gather gives up on its own', async () => {
+  const { gatherSite } = require('./monday-report-gather.js');
+  const t0 = Date.now();
+  const s = await gatherSite({ end: '2026-12-20' }, { phQuery: () => new Promise(() => {}), realWhere: '1=1', limitMs: 40 });
+  assert.match(s.error, /took over/);
+  assert.ok(Date.now() - t0 < 2000);
 });

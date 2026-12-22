@@ -471,6 +471,7 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
     html = buildHtml(body, { runUrl, tiles, images: charts.images, dashboardUrl, accounts, social, competitors });
   }
   html = require('./email-type-floor.js').enforceTypeFloor(html);
+  if (Buffer.byteLength(html) > 100000) console.error(`::warning::[email] ${Buffer.byteLength(html)} bytes: Gmail cuts emails off at 102,000, so the end will be hidden behind a link`);
   charts.attachments.push(...extraAttachments.filter((a) => a.content_id));
   if (dryRun) {
     console.log(`[email] DRY RUN — would send "${subject}" to ${OWNER_EMAIL} (${html.length} bytes HTML, ${tiles ? tiles.length : 0} tiles, ${charts.images.length} charts, ${md.length} bytes attachment)`);

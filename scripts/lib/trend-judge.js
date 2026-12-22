@@ -7,7 +7,8 @@
  *   long : the last 8 weeks against the 18 before them (about 6 months in all)
  * A change counts as real when it is at least 3 times the size normal week-to-week movement
  * would produce (never less than chance on the count itself allows) AND big enough to matter
- * (10% of the old level). 3 rather than 2 because about 30 series are checked every week.
+ * (10% of the old level). 3 rather than 2 because about 30 series are checked every week; 4 for
+ * a level over the last 4 weeks, where 8 earlier weeks are too few to pin the noise down.
  */
 const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 const sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, a.length - 1)); };
@@ -42,7 +43,7 @@ function judgeLevel(series, win, { rate = false } = {}) {
   const floor = rate ? 0 : Math.sqrt(Math.max(before, 1));
   const noise = Math.max(sd(s.p), floor) * Math.sqrt(1 / win[0] + 1 / win[1]);
   const enough = rate || Math.max(sum(s.r), before * win[0]) >= MIN_COUNT;
-  const real = enough && noise > 0 && before > 0 && Math.abs(now - before) >= CUT * noise && Math.abs(now / before - 1) >= MIN_REL;
+  const real = enough && noise > 0 && before > 0 && Math.abs(now - before) >= (win[1] <= 8 ? 4 : CUT) * noise && Math.abs(now / before - 1) >= MIN_REL;
   return { now, before, real: real ? (now > before ? 'up' : 'down') : null };
 }
 

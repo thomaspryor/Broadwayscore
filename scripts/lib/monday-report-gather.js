@@ -70,26 +70,31 @@ function siteQueries(end, realWhere) {
   return queries;
 }
 
+// Rows shown per breakdown: explain() must look up exactly the rows the email prints.
+const SHOWN = { sources: 6, countries: 8, devices: 3, sections: 9 };
+/** Rejects after ms, so a slow PostHog costs this layout and never the whole email (the job has 15 minutes). */
+const within = (ms, p, what) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error(`${what} took over ${Math.round(ms / 60000)} minutes`)), ms); })]).finally(() => clearTimeout(t)); };
+
 /** Run every query (3 at a time) and shape the rows. {error} when any fails: a partial site picture would mislead. */
-async function gatherSite(win, { phQuery = require('./posthog-query').phQueryFull, realWhere = require('./posthog-query').REAL_USERS_WHERE } = {}) {
+async function gatherSite(win, { phQuery = require('./posthog-query').phQueryFull, realWhere = require('./posthog-query').REAL_USERS_WHERE, limitMs = 5 * 60000, whyMs = 2 * 60000 } = {}) {
   try {
     const q = siteQueries(win.end, realWhere);
     const names = Object.keys(q); const r = {};
     const worker = async () => { while (names.length) { const n = names.shift(); try { r[n] = (await phQuery(q[n])).results || []; } catch (e) { names.length = 0; throw e; } } };
-    await Promise.all([worker(), worker(), worker()]);
+    await within(limitMs, Promise.all([worker(), worker(), worker()]), 'PostHog');
     const site = shapeSite(r, win.end);
-    site.why = await explain(site, q, phQuery);
+    site.why = await explain(site, q, phQuery, whyMs);
     return site;
   } catch (e) { return { error: `website analytics did not load (${errText(e)})` }; }
 }
 
 /** The measured driver of every share that moved for real; one failed look-up just leaves that note out. */
-async function explain(site, q, phQuery) {
+async function explain(site, q, phQuery, ms) {
   const { shareVerdict } = require('./trend-judge');
   const jobs = [];
-  for (const dim of ['sources', 'countries', 'devices', 'sections']) {
+  for (const dim of Object.keys(SHOWN)) {
     const totals = totalsOf(site[dim]);
-    for (const [name, series] of ranked(site[dim], 8)) {
+    for (const [name, series] of ranked(site[dim], SHOWN[dim])) {
       const v = shareVerdict(series, totals);
       if (v && v.recent && name !== '?') jobs.push([dim, name]);
     }
@@ -105,8 +110,8 @@ async function explain(site, q, phQuery) {
       } catch (e) { console.error(`[monday] no driver for ${dim} ${name}: ${errText(e)}`); }
     }
   };
-  await Promise.all([worker(), worker(), worker()]);
-  return out;
+  try { await within(ms, Promise.all([worker(), worker(), worker()]), 'the look-ups'); } catch (e) { jobs.length = 0; console.error(`[monday] ${errText(e)}: some notes left out`); }
+  return { ...out };
 }
 
 const totalsOf = (g) => [...Array(26)].map((_, i) => Object.values(g).reduce((t, s) => t + (s[i] || 0), 0));
@@ -140,4 +145,4 @@ function shapeSite(r, end) {
   };
 }
 
-module.exports = { totalsOf, ranked, siteQueries, gatherSite, shapeSite, dayIndex, nyDay, TZ };
+module.exports = { SHOWN, totalsOf, ranked, siteQueries, gatherSite, shapeSite, dayIndex, nyDay, TZ };
