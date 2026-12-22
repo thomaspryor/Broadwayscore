@@ -5,7 +5,7 @@ import Link from 'next/link';
 import BrowseListClient, { type BrowseShow } from '@/components/BrowseListClient';
 import { ToggleBar } from '@/components/show-cards';
 import { safeReplaceState } from '@/lib/safe-replace-state';
-import { nyToday, stripDays, playingOn, curtainLabel, parseDay, urlDayAction, lastPickableDay, slotForParsed, type PlayingIndex } from '@/lib/whats-playing';
+import { nyToday, stripDays, playingOn, curtainLabel, parseDay, urlDayAction, lastPickableDay, slotForParsed, pickedDay, scheduledOn, type PlayingIndex } from '@/lib/whats-playing';
 
 // Pick-a-date page (BRO-9584). "Today" is read in the visitor's browser in New
 // York time after mount, never frozen at build time: the server renders the same
@@ -28,7 +28,8 @@ const AVAILABLE_SORTS: 'score'[] = ['score'];
 
 // Chips are built from a plain UTC date so the weekday never shifts with the visitor's zone.
 const chipWeekday = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
-const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+// A day in another year carries the year ("Saturday, July 10, 2027").
+const longDay = (day: string, today?: string | null) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', ...(today && today.slice(0, 4) !== day.slice(0, 4) ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 
 // `preset` is a phrase from a day landing page ("monday", "tonight"); the ?day= link wins when both exist.
 export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: BrowseShow[]; indexes: Record<Market, PlayingIndex>; preset?: string }) {
@@ -85,6 +86,14 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
   const { listed, metaSlots, unposted } = useMemo(() => {
     const out: BrowseShow[] = [];
     const meta: Record<string, React.ReactNode> = {};
+    // Times not posted for this day (far ahead, BRO-9793): list the shows scheduled to be running then.
+    if (day && result?.status === 'not-posted') {
+      for (const show of scheduledOn(shows.filter(inMarket), day)) {
+        out.push(show);
+        meta[show.id] = <span className="text-fg-muted">Times not posted yet</span>;
+      }
+      return { listed: out, metaSlots: meta, unposted: [] as BrowseShow[] };
+    }
     for (const row of result?.playing ?? []) {
       const show = byId.get(row.id);
       if (!inMarket(show)) continue;
@@ -96,7 +105,7 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
     const un = (result?.unposted ?? []).map(id => byId.get(id)).filter(inMarket);
     return { listed: out, metaSlots: meta, unposted: un };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result, byId, market, slot]);
+  }, [result, byId, market, slot, shows, day]);
 
   const strip = today ? stripDays(today) : [];
   // A date picked beyond the strip lights the "Later" tile instead.
@@ -129,7 +138,7 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
             );
           })}
           <label className={`relative flex-shrink-0 w-14 py-2 rounded-xl border text-center cursor-pointer transition-colors ${later ? 'bg-cta text-white text-shadow-cta border-transparent' : 'border-white/10 bg-surface-raised text-gray-300 hover:border-white/20'}`}>
-            <span className={`block text-[11px] font-semibold uppercase tracking-wider ${later ? '' : 'text-fg-muted'}`}>Later</span>
+            <span className={`block text-[11px] font-semibold uppercase tracking-wider ${later ? '' : 'text-fg-muted'}`}>{later && day ? new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }) : 'Later'}</span>
             {later && day ? <span className="block text-lg font-bold leading-tight">{Number(day.slice(8))}</span> : <svg className="w-5 h-5 mx-auto mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>}
             <input
               type="date"
@@ -138,7 +147,7 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
               max={today ? lastPickableDay(today) : undefined}
               value={day ?? ''}
               disabled={!today}
-              onChange={e => { if (e.target.value && today && e.target.value >= today && e.target.value <= lastPickableDay(today)) setDay(e.target.value); }}
+              onChange={e => { const d = today ? pickedDay(e.target.value, today) : null; if (d) setDay(d); }}
               onClick={e => { try { e.currentTarget.showPicker?.(); } catch { /* the browser opens its own picker */ } }}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
@@ -148,11 +157,16 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
           <ToggleBar variant="pill" size="compact" ariaLabel="Market" options={MARKET_OPTIONS} value={market} onChange={setMarket} />
           <ToggleBar variant="pill" size="compact" ariaLabel="Time of day" options={SLOT_OPTIONS} value={slot} onChange={setSlot} />
         </div>
+        {day && notPosted && listed.length > 0 && (
+          <p className="text-sm text-gray-300 mt-3" aria-live="polite">
+            Times for {longDay(day, today)} are not posted yet. <span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show is' : 'shows are'}</span> scheduled to be running.
+          </p>
+        )}
         <p className="sr-only sm:not-sr-only text-sm text-gray-300 mt-3 sm:min-h-[1.25rem]" aria-live="polite">
           {day && !notPosted && (
             <>
               <span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show' : 'shows'}</span>
-              {slot === 'm' ? ' with a matinee' : slot === 'e' ? ' with an evening performance' : unposted.length > 0 ? ' with posted times' : ''} on {longDay(day)}
+              {slot === 'm' ? ' with a matinee' : slot === 'e' ? ' with an evening performance' : unposted.length > 0 ? ' with posted times' : ''} on {longDay(day, today)}
               {unposted.length > 0 && <span className="text-fg-muted">, plus {unposted.length} more running</span>}
             </>
           )}
@@ -176,10 +190,10 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
               {!day
                 ? 'Loading the schedule\u2026'
                 : notPosted
-                  ? `Schedules for ${longDay(day)} are not posted yet.`
+                  ? `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} show is scheduled for ${longDay(day, today)} yet.`
                   : slot === 'any'
-                    ? `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} show has posted times for ${longDay(day)}${unposted.length > 0 ? ', but some are running (listed below)' : ''}.`
-                    : `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} ${slot === 'm' ? 'matinees' : 'evening performances'} are posted for ${longDay(day)}.`}
+                    ? `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} show has posted times for ${longDay(day, today)}${unposted.length > 0 ? ', but some are running (listed below)' : ''}.`
+                    : `No ${market === 'broadway' ? 'Broadway' : 'Off-Broadway'} ${slot === 'm' ? 'matinees' : 'evening performances'} are posted for ${longDay(day, today)}.`}
             </p>
           </div>
         }
