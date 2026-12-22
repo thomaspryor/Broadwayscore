@@ -98,7 +98,8 @@ function matchShowId(title, shows, year, asOf) {
   if (begun.length === 1) return begun[0].id;
   // A return run still in previews on the list's date (Degenerates' December run began
   // previews Dec 15) is not the run critics reviewed: prefer the one run that had opened.
-  const opened = begun.filter(s => s.openingDate && s.openingDate <= asOf);
+  // openingDate copied from previews (openingDateSource 'previews-fallback') is a placeholder, not an opening.
+  const opened = begun.filter(s => s.openingDate && s.openingDateSource !== 'previews-fallback' && s.openingDate <= asOf);
   return opened.length === 1 ? opened[0].id : null;
 }
 

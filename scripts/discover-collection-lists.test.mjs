@@ -282,6 +282,9 @@ test('BRO-9069: a run that had not begun by the list date does not make the titl
   assert.equal(matchShowId('Degenerates', [shows[0], { ...shows[1], openingDate: '2026-12-26' }], 2026, '2026-12-28'), null);
   // No list date: no tiebreak.
   assert.equal(matchShowId('Degenerates', shows, 2026), null);
+  // A placeholder openingDate (copied from previews) is not an opening (live data, 2026-12-22).
+  const fallback = { ...shows[1], openingDate: '2026-12-15', previewsStartDate: '2026-12-15', openingDateSource: 'previews-fallback' };
+  assert.equal(matchShowId('Degenerates', [shows[0], fallback], 2026, '2026-12-22'), 'degenerates-off-broadway-2026');
 });
 
 test('staff lists (owner 2026-12-22) are accepted with a staff byline, unranked, and marked staff', () => {
