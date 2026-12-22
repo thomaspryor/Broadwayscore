@@ -330,6 +330,19 @@ const DATA_FILES = [
 const DATA_DIRS = ['review-texts'];
 
 /**
+ * BRO-9555: env for the Codex land check's lint-workflows gate. land-gauntlet.sh runs its
+ * live-data-lane step only when LAND_BASE is set, and that step blocks only when armed;
+ * land.yml sets both (LAND_LIVE_DATA_LANE_ARMED from a repo variable), and so does
+ * land-local-check.js (BRO-7101). The Codex check passed neither, so it skipped the step and
+ * pushed branches land.yml then refused (land/codex-bro-9452, land/codex-bro-9652, Dec 19-20).
+ * `base` is the commit the card's branch started from.
+ */
+function lintWorkflowsGateEnv(base) {
+  if (typeof base !== 'string' || !base.trim()) throw new Error('lintWorkflowsGateEnv: base commit required');
+  return { GAUNTLET_GATES: 'lint-workflows', LAND_BASE: base, LAND_LIVE_DATA_LANE_ARMED: '1' };
+}
+
+/**
  * Remove a worktree's data dir whether it is the symlink provideData() made or a real
  * directory a test created while the link was dropped (land-check batches and the reviewer
  * run without it). fs.rmSync(p, {force:true}) on a real directory throws EISDIR, which
@@ -2456,6 +2469,7 @@ module.exports = {
   parseRemaining,
   DATA_FILES,
   DATA_DIRS,
+  lintWorkflowsGateEnv,
   dropDataDir,
   hasCredentialRemote,
   MAX_ATTEMPTS_SHIP_WITH_FIXES,

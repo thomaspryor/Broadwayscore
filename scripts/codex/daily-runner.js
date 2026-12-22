@@ -808,7 +808,7 @@ function lintWorkflows(cwd, gauntlet) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-lw-'));
   try {
     fs.chmodSync(out, 0o777); // the sandbox writes the gate's .exit and .log here
-    SB.run(cwd, 'bash', [gauntlet, out], { timeoutMs: 30 * 60_000, env: { GAUNTLET_GATES: 'lint-workflows' } });
+    SB.run(cwd, 'bash', [gauntlet, out], { timeoutMs: 30 * 60_000, env: R.lintWorkflowsGateEnv(cardBase) }); // BRO-9555: live-data-lane as land.yml runs it
     // The sandbox wrote these: regular files only, so a planted symlink cannot make the runner read its own secrets.
     const exitText = readSandboxFile(path.join(out, 'lint-workflows.exit'));
     const exit = exitText === null ? NaN : Number(exitText.trim());
