@@ -28,7 +28,7 @@
 const { sameMarketTitleSiblings, hasSameMarketTitleMatch, isTourShow } = require('./opening-night-completeness.js');
 const { syncRevivalTags } = require('./revival-tags.js');
 const {
-  writersConflict, describesNewWork, isReturnEngagement, titleHistoryVerdict, startOf, toTime, MIN_GAP_YEARS, YEAR_MS,
+  writersConflict, describesNewWork, isReturnEngagement, titleHistoryVerdict, UNDECIDED_REASONS, startOf, toTime, MIN_GAP_YEARS, YEAR_MS,
 } = require('./revival-cross-reference.js');
 
 const REVIVAL_SOURCE = 'same-title-prior';
@@ -74,7 +74,7 @@ function decideRevivalByTitleGap(show, shows, opts = {}) {
     && !isTourShow(s) && !writersConflict(show.creativeTeam, s.creativeTeam));
   // A same-house return within a year is the same production coming back: it
   // takes that run's flag, never an older revival's (BRO-7080's rule in
-  // revival-cross-reference.js). 
+  // revival-cross-reference.js).
   const returnOf = dated
     .filter(s => toTime(startOf(s)) < targetTime && isReturnEngagement(show, s))
     .sort(byRecent)[0];
@@ -89,7 +89,7 @@ function decideRevivalByTitleGap(show, shows, opts = {}) {
     return { revival: true, rule: 'return-of-revival', priorId: returnOf.id, gapYears: Math.round(gapYears * 10) / 10 };
   }
 
-  const v = titleHistoryVerdict({ targetMs: targetTime, siblings, elsewhere });
+  const v = titleHistoryVerdict({ targetMs: targetTime, targetUndated: Number.isNaN(ownStart), siblings, elsewhere });
   if (!v.revival) return v;
   return { revival: true, rule: v.rule, priorId: v.prior.id, gapYears: v.gapYears };
 }
@@ -97,7 +97,7 @@ function decideRevivalByTitleGap(show, shows, opts = {}) {
 /**
  * What a same-title match is worth to the revival-unverified sweep.
  *  'open'        nobody has settled it: a revival no save has flagged yet, or
- *                an undated earlier run. Worth a person's time.
+ *                missing dates that hide which run came first. Worth a person's time.
  *  'recent-run'  only a recent original run precedes it: a transfer or
  *                extension unless the reviews themselves call it a revival.
  *  'settled'     already ruled not a revival: a same-house return of the
@@ -106,7 +106,7 @@ function decideRevivalByTitleGap(show, shows, opts = {}) {
  */
 function titleMatchStanding(show, shows, opts = {}) {
   const d = decideRevivalByTitleGap(show, shows, opts);
-  if (d.revival || d.reason === 'undated-sibling') return 'open';
+  if (d.revival || UNDECIDED_REASONS.has(d.reason)) return 'open';
   return d.reason === 'short-gap' ? 'recent-run' : 'settled';
 }
 

@@ -176,19 +176,16 @@ function sameHouseForReturn(a, b) {
   const kb = venueKeys(b);
   return ka.some(x => kb.some(y => sameVenueOrRoom(x, y)));
 }
-function runStartDate(s) {
-  const d = (s && (s.previewsStartDate || s.openingDate)) || null;
-  return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? Date.parse(d.slice(0, 10)) : null;
-}
 function isReturnEngagement(show, earlier) {
   if (!earlier || normMarket(earlier.category) !== normMarket(show.category)) return false;
   if (!sameHouseForReturn(show.venue, earlier.venue)) return false;
-  const a = runStartDate(earlier);
-  const b = runStartDate(show);
-  if (a == null || b == null || a > b) return false;
+  const a = toTime(startOf(earlier));
+  const b = toTime(startOf(show));
+  if (Number.isNaN(a) || Number.isNaN(b) || a > b) return false;
   return (b - a) / 86400000 <= RETURN_ENGAGEMENT_MAX_DAYS;
 }
 
+// When a run started, for every revival rule (gaps, order, return runs).
 // First parseable of openingDate / previewsStartDate: a junk openingDate
 // ("TBA") must not hide a real previews date.
 function toTime(d) {
@@ -202,7 +199,19 @@ function startOf(s) {
 }
 
 const MIN_GAP_YEARS = 3;
-const YEAR_MS = 365.25 * 24 * 3600 * 1000;
+const YEAR_MS = 365.25 * 24 * 3600 * 1000; // display only: decide with isOldRun
+
+// MIN_GAP_YEARS by the calendar. Milliseconds over 365.25 put exactly three
+// years without a leap day (2024-03-01 to 2027-03-01) just under 3.
+function isOldRun(startMs, targetMs) {
+  const d = new Date(startMs);
+  d.setUTCFullYear(d.getUTCFullYear() + MIN_GAP_YEARS);
+  return d.getTime() <= targetMs;
+}
+
+// Someone recorded this run as not a revival. An unset flag (older rows) says
+// nothing; buildExistingTitleMap keeps that difference in isClassified.
+const isKnownOriginal = s => s.revivalVerifiedNot === true || (s.isRevival === false && s.isClassified !== false);
 
 /**
  * What a title's production history proves about a new production (BRO-7354).
@@ -220,33 +229,45 @@ const YEAR_MS = 365.25 * 24 * 3600 * 1000;
  *  1. earlier-revival: an earlier sibling is itself a revival.
  *  2. long-gap: the work was staged here MIN_GAP_YEARS+ ago. ANY such sibling
  *     counts, not only the latest: Hamlet 2010, 2025, 2026 is a revival.
- *  3. earlier-revival-elsewhere: not proven by this market's own rows, but an
- *     earlier production in another market is a revival, so the work is old
- *     (Twelfth Night at Kew 2026 after Orange Tree 2024).
- * Otherwise 'short-gap': the only earlier run is recent and was the original.
- * That is mostly a transfer, extension or return: 18 of 22 past human calls
+ *  3. earlier-revival-elsewhere: this market has an earlier run, but a recent
+ *     one nobody classified, and an earlier production in another market is a
+ *     revival, so the work is old (Twelfth Night at Kew 2026 after the
+ *     unclassified Orange Tree 2024 run). A recent run recorded as not a
+ *     revival wins over this: the new one is that production moving on. With
+ *     no earlier run here at all the rule does not apply: a match only in
+ *     another market is a transfer, not a revival (BRO-2023).
+ * No verdict, for a person (UNDECIDED_REASONS):
+ *  'undated-sibling' an earlier run may exist but has no date.
+ *  'undated-target'  the new run has no date and every sibling is still to
+ *                    come, so which one is first is unknown.
+ * Otherwise 'short-gap': the only earlier run is recent. That is mostly a transfer, extension or return: 18 of 22 past human calls
  * (2026-12-22) were "not a revival".
  *
- * @param {{targetMs: number, siblings: Object[], elsewhere?: Object[]}} o
+ * @param {{targetMs: number, targetUndated?: boolean, siblings: Object[], elsewhere?: Object[]}} o
+ *   targetMs is today when targetUndated
  * @returns {{revival: true, rule: string, prior: Object, gapYears: number} | {revival: false, reason: string}}
  */
-function titleHistoryVerdict({ targetMs, siblings, elsewhere = [] }) {
+const UNDECIDED_REASONS = new Set(['undated-sibling', 'undated-target']);
+function titleHistoryVerdict({ targetMs, targetUndated = false, siblings, elsewhere = [] }) {
   const at = s => toTime(startOf(s));
-  const gap = s => (targetMs - at(s)) / YEAR_MS;
   const byRecent = (a, b) => at(b) - at(a);
-  const yes = (rule, prior) => ({ revival: true, rule, prior, gapYears: Math.round(gap(prior) * 10) / 10 });
+  const yes = (rule, prior) => ({ revival: true, rule, prior, gapYears: Math.round(((targetMs - at(prior)) / YEAR_MS) * 10) / 10 });
 
   const earlier = siblings.filter(s => at(s) < targetMs).sort(byRecent); // NaN compares false
-  if (earlier.length && gap(earlier[0]) < MIN_GAP_YEARS && earlier[0].revivalVerifiedNot === true) return { revival: false, reason: 'short-gap' };
+  if (earlier.length && !isOldRun(at(earlier[0]), targetMs) && earlier[0].revivalVerifiedNot === true) return { revival: false, reason: 'short-gap' };
   const earlierRevival = earlier.find(s => s.isRevival === true);
   if (earlierRevival) return yes('earlier-revival', earlierRevival);
 
   const undated = siblings.some(s => Number.isNaN(at(s)));
-  if (!earlier.length) return { revival: false, reason: undated ? 'undated-sibling' : 'no-earlier-sibling' };
-  const old = earlier.find(s => gap(s) >= MIN_GAP_YEARS);
+  if (!earlier.length) {
+    if (undated) return { revival: false, reason: 'undated-sibling' };
+    return { revival: false, reason: targetUndated && siblings.length ? 'undated-target' : 'no-earlier-sibling' };
+  }
+  const old = earlier.find(s => isOldRun(at(s), targetMs));
   if (old) return yes('long-gap', old);
 
-  const other = elsewhere.filter(s => s.isRevival === true && at(s) < targetMs).sort(byRecent)[0];
+  const other = isKnownOriginal(earlier[0]) ? null
+    : elsewhere.filter(s => s.isRevival === true && at(s) < targetMs).sort(byRecent)[0];
   if (other) return yes('earlier-revival-elsewhere', other);
   return { revival: false, reason: undated ? 'undated-sibling' : 'short-gap' };
 }
@@ -259,6 +280,7 @@ function historyOf(show, candidates) {
   const others = candidates.filter(c => c.id !== show.id);
   return titleHistoryVerdict({
     targetMs: Number.isNaN(ownMs) ? Date.now() : ownMs,
+    targetUndated: Number.isNaN(ownMs),
     siblings: others.filter(here),
     elsewhere: show.category === 'regional' ? [] : others.filter(c => !here(c) && c.category !== 'regional'),
   });
@@ -286,7 +308,7 @@ function detectRevivalByTitleCrossReference(show, existingTitleMap) {
     const compatible = others.filter(c => !writersConflict(show.creativeTeam, c.creativeTeam) &&
       (!bylineAuthor || !writersConflict([{ name: bylineAuthor, role: 'writer' }], c.creativeTeam)));
     const returnOf = compatible.filter(c => isReturnEngagement(show, c))
-      .sort((a, b) => runStartDate(b) - runStartDate(a))[0] || null; // the latest run it follows
+      .sort((a, b) => toTime(startOf(b)) - toTime(startOf(a)))[0] || null; // the latest run it follows
     return { match: returnOf || pickBestMatch(compatible, show), returnOf, compatible, collided: others.length > 0 && compatible.length === 0, first: others[0] || null };
   };
   const none = { isRevival: false, detectedType: null, confidence: null, match: null, isTransfer: false };
@@ -332,13 +354,13 @@ function detectRevivalByTitleCrossReference(show, existingTitleMap) {
   if (sameMarket) {
     // A recent original run is no proof of a revival: usually it is moving
     // house. Left undecided for Playbill/IBDB (discover Stages 2 and 3).
-    // An undated earlier run stays a revival here, as before.
+    // So are missing dates: the sweep keeps those open for a person.
     const history = historyOf(show, compatible);
-    if (!history.revival && history.reason !== 'undated-sibling') return { ...none, match, rejected: history.reason };
-    if (history.revival && normMarket(history.prior.category) === normMarket(show.category)) match = history.prior;
+    if (!history.revival) return { ...none, match, rejected: history.reason };
+    if (normMarket(history.prior.category) === normMarket(show.category)) match = history.prior;
     return { isRevival: true, detectedType: match.type || null, confidence: 'high', match, isTransfer: false };
   }
   return { isRevival: false, detectedType: null, confidence: null, match, isTransfer: true };
 }
 
-module.exports = { titleHistoryVerdict, startOf, toTime, MIN_GAP_YEARS, YEAR_MS, isReturnEngagement, normalizeRevivalTitle, buildExistingTitleMap, detectRevivalByTitleCrossReference, writersConflict, describesNewWork, shouldAcceptIbdbRevival, clearNewWorkIbdbRevival, NEW_WORK_COPY_SOURCE };
+module.exports = { titleHistoryVerdict, UNDECIDED_REASONS, startOf, toTime, MIN_GAP_YEARS, YEAR_MS, isReturnEngagement, normalizeRevivalTitle, buildExistingTitleMap, detectRevivalByTitleCrossReference, writersConflict, describesNewWork, shouldAcceptIbdbRevival, clearNewWorkIbdbRevival, NEW_WORK_COPY_SOURCE };

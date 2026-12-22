@@ -29,7 +29,7 @@ test('normalizeRevivalTitle folds diacritics before stripping non-ASCII (sibling
   // caught by tests/unit/sibling-matchers-diacritics.test.mjs when this file
   // was first extracted (it copied the unfolded original verbatim).
   assert.equal(normalizeRevivalTitle('Amélie'), 'amelie');
-  const map = buildExistingTitleMap([{ title: 'Amelie', id: 'amelie-2017', type: 'musical', category: 'broadway' }]);
+  const map = buildExistingTitleMap([{ title: 'Amelie', id: 'amelie-2017', type: 'musical', category: 'broadway', openingDate: '2017-04-03' }]);
   const result = detectRevivalByTitleCrossReference({ title: 'Amélie', id: 'amelie-2030', category: 'broadway' }, map);
   assert.equal(result.isRevival, true);
 });
@@ -52,7 +52,7 @@ test('a same-title WE->BW transfer does NOT set isRevival (Inter Alia)', () => {
 
 test('a same-title, same-market match IS a revival (same-market evidence)', () => {
   const existing = [
-    { title: 'Chicago', id: 'chicago-1996', type: 'musical', category: null }, // legacy Broadway = null category
+    { title: 'Chicago', id: 'chicago-1996', type: 'musical', category: null, openingDate: '1996-11-14' }, // legacy Broadway = null category
   ];
   const map = buildExistingTitleMap(existing);
   const newShow = { title: 'Chicago', id: 'chicago-2030', category: 'broadway' };
@@ -65,9 +65,9 @@ test('a same-title, same-market match IS a revival (same-market evidence)', () =
 test('legacy null-category Broadway entry vs explicit "broadway" string still matches as same-market', () => {
   // isBroadwayCategory folds absent/null/'broadway' together — a match against
   // a legacy null-category entry must not be misread as cross-market (2026-08-14 review).
-  const existing = [{ title: 'Gutenberg! The Musical', id: 'gutenberg-2023', type: 'musical', category: null }];
+  const existing = [{ title: 'Gutenberg! The Musical', id: 'gutenberg-2023', type: 'musical', category: null, openingDate: '2023-10-12' }];
   const map = buildExistingTitleMap(existing);
-  const newShow = { title: 'Gutenberg! The Musical', id: 'gutenberg-2030', category: 'broadway' };
+  const newShow = { title: 'Gutenberg! The Musical', id: 'gutenberg-2030', category: 'broadway', openingDate: '2030-10-12' };
   const result = detectRevivalByTitleCrossReference(newShow, map);
   assert.equal(result.isRevival, true);
   assert.equal(result.isTransfer, false);
@@ -88,7 +88,7 @@ test('a same-market prior production is found even when a cross-market entry has
   // production later in the list was shadowed and misread as a transfer.
   const existing = [
     { title: 'Network', id: 'network-london-2017', type: 'play', category: 'west-end' }, // seen first
-    { title: 'Network', id: 'network-1958', type: 'play', category: null }, // real Broadway prior production
+    { title: 'Network', id: 'network-1958', type: 'play', category: null, openingDate: '1958-01-01' }, // real Broadway prior production
   ];
   const map = buildExistingTitleMap(existing);
   const newShow = { title: 'Network', id: 'network-2030', category: 'broadway' };
@@ -117,7 +117,7 @@ test('discover-new-shows.js calls the extracted cross-reference detector', () =>
 // Soon 2026 (Off-Broadway, Nick Blaemire) was flagged a revival of the
 // unrelated 1971 Broadway "Soon" because the two only share a title.
 const SOON_1971 = {
-  id: 'soon-1971', title: 'Soon', type: 'musical', category: 'broadway',
+  id: 'soon-1971', title: 'Soon', type: 'musical', category: 'broadway', openingDate: '1971-01-12',
   creativeTeam: [
     { name: 'Martin Duberman', role: 'Book' },
     { name: 'Scott Fagan and J. M. Kookoolis', role: 'Lyrics' },
@@ -164,7 +164,7 @@ test('writersConflict: unknown on either side is not a conflict; designers do no
 });
 
 test('revised book writer on a revival is not a conflict (The Last Ship 2026)', () => {
-  const lastShip2014 = { id: 'the-last-ship-2014', title: 'The Last Ship', type: 'musical', category: 'broadway',
+  const lastShip2014 = { id: 'the-last-ship-2014', title: 'The Last Ship', type: 'musical', category: 'broadway', openingDate: '2014-10-26',
     creativeTeam: [{ name: 'John Logan', role: 'Book' }, { name: 'Brian Yorkey', role: 'Book' }, { name: 'Sting', role: 'Music & Lyrics' }] };
   const map = buildExistingTitleMap([lastShip2014]);
   const r = detectRevivalByTitleCrossReference(
@@ -179,7 +179,7 @@ test('describesNewWork: "revival" in the copy cancels the new-work phrase', () =
 });
 
 test('a genuine same-author prior production is still found behind an unrelated same-title one', () => {
-  const earlierSoon = { id: 'soon-off-broadway-2019', title: 'Soon', type: 'musical', category: 'off-broadway',
+  const earlierSoon = { id: 'soon-off-broadway-2019', title: 'Soon', type: 'musical', category: 'off-broadway', openingDate: '2019-03-20',
     creativeTeam: [{ name: 'Nick Blaemire', role: 'Music & Lyrics' }] };
   const map = buildExistingTitleMap([SOON_1971, earlierSoon]);
   const r = detectRevivalByTitleCrossReference(
@@ -271,6 +271,11 @@ test('BRO-7354: discovery reads the same history as the save-time resolver', () 
     ['a tour only', [we('t', '2024-01-01', { tourOf: 'x', isRevival: true })], false],
     ['a same-house tour stop', [we('t', '2025-10-01', { venue: 'The Old Vic', tourOf: 'x', isRevival: true })], false],
     ['the latest of two same-house runs', [we('jan', '2025-08-10', { venue: 'The Old Vic', isRevival: false }), we('jun', '2026-01-10', { venue: 'The Old Vic', isRevival: true })], true],
+    ['a junk opening date with a real previews date', [we('j', 'TBA', { previewsStartDate: '2020-01-01' })], true],
+    ['an undated earlier run', [we('u', null)], false],
+    ['a recent known original here beats a revival elsewhere', [we('a', '2026-01-15', { isRevival: false }), we('b', '2024-01-01', { category: 'broadway', isRevival: true })], false],
+    ['a revival elsewhere and no run here is a transfer', [we('b', '2024-01-01', { category: 'broadway', isRevival: true })], false],
+    ['a return run counted from opening nights, not previews', [we('p', '2025-06-10', { venue: 'The Old Vic', previewsStartDate: '2025-05-01', isRevival: false }), we('o', '2001-01-01')], false],
     ['a later run only', [we('l', '2027-06-01')], false],
     ['a regional revival elsewhere', [we('a', '2025-01-01'), we('r', '2020-01-01', { category: 'regional', isRevival: true })], false],
     ['a Broadway revival elsewhere', [we('a', '2025-01-01'), we('b', '2020-01-01', { category: 'broadway', isRevival: true })], true],
@@ -280,6 +285,39 @@ test('BRO-7354: discovery reads the same history as the save-time resolver', () 
   for (const [name, existing, expected] of cases) {
     assert.equal(detectRevivalByTitleCrossReference(cur, buildExistingTitleMap(existing)).isRevival, expected, `discovery: ${name}`);
     assert.equal(decideRevivalByTitleGap(cur, [...existing, cur]).revival, expected, `resolver: ${name}`);
+  }
+});
+
+test('BRO-7354: the 3-year gap is counted by the calendar', () => {
+  const { decideRevivalByTitleGap } = require('../../scripts/lib/revival-title-gap.js');
+  const we = (id, openingDate) => ({ id, title: 'Example Play', type: 'play', status: 'open', category: 'west-end', openingDate });
+  for (const [prior, target, expected] of [
+    ['2024-03-01', '2027-03-01', true], // 1,095 days: under 3 at 365.25 a year
+    ['2024-03-02', '2027-03-01', false],
+    ['2023-06-01', '2026-06-01', true], // 1,096 days, leap day inside
+    ['2023-06-02', '2026-06-01', false],
+  ]) {
+    const cur = we('cur', target);
+    const old = we('old', prior);
+    assert.equal(detectRevivalByTitleCrossReference(cur, buildExistingTitleMap([old])).isRevival, expected, `discovery ${prior} -> ${target}`);
+    assert.equal(decideRevivalByTitleGap(cur, [old, cur]).revival, expected, `resolver ${prior} -> ${target}`);
+  }
+});
+
+test('BRO-7354: missing dates never become a confident revival, and stay open for the sweep', () => {
+  const { decideRevivalByTitleGap, titleMatchStanding } = require('../../scripts/lib/revival-title-gap.js');
+  const row = (id, openingDate) => ({ id, title: 'Example Play', type: 'play', status: 'announced', category: 'west-end', openingDate });
+  const far = `${new Date().getUTCFullYear() + 5}-06-01`;
+  for (const [cur, other, reason] of [
+    [row('cur', '2026-06-01'), row('u', null), 'undated-sibling'],
+    // Neither run has happened and this one has no date: nobody knows which is first.
+    [row('cur', null), row('later', far), 'undated-target'],
+  ]) {
+    const d = detectRevivalByTitleCrossReference(cur, buildExistingTitleMap([other]));
+    assert.equal(d.isRevival, false, reason);
+    assert.equal(d.rejected, reason);
+    assert.equal(decideRevivalByTitleGap(cur, [other, cur]).reason, reason);
+    assert.equal(titleMatchStanding(cur, [other, cur]), 'open', reason);
   }
 });
 
@@ -307,7 +345,7 @@ test('BRO-7080: a cross-market same-house-name run is not a return engagement', 
 });
 
 test('TodayTix genre and author suffix finds an earlier same-market production', () => {
-  const map = buildExistingTitleMap([{ id: 'truth-2016', title: 'The Truth', category: 'west-end', type: 'play' }]);
+  const map = buildExistingTitleMap([{ id: 'truth-2016', title: 'The Truth', category: 'west-end', type: 'play', openingDate: '2016-06-27' }]);
   const result = detectRevivalByTitleCrossReference({ title: 'THE TRUTH a comedy by Florian Zeller', category: 'west-end' }, map);
   assert.equal(result.isRevival, true);
   assert.equal(result.match.id, 'truth-2016');

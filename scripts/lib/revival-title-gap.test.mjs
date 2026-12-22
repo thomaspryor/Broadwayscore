@@ -219,6 +219,9 @@ test('an earlier revival in another market settles a short gap here (Twelfth Nig
   const recent = show('tn-2024', 'Twelfth Night', '2024-11-29', { status: 'closed' });
   const target = show('tn-2026', 'Twelfth Night', '2026-08-01');
   assert.equal(decideRevivalByTitleGap(target, [bway, recent, target], { now: NOW }).rule, 'earlier-revival-elsewhere');
+  // A recent run here recorded as the original wins (Broadway original
+  // 2026-01, West End revival 2024, back on Broadway 2026-05).
+  assert.equal(decideRevivalByTitleGap(target, [bway, { ...recent, isRevival: false }, target], { now: NOW }).reason, 'short-gap');
   // Through the save path, which groups rows before deciding.
   assert.deepEqual(resolveTitleGapRevivals([bway, recent, target], { now: NOW }).map((c) => c.id), ['tn-2026']);
 });
