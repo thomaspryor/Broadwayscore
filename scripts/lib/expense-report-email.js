@@ -92,8 +92,9 @@ function scrapingHtml(r, images) {
   const parts = [`${H2}Scraping</h2>`];
   const usage = (k) => (sc.metrics.find((m) => m.key === k) || {}).value || 0;
   const total = usage('brightdata') + usage('browserbase') + usage('scoring');
-  const prior = sc.weeks.slice(0, -1).map((w) => w.brightdata + w.browserbase + w.scoring).filter((x) => x > 0);
-  const avg = prior.length ? prior.reduce((a, b) => a + b, 0) / prior.length : null;
+  // "Usual" is the sum of the same per-service usuals the table shows, so the lead and table agree.
+  const costMeans = sc.metrics.filter((m) => ['brightdata', 'browserbase', 'scoring'].includes(m.key)).map((m) => m.judge.mean).filter((x) => Number.isFinite(x));
+  const avg = costMeans.length ? costMeans.reduce((a, b) => a + b, 0) : null;
   const ups = sc.metrics.filter((m) => m.judge.verdict === 'up');
   const verdict = ups.length ? `${ups.map((m) => m.label).join(', ')} ran above normal.` : 'Usage-billed costs are inside their normal range.';
   parts.push(`<p style="margin:0 0 8px;font-size:15px;">Usage-billed scraping this week: <strong>${money(total)}</strong>${avg != null ? ` (usual ${money(avg)})` : ''}, on top of the totals above. ${escapeHtml(verdict)}</p>`);
@@ -135,7 +136,7 @@ function buildWeeklyHtml(r, { images = {} } = {}) {
     tile(`${monthLabel} so far`, money(r.mtd), mtdSub, mtdChange != null && mtdChange > 30 ? RED : GREY),
   ));
 
-  if (r.overage && (r.overage.week || r.overage.mtd)) parts.push(`<p style="margin:4px 0 0;font-size:15px;">Anthropic overage, left out of the figures above: <strong>${money(r.overage.week)}</strong> this week, ${money(r.overage.mtd)} so far in ${escapeHtml(monthLabel)}.</p>`);
+  if (r.overage && (r.overage.week || r.overage.mtd)) parts.push(`<p style="margin:4px 0 0;font-size:15px;">Anthropic overage, left out of the figures above: <strong>${money(r.overage.week)}</strong> this week, ${money(r.overage.mtd)} in ${escapeHtml(monthLabel)} through the ${ordinal(r.monthDay)}.</p>`);
 
   const issues = r.flags.filter(isIssue);
   const notes = r.flags.filter((f) => f.note);
