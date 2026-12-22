@@ -7151,10 +7151,8 @@ async function setupBrowser() {
       'Accept-Encoding': 'gzip, deflate, br',
       'Connection': 'keep-alive',
       'Upgrade-Insecure-Requests': '1',
-      'Sec-Fetch-Dest': 'document',
-      'Sec-Fetch-Mode': 'navigate',
-      'Sec-Fetch-Site': 'none',
-      'Sec-Fetch-User': '?1',
+      // No Sec-Fetch-*: these headers go on every request the page makes, and Chromium refuses each one that
+      // carries them (ERR_INVALID_ARGUMENT), so the page's own scripts never ran (BRO-8696). Chromium sets them.
     },
   });
 
