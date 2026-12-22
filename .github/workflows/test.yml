@@ -7282,6 +7282,7 @@ jobs:
       # approved hero change (BRO-7628's "Seen it?" link) kept main red until
       # the next cron. It is skipped here and re-run below as advisory.
       - name: Run E2E tests
+        id: e2e_live
         if: steps.live_gate.outputs.run != 'false'
         run: npx playwright test --project=chromium
         env:
@@ -7289,7 +7290,7 @@ jobs:
           E2E_SKIP_PROD_VISUAL_BASELINES: '1'
 
       - name: Visual baseline drift vs live prod (advisory, BRO-7268)
-        if: (success() || failure()) && steps.live_gate.outputs.run != 'false'
+        if: (success() || failure()) && steps.live_gate.outputs.run != 'false' && steps.e2e_live.outcome != 'skipped'
         continue-on-error: true
         shell: bash # -eo pipefail: status must be playwright's, not tee's (hygiene rule s)
         run: |

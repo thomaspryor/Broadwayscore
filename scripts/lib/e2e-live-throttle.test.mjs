@@ -37,6 +37,8 @@ test('throttled, cancelled and unrelated jobs do not count as live runs', () => 
   assert.equal(run([done('skipped', 5)]), true);
   assert.equal(run([{ name: JOB_NAME, status: 'completed', conclusion: 'cancelled', steps: [step(WAIT_STEP, 'cancelled', 5)] }]), true);
   assert.equal(run([{ ...done('success', 5), name: 'Unit Tests' }]), true);
+  const wrapping = { name: JOB_NAME, status: 'in_progress', steps: [step(WAIT_STEP, 'success', 9), step(LIVE_STEP, 'cancelled', 5)] };
+  assert.equal(run([wrapping]), true);
 });
 
 test('a throttled green job does not resolve an open E2E red alert', () => {
@@ -56,6 +58,8 @@ test('every live-site step in the job obeys the gate, which comes first and fail
   const live = steps.filter((s) => /playwright test|e2e-await-deploy/.test(s.run || ''));
   assert.deepEqual(live.map((s) => s.name).slice(0, 2), [WAIT_STEP, LIVE_STEP]);
   assert.equal(live.length, 3);
+  // When unit tests fail the gate never answers; the advisory step must not load the site on its own.
+  assert.match(String(live[2].if), /steps\.e2e_live\.outcome != 'skipped'/);
   for (const s of live) {
     assert.ok(steps.indexOf(s) > gate, s.name);
     assert.match(String(s.if), /steps\.live_gate\.outputs\.run != 'false'/, s.name);

@@ -43,6 +43,7 @@ function liveUse(job) {
   }
   if (job.status === 'completed') return null; // throttled, cancelled, or never got there
   if (live && live.status === 'in_progress') return { startedAt: live.started_at, state: 'pending' };
+  if (live && live.status === 'completed') return null; // live step cancelled, job still wrapping up
   const wait = step(WAIT_STEP);
   if (wait && wait.started_at && wait.conclusion !== 'skipped') return { startedAt: wait.started_at, state: 'pending' };
   return null;
@@ -58,7 +59,17 @@ function decide(jobs, now = Date.now()) {
   return { run: true, reason: `no live run in the last ${WINDOW_MIN} min` };
 }
 
-async function api(path, token) {
+async function api(path, token, retries = 1) {
+  try {
+    return await apiOnce(path, token);
+  } catch (e) {
+    if (!retries) throw e;
+    await new Promise((r) => setTimeout(r, 2000));
+    return api(path, token, retries - 1);
+  }
+}
+
+async function apiOnce(path, token) {
   const res = await fetch(`https://api.github.com/repos/${path}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
     signal: AbortSignal.timeout(20000),
@@ -71,7 +82,8 @@ async function recentJobs(repo, token, ownRunId, now = Date.now()) {
   const since = new Date(now - LOOKBACK_MIN * 60000).toISOString().slice(0, 19) + 'Z';
   const { workflow_runs: runs } = await api(
     `${repo}/actions/workflows/test.yml/runs?branch=main&per_page=50&created=${encodeURIComponent('>=' + since)}`, token);
-  const others = runs.filter((r) => String(r.id) !== String(ownRunId));
+  // Queued runs have no steps yet, so they cannot hold a slot.
+  const others = runs.filter((r) => String(r.id) !== String(ownRunId) && r.status !== 'queued');
   const pages = await Promise.all(others.map((r) => api(`${repo}/actions/runs/${r.id}/jobs?per_page=100`, token)));
   return pages.flatMap((p) => p.jobs || []);
 }
