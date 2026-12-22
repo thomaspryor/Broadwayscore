@@ -145,6 +145,18 @@ test('a shared reader cannot print into the public log, and the console comes ba
   assert.deepEqual(seen, ['ours', 'after']);
 });
 
+test('an old downloads report is a failed source, and a refused request says its status', async () => {
+  const api = (created) => async () => new Response(JSON.stringify({ artifacts: [{ expired: false, created_at: created, archive_download_url: 'https://x' }] }));
+  await assert.rejects(S.gatherAppStore({ token: 't', fetchImpl: api('2026-01-01T00:00:00Z') }), /no recent report/);
+  await assert.rejects(S.gatherAppStore({ token: 't', fetchImpl: async () => new Response('{}', { status: 403 }) }), /HTTP 403/);
+});
+
+test('email clicks stop at 30 days instead of reading every email ever sent', async () => {
+  let calls = 0; const at = (days) => new Date(Date.now() - days * 864e5).toISOString();
+  const page = () => { calls++; const d = calls === 1 ? 1 : 40; return new Response(JSON.stringify({ has_more: true, data: span(100, (i) => ({ id: `${calls}-${i}`, created_at: at(d), subject: `s${calls}`, last_event: i ? 'delivered' : 'clicked' })) })); };
+  const got = await S.gatherEmailClicks({ env: { RESEND_API_KEY: 'k' }, sleep: async () => {}, fetchImpl: async () => page() }); assert.equal(calls, 2); assert.equal(got[0].clicked, 1);
+});
+
 test('New York midnight in winter and summer', () => { assert.equal(D.nyMidnight('2026-12-21'), '2026-12-21T05:00:00Z'); assert.equal(D.nyMidnight('2026-07-06'), '2026-07-06T04:00:00Z'); assert.equal(D.nyMidnight('2027-03-14'), '2027-03-14T05:00:00Z'); assert.equal(D.nyMidnight('2027-03-15'), '2027-03-15T04:00:00Z'); });
 
 test('a month with both kinds of commission is split, not labelled by the bigger half', () => {
