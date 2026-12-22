@@ -1,29 +1,32 @@
 {
   "processed": [
-    "a-christmas-carol-the-musical-off-broadway-2026/metrmag--unknown.json"
+    "the-rise-and-fall-of-little-voice-west-end-2026/guardian--unknown.json",
+    "the-rise-and-fall-of-little-voice-west-end-2026/islingtontribune--lucy-popescu.json",
+    "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json"
+  ],
+  "failed": [
+    "the-rise-and-fall-of-little-voice-west-end-2026/londonlivinglarge--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "the-rise-and-fall-of-little-voice-west-end-2026/guardian--unknown.json",
+      "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "a-christmas-carol-the-musical-off-broadway-2026/metrmag--unknown.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
-    "archive": []
+    "archiveToday": [
+      "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/londonlivinglarge--unknown.json"
+    ],
+    "archive": [
+      "the-rise-and-fall-of-little-voice-west-end-2026/islingtontribune--lucy-popescu.json"
+    ]
   },
-  "startTime": "2026-12-22T18:47:03.590Z",
-  "lastProcessed": "a-christmas-carol-the-musical-off-broadway-2026/metrmag--unknown.json",
-  "log": [
-    {
-      "t": "2026-12-22T18:47:52.305Z",
-      "event": "bb-session",
-      "session": "1b700bdd",
-      "url": "https://www.metrmag.com/latest-reviews/a-christmas-carol-adaptation-by-troy-sieb"
-    }
-  ]
+  "startTime": "2026-12-22T19:34:11.865Z",
+  "lastProcessed": "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+  "log": []
 }
