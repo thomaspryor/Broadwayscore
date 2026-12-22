@@ -5,6 +5,7 @@
 // Drives the real hook scripts (CLAUDE.md §15).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -99,6 +100,8 @@ test('resend guard: a direct broadcasts API call is refused in cloud', () => {
 test('resend guard: with jq broken, a broadcasts call is still refused and other commands still pass (BRO-9626)', () => {
   const env = noJq();
   assert.equal(runHook('block-resend-broadcasts.sh', bash('curl -X POST https://api.resend.com/broadcasts/abc/send'), { env }).status, 2);
+  const escaped = '{"tool_name":"Bash","tool_input":{"command":"curl https:\\u002f\\u002fapi\\u002eresend.com\\u002fbroadcasts/1/send"}}';
+  assert.equal(spawnSyncStdinFile('bash', [path.join(HOOKS, 'block-resend-broadcasts.sh')], { input: escaped, encoding: 'utf8', env: { ...process.env, HOME: fakeHome, ...env } }).status, 2, 'JSON-escaped slashes');
   assert.equal(runHook('block-resend-broadcasts.sh', bash('curl https://api.resend.com/broadcasts  # BROADCAST_AUTHORIZED_BY=x'), { env }).status, 0);
   assert.equal(runHook('block-resend-broadcasts.sh', bash('ls -la'), { env }).status, 0);
 });
@@ -139,7 +142,6 @@ test('settings.json: new guards registered; notion-create-block unregistered and
 // ── enterworktree-guard.sh (BRO-7315 proof tests) ──────────────────────────
 // Real hook + real scripts/check-worktree-collision.js against a throwaway git repo that holds a
 // real linked worktree. BROADWAYSCORE_REPO points the hook at that repo.
-import { spawnSync } from 'node:child_process';
 
 function git(cwd, ...args) {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' } });

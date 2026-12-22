@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { controlsProblem, choicesCss, choicesText, buildMockup } from './adjustable-mockup.mjs';
+import { controlsProblem, choicesCss, choicesText, buildMockup, freeze } from './adjustable-mockup.mjs';
 
 const poster = { id: 'poster', label: 'Poster size', type: 'range', min: 64, max: 128, value: 80, unit: 'px', css: '.card img { width: $v; height: $v }' };
 const button = { id: 'btn', label: 'Button', type: 'choice', value: 'gold', options: [{ label: 'Gold', value: 'gold' }, { label: 'White', value: '#fff' }], css: '.b { background: $v }' };
@@ -15,6 +15,7 @@ test('a good spec passes; broken ones say what is wrong', () => {
   assert.match(one({ ...poster, value: undefined }), /today/);
   assert.match(one({ ...poster, value: 200 }), /between/);
   assert.match(one({ ...poster, css: '.card { width: 3px }' }), /\$v/);
+  assert.match(one({ ...poster, css: '@media (min-width: 1px) { .card { width: $v } }' }), /one plain CSS rule/);
   assert.match(one({ ...button, value: 'teal' }), /today's value/);
   assert.match(one({ ...poster, css: '.score-badge { width: $v }' }), /score badge/);
   assert.match(controlsProblem({ title: 'x', controls: [poster, poster] }), /twice/);
@@ -37,13 +38,17 @@ test('the panel lands before the last </body> and its data cannot close the scri
   assert.equal(html.split('</script>').length, 2);
 });
 
-test('the panel works in a browser: change, today, start over, copy with the clipboard blocked', async (t) => {
+async function launch(t) {
   const require = createRequire(import.meta.url);
-  let browser;
   try {
     const { chromium } = require('playwright');
-    browser = await chromium.launch(require('./lib/playwright-exe.js').launchExtras(chromium));
-  } catch (e) { t.skip(`no browser here: ${e.message.split('\n')[0]}`); return; }
+    return await chromium.launch(require('./lib/playwright-exe.js').launchExtras(chromium));
+  } catch (e) { t.skip(`no browser here: ${e.message.split('\n')[0]}`); return null; }
+}
+
+test('the panel works in a browser: change, today, start over, copy with the clipboard blocked', async (t) => {
+  const browser = await launch(t);
+  if (!browser) return;
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const card = '<div class="card"><img alt="" style="width:80px;height:80px"></div><a class="b"><span>Get Tickets</span></a>';
@@ -59,11 +64,41 @@ test('the panel works in a browser: change, today, start over, copy with the cli
     assert.deepEqual([await width(), await label()], [80, 'Get Tickets']);
     await page.getByRole('button', { name: 'Show mine' }).click();
     assert.equal(await width(), 96);
+    const color = () => page.locator('.b').evaluate((n) => getComputedStyle(n).backgroundColor);
+    await page.getByRole('button', { name: 'Button', exact: true }).click();
+    await page.getByRole('button', { name: 'White' }).click();
+    assert.equal(await color(), 'rgb(255, 255, 255)');
+    await page.getByRole('button', { name: 'Gold' }).click();
+    assert.equal(await color(), 'rgba(0, 0, 0, 0)');
     await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined }); document.execCommand = () => false; });
     await page.getByRole('button', { name: 'Copy choices' }).click();
     assert.match(await page.getByLabel('Your choices').inputValue(), /Poster size: 96px \(today 80px\)/);
     assert.ok(await page.getByText('Press and hold').isVisible());
     await page.getByRole('button', { name: 'Start over' }).click();
     assert.deepEqual([await width(), await label()], [80, 'Get Tickets']);
+  } finally { await browser.close(); }
+});
+
+test('the frozen page trims the list, inlines styles and pictures, runs no scripts and reports what it missed', async (t) => {
+  const browser = await launch(t);
+  if (!browser) return;
+  try {
+    const page = await browser.newPage();
+    const files = {
+      '/': ['text/html', '<html><head><link rel="stylesheet" href="/a.css"><script>1</script></head><body><div class="card">1<img src="/ok.svg"></div><div class="card">2<img src="/gone.png"></div><div class="card">3</div><a href="/x" onclick="1">x</a></body></html>'],
+      '/a.css': ['text/css', '.card { color: rgb(1, 2, 3) }'],
+      '/ok.svg': ['image/svg+xml', '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'],
+    };
+    await page.route('**/*', (r) => {
+      const f = files[new URL(r.request().url()).pathname];
+      return f ? r.fulfill({ contentType: f[0], body: f[1] }) : r.fulfill({ status: 404, contentType: 'text/html', body: 'gone' });
+    });
+    await page.goto('https://site.test/');
+    const { html, missed } = await page.evaluate(freeze, { keep: '.card', max: 2, title: 'T' });
+    assert.equal(html.split('class="card"').length - 1, 2);
+    assert.match(html, /rgb\(1, 2, 3\)/);
+    assert.match(html, /src="data:image\/svg/);
+    assert.doesNotMatch(html, /<script|<link|onclick|data:text\/html/);
+    assert.deepEqual(missed, ['https://site.test/gone.png']);
   } finally { await browser.close(); }
 });

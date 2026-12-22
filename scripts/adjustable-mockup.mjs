@@ -42,6 +42,7 @@ export function controlsProblem(spec) {
     if (c.value === undefined) return `${at} needs "value", what the live page shows today`;
     if (c.type === 'text') { if (!c.selector) return `${at} needs a "selector"`; continue; }
     if (!String(c.css || '').includes('$v')) return `${at} needs "css" with $v in it`;
+    if (/^\s*@/.test(c.css) || c.css.split('{').length !== 2) return `${at} needs one plain CSS rule: selector { ... }`;
     if (c.type === 'range') { if (!(c.min < c.max) || c.value < c.min || c.value > c.max) return `${at} needs min < max with value between them`; } else if (c.type === 'choice') { if (!c.options?.some((o) => o.value === c.value)) return `${at} must list today's value among its options`; } else return `${at} has unknown type ${c.type}`;
   }
   return null;
@@ -70,7 +71,7 @@ function panel(spec) {
     const saved = JSON.parse(localStorage.getItem(key)) || {};
     for (const c of spec.controls) {
       const v = saved[c.id];
-      if (c.type === 'range' ? v >= c.min && v <= c.max : c.type === 'choice' ? c.options.some((o) => o.value === v) : typeof v === 'string') picked[c.id] = v;
+      if (c.type === 'range' ? typeof v === 'number' && v >= c.min && v <= c.max : c.type === 'choice' ? c.options.some((o) => o.value === v) : typeof v === 'string') picked[c.id] = v;
     }
   } catch { /* storage is a convenience only */ }
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -179,10 +180,12 @@ export function buildMockup(snapshot, spec) {
 }
 
 /** Runs in the live page: trims, inlines and disarms it, and returns its HTML. */
-async function freeze({ keep, max, title }) {
+export async function freeze({ keep, max, title }) {
   if (keep) [...document.querySelectorAll(keep)].slice(max).forEach((n) => n.remove());
   const toData = async (url, size) => {
-    const blob = await (await fetch(url)).blob();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${res.status} ${url}`);
+    const blob = await res.blob();
     if (size && /^image\/(?!svg)/.test(blob.type)) {
       const bmp = await createImageBitmap(blob);
       const k = Math.min(1, size / bmp.width);
@@ -203,7 +206,7 @@ async function freeze({ keep, max, title }) {
   let css = '';
   for (const sheet of document.styleSheets) {
     let rules;
-    try { rules = [...sheet.cssRules]; } catch { missed.push(sheet.href); continue; }
+    try { rules = [...sheet.cssRules]; } catch { throw new Error(`cannot read the stylesheet ${sheet.href}, so the copy would not look like the page`); }
     for (const r of rules) {
       let text = r.cssText;
       // Only fonts the page really used; everything else would add megabytes.
@@ -239,14 +242,16 @@ async function main() {
     const page = await browser.newPage({ viewport: { width: Number(a.width || 390), height: 844 }, bypassCSP: true });
     await page.goto(a.url, { waitUntil: 'load', timeout: 45000 });
     await page.waitForTimeout(1500);
+    const { html, missed } = await page.evaluate(freeze, { keep: a.keep || '', max: Number(a.max || 4), title: spec.title });
     for (const c of spec.controls) {
       const sel = c.selector || c.css.slice(0, c.css.indexOf('{')).trim();
-      if (!(await page.locator(sel).count())) throw new Error(`control "${c.id}" matches nothing on the page: ${sel}`);
+      if (!(await page.locator(sel).count())) throw new Error(`control "${c.id}" matches nothing on the trimmed page: ${sel}`);
       // Replacing the words would wipe out an icon or span inside, so point at the element holding only text.
       if (c.type === 'text' && await page.locator(sel).evaluateAll((ns) => ns.some((n) => n.children.length))) throw new Error(`control "${c.id}" must point at an element holding only text: ${sel}`);
       if (await page.locator(sel).evaluateAll((ns) => ns.some((n) => n.closest('.score-badge') || n.matches(':has(> .score-badge)')))) throw new Error(`control "${c.id}" reaches a score badge, which never changes: ${sel}`);
+      const live = c.type === 'text' ? (await page.locator(sel).first().textContent()).trim() : null;
+      if (live !== null && live !== c.value) throw new Error(`control "${c.id}": "value" must be today's words, which are "${live}"`);
     }
-    const { html, missed } = await page.evaluate(freeze, { keep: a.keep || '', max: Number(a.max || 4), title: spec.title });
     const out = resolve(a.out);
     mkdirSync(dirname(out), { recursive: true });
     const doc = buildMockup(html, spec);
