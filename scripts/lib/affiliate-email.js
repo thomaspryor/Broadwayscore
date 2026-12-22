@@ -192,7 +192,7 @@ function buildAffiliateReport(g, { ledger = null } = {}) {
     };
     const m = new Map();
     for (const r of curRows.filter((x) => !x.affiliate)) {
-      const name = /official|website|\.com$/i.test(r.platform) ? 'show websites' : /^unknown$/i.test(r.platform) ? 'not recorded' : r.platform;
+      const name = /official|website|\.com$/i.test(r.platform) ? 'show websites' : /^unknown$/i.test(r.platform) ? 'unknown' : r.platform;
       m.set(name, (m.get(name) || 0) + r.clicks);
     }
     unpaid = [...m].map(([platform, clicks]) => ({ platform, clicks })).sort((a, b) => b.clicks - a.clicks);
@@ -204,7 +204,7 @@ function buildAffiliateReport(g, { ledger = null } = {}) {
   const mix = curB.mix;
   if (mix) {
     const other = cur.orders - mix.newCount - mix.existingCount;
-    drivers.push({ kind: 'mix', newCount: mix.newCount, newPayout: mix.newPayout, existingCount: mix.existingCount, existingPayout: mix.existingPayout, other, promoZero: mix.promoZeroCount });
+    drivers.push({ kind: 'mix', newCount: mix.newCount, newPayout: mix.newPayout, existingCount: mix.existingCount, existingPayout: mix.existingPayout, other, otherPayout: Math.max(0, cur.commission - mix.newPayout - mix.existingPayout), promoZero: mix.promoZeroCount });
   }
   const byBuyer = new Map();
   for (const a of curB.acts) {
@@ -241,6 +241,7 @@ function buildAffiliateReport(g, { ledger = null } = {}) {
 
   return {
     weekStart, weekEnd, cur, verdicts, history, best, clickInfo, drivers, pages,
+    appOrders: attributed.filter((x) => x.page === 'iPhone app').length,
     shows: showsAll ? showsAll.slice(0, 5) : null, showsOther: showsAll ? showsAll.slice(5) : [], showsKnown,
     months, unpaid: unpaid.slice(0, 4), unpaidOther: unpaid.slice(4).reduce((a, p) => a + p.clicks, 0), unpaidClicks, allClicks,
     missing: g.errors || [], weeksOfHistory: recent.length,
@@ -338,7 +339,7 @@ function buildAffiliateHtml(r, { images = {} } = {}) {
   for (const d of r.drivers) {
     if (d.kind === 'mix') {
       let t = `<strong>${n0(d.newCount)} new TodayTix customers</strong> earned ${money(d.newPayout)}, and ${n0(d.existingCount)} orders from people who already use TodayTix earned ${money(d.existingPayout)}. TodayTix pays us 5% on a new customer's order and 1% on a returning one's, so new customers move this number most.`;
-      if (d.other > 0) t += ` The other ${n0(d.other)} order${d.other === 1 ? '' : 's'} paid nothing${d.promoZero ? ' (promo codes)' : ''} or could not be sorted.`;
+      if (d.other > 0) t += ` The other ${n0(d.other)} order${d.other === 1 ? '' : 's'} ${d.otherPayout < 0.005 ? 'paid $0' : `earned ${money(d.otherPayout)} at an unusual rate`}${d.promoZero ? ` (${n0(d.promoZero)} used promo codes)` : ''}.`;
       items.push(t);
     }
     if (d.kind === 'repeat') items.push(`<strong>${d.buyers} buyer${d.buyers === 1 ? '' : 's'} placed 3 or more orders</strong> (${n0(d.orders)} orders, ${money(d.payout)} commission). The busiest placed ${d.top.orders} orders worth ${money(d.top.sales)}. A few big buyers can make one week jump, so read the trend, not the week.`);
@@ -354,7 +355,7 @@ function buildAffiliateHtml(r, { images = {} } = {}) {
     if (r.showsOther.length) rows.push([`${r.showsOther.length} other show${r.showsOther.length === 1 ? '' : 's'}`, n0(r.showsOther.reduce((a, x) => a + x.orders, 0)), money(r.showsOther.reduce((a, x) => a + x.commission, 0))]);
     parts.push(table(['Show', 'Orders', 'Commission'], rows, { alignRight: [1, 2] }));
     const unknown = r.cur.orders - r.showsKnown;
-    parts.push(`<p style="margin:4px 0 0;font-size:14px;color:${GREY};">The show is the one whose ticket button the buyer last tapped on the site. TodayTix doesn't say what was bought, so the order may be for another show.${unknown > 0 ? ` ${n0(unknown)} order${unknown === 1 ? '' : 's'} could not be matched to a show (iPhone app sales or no matching click).` : ''}</p>`);
+    parts.push(`<p style="margin:4px 0 0;font-size:14px;color:${GREY};">The show is the one whose ticket button the buyer last tapped on the site. TodayTix doesn't say what was bought, so the order may be for another show.${unknown > 0 ? ` ${n0(unknown)} order${unknown === 1 ? ' is' : 's are'} not in this table${r.appOrders ? ` (${n0(r.appOrders)} from the iPhone app, the rest with no matching click)` : ' (no matching click)'}.` : ''}</p>`);
   }
 
   if (r.pages && r.pages.length) {
@@ -373,10 +374,10 @@ function buildAffiliateHtml(r, { images = {} } = {}) {
     parts.push(`${H2}Clicks that earn nothing</h2>`);
     const list = r.unpaid.map((x) => `${x.platform} ${n0(x.clicks)}`);
     if (r.unpaidOther) list.push(`other ${n0(r.unpaidOther)}`);
-    parts.push(`<p style="margin:0;">${n0(r.unpaidClicks)} of the ${n0(r.allClicks)} ticket clicks (${Math.round(r.unpaidClicks / r.allClicks * 100)}%) went to sellers with no affiliate deal: ${escapeHtml(list.join(', '))}.</p>`);
+    parts.push(`<p style="margin:0;">${n0(r.unpaidClicks)} of the ${n0(r.allClicks)} ticket clicks (${Math.round(r.unpaidClicks / r.allClicks * 100)}%) went to places we earn nothing from: ${escapeHtml(list.join(', '))}.</p>`);
   }
 
-  const notes = [`Sales and commission come from Impact, the service that tracks our TodayTix sales; weeks run Monday to Sunday, New York time, the same as the Monday traffic email. Usual ranges come from the ${r.weeksOfHistory} weeks before, and a number only counts as unusual when it is well outside them.`];
+  const notes = [`Sales and commission come from Impact, the service that tracks our TodayTix sales; weeks run Monday to Sunday, New York time, the same as the Monday traffic email. Orders count when placed, and TodayTix can still cancel a few. Earned per click includes iPhone app sales. Usual ranges come from the ${r.weeksOfHistory} weeks before, and a number only counts as unusual when it is well outside them.`];
   if (r.clickInfo) notes.push('Ticket clicks count real visitors only (your own visits and known bot countries are left out).');
   if (r.missing.length) notes.push(`Did not load this week: ${r.missing.join('; ')}.`);
   parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">${escapeHtml(notes.join(' '))}</p>`);
