@@ -641,8 +641,9 @@ export function CategorySection({ category, winProbs, ceremonyDate, sectionId, d
 /**
  * Early-season contender rows (before nominations, BRO-9735). Same compact
  * row language as the nominee table (small thumb, w-11 critic + audience
- * boxes), without the odds / Award Score / Press Picks columns that are all
- * empty before nominations. Unopened shows get the same row with a TBD badge.
+ * boxes), plus TBD Award Score and empty betting-odds placeholders (owner,
+ * Dec 22) so readers know they arrive after nominations. Unopened shows get
+ * the same row with a TBD badge.
  */
 export function EarlyContenderHeader() {
   return (
@@ -656,6 +657,12 @@ export function EarlyContenderHeader() {
         </div>
         <div className="w-11 lg:w-[68px] text-center">
           <span className={HEADER_LINE}>Audience</span><span className={HEADER_LINE}>Grade</span>
+        </div>
+        <div className="w-11 lg:w-[68px] text-center">
+          <span className={HEADER_LINE}>Award</span><span className={HEADER_LINE}>Score</span>
+        </div>
+        <div className="w-11 lg:w-[68px] text-center">
+          <span className={HEADER_LINE}>Betting</span><span className={HEADER_LINE}>Odds</span>
         </div>
       </div>
     </div>
@@ -701,6 +708,13 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
           status={tbd ? 'upcoming' : show.status}
         />
         <AudienceBox grade={show.audienceGrade} size="md" />
+        {/* Placeholders so readers see what arrives after nominations
+            (owner, Dec 22): Award Score and betting-market odds. */}
+        <div
+          className="w-11 h-11 lg:w-[68px] lg:h-[68px] rounded-full bg-surface-overlay text-fg-muted text-xs lg:text-base font-bold flex items-center justify-center flex-shrink-0"
+          title="Award Score arrives after Tony nominations"
+        >TBD</div>
+        <div className="w-11 h-11 lg:w-[68px] lg:h-[68px] rounded-lg bg-surface-overlay text-fg-muted text-lg font-bold flex items-center justify-center flex-shrink-0" title="Betting market odds arrive after Tony nominations">–</div>
       </div>
     </Link>
   );
