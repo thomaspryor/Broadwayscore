@@ -47,6 +47,7 @@ function defaultTiers(home = os.homedir()) {
   return [
     { id: 'package-caches', busy: ['npm', 'npx', 'yarn', 'pip', 'pip3', 'pod'], targets: [path.join(home, '.npm/_cacache'), c('Yarn'), c('pip'), c('node-gyp'), c('CocoaPods')] },
     { id: 'codex-caches', busy: ['Codex', 'codex'], targets: [c('com.openai.codex'), c('Codex')] },
+    // 'scraper-chrome' is a BUSY_ARGS pseudo-name (command-line match, not pgrep).
     { id: 'scraper-browser-caches', busy: ['scraper-chrome'], targets: scraperBrowserCacheDirs(home) },
   ];
 }
@@ -152,7 +153,7 @@ const BUSY_ARGS = {
   pod: /(^|\/)pod\s+(install|update|repo|cache)\b/,
   // A scraper Chrome (paywall-browser-*, recover-*-browser, cookie renew) has a
   // --user-data-dir under the scraper profiles: leave its caches alone.
-  'scraper-chrome': /--user-data-dir=.*BroadwayScorecard\/browser-profiles\//,
+  'scraper-chrome': /--user-data-dir[= ].*BroadwayScorecard\/browser-profiles\//,
 };
 /** Pure: is a cache-writing `name` command among these `ps -axo args=` lines? */
 function argsBusy(name, lines) {
