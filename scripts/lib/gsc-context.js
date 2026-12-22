@@ -51,4 +51,67 @@ function brandSplit(queryRows) {
   return s;
 }
 
-module.exports = { addDays, mondayOf, weekly, sameWeekLastYear, movers, brandSplit, BRAND_RE };
+// Click rate is judged against what is normal at the same Google position for the same
+// kind of page, from our own non-brand searches (BRO-9736). A page "under-clicks" only
+// when its shortfall is well beyond chance, not when its raw rate looks low.
+const posBucket = (p) => (p < 10.5 ? String(Math.max(1, Math.round(p))) : p < 15.5 ? '11-15' : p < 20.5 ? '16-20' : '21+');
+const pageKind = (url) => { const path = url.replace(/^https?:\/\/[^/]+/, ''); return /^\/show\//.test(path) ? 'show' : /^\/(best|browse|lists?|rankings?)\b/.test(path) ? 'list' : 'other'; };
+
+/** rows: query+page rows ({keys:[query,page], clicks, impressions, position}). Returns {kind:{bucket:{clicks,impressions,ctr}}}, non-brand only. */
+function ctrByPosition(rows) {
+  const out = {};
+  for (const r of rows) {
+    if (BRAND_RE.test(r.keys[0])) continue;
+    for (const kind of ['all', pageKind(r.keys[1])]) {
+      const b = ((out[kind] = out[kind] || {})[posBucket(r.position)] = out[kind][posBucket(r.position)] || { clicks: 0, impressions: 0 });
+      b.clicks += r.clicks; b.impressions += r.impressions;
+    }
+  }
+  for (const k of Object.values(out)) for (const b of Object.values(k)) b.ctr = b.impressions ? b.clicks / b.impressions : 0;
+  return out;
+}
+
+/**
+ * Per page: clicks expected if every query it showed for got the normal click rate for its
+ * position and page kind, from the OTHER pages (a page never sets its own norm; a thin kind
+ * bucket falls back to all pages). Flags a page only when it has enough impressions and the gap is
+ * beyond chance (shortfall > 3 x sqrt(expected), a Poisson-style test) and at least 40% under.
+ */
+function clickShortfall(rows, curve, { minImpressions = 1000, minBucketImpressions = 500, top = 10 } = {}) {
+  const own = new Map(); // page -> kind -> bucket -> {clicks, impressions}: taken out of the norm (leave-one-out)
+  const nb = rows.filter((r) => !BRAND_RE.test(r.keys[0]));
+  for (const r of nb) {
+    const b = posBucket(r.position);
+    const pk = own.get(r.keys[1]) || {}; own.set(r.keys[1], pk);
+    const e = (pk[b] = pk[b] || { clicks: 0, impressions: 0 }); e.clicks += r.clicks; e.impressions += r.impressions;
+  }
+  const normFor = (page, kind, b) => {
+    const mine = own.get(page)[b];
+    for (const k of [kind, 'all']) {
+      const c = curve[k] && curve[k][b];
+      if (!c) continue;
+      const imp = c.impressions - mine.impressions, clk = c.clicks - mine.clicks;
+      if (imp >= minBucketImpressions) return clk / imp;
+    }
+    return null;
+  };
+  const pages = new Map();
+  for (const r of nb) {
+    const kind = pageKind(r.keys[1]);
+    const ref = normFor(r.keys[1], kind, posBucket(r.position));
+    if (ref == null) continue;
+    const p = pages.get(r.keys[1]) || { page: r.keys[1], kind, clicks: 0, impressions: 0, expected: 0, posW: 0 };
+    p.clicks += r.clicks; p.impressions += r.impressions; p.expected += r.impressions * ref; p.posW += r.position * r.impressions;
+    pages.set(r.keys[1], p);
+  }
+  // Note: with these thresholds a page needs about 57+ expected clicks before it can be flagged.
+  const all = [...pages.values()].filter((p) => p.impressions >= minImpressions).map((p) => ({
+    page: p.page, kind: p.kind, clicks: p.clicks, impressions: p.impressions, position: +(p.posW / p.impressions).toFixed(1),
+    expected: +p.expected.toFixed(1), ratio: p.expected ? +(p.clicks / p.expected).toFixed(2) : null,
+    beyondChance: p.expected - p.clicks > 3 * Math.sqrt(Math.max(p.expected, 1)) && p.clicks < 0.6 * p.expected,
+  }));
+  all.sort((a, b) => (a.clicks - a.expected) - (b.clicks - b.expected));
+  return { under: all.filter((p) => p.beyondChance).slice(0, top), all };
+}
+
+module.exports = { posBucket, pageKind, ctrByPosition, clickShortfall, addDays, mondayOf, weekly, sameWeekLastYear, movers, brandSplit, BRAND_RE };

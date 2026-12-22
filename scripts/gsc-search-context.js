@@ -6,6 +6,8 @@
  *     each recent week next to the same week last year
  *   - the last 7 final days vs the 28 before: biggest query and page movers, branded vs
  *     not, device split
+ *   - our own click rate by Google position and page kind (last 28 days, non-brand), and
+ *     which pages get fewer clicks than that norm by more than chance
  * Needs GOOGLE_INDEXING_KEY (CI secret): run from a cloud session with
  *   node scripts/cloud-run-script.js scripts/gsc-search-context.js [--weeks=12]
  * Read only.
@@ -13,7 +15,7 @@
 'use strict';
 require('./lib/cli-help').exitOnHelp(module);
 const { getAccessToken, loadServiceAccount, SCOPE_WEBMASTERS, SITE_URL_GSC } = require('./submit-google-indexing');
-const { addDays, weekly, sameWeekLastYear, movers, brandSplit } = require('./lib/gsc-context');
+const { addDays, weekly, sameWeekLastYear, movers, brandSplit, ctrByPosition, clickShortfall } = require('./lib/gsc-context');
 
 const URL = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE_URL_GSC)}/searchAnalytics/query`;
 const pct = (a, b) => (b ? `${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)}%` : 'n/a');
@@ -50,7 +52,8 @@ async function main() {
   const cEnd = lastFinal, cStart = addDays(cEnd, -6), bEnd = addDays(cStart, -1), bStart = addDays(bEnd, -27);
   console.log(`\nWindow ${cStart}..${cEnd} vs ${bStart}..${bEnd} (weekly average)`);
   for (const dim of ['query', 'page']) {
-    const [cur, base] = [await q({ startDate: cStart, endDate: cEnd, dimensions: [dim], rowLimit: 5000 }), await q({ startDate: bStart, endDate: bEnd, dimensions: [dim], rowLimit: 5000 })];
+    const [cur, base] = [await q({ startDate: cStart, endDate: cEnd, dimensions: [dim], rowLimit: 25000 }), await q({ startDate: bStart, endDate: bEnd, dimensions: [dim], rowLimit: 25000 })];
+    if (cur.length === 25000 || base.length === 25000) console.log(`  (${dim} rows hit the 25,000 cap: the long tail is cut)`);
     const m = movers(cur, base, { top: 15 });
     const fmt = (x) => `  ${x.key.replace(/^https:\/\/(www\.)?broadwayscorecard\.com/, '')}  ${x.clicks} vs ${x.baseClicks} (${x.diff >= 0 ? '+' : ''}${x.diff})  impr ${x.impressions} vs ${x.baseImpressions}  pos ${x.position || '-'} vs ${x.basePosition || '-'}`;
     console.log(`\n${dim}: biggest losers`); m.losers.forEach((x) => console.log(fmt(x)));
@@ -61,6 +64,31 @@ async function main() {
       console.log(`query rows: ${cur.length} now / ${base.length} base. Branded clicks ${sc.brand.clicks} vs ${(sb.brand.clicks / 4).toFixed(0)}; other ${sc.other.clicks} vs ${(sb.other.clicks / 4).toFixed(0)} (anonymised queries are not in these rows: ${tot(sc)} of the window's clicks are named)`);
     }
   }
+
+  // Click rate in context: normal rate by position for our own pages, and pages under it.
+  const ctrStart = addDays(lastFinal, -27);
+  // Search Console returns at most 25,000 rows a call, most-clicked first: page through them, or
+  // the zero-click tail (the very rows that show under-clicking) would silently drop out.
+  const qp = [];
+  for (let startRow = 0; startRow < 250000; startRow += 25000) {
+    const part = await q({ startDate: ctrStart, endDate: lastFinal, dimensions: ['query', 'page'], rowLimit: 25000, startRow });
+    qp.push(...part);
+    if (part.length < 25000) break;
+  }
+  const curve = ctrByPosition(qp);
+  const order = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11-15', '16-20', '21+'];
+  console.log(`\nClick rate by Google position, ${ctrStart}..${lastFinal}, non-brand (${qp.length} query+page rows; anonymised queries not included):`);
+  for (const kind of ['all', 'list', 'show', 'other']) {
+    if (!curve[kind]) continue;
+    console.log(`  ${kind.padEnd(5)} ` + order.filter((b) => curve[kind][b]).map((b) => `${b}:${(curve[kind][b].ctr * 100).toFixed(1)}%/${curve[kind][b].impressions}`).join('  '));
+  }
+  const sf = clickShortfall(qp, curve);
+  const strip = (u) => u.replace(/^https:\/\/(www\.)?broadwayscorecard\.com/, '');
+  console.log('\nPages under the norm for their positions by more than chance:');
+  if (!sf.under.length) console.log('  none');
+  sf.under.forEach((x) => console.log(`  ${strip(x.page)} (${x.kind})  clicks ${x.clicks} vs ${x.expected} expected  impr ${x.impressions}  pos ${x.position}`));
+  console.log('Top pages by impressions, clicks vs expected:');
+  [...sf.all].sort((a, b) => b.impressions - a.impressions).slice(0, 20).forEach((x) => console.log(`  ${strip(x.page)} (${x.kind})  clicks ${x.clicks} vs ${x.expected}  ratio ${x.ratio}  impr ${x.impressions}  pos ${x.position}${x.beyondChance ? '  UNDER' : ''}`));
   for (const dim of ['device', 'country']) {
     const [cur, base] = [await q({ startDate: cStart, endDate: cEnd, dimensions: [dim], rowLimit: 10 }), await q({ startDate: bStart, endDate: bEnd, dimensions: [dim], rowLimit: 10 })];
     const b = new Map(base.map((r) => [r.keys[0], r]));

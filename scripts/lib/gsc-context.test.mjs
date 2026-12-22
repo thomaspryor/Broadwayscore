@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { weekly, sameWeekLastYear, movers, brandSplit, mondayOf } = require('./gsc-context.js');
+const { ctrByPosition, clickShortfall, pageKind, weekly, sameWeekLastYear, movers, brandSplit, mondayOf } = require('./gsc-context.js');
 
 test('weekly buckets Monday weeks with impression-weighted position', () => {
   const rows = [
@@ -37,4 +37,28 @@ test('brand split', () => {
   const s = brandSplit([{ keys: ['broadway scorecard'], clicks: 5, impressions: 9 }, { keys: ['wicked reviews'], clicks: 3, impressions: 40 }]);
   assert.equal(s.brand.clicks, 5);
   assert.equal(s.other.clicks, 3);
+});
+
+test('click rate is judged against the normal rate at the same position and page kind', () => {
+  const row = (q, page, clicks, impressions, position) => ({ keys: [q, `https://broadwayscorecard.com${page}`], clicks, impressions, position });
+  const rows = [
+    row('best broadway shows', '/best/a', 30, 1000, 6.2), row('top broadway', '/best/b', 32, 1000, 5.9),
+    row('broadway flops', '/best/c', 5, 1000, 6.0), // well under the list norm at 6
+    row('hamlet review', '/show/hamlet', 120, 1000, 6.1), // show pages click more, must not lift the list norm
+    row('broadway scorecard', '/best/c', 500, 600, 1.0), // branded: ignored
+  ];
+  const curve = ctrByPosition(rows);
+  assert.equal(pageKind('https://broadwayscorecard.com/show/x'), 'show');
+  assert.ok(Math.abs(curve.list['6'].ctr - 67 / 3000) < 1e-9);
+  const s = clickShortfall(rows, curve, { minImpressions: 500, minBucketImpressions: 500 });
+  assert.deepEqual(s.under.map((p) => p.page), ['https://broadwayscorecard.com/best/c']);
+  // A page at the norm for its position is not flagged even with a low raw rate.
+  assert.ok(!s.all.find((p) => p.page.endsWith('/best/a')).beyondChance);
+});
+
+test('a page that dominates its bucket does not set its own norm', () => {
+  const row = (q, page, clicks, impressions, position) => ({ keys: [q, `https://broadwayscorecard.com${page}`], clicks, impressions, position });
+  const rows = [row('a', '/best/big', 20, 9000, 3), row('b', '/best/x', 60, 1000, 3), row('c', '/best/y', 55, 1000, 3)];
+  const s = clickShortfall(rows, ctrByPosition(rows), { minImpressions: 500, minBucketImpressions: 500 });
+  assert.deepEqual(s.under.map((p) => p.page), ['https://broadwayscorecard.com/best/big']);
 });
