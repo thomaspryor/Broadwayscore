@@ -19,7 +19,19 @@
     "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonlivinglarge--unknown.json",
     "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--brian-penn.json",
     "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
-    "potted-panto-west-end-2026/londonbornandbred--maya.json"
+    "potted-panto-west-end-2026/londonbornandbred--maya.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json"
   ],
   "failed": [
     "taylor-mac-holiday-sauce-off-west-end-2026/thestage--unknown.json",
@@ -49,12 +61,24 @@
       "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonlivinglarge--unknown.json",
       "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--brian-penn.json",
       "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
-      "potted-panto-west-end-2026/londonbornandbred--maya.json"
+      "potted-panto-west-end-2026/londonbornandbred--maya.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [
@@ -62,10 +86,27 @@
       "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/londonlivinglarge--unknown.json"
     ],
     "archive": [
-      "the-rise-and-fall-of-little-voice-west-end-2026/islingtontribune--lucy-popescu.json"
+      "the-rise-and-fall-of-little-voice-west-end-2026/islingtontribune--lucy-popescu.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
     ]
   },
   "startTime": "2026-12-22T06:05:27.359Z",
-  "lastProcessed": "potted-panto-west-end-2026/londonbornandbred--maya.json",
-  "log": []
+  "lastProcessed": "inter-alia-2026/new-york-city-theatre--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-22T06:45:51.670Z",
+      "event": "bb-session",
+      "session": "98b7d470",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-22T06:47:50.585Z",
+      "event": "bb-session",
+      "session": "b74e5c77",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ]
 }
