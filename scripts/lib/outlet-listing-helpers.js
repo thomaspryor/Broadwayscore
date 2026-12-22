@@ -1131,16 +1131,29 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
   // Same house = the rival carries this exact form among its own ("Marylebone Theatre/Main Stage"
   // also yields "Marylebone Theatre"); then only a rival the page names voids it.
   // BRO-8820: a form inside a longer house name ("Park Theatre" in "Troubadour Wembley Park Theatre") is not
-  // ambiguous when the item's own headline names this house and not the longer one, and the page never names the
-  // rival: The Spy in the Stalls' "MISS BENNET: CHRISTMAS AT PEMBERLEY ★★★★ Park Theatre". A headline with no
-  // house in it (the Old Vic film review below) keeps the old rule.
-  const headHay = headline ? pageHay(String(headline).replace(RATING_GLYPHS_RE, ' ')) : '';
-  const headlineNamesOnly = (f, x) => headHay.includes(` ${f} `)
-    && !x.split(/\s+/).filter((w) => w.length >= 3 && !f.split(/\s+/).includes(w)).some((w) => headHay.includes(` ${w} `));
+  // ambiguous when the item's own headline gives this house as the production's house (the headline's last words,
+  // or right after "at"), none of the longer name's other words are in the headline, and the page names neither the
+  // rival nor any longer piece of its house ("Wembley Park Theatre"): The Spy in the Stalls' "MISS BENNET: CHRISTMAS
+  // AT PEMBERLEY ★★★★ Park Theatre". A headline with no house, or one naming it in passing ("Old Vic star turns to
+  // horror"), keeps the old rule. Only publisher headlines are passed in (never census slugs, ship-check).
+  const headHay = headline ? pageHay(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/[.,;:!?)\]'"’”\s]+$/, '')) : '';
+  const headlineGivesHouse = (f) => headHay.trimEnd().endsWith(` ${f}`) || headHay.includes(` at ${f} `);
+  const extraWords = (f, x) => x.split(/\s+/).filter((w) => w.length >= 3 && !f.split(/\s+/).includes(w));
+  // Every run of the longer name's words that holds ours and more ("wembley park theatre", "troubadour wembley park theatre").
+  const longerPieces = (f, x) => {
+    const w = x.split(/\s+/); const out = [];
+    for (let i = 0; i < w.length; i++) for (let j = i + 1; j <= w.length; j++) {
+      const piece = w.slice(i, j).join(' ');
+      if (piece !== f && formWithin(f, piece)) out.push(piece);
+    }
+    return out;
+  };
+  const headlineClears = (f, x) => headlineGivesHouse(f) && !extraWords(f, x).some((w) => headHay.includes(` ${w} `))
+    && !longerPieces(f, x).some((piece) => hay.includes(` ${piece} `));
   const voids = (f, o) => {
     const g = venueForms(o);
     if (g.includes(f)) return named(o);
-    return g.some((x) => formWithin(f, x) && (named(o) || hay.includes(` ${x} `) || !headlineNamesOnly(f, x)));
+    return g.some((x) => formWithin(f, x) && (named(o) || !headHay || !headlineClears(f, x)));
   };
   return venueForms(show)
     .filter((f) => f.split(/\s+/).length >= 2 && !rivals.some((o) => voids(f, o)))

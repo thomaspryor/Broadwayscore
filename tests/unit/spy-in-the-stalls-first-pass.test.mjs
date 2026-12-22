@@ -80,3 +80,22 @@ test('a headline naming the exact house clears a longer rival house that contain
   // The page naming the rival still voids it.
   assert.equal(helpers.pageConfirmsShow(`${PAGE} Next door, High School Musical plays on. `, MB, { ...opts, headline: 'MISS BENNET: CHRISTMAS AT PEMBERLEY \u2605\u2605\u2605\u2605 Park Theatre' }), false);
 });
+
+test('the headline clears the rival only when it gives the house, and the page does not contradict it (ship-check)', () => {
+  const opts = { nowMs: NOW_MB, otherShows: [MB, HSM] };
+  const head = 'MISS BENNET: CHRISTMAS AT PEMBERLEY \u2605\u2605\u2605\u2605 Park Theatre';
+  // The body naming a longer piece of the rival's house still voids.
+  assert.equal(helpers.pageConfirmsShow(`${PAGE} It transfers to Wembley Park Theatre in spring. `, MB, { ...opts, headline: head }), false);
+  // "<Title> at <House>" and a trailing house with punctuation both give the house.
+  assert.equal(helpers.pageConfirmsShow(PAGE, MB, { ...opts, headline: 'Miss Bennet: Christmas at Pemberley at Park Theatre review' }), true);
+  assert.equal(helpers.pageConfirmsShow(PAGE, MB, { ...opts, headline: 'Review: Miss Bennet: Christmas at Pemberley, Park Theatre.' }), true);
+  // The house named in passing does not.
+  assert.equal(helpers.pageConfirmsShow(PAGE, MB, { ...opts, headline: 'Miss Bennet review: Park Theatre favourite returns' }), false);
+});
+
+test('the Old Vic film review stays refused with a headline naming the Old Vic in passing (ship-check)', () => {
+  const carol = { id: 'a-christmas-carol-west-end-2026', title: 'A Christmas Carol', venue: 'The Old Vic', openingDate: '2026-11-24', status: 'previews' };
+  const lanny = { id: 'lanny-bristol-old-vic-regional-2026', title: 'Lanny', venue: 'Bristol Old Vic', openingDate: '2026-10-01', status: 'open' };
+  const text = ' Ebenezer: A Christmas Carol is a horror-tinged film. Its star once played Scrooge at the Old Vic. ';
+  assert.equal(helpers.pageConfirmsShow(text, carol, { otherShows: [carol, lanny], headline: 'Ebenezer: A Christmas Carol review \u2014 Old Vic star turns to horror' }), false);
+});
