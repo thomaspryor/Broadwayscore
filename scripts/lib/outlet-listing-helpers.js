@@ -578,6 +578,68 @@ function titleFormsWithoutPossessive(title, norm) {
   return forms;
 }
 
+// BRO-7470: "<Creator>'s <Title>" with words between the creator and the title. londontheatre.co.uk headlined
+// Matthew Bourne's Cinderella "'Matthew Bourne's New Adventures – Cinderella' review" (slug
+// "matthew-bournes-new-adventures-cinderella-review-sadlers-wells"): neither the stored title nor its
+// possessive-free form is in it, so the first pass filed the review to the two panto Cinderellas instead.
+// The creator must be a full name (2+ words) or on the show's creativeTeam, so "It's a Wonderful Life" never
+// qualifies. Returns {owner, ownerPossessive, rest} (normalized) or null.
+const CREATOR_GAP_MAX_WORDS = 3;
+const creatorFormCache = new WeakMap();
+function creatorPossessiveForm(show) {
+  if (!show || typeof show !== 'object') return null;
+  const hit = creatorFormCache.get(show);
+  if (hit && hit.title === show.title) return hit.form;
+  let form = null;
+  const raw = String(show.title || '');
+  const m = raw.match(AUTHOR_POSSESSIVE_RE);
+  if (m && !/^(?:it|he|she|that|there|here|what|who|where|how|let|when|why)$/i.test(m[1])) {
+    const owner = hyphenSpaced(m[1]);
+    const rest = hyphenSpaced(m[2].replace(/[_/]+/g, ' '));
+    const onTeam = (show.creativeTeam || []).some((p) => hyphenSpaced(p && p.name) === owner);
+    if (owner && rest && (onTeam || owner.split(/\s+/).length >= 2)) {
+      // normalizeTitle folds "Bourne's" to "bournes"; an "Odets’" owner keeps its own last word.
+      const hasS = /['\u2019]s\s/.test(raw.slice(m[1].length, m[1].length + 4));
+      form = { owner, ownerPossessive: hasS ? `${owner}s` : owner, rest };
+    }
+  }
+  creatorFormCache.set(show, { title: show.title, form });
+  return form;
+}
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Spans [start, end) in a space-padded normalized hay where the creator form appears: the creator, then up to
+// CREATOR_GAP_MAX_WORDS other words, then the rest of the title. requirePossessive: the creator must carry the
+// possessive (headline prose); a slug may drop it ("matthew-bourne-...").
+function creatorFormSpans(show, hay, { requirePossessive = false } = {}) {
+  const f = creatorPossessiveForm(show);
+  if (!f || !hay) return [];
+  const owners = requirePossessive || f.ownerPossessive === f.owner ? [f.ownerPossessive] : [f.ownerPossessive, f.owner];
+  const re = new RegExp(` (?:${owners.map(escRe).join('|')})((?: \\S+){0,${CREATOR_GAP_MAX_WORDS}}?) ${escRe(f.rest)}(?= )`, 'g');
+  const spans = [];
+  let mm;
+  while ((mm = re.exec(hay))) { spans.push([mm.index, mm.index + mm[0].length]); re.lastIndex = mm.index + 1; }
+  return spans;
+}
+
+// A plain title ("Cinderella") matched only inside another matched show's creator form ("Matthew Bourne's New
+// Adventures Cinderella") belongs to that show (BRO-7470).
+function dropTitlesInsideCreatorForm(shows, hay) {
+  if (shows.length < 2) return shows;
+  const norm = (s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '));
+  return shows.filter((show) => {
+    const n = norm(show);
+    const owners = shows.filter((o) => o !== show && creatorPossessiveForm(o) && ` ${creatorPossessiveForm(o).rest} `.includes(` ${n} `));
+    if (!owners.length || !hay.includes(` ${n} `)) return true;
+    const spans = owners.flatMap((o) => creatorFormSpans(o, hay));
+    if (!spans.length) return true;
+    let rest = '';
+    let at = 0;
+    for (const [s, e] of spans.sort((a, b) => a[0] - b[0])) { if (s > at) rest += hay.slice(at, s); rest += ' | '; at = Math.max(at, e); }
+    rest += hay.slice(at);
+    return rest.includes(` ${n} `);
+  });
+}
+
 function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { nowMs = Date.now(), publishDate = null, rivalIndex = undefined } = {}) {
   if (!headline && !urlSlug) return [];
   if (looksLikeBookReview(headline, urlSlug)) return [];
@@ -647,6 +709,13 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
       }
       if (ok) break;
     }
+    // BRO-7470: creator form with words between ("Matthew Bourne's New Adventures – Cinderella"); the headline must
+    // print the possessive, the slug may drop it.
+    if (!ok) {
+      const headHay = ` ${hyphenSpaced(String(headline || '').replace(/[_/]+/g, ' '))} `;
+      ok = creatorFormSpans(show, headHay, { requirePossessive: true }).length > 0
+        || creatorFormSpans(show, slugHayForAlt).length > 0;
+    }
     // A one-word title found only in the headline (not the URL) must be written
     // as a title there, capitalized: "this song cycle with heart" is not a
     // review of "The Heart" (NYTG, BRO-6921). Slugs are lowercase, so a slug
@@ -683,7 +752,7 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
   // own title: "Hamlet at St. Luke's Theatre ... soon" belongs to Hamlet.
   const kept = matches.filter((show) => !venueOnly.has(show)
     || !matches.some((o) => o !== show && !venueOnly.has(o) && sharesVenueForm(o, show)));
-  const longestOnly = dropTitlesInsideLongerMatch(kept, headline ? hyphenSpaced(String(headline).replace(/[_/]+/g, ' ')) : combined, urlSlug);
+  const longestOnly = dropTitlesInsideLongerMatch(dropTitlesInsideCreatorForm(kept, ` ${combined} `),headline ? hyphenSpaced(String(headline).replace(/[_/]+/g, ' ')) : combined, urlSlug);
   return dropTitlesOwnedByRival(longestOnly, headline, urlSlug, rivalIndex);
 }
 

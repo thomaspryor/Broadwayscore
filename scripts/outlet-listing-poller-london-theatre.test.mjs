@@ -96,3 +96,41 @@ test('a fresh read is not re-read, and a stale copy stays usable when the re-rea
   await poller.fetchFreshPlain('u', 1, { fetcher: async () => { m++; return { body: 'X', headers: { 'x-vercel-cache': 'STALE' } }; }, sleep: async () => {} });
   assert.equal(m, 3);
 });
+
+// ---- BRO-7470 follow-up 2: Matthew Bourne's Cinderella (2026-12-08 press night) was missed AFTER both fixes above.
+// The listing read DID carry the review (published 2026-12-11T00:00Z), but its headline is
+// "'Matthew Bourne's New Adventures – Cinderella' review" and its slug
+// "matthew-bournes-new-adventures-cinderella-review-sadlers-wells": the stored title "Matthew Bourne's Cinderella"
+// never appears whole, so the item filed to the two panto Cinderellas (both later flagged wrongShow by hand) and the
+// hourly aggregator-gap sweep filed Bourne's at 11:02Z.
+const lt = (id, title, extra = {}) => ({ id, title, status: 'open', category: id.includes('off-west-end') ? 'off-west-end' : 'west-end', openingDate: '2026-12-08', previewsStartDate: '2026-12-01', ...extra });
+const cinderellas = [
+  lt('cinderella-west-end-2026', 'Cinderella', { venue: 'London Palladium' }),
+  lt('cinderella-lyric-hammersmith-off-west-end-2026', 'Cinderella', { venue: 'Lyric Hammersmith' }),
+  lt('cinderella-buttons-undone-off-west-end-2026', 'Cinderella: Buttons Undone!'),
+  lt('matthew-bournes-cinderella-off-west-end-2026', "Matthew Bourne's Cinderella", { venue: "Sadler's Wells", creativeTeam: [{ name: 'Matthew Bourne', role: 'Director' }] }),
+];
+const BOURNE_HEADLINE = '\u0027Matthew Bourne\u2019s New Adventures \u2013 Cinderella\u0027 review \u2014 a lush 1940s fairy tale treat';
+const BOURNE_SLUG = '/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells';
+
+test("Bourne's Cinderella: londontheatre's listing item files to Bourne's show, not the pantos", () => {
+  const ids = findMatchingShows(BOURNE_HEADLINE, BOURNE_SLUG, cinderellas, '', { publishDate: '2026-12-11' }).map((s) => s.id);
+  assert.deepEqual(ids, ['matthew-bournes-cinderella-off-west-end-2026']);
+  // slug alone (listing links whose anchor text is empty)
+  assert.deepEqual(findMatchingShows('', BOURNE_SLUG, cinderellas, '', { publishDate: '2026-12-11' }).map((s) => s.id), ['matthew-bournes-cinderella-off-west-end-2026']);
+});
+
+test('a panto Cinderella review still files to the panto, never to Bourne', () => {
+  const ids = findMatchingShows("'Cinderella' review \u2014 the Lyric's panto is a riot", '/reviews/cinderella-review-lyric-hammersmith-2026', cinderellas, '', { publishDate: '2026-12-05' }).map((s) => s.id);
+  assert.ok(!ids.includes('matthew-bournes-cinderella-off-west-end-2026'), ids.join());
+  assert.ok(ids.includes('cinderella-lyric-hammersmith-off-west-end-2026'), ids.join());
+});
+
+test('creator form needs the creator: more than 3 words apart, or a one-word non-team owner, does not match', () => {
+  const bourne = cinderellas.slice(3);
+  assert.deepEqual(findMatchingShows("Matthew Bourne's company returns with a brand new Cinderella", '/x', bourne, '', { publishDate: '2026-12-11' }), []);
+  const wl = [lt('its-a-wonderful-life-west-end-2026', "It's a Wonderful Life")];
+  assert.deepEqual(findMatchingShows("It's not a wonderful life review", '/reviews/its-not-a-wonderful-life-review', wl, '', { publishDate: '2026-12-11' }), []);
+  const disney = [lt('disneys-aladdin-west-end-2026', "Disney's Aladdin")];
+  assert.deepEqual(findMatchingShows("Disney's big new Aladdin review", '/reviews/x', disney, '', { publishDate: '2026-12-11' }), []);
+});
