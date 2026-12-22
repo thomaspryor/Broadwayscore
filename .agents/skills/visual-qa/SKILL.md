@@ -123,7 +123,11 @@ With a dev server on origin/main and one on your change, `node scripts/visual-id
 When the change touches the rating editor, the diary (My Shows) or the importer, the owner also gets a short phone-width video of the flow on the live code and on the change, side by side. `visual-qa.mjs` prints a 🎬 line with the exact command when the changed files match a flow (advice only; it gates nothing).
 
 ```bash
-# 3001 = dev server on origin/main (a worktree of origin/main), 3000 = this change. Both http://localhost (mock pages need it).
+# Live-code server on 3001 (run from your change's worktree; tested in cloud 2026-12-22, about 1 minute to first page):
+git fetch origin main && git worktree add --detach ../qa-base origin/main
+(cd ../qa-base && ln -s "$(git rev-parse --path-format=absolute --git-common-dir)/../node_modules" node_modules && ./scripts/setup-local-data.sh --link-only && NEXT_TELEMETRY_DISABLED=1 nohup npx next dev --webpack -p 3001 > /tmp/qa-base.log 2>&1 &)
+# This change on 3000 the same way (`npx next dev --webpack -p 3000`; `cloud:visual-qa` stops its own server when it ends).
+# Both must be http://localhost (mock pages need it). Afterwards stop both servers and `git worktree remove --force ../qa-base`.
 node scripts/visual-record.mjs --base-url=http://localhost:3001 --head-url=http://localhost:3000 --flow=rating   # or diary, import, or a flow .json
 ```
 
