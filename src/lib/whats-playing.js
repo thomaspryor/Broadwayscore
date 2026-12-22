@@ -17,6 +17,13 @@ const STRIP_DAYS = 14;
 /** The index covers this many days from its start; later days read "not posted yet". */
 const HORIZON_DAYS = 180;
 /**
+ * How far ahead a visitor may pick a day (BRO-9793). Longer than the index: a day
+ * past the posted schedules still lists the shows scheduled to be running then.
+ * It used to equal HORIZON_DAYS, so a July pick made in December was silently
+ * dropped (iPhone Safari ignores the picker's max) and the page stayed on today.
+ */
+const PICK_HORIZON_DAYS = 730;
+/**
  * Index size cap (bytes of JSON) enforced by the unit test. The page's real
  * index (about 120 Broadway + Off-Broadway shows) is about 80KB; the cap is the
  * worst case of every scheduled show on the site, West End included.
@@ -85,7 +92,7 @@ const validDate = (y, m, d) => {
  * abbreviation (the next one, today included), "dec 26", "december 26th", "12/26",
  * and with allowIso a "YYYY-MM-DD". A month and day already past this year mean
  * next year. Returns { day, kind } or null when it is not a day, or the day is
- * before today or past the index horizon. Used by the ?day= link and the header search.
+ * before today or past the pick horizon. Used by the ?day= link and the header search.
  * @param {string} text
  * @param {string} today "YYYY-MM-DD" in New York
  * @param {{ allowIso?: boolean }} [opts]
@@ -114,7 +121,7 @@ function parseDay(text, today, opts = {}) {
       if (validDate(y, mo, d)) hit = { day: `${y}-${pad(mo)}-${pad(d)}`, kind: 'date' };
     }
   }
-  if (!hit || hit.day < today || hit.day > addDays(today, HORIZON_DAYS)) return null;
+  if (!hit || hit.day < today || hit.day > lastPickableDay(today)) return null;
   return hit;
 }
 
@@ -321,7 +328,37 @@ function indexBytes(index) {
  * @param {string} today "YYYY-MM-DD" in New York
  * @returns {string}
  */
-function lastPickableDay(today) { return addDays(today, HORIZON_DAYS); }
+function lastPickableDay(today) { return addDays(today, PICK_HORIZON_DAYS); }
+
+/**
+ * The day a date-picker value lands on. Browsers that ignore min/max (iPhone
+ * Safari) can hand back any date: a past one becomes today and one past the pick
+ * horizon becomes its last day, never a silently ignored pick. null = no date.
+ * @param {string} value the input's "YYYY-MM-DD" (or "" when cleared)
+ * @param {string} today "YYYY-MM-DD" in New York
+ * @returns {string | null}
+ */
+function pickedDay(value, today) {
+  if (!isDay(value) || !isDay(today)) return null;
+  const [y, m, d] = value.split('-').map(Number);
+  if (!validDate(y, m, d)) return null;
+  if (value < today) return today;
+  const last = lastPickableDay(today);
+  return value > last ? last : value;
+}
+
+/**
+ * Shows scheduled to be running on a day, for a day whose times are not posted
+ * (past the index, or no schedule held): the same run test the index uses.
+ * @template {{ status: string, previewsStartDate?: string | null, openingDate?: string | null, closingDate?: string | null }} S
+ * @param {S[]} shows
+ * @param {string} day
+ * @returns {S[]}
+ */
+function scheduledOn(shows, day) {
+  if (!isDay(day)) return [];
+  return shows.filter((s) => runsOn(s, day));
+}
 
 /**
  * The time-of-day filter a parsed day phrase starts with: "tonight" means evening
@@ -332,7 +369,7 @@ function lastPickableDay(today) { return addDays(today, HORIZON_DAYS); }
 function slotForParsed(parsed) { return parsed && parsed.kind === 'tonight' ? 'e' : 'any'; }
 
 module.exports = {
-  NY_TZ, STRIP_DAYS, HORIZON_DAYS, INDEX_MAX_BYTES, NO_TIME,
+  NY_TZ, STRIP_DAYS, HORIZON_DAYS, PICK_HORIZON_DAYS, INDEX_MAX_BYTES, NO_TIME, pickedDay, scheduledOn,
   nyToday, urlDayAction, lastPickableDay, slotForParsed, addDays, weekdayMonFirst, WEEKDAYS, nextWeekday, parseDay, dayLabel, dayHref, mondayKey, stripDays,
   runsOn, dayState, buildIndex, playingOn, formatTime, curtainLabel, indexBytes,
 };
