@@ -298,19 +298,31 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
   // Information only: neither feeds the ranking.
   const nytPickIds = getNYTCriticsPickShowIds();
   const fmtDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const todayIso = new Date().toISOString().slice(0, 10);
+  // Year only when the date is far enough off that "Jan 10" would be ambiguous.
+  const fmtFactDay = (iso: string) => {
+    const days = Math.abs(Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${todayIso}T12:00:00Z`)) / 86400000;
+    return days > 300
+      ? new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+      : fmtDay(iso);
+  };
   const rowFacts = (slug: string): React.ReactNode[] => {
     const full = showBySlug.get(slug);
     if (!full) return [];
     const out: React.ReactNode[] = [];
     if (nytPickIds.has(full.id)) out.push(<span key="nyt" className="text-gray-300">NYT Pick</span>);
-    if (full.closingDate && full.status !== 'closed') out.push(<span key="close">Closes {fmtDay(full.closingDate)}</span>);
-    else if (full.status === 'closed' && full.closingDate) out.push(<span key="closed">Closed {fmtDay(full.closingDate)}</span>);
+    if (full.closingDate && full.status !== 'upcoming') {
+      const past = full.status === 'closed' || full.closingDate < todayIso;
+      out.push(<span key="close">{past ? 'Closed' : 'Closes'} {fmtFactDay(full.closingDate)}</span>);
+    }
     return out;
   };
+  // Items sit apart by spacing, no dot separators, so a wrapped line never
+  // starts or ends on a stray dot.
   const joinSub = (...parts: React.ReactNode[]) => {
     const items = parts.flat().filter(p => p != null && p !== false && p !== '');
     if (items.length === 0) return undefined;
-    return <>{items.map((p, i) => <span key={i}>{i > 0 && ' · '}<span className="whitespace-nowrap">{p}</span></span>)}</>;
+    return <span className="flex flex-wrap gap-x-2.5">{items.map((p, i) => <span key={i} className="whitespace-nowrap">{p}</span>)}</span>;
   };
   const { ruledOnDates } = getSeasonCategoryRulings(toAwardsSeason(season.label));
   const ineligibleShows = getIneligibleShows(allShows, season);
