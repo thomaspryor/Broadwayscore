@@ -10,6 +10,8 @@ const { evaluateCurrentRunCorroboration } = require('./wrong-production-corrobor
 
 /** A flagged file published this many days before the run's first performance reviews another run (BRO-9665). */
 const OTHER_RUN_MIN_DAYS = 90;
+/** BRO-9180: a date-gate flagged file dated this many days before the first preview predates every performance. */
+const PRE_PREVIEW_MIN_DAYS = 2;
 
 /**
  * Date-independent detection of review URLs we discovered and then never fetched.
@@ -222,10 +224,29 @@ function publishedLongBeforeRun(show, review) {
   const pub = toDateMs(review.publishDate);
   const starts = [show && show.previewsStartDate, show && show.openingDate].map(toDateMs).filter(Number.isFinite);
   if (!Number.isFinite(pub) || !starts.length) return false;
-  if (pub > Math.min(...starts) - OTHER_RUN_MIN_DAYS * 86400000) return false;
+  // BRO-9180: with a known first preview, a post dated 2+ days before it can't review this run
+  // (no performance yet: The Fantasticks' 2026-10-16 interview, first preview 10-22).
+  // Without previewsStartDate the gap stays 90 days: openingDate alone can't tell a preview-week review from a pre-run post.
+  const previewsMs = toDateMs(show && show.previewsStartDate);
+  const minDays = Number.isFinite(previewsMs) ? PRE_PREVIEW_MIN_DAYS : OTHER_RUN_MIN_DAYS;
+  if (pub > Math.min(...starts) - minDays * 86400000) return false;
   // A misread date on a real review leaves other current-run evidence (Care, 2026-07-11).
   if (evaluateCurrentRunCorroboration({ review, show }).strength) return false;
   return !findMatchingPriorRun(new Date(pub), inheritingPriorRuns(show.priorRuns));
+}
+
+/**
+ * BRO-9180: a URL the collector has not tried yet: no text, never fetched, no
+ * verdict. Wider than isNeverAttempted on purpose: a freshly seeded file can
+ * carry no incompleteReason at all (Downstate's nytg file, 3h old, 2026-11-12).
+ * Any fetch attempt, quarantined text or flag means it was looked at.
+ */
+function isAwaitingFirstFetch(review) {
+  if (!review || !review.url || (review.fullText || '').length > 0) return false;
+  if (review.wrongProduction || review.wrongShow || review.wrongFullText) return false;
+  if (Array.isArray(review.fetchAttempts) && review.fetchAttempts.length > 0) return false;
+  if (review.textFetchedAt || review.archivePath) return false;
+  return !review.incompleteReason || review.incompleteReason === 'not_attempted';
 }
 
 /**
@@ -303,7 +324,6 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, s
 
   const stranded = [];
   let usable = 0;
-  let discovered = 0;
   // Evidence the show's press night has actually happened: at least one clean
   // discovered review carrying a real date on/after previews began.
   //
@@ -318,8 +338,19 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, s
   const today = new Date(nowMs).toISOString().slice(0, 10);
   const siblings = new Map((files || []).map(f => [f.file, f.review]));
 
+  // BRO-9180: distinct URLs, not files. A writer re-seeding `outlet--unknown.json` beside
+  // `outlet--critic.json` made one Fantasticks interview count as two discovered reviews.
+  const discoveredUrls = new Set();
+  // BRO-9180: counted URLs the collector has not had its turn at yet (dated, < maxAgeHours, never tried).
+  let pendingCollection = 0;
   for (const { file, review } of files || []) {
-    if (review && review.url && !isOtherProductionEvidence(show, review)) discovered++;
+    if (review && review.url && !isOtherProductionEvidence(show, review)) {
+      discoveredUrls.add(normUrl(review.url));
+      if (isAwaitingFirstFetch(review)) {
+        const age = strandAgeHours(review, nowMs);
+        if (age !== null && age < maxAgeHours) pendingCollection++;
+      }
+    }
     if (review && (review.fullText || '').length > 200) usable++;
     if (!isNeverAttempted(review)) continue;
     // BRO-7901: print-only/defunct outlets are skipped by the collector by design; never fetched is the correct end state.
@@ -338,6 +369,7 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, s
   // site renders). `siteCount` (optional, from loadSiteReviewCounts) lets the
   // audit (a) refuse to page a blackout while the site already shows critics
   // and (b) surface the opposite gap: text on disk, nothing on site.
+  const discovered = discoveredUrls.size;
   const siteKnown = Number.isFinite(siteCount);
   const opened = hasOpened(show, openedDates, today);
   const siteHasCritics = siteKnown && siteCount > 0;
@@ -368,7 +400,15 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, s
     //     over-correction shipped briefly the same day and hid a real blackout.
     // A monitor that cries wolf on unopened shows gets ignored; a monitor that
     // never fires is worse. Both are the failure that produced this incident.
-    totalBlackout: usable === 0 && discovered >= 2 && opened && !siteHasCritics,
+    pendingCollection,
+    //
+    // BRO-9180: and not while the collector is still on its first pass. Every one of the
+    // 14 first fires Aug-Dec 2026 had zero strands; Theater of the Mind and Dear Evan
+    // Hansen (LA) paged 20-30 minutes after their URLs were discovered and cleared
+    // within 5 hours once the hourly collector fetched them. A file that is still
+    // never-attempted after maxAgeHours stops being pending (it is a strand), so a
+    // real blackout still pages, maxAgeHours later at most.
+    totalBlackout: usable === 0 && discovered >= 2 && opened && !siteHasCritics && pendingCollection === 0,
   };
 }
 
@@ -461,5 +501,6 @@ module.exports = {
   hasTerminalVerdict,
   isOtherProductionEvidence,
   strandAgeHours,
+  isAwaitingFirstFetch,
   assessShow,
 };

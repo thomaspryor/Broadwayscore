@@ -38,7 +38,7 @@ test('tour: bare LLM wrongProduction on local reviews still pages (and-juliet / 
 
 // BRO-7825: menopause-the-musical-tour-2026 paged as a blackout over two UK articles the tour-integrity pass had flagged.
 test('tour: tour-integrity UK/overseas flags are not a blackout; a bare LLM flag or a non-tour still counts', () => {
-  const ti = (n) => wp('x' + n, { publishDate: '2026-10-14', wrongProductionDetectedBy: 'tour-integrity',
+  const ti = (n) => wp('x' + n, { url: 'https://x.test/ti' + n, publishDate: '2026-10-14', wrongProductionDetectedBy: 'tour-integrity',
     wrongProductionReason: 'UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)' });
   const r = assessShow(tour, files(ti(1), ti(2)), { nowMs });
   assert.equal(r.discovered, 0);
