@@ -20,6 +20,7 @@ const path = require('path');
 const { safeWriteReview, invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { isWithinPriorRun, isWithinTourLeg, isPreRunForUkClear, namesNonLondonCity } = require('./lib/wrong-production-autoclear');
 const { evaluateDateGuard, evaluateDatelessRevivalGuard, evaluateShowScorePreviousProduction, evaluateLlmYearMisdate, guardPublishDate, earliestShowDate, guardNoteDate, textDateline, DAYS_AFTER_CLOSE } = require('./lib/date-guard');
+const { evaluateSiteLaunchGuard } = require('./lib/site-launch-guard');
 const { detectPriorRunRepublish } = require('./lib/prior-run-republish-guard');
 const { evaluateCurrentRunCorroboration, shouldHoldDateGuardFlag } = require('./lib/wrong-production-corroboration');
 const { applyDateGuardHold, clearDateGuardHold, holdMarkerNeedsWrite, rebuildExcludesHeld } = require('./lib/date-guard-hold');
@@ -90,7 +91,7 @@ function run() {
   const multiProductionTitleIds = buildMultiProductionTitleIds(showMap);
 
   let flaggedEarly = 0, flaggedLate = 0, skipped = 0, noDate = 0, noWindow = 0, ok = 0;
-  let priorRunSkipped = 0, datelessRevivalFlagged = 0, priorRunRepublishFlagged = 0, showScorePrevFlagged = 0;
+  let priorRunSkipped = 0, datelessRevivalFlagged = 0, priorRunRepublishFlagged = 0, showScorePrevFlagged = 0, siteLaunchFlagged = 0;
   let lockedSkipCount = 0, corroborationHeld = 0, corroborationWarned = 0;
   let awaitingRefetchSkipped = 0, overrideClearSkipped = 0, yearCorrected = 0;
   const yearCorrectedDetails = [];
@@ -235,6 +236,24 @@ function run() {
         if (lineDate && !updatedStamp && data.llmPublishDateGuess === lineDate) {
           const d = parseDate(lineDate);
           if (d && !isNaN(d.getTime())) pubDate = d;
+        }
+      }
+      if (!pubDate && data.humanReviewedWrongProduction !== false && !shouldSkipWrongProductionAudit(data)) {
+        // BRO-9775: the site did not exist while this production ran.
+        const launch = evaluateSiteLaunchGuard({ url: data.url, show });
+        if (launch.flag) {
+          siteLaunchFlagged++;
+          flaggedDetails.push({ showId: showDir, title: show.title, file, date: '(none)', issue: 'site_postdates_production', diffDays: 0, outlet: data.outlet || '?' });
+          if (!DRY_RUN) {
+            // lane-guarded: the per-file loop skips lane reviews via laneBypasses before any guard runs
+            data.wrongProduction = true;
+            invalidateWrongProductionAutoClear(data);
+            data.wrongProductionReason = 'site-postdates-production';
+            data.wrongProductionNote = `Site launch guard: undated review on ${launch.site} (launched ${launch.launchYear}), but this production closed in ${launch.closingYear}`;
+            const r = safeWriteReview(filePath, data);
+            if (r.lockedSkipped) lockedSkipCount++;
+          }
+          continue;
         }
       }
       if (!pubDate) {
@@ -387,7 +406,7 @@ function run() {
     for (const [showId, { title, items }] of sorted.slice(0, 30)) {
       console.log(`\n  ${title} (${showId}): ${items.length} reviews`);
       items.slice(0, 5).forEach(d => {
-        const tag = d.issue === 'before_preview' ? 'EARLY' : d.issue === 'dateless_revival' ? 'DATELESS' : d.issue === 'prior_run_republish' ? 'PRIOR-RUN' : d.issue === 'show_score_previous_production' ? 'SS-PREV' : 'LATE';
+        const tag = d.issue === 'before_preview' ? 'EARLY' : d.issue === 'dateless_revival' ? 'DATELESS' : d.issue === 'prior_run_republish' ? 'PRIOR-RUN' : d.issue === 'site_postdates_production' ? 'SITE-LAUNCH' : d.issue === 'show_score_previous_production' ? 'SS-PREV' : 'LATE';
         console.log(`    ${tag} ${d.diffDays}d  ${d.outlet.padEnd(25)} ${d.date}`);
       });
       if (items.length > 5) console.log(`    ... and ${items.length - 5} more`);
@@ -453,9 +472,10 @@ function run() {
   console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (late):  ${flaggedLate}`);
   console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (prior-run republish): ${priorRunRepublishFlagged}`);
   console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (Show Score previous production): ${showScorePrevFlagged}`);
-  console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} total:   ${flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged}`);
+  console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (site launched after closing): ${siteLaunchFlagged}`);
+  console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} total:   ${flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged}`);
   console.log(`[LOCKED-SKIP-COUNT] flag-wrong-production-by-date: ${lockedSkipCount}`);
-  if (DRY_RUN && (flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged) > 0) {
+  if (DRY_RUN && (flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged) > 0) {
     console.log(`\nRun with --apply to write flags.`);
   }
 }
