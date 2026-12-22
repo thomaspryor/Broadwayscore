@@ -63557,13 +63557,13 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-21T18:20:40.405Z",
-      "lastSeen": "2026-12-22T04:26:39.908Z",
+      "lastSeen": "2026-12-22T06:07:34.120Z",
       "lastNotifiedAt": "2026-12-21T18:20:40.405Z",
       "lastSurfacedAt": "2026-12-21T18:20:40.405Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 32
+      "silentRefires": 33
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "open",
@@ -64309,13 +64309,13 @@
       "title": "Test red on main: BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.238Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.238Z",
-      "lastSeen": "2026-12-22T05:35:24.664Z",
+      "lastSeen": "2026-12-22T06:07:34.192Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.238Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.238Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "land-preexisting:scripts/lib/root-cause-stop.test.mjs::main(): blocks within its budget, then lets go [testCodeFailure]": {
       "status": "open",
@@ -64323,13 +64323,13 @@
       "title": "Test red on main: main(): blocks within its budget, then lets go [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.256Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.256Z",
-      "lastSeen": "2026-12-22T05:35:24.691Z",
+      "lastSeen": "2026-12-22T06:07:34.222Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.256Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.256Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "land-preexisting:scripts/lib/root-cause-stop.test.mjs::BRO-7349: main() gives each chunk its own block budget [testCodeFailure]": {
       "status": "open",
@@ -64337,13 +64337,13 @@
       "title": "Test red on main: BRO-7349: main() gives each chunk its own block budget [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.274Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.274Z",
-      "lastSeen": "2026-12-22T05:35:24.716Z",
+      "lastSeen": "2026-12-22T06:07:34.252Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.274Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.274Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "land:land/bro-9736-bot-autodetect": {
       "status": "resolved",
@@ -64365,13 +64365,13 @@
       "title": "Test red on main: BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
       "firstSeen": "2026-12-22T00:21:04.484Z",
       "incidentOpenedAt": "2026-12-22T00:21:04.484Z",
-      "lastSeen": "2026-12-22T05:35:24.629Z",
+      "lastSeen": "2026-12-22T06:07:34.160Z",
       "lastNotifiedAt": "2026-12-22T00:21:04.484Z",
       "lastSurfacedAt": "2026-12-22T00:21:04.484Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 21
+      "silentRefires": 22
     },
     "land:land/bro-9735-tony-early-contenders": {
       "status": "resolved",
@@ -64473,6 +64473,19 @@
       "lastSeen": "2026-12-22T04:40:07.700Z",
       "lastNotifiedAt": "2026-12-22T04:40:07.700Z",
       "lastSurfacedAt": "2026-12-22T04:40:07.700Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/codex-bro-8920": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-8920",
+      "firstSeen": "2026-12-22T06:07:33.974Z",
+      "incidentOpenedAt": "2026-12-22T06:07:33.974Z",
+      "lastSeen": "2026-12-22T06:07:33.974Z",
+      "lastNotifiedAt": "2026-12-22T06:07:33.974Z",
+      "lastSurfacedAt": "2026-12-22T06:07:33.974Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
