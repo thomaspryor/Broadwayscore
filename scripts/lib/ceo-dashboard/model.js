@@ -39,7 +39,7 @@ const isOpen = (s) => !!s && ['open', 'previews', 'upcoming', 'announced'].inclu
 const marketOf = (s) => (!s ? 'Not known' : s.market === 'west-end' || /west-end/.test(s.category || '') ? 'London' : s.category === 'broadway' ? 'Broadway' : s.category === 'off-broadway' ? 'Off-Broadway' : 'Regional and other');
 const sellerOf = (p) => (p === 'TodayTix' || p === 'SeatPlan' ? p : /official|website|\.com$|mirvish/i.test(p) ? 'Show websites' : /box office/i.test(p) ? 'Venue box offices' : p);
 
-function buildModel({ end, site, funnel, orders, users, shows, soFar = null, app = null, today = addDays(end, 1) }) {
+function buildModel({ end, site, funnel, orders, users, shows, soFar = null, today = addDays(end, 1) }) {
   const E = dayIndex(end);
   const back = (day) => E - dayIndex(day);
   const wkOf = (day) => LAST - Math.floor(back(day) / 7); const perOf = (day) => Math.floor(back(day) / 28);
@@ -143,7 +143,7 @@ function buildModel({ end, site, funnel, orders, users, shows, soFar = null, app
     shows: { top: showRows.filter((r) => r.orders).sort((a, b) => b.pay - a.pay).slice(0, 10), low, groups, marketViewers },
     active: { dau, weekly: visitors, roll: site.roll, cohorts: site.cohorts }, accounts, holders: acct, acts,
     traffic: { visits: visitsTotal, sources: mix(site.sources, visitsTotal), sections: mix(site.sections, totalOf(site.sections)), sectionTotal: totalOf(site.sections), countries: mix(site.countries, totalOf(site.countries)), months: site.months, pages: site.pages, why: site.why || {} },
-    months, app: app && appModel(end, app), soFar: soFar && soFarModel({ ...soFar, all, users }),
+    months, soFar: soFar && soFarModel({ ...soFar, all, users }),
   };
 }
 

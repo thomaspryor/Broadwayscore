@@ -93,8 +93,8 @@ function money({ m, aux }) {
   return { id: 'money', title: x.gap > 0 ? `You were ${usd(x.gap)} short of covering running costs in ${name}.` : `Commission covered running costs in ${name}, with ${usd(-x.gap)} over.`, text: `Commission was ${usd(x.pay)} against ${usd(x.cost)}, or ${pc(x.covered, 0)}.${x.overage > 1 ? ` With Anthropic overage counted, it covers ${pc(x.coveredAll, 0)}.` : ''}` };
 }
 
-function app({ m }) {
-  const w = m.app && m.app.weeks; if (!w || w.length < 5) return null;
+function app({ aux }) {
+  const w = aux.app && aux.app.fresh && aux.app.data.weeks; if (!w || w.length < 5) return null;
   const a = w[w.length - 1]; const p = w.slice(-5, -1).map((x) => x.wau); if (a.wau <= Math.max(...p) && a.wau >= Math.min(...p)) return null;
   return { id: 'app', title: `The iPhone app had ${a.wau > Math.max(...p) ? 'its best' : 'its weakest'} week of the last five: ${n0(a.wau)} people.`, text: `The 4 weeks before had ${n0(Math.min(...p))} to ${n0(Math.max(...p))}. ${n0(a.new)} of last week’s people were new.` };
 }
