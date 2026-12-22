@@ -1,4 +1,5 @@
 // BRO-9652: every title in the 2026-W51 catalogue-gap list is held in shows.json or has a disposition.
+// LIVE-DATA-LANE: asserts the live catalogue holds or dispositions the W51 gap titles (BRO-9652)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
