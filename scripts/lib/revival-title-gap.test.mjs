@@ -10,6 +10,8 @@ import os from 'node:os';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([])); // review-guards reads shows.json; keep the live file out
 const { decideRevivalByTitleGap, resolveTitleGapRevivals } = require('./revival-title-gap.js');
 const { createShowsWriteGuard } = require('./shows-write-guard.js');
 const revivalUnverified = require('./opening-night-checks/revival-unverified.check.js');
@@ -31,7 +33,7 @@ test('an undated announced show measures the gap from today (The Truth 2016 -> 2
   assert.equal(decideRevivalByTitleGap(shows[1], shows, { now: NOW }).revival, true);
 });
 
-test('under 3 years is left for a person: return runs and repertory are mixed (Stick Man 2025 -> 2026)', () => {
+test('under 3 years after an unflagged run proves no revival (Stick Man 2025 -> 2026)', () => {
   const shows = [show('stick-2025', 'Stick Man', '2025-12-04', { status: 'closed' }), show('stick-2026', 'Stick Man', '2026-12-06')];
   assert.deepEqual(decideRevivalByTitleGap(shows[1], shows, { now: NOW }), { revival: false, reason: 'short-gap' });
 });
@@ -57,12 +59,20 @@ test('a sibling by different writers is a different work', () => {
   assert.equal(decideRevivalByTitleGap(target, [prior, target], { now: NOW }).revival, false);
 });
 
-test('the most recent earlier run sets the gap, not the oldest', () => {
+test('any run 3+ years ago makes it a revival, even with a recent one in between', () => {
   const shows = [
     show('h-2010', 'Hamlet', '2010-09-30', { status: 'closed' }),
     show('h-2025', 'Hamlet', '2025-10-02', { status: 'closed' }),
     show('h-2026', 'Hamlet', '2026-11-01'),
   ];
+  const d = decideRevivalByTitleGap(shows[2], shows, { now: NOW });
+  assert.equal(d.rule, 'long-gap');
+  assert.equal(d.priorId, 'h-2010');
+  // Unless a person ruled the recent run "not a revival": this may be it moving on.
+  shows[1].revivalVerifiedNot = true;
+  assert.equal(decideRevivalByTitleGap(shows[2], shows, { now: NOW }).reason, 'short-gap');
+  // Even when an older run is itself flagged a revival (Codex review).
+  shows[0].isRevival = true;
   assert.equal(decideRevivalByTitleGap(shows[2], shows, { now: NOW }).reason, 'short-gap');
 });
 
@@ -94,7 +104,9 @@ test('closed shows, tours, other markets, other regional venues and undated sibl
 
   const undated = show('x-undated', 'X', null, { status: 'closed' });
   const target = show('x-2020', 'X', '2020-01-01');
-  assert.equal(decideRevivalByTitleGap(target, [old, undated, target], { now: NOW }).reason, 'undated-sibling');
+  assert.equal(decideRevivalByTitleGap(target, [undated, target], { now: NOW }).reason, 'undated-sibling');
+  // The 2001 run proves the work is old whatever the undated one is.
+  assert.equal(decideRevivalByTitleGap(target, [old, undated, target], { now: NOW }).rule, 'long-gap');
 });
 
 test('resolveTitleGapRevivals sets the flag, provenance and revival tag, and drops a stale "new" tag', () => {
@@ -200,4 +212,74 @@ test('the decision is recorded on the row so it can be found and undone', () => 
   const shows = [show('a-1990', 'A', '1990-01-01', { status: 'closed' }), show('a-2026', 'A', '2026-01-01')];
   resolveTitleGapRevivals(shows, { now: NOW });
   assert.equal(shows[1].revivalSourceDetail, 'long-gap: after a-1990');
+});
+
+test('an earlier revival in another market settles a short gap here (Twelfth Night 2024 -> 2026)', () => {
+  const bway = show('tn-2013', 'Twelfth Night', '2013-11-10', { status: 'closed', category: 'broadway', market: 'broadway', isRevival: true });
+  const recent = show('tn-2024', 'Twelfth Night', '2024-11-29', { status: 'closed' });
+  const target = show('tn-2026', 'Twelfth Night', '2026-08-01');
+  assert.equal(decideRevivalByTitleGap(target, [bway, recent, target], { now: NOW }).rule, 'earlier-revival-elsewhere');
+  // Through the save path, which groups rows before deciding.
+  assert.deepEqual(resolveTitleGapRevivals([bway, recent, target], { now: NOW }).map((c) => c.id), ['tn-2026']);
+});
+
+test('a return of a run nobody classified is judged by that run\'s own history', () => {
+  const venue = 'The Old Vic';
+  const y2018 = show('c-2018', 'C', '2018-12-05', { status: 'closed', venue });
+  const y2025 = show('c-2025', 'C', '2025-11-20', { status: 'closed', venue });
+  const y2026 = show('c-2026', 'C', '2026-11-20', { venue });
+  assert.equal(decideRevivalByTitleGap(y2026, [y2018, y2025, y2026], { now: NOW }).rule, 'return-of-revival');
+  assert.equal(decideRevivalByTitleGap(y2026, [y2025, y2026], { now: NOW }).reason, 'return-of-original');
+});
+
+// Class guard: every same-title case the sweep ever carded or listed
+// (data/audit/revival-unverified-lifetime.json history, 2026-08-19 to
+// 2026-12-21), with the fields the rules read. After one guarded-save pass the
+// real check must raise none of them. Frozen on purpose: live rows now carry
+// the hand-written answers.
+const PAST_CASES = [
+  // [card, title, category, now {start, venue, extra}, earlier runs]
+  ['BRO-9248', "A Christmas Carol", 'regional', { d: '2026-11-23', venue: 'Goodman Theatre, Chicago, IL' }, [{ d: '2025-11-23', venue: 'Goodman Theatre, Chicago, IL' }], false],
+  ['BRO-9248', "It's a Wonderful Life: Live in Chicago!", 'regional', { d: '2026-11-26', venue: 'American Blues Theater, Chicago, IL' }, [{ d: '2023-12-10', venue: 'American Blues Theater, Chicago, IL' }], false],
+  ['open 2026-12-21', 'Degenerates', 'off-broadway', { p: '2026-12-15', venue: 'Playwrights Horizons', isRevival: false }, [{ d: '2026-09-29', venue: 'Playwrights Horizons/Peter Jay Sharp Theater', isRevival: false }], false],
+  ['BRO-8984', 'Stick Man', 'off-west-end', { d: '2026-12-06', venue: 'Bloomsbury Theatre' }, [{ d: '2025-12-04', venue: 'Bloomsbury Theatre', isRevival: true }], true],
+  ['BRO-8622', 'Jack and the Beanstalk', 'off-west-end', { d: '2027-11-20', venue: 'Theatre Royal Stratford East' }, [{ d: '2026-12-03', venue: 'Hackney Empire', isRevival: false }], false],
+  ['BRO-8622', 'Richard II', 'off-west-end', { d: '2027-02-18', venue: 'Orange Tree Theatre' }, [{ d: '2025-02-19', venue: 'Bridge Theatre' }], false],
+  ['BRO-8622', 'Aida', 'off-broadway', { d: '2027-03-09', venue: 'Metropolitan Opera House' }, [{ d: '2024-12-31', venue: 'Metropolitan Opera House', isRevival: true }], true],
+  ['BRO-8352', 'The Truth', 'west-end', { venue: 'Theatre Royal Haymarket' }, [{ d: '2026-06-24', venue: 'Apollo Theatre', isRevival: true }, { d: '2016-06-27', venue: "Wyndham's Theatre" }], true],
+  ['BRO-7336', 'Parsifal', 'off-broadway', { d: '2027-05-20', venue: 'Metropolitan Opera House' }, [{ d: '2013-02-15', venue: 'Metropolitan Opera House' }], true],
+  ['BRO-7336', 'As You Like It', 'regional', { d: '2026-10-24', venue: 'New Village Arts, Carlsbad, CA' }, [{ d: '2026-09-01', venue: 'Crucible Theatre, Sheffield' }], false],
+  ['BRO-6509', 'Dirty Dancing', 'west-end', { d: '2027-01-25', venue: 'Prince Edward Theatre' }, [{ d: '2013-07-13', venue: 'Piccadilly Theatre' }], true],
+  ['sweep 2026-10-28', 'The Play That Goes Wrong', 'west-end', { d: '2014-09-18', venue: 'Duchess Theatre' }, [{ d: '2013-05-03', venue: 'Trafalgar Theatre' }], false],
+  ['sweep 2026-10-09', 'A Christmas Carol', 'west-end', { d: '2026-11-24', venue: 'The Old Vic' }, [{ d: '2023-11-22', venue: 'The Old Vic' }, { d: '2018-12-05', venue: 'The Old Vic' }], true],
+  ['sweep 2026-09-30', 'Going Bacharach', 'off-broadway', { d: '2026-09-16', venue: 'The Marjorie S. Deane Little Theater' }, [{ d: '2026-01-12', venue: 'The Marjorie S. Deane Little Theater', isRevival: false }], false],
+  ['sweep 2026-09-29', 'Christmas Carol Goes Wrong', 'west-end', { d: '2026-12-18', venue: "Wyndham's Theatre" }, [{ d: '2025-12-14', venue: 'Apollo Theatre', isRevival: false }], false],
+  ['sweep 2026-08-28', 'KramerFauci', 'off-broadway', { d: '2026-10-04', venue: "St. Ann's Warehouse" }, [{ d: '2026-02-11', venue: 'NYU Skirball Center for the Performing Arts', isRevival: false }], false],
+  ['BRO-5439', 'Legally Blonde', 'tour', { d: '2027-01-19', venue: 'North American Tour', tourOf: 'legally-blonde-2007' }, [{ d: '2024-01-19', venue: 'North American Tour', tourOf: 'legally-blonde-2007' }], false],
+];
+for (const [card, title, category, cur, priors, isRevival] of PAST_CASES) {
+  test(`past case ${card}: ${title} at ${cur.venue} is settled without a person`, () => {
+    const mk = ({ d = null, p = null, ...extra }, id, status) => show(id, title, d, { category, market: category, previewsStartDate: p, status, ...extra });
+    const shows = [mk(cur, 'current', 'open'), ...priors.map((x, i) => mk(x, `prior-${i}`, 'closed'))];
+    resolveTitleGapRevivals(shows, { now: NOW });
+    assert.equal(shows[0].isRevival === true, isRevival);
+    const r = revivalUnverified.run(shows[0], { shows, reviewTextsRoot: dir });
+    assert.equal(r.ok, true, r.message);
+  });
+}
+
+test('the sweep still opens what no rule can settle: an undated earlier run, or reviews calling a recent run\'s successor a revival', () => {
+  const undated = show('u-old', 'U', null, { status: 'closed' });
+  const u = show('u-2026', 'U', '2026-01-01');
+  const open = (s, shows) => revivalUnverified.extractViolations(revivalUnverified.run(s, { shows, reviewTextsRoot: dir }))
+    .every((v) => revivalUnverified.isRevivalEvidence(v));
+  assert.equal(open(u, [undated, u]), true);
+
+  const prior = show('v-2025', 'V', '2025-01-01', { status: 'closed', venue: 'A' });
+  const v = show('v-2026', 'V', '2026-06-01', { venue: 'B' });
+  assert.equal(revivalUnverified.run(v, { shows: [prior, v], reviewTextsRoot: dir }).ok, true);
+  fs.mkdirSync(path.join(dir, 'v-2026'));
+  fs.writeFileSync(path.join(dir, 'v-2026', 'x.json'), JSON.stringify({ fullText: 'V at B. ' + 'This revival of V is a fine revival. '.repeat(30), outlet: 'nytimes', url: 'https://www.nytimes.com/2026/06/02/theater/v-review.html', showId: 'v-2026', contentTier: 'complete', publishDate: '2026-06-02' }));
+  assert.equal(revivalUnverified.run(v, { shows: [prior, v], reviewTextsRoot: dir }).ok, false);
+  assert.equal(open(v, [prior, v]), true);
 });

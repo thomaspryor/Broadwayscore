@@ -250,11 +250,37 @@ test('BRO-7080: Degenerates Dec-Jan return run at Playwrights Horizons is NOT a 
   assert.equal(isReturnEngagement(incoming, { ...first, isRevival: false }), true);
 });
 
-test('BRO-7080 control: same title, different house is still a revival', () => {
+test('BRO-7354: a recent original run at another house is a transfer, not a revival (John Proctor 2026 -> 2027)', () => {
   const [first, ret] = degeneratesRows();
-  const r = detectRevivalByTitleCrossReference({ ...ret, venue: 'Vineyard Theatre' }, buildExistingTitleMap([first]));
-  assert.equal(r.isRevival, true);
+  const moved = { ...ret, venue: 'Vineyard Theatre' };
+  const r = detectRevivalByTitleCrossReference(moved, buildExistingTitleMap([first]));
+  assert.equal(r.isRevival, false);
+  assert.equal(r.rejected, 'short-gap');
   assert.notEqual(r.returnEngagement, true);
+  // The same recent run IS revival evidence when it was a revival itself, or the work is older.
+  assert.equal(detectRevivalByTitleCrossReference(moved, buildExistingTitleMap([{ ...first, isRevival: true }])).isRevival, true);
+  const y2001 = { ...first, id: 'degenerates-2001', previewsStartDate: null, openingDate: '2001-01-01' };
+  assert.equal(detectRevivalByTitleCrossReference(moved, buildExistingTitleMap([first, y2001])).isRevival, true);
+});
+
+test('BRO-7354: discovery reads the same history as the save-time resolver', () => {
+  const { decideRevivalByTitleGap } = require('../../scripts/lib/revival-title-gap.js');
+  const we = (id, openingDate, extra = {}) => ({ id, title: 'Example Play', type: 'play', status: 'open', category: 'west-end', openingDate, ...extra });
+  const cur = we('cur', '2026-06-01', { venue: 'The Old Vic' });
+  const cases = [
+    ['a tour only', [we('t', '2024-01-01', { tourOf: 'x', isRevival: true })], false],
+    ['a same-house tour stop', [we('t', '2025-10-01', { venue: 'The Old Vic', tourOf: 'x', isRevival: true })], false],
+    ['the latest of two same-house runs', [we('jan', '2025-08-10', { venue: 'The Old Vic', isRevival: false }), we('jun', '2026-01-10', { venue: 'The Old Vic', isRevival: true })], true],
+    ['a later run only', [we('l', '2027-06-01')], false],
+    ['a regional revival elsewhere', [we('a', '2025-01-01'), we('r', '2020-01-01', { category: 'regional', isRevival: true })], false],
+    ['a Broadway revival elsewhere', [we('a', '2025-01-01'), we('b', '2020-01-01', { category: 'broadway', isRevival: true })], true],
+    ['a return of an unclassified run of an old work', [we('o', '2018-06-01', { venue: 'The Old Vic' }), we('p', '2025-07-01', { venue: 'The Old Vic' })], true],
+    ['a return of an unclassified original', [we('p', '2025-07-01', { venue: 'The Old Vic' })], false],
+  ];
+  for (const [name, existing, expected] of cases) {
+    assert.equal(detectRevivalByTitleCrossReference(cur, buildExistingTitleMap(existing)).isRevival, expected, `discovery: ${name}`);
+    assert.equal(decideRevivalByTitleGap(cur, [...existing, cur]).revival, expected, `resolver: ${name}`);
+  }
 });
 
 test('BRO-7080 control: same house but years apart is still a revival', () => {

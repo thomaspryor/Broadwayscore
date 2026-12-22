@@ -954,5 +954,87 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-22T04:41:13.996Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-6866",
+    "title": "Red-first dispatch skipped BRO-6866 — no job spawned (recent-attempt:refused) (still open — BRO-8207)",
+    "description": "Still firing after 8 notifications since it was filed. Tracked at BRO-8207.\n\nThe BRO-4054 red-first pass skipped \"Scraper workflows failed 21 times this week, find and fix the cause\" (BRO-6866) this tick with reason \"recent-attempt:refused\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8207",
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-6866"
+      },
+      {
+        "name": "Skip reason",
+        "value": "recent-attempt:refused"
+      }
+    ],
+    "queuedAt": "2026-12-22T04:54:06.059Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8125",
+    "title": "Watchdog parked #linear:BRO-8125 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Root cause: first pass keeps missing nytimes reviews (all markets, 3 shows in 60 days)\" was claimed for redispatch at 2026-12-22T04:39:14.620Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8125), then re-arm with node scripts/linear-next.js --id BRO-8125 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-22T04:55:44.221Z"
+  },
+  {
+    "conditionKey": "cookie-renew:stuck-uncertain:thestage",
+    "title": "Cookie renew: thestage login state unreadable for 12h+",
+    "description": "renew-cookies.js has not been able to tell whether thestage is logged in since 2026-12-21T17:01:33.707Z (last: in-profile probe page not recognised (bot challenge?); not logging in on an uncertain probe). It will not log in on an uncertain reading. Check: node scripts/verify-cookie-login.js --outlets=thestage",
+    "severity": "error",
+    "url": "https://www.thestage.co.uk/reviews/now-you-see-me-live-review-london-coliseum-tim-lawson-simon-painter",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-22T05:03:51.110Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-8920",
+    "title": "Landing blocked: lint-workflows red on land/codex-bro-8920",
+    "description": "land.yml did not land land/codex-bro-8920: the lint-workflows gate went red at 3f8cd16060. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50983556084",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-8920"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "3f8cd1606025901e98ab32c7a11f4c09814b81cd"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50983556084"
+      }
+    ],
+    "queuedAt": "2026-12-22T06:07:33.975Z"
   }
 ]

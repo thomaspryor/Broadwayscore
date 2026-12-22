@@ -184,6 +184,12 @@ const ARTSDESK_REVIEW_URL_FILTER = /\/(?:theatre|dance|opera)\/[^/]+-review-/; /
 const VULTURE_ARTICLE_URL_FILTER = /vulture\.com\/article\/(?![^/?#]*(?:interview|backstage|recap|podcast|profile|q-and-a|-qa-|essay|explained|ranked|best-)[^/?#]*\.html)[^/?#]+\.html/i;
 // BRO-9436: new reviews live at /newyork/news/(broadway|theater|off-broadway)-review-<show>-<MMDDYY>, linked from /newyork/theater (the reviews index only links evergreen /theater/ pages).
 const TIMEOUT_NY_REVIEW_URL_FILTER = /\/newyork\/theater\/[^/]+-review(?!s)[^/]*$|\/newyork\/news\/(?:off-)?(?:broadway|theater)-review-[^/?#]+$/;
+// BRO-8348: Time Out London files fringe/Off-West-End reviews as /london/theatre/<show>-review (on the reviews
+// index), but big West End press-night reviews as news articles, /london/news/<slug>-review-<date> (The Lives of
+// Others 2026-11-03, One Day 2026-12-11). Those never reach the index; the /london/theatre hub links them while new.
+// The hub is read through this filter only: it keeps the news-form review and drops the hub's guides and evergreen
+// pages (hamilton-tickets-and-review). A trailing slash, query or fragment on the link still passes.
+const TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER = /\/london\/news\/[^/?#]+-review-[^/?#]+\/?(?:[?#].*)?$/;
 const CITITOUR_URL_FILTER = /cititour\.com\/NYC_(?:News|Broadway)\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
 // BRO-9419: Guardian stage pieces filed outside /stage/rss. urlFilter keeps stage articles out of the culture feed's film/TV.
 const GUARDIAN_STAGE_URL_FILTER = /theguardian\.com\/stage\//;
@@ -305,7 +311,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // timeout-london: SSR reviews index (~36 links). BRO-8348: plain fetch (same host as NY timeout, which plain-reads
   // in every CI run) so the hourly window tick reads it at no cost. The 3h tick lost Robin Hood (posted between the
   // 16:05 and 18:27 runs on 2026-12-01) and Fly You Fools (11-30) to the hourly sweep. Guard: tests/unit/nytimes-hourly-tick.test.mjs.
-  'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews', usePlainFetch: true, paidFallback: true },
+  // The news-form press-night reviews (see TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER) come from the /london/theatre hub. Not the
+  // critics' choice page: it lists evergreen long-runners (Hamilton, Les Mis) that match other markets' productions.
+  // Guard: tests/unit/timeout-london-news-reviews.test.mjs.
+  'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews', extraUrls: [{ url: 'https://www.timeout.com/london/theatre', urlFilter: TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER }], usePlainFetch: true, paidFallback: true },
   // londontheatre.co.uk (BRO-7470): SSR /reviews index, plain fetch OK; lists West End AND fringe/Off-West-End
   // reviews as /reviews/<show>-review-<venue>. Page 1 carries the newest 10. Served with stale-while-revalidate,
   // so plain reads go through fetchFreshPlain (re-read on a STALE copy, BRO-7470 Nine Night).
@@ -1157,12 +1166,16 @@ async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetc
 
 // A listing-html config: its main url, then any extraUrls (deduped). The main
 // url's errors propagate (SERP fallback); an extra list failing only warns.
-async function fetchViaListingConfig(outletId, sc) {
-  const articles = await fetchViaListingHtml(outletId, sc.url, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback });
+// An extraUrls entry is a url (read with the config's urlFilter) or { url, urlFilter } for a page that mixes reviews
+// with other links (BRO-8348 Time Out London hub). `listingFetch` is injectable for tests.
+async function fetchViaListingConfig(outletId, sc, { listingFetch = fetchViaListingHtml } = {}) {
+  const articles = await listingFetch(outletId, sc.url, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback });
   const seen = new Set(articles.map(a => a.url));
-  for (const extra of sc.extraUrls || []) {
+  for (const entry of sc.extraUrls || []) {
+    const extra = typeof entry === 'string' ? entry : entry.url;
+    const filter = typeof entry === 'string' || !('urlFilter' in entry) ? sc.urlFilter : entry.urlFilter;
     try {
-      for (const a of await fetchViaListingHtml(outletId, extra, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback })) {
+      for (const a of await listingFetch(outletId, extra, filter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback })) {
         if (!seen.has(a.url)) { seen.add(a.url); articles.push(a); }
       }
     } catch (err) { console.warn(`  ⚠ extra listing ${extra} failed: ${err.message}`); }
@@ -1887,7 +1900,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470

@@ -17,6 +17,7 @@ const {
   hasStaleUpcomingTag,
   hasSameMarketTitleMatch,
 } = require('./lib/opening-night-completeness.js');
+const { titleMatchStanding } = require('./lib/revival-title-gap.js');
 
 const dataDir = path.join(__dirname, '..', 'data');
 
@@ -78,7 +79,7 @@ const results = upcoming.map(s => {
     if (hasEmptyCast(s)) completenessIssues.push('empty cast');
     if (isPlaceholderSynopsis(s.synopsis)) completenessIssues.push('thin/placeholder synopsis');
     if (hasStaleUpcomingTag(s)) completenessIssues.push("stale 'upcoming' tag");
-    if (s.isRevival !== true && s.revivalVerifiedNot !== true && hasSameMarketTitleMatch(s, shows.shows)) completenessIssues.push('unverified revival');
+    if (s.isRevival !== true && s.revivalVerifiedNot !== true && hasSameMarketTitleMatch(s, shows.shows) && titleMatchStanding(s, shows.shows) === 'open') completenessIssues.push('unverified revival');
   }
 
   return {

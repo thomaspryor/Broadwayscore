@@ -10,19 +10,15 @@
  * card was closed by a worker hand-writing an isRevival plan: BRO-5439,
  * 6509, 6706, 7336, 8352, 8622, 8788, 8984.
  *
- * Two rules, measured on 363 past human calls (shows.json, 2026-12-08), for a
- * live show with a same-title production in the same market (same sibling
- * set as hasSameMarketTitleMatch, minus rows whose writers differ):
- *  1. an EARLIER sibling is itself a revival: the work already existed, so
- *     this production is a revival too, whatever the gap. 222 fired, 0
- *     disagreed (it also covers the 4 latest cards: Stick Man, The Truth
- *     2027, Aida 2027, Hamlet 2027).
- *  2. the most recent earlier sibling started MIN_GAP_YEARS+ before: 348 of
- *     349 were called revivals; the 1 exception (Hadestown West End 2024)
- *     carries revivalVerifiedNot and is skipped.
  * A same-house return within a year (BRO-7080) is checked first and only
- * inherits that run's flag. Anything else (a short gap after an original: return runs, continuing
- * runs, new panto scripts) stays with the sweep for a person.
+ * inherits that run's flag. Then the shared titleHistoryVerdict
+ * (revival-cross-reference.js) reads the title's history: an earlier revival,
+ * a production 3+ years ago, or an earlier revival in another market makes
+ * this one a revival. The one live exception among past calls (Hadestown West
+ * End 2024) carries revivalVerifiedNot and is skipped.
+ *
+ * titleMatchStanding tells the sweep what a title match it still sees is
+ * worth, so a run these rules already settled is never carded (BRO-9248).
  *
  * decideRevivalByTitleGap is pure. resolveTitleGapRevivals applies it and runs
  * inside shows-write-guard.js's beforeWrite, so every guarded writer's save
@@ -31,24 +27,14 @@
 
 const { sameMarketTitleSiblings, hasSameMarketTitleMatch, isTourShow } = require('./opening-night-completeness.js');
 const { syncRevivalTags } = require('./revival-tags.js');
-const { writersConflict, describesNewWork, isReturnEngagement } = require('./revival-cross-reference.js');
+const {
+  writersConflict, describesNewWork, isReturnEngagement, titleHistoryVerdict, startOf, toTime, MIN_GAP_YEARS, YEAR_MS,
+} = require('./revival-cross-reference.js');
 
-const MIN_GAP_YEARS = 3;
 const REVIVAL_SOURCE = 'same-title-prior';
-const YEAR_MS = 365.25 * 24 * 3600 * 1000;
 
-// First parseable of openingDate / previewsStartDate: a junk openingDate
-// ("TBA") must not hide a real previews date.
-const startOf = s => {
-  if (!s) return null;
-  for (const d of [s.openingDate, s.previewsStartDate]) if (!Number.isNaN(toTime(d))) return d;
-  return null;
-};
-
-function toTime(d) {
-  if (!d || typeof d !== 'string') return NaN;
-  return Date.parse(d.length === 10 ? `${d}T00:00:00Z` : d);
-}
+const titleOf = s => (s.canonicalTitle || s.title || '').toLowerCase().trim();
+const marketOf = s => s.category || s.market || 'broadway'; // legacy Broadway rows carry neither
 
 /**
  * @param {Object} show
@@ -81,42 +67,53 @@ function decideRevivalByTitleGap(show, shows, opts = {}) {
   const dated = siblings.filter(s => !Number.isNaN(toTime(startOf(s))));
   const byRecent = (a, b) => toTime(startOf(b)) - toTime(startOf(a));
 
+  // Same title in another market. Regional rows are independent companies
+  // matched by venue only (BRO-7336), so they neither read nor lend this.
+  const elsewhere = marketOf(show) === 'regional' ? [] : shows.filter(s => s && s.id !== show.id
+    && titleOf(s) === titleOf(show) && marketOf(s) !== marketOf(show) && marketOf(s) !== 'regional'
+    && !isTourShow(s) && !writersConflict(show.creativeTeam, s.creativeTeam));
   // A same-house return within a year is the same production coming back: it
   // takes that run's flag, never an older revival's (BRO-7080's rule in
-  // revival-cross-reference.js). A return of an original stays with a person.
+  // revival-cross-reference.js). 
   const returnOf = dated
     .filter(s => toTime(startOf(s)) < targetTime && isReturnEngagement(show, s))
     .sort(byRecent)[0];
   if (returnOf) {
-    if (returnOf.isRevival !== true) return { revival: false, reason: 'return-of-original' };
-    const gapYears = (targetTime - toTime(startOf(returnOf))) / YEAR_MS;
+    // A run nobody ever classified (older rows have no flag) is judged by its
+    // own history, so a yearly return of an old work is not called an original.
+    const runMs = toTime(startOf(returnOf));
+    const wasRevival = returnOf.isRevival === true || (typeof returnOf.isRevival !== 'boolean' && returnOf.revivalVerifiedNot !== true
+      && titleHistoryVerdict({ targetMs: runMs, siblings: siblings.filter(s => s !== returnOf), elsewhere }).revival);
+    if (!wasRevival) return { revival: false, reason: 'return-of-original' };
+    const gapYears = (targetTime - runMs) / YEAR_MS;
     return { revival: true, rule: 'return-of-revival', priorId: returnOf.id, gapYears: Math.round(gapYears * 10) / 10 };
   }
 
-  // Rule 1: an earlier production that was itself a revival.
-  const earlierRevival = dated
-    .filter(s => s.isRevival === true && toTime(startOf(s)) < targetTime)
-    .sort(byRecent)[0];
-  if (earlierRevival) {
-    const gapYears = (targetTime - toTime(startOf(earlierRevival))) / YEAR_MS;
-    return { revival: true, rule: 'earlier-revival', priorId: earlierRevival.id, gapYears: Math.round(gapYears * 10) / 10 };
-  }
-
-  // Rule 2: a long gap. An undated sibling could be a recent run: no gap can be proven.
-  if (dated.length !== siblings.length) return { revival: false, reason: 'undated-sibling' };
-  const prior = dated.filter(s => toTime(startOf(s)) <= targetTime).sort(byRecent)[0];
-  if (!prior) return { revival: false, reason: 'no-earlier-sibling' };
-  const gapYears = (targetTime - toTime(startOf(prior))) / YEAR_MS;
-  if (gapYears < MIN_GAP_YEARS) return { revival: false, reason: 'short-gap' };
-  return { revival: true, rule: 'long-gap', priorId: prior.id, gapYears: Math.round(gapYears * 10) / 10 };
+  const v = titleHistoryVerdict({ targetMs: targetTime, siblings, elsewhere });
+  if (!v.revival) return v;
+  return { revival: true, rule: v.rule, priorId: v.prior.id, gapYears: v.gapYears };
 }
 
-const titleKey = s => `${(s.canonicalTitle || s.title || '').toLowerCase().trim()}|${s.category || s.market || ''}`;
+/**
+ * What a same-title match is worth to the revival-unverified sweep.
+ *  'open'        nobody has settled it: a revival no save has flagged yet, or
+ *                an undated earlier run. Worth a person's time.
+ *  'recent-run'  only a recent original run precedes it: a transfer or
+ *                extension unless the reviews themselves call it a revival.
+ *  'settled'     already ruled not a revival: a same-house return of the
+ *                original, a Playbill "Original" tag or noted correction, a
+ *                work billed as new, or a same-named work by other writers.
+ */
+function titleMatchStanding(show, shows, opts = {}) {
+  const d = decideRevivalByTitleGap(show, shows, opts);
+  if (d.revival || d.reason === 'undated-sibling') return 'open';
+  return d.reason === 'short-gap' ? 'recent-run' : 'settled';
+}
 
 /**
  * Apply the rule to a whole shows array: sets isRevival true (plus
  * revivalSource 'same-title-prior' and the revival tag) on every row it decides.
- * Groups by title+market first so a 6k-row save stays linear.
+ * Groups by title first (all markets: rule earlier-revival-elsewhere) so a 6k-row save stays linear.
  * Mutates `shows`; returns [{id, priorId, gapYears}] for the rows it changed.
  */
 function resolveTitleGapRevivals(shows, opts = {}) {
@@ -124,7 +121,7 @@ function resolveTitleGapRevivals(shows, opts = {}) {
   const groups = new Map();
   for (const s of shows) {
     if (!s || !(s.canonicalTitle || s.title)) continue;
-    const k = titleKey(s);
+    const k = titleOf(s);
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(s);
   }
@@ -153,4 +150,4 @@ function resolveTitleGapRevivals(shows, opts = {}) {
   return changed;
 }
 
-module.exports = { decideRevivalByTitleGap, resolveTitleGapRevivals, MIN_GAP_YEARS, REVIVAL_SOURCE };
+module.exports = { decideRevivalByTitleGap, titleMatchStanding, resolveTitleGapRevivals, MIN_GAP_YEARS, REVIVAL_SOURCE };

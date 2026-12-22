@@ -40085,7 +40085,7 @@
       "firstSeen": "2026-11-09T03:33:12.490Z",
       "incidentOpenedAt": "2026-12-22T00:18:37.185Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T04:53:05.442Z",
+      "lastSeen": "2026-12-22T06:16:39.699Z",
       "lastNotifiedAt": "2026-12-22T00:18:37.185Z",
       "lastSurfacedAt": "2026-12-22T00:18:37.185Z",
       "notifyCount": 31,
@@ -40093,7 +40093,7 @@
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 15
+      "silentRefires": 18
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -63557,13 +63557,13 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-21T18:20:40.405Z",
-      "lastSeen": "2026-12-22T04:26:39.908Z",
+      "lastSeen": "2026-12-22T06:25:30.089Z",
       "lastNotifiedAt": "2026-12-21T18:20:40.405Z",
       "lastSurfacedAt": "2026-12-21T18:20:40.405Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 32
+      "silentRefires": 34
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "open",
@@ -64166,7 +64166,7 @@
       "linearIdentifier": null
     },
     "test-yml:red:Unit Test Shard:5a8e3739": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (3) / Run unit tests (node batch shard) — \"every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read\"",
       "firstSeen": "2026-12-21T21:21:36.358Z",
@@ -64183,10 +64183,14 @@
         "runId": "50895796537",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50895796537"
       },
-      "silentRefires": 12,
+      "silentRefires": 13,
       "absentRunIds": [
-        "50972658007"
-      ]
+        "50972658007",
+        "50977049917",
+        "50982291512"
+      ],
+      "resolvedAt": "2026-12-22T06:06:23.732Z",
+      "resolveReason": "stale-signature"
     },
     "land-preexisting:tests/unit/trace-excludes-bulk-data.test.mjs::every tracked data/ dir over 1MB is excluded from func#db8560fd13": {
       "status": "open",
@@ -64221,13 +64225,13 @@
       "title": "Unhandled CV.wrongProduction on Nutcracker",
       "firstSeen": "2026-12-21T21:54:41.662Z",
       "incidentOpenedAt": "2026-12-21T21:54:41.662Z",
-      "lastSeen": "2026-12-22T04:29:32.399Z",
+      "lastSeen": "2026-12-22T05:21:22.181Z",
       "lastNotifiedAt": "2026-12-21T21:54:41.662Z",
       "lastSurfacedAt": "2026-12-21T21:54:41.662Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "opening-night-publish-date-pre-opening:nutcracker-west-end-2026": {
       "status": "open",
@@ -64250,13 +64254,13 @@
       "title": "Opening-night email draft on hold: a quality check flagged a review",
       "firstSeen": "2026-12-21T21:54:44.203Z",
       "incidentOpenedAt": "2026-12-21T21:54:44.203Z",
-      "lastSeen": "2026-12-22T04:29:33.972Z",
+      "lastSeen": "2026-12-22T05:21:23.775Z",
       "lastNotifiedAt": "2026-12-21T21:54:44.203Z",
       "lastSurfacedAt": "2026-12-21T21:54:44.203Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "land:land/codex-bro-9686": {
       "status": "open",
@@ -64305,13 +64309,13 @@
       "title": "Test red on main: BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.238Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.238Z",
-      "lastSeen": "2026-12-22T04:43:50.187Z",
+      "lastSeen": "2026-12-22T06:25:30.138Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.238Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.238Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 24
     },
     "land-preexisting:scripts/lib/root-cause-stop.test.mjs::main(): blocks within its budget, then lets go [testCodeFailure]": {
       "status": "open",
@@ -64319,13 +64323,13 @@
       "title": "Test red on main: main(): blocks within its budget, then lets go [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.256Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.256Z",
-      "lastSeen": "2026-12-22T04:43:50.209Z",
+      "lastSeen": "2026-12-22T06:25:30.157Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.256Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.256Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 24
     },
     "land-preexisting:scripts/lib/root-cause-stop.test.mjs::BRO-7349: main() gives each chunk its own block budget [testCodeFailure]": {
       "status": "open",
@@ -64333,13 +64337,13 @@
       "title": "Test red on main: BRO-7349: main() gives each chunk its own block budget [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.274Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.274Z",
-      "lastSeen": "2026-12-22T04:43:50.230Z",
+      "lastSeen": "2026-12-22T06:25:30.177Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.274Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.274Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 24
     },
     "land:land/bro-9736-bot-autodetect": {
       "status": "resolved",
@@ -64361,13 +64365,13 @@
       "title": "Test red on main: BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
       "firstSeen": "2026-12-22T00:21:04.484Z",
       "incidentOpenedAt": "2026-12-22T00:21:04.484Z",
-      "lastSeen": "2026-12-22T04:43:50.162Z",
+      "lastSeen": "2026-12-22T06:25:30.117Z",
       "lastNotifiedAt": "2026-12-22T00:21:04.484Z",
       "lastSurfacedAt": "2026-12-22T00:21:04.484Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 23
     },
     "land:land/bro-9735-tony-early-contenders": {
       "status": "resolved",
@@ -64389,7 +64393,7 @@
       "title": "main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"main(): blocks within its budget, then lets go\"",
       "firstSeen": "2026-12-22T02:08:27.528Z",
       "incidentOpenedAt": "2026-12-22T02:08:27.528Z",
-      "lastSeen": "2026-12-22T04:49:55.438Z",
+      "lastSeen": "2026-12-22T06:06:24.066Z",
       "lastNotifiedAt": "2026-12-22T02:08:27.528Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
@@ -64401,7 +64405,7 @@
         "runId": "50949106772",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50949106772"
       },
-      "silentRefires": 3,
+      "silentRefires": 5,
       "absentRunIds": []
     },
     "land:land/bro-9736-short-email": {
@@ -64469,6 +64473,19 @@
       "lastSeen": "2026-12-22T04:40:07.700Z",
       "lastNotifiedAt": "2026-12-22T04:40:07.700Z",
       "lastSurfacedAt": "2026-12-22T04:40:07.700Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/codex-bro-8920": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-8920",
+      "firstSeen": "2026-12-22T06:07:33.974Z",
+      "incidentOpenedAt": "2026-12-22T06:07:33.974Z",
+      "lastSeen": "2026-12-22T06:07:33.974Z",
+      "lastNotifiedAt": "2026-12-22T06:07:33.974Z",
+      "lastSurfacedAt": "2026-12-22T06:07:33.974Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

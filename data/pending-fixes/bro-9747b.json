@@ -1,0 +1,64 @@
+{
+  "issueNumber": "bro-9747b",
+  "planId": "9f77c99b-49bc-45e0-be8a-f702dc4b6599",
+  "status": "applied",
+  "createdAt": "2026-12-22T04:50:21.015Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add sourced directors to 2 more tryout rows (Mamma Mia Skokie 2021, RSC Much Ado 2025) so the director rule settles their split Broadway links",
+    "steps": [
+      "Add the production director (Justin Brill), read off a review that credits them as director, so the transfer director rule can settle the old title-only Broadway link.",
+      "Add the production director (Michael Longhurst), read off a review that credits them as director, so the transfer director rule can settle the old title-only Broadway link."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mamma-mia-regional-2021",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Justin Brill",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the production director (Justin Brill), read off a review that credits them as director, so the transfer director rule can settle the old title-only Broadway link."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-royal-shakespeare-regional-2025",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Michael Longhurst",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the production director (Michael Longhurst), read off a review that credits them as director, so the transfer director rule can settle the old title-only Broadway link."
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T05:18:15.267Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for mamma-mia-regional-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for much-ado-about-nothing-royal-shakespeare-regional-2025"
+    }
+  ],
+  "executedIn": "ci"
+}
