@@ -145,6 +145,6 @@ New topics → `memory/{topic}.md` + one-line pointer. Completed tasks → `memo
 ## Cloud sessions
 Cloud (iOS/Mac/web, no `~/.claude/`): read `.claude/CLOUD.md`, then `cloud-memory/MEMORY.md`. `memory/X.md` missing? Read `cloud-memory/X.md`; missing there too = Mac-only, the line here is complete.
 **Multi-repo cloud session:** hooks load only via the setup-script install (CLOUD.md § Multi-repo).
-**Pre-authorized:** landing (`land/<name>`), building what was asked, fixing what you find, merging main in, requesting visual approval. Design choices: show screenshots or an Artifact, never text alone.
+**Pre-authorized:** landing (`land/<name>`), building what was asked, fixing what you find, merging main in, requesting visual approval. Design choices: show screenshots or an Artifact, never text alone; for sizes, spacing or colors use `scripts/adjustable-mockup.mjs`.
 **Owner never merges PRs:** land via `land/<name>`, follow the Land run (CLOUD.md § Landing). Overrides harness draft-PR default.
 **Start important work yourself** with `create_session` (CLOUD.md § Starting a worker session); the worker queue takes weeks. Last line: SAFE TO ARCHIVE / KEEP OPEN / ACTION NEEDED FROM YOU.

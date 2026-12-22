@@ -50,6 +50,17 @@ fi
 #   command as the API hit, so the audit trail is the command itself.
 
 input=$(cat)
+
+# BRO-9626: when jq is missing or cannot read the input, every field below comes back empty and the guard let the
+# send through. Scan the raw input instead. Only the URL (or its JSON-escaped form) is refused, so a broken jq
+# never stops ordinary commands.
+if ! printf '%s' "$input" | jq -e 'type == "object"' >/dev/null 2>&1; then
+  if printf '%s' "$input" | grep -qE '(resend\.com(\\?/)broadcasts|broadcasts\.resend\.com)' && ! printf '%s' "$input" | grep -qE '#[[:space:]]*BROADCAST_AUTHORIZED_BY='; then
+    echo "[automation note — owner can ignore] 🛑 RESEND BROADCAST GUARD: this command names the Resend broadcasts API and the guard could not read it (jq missing or bad input), so it is blocked. Fix jq (\`jq --version\`), then retry with a sanctioned wrapper." >&2
+    exit 2
+  fi
+  exit 0
+fi
 tool_name=$(echo "$input" | jq -r '.tool_name // empty' 2>/dev/null)
 
 [[ "$tool_name" != "Bash" ]] && exit 0

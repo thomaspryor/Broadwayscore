@@ -20,17 +20,20 @@
 #
 # Emergency override (an MCP call cannot carry an env prefix): create the file
 # $HOME/.claude/LAND_ENFORCE_OFF, or run the session with LAND_ENFORCE_OFF=1.
-# Fails open on any parse error.
+# Input it cannot read is refused (BRO-9626; it used to pass): this hook only runs on GitHub write tools, so
+# nothing else stalls. settings.json sets onFailure:"block" for the same reason: a crash or timeout blocks too.
 
 input=$(cat)
-tool_name=$(printf '%s' "$input" | jq -r '.tool_name // empty' 2>/dev/null) || exit 0
+[ "${LAND_ENFORCE_OFF:-0}" = "1" ] && exit 0
+[ -e "$HOME/.claude/LAND_ENFORCE_OFF" ] && exit 0
+if ! tool_name=$(printf '%s' "$input" | jq -er 'if type == "object" then .tool_name // "" else error("not an object") end' 2>/dev/null); then
+  echo "🛑 BLOCKED: the GitHub write guard could not read this call (jq missing or bad input), so it cannot tell whether it writes to main. Fix jq (\`jq --version\`), or push a land/<name> branch from the shell. Emergency override: create \$HOME/.claude/LAND_ENFORCE_OFF." >&2
+  exit 2
+fi
 case "$tool_name" in
   mcp__github__create_or_update_file|mcp__github__push_files|mcp__github__delete_file|mcp__github__merge_pull_request|mcp__github__enable_pr_auto_merge|mcp__github__create_pull_request) ;;
   *) exit 0 ;;
 esac
-
-[ "${LAND_ENFORCE_OFF:-0}" = "1" ] && exit 0
-[ -e "$HOME/.claude/LAND_ENFORCE_OFF" ] && exit 0
 
 # Normalize: GitHub resolves owner/repo case-insensitively, and tolerates
 # surrounding spaces and a trailing .git.
@@ -58,5 +61,5 @@ case "$branch" in
 esac
 # BRO-2394: visual-QA gate for MCP file writes carrying UI files (advisory).
 VG="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/lib/mcp-push-visual-gate.sh"
-[ -f "$VG" ] && { printf '%s' "$input" | bash "$VG"; exit $?; }
+[ -f "$VG" ] && { printf '%s' "$input" | bash "$VG"; [ $? -eq 2 ] && exit 2; }  # only its real refusal blocks; a crash in it stays advisory
 exit 0

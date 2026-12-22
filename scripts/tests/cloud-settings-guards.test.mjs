@@ -67,7 +67,7 @@ test('github-main-guard: land branches, other branches, other repos and other to
   assert.equal(runHook('github-main-guard.sh', { tool_name: 'Bash', tool_input: { command: 'ls' } }).status, 0);
 });
 
-test('github-main-guard: emergency override (env or ~/.claude/LAND_ENFORCE_OFF file) and garbage input fail open', () => {
+test('github-main-guard: emergency override (env or ~/.claude/LAND_ENFORCE_OFF file) lets it through; unreadable input is refused', () => {
   const blocked = mcp('create_or_update_file', { ...BWS, branch: 'main' });
   assert.equal(runHook('github-main-guard.sh', blocked, { env: { LAND_ENFORCE_OFF: '1' } }).status, 0);
   const home = path.join(scratch, 'home-off');
@@ -75,8 +75,16 @@ test('github-main-guard: emergency override (env or ~/.claude/LAND_ENFORCE_OFF f
   fs.writeFileSync(path.join(home, '.claude', 'LAND_ENFORCE_OFF'), '');
   assert.equal(runHook('github-main-guard.sh', blocked, { home }).status, 0);
   const r = spawnSyncStdinFile('bash', [path.join(HOOKS, 'github-main-guard.sh')], { input: 'not json', encoding: 'utf8', env: { ...process.env, HOME: fakeHome } });
-  assert.equal(r.status, 0);
+  assert.equal(r.status, 2);
+  assert.equal(runHook('github-main-guard.sh', blocked, { env: noJq() }).status, 2, 'a broken jq must not open main');
 });
+
+// BRO-9626: a jq that always fails, first on PATH.
+function noJq() {
+  const dir = fs.mkdtempSync(path.join(scratch, 'nojq-'));
+  fs.writeFileSync(path.join(dir, 'jq'), '#!/bin/sh\nexit 127\n', { mode: 0o755 });
+  return { PATH: `${dir}${path.delimiter}${process.env.PATH}` };
+}
 
 // ── block-resend-broadcasts.sh (repo copy of the Mac master) ───────────────
 
@@ -86,6 +94,13 @@ test('resend guard: a direct broadcasts API call is refused in cloud', () => {
   const r = runHook('block-resend-broadcasts.sh', bash('curl -X POST https://api.resend.com/broadcasts/abc/send -H "Authorization: Bearer x"'));
   assert.equal(r.status, 2, r.stderr);
   assert.match(r.stderr, /RESEND BROADCAST GUARD/);
+});
+
+test('resend guard: with jq broken, a broadcasts call is still refused and other commands still pass (BRO-9626)', () => {
+  const env = noJq();
+  assert.equal(runHook('block-resend-broadcasts.sh', bash('curl -X POST https://api.resend.com/broadcasts/abc/send'), { env }).status, 2);
+  assert.equal(runHook('block-resend-broadcasts.sh', bash('curl https://api.resend.com/broadcasts  # BROADCAST_AUTHORIZED_BY=x'), { env }).status, 0);
+  assert.equal(runHook('block-resend-broadcasts.sh', bash('ls -la'), { env }).status, 0);
 });
 
 test('resend guard: the sanctioned send script and unrelated commands pass', () => {
@@ -113,6 +128,11 @@ test('settings.json: new guards registered; notion-create-block unregistered and
   for (const t of ['create_or_update_file', 'push_files', 'delete_file', 'merge_pull_request', 'enable_pr_auto_merge']) {
     assert.ok(new RegExp(`^(?:${mcpGroup.matcher})$`).test(`mcp__github__${t}`), `matcher must cover ${t}`);
   }
+  // BRO-9626: a crash or timeout in this guard refuses the write. Only here: a guard on every Bash call would stall all work.
+  const guard = mcpGroup.hooks.find((h) => /github-main-guard/.test(h.command));
+  assert.equal(guard.onFailure, 'block');
+  assert.ok(guard.timeout >= 30);
+  for (const g of d.hooks.PreToolUse) for (const h of g.hooks) if (h !== guard) assert.notEqual(h.onFailure, 'block', h.command.slice(-60));
   assert.ok(!new RegExp(`^(?:${mcpGroup.matcher})$`).test('mcp__github__create_branch'), 'land branches are created with create_branch; must not be gated');
 });
 
