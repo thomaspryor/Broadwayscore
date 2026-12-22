@@ -580,7 +580,7 @@
       "resolveReason": "BRO-4956: superseded by the per-sender condition key"
     },
     "review-gap:blast-radius-refused": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "requestedDisposition": "human",
       "title": "Review-gap audit refused to write — 17.9% of shows changed coverage state",
@@ -591,7 +591,9 @@
       "lastSurfacedAt": "2026-12-18T16:09:16.163Z",
       "notifyCount": 97,
       "cardId": null,
-      "linearIdentifier": "BRO-9561"
+      "linearIdentifier": "BRO-9561",
+      "resolvedAt": "2026-12-22T17:34:41.242Z",
+      "resolveReason": "review-gap: blast-radius guard passed on a real run and the refusal has not fired for the incident gap"
     },
     "health-check:Cron failed: Weekly Video Reviews": {
       "status": "resolved",
@@ -19554,7 +19556,7 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-22T16:01:23.744Z",
+      "lastSeen": "2026-12-22T17:34:41.583Z",
       "lastNotifiedAt": "2026-12-22T16:01:23.744Z",
       "lastSurfacedAt": null,
       "notifyCount": 114,
@@ -19594,7 +19596,8 @@
         "private-jones-off-west-end-2026",
         "cirque-alice-west-end-2026",
         "taylor-mac-holiday-sauce-off-west-end-2026"
-      ]
+      ],
+      "silentRefires": 1
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -55430,13 +55433,13 @@
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
-      "lastSeen": "2026-12-22T10:04:58.064Z",
+      "lastSeen": "2026-12-22T17:39:34.921Z",
       "lastNotifiedAt": "2026-12-18T17:38:13.673Z",
       "lastSurfacedAt": "2026-12-18T17:38:13.673Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-9206",
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "resolved",
@@ -61799,13 +61802,13 @@
       "title": "Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
       "firstSeen": "2026-12-16T05:01:24.302Z",
       "incidentOpenedAt": "2026-12-16T05:01:24.302Z",
-      "lastSeen": "2026-12-22T10:04:58.097Z",
+      "lastSeen": "2026-12-22T17:39:34.958Z",
       "lastNotifiedAt": "2026-12-16T05:01:24.302Z",
       "lastSurfacedAt": "2026-12-16T05:01:24.302Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "dependabot-pr:1247": {
       "status": "resolved",
