@@ -1,0 +1,284 @@
+/**
+ * social-channels-report.js — the weekly social channels email (BRO-9741).
+ *
+ * Pure: no I/O. scripts/email-social-report.js fetches Buffer posts and
+ * PostHog visits, this module turns them into the report, and
+ * scripts/lib/social-channels-email.js renders it.
+ *
+ * The owner's rule for every claim (Dec 21-22 2026): a change counts only
+ * against a fair comparison (the channel's own normal), when it is bigger
+ * than normal weekly noise, and when it leads to a decision. A week with
+ * nothing beyond normal says so. Weekly judging goes through insight-gate.js
+ * (judgeWeek); see ./insight-gate-adapter.js.
+ *
+ * Fairness of "this week vs normal": Buffer only reports a post's totals so
+ * far, so an old post has had longer to collect views than a new one. Each
+ * Monday run stores this week's numbers as measured that Monday (the
+ * snapshot), and later weeks compare against those snapshots, so every week
+ * is measured at the same point. Weeks from before the first snapshot are
+ * rebuilt from today's totals (backfilled), which flatters them; while fewer
+ * than MIN_REAL_WEEKS real snapshots exist, a "below normal" verdict is not
+ * shown, since it could come from that flattery alone.
+ *
+ * Where a number comes from, per network (Buffer, checked Dec 22 2026):
+ *   reach   views (Instagram, Threads, TikTok, YouTube) or impressions (X, Facebook); Bluesky none
+ *   likes   reactions + comments + shares + reposts + quotes + saves (every network)
+ *   clicks  link clicks, X and Facebook only
+ *   follows new followers from a post, Instagram only
+ *   watch   average seconds watched, TikTok (and Instagram videos)
+ * Buffer's API has no follower counts for any network.
+ */
+const { judgeWeek } = require('./insight-gate-adapter');
+
+const NETWORKS = ['twitter', 'threads', 'bluesky', 'facebook', 'instagram', 'tiktok', 'youtube'];
+const NETWORK_NAMES = { twitter: 'X', bluesky: 'Bluesky', threads: 'Threads', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube' };
+const LANE_NAMES = { score: 'review score posts', brief: 'compare posts', 'london-compare': 'London comparison posts', 'weekly-roundup': 'weekly roundups', 'closing-soon': 'closing soon posts', video: 'videos', other: 'other posts' };
+const DAY_MS = 86400000;
+const WEEKS = 8;
+const MIN_REAL_WEEKS = 4;
+// A post "stood out" when it reached STANDOUT_X times its network's typical
+// post, with at least STANDOUT_MIN_REACH people, judged against at least
+// STANDOUT_MIN_BASELINE earlier posts on that network.
+const STANDOUT_X = 3;
+const STANDOUT_MIN_REACH = 150;
+const STANDOUT_MIN_BASELINE = 8;
+// Post types are compared over 8 weeks only when each side has this many posts.
+const LANE_MIN_POSTS = 8;
+const LANE_GAP = 1.5;
+const LANE_MIN_NETWORKS = 2;
+// A week first measured more than this long after it ended is not comparable.
+const LATE_MS = 36 * 3600 * 1000;
+
+const networkName = (s) => NETWORK_NAMES[s] || s;
+
+/** Monday 00:00 America/New_York of the week holding ms, as YYYY-MM-DD. */
+function weekKey(ms) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(new Date(ms));
+  const get = (t) => parts.find((p) => p.type === t).value;
+  const day = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[get('weekday')];
+  const d = new Date(Date.UTC(+get('year'), +get('month') - 1, +get('day')) - day * DAY_MS);
+  return d.toISOString().slice(0, 10);
+}
+const addWeeks = (key, n) => new Date(Date.parse(`${key}T12:00:00Z`) + n * 7 * DAY_MS).toISOString().slice(0, 10);
+
+function median(xs) {
+  const v = xs.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+
+/** Buffer metrics [{type,value}] → the numbers this report uses. */
+function postNumbers(metrics) {
+  const m = {};
+  for (const { type, value } of metrics || []) if (Number.isFinite(value)) m[type] = value;
+  return {
+    reach: m.views ?? m.impressions ?? null,
+    likes: ['reactions', 'comments', 'shares', 'reposts', 'quotes', 'saves'].reduce((s, t) => s + (m[t] || 0), 0),
+    comments: m.comments || 0,
+    clicks: m.clicks ?? null,
+    follows: m.follows ?? null,
+    watch: m.averageTimeWatched ?? null,
+  };
+}
+
+/** One network's week: posts → totals. */
+function summarize(posts, service) {
+  const withReach = posts.filter((p) => p.reach != null);
+  const reach = withReach.reduce((s, p) => s + p.reach, 0);
+  const likesOnReach = withReach.reduce((s, p) => s + p.likes, 0);
+  const clicks = posts.filter((p) => p.clicks != null);
+  const follows = posts.filter((p) => p.follows != null);
+  const watch = posts.filter((p) => p.watch != null && p.watch > 0);
+  return {
+    posts: posts.length,
+    // A week with no posts reached 0 people; null only for a network that reports no reach (Bluesky).
+    reach: withReach.length ? reach : (posts.length || service === 'bluesky' ? null : 0),
+    medianReach: median(withReach.map((p) => p.reach)),
+    likes: posts.reduce((s, p) => s + p.likes, 0),
+    comments: posts.reduce((s, p) => s + p.comments, 0),
+    likeRate: reach > 0 ? likesOnReach / reach : null,
+    clicks: clicks.length ? clicks.reduce((s, p) => s + p.clicks, 0) : null,
+    follows: follows.length ? follows.reduce((s, p) => s + p.follows, 0) : null,
+    watch: watch.length ? median(watch.map((p) => p.watch)) : null,
+  };
+}
+
+/**
+ * Posts (buildPostRows rows from social-report.js, plus metrics) → per-week,
+ * per-network summaries for every week in `weeks`.
+ */
+function weeklyFromPosts(posts, weeks) {
+  const out = {};
+  for (const w of weeks) out[w] = {};
+  const byWeek = {};
+  for (const p of posts) {
+    const w = weekKey(Date.parse(p.sentAt));
+    if (!(w in out)) continue;
+    ((byWeek[w] ||= {})[p.service] ||= []).push(p);
+  }
+  for (const w of weeks) for (const s of NETWORKS) out[w][s] = summarize((byWeek[w] && byWeek[w][s]) || [], s);
+  return out;
+}
+
+/**
+ * @param posts   [{id, service, sentAt, lane, title, link, metrics}] sent posts, 9+ weeks
+ * @param people  {week: {network: uniquePeople}} people the automatic posts sent to the site
+ * @param peopleTotal {week: uniquePeople} the same across all networks, deduplicated
+ * @param reddit  {week: uniquePeople} people from Reddit (the owner's own posts; shown apart)
+ * @param history {weeks: {week: {backfilled?, networks: {network: summary}}}} stored snapshots
+ * @param now     ms; the report covers the last full Mon-Sun week (ET) before now
+ * @returns {report, history} report for the email, history with this week's snapshot added
+ */
+function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit = {}, history = { weeks: {} }, now = Date.now() } = {}) {
+  const week = addWeeks(weekKey(now), -1);
+  const prior = Array.from({ length: WEEKS }, (_, i) => addWeeks(week, i - WEEKS)); // oldest first
+  const rows = posts.map((p) => ({ ...p, ...postNumbers(p.metrics), week: weekKey(Date.parse(p.sentAt)) }));
+  const rebuilt = weeklyFromPosts(rows, [...prior, week]);
+
+  const stored = (history && history.weeks) || {};
+  const weekData = {};
+  for (const w of prior) weekData[w] = stored[w] && !stored[w].backfilled ? stored[w] : { backfilled: true, networks: rebuilt[w] };
+  // A re-run (backup cron, redispatch, manual run) keeps the snapshot taken on
+  // time and never re-measures the week at a later age. A first measurement
+  // more than LATE_MS after the week ended is not comparable either, so it is
+  // stored as backfilled.
+  const existing = stored[week] || null; // kept as is, backfilled or not: never re-measured
+  const late = now - Date.parse(`${addWeeks(week, 1)}T05:00:00Z`) > LATE_MS;
+  weekData[week] = existing || { networks: rebuilt[week], measuredAt: new Date(now).toISOString(), ...(late ? { backfilled: true } : {}) };
+  const realWeeks = prior.filter((w) => !weekData[w].backfilled).length;
+  const firstWeek = (net) => rows.filter((r) => !net || r.service === net).reduce((m, r) => (m && m < r.week ? m : r.week), null);
+  // Weeks before an account's first post are not "zero weeks" (per network too).
+  const judgedFor = (net) => { const f = firstWeek(net); return f ? prior.filter((w) => w >= f) : []; };
+  const judged = judgedFor(null);
+
+  // Buffer metrics: a drop counts only against weeks measured the same way (real
+  // snapshots), and only once MIN_REAL_WEEKS of them exist. Backfilled weeks are
+  // flattered, so a drop against them could be that flattery alone.
+  const judgeBuffer = (cur, weeks, valueOf) => {
+    const j = judgeWeek(cur, weeks.map(valueOf));
+    if (j.verdict !== 'down') return j;
+    const real = weeks.filter((w) => !weekData[w].backfilled);
+    if (real.length < MIN_REAL_WEEKS) return { ...j, verdict: 'normal', downHeld: true };
+    const r = judgeWeek(cur, real.map(valueOf));
+    return r.verdict === 'down' ? r : { ...r, verdict: r.verdict === 'too-few' ? 'too-few' : 'normal' };
+  };
+  const sum = (w, key, nets = NETWORKS) => nets.reduce((s, n) => s + ((weekData[w].networks[n] || {})[key] || 0), 0);
+  const peopleIn = (w, n) => ((people[w] || {})[n] || 0);
+  // Total people across networks: the deduplicated count when given (a reader
+  // who came from two networks is one person), else the per-network sum.
+  const peopleAll = (w) => (Number.isFinite(peopleTotal[w]) ? peopleTotal[w] : NETWORKS.reduce((s, n) => s + peopleIn(w, n), 0));
+  const reachNets = NETWORKS.filter((n) => n !== 'bluesky');
+
+  // Headline numbers: this week, its normal range, and whether it is outside it.
+  const tiles = {
+    reach: { key: 'reach', value: sum(week, 'reach', reachNets), ...judgeBuffer(sum(week, 'reach', reachNets), judged, (w) => sum(w, 'reach', reachNets)) },
+    likes: { key: 'likes', value: sum(week, 'likes'), ...judgeBuffer(sum(week, 'likes'), judged, (w) => sum(w, 'likes')) },
+    // Visits come straight from PostHog for every week, so drops are fair from day one.
+    people: { key: 'people', value: peopleAll(week), ...judgeWeek(peopleAll(week), judged.map(peopleAll)) },
+    reddit: { key: 'reddit', value: reddit[week] || 0, ...judgeWeek(reddit[week] || 0, prior.map((w) => reddit[w] || 0)) },
+  };
+  const posted = sum(week, 'posts');
+  const postedNormal = median(judged.map((w) => sum(w, 'posts')));
+
+  // Per network: this week against its own normal.
+  const networks = NETWORKS.map((n) => {
+    const cur = weekData[week].networks[n] || summarize([], n);
+    const own = judgedFor(n);
+    const val = (key) => (w) => (weekData[w].networks[n] || {})[key] || 0;
+    const eight = summarize(rows.filter((r) => r.service === n && own.includes(r.week)));
+    return {
+      network: n,
+      name: networkName(n),
+      ...cur,
+      people: peopleIn(week, n),
+      reachJudge: cur.reach == null ? null : judgeBuffer(cur.reach, own, val('reach')),
+      likesJudge: judgeBuffer(cur.likes, own, val('likes')),
+      peopleJudge: judgeWeek(peopleIn(week, n), own.map((w) => peopleIn(w, n))),
+      normal: { medianReach: eight.medianReach, likeRate: eight.likeRate, watch: eight.watch, postsPerWeek: own.length ? eight.posts / own.length : null, peoplePerWeek: own.length ? own.reduce((s, w) => s + peopleIn(w, n), 0) / own.length : null },
+    };
+  }).filter((r) => r.posts > 0 || r.normal.postsPerWeek > 0);
+
+  // Posts that stood out: far above their own network's typical post.
+  const standouts = rows.filter((r) => r.week === week && r.reach != null).map((r) => {
+    const base = rows.filter((b) => b.service === r.service && prior.includes(b.week) && b.reach != null);
+    const typical = median(base.map((b) => b.reach));
+    return { ...r, typical, times: typical ? r.reach / typical : null, baseline: base.length };
+  }).filter((r) => r.baseline >= STANDOUT_MIN_BASELINE && r.reach >= STANDOUT_MIN_REACH && r.times >= STANDOUT_X)
+    .sort((a, b) => b.times - a.times).slice(0, 3);
+
+  // Post types over the 8 earlier weeks (this week's young posts left out, so
+  // a type posted mostly lately is not judged on half-grown numbers). Compared
+  // inside each network: a type's typical post against the network's typical
+  // post. A type counts as better or worse only when that holds on at least
+  // LANE_MIN_NETWORKS networks with LANE_MIN_POSTS posts each, so one network's
+  // habits (videos only exist on TikTok and YouTube) cannot pass for a type effect.
+  const window = rows.filter((r) => prior.includes(r.week) && r.reach != null);
+  const lanes = [];
+  for (const lane of new Set(window.map((r) => r.lane))) {
+    const per = [];
+    for (const n of NETWORKS) {
+      const mine = window.filter((r) => r.service === n && r.lane === lane).map((r) => r.reach);
+      const rest = window.filter((r) => r.service === n && r.lane !== lane).map((r) => r.reach);
+      if (mine.length >= LANE_MIN_POSTS && rest.length >= LANE_MIN_POSTS) per.push({ network: n, posts: mine.length, ratio: median(mine) / Math.max(1, median(rest)) });
+    }
+    if (per.length >= LANE_MIN_NETWORKS) lanes.push({ lane, name: LANE_NAMES[lane] || lane, networks: per, posts: per.reduce((s, x) => s + x.posts, 0), index: median(per.map((x) => x.ratio)) });
+  }
+  lanes.sort((a, b) => b.index - a.index);
+
+  // Decisions: only what clears a fair comparison and points at an action.
+  const decisions = [];
+  for (const l of lanes) {
+    const allUp = l.networks.every((x) => x.ratio >= LANE_GAP);
+    const allDown = l.networks.every((x) => x.ratio <= 1 / LANE_GAP);
+    if (!allUp && !allDown) continue;
+    const names = l.networks.map((x) => networkName(x.network)).join(', ');
+    decisions.push({ kind: 'lane', text: allUp
+      ? `${cap(l.name)} reached about ${l.index.toFixed(1)} times as many as other posts on the same network, on every network with enough of them (${names}; ${l.posts} posts, last ${WEEKS} weeks). Worth posting more of them.`
+      : `${cap(l.name)} reached about ${Math.round(l.index * 100)}% of what other posts reach on the same network, on every network with enough of them (${names}; ${l.posts} posts, last ${WEEKS} weeks). Worth posting fewer, or changing them.` });
+  }
+  const zeroSite = networks.filter((r) => r.normal.postsPerWeek >= 2 && (r.normal.peoplePerWeek || 0) < 1 && !['tiktok', 'youtube', 'instagram'].includes(r.network));
+  for (const r of zeroSite) decisions.push({ kind: 'network', text: `${r.name} sent fewer than 1 person a week to the site over ${WEEKS} weeks while posting ${r.normal.postsPerWeek.toFixed(0)} times a week. If site visits are the goal, it is the first network to cut.` });
+  for (const s of standouts) decisions.push({ kind: 'standout', text: `"${s.title}" on ${networkName(s.service)} reached ${fmt(s.reach)}, ${s.times.toFixed(1)} times a typical ${networkName(s.service)} post. One post proves little, but it is worth a look at what made it travel.` });
+
+  // The headline uses only the three totals and the strict standout test. The
+  // per-network table colours its own cells, but with ~20 per-network checks a
+  // week one would trip by chance most weeks, so they never drive the headline.
+  const flagged = [tiles.reach, tiles.likes, tiles.people].filter((t) => t.verdict === 'up' || t.verdict === 'down');
+  const tileFlags = flagged.map((t) => `${{ reach: 'Views and impressions', likes: 'Likes and shares', people: 'People sent to the site' }[t.key]} ${t.verdict === 'up' ? 'above' : 'below'} normal`);
+  const standoutLine = standouts.length
+    ? `${standouts.length === 1 ? 'One post' : `${standouts.length} posts`} broke out: ${standouts.map((s) => `${networkName(s.service)} (${s.times.toFixed(1)}x a typical post)`).join(', ')}`
+    : null;
+  const lines = [...tileFlags, standoutLine].filter(Boolean);
+  const verdict = lines.length ? `${lines.join('. ')}.` : 'Nothing moved outside its normal range this week.';
+
+  const report = {
+    generatedAt: new Date(now).toISOString(),
+    week, weekEnd: addWeeks(week, 1), prior, realWeeks, minRealWeeks: MIN_REAL_WEEKS,
+    // First email of the month carries the slow 8-week calls (post types, networks to cut).
+    monthly: new Date(now).getUTCDate() <= 7,
+    verdict, posted, postedNormal, tiles, networks, standouts, lanes, decisions,
+    series: {
+      people: [...prior, week].map((w) => ({ week: w, byNetwork: Object.fromEntries(NETWORKS.map((n) => [n, peopleIn(w, n)])) })),
+      reddit: [...prior, week].map((w) => ({ week: w, people: reddit[w] || 0 })),
+      reach: [...prior, week].map((w) => ({ week: w, reach: sum(w, 'reach', reachNets), backfilled: !!weekData[w].backfilled })),
+    },
+  };
+  const oldest = addWeeks(week, -(WEEKS + 3)); // keep 12 weeks
+  // The send receipt is separate from whether the snapshot counts for comparisons.
+  const newHistory = { alreadyEmailed: !!(existing && existing.emailedAt), weeks: Object.fromEntries(Object.entries({ ...stored, [week]: weekData[week] }).filter(([w]) => w >= oldest)) };
+  return { report, history: newHistory };
+}
+
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function fmt(n) { return n == null ? 'n/a' : Math.round(n).toLocaleString('en-US'); }
+
+/** Mark the week's snapshot as emailed (after a successful send). */
+function markEmailed(history, week, at) {
+  const h = { ...history, weeks: { ...history.weeks } };
+  if (h.weeks[week]) h.weeks[week] = { ...h.weeks[week], emailedAt: at };
+  delete h.alreadyEmailed;
+  return h;
+}
+
+module.exports = { buildChannelsReport, markEmailed, weekKey, addWeeks, postNumbers, summarize, median, networkName, NETWORKS, NETWORK_NAMES, fmt };

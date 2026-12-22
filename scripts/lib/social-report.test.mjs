@@ -325,6 +325,8 @@ test('video posts are named after the show their caption mentions', () => {
   assert.equal(showInCaption('The Imaginary Invalid just opened on Broadway', shows).id, 'a');
   assert.equal(showInCaption('Chess fans, this one is for you', shows), null); // too short to trust
   assert.equal(showInCaption('Here is how we score a show.', shows), null);
+  // BRO-9741: video captions open with a fixed link line; the show is in the next line.
+  assert.equal(showInCaption('See every review at broadwayscorecard.com\n\nThe Imaginary Invalid has an 86 Critic Score', shows).id, 'a');
   const rows = buildPostRows([
     { id: 'v1', sentAt: '2026-10-20T12:00:00Z', service: 'tiktok', isVideo: true, text: 'The Imaginary Invalid just opened on Broadway and 20 critics have weighed in', metrics: [] },
     { id: 'v2', sentAt: '2026-10-20T12:00:00Z', service: 'tiktok', isVideo: true, text: 'Here is how we score a show.', metrics: [] },

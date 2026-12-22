@@ -76,7 +76,8 @@ function indexLedger(ledger) {
  * too likely to be an ordinary word.
  */
 function showInCaption(text, shows) {
-  const first = String(text || '').split('\n')[0];
+  // Video captions open with a fixed "See every review at ..." line; the show is named in the next one.
+  const first = String(text || '').split('\n').find((l) => l.trim() && !/^see every review/i.test(l.trim())) || '';
   let best = null;
   for (const s of shows || []) {
     const t = s && s.title;

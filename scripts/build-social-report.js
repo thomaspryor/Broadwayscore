@@ -42,12 +42,13 @@ const NOT_PENDING = new Set(['sent', 'error', 'draft']);
  * into sent (with metrics) and still to go out. One query for both keeps the
  * report to ~20 calls of the 250-a-day Buffer allowance the autopost shares.
  */
-async function fetchPosts(orgIds, sinceIso) {
+async function fetchPosts(orgIds, sinceIso, { maxPages = MAX_PAGES } = {}) {
   const sent = [];
   const pending = [];
+  let truncated = false;
   for (const orgId of orgIds) {
     let after = null;
-    for (let page = 0; page < MAX_PAGES; page++) {
+    for (let page = 0; page < maxPages; page++) {
       const d = await gql(`query Posts($input: PostsInput!, $after: String) {
         posts(input: $input, first: 100, after: $after) {
           pageInfo { hasNextPage endCursor }
@@ -72,11 +73,11 @@ async function fetchPosts(orgIds, sinceIso) {
         }
       }
       if (!d.posts.pageInfo.hasNextPage) break;
-      if (page === MAX_PAGES - 1) console.log(`::warning::Buffer has more than ${MAX_PAGES * PAGE_SIZE} posts in the window; the report counts the first ${MAX_PAGES * PAGE_SIZE} only`);
+      if (page === maxPages - 1) { truncated = true; console.log(`::warning::Buffer has more than ${maxPages * PAGE_SIZE} posts in the window; the report counts the first ${maxPages * PAGE_SIZE} only`); break; }
       after = d.posts.pageInfo.endCursor;
     }
   }
-  return { sent, pending };
+  return { sent, pending, truncated };
 }
 
 async function fetchVisits(days) {
@@ -136,4 +137,5 @@ async function main() {
   console.log(`[social] wrote ${out}`);
 }
 
-main();
+if (require.main === module) main();
+module.exports = { fetchOrgIds, fetchPosts };
