@@ -114,6 +114,14 @@ export function renderForDecision(slug: string, decision: RefreshDecision, build
  * without touching the store.
  */
 export const getShowForRender = cache(async (slug: string): Promise<ShowRender | null> => {
+  // BRO-9787: made-up "unusual state" shows for /dev/show-states, on `next dev`
+  // only. The literal NODE_ENV test lets the production build drop this branch
+  // and never bundle the fixtures (scripts/check-dev-only-routes.js checks).
+  if (process.env.NODE_ENV === 'development' && slug.startsWith('dev-state-')) {
+    const { devStateRender } = await import('@/lib/dev-show-states/render');
+    const devRender = devStateRender(slug);
+    if (devRender) return devRender; // no such made-up state: read the slug normally
+  }
   // Loaded lazily: show-refresh.ts is server-only and reads the manifest.
   if (!showRefreshEnabled()) return baselineRender(slug);
   try {

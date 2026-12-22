@@ -28,6 +28,10 @@ const redundantJsonExcludes = require('./scripts/lib/trace-route-excludes').redu
 
 const nextConfig = {
   reactStrictMode: true,
+  // BRO-9787: `page.dev.tsx` routes (e.g. /dev/show-states) exist only under
+  // `next dev`. Production builds never see them, so they can't deploy.
+  // Guard: scripts/check-dev-only-routes.js (postbuild) + tests/unit/dev-show-states-guard.test.mjs.
+  pageExtensions: require('./scripts/lib/dev-only-routes').pageExtensionsFor(process.env.NODE_ENV),
   // AGENTS.md contains project instructions. Next dev must not append its
   // generated agent rules to that tracked file (BRO-6568).
   agentRules: false,
@@ -95,6 +99,8 @@ const nextConfig = {
   },
   outputFileTracingExcludes: {
     '**/*': [
+      // BRO-9787: dev-only made-up shows; the build drops the code that loads them.
+      'src/lib/dev-show-states/**',
       'data/audit/**',
       'data/review-texts/**',
       // ~2400 cast files (~300MB total). Tony pages now consume cast data
