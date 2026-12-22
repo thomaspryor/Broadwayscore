@@ -27,6 +27,13 @@ function parts(series, [a, b]) {
   return { r: series.slice(-a), p: series.slice(-a - b, -a) };
 }
 
+/** Over 4 weeks, one odd week is not a trend: without the most extreme one, the rest must still have moved. */
+function holds(weeks, before, dir, win) {
+  if (win[0] > 4) return true;
+  const rest = [...weeks].sort((a, b) => (dir === 'up' ? a - b : b - a)).slice(0, -1);
+  return dir === 'up' ? mean(rest) >= before * (1 + MIN_REL) : mean(rest) <= before * (1 - MIN_REL);
+}
+
 /** A share of a total (0-1), from weekly counts and weekly totals. */
 function judgeShare(counts, totals, win) {
   const c = parts(counts, win); const t = parts(totals, win);
@@ -39,7 +46,8 @@ function judgeShare(counts, totals, win) {
   const rel = Math.abs(now - before) / Math.max(1e-9, Math.min(before, 1 - before));
   const enough = Math.max(sum(c.r), before * sum(t.r)) >= MIN_COUNT;
   const real = enough && noise > 0 && Math.abs(now - before) >= CUT * noise && rel >= MIN_REL;
-  return { now, before, real: real ? (now > before ? 'up' : 'down') : null };
+  const dir = now > before ? 'up' : 'down';
+  return { now, before, real: real && holds(c.r.map((x, i) => (t.r[i] ? x / t.r[i] : 0)), before, dir, win) ? dir : null };
 }
 
 /** A weekly level: a count (visitors, sales), or with {rate:true} any other number. */
@@ -51,7 +59,8 @@ function judgeLevel(series, win, { rate = false } = {}) {
   const noise = Math.max(wobble(s.p), floor) * Math.sqrt(1 / win[0] + 1 / win[1]);
   const enough = rate || Math.max(sum(s.r), before * win[0]) >= MIN_COUNT;
   const real = enough && (noise > 0 || (before === 0 && now > 0)) && Math.abs(now - before) >= (win[1] <= 8 ? 4 : CUT) * noise && (before === 0 || Math.abs(now / before - 1) >= MIN_REL);
-  return { now, before, real: real ? (now > before ? 'up' : 'down') : null };
+  const dir = now > before ? 'up' : 'down';
+  return { now, before, real: real && holds(s.r, before, dir, win) ? dir : null };
 }
 
 /** Both questions at once, with the words the email uses. */

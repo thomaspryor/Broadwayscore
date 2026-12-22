@@ -202,6 +202,7 @@ test('a real-looking move whose cause could not be checked stays out of the top 
   const m = build({ site: s });
   assert.ok(!m.shifts.some((t) => /ChatGPT/.test(t)));
   assert.match(m.trends.sources.find((t) => /ChatGPT/.test(t.name)).note, /could not check/);
+  assert.doesNotMatch(m.html({}), /Everything stayed within its normal movement/);
 });
 
 test('ticket sales: every week end is fetched two days past Sunday, and a bad date is an error, not a missing sale', async () => {

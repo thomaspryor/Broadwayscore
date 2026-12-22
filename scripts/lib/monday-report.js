@@ -221,12 +221,12 @@ function buildMondayReport(x) {
   const mLabels = months.map((m, i) => mon(m.month) + (partial && i === months.length - 1 ? '*' : ''));
   const mNote = partial ? ` (*${mon(thisMonth)} 1–${Number(week.end.slice(8))} only)` : '';
   const grp = (ks) => site.sourceEnds.map((_, i) => sum(ks.map((k) => (site.sources[k] || [])[i] || 0)));
-  const aw = site.accountWeeks.map((w, i) => (signups ? { end: w.end, fresh: signups[i], returning: Math.max(0, w.fresh + w.returning - signups[i]) } : w));
+  const aw = site.accountWeeks.map((w, i) => (signups ? { ...w, signups: signups[i] } : w));
   const charts = {
     visitors: { height: 150, alt: 'Visitors by month', config: barChart(mLabels, months.map((m) => Math.round(m.visitors / 100) / 10), C.blue, '#9cc3f1', partial) },
     sources: { height: 210, alt: 'Visits each week by source', config: { type: 'bar', data: { labels: site.sourceEnds.map(day), datasets: [set('Google', grp(['Google']), C.blue), set('Direct', grp(['Direct']), C.orange), set('Other search', grp(['Other search']), C.green), set('Social, email, links', grp(['Social', 'Email', 'AI', 'Other sites']), C.amber)] }, options: { legend, scales: { xAxes: [flat({ ...axis(true, { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }), categoryPercentage: 0.95 })], yAxes: [axis(true, { maxTicksLimit: 5 })] } } } },
     returning: { height: 210, alt: 'Returning visitors: stayed, back after a gap, were new last time, and lost', config: { type: 'bar', data: { labels: site.roll.map((r) => day(r.end)), datasets: [set('Stayed', site.roll.map((r) => r.stayed), C.green), set('Back after a gap', site.roll.map((r) => r.back), C.orange), set('Were new last time', site.roll.map((r) => r.wereNew), C.blue), set('Lost', site.roll.map((r) => r.stayed - r.before), C.grey)] }, options: { legend, scales: { xAxes: [flat(axis(true, { maxRotation: 0 }))], yAxes: [axis(true, { maxTicksLimit: 6 })] } } } },
-    accounts: { height: 170, alt: signups ? 'Signed-in people each week, returning and new' : 'Signed-in people each week', config: { type: 'line', data: { labels: aw.map((w) => day(w.end)), datasets: signups ? [line('Returning accounts', aw.map((w) => w.returning), C.green), line('New accounts', aw.map((w) => w.fresh), C.blue)] : [line('Active accounts', aw.map((w) => w.returning + w.fresh), C.green)] }, options: { legend, scales: { xAxes: [flat(axis(false, { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }))], yAxes: [axis(false, { maxTicksLimit: 5, min: 0 })] } } } },
+    accounts: { height: 170, alt: signups ? 'Signed-in people each week, returning and new' : 'Signed-in people each week', config: { type: 'line', data: { labels: aw.map((w) => day(w.end)), datasets: signups ? [line('Returning accounts', aw.map((w) => w.returning), C.green), line('New accounts', aw.map((w) => w.signups), C.blue)] : [line('Active accounts', aw.map((w) => w.returning + w.fresh), C.green)] }, options: { legend, scales: { xAxes: [flat(axis(false, { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }))], yAxes: [axis(false, { maxTicksLimit: 5, min: 0 })] } } } },
   };
   if (T) charts.commission = { height: 140, alt: 'Ticket commission by month', config: barChart(mLabels, months.map((m) => Math.round(T.months[m.month] || 0)), C.green, '#8fe0cc', partial) };
 
@@ -253,6 +253,8 @@ function buildMondayReport(x) {
     ...['sources', 'countries', 'devices', 'sections'].flatMap((k) => tr[k].filter((t) => t.recent && !t.one && !t.unchecked).map((t) => t.note)),
   ];
 
+  const unproven = ['sources', 'countries', 'devices', 'sections'].some((k) => tr[k].some((t) => t.recent));
+
   // Tables.
   const kpi = [
     ['Visitors', last.visitors, avg('visitors'), now.visitors, prev.visitors, n0],
@@ -278,7 +280,7 @@ function buildMondayReport(x) {
   const html = (img) => {
     const pic = (k) => (img[k] ? `<img src="cid:${img[k]}" alt="${escapeHtml(charts[k].alt)}" width="420" style="display:block;width:100%;max-width:560px;height:auto;margin:6px 0 2px;">` : '');
     let h = `<div style="color:#4b5563;font-size:14px;">Broadway Scorecard · your Monday report</div><h1 style="font-size:20px;margin:0 0 10px;">Week of ${weekLabel}</h1>`;
-    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'sources', T && 'ticket sales', signups && 'new accounts'].filter(Boolean))}.`}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
+    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'sources', T && 'ticket sales', signups && 'new accounts'].filter(Boolean))}.`}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, change(c, d)]));
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${why(tickets.error)})` : ''}.`);

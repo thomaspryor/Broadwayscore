@@ -58,3 +58,10 @@ test('a person who only came less is not said to have stopped', () => {
   assert.equal(driver({ now: 200, before: 300, topDrop: 60, topBefore: 120, pages: [] }, 'down').still, 60);
   assert.equal(driver({ now: 60, before: 180, topDrop: 118, topBefore: 118, pages: [] }, 'down').still, 0);
 });
+
+test('one odd week is not a 4-week trend', () => {
+  const x = [...[...Array(22)].map((_, i) => 100 + (i % 2) * 6), 100, 100, 100, 300];
+  assert.equal(levelVerdict(x).recent, null);
+  assert.equal(shareVerdict(x, Array(26).fill(4000)).recent, null);
+  assert.equal(levelVerdict([...x.slice(0, 22), 200, 210, 190, 300]).recent, 'up');
+});
