@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T22:26:10.648Z",
+  "generatedAt": "2026-12-22T23:04:26.281Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -102,10 +102,6 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -124,9 +120,13 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "chicagotribune",
+      "error": "fetchPage returned an unexpected page for https://www.chicagotribune.com/wp-json/wp/v2/posts?categories=135&per_page=20&"
     }
   ],
-  "itemsScanned": 1342,
+  "itemsScanned": 1331,
   "matchedGaps": 12,
   "possibleGaps": 3,
   "gaps": [
@@ -188,6 +188,15 @@
       "showId": "nutcracker-west-end-2026",
       "title": "Nutcracker",
       "level": "matched",
+      "outletId": "theater-life",
+      "url": "https://theaterlife.com/new-american-youth-ballet-presents-nutcracker-gone-nuts-december-19-at-bmcc-tribeca-performing-arts-center/",
+      "headline": "New American Youth Ballet Presents Nutcracker Gone Nuts December 19 at BMCC Tribeca Performing Arts Center",
+      "publishDate": "2026-12-14"
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "level": "matched",
       "outletId": "seeing-dance",
       "url": "https://www.seeingdance.com/bayerisches-staatsballett-the-nutcracker-261222/",
       "headline": "Bayerisches Staatsballett in John Neumeier’s The Nutcracker",
@@ -219,15 +228,6 @@
       "url": "https://viewfromthegods.co.uk/2026/12/19/sherlocks-last-tape-southwark-playhouse-borough/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=sherlocks-last-tape-southwark-playhouse-borough",
       "headline": "“Sherlock’s Last  Tape” Southwark Playhouse Borough",
       "publishDate": "2026-12-19"
-    },
-    {
-      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
-      "title": "The Choir of Man",
-      "level": "matched",
-      "outletId": "theatre-vibe",
-      "url": "https://theatrevibe.co.uk/2026/12/22/review-the-choir-of-man-arts-marble-arch-2026/",
-      "headline": "Review: The Choir of Man, Arts Marble Arch (2026)",
-      "publishDate": "2026-12-22"
     },
     {
       "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
