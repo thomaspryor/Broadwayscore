@@ -9,7 +9,7 @@ const {
   explainExclusion, humanClearsWrongProduction, wrongShowExplicitlyCleared,
   canonicalizeUrlForDedup, areSameCriticFuzzy, textsConfirmedDifferent, ownCvAffirmsReview,
 } = require('../review-guards');
-const { foldDiacritics } = require('../title-match');
+const { foldDiacritics } = require('../url-slug');
 
 /** The canonical exclusion verdict, with duplicate pointers read the way the rebuild reads them. */
 const exclusionReason = (file, show) => explainExclusion(file.data, show, file.filePath || '', { alignDuplicateOfWithRebuild: true });
