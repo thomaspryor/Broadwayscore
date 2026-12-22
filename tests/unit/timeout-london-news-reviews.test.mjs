@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// Fixture shows.json: the poller reads it on load, and a bot data commit must not turn this test red.
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const poller = require('../../scripts/outlet-listing-poller.js');
 const { findMatchingShows } = require('../../scripts/lib/outlet-listing-helpers.js');
 
