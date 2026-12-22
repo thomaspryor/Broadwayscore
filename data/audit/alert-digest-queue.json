@@ -424,5 +424,36 @@
       }
     ],
     "queuedAt": "2026-12-22T09:54:36.726Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8828-west-end-v2",
+    "title": "Landing blocked: lint-workflows red on land/bro-8828-west-end-v2",
+    "description": "land.yml did not land land/bro-8828-west-end-v2: the lint-workflows gate went red at 9ae35964b1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51034872302",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8828-west-end-v2"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "9ae35964b17f797b5746c005ecac9c8dbd98272b"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51034872302"
+      }
+    ],
+    "queuedAt": "2026-12-22T11:03:46.402Z"
   }
 ]
