@@ -3,7 +3,7 @@
     "postedDetection": "skipped",
     "postedDetectionFailingSince": "2026-12-21T21:42:05.790Z",
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-22T18:57:48.241Z"
+    "lastRun": "2026-12-22T20:53:29.171Z"
   },
   "drafts": {
     "phyl-off-broadway-2026": {
@@ -3768,31 +3768,34 @@
       "market": "west-end",
       "subreddit": "TheWestEnd",
       "score": 85,
-      "reviewCount": 15,
+      "reviewCount": 16,
       "url": "https://westendscorecard.com/show/nutcracker-west-end",
       "notability": 66,
       "createdAt": "2026-12-21T22:36:53.316Z",
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for Nutcracker at the London Coliseum. 85/100 from 15 critics, with 8 raves!",
-      "body": "I found 15 reviews for ENB's Nutcracker: 8 raves and 7 positive. Audiences are at a B+ (from 105 ratings on Mezzanine).\n\nhttps://westendscorecard.com/show/nutcracker-west-end\n\nVera Liber at the British Theatre Guide wrote \"The whole production spills with imagination and delight.\" Jenny Gilbert at The Arts Desk was drier about it, saying the production, to its credit, could be called \"The People’s Nutcracker\".\n\nI haven't seen this one yet, but a warm, sparkly Christmas night out sounds tempting. Anyone been?",
-      "why": "Leads with the show, the score and the 8 raves, then lets two short critic quotes carry it, with a plain 'haven't seen it' close and a real question for people who've gone.",
-      "expectedPushback": "Of course a Christmas Nutcracker gets good reviews, it's basically critic-proof, so what's the point of a score?",
-      "suggestedReply": "Ha, fair, it's a seasonal favorite for a reason. I just like seeing what the critics actually wrote, and this crop was warmer than I expected.",
+      "title": "Reviews are in for Nutcracker at the London Coliseum. 85/100 from 16 critics, and 9 of them are raves",
+      "body": "I found 16 reviews: 9 raves and 7 positive. Audiences are at a B+ (on Mezzanine, 105 ratings so far), so a notch under the critics.\n\nhttps://westendscorecard.com/show/nutcracker-west-end\n\nVera Liber at British Theatre Guide wrote \"The whole production spills with imagination and delight.\" Jenny Gilbert at The Arts Desk said \"This production, to its credit, could be called \"The People's Nutcracker\".\"\n\nI haven't seen this one yet, but a warm, sparkly ballet sounds pretty good in December. Has anyone been?",
+      "why": "Leads with the 9 raves out of 16 and the review count, then lets two short quotes carry it, with Gilbert's 'The People's Nutcracker' line as the charming, specific detail.",
+      "expectedPushback": "Someone says a holiday Nutcracker is basically critic-proof and a number doesn't tell you anything about a ballet people go to every Christmas.",
+      "suggestedReply": "Fair, and honestly I mostly just like reading what everyone wrote about it. A Christmas Nutcracker is its own thing, and I'm curious if it feels as warm in the room as the reviews make it sound.",
       "personalLines": [
-        "I haven't seen this one yet, but the reviews make a Coliseum Christmas outing sound pretty appealing.",
-        "I haven't seen it yet. Ballet isn't my usual night out, but the 'delight' talk has me curious.",
-        "Haven't seen it yet. Would you take a friend who doesn't usually go to ballet?"
+        "I haven't seen this one yet, but all that talk of sumptuous and festive has me leaning toward a ticket.",
+        "Haven't seen it yet. Ballet isn't usually my first pick, but these reviews make it sound like an easy, cozy night out.",
+        "I haven't been yet. Would you go for the Nutcracker tradition, or only if the production looked special?"
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Nutcracker+at+the+London+Coliseum.+85%2F100+from+15+critics%2C+with+8+raves%21&text=I+found+15+reviews+for+ENB%27s+Nutcracker%3A+8+raves+and+7+positive.+Audiences+are+at+a+B%2B+%28from+105+ratings+on+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fnutcracker-west-end%0A%0AVera+Liber+at+the+British+Theatre+Guide+wrote+%22The+whole+production+spills+with+imagination+and+delight.%22+Jenny+Gilbert+at+The+Arts+Desk+was+drier+about+it%2C+saying+the+production%2C+to+its+credit%2C+could+be+called+%22The+People%E2%80%99s+Nutcracker%22.%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+warm%2C+sparkly+Christmas+night+out+sounds+tempting.+Anyone+been%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Nutcracker+at+the+London+Coliseum.+85%2F100+from+15+critics%2C+with+8+raves%21&text=I+found+15+reviews+for+ENB%27s+Nutcracker%3A+8+raves+and+7+positive.+Audiences+are+at+a+B%2B+%28from+105+ratings+on+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fnutcracker-west-end%0A%0AVera+Liber+at+the+British+Theatre+Guide+wrote+%22The+whole+production+spills+with+imagination+and+delight.%22+Jenny+Gilbert+at+The+Arts+Desk+was+drier+about+it%2C+saying+the+production%2C+to+its+credit%2C+could+be+called+%22The+People%E2%80%99s+Nutcracker%22.%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+warm%2C+sparkly+Christmas+night+out+sounds+tempting.+Anyone+been%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Nutcracker+at+the+London+Coliseum.+85%2F100+from+16+critics%2C+and+9+of+them+are+raves&text=I+found+16+reviews%3A+9+raves+and+7+positive.+Audiences+are+at+a+B%2B+%28on+Mezzanine%2C+105+ratings+so+far%29%2C+so+a+notch+under+the+critics.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fnutcracker-west-end%0A%0AVera+Liber+at+British+Theatre+Guide+wrote+%22The+whole+production+spills+with+imagination+and+delight.%22+Jenny+Gilbert+at+The+Arts+Desk+said+%22This+production%2C+to+its+credit%2C+could+be+called+%22The+People%27s+Nutcracker%22.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+warm%2C+sparkly+ballet+sounds+pretty+good+in+December.+Has+anyone+been%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Nutcracker+at+the+London+Coliseum.+85%2F100+from+16+critics%2C+and+9+of+them+are+raves&text=I+found+16+reviews%3A+9+raves+and+7+positive.+Audiences+are+at+a+B%2B+%28on+Mezzanine%2C+105+ratings+so+far%29%2C+so+a+notch+under+the+critics.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fnutcracker-west-end%0A%0AVera+Liber+at+British+Theatre+Guide+wrote+%22The+whole+production+spills+with+imagination+and+delight.%22+Jenny+Gilbert+at+The+Arts+Desk+said+%22This+production%2C+to+its+credit%2C+could+be+called+%22The+People%27s+Nutcracker%22.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+but+a+warm%2C+sparkly+ballet+sounds+pretty+good+in+December.+Has+anyone+been%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
       "emailedAt": "2026-12-21T22:40:27.731Z",
+      "reminderAt": "2026-12-22T18:58:26.746Z",
       "emailedScore": 85,
       "emailedReviewCount": 15,
-      "reminderAt": "2026-12-22T18:58:26.746Z"
+      "refreshedAt": "2026-12-22T20:53:29.170Z",
+      "previousScore": 85,
+      "previousReviewCount": 15
     }
   }
 }
