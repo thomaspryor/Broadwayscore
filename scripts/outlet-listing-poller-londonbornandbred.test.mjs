@@ -11,6 +11,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// decideFiling's venue rules read data/shows.json: a fixed empty fixture keeps this test off live data (live-data-lane).
+const { useShowsFixture } = require('./lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const poller = require('./outlet-listing-poller.js');
 const { parseRssFeed } = require('./lib/outlet-listing-helpers');
 
