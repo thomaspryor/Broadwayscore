@@ -7248,6 +7248,19 @@ jobs:
           bash scripts/lib/summarize-failing-tests.sh "e2e unit" /tmp/e2e-unit-batch.log "$rc"
           exit "$rc"
 
+      # BRO-9750: live-site tests run at most hourly on main pushes (they were
+      # ~62% of Vercel requests in a 12h sample). A failed live run lifts the limit until one
+      # passes. Kill switch: repo variable E2E_LIVE_THROTTLE_DISABLED=true.
+      # Consumers test `!= 'false'`, so a missing answer runs the tests.
+      - name: Limit live-site tests to once an hour
+        id: live_gate
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.E2E_LIVE_THROTTLE_DISABLED != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/lib/e2e-live-throttle.js
+
       # BRO-4668: E2E hits production, so a push that lands site code with its
       # own E2E test raced the Vercel deploy and went red for ~10 min with
       # nothing wrong (run 37255760139). Wait only while the checkout has site
@@ -7256,7 +7269,7 @@ jobs:
       # merge SHAs are never deployed), and fail open: a timeout or error still
       # runs E2E. Kill switch: repo variable E2E_AWAIT_DEPLOY_DISABLED=true.
       - name: Wait for undeployed site code to go live
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.E2E_AWAIT_DEPLOY_DISABLED != 'true'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.E2E_AWAIT_DEPLOY_DISABLED != 'true' && steps.live_gate.outputs.run != 'false'
         continue-on-error: true
         timeout-minutes: 27
         env:
@@ -7269,13 +7282,14 @@ jobs:
       # approved hero change (BRO-7628's "Seen it?" link) kept main red until
       # the next cron. It is skipped here and re-run below as advisory.
       - name: Run E2E tests
+        if: steps.live_gate.outputs.run != 'false'
         run: npx playwright test --project=chromium
         env:
           TEST_BASE_URL: https://broadwayscorecard.com
           E2E_SKIP_PROD_VISUAL_BASELINES: '1'
 
       - name: Visual baseline drift vs live prod (advisory, BRO-7268)
-        if: success() || failure()
+        if: (success() || failure()) && steps.live_gate.outputs.run != 'false'
         continue-on-error: true
         shell: bash # -eo pipefail: status must be playwright's, not tee's (hygiene rule s)
         run: |
