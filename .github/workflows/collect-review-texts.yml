@@ -427,6 +427,9 @@ jobs:
           # BRO-6866: keep the data commit eligible for the Git Data API push fallback.
           # lint-allow-swallow: the helper only UNSTAGES regenerable diagnostics (it writes nothing); if it crashes the commit proceeds exactly as before this change, so failing the push over it would be worse
           node scripts/lib/unstage-api-fallback-disqualifiers.js || true
+          # BRO-8968: the 7.7 MB LLM usage ledger rides the later non-fatal "Commit LLM usage ledger" step (BRO-7521).
+          # In this fatal push it made each Git Data API fallback attempt ~50s, so it lost the race on main and the job went red (3 runs/wk).
+          git reset -q -- data/audit/gemini-usage-ledger.jsonl
           if git diff --staged --quiet; then
             echo "No changes to commit"
             echo "has_changes=false" >> $GITHUB_OUTPUT
@@ -882,6 +885,9 @@ jobs:
           # BRO-6866: keep the data commit eligible for the Git Data API push fallback.
           # lint-allow-swallow: the helper only UNSTAGES regenerable diagnostics (it writes nothing); if it crashes the commit proceeds exactly as before this change, so failing the push over it would be worse
           node scripts/lib/unstage-api-fallback-disqualifiers.js || true
+          # BRO-8968: the 7.7 MB LLM usage ledger rides the later non-fatal "Commit LLM usage ledger" step (BRO-7521).
+          # In this fatal push it made each Git Data API fallback attempt ~50s, so it lost the race on main and the job went red (3 runs/wk).
+          git reset -q -- data/audit/gemini-usage-ledger.jsonl
           if git diff --staged --quiet; then
             echo "No changes to commit for ${{ matrix.outlet_tier }}"
           else
