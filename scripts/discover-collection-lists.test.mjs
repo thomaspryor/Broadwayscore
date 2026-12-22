@@ -275,8 +275,33 @@ test('BRO-9069: a run that had not begun by the list date does not make the titl
     { id: 'degenerates-dec-jan-off-broadway-2026', title: 'Degenerates', category: 'off-broadway', openingDate: null, previewsStartDate: '2026-12-22' },
   ];
   assert.equal(matchShowId('Degenerates', shows, 2026, '2026-12-09'), 'degenerates-off-broadway-2026');
-  // A list published after the second run began could mean either: stay ambiguous.
-  assert.equal(matchShowId('Degenerates', shows, 2026, '2026-12-28'), null);
+  // After the second run began previews but before it opened, critics can only have
+  // reviewed the run that opened (Dec 22, 2026: Hempstead, Stewart and both staff lists).
+  assert.equal(matchShowId('Degenerates', shows, 2026, '2026-12-28'), 'degenerates-off-broadway-2026');
+  // Once both runs have opened, a list could mean either: stay ambiguous.
+  assert.equal(matchShowId('Degenerates', [shows[0], { ...shows[1], openingDate: '2026-12-26' }], 2026, '2026-12-28'), null);
   // No list date: no tiebreak.
   assert.equal(matchShowId('Degenerates', shows, 2026), null);
+});
+
+test('staff lists (owner 2026-12-22) are accepted with a staff byline, unranked, and marked staff', () => {
+  const pageText = 'The best 15 shows of 2026, according to the Playbill team. Downstate. The Wild Party. Othello.';
+  const staff = { outlet: 'Playbill', critic: 'Playbill staff', staff: true, url: 'https://playbill.com/x', ranked: true, entries: ['Downstate', 'The Wild Party', 'Othello'], pageText };
+  assert.equal(invalidReason(staff, pageText), null, 'no single named critic needed for a staff list');
+  assert.equal(invalidReason({ ...staff, critic: 'Diep Tran' }, pageText), 'staff list without a staff byline');
+  assert.equal(invalidReason({ ...staff, staff: false }, pageText), 'unsigned list', 'without the staff flag the old rule stands');
+  const { added } = mergeExtracted({ year: 2026, lists: [] }, [staff], SHOWS, '2026-12-17');
+  assert.equal(added.length, 1);
+  assert.equal(added[0].staff, true);
+  assert.equal(added[0].ranked, false, 'a staff list is never ranked');
+});
+
+test('a typo within two letters matches one show; short titles never fuzz', () => {
+  const shows = [
+    { id: 'joe-turner', title: "Joe Turner's Come and Gone", category: 'broadway', openingDate: '2026-04-20' },
+    { id: 'hair', title: 'Hair', category: 'broadway', openingDate: '2026-04-20' },
+  ];
+  assert.equal(matchShowId('Jue Turner Come and Gone', shows, 2026), 'joe-turner');
+  assert.equal(matchShowId('Heir', shows, 2026), null);
+  assert.equal(matchShowId('Some Other Show Entirely', shows, 2026), null);
 });

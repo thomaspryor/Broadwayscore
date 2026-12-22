@@ -98,3 +98,18 @@ test('points set the order: two No. 1s beat three unranked mentions', () => {
   assert.deepEqual(t.rows[1].ranks, { a: 1, b: 1 });
   assert.equal(t.rows[0].ranks.c, null);
 });
+
+test('a staff list pick earns half an unranked pick and never a rank (owner 2026-12-22)', () => {
+  const t = tallyCollection([
+    { id: 'crit', outlet: 'A', ranked: true, entries: [{ title: 'X', showId: 'x' }] },
+    { id: 'team', outlet: 'Playbill', staff: true, ranked: true, entries: [{ title: 'X', showId: 'x' }, { title: 'Y', showId: 'y' }] },
+  ]);
+  const x = t.rows.find(r => r.showId === 'x');
+  assert.equal(x.points, 10 + 2.75);
+  assert.equal(x.ranks.team, null, 'a staff list is never read as ranked');
+  assert.equal(x.criticCount, 1);
+  assert.equal(x.staffCount, 1);
+  assert.equal(t.staffListCount, 1);
+  assert.equal(t.criticListCount, 1);
+  assert.equal(pickPoints(1, true), 2.75);
+});

@@ -91,10 +91,36 @@ function matchShowId(title, shows, year, asOf) {
     if (!(d && d <= to && closing >= `${year}-01-01`)) return false;
     return titleVariants(s.title).some(v => want.has(v));
   });
+  if (hits.length === 0) return typoMatch(title, shows, year, asOf);
   if (hits.length === 1) return hits[0].id;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf || '')) return null;
   const begun = hits.filter(s => (s.previewsStartDate || s.openingDate) <= asOf);
-  return begun.length === 1 ? begun[0].id : null;
+  if (begun.length === 1) return begun[0].id;
+  // A return run still in previews on the list's date (Degenerates' December run began
+  // previews Dec 15) is not the run critics reviewed: prefer the one run that had opened.
+  const opened = begun.filter(s => s.openingDate && s.openingDate <= asOf);
+  return opened.length === 1 ? opened[0].id : null;
+}
+
+/**
+ * A typo in a critic's list ("Jue Turner Come and Gone", The Contending 2026) left a
+ * show as its own row. When no title matches exactly, accept a title within two
+ * letters of exactly one show of the year, for titles of 12+ letters only, so short
+ * titles ("Hair" / "Heir") never collide.
+ */
+function typoMatch(title, shows, year, asOf) {
+  const want = normalizeTitle(title);
+  if (want.replace(/ /g, '').length < 12) return null;
+  const nyc = new Set(['broadway', 'off-broadway']);
+  const ids = new Set();
+  for (const s of shows) {
+    if (!nyc.has(s.category)) continue;
+    const d = s.openingDate || s.previewsStartDate || '';
+    if (!(d && d <= `${year}-12-31` && (s.closingDate || '9999') >= `${year}-01-01`)) continue;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(asOf || '') && (s.previewsStartDate || s.openingDate) > asOf) continue;
+    if (titleVariants(s.title).some(v => Math.abs(v.length - want.length) <= 2 && editDistance(v, want) <= 2)) ids.add(s.id);
+  }
+  return ids.size === 1 ? [...ids][0] : null;
 }
 
 /**
@@ -173,11 +199,15 @@ function listIdentity(outlet, critic) {
 function invalidReason(list, pageText) {
   if (!list || typeof list !== 'object') return 'not an object';
   if (typeof list.outlet !== 'string' || !list.outlet.trim() || typeof list.critic !== 'string' || !list.critic.trim()) return 'missing outlet or critic';
-  if (normalizeTitle(list.critic).split(' ').length < 2) return 'critic is not a full name';
-  if (/\b(staff|editors?|readers?|critics)\b/i.test(list.critic)) return 'unsigned list';
+  // A staff list (owner 2026-12-22): one outlet's team picks, each credited to a named
+  // staff member (Playbill, New York Theatre Guide). It counts half (collection-tally.js).
+  const staff = list.staff === true;
+  if (staff && !/\bstaff\b/i.test(list.critic)) return 'staff list without a staff byline';
+  if (!staff && normalizeTitle(list.critic).split(' ').length < 2) return 'critic is not a full name';
+  if (!staff && /\b(staff|editors?|readers?|critics)\b/i.test(list.critic)) return 'unsigned list';
   // The extractor must not invent attribution: the critic's name has to be on the page it read.
   // A shared byline ("Drew Gillis and Saloni Gajjar") is checked name by name (BRO-9471).
-  if (pageText != null) {
+  if (pageText != null && !staff) {
     const page = normalizeTitle(pageText);
     const names = bylineNames(list.critic);
     if (!(names.length ? names : [normalizeTitle(list.critic)]).every(n => page.includes(n))) return 'critic not named on the page';
@@ -187,7 +217,7 @@ function invalidReason(list, pageText) {
   if (list.entries.length > 30) return 'more than 30 shows';
   if (list.entries.some(e => typeof e !== 'string' || !e.trim() || e.length > 120)) return 'bad show title';
   // The shows must be on the page too, or the extractor made the list up.
-  if (pageText != null) {
+  if (pageText != null && !staff) {
     const page = normalizeTitle(pageText);
     const found = list.entries.filter(e => page.includes(normalizeTitle(e))).length;
     if (found / list.entries.length < MIN_ENTRIES_ON_PAGE) return 'shows not on the page';
@@ -267,8 +297,9 @@ function mergeExtracted(collection, extracted, shows, today) {
       critic: raw.critic.trim(),
       url: raw.url,
       publishedDate: /^\d{4}-\d{2}-\d{2}$/.test(raw.publishedDate || '') ? raw.publishedDate : null,
-      ranked: raw.ranked === true,
-      rankingNote: raw.ranked === true ? 'Read automatically as numbered; check before trusting.' : 'Read automatically as unnumbered.',
+      ranked: raw.ranked === true && raw.staff !== true,
+      ...(raw.staff === true ? { staff: true } : {}),
+      rankingNote: raw.staff === true ? 'Staff list: each pick is one staff member\'s choice. Counts half.' : raw.ranked === true ? 'Read automatically as numbered; check before trusting.' : 'Read automatically as unnumbered.',
       source: raw.source || 'auto-discovery',
       addedAt: today,
       autoAdded: true,
@@ -344,15 +375,16 @@ function buildPrompt(collection, pageUrl, text) {
 Page URL: ${pageUrl}
 
 Rules:
-- Only lists of the best New York theater (Broadway or Off-Broadway) of ${collection.year} chosen by a named critic at a named publication. Skip worst-of lists, readers' polls, awards, staff-wide unsigned lists without a critic name, London-only or regional-only lists, and lists from earlier years.
+- Only lists of the best New York theater (Broadway or Off-Broadway) of ${collection.year} chosen by a named critic at a named publication. Skip worst-of lists, readers' polls, awards, unsigned lists with no names at all, London-only or regional-only lists, and lists from earlier years.
 - One entry per critic. If a publication has two critics with separate lists, report two lists.
+- A staff list is one publication's team list where each pick is credited to a named staff member (e.g. "The best 15 shows of 2026, according to the Playbill team"). Report it once, with "staff": true, "critic": "<Publication> staff" and "ranked": false. Every other list has "staff": false.
 - "entries": the show titles exactly as named, in the page's order. Leave out honorable mentions and "worst" picks.
 - "url": the link to the critic's original article if the page gives one, else the page URL.
 - "ranked": true only if the article prints a number or place for each pick. A list that says it is chronological, alphabetical or "in no particular order" is not ranked, even if the picks appear in a sequence. For a countdown (10 down to 1), set ranked true and give entries in order from No. 1.
 - "publishedDate": YYYY-MM-DD if stated, else null.
 - Report only what the page says. Do not add shows from memory.
 
-Answer with JSON only: {"lists":[{"outlet":"","critic":"","url":"","publishedDate":null,"ranked":false,"entries":[""]}]}. If there are none, {"lists":[]}.
+Answer with JSON only: {"lists":[{"outlet":"","critic":"","url":"","publishedDate":null,"ranked":false,"staff":false,"entries":[""]}]}. If there are none, {"lists":[]}.
 
 PAGE TEXT:
 ${text.slice(0, MAX_PAGE_CHARS)}`;
