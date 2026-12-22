@@ -9,12 +9,14 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
 const check = require('../../scripts/lib/opening-night-checks/fulltext-mentions-show.check.js');
 const roundup = require('../../scripts/lib/opening-night-checks/roundup-url-mismatch.check.js');
 const { standingFlags } = require('../../scripts/lib/opening-night-checks/shipped-source.js');
 const { isContaminationEvidence, classifyUnmatchedReview } = require('../../scripts/lib/opening-night-checks/fulltext-mention-triage.js');
 
 const SHOW = { id: 'synthetic-title-2026', title: 'Synthetic Title', category: 'broadway', status: 'open', openingDate: '2026-01-10', previewsStartDate: '2026-01-01' };
+process.on('exit', useShowsFixture([SHOW]));
 const URL_ = 'https://example.com/reviews/an-evening-out';
 // Distinct words per seed, so two seeds are confirmed different articles.
 const body = (seed) => Array.from({ length: 200 }, (_, i) => `${seed}${i}`).join(' ');
