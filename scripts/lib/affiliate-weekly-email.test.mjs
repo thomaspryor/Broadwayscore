@@ -120,3 +120,28 @@ test('lastFullWeek: the Monday before this week, from any day', () => {
   assert.equal(aff.lastFullWeek('2026-12-27'), '2026-12-14'); // Sunday
   assert.equal(aff.lastFullWeek('2026-12-22'), '2026-12-14'); // Tuesday
 });
+
+test('a failed send still reports that it was attempted (so the workflow holds the old report back)', async () => {
+  const r = aff.buildAffiliateReport(fixture({ thisWeek: [act(7100, '2026-12-16T18:00:00Z')] }));
+  process.env.RESEND_API_KEY = 're_test'; process.env.OWNER_EMAIL = 'owner@example.com';
+  const noCharts = async () => ({ ok: false, status: 500 });
+  let attempted = 0;
+  await assert.rejects(aff.sendAffiliateEmail(r, {
+    fetchImpl: noCharts, findEarlier: async () => null, onAttempt: () => { attempted += 1; },
+    post: async () => { throw new Error('socket hang up'); },
+  }));
+  assert.equal(attempted, 1);
+  // Already sent: nothing is attempted.
+  attempted = 0;
+  const res = await aff.sendAffiliateEmail(r, { fetchImpl: noCharts, findEarlier: async () => ({ id: 'e1' }), onAttempt: () => { attempted += 1; } });
+  assert.equal(res.alreadySent, true);
+  assert.equal(attempted, 0);
+});
+
+test('Impact dates without an offset are UTC, and an action with no date is skipped instead of crashing', () => {
+  // 2026-12-21T03:30:00 UTC is Sunday Dec 20 in New York, so it belongs to the week of Dec 14.
+  const noOffset = { ...act(7200, '2026-12-21T03:30:00', { rate: 0.05 }) };
+  const noDate = { ...act(7201, '2026-12-16T18:00:00Z'), EventDate: undefined, CreationDate: undefined };
+  const r = aff.buildAffiliateReport(fixture({ thisWeek: [noOffset, noDate] }));
+  assert.equal(r.cur.orders, 1);
+});

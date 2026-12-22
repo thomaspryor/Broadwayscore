@@ -50,6 +50,8 @@ const mondayOf = (iso) => addDays(iso, -((new Date(`${iso}T12:00:00Z`).getUTCDay
 const lastFullWeek = (today) => addDays(mondayOf(today), -7);
 // Impact dates without an offset are UTC (affiliate-surfaces.js instant()).
 const instant = (v) => { const t = String(v || ''); return t ? Date.parse(/Z|[+-]\d\d:?\d\d$/.test(t) ? t : `${t}Z`) : NaN; };
+// New York day of an Impact action, or null when it has no usable date (never throws).
+const actionDay = (a) => { const t = instant(a.EventDate || a.CreationDate); return Number.isFinite(t) ? nyDay(t) : null; };
 const sqlStr = (v) => `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
 async function posthogQuery(hogql, { timeoutMs, fetchImpl = fetch } = {}) {
@@ -106,7 +108,7 @@ async function gatherWeek(weekStart, { fetchRange = require('./affiliate-stats')
 
   // The click each of this week's web sales came from: the visitor's latest click to that seller
   // at or before Impact's referral time (the same rule as affiliate-surfaces.js).
-  const week = actions.filter((a) => { const d = nyDay(a.EventDate || a.CreationDate); return d >= weekStart && d <= weekEnd; });
+  const week = actions.filter((a) => { const d = actionDay(a); return d && d >= weekStart && d <= weekEnd; });
   const ids = [...new Set(week.filter((a) => !require('./affiliate-surfaces').isAppAction(a) && a.SubId1).map((a) => String(a.SubId1).trim()))];
   let saleClicks = null;
   if (ids.length) {
@@ -156,7 +158,9 @@ function buildAffiliateReport(g, { ledger = null } = {}) {
   for (let w = first; w <= weekStart; w = addDays(w, 7)) weeks.push(w);
   const bucket = new Map(weeks.map((w) => [w, { weekStart: w, orders: 0, commission: 0, sales: 0, tt: [], acts: [] }]));
   for (const a of g.actions) {
-    const b = bucket.get(mondayOf(nyDay(a.EventDate || a.CreationDate)));
+    const d = actionDay(a);
+    if (!d) continue;
+    const b = bucket.get(mondayOf(d));
     if (!b) continue;
     b.orders += 1; b.commission += parseFloat(a.Payout) || 0; b.sales += parseFloat(a.Amount) || 0;
     if (a.CampaignName === 'TodayTix') b.tt.push(a);
@@ -332,7 +336,7 @@ function buildAffiliateHtml(r, { images = {} } = {}) {
     ts.push(tile('Ticket clicks', n0(r.clickInfo.clicks), kLine, kCol));
     const pc = r.clickInfo.perClick; const pu = r.clickInfo.perClickUsual;
     const ratio = pc != null && pu ? pc / pu : null;
-    ts.push(tile('Earned per click', pc != null ? cents(pc) : 'n/a', pu != null ? `usual ${cents(pu)}${ratio >= 1.5 ? `, ${ratio >= 1.9 ? 'about double' : 'well above'}` : ratio && ratio <= 0.67 ? ', well below' : ''}` : ''));
+    ts.push(tile('Earned per click', pc != null ? cents(pc) : 'n/a', pu != null ? `usual ${cents(pu)}${ratio >= 1.5 ? `, ${ratio >= 1.9 ? 'about double' : 'well above'}` : ratio != null && ratio <= 0.67 ? ', well below' : ''}` : ''));
   }
   parts.push(tiles(...ts));
 
@@ -452,7 +456,7 @@ function chartSource(cfg) {
 }
 
 /** Render, then send to the owner (or `to`). dryRun returns the html and chart PNGs. */
-async function sendAffiliateEmail(r, { to, subjectPrefix = '', dryRun = false, fetchImpl, idempotent = true, findEarlier, onAttempt } = {}) {
+async function sendAffiliateEmail(r, { to, subjectPrefix = '', dryRun = false, fetchImpl, idempotent = true, findEarlier, onAttempt, post } = {}) {
   const attachments = []; const images = {}; const pngs = {};
   const charts = [['trend', trendChart(r), 260]];
   if (r.months && r.months.length) charts.push(['months', monthsChart(r), 220]);
@@ -474,7 +478,7 @@ async function sendAffiliateEmail(r, { to, subjectPrefix = '', dryRun = false, f
   // Tell the workflow a send was attempted: a failure from here on may still have delivered,
   // so the old report must not go out as well (double email).
   if (onAttempt) onAttempt();
-  const { id } = await sendOwnerEmail({ fromName: FROM_NAME, subject, html, attachments, to: owner, keyPrefix: 'affiliate-weekly', weekKey: r.weekStart, payloadHash: idempotent ? '' : String(Date.now()) });
+  const { id } = await sendOwnerEmail({ fromName: FROM_NAME, subject, html, attachments, to: owner, keyPrefix: 'affiliate-weekly', weekKey: r.weekStart, payloadHash: idempotent ? '' : String(Date.now()), ...(post ? { post, retryOpts: { delaysMs: [], log: () => {} } } : {}) });
   return { sent: true, id, subject, to: owner, html, pngs };
 }
 

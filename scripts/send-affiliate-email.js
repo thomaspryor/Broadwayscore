@@ -32,7 +32,10 @@ async function main() {
   let ledger = null;
   if (args.ledger) {
     if (fs.existsSync(args.ledger)) ledger = readJson(args.ledger);
-    else console.error(`[affiliate-email] no revenue ledger at ${args.ledger}; leaving out commission by month`);
+    else {
+      console.error(`[affiliate-email] no revenue ledger at ${args.ledger}; leaving out commission by month`);
+      (g.errors = g.errors || []).push('commission by month (finance ledger)');
+    }
   }
   const report = aff.buildAffiliateReport(g, { ledger });
   const preview = typeof args['send-to'] === 'string';
