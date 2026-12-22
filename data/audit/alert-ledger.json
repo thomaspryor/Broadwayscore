@@ -63587,13 +63587,13 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-21T18:20:40.405Z",
-      "lastSeen": "2026-12-22T13:19:42.544Z",
+      "lastSeen": "2026-12-22T13:46:58.551Z",
       "lastNotifiedAt": "2026-12-21T18:20:40.405Z",
       "lastSurfacedAt": "2026-12-21T18:20:40.405Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 64
+      "silentRefires": 65
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "open",
@@ -64297,7 +64297,7 @@
       "silentRefires": 25
     },
     "land:land/codex-bro-9686": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-9686",
       "firstSeen": "2026-12-21T22:04:47.036Z",
@@ -64307,7 +64307,8 @@
       "lastSurfacedAt": "2026-12-21T22:04:47.036Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-22T13:46:58.415Z"
     },
     "land:land/we-events-section": {
       "status": "resolved",
@@ -64399,13 +64400,13 @@
       "title": "Test red on main: BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
       "firstSeen": "2026-12-22T00:21:04.484Z",
       "incidentOpenedAt": "2026-12-22T00:21:04.484Z",
-      "lastSeen": "2026-12-22T13:19:42.514Z",
+      "lastSeen": "2026-12-22T13:46:58.521Z",
       "lastNotifiedAt": "2026-12-22T00:21:04.484Z",
       "lastSurfacedAt": "2026-12-22T00:21:04.484Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 53
+      "silentRefires": 54
     },
     "land:land/bro-9735-tony-early-contenders": {
       "status": "resolved",
