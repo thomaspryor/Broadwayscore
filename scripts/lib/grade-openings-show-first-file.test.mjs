@@ -1,4 +1,4 @@
-// BRO-8618: grade-openings.js showFirstFileMs reads when a show's review-texts folder got its first file,
+// BRO-8618: grade-openings.js showFirstFileTimes reads when a show's review-texts folder got its first file,
 // against a real throwaway git repo: the grader uses it to tell a late-added show (Cirque Alice) from an
 // outlet the first pass missed.
 import { test } from 'node:test';
@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { showFirstFileMs } = require('../grade-openings.js');
+const { showFirstFileTimes } = require('../grade-openings.js');
 
 function repo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8618-rt-'));
@@ -27,10 +27,14 @@ test('first file of a folder born inside the window; null for a folder older tha
   add('cirque-alice-west-end-2026/theatre-weekly--o.json', '2026-12-20T16:33:01Z');
   add('old-show/b--x.json', '2026-12-18T10:00:00Z');
   const since = '2026-12-01T00:00:00Z';
-  assert.equal(showFirstFileMs(dir, 'cirque-alice-west-end-2026', null, since), Date.parse('2026-12-20T16:01:20Z'));
-  assert.equal(showFirstFileMs(dir, 'old-show', null, since), null, 'folder present at the window start is not late');
-  assert.equal(showFirstFileMs(dir, 'no-such-show', null, since), null);
+  const ids = ['cirque-alice-west-end-2026', 'old-show', 'no-such-show'];
+  const m = showFirstFileTimes(dir, ids, null, since);
+  assert.equal(m.get('cirque-alice-west-end-2026'), Date.parse('2026-12-20T16:01:20Z'));
+  assert.equal(m.has('old-show'), false, 'folder present at the window start is not late');
+  assert.equal(m.has('no-such-show'), false);
   // a first add at or before the shallow boundary is the boundary commit, not a birth
-  assert.equal(showFirstFileMs(dir, 'cirque-alice-west-end-2026', Date.parse('2026-12-20T16:01:20Z'), since), null);
+  assert.equal(showFirstFileTimes(dir, ids, Date.parse('2026-12-20T16:01:20Z'), since).has('cirque-alice-west-end-2026'), false);
+  // unreadable repo: empty map, never a throw
+  assert.equal(showFirstFileTimes(path.join(dir, 'nope'), ids, null, since).size, 0);
   fs.rmSync(dir, { recursive: true, force: true });
 });

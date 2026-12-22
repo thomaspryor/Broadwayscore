@@ -111,24 +111,34 @@ function loadSweepPathHistory(rtDir, commits, sinceIso, untilIso) {
 }
 
 /**
- * BRO-8618: when the show's review-texts folder got its first file (ms), or null when unknown. A first add
- * at or before the shallow boundary is the boundary commit listing every file as added, not a real birth.
- * sinceIso bounds the walk (a folder older than it returns null: it existed before the window, not late).
- * Never throws: without it a show is simply not judged late.
+ * BRO-8618: when each show's review-texts folder got its first file (Map showId -> ms; absent = unknown or
+ * not late-born). One git log pass and one tree listing for every show (a per-show walk cost ~2.4s each).
+ * A folder already present at the window start (sinceIso) existed before the window, so it is left out.
+ * A first add at or before the shallow boundary is the boundary commit listing every file as added, not a
+ * real birth, so it is left out too. Never throws: without it a show is simply not judged late.
  */
-function showFirstFileMs(rtDir, showId, historyFromMs, sinceIso = null) {
+function showFirstFileTimes(rtDir, showIds, historyFromMs, sinceIso) {
+  const out = new Map();
   try {
-    if (sinceIso) {
-      // A folder already present at the window start existed before the window: not late.
-      const base = git(rtDir, ['rev-list', '-1', `--before=${sinceIso}`, 'HEAD']).trim();
-      if (base && git(rtDir, ['ls-tree', '--name-only', base, '--', `${showId}/`]).trim()) return null;
+    const want = new Set(showIds);
+    if (!want.size) return out;
+    const base = git(rtDir, ['rev-list', '-1', `--before=${sinceIso}`, 'HEAD']).trim();
+    const older = new Set(base ? git(rtDir, ['ls-tree', '--name-only', base]).split('\n').filter(Boolean) : []);
+    const log = git(rtDir, ['log', 'HEAD', `--since=${sinceIso}`, '--diff-filter=A', '--no-renames', '--format=>%cI', '--name-only']);
+    let at = null;
+    for (const line of log.split('\n')) {
+      if (line.startsWith('>')) { at = Date.parse(line.slice(1)); continue; }
+      const id = line.split('/')[0];
+      if (!line.includes('/') || !want.has(id) || older.has(id) || !Number.isFinite(at)) continue;
+      // git log is newest first: the last time seen is the first add.
+      out.set(id, at);
     }
-    const out = git(rtDir, ['log', 'HEAD', ...(sinceIso ? [`--since=${sinceIso}`] : []), '--diff-filter=A', '--format=%cI', '--', `${showId}/`]).trim().split('\n').filter(Boolean);
-    const t = out.length ? Date.parse(out[out.length - 1]) : NaN;
-    if (!Number.isFinite(t)) return null;
-    if (historyFromMs != null && t <= historyFromMs) return null;
-    return t;
-  } catch { return null; }
+    for (const [id, t] of out) if (historyFromMs != null && t <= historyFromMs) out.delete(id);
+  } catch (e) {
+    console.error(`grade-openings: show first-file times skipped (${String(e.message).split('\n')[0]})`);
+    out.clear();
+  }
+  return out;
 }
 
 function loadFiles(rtDir, showId) {
@@ -175,6 +185,8 @@ function main() {
   const commits = openings.length ? loadCommits(rtDir, new Date(sinceMs).toISOString(), new Date(untilMs).toISOString()) : [];
   const pathHistory = commits.length ? loadSweepPathHistory(rtDir, commits, new Date(sinceMs).toISOString(), new Date(untilMs).toISOString()) : [];
 
+  const firstFiles = showFirstFileTimes(rtDir, openings.map((s) => s.id), hist, new Date(sinceMs).toISOString());
+
   // BRO-7166: usual critics still missing per opening (search-free, from reviews.json + the registry's standing sets).
   const expectedGaps = expectedCriticGaps(openings, nowMs);
 
@@ -186,7 +198,7 @@ function main() {
     commits,
     pathHistory,
     historyFromMs: hist,
-    showFirstFileMs: showFirstFileMs(rtDir, show.id, hist, new Date(sinceMs).toISOString()),
+    showFirstFileMs: firstFiles.get(show.id) ?? null,
     pressNight: pn,
     gapResult: gapById.get(show.id) || null,
     // BRO-7147: aggregator-cited reviews the gap audit still lists as missing,
@@ -231,4 +243,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { historyFrom, loadCommits, loadFiles, showFirstFileMs };
+module.exports = { historyFrom, loadCommits, loadFiles, showFirstFileTimes };
