@@ -18,9 +18,11 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { AD_NETWORK_URL_RE, launchChromium } from './lib/visual-capture.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 const require = createRequire(import.meta.url);
 const { FLOW_PRESETS, FIXTURES, flowProblems } = require('./lib/flow-recording.js');
+const { exitFlushed } = require('./lib/exit-flushed.js');
 
 const MAX_MB = 8;
 const STEP_TIMEOUT = 10000;
@@ -195,7 +197,6 @@ async function filmAndJoin({ base, head, flow, flowName, size, out, raw }) {
   return 0;
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname);
-if (isMain) main().then((code) => process.exit(code), (e) => { console.error(e.stack || e.message); process.exit(2); });
+if (isMainModule(import.meta.url)) main().then((code) => exitFlushed(code), (e) => { console.error(e.stack || e.message); exitFlushed(2); });
 
 export { main, localhostOnly };
