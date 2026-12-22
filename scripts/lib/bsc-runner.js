@@ -199,6 +199,14 @@ function provisionJobWorktree(jobId, mode = 'full', repo = REPO) {
       }
       throw error;
     }
+  } else {
+    // BRO-9654: a full checkout repeats ~1.8 GiB of public/ + data/ that the
+    // main checkout already holds; swap identical files for APFS clones before
+    // the worker starts. Best effort and time-boxed; the hourly GC finishes it.
+    require('./worktree-clone-dedupe.js').dedupeFreshWorktree(wtPath, repo, {
+      budgetMs: Number(process.env.BSC_CLONE_DEDUPE_BUDGET_MS || 90000),
+      log: (line) => console.error(`[bsc-runner] ${line}`),
+    });
   }
   return wtPath;
 }

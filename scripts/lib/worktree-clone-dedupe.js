@@ -103,14 +103,18 @@ function decideDedupe({ isMain, isLocked, hasLiveLease, cwdPin, idle }) {
   return { ok: true, reason: 'idle, unlocked, unleased, unpinned' };
 }
 
+// Reused across calls: allocating two 1 MiB buffers per file made garbage
+// collection ~20% of a 58k-file run (profiled 2026-12-22).
+const CHUNK = 1 << 20;
+const BUF_A = Buffer.allocUnsafe(CHUNK);
+const BUF_B = Buffer.allocUnsafe(CHUNK);
 function filesEqual(a, b, size) {
   if (size === 0) return true;
-  const CHUNK = 1 << 20;
   const fa = fs.openSync(a, 'r');
   const fb = fs.openSync(b, 'r');
   try {
-    const ba = Buffer.allocUnsafe(CHUNK);
-    const bb = Buffer.allocUnsafe(CHUNK);
+    const ba = BUF_A;
+    const bb = BUF_B;
     let pos = 0;
     while (pos < size) {
       const na = fs.readSync(fa, ba, 0, CHUNK, pos);
@@ -142,22 +146,26 @@ function readState(file) {
 }
 
 /**
- * Clone one file. Returns 'cloned' | 'already' | 'differs' | 'skipped' | 'missing' (slim checkout).
- * cloneFn(src, dst) must create dst as a clone of src (cp -c on macOS).
+ * Stat-only first look at one candidate. Returns { r, ws, ms } where r is
+ * 'todo' (worth cloning) | 'already' | 'differs' | 'skipped' | 'missing' (slim checkout).
  */
-function cloneOne(wtFile, mainFile, prior, { dryRun, cloneFn, tmpDir }) {
+function precheck(wtFile, mainFile, prior) {
   let ws; let ms;
-  try { ws = fs.lstatSync(wtFile); ms = fs.lstatSync(mainFile); } catch { return 'missing'; }
-  if (!ws.isFile() || !ms.isFile() || ws.dev !== ms.dev) return 'skipped';
-  if (ws.size !== ms.size) return 'differs';
-  if (prior && prior[0] === ws.ino && prior[1] === ms.ino) return 'already';
-  if (ws.ino === ms.ino) return 'already'; // hard link: already shared
-  if (dryRun) return filesEqual(wtFile, mainFile, ws.size) ? 'cloned' : 'differs';
-  // Temp clone lives in the worktree's git dir (same filesystem, so rename is
-  // atomic; invisible to git status/add if a timeout kills us mid-copy).
-  const tmp = path.join(tmpDir || path.dirname(wtFile), `clone-${process.pid}`);
+  try { ws = fs.lstatSync(wtFile); ms = fs.lstatSync(mainFile); } catch { return { r: 'missing' }; }
+  if (!ws.isFile() || !ms.isFile() || ws.dev !== ms.dev) return { r: 'skipped' };
+  if (ws.size !== ms.size) return { r: 'differs' };
+  if (prior && prior[0] === ws.ino && prior[1] === ms.ino) return { r: 'already', ws, ms };
+  if (ws.ino === ms.ino) return { r: 'already', ws, ms }; // hard link: already shared
+  return { r: 'todo', ws, ms };
+}
+
+/**
+ * Swap wtFile for tmp (a fresh clone of main's copy) only if the bytes are
+ * equal and wtFile did not change while we compared. Returns 'cloned' |
+ * 'differs' | 'skipped'. tmp is always gone afterwards.
+ */
+function finishClone(tmp, wtFile, ws) {
   try {
-    cloneFn(mainFile, tmp);
     const ts = fs.lstatSync(tmp);
     if (!ts.isFile() || ts.size !== ws.size || !filesEqual(tmp, wtFile, ws.size)) { fs.rmSync(tmp, { force: true }); return 'differs'; }
     fs.chmodSync(tmp, ws.mode & 0o7777);
@@ -173,12 +181,32 @@ function cloneOne(wtFile, mainFile, prior, { dryRun, cloneFn, tmpDir }) {
   }
 }
 
-function cpClone(src, dst) {
-  execFileSync('/bin/cp', ['-c', '-p', src, dst], { stdio: 'ignore' });
+/** One file end to end (tests, small callers). cloneFn(src, dst) makes dst a clone of src. */
+function cloneOne(wtFile, mainFile, prior, { dryRun, cloneFn, tmpDir }) {
+  const { r, ws } = precheck(wtFile, mainFile, prior);
+  if (r !== 'todo') return r;
+  // Dry run is an estimate (same size, same git blob): no byte reads, so the
+  // GC's --dry-run stays fast. The real path always compares bytes.
+  if (dryRun) return 'cloned';
+  // Temp clone lives in the worktree's git dir (same filesystem, so rename is
+  // atomic; invisible to git status/add if a timeout kills us mid-copy).
+  const tmp = path.join(tmpDir || path.dirname(wtFile), `clone-${process.pid}`);
+  try { cloneFn(mainFile, tmp); } catch { try { fs.rmSync(tmp, { force: true }); } catch { /* */ } return 'skipped'; }
+  return finishClone(tmp, wtFile, ws);
+}
+
+// Node cannot clone on macOS: COPYFILE_FICLONE silently makes a full copy and
+// FICLONE_FORCE is ENOSYS (measured 2026-12-22, node 25). So clone with
+// `cp -c`, batched per source directory: one spawn per BATCH files instead of
+// one per file (a per-file spawn made a fresh worktree take ~100 s).
+const BATCH = 1024;
+function cpCloneBatch(srcs, dstDir) {
+  execFileSync('/bin/cp', ['-c', ...srcs, `${dstDir}/`], { stdio: 'ignore', timeout: 120000 });
 }
 
 /** Dedupe one worktree against main. No liveness checks here: callers decide. */
-function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn = cpClone, deadlineMs = Infinity, checkpointEvery = 2000 } = {}) {
+function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn, cloneBatchFn = cpCloneBatch, deadlineMs = Infinity, checkpointEvery = 2000 } = {}) {
+  const batchFn = cloneFn ? (srcs, dir) => { for (const src of srcs) cloneFn(src, path.join(dir, path.basename(src))); } : cloneBatchFn;
   const t0 = Date.now();
   const wtReal = fs.realpathSync(wt);
   const mainReal = fs.realpathSync(main);
@@ -207,19 +235,42 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
   let sinceCheckpoint = 0;
   const counts = { cloned: 0, already: 0, differs: 0, skipped: 0, missing: 0 };
   let clonedBytes = 0;
+  // Pass 1, stat only: what is left to do, grouped by directory so basenames
+  // inside one batch never collide.
+  const todoByDir = new Map();
   for (const rel of candidates) {
-    if (Date.now() >= deadlineMs) { stoppedEarly = true; break; }
     const wf = path.join(wtReal, rel);
     const mf = path.join(mainReal, rel);
-    const r = cloneOne(wf, mf, state.files[rel], { dryRun, cloneFn, tmpDir });
-    if (r === 'cloned' && !dryRun && ++sinceCheckpoint >= checkpointEvery) { writeState(); sinceCheckpoint = 0; }
-    counts[r]++;
-    if (r === 'cloned' || r === 'already') {
-      try {
-        const ws = fs.lstatSync(wf); const ms = fs.lstatSync(mf);
-        if (r === 'cloned') clonedBytes += ws.size;
-        next[rel] = [ws.ino, ms.ino];
-      } catch { /* dropped from state: rechecked next run */ }
+    const pc = precheck(wf, mf, state.files[rel]);
+    if (pc.r === 'todo') {
+      const d = path.dirname(rel);
+      if (!todoByDir.has(d)) todoByDir.set(d, []);
+      todoByDir.get(d).push({ rel, wf, mf, ws: pc.ws });
+      continue;
+    }
+    counts[pc.r]++;
+    if (pc.r === 'already') next[rel] = [pc.ws.ino, pc.ms.ino];
+  }
+  // Pass 2: clone in batches, verify bytes per file, rename.
+  let batchNo = 0;
+  outer: for (const items of todoByDir.values()) {
+    for (let i = 0; i < items.length; i += BATCH) {
+      const chunk = items.slice(i, i + BATCH);
+      if (Date.now() >= deadlineMs) { stoppedEarly = true; break outer; }
+      if (dryRun) { counts.cloned += chunk.length; for (const it of chunk) clonedBytes += it.ws.size; continue; }
+      const batchDir = path.join(tmpDir, `b${batchNo++}`);
+      fs.mkdirSync(batchDir);
+      try { batchFn(chunk.map((it) => it.mf), batchDir); } catch { /* whatever was not made counts as skipped */ }
+      for (const it of chunk) {
+        const tmp = path.join(batchDir, path.basename(it.rel));
+        const r = fs.existsSync(tmp) ? finishClone(tmp, it.wf, it.ws) : 'skipped';
+        counts[r]++;
+        if (r !== 'cloned') continue;
+        clonedBytes += it.ws.size;
+        try { next[it.rel] = [fs.lstatSync(it.wf).ino, fs.lstatSync(it.mf).ino]; } catch { /* rechecked next run */ }
+        if (++sinceCheckpoint >= checkpointEvery) { writeState(); sinceCheckpoint = 0; }
+      }
+      fs.rmSync(batchDir, { recursive: true, force: true });
     }
   }
   if (!dryRun) {
@@ -329,4 +380,4 @@ function dedupeFreshWorktree(wt, main, { budgetMs = 90000, log = () => {} } = {}
   }
 }
 
-module.exports = { parseLsFilesStage, parseStatusPaths, selectCandidates, decideDedupe, gateWorktree, cloneOne, dedupeWorktree, dedupeFreshWorktree, filesEqual, isIdle, gcMode, STATE_FILE };
+module.exports = { parseLsFilesStage, parseStatusPaths, selectCandidates, decideDedupe, gateWorktree, precheck, finishClone, cloneOne, dedupeWorktree, dedupeFreshWorktree, filesEqual, isIdle, gcMode, STATE_FILE };

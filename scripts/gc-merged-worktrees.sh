@@ -523,6 +523,40 @@ maybe_strip() {
   return 0
 }
 
+# BRO-9654: swap a kept worktree's tracked public/ + data/ files for APFS
+# clones of the main checkout's byte-identical copies (~1.5 GiB per full
+# worktree). Contents never change, so nothing can be lost; the helper itself
+# skips locked, leased, cwd-pinned and recently touched worktrees, and only
+# acts under <main>/.claude/worktrees. Web repo, macOS only. Runs inside the GC
+# lock; a timeout kill leaves only temp clones in the worktree's git dir,
+# which the next run sweeps. State is checkpointed, so later runs only stat.
+CLONE_DEDUPE_IDLE_MIN="${WORKTREE_GC_CLONE_IDLE_MIN:-60}"
+CLONE_DEDUPE_BUDGET_MIN="${WORKTREE_GC_CLONE_BUDGET_MIN:-10}"
+clone_dedupe_mib=0
+dedupe_worktree_clones() {
+  [ "$CURRENT_REPO_NAME" = "web" ] || return 0
+  [ "${WORKTREE_GC_CLONE_DEDUPE:-1}" = "1" ] || return 0
+  [ "$(uname -s)" = "Darwin" ] || return 0
+  command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" ] || return 0
+  [[ "$CLONE_DEDUPE_IDLE_MIN" =~ ^[0-9]+$ ]] && [ "$CLONE_DEDUPE_IDLE_MIN" -gt 0 ] || CLONE_DEDUPE_IDLE_MIN=60
+  [[ "$CLONE_DEDUPE_BUDGET_MIN" =~ ^[0-9]+$ ]] && [ "$CLONE_DEDUPE_BUDGET_MIN" -gt 0 ] || CLONE_DEDUPE_BUDGET_MIN=10
+  local args=(--gc --main="$REPO" --idle-min="$CLONE_DEDUPE_IDLE_MIN" --budget-min="$CLONE_DEDUPE_BUDGET_MIN")
+  [ "$DRY_RUN" = "1" ] && args+=(--dry-run)
+  local out rc=0 line mib
+  if [ -n "$TIMEOUT_BIN" ]; then
+    out=$("$TIMEOUT_BIN" "$((CLONE_DEDUPE_BUDGET_MIN * 60 + 180))s" node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" "${args[@]}" 2>/dev/null) || rc=$?
+  else
+    out=$(node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" "${args[@]}" 2>/dev/null) || rc=$?
+  fi
+  [ "$rc" = "0" ] || log "WARN  [$CURRENT_REPO_NAME] clone dedupe exited $rc (timeout or error); next run resumes from its checkpoint"
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    log "CLONE-DEDUPE  [$CURRENT_REPO_NAME] $line"
+    if [[ "$line" =~ \"clonedMiB\":([0-9]+) ]]; then mib="${BASH_REMATCH[1]}"; clone_dedupe_mib=$((clone_dedupe_mib + mib)); fi
+  done <<< "$out"
+  return 0
+}
+
 # Sets LAST_CLEAN_DD_FREED_KB / LAST_SCRATCHPAD_FREED_KB (global, not a
 # subshell return) — same reason as LAST_STRIP_FREED_KB above: log()'s tee'd
 # stdout would otherwise get captured alongside the numeric return by any
@@ -1388,6 +1422,7 @@ gc_one_repo() {
   done < <(printf '%s\n\n' "$worktree_list" | node "$SCRIPT_DIR/lib/worktree-lock-parse.js")
 
   git worktree prune 2>/dev/null
+  dedupe_worktree_clones
 
   # Orphaned worktree directories: present on disk under the repo's worktree
   # dir but NOT registered with git (left behind by an interrupted `rm -rf`
@@ -1528,6 +1563,7 @@ run_headroom_tiers
 
 total_freed_kb=$((floor_freed_kb + strip_freed_kb + orphan_freed_kb + removed_freed_kb + headroom_freed_kb))
 log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total_freed_kb") (dry_run=$DRY_RUN)"
+if [ "$clone_dedupe_mib" -gt 0 ]; then log "CLONE-DEDUPE  total ${clone_dedupe_mib}MiB of worktree files now share blocks with the main checkout (dry_run=$DRY_RUN)"; fi
 
 # BRO-8178: publish free disk, worktree count and top consumers for the
 # GitHub-sent morning digest (mac/disk commit status, throttled to 6h inside
