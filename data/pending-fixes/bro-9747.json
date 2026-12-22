@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9747",
   "planId": "a9290fd7-8ef2-4f89-b599-c9516d370e1e",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-22T04:47:51.171Z",
   "submitter": {
     "name": null,
@@ -169,5 +169,54 @@
         "description": "Add the regional production director (Lauren Katz), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-22T04:59:22.160Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for joe-turners-come-and-gone-regional-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for camelot-regional-2022"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for art-royal-bath-regional-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for school-girls-or-the-african-mean-girls-play-regional-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for death-of-a-salesman-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for damn-yankees-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for the-rocky-horror-show-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for ohio-state-murders-regional-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for its-a-wonderful-life-a-live-radio-play-regional-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
