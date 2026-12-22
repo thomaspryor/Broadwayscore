@@ -63,7 +63,61 @@ function weeklyVerdict(r) {
   return issues === 1 ? '1 thing is worth a look.' : `${issues} things are worth a look.`;
 }
 
-function buildWeeklyHtml(r) {
+function scrapingChart(sc) {
+  const labels = sc.weeks.map((w) => shortDate(w.week));
+  return {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Bright Data', data: sc.weeks.map((w) => Math.round(w.brightdata * 100) / 100), backgroundColor: '#f59e0b' },
+        { label: 'Browserbase', data: sc.weeks.map((w) => Math.round(w.browserbase * 100) / 100), backgroundColor: '#0d9488' },
+        { label: 'Review scoring', data: sc.weeks.map((w) => Math.round(w.scoring * 100) / 100), backgroundColor: '#4f46e5' },
+      ],
+    },
+    options: {
+      title: { display: true, text: 'Usage-billed scraping, $ per week', fontSize: 18 },
+      legend: { position: 'bottom', labels: { boxWidth: 14, fontSize: 15 } },
+      scales: {
+        xAxes: [{ stacked: true, ticks: { fontSize: 13, maxRotation: 0, autoSkip: true, maxTicksLimit: 5 }, gridLines: { display: false } }],
+        yAxes: [{ stacked: true, ticks: { min: 0, beginAtZero: true, fontSize: 14, maxTicksLimit: 5 } }],
+      },
+    },
+  };
+}
+
+function scrapingHtml(r, images) {
+  const sc = r.scraping;
+  if (!sc || !sc.metrics.length) return '';
+  const parts = [`${H2}Scraping</h2>`];
+  const usage = (k) => (sc.metrics.find((m) => m.key === k) || {}).value || 0;
+  const total = usage('brightdata') + usage('browserbase') + usage('scoring');
+  const prior = sc.weeks.slice(0, -1).map((w) => w.brightdata + w.browserbase + w.scoring).filter((x) => x > 0);
+  const avg = prior.length ? prior.reduce((a, b) => a + b, 0) / prior.length : null;
+  const ups = sc.metrics.filter((m) => m.judge.verdict === 'up');
+  const verdict = ups.length ? `${ups.map((m) => m.label).join(', ')} ran above normal.` : 'Everything is inside its normal range.';
+  parts.push(`<p style="margin:0 0 8px;font-size:15px;">Usage-billed scraping this week: <strong>${money(total)}</strong>${avg != null ? ` (usual ${money(avg)})` : ''}. ${escapeHtml(verdict)}</p>`);
+  if (images.scraping) parts.push(`<p style="margin:4px 0 8px;"><img src="${attr(images.scraping)}" alt="Usage-billed scraping by week" width="360" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
+  parts.push(table(['This week', 'Amount', 'Usual'], sc.metrics.map((m) => {
+    const j = m.judge;
+    const color = j.verdict === 'up' ? RED : j.verdict === 'down' ? GREEN : INK;
+    return [m.label, { text: m.fmt(m.value), color, bold: j.verdict === 'up' }, j.mean == null ? 'n/a' : m.fmt(j.mean)];
+  }), { alignRight: [1, 2] }));
+  if (sc.plans.length) {
+    parts.push(`<p style="margin:12px 0 4px;font-size:15px;"><strong>Plan allowances</strong></p>`);
+    parts.push(table(['Plan', 'Used so far', 'By renewal'], sc.plans.map((pl) => [
+      { text: pl.name, sub: pl.cancelled ? `cancelled, ends ${shortDate(pl.renewalDate)}` : `renews ${shortDate(pl.renewalDate)}` },
+      `${pl.usedPct}%`,
+      pl.cancelled ? { text: pl.weekCredits ? `${pl.weekCredits.toLocaleString('en-US')} used this week` : 'not used', color: pl.weekCredits ? RED : GREY }
+        : { text: pl.projPct == null ? 'n/a' : `about ${pl.projPct}%`, color: pl.projPct > 100 ? RED : INK, bold: pl.projPct > 100 },
+    ]), { alignRight: [1, 2] }));
+  }
+  parts.push(`<p style="margin:8px 0 0;font-size:15px;">Plan fees for scraping services so far this month: <strong>${money(sc.feesMtd)}</strong> (usual month ${money(sc.feesAvg)}).</p>`);
+  parts.push(`<p style="margin:6px 0 0;font-size:14px;color:${GREY};">Usage figures are the providers' own daily billing readings, newest ${sc.newestDay ? escapeHtml(shortDate(sc.newestDay)) : 'none'}. Usual is the average of the 8 weeks before; red means outside the normal range.</p>`);
+  return parts.join('');
+}
+
+function buildWeeklyHtml(r, { images = {} } = {}) {
   const parts = [];
   const j = r.weekJudge;
   parts.push(`<h1 style="font-size:22px;margin:0 0 4px;">Costs, week of ${escapeHtml(shortDate(r.weekStart))}</h1>`);
@@ -76,12 +130,10 @@ function buildWeeklyHtml(r) {
   const mtdChange = pctChange(r.mtd, r.avgMtd);
   const monthLabel = new Date(`${r.month}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
   const mtdSub = r.avgMtd ? `usual by the ${ordinal(r.monthDay)}: ${money(r.avgMtd)}` : 'First month on record';
-  const sw = r.scrapingWeek; const sp = r.scrapingPrev;
   parts.push(tiles(
     tile('This week', money(r.weekTotal), weekSub, weekColor),
     tile(`${monthLabel} so far`, money(r.mtd), mtdSub, mtdChange != null && mtdChange > 30 ? RED : GREY),
   ));
-  if (sw.days) parts.push(`<p style="margin:4px 0 0;font-size:15px;">Scraping usage, billed daily by the providers: <strong>${money(sw.total)}</strong> this week${sp.days ? ` (week before ${money(sp.total)})` : ''}. This is on top of the plan fees above.</p>`);
 
   if (r.overage && (r.overage.week || r.overage.mtd)) parts.push(`<p style="margin:4px 0 0;font-size:15px;">Anthropic overage, left out of the figures above: <strong>${money(r.overage.week)}</strong> this week, ${money(r.overage.mtd)} so far in ${escapeHtml(monthLabel)}.</p>`);
 
@@ -96,6 +148,8 @@ function buildWeeklyHtml(r) {
     parts.push(`<ul style="margin:0;padding-left:20px;font-size:15px;">${notes.map((f) => `<li style="margin:6px 0;">${escapeHtml(f.text)}</li>`).join('')}</ul>`);
   }
   if (good.length) parts.push(`<p style="margin:8px 0 0;font-size:15px;color:${GREEN};">${good.map((f) => escapeHtml(f.text)).join(' ')}</p>`);
+
+  parts.push(scrapingHtml(r, images));
 
   if (r.upcoming.length) {
     parts.push(`${H2}Coming up this week</h2>`);
@@ -248,7 +302,11 @@ async function sendExpenseEmail(report, { to, subjectPrefix = '', dryRun = false
     html = buildMonthlyHtml(report, { images });
     subject = `${subjectPrefix}${buildMonthlySubject(report)}`;
   } else {
-    html = buildWeeklyHtml(report);
+    if (report.scraping && report.scraping.metrics.length) {
+      const png = await renderChartPng(scrapingChart(report.scraping), { width: 360, height: 260, ...(fetchImpl ? { fetchImpl } : {}) });
+      if (png) { pngs.scraping = png; images.scraping = 'cid:cost-scraping'; attachments.push({ filename: 'cost-scraping.png', content: png.toString('base64'), content_id: 'cost-scraping' }); }
+    }
+    html = buildWeeklyHtml(report, { images });
     subject = `${subjectPrefix}${buildWeeklySubject(report)}`;
   }
   const owner = to || process.env.OWNER_EMAIL;
@@ -259,4 +317,4 @@ async function sendExpenseEmail(report, { to, subjectPrefix = '', dryRun = false
   return { sent: true, id, subject, to: owner, html, pngs };
 }
 
-module.exports = { buildWeeklyHtml, buildWeeklySubject, buildMonthlyHtml, buildMonthlySubject, trendChart, bridgeChart, sendExpenseEmail };
+module.exports = { scrapingChart, buildWeeklyHtml, buildWeeklySubject, buildMonthlyHtml, buildMonthlySubject, trendChart, bridgeChart, sendExpenseEmail };

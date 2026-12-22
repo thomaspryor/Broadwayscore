@@ -123,3 +123,27 @@ test('a plan whose latest charge was refunded counts as cancelled', () => {
   assert.ok(!w.flags.some((f) => f.kind === 'missing'));
   assert.ok(!w.upcoming.some((u) => u.vendor === 'cmux'));
 });
+
+test('scraping section: judged per metric, flags a spike and a plan running out', () => {
+  const days = [];
+  const start = Date.parse('2026-10-19T00:00:00Z');
+  for (let i = 0; i < 63; i++) {
+    const day = new Date(start + i * 86400000).toISOString().slice(0, 10);
+    const spike = day >= '2026-12-14';
+    days.push({ day, providers: {
+      brightdata: { cost: spike ? 20 : 2, serpReqs: 10, unlockerReqs: 100 },
+      browserbase: { cost: 1, minutes: 50 },
+      scrapingdog: { dayCredits: spike ? 400000 : 90000, cycleUsed: 3000000 + i * 10, cap: 5000000, renewalDate: '2027-01-03' },
+      scrapingbee: { dayCredits: 0, cycleUsed: 100, cap: 250000, renewalDate: '2026-12-24' },
+    }, llmScoring: { cost: 2 } });
+  }
+  const r = buildWeeklyCheck({ expenses: ledger(), providerDaily: days, asOf: '2026-12-21' });
+  const bd = r.scraping.metrics.find((m) => m.key === 'brightdata');
+  assert.equal(bd.value, 140);
+  assert.equal(bd.judge.verdict, 'up');
+  assert.equal(r.scraping.metrics.find((m) => m.key === 'browserbase').judge.verdict, 'normal');
+  assert.ok(r.flags.some((f) => f.kind === 'scraping-up' && /Bright Data cost/.test(f.text)));
+  assert.ok(r.flags.some((f) => f.kind === 'scraping-plan' && /Scrapingdog/.test(f.text)));
+  assert.ok(!r.flags.some((f) => /ScrapingBee/.test(f.text)));
+  assert.match(buildWeeklyHtml(r), /Plan allowances/);
+});
