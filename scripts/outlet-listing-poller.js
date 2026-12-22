@@ -326,11 +326,13 @@ const OUTLET_STRATEGY_CONFIG = {
   // makes a match read as a review (itemReadsAsReview) before it is filed.
   'london-theatre-reviews': { strategy: 'listing-html', url: 'https://www.londontheatrereviews.co.uk/', urlFilter: /\/post\.cfm\?p=\d+$/, usePlainFetch: true, titleLedReviews: true },
   // BRO-8945: Cititour (Brian Scott Lipton) has no feed and 403s plain fetch, so it was SERP-only and skipped in
-  // opening-window mode: Waiting for Lefty, Much Ado About Nothing and Kilgallen were all found later. Its home page
-  // (via fetchPage, not usePlainFetch) lists /NYC_News/<Slug>/<id> posts, mixing reviews (headlines carry no
-  // "review" word: "Donna Vivino Kills It in Kilgallen") with restaurant news, so every title match is page-confirmed
-  // (pageConfirmAll: the page must carry the show's cast/director). altHeadline: stories are image-only links.
-  cititour:            { strategy: 'listing-html', url: 'https://cititour.com/', urlFilter: CITITOUR_URL_FILTER, pageConfirmAll: true, altHeadline: true },
+  // opening-window mode: Waiting for Lefty, Much Ado About Nothing and Kilgallen were all found later. /NYC_News/
+  // (via fetchPage, not usePlainFetch) lists every post of the last ~3 weeks. The home page, read until 2026-12-22, is
+  // a curated subset: it dropped posts 11277, 11280 and 11281, and a run 41 minutes after the Spring Awakening review
+  // matched nothing there. Reviews (headlines carry no "review" word: "Donna Vivino Kills It in Kilgallen") are mixed
+  // with restaurant news, so every title match is page-confirmed (pageConfirmAll: the page must carry the show's
+  // cast/director). altHeadline: read the story-title or image alt, never a "Details"/"HOT TICKET" label.
+  cititour:            { strategy: 'listing-html', url: 'https://cititour.com/NYC_News/', urlFilter: CITITOUR_URL_FILTER, pageConfirmAll: true, altHeadline: true },
   // Evening Standard UK theatre reviews topic page — SSR, reviews-only (avoids news/features on /culture/theatre)
   // BRO-8952: the topic page is curated (Speculations b1303733 never appeared on it) and the monthly
   // sitemap lags (the December one was empty on 12-07), so the 24h sitemap-recent is read as well.
@@ -1360,7 +1362,7 @@ function saveUnconfirmedCache(cache, file = UNCONFIRMED_CACHE, logic = confirmLo
  * @param {{fetcher?: (url: string) => Promise<string>, activeShows?: Array,
  *   publishDate?: string|null, unconfirmedCache?: object}} [opts]
  */
-async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null } = {}) {
+async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null } = {}) {
   if (stats.fetched >= maxFetches) { stats.overBudget += candidates.length; return []; }
   stats.fetched++;
   const markUnreadable = () => {
@@ -1394,7 +1396,7 @@ async function confirmOnPage(url, candidates, stats, { fetcher = fetchArticleHtm
   for (const { show, needsPageDate } of candidates) {
     const dated = !needsPageDate || (pageDate && publishedInRunWindow(show, pageDate));
     // titleOnly gets the item's date (feed date, else the page's own) for titleOnlyAtOpening (BRO-8189).
-    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
+    if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows, headline }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
     else {
       stats.unconfirmed++;
       if (unconfirmedCache) unconfirmedCache[unconfirmedKey(url, show.id)] = new Date().toISOString();

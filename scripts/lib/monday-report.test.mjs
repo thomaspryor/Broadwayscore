@@ -193,7 +193,7 @@ test('new accounts come from sign-ups, not from who PostHog first saw', () => {
   s.accountWeeks[s.accountWeeks.length - 1].fresh = 500; // old members seen for the first time
   assert.ok(!build({ site: s, signups }).moved.some((l) => /New accounts/.test(l)));
   assert.ok(!build({ site: s }).moved.some((l) => /New accounts/.test(l)), 'no sign-up data, no claim');
-  assert.match(build({ site: s, signups }).html({}), /and 28 people signed up/);
+  assert.match(build({ site: s, signups }).html({}), /counting new sign-ups \(28 in that time\)/);
 });
 
 test('a real-looking move whose cause could not be checked stays out of the top box', () => {
@@ -328,4 +328,23 @@ test('a single outage week never reads as a rise or a fall in the 4-week and 6-m
     assert.equal(levelVerdict(a).word, 'Normal', `level, week ${k}`);
     assert.equal(shareVerdict(a.map((x) => x * 0.7), a).word, 'Normal', `share, week ${k}`);
   }
+});
+
+test('a level number with a 6-month move says both, and no page is shown as a raw address', () => {
+  const s = site();
+  s.weeks = s.weeks.map((w, i) => ({ ...w, visitors: (i < 18 ? 3000 : 5000) + (i % 3) * 50, visits: 7000, pages: 20000 }));
+  const html = build({ site: s }).html({});
+  assert.match(html, /earlier: 3,0\d\d<.*?Normal<\/span><br><span[^>]*>▲ 6 months/);
+  assert.match(html, /a typical week has gone from 3,0\d\d to 5,0\d\d visitors over 6 months\. The last 4 weeks are within the normal range of the 8 before/);
+  assert.doesNotMatch(html, /steady/, 'normal is not the same as steady');
+  const { pageName } = require('./traffic-report-human.js');
+  for (const p of ['/my-shows', '/tony-awards/2026/predictions', '/rush']) assert.doesNotMatch(pageName(p), /\//);
+  assert.equal(pageName('/my-shows'), 'the My Shows page');
+});
+
+test('plain differences point to the verdicts, and return rates show their counts', () => {
+  const html = build().html({});
+  assert.match(html, /plain differences\. The next table says/);
+  assert.match(html, /1,558 of 19,094 came back within 28 days/);
+  assert.match(html, /in 28 days, from 167/);
 });

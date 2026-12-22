@@ -63,7 +63,7 @@ const { selectRecheckTargets, summarize, decideAutoClose, describeResult, should
 // Linear candidate source (BRO-3373), the only source since BRO-3488 removed
 // the frozen Notion mirror's leg (mirror froze 2026-08-20, CLAUDE.md §6).
 const { closeCardAfterPass } = require('./lib/recheck-autoclose.js');
-const { decideHandoff, handoffCard } = require('./lib/recheck-handoff.js');
+const { decideHandoff, handoffCard, earlyWindowHold, HANDOFF_STATE_NAMES } = require('./lib/recheck-handoff.js');
 const { decideLevelRule, levelRulesMode } = require('./lib/recheck-level-rules.js');
 const reopenLib = require('./lib/recheck-reopen.js');
 const { earliestPassFor } = require('./lib/recheck-earliest-pass.js');
@@ -307,6 +307,8 @@ async function printRouteDryRun() {
     if (got.error) console.log(`(could not read the failing cards from Linear, owner holds not applied: ${got.error})`);
     held = heldForOwner(rows, new Map((got.cards || []).map((c) => [c.id, c])));
   }
+  // BRO-8611: the live run also holds back cards whose quiet window was not over.
+  held = [...new Set([...held, ...entries.filter((e) => e && e.event === 'recheck-handoff-held' && e.runId === lastRun.runId).map((e) => e.cardId)])];
   const batch = buildRouteBatch({ rows, handedOff, held, sha, ledgerEntries: before });
   console.log(`Run ${lastRun.runId}: ${rows.length} rechecked; mode tonight: ${mode.mode} (${mode.why})`);
   console.log(`Not routed: ${batch.skipped.env} could not run here, ${batch.skipped.handedOff} handed off, ${batch.skipped.held || 0} held for the owner, ${batch.skipped.routed} routed before, ${batch.skipped.coveredOpen} covered by an open card, ${batch.skipped.exhausted} retried the maximum times`);
@@ -363,6 +365,8 @@ async function main(argv = process.argv.slice(2)) {
   const handoffOn = process.env.RECHECK_HANDOFF_DISABLED !== 'true';
   // BRO-8966: RECHECK_REHANDOFF_DISABLED=true stops only the second and third hand-off of a still-failing card.
   const rehandoff = process.env.RECHECK_REHANDOFF_DISABLED !== 'true';
+  // BRO-8611: RECHECK_EARLY_HOLD_DISABLED=true hands off a failing card even while its quiet window is not over.
+  const earlyHold = process.env.RECHECK_EARLY_HOLD_DISABLED !== 'true';
   // BRO-8803: RECHECK_LEVEL_RULES=off|shadow|on (repo variable, default on) arms the level close rule.
   const levelMode = levelRulesMode();
   const maxCards = args.backlog ? MAX_CARDS_BACKLOG : MAX_CARDS;
@@ -615,6 +619,8 @@ async function main(argv = process.argv.slice(2)) {
   const reopenCounts = reopenLib.reopenCounts(reopenEntries);
   const reopenParked = reopenLib.parkedIds(reopenEntries);
   const queued = [];
+  // BRO-8611: cards whose hand-off was held because their quiet window is not over; never routed as regressions.
+  const earlyHeld = [];
   let reopenBudget = Math.max(0, reopenLib.reopenCap() - reopenLib.reopenedWithin(reopenEntries));
   const reopened = [];
   const parked = [];
@@ -755,7 +761,13 @@ async function main(argv = process.argv.slice(2)) {
       if (handoffOn && !t.rewatch && handedOff.length < MAX_HANDOFFS && (!t.verifyCmd || deadline - Date.now() >= MIN_REMAINING_MS_TO_START)) {
         const card = cardsById.get(t.cardId);
         const closeVerdict = !r.skip && r.status === 'pass' ? decideAutoClose({ card, target: t, result: r, botReceipts, levelRule }) : null;
-        const h = decideHandoff({ card, target: t, result: r, closeVerdict, closeRefused, rehandoff });
+        const h = decideHandoff({ card, target: t, result: r, closeVerdict, closeRefused, rehandoff, earlyHold });
+        // BRO-8611: a held card stays Paused; this row makes the hold countable and tells it apart from a stall.
+        if (h.held) {
+          earlyHeld.push(t.cardId);
+          ledger.appendEntry({ event: 'recheck-handoff-held', runId, cardId: t.cardId, name: t.name, reason: h.reason, verifyCmd: t.verifyCmd || null }, RECHECK_LEDGER_PATH);
+          console.error(`[recheck] ${t.cardId} hand-off held: ${h.reason}`);
+        }
         if (h.handoff) {
           const out = await handoffCard({ identifier: t.cardId, why: h.why });
           if (out.handedOff) handedOff.push(t.cardId);
@@ -798,7 +810,13 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   // BRO-8403: same hold rule decideHandoff applies, so an owner-blocked Paused card is never routed.
-  const held = heldForOwner(results, cardsById);
+  // BRO-8611: plus the cards held tonight because their quiet window is not over (same rule decideHandoff applied).
+  // Evaluated over every failing result, not only the ones that reached the hand-off step (its switch, cap or deadline).
+  const quietHeld = earlyHold ? results.filter((x) => {
+    const c = x && x.cardId && cardsById.get(x.cardId);
+    return c && HANDOFF_STATE_NAMES.includes(c.status) && earlyWindowHold({ card: c, result: x });
+  }).map((x) => x.cardId) : [];
+  const held = [...new Set([...heldForOwner(results, cardsById), ...earlyHeld, ...quietHeld])];
   await routeRealFailures({ runId, results, handedOff: [...handedOff, ...reopened, ...parked, ...queued], held, sha: (checkout && checkout.sha) || null, coverIndex, openIssues, fold: { createComment: linearClient.createComment, updateIssue: linearClient.updateIssue, getIssue: linearClient.getIssue, markDuplicate: markBatchDuplicate }, maxBatches: args.backlog ? 3 : 1 });
 
   const counts = summarize(results, { noCriteria: dropped.length });
@@ -806,7 +824,7 @@ async function main(argv = process.argv.slice(2)) {
   // BRO-8966: the shadow hit count that decides when RECHECK_BOT_RECEIPTS goes 'on', in the line people read.
   const botWouldClose = keptOpen.filter((k) => k.botReceiptsWouldClose === true).length;
   const closeNote = autoclose ? `; auto-close: ${closed.length} closed, ${keptOpen.length} passed but stayed open${botReceipts === 'shadow' && botWouldClose ? ` (${botWouldClose} would close once bot receipts are excused, RECHECK_BOT_RECEIPTS shadow)` : ''}` : '';
-  ledger.appendEntry({ event: 'recheck-summary', runId, counts, autoclose: autoclose ? { closed, keptOpen } : null, handedOff, reopened, parked, note: `${counts.pass} still work, ${counts.fail} do not, ${counts.unverifiable} not machine-verifiable (${couldNotRun} of them could not run on this machine), ${counts.skipped} skipped, ${counts.noCriteria} had no criteria to check${closeNote}${handedOff.length ? `; ${handedOff.length} handed to a worker` : ''}${reopened.length ? `; ${reopened.length} reopened` : ''}${parked.length ? `; ${parked.length} parked` : ''}` }, RECHECK_LEDGER_PATH);
+  ledger.appendEntry({ event: 'recheck-summary', runId, counts, autoclose: autoclose ? { closed, keptOpen } : null, handedOff, reopened, parked, note: `${counts.pass} still work, ${counts.fail} do not, ${counts.unverifiable} not machine-verifiable (${couldNotRun} of them could not run on this machine), ${counts.skipped} skipped, ${counts.noCriteria} had no criteria to check${closeNote}${handedOff.length ? `; ${handedOff.length} handed to a worker` : ''}${reopened.length ? `; ${reopened.length} reopened` : ''}${parked.length ? `; ${parked.length} parked` : ''}${earlyHeld.length ? `; ${earlyHeld.length} held until their quiet window ends` : ''}` }, RECHECK_LEDGER_PATH);
   console.error(`[recheck] done: ${JSON.stringify(counts)}${autoclose ? ` autoclose=${JSON.stringify({ closed, keptOpen })}` : ''}`);
 }
 

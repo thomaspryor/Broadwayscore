@@ -18,6 +18,7 @@
  */
 
 const { RECHECK_HANDOFF_MARKER, stampStillAhead } = require('./autonomous-recheck-core.js');
+const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
 const { ExitTrap } = require('./recheck-autoclose.js');
 const { plainEnvCause } = require('./check-env-cause.js');
 const { HANDOFF_GRACE_DAYS, isHeldForHandoff, pastDateHold, lastStampIndex } = require('./recheck-past-date.js');
@@ -45,7 +46,30 @@ function handoffIndexesAfterStamp(comments) {
   return out;
 }
 
-function decideHandoff({ card, target, result, closeVerdict = null, closeRefused = null, nowMs = Date.now(), rehandoff = true } = {}) {
+// BRO-8611: how far past the card's RECHECK-AFTER date a not-yet-over quiet window may run and
+// still hold the hand-off. A worker stamped 21 days after the land while the check needs 28 quiet
+// days from the last (pre-fix) case, so the check could not pass until hours later and a 2h worker
+// was sent to a card that only needed to wait (21 such hand-offs in the ledger by 2026-12-22).
+const EARLY_HOLD_MAX_DAYS = 7;
+
+/**
+ * PURE (BRO-8611). A failing check whose own probe says it cannot pass before `result.earliestPass.at`
+ * (recheck-earliest-pass.js, set by the caller) was stamped a little early: hold the hand-off. Bounded
+ * by the stamp, not by now: a refiring alert or a new case after the fix keeps moving earliestPass,
+ * so it leaves the bound and the card goes to a worker (recurrence regressions are also handed back
+ * by recurrence-detector.js failedFixHandbacks). Unknown windows (at null) never hold.
+ * @returns {null | string} the hold reason, or null when the card should not be held
+ */
+function earlyWindowHold({ card, result, nowMs = Date.now() } = {}) {
+  if (!result || result.status !== 'fail' || !result.earliestPass) return null;
+  const at = Date.parse(result.earliestPass.at || '');
+  if (!Number.isFinite(at) || at <= nowMs) return null;
+  const stamp = parseRecheckAfterFromCard(card || {});
+  if (stamp == null || at > stamp + EARLY_HOLD_MAX_DAYS * DAY_MS) return null;
+  return `quiet window not over: its check cannot pass before ${new Date(at).toISOString().slice(0, 16)}Z (${String(result.earliestPass.why || '').slice(0, 160)})`;
+}
+
+function decideHandoff({ card, target, result, closeVerdict = null, closeRefused = null, nowMs = Date.now(), rehandoff = true, earlyHold = true } = {}) {
   const no = (reason) => ({ handoff: false, reason });
   if (!card || !target) return no('missing card or target');
   if (target.skip) return no('skipped: someone is working it');
@@ -56,6 +80,10 @@ function decideHandoff({ card, target, result, closeVerdict = null, closeRefused
   // BRO-7595: the filer's own "PARKED: Auto-filed by ..." line is not a hold. Reading it as one
   // left every failing recheck on an auto-filed card Paused forever.
   if (isHeldForHandoff(card.notes)) return no('parked or waiting on the owner');
+  // BRO-8611: before both the first hand-off and the re-hand-off below.
+  // RECHECK_EARLY_HOLD_DISABLED=true (read by the caller, passed in as earlyHold=false) turns it off.
+  const hold = earlyHold ? earlyWindowHold({ card, result, nowMs }) : null;
+  if (hold) return { handoff: false, held: true, reason: hold };
   const comments = Array.isArray(card.comments) ? card.comments : [];
   const handoffs = handoffIndexesAfterStamp(comments);
   if (handoffs.length) {
@@ -157,4 +185,4 @@ async function handoffCard({ identifier, why, by, ask, linearBrainMain, now, get
   }
 }
 
-module.exports = { HANDOFF_STATE_NAMES, HANDOFF_GRACE_DAYS, MAX_REHANDOFFS, handoffIndexesAfterStamp, pastDateHold, decideHandoff, buildHandoffComment, handoffCard };
+module.exports = { EARLY_HOLD_MAX_DAYS, earlyWindowHold, HANDOFF_STATE_NAMES, HANDOFF_GRACE_DAYS, MAX_REHANDOFFS, handoffIndexesAfterStamp, pastDateHold, decideHandoff, buildHandoffComment, handoffCard };

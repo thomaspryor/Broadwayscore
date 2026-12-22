@@ -129,7 +129,7 @@ const OVERDUE_CHECK_LIMIT = 10;
  * check, or handed off and stuck since) drives the verdict. Must agree with decideHandoff; a test pins it.
  * -> { waiting, overdue, parkedPastDate, handedOffPastDate, waitingAddedInWindow }
  */
-function summarizeAwaitingCheck(issues, { now = new Date(), days = DAYS, lastRecheckStatusById = null } = {}) {
+function summarizeAwaitingCheck(issues, { now = new Date(), days = DAYS, lastRecheckStatusById = null, earlyHeldIds = null } = {}) {
   const { mapIssueToCard } = require('./linear-recheck-source.js');
   const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
   const { pastDateHold } = require('./recheck-past-date.js');
@@ -147,6 +147,7 @@ function summarizeAwaitingCheck(issues, { now = new Date(), days = DAYS, lastRec
       if (hold === 'parked') out.parkedPastDate++;
       else if (hold === 'handed-off') out.handedOffPastDate++;
       else if (lastRecheckStatusById && lastRecheckStatusById.get(issue.identifier) === 'pass' && require('./board-categories.js').quietWindowHold(issue, nowMs)) out.waiting++; // BRO-9560: passed, inside the class quiet window
+      else if (earlyHeldIds && earlyHeldIds.has(issue.identifier)) out.waiting++; // BRO-8611: failed, but its quiet window is not over (decideHandoff held it)
       else out.overdue++;
       continue;
     }
@@ -170,10 +171,10 @@ async function fetchAwaitingCheck({ graphql, now = new Date(), days = DAYS, team
     const conn = data && data.issues;
     if (!conn || !Array.isArray(conn.nodes)) throw new Error('Linear returned no issues connection for the awaiting-check count');
     issues.push(...conn.nodes);
-    if (!conn.pageInfo || !conn.pageInfo.hasNextPage) return { ...summarizeAwaitingCheck(issues, { now, days, lastRecheckStatusById: require('./board-categories.js').readRecheckLedgerStatuses() }), truncated: false };
+    if (!conn.pageInfo || !conn.pageInfo.hasNextPage) return { ...summarizeAwaitingCheck(issues, { now, days, lastRecheckStatusById: require('./board-categories.js').readRecheckLedgerStatuses(), earlyHeldIds: require('./board-categories.js').readEarlyHeldCardIds(null, now.getTime()) }), truncated: false };
     after = conn.pageInfo.endCursor;
   }
-  return { ...summarizeAwaitingCheck(issues, { now, days, lastRecheckStatusById: require('./board-categories.js').readRecheckLedgerStatuses() }), truncated: true };
+  return { ...summarizeAwaitingCheck(issues, { now, days, lastRecheckStatusById: require('./board-categories.js').readRecheckLedgerStatuses(), earlyHeldIds: require('./board-categories.js').readEarlyHeldCardIds(null, now.getTime()) }), truncated: true };
 }
 
 const sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0);

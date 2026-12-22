@@ -180,7 +180,7 @@ function buildHtml(md, { runUrl, tiles, images, dashboardUrl, accounts, social, 
   const dash = dashboardUrl ? `<p style="margin:16px 0;font-size:14px;"><a href="${attr(dashboardUrl)}" style="color:#2563eb;font-weight:600;">See the dashboard</a> for the full charts, 52 weeks back.</p>` : '';
   const acct = accountsHtml(accounts) + socialHtml(social) + require('./competitor-watch-section').competitorHtml(competitors);
   const safeUrl = runUrl ? attr(runUrl) : '';
-  const link = runUrl ? `<p style="margin:16px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${safeUrl}">${safeUrl}</a></p>` : '';
+  const link = runUrl ? `<p style="margin:16px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${safeUrl}">open</a></p>` : '';
   return `<div style="font-family:${FONT};font-size:14px;line-height:1.5;color:#111827;max-width:720px;">${title ? markdownToHtml(title) : ''}${block}${markdownToHtml(rest)}${acct}${dash}${link}</div>`;
 }
 
@@ -216,7 +216,7 @@ function briefHtml(b, { title, shareImage, images, social, competitors, dashboar
   html += require('./competitor-watch-section').competitorHtml(competitors);
   html += `<div style="margin-top:20px;border-top:1px solid #e5e7eb;padding-top:8px;">${b.footnote.map((f) => p(escapeHtml(f), small)).join('')}${p('The full report, every page and every show, is attached.', small)}</div>`;
   if (dashboardUrl) html += p(`<a href="${attr(dashboardUrl)}" style="${LINK}font-weight:600;">See the dashboard</a> for the full charts.`);
-  if (runUrl) html += p(`Run log (for debugging only): <a href="${attr(runUrl)}">${escapeHtml(runUrl)}</a>`, 'color:#9ca3af;font-size:11px;');
+  if (runUrl) html += p(`Run log (for debugging only): <a href="${attr(runUrl)}">open</a>`, 'color:#9ca3af;font-size:11px;');
   return `<div style="font-family:${FONT};font-size:14px;line-height:1.5;color:#111827;max-width:720px;">${html}</div>`;
 }
 
@@ -435,7 +435,7 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
       if (png) { img[k] = `monday-${k}`; files.push({ filename: `monday-${k}.png`, content: png.toString('base64'), content_id: `monday-${k}` }); }
     }
     const links = (dashboardUrl ? `<p style="margin:12px 0 0;font-size:14px;"><a href="${attr(dashboardUrl)}" style="${LINK}">Full dashboard</a>${accountsUrl ? ` · <a href="${attr(accountsUrl)}" style="${LINK}">Accounts page</a>` : ''}</p>` : '')
-      + (runUrl ? `<p style="margin:6px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${attr(runUrl)}">${escapeHtml(runUrl)}</a></p>` : '');
+      + (runUrl ? `<p style="margin:6px 0;color:#9ca3af;font-size:11px;">Run log (for debugging only): <a href="${attr(runUrl)}">open</a></p>` : '');
     html = M.wrap(M.assertClean(m.html(img)) + (social && social.error ? socialHtml(social) : '') + require('./competitor-watch-section').competitorHtml(competitors) + m.foot + links);
     subject = `${subjectPrefix}${m.subject}`;
     charts = { images: Object.values(img), attachments: [] };

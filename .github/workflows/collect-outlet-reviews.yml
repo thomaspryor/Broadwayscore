@@ -1,5 +1,12 @@
 name: Collect Outlet Reviews (SERP)
 
+# BRO-8882: this file runs two unrelated things. The title marks the runs that
+# really did the daily expected-critics recovery (a dry run saves nothing, so it
+# does not count); cron-redispatch.js looks for it, because the newest run of the
+# file is usually a per-show collection.
+# redispatch-run-title: Expected-critics recovery
+run-name: ${{ github.event.inputs.dry_run != 'true' && (github.event.schedule == '30 9 * * *' || github.event.inputs.expected_critics == 'true' || github.event.inputs.redispatched == 'true') && 'Expected-critics recovery' || 'Collect Outlet Reviews (SERP)' }}
+
 on:
   schedule:
     - cron: '0 14 * * 1'  # Weekly Monday 2 PM UTC (9 AM EST)
@@ -11,6 +18,15 @@ on:
         required: false
         default: false
         type: boolean
+      redispatched:
+        # redispatch-after-hours: 32
+        # BRO-8882: GitHub dropped the daily 09:30 recovery for 3.5 days (2026-12-07..11) and every waiting cell went
+        # owner-visible. cron-redispatch.yml starts it when no recovery run is on record for 32h (the owner grace is
+        # 48h past a cell's due time). Runs the recovery only, never the weekly collection.
+        description: 'Set by cron-redispatch.yml when the daily recovery was dropped (runs only the expected-critics recovery)'
+        required: false
+        default: ''
+        type: string
       market:
         description: 'Market to collect for (ignored if shows is set)'
         required: false
@@ -57,7 +73,7 @@ on:
         type: boolean
 
 concurrency:
-  group: collect-outlet-reviews-${{ github.event.inputs.expected_critics == 'true' && 'expected-critics' || github.event.schedule == '30 9 * * *' && 'expected-critics' || github.event.inputs.market || 'manual' }}
+  group: collect-outlet-reviews-${{ (github.event.inputs.expected_critics == 'true' || github.event.inputs.redispatched == 'true') && 'expected-critics' || github.event.schedule == '30 9 * * *' && 'expected-critics' || github.event.inputs.market || 'manual' }}
   cancel-in-progress: false
 
 permissions:
@@ -168,7 +184,7 @@ jobs:
 
   # Manual dispatch: single job for targeted runs
   collect-manual:
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.expected_critics != 'true'
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.expected_critics != 'true' && github.event.inputs.redispatched != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -264,7 +280,7 @@ jobs:
   # evidence; only dead ends reach the owner (health check + opening grade).
   # State: data/audit/expected-critics-recovery.json (single writer: this job).
   recover-expected-critics:
-    if: (github.event_name == 'schedule' && github.event.schedule == '30 9 * * *') || (github.event_name == 'workflow_dispatch' && github.event.inputs.expected_critics == 'true')
+    if: (github.event_name == 'schedule' && github.event.schedule == '30 9 * * *') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.expected_critics == 'true' || github.event.inputs.redispatched == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -300,7 +316,7 @@ jobs:
         run: |
           DRY=""
           if [ "${INPUT_DRY_RUN}" = "true" ]; then DRY="--dry-run"; fi
-          node scripts/recover-expected-critics.js --max-searches=12 $DRY
+          node scripts/recover-expected-critics.js $DRY
 
       - name: Push review texts
         id: push-review-texts

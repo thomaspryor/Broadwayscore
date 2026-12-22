@@ -471,10 +471,13 @@ function atHousePhrase(rest) {
   if (words[0] === 'theatre' && words[1] === 'royal') return words.slice(0, Math.max(3, i + 1)).join(' ');
   return words.slice(0, i + 1).join(' ');
 }
+const RATING_GLYPHS_RE = /[\u2605\u2606\u2729-\u2730\u00bd\u2b50]+/g;
 function headlineNamesOtherHouse(show, headline) {
   if (!show || !headline || !require('./venue-classification').isLondonMarket(show.category) || !venuePhrase(show)) return false;
   // A spaced dash separates title and house like "at" does: The Reviews Hub's "<Show> – <House>, <Town>".
-  const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
+  // BRO-8820: a star rating glued between title and house ("PEMBERLEY★★★★Park Theatre", a WordPress RSS title
+  // with its markup stripped) is a word break, or the house's first word sticks to the title's last.
+  const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
   const mine = venueWordsOf(show);
   for (const f of titleForms(show)) {
     const at = hay.indexOf(` ${f} `);
@@ -1107,10 +1110,13 @@ function pageText(html) {
  */
 function pageHay(text) { return ` ${hyphenSpaced(String(text || '').replace(/[_/]+/g, ' '))} `; }
 
+/** One spelling for theater/theatre, so a venue compares equal in either (BRO-8945). */
+const oneTheatreSpelling = (t) => t.replace(/\btheater(s?)\b/g, 'theatre$1');
+
 /** Does the page text carry one of the show's title forms at all? (A bot wall or paywall stub does not.) */
 function pageNamesTitle(text, show) { const hay = pageHay(text); return titleForms(show).some((f) => formInHay(f, hay)); }
 
-function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [] } = {}) {
+function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], headline = '' } = {}) {
   const hay = pageHay(text);
   if (!titleForms(show).some((f) => formInHay(f, hay))) return false;
   const credits = creditNames(show, nowMs);
@@ -1125,12 +1131,40 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [] } = 
   // "Bristol Old Vic") stays ambiguous whatever the page names, so it is still dropped.
   const rivals = otherShows.filter((o) => o.id !== show.id);
   const named = (o) => titleForms(o).some((t) => formInHay(t, hay));
+  const houseForms = (o) => venueForms(o).map(oneTheatreSpelling);
   // Same house = the rival carries this exact form among its own ("Marylebone Theatre/Main Stage"
   // also yields "Marylebone Theatre"); then only a rival the page names voids it.
-  const voids = (f, o) => { const g = venueForms(o); return g.includes(f) ? named(o) : g.some((x) => formWithin(f, x)); };
-  return venueForms(show)
+  // BRO-8820: a form inside a longer house name ("Park Theatre" in "Troubadour Wembley Park Theatre") is not
+  // ambiguous when the item's own headline gives this house as the production's house (the headline's last words,
+  // or right after "at"), none of the longer name's other words are in the headline, and the page names neither the
+  // rival nor any longer piece of its house ("Wembley Park Theatre"): The Spy in the Stalls' "MISS BENNET: CHRISTMAS
+  // AT PEMBERLEY ★★★★ Park Theatre". A headline with no house, or one naming it in passing ("Old Vic star turns to
+  // horror"), keeps the old rule. Only publisher headlines are passed in (never census slugs, ship-check).
+  // BRO-8945: "Theater at St. Jean's" (our data) is "Theatre at St. Jean's" on the page; with no credits on file the
+  // spelling alone refused Kilgallen.
+  const venueHay = oneTheatreSpelling(hay);
+  const headHay = headline ? oneTheatreSpelling(pageHay(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/[.,;:!?)\]'"’”\s]+$/, ''))) : '';
+  const headlineGivesHouse = (f) => headHay.trimEnd().endsWith(` ${f}`) || headHay.includes(` at ${f} `);
+  const extraWords = (f, x) => x.split(/\s+/).filter((w) => w.length >= 3 && !f.split(/\s+/).includes(w));
+  // Every run of the longer name's words that holds ours and more ("wembley park theatre", "troubadour wembley park theatre").
+  const longerPieces = (f, x) => {
+    const w = x.split(/\s+/); const out = [];
+    for (let i = 0; i < w.length; i++) for (let j = i + 1; j <= w.length; j++) {
+      const piece = w.slice(i, j).join(' ');
+      if (piece !== f && formWithin(f, piece)) out.push(piece);
+    }
+    return out;
+  };
+  const headlineClears = (f, x) => headlineGivesHouse(f) && !extraWords(f, x).some((w) => headHay.includes(` ${w} `))
+    && !longerPieces(f, x).some((piece) => venueHay.includes(` ${piece} `));
+  const voids = (f, o) => {
+    const g = houseForms(o);
+    if (g.includes(f)) return named(o);
+    return g.some((x) => formWithin(f, x) && (named(o) || !headHay || !headlineClears(f, x)));
+  };
+  return houseForms(show)
     .filter((f) => f.split(/\s+/).length >= 2 && !rivals.some((o) => voids(f, o)))
-    .some((f) => hay.includes(` ${f} `));
+    .some((f) => venueHay.includes(` ${f} `));
 }
 
 /**
@@ -1506,7 +1540,10 @@ function parseWpApiPosts(posts, cutoff) {
     // post.date is the site's local wall-clock stamp (no zone): its date part IS the calendar date.
     // Only the date_gmt fallback is UTC and needs converting (BRO-5499).
     const publishDate = post.date ? String(post.date).slice(0, 10) : publishedStampToLocalDate(`${String(post.date_gmt).slice(0, 19)}Z`, url);
-    items.push({ url, headline: decodeEntities(headline.replace(/<[^>]+>/g, '')).trim(), publishDate });
+    // BRO-8820: block tags become a space (anchorText, BRO-8189). The Spy in the Stalls' title.rendered is
+    // "MISS BENNET: CHRISTMAS AT PEMBERLEY</br></br><span>★★★★</span></br></br><font>Park Theatre</font>"; stripped
+    // bare it read "...PEMBERLEY★★★★Park Theatre", so the venue veto never saw "Park" and dropped the review.
+    items.push({ url, headline: anchorText(String(headline)), publishDate });
   }
   return items;
 }
@@ -1705,6 +1742,9 @@ function anchorText(html) {
   return decodeEntities(String(html || '').replace(BLOCK_TAG_RE, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 }
 
+// Anchor texts that are buttons or badges, never a story's headline (altHeadline outlets, BRO-8945).
+const LISTING_LABEL_RE = /^(?:(?:see |view )?details(?:\s*\/\s*tickets)?|buy tickets|(?:read )?more|video|trending|hot ticket)$/i;
+
 /**
  * Extract article URLs from a generic HTML listing page.
  * Looks for <a href> links on the outlet's domain with URL patterns
@@ -1747,7 +1787,12 @@ function extractListingUrls(html, domain, { altHeadline = false } = {}) {
     // BRO-8619: londontheatrereviews.co.uk wraps a whole card (title, date, summary) in one anchor; the
     // summary can name other shows, so use only the card's title element when it has one.
     const cardTitle = rawText.match(/class="post_add_link_title"[^>]*>([\s\S]*?)<\/div>/i);
-    let headline = anchorText(cardTitle ? cardTitle[1] : rawText);
+    // BRO-8945: cititour.com/NYC_News/ wraps title and preview text in one anchor; the preview can name other shows.
+    const storyTitle = altHeadline && rawText.match(/class="story-title"[^>]*>([\s\S]*?)<\/span>/i);
+    let headline = anchorText(cardTitle ? cardTitle[1] : storyTitle ? storyTitle[1] : rawText);
+    // A label ("Details", a "HOT TICKET" badge over the thumbnail) is not a headline. Kept as one, it can match no
+    // show, and it claimed the URL so the real title further down the page was skipped.
+    if (altHeadline && LISTING_LABEL_RE.test(headline)) headline = '';
     // BRO-8945: cititour.com's home page links each story only through a thumbnail whose alt text is the
     // headline ("Donna Vivino Kills It in Kilgallen"); with no text anchor, its reviews were never extracted.
     // The alt is only a fallback: a text anchor for the same URL later in the page wins (altOnly, resolved below).

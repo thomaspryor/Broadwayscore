@@ -43,26 +43,70 @@ function waitingOnNycPage(rec, now) {
  * @param {object} urls           show-score-urls.json `shows` map (id -> url)
  * @param {object} buzz           audience-buzz.json `shows` map (id -> { sources })
  * @param {number} [now]          epoch ms
- * @returns {{id:string,category:string,openingDate:string,url:string}[]}
+ * @param {object} [pageRows]     show-score.json `shows` map (id -> { showScoreUrl, audienceScore })
+ * @returns {{id:string,category:string,openingDate:string,url:string,scoreOnPage:number|null}[]}
  */
-function findShowScoreGaps(shows, urls, buzz, now = Date.now()) {
+function findShowScoreGaps(shows, urls, buzz, now = Date.now(), pageRows = {}) {
   const hits = [];
   for (const s of shows || []) {
     if (s.status !== 'open' || !CATEGORIES.has(s.category) || !s.openingDate) continue;
     const opened = Date.parse(s.openingDate);
     if (!Number.isFinite(opened) || now - opened < GRACE_MS) continue;
-    const stamped = buzz?.[s.id]?.showScoreLastAttempted;
-    if (stamped && now - opened < STAMPED_GRACE_MS) continue;
     const url = urls?.[s.id];
+    const scoreOnPage = scoreReadByOtherJob(pageRows?.[s.id], url);
+    const stamped = buzz?.[s.id]?.showScoreLastAttempted;
+    if (stamped && scoreOnPage == null && now - opened < STAMPED_GRACE_MS) continue;
     // The scraper rejects off-off-broadway pages for non-Off-Broadway shows (isValidShowScorePage); an
     // Off-Broadway show may legitimately sit there (BRO-9256), so it still counts as a gap.
     if (!url || (s.category !== 'off-broadway' && url.includes('/off-off-broadway-shows/'))) continue;
     if (buzz?.[s.id]?.sources?.showScore != null) continue;
     if (waitingOnNycPage(buzz?.[s.id], now)) continue;
     if (waitingOnFirstRating(buzz?.[s.id], now)) continue;
-    hits.push({ id: s.id, category: s.category, openingDate: s.openingDate, url });
+    hits.push({ id: s.id, category: s.category, openingDate: s.openingDate, url, scoreOnPage });
   }
   return hits.sort((a, b) => a.openingDate.localeCompare(b.openingDate));
+}
+
+/**
+ * BRO-8990: the audience percent extract-show-score-reviews.js read from this same page
+ * (show-score.json), or null. When it has one and audience-buzz does not, "no ratings yet" is
+ * false: our own page checks refused a good page (The Dead, 1904: 88% there, nothing on the
+ * site for three weeks), so the long stamped grace must not hide it. The row may carry no URL
+ * (a refusal uncaches it before that job writes); only a different URL disqualifies it.
+ */
+function scoreReadByOtherJob(row, url) {
+  if (!row || !url || (row.showScoreUrl && row.showScoreUrl !== url)) return null;
+  return typeof row.audienceScore === 'number' && row.audienceScore > 0 ? row.audienceScore : null;
+}
+
+// A scoreless show is re-checked about daily: the targeted runs fire several times a day.
+const GAP_RETRY_MS = 20 * 60 * 60 * 1000;
+const GAP_RETRY_LIMIT = 5;
+
+/**
+ * BRO-8990: open NYC shows with a cached URL and no Show Score score that no run has looked at
+ * for GAP_RETRY_MS. Past its opening window a show was only scraped on Sundays while the gap
+ * alarm runs daily, so a page mapped (The Holes, Tue Nov 24, 89 ratings waiting) or a marker
+ * rule changed (Arias with a Twist, Oscar Wao, Dec 2026) mid-week raised an alarm before
+ * anything had looked. Every targeted run now takes a few of these along, so the alarm is left
+ * with shows the scraper looked at and could not handle. Wider than the alarm on purpose
+ * (no opening grace, waiting-page markers included): it must run first and keep markers fresh.
+ * @returns {string[]} show ids, least recently checked first
+ */
+function pickGapRetries(shows, urls, buzz, { now = Date.now(), exclude = [], limit = GAP_RETRY_LIMIT } = {}) {
+  const skip = new Set(exclude);
+  const due = [];
+  for (const s of shows || []) {
+    if (!s || s.status !== 'open' || !CATEGORIES.has(s.category) || skip.has(s.id)) continue;
+    if (typeof urls?.[s.id] !== 'string' || !urls[s.id]) continue;
+    const rec = buzz?.[s.id] || {};
+    if (rec.sources?.showScore != null) continue;
+    const checked = Math.max(0, ...[rec.showScoreLastAttempted, rec.showScoreNoRatingsAt, rec.showScoreUkPageAt]
+      .map((t) => Date.parse(t)).filter(Number.isFinite));
+    if (now - checked < GAP_RETRY_MS) continue;
+    due.push({ id: s.id, checked });
+  }
+  return due.sort((a, b) => a.checked - b.checked || a.id.localeCompare(b.id)).slice(0, limit).map((d) => d.id);
 }
 
 // BRO-9165: Show Score went live in 2014, so a NYC production still running on
@@ -200,4 +244,4 @@ function shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetc
   return (skipFreshHours > 0 || closedBackfill) && !dryRun && !shardOutput && !fetchFailed && !score;
 }
 
-module.exports = { findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
+module.exports = { pickGapRetries, findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };

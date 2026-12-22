@@ -129,7 +129,8 @@ function pageName(pth, shows = new Map()) {
   if (th) return `the ${titleCase(th[1])} page`;
   const r = p.match(/^\/reviews\/([^/]+)$/);
   if (r) return `the ${titleCase(r[1])} reviews page`;
-  return `the ${p} page`;
+  // Anything else: its words, never the raw address ("/my-shows" is the My Shows page).
+  return `the ${p.slice(1).split('/').map((x) => titleCase(x)).join(' ')} page`;
 }
 
 // ---------- number helpers ----------

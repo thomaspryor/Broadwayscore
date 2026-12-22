@@ -2,27 +2,87 @@
   "openai": {
     "model": "gpt-5.6-luna",
     "answers": {
-      "3ebefbdbfc2faa951223": {
-        "text": "[{\"id\":\"theatreandtonic--unknown.json\",\"score\":61,\"warmthRank\":3},{\"id\":\"musical-theatre-review--libby-oconnell.json\",\"score\":62,\"warmthRank\":2},{\"id\":\"theatre-weekly--greg-stewart.json\",\"score\":64,\"warmthRank\":1},{\"id\":\"adventuresintheatreland--oviya-thirumalai.json\",\"score\":55,\"warmthRank\":5},{\"id\":\"whatsonstage--alun-hood.json\",\"score\":57,\"warmthRank\":4}]",
-        "at": "2026-12-22T03:33:23.127Z"
+      "13bba99c786dd1aa51f6": {
+        "text": "[{\"id\":\"rolandcat--roviews.json\",\"score\":98,\"warmthRank\":1},{\"id\":\"whatsonstage--tom-millward.json\",\"score\":96,\"warmthRank\":2}]",
+        "at": "2026-12-22T12:12:54.911Z"
+      },
+      "1c0d526d18fcff3b7a38": {
+        "text": "[{\"id\":\"london-box-office--stuart-king.json\",\"score\":90,\"warmthRank\":1},{\"id\":\"plays-international--franco-milazzo.json\",\"score\":87,\"warmthRank\":2},{\"id\":\"telegraph--claire-allfree.json\",\"score\":84,\"warmthRank\":3},{\"id\":\"daily-mail--unknown.json\",\"score\":82,\"warmthRank\":4},{\"id\":\"stagedtheatre--karen-jemison.json\",\"score\":78,\"warmthRank\":5},{\"id\":\"all-that-dazzles-uk--daz-gale.json\",\"score\":74,\"warmthRank\":6}]",
+        "at": "2026-12-22T12:12:54.911Z"
+      },
+      "56e9be0bdb57be2843a8": {
+        "text": "[{\"id\":\"all-that-dazzles-uk--daz-gale.json\",\"score\":90,\"warmthRank\":1},{\"id\":\"london-theatre--matt-wolf.json\",\"score\":88,\"warmthRank\":2},{\"id\":\"guardian--arifa-akbar.json\",\"score\":86,\"warmthRank\":3},{\"id\":\"thestage--tom-wicker.json\",\"score\":84,\"warmthRank\":4},{\"id\":\"financialtimes--paul-david-gould.json\",\"score\":81,\"warmthRank\":5},{\"id\":\"london-box-office--stuart-king.json\",\"score\":76,\"warmthRank\":6}]",
+        "at": "2026-12-22T12:12:54.911Z"
+      },
+      "c265268b22fdf7dab9db": {
+        "text": "[{\"id\":\"theartsdispatch--saskia-bibb.json\",\"score\":84,\"warmthRank\":3},{\"id\":\"london-theatre--aliya-al-hassan.json\",\"score\":82,\"warmthRank\":4},{\"id\":\"artsdesk--unknown.json\",\"score\":85,\"warmthRank\":2},{\"id\":\"jackstage--tom-homer.json\",\"score\":88,\"warmthRank\":1}]",
+        "at": "2026-12-22T12:12:54.911Z"
+      },
+      "9640ee310bc62d9b29bb": {
+        "text": "[{\"id\":\"thestage--sam-marlowe.json\",\"score\":66,\"warmthRank\":1},{\"id\":\"guardian--unknown.json\",\"score\":61,\"warmthRank\":2},{\"id\":\"standard--nick-curtis.json\",\"score\":59,\"warmthRank\":3},{\"id\":\"whatsonstage--miriam-sallon.json\",\"score\":56,\"warmthRank\":4},{\"id\":\"harry-theatre-life--harry-brogan.json\",\"score\":53,\"warmthRank\":5}]",
+        "at": "2026-12-22T12:12:54.911Z"
+      },
+      "c98db7932bdc4f0a4f71": {
+        "text": "[{\"id\":\"daily-mail--patrick-marmion.json\",\"score\":86,\"warmthRank\":2},{\"id\":\"guardian--lyndsey-winship.json\",\"score\":82,\"warmthRank\":3},{\"id\":\"london-theatre--unknown.json\",\"score\":76,\"warmthRank\":4},{\"id\":\"timeout-london--andrzej-lukowski.json\",\"score\":90,\"warmthRank\":1}]",
+        "at": "2026-12-22T12:12:54.911Z"
       }
     }
   },
   "gemini": {
     "model": "gemini-3.5-flash-lite",
     "answers": {
-      "3ebefbdbfc2faa951223": {
-        "text": "[{\"id\":\"musical-theatre-review--libby-oconnell.json\",\"score\":63,\"warmthRank\":1},{\"id\":\"theatre-weekly--greg-stewart.json\",\"score\":60,\"warmthRank\":2},{\"id\":\"theatreandtonic--unknown.json\",\"score\":58,\"warmthRank\":3},{\"id\":\"whatsonstage--alun-hood.json\",\"score\":55,\"warmthRank\":4},{\"id\":\"adventuresintheatreland--oviya-thirumalai.json\",\"score\":53,\"warmthRank\":5}]",
-        "at": "2026-12-22T03:34:24.562Z"
+      "13bba99c786dd1aa51f6": {
+        "text": "[{\"id\":\"whatsonstage--tom-millward.json\",\"score\":98,\"warmthRank\":1},{\"id\":\"rolandcat--roviews.json\",\"score\":96,\"warmthRank\":2}]",
+        "at": "2026-12-22T12:13:56.058Z"
+      },
+      "1c0d526d18fcff3b7a38": {
+        "text": "[{\"id\":\"daily-mail--unknown.json\",\"score\":75,\"warmthRank\":6},{\"id\":\"stagedtheatre--karen-jemison.json\",\"score\":78,\"warmthRank\":5},{\"id\":\"all-that-dazzles-uk--daz-gale.json\",\"score\":80,\"warmthRank\":4},{\"id\":\"plays-international--franco-milazzo.json\",\"score\":83,\"warmthRank\":3},{\"id\":\"telegraph--claire-allfree.json\",\"score\":86,\"warmthRank\":2},{\"id\":\"london-box-office--stuart-king.json\",\"score\":90,\"warmthRank\":1}]",
+        "at": "2026-12-22T12:13:56.058Z"
+      },
+      "56e9be0bdb57be2843a8": {
+        "text": "[{\"id\":\"london-theatre--matt-wolf.json\",\"score\":86,\"warmthRank\":1},{\"id\":\"all-that-dazzles-uk--daz-gale.json\",\"score\":84,\"warmthRank\":2},{\"id\":\"guardian--arifa-akbar.json\",\"score\":82,\"warmthRank\":3},{\"id\":\"financialtimes--paul-david-gould.json\",\"score\":79,\"warmthRank\":4},{\"id\":\"thestage--tom-wicker.json\",\"score\":77,\"warmthRank\":5},{\"id\":\"london-box-office--stuart-king.json\",\"score\":74,\"warmthRank\":6}]",
+        "at": "2026-12-22T12:13:56.058Z"
+      },
+      "c265268b22fdf7dab9db": {
+        "text": "[{\"id\":\"jackstage--tom-homer.json\",\"score\":83,\"warmthRank\":1},{\"id\":\"london-theatre--aliya-al-hassan.json\",\"score\":80,\"warmthRank\":2},{\"id\":\"theartsdispatch--saskia-bibb.json\",\"score\":78,\"warmthRank\":3},{\"id\":\"artsdesk--unknown.json\",\"score\":75,\"warmthRank\":4}]",
+        "at": "2026-12-22T12:13:56.058Z"
+      },
+      "9640ee310bc62d9b29bb": {
+        "text": "[{\"id\":\"guardian--unknown.json\",\"score\":62,\"warmthRank\":2},{\"id\":\"harry-theatre-life--harry-brogan.json\",\"score\":53,\"warmthRank\":5},{\"id\":\"standard--nick-curtis.json\",\"score\":57,\"warmthRank\":4},{\"id\":\"thestage--sam-marlowe.json\",\"score\":65,\"warmthRank\":1},{\"id\":\"whatsonstage--miriam-sallon.json\",\"score\":59,\"warmthRank\":3}]",
+        "at": "2026-12-22T12:13:56.058Z"
+      },
+      "c98db7932bdc4f0a4f71": {
+        "text": "[{\"id\":\"timeout-london--andrzej-lukowski.json\",\"score\":85,\"warmthRank\":1},{\"id\":\"daily-mail--patrick-marmion.json\",\"score\":82,\"warmthRank\":2},{\"id\":\"guardian--lyndsey-winship.json\",\"score\":78,\"warmthRank\":3},{\"id\":\"london-theatre--unknown.json\",\"score\":75,\"warmthRank\":4}]",
+        "at": "2026-12-22T12:13:56.058Z"
       }
     }
   },
   "claude": {
     "model": "claude-sonnet-4-6",
     "answers": {
-      "3ebefbdbfc2faa951223": {
-        "text": "[{\"id\":\"theatreandtonic--unknown.json\",\"score\":63,\"warmthRank\":2},{\"id\":\"musical-theatre-review--libby-oconnell.json\",\"score\":62,\"warmthRank\":3},{\"id\":\"theatre-weekly--greg-stewart.json\",\"score\":61,\"warmthRank\":4},{\"id\":\"adventuresintheatreland--oviya-thirumalai.json\",\"score\":57,\"warmthRank\":5},{\"id\":\"whatsonstage--alun-hood.json\",\"score\":65,\"warmthRank\":1}]",
-        "at": "2026-12-22T03:33:22.916Z"
+      "13bba99c786dd1aa51f6": {
+        "text": "[{\"id\":\"whatsonstage--tom-millward.json\",\"score\":97,\"warmthRank\":1},{\"id\":\"rolandcat--roviews.json\",\"score\":94,\"warmthRank\":2}]",
+        "at": "2026-12-22T12:12:54.129Z"
+      },
+      "1c0d526d18fcff3b7a38": {
+        "text": "[{\"id\":\"london-box-office--stuart-king.json\",\"score\":88,\"warmthRank\":1},{\"id\":\"telegraph--claire-allfree.json\",\"score\":82,\"warmthRank\":2},{\"id\":\"plays-international--franco-milazzo.json\",\"score\":81,\"warmthRank\":3},{\"id\":\"stagedtheatre--karen-jemison.json\",\"score\":76,\"warmthRank\":4},{\"id\":\"all-that-dazzles-uk--daz-gale.json\",\"score\":74,\"warmthRank\":5},{\"id\":\"daily-mail--unknown.json\",\"score\":78,\"warmthRank\":3}]",
+        "at": "2026-12-22T12:12:54.129Z"
+      },
+      "56e9be0bdb57be2843a8": {
+        "text": "[{\"id\":\"london-theatre--matt-wolf.json\",\"score\":89,\"warmthRank\":1},{\"id\":\"all-that-dazzles-uk--daz-gale.json\",\"score\":87,\"warmthRank\":2},{\"id\":\"guardian--arifa-akbar.json\",\"score\":84,\"warmthRank\":3},{\"id\":\"thestage--tom-wicker.json\",\"score\":80,\"warmthRank\":4},{\"id\":\"financialtimes--paul-david-gould.json\",\"score\":77,\"warmthRank\":5},{\"id\":\"london-box-office--stuart-king.json\",\"score\":73,\"warmthRank\":6}]",
+        "at": "2026-12-22T12:12:54.129Z"
+      },
+      "c265268b22fdf7dab9db": {
+        "text": "[{\"id\":\"jackstage--tom-homer.json\",\"score\":88,\"warmthRank\":1},{\"id\":\"theartsdispatch--saskia-bibb.json\",\"score\":83,\"warmthRank\":2},{\"id\":\"london-theatre--aliya-al-hassan.json\",\"score\":80,\"warmthRank\":3},{\"id\":\"artsdesk--unknown.json\",\"score\":75,\"warmthRank\":4}]",
+        "at": "2026-12-22T12:12:54.129Z"
+      },
+      "9640ee310bc62d9b29bb": {
+        "text": "[{\"id\":\"thestage--sam-marlowe.json\",\"score\":63,\"warmthRank\":2},{\"id\":\"standard--nick-curtis.json\",\"score\":61,\"warmthRank\":3},{\"id\":\"guardian--unknown.json\",\"score\":60,\"warmthRank\":4},{\"id\":\"whatsonstage--miriam-sallon.json\",\"score\":57,\"warmthRank\":5},{\"id\":\"harry-theatre-life--harry-brogan.json\",\"score\":62,\"warmthRank\":1}]",
+        "at": "2026-12-22T12:12:54.129Z"
+      },
+      "c98db7932bdc4f0a4f71": {
+        "text": "[{\"id\":\"timeout-london--andrzej-lukowski.json\",\"score\":83,\"warmthRank\":2},{\"id\":\"daily-mail--patrick-marmion.json\",\"score\":86,\"warmthRank\":1},{\"id\":\"guardian--lyndsey-winship.json\",\"score\":78,\"warmthRank\":3},{\"id\":\"london-theatre--unknown.json\",\"score\":74,\"warmthRank\":4}]",
+        "at": "2026-12-22T12:12:54.129Z"
       }
     }
   }

@@ -22,7 +22,7 @@
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
-const { findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
+const { pickGapRetries, findUnmappedShows, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
 const { showScoreSearchUrl, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
 const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
@@ -35,7 +35,8 @@ const { calculateCombinedScore, getDesignation } = require('./lib/audience-weigh
 const { isSourceFresh } = require('./lib/audience-freshness');
 const { validatePageMatchesShow } = require('./lib/page-validator');
 const { checkShowScorePage, headFallback, showScoreValidationTitle, jsonLdShowName } = require('./lib/show-score-page-check');
-const { ratingFromJsonLd, isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
+const { isPlausibleShowScorePercent } = require('./lib/show-score-rating-scale'); // BRO-8960
+const { extractAudienceData } = require('./lib/show-score-audience-data');
 const { checkPageProductionWindow } = require('./lib/show-score-production-window');
 const { removeWrongProductionShowScore } = require('./lib/show-score-wrong-production');
 const { isLondonMarket } = require('./lib/venue-classification');
@@ -606,55 +607,6 @@ function saveUrlCache() {
 }
 
 /**
- * Extract audience data from Show Score HTML
- */
-function extractAudienceData(html, showId) {
-  const result = {
-    score: null,
-    reviewCount: null,
-  };
-
-  // Method 1: Extract from JSON-LD (most reliable). BRO-8960: Show Score serves
-  // bestRating 100 (86) or bestRating 5 (4.3) for the same page, so the value is
-  // normalized by bestRating, never copied raw.
-  const ld = ratingFromJsonLd(html);
-  if (ld.score != null) {
-    result.score = ld.score;
-    result.reviewCount = ld.reviewCount;
-  } else if (ld.reason) {
-    console.log(`    JSON-LD rating rejected for ${showId}: ${ld.reason}`);
-  }
-
-  // Method 2: Fallback - look for score in page content. Skipped when JSON-LD carried a
-  // rating we rejected (BRO-8960): a loose regex must not overrule that.
-  if (!result.score && !ld.reason) {
-    // Show Score displays the score prominently, try to find it
-    const scoreMatch = html.match(/class="[^"]*score[^"]*"[^>]*>(\d+)%?</i) ||
-                       html.match(/>(\d{2,3})%?\s*<[^>]*class="[^"]*score/i);
-    if (scoreMatch) {
-      result.score = parseInt(scoreMatch[1]);
-    }
-  }
-
-  // Method 3: Look for review count
-  if (!result.reviewCount) {
-    const countMatch = html.match(/(\d{1,3}(?:,\d{3})*)\s*(?:member\s*)?reviews?/i) ||
-                       html.match(/reviewCount['"]\s*:\s*(\d+)/i);
-    if (countMatch) {
-      result.reviewCount = parseInt(countMatch[1].replace(/,/g, ''));
-    }
-  }
-
-  // BRO-8960: nothing that is not a 0-100 percent leaves this function.
-  if (result.score != null && !isPlausibleShowScorePercent(result.score)) {
-    console.log(`    Rejected Show Score ${result.score} for ${showId}: not a 0-100 percent`);
-    result.score = null;
-  }
-
-  return result;
-}
-
-/**
  * Extract metadata (runtime, synopsis) from Show Score HTML via JSDOM.
  * Returns { runtime: string|null, synopsis: string|null }.
  */
@@ -1005,6 +957,16 @@ async function main() {
         if (fresh.length > 0) {
           console.log(`Skipping ${fresh.length} show(s) with Show Score updated in the last ${skipFreshHours}h: ${fresh.map(s => s.id).join(', ')}`);
           shows = shows.filter(s => !fresh.includes(s));
+        }
+        // BRO-8990: past the opening window only the Sunday run looked at a scoreless show,
+        // while the gap alarm runs daily. Targeted runs fire several times a day; each takes
+        // along the few scoreless shows nobody has checked for ~a day.
+        if (!shardMode) {
+          const retryIds = pickGapRetries(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {}, { exclude: showIds });
+          if (retryIds.length > 0) {
+            console.log(`Also re-checking ${retryIds.length} open show(s) with a Show Score page but no score: ${retryIds.join(', ')}`);
+            shows = shows.concat(retryIds.map(id => showMapById[id]).filter(s => s && !shows.includes(s)));
+          }
         }
         if (shows.length === 0) {
           console.log('All requested shows are fresh — nothing to scrape.');
