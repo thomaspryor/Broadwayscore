@@ -5,12 +5,14 @@ import { fetchPrivateJson } from '@/lib/private-data-repo';
 // affiliate-stats — keeps the module out of the Next.js client bundle graph).
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
-const { computeFinanceStats } = require('../../../../../scripts/lib/finance-stats') as {
+const { computeFinanceStats, isAnthropicOverage } = require('../../../../../scripts/lib/finance-stats') as {
   computeFinanceStats: (opts: {
     expenses: unknown[];
     revenue: unknown[];
     monthsBack?: number;
+    excludeOverage?: boolean;
   }) => Record<string, unknown>;
+  isAnthropicOverage: (e: unknown) => boolean;
 };
 
 /**
@@ -35,7 +37,7 @@ interface CachedEntry {
 }
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
-const cache = new Map<number, CachedEntry>();
+const cache = new Map<string, CachedEntry>();
 
 export async function GET(request: NextRequest) {
   if (!(await isAdmin())) {
@@ -50,11 +52,14 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const months = Math.min(Math.max(parseInt(searchParams.get('months') || '12', 10) || 12, 1), 24);
   const refresh = searchParams.get('refresh') === '1';
+  // Owner's preferred view (Dec 22) leaves Anthropic overage out; ?overage=include shows all costs.
+  const excludeOverage = searchParams.get('overage') !== 'include';
+  const cacheKey = `${months}:${excludeOverage ? 'no-overage' : 'all'}`;
 
   if (refresh) {
-    cache.delete(months);
+    cache.delete(cacheKey);
   } else {
-    const hit = cache.get(months);
+    const hit = cache.get(cacheKey);
     if (hit && hit.expiresAt > Date.now()) {
       return NextResponse.json({ ...(hit.data as object), cached: true });
     }
@@ -67,11 +72,11 @@ export async function GET(request: NextRequest) {
       fetchPrivateJson<unknown[]>('data/finances/review-queue.json', token, []),
     ]);
 
-    const stats = computeFinanceStats({ expenses, revenue, monthsBack: months });
+    const stats = computeFinanceStats({ expenses, revenue, monthsBack: months, excludeOverage });
 
     // Row-level detail for the dashboard's month drill-down. Slimmed to what
     // the UI renders — no raw email subjects/receipt numbers leave the server.
-    type Row = { date?: string; vendor?: string; category?: string; kind?: string; amountBusiness?: number; amountUsd?: number; excluded?: boolean; excludedReason?: string };
+    type Row = { date?: string; vendorKey?: string; vendor?: string; category?: string; kind?: string; amountBusiness?: number; amountUsd?: number; excluded?: boolean; excludedReason?: string };
     const rows = (expenses as Row[])
       .map((e) => ({
         date: e.date,
@@ -79,8 +84,8 @@ export async function GET(request: NextRequest) {
         category: e.category,
         kind: e.kind,
         amount: e.amountBusiness != null ? e.amountBusiness : e.amountUsd,
-        excluded: !!e.excluded,
-        excludedReason: e.excludedReason,
+        excluded: !!e.excluded || (excludeOverage && isAnthropicOverage(e)),
+        excludedReason: e.excluded ? e.excludedReason : (excludeOverage && isAnthropicOverage(e) ? 'Anthropic overage' : e.excludedReason),
       }))
       .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
@@ -101,7 +106,7 @@ export async function GET(request: NextRequest) {
       reviewQueueCount: reviewQueue.length,
       updatedAt: new Date().toISOString(),
     };
-    cache.set(months, { data: payload, expiresAt: Date.now() + CACHE_TTL_MS });
+    cache.set(cacheKey, { data: payload, expiresAt: Date.now() + CACHE_TTL_MS });
     return NextResponse.json({ ...payload, cached: false });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

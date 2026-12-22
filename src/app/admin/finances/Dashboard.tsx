@@ -51,6 +51,7 @@ interface Stats {
   byVendor: VendorRow[];
   recurringVsUsage: { recurring: number; usage: number };
   excluded: { count: number; totalUsd: number };
+  overageExcluded: { count: number; totalUsd: number } | null;
   rows: ExpenseRow[];
   queuePreview: QueueItem[];
   burnRate: number;
@@ -172,13 +173,16 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [openMonth, setOpenMonth] = useState<string | null>(null);
   const [vendorAsc, setVendorAsc] = useState(false);
+  // Owner's preferred view (Dec 22): costs without Anthropic overage, same as the cost emails.
+  const [withOverage, setWithOverage] = useState(false);
 
-  const load = useCallback(async (m: Months, refresh = false) => {
+  const load = useCallback(async (m: Months, includeOverage: boolean, refresh = false) => {
     setLoading(true);
     setError(null);
     try {
       const params = new URLSearchParams({ months: String(m) });
       if (refresh) params.set('refresh', '1');
+      if (includeOverage) params.set('overage', 'include');
       const res = await fetch(`/api/admin/finance-stats?${params.toString()}`, { cache: 'no-store' });
       if (res.status === 404) {
         setError('Unauthorized. Your admin session has expired. Re-enter via /api/admin/login?token=…');
@@ -199,8 +203,8 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    load(months);
-  }, [months, load]);
+    load(months, withOverage);
+  }, [months, withOverage, load]);
 
   const cur = stats?.current;
   const maxTrend = stats ? Math.max(...stats.trend.map(t => Math.max(t.expense, t.revenue)), 1) : 1;
@@ -225,8 +229,21 @@ export default function Dashboard() {
             </button>
           ))}
         </div>
+        <div className="inline-flex rounded-lg border border-white/[0.06] overflow-hidden">
+          {([false, true] as const).map(v => (
+            <button
+              key={String(v)}
+              onClick={() => setWithOverage(v)}
+              className={`px-4 py-2 text-sm font-medium transition-colors ${
+                withOverage === v ? 'bg-white text-gray-900' : 'bg-transparent text-gray-400 hover:text-white'
+              }`}
+            >
+              {v ? 'All costs' : 'Without Anthropic overage'}
+            </button>
+          ))}
+        </div>
         <button
-          onClick={() => load(months, true)}
+          onClick={() => load(months, withOverage, true)}
           disabled={loading}
           className="px-3 py-2 text-sm font-medium border border-white/[0.06] rounded-lg text-gray-300 hover:bg-surface-raised disabled:opacity-50"
         >
@@ -429,6 +446,9 @@ export default function Dashboard() {
             {stats.excluded?.count > 0 && (
               <> {stats.excluded.count} charge{stats.excluded.count === 1 ? '' : 's'} ({fmtMoney(stats.excluded.totalUsd)})
               excluded. They are not business costs (family-paid early overages, personal subscriptions).</>
+            )}
+            {stats.overageExcluded && stats.overageExcluded.count > 0 && (
+              <> Anthropic overage left out of this view: {stats.overageExcluded.count} charge{stats.overageExcluded.count === 1 ? '' : 's'} ({fmtMoney(stats.overageExcluded.totalUsd)}).</>
             )}
           </div>
         </>
