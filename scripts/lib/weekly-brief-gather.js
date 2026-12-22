@@ -67,7 +67,7 @@ async function gatherSearchWeeks(today, { client } = {}) {
     const G = require('./gsc-query');
     const C = require('./gsc-context');
     const q = client || G.gscClient(await G.gscToken());
-    const daily = await q({ startDate: addDays(today, -140), endDate: today, dimensions: ['date'], rowLimit: 1000 });
+    const daily = await q({ startDate: addDays(today, -200), endDate: today, dimensions: ['date'], rowLimit: 1000 });
     if (!daily.length) return { error: 'Search Console returned no data' };
     const lastFinal = daily[daily.length - 1].keys[0];
     const byDate = Object.fromEntries(daily.map((r) => [r.keys[0], r.clicks]));
@@ -171,6 +171,7 @@ async function buildBriefData({ now = new Date(), win, gather = { gatherTicketWe
       search.demand = windowSums(demand.byDate, end, 17);
       search.terms = demand.terms;
     } else search.demandError = demand ? demand.error : 'not gathered';
+    search.long = windowSums(search.byDate, search.lastFinal, 26); // for the 6-month trend
     delete search.byDate;
     search.labels = [...Array(17)].map((_, i) => addDays(search.lastFinal, -7 * (16 - i)));
   }

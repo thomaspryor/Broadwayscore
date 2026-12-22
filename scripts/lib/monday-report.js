@@ -208,6 +208,7 @@ function buildMondayReport(x) {
     level('Visitors', all.map((w) => w.visitors), n0), level('Visits', all.map((w) => w.visits), n0), level('Page views', all.map((w) => w.pages), n0),
     level('Pages per visit', all.map((w) => (w.visits ? w.pages / w.visits : NaN)), (v) => v.toFixed(1), { rate: true }),
     level('Returning visitors', all.map((w) => w.returning), n0),
+    search && !search.error && search.long && search.long.every((v) => v > 0) ? level('Google search clicks', search.long, n0) : null,
     L ? level('Ticket sales', L.sales, n0) : null, L ? level('Commission', L.pay, usd, { rate: true }) : null,
   ].filter(Boolean);
   const shifts = [
