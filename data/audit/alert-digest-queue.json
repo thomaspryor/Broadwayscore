@@ -455,5 +455,28 @@
       }
     ],
     "queuedAt": "2026-12-22T11:03:46.402Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-9744",
+    "title": "Red-first dispatch skipped BRO-9744 — no job spawned (recent-attempt:follow-up)",
+    "description": "The BRO-4054 red-first pass skipped \"main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"main(): blocks within its budget, then lets go\"\" (BRO-9744) this tick with reason \"recent-attempt:follow-up\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-9744"
+      },
+      {
+        "name": "Skip reason",
+        "value": "recent-attempt:follow-up"
+      }
+    ],
+    "queuedAt": "2026-12-22T10:49:37.096Z"
   }
 ]
