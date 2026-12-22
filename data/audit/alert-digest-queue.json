@@ -186,20 +186,6 @@
     "queuedAt": "2026-12-22T08:02:48.682Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-22.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-22T09:03:33.062Z"
-  },
-  {
     "conditionKey": "land:land/bro-8697-sweep-shipped-source",
     "title": "Landing blocked: unit-tests-node red on land/bro-8697-sweep-shipped-source",
     "description": "land.yml did not land land/bro-8697-sweep-shipped-source: the unit-tests-node gate went red at 13dcb068bf. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51007719262",
@@ -424,5 +410,115 @@
       }
     ],
     "queuedAt": "2026-12-22T09:54:36.726Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8828-west-end-v2",
+    "title": "Landing blocked: lint-workflows red on land/bro-8828-west-end-v2",
+    "description": "land.yml did not land land/bro-8828-west-end-v2: the lint-workflows gate went red at 9ae35964b1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51034872302",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8828-west-end-v2"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "9ae35964b17f797b5746c005ecac9c8dbd98272b"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51034872302"
+      }
+    ],
+    "queuedAt": "2026-12-22T11:03:46.402Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-9744",
+    "title": "Red-first dispatch skipped BRO-9744 — no job spawned (recent-attempt:follow-up)",
+    "description": "The BRO-4054 red-first pass skipped \"main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"main(): blocks within its budget, then lets go\"\" (BRO-9744) this tick with reason \"recent-attempt:follow-up\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-9744"
+      },
+      {
+        "name": "Skip reason",
+        "value": "recent-attempt:follow-up"
+      }
+    ],
+    "queuedAt": "2026-12-22T10:49:37.096Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-22.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-22T12:12:36.360Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-22.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-22T11:43:41.343Z"
+  },
+  {
+    "conditionKey": "audit-reverse-discovery:validate-failed",
+    "title": "Reverse Discovery Audit: core-data validation failed, date backfill not pushed",
+    "description": "validate-data.js failed in the scheduled run. The audit candidates and review evidence were still committed; only the roundup date backfill was skipped. Persistent failures repeat every 6 hours.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-22T11:52:48.675Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8924",
+    "title": "Watchdog parked #linear:BRO-8924 — redispatch never produced a launch",
+    "description": "Watchdog: card \"BRO-7139 acceptance recheck 2026-12-22: land audit-fairness patch, rerun judge\" was claimed for redispatch at 2026-12-22T11:45:51.782Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8924), then re-arm with node scripts/linear-next.js --id BRO-8924 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-22T12:01:28.763Z"
   }
 ]

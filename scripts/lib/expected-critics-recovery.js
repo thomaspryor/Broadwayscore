@@ -42,6 +42,11 @@ const ACK_MIN_DAYS_AFTER_OPENING = 14; // the last empty search must be this lat
 const WRITTEN_SETTLE_MS = 3 * DAY_MS; // a written file gets this long to go live
 const EXISTING_FILE_DEAD_MS = 14 * DAY_MS; // a file on disk that never goes live
 const MAX_TOTAL_ATTEMPTS = 8; // searches that keep breaking (SERP down, errors)
+// Searches per run. A cell costs the same few searches whenever they happen, so
+// a low cap saves nothing: at 12, backlog runs left due cells past
+// OVERDUE_GRACE_MS (12 of 12 used on 2026-12-02 and 12-03, BRO-8882). The run's
+// --budget-minutes is what bounds its length.
+const MAX_SEARCHES_PER_RUN = 60;
 const OVERDUE_GRACE_MS = 2 * DAY_MS; // owner sees a recovering cell only once the schedule slips this far
 const FRESH_GRACE_MS = 2 * DAY_MS; // a cell nobody has tried yet stays quiet this long after it became missing
 // BRO-8882: a missing cell the recovery has not registered yet (a newly expected
@@ -157,7 +162,12 @@ function cellPhase(cell, nowMs) {
 
   const n = Math.min(evidence.length, SCHEDULE_DAYS.length - 1);
   const scheduled = opened != null ? opened + SCHEDULE_DAYS[n] * DAY_MS : nowMs;
-  const nextDueMs = Math.max(scheduled, last ? atMs(last) + MIN_RETRY_GAP_MS : 0);
+  // A file find held the cell for WRITTEN_SETTLE_MS: its next search falls due
+  // when that wait ends, not MIN_RETRY_GAP_MS after the find. Otherwise the cell
+  // comes out of the wait already two days overdue and is owner-visible until
+  // the next daily run (Galileo, From The Heart, Other Bodies; BRO-8882).
+  const gapMs = last && (last.outcome === 'written' || last.outcome === 'existing_file') ? WRITTEN_SETTLE_MS : MIN_RETRY_GAP_MS;
+  const nextDueMs = Math.max(scheduled, last ? atMs(last) + gapMs : 0);
   return { phase: 'recovering', reason: attempts.length ? 'retry-scheduled' : 'first-search', nextDueMs };
 }
 
@@ -201,7 +211,7 @@ function syncState(state, gaps, nowMs) {
  * collector run per show), capped at maxSearches cells.
  * @returns {Array<{showId: string, outletIds: string[]}>}
  */
-function planRecovery(state, nowMs, { maxSearches = 12 } = {}) {
+function planRecovery(state, nowMs, { maxSearches = MAX_SEARCHES_PER_RUN } = {}) {
   const due = [];
   for (const [key, cell] of Object.entries(state.cells || {})) {
     const p = cellPhase(cell, nowMs);
@@ -513,7 +523,7 @@ function ownerLine(g) {
 
 module.exports = {
   attemptFromRow,
-  STATE_PATH, RUN_STALE_MS, SCHEDULE_DAYS, ATTEMPTS_FOR_ACK, ACK_SOURCE,
+  STATE_PATH, RUN_STALE_MS, MAX_SEARCHES_PER_RUN, SCHEDULE_DAYS, ATTEMPTS_FOR_ACK, ACK_SOURCE,
   emptyState, loadRecoveryState,
   cellPhase, syncState, planRecovery, collectorArgs, applyResults,
   isEmptyFindReason, isNotThisProduction, isRuledNonReview, sameUrl, reclassifyFileFinds, liveUnderSisterEdition, fileNotThisProduction,

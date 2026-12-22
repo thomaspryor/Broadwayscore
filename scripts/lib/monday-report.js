@@ -80,13 +80,14 @@ const p1 = (x) => x < 0.0005 ? '0%' : `${(x * 100).toFixed(x < 0.0995 ? 1 : 0)}%
 function badge(t) {
   const on = t.dir && t.label !== 'One person';
   const col = !on ? C.muted : t.dir === 'up' ? '#1d4ed8' : '#c2410c';
-  return `<span style="color:${col};${on ? 'font-weight:600;' : ''}">${on ? (t.dir === 'up' ? '▲ ' : '▼ ') : ''}${t.label}</span>`;
+  // A level row whose 6-month move is the news says both, or "2,741 → 2,517 ▲ Up" reads as a mistake.
+  return `${on && !t.recent ? `<span style="color:${C.muted};">Normal</span><br>` : ''}<span style="color:${col};white-space:nowrap;${on ? 'font-weight:600;' : ''}">${on ? (t.dir === 'up' ? '▲ ' : '▼ ') : ''}${t.label}</span>`;
 }
 /** rows: [{name, series, fmt, now, before, dir, label}] */
 function trendTable(rows, head = ['', '6 months', 'Before → now', 'Real change?']) {
   const td = 'padding:7px 3px;border-top:1px solid #eef0f3;font-size:14px;vertical-align:middle;';
   const th = `text-align:left;font-weight:500;color:${C.muted};font-size:14px;padding:4px 3px;`;
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:4px;"><tr>${head.map((h) => `<th style="${th}">${h}</th>`).join('')}</tr>${rows.map((t) => `<tr><td style="${td}">${escapeHtml(t.name)}</td><td style="${td}">${spark(t.series)}</td><td style="${td}white-space:nowrap;">${t.fmt(t.before)} → <b>${t.fmt(t.now)}</b></td>${t.label ? `<td style="${td}line-height:1.2;">${badge(t)}</td>` : ''}</tr>`).join('')}</table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:4px;"><tr>${head.map((h) => `<th style="${th}">${h}</th>`).join('')}</tr>${rows.map((t) => `<tr><td style="${td}">${escapeHtml(t.name)}</td><td style="${td}">${spark(t.series)}</td><td style="${td}white-space:nowrap;">${t.fmt(t.before)} → <b>${t.fmt(t.now)}</b>${t.old == null ? '' : `<br><span style="color:${C.muted};">earlier: ${t.fmt(t.old)}</span>`}</td>${t.label ? `<td style="${td}line-height:1.2;">${badge(t)}</td>` : ''}</tr>`).join('')}</table>`;
 }
 function heat(rate, lo, hi) {
   if (rate == null) return `<span style="color:${C.muted};">too soon</span>`;
@@ -96,7 +97,8 @@ function heat(rate, lo, hi) {
 }
 
 /** Long moves name the old level: the 8-week 'before' column can't show them. */
-const longLabel = (v, fmt) => (!v.recent && v.long ? `${v.long === 'up' ? 'Up' : 'Down'} from ${fmt(v.longBefore)} over 6 months` : v.word);
+const oldLevel = (v) => (!v.recent && v.long ? v.longBefore : null);
+const longLabel = (v, fmt) => (!v.recent && v.long ? '6 months' : v.word);
 /** One row per item of a share table, with its verdict and (for a real recent move) what drove it. */
 function shareTrends(site, dim, n, nameOf, pageName) {
   const totals = totalsOf(site[dim]);
@@ -107,7 +109,7 @@ function shareTrends(site, dim, n, nameOf, pageName) {
     const raw = v.recent ? (site.why || {})[`${dim}:${key}`] : null; const d = driver(raw, v.recent);
     const one = d && d.kind === 'one-person';
     const early = totals.slice(0, 8).every(Boolean) ? sum(series.slice(0, 8)) / sum(totals.slice(0, 8)) : null; // about 6 months ago
-    const t = { name: nameOf(key).replace('Bing, DuckDuckGo, Yahoo', 'Bing and others').replace('ChatGPT and other AI', 'ChatGPT, other AI'), series: shares, fmt: p1, now: v.now, before: v.before, dir: v.dir, recent: v.recent, label: one ? 'One person' : longLabel(v, p1), one, unchecked: Boolean(v.recent && !raw) };
+    const t = { name: nameOf(key).replace('Bing, DuckDuckGo, Yahoo', 'Bing and others').replace('ChatGPT and other AI', 'ChatGPT, other AI'), series: shares, fmt: p1, now: v.now, before: v.before, dir: v.dir, recent: v.recent, old: oldLevel(v), label: one ? 'One person' : longLabel(v, p1), one, unchecked: Boolean(v.recent && !raw) };
     const move = `${p1(v.before)} to ${p1(v.now)}`;
     const names = d && d.kind === 'pages' ? d.pages.map((p) => escapeHtml(pageName(p))) : [];
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
@@ -130,7 +132,7 @@ function cohortNote(cs) {
   const real = (x, y) => { const q = (x.b28 + y.b28) / (x.n + y.n); const z = (x.b28 / x.n - y.b28 / y.n) / Math.sqrt(q * (1 - q) * (1 / x.n + 1 / y.n)); return Math.abs(z) >= 3 ? (z > 0 ? 'up' : 'down') : null; };
   const f = (c) => `${((c.b28 / c.n) * 100).toFixed(1)}%`;
   const m = real(a, b); const o = old && old !== b && old.n ? real(a, old) : null;
-  return say(`${m ? `<b>The newest group comes back ${m === 'up' ? 'more' : 'less'}</b>: ${f(a)} within 28 days, from ${f(b)} for the group before.` : `<b>No real change on the group before</b> (${f(a)} against ${f(b)} within 28 days).`}${o ? ` Compared with ${range(old.from, old.to)} (${f(old)}) it is really ${o}.` : ''}`);
+  return say(`${m ? `<b>The newest group comes back ${m === 'up' ? 'more' : 'less'}</b>: ${f(a)} within 28 days, from ${f(b)} for the group before.` : `<b>No real change on the group before</b>: ${n0(a.b28)} of ${n0(a.n)} came back within 28 days (${f(a)}), against ${n0(b.b28)} of ${n0(b.n)} (${f(b)}).`}${o ? ` Compared with ${range(old.from, old.to)} (${f(old)}) it is really ${o}.` : ''}`);
 }
 
 /** A source's error, without the words assertClean looks for: a JavaScript error must not cost the whole layout. */
@@ -245,7 +247,7 @@ function buildMondayReport(x) {
     devices: shareTrends(site, 'devices', SHOWN.devices, (k) => k, nameOf),
     sections: shareTrends(site, 'sections', SHOWN.sections, (k) => k, nameOf),
   };
-  const level = (name, series, fmt, opts) => { const v = series && levelVerdict(series, opts); return v ? { name, series, fmt, now: v.now, before: v.before, dir: v.dir, recent: v.recent, label: longLabel(v, fmt) } : null; };
+  const level = (name, series, fmt, opts) => { const v = series && levelVerdict(series, opts); return v ? { name, series, fmt, now: v.now, before: v.before, dir: v.dir, recent: v.recent, longBefore: v.longBefore, old: oldLevel(v), label: longLabel(v, fmt) } : null; };
   const all = site.weeks; const L = T && T.long;
   tr.levels = [
     level('Visitors', all.map((w) => w.visitors), n0), level('Visits', all.map((w) => w.visits), n0), level('Page views', all.map((w) => w.pages), n0),
@@ -258,6 +260,10 @@ function buildMondayReport(x) {
     ...tr.levels.filter((t) => t.recent).map((t) => `<b>${t.name} ${t.recent === 'up' ? 'up' : 'down'}:</b> ${t.fmt(t.before)} to ${t.fmt(t.now)} a week.`),
     ...['sources', 'countries', 'devices', 'sections'].flatMap((k) => tr[k].filter((t) => t.recent && !t.one && !t.unchecked).map((t) => t.note)),
   ];
+
+  // "Level with the 28 before" next to a table of 6-month rises: say how both are true.
+  const vis = tr.levels.find((t) => t.name === 'Visitors');
+  const climb = vis && !vis.recent && vis.dir ? ` The bigger picture: a typical week has gone from ${n0(vis.longBefore)} to ${n0(vis.now)} visitors over 6 months. The last 4 weeks are within the normal range of the 8 before. We have no earlier year to compare with, so some of that may be the season.` : '';
 
   const unproven = ['sources', 'countries', 'devices', 'sections'].some((k) => tr[k].some((t) => t.recent));
 
@@ -287,12 +293,13 @@ function buildMondayReport(x) {
   const html = (img) => {
     const pic = (k) => (img[k] ? `<img src="cid:${img[k]}" alt="${escapeHtml(charts[k].alt)}" width="420" style="display:block;width:100%;max-width:560px;height:auto;margin:6px 0 2px;">` : '');
     let h = `<div style="color:#4b5563;font-size:14px;">Broadway Scorecard · your Monday report</div><h1 style="font-size:20px;margin:0 0 10px;">Week of ${weekLabel}</h1>`;
-    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
+    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}${climb}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f, small]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, small ? `was ${f(d)}` : change(c, d)]));
+    h += sub('These are plain differences. The next table says which ones are bigger than normal ups and downs.', 'margin-top:6px;');
     if (outs) h += say(`<b>Tracking was down for ${outs === 1 ? 'a week' : `${outs} weeks`}</b> in this period: left out of the 8-week average, but the 28-day totals are missing those visits.`);
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${why(tickets.error)})` : ''}.`);
-    h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). The verdict also looks back 6 months.') + trendTable(tr.levels) + trackingNote(site, search);
+    h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). ▲ or ▼ 6 months: a real move from the earlier level, 2 to 6 months ago.') + trendTable(tr.levels) + trackingNote(site, search);
     h += sub(`Visitors by month, in thousands${mNote}`, 'margin-top:14px;') + pic('visitors');
     h += sec('Where visits come from', 'Visits each week') + pic('sources') + sub('Last 28 days, against the 28 days before', 'margin-top:12px;');
     h += table(['', 'Visits', 'Share', 'Change', 'Come back*'], src);
@@ -304,7 +311,7 @@ function buildMondayReport(x) {
     if (T && v28 && v28b) h += say(`<b>${usd((sum(T.payWeeks.slice(5)) / v28) * 1000)} for every 1,000 visits</b> in the last 28 days, from ${usd((sum(T.payWeeks.slice(1, 5)) / v28b) * 1000)} in the 28 before.`);
     h += sec('What they read', 'Each part of the site as a share of page views') + trendTable(tr.sections) + notes(tr.sections);
     h += sub('Top pages: views in 28 days, last 12 weeks in the bars', 'margin-top:14px;') + trendTable(site.pages.map((q) => ({ name: nameOf(q.path), series: q.weeks, fmt: n0, now: q.now, before: q.before })), ['', '12 weeks', 'Before → now']);
-    h += sub('A show page jumping at its opening and settling after is normal, so these carry no verdict.', 'margin-top:6px;');
+    h += sub('Single pages carry no verdict: most are shows, and a show page jumping at its opening and settling after is normal. The home page, lists and West End pages are judged in the table above.', 'margin-top:6px;');
     h += sec('Where they are', 'Each country as a share of visits') + trendTable(tr.countries) + notes(tr.countries);
     h += sec('What they use', 'Each device as a share of visits') + trendTable(tr.devices) + notes(tr.devices);
 
@@ -315,8 +322,8 @@ function buildMondayReport(x) {
     h += sec('Do new visitors come back?', 'Share who returned, by when they first came') + table(['First visit', 'In 7 days', 'In 28 days', 'Days 29–56'], site.cohorts.map((c) => [range(c.from, c.to), heat((c.b7 / c.n) * 100, 3, 7), heat((c.b28 / c.n) * 100, 4, 10), heat(c.k > 1 ? (c.b56 / c.n) * 100 : null, 0, 4)])) + cohortNote(site.cohorts);
     if (A && aw.length) {
       const lw = site.accountWeeks[site.accountWeeks.length - 1];
-      h += sec('Accounts', x.accountTotal ? `${n0(x.accountTotal)} people have signed up` : '') + cards([[n0(A.perDay), 'active a day'], [n0(lw.fresh + lw.returning), 'last week'], [n0(A.now), 'in 28 days'], [pct(A.perDay / Math.max(1, A.now)), 'come on a typical day']]);
-      h += sub('Active each week', 'margin-top:12px;') + pic('accounts') + say(`<b>${n0(A.kept)} of ${n0(A.before)}</b> accounts active in the 28 days before are still here (${pct(A.kept / Math.max(1, A.before))}). ${n0(A.before - A.kept)} were lost, ${n0(A.fresh + A.back)} others came in${signups28 == null ? '. Sign-up numbers did not load this week' : `, and ${n0(signups28)} people signed up`}.`);
+      h += sec('Accounts', x.accountTotal ? `${n0(x.accountTotal)} people have signed up` : '') + cards([[n0(A.perDay), 'active a day'], [n0(lw.fresh + lw.returning), 'last week'], [n0(A.now), `in 28 days, from ${n0(A.before)}`], [pct(A.perDay / Math.max(1, A.now)), 'come on a typical day']]);
+      h += sub('Active each week', 'margin-top:12px;') + pic('accounts') + say(`<b>${n0(A.kept)} of ${n0(A.before)}</b> accounts active in the 28 days before are still here (${pct(A.kept / Math.max(1, A.before))}). ${n0(A.before - A.kept)} were lost, ${n0(A.fresh + A.back)} others came in${signups28 == null ? '. Sign-up numbers did not load this week' : `, counting new sign-ups (${n0(signups28)} in that time)`}.`);
     }
     if (app) {
       h += sec('iPhone app', app.error ? '' : 'Last week');

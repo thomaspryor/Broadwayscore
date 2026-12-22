@@ -513,3 +513,54 @@ test('BRO-9139: a ruled non-review on file never blocks the search, and a find l
   const held = R.reclassifyFileFinds(next, (id) => files[id] || null, now, { showById: () => show }).state.cells['s::times-uk'];
   assert.ok(held.autoAck);
 });
+
+// BRO-8882, second pass: replaying every health snapshot since 2026-11-11 against the recovery state of that day,
+// three more things put a cell the automation was still handling in front of the owner.
+test('BRO-8882: a cell coming out of the file wait is due then, not already days overdue', () => {
+  // Galileo / Talkin' Broadway, 2026-12-17T08:30Z: file found 12-14T01:17, wait over 12-17T01:17, next daily run 16:01.
+  const row = { showId: 'galileo-2026', outletId: 'talkinbroadway', openingDate: '2026-12-06', status: 'missing' };
+  // A saved review counts toward the schedule, so its next search is the day-14 one; an existing file is due when the wait ends.
+  for (const [outcome, dueAt] of [['existing_file', '2026-12-17T01:17:30Z'], ['written', '2026-12-21T00:00:00Z']]) {
+    const state = { lastSyncAt: '2026-12-16T04:32:19Z', cells: { 'galileo-2026::talkinbroadway': { ...row, firstSeenMissingAt: '2026-12-11T12:48:09Z',
+      attempts: [{ at: '2026-12-11T12:49:12Z', outcome: 'no_evidence' }, { at: '2026-12-14T01:17:30Z', outcome }] } } };
+    const seen = R.ownerVisibility(row, state, Date.parse('2026-12-17T08:30:33Z'));
+    assert.deepEqual([outcome, seen.visible, seen.nextDueMs], [outcome, false, Date.parse(dueAt)]);
+    // It is searched on the first run after that, and a recovery that then does not run is still reported.
+    assert.equal(R.planRecovery(state, Date.parse(dueAt)).length, 1);
+    assert.equal(R.ownerVisibility(row, state, Date.parse(dueAt) + 49 * 3600000).reason, 'recovery-overdue');
+  }
+});
+
+test('BRO-8882: one run takes the whole backlog, so no due cell waits past its grace for a slot', () => {
+  // 58 missing cells were tracked on 2026-11-23, the largest day so far.
+  const cells = Object.fromEntries(Array.from({ length: 58 }, (_, i) => [`s${i}::o`, { showId: `s${i}`, outletId: 'o', openingDate: '2026-11-17', attempts: [] }]));
+  assert.equal(R.planRecovery({ cells }, Date.parse('2026-11-25T12:00:00Z')).length, 58);
+});
+
+test('BRO-8882: a dropped daily recovery is re-dispatched, runs only the recovery, and is not capped by the workflow', async () => {
+  const fs = await import('node:fs');
+  const D = require('../../scripts/lib/re-dispatcher.js');
+  const wf = (f) => fs.readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8');
+  const file = 'collect-outlet-reviews.yml';
+  const text = wf(file);
+  const y = require('js-yaml').load(text);
+  const entry = D.parseCriticalCronEntries(wf('check-cron-health.yml')).find((e) => e.workflow === file);
+  assert.ok(entry, `${file} must be in CRITICAL_CRONS, the re-dispatcher's registry`);
+
+  // 2026-12-07T23:07Z was the last recovery; a weekly run (12-08T03:19) and a per-show run (12-08T20:32) followed.
+  const title = D.redispatchRunTitle(text);
+  const runs = [{ created_at: '2026-12-08T20:32:52Z', display_title: 'Collect Outlet Reviews (SERP)' }, { created_at: '2026-12-08T03:19:41Z', display_title: 'Collect Outlet Reviews (SERP)' }, { created_at: '2026-12-07T23:07:59Z', display_title: title }];
+  const due = (now) => D.decideRedispatches({ entries: [entry], lastRuns: { [file]: { lastCreatedAt: D.lastRunCreatedAt(runs, title) } }, workflowYaml: { [file]: text }, now: Date.parse(now) }).dispatch.length;
+  assert.equal(due('2026-12-08T23:00:00Z'), 0);
+  assert.equal(due('2026-12-09T08:00:00Z'), 1); // a day and a half before the 12-10T16:57 snapshot listed 5 cells
+
+  // The run title matches the declared one for the recovery and never for a dry run.
+  assert.ok(title && y['run-name'].includes(`'${title}'`));
+  assert.match(y['run-name'], /inputs\.dry_run != 'true' &&/);
+  const cron = y.on.schedule.map((s) => s.cron).find((c) => y.jobs['recover-expected-critics'].if.includes(`'${c}'`));
+  assert.ok(y['run-name'].includes(`github.event.schedule == '${cron}'`), 'the daily cron must carry the recovery title');
+  for (const where of [y['run-name'], y.concurrency.group, y.jobs['recover-expected-critics'].if]) assert.match(where, /inputs\.redispatched == 'true'/);
+  assert.match(y.jobs['collect-manual'].if, /inputs\.redispatched != 'true'/);
+  const step = y.jobs['recover-expected-critics'].steps.find((s) => /recover-expected-critics\.js/.test(s.run || ''));
+  assert.doesNotMatch(step.run, /--max-searches/);
+});

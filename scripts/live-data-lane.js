@@ -313,6 +313,10 @@ function fixtureHint(reasons) {
 function judgeTraced({ node, tsx, blocking, refuseUndeclared, label }) {
   console.log(`live-data-lane: ${node.length + tsx.length} changed unit test file(s) ${label}`);
   if (!node.length && !tsx.length) return 0;
+  // BRO-9750: guards probe existsSync(shows.json) first, so without it the read never happens and a live test traces clean.
+  if (!fs.existsSync(path.join(ROOT, 'data', 'shows.json'))) {
+    console.log('::warning::live-data-lane: data/shows.json is missing here, so tests that read it trace as clean; land.yml has it and may refuse them. Copy it in first (~/broadway-scorecard-data/shows.json or scripts/setup-local-data.sh).');
+  }
   // A bulk edit (a marker sweep, a rename) would re-run hundreds of files
   // inside the land; the full trace (--classify/--check on a traced batch run)
   // is the tool for that, so skip loudly instead of eating the land budget.

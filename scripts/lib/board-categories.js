@@ -400,6 +400,36 @@ function lastRecheckStatuses(entries) {
   return out;
 }
 
+/**
+ * BRO-8611. PURE. Card ids whose newest nightly verdict was "hand-off held: quiet window not over"
+ * (a recheck-handoff-held row newer than the card's last recheck-handoff, within the last 30h, so
+ * one later run does not keep a card held). The digest counts them as waiting, not overdue,
+ * matching decideHandoff (recheck-handoff.js earlyWindowHold).
+ */
+function earlyHeldCardIds(entries, nowMs = Date.now()) {
+  const last = new Map();
+  for (const e of entries || []) {
+    if (!e || (e.event !== 'recheck-handoff-held' && e.event !== 'recheck-handoff') || !e.cardId) continue;
+    const prev = last.get(e.cardId);
+    if (!prev || String(e.ts || '') >= String(prev.ts || '')) last.set(e.cardId, e);
+  }
+  const out = new Set();
+  for (const [id, e] of last) if (e.event === 'recheck-handoff-held' && nowMs - Date.parse(e.ts || '') < 30 * 3_600_000) out.add(id);
+  return out;
+}
+
+/** Fail-soft: earlyHeldCardIds over the recheck ledger file; empty when it is missing. */
+function readEarlyHeldCardIds(ledgerPath, nowMs = Date.now()) {
+  const fs = require('fs');
+  const path = require('path');
+  const file = ledgerPath || path.join(__dirname, '..', '..', 'data', 'audit', 'autonomous-recheck-ledger.jsonl');
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return new Set(); }
+  const entries = [];
+  for (const line of text.split('\n')) { if (!line.trim()) continue; try { entries.push(JSON.parse(line)); } catch { /* torn line */ } }
+  return earlyHeldCardIds(entries, nowMs);
+}
+
 /** Ledger entries for the board report; [] when the file is missing (every past-dated card then reads "waiting"). */
 function readRecheckLedgerStatuses(ledgerPath) {
   const fs = require('fs');
@@ -573,7 +603,7 @@ function parseReportArgs(argv) {
 
 module.exports = {
   sortedComments,
-  CATEGORIES, GROUPS, groupBoard, REAL_BLOCK_RE, lastRecheckStatuses, readRecheckLedgerStatuses, readDoneHeldLine,
+  CATEGORIES, GROUPS, groupBoard, REAL_BLOCK_RE, lastRecheckStatuses, readRecheckLedgerStatuses, earlyHeldCardIds, readEarlyHeldCardIds, readDoneHeldLine,
   cardTraits, quietWindowHold, unclearOwnerQuestion, categorizeBoard, importantAndStuck, ownerGatedNoQuestion, flowFromInflow, snapshotOf, compareReports,
   countUncategorizable, flowLine, formatMarkdown, formatCompareMarkdown, parseReportArgs,
   fetchOpenBoard, fetchIssueComments, fetchFlow24h, fetchFlowWindow,

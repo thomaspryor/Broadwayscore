@@ -75,7 +75,6 @@ check-seo-health.yml  # weekly Search Console report; a stale week delays SEO fi
 check-show-freshness.yml  # daily maintenance; update-show-status.yml (paged) owns live statuses
 check-url-health.yml  # weekly link audit; a stale week delays broken-link findings only
 clear-stale-duplicate-of.yml  # daily flag cleanup; a missed day leaves stale flags one more day
-collect-outlet-reviews.yml  # weekly SERP backfill; opening-night discovery runs separately and is paged
 collection-coverage-report.yml  # weekly internal report; nothing downstream reads it in real time
 commercial-stale-closures.yml  # daily classifier proposals; a missed day delays proposals, nothing auto-publishes
 daily-digest.yml  # score-drift snapshot for the morning email; its absence shows as a missing digest section

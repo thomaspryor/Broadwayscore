@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T09:04:28.212Z",
+  "generatedAt": "2026-12-22T12:13:56.363Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -106,6 +106,10 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
+      "outletId": "british-theatre",
+      "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -126,9 +130,9 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1338,
+  "itemsScanned": 1333,
   "matchedGaps": 8,
-  "possibleGaps": 3,
+  "possibleGaps": 4,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -194,13 +198,22 @@
       "publishDate": "2026-12-19"
     },
     {
-      "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "title": "The Animals Come to the Table",
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
       "level": "matched",
-      "outletId": "guardian",
-      "url": "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
-      "headline": "What do you get if you cross a chicken, a rat and a snow leopard? A wild new play, The Animals Come to the Table",
+      "outletId": "all-that-dazzles-uk",
+      "url": "https://www.allthatdazzles.co.uk/post/daz-gale-to-host-the-choir-of-man-post-show-q-a-on-january-7th",
+      "headline": "Daz Gale To Host 'The Choir Of Man' Post-Show Q&A On January 7th",
       "publishDate": "2026-12-22"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "possible",
+      "outletId": "london-theatre",
+      "url": "https://londontheatre.co.uk/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto",
+      "headline": "'Cinderella' review — French and Saunders are a glass act in the Palladium panto",
+      "publishDate": null
     },
     {
       "showId": "cinderella-west-end-2026",
@@ -216,8 +229,8 @@
       "title": "Nutcracker",
       "level": "possible",
       "outletId": "artsdesk",
-      "url": "https://theartsdesk.com/dance/nutcracker-english-national-ballet-london-coliseum-review-blizzard-bright-ideas",
-      "headline": "The Nutcracker, English National Ballet, London Coliseum review - a blizzard of bright ideas",
+      "url": "https://theartsdesk.com/dance/nutcracker-royal-ballet-review-still-cracking-production-more-40-years",
+      "headline": "The Nutcracker, Royal Ballet review - still a cracking production, more than 40 years on",
       "publishDate": null
     },
     {

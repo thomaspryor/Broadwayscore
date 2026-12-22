@@ -1157,6 +1157,8 @@ jobs:
           # RECHECK_BOT_RECEIPTS (off|shadow|on, default shadow) arms the bot-receipt close rule.
           RECHECK_HANDOFF_DISABLED: ${{ vars.RECHECK_HANDOFF_DISABLED }}
           RECHECK_REHANDOFF_DISABLED: ${{ vars.RECHECK_REHANDOFF_DISABLED }}
+          # BRO-8611: RECHECK_EARLY_HOLD_DISABLED=true hands off a failing card even while its quiet window is not over.
+          RECHECK_EARLY_HOLD_DISABLED: ${{ vars.RECHECK_EARLY_HOLD_DISABLED }}
           RECHECK_BOT_RECEIPTS: ${{ vars.RECHECK_BOT_RECEIPTS }}
           # BRO-8803: RECHECK_LEVEL_RULES (off|shadow|on, default on) arms the three-level close rule
           # (written LEVEL stamps + 48h job-output freshness). `gh variable set RECHECK_LEVEL_RULES --body shadow` to stop it.
