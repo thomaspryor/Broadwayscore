@@ -89,6 +89,37 @@ test('monthly totals match the finance dashboard math (finance-stats.js)', () =>
   const revenue = [{ date: '2026-11-20', amount: 500, status: 'paid', source: 'Affiliate commissions' }];
   const r = buildMonthlyReport({ expenses, revenue, month: '2026-11' });
   const s = computeFinanceStats({ expenses, revenue, asOfMonth: '2026-11', monthsBack: 3 });
-  assert.equal(r.cost, s.current.expense);
+  // The email leaves Anthropic overage out of costs (owner, Dec 22); with it added back, totals match.
+  assert.equal(Math.round((r.cost + r.overage.month) * 100) / 100, s.current.expense);
   assert.equal(r.revenue, s.current.revenue);
+});
+
+test('Anthropic overage is never in costs, but the Claude Max plan is', () => {
+  const base = ledger();
+  const extra = [
+    { date: '2026-11-10', vendorKey: 'anthropic', vendor: 'Anthropic (Claude API)', category: 'llm', kind: 'usage-recharge', amountUsd: 1500, amountBusiness: 1500, businessPct: 100 },
+    { date: '2026-11-12', vendorKey: 'anthropic-max', vendor: 'Anthropic (Claude Max)', category: 'llm', kind: 'subscription', amountUsd: 206, amountBusiness: 103, businessPct: 50 },
+  ];
+  const without = buildMonthlyReport({ expenses: base, month: '2026-11' });
+  const withIt = buildMonthlyReport({ expenses: [...base, ...extra], month: '2026-11' });
+  assert.equal(withIt.cost - without.cost, 103);
+  assert.equal(withIt.overage.month, 1500);
+  const wk = buildWeeklyCheck({ expenses: [...base, ...extra], asOf: '2026-11-16' });
+  assert.ok(!wk.topVendors.some((v) => /Claude API/.test(v.vendor)));
+  assert.equal(wk.overage.week, 1500);
+});
+
+test('a plan whose latest charge was refunded counts as cancelled', () => {
+  const rows = [
+    { date: '2026-10-17', vendorKey: 'cmux', vendor: 'cmux', category: 'other', kind: 'subscription', amountUsd: 50, amountBusiness: 50 },
+    { date: '2026-11-17', vendorKey: 'cmux', vendor: 'cmux', category: 'other', kind: 'subscription', amountUsd: 50, amountBusiness: 50 },
+    { date: '2026-11-17', vendorKey: 'cmux', vendor: 'cmux', category: 'other', kind: 'refund', amountUsd: -50, amountBusiness: -50 },
+  ];
+  const m = buildMonthlyReport({ expenses: rows, month: '2026-11' });
+  const sub = m.subs.find((x) => x.vendor === 'cmux');
+  assert.equal(sub.stillActive, false);
+  assert.equal(sub.refundedOn, '2026-11-17');
+  const w = buildWeeklyCheck({ expenses: rows, asOf: '2026-12-21' });
+  assert.ok(!w.flags.some((f) => f.kind === 'missing'));
+  assert.ok(!w.upcoming.some((u) => u.vendor === 'cmux'));
 });
