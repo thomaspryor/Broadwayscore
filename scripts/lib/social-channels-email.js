@@ -216,7 +216,7 @@ function buildHtml(report, { images = {} } = {}) {
   const fun = (report.funnel || []).filter((f) => f.eight.people > 0);
   if (fun.length) {
     parts.push(`${H2}What visitors did on the site</h2>`);
-    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">People this week against a usual week; shares over the last ${report.judgedWeeks || 8} weeks (back: came back another day). ↑ or ↓: the latest ${report.trendWeeks || 4} weeks moved against the ${report.trendWeeks || 4} before by more than chance. Reddit is your own posting; Google is the site's main source.</p>`);
+    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">People this week against a usual week; shares over up to the last 8 weeks (back: came back another day). ↑ or ↓: the latest half of those weeks moved against the half before by more than chance. Reddit is your own posting; Google is the site's main source.</p>`);
     const trendCell = (f, k) => ({ text: `${share(f.eight[k], f.eight.people)}${arrow((f.trend || {})[k])}`, color: trendColor((f.trend || {})[k]) });
     parts.push(table([{ h: 'From', wrap: true }, { h: 'Week', right: true }, { h: 'Usual', right: true }, { h: '2+ pages', right: true }, { h: 'Back', right: true }, { h: 'Tickets', right: true }],
       fun.map((f) => [{ text: FUNNEL_NAMES[f.group], bold: f.group === 'posts' }, judged(fmt(f.week.people), f.peopleJudge), { text: f.usual == null ? '–' : fmt(f.usual), color: GREY }, trendCell(f, 'multi'), trendCell(f, 'back'), trendCell(f, 'buyers')])));

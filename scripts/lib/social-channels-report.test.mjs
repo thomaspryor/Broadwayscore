@@ -345,7 +345,7 @@ test('site actions: people this week judged against a usual week, and a share th
   assert.equal(g.trend.buyers, null);
   const html = buildHtml(report);
   assert.match(html, />\d+% ↑</);
-  assert.match(html, /moved against the 4 before by more than chance/);
+  assert.match(html, /moved against the half before by more than chance/);
 });
 
 test('post types: a type that started beating its network gets an up arrow', () => {
