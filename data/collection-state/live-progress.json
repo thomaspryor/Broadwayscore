@@ -1,19 +1,38 @@
 {
-  "updatedAt": "2026-12-22T17:51:03.982Z",
-  "processed": 72,
-  "failed": 48,
-  "successRate": "60.0%",
+  "updatedAt": "2026-12-22T17:51:05.987Z",
+  "processed": 16,
+  "failed": 2,
+  "successRate": "88.9%",
   "tierBreakdown": {
-    "playwright": 52,
+    "playwright": 5,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 2,
-    "scrapingdog": 3,
+    "browserbase": 5,
+    "directCookies": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 16
+    "archiveToday": 0,
+    "archive": 4
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 3,
+  "recentActivity": [
+    {
+      "t": "2026-12-22T17:46:44.033Z",
+      "event": "bb-session",
+      "session": "1b6a4b58",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-22T17:50:02.179Z",
+      "event": "bb-session",
+      "session": "3fa31ca2",
+      "url": "https://www.hollywoodreporter.com/movies/movie-reviews/jumanji-open-world-review"
+    },
+    {
+      "t": "2026-12-22T17:50:13.030Z",
+      "event": "bb-session",
+      "session": "065eca6a",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ]
 }
