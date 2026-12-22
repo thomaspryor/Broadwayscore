@@ -169,6 +169,7 @@ function buildScrapingSection({ providerDaily = [], rows = [], weekStart, weekEn
   for (const [key, name] of [['scrapingdog', 'Scrapingdog'], ['scrapingbee', 'ScrapingBee']]) {
     const p = latest && latest.providers && latest.providers[key];
     if (!p || !p.cap) continue;
+    if (key === 'scrapingbee' && p.renewalDate && p.renewalDate < weekStart) continue; // cancelled plan has ended
     const last7 = weekSum(weekStart, (pp) => pp[key] && pp[key].dayCredits) || 0;
     const daysLeft = p.renewalDate ? Math.max(0, Math.round((Date.parse(`${p.renewalDate}T00:00:00Z`) - Date.parse(`${latest.day}T00:00:00Z`)) / DAY)) : null;
     const projected = daysLeft == null ? null : Math.round(p.cycleUsed + (last7 / 7) * daysLeft);
@@ -320,8 +321,10 @@ function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf
   const scrapingWeek = scrape(weekStart, weekEnd);
   const scrapingPrev = scrape(addDays(weekStart, -7), addDays(weekEnd, -7));
   const scraping = buildScrapingSection({ providerDaily, rows, weekStart, weekEnd });
+  const flaggedProvider = new Set(); // one flag per provider, even if its cost and usage both rose
   for (const m of scraping.metrics) {
-    if (m.judge.verdict === 'up') flags.push({ kind: 'scraping-up', vendor: m.label, text: `${m.label}: ${m.fmt(m.value)} this week, above its normal range (usual ${m.fmt(m.judge.mean)}).` });
+    const provider = m.label.split(' ')[0];
+    if (m.judge.verdict === 'up' && !flaggedProvider.has(provider) && flaggedProvider.add(provider)) flags.push({ kind: 'scraping-up', vendor: m.label, text: `${m.label}: ${m.fmt(m.value)} this week, above its normal range (usual ${m.fmt(m.judge.mean)}).` });
   }
   for (const pl of scraping.plans) if (pl.flag) flags.push({ kind: 'scraping-plan', vendor: pl.name, text: pl.flag });
 

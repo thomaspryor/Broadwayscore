@@ -210,6 +210,8 @@ export default function Dashboard() {
   // Owner (Dec 22): show earned revenue including commission not paid out yet, labelled as such.
   const earned = (t: TrendMonth | null | undefined) => (t ? t.revenue + (t.revenuePending || 0) : 0);
   const netEarned = (t: TrendMonth | null | undefined) => (t ? earned(t) - t.expense : 0);
+  const totalEarned = stats ? stats.trend.reduce((a, t) => a + earned(t), 0) : 0;
+  const totalNetEarned = stats ? totalEarned - stats.totals.expense : 0;
   const maxTrend = stats ? Math.max(...stats.trend.map(t => Math.max(t.expense, earned(t))), 1) : 1;
   // First month with any tracked revenue — Impact's API only reaches back 45
   // days, so earlier months genuinely have no revenue data (not $0 earned).
@@ -336,12 +338,12 @@ export default function Dashboard() {
               })}
             </div>
             <div className="flex gap-4 flex-wrap text-[11px] text-fg-muted mt-3">
-              <span><span className="inline-block w-2 h-2 rounded-sm bg-green-400/80 mr-1" />revenue</span>
+              <span><span className="inline-block w-2 h-2 rounded-sm bg-green-400/80 mr-1" />revenue (incl. not paid yet)</span>
               <span><span className="inline-block w-2 h-2 rounded-sm bg-red-400/70 mr-1" />expenses (before refunds)</span>
               {revenueSince && <span>revenue tracked from {fmtMonth(revenueSince)}</span>}
               <span className="ml-auto">
-                {months}mo totals: {fmtMoney(stats.totals.revenue)} in · {fmtMoney(stats.totals.expense)} out ·{' '}
-                <span className={stats.totals.net >= 0 ? 'text-green-400' : 'text-red-400'}>{fmtMoney(stats.totals.net)} net</span>
+                {months}mo totals: {fmtMoney(totalEarned)} in · {fmtMoney(stats.totals.expense)} out ·{' '}
+                <span className={totalNetEarned >= 0 ? 'text-green-400' : 'text-red-400'}>{fmtMoney(totalNetEarned)} net</span>
               </span>
             </div>
           </Card>
