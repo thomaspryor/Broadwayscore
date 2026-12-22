@@ -257,7 +257,8 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   }).filter((r) => r.baseline >= STANDOUT_MIN_BASELINE && r.reach >= STANDOUT_MIN_REACH && r.times >= STANDOUT_X)
     .sort((a, b) => b.times - a.times).slice(0, 3);
 
-  const standoutPattern = describeStandouts(standouts, rows, prior);
+  const patternOut = {};
+  const standoutPattern = describeStandouts(standouts, rows, prior, patternOut);
 
   // Post types over the 8 earlier weeks (this week's young posts left out, so
   // a type posted mostly lately is not judged on half-grown numbers). Compared
@@ -391,7 +392,19 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   const lines = [...tileFlags, standoutLine].filter(Boolean);
   const verdict = lines.length ? `${lines.join('. ')}.` : 'Nothing moved outside its normal range this week.';
 
+  // What to try next: only calls that cleared a test (a breakout pattern beyond
+  // chance, a post type whose record moved beyond chance), plus the slow
+  // 8-week calls in the first email of each month. Empty means nothing qualified.
+  const nextSteps = [];
+  if (patternOut.proven) nextSteps.push(`Post more ${patternOut.proven}: they break out more often than other posts, by more than chance.`);
+  for (const t of types) {
+    if (t.trend === 'up') nextSteps.push(`${t.name} posts have been beating their network more often lately, by more than chance. Post a few more and see if it holds.`);
+    if (t.trend === 'down') nextSteps.push(`${t.name} posts have been beating their network less often lately, by more than chance. Worth a look at what changed in them.`);
+  }
+  if (new Date(now).getUTCDate() <= 7) for (const d of decisions) if (d.kind !== 'standout') nextSteps.push(d.text);
+
   const report = {
+    nextSteps,
     generatedAt: new Date(now).toISOString(),
     week, weekEnd: addWeeks(week, 1), prior, realWeeks, minRealWeeks: MIN_REAL_WEEKS,
     // First email of the month carries the slow 8-week calls (post types, networks to cut).
@@ -427,7 +440,7 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
  * else. "Do more" is said only when the type broke out at least twice and at
  * twice the rate of other posts; otherwise the line says it is not a pattern yet.
  */
-function describeStandouts(standouts, rows, prior) {
+function describeStandouts(standouts, rows, prior, out = {}) {
   if (!standouts.length) return null;
   const lines = [];
   const byTitle = {};
@@ -455,7 +468,7 @@ function describeStandouts(standouts, rows, prior) {
       const rateR = hitR / rest.length;
       const record = `Over the 8 weeks before, ${hitM} of ${mine.length} ${name} broke out, against ${hitR} of ${rest.length} other posts.`;
       const p = fisherGreater(hitM, mine.length, hitR, rest.length);
-      if (rateM > rateR && p < 0.05) lines.push(`${record} That is more than chance, so post more ${name}.`);
+      if (rateM > rateR && p < 0.05) { lines.push(`${record} That is more than chance, so post more ${name}.`); out.proven = name; }
       else if (rateM > rateR) lines.push(`${record} Leaning toward ${name}, not proven yet.`);
       else lines.push(`${record} So ${name} are not a pattern yet.`);
     }

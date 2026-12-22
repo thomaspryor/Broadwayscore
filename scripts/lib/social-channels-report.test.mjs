@@ -93,10 +93,11 @@ test('history keeps this week as a snapshot and drops weeks older than 12', () =
 
 test('the email names what Buffer cannot report, and slow calls only in the first email of a month', () => {
   const { report } = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), now: NOW });
-  const html = buildHtml({ ...report, monthly: false, decisions: [{ kind: 'network', text: 'CUT-THIS' }] });
+  const html = buildHtml(report);
   assert.match(html, /Threads, Facebook and X don't show one/);
-  assert.ok(!html.includes('CUT-THIS'));
-  assert.ok(buildHtml({ ...report, monthly: true, decisions: [{ kind: 'network', text: 'CUT-THIS' }] }).includes('CUT-THIS'));
+  // Nothing cleared a test: the section says so instead of inventing advice.
+  assert.match(html, /What to try next<\/h2><p[^>]*>Nothing cleared the bar for a change this week/);
+  assert.ok(buildHtml({ ...report, nextSteps: ['CUT-THIS'] }).includes('<li style="margin:6px 0;">CUT-THIS</li>'));
 });
 
 test('a re-run keeps the on-time snapshot and knows the week was emailed', () => {
@@ -235,13 +236,14 @@ test('followers: a page that did not answer carries last week, and the change co
   assert.deepEqual(next.weeks['2026-12-14'].followers, { tiktok: 24, bluesky: 10 }); // only what was read is stored
   const html = buildHtml(report);
   assert.match(html, /\+4 this week/);
+  assert.match(html, />Followers on 3 networks</); // only the networks read, never "all followers"
 });
 
 test('followers: a readable network with no reading ever is named, not counted as zero', () => {
   const posts = [...steadyPosts(), { id: 'ig1', service: 'instagram', sentAt: '2026-12-15T17:00:00Z', lane: 'score', title: 'IG', metrics: [{ type: 'views', value: 80 }] }];
   const { report } = buildChannelsReport({ posts, people: steadyPeople(), followers: { tiktok: 24 }, now: NOW });
   assert.deepEqual(report.followersMissing, ['Bluesky', 'Instagram']);
-  assert.match(buildHtml(report), /First reading, Bluesky and Instagram unreadable/);
+  assert.match(buildHtml(report), /TikTok. First reading; Bluesky and Instagram unreadable/);
 });
 
 test('post types: compared with other posts on the same network; a type that is all a network posts gets no figure', () => {
@@ -313,7 +315,7 @@ test('site actions: a failed query shows a dash, never zero ticket clicks', () =
   const { report } = buildChannelsReport({ posts: steadyPosts(), people: steadyPeople(), funnel: null, now: NOW });
   assert.equal(report.funnel, null);
   const html = buildHtml(report);
-  assert.match(html, />–<\/div><div[^>]*>Ticket clicks</);
+  assert.match(html, />–<\/div><div[^>]*>Tickets</);
   assert.doesNotMatch(html, /What visitors did/);
 });
 
@@ -356,6 +358,8 @@ test('post types: a type that started beating its network gets an up arrow', () 
   const t = report.types.find((x) => x.lane === 'closing-soon');
   assert.equal(t.trend, 'up');
   assert.match(buildHtml(report), /x ↑</);
+  assert.ok(report.nextSteps.some((x) => /^Closing soon posts have been beating their network more often lately/.test(x)));
+  assert.match(buildHtml(report), /What to try next<\/h2><ul/);
 });
 
 test('engagement rate: above normal only when above every earlier week', () => {

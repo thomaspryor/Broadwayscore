@@ -100,15 +100,15 @@ function funnelStrip(report) {
   const posts = (report.funnel || []).find((f) => f.group === 'posts');
   const steps = [
     ['Views', fmt(report.tiles.reach.value), report.tiles.reach],
-    ['Likes, comments, shares', fmt(report.tiles.likes.value), report.tiles.likes],
-    ['Link clicks', report.clicks ? fmt(report.clicks) : '0'],
-    ['Site visits', fmt(report.tiles.people.value), report.tiles.people],
-    ['Ticket clicks', posts ? fmt(posts.week.buyers) : '–'],
+    ['Reactions', fmt(report.tiles.likes.value), report.tiles.likes],
+    ['Clicks', report.clicks ? fmt(report.clicks) : '0'],
+    ['Visits', fmt(report.tiles.people.value), report.tiles.people],
+    ['Tickets', posts ? fmt(posts.week.buyers) : '–'],
   ];
   // Stat boxes, not a table: each holds a number over its label. A count that
   // cleared the noise gate is coloured, as in the tiles.
   const box = ([label, v, j], i) => `<div style="display:inline-block;box-sizing:border-box;width:20%;padding:6px 2px;text-align:center;vertical-align:top;${i ? 'border-left:1px solid #e5e7eb;' : ''}">`
-    + `<div style="font-size:18px;font-weight:700;color:${verdictColor(j)};">${escapeHtml(v)}</div><div style="font-size:12px;color:${GREY};line-height:1.2;">${escapeHtml(label)}</div></div>`;
+    + `<div style="font-size:18px;font-weight:700;color:${verdictColor(j)};">${escapeHtml(v)}</div><div style="font-size:12px;color:${GREY};line-height:1.2;white-space:nowrap;">${escapeHtml(label)}</div></div>`;
   return `<div style="font-size:0;margin:4px 0 2px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">${steps.map(box).join('')}</div>`;
 }
 
@@ -167,10 +167,11 @@ function buildHtml(report, { images = {} } = {}) {
 
   // Scorecard: audience, reach, engagement, site visits.
   const fc = report.followersChange;
-  const missing = (report.followersMissing || []).length ? `, ${report.followersMissing.join(' and ')} unreadable` : '';
-  const folNote = report.followersKnown ? `${fc == null ? 'First reading' : `${fc >= 0 ? '+' : ''}${fc} this week${report.followersUsual != null ? ` (usual ${report.followersUsual >= 0 ? '+' : ''}${Math.round(report.followersUsual)})` : ''}`}${missing}` : 'Not readable this week';
+  const missing = (report.followersMissing || []).length ? `; ${report.followersMissing.join(' and ')} unreadable` : '';
+  const counted = (report.audience || []).filter((x) => x.followers != null).map((x) => x.name).join(', ');
+  const folNote = report.followersKnown ? `${counted}. ${fc == null ? 'First reading' : `${fc >= 0 ? '+' : ''}${fc} this week${report.followersUsual != null ? ` (usual ${report.followersUsual >= 0 ? '+' : ''}${Math.round(report.followersUsual)})` : ''}`}${missing}` : 'Not readable this week';
   parts.push('<div style="font-size:0;margin:4px 0 4px;">'
-    + tile('Followers', report.followersKnown ? fmt(report.followersTotal) : '–', null, folNote)
+    + tile(report.followersKnown ? `Followers on ${report.followersKnown} network${report.followersKnown === 1 ? '' : 's'}` : 'Followers', report.followersKnown ? fmt(report.followersTotal) : '–', null, folNote)
     + tile('Views', fmt(t.reach.value), t.reach)
     + tile('Engagement rate', t.rate && t.rate.value != null ? `${per100(t.rate.value)}%` : '–', null, rateNote(t.rate))
     + tile('Site visits from posts', fmt(t.people.value), t.people)
@@ -222,15 +223,16 @@ function buildHtml(report, { images = {} } = {}) {
       fun.map((f) => [{ text: FUNNEL_NAMES[f.group], bold: f.group === 'posts' }, judged(fmt(f.week.people), f.peopleJudge), { text: f.usual == null ? '–' : fmt(f.usual), color: GREY }, trendCell(f, 'multi'), trendCell(f, 'back'), trendCell(f, 'buyers')])));
   }
 
-  // Slow-moving 8-week calls go in the first email of each month only, so they don't repeat weekly.
-  const decisions = report.monthly ? report.decisions.filter((d) => d.kind !== 'standout') : [];
-  if (decisions.length) {
-    parts.push(`${H2}Worth deciding</h2>`);
-    parts.push(`<ul style="margin:0;padding-left:20px;font-size:15px;">${decisions.map((d) => `<li style="margin:6px 0;">${escapeHtml(d.text)}</li>`).join('')}</ul>`);
-  }
+  // What to try next: only calls that cleared a test; the slow 8-week calls
+  // join in the first email of each month so they don't repeat weekly.
+  const next = report.nextSteps || [];
+  parts.push(`${H2}What to try next</h2>`);
+  parts.push(next.length
+    ? `<ul style="margin:0;padding-left:20px;font-size:15px;">${next.map((t) => `<li style="margin:6px 0;">${escapeHtml(t)}</li>`).join('')}</ul>`
+    : `<p style="margin:0;font-size:15px;">Nothing cleared the bar for a change this week, so keep the current mix. One good post or one odd week proves little.</p>`);
 
   const held = report.realWeeks < report.minRealWeeks ? ` Drops are flagged once ${report.minRealWeeks} weeks are measured the same way (${report.realWeeks} so far).` : '';
-  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">Usual is the network's average week over the last 8. Engagement is likes, comments and shares per view. Views are impressions on X and Facebook; Bluesky reports none. Followers are read from public profiles (grey: the last reading, when a page did not answer; the change is against last week's reading); Threads, Facebook and X don't show one. A visit counts a person once a day; "came back" means on another day that week; tickets means clicked through to buy.${held}</p>`);
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">Usual is the network's average week over the last 8. Reactions are likes, comments and shares; engagement is reactions per view. Views are impressions on X and Facebook; Bluesky reports none. Followers are read from public profiles (grey: the last reading, when a page did not answer; the change is against last week's reading); Threads, Facebook and X don't show one. A visit counts a person once a day; "came back" means on another day that week; tickets means clicked through to buy.${held}</p>`);
   const body = `<div style="font-family:${FONT};font-size:15px;line-height:1.5;color:#111827;max-width:640px;">${parts.join('')}</div>`;
   return require('./email-type-floor').enforceTypeFloor(body);
 }
