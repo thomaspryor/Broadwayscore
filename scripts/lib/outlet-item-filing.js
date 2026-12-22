@@ -10,6 +10,7 @@ const {
   findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
   titleOnlyHookFor, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
+  REVIEW_WORD_RE,
 } = require('./outlet-listing-helpers');
 
 /**
@@ -69,7 +70,7 @@ async function decideFiling(item, ctx) {
   // notReviewsOnly: an item from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435), read the same way.
   const titleLed = fromFeed && (!!outletCfg.titleLedReviews || !!notReviewsOnly);
   if (titleLed) {
-    feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show));
+    feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show, { titleAtHouse: !!outletCfg.titleAtHouseReviews }));
   } else if (outletCfg.titleLedReviews && headlineLooksLikeNews(headline)) {
     // The SERP sweep on these outlets returns their news too ("Memoirs of
     // Amorous Gentlemen Offers a First Look ..."): keep its old recall, minus news.
@@ -89,7 +90,10 @@ async function decideFiling(item, ctx) {
   // (a Dublin "Good Girls" onto Girls, a Bay Street To Kill a Mockingbird onto the Boston run).
   // BRO-7470: a sitemap item whose lastmod was dropped (bulk-touched / ignoreLastmod) may be an old review: page-check it.
   // BRO-8125: so is a label-less item: a critic's feature or profile names the show in its headline too.
-  const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted || !!unlabeled;
+  // BRO-9215: pageConfirmUnlabelled outlets (no review-word feed filter) page-check only an item whose headline and slug
+  // carry no review word ("Sherlock's Last Tape"); a "Review of ..." item files as before.
+  const wordless = !!outletCfg.pageConfirmUnlabelled && fromFeed && !REVIEW_WORD_RE.test(`${headline || ''} ${urlSlug || ''}`);
+  const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted || !!unlabeled || wordless;
   const matchedShows = confirmAll ? [] : feedMatched.filter(show => show.status !== 'closed' && !lateOnly.has(show.id));
 
   // BRO-6921: subtitled or short titles the headline alone cannot prove.

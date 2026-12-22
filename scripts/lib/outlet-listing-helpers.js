@@ -997,14 +997,27 @@ function titleLedHeadline(headline, forms) {
  * (titleLedHeadline). Used for titleLedReviews outlets, whose feed also carries
  * news naming the same shows ("A Few Good Men Meets the Press: ...").
  */
-function itemReadsAsReview(item, show) {
+function itemReadsAsReview(item, show, { titleAtHouse = false } = {}) {
   const headline = String((item && item.headline) || '');
   let slug = '';
   try { slug = new URL(item.url).pathname; } catch { slug = String((item && item.url) || ''); }
   if (REVIEW_WORD_RE.test(`${headline} ${slug} ${(item && item.description) || ''}`)) return true;
   const forms = titleForms(show);
-  if (forms.some((f) => hyphenSpaced(decodeEntities(headline).replace(/[_/]+/g, ' ')) === f)) return true;
+  const bare = hyphenSpaced(decodeEntities(headline).replace(/[_/]+/g, ' '));
+  if (forms.some((f) => bare === f)) return true;
+  if (titleAtHouse && titleAtOwnHouse(bare, forms, show)) return true;
   return titleLedHeadline(headline, forms);
+}
+
+// BRO-9215: a headline that is exactly "<Title> at [the] <this show's own house>" and nothing else
+// ("JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE", London Born & Bred) names one production the way a
+// bare-title headline does. Opt-in per outlet (titleAtHouseReviews): on other feeds an exact "<Show> at <House>"
+// headline can be a photo essay or explainer. Multi-word house forms only ("Hackney Empire", never "Yard"); any trailing
+// words ("... extends run", "... cast announced") leave it to the other rules.
+function titleAtOwnHouse(bare, forms, show) {
+  const houses = venueForms(show).filter((v) => v.split(/\s+/).length >= 2);
+  if (!houses.length) return false;
+  return forms.some((f) => houses.some((v) => bare === `${f} at ${v}` || bare === `${f} at the ${v}`));
 }
 
 // Both markets known and different (broadway | west-end | regional | tour); an unknown market stays a rival.
@@ -1915,6 +1928,7 @@ module.exports = {
   dropShowsOutrankedByConfirmed,
   titleLedHeadline,
   itemReadsAsReview,
+  REVIEW_WORD_RE, // BRO-9215
   headlineLooksLikeNews,
   pageConfirmsShow,
   confirmLogicFingerprint,

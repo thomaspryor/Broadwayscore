@@ -201,6 +201,11 @@ const GUARDIAN_EXTRA_FEEDS = [
   { url: 'https://www.theguardian.com/stage/off-broadway/rss', noPaid: true },
   { url: 'https://www.theguardian.com/us/culture/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
 ];
+// BRO-9215: londonbornandbred headlines that are never reviews ("Christmas Shows 2026: ...", "Adult Pantomime 2026: ...",
+// "... UPDATE - NOW CANCELLED", interviews). A headline carrying "review" is always kept ("Review of The Interview").
+// Exported for the class guard.
+const LBB_NOT_REVIEW_HEADLINE = /^(?=.*\breview)|^(?!.*(?:\b20\d\d:|\bupdate\b|\bcancell?ed\b|\binterview|\bin conversation\b|\bthings to do\b|\bbest\b.*\bshows\b|\bwhat'?s on\b))/i;
+
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
   // BRO-9419: /stage/rss is the UK stage desk; Guardian US reviews (Spring Awakening, 2026-12-14) are in the
@@ -418,14 +423,22 @@ const OUTLET_STRATEGY_CONFIG = {
   // headlines are dropped before show matching; max-results=100 keeps a busy opening week in one page.
   londonlivinglarge:         { strategy: 'rss', url: 'https://www.londonlivinglarge.com/feeds/posts/default?max-results=100',
     titleFilter: /^(?!.*\b(?:Gallery|Tate|Museum|Courtauld|Royal Academy|Somerset House|V&A|Whitechapel|Serpentine|Hayward|Barbican Art)\b)/i },
-  // BRO-9215: London Born & Bred (Wix blog) posts Off-West End reviews days late and SERP never surfaced them
-  // (Fly You Fools, Dick Whittington And His Cat, Stick Man all arrived via audit-aggregator-gap).
-  // blog-feed.xml lists the latest 20 posts; reviews slug as /review-of-... or /<show>-the-review, so urlFilter /review/ drops
-  // panto promo, listicle and event posts ("Cinderella: Buttons Undone!" read as a review via titleLedHeadline without it).
   // BRO-9541: musicaltheatremusings had no listing strategy (SERP-only); first pass missed Jack and the Beanstalk,
   // Miss Bennet, Sherlock's Last Tape. Reviews are titled "<Show> at <Venue>" (not title-led), the feed also has gift guides/essays, so filter on ' at ' and treat the rest as reviews.
   musicaltheatremusings:     { strategy: 'rss', url: 'https://musicaltheatremusings.co.uk/feed/', titleOrUrlFilter: /\sat\s/i, reviewsOnly: true, headlineAliases: [[/\bBennett\b/gi, 'Bennet']] },
-  londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleOrUrlFilter: /\breview/i, titleLedReviews: true },
+  // BRO-9215: London Born & Bred (Wix blog) posts Off-West End reviews days late and SERP never surfaced them
+  // (Fly You Fools, Dick Whittington And His Cat, Stick Man all arrived via audit-aggregator-gap).
+  // blog-feed.xml lists the latest 20 posts. Many reviews carry no "review" word at all: headline is the bare title
+  // ("Sherlock's Last Tape", "Cinderella: Buttons Undone!", "Sophie's Surprise Christmas Party", "JACK AND THE BEANSTALK
+  // AT THE HACKNEY EMPIRE"), so a review-word filter dropped them (Sherlock's Last Tape missed 2026-12-16 after the first
+  // fix). Instead drop only what is not a review (dated listicles, interviews, update/cancelled notices) and let
+  // titleLedReviews + show matching decide: a headline must be the show title, lead with it, or carry "review".
+  // pageConfirmUnlabelled: with no review word required, a bare "Cinderella" or a show-titled interview could reach a
+  // same-titled production, so an item with no review word is checked on the article page. Not pageConfirmAll: the
+  // page check refuses labelled reviews (Miss Bennet, Potted Panto) that the review word already proves.
+  // titleAtHouseReviews: "JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE" (exactly title + own house) reads as a review.
+  londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleFilter: LBB_NOT_REVIEW_HEADLINE, titleLedReviews: true,
+    titleAtHouseReviews: true, pageConfirmUnlabelled: true },
   // BRO-8611: Red Bus Londinium Life (WordPress) posts Off-West End press-night reviews days late and
   // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
   // /feed/ lists the latest 10 posts; reviews carry "/review-" in the slug, pantomime/news posts do not.
@@ -1901,6 +1914,7 @@ if (require.main === module) {
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
   unlabeledFeedItems, // BRO-8125
+  LBB_NOT_REVIEW_HEADLINE, // BRO-9215
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
