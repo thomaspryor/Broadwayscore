@@ -597,7 +597,11 @@ function creatorPossessiveForm(show) {
     const owner = hyphenSpaced(m[1]);
     const rest = hyphenSpaced(m[2].replace(/[_/]+/g, ' '));
     const onTeam = (show.creativeTeam || []).some((p) => hyphenSpaced(p && p.name) === owner);
-    if (owner && rest && (onTeam || owner.split(/\s+/).length >= 2)) {
+    // "A Doll's House", "No Man's Land": the "owner" is part of the title, not a creator, so it needs to be on the
+    // creativeTeam or name-like (two or more words, not led by a determiner).
+    const determinerLed = /^(?:a|an|the|no|my|our|your|his|her|their|this|that|one)\s/i.test(m[1]);
+    const nameLike = owner.split(/\s+/).length >= 2 && !determinerLed;
+    if (owner && rest && (onTeam || nameLike)) {
       // normalizeTitle folds "Bourne's" to "bournes"; an "Odets’" owner keeps its own last word.
       const hasS = /['\u2019]s\s/.test(raw.slice(m[1].length, m[1].length + 4));
       form = { owner, ownerPossessive: hasS ? `${owner}s` : owner, rest };
@@ -607,13 +611,15 @@ function creatorPossessiveForm(show) {
   return form;
 }
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// Spans [start, end) in a space-padded normalized hay where the creator form appears: the creator, then up to
-// CREATOR_GAP_MAX_WORDS other words, then the rest of the title. requirePossessive: the creator must carry the
-// possessive (headline prose); a slug may drop it ("matthew-bourne-...").
-function creatorFormSpans(show, hay, { requirePossessive = false } = {}) {
+// Spans [start, end) in a space-padded normalized hay where the creator form appears: the creator WITH its
+// possessive ("matthew bournes", or a slug's split "matthew bourne s"), then up to CREATOR_GAP_MAX_WORDS other
+// words, then the rest of the title. The possessive is required: "august-wilson-before-fences" (a Jitney review) and
+// "teatro-la-plaza-presents-hamlet" name the creator without owning the title (a possessive-free slug with nothing
+// between is titleFormsWithoutPossessive's job).
+function creatorFormSpans(show, hay) {
   const f = creatorPossessiveForm(show);
   if (!f || !hay) return [];
-  const owners = requirePossessive || f.ownerPossessive === f.owner ? [f.ownerPossessive] : [f.ownerPossessive, f.owner];
+  const owners = f.ownerPossessive === f.owner ? [f.owner] : [f.ownerPossessive, `${f.owner} s`];
   const re = new RegExp(` (?:${owners.map(escRe).join('|')})((?: \\S+){0,${CREATOR_GAP_MAX_WORDS}}?) ${escRe(f.rest)}(?= )`, 'g');
   const spans = [];
   let mm;
@@ -709,12 +715,10 @@ function findMatchingShows(headline, urlSlug, activeShows, creditText = '', { no
       }
       if (ok) break;
     }
-    // BRO-7470: creator form with words between ("Matthew Bourne's New Adventures – Cinderella"); the headline must
-    // print the possessive, the slug may drop it.
+    // BRO-7470: creator form with words between ("Matthew Bourne's New Adventures – Cinderella").
     if (!ok) {
       const headHay = ` ${hyphenSpaced(String(headline || '').replace(/[_/]+/g, ' '))} `;
-      ok = creatorFormSpans(show, headHay, { requirePossessive: true }).length > 0
-        || creatorFormSpans(show, slugHayForAlt).length > 0;
+      ok = creatorFormSpans(show, headHay).length > 0 || creatorFormSpans(show, slugHayForAlt).length > 0;
     }
     // A one-word title found only in the headline (not the URL) must be written
     // as a title there, capitalized: "this song cycle with heart" is not a

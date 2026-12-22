@@ -134,3 +134,17 @@ test('creator form needs the creator: more than 3 words apart, or a one-word non
   const disney = [lt('disneys-aladdin-west-end-2026', "Disney's Aladdin")];
   assert.deepEqual(findMatchingShows("Disney's big new Aladdin review", '/reviews/x', disney, '', { publishDate: '2026-12-11' }), []);
 });
+
+test('a title-internal possessive ("No Man\u2019s Land") is not a creator form', () => {
+  const nml = [lt('no-mans-land-off-west-end-2026', "No Man's Land")];
+  assert.deepEqual(findMatchingShows("No man's dream of a promised land review", '/reviews/x', nml, '', { publishDate: '2026-12-11' }), []);
+});
+
+test('creator named without the possessive does not own the title (Jitney review naming "August Wilson before Fences")', () => {
+  const fences = [lt('august-wilsons-fences-off-west-end-2026', "August Wilson's Fences", { creativeTeam: [{ name: 'August Wilson', role: 'Playwright' }] })];
+  assert.deepEqual(findMatchingShows('Jitney review', '/jitney-broadway-review-august-wilson-before-fences-and-running-on-all-cylinders/', fences, '', { publishDate: '2026-12-11' }), []);
+  const hamlet = [lt('teatro-la-plazas-hamlet-regional-2027', "Teatro La Plaza's Hamlet")];
+  assert.deepEqual(findMatchingShows('', '/theatre-reviews/chicago-shakespeare-teatro-la-plaza-presents-hamlet-reviewed/', hamlet, '', { publishDate: '2026-12-11' }), []);
+  // a split-possessive slug still counts
+  assert.deepEqual(findMatchingShows('', '/post/review-matthew-bourne-s-new-adventures-cinderella', cinderellas, '', { publishDate: '2026-12-11' }).map((s) => s.id), ['matthew-bournes-cinderella-off-west-end-2026']);
+});
