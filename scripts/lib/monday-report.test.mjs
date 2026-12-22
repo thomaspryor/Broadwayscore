@@ -57,7 +57,7 @@ test('"What moved" lists the unusual ticket week and leaves normal swings (Googl
 test('a quiet week says so', () => {
   const m = build({ tickets: { ...tickets, weeks: [25, 19, 23, 35, 23, 36, 27, 21, 26] } });
   assert.deepEqual(m.moved, []);
-  assert.match(m.html({}), /No unusual swing in visitors, sources or ticket sales\./);
+  assert.match(m.html({}), /No unusual swing in visitors, the main sources or ticket sales\./);
 });
 
 test('small counts show the old number, not a percentage', () => {
@@ -244,4 +244,11 @@ test('small ticket sales are shown as too few to judge, never as normal', () => 
   const m = build({ tickets: { ...tickets, weeks: [12, 14, 13, 16, 12, 15, 14, 13, 57] } }).html({});
   assert.match(m, /Ticket sales: 57, 14 in a usual week\. Too few to judge/);
   assert.doesNotMatch(m, /No unusual swing in [^.]*ticket sales/);
+});
+
+test('an outage week draws as an empty bar, not a broken one', () => {
+  const s = site(); s.weeks[12] = { visitors: 0, visits: 0, pages: 0, returning: 0 };
+  const h = build({ site: s }).html({});
+  assert.doesNotMatch(h, /NaNpx/);
+  assert.ok(Math.max(...[...h.matchAll(/border-bottom:(\d+)px/g)].map((x) => +x[1])) <= 24);
 });

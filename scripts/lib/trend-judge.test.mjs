@@ -86,3 +86,17 @@ test('one burst from nothing is not a rise, and traffic going to zero is a fall,
   assert.equal(levelVerdict(burst).dir, null);
   for (const n of [2, 3, 4]) assert.equal(levelVerdict([...Array(26)].map((_, i) => (i >= 26 - n ? 0 : 1000 + (i % 2) * 40))).recent, 'down', `${n} zero weeks`);
 });
+
+test('a big share rising is judged like the small shares falling beside it', () => {
+  const total = Array(26).fill(7000); const wob = (i) => (i % 3) * 20;
+  for (const [a, b] of [[0.75, 0.8], [0.92, 0.97]]) {
+    const x = [...Array(26)].map((_, i) => Math.round(7000 * (i >= 22 ? b : a)) + wob(i));
+    assert.equal(shareVerdict(x, total).recent, 'up');
+    assert.equal(shareVerdict(x.map((v) => 7000 - v), total).recent, 'down');
+  }
+});
+
+test('commission on a handful of sales is never called real', () => {
+  const pay = [...[...Array(22)].map((_, i) => i % 3), 5, 6, 7, 5];
+  assert.equal(levelVerdict(pay, { rate: true, basis: Array(26).fill(1) }).dir, null);
+});

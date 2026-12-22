@@ -28,10 +28,10 @@ function parts(series, [a, b]) {
 }
 
 /** One odd week is not a trend: without the most extreme one, the rest must still have moved. */
-function holds(weeks, before, dir) {
+function holds(weeks, before, dir, least) {
   const rest = [...weeks].sort((a, b) => (dir === 'up' ? a - b : b - a)).slice(0, -1);
   if (!before) return rest.filter((x) => x > 0).length >= 2; // from nothing: at least 3 weeks with traffic
-  return dir === 'up' ? mean(rest) >= before * (1 + MIN_REL) : mean(rest) <= before * (1 - MIN_REL);
+  return dir === 'up' ? mean(rest) >= before + least : mean(rest) <= before - least;
 }
 
 /** A share of a total (0-1), from weekly counts and weekly totals. */
@@ -47,12 +47,15 @@ function judgeShare(counts, totals, win) {
   const rel = Math.abs(now - before) / Math.max(1e-9, Math.min(before, 1 - before));
   const enough = Math.max(sum(c.r), before * sum(t.r)) >= MIN_COUNT;
   const real = enough && noise > 0 && Math.abs(now - before) >= CUT * noise && rel >= MIN_REL;
-  const dir = now > before ? 'up' : 'down';
-  return { now, before, real: real && holds(c.r.map((x, i) => (t.r[i] ? x / t.r[i] : null)).filter((x) => x != null), before, dir) ? dir : null };
+  const dir = now > before ? 'up' : 'down'; const least = MIN_REL * Math.min(before, 1 - before);
+  return { now, before, real: real && holds(c.r.map((x, i) => (t.r[i] ? x / t.r[i] : null)).filter((x) => x != null), before, dir, least) ? dir : null, least };
 }
 
-/** A weekly level: a count (visitors, sales), or with {rate:true} any other number. */
-function judgeLevel(series, win, { rate = false } = {}) {
+/**
+ * A weekly level: a count (visitors, sales), or with {rate:true} any other number. `basis` is the
+ * weekly count behind a rate (sales behind commission): a handful of them proves nothing.
+ */
+function judgeLevel(series, win, { rate = false, basis = null } = {}) {
   const s = parts(series, win);
   if (!s) return null;
   // In a series that normally has 50+ a week, one zero (or a rate with nothing under it) is an outage,
@@ -65,10 +68,10 @@ function judgeLevel(series, win, { rate = false } = {}) {
   const now = mean(s.r); const before = mean(s.p);
   const floor = rate ? 0 : Math.sqrt(Math.max(before, 1));
   const noise = Math.max(wobble(s.p), floor) * Math.sqrt(1 / win[0] + 1 / win[1]);
-  const enough = rate || Math.max(sum(s.r), before * win[0]) >= MIN_COUNT;
+  const enough = basis ? Math.max(sum(basis.slice(-win[0])), mean(basis.slice(-win[0] - win[1], -win[0])) * win[0]) >= MIN_COUNT : rate || Math.max(sum(s.r), before * win[0]) >= MIN_COUNT;
   const real = enough && (noise > 0 || (before === 0 && now > 0)) && Math.abs(now - before) >= (win[1] <= 8 ? 4 : CUT) * noise && (before === 0 || Math.abs(now / before - 1) >= MIN_REL);
-  const dir = now > before ? 'up' : 'down';
-  return { now, before, real: real && holds(s.r, before, dir) ? dir : null };
+  const dir = now > before ? 'up' : 'down'; const least = MIN_REL * before;
+  return { now, before, real: real && holds(s.r, before, dir, least) ? dir : null, least };
 }
 
 /** Both questions at once, with the words the email uses. */
@@ -76,7 +79,7 @@ function verdict(judge) {
   const now = judge(NOW); let long = judge(LONG);
   if (!now) return null;
   // The row prints the last 4 weeks as "now": a spike that has already gone is not "up over 6 months".
-  if (long && long.real && (long.real === 'up' ? now.now < long.before * (1 + MIN_REL) : now.now > long.before * (1 - MIN_REL))) long = { ...long, real: null };
+  if (long && long.real && (long.real === 'up' ? now.now < long.before + long.least : now.now > long.before - long.least)) long = { ...long, real: null };
   const word = now.real === 'up' ? 'Rising now' : now.real === 'down' ? 'Falling now'
     : long && long.real === 'up' ? 'Up over 6 months' : long && long.real === 'down' ? 'Down over 6 months' : 'Normal';
   return { now: now.now, before: now.before, recent: now.real, long: long ? long.real : null, longBefore: long ? long.before : null, longNow: long ? long.now : null, dir: now.real || (long && long.real) || null, word };

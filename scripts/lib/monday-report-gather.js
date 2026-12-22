@@ -59,12 +59,13 @@ function siteQueries(end, realWhere) {
     return `SELECT sum(n), sum(b)/2, countIf(n>0), max(n-b/2), argMax(n,n-b/2), max(b/2-n), argMax(b,b/2-n)/2 FROM (SELECT p, countIf(d>${E - 28}) n, countIf(d<=${E - 28}) b FROM (${visits}) WHERE d>${E - 84} AND ${col}=${v} GROUP BY p)`;
   };
   const queries = {
-    // Growth accounting on the RETURNING base (first seen before the window), 7 windows of 28 days.
-    roll: `SELECT e, countIf(c) act, countIf(c AND NOT o) nw, countIf(c AND o AND p AND po) stayed, countIf(c AND o AND p AND NOT po) werenew, countIf(c AND o AND NOT p) back, countIf(p AND po) prevold, countIf(c AND o AND n>=2) multi FROM (SELECT e, arrayCount(x->x>e-28 AND x<=e,ds) n, n>0 AND q<=e c, ds[1]<=e-28 o, q<=e-28 AND arrayExists(x->x>e-56 AND x<=e-28,ds) p, ds[1]<=e-56 po FROM (SELECT ds, q, arrayJoin(arrayMap(i->${E}-28*i,range(7))) e FROM (${people})) WHERE ds[1]<=e) GROUP BY e ORDER BY e LIMIT 100`,
+    // Growth accounting on the RETURNING base (counted as a visitor before the window), 7 windows of 28 days.
+    // `q`, not the first page view: someone whose only earlier view was silent was never counted, so they are new.
+    roll: `SELECT e, countIf(c) act, countIf(c AND NOT o) nw, countIf(c AND o AND p AND po) stayed, countIf(c AND o AND p AND NOT po) werenew, countIf(c AND o AND NOT p) back, countIf(p AND po) prevold, countIf(c AND o AND n>=2) multi FROM (SELECT e, arrayCount(x->x>e-28 AND x<=e,ds) n, n>0 AND q<=e c, q<=e-28 o, q<=e-28 AND arrayExists(x->x>e-56 AND x<=e-28,ds) p, q<=e-56 po FROM (SELECT ds, q, arrayJoin(arrayMap(i->${E}-28*i,range(7))) e FROM (${people})) WHERE ds[1]<=e) GROUP BY e ORDER BY e LIMIT 100`,
     cohorts: `SELECT intDiv(${E}-ds[1],28) k, count() n, countIf(arrayExists(x->x-ds[1] BETWEEN 1 AND 7,ds)) b7, countIf(arrayExists(x->x-ds[1] BETWEEN 1 AND 28,ds)) b28, countIf(arrayExists(x->x-ds[1] BETWEEN 29 AND 56,ds)) b56 FROM (${people}) WHERE q=ds[1] AND ds[1]<=${E} GROUP BY k ORDER BY k LIMIT 100`,
     // New visitors who first came 28 to 83 days ago (so everyone has had 28 days to return), by first source.
     comeback: `SELECT src, count() n, countIf(arrayExists(x->x-ds[1] BETWEEN 1 AND 28,ds)) k FROM (${people}) WHERE q=ds[1] AND ds[1] BETWEEN ${E - 83} AND ${E - 28} GROUP BY src LIMIT 100`,
-    weeks: `SELECT intDiv(${E}-d,7) k, uniq(p) visitors, count() visits, sum(pv) pages, uniqIf(p,f<=${E}-7*intDiv(${E}-d,7)-7) returning FROM (${visits}) WHERE d>${E - 182} GROUP BY k ORDER BY k LIMIT 100`,
+    weeks: `SELECT intDiv(${E}-d,7) k, uniq(p) visitors, count() visits, sum(pv) pages, uniqIf(p,q<=${E}-7*intDiv(${E}-d,7)-7) returning FROM (${visits}) WHERE d>${E - 182} GROUP BY k ORDER BY k LIMIT 100`,
     months: `SELECT toString(toStartOfMonth(toDate('${EPOCH}')+d)) m, uniq(p) visitors FROM (${monthVisits}) GROUP BY m ORDER BY m LIMIT 200`,
     sources: `SELECT intDiv(${E}-d,7) k, s, count() visits FROM (${visits}) WHERE d>${E - 182} GROUP BY k, s ORDER BY k LIMIT 1000`,
     countries: `SELECT intDiv(${E}-d,7) k, ifNull(cc,'?') c, count() v FROM (${visits}) WHERE d>${E - 182} GROUP BY k, c LIMIT 10000`,

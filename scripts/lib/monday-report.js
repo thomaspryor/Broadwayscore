@@ -72,6 +72,7 @@ const swatch = (c) => `<span style="display:inline-block;width:10px;height:10px;
 function spark(series) {
   let v = series; let blue = 4;
   if (series.length > 13) { v = []; blue = 2; for (let i = series.length % 2; i < series.length; i += 2) v.push((series[i] + series[i + 1]) / 2); }
+  v = v.map((x) => (Number.isFinite(x) ? x : 0)); // a week with nothing recorded draws as an empty bar
   const max = Math.max(...v) || 1;
   return `<table role="presentation" cellpadding="0" cellspacing="1" height="26" style="border-collapse:separate"><tr>${v.map((x, i) => `<td width="4" style="border-bottom:${Math.max(1, Math.round((x / max) * 24))}px solid ${i >= v.length - blue ? C.blue : '#c5ccd6'}"></td>`).join('')}</tr></table>`;
 }
@@ -248,7 +249,7 @@ function buildMondayReport(x) {
     level('Pages per visit', all.map((w) => (w.visits ? w.pages / w.visits : NaN)), (v) => v.toFixed(1), { rate: true }),
     level('Returning visitors', all.map((w) => w.returning), n0),
     search && !search.error && search.long && search.long.some((v) => v > 0) ? level('Google search clicks', search.long, n0) : null,
-    L ? level('Ticket sales', L.sales, n0) : null, L ? level('Commission', L.pay, usd, { rate: true }) : null,
+    L ? level('Ticket sales', L.sales, n0) : null, L ? level('Commission', L.pay, usd, { rate: true, basis: L.sales }) : null,
   ].filter(Boolean);
   const shifts = [
     ...tr.levels.filter((t) => t.recent).map((t) => `<b>${t.name} ${t.recent === 'up' ? 'up' : 'down'}:</b> ${t.fmt(t.before)} to ${t.fmt(t.now)} a week.`),
@@ -282,7 +283,7 @@ function buildMondayReport(x) {
   const html = (img) => {
     const pic = (k) => (img[k] ? `<img src="cid:${img[k]}" alt="${escapeHtml(charts[k].alt)}" width="420" style="display:block;width:100%;max-width:560px;height:auto;margin:6px 0 2px;">` : '');
     let h = `<div style="color:#4b5563;font-size:14px;">Broadway Scorecard · your Monday report</div><h1 style="font-size:20px;margin:0 0 10px;">Week of ${weekLabel}</h1>`;
-    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
+    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, change(c, d)]));
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${why(tickets.error)})` : ''}.`);
