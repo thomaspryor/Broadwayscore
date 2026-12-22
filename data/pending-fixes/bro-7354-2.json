@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7354-2",
   "planId": "3b92b896-e9df-4f6a-ac15-4efbffbcf599",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-22T05:08:33.900Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,24 @@
         "description": "shows.json: the-infinite-wrench-off-broadway-2026.isRevival"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-22T06:40:07.686Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for john-proctor-is-the-villain-west-end-2027 (tags: [\"upcoming\"])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for ballad-lines-off-west-end-2027 (tags: [])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for the-infinite-wrench-off-broadway-2026 (tags: [])"
+    }
+  ],
+  "executedIn": "ci"
 }
