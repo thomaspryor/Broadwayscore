@@ -52,3 +52,10 @@ test('parseAttempt treats empty as 0 and refuses anything but digits', () => {
   assert.equal(parseAttempt('2'), 2);
   assert.equal(parseAttempt('x'), null);
 });
+
+test('one edition retries while the other (no poster gap) does not', () => {
+  const quiet = report('broadway');
+  quiet.imageRetry = null;
+  const plans = planImageRetries({ reports: [quiet, report()], attempt: '', now });
+  assert.deepEqual(plans.map((p) => p.edition), ['west-end']);
+});
