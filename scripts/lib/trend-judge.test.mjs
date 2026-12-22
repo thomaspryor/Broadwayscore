@@ -53,3 +53,8 @@ test('a spike that has already gone is not called up over 6 months', () => {
   assert.notEqual(levelVerdict(x).dir, 'up');
   assert.notEqual(shareVerdict(x, Array(26).fill(7000)).dir, 'up');
 });
+
+test('a person who only came less is not said to have stopped', () => {
+  assert.equal(driver({ now: 200, before: 300, topDrop: 60, topBefore: 120, pages: [] }, 'down').still, 60);
+  assert.equal(driver({ now: 60, before: 180, topDrop: 118, topBefore: 118, pages: [] }, 'down').still, 0);
+});

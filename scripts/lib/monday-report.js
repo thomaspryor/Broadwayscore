@@ -110,7 +110,7 @@ function shareTrends(site, dim, n, nameOf, pageName) {
     const move = `${p1(v.before)} to ${p1(v.now)}`;
     const names = d && d.kind === 'pages' ? d.pages.map((p) => escapeHtml(pageName(p))) : [];
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
-    if (one && d.past) t.note = `<b>${escapeHtml(t.name)}</b> ${move}: one person made about ${n0(d.visits)} of the ${n0(d.of)} visits in a usual month before, and stopped. Ignore it.`;
+    if (one && d.past) t.note = `<b>${escapeHtml(t.name)}</b> ${move}: one person made about ${n0(d.visits)} of the ${n0(d.of)} visits in a usual month before, and ${d.still ? `now makes ${n0(d.still)}` : 'stopped'}. Ignore it.`;
     else if (one) t.note = `<b>${escapeHtml(t.name)}</b> ${move}: one person made ${n0(d.visits)} of the ${n0(d.of)} visits. Ignore it.`;
     else if (v.recent) t.note = `<b>${escapeHtml(t.name)} ${v.recent}:</b> ${move}${raw ? `, ${n0(raw.now)} ${dim === 'sections' ? 'views' : 'visits'} from ${n0(raw.people)} people` : ''}.${list ? ` The biggest ${raw.now >= raw.before ? 'gains' : 'drops'}: ${list}.` : d && d.kind === 'spread' ? ' Spread across many pages.' : d && d.kind === 'total' ? ` Its own count did not move that way; the share did because the rest of the traffic went ${v.recent === 'up' ? 'down' : 'up'}.` : !raw ? ' We could not check what caused it this week, so treat it with care.' : ''}${early != null && v.recent === 'up' && v.now < early * 0.9 ? ` Still below six months ago (${p1(early)}).` : ''}${early != null && v.recent === 'down' && v.now > early * 1.1 ? ` Still above six months ago (${p1(early)}).` : ''}`;
     else if (!v.dir && Math.abs(v.now / v.before - 1) >= 0.15 && sum(series.slice(-4)) >= 200) {
@@ -178,7 +178,7 @@ function whatMoved({ site, tickets, search, accountsNew }) {
   };
   add('Visitors', site.weeks.slice(-9).map((w) => w.visitors));
   if (tickets && !tickets.error) add('Ticket sales', tickets.weeks);
-  for (const [k, l] of SOURCES.slice(0, 5)) if (site.sources[k]) add(`Visits from ${k === 'Direct' ? 'direct' : k === 'Email' ? 'our emails' : k === 'Other search' ? 'Bing and others' : l}`, site.sources[k].slice(-9));
+  for (const [k, l] of SOURCES) if (site.sources[k]) add(`Visits from ${k === 'Direct' ? 'direct' : k === 'Email' ? 'our emails' : k === 'Other search' ? 'Bing and others' : l}`, site.sources[k].slice(-9));
   if (search && !search.error && search.weeks) add('Google search clicks', search.weeks);
   if (accountsNew) add('New accounts', accountsNew);
   return { lines: out, names };

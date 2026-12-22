@@ -797,7 +797,7 @@ async function main() {
     console.log('Wrote traffic-history.json; dashboard NOT rewritten (a page/referrer/country query failed)');
   }
 
-  fs.writeFileSync(path.join(outDir, 'traffic-sources-raw.json'), JSON.stringify({ startDate: sd, endDate: ed, weeks, currentWeek: cw, spikes, ga, ph, history, historyErrors, detectedBots }, null, 1));
+  fs.writeFileSync(path.join(outDir, 'traffic-sources-raw.json'), JSON.stringify({ startDate: sd, endDate: ed, weeks, currentWeek: cw, spikes, ga, ph, history, historyErrors, detectedBots, allBots }, null, 1));
   console.log(`Wrote ${path.join(outDir, 'traffic-sources-report.md')} (${md.length} chars, ${spikes.length} spikes) + traffic-sources-summary.md (${summary.length} chars) + traffic-metrics.json`);
   // History failures are reported apart from `problems` so the email subject
   // does not say "partial data" when only the tiles/charts history failed,

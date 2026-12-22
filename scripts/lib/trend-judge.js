@@ -77,7 +77,7 @@ function driver(d, dir) {
   if (!d) return null;
   const gain = d.now - d.before;
   if ((dir === 'up' && gain <= 0) || (dir === 'down' && gain >= 0)) return { kind: 'total' };
-  if (gain < 0 && d.topDrop >= -0.4 * gain && d.topDrop >= 0.2 * d.before) return { kind: 'one-person', past: true, visits: d.topBefore, of: d.before };
+  if (gain < 0 && d.topDrop >= -0.4 * gain && d.topDrop >= 0.2 * d.before) return { kind: 'one-person', past: true, visits: d.topBefore, of: d.before, still: Math.max(0, Math.round(d.topBefore - d.topDrop)) };
   if (gain > 0 && d.topGain >= 0.4 * gain && d.topGain >= 0.2 * d.now) return { kind: 'one-person', visits: d.topNow, of: d.now };
   const movers = (d.pages || []).map(([p, n, b]) => [p, n - b]).filter((x) => (gain > 0 ? x[1] > 0 : x[1] < 0)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   const lead = []; let got = 0;
