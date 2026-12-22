@@ -16,9 +16,8 @@ const { findMatchingShows, preferNamedVenue, headlineNamesOtherHouse, slugNamesO
 // Rows as stored on 2026-12-21.
 const cirque = { id: 'cirque-alice-west-end-2026', title: 'Cirque Alice', venue: 'Royal Festival Hall', status: 'open', openingDate: '2026-12-15', previewsStartDate: '2026-12-12', closingDate: '2027-01-04', category: 'off-west-end', market: 'west-end' };
 const qeh = { id: 'qeh-fixture-off-west-end-2026', title: 'Some Dance', venue: 'Queen Elizabeth Hall', status: 'open', openingDate: '2026-12-01', category: 'off-west-end', market: 'west-end' };
-const linbury = { id: 'linbury-fixture-off-west-end-2026', title: 'Small Opera', venue: 'Royal Opera House', status: 'open', openingDate: '2026-12-01', category: 'off-west-end', market: 'west-end' };
 const blueberries = { id: 'here-there-are-blueberries-theatre-royal-stratford-east-off-west-end-2026', title: 'Here There Are Blueberries', venue: 'Theatre Royal Stratford East', status: 'open', openingDate: '2026-10-01', category: 'off-west-end', market: 'west-end' };
-const allShows = [cirque, qeh, linbury, blueberries];
+const allShows = [cirque, qeh, blueberries];
 
 const hubHeadline = 'Cirque Alice – Southbank Centre, London';
 const hubSlug = '/cirque-alice-southbank-centre-london/';
@@ -30,9 +29,8 @@ test('the Reviews Hub Cirque Alice item survives the poller match + venue veto (
   assert.deepEqual(preferNamedVenue(m, hubHeadline, hubSlug, { allShows }).map((s) => s.id), [cirque.id]);
 });
 
-test('the other Southbank / Royal Opera House stages accept their building name', () => {
+test('the other Southbank stages accept their building name', () => {
   assert.equal(headlineNamesOtherHouse(qeh, 'Some Dance – Southbank Centre, London'), false);
-  assert.equal(headlineNamesOtherHouse(linbury, 'Small Opera at the Linbury Theatre'), false);
 });
 
 test('a genuinely different house still vetoes', () => {
@@ -46,6 +44,9 @@ test('a "review" label before the house is not part of the house name', () => {
   // ...but another house after the label still vetoes,
   assert.equal(headlineNamesOtherHouse(blueberries, 'Here There Are Blueberries – review: Theatre Royal Norwich'), true);
   assert.equal(headlineNamesOtherHouse(cirque, 'Cirque Alice – review: Hackney Empire'), true);
+  // four-word houses after the label still veto (Codex review finding)
+  assert.equal(headlineNamesOtherHouse(blueberries, 'Here There Are Blueberries – review: Duke of York’s Theatre'), true);
+  assert.equal(headlineNamesOtherHouse(blueberries, 'Here There Are Blueberries – review: Bristol Old Vic Theatre'), true);
   // and a subtitle of names after the label is not a house.
   assert.equal(headlineNamesOtherHouse(cirque, 'Cirque Alice – review: Kelsey Grammer English National Opera'), false);
 });

@@ -211,10 +211,6 @@ const PARENT_BUILDINGS = [
     parentNames: ['Southbank Centre', 'Southbank'],
     stages: ['Royal Festival Hall', 'Queen Elizabeth Hall', 'Purcell Room'],
     stageKeys: ['royal festival hall', 'queen elizabeth hall', 'purcell room'] },
-  { parent: 'Royal Opera House', region: 'london',
-    parentNames: ['Royal Opera House'], // no "Covent Garden" form: "garden" is not a distinctive house word
-    stages: ['Royal Opera House Main Stage', 'Linbury Theatre'],
-    stageKeys: ['linbury', 'royal opera house main stage'] },
   // BRO-6945: NYC multi-stage buildings. Keys avoid bare generic words
   // ("newman", "stage 2", "griffin") that other NYC venues also use.
   { parent: 'Lincoln Center Theater', region: 'nyc',
