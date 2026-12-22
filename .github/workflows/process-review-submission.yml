@@ -432,11 +432,10 @@ jobs:
           VULTURE_PASSWORD: ${{ secrets.VULTURE_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SUBMITTER_CRITIC_ENV: ${{ needs.validate.outputs.critic_name }}
+          SHOW_ID: ${{ needs.validate.outputs.show_id }}
+          REVIEW_URL: ${{ needs.validate.outputs.review_url }}
         run: |
-          # Get show ID and review URL from validation output
-          SHOW_ID="${{ needs.validate.outputs.show_id }}"
-          REVIEW_URL="${{ needs.validate.outputs.review_url }}"
-          # BRO-8211: via env, never interpolated into the script (user-typed text).
+          # BRO-8211/BRO-9799: validation outputs come in via env, never pasted into the script.
           SUBMITTER_CRITIC="$SUBMITTER_CRITIC_ENV"
 
           if [ -z "$SHOW_ID" ] || [ -z "$REVIEW_URL" ]; then
@@ -544,10 +543,11 @@ jobs:
       - name: Check review landed in reviews.json
         id: landed
         if: success()
+        env:
+          SHOW_ID: ${{ needs.validate.outputs.show_id }}
+          REVIEW_URL: ${{ needs.validate.outputs.review_url }}
         run: |
-          node scripts/check-submission-landed.js \
-            --show="${{ needs.validate.outputs.show_id }}" \
-            --url="${{ needs.validate.outputs.review_url }}"
+          node scripts/check-submission-landed.js --show="$SHOW_ID" --url="$REVIEW_URL"
 
 
       - name: Push review-texts to private repo

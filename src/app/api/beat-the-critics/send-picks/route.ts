@@ -170,11 +170,15 @@ async function logError(event: {
           from: FROM_EMAIL,
           to: [ADMIN_EMAIL],
           subject: `⚠️ BTC submission error: ${event.type}`,
-          html: `<pre>${JSON.stringify(event, null, 2)}</pre>`,
+          html: `<pre>${escapeHtml(JSON.stringify(event, null, 2))}</pre>`,
         }),
       });
     } catch { /* best-effort */ }
   }
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // Submissions closed after 7:59 PM ET on June 7, 2026 (ceremony day = 23:59 UTC).
@@ -210,8 +214,8 @@ export async function POST(req: NextRequest) {
     const picksHtml = Object.entries(picks)
       .map(([cat, pick]) => `
         <tr>
-          <td style="padding:8px 0;border-bottom:1px solid #1f1f1f;color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${cat.replace('Best ', '')}</td>
-          <td style="padding:8px 0;border-bottom:1px solid #1f1f1f;color:#ffffff;font-size:14px;font-weight:700;text-align:right;">${pick}</td>
+          <td style="padding:8px 0;border-bottom:1px solid #1f1f1f;color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${escapeHtml(String(cat).slice(0, 100).replace('Best ', ''))}</td>
+          <td style="padding:8px 0;border-bottom:1px solid #1f1f1f;color:#ffffff;font-size:14px;font-weight:700;text-align:right;">${escapeHtml(String(pick).slice(0, 200))}</td>
         </tr>`)
       .join('');
 
@@ -226,7 +230,7 @@ export async function POST(req: NextRequest) {
       <div style="background:linear-gradient(135deg,rgba(255,19,104,0.1),rgba(0,85,255,0.06));padding:28px 28px 20px;border-bottom:1px solid #1f1f1f;text-align:center;">
         <div style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Broadway Scorecard</div>
         <div style="font-size:24px;font-weight:900;color:#ffffff;letter-spacing:-0.03em;">My Tony Picks</div>
-        <div style="font-size:13px;color:#6b7280;margin-top:4px;">Beat the Critics &middot; ${ceremonyYear}</div>
+        <div style="font-size:13px;color:#6b7280;margin-top:4px;">Beat the Critics &middot; ${escapeHtml(ceremonyYear)}</div>
       </div>
       <div style="padding:20px 28px;">
         <table style="width:100%;border-collapse:collapse;">

@@ -1190,6 +1190,84 @@ function findStringInputInterpolation(raw) {
 }
 
 /**
+ * Rule (ag) (BRO-9799): in a workflow an outsider can start, event text and
+ * anything a step derives from it may be visitor-typed.
+ *  - expr: event text, or (issue/comment/pull_request_target/repository_dispatch
+ *    workflows) any step/job output, pasted into a `run:` or github-script
+ *    `script:` block. Fix: the step's `env:` + "$VAR".
+ *  - delimiter: a multi-line GITHUB_OUTPUT/ENV write with a guessable `name<<DELIM`.
+ *    Fix: `openssl rand -hex 16` in the delimiter.
+ * pull_request/workflow_run runs mostly compute their own outputs, so there only
+ * direct event text counts. Dispatch inputs are rule (u)'s job.
+ */
+const OUTSIDER_TRIGGERS = new Set(['issues', 'issue_comment', 'pull_request_target', 'repository_dispatch', 'discussion', 'discussion_comment']);
+const EVENT_TEXT_TRIGGERS = new Set(['pull_request', 'pull_request_review', 'pull_request_review_comment', 'workflow_run']);
+function workflowTriggers(raw) {
+  const lines = raw.split('\n');
+  const onIdx = lines.findIndex((l) => /^(?:on|'on'|"on")\s*:/.test(l));
+  if (onIdx === -1) return [];
+  const inline = lines[onIdx].replace(/^[^:]*:/, '').replace(/#.*/, '');
+  if (inline.trim()) return inline.split(/[^\w]+/).filter(Boolean);
+  const out = [];
+  let keyIndent = -1; // only keys directly under `on:`, never `permissions: issues: write`
+  for (let i = onIdx + 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.trim() === '' || l.trimStart().startsWith('#')) continue;
+    if (indentOf(l) === 0 && !l.startsWith('-')) break;
+    if (keyIndent === -1) keyIndent = indentOf(l);
+    const m = l.match(/^\s*(?:-\s*)?['"]?([\w-]+)/);
+    if (m && indentOf(l) === keyIndent) out.push(m[1]);
+  }
+  return out;
+}
+const hasOutsiderTrigger = (raw) => workflowTriggers(raw).some((t) => OUTSIDER_TRIGGERS.has(t));
+const EVENT_TEXT_RE = /\bgithub\s*(?:\.\s*(?:event|head_ref)\b|\[)/;
+const DERIVED_OUTPUT_RE = /\b(?:steps|needs)\b[\s\S]*\boutputs\b/;
+// GitHub-assigned ids, shas and enumerations, never typed by the outsider.
+const SAFE_EVENT_REF_RE = /\bgithub\.event\.(?:(?:issue|pull_request|discussion)\.(?:number|merged|draft|(?:head|base)\.sha)|comment\.id|workflow_run\.(?:id|conclusion|event|head_sha|html_url|run_attempt)|action|schedule|before|after|inputs\.[\w-]+)(?![\w.[])/g;
+const OUTPUT_DELIMITER_RE = /[\w-]<<((?:\$\([^)]*\)|[^\s"'\\;|])+)/g;
+const RANDOM_RE = /openssl rand|uuidgen|\/proc\/sys\/kernel\/random\/uuid/;
+function scriptBlocks(step) {
+  const blocks = [];
+  let cur = null;
+  let indent = -1;
+  step.lines.forEach((l, i) => {
+    if (cur && l.trim() !== '' && indentOf(l) <= indent) cur = null;
+    if (!cur && /^\s*(?:-\s+)?(?:run|script)\s*:/.test(l)) {
+      indent = indentOf(l) + (/^\s*-\s/.test(l) ? 2 : 0);
+      cur = { lineNum: step.startLine + i + 1, text: '' };
+      blocks.push(cur);
+    }
+    if (cur) cur.text += `${l}\n`;
+  });
+  return blocks;
+}
+function findOutsiderTextInScripts(raw) {
+  const triggers = workflowTriggers(raw);
+  const derived = triggers.some((t) => OUTSIDER_TRIGGERS.has(t));
+  if (!derived && !triggers.some((t) => EVENT_TEXT_TRIGGERS.has(t))) return [];
+  const out = [];
+  for (const step of splitWorkflowSteps(raw)) {
+    for (const { lineNum, text } of scriptBlocks(step)) {
+      const add = (kind, index, detail) => out.push({ kind, name: step.name, lineNum: lineNum + text.slice(0, index).split('\n').length - 1, detail });
+      // Comment lines are scanned too: Actions expands ${{ }} there as well.
+      for (const m of text.matchAll(/\$\{\{([\s\S]*?)\}\}/g)) {
+        const rest = m[1].replace(SAFE_EVENT_REF_RE, '');
+        if (EVENT_TEXT_RE.test(rest) || (derived && DERIVED_OUTPUT_RE.test(rest))) add('expr', m.index, m[1].trim());
+      }
+      if (!derived || !/GITHUB_(?:OUTPUT|ENV)/.test(text)) continue;
+      for (const m of text.matchAll(OUTPUT_DELIMITER_RE)) {
+        const v = m[1].match(/^\$\{?(\w+)\}?$/);
+        const assigned = v && text.slice(0, m.index).split('\n').filter((l) => new RegExp(`^\\s*(?:export\\s+|local\\s+)?${v[1]}=`).test(l)).pop();
+        const source = (assigned || m[1]).replace(/\s#.*/, '');
+        if (!RANDOM_RE.test(source)) add('delimiter', m.index, m[1]);
+      }
+    }
+  }
+  return out;
+}
+
+/**
  * Rules (t)/(u) for a composite action.yml (steps sit at indent 4, `inputs.*`
  * are strings unless typed): masked push-with-retry.sh lines, and
  * `${{ inputs.x }}` inside a `run:` / `script:` (github-script) block.
@@ -1838,6 +1916,8 @@ module.exports = {
   findRestFallbackUnprovenPaths,
   declaredInputTypes,
   findStringInputInterpolation,
+  hasOutsiderTrigger,
+  findOutsiderTextInScripts,
   CORE_DATA_JOB_MIN_TIMEOUT,
   findShortCoreDataJobTimeouts,
   findGitDiffOnIgnoredPaths,

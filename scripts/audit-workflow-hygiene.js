@@ -267,6 +267,7 @@ const {
   findDispatchWithoutActionsWrite,
   findScriptWithoutDispatchToken,
   findStringInputInterpolation,
+  findOutsiderTextInScripts,
   findCompositeShellHazards,
   findUnboundedGitNetworkCommands,
   findGitNetUsedBeforeSource,
@@ -1052,6 +1053,7 @@ async function main() {
     maskedPush: [],
     restFallback: [], // rule (z), warn-only (BRO-3341)
     stringInput: [],
+    outsiderText: [],
     shortBatchPollTimeout: [],
     shortRebuildTimeout: [],
     quoteApostrophe: [],
@@ -1298,6 +1300,12 @@ async function main() {
       if (hits.length > 0) violations.stringInput.push({ file, hits });
     }
 
+    // ── Rule (ag): outsider-typed text in a script of an outsider-started workflow (BRO-9799) ─
+    if (!raw.includes('hygiene-event-output-ok:')) {
+      const hits = findOutsiderTextInScripts(raw);
+      if (hits.length > 0) violations.outsiderText.push({ file, hits });
+    }
+
     // ── Rule (k): batch poll budget ≥ the step timeout that boxes it ─
     if (!raw.includes('hygiene-batch-poll-timeout-ok:')) {
       const hits = findShortBatchPollTimeoutSteps(raw);
@@ -1525,6 +1533,7 @@ async function main() {
     violations.nodeTeeNoPipefail.length +
     violations.maskedPush.length +
     violations.stringInput.length +
+    violations.outsiderText.length +
     violations.shortBatchPollTimeout.length +
     violations.shortRebuildTimeout.length +
     violations.quoteApostrophe.length +
@@ -1756,6 +1765,18 @@ async function main() {
     }
     console.error('\nFix: pass it via the step env:  INPUT_X: ${{ inputs.x }}  and use "${INPUT_X}" in run:.');
     console.error('Exempt (legitimate): add  # hygiene-string-input-ok: <reason>  anywhere in the file.\n');
+  }
+
+  if (violations.outsiderText.length) {
+    console.error('── (ag) outsider-typed text inside a script (BRO-9799) ─');
+    console.error('This workflow can be started by someone outside the project, so event text and');
+    console.error('step/job outputs must reach a script as data, and output delimiters must be random.\n');
+    for (const { file, hits } of violations.outsiderText) {
+      console.error(`  • ${file}`);
+      for (const h of hits) console.error(`      "${h.name}" line ${h.lineNum}: ${h.kind} ${h.detail}`);
+    }
+    console.error('\nFix: pass it via the step env: and use "$VAR"; for a delimiter use  $(openssl rand -hex 16).');
+    console.error('Exempt (legitimate): add  # hygiene-event-output-ok: <reason>  anywhere in the file.\n');
   }
 
   if (violations.shortPushTimeout.length) {

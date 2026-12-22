@@ -58,7 +58,7 @@ jobs:
           else
             echo "kind=needs-review" >> $GITHUB_OUTPUT
           fi
-          EOF_MARKER="EOFBODY_$(date +%s)"
+          EOF_MARKER="EOFBODY_$(openssl rand -hex 16)"
           echo "body<<$EOF_MARKER" >> $GITHUB_OUTPUT
           echo "$BODY" >> $GITHUB_OUTPUT
           echo "$EOF_MARKER" >> $GITHUB_OUTPUT
@@ -305,12 +305,14 @@ jobs:
 
       - name: Commit content-error ledger tracking
         if: always() && steps.plan.outputs.ledger_updated == 'true'
+        env:
+          ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
         run: |
           git add data/audit/feedback-request-ledger.json
           if git diff --staged --quiet; then
             echo "No ledger change to commit"
           else
-            git commit -m "chore: Track Manual-Fix-Needed content-error ask (#${{ steps.issue.outputs.number }})
+            git commit -m "chore: Track Manual-Fix-Needed content-error ask (#${ISSUE_NUMBER})
 
           Co-Authored-By: github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
 
@@ -379,12 +381,14 @@ jobs:
       - name: Commit proposal ledger
         if: always() && steps.plan.outputs.proposal_sent == 'true'
         continue-on-error: true
+        env:
+          ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
         run: |
           git add data/audit/feedback-proposals.json
           if git diff --staged --quiet; then
             echo "No proposal ledger change to commit"
           else
-            git commit -m "chore: Record owner proposal for #${{ steps.issue.outputs.number }} [skip ci]
+            git commit -m "chore: Record owner proposal for #${ISSUE_NUMBER} [skip ci]
 
           Co-Authored-By: github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
 

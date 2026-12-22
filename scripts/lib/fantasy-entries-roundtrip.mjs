@@ -79,6 +79,10 @@ export async function runFantasyEntryChecks({ rest, check, anonKey, serviceKey, 
     const leagueRead = await rest('GET', `fantasy_leagues?code=eq.${leagueCode}&select=code,name`, anonKey);
     check('fantasy: a league is readable by its invite code', Array.isArray(leagueRead.json) && leagueRead.json.length === 1,
       `HTTP ${leagueRead.status}`, saveUrgency);
+    // Live grant check: migrations made only of GRANT/REVOKE have no other verification (BRO-9799).
+    const creatorRead = await rest('GET', `fantasy_leagues?code=eq.${leagueCode}&select=created_by`, anonKey);
+    check('fantasy: league creators are not readable anonymously', [401, 403].includes(creatorRead.status),
+      `HTTP ${creatorRead.status}`, notUrgent);
   } finally {
     // A network error in one delete must not skip the other, nor abort the
     // caller's own cleanup.

@@ -35,3 +35,17 @@ test('no anon/authenticated reader of user_show_stubs touches created_by or *', 
     for (const l of reads) assert.ok(!/created_by|select=\*/.test(l), `${f}: ${l.trim()}`);
   }
 });
+
+test('anon/authenticated cannot select fantasy_leagues.created_by, and no site code asks for it (BRO-9799)', () => {
+  assert.match(all, /REVOKE SELECT ON fantasy_leagues FROM anon, authenticated/);
+  const m = all.match(/GRANT SELECT \(([^)]*)\) ON fantasy_leagues TO anon, authenticated/);
+  assert.ok(m, 'column-level grant present');
+  assert.deepEqual(m[1].split(',').map((c) => c.trim()), ['id', 'code', 'name', 'created_at']);
+  for (const f of ['leagues/route.ts', 'leagues/[code]/route.ts', 'draft/route.ts']) {
+    const t = readFileSync(`src/app/api/fantasy/${f}`, 'utf8');
+    for (const q of t.matchAll(/\.from\('fantasy_leagues'\)([\s\S]*?);/g)) {
+      if (/\.insert\(/.test(q[1])) { assert.ok(!/\.select\(/.test(q[1]), `${f}: insert must not read the row back`); continue; }
+      assert.ok(!/created_by|select\('\*'\)/.test(q[1]), `${f}: ${q[1].trim()}`);
+    }
+  }
+});

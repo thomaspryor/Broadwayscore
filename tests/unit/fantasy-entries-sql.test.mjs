@@ -56,4 +56,5 @@ test('fantasy_entries SQL assertions pass on a local Postgres', (t) => {
   assert.equal(r.status, 0, `harness failed:\n${out.slice(-3000)}`);
   assert.match(out, /all assertions passed/);
   assert.match(out, /a client-supplied created_at is replaced with now\(\)/, 'the backdating assertion must have run');
+  assert.match(out, /anon cannot read created_by/, 'the league creator assertion must have run');
 });

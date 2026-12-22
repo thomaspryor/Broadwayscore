@@ -37,3 +37,18 @@ SELECT t.ok((SELECT count(*) FROM public.fantasy_entries_public) = 2, 'anon read
 RESET ROLE;
 
 SELECT t.ok(true, 'all assertions passed');
+
+-- League creators stay private (BRO-9799): column grants hide created_by.
+SET ROLE anon;
+INSERT INTO public.fantasy_leagues (code, name, created_by)
+  SELECT 'aaaaa' || n, 'League ' || n, 'creator@example.com' FROM generate_series(1, 5) n;
+SELECT t.ok((SELECT count(*) FROM (SELECT code, name, created_at FROM public.fantasy_leagues WHERE code = 'aaaaa1') s) = 1,
+  'anon reads a league by its invite code');
+SELECT t.fails($q$SELECT created_by FROM public.fantasy_leagues$q$, 'anon cannot read created_by');
+SELECT t.fails($q$SELECT code FROM public.fantasy_leagues WHERE created_by = 'creator@example.com'$q$, 'anon cannot filter on created_by');
+SELECT t.fails($q$INSERT INTO public.fantasy_leagues (code, name, created_by) VALUES ('bbbbbb', 'League 6', 'creator@example.com')$q$,
+  'the five-a-day league cap still fires without the read grant');
+RESET ROLE;
+SET ROLE authenticated;
+SELECT t.fails($q$SELECT created_by FROM public.fantasy_leagues$q$, 'authenticated cannot read created_by');
+RESET ROLE;
