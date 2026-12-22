@@ -9999,13 +9999,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 5 P0 older than 24h, 29 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 7 P0 older than 24h, 43 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-21T08:59:55.267Z",
-      "lastNotifiedAt": "2026-12-21T08:59:55.267Z",
+      "lastSeen": "2026-12-22T09:08:17.956Z",
+      "lastNotifiedAt": "2026-12-22T09:08:17.956Z",
       "lastSurfacedAt": "2026-12-17T08:33:07.898Z",
-      "notifyCount": 77,
+      "notifyCount": 78,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -17878,13 +17878,13 @@
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
       "incidentOpenedAt": "2026-12-16T13:41:56.080Z",
-      "lastSeen": "2026-12-21T09:02:53.194Z",
+      "lastSeen": "2026-12-22T09:11:27.694Z",
       "lastNotifiedAt": "2026-12-16T13:41:56.080Z",
       "lastSurfacedAt": "2026-12-16T13:41:56.080Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8305",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -40510,10 +40510,10 @@
       "title": "Same-critic outlet pairs: 23 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-21T09:00:09.870Z",
-      "lastNotifiedAt": "2026-12-21T09:00:09.870Z",
+      "lastSeen": "2026-12-22T09:08:33.022Z",
+      "lastNotifiedAt": "2026-12-22T09:08:33.022Z",
       "lastSurfacedAt": null,
-      "notifyCount": 39,
+      "notifyCount": 40,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
@@ -49648,7 +49648,7 @@
       "resolveReason": "no rejected-but-verified review, no unqueued out-of-band score and no double-counted teaser"
     },
     "step-timeout-headroom:near-cap": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
@@ -49658,7 +49658,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 18,
       "cardId": null,
-      "linearIdentifier": "BRO-9251"
+      "linearIdentifier": "BRO-9251",
+      "resolvedAt": "2026-12-22T09:09:15.751Z",
+      "resolveReason": "every opening-night step is under its headroom threshold"
     },
     "provider-spend:attribution-gap:scrapingbee": {
       "status": "resolved",
@@ -61204,7 +61206,7 @@
       "resolvedAt": "2026-12-15T07:17:47.725Z"
     },
     "land-preexisting:tests/unit/box-office-status.test.ts::real data: the Reported/Estimate label and the range width com#0fff222ecc": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: real data: the Reported/Estimate label and the range width come from one flag [testCodeFailure]",
       "firstSeen": "2026-12-15T07:59:44.526Z",
@@ -61215,7 +61217,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 25
+      "silentRefires": 25,
+      "resolvedAt": "2026-12-22T09:09:43.259Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "review-gap:opening-window:mrs-doubtfire-regional-2026": {
       "status": "resolved",
@@ -63160,7 +63164,7 @@
       "resolvedAt": "2026-12-19T14:22:09.867Z"
     },
     "land:land/bro-9624": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-9624",
       "firstSeen": "2026-12-19T13:14:21.780Z",
@@ -63170,7 +63174,9 @@
       "lastSurfacedAt": "2026-12-20T19:17:21.851Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-22T09:09:46.049Z",
+      "resolveReason": "card BRO-9624 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/job/linear-BRO-9565-mxuem0k2": {
       "status": "resolved",
@@ -63561,7 +63567,7 @@
       "resolveReason": "card BRO-9647 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-9578-app-promo": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-9578-app-promo",
       "firstSeen": "2026-12-20T13:08:34.884Z",
@@ -63571,7 +63577,9 @@
       "lastSurfacedAt": "2026-12-20T13:08:34.884Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-22T09:09:46.420Z",
+      "resolveReason": "superseded: land/bro-9578-app-promo-3 landed after this ref's last failure (BRO-9066)"
     },
     "land-preexisting:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best#d40ab846b8": {
       "status": "open",
@@ -63711,7 +63719,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9578-app-promo-2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-9578-app-promo-2",
       "firstSeen": "2026-12-20T18:44:35.596Z",
@@ -63721,7 +63729,9 @@
       "lastSurfacedAt": "2026-12-20T18:44:35.596Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-22T09:09:46.581Z",
+      "resolveReason": "superseded: land/bro-9578-app-promo-3 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-9678-follow-events": {
       "status": "resolved",
@@ -64215,7 +64225,7 @@
       "resolveReason": "stale-signature"
     },
     "land-preexisting:tests/unit/trace-excludes-bulk-data.test.mjs::every tracked data/ dir over 1MB is excluded from func#db8560fd13": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read [testCodeFailure]",
       "firstSeen": "2026-12-21T21:30:37.556Z",
@@ -64226,7 +64236,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 28
+      "silentRefires": 28,
+      "resolvedAt": "2026-12-22T09:09:43.888Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-9728-cover-every-case": {
       "status": "open",
