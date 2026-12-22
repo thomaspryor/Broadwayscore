@@ -10,6 +10,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { listShowDirs } = require('./list-show-dirs');
 
 const ROOT_FILES = ['CLAUDE.md', '.claude/CLOUD.md', 'AGENTS.md', '.github/workflows/CLAUDE.md'];
 const PATH_RE = /(?<![\w/~.-])((?:scripts|docs|tests|src|supabase|\.claude|\.github)\/[\w./-]+\.(?:md|js|mjs|ts|tsx|sh|yml|json|py))\b/g;
@@ -44,7 +45,7 @@ function findTextProblems({ file, text, exists, commands, nextMajor, routes = ne
 
 function auditGuidance(root) {
   const ls = (d) => (fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d)) : []);
-  const skills = ls('.claude/skills').filter((n) => fs.statSync(path.join(root, '.claude/skills', n)).isDirectory())
+  const skills = listShowDirs(path.join(root, '.claude/skills'), { silent: true })
     .map((name) => ({ name, files: ls(`.claude/skills/${name}`) }));
   const mdIn = (d) => ls(d).filter((f) => f.endsWith('.md')).map((f) => `${d}/${f}`);
   const commandFiles = mdIn('.claude/commands');
