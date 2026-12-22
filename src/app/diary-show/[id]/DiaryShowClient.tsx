@@ -7,7 +7,8 @@ import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserReviews } from '@/hooks/useUserReviews';
-import { supabaseRestInsert, supabaseRestUpdate } from '@/lib/supabase-rest';
+import { supabaseRestUpdate } from '@/lib/supabase-rest';
+import { insertIdFor, saveNewReview } from '@/lib/review-save';
 import { usePendingRatingDraft } from '@/hooks/usePendingRatingDraft';
 import { useToastSafe } from '@/components/ui/Toast';
 import { trackUgc } from '@/lib/ugc-analytics';
@@ -125,6 +126,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
     setRatePanelOpen(true);
   }, [searchParams, authLoading, isAuthenticated, reviewsSynced, show.id, latestReview, showSignIn, saveDraft, hasExecutedPending, setPendingDraft]);
 
+  const pendingInsertIdRef = useRef<{ key: string; id: string } | null>(null);
   const handleSaveReview = useCallback(async (data: RatingEditorSaveData): Promise<void | 'auth-gated' | 'saved-local'> => {
     if (!user) {
       if (authLoading) {
@@ -167,15 +169,16 @@ function Inner({ show }: { show: DiaryShowDetail }) {
       if (!updated) throw new Error('This rating no longer exists. It may have been deleted elsewhere.');
       showToast?.('Rating updated.', 'success');
     } else {
-      const { error } = await supabaseRestInsert('reviews', {
-        user_id: user.id,
-        show_id: show.id,
-        rating: data.rating,
-        review_text: data.reviewText || null,
-        date_seen: data.dateSeen || null,
-        ...data.showtimeSeat,
+      // One id per save, kept across Retry (BRO-9790): see lib/review-save.ts.
+      const fields = { rating: data.rating, review_text: data.reviewText || null, date_seen: data.dateSeen || null, ...data.showtimeSeat };
+      const saved = await saveNewReview({
+        userId: user.id,
+        showId: show.id,
+        insertId: insertIdFor(pendingInsertIdRef, show.id, fields),
+        fields,
       });
-      if (error) throw new Error(error.message);
+      if (saved.error) throw new Error(saved.error.message);
+      pendingInsertIdRef.current = null;
       showToast?.(<>Added to <a href="/my-shows" className="underline">My Ratings &amp; Reviews</a></>, 'success');
     }
     await getReviewsForShow(show.id);
