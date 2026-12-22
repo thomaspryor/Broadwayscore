@@ -82,3 +82,13 @@ test('helpers', () => {
   assert.equal(money(11795.23), '$11.8K');
   assert.equal(money(6.53), '$6.53');
 });
+
+test('monthly totals match the finance dashboard math (finance-stats.js)', () => {
+  const { computeFinanceStats } = require('./finance-stats.js');
+  const expenses = ledger();
+  const revenue = [{ date: '2026-11-20', amount: 500, status: 'paid', source: 'Affiliate commissions' }];
+  const r = buildMonthlyReport({ expenses, revenue, month: '2026-11' });
+  const s = computeFinanceStats({ expenses, revenue, asOfMonth: '2026-11', monthsBack: 3 });
+  assert.equal(r.cost, s.current.expense);
+  assert.equal(r.revenue, s.current.revenue);
+});
