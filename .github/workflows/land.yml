@@ -1290,6 +1290,7 @@ jobs:
       - name: Check bundle size before landing (BRO-9137)
         if: steps.rebase.outputs.site_diff == 'true' && vars.LAND_BUNDLE_SIZE_DISABLED != 'true' && !cancelled()
         id: bundle_size
+        shell: bash
         env:
           BASE: ${{ steps.rebase.outputs.base }}
           TIP: ${{ steps.rebase.outputs.tip }}
