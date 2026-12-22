@@ -305,3 +305,7 @@ test('a typo within two letters matches one show; short titles never fuzz', () =
   assert.equal(matchShowId('Heir', shows, 2026), null);
   assert.equal(matchShowId('Some Other Show Entirely', shows, 2026), null);
 });
+
+test('TheaterMania spellings fold to one outlet (Theatremania split it, Dec 2026)', () => {
+  assert.equal(shortOutlet('Theatremania'), shortOutlet('TheaterMania'));
+});
