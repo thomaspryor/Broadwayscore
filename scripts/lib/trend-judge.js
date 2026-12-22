@@ -37,9 +37,10 @@ function holds(weeks, before, dir, win) {
 /** A share of a total (0-1), from weekly counts and weekly totals. */
 function judgeShare(counts, totals, win) {
   const c = parts(counts, win); const t = parts(totals, win);
-  if (!c || !t || !sum(t.r) || !sum(t.p) || t.p.some((x) => !x)) return null;
+  // A week with nothing recorded at all is an outage: leave it out rather than lose the row.
+  if (!c || !t || !sum(t.r) || t.p.filter(Boolean).length < Math.ceil(win[1] * 0.6)) return null;
   const now = sum(c.r) / sum(t.r); const before = sum(c.p) / sum(t.p);
-  const weekly = c.p.map((x, i) => x / t.p[i]);
+  const weekly = c.p.map((x, i) => (t.p[i] ? x / t.p[i] : null)).filter((x) => x != null);
   const p0 = before || sum(c.r) / (sum(t.r) + sum(t.p)); // from zero: chance as if the two periods were the same
   const chance = Math.sqrt(p0 * (1 - p0) * (1 / sum(t.r) + 1 / sum(t.p)));
   const noise = Math.max(sd(weekly) * Math.sqrt(1 / win[0] + 1 / win[1]), 1.5 * chance);
@@ -47,7 +48,7 @@ function judgeShare(counts, totals, win) {
   const enough = Math.max(sum(c.r), before * sum(t.r)) >= MIN_COUNT;
   const real = enough && noise > 0 && Math.abs(now - before) >= CUT * noise && rel >= MIN_REL;
   const dir = now > before ? 'up' : 'down';
-  return { now, before, real: real && holds(c.r.map((x, i) => (t.r[i] ? x / t.r[i] : 0)), before, dir, win) ? dir : null };
+  return { now, before, real: real && holds(c.r.map((x, i) => (t.r[i] ? x / t.r[i] : null)).filter((x) => x != null), before, dir, win) ? dir : null };
 }
 
 /** A weekly level: a count (visitors, sales), or with {rate:true} any other number. */

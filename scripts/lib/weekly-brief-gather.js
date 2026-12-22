@@ -163,7 +163,7 @@ const bounded = (ms, p, what) => within(ms, p, what).catch((e) => ({ error: errT
 
 async function buildBriefData({ now = new Date(), win, bots = [], gather = { gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, gatherSite: require('./monday-report-gather').gatherSite } } = {}) {
   const today = isoDay(now);
-  // Side by side, each with its own limit: 7 minutes at the very worst, 30 seconds normally.
+  // Side by side, each with its own limit: 8.5 minutes at the very worst, 30 seconds normally.
   let demand = null;
   const [tickets, search, [app, site]] = await Promise.all([
     bounded(3 * MIN, gather.gatherTicketWeeks(win), 'ticket sales'),
@@ -173,7 +173,7 @@ async function buildBriefData({ now = new Date(), win, bots = [], gather = { gat
       return s;
     })(),
     (async () => { // both use PostHog, so one after the other
-      const a = await bounded(2 * MIN, gather.gatherApp(win), 'app analytics');
+      const a = await bounded(3.5 * MIN, gather.gatherApp(win), 'app analytics');
       return [a, gather.gatherSite ? await gather.gatherSite(win, { limitMs: 4 * MIN, whyMs: MIN, realWhere: require('./posthog-query').realUsersWhere(bots) }) : null];
     })(),
   ]);

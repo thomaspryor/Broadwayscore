@@ -65,3 +65,9 @@ test('one odd week is not a 4-week trend', () => {
   assert.equal(shareVerdict(x, Array(26).fill(4000)).recent, null);
   assert.equal(levelVerdict([...x.slice(0, 22), 200, 210, 190, 300]).recent, 'up');
 });
+
+test('a week with nothing recorded does not wipe out the trend rows', () => {
+  const total = Array(26).fill(7000); total[19] = 0;
+  const x = [...Array(26)].map((_, i) => (i === 19 ? 0 : i >= 22 ? 400 : 140 + (i % 3) * 5));
+  assert.equal(shareVerdict(x, total).recent, 'up');
+});

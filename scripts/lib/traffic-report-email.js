@@ -419,7 +419,8 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
   // The visits series must end on the same Monday as every other number in the brief.
   const visitsAligned = extras && extras.week && ds.labels && ds.labels.length
     && ds.labels[ds.labels.length - 1] === new Date(`${extras.week.start}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  let olderWhy = extras && extras.brief && extras.brief.site ? extras.brief.site.error : null; // why the older layout is going out
+  const wantsSite = Boolean(extrasPath); // the Monday run always asks for the website numbers
+  let olderWhy = !wantsSite ? null : !extras ? 'the numbers file is missing or out of date' : !extras.brief ? 'the numbers step crashed' : extras.brief.error || (extras.brief.site ? extras.brief.site.error : 'no website numbers'); // why the older layout is going out
   if (extras && extras.brief && extras.brief.site && !extras.brief.site.error) try {
     // BRO-9736: website first, then people. Any fault falls back to the short layout below.
     const M = require('./monday-report');

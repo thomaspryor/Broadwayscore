@@ -226,7 +226,7 @@ test('growth across a tracking change is checked against Google\'s own click cou
 
 test('things the page does by itself never make a visitor', () => {
   const re = new RegExp(siteQueries('2026-12-20', '1=1').weeks.match(/match\(event,'([^']+)'\)/)[1]);
-  for (const e of ['$feature_flag_called', 'money_gate_bypassed', 'one_tap_not_displayed', 'sign_in_prompt_shown', 'related_shows_ab_exposed', 'ad_slot_rendered', 'welcome_email_sent', '$experiment_exposure', 'experiment_exposure']) assert.match(e, re);
+  for (const e of ['$web_vitals', '$exception', 'mezzanine_upstream_unavailable', '$feature_flag_called', 'money_gate_bypassed', 'one_tap_not_displayed', 'sign_in_prompt_shown', 'related_shows_ab_exposed', 'ad_slot_rendered', 'welcome_email_sent', '$experiment_exposure', 'experiment_exposure']) assert.match(e, re);
   for (const e of ['$pageleave', '$autocapture', 'ticket_click', 'search_performed', 'watchlist_add', 'rating_editor_opened']) assert.doesNotMatch(e, re);
 });
 
