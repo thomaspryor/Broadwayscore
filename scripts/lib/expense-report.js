@@ -84,7 +84,8 @@ function inRange(rows, from, to) { // inclusive YYYY-MM-DD
 /** Mean and spread of a list, the same "normal range" rule the traffic email uses. */
 function judge(value, history) {
   const xs = history.filter((x) => Number.isFinite(x));
-  if (xs.length < 4) return { verdict: 'too-few', mean: xs.length ? sum(xs) / xs.length : null };
+  // Four real points at least: all-zero history (a ledger gap) would call any spend "up".
+  if (xs.length < 4 || xs.filter((x) => x > 0).length < 4) return { verdict: 'too-few', mean: xs.length ? sum(xs) / xs.length : null };
   const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
   const sd = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / (xs.length - 1));
   const band = Math.max(2 * sd, 2 * Math.sqrt(Math.max(mean, 0)));
@@ -143,9 +144,10 @@ function buildScrapingSection({ providerDaily = [], rows = [], weekStart, weekEn
       const v = pick(d.providers || {}, d);
       if (Number.isFinite(v)) { t += v; days++; }
     }
-    return days ? round2(t) : null;
+    // A week with missing days reads low and hides a spike: count it only when nearly complete.
+    return days >= 6 ? round2(t) : null;
   };
-  const usd = (n) => money(n);
+  const usd = (n) => (n == null ? 'n/a' : money(n));
   const count = (n) => (n == null ? 'n/a' : Math.round(n).toLocaleString('en-US'));
   const defs = [
     { key: 'brightdata', label: 'Bright Data cost', pick: (p) => p.brightdata && p.brightdata.cost, fmt: usd },
@@ -160,7 +162,9 @@ function buildScrapingSection({ providerDaily = [], rows = [], weekStart, weekEn
   const metrics = defs.map((m) => {
     const series = weeks.map((w) => weekSum(w, m.pick));
     const value = series[series.length - 1];
-    return { ...m, value, series, judge: judge(value == null ? NaN : value, series.slice(0, -1).filter((x) => x != null)) };
+    // No reading this week (logger down or days missing) is "no data", never "normal".
+    const j = value == null ? { verdict: 'no-data', mean: judge(0, series.slice(0, -1).filter((x) => x != null)).mean } : judge(value, series.slice(0, -1).filter((x) => x != null));
+    return { ...m, value, series, judge: j };
   }).filter((m) => m.value != null || m.series.some((x) => x != null));
 
   // Plan allowances: credits used this cycle vs the cap, projected to the renewal date at the last 7 days' pace.

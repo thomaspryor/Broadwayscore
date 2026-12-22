@@ -59,7 +59,8 @@ function sumBy(rows, keyFn, valFn) {
  * preferred cost view leaves it out (dashboard toggle, owner cost emails). The Claude Max
  * plan (vendorKey anthropic-max) is not overage and always counts.
  */
-const isAnthropicOverage = (e) => !!e && e.vendorKey === 'anthropic' && e.kind === 'usage-recharge';
+// A refund of a top-up is overage too: leaving it in would subtract money that was never counted.
+const isAnthropicOverage = (e) => !!e && e.vendorKey === 'anthropic' && (e.kind === 'usage-recharge' || e.kind === 'refund');
 
 function computeFinanceStats({ expenses: rawExpenses = [], revenue = [], asOfMonth, monthsBack = 12, cashOnHand = null, excludeOverage = false } = {}) {
   // Rows marked excluded (externally paid — see finance-vendors.json

@@ -10,7 +10,7 @@
  * Owner-only transactional send (never a broadcast, CLAUDE.md rule 17).
  */
 const { escapeHtml, FONT } = require('./email-templates');
-const { sendOwnerEmail } = require('./owner-email-send');
+const { sendOwnerEmail, findEarlierSend } = require('./owner-email-send');
 const { renderChartPng } = require('./traffic-report-email');
 const { money, shortDate, monthName, ordinal, shiftMonth: shiftMonthLocal } = require('./expense-report');
 
@@ -96,7 +96,9 @@ function scrapingHtml(r, images) {
   const costMeans = sc.metrics.filter((m) => ['brightdata', 'browserbase', 'scoring'].includes(m.key)).map((m) => m.judge.mean).filter((x) => Number.isFinite(x));
   const avg = costMeans.length ? costMeans.reduce((a, b) => a + b, 0) : null;
   const ups = sc.metrics.filter((m) => m.judge.verdict === 'up');
-  const verdict = ups.length ? `${ups.map((m) => m.label).join(', ')} ran above normal.` : 'Usage-billed costs are inside their normal range.';
+  const missing = sc.metrics.filter((m) => m.judge.verdict === 'no-data');
+  let verdict = ups.length ? `${ups.map((m) => m.label).join(', ')} ran above normal.` : missing.length ? 'The rest are inside their normal range.' : 'Usage-billed costs are inside their normal range.';
+  if (missing.length) verdict = `No full week of readings for ${missing.map((m) => m.label).join(', ')}, so those are left out. ${verdict}`;
   parts.push(`<p style="margin:0 0 8px;font-size:15px;">Usage-billed scraping this week: <strong>${money(total)}</strong>${avg != null ? ` (usual ${money(avg)})` : ''}, on top of the totals above. ${escapeHtml(verdict)}</p>`);
   if (images.scraping) parts.push(`<p style="margin:4px 0 8px;"><img src="${attr(images.scraping)}" alt="Usage-billed scraping by week" width="360" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
   parts.push(table(['This week', 'Amount', 'Usual'], sc.metrics.map((m) => {
@@ -107,7 +109,7 @@ function scrapingHtml(r, images) {
   if (sc.plans.length) {
     parts.push(`<p style="margin:12px 0 4px;font-size:15px;"><strong>Plan allowances</strong></p>`);
     parts.push(table(['Plan', 'Used so far', 'By renewal'], sc.plans.map((pl) => [
-      { text: pl.name, sub: pl.cancelled ? `cancelled, ends ${shortDate(pl.renewalDate)}` : `renews ${shortDate(pl.renewalDate)}` },
+      { text: pl.name, sub: !pl.renewalDate ? (pl.cancelled ? 'cancelled' : '') : pl.cancelled ? `cancelled, ends ${shortDate(pl.renewalDate)}` : `renews ${shortDate(pl.renewalDate)}` },
       `${pl.usedPct}%`,
       pl.cancelled ? { text: pl.weekCredits ? `${pl.weekCredits.toLocaleString('en-US')} used this week` : 'not used', color: pl.weekCredits ? RED : GREY }
         : { text: pl.projPct == null ? 'n/a' : `about ${pl.projPct}%`, color: pl.projPct > 100 ? RED : INK, bold: pl.projPct > 100 },
@@ -237,7 +239,7 @@ function buildMonthlyHtml(r, { images = {} } = {}) {
   const name = monthName(r.month);
   const ch = pctChange(r.cost, r.prevCost);
   parts.push(`<h1 style="font-size:22px;margin:0 0 4px;">Money in and out, ${escapeHtml(name)}</h1>`);
-  const lead = `${ch != null ? `Costs ${ch < 0 ? 'fell' : 'rose'} ${Math.abs(ch)}% from ${monthName(r.trend[r.trend.length - 2].month).split(' ')[0]}` : 'First month on record'}; revenue covered ${r.coverage}% of them${r.revenuePending ? ' (some revenue still pending)' : ''}.`;
+  const lead = `${ch != null ? `Costs ${ch < 0 ? 'fell' : 'rose'} ${Math.abs(ch)}% from ${monthName(r.trend[r.trend.length - 2].month).split(' ')[0]}` : 'First month on record'}; ${r.coverage != null ? `revenue covered ${r.coverage}% of them` : 'no costs to cover'}${r.revenuePending ? ' (some revenue still pending)' : ''}.`;
   parts.push(`<p style="margin:0 0 12px;font-size:16px;"><strong>${escapeHtml(lead)}</strong></p>`);
 
   // Two tiles a row on a phone, so an even count: Subscriptions fills the slot when visits are missing.
@@ -292,7 +294,7 @@ function buildMonthlySubject(r) {
 }
 
 /** Render, then send to the owner (or `to`). dryRun returns the html and chart PNGs. */
-async function sendExpenseEmail(report, { to, subjectPrefix = '', dryRun = false, fetchImpl, idempotent = true } = {}) {
+async function sendExpenseEmail(report, { to, subjectPrefix = '', dryRun = false, fetchImpl, idempotent = true, findEarlier } = {}) {
   const attachments = []; const images = {}; const pngs = {};
   let html; let subject;
   if (report.kind === 'monthly') {
@@ -314,6 +316,14 @@ async function sendExpenseEmail(report, { to, subjectPrefix = '', dryRun = false
   if (dryRun) return { sent: false, reason: 'dry-run', subject, html, pngs };
   if (!process.env.RESEND_API_KEY || !owner) return { sent: false, reason: 'RESEND_API_KEY or OWNER_EMAIL not set', subject, html, pngs };
   const periodKey = report.kind === 'monthly' ? report.month : report.weekStart;
+  if (idempotent) {
+    // Resend keeps an Idempotency-Key 24h only, and a rerun with new receipts would 409 after the email went out.
+    // Resend's own sent list is the per-period record: one email per week or month.
+    const needle = report.kind === 'monthly' ? `Money in and out, ${monthName(report.month)}:` : `Costs, week of ${shortDate(report.weekStart)}:`;
+    const since = Date.parse(`${report.kind === 'monthly' ? `${report.month}-01` : report.weekStart}T00:00:00Z`);
+    const earlier = await (findEarlier || findEarlierSend)({ subjectNeedle: needle, to: owner, sinceMs: since });
+    if (earlier) return { sent: false, alreadySent: true, reason: `already sent (${earlier.id})`, subject, html, pngs };
+  }
   const { id } = await sendOwnerEmail({ fromName: FROM_NAME, subject, html, attachments, to: owner, keyPrefix: `expense-${report.kind}`, weekKey: periodKey, payloadHash: idempotent ? '' : String(Date.now()) });
   return { sent: true, id, subject, to: owner, html, pngs };
 }

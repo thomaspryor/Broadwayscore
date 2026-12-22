@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface TrendMonth {
   month: string;
@@ -176,7 +176,10 @@ export default function Dashboard() {
   // Owner's preferred view (Dec 22): costs without Anthropic overage, same as the cost emails.
   const [withOverage, setWithOverage] = useState(false);
 
+  // Only the newest request may set state: a quick toggle must not show the other view's numbers.
+  const reqId = useRef(0);
   const load = useCallback(async (m: Months, includeOverage: boolean, refresh = false) => {
+    const id = ++reqId.current;
     setLoading(true);
     setError(null);
     try {
@@ -184,6 +187,7 @@ export default function Dashboard() {
       if (refresh) params.set('refresh', '1');
       if (includeOverage) params.set('overage', 'include');
       const res = await fetch(`/api/admin/finance-stats?${params.toString()}`, { cache: 'no-store' });
+      if (id !== reqId.current) return;
       if (res.status === 404) {
         setError('Unauthorized. Your admin session has expired. Re-enter via /api/admin/login?token=…');
         setStats(null);
@@ -194,11 +198,13 @@ export default function Dashboard() {
         setError(body?.error || `HTTP ${res.status}`);
         return;
       }
-      setStats((await res.json()) as Stats);
+      const body = (await res.json()) as Stats;
+      if (id !== reqId.current) return;
+      setStats(body);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      if (id === reqId.current) setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setLoading(false);
+      if (id === reqId.current) setLoading(false);
     }
   }, []);
 

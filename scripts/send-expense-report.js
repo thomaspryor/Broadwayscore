@@ -33,21 +33,32 @@ const nyDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_Y
 
 async function main() {
   const asOf = args['as-of'] || nyDate();
-  let mode = args.mode;
-  if (args.auto) {
-    const weekday = new Date(`${asOf}T12:00:00Z`).getUTCDay();
-    if (asOf === firstBusinessDay(asOf)) mode = 'monthly';
-    else if (weekday === 1) mode = 'weekly';
-    else { console.log(`[expense-report] ${asOf}: not a Monday or first business day, nothing to send`); return; }
-  }
-  if (!['weekly', 'monthly'].includes(mode)) throw new Error('--mode=weekly|monthly (or --auto) is required');
+  const modes = args.auto ? autoModes(asOf) : [args.mode];
+  if (!modes.length) { console.log(`[expense-report] ${asOf}: not a Monday or first business day, nothing to send`); return; }
+  if (!modes.every((m) => ['weekly', 'monthly'].includes(m))) throw new Error('--mode=weekly|monthly (or --auto) is required');
+  for (const mode of modes) await runMode(mode, asOf);
+}
+
+/** Monthly on the first business day, weekly on Mondays; a Monday that is both gets both. */
+function autoModes(asOf) {
+  const out = [];
+  if (asOf === firstBusinessDay(asOf)) out.push('monthly');
+  if (new Date(`${asOf}T12:00:00Z`).getUTCDay() === 1) out.push('weekly');
+  return out;
+}
+
+async function runMode(mode, asOf) {
 
   const dir = args['ledger-dir'] || 'data/finances';
   const expenses = readJson(path.join(dir, 'expense-ledger.json'), null);
   if (!Array.isArray(expenses) || !expenses.length) throw new Error(`no expense ledger at ${dir}/expense-ledger.json`);
-  const revenue = readJson(path.join(dir, 'revenue-ledger.json'), []);
+  // Missing inputs must fail loudly: a silent [] would send "no revenue" or drop the scraping section.
+  const revenue = readJson(path.join(dir, 'revenue-ledger.json'), null);
+  if (!Array.isArray(revenue)) throw new Error(`no revenue ledger at ${dir}/revenue-ledger.json`);
   const reviewQueue = readJson(path.join(dir, 'review-queue.json'), []);
-  const providerDaily = readJsonl(args['provider-daily'] || 'data/audit/provider-spend-daily.jsonl');
+  const providerPath = args['provider-daily'] || 'data/audit/provider-spend-daily.jsonl';
+  if (mode === 'weekly' && !fs.existsSync(providerPath)) throw new Error(`no provider usage file at ${providerPath}`);
+  const providerDaily = readJsonl(providerPath);
 
   let report;
   if (mode === 'weekly') {
@@ -72,7 +83,9 @@ async function main() {
   // Counts and subject only: amounts stay out of public CI logs.
   console.log(`[expense-report] ${mode} ${asOf}: ${res.sent ? `sent (${res.id})` : res.reason}; subject length ${res.subject.length}`);
   if (args['dry-run']) console.log(res.subject);
-  if (!res.sent && !args['dry-run']) process.exitCode = 1;
+  if (!res.sent && !res.alreadySent && !args['dry-run']) process.exitCode = 1;
 }
 
-main().catch((e) => { console.error(`[expense-report] ${e.message}`); process.exit(1); });
+module.exports = { autoModes };
+
+if (require.main === module) main().catch((e) => { console.error(`[expense-report] ${e.message}`); process.exit(1); });

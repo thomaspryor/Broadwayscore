@@ -86,8 +86,9 @@ test('helpers', () => {
 test('monthly totals match the finance dashboard math (finance-stats.js)', () => {
   const { computeFinanceStats } = require('./finance-stats.js');
   const expenses = ledger();
-  const revenue = [{ date: '2026-11-20', amount: 500, status: 'paid', source: 'Affiliate commissions' }];
+  const revenue = [{ date: '2026-11-20', amountUsd: 500, status: 'realized', source: 'Affiliate commissions' }];
   const r = buildMonthlyReport({ expenses, revenue, month: '2026-11' });
+  assert.equal(r.revenue, 500, 'the fixture must exercise revenue, not compare 0 with 0');
   const s = computeFinanceStats({ expenses, revenue, asOfMonth: '2026-11', monthsBack: 3 });
   // The email leaves Anthropic overage out of costs (owner, Dec 22); with it added back, totals match.
   assert.equal(Math.round((r.cost + r.overage.month) * 100) / 100, s.current.expense);
@@ -146,4 +147,39 @@ test('scraping section: judged per metric, flags a spike and a plan running out'
   assert.ok(r.flags.some((f) => f.kind === 'scraping-plan' && /Scrapingdog/.test(f.text)));
   assert.ok(!r.flags.some((f) => /ScrapingBee/.test(f.text)));
   assert.match(buildWeeklyHtml(r), /Plan allowances/);
+});
+
+test('--auto: Monday that is the first business day sends both reports; other days pick one or none', async () => {
+  const { autoModes } = require('../send-expense-report.js');
+  assert.deepEqual(autoModes('2027-02-01'), ['monthly', 'weekly']); // Monday Feb 1
+  assert.deepEqual(autoModes('2026-12-28'), ['weekly']);
+  assert.deepEqual(autoModes('2027-01-01'), ['monthly']); // Friday Jan 1
+  assert.deepEqual(autoModes('2026-12-23'), []);
+});
+
+test('an Anthropic refund counts as overage, so it never lowers costs', () => {
+  const { isAnthropicOverage } = require('./finance-stats.js');
+  assert.equal(isAnthropicOverage({ vendorKey: 'anthropic', kind: 'refund' }), true);
+  assert.equal(isAnthropicOverage({ vendorKey: 'anthropic-max', kind: 'refund' }), false);
+});
+
+test('a week is not called "up" against an all-zero history', () => {
+  const { buildWeeklyCheck } = require('./expense-report.js');
+  const r = buildWeeklyCheck({ expenses: [{ date: '2026-12-16', vendorKey: 'x', vendor: 'X', amountUsd: 50, businessPct: 100, kind: 'subscription', category: 'other' }], providerDaily: [], reviewQueue: [], asOf: '2026-12-21' });
+  assert.notEqual(r.weekJudge.verdict, 'up');
+});
+
+test('a real send is skipped when Resend already has this period\'s email', async () => {
+  const { buildWeeklyCheck } = require('./expense-report.js');
+  const { sendExpenseEmail } = require('./expense-report-email.js');
+  const r = buildWeeklyCheck({ expenses: [{ date: '2026-12-16', vendorKey: 'x', vendor: 'X', amountUsd: 50, businessPct: 100, kind: 'subscription', category: 'other' }], providerDaily: [], reviewQueue: [], asOf: '2026-12-21' });
+  const old = { k: process.env.RESEND_API_KEY, o: process.env.OWNER_EMAIL };
+  process.env.RESEND_API_KEY = 'test'; process.env.OWNER_EMAIL = 'owner@example.com';
+  let needle;
+  try {
+    const res = await sendExpenseEmail(r, { findEarlier: async (q) => { needle = q.subjectNeedle; return { id: 'e1' }; }, fetchImpl: async () => { throw new Error('no network'); } });
+    assert.equal(res.sent, false); assert.equal(res.alreadySent, true);
+    assert.equal(needle, 'Costs, week of Dec 14:');
+    assert.ok(res.subject.startsWith(needle));
+  } finally { process.env.RESEND_API_KEY = old.k || ''; if (!old.k) delete process.env.RESEND_API_KEY; if (old.o) process.env.OWNER_EMAIL = old.o; else delete process.env.OWNER_EMAIL; }
 });
