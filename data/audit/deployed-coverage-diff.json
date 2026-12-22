@@ -1,73 +1,30 @@
 {
-  "generatedAt": "2026-12-22T18:40:42.693Z",
+  "generatedAt": "2026-12-22T20:23:09.811Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 369,
-  "clean": 366,
-  "defective": 3,
+  "clean": 368,
+  "defective": 1,
   "byType": {
-    "missing-from-prod": 3,
     "score-drift": 1
   },
   "shows": [
     {
-      "showId": "much-ado-about-nothing-2026",
-      "title": "Much Ado About Nothing",
-      "openingDate": "2026-11-19",
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-12-17",
       "ok": false,
       "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: new-york-notebook"
-        },
         {
           "type": "score-drift",
-          "detail": "deployed cs 77.64 vs local 77.2 (Δ0.44)"
+          "detail": "deployed cs 71.81 vs local 71.19 (Δ0.62)"
         }
       ],
-      "missingFromProd": [
-        "new-york-notebook"
-      ],
-      "localCount": 39,
-      "deployedCount": 38,
-      "firstDefectAt": "2026-12-22T18:40:36.697Z"
-    },
-    {
-      "showId": "the-fantasticks-2026",
-      "title": "The Fantasticks",
-      "openingDate": "2026-11-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: la-voce-di-new-york"
-        }
-      ],
-      "missingFromProd": [
-        "la-voce-di-new-york"
-      ],
-      "localCount": 38,
-      "deployedCount": 37,
-      "firstDefectAt": "2026-12-22T18:40:36.697Z"
-    },
-    {
-      "showId": "downstate-2026",
-      "title": "Downstate",
-      "openingDate": "2026-11-15",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: new-york-notebook"
-        }
-      ],
-      "missingFromProd": [
-        "new-york-notebook"
-      ],
-      "localCount": 34,
-      "deployedCount": 33,
-      "firstDefectAt": "2026-12-22T18:40:36.697Z"
+      "missingFromProd": [],
+      "localCount": 7,
+      "deployedCount": 7,
+      "firstDefectAt": "2026-12-22T20:23:06.213Z"
     }
   ],
   "persistentDefective": 0,

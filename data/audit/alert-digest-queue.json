@@ -611,20 +611,6 @@
     "queuedAt": "2026-12-22T18:30:36.085Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-22.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-22T18:39:40.233Z"
-  },
-  {
     "conditionKey": "cron-health-failed:Deep Research Commercial (daily gaps)",
     "title": "Cron's latest run failed (not yet stale): Deep Research Commercial (daily gaps)",
     "description": "Deep Research Commercial (daily gaps): Latest run failed (last success 26h ago). Not stale yet; fix it before it is.",
@@ -661,5 +647,19 @@
       }
     ],
     "queuedAt": "2026-12-22T18:37:58.897Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-22.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-22T20:22:04.764Z"
   }
 ]
