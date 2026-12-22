@@ -22,7 +22,10 @@ if (require.main === module) {
   const opt = n => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1];
   const apply = args.includes('--apply');
   const r = routeLimbo({ apply, allShows: args.includes('--all-shows'), days: Number(opt('days')) || 760, only: opt('show') || null, log: console.log });
-  if (args.includes('--list')) for (const x of r.rows) console.log(`${x.route}\t${x.rule}\t${x.showId}/${x.file}\t${(x.url || '').slice(0, 90)}`);
+  if (args.includes('--list')) {
+    for (const x of r.rows) console.log(`${x.route}\t${x.rule}\t${x.showId}/${x.file}\t${(x.url || '').slice(0, 90)}`);
+    for (const x of r.stuckRows) console.log(`${x.route}\t${x.rule}\t${x.showId}/${x.file}\t${(x.url || '').slice(0, 90)}\tstuck 14+ days`);
+  }
   console.log(`limbo gate${apply ? '' : ' [DRY RUN]'}: scanned ${r.counts.scanned}; past-grace limbo ${r.rows.length}${apply ? `; routed ${r.counts.routed}; write-failed/locked ${r.counts.writeFailed}` : ''}; within ${r.graceDays}d grace ${r.counts.grace}`);
   console.log(`  by route: ${JSON.stringify(r.counts.byRoute)}\n  by rule: ${JSON.stringify(r.counts.byRule)}`);
   if (args.includes('--check')) {
