@@ -170,10 +170,10 @@ function settledKeys(auditRows) {
   return out;
 }
 
-/** id|ts -> how many earlier audits left it pending (sampling rotates these to the back). */
+/** id|ts -> how many earlier CI audits left it pending (sampling rotates these to the back). */
 function pendingTries(auditRows) {
   const out = new Map();
-  for (const r of auditRows || []) for (const i of (r && r.items) || []) if (i.judgment === 'pending') { const k = `${i.id}|${i.nominatedTs}`; out.set(k, (out.get(k) || 0) + 1); }
+  for (const r of auditRows || []) if (r && r.source === 'ci') for (const i of r.items || []) if (i.judgment === 'pending') { const k = `${i.id}|${i.nominatedTs}`; out.set(k, (out.get(k) || 0) + 1); }
   return out;
 }
 

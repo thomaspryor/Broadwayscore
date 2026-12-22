@@ -180,7 +180,7 @@ test('review fixes: partial commit search is unknown, close-out commit is pendin
   assert.equal(j({ verdict: 'close-candidate' }, { landings: [{ date: at(3), subject: 'fix (BRO-1)' }], completedAt: at(2), closedAt: at(2) }).why, 'landing-after-nomination');
   const rows = ['BRO-11', 'BRO-12', 'BRO-13'].map((id) => ({ id, ts: TS, verdict: 'keep', source: 'ci' }));
   const first = A.sampleNominations(rows, { nowMs: NOW, n: 1 })[0].id;
-  const tries = A.pendingTries([{ items: [{ id: first, nominatedTs: TS, judgment: 'pending' }] }]);
+  const tries = A.pendingTries([{ source: 'ci', items: [{ id: first, nominatedTs: TS, judgment: 'pending' }] }]);
   assert.notEqual(A.sampleNominations(rows, { nowMs: NOW, n: 1, tries })[0].id, first);
 });
 
