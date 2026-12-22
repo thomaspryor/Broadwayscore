@@ -1813,7 +1813,7 @@ async function main() {
     try {
       const { retryWaitingCanary } = require('./lib/autofix-canary.js');
       const r = retryWaitingCanary({ log: (m) => console.log(m) });
-      if (r.acted) console.log(`[bsc-reconcile] waiting autofix canary filed${r.dispatched ? ' + dispatched' : ''} (${r.taskId || 'no id'})`);
+      if (r.acted) console.log(`[bsc-reconcile] autofix canary ${r.redispatch ? 're-dispatched after a job-limit refusal' : `filed${r.dispatched ? ' + dispatched' : ''}`} (${r.taskId || 'no id'})`);
     } catch (e) {
       console.error(`[bsc-reconcile] canary slot-retry crashed (non-fatal): ${e.message}`);
     }

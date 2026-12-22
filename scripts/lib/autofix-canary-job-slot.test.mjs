@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const canary = createRequire(import.meta.url)('./autofix-canary.js');
-const { runAutofixCanary, retryWaitingCanary, foldCanaryStage, assessCanaryRow, readJsonlLedger, SLOT_WAIT_EVENT } = canary;
+const { runAutofixCanary, retryWaitingCanary, foldCanaryStage, assessCanaryRow, readJsonlLedger, SLOT_WAIT_EVENT, SLOT_REDISPATCH_EVENT, MAX_SLOT_REDISPATCHES_PER_DAY } = canary;
 
 const NOW = new Date('2026-12-21T12:31:00Z');
 const LATER = new Date('2026-12-21T15:05:00Z');
@@ -18,13 +18,15 @@ const NEXT_DAY = new Date('2026-12-22T00:05:00Z');
 function harness(slotsRef) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'canary-slot-'));
   const calls = { file: [], dispatch: [] };
+  const dispatchLedger = [];
   const deps = {
+    readDispatchLedgerFn: () => dispatchLedger,
     ledgerPath: path.join(dir, 'ledger.jsonl'),
     freeJobSlotsFn: () => slotsRef.value,
     fileCardFn: (title) => { calls.file.push(title); return { ok: true, identifier: 'BRO-1' }; },
     dispatchFn: (taskId, _log, _delay, _model, opts) => { calls.dispatch.push(taskId); calls.opts = opts; },
   };
-  return { deps, calls, ledger: () => readJsonlLedger(deps.ledgerPath) };
+  return { deps, calls, dispatchLedger, ledger: () => readJsonlLedger(deps.ledgerPath) };
 }
 
 const run = (deps, now) => runAutofixCanary({ now, deps, loadTasksFn: () => [], log: () => {} });
@@ -69,7 +71,7 @@ test('freeJobSlots 1 at the morning run: dispatches immediately, no slot-wait ro
   const r = run(h.deps, NOW);
   assert.equal(r.dispatched, true);
   assert.deepEqual(h.ledger().map((e) => e.event), ['card-filed']);
-  assert.equal(retryWaitingCanary({ now: LATER, deps: h.deps }).reason, 'nothing waiting');
+  assert.equal(retryWaitingCanary({ now: LATER, deps: h.deps }).reason, 'already filed today');
 });
 
 test('retry is same UTC day only; a day that never got a slot is a warn, not a canary-fail', () => {
@@ -111,4 +113,35 @@ test('dispatchDetached refuses a real spawn from a test process', () => {
   assert.equal(da.isRealSpawnUnderTest((...a) => a, true), false, 'stubbed spawn stays allowed');
   assert.equal(da.isRealSpawnUnderTest(createRequire(import.meta.url)('child_process').spawn, false), false, 'production unaffected');
   assert.throws(() => da.dispatchDetached('linear:BRO-1', () => {}, 0, null), /refusing real dispatch/);
+});
+
+// Codex/Claude ship-check finding: the slot check passed, but another starter
+// won the slot before runJob, which refused the canary. It must be retried
+// (same card, no refile) once a slot frees — and only a bounded number of times.
+test('lost the slot after the check: re-dispatched later without refiling, capped per day', () => {
+  const slots = { value: 1 };
+  const h = harness(slots);
+  run(h.deps, NOW);
+  assert.deepEqual(h.calls.dispatch, ['linear:BRO-1']);
+  h.dispatchLedger.push({ event: 'job-abandoned', taskId: 'linear:BRO-1', reason: 'disk-pressure: Mac job limit: linear:BRO-9 is already running (scripts/lib/mac-job-limit.js)' });
+  slots.value = 0;
+  assert.equal(retryWaitingCanary({ now: LATER, deps: h.deps }).reason, 'no free job slot');
+  slots.value = 1;
+  const r = retryWaitingCanary({ now: LATER, deps: h.deps });
+  assert.equal(r.redispatch, true);
+  assert.deepEqual(h.calls.dispatch, ['linear:BRO-1', 'linear:BRO-1']);
+  assert.equal(h.calls.file.length, 1, 'never refiles');
+  assert.deepEqual(h.calls.opts, { allowAutofixFiled: true, allowAutomationParked: true });
+  // A real spawn clears it: no further redispatch.
+  h.dispatchLedger.push({ event: 'job-spawned', taskId: 'linear:BRO-1', jobId: 'j' });
+  assert.equal(retryWaitingCanary({ now: LATER, deps: h.deps }).acted, false);
+  // A refusal loop stays bounded.
+  h.dispatchLedger.push({ event: 'job-abandoned', taskId: 'linear:BRO-1', reason: 'disk-pressure: Mac job limit: x is already running' });
+  for (let i = 0; i < 20; i++) retryWaitingCanary({ now: LATER, deps: h.deps });
+  assert.equal(h.ledger().filter((e) => e.event === SLOT_REDISPATCH_EVENT).length, MAX_SLOT_REDISPATCHES_PER_DAY);
+  // A real disk-floor refusal is not a job-limit refusal: not retried here.
+  const h2 = harness({ value: 1 });
+  run(h2.deps, NOW);
+  h2.dispatchLedger.push({ event: 'job-abandoned', taskId: 'linear:BRO-1', reason: 'disk-pressure: 3.1GB free under the 5GB floor' });
+  assert.equal(retryWaitingCanary({ now: LATER, deps: h2.deps }).acted, false);
 });

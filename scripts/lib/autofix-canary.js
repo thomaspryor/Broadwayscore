@@ -71,6 +71,11 @@ const THROUGHPUT_WINDOW_DAYS = 7;
 // ran. Nothing was filed or dispatched; retryWaitingCanary (bsc-reconcile's
 // 5-min tick) files + dispatches once a slot frees, the same UTC day.
 const SLOT_WAIT_EVENT = 'slot-wait';
+// A canary that passed the slot check but lost the slot to another starter
+// before runJob (job-abandoned "Mac job limit: ...") is re-dispatched on a
+// later tick, without refiling, at most this many times a day.
+const SLOT_REDISPATCH_EVENT = 'slot-redispatch';
+const MAX_SLOT_REDISPATCHES_PER_DAY = 6;
 
 function canaryDateStr(d = new Date()) {
   return new Date(d).toISOString().slice(0, 10);
@@ -137,6 +142,21 @@ function wasRefusedByDiskPressure(dispatchLedgerEntries, taskId) {
     if (!e || String(e.taskId) !== String(taskId)) continue;
     if (e.event === dispatchLedger.JOB_EVENTS.SPAWNED) refused = false; // a later real spawn supersedes
     else if (e.event === dispatchLedger.JOB_EVENTS.ABANDONED) refused = /^(?:disk|memory)-pressure/.test(String(e.reason || ''));
+  }
+  return refused;
+}
+
+/**
+ * BRO-9725: true when this task's LATEST job event is a runJob refusal for the
+ * Mac one-job limit (BRO-9649) — another job won the slot after our check.
+ */
+function wasRefusedByJobLimit(dispatchLedgerEntries, taskId) {
+  const entries = Array.isArray(dispatchLedgerEntries) ? dispatchLedgerEntries : [];
+  let refused = false;
+  for (const e of entries) {
+    if (!e || String(e.taskId) !== String(taskId)) continue;
+    if (e.event === dispatchLedger.JOB_EVENTS.SPAWNED) refused = false;
+    else if (e.event === dispatchLedger.JOB_EVENTS.ABANDONED) refused = /Mac job limit/.test(String(e.reason || ''));
   }
   return refused;
 }
@@ -734,11 +754,13 @@ function fileAndDispatchCanary({ today, tasks = [], ledgerEntries = [], dispatch
 }
 
 /**
- * BRO-9725: the cheap later pass, run every bsc-reconcile tick (5 min). Only
- * acts when today's canary is waiting for a job slot: one ledger read
- * otherwise. Same UTC day only — a day that never got a slot stays
- * 'slot-wait' (a warn row) and tomorrow's digest files fresh. Stops after a
- * card-file-failed so a Linear outage is not retried every 5 minutes.
+ * BRO-9725: the cheap later pass, run every bsc-reconcile tick (5 min).
+ * - Waiting (slot-wait today, nothing filed): file + dispatch once a slot is
+ *   free. Same UTC day only — a day that never got a slot stays 'slot-wait'
+ *   (a warn row) and tomorrow's digest files fresh. Stops after a
+ *   card-file-failed so a Linear outage is not retried every 5 minutes.
+ * - Filed today but refused by the Mac job limit: re-dispatch (no refile).
+ * Otherwise one ledger read (plus a dispatch-ledger read once filed today).
  * The tasks-mirror (existingTask) branch is legacy-numeric only; Linear
  * canaries never reach it, so the retry passes no task list.
  */
@@ -746,13 +768,43 @@ function retryWaitingCanary({ now = new Date(), log = () => {}, dryRun = false, 
   const ledgerPath = deps.ledgerPath || CANARY_LEDGER_PATH;
   const today = canaryDateStr(now);
   const ledgerEntries = readJsonlLedger(ledgerPath);
-  const onToday = (ev) => ledgerEntries.some((e) => e && e.event === ev && e.date === today);
-  if (!onToday(SLOT_WAIT_EVENT)) return { acted: false, reason: 'nothing waiting' };
-  if (!planCanaryDispatch({ ledgerEntries, dateStr: today }).shouldFile) return { acted: false, reason: 'already filed today' };
-  if (onToday('card-file-failed')) return { acted: false, reason: 'filing failed today' };
+  const onToday = (ev) => ledgerEntries.filter((e) => e && e.event === ev && e.date === today);
+  const filed = onToday('card-filed')[0];
+  if (filed) return redispatchRefusedCanary({ today, filed, redispatches: onToday(SLOT_REDISPATCH_EVENT).length, log, dryRun, deps });
+  if (!onToday(SLOT_WAIT_EVENT).length) return { acted: false, reason: 'nothing waiting' };
+  if (onToday('card-file-failed').length) return { acted: false, reason: 'filing failed today' };
   if (dryRun) return { acted: false, reason: 'dry-run' };
   const r = fileAndDispatchCanary({ today, ledgerEntries, log, deps });
   return { acted: !!r.filed, ...r };
+}
+
+// Filed today, but runJob refused it for the Mac job limit (another starter
+// took the slot between our check and the job start). Re-dispatch the same
+// card once a slot is free; capped per day so a refusal loop stays bounded.
+function redispatchRefusedCanary({ today, filed, redispatches, log, dryRun, deps }) {
+  const {
+    freeJobSlotsFn = freeJobSlots,
+    dispatchFn = dispatchDetached,
+    readDispatchLedgerFn = () => dispatchLedger.readEntries(),
+    ledgerPath = CANARY_LEDGER_PATH,
+  } = deps;
+  if (redispatches >= MAX_SLOT_REDISPATCHES_PER_DAY) return { acted: false, reason: 'redispatch cap reached' };
+  let dispatchEntries;
+  try { dispatchEntries = readDispatchLedgerFn(); } catch { return { acted: false, reason: 'dispatch ledger unreadable' }; }
+  if (!wasRefusedByJobLimit(dispatchEntries, filed.taskId)) return { acted: false, reason: 'already filed today' };
+  let slots;
+  try { slots = freeJobSlotsFn(); } catch { slots = Infinity; }
+  if (slots <= 0) return { acted: false, reason: 'no free job slot' };
+  if (dryRun) return { acted: false, reason: 'dry-run' };
+  appendJsonlLedger(ledgerPath, { event: SLOT_REDISPATCH_EVENT, date: today, taskId: filed.taskId });
+  try {
+    dispatchFn(filed.taskId, log, 0, null, { allowAutofixFiled: true, allowAutomationParked: true });
+  } catch (err) {
+    log(`[autofix-canary] WARN redispatch failed for canary ${filed.taskId}: ${String(err.message).slice(0, 120)}`);
+    return { acted: true, filed: true, dispatched: false, taskId: filed.taskId, redispatch: true };
+  }
+  log(`[autofix-canary] ${today} canary ${filed.taskId} was refused by the Mac job limit — re-dispatched (${redispatches + 1}/${MAX_SLOT_REDISPATCHES_PER_DAY})`);
+  return { acted: true, filed: true, dispatched: true, taskId: filed.taskId, redispatch: true };
 }
 
 module.exports = {
@@ -779,6 +831,9 @@ module.exports = {
   fileAndDispatchCanary,
   retryWaitingCanary,
   SLOT_WAIT_EVENT,
+  SLOT_REDISPATCH_EVENT,
+  MAX_SLOT_REDISPATCHES_PER_DAY,
+  wasRefusedByJobLimit,
   isPathAbsentFromTreeError,
   readJsonlLedger,
   appendJsonlLedger,
