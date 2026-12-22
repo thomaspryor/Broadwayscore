@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7275",
   "planId": "d9307358-3533-46bc-8f13-575332c5ead8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-22T05:24:20.431Z",
   "submitter": {
     "name": null,
@@ -74,5 +74,45 @@
         "description": "shows.json: black-is-the-color-of-my-voice-west-end-2026.venue"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-22T09:21:21.988Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate already \"2026-11-11\", pins refreshed for inter-alia-2026",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate already \"2027-01-03\", pins refreshed for my-neighbour-totoro-west-end-2025",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource already \"totoroshow.com: leaves the UK for good on 3 January 2027 (TodayTix and westendtheatre.com agree, 2026-12-22)\", pins refreshed for my-neighbour-totoro-west-end-2025",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate already \"2026-12-23\", pins refreshed for stranger-things-the-first-shadow-west-end-2023",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource already \"TodayTix last performance 23 December 2026 (westendtheatre.com agrees, 2026-12-22)\", pins refreshed for stranger-things-the-first-shadow-west-end-2023",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue already \"Garrick Theatre\", pins refreshed for black-is-the-color-of-my-voice-west-end-2026",
+      "noop": true
+    }
+  ],
+  "executedIn": "ci"
 }
