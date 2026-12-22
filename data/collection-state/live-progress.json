@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-22T20:25:18.410Z",
-  "processed": 40,
-  "failed": 3,
-  "successRate": "93.0%",
+  "updatedAt": "2026-12-22T21:58:16.207Z",
+  "processed": 97,
+  "failed": 43,
+  "successRate": "69.3%",
   "tierBreakdown": {
-    "playwright": 27,
+    "playwright": 63,
     "amp": 0,
-    "browserbase": 4,
-    "directCookies": 0,
-    "scrapingdog": 6,
+    "browserbase": 6,
+    "directCookies": 1,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 5
+    "brightdata": 1,
+    "archiveToday": 1,
+    "archive": 19
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
       "t": "2026-12-22T18:47:52.305Z",
@@ -33,6 +33,18 @@
       "event": "bb-session",
       "session": "5bc8daf0",
       "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-22T21:31:06.126Z",
+      "event": "bb-session",
+      "session": "f947ac6a",
+      "url": "https://oazis.app/en/event/rent-san-francisco"
+    },
+    {
+      "t": "2026-12-22T21:47:36.846Z",
+      "event": "bb-session",
+      "session": "b8bd5c2e",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
     }
   ]
 }
