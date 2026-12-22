@@ -6,11 +6,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture: withShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', withShowsFixture([])); // tests pass their own shows; never the live data/shows.json
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const ow = require('./outlet-opening-window.js');
 const h = require('./outlet-listing-helpers.js');
 const poller = require('../outlet-listing-poller.js');
@@ -69,12 +71,14 @@ const critics = h.outletCritics(Object.entries(NAMES).flatMap(([criticName, n]) 
 const BOX = ' Through Dec. 20 at the Polonsky Shakespeare Center, Brooklyn; tfana.org. Running time: 2 hours 10 minutes.';
 const stats = () => ({ fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 });
 const quiet = () => {};
+// The poller's own skip rule, with nothing on disk filed or rejected (never the live data/).
+const skipRule = (o) => poller.skipFilingCandidate({ reviewTextsDir: '/nonexistent-review-texts', isRejected: () => false, ...o });
 // The real decision with the real page check (confirmOnPage); only the network is replaced: `page` is the article html, null = blocked.
 const decide = async (item, { outletId = 'nytimes', page = null, cache = {}, budgets, ...ctx }) => {
   const b = budgets || { main: { stats: stats(), maxFetches: 30 }, late: { stats: stats(), maxFetches: ow.LATE_PAGE_CHECKS_PER_RUN } };
   const asked = [];
   const { matchedShows } = await decideFiling(item, { outletId, outletCfg: poller.OUTLET_STRATEGY_CONFIG[outletId] || poller.WP_API_CONFIG[outletId], critics, log: quiet, liveShows: ctx.allShows, ...ctx,
-    skipCandidate: (showId) => poller.skipFilingCandidate({ showId, outletId, url: item.url, unconfirmedCache: cache }),
+    skipCandidate: (showId) => skipRule({ showId, outletId, url: item.url, unconfirmedCache: cache }),
     confirm: (url, cands, { lateOnly, ...o }) => {
       asked.push(lateOnly ? 'late' : 'main');
       return poller.confirmOnPage(url, cands, pageBudgetFor({ lateOnly }, b).stats, { ...o, maxFetches: pageBudgetFor({ lateOnly }, b).maxFetches, unconfirmedCache: cache,
@@ -145,11 +149,11 @@ test('a label-less review whose text names none of the cast on file is confirmed
   assert.deepEqual(await file(ELEKTRA, [at], page('Duke of York’s Theater')), [], 'another production');
 });
 
-test('a failed label-less page holds only the shows it was tried for', async () => {
+test('a failed label-less page holds only the shows it was tried for', async (t) => {
   const { cache } = await decide(ELEKTRA, { feedPool: [elektra], allShows: [elektra] });
-  const skip = (showId) => poller.skipFilingCandidate({ showId, outletId: 'nytimes', url: ELEKTRA.url, unconfirmedCache: cache });
+  const skip = (showId) => skipRule({ showId, outletId: 'nytimes', url: ELEKTRA.url, unconfirmedCache: cache });
   assert.deepEqual([skip('elektra'), skip('la-distance')], [true, false]);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bro8125-')), 'cache.json');
+  const file = path.join(makeTmpDir(t, 'bro8125-'), 'cache.json');
   const now = Date.now();
   fs.writeFileSync(file, JSON.stringify({ logic: 'x', entries: cache }));
   assert.equal(Object.keys(poller.loadUnconfirmedCache(file, now, 'x')).length, 1);

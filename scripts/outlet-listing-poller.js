@@ -1341,8 +1341,8 @@ function loadUnconfirmedCache(file = UNCONFIRMED_CACHE, nowMs = Date.now(), logi
 const heldKey = (url, showId) => `${unconfirmedKey(url, showId)}|${FAILED_SHOW_ID}`;
 function isUnconfirmedCached(cache, url, showId) { return [unconfirmedKey(url, showId), heldKey(url, showId), unconfirmedKey(url, FAILED_SHOW_ID)].some((k) => !!cache[k]); }
 /** Is this show not to be tried for this item: already filed, rejected by the writer, or recently not confirmed? */
-function skipFilingCandidate({ showId, outletId, url, unconfirmedCache = null }) {
-  return alreadyFiled(showId, outletId, url) || isRejectedCached(url, showId) || (!!unconfirmedCache && isUnconfirmedCached(unconfirmedCache, url, showId));
+function skipFilingCandidate({ showId, outletId, url, unconfirmedCache = null, reviewTextsDir = REVIEW_TEXTS_DIR, isRejected = isRejectedCached }) {
+  return alreadyFiled(showId, outletId, url, reviewTextsDir) || isRejected(url, showId) || (!!unconfirmedCache && isUnconfirmedCached(unconfirmedCache, url, showId));
 }
 function saveUnconfirmedCache(cache, file = UNCONFIRMED_CACHE, logic = confirmLogicFingerprint()) {
   try {
