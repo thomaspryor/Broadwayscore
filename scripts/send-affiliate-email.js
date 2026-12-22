@@ -15,7 +15,7 @@
  * (Partnerize keys optional), RESEND_API_KEY and OWNER_EMAIL to send. Never a broadcast.
  */
 const fs = require('fs');
-const aff = require('./lib/affiliate-email');
+const aff = require('./lib/affiliate-weekly-email');
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   const [k, ...v] = a.replace(/^--/, '').split('=');
