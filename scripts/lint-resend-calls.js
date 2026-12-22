@@ -29,6 +29,7 @@ const NEEDLE = 'api.resend.com';
 const ALLOWLIST = new Set([
   // Router + base send lib
   'scripts/lib/cloud-secrets-smoke.js', // BRO-6258: read-only GET /domains key check for check-cloud-secrets.js --smoke; sends nothing
+  'scripts/lib/ceo-dashboard/sources.js', // BRO-9749: GET /emails read-only, counts delivered and clicked per send for the owner dashboard; sends nothing
   'scripts/lib/discord-notify.js', // sendAlert() — the shared human-disposition email path
   // KEEP — owner-confirmed product emails (email-consolidation-plan-2026-07-21.md)
   'src/lib/email-prefs.js', // BRO-9315 (owner chose the full plan, Dec 14): reader email settings read and change Resend contacts/topics, plus the one "here is your settings link" email a reader asks for
