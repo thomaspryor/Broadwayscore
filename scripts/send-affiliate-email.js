@@ -14,6 +14,7 @@
  * Needs IMPACT_ACCOUNT_SID, IMPACT_AUTH_TOKEN, POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID
  * (Partnerize keys optional), RESEND_API_KEY and OWNER_EMAIL to send. Never a broadcast.
  */
+require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const aff = require('./lib/affiliate-weekly-email');
 
