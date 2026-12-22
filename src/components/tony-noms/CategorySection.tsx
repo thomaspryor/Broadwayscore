@@ -32,6 +32,8 @@ export const PERSON_LEVEL_CATEGORIES = new Set([
 // All rendered boxes use w-11 h-11 text-lg for visual harmony. ScoreBadge/AwardScoreBadge size="sm" matches.
 const BOX_MD = 'w-11 h-11 text-lg lg:w-[68px] lg:h-[68px] lg:text-3xl rounded-lg flex items-center justify-center font-bold';
 const BOX_SM = 'w-11 h-11 text-lg lg:w-[68px] lg:h-[68px] lg:text-3xl rounded-lg flex items-center justify-center font-bold';
+// Early rows fit four columns on a 390px phone: tighter label tracking.
+const EARLY_HEAD = 'text-[8px] sm:text-[9px] font-semibold uppercase sm:tracking-wide text-fg-muted block leading-none';
 const HEADER_LINE = 'text-[9px] font-semibold uppercase tracking-wide text-fg-muted block leading-none';
 
 type ShowGrade = TonyCategory['shows'][number]['audienceGrade'];
@@ -641,21 +643,32 @@ export function CategorySection({ category, winProbs, ceremonyDate, sectionId, d
 /**
  * Early-season contender rows (before nominations, BRO-9735). Same compact
  * row language as the nominee table (small thumb, w-11 critic + audience
- * boxes), without the odds / Award Score / Press Picks columns that are all
- * empty before nominations. Unopened shows get the same row with a TBD badge.
+ * boxes), plus TBD Award Score and empty betting-odds placeholders (owner,
+ * Dec 22) so readers know they arrive after nominations. Phones drop the
+ * thumbnail so five columns still leave the title room. Unopened shows get
+ * the same row with a TBD badge.
  */
 export function EarlyContenderHeader() {
   return (
-    <div className="flex items-end gap-3 px-3 pt-2 pb-1.5 border-b border-white/5">
-      <div className="w-5 flex-shrink-0" aria-hidden="true" />
-      <div className="w-11 flex-shrink-0" aria-hidden="true" />
+    <div className="flex items-end gap-2 sm:gap-3 px-2 sm:px-3 pt-2 pb-1.5 border-b border-white/5">
+      <div className="w-4 sm:w-5 flex-shrink-0" aria-hidden="true" />
+      <div className="hidden sm:block w-11 flex-shrink-0" aria-hidden="true" />
       <div className="flex-1 min-w-0" />
-      <div className="flex items-end gap-2 flex-shrink-0">
-        <div className="w-11 lg:w-[68px] text-center">
-          <span className={HEADER_LINE}>Critic</span><span className={HEADER_LINE}>Score</span>
+      <div className="flex items-end gap-1 sm:gap-2 flex-shrink-0">
+        <div className="w-8 sm:w-11 lg:w-[68px] text-center">
+          <span className={`${EARLY_HEAD} !text-amber-400/80`}>Our</span><span className={`${EARLY_HEAD} !text-amber-400/80`}>Pick</span>
         </div>
         <div className="w-11 lg:w-[68px] text-center">
-          <span className={HEADER_LINE}>Audience</span><span className={HEADER_LINE}>Grade</span>
+          <span className={EARLY_HEAD}>Critic</span><span className={EARLY_HEAD}>Score</span>
+        </div>
+        <div className="w-11 lg:w-[68px] text-center">
+          <span className={EARLY_HEAD}>Audience</span><span className={EARLY_HEAD}>Grade</span>
+        </div>
+        <div className="w-8 sm:w-11 lg:w-[68px] text-center">
+          <span className={EARLY_HEAD}>Award</span><span className={EARLY_HEAD}>Score</span>
+        </div>
+        <div className="w-8 sm:w-11 lg:w-[68px] text-center">
+          <span className={EARLY_HEAD}>Betting</span><span className={EARLY_HEAD}>Odds</span>
         </div>
       </div>
     </div>
@@ -672,10 +685,10 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
   return (
     <Link
       href={`/show/${show.slug}`}
-      className="flex items-center gap-3 px-3 py-2 hover:bg-white/[0.03] transition-colors group"
+      className="flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-2 hover:bg-white/[0.03] transition-colors group"
     >
-      <span className="w-5 flex-shrink-0 text-center text-sm font-bold text-brand tabular-nums">{rank ?? ''}</span>
-      <div className="w-11 h-11 rounded-md overflow-hidden bg-surface-raised flex-shrink-0">
+      <span className="w-4 sm:w-5 flex-shrink-0 text-center text-sm font-bold text-brand tabular-nums">{rank ?? ''}</span>
+      <div className="hidden sm:block w-11 h-11 rounded-md overflow-hidden bg-surface-raised flex-shrink-0">
         {show.thumbnailPath ? (
           <img
             src={getOptimizedImageUrl(show.thumbnailPath, 'thumbnail')}
@@ -693,7 +706,13 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
         <h3 className="text-sm font-bold text-white leading-snug line-clamp-2 break-words group-hover:text-brand transition-colors">{show.title}</h3>
         {sub && <div className="text-xs text-fg-muted mt-0.5 leading-snug">{sub}</div>}
       </div>
-      <div className="flex items-center gap-2 flex-shrink-0">
+      <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+        {/* Our model's pick: arrives in May once every show has opened and nominations are out (owner, Dec 22). */}
+        <div
+          className="w-8 h-11 sm:w-11 lg:w-[68px] lg:h-[68px] rounded-lg border border-amber-400/20 text-amber-300/70 text-[9px] sm:text-xs lg:text-base font-bold flex items-center justify-center flex-shrink-0"
+          style={{ background: 'rgba(245, 158, 11, 0.08)' }}
+          title="Our win pick arrives in May, after nominations" aria-label="Our pick: arrives in May, after nominations"
+        >TBD</div>
         <ScoreBadge
           score={tbd ? null : show.compositeScore}
           size="sm"
@@ -701,6 +720,13 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
           status={tbd ? 'upcoming' : show.status}
         />
         <AudienceBox grade={show.audienceGrade} size="md" />
+        {/* Placeholders so readers see what arrives after nominations
+            (owner, Dec 22): Award Score and betting-market odds. */}
+        <div
+          className="w-8 h-8 sm:w-11 sm:h-11 lg:w-[68px] lg:h-[68px] rounded-full bg-surface-overlay text-fg-muted text-[9px] sm:text-xs lg:text-base font-bold flex items-center justify-center flex-shrink-0"
+          title="Award Score arrives after Tony nominations" aria-label="Award Score: arrives after Tony nominations"
+        >TBD</div>
+        <div className="w-8 h-11 sm:w-11 lg:w-[68px] lg:h-[68px] rounded-lg bg-surface-overlay text-fg-muted text-base sm:text-lg font-bold flex items-center justify-center flex-shrink-0" title="Betting market odds arrive after Tony nominations" aria-label="Betting odds: arrive after Tony nominations">–</div>
       </div>
     </Link>
   );

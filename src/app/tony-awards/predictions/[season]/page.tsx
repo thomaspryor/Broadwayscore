@@ -285,7 +285,8 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
   const fmtMonth = (iso?: string) => iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : null;
   const notReviewedLine = (r: { status: string; openingDate: string; previewsStartDate?: string }) => {
     const opens = fmtMonth(r.openingDate);
-    if (r.status === 'previews') return opens ? `In previews · opens ${opens}` : 'In previews';
+    // Previews shows just give the opening date: rows stay short with five columns.
+    if (r.status === 'previews') return opens ? `Opens ${opens}` : 'In previews';
     if (r.status === 'upcoming') {
       if (opens) return `Opens ${opens}`;
       const prev = fmtMonth(r.previewsStartDate);
@@ -293,6 +294,13 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
     }
     return 'Awaiting reviews';
   };
+  // Last season's live, pre-ceremony picks in the four show categories (from
+  // the published retrospective, never a backtest). Shown only when it exists.
+  const lastSeasonHits = (() => {
+    const ours = getRetrospective(season.ceremonyYear - 1)?.bigFour?.rows?.find(r => r.group === 'Our Model');
+    if (!ours?.hits?.length) return null;
+    return { hits: ours.hits.filter(Boolean).length, total: ours.hits.length };
+  })();
   const { ruledOnDates } = getSeasonCategoryRulings(toAwardsSeason(season.label));
   const ineligibleShows = getIneligibleShows(allShows, season);
   const ineligibleSlugs = new Set(ineligibleShows.map(s => s.slug));
@@ -585,7 +593,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                   // Pre-nominations this page has no predictions on it, so the old
                   // "Data-driven predictions … Updated daily" line contradicted both the
                   // eligibility banner below and the FAQ schema. Describe the real content.
-                  ? <><span className="text-brand font-semibold">Early contenders,</span> ranked by critic and audience scores. Win chances start after May nominations.</>
+                  ? <><span className="text-brand font-semibold">Early contenders,</span> ranked by critic and audience scores. <span className="text-amber-300 font-semibold">Our win picks</span> arrive in May, once every show has opened and nominations are out.{lastSeasonHits && (<span className="block mt-1.5 text-sm text-fg-muted">Last season our picks <Link href={`/tony-awards/predictions/${season.ceremonyYear - 2}-${season.ceremonyYear - 1}`} className="text-gray-300 underline decoration-white/20 hover:text-white">called {lastSeasonHits.hits === lastSeasonHits.total ? `all ${lastSeasonHits.total === 4 ? 'four' : lastSeasonHits.total}` : `${lastSeasonHits.hits} of ${lastSeasonHits.total}`} show winners</Link>{lastSeasonHits.total === 4 ? ': Musical, Play and both Revivals.' : '.'}</span>)}</>
                   : 'Data-driven predictions powered by per-category blends of critic, audience, and precursor-award signal, tuned on 11 years of Tony history. Updated daily.'}
           </p>
           {ceremonyDate && isCurrent && (
@@ -798,7 +806,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                     <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{cat.title}</h2>
                     <span className="text-xs text-fg-muted tabular-nums whitespace-nowrap">{ranked.length + unranked.length} of {total} reviewed</span>
                   </div>
-                  <div className="bg-surface-raised rounded-xl border border-white/5 divide-y divide-white/5">
+                  <div className="bg-surface-raised rounded-xl border border-white/5 overflow-x-auto"><div className="divide-y divide-white/5">
                     <EarlyContenderHeader />
                     {ranked.map((r, i) => (
                       <EarlyContenderRow
@@ -811,7 +819,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                       />
                     ))}
                     {unranked.map(r => (
-                      <EarlyContenderRow key={r.slug} show={r} sub={<span className="text-status-previews">Not ranked yet: category not settled</span>} />
+                      <EarlyContenderRow key={r.slug} show={r} sub={<span className="text-status-previews">Category not settled</span>} />
                     ))}
                     {notReviewed.length > 0 && (
                       <div className="px-3 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
@@ -821,7 +829,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                     {notReviewed.map(r => (
                       <EarlyContenderRow key={r.slug} show={r} tbd sub={<>{notReviewedLine(r)}{ruledTag(r.slug) && <> · {ruledTag(r.slug)}</>}</>} />
                     ))}
-                  </div>
+                  </div></div>
                   {(ineligibleByCategory[cat.key]?.length ?? 0) > 0 && (
                     <div className="mt-3 px-1">
                       <h3 className="text-xs uppercase tracking-wide text-fg-muted font-medium mb-1.5">
@@ -846,12 +854,12 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                   <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Other Broadway shows this season</h2>
                   <p className="text-xs text-fg-muted mt-0.5">Concerts, specials and other shows outside the four show categories.</p>
                 </div>
-                <div className="bg-surface-raised rounded-xl border border-white/5 divide-y divide-white/5">
+                <div className="bg-surface-raised rounded-xl border border-white/5 overflow-x-auto"><div className="divide-y divide-white/5">
                   <EarlyContenderHeader />
                   {otherRows.map(r => (
                     <EarlyContenderRow key={r.slug} show={r} tbd={r.compositeScore == null} sub={r.compositeScore == null ? notReviewedLine(r) : undefined} />
                   ))}
-                </div>
+                </div></div>
               </section>
             )}
             <div className="mt-8">

@@ -37,6 +37,10 @@ on:
         description: 'Email the summary to the owner (set false to verify a change without a send)'
         required: false
         default: 'true'
+      social_preview:
+        description: 'true = also send the social channels email with "[Preview]" in the subject (saves no history), even while it is switched off'
+        required: false
+        default: 'false'
 
 concurrency:
   group: analyze-traffic-sources
@@ -212,6 +216,37 @@ jobs:
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
         run: node scripts/build-social-report.js --out=traffic-analysis/social-report.json
 
+      # Weekly social channels email to the owner (BRO-9741), separate from the
+      # traffic email. Off until vars.SOCIAL_CHANNELS_EMAIL_ENABLED is 'true';
+      # social_preview sends a "[Preview]" copy and saves nothing. The script
+      # keeps one snapshot per week in the private repo's analytics/ (written
+      # only after a real send, stamped emailedAt), so the 13:30 backup cron or
+      # a check-cron-health redispatch neither re-measures nor re-sends the week
+      # (plus a Resend Idempotency-Key). Non-fatal: never turns the run red.
+      - name: Social channels email (owner only)
+        if: always() && ((vars.SOCIAL_CHANNELS_EMAIL_ENABLED == 'true' && inputs.send_email != 'false') || inputs.social_preview == 'true')
+        continue-on-error: true
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          PREVIEW: ${{ (inputs.social_preview == 'true' || inputs.preview == 'true') && 'true' || '' }}
+        shell: bash
+        run: |
+          args=(--out=traffic-analysis/social-channels.json)
+          if [ -n "$PREVIEW" ]; then
+            # Reads the stored weeks so the preview matches the real email; saves nothing.
+            args+=("--subject-prefix=[Preview] " --no-save-history --history=/tmp/core-data-checkout/analytics/social-history.json)
+          elif [ -d /tmp/core-data-checkout/.git ]; then
+            args+=(--history=/tmp/core-data-checkout/analytics/social-history.json)
+          else
+            # No place to record the send: a re-run would send it again, so skip this week.
+            echo "::warning::core-data clone missing; social channels email skipped this week (nowhere to record the send)"
+            exit 0
+          fi
+          node scripts/email-social-report.js "${args[@]}"
+
       # The script writes traffic-history.json ONLY when every history query
       # succeeded, so a failed Monday never overwrites good history. The
       # dashboard route (/api/admin/traffic-stats) reads the pushed payload at
@@ -230,7 +265,11 @@ jobs:
           . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
           # traffic-dashboard.json is optional: the script skips it when a
           # page/referrer/country query failed, keeping last week's lists.
-          if [ ! -f traffic-analysis/traffic-history.json ]; then
+          # analytics/social-history.json (BRO-9741) is written into the clone by
+          # the social channels step; save it even on a week with no traffic history.
+          social_changed=""
+          if [ -d /tmp/core-data-checkout/.git ] && [ -n "$(git -C /tmp/core-data-checkout status --porcelain -- analytics/social-history.json)" ]; then social_changed=1; fi
+          if [ ! -f traffic-analysis/traffic-history.json ] && [ -z "$social_changed" ]; then
             echo "No refreshed history this run (see the query step) — private repo left as is."
             exit 0
           fi
@@ -239,7 +278,7 @@ jobs:
             exit 1
           fi
           mkdir -p /tmp/core-data-checkout/analytics
-          cp traffic-analysis/traffic-history.json /tmp/core-data-checkout/analytics/
+          if [ -f traffic-analysis/traffic-history.json ]; then cp traffic-analysis/traffic-history.json /tmp/core-data-checkout/analytics/; fi
           if [ -f traffic-analysis/traffic-dashboard.json ]; then cp traffic-analysis/traffic-dashboard.json /tmp/core-data-checkout/analytics/; fi
           cd /tmp/core-data-checkout
           git config user.email "github-actions[bot]@users.noreply.github.com"

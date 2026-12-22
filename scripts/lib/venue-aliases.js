@@ -203,6 +203,14 @@ const PARENT_BUILDINGS = [
     parentNames: ['Royal Court Theatre', 'Royal Court'],
     stages: ['Jerwood Theatre Downstairs', 'Jerwood Theatre Upstairs'],
     stageKeys: ['jerwood theatre downstairs', 'jerwood theatre upstairs', 'royal court jerwood'] },
+  // BRO-7821: The Reviews Hub headlined Cirque Alice (Royal Festival Hall, 2026-12-16) "Cirque Alice – Southbank
+  // Centre, London"; without this entry the poller's other-house veto read it as another production and dropped it
+  // (and the same item from three more outlets) until the sweep filed it four days later.
+  { parent: 'Southbank Centre', region: 'london',
+    // No spaced "South Bank" form: its words (south, bank) would join the London house-word set and veto unrelated slugs.
+    parentNames: ['Southbank Centre', 'Southbank'],
+    stages: ['Royal Festival Hall', 'Queen Elizabeth Hall', 'Purcell Room'],
+    stageKeys: ['royal festival hall', 'queen elizabeth hall', 'purcell room'] },
   // BRO-6945: NYC multi-stage buildings. Keys avoid bare generic words
   // ("newman", "stage 2", "griffin") that other NYC venues also use.
   { parent: 'Lincoln Center Theater', region: 'nyc',

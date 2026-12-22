@@ -54,6 +54,7 @@ import { showsMarketBadge } from '../../../../scripts/lib/market-badge';
 import { StatusBadge, ReviewsSyncingBadge, FormatPill, GenrePill, ProductionPill, CategoryBadge, OffOffBroadwayPill, ScoreBadge, getScoreTier, getScoreTextColorClass, ScoreBreakdownBar } from '@/components/show-cards';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
 import { computeShowTBD } from '@/lib/show-score-tbd';
+import { isConfirmedBroadwayTryout, tryoutScoreSentence } from '@/lib/tryout-transfer-meta';
 import { selectHotShows } from '../../../../scripts/lib/live-score/core';
 import { LiveScoreProvider, LiveStickyScoreHeader, LiveReviewCount, LiveCallResultStrip, LiveBreakdownBar, LiveReviewsList, LiveReviewsSectionIfAbsent, LiveHideWhenOverlay } from '@/components/show-page/LiveScoreOverlay';
 import { scoreGateArg, TOP_CRITICS } from '@/config/scoring';
@@ -159,7 +160,9 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   // Whole-word match, so "Bath" is not found inside "Bathsheba".
   const titleWords = ` ${show.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
   const addsCity = !!regionalCity && !titleWords.includes(` ${regionalCity.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `);
-  const cityTitle = addsCity ? `${show.title} ${regionalCity}` : show.title;
+  // BRO-9742: a confirmed US tryout of a Broadway show says "Tryout", so Broadway searches can tell it apart.
+  const isBroadwayTryout = isConfirmedBroadwayTryout(show);
+  const cityTitle = `${addsCity ? `${show.title} ${regionalCity}` : show.title}${isBroadwayTryout ? ' Tryout' : ''}`;
   const cityLabel = addsCity ? getRegionalCityLabel(show) : undefined;
   const seoTitle = isTourMeta ? `${show.title} National Tour` : addsLondon ? `${show.title} London` : cityTitle;
   // Revivals share a title with their other productions: add the production year so
@@ -225,7 +228,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     : isTourMeta ? ` ${label} on tour.` : show.venue ? ` ${label} at ${show.venue}.` : ` ${label}.`);
   const statusPart = statusLabel ? venuePhrase(statusLabel) : '';
   // A regional production's description names its city too ("My Fair Lady in Melbourne, Australia").
-  const descTitle = cityLabel ? `${show.title} in ${cityLabel}` : show.title;
+  const descTitle = isBroadwayTryout ? `${show.title}'s ${cityLabel ?? 'pre-Broadway'} tryout` : cityLabel ? `${show.title} in ${cityLabel}` : show.title;
+  const descNamesPlace = !!cityLabel || isBroadwayTryout;
   const SENTIMENT_PHRASES: Record<string, string> = {
     'Critical Gold': `Critics rave about ${descTitle}: ${roundedScore}/100 from ${reviewCount} reviews.`,
     'Recommended': `${descTitle} earns positive reviews: ${roundedScore}/100 from ${reviewCount} critics.`,
@@ -234,16 +238,16 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     'Critical Miss': `${descTitle} gets poor reviews from critics: ${roundedScore}/100 from ${reviewCount} reviews.`,
   };
   const descriptionLead = (score && roundedScore && tier
-    ? SENTIMENT_PHRASES[tier.label] ?? `${descTitle}${cityLabel ? '' : ` ${marketLabel}`} scores ${roundedScore}/100 from ${reviewCount} critic reviews.`
+    ? SENTIMENT_PHRASES[tier.label] ?? `${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`} scores ${roundedScore}/100 from ${reviewCount} critic reviews.`
     : `${noCriticReviewsExpected(show, reviewCount)
-      ? `${descTitle}${cityLabel ? '' : ` ${marketLabel}`}: no critic reviews were found for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
+      ? `${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`}: no critic reviews were found for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
       : isLiveTour(show) && reviewCount === 0
       ? `Reviews of ${descTitle} ${marketLabel} are coming in as local critics see it in each city.`
-      : `Read ${reviewCount > 0 ? `${reviewCount} ` : ''}critic reviews for ${descTitle}${cityLabel ? '' : ` ${marketLabel}`}.`}`
+      : `Read ${reviewCount > 0 ? `${reviewCount} ` : ''}critic reviews for ${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`}.`}`
   ).trim();
   // Put the date immediately after the verdict, ahead of venue and synopsis.
   const hd = await getLiveInHdForRender(params.slug);
-  const fullDescription = `${descriptionLead}${hd.description ? ` ${hd.description}` : ''}${statusPart}${synopsisSnippet ? ` ${synopsisSnippet}` : ''}`.trim();
+  const fullDescription = `${descriptionLead}${tryoutScoreSentence(show, reviewCount)}${hd.description ? ` ${hd.description}` : ''}${statusPart}${synopsisSnippet ? ` ${synopsisSnippet}` : ''}`.trim();
   const truncatedDescription = fullDescription.length > 160
     ? fullDescription.slice(0, 157).replace(/\s\S*$/, '...')
     : fullDescription;
