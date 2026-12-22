@@ -46,10 +46,11 @@ async function buildExtras({ now = new Date(), bots = [], gather = { gatherAffil
   const { bounded } = require('./weekly-brief-gather');
   // All side by side, so the slowest one sets the time (the email job has 15 minutes for everything).
   // BRO-9736: brief = the weekly series and website numbers for the email itself.
+  const commission = bounded(150000, gather.gatherAffiliate(win), 'ticket sales');
   const [affiliate, search, brief] = await Promise.all([
-    bounded(150000, gather.gatherAffiliate(win), 'ticket sales'),
+    commission,
     bounded(150000, gather.gatherSearch(new Date(now).toISOString().slice(0, 10)), 'Search Console'),
-    gather.buildBriefData ? (async () => gather.buildBriefData({ now, win, bots }))().catch((e) => ({ error: errText(e) })) : undefined,
+    gather.buildBriefData ? (async () => gather.buildBriefData({ now, win, bots, impactFree: commission }))().catch((e) => ({ error: errText(e) })) : undefined,
   ]);
   return { builtAt: new Date().toISOString(), week: { start: win.start, end: win.end }, calendar: calendarContext(win), affiliate, search, brief };
 }

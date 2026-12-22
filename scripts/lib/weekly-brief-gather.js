@@ -28,7 +28,7 @@ function windowSums(byDate, end, n) {
  */
 const TICKETS_SINCE = '2026-03-30'; // first Monday of Impact data
 
-async function gatherTicketWeeks(win, { fetchRange = require('./affiliate-stats').fetchImpactActionsRange } = {}) {
+async function gatherTicketWeeks(win, { fetchRange = require('./affiliate-stats').fetchImpactActionsRange, sleep } = {}) {
   try {
     const first = mondayOf(TICKETS_SINCE);
     const opts = { timeoutMs: require('./affiliate-stats').CI_FETCH_TIMEOUT_MS };
@@ -40,8 +40,8 @@ async function gatherTicketWeeks(win, { fetchRange = require('./affiliate-stats'
       const to = addDays(from, 35) > addDays(win.end, 2) ? addDays(win.end, 2) : addDays(from, 35);
       pieces.push([new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`)]);
     }
-    // Three at a time, one retry each: the history grows by a piece every 35 days.
-    const one = async ([a, b]) => { try { return await fetchRange(a, b, opts); } catch { return fetchRange(a, b, opts); } };
+    // Three at a time, one retry each, after a pause if Impact is rate-limiting or down: the history grows by a piece every 35 days.
+    const one = ([a, b]) => require('./provider-fetch-retry').fetchWithOneRetry(() => fetchRange(a, b, opts), 'impact', { logPrefix: '[monday-email]', ...(sleep ? { sleep } : {}) });
     for (let i = 0; i < pieces.length; i += 3) for (const rows of await Promise.all(pieces.slice(i, i + 3).map(one))) acts.push(...rows);
     const seen = new Set();
     const byWeek = {}; const pay = {}; const byMonth = {};
@@ -165,12 +165,13 @@ async function gatherApp(win, { phQuery = require('./posthog-query').phQueryFull
 const MIN = 60000;
 const bounded = (ms, p, what) => within(ms, p, what).catch((e) => ({ error: errText(e) }));
 
-async function buildBriefData({ now = new Date(), win, bots = [], gather = { gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, gatherSite: require('./monday-report-gather').gatherSite } } = {}) {
+async function buildBriefData({ now = new Date(), win, bots = [], impactFree = null, gather = { gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, gatherSite: require('./monday-report-gather').gatherSite } } = {}) {
   const today = isoDay(now);
   // Side by side, each with its own limit: 8.5 minutes at the very worst, 30 seconds normally.
   let demand = null;
   const [tickets, search, [app, site]] = await Promise.all([
-    bounded(3 * MIN, gather.gatherTicketWeeks(win), 'ticket sales'),
+    // After the commission fetch in weekly-extras-gather.js: both ask Impact, which limits its rate.
+    Promise.resolve(impactFree).then(() => bounded(4.5 * MIN, gather.gatherTicketWeeks(win), 'ticket sales')),
     (async () => {
       const s = await bounded(3 * MIN, gather.gatherSearchWeeks(today), 'Search Console');
       if (s && !s.error) demand = await bounded(2 * MIN, gather.gatherDemand(s.lastFinal, 17), 'Google Trends');

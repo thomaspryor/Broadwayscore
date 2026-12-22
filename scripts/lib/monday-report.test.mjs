@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const { trackingNote, buildMondayReport, countChange, assertClean } = require('./monday-report.js');
 const { shapeSite, siteQueries, gatherSite, nyDay } = require('./monday-report-gather.js');
-const { gatherTicketWeeks } = require('./weekly-brief-gather.js');
+const { gatherTicketWeeks, buildBriefData } = require('./weekly-brief-gather.js');
 
 const week = { start: '2026-12-14', end: '2026-12-20' };
 const byWeek = (o) => Object.entries(o).flatMap(([name, w]) => w.map((v, i) => [25 - i, name, v]));
@@ -291,6 +291,32 @@ test('a source that collapses to nothing is still shown, as falling', () => {
 
 test('one failed Impact call is retried before ticket sales are given up', async () => {
   let n = 0;
-  const r = await gatherTicketWeeks(week, { fetchRange: async () => { if (n++ === 0) throw new Error('timeout'); return []; } });
+  const waits = [];
+  const r = await gatherTicketWeeks(week, { sleep: async (ms) => { waits.push(ms); }, fetchRange: async () => { if (n++ === 0) throw new Error('HTTP 503'); return []; } });
   assert.equal(r.error, undefined);
+  assert.ok(waits.length === 1 && waits[0] >= 10000, 'and only after a pause');
+});
+
+test('ticket sales wait for the commission fetch, so Impact is never asked by both at once', async () => {
+  const order = [];
+  const slow = new Promise((r) => { setTimeout(() => { order.push('commission'); r(); }, 20); });
+  await buildBriefData({ win: week, impactFree: slow, gather: { gatherTicketWeeks: async () => { order.push('tickets'); return {}; }, gatherSearchWeeks: async () => ({ error: 'x' }), gatherDemand: async () => ({}), gatherApp: async () => ({}) } });
+  assert.deepEqual(order, ['commission', 'tickets']);
+});
+
+test('an outage week neither hides a real drop, nor lowers the usual week, nor bends the tracking check', () => {
+  const s = site();
+  s.weeks = s.weeks.map((w, i) => ({ ...w, visitors: 5000 + (i % 3) * 50, visits: 7000 + (i % 3) * 50, pages: 20000 }));
+  s.weeks[22] = { visitors: 0, visits: 0, pages: 0, returning: 0 };
+  Object.assign(s.weeks[25], { visitors: 4000 });
+  const html = String(build({ site: s }).html(() => 'x'));
+  assert.match(html, /Visitors down:<\/b> 4,000 last week against a usual 5,0/);
+  assert.match(html, /Tracking was down for a week/);
+  const g = s.sources.Google.map(() => 1000); g[22] = 0; s.sources.Google = g;
+  assert.match(trackingNote(s, { long: Array(26).fill(1000) }, [{ date: s.sourceEnds[17] }]), /100 visits before and 100 since/);
+});
+
+test('return rates start from the day someone first counts, with no filter on who came back', () => {
+  const q = siteQueries(week.end, '1');
+  for (const k of ['cohorts', 'comeback']) { assert.doesNotMatch(q[k], /WHERE q=ds\[1\]/); assert.match(q[k], /x->x-q BETWEEN 1 AND 28/); }
 });

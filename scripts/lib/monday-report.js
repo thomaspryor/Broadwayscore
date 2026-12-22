@@ -158,8 +158,9 @@ function trackingNote(site, search, cutovers = require('./analytics-cutovers').C
   const at = site.sourceEnds.findIndex((e) => e >= c.date); // the week it changed in, left out of both sides
   const head = `<b>Is the growth just better counting?</b> Since ${day(c.date)} ad blockers hide fewer visitors from us.`;
   const G = site.sources.Google; const L = search && !search.error && search.long;
-  if (!G || !L || L.length !== G.length || L.some((v) => !(v > 0))) return say(`${head} We could not check that against Google's own numbers this week, so read "over 6 months" with care.`);
-  const rate = (a, b) => sum(G.slice(a, b)) / sum(L.slice(a, b));
+  if (!G || !L || L.length !== G.length || L.some((v) => !(v > 0)) || !sum(G.slice(0, at)) || !sum(G.slice(at + 1))) return say(`${head} We could not check that against Google's own numbers this week, so read "over 6 months" with care.`);
+  // A week with none of our biggest source is an outage: Google kept counting, so it says nothing about the rate.
+  const rate = (a, b) => { const on = G.map((v, i) => i).filter((i) => i >= a && i < b && G[i] > 0); return sum(on.map((i) => G[i])) / sum(on.map((i) => L[i])); };
   const was = rate(0, at); const is = rate(at + 1, G.length); const diff = is / was - 1;
   return say(`${head} ${Math.abs(diff) < 0.1 ? `It made little difference: for every 100 clicks Google counts, we counted ${Math.round(was * 100)} visits before and ${Math.round(is * 100)} since.` : `For every 100 clicks Google counts, we counted ${Math.round(was * 100)} visits before and ${Math.round(is * 100)} since. ${diff > 0 ? 'Part of any rise over 6 months is better counting, not more people.' : 'We now count fewer visits per click, so real growth may be higher than shown.'}`}`);
 }
@@ -171,6 +172,8 @@ const UNUSUAL = (j) => j && (j.verdict === 'up' || j.verdict === 'down');
 /** Lines for "What moved": only series outside their normal weekly range. */
 function whatMoved({ site, tickets, search, accountsNew }) {
   const out = []; const names = []; const judged = []; const few = [];
+  // Outage weeks (no visits recorded at all) are not low weeks: out of the history, never out of last week.
+  const up = (series) => series.filter((v, i) => i === series.length - 1 || site.weeks[site.weeks.length - series.length + i].visits > 0);
   const add = (name, series, fmt = n0, when = 'last week') => {
     const j = judgeSeries(series);
     (j && j.verdict !== 'too-few' ? judged : few).push(name.toLowerCase());
@@ -179,9 +182,9 @@ function whatMoved({ site, tickets, search, accountsNew }) {
     const hist = j.history; const best = hist.length >= 8 && (j.verdict === 'up' ? j.current > Math.max(...hist) : j.current < Math.min(...hist));
     out.push(`<b>${name} ${j.verdict}:</b> ${fmt(j.current)} ${when} against a usual ${fmt(j.mean)}${best ? `, the ${j.verdict === 'up' ? 'highest' : 'lowest'} in ${hist.length + 1} weeks` : ''}.`);
   };
-  add('Visitors', site.weeks.slice(-9).map((w) => w.visitors));
+  add('Visitors', up(site.weeks.slice(-9).map((w) => w.visitors)));
   if (tickets && !tickets.error) add('Ticket sales', tickets.weeks);
-  for (const [k, l] of SOURCES) if (site.sources[k]) add(`Visits from ${k === 'Direct' ? 'direct' : k === 'Email' ? 'our emails' : k === 'Other search' ? 'Bing and others' : l}`, site.sources[k].slice(-9));
+  for (const [k, l] of SOURCES) if (site.sources[k]) add(`Visits from ${k === 'Direct' ? 'direct' : k === 'Email' ? 'our emails' : k === 'Other search' ? 'Bing and others' : l}`, up(site.sources[k].slice(-9)));
   if (search && !search.error && search.weeks) add('Google search clicks', search.weeks, n0, search.lastFinal === site.end || !search.lastFinal ? 'last week' : `in the 7 days to ${day(search.lastFinal)}`);
   if (accountsNew) add('New accounts', accountsNew);
   return { lines: out, names, judged, few };
@@ -198,8 +201,8 @@ function buildMondayReport(x) {
   if (!site || site.error) throw new Error(site ? site.error : 'no website data');
   const now = site.roll[site.roll.length - 1]; const prev = site.roll[site.roll.length - 2];
   const ret = (r) => r.stayed + r.wereNew + r.back;
-  const W = site.weeks.slice(-9); const last = W[8]; const base = W.slice(0, 8);
-  const avg = (k) => sum(base.map((w) => w[k])) / 8;
+  const W = site.weeks.slice(-9); const last = W[8]; const base = W.slice(0, 8).filter((w) => w.visits > 0); const outs = W.length - 1 - base.length;
+  const avg = (k) => sum(base.map((w) => w[k])) / Math.max(1, base.length);
   const s28 = (k, a = W) => [sum(a.slice(5).map((w) => w[k])), sum(a.slice(1, 5).map((w) => w[k]))];
   const [v28, v28b] = s28('visits'); const [p28, p28b] = s28('pages');
   const T = tickets && !tickets.error && tickets.payWeeks && tickets.weeks.length === 9 ? tickets : null;
@@ -287,6 +290,7 @@ function buildMondayReport(x) {
     h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f, small]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, small ? `was ${f(d)}` : change(c, d)]));
+    if (outs) h += say(`<b>Tracking was down for ${outs === 1 ? 'a week' : `${outs} weeks`}</b> in this period: left out of the 8-week average, but the 28-day totals are missing those visits.`);
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${why(tickets.error)})` : ''}.`);
     h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). The verdict also looks back 6 months.') + trendTable(tr.levels) + trackingNote(site, search);
     h += sub(`Visitors by month, in thousands${mNote}`, 'margin-top:14px;') + pic('visitors');
