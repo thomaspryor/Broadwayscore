@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const { findShowScoreGaps, pickGapRetries } = require('./showscore-gap-detector.js');
 const { checkShowScorePage, jsonLdShowName } = require('./show-score-page-check.js');
 const { validatePageMatchesShow } = require('./page-validator.js');
