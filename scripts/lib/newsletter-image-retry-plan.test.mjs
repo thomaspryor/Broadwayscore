@@ -18,7 +18,7 @@ const now = '2026-12-20T17:15:00Z';
 test('a Dec 20 style missing poster plans one poster fetch and one refresh for that edition', () => {
   assert.deepEqual(planImageRetries({ reports: [report()], attempt: '', now }), [{
     edition: 'west-end', weekStart: '2026-12-14', showIds: opening.id, nextAttempt: '1',
-    waitUntil: '2026-12-20T18:15:00.000Z',
+    stopBefore: '2026-12-21T04:00:00.000Z',
   }]);
 });
 
@@ -41,9 +41,9 @@ test('attempt cap, deadline, missing or malformed reports and bad attempt input 
   assert.deepEqual(planImageRetries({ reports: [other], attempt: '', now }), []);
 });
 
-test('the wait never runs past the deadline', () => {
+test('a plan just before the deadline still carries it', () => {
   const [p] = planImageRetries({ reports: [report()], attempt: '', now: '2026-12-21T03:30:00Z' });
-  assert.equal(p.waitUntil, '2026-12-21T04:00:00.000Z');
+  assert.equal(p.stopBefore, '2026-12-21T04:00:00.000Z');
 });
 
 test('parseAttempt treats empty as 0 and refuses anything but digits', () => {

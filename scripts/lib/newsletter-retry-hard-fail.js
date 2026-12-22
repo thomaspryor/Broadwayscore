@@ -27,6 +27,10 @@ function buildNewsletterPreSendReport({ meta, weekStart, expectedEdition, hardFa
     checkedAt: Number.isFinite(checkedAt.getTime()) ? checkedAt.toISOString() : null,
     hardFailureCount: hardFailures.length, missingImageShowIds, imageRetry: null,
   };
+  // Retry only when a missing poster is the ONLY problem: another hard failure
+  // would fail every retry the same way and burn hours of runs for nothing.
+  const imageFailures = new Set(missingImageViolations(openingShows));
+  if (hardFailures.some((f) => !imageFailures.has(f))) return report;
   if (!report.checkedAt || !hardFailures.length || !missingImageShowIds.length
       || missing.some((show) => !validId(show.id))
       || !['broadway', 'west-end'].includes(edition)

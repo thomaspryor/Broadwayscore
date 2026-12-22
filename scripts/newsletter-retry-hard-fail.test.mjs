@@ -103,3 +103,9 @@ test('stale, mismatched or malformed issue metadata never creates a retry reques
   ]) assert.equal(report(overrides).imageRetry, null, JSON.stringify(overrides));
 });
 
+
+test('a missing poster plus any other hard failure never asks for a retry', () => {
+  const hardFailures = [...missingImageViolations(meta.openingShows), 'Unsubscribe link missing'];
+  assert.equal(report({ hardFailures }).imageRetry, null);
+  assert.ok(report().imageRetry);
+});

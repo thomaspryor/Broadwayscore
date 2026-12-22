@@ -460,6 +460,8 @@ if (!html.includes('display:none !important') || !html.includes('max-height:0'))
 // a refresh. Its consumer must recheck the live draft status before acting.
 fs.writeFileSync(reportPath, JSON.stringify(buildNewsletterPreSendReport({
   meta, weekStart, hardFailures,
+  // Tests pin the clock (imageRetry only exists on a New York Sunday).
+  ...(process.env.NEWSLETTER_PRE_SEND_NOW ? { now: process.env.NEWSLETTER_PRE_SEND_NOW } : {}),
   expectedEdition: process.env.NEWSLETTER_EDITION
     ? resolveNewsletterEdition(process.env.NEWSLETTER_EDITION) : undefined,
 }), null, 2) + '\n');
