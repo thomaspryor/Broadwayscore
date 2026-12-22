@@ -279,6 +279,15 @@ const VENUE_ALIASES = [
     canonical: 'august wilson',
     matches: [/august\s*wilson\s*theat/i, /virginia\s*theat/i],
   },
+  // Theater 154 (ex-Jewish Repertory/Theatre 154) sits at 154 Christopher St, and Playbill names
+  // the venue by its address ("154 Christopher Street"). shows.json uses "Theater 154", so
+  // validate-show-venue flagged to-have-and-to-hold-off-broadway-2026 as a venue mismatch and
+  // ran audit-provisional-venues.yml red (BRO-8432, Dec 2026). Anchored: a bare "Christopher
+  // Street" or another house number on the same street must not match.
+  {
+    canonical: 'theater 154',
+    matches: [/^\s*(the\s*)?theat(?:re|er)\s*154\s*$/i, /^\s*154\s*christopher\s*(street|st\.?)\s*$/i],
+  },
   // Lincoln Center's opera house. Show Score listing titles carry the bare
   // "(The Metropolitan Opera)" parenthetical; shows.json has the full
   // "Metropolitan Opera House" (BRO-2592 parity check on live listing data —

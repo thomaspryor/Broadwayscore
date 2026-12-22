@@ -112,3 +112,13 @@ test('a different house that merely starts the same is not a room suffix', () =>
   const b = { id: 'b-off-broadway-2026', slug: 'b', title: 'Hamlet: Reloaded', venue: 'Park', openingDate: '2026-10-01', category: 'off-broadway' };
   assert.notEqual(checkForDuplicate(b, [a]).reason || '', 'Same venue + colon-segment title: "Hamlet" vs "Hamlet: Reloaded"');
 });
+
+// BRO-8432: Playbill names Theater 154 by its address. The pair compared unequal and ran
+// audit-provisional-venues.yml red (to-have-and-to-hold-off-broadway-2026).
+test('venuesMatch: Theater 154 equals its address, 154 Christopher Street (BRO-8432)', () => {
+  assert.equal(venuesMatch('Theater 154', '154 Christopher Street'), true);
+  assert.equal(venuesMatch('Theatre 154', '154 Christopher St.'), true);
+  assert.equal(venuesMatch('Theater 154', '150 Christopher Street'), false);
+  assert.equal(venuesMatch('Theater 154', 'Christopher Street'), false);
+  assert.equal(venuesMatch('Theater 1540', '154 Christopher Street'), false);
+});
