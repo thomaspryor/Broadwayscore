@@ -1,25 +1,21 @@
 {
   "issueNumber": "bro-7275",
   "planId": "d9307358-3533-46bc-8f13-575332c5ead8",
-  "status": "partial",
+  "status": "pending",
   "createdAt": "2026-12-22T05:24:20.431Z",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Four stale show facts found while fixing the date audits (BRO-7275), each re-checked on 2026-12-22: Inter Alia's first preview slipped to November 11 (IBDB, Playbill); My Neighbour Totoro ends January 3 (totoroshow.com, westendtheatre.com) and Stranger Things in London December 23 (westendtheatre.com), both pinned so a ticket feed cannot move them back; Black Is The Color Of My Voice plays the Garrick on Mondays January 11 and 18 (westendtheatre.com, nimaxtheatres.com).",
+    "summary": "Four stale show facts found while fixing the date audits (BRO-7275), each re-checked on 2026-12-22: Inter Alia's first preview slipped to November 11 (IBDB, Playbill); My Neighbour Totoro ends January 3 (totoroshow.com, westendtheatre.com) and Stranger Things in London December 23 (westendtheatre.com), both pinned by the closingDate edit itself, so a ticket feed cannot move them back; Black Is The Color Of My Voice plays the Garrick on Mondays January 11 and 18 (westendtheatre.com, nimaxtheatres.com).",
     "steps": [
       "shows.json: inter-alia-2026.previewsStartDate",
       "shows.json: my-neighbour-totoro-west-end-2025.closingDate",
       "shows.json: my-neighbour-totoro-west-end-2025.closingDateSource",
       "shows.json: stranger-things-the-first-shadow-west-end-2023.closingDate",
       "shows.json: stranger-things-the-first-shadow-west-end-2023.closingDateSource",
-      "shows.json: black-is-the-color-of-my-voice-west-end-2026.venue",
-      "shows.json: my-neighbour-totoro-west-end-2025.closingDateUpdatedAt",
-      "shows.json: my-neighbour-totoro-west-end-2025.humanCorrectedClosingDate",
-      "shows.json: stranger-things-the-first-shadow-west-end-2023.closingDateUpdatedAt",
-      "shows.json: stranger-things-the-first-shadow-west-end-2023.humanCorrectedClosingDate"
+      "shows.json: black-is-the-color-of-my-voice-west-end-2026.venue"
     ],
     "riskLevel": "low",
     "actions": [
@@ -76,97 +72,7 @@
         "oldValue": "Duchess Theatre",
         "newValue": "Garrick Theatre",
         "description": "shows.json: black-is-the-color-of-my-voice-west-end-2026.venue"
-      },
-      {
-        "type": "data-edit",
-        "file": "shows.json",
-        "showId": "my-neighbour-totoro-west-end-2025",
-        "field": "closingDateUpdatedAt",
-        "oldValue": null,
-        "newValue": "2026-12-22",
-        "description": "shows.json: my-neighbour-totoro-west-end-2025.closingDateUpdatedAt"
-      },
-      {
-        "type": "data-edit",
-        "file": "shows.json",
-        "showId": "my-neighbour-totoro-west-end-2025",
-        "field": "humanCorrectedClosingDate",
-        "oldValue": null,
-        "newValue": true,
-        "description": "shows.json: my-neighbour-totoro-west-end-2025.humanCorrectedClosingDate"
-      },
-      {
-        "type": "data-edit",
-        "file": "shows.json",
-        "showId": "stranger-things-the-first-shadow-west-end-2023",
-        "field": "closingDateUpdatedAt",
-        "oldValue": "2026-06-11",
-        "newValue": "2026-12-22",
-        "description": "shows.json: stranger-things-the-first-shadow-west-end-2023.closingDateUpdatedAt"
-      },
-      {
-        "type": "data-edit",
-        "file": "shows.json",
-        "showId": "stranger-things-the-first-shadow-west-end-2023",
-        "field": "humanCorrectedClosingDate",
-        "oldValue": null,
-        "newValue": true,
-        "description": "shows.json: stranger-things-the-first-shadow-west-end-2023.humanCorrectedClosingDate"
       }
     ]
-  },
-  "executedAt": "2026-12-22T08:55:00.932Z",
-  "results": [
-    {
-      "action": "data-edit",
-      "ok": true,
-      "msg": "shows.json: previewsStartDate updated for inter-alia-2026"
-    },
-    {
-      "action": "data-edit",
-      "ok": true,
-      "msg": "shows.json: closingDate updated for my-neighbour-totoro-west-end-2025"
-    },
-    {
-      "action": "data-edit",
-      "ok": true,
-      "msg": "shows.json: closingDateSource updated for my-neighbour-totoro-west-end-2025"
-    },
-    {
-      "action": "data-edit",
-      "ok": true,
-      "msg": "shows.json: closingDate updated for stranger-things-the-first-shadow-west-end-2023"
-    },
-    {
-      "action": "data-edit",
-      "ok": true,
-      "msg": "shows.json: closingDateSource updated for stranger-things-the-first-shadow-west-end-2023"
-    },
-    {
-      "action": "data-edit",
-      "ok": true,
-      "msg": "shows.json: venue updated for black-is-the-color-of-my-voice-west-end-2026"
-    },
-    {
-      "action": "data-edit",
-      "ok": false,
-      "reason": "Field \"closingDateUpdatedAt\" not allowed in shows.json"
-    },
-    {
-      "action": "data-edit",
-      "ok": false,
-      "reason": "Field \"humanCorrectedClosingDate\" not allowed in shows.json"
-    },
-    {
-      "action": "data-edit",
-      "ok": false,
-      "reason": "Field \"closingDateUpdatedAt\" not allowed in shows.json"
-    },
-    {
-      "action": "data-edit",
-      "ok": false,
-      "reason": "Field \"humanCorrectedClosingDate\" not allowed in shows.json"
-    }
-  ],
-  "executedIn": "ci"
+  }
 }
