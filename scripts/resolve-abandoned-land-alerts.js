@@ -2,7 +2,8 @@
 'use strict';
 // BRO-9066 / BRO-9201: resolve "Landing blocked ... on land/<ref>" alerts whose
 // ref will never land: deleted from origin, or left behind after its Linear card
-// finished (the work landed through another ref). Default is a dry run; --apply
+// finished, or its work is proven on main through another ref (BRO-9774).
+// Default is a dry run; --apply
 // resolves through owner-alert-router.resolveCondition. Runs from
 // sweep-resolved-alert-cards.js --apply in the daily health job.
 //   node scripts/resolve-abandoned-land-alerts.js [--apply]
@@ -11,6 +12,7 @@ const { spawnSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) { console.log('Usage: node scripts/resolve-abandoned-land-alerts.js [--apply]'); process.exit(0); }
 const { openLandAlerts, decideLandAlert } = require('./lib/abandoned-land-alert-resolve.js');
+const { checkLandAlertWorkOnMain } = require('./lib/land-alert-work-on-main.js');
 const ROOT = path.resolve(__dirname, '..');
 const LEDGER = path.join(ROOT, 'data/audit/alert-ledger.json');
 // The router writes its own per-machine ledger off CI; this sweep owns the tracked one.
@@ -61,7 +63,12 @@ async function main() {
       }
       cardStateType = cardState.get(a.card);
     }
-    const d = decideLandAlert(a, { remoteRefs, cardStateType, now, landedBranches });
+    const context = { remoteRefs, cardStateType, now, landedBranches };
+    let d = decideLandAlert(a, context);
+    if (!d.resolve) {
+      const workOnMain = checkLandAlertWorkOnMain(a, { remoteRefs, now, cwd: ROOT });
+      d = decideLandAlert(a, { ...context, workOnMain });
+    }
     if (!d.resolve) { kept++; console.log(`left open: ${a.ref} (${d.reason})`); continue; }
     if (apply) {
       // A land run may have re-fired this alert while the sweep looked things up: re-read before resolving.
