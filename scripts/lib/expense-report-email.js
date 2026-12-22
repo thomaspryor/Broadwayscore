@@ -11,7 +11,7 @@
  */
 const { escapeHtml, FONT } = require('./email-templates');
 const { sendOwnerEmail, findEarlierSend } = require('./owner-email-send');
-const { renderChartPng } = require('./traffic-report-email');
+const { renderChartPng } = require('./quickchart');
 const { money, shortDate, monthName, ordinal, shiftMonth: shiftMonthLocal } = require('./expense-report');
 
 const FROM_NAME = 'BWSC Costs';

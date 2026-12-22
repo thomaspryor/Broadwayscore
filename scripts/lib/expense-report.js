@@ -489,7 +489,15 @@ function firstBusinessDay(date) {
   return `${m}-01`;
 }
 
-module.exports = {
+/** --auto: monthly on the first business day, weekly on Mondays; a Monday that is both gets both. */
+function autoModes(asOf) {
+  const out = [];
+  if (asOf === firstBusinessDay(asOf)) out.push('monthly');
+  if (new Date(`${asOf}T12:00:00Z`).getUTCDay() === 1) out.push('weekly');
+  return out;
+}
+
+module.exports = { autoModes,
   buildWeeklyCheck, buildMonthlyReport, judge, recurringVendors, firstBusinessDay,
   money, ordinal, shortDate, monthName, shiftMonth, addDays, GROUPS, BUSINESS_HINTS, isAnthropicOverage,
 };

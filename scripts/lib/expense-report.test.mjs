@@ -150,7 +150,7 @@ test('scraping section: judged per metric, flags a spike and a plan running out'
 });
 
 test('--auto: Monday that is the first business day sends both reports; other days pick one or none', async () => {
-  const { autoModes } = require('../send-expense-report.js');
+  const { autoModes } = require('./expense-report.js');
   assert.deepEqual(autoModes('2027-02-01'), ['monthly', 'weekly']); // Monday Feb 1
   assert.deepEqual(autoModes('2026-12-28'), ['weekly']);
   assert.deepEqual(autoModes('2027-01-01'), ['monthly']); // Friday Jan 1

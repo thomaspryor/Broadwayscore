@@ -19,7 +19,7 @@
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
-const { buildWeeklyCheck, buildMonthlyReport, firstBusinessDay, shiftMonth } = require('./lib/expense-report');
+const { buildWeeklyCheck, buildMonthlyReport, autoModes, shiftMonth } = require('./lib/expense-report');
 const { sendExpenseEmail } = require('./lib/expense-report-email');
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
@@ -40,14 +40,6 @@ async function main() {
   for (const mode of modes) {
     try { await runMode(mode, asOf); } catch (e) { console.error(`[expense-report] ${mode}: ${e.message}`); process.exitCode = 1; }
   }
-}
-
-/** Monthly on the first business day, weekly on Mondays; a Monday that is both gets both. */
-function autoModes(asOf) {
-  const out = [];
-  if (asOf === firstBusinessDay(asOf)) out.push('monthly');
-  if (new Date(`${asOf}T12:00:00Z`).getUTCDay() === 1) out.push('weekly');
-  return out;
 }
 
 async function runMode(mode, asOf) {
@@ -89,6 +81,5 @@ async function runMode(mode, asOf) {
   if (!res.sent && !res.alreadySent && !args['dry-run']) process.exitCode = 1;
 }
 
-module.exports = { autoModes };
 
-if (require.main === module) main().catch((e) => { console.error(`[expense-report] ${e.message}`); process.exit(1); });
+main().catch((e) => { console.error(`[expense-report] ${e.message}`); process.exit(1); });

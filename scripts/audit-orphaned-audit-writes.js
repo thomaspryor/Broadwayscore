@@ -25,6 +25,10 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 // workflow for each exemption. Retained gaps and evidence are documented in
 // scripts/orphaned-audit-writes-triage.md. Do not exempt an unstaged durable write.
 const EXEMPT = {
+  "scripts/send-expense-report.js|data/audit/provider-spend-daily.jsonl":
+    "read-only: the owner cost email reads the provider usage ledger that data-health-check.yml writes and commits (BRO-9749); it writes nothing",
+  "scripts/send-expense-report.js|data/audit/claude-session-cost.jsonl":
+    "read-only: the monthly cost email reads the session cost log for context (BRO-9749); it writes nothing",
   "scripts/catalog-gap-weekly.js|data/audit/catalog-gap-dispositions.json":
     "read-only: the weekly gap step only reads the dispositions a person or board worker records (BRO-9644); its own write is _catalog-gap-weekly.json, which the census commit step stages",
   "scripts/discover-new-shows.js|data/audit/london-listing-rows.json":
