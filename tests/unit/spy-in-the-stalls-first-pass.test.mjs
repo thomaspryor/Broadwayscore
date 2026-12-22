@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const ow = require('../../scripts/lib/outlet-opening-window.js');
 const poller = require('../../scripts/outlet-listing-poller.js');
 
