@@ -80,6 +80,8 @@ function siteQueries(end, realWhere) {
   };
   Object.defineProperty(queries, 'why', { value: why, enumerable: false });
   Object.defineProperty(queries, 'whyTotals', { value: whyTotals, enumerable: false });
+  // The building blocks, so the owner dashboard (lib/ceo-dashboard) counts people by the same rule.
+  Object.defineProperty(queries, 'parts', { value: { people, SRC, SEEN, D, E }, enumerable: false });
   return queries;
 }
 
