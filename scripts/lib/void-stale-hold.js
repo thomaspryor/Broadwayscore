@@ -72,7 +72,7 @@ async function staleHoldSettled(hold, { githubApi: api = githubApi, netGit, git 
   const exp = compareExpectations(compare);
   if (exp.settled) return true;
   // The tip tree of main is all this needs: depth 1, never a by-date deepen.
-  // depth1-fetch-ok: read-only ls-tree of main's tip into its own ref; origin/main is never grafted (BRO-7789)
+  // depth1-fetch-ok: only reached on an ALREADY-shallow CI checkout (record-owner-answer: old && shallow), never a complete clone (BRO-7789, BRO-8968)
   await netGit(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', '+refs/heads/main:refs/remotes/void-check/main']);
   const mainBlobs = parseLsTree(git(['--literal-pathspecs', 'ls-tree', '-z', 'refs/remotes/void-check/main', '--', ...exp.want.map((w) => w.path)]));
   return mainMatches(exp.want, mainBlobs);
@@ -91,7 +91,7 @@ async function approveHoldNoBase(hold, signedPatch, { githubApi: api = githubApi
   if (!/^[0-9a-f]{40}$/.test(String(base || ''))) throw new Error('GitHub compare gave no merge base for the hold');
   let id;
   try {
-    // depth1-fetch-ok: read-only, base commit into its own ref; origin/main is never grafted (BRO-7789)
+    // depth1-fetch-ok: only reached on an ALREADY-shallow CI checkout (record-owner-answer: old && shallow), never a complete clone (BRO-7789, BRO-8968)
     await netGit(['fetch', '--quiet', '--no-tags', '--depth=1', 'origin', `+${base}:refs/remotes/void-check/base`]);
     id = patchIdOfDiff(git(['diff', '--binary', 'refs/remotes/void-check/base', `origin/${hold}`]));
   } catch (e) { return false; } // unreadable merge base: not provably settled, never a wrong true

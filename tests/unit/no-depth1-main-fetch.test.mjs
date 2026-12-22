@@ -20,6 +20,11 @@ const DIRS = ['scripts', '.claude/hooks'];
 const EXT = /\.(js|mjs|cjs|ts|sh)$/;
 const FETCH_DEPTH1_MAIN = /fetch.*--depth[= ]1\b.*\bmain\b|fetch.*\bmain\b.*--depth[= ]1\b/i;
 const WAIVER = /depth1-fetch-ok:\s*\S/;
+// BRO-8968: a waiver may not rest on "it only reads": .git/shallow is repo-wide, so the fetched tip is
+// grafted parentless whatever ref it lands in or is read from. image-pointers.js was waived as a
+// "read-only tree listing via FETCH_HEAD" and made collect-review-texts' complete checkout shallow,
+// which broke its final push. Fetch into a throwaway repo (scripts/lib/isolated-tip-fetch.js) instead.
+const FALSE_PREMISE = /depth1-fetch-ok:.*\b(read-only|never grafted|own ref|tree listing|never a merge)/i;
 
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -36,7 +41,8 @@ export function findDepth1MainFetches(source) {
     const t = line.trim();
     if (/^(#|\/\/|\*|\/\*)/.test(t)) return;
     if (!FETCH_DEPTH1_MAIN.test(line)) return;
-    if (WAIVER.test(line) || (i > 0 && WAIVER.test(lines[i - 1]))) return;
+    const waiver = WAIVER.test(line) ? line : (i > 0 && WAIVER.test(lines[i - 1]) ? lines[i - 1] : null);
+    if (waiver && !FALSE_PREMISE.test(waiver)) return;
     hits.push(i + 1);
   });
   return hits;
@@ -48,6 +54,12 @@ test('detector: flags a bare depth-1 main fetch, honours the waiver and comments
   assert.deepEqual(findDepth1MainFetches('# depth1-fetch-ok: data repo, reset to FETCH_HEAD\ngit fetch --depth 1 origin main'), []);
   assert.deepEqual(findDepth1MainFetches('// git fetch --depth=1 origin main is wrong'), []);
   assert.deepEqual(findDepth1MainFetches("run(['fetch', ...repoDepthArgs({ repoRoot }), 'origin', 'main'])"), []);
+});
+
+test('detector: a "read-only" waiver is not a waiver (BRO-8968: .git/shallow is repo-wide)', () => {
+  assert.deepEqual(findDepth1MainFetches("// depth1-fetch-ok: read-only tree listing via FETCH_HEAD, never a merge/push base\nrunGit('git', ['fetch', '--quiet', '--depth=1', 'origin', 'main'])"), [2]);
+  assert.deepEqual(findDepth1MainFetches("// depth1-fetch-ok: read-only ls-tree into its own ref; origin/main is never grafted\nnetGit(['fetch', '--depth=1', 'origin', '+refs/heads/main:refs/remotes/x/main'])"), [2]);
+  assert.deepEqual(findDepth1MainFetches("// depth1-fetch-ok: throwaway bare repo under os.tmpdir()\nargs.push('--depth=1', url, 'refs/heads/main')"), []);
 });
 
 test('no unwaived depth-1 fetch of main in scripts/ or .claude/hooks/', () => {

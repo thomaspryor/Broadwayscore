@@ -26,11 +26,15 @@ let _mainTree = null;
 function fileOnOriginMain(value, { cwd = path.join(__dirname, '..', '..') } = {}) {
   try {
     if (_mainTree === null) {
-      const cp = require('child_process');
-      // depth1-fetch-ok: read-only tree listing via FETCH_HEAD, never a merge/push base
-      require('./git-proc-guard.js').runGit('git', ['fetch', '--quiet', '--depth=1', 'origin', 'main'], { cwd, timeout: 60_000 });
-      const r = cp.spawnSync('git', ['ls-tree', '-r', '--name-only', 'FETCH_HEAD', 'public/images/shows/'], { cwd, encoding: 'utf8', timeout: 30_000, maxBuffer: 256 * 1024 * 1024 });
-      _mainTree = r.status === 0 ? new Set(r.stdout.split('\n').filter(Boolean)) : new Set();
+      // BRO-8968: never fetch at depth 1 into `cwd` itself. That wrote main's tip into .git/shallow, so the
+      // complete CI checkout turned shallow, HEAD lost its merge-base with origin/main, and the job's final
+      // push-with-retry.sh refused to push (collect-review-texts red). Read the tree in a throwaway repo.
+      try {
+        const out = require('./isolated-tip-fetch.js').withIsolatedTip(cwd,
+          (git) => git(['ls-tree', '-r', '--name-only', 'FETCH_HEAD', 'public/images/shows/']),
+          { filter: 'blob:none', timeoutMs: 120_000 });
+        _mainTree = new Set(out.split('\n').filter(Boolean));
+      } catch { _mainTree = new Set(); }
     }
     return _mainTree.has('public' + decodeURIComponent(String(value).split(/[?#]/)[0]));
   } catch { return false; }

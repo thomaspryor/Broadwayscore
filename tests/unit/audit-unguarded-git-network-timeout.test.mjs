@@ -83,8 +83,11 @@ test('push-rescue routes its git wrapper through the guarded helper (the scanner
 
 test('network-capable library callers use the process guard', async () => {
   const fs = await import('node:fs');
-  for (const file of ['scripts/lib/deploy-reveal.js', 'scripts/lib/image-pointers.js']) {
+  for (const file of ['scripts/lib/deploy-reveal.js']) {
     const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
     assert.match(src, /require\('\.\/git-proc-guard\.js'\)\.runGit\('git',/);
   }
+  // BRO-8968: image-pointers fetches through isolated-tip-fetch.js (throwaway repo), which uses the guard.
+  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/lib/image-pointers.js'), 'utf8'), /require\('\.\/isolated-tip-fetch\.js'\)\.withIsolatedTip\(/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/lib/isolated-tip-fetch.js'), 'utf8'), /require\('\.\/git-proc-guard\.js'\)\.runGitOrThrow\(/);
 });

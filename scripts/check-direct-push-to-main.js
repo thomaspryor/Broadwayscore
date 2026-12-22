@@ -28,8 +28,6 @@
 'use strict';
 
 const fs = require('fs');
-const { execFileSync } = require('child_process');
-const { runGitOrThrow } = require('./lib/git-proc-guard.js'); // BRO-7458: orphaned helpers killed on timeout
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { LANDINGS_REL, parseLandings, classifyDirectPush, buildDirectPushAlert } = require('./lib/landings-ledger.js');
 
@@ -59,17 +57,20 @@ function parseArgs(argv) {
 // origin/main's CURRENT ledger, not the checkout's: the row for this very
 // push is committed by land.yml after the push event fires.
 function fetchOriginLandings(repoDir) {
+  // BRO-8968: read main's tip in a throwaway repo. A depth-1 fetch into repoDir grafted the tip into its
+  // .git/shallow, and this workflow then commits the alert ledger and pushes from that same checkout.
+  let fetched = false;
   try {
-    // depth1-fetch-ok: CI-only (check-direct-push-to-main.yml, land.yml), a throwaway checkout (BRO-7789)
-    runGitOrThrow(['fetch', '--depth=1', '-q', 'origin', 'main'], { cwd: repoDir, stdio: 'ignore', timeout: 90_000 });
+    return require('./lib/isolated-tip-fetch.js').withIsolatedTip(repoDir, (git) => {
+      fetched = true;
+      try {
+        return { available: true, rows: parseLandings(git(['show', `FETCH_HEAD:${LANDINGS_REL}`])) };
+      } catch {
+        return { available: false, rows: [] };
+      }
+    }, { timeoutMs: 90_000 });
   } catch {
-    return null;
-  }
-  try {
-    const text = execFileSync('git', ['show', `FETCH_HEAD:${LANDINGS_REL}`], { cwd: repoDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30_000, maxBuffer: 512 * 1024 * 1024 });
-    return { available: true, rows: parseLandings(text) };
-  } catch {
-    return { available: false, rows: [] };
+    return fetched ? { available: false, rows: [] } : null;
   }
 }
 
