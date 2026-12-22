@@ -27,7 +27,7 @@ function siteQueries(end, realWhere) {
   const D = `dateDiff('day',toDate('${EPOCH}'),toDate(${TS}))`;
   const LIM = `timestamp>='${EPOCH} 05:00:00' AND timestamp<'${addDays(end, 2)} 00:00:00' AND toDate(${TS})<=toDate('${end}') AND ${realWhere}`;
   // Events the page fires by itself (a prompt shown, a test exposure, an ad drawn) say nothing about a person.
-  const AUTO = "match(event,'(_shown|_exposed|_exposure|_displayed|_rendered|_viewed|_page_view|_overlay|_error|_crash|_reload|_migrated|_sent)$')";
+  const AUTO = "match(event,'(_shown|_exposed|_exposure|_displayed|_rendered|_viewed|_page_view|_overlay|_error|_crash|_reload|_migrated|_sent|_called|_bypassed)$')";
   const SEEN = `${LIM} AND ifNull(properties.$lib,'web') NOT IN ('posthog-react-native','posthog-node') AND ((event='$pageview' AND properties.$host='broadwayscorecard.com') OR (event!='$pageview' AND NOT ${AUTO}))`;
   const P = 'properties.$pathname';
   const SECTION = `multiIf(${P}='/','Home page',startsWith(${P},'/show/'),'Show pages',startsWith(${P},'/browse'),'Best-of and browse lists',startsWith(${P},'/off-broadway'),'Off-Broadway page',match(${P},'^/(off-)?west-end'),'West End pages',startsWith(${P},'/guides'),'Guides',startsWith(${P},'/critic'),'Critic pages',startsWith(${P},'/biz'),'Money pages','Everything else')`;

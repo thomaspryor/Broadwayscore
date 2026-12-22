@@ -160,7 +160,7 @@ function trackingNote(site, search, cutovers = require('./analytics-cutovers').C
   if (!G || !L || L.length !== G.length || L.some((v) => !(v > 0))) return say(`${head} We could not check that against Google's own numbers this week, so read "over 6 months" with care.`);
   const rate = (a, b) => sum(G.slice(a, b)) / sum(L.slice(a, b));
   const was = rate(0, at); const is = rate(at + 1, G.length); const diff = is / was - 1;
-  return say(`${head} ${Math.abs(diff) < 0.1 ? `It made little difference: for every 100 clicks Google counts, we counted ${Math.round(was * 100)} visits before and ${Math.round(is * 100)} since.` : `For every 100 clicks Google counts, we counted ${Math.round(was * 100)} visits before and ${Math.round(is * 100)} since, so about ${pct(Math.abs(diff))} of the ${diff > 0 ? 'rise' : 'fall'} over 6 months may be counting.`}`);
+  return say(`${head} ${Math.abs(diff) < 0.1 ? `It made little difference: for every 100 clicks Google counts, we counted ${Math.round(was * 100)} visits before and ${Math.round(is * 100)} since.` : `For every 100 clicks Google counts, we counted ${Math.round(was * 100)} visits before and ${Math.round(is * 100)} since. ${diff > 0 ? 'Part of any rise over 6 months is better counting, not more people.' : 'We now count fewer visits per click, so real growth may be higher than shown.'}`}`);
 }
 
 const listOf = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} or ${a[a.length - 1]}` : a[0]);
