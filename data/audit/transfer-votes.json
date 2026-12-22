@@ -43,9 +43,9 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-22T05:09:19.472Z",
+    "at": "2026-12-22T05:27:46.575Z",
     "gateOk": true,
-    "open": 4,
+    "open": 5,
     "splitFinal": 0,
     "rechecksLeft": 0
   },
@@ -106,8 +106,13 @@
     ]
   },
   "recheck:much-ado-about-nothing-royal-shakespeare-regional-2025>much-ado-about-nothing-2026": {
-    "at": "2026-12-21T17:29:37.454Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:27:45.951Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "much-ado-about-nothing-royal-shakespeare-regional-2025>much-ado-about-nothing-2026"
+    ]
   },
   "regional:the-sound-of-music-regional-2022:the-sound-of-music-2027": {
     "at": "2026-12-22T04:34:34.116Z",
@@ -204,8 +209,13 @@
     "via": "model vote"
   },
   "recheck:mamma-mia-regional-2021>mamma-mia-2025": {
-    "at": "2026-12-22T04:35:09.322Z",
-    "outcome": "split"
+    "at": "2026-12-22T05:27:45.951Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "mamma-mia-regional-2021>mamma-mia-2025"
+    ]
   },
   "recheck:ohio-state-murders-regional-2021>ohio-state-murders-2022": {
     "at": "2026-12-22T05:09:18.736Z",
@@ -266,5 +276,13 @@
     "distinct": [
       "ragtime-regional-2021>ragtime-2025"
     ]
+  },
+  "regional:damn-yankees-regional-2023:damn-yankees-2027": {
+    "at": "2026-12-22T05:27:42.984Z",
+    "outcome": "split"
+  },
+  "regional:its-a-wonderful-life-a-live-radio-play-regional-2026-citadel-theatre-company:its-a-wonderful-life-a-live-radio-play-2026": {
+    "at": "2026-12-22T05:27:45.947Z",
+    "outcome": "split"
   }
 }
