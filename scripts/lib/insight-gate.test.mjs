@@ -32,3 +32,12 @@ test('an insight needs a comparison, a real change and an action', () => {
   assert.ok(keepInsight({ comparison: 'our list pages at the same position', verdict: 'down', action: 'test a new title' }).keep);
   assert.deepEqual(keepInsight({ comparison: 'typical week', verdict: 'normal', action: 'x' }).why, ['within normal weekly swings']);
 });
+
+test('edge cases: flat or zero reference, tiny normal level, refWeeks past the end', () => {
+  assert.equal(judgeAgainstDemand([50, 50, 50, 50, 50, 52], [10, 10, 10, 10, 10, 10]).verdict, 'normal');
+  assert.equal(judgeAgainstDemand([0, 0, 0, 0, 0, 30], [10, 10, 10, 10, 10, 10]).verdict, 'too-few');
+  assert.equal(judgeWeek(25, [1, 2, 1, 2]).verdict, 'too-few');
+  const d = [100, 100, 100, 100, 100, 100, 100];
+  assert.equal(judgeAgainstDemand([100, 92, 108, 98, 104, 97, 70], d, { refWeeks: [0, 99] }).verdict, 'down');
+  assert.ok(isExpectedShowDrop({ status: 'open', openingDate: '2027-02-01' }, '2026-12-20'));
+});
