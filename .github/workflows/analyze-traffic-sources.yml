@@ -38,7 +38,7 @@ on:
         required: false
         default: 'true'
       social_preview:
-        description: 'true = also send the social channels email with "[Preview]" in the subject (saves no history), even while it is switched off'
+        description: 'true = also send the social channels email with "[Preview]" in the subject (saves no history), even while it is switched off by SOCIAL_CHANNELS_EMAIL_DISABLED'
         required: false
         default: 'false'
 
@@ -217,14 +217,15 @@ jobs:
         run: node scripts/build-social-report.js --out=traffic-analysis/social-report.json
 
       # Weekly social channels email to the owner (BRO-9741), separate from the
-      # traffic email. Off until vars.SOCIAL_CHANNELS_EMAIL_ENABLED is 'true';
-      # social_preview sends a "[Preview]" copy and saves nothing. The script
+      # traffic email. On (owner said yes 2026-12-22); kill switch: repo variable
+      # SOCIAL_CHANNELS_EMAIL_DISABLED=true. A preview=true dispatch also sends a
+      # "[Preview]" social copy; social_preview sends a "[Preview]" copy and saves nothing. The script
       # keeps one snapshot per week in the private repo's analytics/ (written
       # only after a real send, stamped emailedAt), so the 13:30 backup cron or
       # a check-cron-health redispatch neither re-measures nor re-sends the week
       # (plus a Resend Idempotency-Key). Non-fatal: never turns the run red.
       - name: Social channels email (owner only)
-        if: always() && ((vars.SOCIAL_CHANNELS_EMAIL_ENABLED == 'true' && inputs.send_email != 'false') || inputs.social_preview == 'true')
+        if: always() && ((vars.SOCIAL_CHANNELS_EMAIL_DISABLED != 'true' && inputs.send_email != 'false') || inputs.social_preview == 'true')
         continue-on-error: true
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
