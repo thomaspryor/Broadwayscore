@@ -32,7 +32,7 @@ function fileOnOriginMain(value, { cwd = path.join(__dirname, '..', '..') } = {}
       try {
         const out = require('./isolated-tip-fetch.js').withIsolatedTip(cwd,
           (git) => git(['ls-tree', '-r', '--name-only', 'FETCH_HEAD', 'public/images/shows/']),
-          { filter: 'blob:none', timeoutMs: 120_000 });
+          { timeoutMs: 120_000 });
         _mainTree = new Set(out.split('\n').filter(Boolean));
       } catch { _mainTree = new Set(); }
     }

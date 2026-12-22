@@ -75,6 +75,23 @@ test('withIsolatedTip: unreachable origin throws, checkout untouched', () => {
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
 
+test('an inherited GIT_DIR cannot point the isolated fetch back at the checkout', () => {
+  const { base, work } = fixture();
+  const saved = process.env.GIT_DIR;
+  try {
+    process.env.GIT_DIR = path.join(work, '.git');
+    const modPath = path.join(ROOT, 'scripts/lib/image-pointers.js');
+    delete require.cache[require.resolve(modPath)];
+    const { fileOnOriginMain } = require(modPath);
+    assert.equal(fileOnOriginMain('/images/shows/new-show/poster.webp', { cwd: work }), true);
+    delete process.env.GIT_DIR;
+    assertComplete(work);
+  } finally {
+    if (saved === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = saved;
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
 test('authEnv carries extraheader via GIT_CONFIG_* env, appended after existing entries', () => {
   const { base, work } = fixture();
   try {

@@ -59,7 +59,8 @@ test('detector: flags a bare depth-1 main fetch, honours the waiver and comments
 test('detector: a "read-only" waiver is not a waiver (BRO-8968: .git/shallow is repo-wide)', () => {
   assert.deepEqual(findDepth1MainFetches("// depth1-fetch-ok: read-only tree listing via FETCH_HEAD, never a merge/push base\nrunGit('git', ['fetch', '--quiet', '--depth=1', 'origin', 'main'])"), [2]);
   assert.deepEqual(findDepth1MainFetches("// depth1-fetch-ok: read-only ls-tree into its own ref; origin/main is never grafted\nnetGit(['fetch', '--depth=1', 'origin', '+refs/heads/main:refs/remotes/x/main'])"), [2]);
-  assert.deepEqual(findDepth1MainFetches("// depth1-fetch-ok: throwaway bare repo under os.tmpdir()\nargs.push('--depth=1', url, 'refs/heads/main')"), []);
+  assert.deepEqual(findDepth1MainFetches("// depth1-fetch-ok: throwaway bare repo under os.tmpdir()\nconst a = ['fetch', '--depth=1', 'origin', 'refs/heads/main'];"), []);
+  assert.deepEqual(findDepth1MainFetches("const a = ['fetch', '--depth=1', 'origin', 'refs/heads/main'];"), [1]);
 });
 
 test('no unwaived depth-1 fetch of main in scripts/ or .claude/hooks/', () => {
