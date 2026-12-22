@@ -1,19 +1,38 @@
 {
-  "updatedAt": "2026-12-22T19:35:50.589Z",
-  "processed": 3,
-  "failed": 1,
-  "successRate": "75.0%",
+  "updatedAt": "2026-12-22T19:44:22.580Z",
+  "processed": 17,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 5,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 6,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 1
+    "archiveToday": 0,
+    "archive": 4
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-22T18:47:52.305Z",
+      "event": "bb-session",
+      "session": "1b700bdd",
+      "url": "https://www.metrmag.com/latest-reviews/a-christmas-carol-adaptation-by-troy-sieb"
+    },
+    {
+      "t": "2026-12-22T19:40:29.781Z",
+      "event": "bb-session",
+      "session": "2e2509ff",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-22T19:43:44.750Z",
+      "event": "bb-session",
+      "session": "5bc8daf0",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ]
 }

@@ -1,32 +1,79 @@
 {
   "processed": [
-    "the-rise-and-fall-of-little-voice-west-end-2026/guardian--unknown.json",
-    "the-rise-and-fall-of-little-voice-west-end-2026/islingtontribune--lucy-popescu.json",
-    "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json"
-  ],
-  "failed": [
-    "the-rise-and-fall-of-little-voice-west-end-2026/londonlivinglarge--unknown.json"
+    "a-christmas-carol-the-musical-off-broadway-2026/metrmag--unknown.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+    "inter-alia-2026/new-york-city-theatre--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "the-rise-and-fall-of-little-voice-west-end-2026/guardian--unknown.json",
-      "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json"
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "a-christmas-carol-the-musical-off-broadway-2026/metrmag--unknown.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [
-      "data/review-texts/the-rise-and-fall-of-little-voice-west-end-2026/londonlivinglarge--unknown.json"
-    ],
+    "archiveToday": [],
     "archive": [
-      "the-rise-and-fall-of-little-voice-west-end-2026/islingtontribune--lucy-popescu.json"
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "inter-alia-2026/new-york-city-theatre--unknown.json"
     ]
   },
-  "startTime": "2026-12-22T19:34:11.865Z",
-  "lastProcessed": "the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json",
-  "log": []
+  "startTime": "2026-12-22T18:47:03.590Z",
+  "lastProcessed": "inter-alia-2026/new-york-city-theatre--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-22T18:47:52.305Z",
+      "event": "bb-session",
+      "session": "1b700bdd",
+      "url": "https://www.metrmag.com/latest-reviews/a-christmas-carol-adaptation-by-troy-sieb"
+    },
+    {
+      "t": "2026-12-22T19:40:29.781Z",
+      "event": "bb-session",
+      "session": "2e2509ff",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-22T19:43:44.750Z",
+      "event": "bb-session",
+      "session": "5bc8daf0",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ],
+  "failed": []
 }
