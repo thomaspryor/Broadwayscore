@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getBroadwayShows } from '@/lib/data-core';
+import { getBroadwayShows, getNYTCriticsPickShowIds } from '@/lib/data-core';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { BlendedTrioDisplay, ShowListCard } from '@/components/show-cards';
 import { createShowSerializer } from '@/lib/serialize-show';
@@ -285,13 +285,32 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
   const fmtMonth = (iso?: string) => iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : null;
   const notReviewedLine = (r: { status: string; openingDate: string; previewsStartDate?: string }) => {
     const opens = fmtMonth(r.openingDate);
-    if (r.status === 'previews') return opens ? `In previews · opens ${opens}` : 'In previews';
+    if (r.status === 'previews') return opens ? ['In previews', `Opens ${opens}`] : 'In previews';
     if (r.status === 'upcoming') {
       if (opens) return `Opens ${opens}`;
       const prev = fmtMonth(r.previewsStartDate);
       return prev ? `Previews ${prev}` : 'Dates to be announced';
     }
     return 'Awaiting reviews';
+  };
+  // Extra facts on each row (owner asked what else belongs, Dec 22): a New
+  // York Times Critic's Pick, and a closing date for a show with one set.
+  // Information only: neither feeds the ranking.
+  const nytPickIds = getNYTCriticsPickShowIds();
+  const fmtDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const rowFacts = (slug: string): React.ReactNode[] => {
+    const full = showBySlug.get(slug);
+    if (!full) return [];
+    const out: React.ReactNode[] = [];
+    if (nytPickIds.has(full.id)) out.push(<span key="nyt" className="text-gray-300">NYT Pick</span>);
+    if (full.closingDate && full.status !== 'closed') out.push(<span key="close">Closes {fmtDay(full.closingDate)}</span>);
+    else if (full.status === 'closed' && full.closingDate) out.push(<span key="closed">Closed {fmtDay(full.closingDate)}</span>);
+    return out;
+  };
+  const joinSub = (...parts: React.ReactNode[]) => {
+    const items = parts.flat().filter(p => p != null && p !== false && p !== '');
+    if (items.length === 0) return undefined;
+    return <>{items.map((p, i) => <span key={i}>{i > 0 && ' · '}<span className="whitespace-nowrap">{p}</span></span>)}</>;
   };
   const { ruledOnDates } = getSeasonCategoryRulings(toAwardsSeason(season.label));
   const ineligibleShows = getIneligibleShows(allShows, season);
@@ -318,7 +337,6 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
   const reviewedCount = earlyBlocks.reduce((n, b) => n + b.ranked.length + b.unranked.length, 0);
   const contenderCount = earlyBlocks.reduce((n, b) => n + b.ranked.length + b.unranked.length + b.notReviewed.length, 0);
   const firstRulingDate = ruledOnDates[0] ?? null;
-  const fmtDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const awaitingOpeningNight = previewsThisSeason.length;
 
   // Softmax win probabilities per major category (T=7) — same logic as Nominations Center,
@@ -790,7 +808,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
               // or a show whose category is genuinely unsettled. Most shows are
               // plainly a new musical, new play or revival (owner, 2026-12-21).
               const ruledTag = (slug: string) => getTonyCategoryRuling(showBySlug.get(slug)?.id ?? '')?.category
-                ? <span className="text-status-open">&#10003; Category ruled by the Tonys</span>
+                ? <span className="text-status-open">&#10003; Tony ruling</span>
                 : null;
               return (
                 <section key={cat.key} id={cat.key} className="mb-6 scroll-mt-20">
@@ -805,13 +823,15 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                         key={r.slug}
                         show={r}
                         rank={i + 1}
-                        sub={i === 0
-                          ? <><span className="text-brand font-semibold">Early leader</span>{ruledTag(r.slug) && <> · {ruledTag(r.slug)}</>}</>
-                          : ruledTag(r.slug)}
+                        sub={joinSub(
+                          i === 0 ? <span className="text-brand font-semibold">Early leader</span> : null,
+                          rowFacts(r.slug),
+                          ruledTag(r.slug),
+                        )}
                       />
                     ))}
                     {unranked.map(r => (
-                      <EarlyContenderRow key={r.slug} show={r} sub={<span className="text-status-previews">Not ranked yet: category not settled</span>} />
+                      <EarlyContenderRow key={r.slug} show={r} sub={joinSub(<span className="text-status-previews">Category not settled</span>, rowFacts(r.slug))} />
                     ))}
                     {notReviewed.length > 0 && (
                       <div className="px-3 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
@@ -819,7 +839,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                       </div>
                     )}
                     {notReviewed.map(r => (
-                      <EarlyContenderRow key={r.slug} show={r} tbd sub={<>{notReviewedLine(r)}{ruledTag(r.slug) && <> · {ruledTag(r.slug)}</>}</>} />
+                      <EarlyContenderRow key={r.slug} show={r} tbd sub={joinSub(notReviewedLine(r), ruledTag(r.slug))} />
                     ))}
                   </div>
                   {(ineligibleByCategory[cat.key]?.length ?? 0) > 0 && (
@@ -849,7 +869,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
                 <div className="bg-surface-raised rounded-xl border border-white/5 divide-y divide-white/5">
                   <EarlyContenderHeader />
                   {otherRows.map(r => (
-                    <EarlyContenderRow key={r.slug} show={r} tbd={r.compositeScore == null} sub={r.compositeScore == null ? notReviewedLine(r) : undefined} />
+                    <EarlyContenderRow key={r.slug} show={r} tbd={r.compositeScore == null} sub={joinSub(r.compositeScore == null ? notReviewedLine(r) : null, rowFacts(r.slug))} />
                   ))}
                 </div>
               </section>
