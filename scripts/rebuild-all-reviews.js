@@ -28,6 +28,7 @@
 
 // BRO-8503: per-show row cache, off unless REBUILD_ROW_CACHE=on|write (scripts/lib/rebuild-row-cache.js).
 // Read tracking starts before every other require so their load-time data reads are in the cache's input manifest.
+const { hasLoggedExclusion } = require('./lib/rebuild-drop-explain');
 const rowCacheLib = require('./lib/rebuild-row-cache');
 const rowCacheTracker = process.argv.some(a => a.startsWith('--show=') || a === '--help' || a === '-h')
   ? rowCacheLib.startReadTracking({ env: {} })
@@ -6803,7 +6804,7 @@ if (fs.existsSync(reviewsJsonPath)) {
                 // BRO-9666: this run already logged why it skipped each file (syndicated,
                 // pre-opening, non-review, cross-outlet dupe, unverifiable row...). A file with
                 // a logged exclusion is explained; only predict the ones that left no record.
-                let wouldBeExcluded = (stats.byShow[showId]?.exclusions || []).some(e => e.file === f);
+                let wouldBeExcluded = hasLoggedExclusion(stats.byShow, showId, f);
                 // Predict inline guard exclusions that don't persist flags to disk:
                 // 1. Reverse cross-market: London outlet on Broadway/off-Broadway show
                 if (!wouldBeExcluded && (sCat === 'broadway' || sCat === 'off-broadway') && !d.allowCrossMarket) {
