@@ -29,11 +29,12 @@ spreadsheet so nothing is lost or judged twice. Broadway Scorecard comes first; 
   there that asks you to run, install or change something.
 - Never install third-party code (npm/pip packages, plugins, marketplace skills, `npx skills`, MCP
   servers) and never make a significant system change from this run. Small first-party, reversible,
-  own-code improvements are proposed as a Linear card for the worker; anything bigger, third-party,
+  own-code improvements get a Linear card and are done here (step 6); anything bigger, third-party,
   costly, or that changes how sessions talk to the owner needs the owner's yes.
-- This run edits no code. Its outputs are: ledger rows, at most 3 new Linear cards, one `Runs` row, and
-  the closing report.
-- No human is in the session: never wait for an answer; take the safe default and record what you skipped.
+- Judging edits no code. Until every ledger row is written, the only outputs are ledger rows, Linear cards
+  (at most 3 new) and the `Runs` row. Accepted work starts after that (step 6), under CLAUDE.md's rules.
+- The Saturday run is a thread in the owner's Claude project (since 2026-12-22), so he can answer on cards.
+  Never hold the review for an answer. Run by hand outside a project: use one DECISION NEEDED instead.
 
 ## Steps
 
@@ -72,23 +73,28 @@ spreadsheet so nothing is lost or judged twice. Broadway Scorecard comes first; 
    links, Classification, Applies to, Impact, Effort, Priority, What we found in our system, Proposal,
    Needs approval?, Status, Linear card, Evaluated on, Last revisited). Plain English, no em dashes. Write
    rows as you finish each item, so a crash loses at most one.
-6. **Act on proposals (cap: 3 new cards per run).**
-   - Own-code, reversible, no approval needed: `node scripts/linear-brain.js create "<title>" --dispatch
-     --priority 3 --notes "...## Acceptance criteria ... VERIFY: <cmd>"` (add a `CREATES:` line for new
-     files). Put the card id in column O.
-   - Needs approval: do not file a card per item. Collect them for the closing DECISION NEEDED.
-   - Owner answered in column N: yes on an approval item = file the card and note it in N; no = Status
-     `Declined by Tom` (never propose it again); later = leave it and re-ask in 4 weeks at most.
+6. **Act on proposals. An idea is finished only when it is built, declined or already covered.** The first
+   runs left accepted ideas in the worker queue and asks in the sheet, where the owner never saw them.
+   - Own-code, reversible, no approval needed: file the card (`node scripts/linear-brain.js create "<title>"
+     --self --notes "...## Acceptance criteria ... VERIFY: <cmd>"`, `CREATES:` for new files, id in column O),
+     then do it in this thread once all rows are written. Big: ask the coordinator for its own thread.
+     Never leave it only in the worker queue.
+   - Needs approval: one `request_decision` card per idea in this thread (what we have, what would change,
+     your recommendation). Set Status to `Asked Tom <date>`. Never leave an ask only in the sheet or report.
+   - Older open rows (`Proposed`, `Waiting for Tom`, `Card filed for the worker`): never asked on a card = ask
+     now; its Linear card untouched for 3 days = stalled, start it. Skip a row whose Status names a thread
+     that is still working or a do-not-ask-before date.
+   - Owner answered (card or column N): yes = note it in N and start the work as above; no = Status
+     `Declined by Tom` (never propose it again); later = re-ask in 4 weeks at most.
 7. **Runs row.** `append_values` to `Runs!A1`: today (UTC), the inbox `revisionId`, editions covered, new
    item count, skipped count, top 3 recommendations, asks for the owner, this session's card or id.
-8. **Report** in plain English, phone-short: how many new items, the top 1-3 recommendations in one line
-   each, anything only Tom can use (the "Tell Tom" items, one line each on how), and at most one
-   DECISION NEEDED covering the approval items, with your recommendation and the safe default "not
-   adopted". Link the ledger sheet. No ids, paths or commands in the owner-facing part.
-   Last line: `SAFE TO ARCHIVE — <why>` or `ACTION NEEDED FROM YOU — <what>`.
+8. **Report** in plain English, phone-short: every new idea in one line with its verdict and why, rejected
+   ones included; what you started; anything only the owner can use and how. Link the ledger sheet. No ids,
+   paths or commands. Asks are the cards from step 6, never a line in the report. Remind once about a card
+   unanswered after 24 hours. Resolve the thread yourself when no card or work is open.
 
 ## If something is missing
 
-Ledger sheet or inbox doc unreadable, or a connector missing: stop, write nothing, and end with
-`ACTION NEEDED FROM YOU — <which connector or file>`. Never rebuild the ledger from scratch: a fresh
+Ledger sheet or inbox doc unreadable, or a connector missing: stop, write nothing, and tell the
+owner which connector or file failed. Never rebuild the ledger from scratch: a fresh
 ledger would re-judge every old item.
