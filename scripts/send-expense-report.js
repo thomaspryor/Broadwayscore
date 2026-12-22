@@ -53,6 +53,8 @@ async function main() {
   if (mode === 'weekly') {
     report = buildWeeklyCheck({ expenses, providerDaily, reviewQueue, asOf });
   } else {
+    // A path given on purpose (CI) must exist: a silent {} would send a report with no visit numbers.
+    if (args.traffic && !fs.existsSync(args.traffic)) { console.error(`[expense-report] --traffic file not found: ${args.traffic}`); process.exit(1); }
     const traffic = readJson(args.traffic || 'analytics/traffic-history.json', {});
     const sessions = readJsonl(args.sessions || 'data/audit/claude-session-cost.jsonl');
     report = buildMonthlyReport({ expenses, revenue, visitsDaily: traffic.daily || [], sessionCost: sessions, month: shiftMonth(asOf.slice(0, 7), -1) });
