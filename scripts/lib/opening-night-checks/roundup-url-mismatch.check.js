@@ -5,7 +5,7 @@ const path = require('path');
 
 const { urlMentionsAnySlug, buildAcceptSlugs, urlSearchSlug } = require('./slug-mismatch.check.js');
 
-const { shippedByAnotherFile } = require('./shipped-source.js');
+const { shippedByAnotherFile } = require('../sweep-shipped-source.js');
 
 const name = 'roundup-url-mismatch';
 const description = 'Source review-text file has bwwRoundupUrl whose slug does not match this show (cross-show attribution)';

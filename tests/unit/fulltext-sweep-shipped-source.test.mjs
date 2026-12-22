@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
 const check = require('../../scripts/lib/opening-night-checks/fulltext-mentions-show.check.js');
 const roundup = require('../../scripts/lib/opening-night-checks/roundup-url-mismatch.check.js');
-const { standingFlags } = require('../../scripts/lib/opening-night-checks/shipped-source.js');
+const { standingFlags } = require('../../scripts/lib/sweep-shipped-source.js');
 const { isContaminationEvidence, classifyUnmatchedReview } = require('../../scripts/lib/opening-night-checks/fulltext-mention-triage.js');
 
 const SHOW = { id: 'synthetic-title-2026', title: 'Synthetic Title', category: 'broadway', status: 'open', openingDate: '2026-01-10', previewsStartDate: '2026-01-01' };

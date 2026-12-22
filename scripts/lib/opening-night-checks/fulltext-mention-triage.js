@@ -1,6 +1,6 @@
 'use strict';
 
-const { standingFlags } = require('./shipped-source.js');
+const { standingFlags } = require('../sweep-shipped-source.js');
 
 // BRO-3634: triage hints, never exclusion decisions. An absent title alone
 // cannot distinguish a legitimate excerpt from another production's article.

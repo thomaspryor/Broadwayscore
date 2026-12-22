@@ -5,7 +5,7 @@ const path = require('path');
 
 const { buildMentionRegex } = require('./slug-mismatch.check.js');
 const { classifyUnmatchedReview } = require('./fulltext-mention-triage.js');
-const { shippedByAnotherFile } = require('./shipped-source.js');
+const { shippedByAnotherFile } = require('../sweep-shipped-source.js');
 const { settledAsThisShow } = require('../unnamed-show-settlement');
 
 const name = 'fulltext-mentions-show';
