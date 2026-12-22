@@ -263,7 +263,7 @@ function buildMondayReport(x) {
 
   // "Level with the 28 before" next to a table of 6-month rises: say how both are true.
   const vis = tr.levels.find((t) => t.name === 'Visitors');
-  const climb = vis && !vis.recent && vis.dir ? ` The bigger picture: a typical week has gone from ${n0(vis.longBefore)} to ${n0(vis.now)} visitors over 6 months, but it has been steady for the last 3 months.` : '';
+  const climb = vis && !vis.recent && vis.dir ? ` The bigger picture: a typical week has gone from ${n0(vis.longBefore)} to ${n0(vis.now)} visitors over 6 months. The last 4 weeks are within the normal range of the 8 before.` : '';
 
   const unproven = ['sources', 'countries', 'devices', 'sections'].some((k) => tr[k].some((t) => t.recent));
 
