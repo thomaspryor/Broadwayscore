@@ -54,3 +54,39 @@ test('changed files map to the right flows', () => {
   assert.equal(adviceFor(['src/app/page.tsx']), '');
   assert.match(adviceFor(['src/components/user/RatingEditor.tsx']), /visual-record\.mjs .*--flow=rating/);
 });
+
+// Text and role-name targets are built in JSX, so check the exact source each one comes from.
+// A preset step added without an anchor here fails this test, so nothing goes unchecked.
+const TEXT_ANCHORS = {
+  '3 stars': ['src/components/user/StarRating.tsx', 'aria-label={`${starIndex} star${starIndex !== 1 ? \'s\' : \'\'}`}'],
+  '4 stars': ['src/components/user/StarRating.tsx', 'aria-label={`${starIndex} star${starIndex !== 1 ? \'s\' : \'\'}`}'],
+  '5 stars': ['src/components/user/StarRating.tsx', 'aria-label={`${starIndex} star${starIndex !== 1 ? \'s\' : \'\'}`}'],
+  Save: ['src/components/user/RatingEditor.tsx', ": 'Save'}"],
+  'Import from Show Score, Mezzanine or Theatr': ['src/app/my-shows/ImportShows.tsx', 'Import from {importSourceNames()}'],
+  'Review Import': ['src/app/my-shows/ImportShows.tsx', "'Review Import'"],
+};
+
+test('every text/role-name target is anchored to its source text', () => {
+  for (const [name, flow] of Object.entries(FLOW_PRESETS)) {
+    for (const s of flow.steps) {
+      const label = s.text || (s.role && s.name);
+      if (!label) continue;
+      assert.ok(TEXT_ANCHORS[label], `${name}: add an anchor for "${label}" in TEXT_ANCHORS`);
+      const [file, snippet] = TEXT_ANCHORS[label];
+      assert.ok(readFileSync(join(ROOT, file), 'utf8').includes(snippet), `${name}: "${label}" no longer comes from ${file}`);
+    }
+  }
+  const sources = readFileSync(join(ROOT, 'src/lib/import-sources.ts'), 'utf8');
+  for (const n of ['Show Score', 'Mezzanine', 'Theatr']) assert.ok(sources.includes(`name: '${n}'`), `import source ${n} renamed`);
+});
+
+test('flowProblems rejects bad names, nth and protocol-relative routes', () => {
+  assert.match(flowProblems({ route: '//evil', ready: 'a', steps: [{ do: 'wait', ms: 1 }] }).join(), /single \//);
+  assert.match(flowProblems({ name: 5, route: '/', ready: 'a', steps: [{ do: 'wait', ms: 1 }] }).join(), /name must be text/);
+  assert.match(flowProblems({ route: '/', ready: 'a', steps: [{ do: 'click', css: 'a', nth: -1 }] }).join(), /nth/);
+});
+
+test('library-level changes to a flow suggest filming it', () => {
+  assert.deepEqual(flowsForChangedFiles(['src/lib/show-import.ts']), ['import']);
+  assert.deepEqual(flowsForChangedFiles(['src/hooks/useUserReviews.ts']), ['diary']);
+});

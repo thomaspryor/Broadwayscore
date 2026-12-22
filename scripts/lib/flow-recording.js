@@ -14,7 +14,7 @@
 //             upload  { css, fixture }  (fixture: name of an entry in FIXTURES)
 //             waitFor target            (waits until it is visible)
 //             wait    { ms }
-//             scroll  { y }
+//             scroll  { y } (the page) or { y, css } (a scrollable element, e.g. inside a modal)
 
 const IMPORT_FIXTURE = {
   // Made-up export, same shape as tests/e2e/my-shows-mock.spec.ts (closed historical productions, no real user).
@@ -55,7 +55,7 @@ const FLOW_PRESETS = {
   diary: {
     route: '/my-shows?mock=1&tab=diary',
     ready: MOCK_READY,
-    touches: [/src\/app\/my-shows\/(?!ImportShows)/, /[Dd]iary/],
+    touches: [/src\/app\/my-shows\/(?!ImportShows)/, /[Dd]iary/, /useUserReviews/, /useWatchlist/, /useMyRating/],
     steps: [
       { do: 'wait', ms: 600 },
       { do: 'click', css: 'button[aria-label="List view"]:visible' },
@@ -73,7 +73,7 @@ const FLOW_PRESETS = {
   import: {
     route: '/my-shows?mock=1&importer=1',
     ready: MOCK_READY,
-    touches: [/ImportShows/, /[Ii]mport(er)?[-A-Z]/, /lib\/import/i],
+    touches: [/ImportShows/, /[Ii]mport(er)?[-A-Z]/, /lib\/import/i, /show-import/, /mezzanine-search/],
     steps: [
       { do: 'wait', ms: 600 },
       { do: 'click', text: 'Import from Show Score, Mezzanine or Theatr' },
@@ -81,7 +81,7 @@ const FLOW_PRESETS = {
       { do: 'upload', css: 'input[type="file"][accept=".json"]', fixture: 'import-export.json' },
       { do: 'waitFor', role: 'heading', name: 'Review Import' },
       { do: 'wait', ms: 1200 },
-      { do: 'scroll', y: 600 },
+      { do: 'scroll', y: 600, css: '[role="dialog"] .overflow-y-auto' },
       { do: 'wait', ms: 1200 },
     ],
   },
@@ -96,7 +96,8 @@ function hasTarget(s) { return Boolean(s.css || s.text || (s.role && s.name)); }
 function flowProblems(flow) {
   const out = [];
   if (!flow || typeof flow !== 'object') return ['the flow is not an object'];
-  if (typeof flow.route !== 'string' || !flow.route.startsWith('/')) out.push('route must be a path starting with /');
+  if (typeof flow.route !== 'string' || !/^\/(?!\/)/.test(flow.route)) out.push('route must be a path starting with a single /');
+  if (flow.name !== undefined && typeof flow.name !== 'string') out.push('name must be text');
   if (typeof flow.ready !== 'string' || !flow.ready) out.push('ready (a selector the real page shows) is required');
   if (!Array.isArray(flow.steps) || !flow.steps.length) out.push('steps must be a non-empty list');
   (flow.steps || []).forEach((s, i) => {
@@ -109,6 +110,7 @@ function flowProblems(flow) {
     if (s.do === 'press' && !s.key) out.push(`${n}: press needs key`);
     if (s.do === 'wait' && !(s.ms > 0 && s.ms <= 10000)) out.push(`${n}: wait needs ms between 1 and 10000`);
     if (s.do === 'scroll' && typeof s.y !== 'number') out.push(`${n}: scroll needs y`);
+    if (s.nth !== undefined && !(Number.isInteger(s.nth) && s.nth >= 0)) out.push(`${n}: nth must be a whole number from 0`);
   });
   return out;
 }
