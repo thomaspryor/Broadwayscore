@@ -638,6 +638,33 @@
     "queuedAt": "2026-12-21T23:44:19.668Z"
   },
   {
+    "conditionKey": "test-yml:data-validation-red:run-data-validation",
+    "title": "Data audit failing: Run data validation — escalated after 31 notifications",
+    "description": "Filed BRO-9295 for owner triage after 31 repeats with no tracker.\n\nThe \"Run data validation\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50932293494",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9295",
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Run data validation"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/50932293494)"
+      }
+    ],
+    "queuedAt": "2026-12-22T00:18:39.927Z"
+  },
+  {
     "conditionKey": "land-preexisting:scripts/lib/linear-done-gate.test.mjs::BRO-8079 reopen: the same five cards are ALLOWED with a measu#3b9c0b8eba",
     "title": "Test red on main: BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line [testCodeFailure]",
     "description": "scripts/lib/linear-done-gate.test.mjs::BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT line [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9704. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50927648193",
