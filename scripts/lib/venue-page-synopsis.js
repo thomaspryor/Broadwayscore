@@ -11,7 +11,7 @@
 const { isValidSynopsis } = require('./synopsis-validation');
 const { decodeHtmlEntities } = require('./text-cleaning');
 const { foldDiacritics } = require('./title-match');
-const { extractProductionPageText } = require('./production-page-text');
+const { extractProductionPageText, pageNamesShow: pageNamesProduction } = require('./production-page-text');
 
 // Not the production's own page: resale, listing aggregators, social, reference databases, ticketing platforms that
 // serve many productions, and the press (a critic's lede is copyrighted review text, never a synopsis). Every
@@ -164,13 +164,14 @@ function extractVenueSynopsis(html, show, { exclude } = {}) {
  * The page's own descriptive text (meta plus body paragraphs) as evidence for the synopsis writer, or null.
  * BRO-9542: a venue page often declares a one-line description (80-119 chars, or a date line) and tells the
  * story in the body. That line fails the 120-char synopsis floor, and the page was then thrown away: The
- * Extraordinary Nutcracker opened with an empty synopsis while its page described the plot. Same identity
- * bar as extractVenueSynopsis; the text is never saved as is, only given to the writer.
+ * Extraordinary Nutcracker opened with an empty synopsis while its page described the plot. The page must
+ * name the show in its heading and also pass production-page-text.js's identity check (title plus venue), because
+ * the grounding judge trusts this text; it is never saved as is, only given to the writer.
  */
 const MIN_EVIDENCE_LENGTH = 120;
-function extractVenueEvidence(html, show, { exclude, maxChars = 750 } = {}) {
+function extractVenueEvidence(html, show, { url, exclude, maxChars = 750 } = {}) {
   if (typeof html !== 'string' || !html || !show || !show.title) return null;
-  if (!pageNamesShow(html, show.title)) return null;
+  if (!pageNamesShow(html, show.title) || !pageNamesProduction(html, show, url)) return null;
   if (pageHeadings(html).some((h) => /\breviews?\b|\breviewed\b/.test(h))) return null;
   const text = extractProductionPageText(html).split('\n')
     .filter((l) => !CRITIC_VOICE.test(l) && !COMMERCE_VOICE.test(l) && !(exclude && exclude.has(norm(l))))

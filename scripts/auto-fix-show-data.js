@@ -504,24 +504,27 @@ async function fetchSynopsisFromVenuePage(show, { fetchHtml = fetchUrl, search =
   // BRO-9542: what the show's own pages say beyond the declared description, for the writer when no candidate is
   // accepted (one-line descriptions fail the 120-char floor). Two pages at most: the first can be all venue notices.
   const evidence = [];
+  const seen = new Set(); // a search hit often repeats a page already read from ticketLinks
   const tryUrls = async (urls, texts) => {
     for (const url of urls) {
       if (texts.length >= 2) return;
+      const pageKey = url.replace(/#.*$/, '').replace(/\/+$/, '');
+      if (seen.has(pageKey)) continue;
+      seen.add(pageKey);
       try {
         const html = await fetchHtml(url); // one fetch per page: the text checked is the text kept
         let text = extractVenueSynopsis(html, show);
-        let own = extractVenueEvidence(html, show);
+        let own = extractVenueEvidence(html, show, { url });
         if (!text && !own) continue;
         // A description the venue's home page repeats is site boilerplate, not this show's story.
         const origin = new URL(url).origin;
         if (url.replace(/\/+$/, '') !== origin) {
           const exclude = await homeDescriptions(origin); // home page unreadable: keep the candidate
-          if (exclude) {
-            text = extractVenueSynopsis(html, show, { exclude });
-            own = extractVenueEvidence(html, show, { exclude });
-          }
+          if (exclude) text = extractVenueSynopsis(html, show, { exclude });
+          // Evidence is not kept then: nothing could tell the venue's own boilerplate from the story.
+          own = exclude ? extractVenueEvidence(html, show, { url, exclude }) : null;
         }
-        if (own && own !== text && evidence.length < 2) evidence.push({ url, text: own });
+        if (own && evidence.length < 2) evidence.push({ url, text: own });
         if (text && !texts.includes(text)) texts.push(text);
       } catch { /* next url */ }
     }
@@ -920,6 +923,11 @@ function isSynopsisOnlyTarget(show) {
   return (isTourShow(show) || isOpeningSoon(show)) && !isOpenOrPreviews(show) && show.status !== 'closed';
 }
 
+/** Ids of a --show= list. Empty entries ("a,,b") are dropped; an all-empty list targets nothing, never everything. */
+function parseShowIds(list) {
+  return new Set(String(list || '').split(',').map(s => s.trim()).filter(Boolean));
+}
+
 /**
  * Venue/producer pages cost up to 7 rendered fetches per show, so the bulk
  * historical drain skips them. A run aimed at named shows uses them: that is
@@ -939,7 +947,7 @@ async function main() {
   const limitArg = args.find(a => a.startsWith('--limit='));
   const limit = limitArg ? parseInt(limitArg.split('=')[1], 10) : 0;
   const showArg = args.find(a => a.startsWith('--show='));
-  const showIds = showArg ? new Set(showArg.split('=')[1].split(',').map(s => s.trim())) : null;
+  const showIds = showArg ? parseShowIds(showArg.split('=')[1]) : null;
 
   // BRO-7976: without the review texts every regional synopsis comes back
   // UNKNOWN (BRO-9414 evidence is empty), silently, every day. Say so.
@@ -1187,6 +1195,7 @@ module.exports = {
   DAILY_FIX_BUDGET,
   isSynopsisOnlyTarget,
   readsVenuePages,
+  parseShowIds,
   isOpeningSoon,
   SYNOPSIS_LOOKAHEAD_DAYS,
   checkDailyStability,
