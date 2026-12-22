@@ -35,6 +35,10 @@ spreadsheet so nothing is lost or judged twice. Broadway Scorecard comes first; 
    date `YYYY-MM-DD`) and each edition into items: numbered tips, the "Real project", each skill idea
    bullet, each bookmark. A trailing changelog or source line is a source, not an item.
    Item ID = `<edition date>/<short-kebab-slug>`.
+   **Open every linked article and list its own recommendations too.** The digest names one idea per link; the
+   Dec 18 pair held about 180 and only 10 were judged (owner, 2026-12-22: "the system misses a lot of ideas").
+   Drop the ones that are plainly basics or already ours, and give each remaining one its own row, kind
+   `from article`, at most 5 per article. Record "read N, kept M" in the article's row. Link blocked: say so there.
 3. **Skip what is already judged.** Skip an item whose ID is in the ledger. If the same tool or idea was
    already judged under another ID (digests resurface old tips), do not re-evaluate: set that row's
    `Last revisited` (Q) to today, and only re-open it when the new edition brings a real new fact (a new
@@ -52,7 +56,9 @@ spreadsheet so nothing is lost or judged twice. Broadway Scorecard comes first; 
    - `Adopt directly`: works for us as is.
    - `Adapt to our system`: right idea, needs changing to fit how we work.
    - `Useful inspiration for a different solution`: the principle helps elsewhere.
-   - `Already covered`: we already do this (name the file).
+   - `Already covered`: we already do this (name the file). Only if nothing is missing: when the row itself names
+     a gap, it is `Adapt to our system` and the gap is the proposal. (The edge-case idea was closed as "not now";
+     built anyway on Dec 22, it found 3 real bugs.)
    - `Not worthwhile`: no gain, unverified, or beginner material.
    - `Tell Tom because he needs to be the one to use this`: only the owner can use it (a keypress, an app
      setting, an account toggle).
@@ -81,7 +87,7 @@ spreadsheet so nothing is lost or judged twice. Broadway Scorecard comes first; 
 7. **Runs row.** `append_values` to `Runs!A1`: today (UTC), the inbox `revisionId`, editions covered, new
    item count, skipped count, top 3 recommendations, asks for the owner, this session's card or id.
 8. **Report** in plain English, phone-short: every new idea in one line with its verdict and why, rejected
-   ones included; what you started; anything only the owner can use and how. Link the ledger sheet. No ids,
+   ones and ideas from inside the articles included; what you started; anything only the owner can use and how. Link the ledger sheet. No ids,
    paths or commands. In the project, asks are the cards from step 6, never a line in the report. Remind once about a card
    unanswered after 24 hours. Resolve the thread yourself when no card or work is open.
 
