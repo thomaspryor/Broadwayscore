@@ -13,8 +13,6 @@ export default function SeenCount({ showIds, unmatched, topIds }: { showIds: str
   const { showSignIn } = useAuth();
   const { ready, failed, signedIn, seen } = useSeenShowIds();
   if (!featureFlags.userAccounts) return null;
-  // Only shows with a page can be marked seen, so they are the total (100% is reachable).
-  const total = showIds.length;
 
   const seenCount = showIds.filter(id => seen.has(id)).length;
   const seenTop = topIds.filter(id => seen.has(id)).length;
@@ -37,7 +35,7 @@ export default function SeenCount({ showIds, unmatched, topIds }: { showIds: str
         {!ready ? 'Counting your shows\u2026'
           : failed ? 'Couldn\u2019t load your shows. Reload to try again.'
           : askSignIn ? <>How many have you seen?<span className="hidden sm:inline">{unmatched > 0 ? ` ${unmatched} ${unmatched === 1 ? 'pick has' : 'picks have'} no show page yet.` : ''}</span></>
-          : <>{seenCount === 0 ? 'Mark a show seen and it counts here.' : <>{seenCount} of {total} shows seen overall.</>}</>}
+          : <>{seenCount === 0 ? 'Mark a show seen and it counts here.' : <>{seenCount} {seenCount === 1 ? 'show' : 'shows'} seen across all the lists.</>}</>}
       </p>
       {ready && !failed && !signedIn && (
         <button
