@@ -109,7 +109,7 @@ function funnelStrip(report) {
   // cleared the noise gate is coloured, as in the tiles.
   const box = ([label, v, j], i) => `<div style="display:inline-block;box-sizing:border-box;width:20%;padding:6px 2px;text-align:center;vertical-align:top;${i ? 'border-left:1px solid #e5e7eb;' : ''}">`
     + `<div style="font-size:18px;font-weight:700;color:${verdictColor(j)};">${escapeHtml(v)}</div><div style="font-size:12px;color:${GREY};line-height:1.2;white-space:nowrap;">${escapeHtml(label)}</div></div>`;
-  return `<div style="font-size:0;margin:4px 0 2px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">${steps.map(box).join('')}</div>`;
+  return `<div style="font-size:0;margin:4px 0 2px;width:98%;box-sizing:border-box;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">${steps.map(box).join('')}</div>`;
 }
 
 /** Chart.js config: views by network, by week. */
@@ -202,7 +202,7 @@ function buildHtml(report, { images = {} } = {}) {
 
   if ((report.types || []).length) {
     parts.push(`${H2}What kind of post works</h2>`);
-    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">Last ${report.judgedWeeks || 8} weeks. Views against other posts on the same network (– where a type is all a network posts). ↑ or ↓: beating the network more or less often in the latest ${report.trendWeeks || 4} weeks than in the ${report.trendWeeks || 4} before, by more than chance.</p>`);
+    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">Last 8 weeks. Views against other posts on the same network (– where a type is all a network posts). ↑ or ↓: beating the network more or less often in the latest ${report.trendWeeks || 4} weeks than in the ${report.trendWeeks || 4} before, by more than chance.</p>`);
     parts.push(table([{ h: 'Type', wrap: true }, { h: 'Posts', right: true }, { h: 'Views', right: true }, { h: 'Engagement', right: true }],
       report.types.map((x) => [{ text: x.name }, { text: x.posts },
         { text: x.index == null ? '–' : `${x.index.toFixed(1)}x${arrow(x.trend)}`, color: x.strong ? GREEN : x.weak ? RED : '#111827', bold: x.strong || x.weak },
@@ -217,7 +217,7 @@ function buildHtml(report, { images = {} } = {}) {
   const fun = (report.funnel || []).filter((f) => f.eight.people > 0);
   if (fun.length) {
     parts.push(`${H2}What visitors did on the site</h2>`);
-    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">People this week against a usual week; shares over up to the last 8 weeks (back: came back another day). ↑ or ↓: the latest half of those weeks moved against the half before by more than chance. Reddit is your own posting; Google is the site's main source.</p>`);
+    parts.push(`<p style="margin:0 0 4px;font-size:14px;color:${GREY};">People this week (each counted once, so fewer than visits) against a usual week, then what share of them did each thing over the last 8 weeks (back: returned another day). ↑ or ↓: the latest half of those weeks moved against the half before by more than chance. Reddit is your own posting; Google is the site's main source.</p>`);
     const trendCell = (f, k) => ({ text: `${share(f.eight[k], f.eight.people)}${arrow((f.trend || {})[k])}`, color: trendColor((f.trend || {})[k]) });
     parts.push(table([{ h: 'From', wrap: true }, { h: 'Week', right: true }, { h: 'Usual', right: true }, { h: '2+ pages', right: true }, { h: 'Back', right: true }, { h: 'Tickets', right: true }],
       fun.map((f) => [{ text: FUNNEL_NAMES[f.group], bold: f.group === 'posts' }, judged(fmt(f.week.people), f.peopleJudge), { text: f.usual == null ? '–' : fmt(f.usual), color: GREY }, trendCell(f, 'multi'), trendCell(f, 'back'), trendCell(f, 'buyers')])));
@@ -232,7 +232,7 @@ function buildHtml(report, { images = {} } = {}) {
     : `<p style="margin:0;font-size:15px;">Nothing cleared the bar for a change this week, so keep the current mix. One good post or one odd week proves little.</p>`);
 
   const held = report.realWeeks < report.minRealWeeks ? ` Drops are flagged once ${report.minRealWeeks} weeks are measured the same way (${report.realWeeks} so far).` : '';
-  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">Usual is the network's average week over the last 8. Reactions are likes, comments and shares; engagement is reactions per view. Views are impressions on X and Facebook; Bluesky reports none. Followers are read from public profiles (grey: the last reading, when a page did not answer; the change is against last week's reading); Threads, Facebook and X don't show one. A visit counts a person once a day; "came back" means on another day that week; tickets means clicked through to buy.${held}</p>`);
+  parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">Usual is the average week over the last 8. Green or red means beyond normal variation; plain means a normal week. Engagement rates swing a lot, so one is called above normal only far outside earlier weeks. Reactions are likes, comments and shares; engagement is reactions per view. Clicks are what X and Facebook report; visits are what the site saw, bio links included. Views are impressions on X and Facebook; Bluesky reports none. Followers are read from public profiles (grey: an older reading when a page did not answer); Threads, Facebook and X don't show one. A visit counts a person once a day; tickets means clicked through to buy.${held}</p>`);
   const body = `<div style="font-family:${FONT};font-size:15px;line-height:1.5;color:#111827;max-width:640px;">${parts.join('')}</div>`;
   return require('./email-type-floor').enforceTypeFloor(body);
 }
