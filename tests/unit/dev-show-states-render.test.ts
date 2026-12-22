@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/shows.json and data/audience-buzz.json (untracked core data) through the static imports of compute-one-show and data-audience; the assertions use made-up shows only. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 /**
  * BRO-9787: every made-up "unusual state" show computes through the build's
  * own computeOneShow and lands in the situation its label promises, so the
