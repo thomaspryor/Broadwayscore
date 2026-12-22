@@ -24,7 +24,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { extractCrons } = require('./lib/cron-coverage');
-const { expectedFireTimes, fireRateVerdict } = require('./lib/cron-fire-rate');
+const { expectedFireTimes, fireRateVerdict, recoveringWindow } = require('./lib/cron-fire-rate');
 const { DISCOVERY_WORKFLOWS } = require('./lib/discovery-workflows');
 const { parseCriticalCronEntries, acceptsRedispatch, redispatchBandHours } = require('./lib/re-dispatcher');
 
@@ -74,6 +74,8 @@ function scopeWorkflows() {
 const MIN_JUDGED_FIRES = 4;
 // Crons firing at least this often per day are judged on their CRITICAL_CRONS band, not the literal cron (BRO-8612).
 const MIN_FIRES_PER_DAY_FOR_BAND = 3;
+// Trailing window that proves a redispatched workflow is already healthy while the 14-day count catches up (BRO-9755).
+const RECENT_DAYS = 3;
 
 function judgeBasis({ cronExpected, days, entry, yml, minRatio }) {
   const literal = { expected: cronExpected, anyEvent: false, minRatio, basis: 'cron' };
@@ -141,7 +143,15 @@ async function main() {
     if (actual === null) { apiFailures++; rows.push({ workflow: wf, status: 'api-unavailable' }); continue; }
     // Same event filter as `actual`, so the cancelled share compares like with like.
     const cancelled = countRuns(wf, fromIso, toIso, 'cancelled', basis.anyEvent);
-    rows.push({ ...fireRateVerdict({ workflow: wf, expected: basis.expected, actual, cancelled: cancelled ?? 0, minRatio: basis.minRatio, minExpected: MIN_JUDGED_FIRES }), crons, basis: basis.basis, redispatchCovered: basis.anyEvent });
+    const verdict = fireRateVerdict({ workflow: wf, expected: basis.expected, actual, cancelled: cancelled ?? 0, minRatio: basis.minRatio, minExpected: MIN_JUDGED_FIRES });
+    // BRO-9755: a redispatch-covered row whose last 3 days already meet the band is the 14-day window catching up.
+    let recovering = false;
+    if (verdict.shortfall && basis.anyEvent) {
+      const rFrom = new Date(to - RECENT_DAYS * 86400000).toISOString().replace(/\.\d+Z$/, 'Z');
+      recovering = recoveringWindow({ expectedPerDay: basis.expected / args.days, recentActual: countRuns(wf, rFrom, toIso, null, true), recentDays: RECENT_DAYS, minRatio: basis.minRatio });
+      if (recovering) { verdict.shortfall = false; verdict.status = 'recovering-window'; }
+    }
+    rows.push({ ...verdict, crons, basis: basis.basis, redispatchCovered: basis.anyEvent, recovering });
   }
 
   const judged = rows.filter((r) => r.expected !== undefined);
@@ -152,7 +162,7 @@ async function main() {
     console.log(`Cron fire rate ${fromIso} .. ${toIso} (${args.days}d), ${judged.length} scheduled workflows judged`);
     for (const r of judged.sort((a, b) => (a.ratio ?? 9) - (b.ratio ?? 9))) {
       const pct = r.ratio === null ? 'n/a' : `${Math.round(r.ratio * 100)}%`;
-      console.log(`  ${r.shortfall ? 'SHORT ' : r.cancelAlert ? 'CANCEL' : 'ok    '} ${r.workflow.padEnd(44)} fired ${String(r.actual).padStart(5)} / expected ${String(r.expected).padStart(5)} (${pct})  cancelled ${r.cancelled}${r.basis && r.basis !== 'cron' ? `  [${r.basis}]` : ''}`);
+      console.log(`  ${r.shortfall ? 'SHORT ' : r.cancelAlert ? 'CANCEL' : r.recovering ? 'CATCHUP' : 'ok    '} ${r.workflow.padEnd(44)} fired ${String(r.actual).padStart(5)} / expected ${String(r.expected).padStart(5)} (${pct})  cancelled ${r.cancelled}${r.basis && r.basis !== 'cron' ? `  [${r.basis}]` : ''}`);
     }
     for (const r of rows.filter((x) => x.expected === undefined)) console.log(`  skip   ${r.workflow}: ${r.status}`);
     console.log(`${short.length} shortfall(s), ${canc.length} cancelled-run alert(s), ${apiFailures} API failure(s)`);
@@ -189,4 +199,4 @@ async function main() {
 }
 
 if (require.main === module) main().then((c) => exitFlushed(c), (e) => { console.error(e); exitFlushed(2); });
-module.exports = { parseArgs, scopeWorkflows, judgeBasis, criticalEntries, MIN_JUDGED_FIRES, MIN_FIRES_PER_DAY_FOR_BAND };
+module.exports = { parseArgs, scopeWorkflows, judgeBasis, criticalEntries, MIN_JUDGED_FIRES, MIN_FIRES_PER_DAY_FOR_BAND, RECENT_DAYS };
