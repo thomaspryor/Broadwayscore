@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T13:24:30.791Z",
+  "generatedAt": "2026-12-22T14:32:30.021Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -102,36 +102,36 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
-      "outletId": "viewfromthegods",
-      "error": "Timeout fetching https://viewfromthegods.co.uk/feed/"
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1348,
-  "matchedGaps": 8,
+  "itemsScanned": 1304,
+  "matchedGaps": 11,
   "possibleGaps": 3,
   "gaps": [
     {
@@ -180,6 +180,24 @@
       "publishDate": "2026-12-22"
     },
     {
+      "showId": "fly-you-fools-off-broadway-2026",
+      "title": "Fly, You Fools!",
+      "level": "matched",
+      "outletId": "pinkprincetheatre",
+      "url": "https://www.pinkprincetheatre.com/post/review-fly-you-fools-southwark-playhouse-borough",
+      "headline": "REVIEW: FLY, YOU FOOLS! @ SOUTHWARK PLAYHOUSE BOROUGH",
+      "publishDate": "2026-12-22"
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "level": "matched",
+      "outletId": "theater-life",
+      "url": "https://theaterlife.com/new-american-youth-ballet-presents-nutcracker-gone-nuts-december-19-at-bmcc-tribeca-performing-arts-center/",
+      "headline": "New American Youth Ballet Presents Nutcracker Gone Nuts December 19 at BMCC Tribeca Performing Arts Center",
+      "publishDate": "2026-12-14"
+    },
+    {
       "showId": "nutcracker-west-end-2026",
       "title": "Nutcracker",
       "level": "matched",
@@ -196,6 +214,15 @@
       "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
       "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
       "publishDate": "2026-12-17"
+    },
+    {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "level": "matched",
+      "outletId": "viewfromthegods",
+      "url": "https://viewfromthegods.co.uk/2026/12/19/sherlocks-last-tape-southwark-playhouse-borough/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=sherlocks-last-tape-southwark-playhouse-borough",
+      "headline": "“Sherlock’s Last  Tape” Southwark Playhouse Borough",
+      "publishDate": "2026-12-19"
     },
     {
       "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
