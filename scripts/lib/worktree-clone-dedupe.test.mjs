@@ -123,8 +123,8 @@ test('a killed run leaves no file git can see, and its temp dir is swept next ru
   const { root, main, wt } = fixture();
   try {
     const gitDir = sh(wt, 'rev-parse', '--absolute-git-dir').trim();
-    fs.mkdirSync(path.join(gitDir, 'bsc-clone-tmp'), { recursive: true });
-    fs.writeFileSync(path.join(gitDir, 'bsc-clone-tmp', 'clone-999'), 'half');
+    fs.mkdirSync(path.join(gitDir, 'bsc-clone-tmp', '999999', 'b0'), { recursive: true }); // a dead run's pid
+    fs.writeFileSync(path.join(gitDir, 'bsc-clone-tmp', '999999', 'b0', 'a.txt'), 'half');
     assert.equal(sh(wt, 'status', '--porcelain'), '', 'leftover invisible to git');
     m.dedupeWorktree(wt, main, { cloneFn });
     assert.equal(fs.existsSync(path.join(gitDir, 'bsc-clone-tmp')), false);
@@ -144,5 +144,63 @@ test('a deadline-cut run keeps its progress and the next run finishes the rest',
     const third = m.dedupeWorktree(wt, main, { cloneFn: counting });
     assert.equal(third.already, 4);
     assert.equal(calls, 4, 'no file cloned twice');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a file rewritten with identical bytes during the compare is left alone (stat guard)', () => {
+  const { root, main, wt } = fixture();
+  try {
+    const f = path.join(wt, 'public/a.txt');
+    const ws = fs.lstatSync(f);
+    const tmp = path.join(root, 'tmpclone');
+    fs.copyFileSync(path.join(main, 'public/a.txt'), tmp);
+    const later = new Date(Date.now() + 5000);
+    fs.utimesSync(f, later, later); // "an editor saved" after we took ws
+    assert.equal(m.finishClone(tmp, f, ws), 'skipped');
+    assert.equal(fs.lstatSync(f).ino, ws.ino, 'not replaced');
+    assert.equal(fs.existsSync(tmp), false, 'temp removed');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a batch where the clone tool made only some files skips the rest', () => {
+  const { root, main, wt } = fixture();
+  try {
+    const partial = (srcs, dir) => { fs.copyFileSync(srcs[0], path.join(dir, path.basename(srcs[0]))); };
+    const r = m.dedupeWorktree(wt, main, { cloneBatchFn: partial });
+    assert.equal(r.cloned + r.skipped, 4);
+    assert.ok(r.skipped >= 1 && r.cloned >= 1, JSON.stringify(r));
+    assert.equal(sh(wt, 'status', '--porcelain'), '');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a second run on the same worktree waits its turn; a dead holder is taken over', () => {
+  const { root, main, wt } = fixture();
+  try {
+    const gitDir = sh(wt, 'rev-parse', '--absolute-git-dir').trim();
+    const release = m.acquireWorktreeLock(gitDir);
+    assert.ok(release);
+    assert.match(m.dedupeWorktree(wt, main, { cloneFn }).skipped, /another clone-dedupe run/);
+    release();
+    fs.mkdirSync(path.join(gitDir, 'bsc-clone-dedupe.lock'));
+    fs.writeFileSync(path.join(gitDir, 'bsc-clone-dedupe.lock', 'pid'), '999999');
+    assert.equal(m.dedupeWorktree(wt, main, { cloneFn }).cloned, 4);
+    assert.equal(fs.existsSync(path.join(gitDir, 'bsc-clone-dedupe.lock')), false);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('decideDedupe refuses when a file is open in the worktree or the check failed', () => {
+  const ok = { isMain: false, isLocked: false, hasLiveLease: false, cwdPin: 'none', idle: true };
+  assert.equal(m.decideDedupe({ ...ok, openFiles: false }).ok, true);
+  assert.equal(m.decideDedupe({ ...ok, openFiles: true }).ok, false);
+  assert.equal(m.decideDedupe({ ...ok, openFiles: null }).ok, false);
+});
+
+test('hasOpenFilesUnder sees a descriptor this process holds', { skip: process.platform !== 'darwin' }, () => {
+  const { root, wt } = fixture();
+  try {
+    const real = fs.realpathSync(wt);
+    assert.equal(m.hasOpenFilesUnder(real), false);
+    const fd = fs.openSync(path.join(real, 'public/a.txt'), 'r');
+    try { assert.equal(m.hasOpenFilesUnder(real), true); } finally { fs.closeSync(fd); }
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

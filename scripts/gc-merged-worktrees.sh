@@ -536,19 +536,25 @@ clone_dedupe_mib=0
 dedupe_worktree_clones() {
   [ "$CURRENT_REPO_NAME" = "web" ] || return 0
   [ "${WORKTREE_GC_CLONE_DEDUPE:-1}" = "1" ] || return 0
+  [ "${BSC_CLONE_DEDUPE_DISABLED:-0}" = "1" ] && return 0
   [ "$(uname -s)" = "Darwin" ] || return 0
   command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" ] || return 0
-  [[ "$CLONE_DEDUPE_IDLE_MIN" =~ ^[0-9]+$ ]] && [ "$CLONE_DEDUPE_IDLE_MIN" -gt 0 ] || CLONE_DEDUPE_IDLE_MIN=60
-  [[ "$CLONE_DEDUPE_BUDGET_MIN" =~ ^[0-9]+$ ]] && [ "$CLONE_DEDUPE_BUDGET_MIN" -gt 0 ] || CLONE_DEDUPE_BUDGET_MIN=10
+  # 10# so a value like 08 is not read as bad octal.
+  if [[ "$CLONE_DEDUPE_IDLE_MIN" =~ ^[0-9]{1,5}$ ]] && [ "$((10#$CLONE_DEDUPE_IDLE_MIN))" -gt 0 ]; then CLONE_DEDUPE_IDLE_MIN=$((10#$CLONE_DEDUPE_IDLE_MIN)); else CLONE_DEDUPE_IDLE_MIN=60; fi
+  if [[ "$CLONE_DEDUPE_BUDGET_MIN" =~ ^[0-9]{1,4}$ ]] && [ "$((10#$CLONE_DEDUPE_BUDGET_MIN))" -gt 0 ]; then CLONE_DEDUPE_BUDGET_MIN=$((10#$CLONE_DEDUPE_BUDGET_MIN)); else CLONE_DEDUPE_BUDGET_MIN=10; fi
   local args=(--gc --main="$REPO" --idle-min="$CLONE_DEDUPE_IDLE_MIN" --budget-min="$CLONE_DEDUPE_BUDGET_MIN")
   [ "$DRY_RUN" = "1" ] && args+=(--dry-run)
-  local out rc=0 line mib
+  local out rc=0 line mib err_file
+  err_file="$(mktemp "${TMPDIR:-/tmp}/gc-clone-dedupe-err.XXXXXX")" || err_file=/dev/null
   if [ -n "$TIMEOUT_BIN" ]; then
-    out=$("$TIMEOUT_BIN" "$((CLONE_DEDUPE_BUDGET_MIN * 60 + 180))s" node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" "${args[@]}" 2>/dev/null) || rc=$?
+    out=$("$TIMEOUT_BIN" "$((CLONE_DEDUPE_BUDGET_MIN * 60 + 180))s" node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" "${args[@]}" 2>"$err_file") || rc=$?
   else
-    out=$(node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" "${args[@]}" 2>/dev/null) || rc=$?
+    out=$(node "$SCRIPT_DIR/lib/worktree-clone-dedupe.js" "${args[@]}" 2>"$err_file") || rc=$?
   fi
-  [ "$rc" = "0" ] || log "WARN  [$CURRENT_REPO_NAME] clone dedupe exited $rc (timeout or error); next run resumes from its checkpoint"
+  if [ "$rc" != "0" ]; then
+    log "WARN  [$CURRENT_REPO_NAME] clone dedupe exited $rc (timeout or error; next run resumes from its checkpoint): $(tail -c 300 "$err_file" 2>/dev/null | tr '\n' ' ')"
+  fi
+  [ "$err_file" = /dev/null ] || rm -f "$err_file"
   while IFS= read -r line; do
     [ -n "$line" ] || continue
     log "CLONE-DEDUPE  [$CURRENT_REPO_NAME] $line"
@@ -1422,7 +1428,6 @@ gc_one_repo() {
   done < <(printf '%s\n\n' "$worktree_list" | node "$SCRIPT_DIR/lib/worktree-lock-parse.js")
 
   git worktree prune 2>/dev/null
-  dedupe_worktree_clones
 
   # Orphaned worktree directories: present on disk under the repo's worktree
   # dir but NOT registered with git (left behind by an interrupted `rm -rf`
@@ -1489,6 +1494,10 @@ gc_one_repo() {
       orphan_freed_kb=$((orphan_freed_kb + orphan_sz))
     done < <(gc_probe 15 find "$worktrees_root" -maxdepth 1 -mindepth 1 -type d 2>/dev/null)
   fi
+
+  # After removals and the orphan sweep: never spend the budget on worktrees
+  # this same pass deletes, and never delay the removals that free most.
+  dedupe_worktree_clones
 
   if [ "${#stale_unmerged[@]}" -gt 0 ]; then
     log "DIGEST[$repo_name]: ${#stale_unmerged[@]} unmerged worktree(s) untouched >${STALE_DAYS}d holding stranded work: ${stale_unmerged[*]:-}"

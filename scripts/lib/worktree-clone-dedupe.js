@@ -94,12 +94,13 @@ function selectCandidates(wtIndex, mainIndex, dirtyWt, dirtyMain) {
  * Pure: may this worktree be deduped in --gc mode? Deny by default: any
  * unknown signal keeps it untouched.
  */
-function decideDedupe({ isMain, isLocked, hasLiveLease, cwdPin, idle }) {
+function decideDedupe({ isMain, isLocked, hasLiveLease, cwdPin, idle, openFiles = false }) {
   if (isMain) return { ok: false, reason: 'main checkout' };
   if (isLocked) return { ok: false, reason: 'locked' };
   if (hasLiveLease !== false) return { ok: false, reason: 'live or unreadable job lease' };
   if (cwdPin !== 'none') return { ok: false, reason: `cwd pin (${cwdPin || 'unknown'})` };
   if (idle !== true) return { ok: false, reason: 'touched recently or idle check failed' };
+  if (openFiles !== false) return { ok: false, reason: openFiles ? 'a process has a file open in it' : 'open-file check failed' };
   return { ok: true, reason: 'idle, unlocked, unleased, unpinned' };
 }
 
@@ -111,8 +112,9 @@ const BUF_B = Buffer.allocUnsafe(CHUNK);
 function filesEqual(a, b, size) {
   if (size === 0) return true;
   const fa = fs.openSync(a, 'r');
-  const fb = fs.openSync(b, 'r');
+  let fb = null;
   try {
+    fb = fs.openSync(b, 'r');
     const ba = BUF_A;
     const bb = BUF_B;
     let pos = 0;
@@ -126,7 +128,7 @@ function filesEqual(a, b, size) {
     return true;
   } finally {
     fs.closeSync(fa);
-    fs.closeSync(fb);
+    if (fb !== null) fs.closeSync(fb);
   }
 }
 
@@ -154,7 +156,9 @@ function precheck(wtFile, mainFile, prior) {
   try { ws = fs.lstatSync(wtFile); ms = fs.lstatSync(mainFile); } catch { return { r: 'missing' }; }
   if (!ws.isFile() || !ms.isFile() || ws.dev !== ms.dev) return { r: 'skipped' };
   if (ws.size !== ms.size) return { r: 'differs' };
-  if (prior && prior[0] === ws.ino && prior[1] === ms.ino) return { r: 'already', ws, ms };
+  // Inode AND ctime: an in-place rewrite keeps the inode but gives the file
+  // private blocks; its ctime moves, so it gets re-cloned.
+  if (prior && prior[0] === ws.ino && prior[1] === ms.ino && prior[2] === ws.ctimeMs && prior[3] === ms.ctimeMs) return { r: 'already', ws, ms };
   if (ws.ino === ms.ino) return { r: 'already', ws, ms }; // hard link: already shared
   return { r: 'todo', ws, ms };
 }
@@ -219,9 +223,17 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
   const candidates = selectCandidates(wtIndex, mainIndex, dirtyWt, dirtyMain);
   const gitDir = gitDirOf(wtReal);
   const stateFile = path.join(gitDir, STATE_FILE);
-  const tmpDir = path.join(gitDir, 'bsc-clone-tmp');
-  // Leftovers of a killed run: only ever our own clone temp files.
-  if (!dryRun) { fs.rmSync(tmpDir, { recursive: true, force: true }); fs.mkdirSync(tmpDir, { recursive: true }); }
+  const tmpRoot = path.join(gitDir, 'bsc-clone-tmp');
+  const tmpDir = path.join(tmpRoot, String(process.pid));
+  let release = () => {};
+  if (!dryRun) {
+    // One run per worktree at a time (GC, provisioner, a manual run).
+    release = acquireWorktreeLock(gitDir);
+    if (!release) return { path: wt, skipped: 'another clone-dedupe run holds this worktree' };
+    sweepDeadTemp(tmpRoot);
+    fs.mkdirSync(tmpDir, { recursive: true });
+  }
+  try {
   const state = readState(stateFile);
   const next = {};
   const writeState = () => {
@@ -245,11 +257,11 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
     if (pc.r === 'todo') {
       const d = path.dirname(rel);
       if (!todoByDir.has(d)) todoByDir.set(d, []);
-      todoByDir.get(d).push({ rel, wf, mf, ws: pc.ws });
+      todoByDir.get(d).push({ rel, wf, mf, ws: pc.ws, ms: pc.ms });
       continue;
     }
     counts[pc.r]++;
-    if (pc.r === 'already') next[rel] = [pc.ws.ino, pc.ms.ino];
+    if (pc.r === 'already') next[rel] = [pc.ws.ino, pc.ms.ino, pc.ws.ctimeMs, pc.ms.ctimeMs];
   }
   // Pass 2: clone in batches, verify bytes per file, rename.
   let batchNo = 0;
@@ -262,15 +274,19 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
       fs.mkdirSync(batchDir);
       try { batchFn(chunk.map((it) => it.mf), batchDir); } catch { /* whatever was not made counts as skipped */ }
       for (const it of chunk) {
+        if (Date.now() >= deadlineMs) { stoppedEarly = true; break; }
         const tmp = path.join(batchDir, path.basename(it.rel));
         const r = fs.existsSync(tmp) ? finishClone(tmp, it.wf, it.ws) : 'skipped';
         counts[r]++;
         if (r !== 'cloned') continue;
         clonedBytes += it.ws.size;
-        try { next[it.rel] = [fs.lstatSync(it.wf).ino, fs.lstatSync(it.mf).ino]; } catch { /* rechecked next run */ }
+        // Main's stat from BEFORE the clone: if main's file was replaced
+        // meanwhile, the next run sees a different inode and re-clones.
+        try { const w = fs.lstatSync(it.wf); next[it.rel] = [w.ino, it.ms.ino, w.ctimeMs, it.ms.ctimeMs]; } catch { /* rechecked next run */ }
         if (++sinceCheckpoint >= checkpointEvery) { writeState(); sinceCheckpoint = 0; }
       }
       fs.rmSync(batchDir, { recursive: true, force: true });
+      if (stoppedEarly) break outer;
     }
   }
   if (!dryRun) {
@@ -281,6 +297,7 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
       fs.renameSync(tmp, stateFile);
     }
     fs.rmSync(tmpDir, { recursive: true, force: true });
+    try { fs.rmdirSync(tmpRoot); } catch { /* another run's dir, or not empty */ }
     // Inodes changed, so refresh git's stat cache once now instead of on the
     // session's next `git status`. Content is identical: no entry changes.
     if (counts.cloned > 0 && !fs.existsSync(path.join(gitDir, 'index.lock'))) {
@@ -288,6 +305,62 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
     }
   }
   return { path: wt, candidates: candidates.length, ...counts, clonedMiB: Math.round(clonedBytes / 1048576), dryRun, stoppedEarly, ms: Date.now() - t0 };
+  } finally { release(); }
+}
+
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+
+/** mkdir lock in the worktree's git dir; a dead holder's lock is taken over. Returns a release fn or null. */
+function acquireWorktreeLock(gitDir) {
+  const dir = path.join(gitDir, 'bsc-clone-dedupe.lock');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      fs.mkdirSync(dir);
+      fs.writeFileSync(path.join(dir, 'pid'), String(process.pid));
+      return () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* */ } };
+    } catch (e) {
+      if (e.code !== 'EEXIST') return null;
+      let holder = NaN;
+      try { holder = Number(fs.readFileSync(path.join(dir, 'pid'), 'utf8').trim()); } catch { /* being written */ }
+      if (pidAlive(holder) || Number.isNaN(holder)) return null;
+      try { fs.rmSync(dir, { recursive: true, force: true }); } catch { return null; }
+    }
+  }
+  return null;
+}
+
+/** Remove temp dirs of runs whose pid is gone (a timeout or kill mid-copy). */
+function sweepDeadTemp(tmpRoot) {
+  let names = [];
+  try { names = fs.readdirSync(tmpRoot); } catch { return; }
+  for (const n of names) {
+    if (!/^\d+$/.test(n) || pidAlive(Number(n))) continue;
+    try { fs.rmSync(path.join(tmpRoot, n), { recursive: true, force: true }); } catch { /* */ }
+  }
+}
+
+/**
+ * Does any process of ours hold a file open under wt? Cwd pins miss an editor
+ * that opened a file from elsewhere; a write through such a descriptor after
+ * the rename would land in the old, unlinked inode. null = could not tell.
+ */
+function hasOpenFilesUnder(wt) {
+  try {
+    const out = execFileSync('/usr/sbin/lsof', ['-w', '-F', 'n'], { encoding: 'utf8', maxBuffer: GIT_MAX_BUFFER, timeout: 60000, stdio: ['ignore', 'pipe', 'ignore'] });
+    const prefix = wt.endsWith(path.sep) ? wt : wt + path.sep;
+    const alt = prefix.startsWith('/private/') ? prefix.slice('/private'.length) : `/private${prefix}`;
+    return out.split('\n').some((l) => l[0] === 'n' && (l.startsWith(prefix, 1) || l.startsWith(alt, 1) || l.slice(1) === wt));
+  } catch (e) {
+    // lsof exits 1 with output when some processes could not be read.
+    if (e && typeof e.stdout === 'string' && e.stdout.length > 0) {
+      const prefix = wt + path.sep;
+      return e.stdout.split('\n').some((l) => l[0] === 'n' && l.startsWith(prefix, 1));
+    }
+    return null;
+  }
 }
 
 /** Newest-file check: true iff no file outside node_modules/Pods/.git changed in the last idleMin minutes. */
@@ -306,29 +379,32 @@ function gateWorktree(real, mainReal, isLocked, idleMin) {
   const isMain = real === mainReal;
   // Only the repo's own session worktrees: temp fixtures and foreign checkouts are not ours.
   if (!isMain && !real.startsWith(path.join(mainReal, '.claude', 'worktrees') + path.sep)) return { ok: false, reason: 'outside .claude/worktrees' };
-  let lease = null; let pin = 'unknown'; let idle = null;
+  let lease = null; let pin = 'unknown'; let idle = null; let openFiles = null;
   if (!isMain && !isLocked) {
     try { lease = hasLiveLease(real); } catch { lease = null; }
     if (lease === false) { try { pin = cwdPinStatus(real).pin; } catch { pin = 'unknown'; } }
     if (lease === false && pin === 'none') idle = isIdle(real, idleMin);
+    if (idle === true) openFiles = hasOpenFilesUnder(real);
   }
-  return decideDedupe({ isMain, isLocked, hasLiveLease: lease, cwdPin: pin, idle });
+  return decideDedupe({ isMain, isLocked, hasLiveLease: lease, cwdPin: pin, idle, openFiles });
 }
 
-function gcMode(main, { idleMin, dryRun, dirs, budgetMs = Infinity }) {
+function gcMode(main, { idleMin, dryRun, dirs, budgetMs = Infinity, onResult = () => {} }) {
   const start = Date.now();
   const { parseWorktreePorcelain } = require('./worktree-lock-parse.js');
   const mainReal = fs.realpathSync(main);
   const entries = parseWorktreePorcelain(git(mainReal, ['worktree', 'list', '--porcelain']).toString('utf8'));
   const results = [];
+  // Streamed, so a timeout kill still leaves every finished worktree in the log.
+  const emit = (r) => { results.push(r); onResult(r); };
   for (const e of entries) {
     const p = e.path;
     if (!p || !fs.existsSync(p)) continue;
     let real; try { real = fs.realpathSync(p); } catch { continue; }
-    if (Date.now() - start >= budgetMs) { results.push({ path: p, skipped: 'run budget spent; next run continues' }); continue; }
+    if (Date.now() - start >= budgetMs) { emit({ path: p, skipped: 'run budget spent; next run continues' }); continue; }
     const d = gateWorktree(real, mainReal, !!e.locked, idleMin);
-    if (!d.ok) { results.push({ path: p, skipped: d.reason }); continue; }
-    try { results.push(dedupeWorktree(real, mainReal, { dirs, dryRun, deadlineMs: start + budgetMs })); } catch (err) { results.push({ path: p, error: String(err.message || err).slice(0, 200) }); }
+    if (!d.ok) { emit({ path: p, skipped: d.reason }); continue; }
+    try { emit(dedupeWorktree(real, mainReal, { dirs, dryRun, deadlineMs: start + budgetMs })); } catch (err) { emit({ path: p, error: String(err.message || err).slice(0, 200) }); }
   }
   return results;
 }
@@ -338,6 +414,7 @@ function main(argv) {
   const dryRun = argv.includes('--dry-run');
   const dirs = (get('dirs') || DEFAULT_DIRS.join(',')).split(',').filter(Boolean);
   if (process.platform !== 'darwin' && !process.env.BSC_CLONE_DEDUPE_ANY_OS) { console.error('clone dedupe needs APFS (darwin)'); return 3; }
+  if (process.env.BSC_CLONE_DEDUPE_DISABLED === '1') { console.error('clone dedupe disabled (BSC_CLONE_DEDUPE_DISABLED=1)'); return 0; }
   if (argv.includes('--gc')) {
     const m = get('main');
     if (!m) { console.error('usage: --gc --main=<checkout>'); return 2; }
@@ -345,7 +422,7 @@ function main(argv) {
     if (!Number.isFinite(idleMin) || idleMin < 1) { console.error('--idle-min must be >= 1'); return 2; }
     const budgetMin = Number(get('budget-min') || 0);
     const budgetMs = budgetMin > 0 ? budgetMin * 60000 : Infinity;
-    for (const r of gcMode(m, { idleMin, dryRun, dirs, budgetMs })) console.log(JSON.stringify(r));
+    gcMode(m, { idleMin, dryRun, dirs, budgetMs, onResult: (r) => console.log(JSON.stringify(r)) });
     return 0;
   }
   const p = get('path');
@@ -368,8 +445,9 @@ function main(argv) {
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
 /** Best-effort hook for freshly added worktrees: never throws, bounded by budgetMs. */
-function dedupeFreshWorktree(wt, main, { budgetMs = 90000, log = () => {} } = {}) {
+function dedupeFreshWorktree(wt, main, { budgetMs = 45000, log = () => {} } = {}) {
   if (process.platform !== 'darwin' || process.env.BSC_CLONE_DEDUPE_DISABLED === '1') return null;
+  if (!Number.isFinite(budgetMs) || budgetMs <= 0) budgetMs = 45000;
   try {
     const r = dedupeWorktree(wt, main, { deadlineMs: Date.now() + budgetMs });
     log(`clone-dedupe: ${JSON.stringify(r)}`);
@@ -380,4 +458,4 @@ function dedupeFreshWorktree(wt, main, { budgetMs = 90000, log = () => {} } = {}
   }
 }
 
-module.exports = { parseLsFilesStage, parseStatusPaths, selectCandidates, decideDedupe, gateWorktree, precheck, finishClone, cloneOne, dedupeWorktree, dedupeFreshWorktree, filesEqual, isIdle, gcMode, STATE_FILE };
+module.exports = { parseLsFilesStage, parseStatusPaths, selectCandidates, decideDedupe, gateWorktree, hasOpenFilesUnder, acquireWorktreeLock, sweepDeadTemp, precheck, finishClone, cloneOne, dedupeWorktree, dedupeFreshWorktree, filesEqual, isIdle, gcMode, STATE_FILE };

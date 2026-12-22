@@ -203,8 +203,10 @@ function provisionJobWorktree(jobId, mode = 'full', repo = REPO) {
     // BRO-9654: a full checkout repeats ~1.8 GiB of public/ + data/ that the
     // main checkout already holds; swap identical files for APFS clones before
     // the worker starts. Best effort and time-boxed; the hourly GC finishes it.
+    // 45 s keeps worktree add + this well inside PID_NULL_GRACE_MS (the lease
+    // has pid:null until the worker spawns). A full pass measured 61 s.
     require('./worktree-clone-dedupe.js').dedupeFreshWorktree(wtPath, repo, {
-      budgetMs: Number(process.env.BSC_CLONE_DEDUPE_BUDGET_MS || 90000),
+      budgetMs: Number(process.env.BSC_CLONE_DEDUPE_BUDGET_MS) || 45000,
       log: (line) => console.error(`[bsc-runner] ${line}`),
     });
   }
@@ -271,7 +273,9 @@ function freeDiskGB(repoPath) {
 // (BRO-2553). Keep the wait bounded so dispatch can still refuse safely.
 function selfHealDiskPressure() {
   // BRO-9627: a dispatch waits on this run, so skip its end-of-run GitHub lookup.
-  const env = { ...process.env, WORKTREE_GC_ASK_GITHUB: '0' };
+  // BRO-9654: and its clone dedupe, which can take minutes before the removals
+  // and cache cleanups this wait needs.
+  const env = { ...process.env, WORKTREE_GC_ASK_GITHUB: '0', WORKTREE_GC_CLONE_DEDUPE: '0' };
   try { execFileSync('bash', [GC_SCRIPT], { env, stdio: 'ignore', timeout: 10 * 60 * 1000 }); } catch { /* best-effort */ }
 }
 
