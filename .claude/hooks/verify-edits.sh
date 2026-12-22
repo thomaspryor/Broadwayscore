@@ -2795,7 +2795,7 @@ _ve_record_block() {
 trap '_ve_rc=$?; _ve_record_block $_ve_rc; _ve_thread_note $_ve_rc' EXIT
 
 # Block messages: one-liner format (cause + fix + bypass). Full rules live in
-# .claude/skills/visual-qa/skill.md and the gate comments; the assistant reading
+# .claude/skills/visual-qa/SKILL.md and the gate comments; the assistant reading
 # this only needs the action, not the full incident history. Short messages =
 # less for the agent to echo back to the user.
 
@@ -2846,7 +2846,7 @@ fi
 
 if [[ "$result" == UNVERIFIED_VISUAL_CLAIM:* ]]; then
   fname="${result#UNVERIFIED_VISUAL_CLAIM:}"
-  echo "🛑 BLOCKED: visual-correctness claim without a fresh visual-qa verdict (UI edit: \`${fname}\`). Run /visual-qa, then make the claim. Bypass: NO-VERIFY: <reason>. See .claude/skills/visual-qa/skill.md." >&2
+  echo "🛑 BLOCKED: visual-correctness claim without a fresh visual-qa verdict (UI edit: \`${fname}\`). Run /visual-qa, then make the claim. Bypass: NO-VERIFY: <reason>. See .claude/skills/visual-qa/SKILL.md." >&2
   exit 2
 fi
 
@@ -2864,7 +2864,7 @@ fi
 
 if [[ "$result" == UNVERIFIED_VISUAL:* ]]; then
   fname="${result#UNVERIFIED_VISUAL:}"
-  echo "🛑 BLOCKED: UI edit (\`${fname}\`) without a fresh visual-qa verdict. Run /visual-qa, read element crops, present manifest. Bypass: NO-VERIFY: <reason>. Disable globally: VISUAL_QA_DISABLE=1. See .claude/skills/visual-qa/skill.md." >&2
+  echo "🛑 BLOCKED: UI edit (\`${fname}\`) without a fresh visual-qa verdict. Run /visual-qa, read element crops, present manifest. Bypass: NO-VERIFY: <reason>. Disable globally: VISUAL_QA_DISABLE=1. See .claude/skills/visual-qa/SKILL.md." >&2
   exit 2
 fi
 

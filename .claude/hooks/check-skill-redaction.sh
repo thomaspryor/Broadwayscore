@@ -3,7 +3,7 @@
 # push-with-retry, HEAD:main, etc.) when a redacted-sensitive string from the
 # gitignored denylist has reappeared in a committed .claude/skills/** file.
 #
-# WHY: the repo is PUBLIC and .claude/skills/**/skill.md is auto-scraped + indexed
+# WHY: the repo is PUBLIC and .claude/skills/**/SKILL.md is auto-scraped + indexed
 # by skill catalogs (claudskills.com) the moment it lands on origin. A memory note
 # alone can't prevent re-introduction — this hook enforces it. The denylist lives at
 # .claude/skills/.redaction-denylist.txt (gitignored, so it doesn't re-leak the
@@ -58,7 +58,7 @@ if [ -n "$HITS" ]; then
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ❌ REDACTED STRING REAPPEARED IN A COMMITTED SKILL — PUSH BLOCKED
 
-The repo is PUBLIC and .claude/skills/**/skill.md is auto-indexed by catalog
+The repo is PUBLIC and .claude/skills/**/SKILL.md is auto-indexed by catalog
 sites (claudskills.com). These strings were redacted into the gitignored
 references/cookies.md and must not be re-committed to a skill:
 

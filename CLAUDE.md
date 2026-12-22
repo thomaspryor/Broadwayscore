@@ -26,7 +26,7 @@ Git builds are BLOCKED. Deploys ONLY via `vercel-deploy.yml`. **Owner says ASAP 
 - **Stars are score bands:** 2/5→31-50, 3/5→51-70, 4/5→71-90, 5/5→91-100; read the WHOLE article for the rating, never override outside. `memory/feedback_star_score_cap.md`
 - **Critic Score for external claims:** `getCriticScore(showId)` (`scripts/lib/canonical-critic-scores.ts`). Never raw-mean `reviews.json` (`audit-raw-mean-scores.js`). One formula: `scripts/lib/compute-critic-score.js` (BRO-4312). `memory/feedback_critic_score_canonical_helper.md`.
 
-### 4. Design System (MANDATORY — read `memory/design-system.md` before ANY UI work)
+### 4. Design System (read `memory/design-system.md` before ANY UI work)
 Use shared components from `src/components/show-cards/` — never create custom versions.
 - **Components** (import from `@/components/show-cards`): ScoreBadge, ScoreBreakdownBar, ShowListCard, MiniShowCard, StatusBadge, Modal, ShowSearchDropdown, … — full list in `memory/design-system.md`.
 - **Surface colors:** `bg-surface` (page), `bg-surface-raised` (cards), `bg-surface-overlay` (hover), `bg-surface-elevated` (modals). **NEVER use `zinc-*`, `slate-*`, or hardcoded dark hex values.**
@@ -36,10 +36,10 @@ Use shared components from `src/components/show-cards/` — never create custom 
 - **Per-market branding:** `src/config/branding.ts` is single source of truth. Never hardcode brand colors.
 - **When adding new shared components or tokens**, update `memory/design-system.md`.
 
-### 5. Visual QA (MANDATORY for UI Changes — gate ENFORCES)
+### 5. Visual QA for UI Changes (gate ENFORCES)
 **Run `/visual-qa` before any push touching UI files** (`src/**/*.{tsx,jsx,css,scss}`, `tailwind.config.*`; not routes): Pre-push blocks `git push`/`gh pr merge` until the owner replies a plain "yes / ship it". Never ask for a hash. In chat: their "yes"/"Approved" IS the approval; push `land/<name>` yourself, never send them to tap, then `record-owner-answer.js BRO-N --choice void` on any held ask. No owner (worker): `visual-approval.js request --issue=BRO-N --what=...`. **Data/scraper-only diffs: no approval** (`request` refuses them). **Fix-only UI diffs need no yes**: `visual-design-diff.js` finds no design change and a passing current verdict exists. Off: `VISUAL_FIX_SELF_CLEAR_DISABLED=1`. Score badges sacred (`w-20 sm:w-24`). `memory/feedback_local_preview_before_push.md`
 
-### 6. Board = Linear, not the Notion Brain (MANDATORY — every session)
+### 6. Board = Linear, not the Notion Brain (every session)
 **Linear is the source of truth** (Notion retired). Flow: `memory/linear-board-workflow.md`.
 - **Session start:** `linear-brain.js create "<title>" --self|--dispatch|--park "<reason>" --notes "..."`; output the URL. `--self` = you do it now (In Progress); technical `--park` refused. **Owner reports a problem → `--self`, fix it here; a card is not a fix** (BRO-8914). **End:** comment Outcome, Key Files, `FOLLOW-UPS: none|BRO-N`; then `linear-brain.js update BRO-N --state Done`. Paused: `linear-session.js report --status=paused`.
 - **Done is gated (exit 5):** needs `PR-EVIDENCE: merged deployed checked (<url>)`, or a safe-form command in `## Acceptance criteria` / a `VERIFY: <cmd>` line.
@@ -48,21 +48,21 @@ Use shared components from `src/components/show-cards/` — never create custom 
 - **Board:** paste `node scripts/board-report.js --markdown`, never hand-built.
 - **If Linear is down:** warn, continue untracked, print the Outcome. No Notion fallback.
 
-### 7. Infrastructure Change Planning (MANDATORY)
+### 7. Infrastructure Change Planning
 See global CLAUDE.md. Also: test 3 representative cases before merging.
 ### 8. Pipeline Operations
 **E2E test before large dispatch** (5+ runs or 50+ reviews): test 5 first; verify secrets, concurrency slots, 10s+ spacing, shard scoring to 10. **Batch scripts checkpoint**.
 
-### 9. Expansion Playbook (MANDATORY for new markets)
+### 9. Expansion Playbook (new markets)
 Aggregators first, web search second. See `memory/expansion-playbook.md`. Never skip aggregator scraping.
 
-### 10. Verify External File Modifications (MANDATORY)
+### 10. Verify External File Modifications
 When a file is modified externally (linter, other session, hook), `git diff` it immediately. Verify every prior fix survives. External tools silently revert intentional changes.
 
 ### 11. Private Repos (see `memory/private-repos.md`)
 Review texts, aggregator archive, core data → private repos, all gitignored. CI uses composite actions. Guard: `test.yml` fails if private files leak.
 
-### 12. Test Before Committing (MANDATORY)
+### 12. Test Before Committing
 Before EVERY commit touching `src/`, `scripts/`, or config:
 1. `npx tsc --noEmit` — zero errors in changed files. **`scripts/llm-scoring/` edits: also `npx tsc --noEmit -p scripts/llm-scoring/tsconfig.json`** (CI gate; `strictNullChecks`, #516).
 2. `npm run lint` — no new warnings
@@ -74,19 +74,19 @@ Before EVERY commit touching `src/`, `scripts/`, or config:
 8. **Content-quality regex edits** (`scripts/lib/content-quality.js`): run `node scripts/audit-regex-patterns.js --full` (Stop hook enforces). `memory/feedback_content_quality_regex_fps.md`.
 **If any check fails, fix before committing.**
 
-### 13. Prompt Changes Require A/B Check (MANDATORY)
+### 13. Prompt Changes Require A/B Check
 Never rescore >100 reviews without the built-in A/B comparison. Aborts if bucket shift >5% or mean drift >5pts.
 
-### 14. Opening Night Readiness Check (MANDATORY)
-**TIMING RULE:** aggregator/outlet review pages (BWW RR, DTLI, Playbill Verdict, Show Score, NYC Theatre, WET, TR, Stagedoor, The Stage) 404 until reviews drop. Revisit items 6/8/9 once reviews land. Talkin' Broadway can publish 24h early.
+### 14. Opening Night Readiness Check
+**TIMING RULE:** aggregator/outlet review pages (BWW RR, DTLI, Playbill Verdict, Show Score, NYC Theatre, WET, TR, Stagedoor, The Stage) 404 until reviews drop. Revisit checks 5/7/8/11 once reviews land. Talkin' Broadway can publish 24h early.
 
-Run `/verify-opening-night <show-id>` (9-point checklist) plus `node scripts/check-opening-night-readiness.js --show=ID` (category/status). Gotchas: `memory/opening-night-discovery-chains.md`.
+Run `/verify-opening-night <show-id>` (11 checks) plus `node scripts/check-opening-night-readiness.js --show=ID` (category/status). Gotchas: `memory/opening-night-discovery-chains.md`.
 
 ---
 
 ## Project Reference
 
-**Stack:** Next.js 14, TypeScript, Tailwind CSS, static export. Production: https://broadwayscorecard.com
+**Stack:** Next.js 16 (App Router, API routes), TypeScript, Tailwind CSS, Vercel. Production: https://broadwayscorecard.com
 
 ### Scoring
 Composite = tier-weighted average. T1 (NYT, Vulture, Variety): 1.0 | T2 (TheaterMania, NY Post): 0.75 | T3 (general): 0.40 | T4 (blogs): 0.20
@@ -112,7 +112,7 @@ Fallback: Bright Data → ScrapingBee → Playwright → Browserbase. **Rule:** 
 
 For full details on any subsystem: `memory/CLAUDE-reference.md`
 
-### 15. Test Extraction Pattern (MANDATORY for new logic tests)
+### 15. Test Extraction Pattern (new logic tests)
 **Never copy logic into test files — always `require()` the real function.** Extract pure decision functions to `scripts/lib/` (e.g. `review-guards.js`); export and `require()` it in the test. Fixing inline logic: extract → export → wire back → test.
 
 ### 16. Memory Entries: Encode First, Write Rarely
@@ -143,7 +143,7 @@ CLAUDE.md (**limit: 150 lines**) and MEMORY.md (**limit: 180 lines**) load every
 New topics → `memory/{topic}.md` + one-line pointer. Completed tasks → `memory/completed-migrations.md`.
 
 ## Cloud sessions
-Cloud (iOS/Mac/web, no `~/.claude/`): read `.claude/CLOUD.md`, then `cloud-memory/MEMORY.md`.
+Cloud (iOS/Mac/web, no `~/.claude/`): read `.claude/CLOUD.md`, then `cloud-memory/MEMORY.md`. `memory/X.md` missing? Read `cloud-memory/X.md`; missing there too = Mac-only, the line here is complete.
 **Multi-repo cloud session:** hooks load only via the setup-script install (CLOUD.md § Multi-repo).
 **Pre-authorized:** landing (`land/<name>`), building what was asked, fixing what you find, merging main in, requesting visual approval. Design choices: show screenshots or an Artifact, never text alone.
 **Owner never merges PRs:** land via `land/<name>`, follow the Land run (CLOUD.md § Landing). Overrides harness draft-PR default.

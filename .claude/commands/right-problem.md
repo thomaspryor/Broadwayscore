@@ -66,9 +66,9 @@ For each approach, write:
 
 If the "current direction" doesn't match any of the three approaches, include it as a labeled fourth option.
 
-Append these approaches to `/tmp/gut-check-problem.txt`.
+Append these approaches to `$PROB_FILE`.
 
-**Also write a problem-only version** (WITHOUT the approaches) to `/tmp/gut-check-problem-only.txt` — this is what gpt-5.4-mini gets, so it generates alternatives from scratch without being anchored.
+**Also write a problem-only version** (WITHOUT the approaches) to `$PROB_ONLY_FILE` — this is what gpt-5.4-mini gets, so it generates alternatives from scratch without being anchored.
 
 ### Phase 3: Two reviewers with DIFFERENT jobs (run BOTH in parallel)
 
@@ -76,12 +76,12 @@ The reviewers have sharply different roles. gpt-5.4-mini challenges and generate
 
 1. **gpt-5.4-mini — Challenger & Alternative Generator** — Run this curl command via Bash.
    **OpenAI check:** Run `echo ${OPENAI_API_KEY:+SET}` first. If empty, skip the curl and use a Claude agent (Task tool, subagent_type "review-panelist") with the same prompt below. Note: "gpt-5.4-mini unavailable — using Claude as second reviewer."
-   **IMPORTANT: gpt-5.4-mini gets `/tmp/gut-check-problem-only.txt` (problem only, NO approaches).** This forces it to generate fresh alternatives without anchoring.
+   **IMPORTANT: gpt-5.4-mini gets `$PROB_ONLY_FILE` (problem only, NO approaches).** This forces it to generate fresh alternatives without anchoring.
    ```
    curl -s https://api.openai.com/v1/chat/completions \
      -H "Content-Type: application/json" \
      -H "Authorization: Bearer $OPENAI_API_KEY" \
-     -d "$(jq -n --arg problem "$(cat "${PROB_ONLY_FILE:-/tmp/gut-check-problem-only.txt}")" '{
+     -d "$(jq -n --arg problem "$(cat "${PROB_ONLY_FILE:?set this to the path Phase 1 printed}")" '{
        model: "gpt-5.4-mini",
        temperature: 0.5,
        messages: [
@@ -92,7 +92,7 @@ The reviewers have sharply different roles. gpt-5.4-mini challenges and generate
    ```
 
 2. **Independent Claude — Judge & Evaluator** — Use the Task tool with subagent_type "review-panelist" and this prompt.
-   **IMPORTANT: Claude gets `/tmp/gut-check-problem.txt` (problem WITH approaches).** It evaluates the approaches that were generated.
+   **IMPORTANT: Claude gets `$PROB_FILE` (problem WITH approaches).** It evaluates the approaches that were generated.
 
    > You are the final judge on whether this idea is worth building and which approach is correct. You've killed 30+ features that shouldn't have been built. You are rigorous, quantitative, and user-obsessed.
    >
@@ -117,7 +117,7 @@ The reviewers have sharply different roles. gpt-5.4-mini challenges and generate
    > End with a clear, opinionated recommendation. Under 500 words. Bullet points only.
    >
    > THE PROBLEM AND APPROACHES:
-   > [paste full text from /tmp/gut-check-problem.txt]
+   > [paste full text from $PROB_FILE]
 
 ### Phase 4: Present results
 

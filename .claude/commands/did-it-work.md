@@ -2,13 +2,13 @@ You built it and it compiles. But does it actually work? And did you break anyth
 
 ## When to use
 
-Run `/did-it-work` right after implementing and passing `/build-check`. The workflow is:
+Run `/did-it-work` right after implementing and passing the CLAUDE.md §12 checks. The workflow is:
 1. [implement]
-2. `/build-check` — does it compile, lint, build?
+2. CLAUDE.md §12 checks — does it compile, lint, build?
 3. **`/did-it-work`** — does it actually work? any collateral damage?
 4. `/ship-check` — full QA (later, when ready to ship)
 
-`/build-check` catches build errors. `/did-it-work` catches "it builds but it's broken." `/ship-check` catches the subtle stuff.
+The §12 checks catch build errors. `/did-it-work` catches "it builds but it's broken." `/ship-check` catches the subtle stuff.
 
 ## Instructions
 
@@ -107,7 +107,7 @@ These flows have state — a screenshot can't catch a broken mutation.
 - If modifying existing logic: run old version on same inputs first, diff against new output
 
 **For scoring-logic changes (MANDATORY gate — non-negotiable):**
-If any of these files appear in the diff — `src/lib/scoring.ts`, `src/lib/engine.ts`, `src/lib/data-core.ts`, `scripts/lib/rebuild-helpers.js`, `scripts/lib/score-extractors.js`, `scripts/lib/review-normalization.js`, `scripts/lib/review-guards.js` — run BOTH before the TESTED block:
+If any file listed in `scripts/lib/scoring-watchlists.js` appears in the diff, run BOTH before the TESTED block:
 ```bash
 node scripts/scoring-delta.js
 node scripts/test-temporal-override-regression.js
@@ -140,7 +140,7 @@ If the change only works when a setting outside the repo is right (Google sign-i
 
 This is the part that gets skipped. For each file in the "blast radius":
 
-1. **Unintended changes in diff** (did-it-work's core differentiator — neither `/build-check` nor `/ship-check` focuses on this):
+1. **Unintended changes in diff** (did-it-work's core differentiator — `/ship-check` does not focus on this):
    ```bash
    git diff --stat
    ```

@@ -60,8 +60,8 @@ Check for:
    **Cloud/iOS session (no `gh` CLI):** use `mcp__github__actions_list` with
    `method: "list_workflow_runs"` and `workflow_runs_filter.status` values
    `queued`/`in_progress` instead — see
-   `cloud-memory/feedback_gh_cli_to_github_mcp_mapping.md` for the full
-   `gh`→MCP mapping. This step is still MANDATORY on cloud; "no `gh` CLI"
+   `.claude/CLOUD.md`, "GitHub work in cloud", for how `gh` steps
+   run there. This step is still MANDATORY on cloud; "no `gh` CLI"
    is not a reason to skip it, only a reason to use a different tool.
 
    Also count this session's own background agents (no hand-back yet) and
@@ -139,7 +139,7 @@ Check for:
 
 **If LINEAR_PROJECT:** Close out the session's Linear issue instead of GitHub issues. Flow and commands: `memory/linear-board-workflow.md` (cloud: `cloud-memory/linear-board-workflow.md`). Notion is retired: never `notion-brain.js`, and a Notion update does not satisfy the Stop hook's close-out check.
 
-1. **Find the session's card:** it is the `BRO-N` printed by this session's `linear-brain.js create` or `linear-session.js claim` at start (the NOCARD Stop hook requires one). If you truly can't find it in the transcript, `node scripts/linear-brain.js find "<distinctive title phrase>"`. If none was ever filed, **this is a process failure**: file it now with `linear-brain.js create ... --park`, and flag it to the user: "⚠️ Linear card was not created at session start — creating retroactively. This shouldn't happen."
+1. **Find the session's card:** it is the `BRO-N` printed by this session's `linear-brain.js create` or `linear-session.js claim` at start (the NOCARD Stop hook requires one). If you truly can't find it in the transcript, `node scripts/linear-brain.js find "<distinctive title phrase>"`. If none was ever filed, **this is a process failure**: file it now with `linear-brain.js create ... --self`, and flag it to the user: "⚠️ Linear card was not created at session start — creating retroactively. This shouldn't happen."
 2. **Read the issue's existing comments** (a prior session may have posted an Outcome). Add a new Outcome comment; never rewrite someone else's.
 3. **Write the Outcome comment using the MANDATORY template below.** Pick the variant that matches the kind of work (fix, feature, expansion, data quality). Every section must be filled — no placeholders, no "N/A", no skipping. If a section truly doesn't apply, write "None identified" with a one-sentence explanation.
 
@@ -176,7 +176,7 @@ Check for:
    **Self-check before writing:** Re-read your Outcome draft. For each section, ask: "Would someone who has never seen this codebase understand what happened and why?" If no, add detail. The Outcome is the permanent record — conversation context disappears, but this stays.
 
 4. **Key Files** go in the same Outcome comment — every commit from this session (`git log --oneline --since="2 hours ago"`), any PRs, key files changed. Format: `commit abc1234: [description]` one per line.
-4b. **Follow-ups (BRO-9330):** every leftover the work surfaced ("do the same for X", scope you deferred, a problem you noticed, a promise made in a thread) becomes its own card now (`linear-brain.js create ... --dispatch|--park`). The Outcome carries one line: `FOLLOW-UPS: none` or `FOLLOW-UPS: BRO-123, BRO-456`. A leftover named only in prose gets dropped. The Done gate warns without it and refuses from 2026-12-21.
+4b. **Follow-ups (BRO-9330):** every leftover the work surfaced ("do the same for X", scope you deferred, a problem you noticed, a promise made in a thread) becomes its own card now (`linear-brain.js create ... --dispatch|--park`). The Outcome carries one line: `FOLLOW-UPS: none` or `FOLLOW-UPS: BRO-123, BRO-456`. A leftover named only in prose gets dropped. The Done gate refuses without it.
 5. **Evidence for Done:** add `PR-EVIDENCE: merged deployed checked (<landed commit or PR URL>)` to the comment, or make sure the issue carries a safe-form `VERIFY:` / `## Acceptance criteria` command. Without one the Done gate refuses (exit 5).
 6. **Post and close in one call:** `node scripts/linear-brain.js update BRO-N --state Done --comment "<Outcome + Key Files + PR-EVIDENCE>"` (heredoc for long text). For an issue this session CLAIMED: `node scripts/linear-session.js report --issue=BRO-N --status=done --summary="..." --key-files="a,b" --verification="..."`.
 7. **Paused instead of Done:** `node scripts/linear-session.js report --issue=BRO-N --status=paused --summary="<what's left and what blocks it>"` (sets the Paused state if the team has one, else Backlog), or `linear-brain.js update BRO-N --state Backlog --comment "..."`. Read the output: a `REFUSED`/`❌` result means the card is still open. **If step 6's Done was refused (exit 5), its comment was NOT posted** — the gate refuses before writing, so re-post the Outcome here via `--summary`, or add the missing evidence and re-run step 6.

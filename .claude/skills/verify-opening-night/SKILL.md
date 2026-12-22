@@ -1,7 +1,7 @@
 ---
 name: verify-opening-night
 version: "1.2.0"
-description: "TRIGGER when: user asks 'is everything ready for opening night', user says 'check opening night readiness', session is an opening-night session for a Broadway or West End show. Runs the full 9-point readiness checklist (CLAUDE.md rule 14) and reports PASS/FAIL per check. Takes show_id as argument (e.g. /verify-opening-night giant-2026)."
+description: "TRIGGER when: user asks 'is everything ready for opening night', user says 'check opening night readiness', session is an opening-night session for a Broadway or West End show. Runs the full 11-check readiness checklist (CLAUDE.md rule 14) and reports PASS/FAIL per check. Takes show_id as argument (e.g. /verify-opening-night giant-2026)."
 argument-hint: "<show_id> [--market=broadway|westend] [--post-opening]"
 allowed-tools: Bash, Read
 user-invocable: true

@@ -18,7 +18,7 @@
 //
 // Exit codes: 0 success/PASS, 1 bad args, 2 dev-server unreachable / LLM FAIL
 //
-// See sprint-plan-visual-qa-gate.md and .claude/skills/visual-qa/skill.md.
+// See sprint-plan-visual-qa-gate.md and .claude/skills/visual-qa/SKILL.md.
 
 import './lib/llm-usage-install.js'; // LLM spend meter: keep it the first import (BRO-5043)
 import { execSync, execFileSync } from 'node:child_process';

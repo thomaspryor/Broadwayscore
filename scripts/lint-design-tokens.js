@@ -53,6 +53,13 @@ const RULES = [
     fix: 'Use a design-system token. Same neutrals ban applies to ring/divide/outline/gradient/shadow prefixes.',
   },
   {
+    id: 'theater-masks-emoji',
+    // Owner rule, Dec 10 2026: never the theater masks emoji anywhere on the site. Newsletters
+    // have the same ban in scripts/newsletter/copy-bans.mjs. src/ was at zero when this landed.
+    pattern: /\u{1F3AD}|&#x1F3AD;|&#127917;|\\u\{1F3AD\}|\\uD83C\\uDFAD/giu,
+    fix: 'Remove the theater masks emoji. For a missing poster use the shared placeholder from src/components/show-cards.',
+  },
+  {
     id: 'arbitrary-hex',
     advisory: true,
     // Tailwind arbitrary hex values such as bg-[#1a1a2e] or text-[#FFD700]. Brand colors belong in

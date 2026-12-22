@@ -35,7 +35,7 @@ Skip directly to producing this format:
 ...
 ```
 
-No sprint grouping, no parallel execution maps, no model recommendations, no 9-point self-validation. Just tasks with verify steps. Then proceed to `/execute-plan` or implement directly.
+No sprint grouping, no parallel execution maps, no model recommendations, no 9-point self-validation. Just tasks with verify steps. Then implement directly.
 
 ### Full mode (M/L features)
 
@@ -109,7 +109,7 @@ After decomposing into sprints, analyze the dependency graph and identify **para
 
 > **⚠️ What "parallel" means here (read this before writing tracks):**
 >
-> "Parallel" in this plan means **subagent-parallelism within a single Claude session executing `/execute-plan`** — one coordinator agent dispatches multiple implementer subagents that work on independent files concurrently. The coordinator owns the worktree, the git history, the commits.
+> "Parallel" in this plan means **subagent-parallelism within a single Claude session executing the plan** — one coordinator agent dispatches multiple implementer subagents that work on independent files concurrently. The coordinator owns the worktree, the git history, the commits.
 >
 > **It does NOT mean "open multiple Claude Code sessions and split the tracks across them."** That model breaks in practice because each session creates its own worktree off main, both pull/push to the same remote, and the second session's `git pull --rebase` quietly clobbers the first session's uncommitted edits — or worse, both push and one overwrites the other. The user has been bitten by this. Multi-session "parallelism" is not supported by this skill.
 >
@@ -169,7 +169,7 @@ Add a `MODEL:` line to each sprint header. Example: `MODEL: Sonnet — straightf
 
 ### Phase 4: Critique the plan
 
-Use `/plan-review` to run the full multi-model critique (GPT-4o + Gemini + Claude agent + pre-mortem) on your sprint plan. This gives you 4 independent perspectives with differentiated focus areas.
+Use `/plan-review` to run the full six-reviewer critique on your sprint plan.
 
 If `/plan-review` is not available, use the Task tool with subagent_type "review-panelist" to run an independent review:
 
@@ -221,7 +221,7 @@ The file should have this structure:
 ## Dependencies Graph
 [Show which tasks block which — use text like "S1-T1 → S1-T3 → S2-T1"]
 
-## Subagent Execution Map (within one /execute-plan session)
+## Subagent Execution Map (within one session)
 [Show how independent tasks within one session can be split across subagents. **Do NOT split tracks across separate Claude Code sessions — that breaks git history.** See Phase 2b warning.]
 
 Subagent track 1:  S1-T1 → S1-T3 → S2-T1 → ...
@@ -244,7 +244,7 @@ Sync:              ──── after S1 ──── after S2 ────
 ## Key Risks
 [Top 3 project-level risks and mitigations]
 
-Use subagents liberally! For all parts.
+Use subagents only for large, independent tracks (unrelated modules, a wide multi-file investigation). Do work that takes a handful of tool calls directly.
 ```
 
 Tell the user the file has been written and give a brief summary (sprint count, total tasks, key risks).

@@ -24,8 +24,7 @@ Unit tests verify logic; this script verifies real-world impact.
 ## Run It
 
 ```bash
-cd /Users/tompryor/Broadwayscore
-
+# Run from the root of the worktree that holds your edits.
 # Standard run (working tree vs HEAD):
 node scripts/scoring-delta.js
 
@@ -86,10 +85,6 @@ Exit code: 2 — DO NOT PUSH without user confirmation
 
 ## Files That Trigger This Skill
 
-- `scripts/lib/review-guards.js`
-- `scripts/rebuild-all-reviews.js`
-- `src/lib/scoring.ts`
-- `src/lib/engine.ts`
-- `src/lib/data-core.ts`
+Every file listed in `scripts/lib/scoring-watchlists.js`.
 
-The stop hook in `.claude/settings.local.json` enforces this — it will block a session-end without a qualifying scoring-delta run if any of the above files were edited.
+The Stop hook `.claude/hooks/verify-edits.sh` enforces this — it will block a session-end without a qualifying scoring-delta run if any of them were edited.
