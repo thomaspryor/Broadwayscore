@@ -356,7 +356,9 @@
     "revolution-days-citizens-regional-2026/herald--neil-cooper.json",
     "even-these-things-royal-exchange-regional-2026/observer--david-cote.json",
     "equus-off-west-end-2026/londontheatrehub--peter-shaffer.json",
-    "sherlock-holmes-off-west-end-2026/londontheatre1--cal-frankie.json"
+    "sherlock-holmes-off-west-end-2026/londontheatre1--cal-frankie.json",
+    "mother-russia-off-west-end-2026/financialtimes--paul-david-gould.json",
+    "one-day-the-musical-west-end-2026/londonlivinglarge--unknown.json"
   ],
   "failed": [
     "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
@@ -519,7 +521,8 @@
     "the-maids-off-broadway-2026/thewrap--robert-hofler.json",
     "pippin-regional-2026/morris-theatre-dc--unknown.json",
     "end-of-the-rainbow-off-west-end-2026/philadelphia-inquirer--howard-shapiro.json",
-    "equus-off-west-end-2026/standard--nick-curtis.json"
+    "equus-off-west-end-2026/standard--nick-curtis.json",
+    "the-kings-ransom-off-west-end-2026/londonlivinglarge--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -751,7 +754,9 @@
       "small-off-broadway-2026/the-recs--randall-david-cook.json",
       "a-night-of-chekhov-off-broadway-2026/front-row-center--nicole-itkin.json",
       "the-maids-off-broadway-2026/one-minute-critic--matthew-wexler.json",
-      "equus-off-west-end-2026/londontheatrehub--peter-shaffer.json"
+      "equus-off-west-end-2026/londontheatrehub--peter-shaffer.json",
+      "mother-russia-off-west-end-2026/financialtimes--paul-david-gould.json",
+      "one-day-the-musical-west-end-2026/londonlivinglarge--unknown.json"
     ],
     "amp": [],
     "browserbase": [
@@ -840,7 +845,8 @@
       "data/review-texts/trainspotting-the-musical-west-end-2026/daily-echo--unknown.json",
       "data/review-texts/precarious-regional-2026/morris-theatre-dc--unknown.json",
       "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json",
-      "data/review-texts/pippin-regional-2026/morris-theatre-dc--unknown.json"
+      "data/review-texts/pippin-regional-2026/morris-theatre-dc--unknown.json",
+      "data/review-texts/the-kings-ransom-off-west-end-2026/londonlivinglarge--unknown.json"
     ],
     "archive": [
       "the-rise-and-fall-of-little-voice-west-end-2026/islingtontribune--lucy-popescu.json",
@@ -935,7 +941,7 @@
     ]
   },
   "startTime": "2026-12-22T00:38:55.205Z",
-  "lastProcessed": "sherlock-holmes-off-west-end-2026/londontheatre1--cal-frankie.json",
+  "lastProcessed": "one-day-the-musical-west-end-2026/londonlivinglarge--unknown.json",
   "log": [
     {
       "t": "2026-12-22T01:01:01.114Z",
@@ -1081,6 +1087,12 @@
       "event": "bb-session",
       "session": "33b18f41",
       "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-22T04:11:37.237Z",
+      "event": "bb-session",
+      "session": "9cb72da2",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ],
   "recoveredAfterFailure": [
