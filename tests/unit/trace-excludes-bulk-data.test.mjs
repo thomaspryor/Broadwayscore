@@ -88,7 +88,7 @@ test('every tracked data/ dir over 1MB is excluded from function tracing or a de
 
 test('the BRO-8147 bulk dirs stay excluded', () => {
   const excludes = tracingExcludes();
-  for (const d of ['video-reviews-transcripts', 'pending-fixes', 'archive', 'aggregator-archive']) {
+  for (const d of ['video-reviews-transcripts', 'pending-fixes', 'archive', 'aggregator-archive', 'aeo', 'seat-research-eval', 'audience-snapshots']) {
     assert.ok(isExcluded(d, excludes), `data/${d}/** missing from outputFileTracingExcludes`);
   }
 });
@@ -96,7 +96,7 @@ test('the BRO-8147 bulk dirs stay excluded', () => {
 test('no src file names an excluded bulk dir in a runtime fs read', () => {
   let hits = '';
   try {
-    hits = execFileSync('git', ['grep', '-lE', '(readFile|readdir|existsSync|statSync).*(video-reviews-transcripts|pending-fixes|aggregator-archive|llm-scores|opening-night-monitor)', '--', 'src'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    hits = execFileSync('git', ['grep', '-lE', '(readFile|readdir|existsSync|statSync).*(video-reviews-transcripts|pending-fixes|aggregator-archive|llm-scores|opening-night-monitor|aeo/|seat-research-eval|audience-snapshots)', '--', 'src'], { cwd: ROOT, encoding: 'utf8' }).trim();
   } catch (e) {
     if (e.status !== 1) throw e; // git grep exits 1 on no match
   }
