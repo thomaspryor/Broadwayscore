@@ -1,19 +1,38 @@
 {
-  "updatedAt": "2026-12-22T00:48:21.147Z",
-  "processed": 26,
-  "failed": 3,
-  "successRate": "89.7%",
+  "updatedAt": "2026-12-22T01:30:14.325Z",
+  "processed": 96,
+  "failed": 43,
+  "successRate": "69.1%",
   "tierBreakdown": {
-    "playwright": 22,
+    "playwright": 66,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 6,
+    "directCookies": 1,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 4
+    "brightdata": 1,
+    "archiveToday": 1,
+    "archive": 21
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 3,
+  "recentActivity": [
+    {
+      "t": "2026-12-22T01:01:01.114Z",
+      "event": "bb-session",
+      "session": "552cf380",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-22T01:03:50.227Z",
+      "event": "bb-session",
+      "session": "09e001d3",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-22T01:20:11.087Z",
+      "event": "bb-session",
+      "session": "1fe28115",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    }
+  ]
 }
