@@ -9,6 +9,7 @@ const {
   explainExclusion, humanClearsWrongProduction, wrongShowExplicitlyCleared,
   canonicalizeUrlForDedup, areSameCriticFuzzy, textsConfirmedDifferent, ownCvAffirmsReview,
 } = require('../review-guards');
+const { foldDiacritics } = require('../title-match');
 
 /** The canonical exclusion verdict, with duplicate pointers read the way the rebuild reads them. */
 const exclusionReason = (file, show) => explainExclusion(file.data, show, file.filePath || '', { alignDuplicateOfWithRebuild: true });
@@ -47,7 +48,7 @@ const UNUSABLE_COPY_REASONS = new Set([
   'contentTierInvalid', 'wrongContentFlagsUncleared',
 ]);
 
-const criticKey = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const criticKey = (name) => foldDiacritics(String(name || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
 const isUnnamed = (name) => ['', 'unknown', 'unnamed'].includes(criticKey(name));
 
 const sameByline = (a, b) => !isUnnamed(a) && !isUnnamed(b)
