@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { findCapBreaches, decidePrelandVerdict } = require('./bundle-size-preland-verdict.js');
+const { findCapBreaches, decidePrelandVerdict, MAIN_RED_GRACE_KB } = require('./bundle-size-preland-verdict.js');
 const EXEMPT = /^\/(studio|admin|test|dev)(\/|$)/;
 const report = (pages, cap) => JSON.stringify({ cap, capBreaches: findCapBreaches(pages, cap, EXEMPT), pages });
 
@@ -46,4 +46,21 @@ test('fails open with no report, empty, garbage or wrong-shape report', () => {
 test('findCapBreaches sorts heaviest first and ignores non-numbers', () => {
   assert.deepEqual(findCapBreaches({ '/a': 341, '/b': 400, '/c': null, '/d': 100 }, 340, EXEMPT),
     [{ page: '/b', size: 400 }, { page: '/a', size: 341 }]);
+});
+
+test('main already red: an inherited-size breach is allowed so fixes can land', () => {
+  const v = decidePrelandVerdict(report({ '/my-shows': 345.4 }, 340), { mainRed: true });
+  assert.equal(v.verdict, 'allow');
+  assert.match(v.reason, /already red on main/);
+});
+
+test(`main already red: a jump of more than ${MAIN_RED_GRACE_KB}kB over the cap still refuses (BRO-9240, BRO-7830)`, () => {
+  assert.equal(decidePrelandVerdict(report({ '/': 2168, '/my-shows': 345 }, 330), { mainRed: true }).verdict, 'refuse');
+  assert.equal(decidePrelandVerdict(report({ '/show/[slug]': 440.3 }, 330), { mainRed: true }).verdict, 'refuse');
+  assert.equal(decidePrelandVerdict(report({ '/x': 340 + MAIN_RED_GRACE_KB }, 340), { mainRed: true }).verdict, 'allow');
+});
+
+test('main already red does not change pass or fail-open', () => {
+  assert.equal(decidePrelandVerdict(report({ '/': 300 }, 340), { mainRed: true }).verdict, 'pass');
+  assert.equal(decidePrelandVerdict(null, { mainRed: true }).verdict, 'allow');
 });

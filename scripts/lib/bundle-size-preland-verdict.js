@@ -9,6 +9,12 @@
 // land/bro-9614-four-designs (run 50494473527) and the land went through,
 // leaving main red for two days. Now a cap breach refuses the land.
 //
+// Main already red (its alert ledger shows Bundle Size Check firing): the
+// breach is likely inherited, and refusing every site land would also block
+// the fix. Then only a jump of MAIN_RED_GRACE_KB+ over the cap refuses (the
+// Dec 11 BRO-9240 regression, 2168kB, hid behind an open card for 35h).
+const MAIN_RED_GRACE_KB = 25;
+
 // Fail open: no report (build crash, timeout, cancelled job) or an unreadable
 // one is `allow`. check-performance.yml on main stays the backstop for those
 // and for merge-train combinations, which are measured one branch at a time.
@@ -24,9 +30,10 @@ function findCapBreaches(pages, cap, exemptRe) {
 
 /**
  * @param {string|null} reportText contents of check-bundle-size.js --report-json, or null if absent
+ * @param {{mainRed?: boolean}} [opts] mainRed: Bundle Size Check is already red on main
  * @returns {{verdict: 'pass'|'refuse'|'allow', reason: string}}
  */
-function decidePrelandVerdict(reportText) {
+function decidePrelandVerdict(reportText, { mainRed = false } = {}) {
   if (reportText == null || String(reportText).trim() === '') {
     return { verdict: 'allow', reason: 'no bundle-size report (the check crashed, timed out or did not run); not judged' };
   }
@@ -41,6 +48,13 @@ function decidePrelandVerdict(reportText) {
     return { verdict: 'pass', reason: `every page is under the ${report.cap}kB first-load JS cap` };
   }
   const list = report.capBreaches.map((b) => `${b.page} ${b.size}kB`).join(', ');
+  if (mainRed) {
+    const big = report.capBreaches.filter((b) => b.size > report.cap + MAIN_RED_GRACE_KB);
+    if (big.length === 0) {
+      return { verdict: 'allow', reason: `over the ${report.cap}kB first-load JS cap (${list}), but Bundle Size Check is already red on main, so the breach may be inherited; not refused` };
+    }
+    return { verdict: 'refuse', reason: `more than ${MAIN_RED_GRACE_KB}kB over the ${report.cap}kB first-load JS cap while main is already red: ${big.map((b) => `${b.page} ${b.size}kB`).join(', ')}` };
+  }
   return { verdict: 'refuse', reason: `over the ${report.cap}kB first-load JS cap: ${list}` };
 }
 
@@ -49,10 +63,10 @@ if (require.main === module) {
   const file = i > -1 ? process.argv[i + 1] : null;
   let text = null;
   if (file) { try { text = fs.readFileSync(file, 'utf8'); } catch { text = null; } }
-  const { verdict, reason } = decidePrelandVerdict(text);
+  const { verdict, reason } = decidePrelandVerdict(text, { mainRed: process.argv.includes('--main-red') });
   // One line each, safe for $GITHUB_OUTPUT.
   console.log(`verdict=${verdict}`);
   console.log(`reason=${reason.replace(/[\r\n]+/g, ' ')}`);
 }
 
-module.exports = { findCapBreaches, decidePrelandVerdict };
+module.exports = { findCapBreaches, decidePrelandVerdict, MAIN_RED_GRACE_KB };
