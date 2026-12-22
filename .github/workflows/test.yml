@@ -7,6 +7,7 @@ on:
       - 'data/collections.json' # BRO-9163: scripts/lib/collection-tally.test.mjs reads it
       - 'scripts/cron-redispatch.js' # BRO-8882: scripts/lib/re-dispatcher.test.mjs spawns it (--dry-run)
       - 'scripts/visual-compare.mjs' # BRO-9346: scripts/visual-compare.test.mjs covers it; the thread visual-show gate reads its ledger
+      - 'scripts/adjustable-mockup.mjs' # BRO-9797: scripts/adjustable-mockup.test.mjs covers it
       - 'scripts/verify-stranded-commit.js' # BRO-2781: crown loop runs this before pushing a stranded commit
       - 'scripts/collect-audience-text.js' # BRO-9266: scripts/lib/audience-text-store.test.mjs requires it
       - 'scripts/accrue-revenue.js' # BRO-9395: scripts/lib/affiliate-stats.test.mjs reads it (CI timeout guard)
