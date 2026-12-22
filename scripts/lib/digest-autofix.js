@@ -1033,6 +1033,11 @@ function isOwnerHeldRow(row) {
 // call site: health-check.js routes alert-router trackers under the same
 // "BSC Daily:" title, so the guard refuses them too. Never appended on the
 // bsc-next.js branch: that CLI has no such flag and no such guard.
+/** PURE. True when `spawnFn` is node's own spawn and this is a test run. */
+function isRealSpawnUnderTest(spawnFn, testRun = isTestRun()) {
+  return Boolean(testRun) && typeof spawnFn === 'function' && spawnFn.name === 'spawn';
+}
+
 function dispatchDetached(taskId, log, delaySec = 0, model = null, opts = {}) {
   // Validate BEFORE opening the log fd — throwing after openSync leaked a
   // file descriptor per rejected dispatch (Codex review, 2026-08-02).
@@ -1052,6 +1057,13 @@ function dispatchDetached(taskId, log, delaySec = 0, model = null, opts = {}) {
   const idNumEarly = Number(taskId);
   if (!linearMatch && (!Number.isSafeInteger(idNumEarly) || idNumEarly <= 0)) {
     throw new Error(`invalid taskId for dispatch: ${String(taskId).slice(0, 40)}`);
+  }
+  // BRO-9725: a test process must never launch a real headless job. Tests
+  // stub child_process.spawn with an anonymous function; node's real one is
+  // named "spawn". Reverting a module under test to pre-seam code once let a
+  // node --test run dispatch the real BRO-9719 canary from a worktree.
+  if (isRealSpawnUnderTest(spawn)) {
+    throw new Error(`refusing real dispatch of ${String(taskId).slice(0, 40)} from a test process (stub child_process.spawn or inject a dispatch fn)`);
   }
   fs.mkdirSync(LOG_DIR, { recursive: true });
   const logPath = path.join(LOG_DIR, `${String(taskId).replace(/[^A-Za-z0-9_-]/g, '_')}-${Date.now()}.log`);
@@ -1836,6 +1848,7 @@ function localRollupIssues({ health, freshnessCount = 0, stuckCount = 0, freshne
 
 module.exports = {
   keepDecisionQueued, localRollupIssues, stuckSignalDetail, ROLLUP_ROW_NAMES,
+  isRealSpawnUnderTest,
   planAutofix, runAutofix, runCloudFile, CLOUD_FILE_BUDGET_MS, UNCARDED_BACKSTOP_DAYS, matchOpenTask, buildCardNotes, isRowAcknowledged, DISPATCH_CAP,
   DIGEST_LEDGER_PATH, reconcileDigestOutcomes, reconcileAndAppendDigest, isDispatchResolved, findMyJob, readJsonlLedger, appendJsonlLedger,
   persistenceKey, computePersistenceGate, validFirstSeen, earlierFirstSeen, SHARED_CLOCK_RELEASE_CAP, markTrackedReportOnly, coveredRowTitles, applyPersistenceGate, PERSIST_BEFORE_FILING_HOURS, GATE_SLACK_HOURS, DIGEST_SEEN_PATH,

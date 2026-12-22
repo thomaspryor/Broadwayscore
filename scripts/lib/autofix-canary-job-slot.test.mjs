@@ -100,3 +100,15 @@ test('retry stops after a filing failure instead of hitting Linear every tick', 
   assert.equal(retryWaitingCanary({ now: LATER, deps: h.deps }).reason, 'filing failed today');
   assert.equal(h.calls.file.length, 1);
 });
+
+// BRO-9725 class guard: the red-then-green run of this file against the
+// pre-fix module (which ignored injected deps) reached the REAL
+// dispatchDetached and launched a real headless job. digest-autofix now
+// refuses node's real spawn under any test run.
+test('dispatchDetached refuses a real spawn from a test process', () => {
+  const da = createRequire(import.meta.url)('./digest-autofix.js');
+  assert.equal(da.isRealSpawnUnderTest(createRequire(import.meta.url)('child_process').spawn, true), true);
+  assert.equal(da.isRealSpawnUnderTest((...a) => a, true), false, 'stubbed spawn stays allowed');
+  assert.equal(da.isRealSpawnUnderTest(createRequire(import.meta.url)('child_process').spawn, false), false, 'production unaffected');
+  assert.throws(() => da.dispatchDetached('linear:BRO-1', () => {}, 0, null), /refusing real dispatch/);
+});
