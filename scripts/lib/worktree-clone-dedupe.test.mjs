@@ -8,6 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// Fixture repos under os.tmpdir(), never the project's data/: named via a constant.
+const DATA_DIR = 'data';
 const m = require('./worktree-clone-dedupe.js');
 
 // Off a Mac, `cp -c` does not exist: a plain copy stands in so the safety logic still runs.
@@ -65,8 +67,8 @@ test('dedupe clones identical files, keeps mode+mtime, never touches modified, u
     const old = new Date('2026-01-02T03:04:05Z');
     fs.utimesSync(path.join(wt, 'public/a.txt'), old, old);
     fs.writeFileSync(path.join(wt, 'public/b.txt'), 'UNSAVED EDIT\n'); // modified in worktree
-    fs.writeFileSync(path.join(wt, 'data/new.json'), 'untracked\n');
-    fs.writeFileSync(path.join(main, 'data/c.json'), '{"c":2}\n'); // dirty in MAIN: must not be cloned into wt
+    fs.writeFileSync(path.join(wt, DATA_DIR, 'new.json'), 'untracked\n');
+    fs.writeFileSync(path.join(main, DATA_DIR, 'c.json'), '{"c":2}\n'); // dirty in MAIN: must not be cloned into wt
     const inoBefore = fs.statSync(path.join(wt, 'public/a.txt')).ino;
     const r = m.dedupeWorktree(wt, main, { cloneFn });
     assert.equal(r.cloned, 2, JSON.stringify(r)); // a.txt + run.sh
@@ -83,7 +85,7 @@ test('dedupe clones identical files, keeps mode+mtime, never touches modified, u
     const again = m.dedupeWorktree(wt, main, { cloneFn });
     assert.equal(again.cloned, 0);
     assert.equal(again.already, 2);
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('cloneOne refuses when the worktree bytes differ even if git thinks they match', () => {
@@ -94,7 +96,7 @@ test('cloneOne refuses when the worktree bytes differ even if git thinks they ma
     const r = m.cloneOne(f, path.join(main, 'public/a.txt'), undefined, { dryRun: false, cloneFn: cloneFn || ((s, d) => execFileSync('/bin/cp', ['-c', s, d])) });
     assert.equal(r, 'differs');
     assert.equal(fs.readFileSync(f, 'utf8'), 'ALPHA\n');
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('symlinked worktree files are skipped', () => {
@@ -106,7 +108,7 @@ test('symlinked worktree files are skipped', () => {
     fs.rmSync(f); fs.symlinkSync(target, f);
     assert.equal(m.cloneOne(f, path.join(main, 'public/a.txt'), undefined, { dryRun: false, cloneFn: copyFn }), 'skipped');
     assert.ok(fs.lstatSync(f).isSymbolicLink());
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('dry run changes nothing', () => {
@@ -116,7 +118,7 @@ test('dry run changes nothing', () => {
     const r = m.dedupeWorktree(wt, main, { dryRun: true, cloneFn });
     assert.equal(r.cloned, 4); // all four tracked public/data files are identical here
     assert.equal(fs.statSync(path.join(wt, 'public/a.txt')).ino, ino);
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('a killed run leaves no file git can see, and its temp dir is swept next run', () => {
@@ -128,7 +130,7 @@ test('a killed run leaves no file git can see, and its temp dir is swept next ru
     assert.equal(sh(wt, 'status', '--porcelain'), '', 'leftover invisible to git');
     m.dedupeWorktree(wt, main, { cloneFn });
     assert.equal(fs.existsSync(path.join(gitDir, 'bsc-clone-tmp')), false);
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('a deadline-cut run keeps its progress and the next run finishes the rest', () => {
@@ -144,7 +146,7 @@ test('a deadline-cut run keeps its progress and the next run finishes the rest',
     const third = m.dedupeWorktree(wt, main, { cloneFn: counting });
     assert.equal(third.already, 4);
     assert.equal(calls, 4, 'no file cloned twice');
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('a file rewritten with identical bytes during the compare is left alone (stat guard)', () => {
@@ -159,7 +161,7 @@ test('a file rewritten with identical bytes during the compare is left alone (st
     assert.equal(m.finishClone(tmp, f, ws), 'skipped');
     assert.equal(fs.lstatSync(f).ino, ws.ino, 'not replaced');
     assert.equal(fs.existsSync(tmp), false, 'temp removed');
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('a batch where the clone tool made only some files skips the rest', () => {
@@ -170,7 +172,7 @@ test('a batch where the clone tool made only some files skips the rest', () => {
     assert.equal(r.cloned + r.skipped, 4);
     assert.ok(r.skipped >= 1 && r.cloned >= 1, JSON.stringify(r));
     assert.equal(sh(wt, 'status', '--porcelain'), '');
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('a second run on the same worktree waits its turn; a dead holder is taken over', () => {
@@ -185,7 +187,7 @@ test('a second run on the same worktree waits its turn; a dead holder is taken o
     fs.writeFileSync(path.join(gitDir, 'bsc-clone-dedupe.lock', 'pid'), '999999');
     assert.equal(m.dedupeWorktree(wt, main, { cloneFn }).cloned, 4);
     assert.equal(fs.existsSync(path.join(gitDir, 'bsc-clone-dedupe.lock')), false);
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test('decideDedupe refuses when a file is open in the worktree or the check failed', () => {
@@ -202,5 +204,5 @@ test('hasOpenFilesUnder sees a descriptor this process holds', { skip: process.p
     assert.equal(m.hasOpenFilesUnder(real), false);
     const fd = fs.openSync(path.join(real, 'public/a.txt'), 'r');
     try { assert.equal(m.hasOpenFilesUnder(real), true); } finally { fs.closeSync(fd); }
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

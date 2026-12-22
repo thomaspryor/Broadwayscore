@@ -285,7 +285,7 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
         try { const w = fs.lstatSync(it.wf); next[it.rel] = [w.ino, it.ms.ino, w.ctimeMs, it.ms.ctimeMs]; } catch { /* rechecked next run */ }
         if (++sinceCheckpoint >= checkpointEvery) { writeState(); sinceCheckpoint = 0; }
       }
-      fs.rmSync(batchDir, { recursive: true, force: true });
+      fs.rmSync(batchDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
       if (stoppedEarly) break outer;
     }
   }
@@ -296,7 +296,7 @@ function dedupeWorktree(wt, main, { dirs = DEFAULT_DIRS, dryRun = false, cloneFn
       fs.writeFileSync(tmp, JSON.stringify({ updatedAt: new Date().toISOString(), main: mainReal, files: next }));
       fs.renameSync(tmp, stateFile);
     }
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     try { fs.rmdirSync(tmpRoot); } catch { /* another run's dir, or not empty */ }
     // Inodes changed, so refresh git's stat cache once now instead of on the
     // session's next `git status`. Content is identical: no entry changes.
@@ -320,13 +320,13 @@ function acquireWorktreeLock(gitDir) {
     try {
       fs.mkdirSync(dir);
       fs.writeFileSync(path.join(dir, 'pid'), String(process.pid));
-      return () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* */ } };
+      return () => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* */ } };
     } catch (e) {
       if (e.code !== 'EEXIST') return null;
       let holder = NaN;
       try { holder = Number(fs.readFileSync(path.join(dir, 'pid'), 'utf8').trim()); } catch { /* being written */ }
       if (pidAlive(holder) || Number.isNaN(holder)) return null;
-      try { fs.rmSync(dir, { recursive: true, force: true }); } catch { return null; }
+      try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { return null; }
     }
   }
   return null;
@@ -338,7 +338,7 @@ function sweepDeadTemp(tmpRoot) {
   try { names = fs.readdirSync(tmpRoot); } catch { return; }
   for (const n of names) {
     if (!/^\d+$/.test(n) || pidAlive(Number(n))) continue;
-    try { fs.rmSync(path.join(tmpRoot, n), { recursive: true, force: true }); } catch { /* */ }
+    try { fs.rmSync(path.join(tmpRoot, n), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* */ }
   }
 }
 
