@@ -1,18 +1,14 @@
 {
-  "updatedAt": "2026-12-21T09:11:15.000Z",
-  "scanned": 5272,
+  "updatedAt": "2026-12-22T09:21:33.503Z",
+  "scanned": 5276,
   "showsWithViolations": 509,
   "totalViolations": 694,
-  "newSinceLastRun": 6,
+  "newSinceLastRun": 2,
   "newViolationKeys": [
-    "dark-of-the-moon-off-west-end-2026::artsdesk--gary-naylor.json",
-    "high-society-off-west-end-2026::theatrecat--libby-purves-and-friends.json",
-    "hamilton-tour-2024::edge-media-network--will-demers.json",
-    "hamilton-tour-2024::the-lebanon-reporter--scott-l-miley.json",
-    "im-not-running-west-end-2018::daily-mail--quentin-letts.json",
-    "im-not-running-west-end-2018::sunday-times--david-jays.json"
+    "sweat-2017::newyorker--unknown.json",
+    "miss-saigon-2017::newyorker--unknown.json"
   ],
-  "actionableViolations": 9,
+  "actionableViolations": 6,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
   "openActionableCount": 0,
@@ -20,13 +16,10 @@
   "actionableKeys": [
     "schmigadoon-2026::nytimes--jesse-green.json",
     "stranger-things-2024::nytimes--houman-barekat.json",
-    "between-riverside-and-crazy-2022::vulture--jackson-mchenry.json",
     "take-me-out-2022::variety--frank-rizzo.json",
     "the-winslow-boy-2013::amny--matt-windman.json",
     "avenue-q-west-end-2026::theupcoming--benedetta-mancusi.json",
-    "titanique-west-end-2024::telegraph--dominic-cavendish.json",
-    "pride-and-prejudice-sort-of-west-end-2021::timeout-london--andrzej-lukowski.json",
-    "lowcountry-off-broadway-2025::exeunt-magazine--unknown.json"
+    "pride-and-prejudice-sort-of-west-end-2021::timeout-london--andrzej-lukowski.json"
   ],
   "violationKeys": [
     "the-rocky-horror-show-2026::w42st--michael-musto.json",
@@ -73,6 +66,8 @@
     "the-bands-visit-2017::adriandimanlig--adrian-dimanlig.json",
     "time-and-the-conways-2017::broadwaynews--charles-isherwood.json",
     "the-terms-of-my-surrender-2017::act-three-the-reviews--doug-marino.json",
+    "sweat-2017::newyorker--unknown.json",
+    "miss-saigon-2017::newyorker--unknown.json",
     "in-transit-2016::act-three-the-reviews--doug-marino.json",
     "les-liaisons-dangereuses-2016::plays-to-see--paul-meltzer.json",
     "les-liaisons-dangereuses-2016::timeout--david-cote.json",
@@ -183,7 +178,6 @@
     "mamma-mia-2001::broadway-voice--kristen-balzano.json",
     "mamma-mia-2001::celebrityradio--prashant-kumar.json",
     "anything-goes-2002::northjerseycom--robert-feldberg.json",
-    "fortunes-fool-2002::nytimes--ben-brantley.json",
     "proof-2000::nydailynews--david-kaufman.json",
     "copenhagen-2000::the-nation--carol-rocamora.json",
     "merrily-we-roll-along-1981::nydailynews--joe-dzieminaowicz.json",
@@ -550,7 +544,6 @@
     "the-land-of-the-living-west-end-2025::timeout-london--tim-bano.json",
     "death-of-england-closing-time-west-end-2024::london-box-office--stuart-king.json",
     "ballet-shoes-west-end-2024::guardian--arifa-akbar.json",
-    "lowcountry-off-broadway-2025::exeunt-magazine--unknown.json",
     "44-off-broadway-2025::nysr--david-finkle.json",
     "44-off-broadway-2025::nyt-theater--jonathan-mandell.json",
     "44-off-broadway-2025::nytg--kyle-turner.json",
@@ -1115,11 +1108,11 @@
           "haystackLength": 303,
           "textIssuesFlag": false,
           "triage": {
-            "bucket": "wrong-production",
+            "bucket": "excerpt",
             "evidence": [
-              "wrongProduction=true"
+              "contentTier=excerpt"
             ],
-            "nextStep": "verify-production-and-existing-flags",
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -1718,6 +1711,54 @@
       ]
     },
     {
+      "showId": "sweat-2017",
+      "title": "Sweat",
+      "openingDate": "2017-03-26",
+      "message": "newyorker/Unknown (newyorker--unknown.json) SHIPPED but fullText never mentions 'Sweat' (2524 chars): https://www.newyorker.com/goings-on-about-town/theatre/sweat-4",
+      "violations": [
+        {
+          "filename": "newyorker--unknown.json",
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/sweat-4",
+          "outletId": "newyorker",
+          "criticName": "Unknown",
+          "haystackLength": 2524,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "miss-saigon-2017",
+      "title": "Miss Saigon",
+      "openingDate": "2017-03-23",
+      "message": "newyorker/Unknown (newyorker--unknown.json) SHIPPED but fullText never mentions 'Miss Saigon' (1083 chars): https://www.newyorker.com/goings-on-about-town/theatre/miss-saigon-2",
+      "violations": [
+        {
+          "filename": "newyorker--unknown.json",
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/miss-saigon-2",
+          "outletId": "newyorker",
+          "criticName": "Unknown",
+          "haystackLength": 1083,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "in-transit-2016",
       "title": "In Transit",
       "openingDate": "2016-12-11",
@@ -1745,7 +1786,7 @@
       "showId": "les-liaisons-dangereuses-2016",
       "title": "Les Liaisons Dangereuses",
       "openingDate": "2016-10-30",
-      "message": "plays-to-see/Paul Meltzer (plays-to-see--paul-meltzer.json) SHIPPED but fullText never mentions 'Les Liaisons Dangereuses' (3414 chars, textIssues flag set): http://playstosee.com/les-liaisons-dangereuse/\ntimeout/David Cote (timeout--david-cote.json) SHIPPED but fullText never mentions 'Les Liaisons Dangereuses' (2219 chars, textIssues flag set): https://www.timeout.com/newyork/blog/theater-review-les-liaisons-dangereuses-seduces-broadway-again-102816",
+      "message": "plays-to-see/Paul Meltzer (plays-to-see--paul-meltzer.json) SHIPPED but fullText never mentions 'Les Liaisons Dangereuses' (3414 chars, textIssues flag set): http://playstosee.com/les-liaisons-dangereuse/\ntimeout/David Cote (timeout--david-cote.json) SHIPPED but fullText never mentions 'Les Liaisons Dangereuses' (2125 chars, textIssues flag set): https://www.timeout.com/newyork/blog/theater-review-les-liaisons-dangereuses-seduces-broadway-again-102816",
       "violations": [
         {
           "filename": "plays-to-see--paul-meltzer.json",
@@ -1768,7 +1809,7 @@
           "url": "https://www.timeout.com/newyork/blog/theater-review-les-liaisons-dangereuses-seduces-broadway-again-102816",
           "outletId": "timeout",
           "criticName": "David Cote",
-          "haystackLength": 2219,
+          "haystackLength": 2125,
           "textIssuesFlag": true,
           "triage": {
             "bucket": "truncated",
@@ -4206,30 +4247,6 @@
       ]
     },
     {
-      "showId": "fortunes-fool-2002",
-      "title": "Fortune's Fool",
-      "openingDate": "2002-04-02",
-      "message": "nytimes/Ben Brantley (nytimes--ben-brantley.json) SHIPPED but fullText never mentions 'Fortune's Fool' (13530 chars, textIssues flag set): http://theater.nytimes.com/mem/theater/treview.html?res=9d0ce1dd133af930a35757c0a9649c8b63",
-      "violations": [
-        {
-          "filename": "nytimes--ben-brantley.json",
-          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9d0ce1dd133af930a35757c0a9649c8b63",
-          "outletId": "nytimes",
-          "criticName": "Ben Brantley",
-          "haystackLength": 13530,
-          "textIssuesFlag": true,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "proof-2000",
       "title": "Proof",
       "openingDate": "2000-10-24",
@@ -5611,11 +5628,11 @@
           "haystackLength": 4092,
           "textIssuesFlag": false,
           "triage": {
-            "bucket": "wrong-production",
+            "bucket": "unresolved",
             "evidence": [
-              "wrongProduction=true"
+              "no-conclusive-triage-metadata"
             ],
-            "nextStep": "verify-production-and-existing-flags",
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         },
@@ -7337,14 +7354,14 @@
       "showId": "children-of-the-night-off-west-end-2026",
       "title": "Children of the Night",
       "openingDate": "2026-03-11",
-      "message": "londonpubtheatres/Chris Lilly (londonpubtheatres--chris-lilly.json) SHIPPED but fullText never mentions 'Children of the Night' (2234 chars, textIssues flag set): https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
+      "message": "londonpubtheatres/Chris Lilly (londonpubtheatres--chris-lilly.json) SHIPPED but fullText never mentions 'Children of the Night' (2008 chars, textIssues flag set): https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
       "violations": [
         {
           "filename": "londonpubtheatres--chris-lilly.json",
           "url": "https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
           "outletId": "londonpubtheatres",
           "criticName": "Chris Lilly",
-          "haystackLength": 2234,
+          "haystackLength": 2008,
           "textIssuesFlag": true,
           "triage": {
             "bucket": "truncated",
@@ -12014,30 +12031,6 @@
       ]
     },
     {
-      "showId": "lowcountry-off-broadway-2025",
-      "title": "Lowcountry",
-      "openingDate": "2025-06-10",
-      "message": "exeunt-magazine/Unknown (exeunt-magazine--unknown.json) SHIPPED but fullText never mentions 'Lowcountry' (4217 chars): https://exeuntnyc.com/reviews/review-lowcountry-at-atlantic-theater-company/",
-      "violations": [
-        {
-          "filename": "exeunt-magazine--unknown.json",
-          "url": "https://exeuntnyc.com/reviews/review-lowcountry-at-atlantic-theater-company/",
-          "outletId": "exeunt-magazine",
-          "criticName": "Unknown",
-          "haystackLength": 4217,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "wrong-production",
-            "evidence": [
-              "wrongProduction=true"
-            ],
-            "nextStep": "verify-production-and-existing-flags",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "44-off-broadway-2025",
       "title": "44",
       "openingDate": "2025-11-06",
@@ -15481,7 +15474,7 @@
       "showId": "the-seagull-off-west-end-2025",
       "title": "The Seagull",
       "openingDate": "2025-03-06",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'The Seagull' (4890 chars, textIssues flag set): https://www.theguardian.com/stage/2025/mar/06/the-seagull-review-cate-blanchett-thomas-ostermeier-barbican-london",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'The Seagull' (4890 chars, textIssues flag set): https://www.theguardian.com/stage/2025/mar/06/the-seagull-review-cate-blanchett-thomas-ostermeier-barbican-london\n⚠️  thestage/Sam Marlowe (thestage--sam-marlowe.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/the-seagull-review-barbican-theatre-london-chekhov-cate-blanchett-thomas-ostermeier-duncan-macmillan",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -15905,9 +15898,9 @@
   "triage": {
     "total": 694,
     "counts": {
-      "excerpt": 115,
-      "wrong-production": 9,
-      "unresolved": 537,
+      "excerpt": 116,
+      "wrong-production": 6,
+      "unresolved": 539,
       "truncated": 33
     },
     "outletPlans": [
@@ -17108,25 +17101,6 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        ]
-      },
-      {
-        "outletId": "exeunt-magazine",
-        "total": 1,
-        "counts": {
-          "wrong-production": 1
-        },
-        "requiresArticleReview": true,
-        "candidates": [
-          {
-            "file": "lowcountry-off-broadway-2025/exeunt-magazine--unknown.json",
-            "bucket": "wrong-production",
-            "evidence": [
-              "wrongProduction=true"
-            ],
-            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           }
         ]
@@ -19316,8 +19290,9 @@
       },
       {
         "outletId": "newyorker",
-        "total": 2,
+        "total": 4,
         "counts": {
+          "unresolved": 2,
           "excerpt": 2
         },
         "requiresArticleReview": true,
@@ -19338,6 +19313,24 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "miss-saigon-2017/newyorker--unknown.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "sweat-2017/newyorker--unknown.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         ]
@@ -19769,10 +19762,10 @@
       },
       {
         "outletId": "nytimes",
-        "total": 5,
+        "total": 4,
         "counts": {
           "wrong-production": 2,
-          "unresolved": 3
+          "unresolved": 2
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -19787,15 +19780,6 @@
           },
           {
             "file": "44-off-broadway-2025/nytimes--david-litt.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "fortunes-fool-2002/nytimes--ben-brantley.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -20630,8 +20614,7 @@
         "outletId": "telegraph",
         "total": 15,
         "counts": {
-          "unresolved": 13,
-          "wrong-production": 1,
+          "unresolved": 14,
           "excerpt": 1
         },
         "requiresArticleReview": true,
@@ -20755,11 +20738,11 @@
           },
           {
             "file": "titanique-west-end-2024/telegraph--dominic-cavendish.json",
-            "bucket": "wrong-production",
+            "bucket": "unresolved",
             "evidence": [
-              "wrongProduction=true"
+              "no-conclusive-triage-metadata"
             ],
-            "nextStep": "verify-production-and-existing-flags",
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           },
           {
@@ -22824,18 +22807,17 @@
         "outletId": "vulture",
         "total": 2,
         "counts": {
-          "wrong-production": 1,
-          "excerpt": 1
+          "excerpt": 2
         },
         "requiresArticleReview": true,
         "candidates": [
           {
             "file": "between-riverside-and-crazy-2022/vulture--jackson-mchenry.json",
-            "bucket": "wrong-production",
+            "bucket": "excerpt",
             "evidence": [
-              "wrongProduction=true"
+              "contentTier=excerpt"
             ],
-            "nextStep": "verify-production-and-existing-flags",
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
