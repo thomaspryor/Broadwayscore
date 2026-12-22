@@ -1,4 +1,4 @@
-// BRO-8618: grade-openings.js showFirstFileTimes reads when a show's review-texts folder got its first file,
+// BRO-8618: show-first-file-times.js (used by grade-openings.js) reads when a show's review-texts folder got its first file,
 // against a real throwaway git repo: the grader uses it to tell a late-added show (Cirque Alice) from an
 // outlet the first pass missed.
 import { test } from 'node:test';
@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { showFirstFileTimes } = require('../grade-openings.js');
+const { showFirstFileTimes } = require('./show-first-file-times.js');
 
 function repo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8618-rt-'));
