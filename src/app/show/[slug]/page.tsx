@@ -8,7 +8,7 @@ import { cache, Suspense } from 'react';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
 import { isCategoryEnabled } from '@/lib/markets';
 import { HIDDEN_LONDON_IDS } from '../../../../scripts/lib/page-name-sources';
-import { getRecentShowSlugs, getDataFreshness, getShowLastUpdated, slugify, getRelatedShowsOpen, getRelatedShowsClosed, getOtherProductions, getTheaterBySlug, getOffBroadwayTheaterBySlug, getOperaTitleSlug, getSharedTitleYear, getRegionalHouseForTitle, getShowById } from '@/lib/data-core';
+import { getRecentShowSlugs, getDataFreshness, getShowLastUpdated, slugify, getRelatedShowsOpen, getRelatedShowsClosed, getOtherProductions, getTheaterBySlug, getOffBroadwayTheaterBySlug, getOperaTitleSlug, getSharedTitleYear, getRegionalHouseForTitle } from '@/lib/data-core';
 import { getTourReviewYears } from '@/lib/tour-display';
 import { isLiveTour } from '@/lib/tour-listing';
 import { getShowGrosses, getGrossesWeekEnding } from '@/lib/data-grosses';
@@ -36,7 +36,7 @@ import { getBlogReviewByShowSlug } from '@/lib/data-reviews-blog';
 import { featureFlags } from '@/config/feature-flags';
 import { generateShowSchema, generateBreadcrumbSchema, generateShowFAQSchema, getShowFAQs, getShowFAQExtras, BASE_URL } from '@/lib/seo';
 import { isLondonMarket } from '@/lib/venue-classification';
-import { getCurrencySymbol, getRegionalCityLabel, getRegionalTitleCity, getTierMarket, isAuRegionalShow, isUkRegionalShow, isUsRegionalShow, londonTitleNeedsSuffix } from '@/lib/market-utils';
+import { getCurrencySymbol, getRegionalCityLabel, getRegionalTitleCity, getTierMarket, isAuRegionalShow, isUkRegionalShow, londonTitleNeedsSuffix } from '@/lib/market-utils';
 import { isOperaShow, getOperaHouseSuffix, getOperaMarketLabel } from '@/lib/show-market';
 import { liveInHdLine, liveInHdDescription } from '@/lib/met-live-in-hd';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -54,7 +54,7 @@ import { showsMarketBadge } from '../../../../scripts/lib/market-badge';
 import { StatusBadge, ReviewsSyncingBadge, FormatPill, GenrePill, ProductionPill, CategoryBadge, OffOffBroadwayPill, ScoreBadge, getScoreTier, getScoreTextColorClass, ScoreBreakdownBar } from '@/components/show-cards';
 import { reviewsRemainingForScore } from '@/config/score-buckets';
 import { computeShowTBD } from '@/lib/show-score-tbd';
-import { directorRule } from '../../../../scripts/lib/transfer-vote';
+import { isConfirmedBroadwayTryout, tryoutScoreSentence } from '@/lib/tryout-transfer-meta';
 import { selectHotShows } from '../../../../scripts/lib/live-score/core';
 import { LiveScoreProvider, LiveStickyScoreHeader, LiveReviewCount, LiveCallResultStrip, LiveBreakdownBar, LiveReviewsList, LiveReviewsSectionIfAbsent, LiveHideWhenOverlay } from '@/components/show-page/LiveScoreOverlay';
 import { scoreGateArg, TOP_CRITICS } from '@/config/scoring';
@@ -160,21 +160,9 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   // Whole-word match, so "Bath" is not found inside "Bathsheba".
   const titleWords = ` ${show.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
   const addsCity = !!regionalCity && !titleWords.includes(` ${regionalCity.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `);
-  // BRO-9742: a US tryout whose production moved to Broadway says "Tryout" in its <title> and
-  // description, so a "[show] broadway reviews" search can tell it from the Broadway page. Before
-  // this, Dolly's Nashville page ("Dolly ... Nashville Reviews: Rave 84/100") won those searches.
-  // A tour leg carries no transferredTo itself, so it falls back to its parent's (as ShowTrustLines does).
-  // Only a link both rows confirm by a shared director: some older links were made on the title alone and
-  // point at another production (Marriott's Gypsy 2023 -> Audra's 2024); settle-transfers.js unlinks those.
-  const isUsTryoutMeta = isRegionalMeta && !isUkRegionalMeta && !isAuRegionalMeta;
-  const tryoutParent = isUsTryoutMeta && show.tourParent ? getShowById(show.tourParent) : undefined;
-  const tryoutTargetId = isUsTryoutMeta ? (show.transferredTo || tryoutParent?.transferredTo) : undefined;
-  const tryoutTarget = tryoutTargetId ? getShowById(tryoutTargetId) : undefined;
-  // Both rows must point at each other (the settler unlinks a pair by clearing both sides).
-  const isBroadwayTryout = tryoutTarget?.category === 'broadway' && tryoutTarget.transferOf === (tryoutParent ?? show).id
-    && directorRule(tryoutParent ?? show, tryoutTarget) === 'same';
-  const tryoutWord = isBroadwayTryout ? ' Tryout' : '';
-  const cityTitle = `${addsCity ? `${show.title} ${regionalCity}` : show.title}${tryoutWord}`;
+  // BRO-9742: a confirmed US tryout of a Broadway show says "Tryout", so Broadway searches can tell it apart.
+  const isBroadwayTryout = isConfirmedBroadwayTryout(show);
+  const cityTitle = `${addsCity ? `${show.title} ${regionalCity}` : show.title}${isBroadwayTryout ? ' Tryout' : ''}`;
   const cityLabel = addsCity ? getRegionalCityLabel(show) : undefined;
   const seoTitle = isTourMeta ? `${show.title} National Tour` : addsLondon ? `${show.title} London` : cityTitle;
   // Revivals share a title with their other productions: add the production year so
@@ -241,7 +229,6 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const statusPart = statusLabel ? venuePhrase(statusLabel) : '';
   // A regional production's description names its city too ("My Fair Lady in Melbourne, Australia").
   const descTitle = isBroadwayTryout ? `${show.title}'s ${cityLabel ?? 'pre-Broadway'} tryout` : cityLabel ? `${show.title} in ${cityLabel}` : show.title;
-  // The description already says where (a city, or "pre-Broadway tryout"): no market label after it.
   const descNamesPlace = !!cityLabel || isBroadwayTryout;
   const SENTIMENT_PHRASES: Record<string, string> = {
     'Critical Gold': `Critics rave about ${descTitle}: ${roundedScore}/100 from ${reviewCount} reviews.`,
@@ -258,20 +245,9 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
       ? `Reviews of ${descTitle} ${marketLabel} are coming in as local critics see it in each city.`
       : `Read ${reviewCount > 0 ? `${reviewCount} ` : ''}critic reviews for ${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`}.`}`
   ).trim();
-  // BRO-9742: a Broadway show with no score yet whose US tryout was scored says so in its
-  // description, so the Broadway result answers a "[show] broadway reviews" search before opening.
-  const tryoutSource = show.category === 'broadway' && isTBD && show.transferOf ? getShowById(show.transferOf) : undefined;
-  const tryoutScore = tryoutSource && reviewCount === 0 && isUsRegionalShow(tryoutSource) && tryoutSource.transferredTo === show.id
-    && directorRule(tryoutSource, show) === 'same'
-    && !computeShowTBD(tryoutSource) && tryoutSource.criticScore?.score
-    ? Math.round(tryoutSource.criticScore.score) : null;
-  const tryoutCity = tryoutSource ? getRegionalTitleCity(tryoutSource) : undefined;
-  const tryoutPart = tryoutScore && tryoutSource
-    ? ` Its ${tryoutCity ? `${tryoutCity} tryout` : 'pre-Broadway tryout'} scored ${tryoutScore}/100 from ${tryoutSource.criticScore?.reviewCount} ${tryoutSource.criticScore?.reviewCount === 1 ? 'critic' : 'critics'}.`
-    : '';
   // Put the date immediately after the verdict, ahead of venue and synopsis.
   const hd = await getLiveInHdForRender(params.slug);
-  const fullDescription = `${descriptionLead}${tryoutPart}${hd.description ? ` ${hd.description}` : ''}${statusPart}${synopsisSnippet ? ` ${synopsisSnippet}` : ''}`.trim();
+  const fullDescription = `${descriptionLead}${tryoutScoreSentence(show, reviewCount)}${hd.description ? ` ${hd.description}` : ''}${statusPart}${synopsisSnippet ? ` ${synopsisSnippet}` : ''}`.trim();
   const truncatedDescription = fullDescription.length > 160
     ? fullDescription.slice(0, 157).replace(/\s\S*$/, '...')
     : fullDescription;
