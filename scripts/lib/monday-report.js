@@ -146,6 +146,24 @@ function signupWeeks(aw, weeks) {
   return out.length && out.every((n) => Number.isFinite(n)) ? out : null;
 }
 
+/**
+ * A change in how visits are counted (analytics-cutovers.js) inside the 6 months shown can look like
+ * growth. Google counts its own clicks, untouched by our tracking: if our Google visits per Google
+ * click held steady across the change, the growth is real; if not, or unknown, say so.
+ */
+function trackingNote(site, search, cutovers = require('./analytics-cutovers').CUTOVERS) {
+  const c = cutovers.filter((q) => q.date > addDays(site.end, -175) && q.date < addDays(site.end, -7)).pop();
+  if (!c) return '';
+  const at = site.sourceEnds.findIndex((e) => e >= c.date); // the week it changed in, left out of both sides
+  const head = `<b>Is the growth just better counting?</b> Since ${day(c.date)} ad blockers hide fewer visitors from us.`;
+  const G = site.sources.Google; const L = search && !search.error && search.long;
+  if (!G || !L || L.length !== G.length || L.some((v) => !(v > 0))) return say(`${head} We could not check that against Google's own numbers this week, so read "over 6 months" with care.`);
+  const rate = (a, b) => sum(G.slice(a, b)) / sum(L.slice(a, b));
+  const was = rate(0, at); const is = rate(at + 1, G.length); const diff = is / was - 1;
+  return say(`${head} ${Math.abs(diff) < 0.1 ? `It made little difference: for every 100 clicks Google counts, we counted ${Math.round(was * 100)} visits before and ${Math.round(is * 100)} since.` : `For every 100 clicks Google counts, we counted ${Math.round(was * 100)} visits before and ${Math.round(is * 100)} since, so about ${pct(Math.abs(diff))} of the ${diff > 0 ? 'rise' : 'fall'} over 6 months may be counting.`}`);
+}
+
+const listOf = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} or ${a[a.length - 1]}` : a[0]);
 const UNUSUAL = (j) => j && (j.verdict === 'up' || j.verdict === 'down');
 
 /** Lines for "What moved": only series outside their normal weekly range. */
@@ -206,7 +224,7 @@ function buildMondayReport(x) {
     visitors: { height: 150, alt: 'Visitors by month', config: barChart(mLabels, months.map((m) => Math.round(m.visitors / 100) / 10), C.blue, '#9cc3f1', partial) },
     sources: { height: 210, alt: 'Visits each week by source', config: { type: 'bar', data: { labels: site.sourceEnds.map(day), datasets: [set('Google', grp(['Google']), C.blue), set('Direct', grp(['Direct']), C.orange), set('Other search', grp(['Other search']), C.green), set('Social, email, links', grp(['Social', 'Email', 'AI', 'Other sites']), C.amber)] }, options: { legend, scales: { xAxes: [flat({ ...axis(true, { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }), categoryPercentage: 0.95 })], yAxes: [axis(true, { maxTicksLimit: 5 })] } } } },
     returning: { height: 210, alt: 'Returning visitors: stayed, back after a gap, were new last time, and lost', config: { type: 'bar', data: { labels: site.roll.map((r) => day(r.end)), datasets: [set('Stayed', site.roll.map((r) => r.stayed), C.green), set('Back after a gap', site.roll.map((r) => r.back), C.orange), set('Were new last time', site.roll.map((r) => r.wereNew), C.blue), set('Lost', site.roll.map((r) => r.stayed - r.before), C.grey)] }, options: { legend, scales: { xAxes: [flat(axis(true, { maxRotation: 0 }))], yAxes: [axis(true, { maxTicksLimit: 6 })] } } } },
-    accounts: { height: 170, alt: 'Signed-in people each week, returning and new', config: { type: 'line', data: { labels: aw.map((w) => day(w.end)), datasets: [line('Returning accounts', aw.map((w) => w.returning), C.green), line('New accounts', aw.map((w) => w.fresh), C.blue)] }, options: { legend, scales: { xAxes: [flat(axis(false, { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }))], yAxes: [axis(false, { maxTicksLimit: 5, min: 0 })] } } } },
+    accounts: { height: 170, alt: signups ? 'Signed-in people each week, returning and new' : 'Signed-in people each week', config: { type: 'line', data: { labels: aw.map((w) => day(w.end)), datasets: signups ? [line('Returning accounts', aw.map((w) => w.returning), C.green), line('New accounts', aw.map((w) => w.fresh), C.blue)] : [line('Active accounts', aw.map((w) => w.returning + w.fresh), C.green)] }, options: { legend, scales: { xAxes: [flat(axis(false, { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }))], yAxes: [axis(false, { maxTicksLimit: 5, min: 0 })] } } } },
   };
   if (T) charts.commission = { height: 140, alt: 'Ticket commission by month', config: barChart(mLabels, months.map((m) => Math.round(T.months[m.month] || 0)), C.green, '#8fe0cc', partial) };
 
@@ -258,11 +276,11 @@ function buildMondayReport(x) {
   const html = (img) => {
     const pic = (k) => (img[k] ? `<img src="cid:${img[k]}" alt="${escapeHtml(charts[k].alt)}" width="420" style="display:block;width:100%;max-width:560px;height:auto;margin:6px 0 2px;">` : '');
     let h = `<div style="color:#4b5563;font-size:14px;">Broadway Scorecard · your Monday report</div><h1 style="font-size:20px;margin:0 0 10px;">Week of ${weekLabel}</h1>`;
-    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in visitors, sources${T ? ', ticket sales' : ''} or new accounts.`}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
+    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'sources', T && 'ticket sales', signups && 'new accounts'].filter(Boolean))}.`}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, change(c, d)]));
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${why(tickets.error)})` : ''}.`);
-    h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). The verdict also looks back 6 months.') + trendTable(tr.levels);
+    h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). The verdict also looks back 6 months.') + trendTable(tr.levels) + trackingNote(site, search);
     h += sub(`Visitors by month, in thousands${mNote}`, 'margin-top:14px;') + pic('visitors');
     h += sec('Where visits come from', 'Visits each week') + pic('sources') + sub('Last 28 days, against the 28 days before', 'margin-top:12px;');
     h += table(['', 'Visits', 'Share', 'Change', 'Come back*'], src);
@@ -285,7 +303,7 @@ function buildMondayReport(x) {
     if (A && aw.length) {
       const lw = aw[aw.length - 1];
       h += sec('Accounts', x.accountTotal ? `${n0(x.accountTotal)} people have signed up` : '') + cards([[n0(A.perDay), 'active a day'], [n0(lw.fresh + lw.returning), 'last week'], [n0(A.now), 'in 28 days'], [pct(A.perDay / Math.max(1, A.now)), 'come on a typical day']]);
-      h += sub('Active each week', 'margin-top:12px;') + pic('accounts') + say(`<b>${n0(A.kept)} of ${n0(A.before)}</b> accounts active in the 28 days before are still here (${pct(A.kept / Math.max(1, A.before))}). ${n0(A.before - A.kept)} were lost, ${n0(A.fresh + A.back)} others came in${signups28 == null ? '' : `, and ${n0(signups28)} people signed up`}.`);
+      h += sub('Active each week', 'margin-top:12px;') + pic('accounts') + say(`<b>${n0(A.kept)} of ${n0(A.before)}</b> accounts active in the 28 days before are still here (${pct(A.kept / Math.max(1, A.before))}). ${n0(A.before - A.kept)} were lost, ${n0(A.fresh + A.back)} others came in${signups28 == null ? '. Sign-up numbers did not load this week' : `, and ${n0(signups28)} people signed up`}.`);
     }
     if (app) {
       h += sec('iPhone app', app.error ? '' : 'Last week');
@@ -308,4 +326,4 @@ function assertClean(html) {
 }
 const wrap = (inner) => `<div style="font-family:${FONT};font-size:15px;line-height:1.45;color:${C.ink};max-width:600px;">${inner}</div>`;
 
-module.exports = { buildMondayReport, whatMoved, change, countChange, assertClean, wrap };
+module.exports = { trackingNote, buildMondayReport, whatMoved, change, countChange, assertClean, wrap };

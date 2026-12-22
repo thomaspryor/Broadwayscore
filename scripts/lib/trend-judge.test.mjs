@@ -25,9 +25,9 @@ test('a clear step up is caught, a slow climb is caught over 6 months, a tiny on
 });
 
 test('one person behind most of a rise is named; otherwise the pages that gained', () => {
-  assert.equal(driver({ now: 257, before: 113, topPerson: 118, pages: [] }).kind, 'one-person');
-  assert.deepEqual(driver({ now: 763, before: 434, topPerson: 43, pages: [['/a', 60, 1], ['/b', 108, 53], ['/c', 0, 30]] }), { kind: 'pages', pages: ['/a', '/b'] });
-  assert.equal(driver({ now: 83, before: 17, topPerson: 6, pages: [['/x', 6, 0]] }).kind, 'spread');
+  assert.equal(driver({ now: 257, before: 113, topGain: 118, topNow: 118, pages: [] }).kind, 'one-person');
+  assert.deepEqual(driver({ now: 763, before: 434, topGain: 40, topNow: 43, pages: [['/a', 60, 1], ['/b', 108, 53], ['/c', 0, 30]] }), { kind: 'pages', pages: ['/a', '/b'] });
+  assert.equal(driver({ now: 83, before: 17, topGain: 6, topNow: 6, pages: [['/x', 6, 0]] }).kind, 'spread');
 });
 
 test('something that goes from nothing to real traffic is rising, as a share and as a level', () => {
@@ -38,6 +38,12 @@ test('something that goes from nothing to real traffic is rising, as a share and
 });
 
 test('a fall caused by one person stopping is theirs, and a share never gets the opposite pages as its reason', () => {
-  assert.equal(driver({ now: 60, before: 180, topPerson: 4, topBefore: 118, pages: [['/a', 1, 90]] }, 'down').kind, 'one-person');
-  assert.equal(driver({ now: 950, before: 1000, topPerson: 9, topBefore: 9, pages: [['/a', 1, 90]] }, 'up').kind, 'total');
+  assert.equal(driver({ now: 60, before: 180, topDrop: 114, topBefore: 118, pages: [['/a', 1, 90]] }, 'down').kind, 'one-person');
+  assert.equal(driver({ now: 950, before: 1000, topGain: 0, topDrop: 0, pages: [['/a', 1, 90]] }, 'up').kind, 'total');
+  assert.equal(driver({ now: 500, before: 300, topGain: 0, topNow: 100, pages: [['/a', 150, 10]] }, 'up').kind, 'pages', 'a steady regular did not cause the rise');
+});
+
+test('a climb that began inside the older weeks still counts as a climb', () => {
+  const clicks = [1173, 989, 1125, 1043, 1205, 1141, 1085, 953, 1107, 1134, 1106, 1345, 1964, 2558, 2418, 2676, 3214, 2901, 2812, 3046, 2731, 2128, 2163, 2685, 2769, 2449]; // Google search clicks to Dec 20 2026
+  assert.equal(levelVerdict(clicks).word, 'Up over 6 months');
 });

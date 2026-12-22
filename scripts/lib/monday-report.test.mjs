@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
-const { buildMondayReport, countChange, assertClean } = require('./monday-report.js');
+const { trackingNote, buildMondayReport, countChange, assertClean } = require('./monday-report.js');
 const { shapeSite, siteQueries, gatherSite, nyDay } = require('./monday-report-gather.js');
 const { gatherTicketWeeks } = require('./weekly-brief-gather.js');
 
@@ -25,8 +25,8 @@ const rows = {
   accountWeeks: [[346, 84, 62], [353, 56, 61]], account28: [[167, 295, 60, 230, 5, 30.5]],
 };
 const WHY = {
-  'countries:CA': { now: 763, before: 434, people: 579, topPerson: 43, pages: [['/show/dirty-dancing-tour-2026', 60, 0.5], ['/', 108, 53], ['/show/13-going-on-30', 41, 0.5]] },
-  'countries:IN': { now: 257, before: 113, people: 78, topPerson: 118, pages: [['/show/inter-alia', 96, 0]] },
+  'countries:CA': { now: 763, before: 434, people: 579, topGain: 40, topNow: 43, pages: [['/show/dirty-dancing-tour-2026', 60, 0.5], ['/', 108, 53], ['/show/13-going-on-30', 41, 0.5]] },
+  'countries:IN': { now: 257, before: 113, people: 78, topGain: 118, topNow: 118, pages: [['/show/inter-alia', 96, 0]] },
 };
 const site = () => Object.assign(shapeSite(JSON.parse(JSON.stringify(rows)), week.end), { why: WHY });
 const tickets = { weeks: [25, 19, 23, 35, 23, 36, 27, 21, 57], payWeeks: [135, 142, 225, 343, 195, 228, 227, 131, 400], months: { '2026-11': 1016, '2026-12': 732 } };
@@ -57,7 +57,7 @@ test('"What moved" lists the unusual ticket week and leaves normal swings (Googl
 test('a quiet week says so', () => {
   const m = build({ tickets: { ...tickets, weeks: [25, 19, 23, 35, 23, 36, 27, 21, 26] } });
   assert.deepEqual(m.moved, []);
-  assert.match(m.html({}), /No unusual swing in visitors, sources, ticket sales or new accounts/);
+  assert.match(m.html({}), /No unusual swing in visitors, sources or ticket sales\./);
 });
 
 test('small counts show the old number, not a percentage', () => {
@@ -210,4 +210,19 @@ test('ticket sales: every week end is fetched two days past Sunday, and a bad da
   }
   const bad = await gatherTicketWeeks(week, { fetchRange: async () => [{ Id: '1', EventDate: '', Payout: '5' }] });
   assert.match(bad.error, /unreadable date/);
+});
+
+test('growth across a tracking change is checked against Google\'s own click count', () => {
+  const s = site(); s.sources.Google = [...Array(17).fill(1000), ...Array(9).fill(2500)];
+  const at = [{ date: '2026-10-23' }];
+  assert.match(trackingNote(s, { long: s.sources.Google.map((v) => v) }, at), /little difference.*100 visits before and 100 since/);
+  assert.match(trackingNote(s, { long: Array(26).fill(1000) }, at), /may be counting/);
+  assert.match(trackingNote(s, { error: 'x' }, at), /could not check/);
+  assert.equal(trackingNote(s, null, [{ date: '2026-03-01' }]), '', 'an old change is out of the picture');
+});
+
+test('things the page does by itself never make a visitor', () => {
+  const re = new RegExp(siteQueries('2026-12-20', '1=1').weeks.match(/match\(event,'([^']+)'\)/)[1]);
+  for (const e of ['one_tap_not_displayed', 'sign_in_prompt_shown', 'related_shows_ab_exposed', 'ad_slot_rendered', 'welcome_email_sent', '$experiment_exposure', 'experiment_exposure']) assert.match(e, re);
+  for (const e of ['$pageleave', '$autocapture', 'ticket_click', 'search_performed', 'watchlist_add', 'rating_editor_opened']) assert.doesNotMatch(e, re);
 });

@@ -3,7 +3,7 @@
 // and returning-vs-new growth accounting. scripts/lib/monday-report.js turns this into the email.
 //
 // ONE visitor definition everywhere: a browser with a second pageview OR any event besides a
-// pageview / experiment exposure / welcome email (leaving the page normally, a tap, a search).
+// pageview or something the page does by itself (leaving the page normally, a tap, a search).
 // That drops silent one-page hits (about 93% of the stale desktop Chrome bot traffic, 15% of
 // Google readers) without chasing bot fingerprints. Every day is a New York day, like the
 // audience and like ticket sales.
@@ -26,7 +26,9 @@ function siteQueries(end, realWhere) {
   const TS = `toTimeZone(timestamp,'${TZ}')`;
   const D = `dateDiff('day',toDate('${EPOCH}'),toDate(${TS}))`;
   const LIM = `timestamp>='${EPOCH} 05:00:00' AND timestamp<'${addDays(end, 2)} 00:00:00' AND toDate(${TS})<=toDate('${end}') AND ${realWhere}`;
-  const SEEN = `${LIM} AND ifNull(properties.$lib,'web') NOT IN ('posthog-react-native','posthog-node') AND ((event='$pageview' AND properties.$host='broadwayscorecard.com') OR (event NOT IN ('$pageview','$experiment_exposure','experiment_exposure','welcome_email_sent')))`;
+  // Events the page fires by itself (a prompt shown, a test exposure, an ad drawn) say nothing about a person.
+  const AUTO = "match(event,'(_shown|_exposed|_exposure|_displayed|_rendered|_viewed|_page_view|_overlay|_error|_crash|_reload|_migrated|_sent)$')";
+  const SEEN = `${LIM} AND ifNull(properties.$lib,'web') NOT IN ('posthog-react-native','posthog-node') AND ((event='$pageview' AND properties.$host='broadwayscorecard.com') OR (event!='$pageview' AND NOT ${AUTO}))`;
   const P = 'properties.$pathname';
   const SECTION = `multiIf(${P}='/','Home page',startsWith(${P},'/show/'),'Show pages',startsWith(${P},'/browse'),'Best-of and browse lists',startsWith(${P},'/off-broadway'),'Off-Broadway page',match(${P},'^/(off-)?west-end'),'West End pages',startsWith(${P},'/guides'),'Guides',startsWith(${P},'/critic'),'Critic pages',startsWith(${P},'/biz'),'Money pages','Everything else')`;
   const RD = "ifNull(properties.$referring_domain,'')";
@@ -52,9 +54,9 @@ function siteQueries(end, realWhere) {
   };
   const whyTotals = (dim, value) => {
     const v = `'${String(value).replace(/[\\']/g, '')}'`;
-    if (dim === 'sections') return `SELECT sum(n), sum(b)/2, countIf(n>0), max(n), max(b)/2 FROM (SELECT p, countIf(d>${E - 28}) n, countIf(d<=${E - 28}) b FROM (${views(E - 84)}) WHERE c=${v} GROUP BY p)`;
+    if (dim === 'sections') return `SELECT sum(n), sum(b)/2, countIf(n>0), max(n-b/2), argMax(n,n-b/2), max(b/2-n), argMax(b,b/2-n)/2 FROM (SELECT p, countIf(d>${E - 28}) n, countIf(d<=${E - 28}) b FROM (${views(E - 84)}) WHERE c=${v} GROUP BY p)`;
     const col = { sources: 's', countries: 'cc', devices: 'dev' }[dim];
-    return `SELECT sum(n), sum(b)/2, countIf(n>0), max(n), max(b)/2 FROM (SELECT p, countIf(d>${E - 28}) n, countIf(d<=${E - 28}) b FROM (${visits}) WHERE d>${E - 84} AND ${col}=${v} GROUP BY p)`;
+    return `SELECT sum(n), sum(b)/2, countIf(n>0), max(n-b/2), argMax(n,n-b/2), max(b/2-n), argMax(b,b/2-n)/2 FROM (SELECT p, countIf(d>${E - 28}) n, countIf(d<=${E - 28}) b FROM (${visits}) WHERE d>${E - 84} AND ${col}=${v} GROUP BY p)`;
   };
   const queries = {
     // Growth accounting on the RETURNING base (first seen before the window), 7 windows of 28 days.
@@ -112,8 +114,8 @@ async function explain(site, q, phQuery, ms) {
       const [dim, name] = jobs.shift();
       try {
         const [a, b] = [await phQuery(q.why(dim, name)), await phQuery(q.whyTotals(dim, name))];
-        const [now, before, people, topPerson, topBefore] = b.results[0].map(Number);
-        out[`${dim}:${name}`] = { now, before, people, topPerson, topBefore, pages: a.results.map((x) => [x[0], N(x[1]), N(x[2])]) };
+        const [now, before, people, topGain, topNow, topDrop, topBefore] = b.results[0].map(Number);
+        out[`${dim}:${name}`] = { now, before, people, topGain, topNow, topDrop, topBefore, pages: a.results.map((x) => [x[0], N(x[1]), N(x[2])]) };
       } catch (e) { console.error(`[monday] no driver for ${dim} ${name}: ${errText(e)}`); }
     }
   };

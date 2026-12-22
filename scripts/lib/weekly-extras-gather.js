@@ -44,7 +44,7 @@ async function gatherSearch(today, { fetchImpl = fetch } = {}) {
 async function buildExtras({ now = new Date(), bots = [], gather = { gatherAffiliate, gatherSearch, buildBriefData: (o) => require('./weekly-brief-gather').buildBriefData(o) } } = {}) {
   const win = lastFullWeek(now);
   const { bounded } = require('./weekly-brief-gather');
-  const [affiliate, search] = await Promise.all([bounded(90000, gather.gatherAffiliate(win), 'ticket sales'), bounded(90000, gather.gatherSearch(new Date(now).toISOString().slice(0, 10)), 'Search Console')]);
+  const [affiliate, search] = await Promise.all([bounded(150000, gather.gatherAffiliate(win), 'ticket sales'), bounded(150000, gather.gatherSearch(new Date(now).toISOString().slice(0, 10)), 'Search Console')]);
   // BRO-9736: weekly series for the short top of the email (weekly-brief.js judges them).
   let brief;
   if (gather.buildBriefData) { try { brief = await gather.buildBriefData({ now, win, bots }); } catch (e) { brief = { error: errText(e) }; } }
