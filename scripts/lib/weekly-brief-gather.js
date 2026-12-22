@@ -52,7 +52,7 @@ async function gatherTicketWeeks(win, { fetchRange = require('./affiliate-stats'
     }
     const all = []; const allPay = [];
     for (let w = first; w <= win.start; w = addDays(w, 7)) { all.push(byWeek[w] || 0); allPay.push(pay[w] || 0); }
-    return { weeks: all.slice(-9), payWeeks: allPay.slice(-9), months: byMonth, commission: pay[win.start] || 0, allTimeMax: Math.max(0, ...all.slice(0, -1)), since: first };
+    return { weeks: all.slice(-9), payWeeks: allPay.slice(-9), long: { sales: all.slice(-26), pay: allPay.slice(-26) }, months: byMonth, commission: pay[win.start] || 0, allTimeMax: Math.max(0, ...all.slice(0, -1)), since: first };
   } catch (e) { return { error: `ticket sales did not load (${errText(e)})` }; }
 }
 

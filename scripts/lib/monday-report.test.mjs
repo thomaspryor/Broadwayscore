@@ -7,25 +7,33 @@ const { shapeSite, siteQueries, gatherSite, nyDay } = require('./monday-report-g
 const { gatherTicketWeeks } = require('./weekly-brief-gather.js');
 
 const week = { start: '2026-12-14', end: '2026-12-20' };
+const byWeek = (o) => Object.entries(o).flatMap(([name, w]) => w.map((v, i) => [25 - i, name, v]));
 // Rows as PostHog returned them for the week of Dec 14-20 2026 (day 353 = Dec 20).
 const rows = {
   roll: [[325, 20910, 19334, 349, 716, 511, 1010, 644], [353, 20370, 18617, 542, 725, 486, 1576, 685]],
   cohorts: [[0, 9000, 1, 1, 0], [1, 19094, 1072, 1558, 273], [2, 16424, 891, 1326, 404]],
   comeback: [['Google', 16939, 1381], ['Email', 233, 73], ['AI', 27, 2]],
-  weeks: [[0, 5337, 6911, 19870], [1, 6135, 8186, 24642], [2, 5602, 7119, 18751], [3, 4989, 6300, 16124], [4, 5139, 6779, 18923], [5, 6208, 7933, 22066], [6, 5667, 7084, 17724], [7, 5672, 7173, 18415], [8, 5172, 6690, 17048]],
+  weeks: [[0, 5337, 6911, 19870, 860], [1, 6135, 8186, 24642, 900], [2, 5602, 7119, 18751, 850], [3, 4989, 6300, 16124, 830], [4, 5139, 6779, 18923, 840], [5, 6208, 7933, 22066, 860], [6, 5667, 7084, 17724, 800], [7, 5672, 7173, 18415, 780], [8, 5172, 6690, 17048, 700]],
   months: [['2026-03-01', 4847], ['2026-11-01', 21768], ['2026-12-01', 15172]],
   sources: [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap((k) => [[k, 'Google', [2434, 2860, 2600, 2199, 2204, 2878, 3121, 2836, 2926][k]], [k, 'AI', [25, 34, 17, 8, 1, 2, 7, 7, 3][k]]]),
-  countries: [['US', 22365], ['GB', 3117], ['CA', 764], ['IN', 257]], devices: [['Mobile', 15845], ['Desktop', 12326]],
-  pages: [['/', 12851]], showPages: [[40650, 79387]],
+  // 26 real weeks, newest last: UK swings, Canada steps up, India steps up because of one person.
+  countries: byWeek({ US: [2214, 2181, 2505, 2401, 3110, 2535, 2421, 2397, 2119, 2171, 1813, 1884, 2748, 2684, 3370, 3801, 4378, 5296, 5744, 5650, 6393, 5552, 4818, 5486, 6634, 5375], GB: [614, 611, 311, 262, 549, 453, 330, 295, 370, 405, 403, 458, 440, 975, 803, 1252, 1145, 724, 744, 776, 817, 658, 750, 831, 718, 814], CA: [43, 54, 60, 62, 103, 74, 78, 76, 70, 73, 44, 62, 86, 83, 94, 91, 110, 100, 122, 99, 135, 122, 170, 199, 204, 190], IN: [6, 6, 6, 3, 4, 7, 3, 9, 3, 6, 13, 3, 7, 4, 5, 45, 37, 33, 29, 14, 24, 34, 31, 106, 90, 30] }),
+  devices: byWeek({ Mobile: Array(26).fill(3000), Desktop: Array(26).fill(2500) }),
+  sections: byWeek({ 'Show pages': Array(26).fill(9000), 'Home page': Array(26).fill(3000) }),
+  pages: [['/', 12851, 17749, ...Array(12).fill(2000)]],
   accountWeeks: [[346, 84, 62], [353, 56, 61]], account28: [[167, 295, 60, 230, 5, 30.5]],
 };
-const site = () => shapeSite(JSON.parse(JSON.stringify(rows)), week.end);
+const WHY = {
+  'countries:CA': { now: 763, before: 434, people: 579, topPerson: 43, pages: [['/show/dirty-dancing-tour-2026', 60, 0.5], ['/', 108, 53], ['/show/13-going-on-30', 41, 0.5]] },
+  'countries:IN': { now: 257, before: 113, people: 78, topPerson: 118, pages: [['/show/inter-alia', 96, 0]] },
+};
+const site = () => Object.assign(shapeSite(JSON.parse(JSON.stringify(rows)), week.end), { why: WHY });
 const tickets = { weeks: [25, 19, 23, 35, 23, 36, 27, 21, 57], payWeeks: [135, 142, 225, 343, 195, 228, 227, 131, 400], months: { '2026-11': 1016, '2026-12': 732 } };
 const build = (o = {}) => buildMondayReport({ week, site: site(), tickets, app: { users: 14, newUsers: 12, downloads: 22 }, accountTotal: 455, ...o });
 
 test('website comes before the people, with visitors, sources and pages', () => {
   const h = build().html({});
-  const at = ['The website', 'Where visits come from', 'Ticket commission', 'What they read', 'Who they are', 'The people', 'Why returning visitors moved', 'Accounts', 'iPhone app'].map((s) => h.indexOf(s));
+  const at = ['The website', 'Where visits come from', 'Ticket commission', 'What they read', 'Where they are', 'What they use', 'The people', 'Why returning visitors moved', 'Accounts', 'iPhone app'].map((s) => h.indexOf(s));
   assert.ok(at.every((x, i) => x > 0 && (!i || x > at[i - 1])), String(at));
   assert.match(h, /20,370/);
 });
@@ -101,7 +109,8 @@ test('a Sunday-evening New York ticket sale belongs to that week, not the next (
 test('week 0 is the newest week, at the end of every series', () => {
   const s = site();
   assert.equal(s.weeks.at(-1).visitors, 5337);
-  assert.equal(s.weeks[0].visitors, 5172);
+  assert.equal(s.weeks.length, 26);
+  assert.equal(s.weeks.at(-9).visitors, 5172);
   assert.equal(s.sources.Google.at(-1), 2434);
   assert.equal(s.sources.Google.at(-9), 2926);
   assert.equal(s.sourceEnds.at(-1), '2026-12-20');
@@ -134,4 +143,27 @@ test('a hole in the numbers throws instead of printing NaN, and the email falls 
     const good = await run(site());
     assert.match(good.html, /The people/);
   } finally { process.env = keep; globalThis.fetch = realFetch; }
+});
+
+test('shares: a wobble is called normal, a real rise says what drove it, one person is ignored', () => {
+  const m = build(); const row = (n) => m.trends.countries.find((t) => t.name === n);
+  assert.equal(row('UK').dir, null);
+  assert.match(row('UK').wobble, /not a clear change/);
+  assert.equal(row('Canada').recent, 'up');
+  assert.match(row('Canada').note, /763 visits from 579 people.*dirty-dancing-tour-2026/);
+  assert.equal(row('India').label, 'One person');
+  assert.ok(m.shifts.some((t) => /Canada/.test(t)));
+  assert.ok(!m.shifts.some((t) => /India/.test(t)), 'one person never reaches the top box');
+});
+
+test('the email stays under the size where Gmail cuts it off', async () => {
+  const { enforceTypeFloor } = require('./email-type-floor.js');
+  const s = site();
+  s.pages = Array(10).fill(s.pages[0]);
+  for (const c of 'ABCDE') s.countries[`A${c}`] = Array(26).fill(200);
+  for (let i = 0; i < 7; i++) s.sections[`Part ${i}`] = Array(26).fill(500);
+  for (const k of ['Direct', 'Other search', 'Social', 'Email', 'Other sites']) s.sources[k] = Array(26).fill(900);
+  const long = { sales: Array(26).fill(30), pay: Array(26).fill(200) };
+  const html = enforceTypeFloor(build({ site: s, tickets: { ...tickets, long } }).html({}));
+  assert.ok(Buffer.byteLength(html) < 85000, `${Buffer.byteLength(html)} bytes, Gmail clips at 102,000`);
 });

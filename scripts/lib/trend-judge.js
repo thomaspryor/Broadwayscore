@@ -1,0 +1,75 @@
+'use strict';
+/**
+ * trend-judge.js (BRO-9736): is a change in the Monday email real, or normal wobble?
+ *
+ * Two questions for every weekly series (oldest first, last = the week just ended):
+ *   now  : the last 4 weeks against the 8 before them
+ *   long : the last 8 weeks against the 18 before them (about 6 months in all)
+ * A change counts as real when it is at least 3 times the size normal week-to-week movement
+ * would produce (never less than chance on the count itself allows) AND big enough to matter
+ * (10% of the old level). 3 rather than 2 because about 30 series are checked every week.
+ */
+const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+const sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, a.length - 1)); };
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+const NOW = [4, 8]; const LONG = [8, 18];
+const CUT = 3; const MIN_REL = 0.1; const MIN_COUNT = 50;
+
+function parts(series, [a, b]) {
+  if (series.length < a + b) return null;
+  return { r: series.slice(-a), p: series.slice(-a - b, -a) };
+}
+
+/** A share of a total (0-1), from weekly counts and weekly totals. */
+function judgeShare(counts, totals, win) {
+  const c = parts(counts, win); const t = parts(totals, win);
+  if (!c || !t || !sum(t.r) || !sum(t.p) || t.p.some((x) => !x)) return null;
+  const now = sum(c.r) / sum(t.r); const before = sum(c.p) / sum(t.p);
+  const weekly = c.p.map((x, i) => x / t.p[i]);
+  const chance = Math.sqrt(before * (1 - before) * (1 / sum(t.r) + 1 / sum(t.p)));
+  const noise = Math.max(sd(weekly) * Math.sqrt(1 / win[0] + 1 / win[1]), 1.5 * chance);
+  const rel = Math.abs(now - before) / Math.max(1e-9, Math.min(before, 1 - before));
+  const enough = Math.max(sum(c.r), before * sum(t.r)) >= MIN_COUNT;
+  const real = enough && noise > 0 && Math.abs(now - before) >= CUT * noise && rel >= MIN_REL;
+  return { now, before, real: real ? (now > before ? 'up' : 'down') : null };
+}
+
+/** A weekly level: a count (visitors, sales), or with {rate:true} any other number. */
+function judgeLevel(series, win, { rate = false } = {}) {
+  const s = parts(series, win);
+  if (!s || [...s.r, ...s.p].some((x) => !Number.isFinite(x))) return null;
+  const now = mean(s.r); const before = mean(s.p);
+  const floor = rate ? 0 : Math.sqrt(Math.max(before, 1));
+  const noise = Math.max(sd(s.p), floor) * Math.sqrt(1 / win[0] + 1 / win[1]);
+  const enough = rate || Math.max(sum(s.r), before * win[0]) >= MIN_COUNT;
+  const real = enough && noise > 0 && before > 0 && Math.abs(now - before) >= CUT * noise && Math.abs(now / before - 1) >= MIN_REL;
+  return { now, before, real: real ? (now > before ? 'up' : 'down') : null };
+}
+
+/** Both questions at once, with the words the email uses. */
+function verdict(judge) {
+  const now = judge(NOW); const long = judge(LONG);
+  if (!now) return null;
+  const word = now.real === 'up' ? 'Rising now' : now.real === 'down' ? 'Falling now'
+    : long && long.real === 'up' ? 'Up over 6 months' : long && long.real === 'down' ? 'Down over 6 months' : 'Normal';
+  return { now: now.now, before: now.before, recent: now.real, long: long ? long.real : null, longBefore: long ? long.before : null, longNow: long ? long.now : null, dir: now.real || (long && long.real) || null, word };
+}
+const shareVerdict = (counts, totals) => verdict((w) => judgeShare(counts, totals, w));
+const levelVerdict = (series, opts) => verdict((w) => judgeLevel(series, w, opts));
+
+/**
+ * Why a visits share rose, from {now, before, people, topPerson, pages:[[path, now, before]]}
+ * where `before` is scaled to the same 28 days. Never guesses: returns the measured driver.
+ */
+function driver(d) {
+  if (!d) return null;
+  const gain = d.now - d.before;
+  if (gain > 0 && d.topPerson >= 0.4 * gain && d.topPerson >= 0.2 * d.now) return { kind: 'one-person', visits: d.topPerson, of: d.now };
+  const movers = (d.pages || []).map(([p, n, b]) => [p, n - b]).filter((x) => (gain > 0 ? x[1] > 0 : x[1] < 0)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const lead = []; let got = 0;
+  for (const m of movers) { if (lead.length === 3 || Math.abs(m[1]) < 0.1 * Math.abs(gain)) break; lead.push(m[0]); got += m[1]; }
+  if (lead.length && Math.abs(got) >= 0.3 * Math.abs(gain)) return { kind: 'pages', pages: lead };
+  return { kind: 'spread' };
+}
+
+module.exports = { judgeShare, judgeLevel, shareVerdict, levelVerdict, driver, NOW, LONG };
