@@ -53,6 +53,7 @@ const { outcomeWindowTs } = dispatchReconcile;
 // (BRO-286) — the identifier fileCard returns is directly dispatchable.
 const { fileCard, dispatchDetached } = require('./digest-autofix.js');
 const { fetchOriginMain, pathExistsOnOriginMain, isPathAbsentFromTreeError } = require('./origin-main-path-check.js');
+const { freeJobSlots } = require('./mac-job-limit.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const CANARY_LEDGER_PATH = path.join(REPO, 'data', 'audit', 'autofix-canary-ledger.jsonl');
@@ -66,6 +67,10 @@ const { ORPHAN_TIMEOUT_H } = dispatchReconcile;
 const ZERO_DISPATCH_ERROR_DAYS = 2;
 const ZERO_PASS_ERROR_DAYS = 3;
 const THROUGHPUT_WINDOW_DAYS = 7;
+// BRO-9725: the Mac one-job limit (BRO-9649) had no free slot when the digest
+// ran. Nothing was filed or dispatched; retryWaitingCanary (bsc-reconcile's
+// 5-min tick) files + dispatches once a slot frees, the same UTC day.
+const SLOT_WAIT_EVENT = 'slot-wait';
 
 function canaryDateStr(d = new Date()) {
   return new Date(d).toISOString().slice(0, 10);
@@ -141,7 +146,7 @@ function wasRefusedByDiskPressure(dispatchLedgerEntries, taskId) {
  * ledger (card-filed/canary-pass/canary-fail) against the shared
  * dispatch-ledger job lifecycle for anything still unresolved.
  * @returns {{stage: string, taskId: string|null, jobId?: string}}
- *   stage: 'not-filed' | 'card-filed' | 'dispatched' | 'job-done' |
+ *   stage: 'not-filed' | 'slot-wait' | 'file-failed' | 'card-filed' | 'dispatched' | 'job-done' |
  *          'job-failed' | 'verified-pass' | <recorded canary-fail stage>
  */
 function foldCanaryStage({ dateStr, canaryLedgerEntries, dispatchLedgerEntries, now = new Date() } = {}) {
@@ -151,7 +156,10 @@ function foldCanaryStage({ dateStr, canaryLedgerEntries, dispatchLedgerEntries, 
     // The driver ran but fileCard failed (Linear 429/timeout): say so instead of
     // reading as "pipeline never ran" (BRO-8309: 11-24 canary silently unfiled).
     const failedFiling = entries.some((e) => e && e.event === 'card-file-failed' && e.date === dateStr);
-    return { stage: failedFiling ? 'file-failed' : 'not-filed', taskId: null };
+    if (failedFiling) return { stage: 'file-failed', taskId: null };
+    // BRO-9725: waited all day for a Mac job slot that never freed.
+    const slotWait = entries.some((e) => e && e.event === SLOT_WAIT_EVENT && e.date === dateStr);
+    return { stage: slotWait ? 'slot-wait' : 'not-filed', taskId: null };
   }
 
   const resolvedPass = entries.find((e) => e && e.event === 'canary-pass' && e.date === dateStr);
@@ -255,6 +263,15 @@ function assessCanaryRow({ canaryLedgerEntries, dispatchLedgerEntries, now = new
       status: 'warn',
       message: `Autofix pipeline canary for ${yesterday} could not be filed (Linear card create failed, likely rate-limited) — the driver ran; the dispatch pipeline itself was not exercised.`,
       hint: 'Check Linear rate limits (HTTP 429) around the morning digest run.',
+    };
+  }
+
+  if (stage === 'slot-wait') {
+    return {
+      name,
+      status: 'warn',
+      message: `Autofix pipeline canary for ${yesterday} never got a free job slot (the Mac one-job limit was full every time it tried) — nothing was filed or dispatched; a host condition, not a confirmed pipeline failure.`,
+      hint: 'If this repeats daily, a job is holding the only slot all day: check data/audit/dispatch-ledger.jsonl for a long-running job (BRO-9649 limit, BRO-9725).',
     };
   }
 
@@ -528,6 +545,11 @@ function markerExistsOnOriginMain(dateStr, log = () => {}) {
   return pathExistsOnOriginMain(canaryMarkerRelPath(dateStr), opts);
 }
 
+// Stages with no card-filed row: nothing was dispatched, so there is no marker
+// or job to resolve. Resolving them anyway ran a git fetch and appended a
+// junk canary-fail (BRO-9725 review).
+const NEVER_FILED_STAGES = new Set(['not-filed', 'file-failed', 'slot-wait']);
+
 /**
  * Daily driver, called once per morning digest run (fail-soft throughout —
  * never throws, never blocks the digest send, mirrors digest-autofix.js's
@@ -536,7 +558,8 @@ function markerExistsOnOriginMain(dateStr, log = () => {}) {
  *      origin/main + task completion), appending canary-pass/canary-fail.
  *   2. File + dispatch TODAY's canary if not already filed.
  */
-function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), loadTasksFn = null } = {}) {
+function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), loadTasksFn = null, deps = {} } = {}) {
+  const ledgerPath = deps.ledgerPath || CANARY_LEDGER_PATH;
   let tasks = [];
   let tasksLoadFailed = false;
   try {
@@ -548,7 +571,7 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
   }
   const tasksById = new Map(tasks.map((t) => [String(t.id), t]));
 
-  let ledgerEntries = readJsonlLedger(CANARY_LEDGER_PATH);
+  let ledgerEntries = readJsonlLedger(ledgerPath);
   let dispatchLedgerEntries = [];
   try { dispatchLedgerEntries = dispatchLedger.readEntries(); } catch { /* degrades to card-filed-only stage folding */ }
 
@@ -563,7 +586,7 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
     // re-review, task #1225). Defer entirely, same as an unresolved marker
     // check.
     log(`[autofix-canary] ${yesterday} canary: task list unreadable this run — resolution deferred, not evidence of failure`);
-  } else if (!alreadyResolved && yState.stage !== 'not-filed') {
+  } else if (!alreadyResolved && !NEVER_FILED_STAGES.has(yState.stage)) {
     const markerExists = markerExistsOnOriginMain(yesterday, log); // true | false | null (unresolved)
     // BRO-286: Linear-tracked canaries ('linear:BRO-N' taskIds) have no
     // Notion-mirror task to check — the committed marker + job DONE already
@@ -573,7 +596,7 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
     const task = (!isLinearCanary && yState.taskId) ? tasksById.get(String(yState.taskId)) : null;
     const taskCompleted = isLinearCanary ? true : !!(task && task.status === 'completed');
     if (yState.stage === 'job-done' && markerExists === true && taskCompleted) {
-      if (!dryRun) appendJsonlLedger(CANARY_LEDGER_PATH, { event: 'canary-pass', date: yesterday, taskId: yState.taskId });
+      if (!dryRun) appendJsonlLedger(ledgerPath, { event: 'canary-pass', date: yesterday, taskId: yState.taskId });
       log(`[autofix-canary] ${yesterday} canary PASSED (marker committed to origin/main, task completed)`);
     } else if (markerExists === null) {
       // A git fetch/check failure is NOT evidence of absence — resolving on
@@ -589,7 +612,7 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
         log(`[autofix-canary] ${yesterday} canary still in flight at stage "${yState.stage}" (${ageH.toFixed(1)}h old) — resolving next run`);
       } else {
         if (!dryRun) {
-          appendJsonlLedger(CANARY_LEDGER_PATH, {
+          appendJsonlLedger(ledgerPath, {
             event: 'canary-fail', date: yesterday, taskId: yState.taskId,
             stage: wasRefusedByDiskPressure(dispatchLedgerEntries, yState.taskId) ? 'disk-pressure' : yState.stage,
             note: markerExists ? 'marker on origin/main but task not marked completed' : 'marker never landed on origin/main',
@@ -598,7 +621,7 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
         log(`[autofix-canary] ${yesterday} canary FAILED at stage "${yState.stage}"`);
       }
     }
-    ledgerEntries = readJsonlLedger(CANARY_LEDGER_PATH);
+    ledgerEntries = readJsonlLedger(ledgerPath);
   }
 
   // 2. File + dispatch today's canary.
@@ -606,6 +629,36 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
   const { shouldFile } = planCanaryDispatch({ ledgerEntries, dateStr: today });
   if (!shouldFile) return { filed: false, reason: 'already filed today' };
   if (dryRun) return { filed: false, reason: 'dry-run' };
+  return fileAndDispatchCanary({ today, tasks, ledgerEntries, dispatchLedgerEntries, log, deps });
+}
+
+/**
+ * File + dispatch today's canary — shared by the morning run and
+ * retryWaitingCanary so the two paths cannot drift. Checks the Mac job limit
+ * FIRST (BRO-9725): with no free slot nothing is filed or dispatched, one
+ * slot-wait row is recorded, and the day's attempt is kept for a later pass.
+ * runJob's own lease order (mac-job-limit.jobToWaitFor) stays the final
+ * arbiter, so a racing starter can still win the slot after this check.
+ */
+function fileAndDispatchCanary({ today, tasks = [], ledgerEntries = [], dispatchLedgerEntries = [], log = () => {}, deps = {} }) {
+  const {
+    freeJobSlotsFn = freeJobSlots,
+    fileCardFn = fileCard,
+    dispatchFn = dispatchDetached,
+    ledgerPath = CANARY_LEDGER_PATH,
+  } = deps;
+  let slots;
+  try { slots = freeJobSlotsFn(); } catch (err) {
+    slots = Infinity; // fail-open: runJob still enforces the limit
+    log(`[autofix-canary] WARN could not read free job slots (${String(err.message).slice(0, 80)}) — dispatching anyway`);
+  }
+  if (slots <= 0) {
+    if (!ledgerEntries.some((e) => e && e.event === SLOT_WAIT_EVENT && e.date === today)) {
+      appendJsonlLedger(ledgerPath, { event: SLOT_WAIT_EVENT, date: today });
+    }
+    log(`[autofix-canary] ${today} canary waiting for a free job slot (Mac job limit) — nothing filed; bsc-reconcile retries later today`);
+    return { filed: false, dispatched: false, reason: 'waiting for a free job slot' };
+  }
 
   const title = canaryCardTitle(today);
   // Live task-list cross-check BEFORE filing (same reasoning as
@@ -617,7 +670,7 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
   // title is authoritative regardless of what our own ledger says.
   const existingTask = tasks.find((t) => t && (t.status === 'pending' || t.status === 'in_progress') && t.subject === title);
   if (existingTask) {
-    appendJsonlLedger(CANARY_LEDGER_PATH, { event: 'card-filed', date: today, taskId: String(existingTask.id) });
+    appendJsonlLedger(ledgerPath, { event: 'card-filed', date: today, taskId: String(existingTask.id) });
     // Was it actually dispatched? A prior run's sync-lag branch (below) can
     // leave a card filed+synced with NO spawn ever attempted — backfilling
     // the ledger without checking would strand that canary at 'card-filed'
@@ -639,7 +692,7 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
       // allowAutomationParked (BRO-3060): same reasoning, second guard —
       // fileCard's --park also means this card carries PARKED_SENTINEL,
       // which autofixFiledIssueGuard's waiver does NOT cover.
-      dispatchDetached(existingTask.id, log, 0, null, { allowAutofixFiled: true, allowAutomationParked: true });
+      dispatchFn(existingTask.id, log, 0, null, { allowAutofixFiled: true, allowAutomationParked: true });
       return { filed: true, dispatched: true, taskId: String(existingTask.id) };
     } catch (err) {
       log(`[autofix-canary] WARN dispatch spawn failed for canary #${existingTask.id}: ${String(err.message).slice(0, 120)}`);
@@ -652,13 +705,17 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
   // existed only because Notion card ids had to round-trip through the task
   // mirror to become dispatchable numbers. The Linear identifier is
   // dispatchable the moment it exists.
-  const filedIssue = fileCard(title, buildCanaryCardNotes(today), { log });
+  const filedIssue = fileCardFn(title, buildCanaryCardNotes(today), { log });
   if (!filedIssue.ok) {
-    appendJsonlLedger(CANARY_LEDGER_PATH, { event: 'card-file-failed', date: today });
+    appendJsonlLedger(ledgerPath, { event: 'card-file-failed', date: today });
     return { filed: false, reason: 'card create failed' };
   }
   const canaryTaskId = `linear:${filedIssue.identifier}`;
 
+  // Claim BEFORE dispatch (BRO-9725 review): narrows the window in which an
+  // overlapping digest run and reconcile retry both dispatch (fileCard's title
+  // dedup already prevents a duplicate card; runJob's lease refuses a second job).
+  appendJsonlLedger(ledgerPath, { event: 'card-filed', date: today, taskId: canaryTaskId });
   try {
     // allowAutofixFiled (BRO-2499) — the canary card is titled
     // "CANARY: touch ..." and carries digest-autofix's PARKED provenance, so
@@ -668,14 +725,34 @@ function runAutofixCanary({ dryRun = false, log = () => {}, now = new Date(), lo
     // headless-dispatchability.js's independent PARKED_SENTINEL blocker,
     // which autofixFiledIssueGuard's waiver never covered: the canary was
     // dispatching itself into a guaranteed refusal every day.
-    dispatchDetached(canaryTaskId, log, 0, null, { allowAutofixFiled: true, allowAutomationParked: true });
-    appendJsonlLedger(CANARY_LEDGER_PATH, { event: 'card-filed', date: today, taskId: canaryTaskId });
+    dispatchFn(canaryTaskId, log, 0, null, { allowAutofixFiled: true, allowAutomationParked: true });
     return { filed: true, dispatched: true, taskId: canaryTaskId };
   } catch (err) {
     log(`[autofix-canary] WARN dispatch spawn failed for canary ${canaryTaskId}: ${String(err.message).slice(0, 120)}`);
-    appendJsonlLedger(CANARY_LEDGER_PATH, { event: 'card-filed', date: today, taskId: canaryTaskId });
     return { filed: true, dispatched: false, taskId: canaryTaskId };
   }
+}
+
+/**
+ * BRO-9725: the cheap later pass, run every bsc-reconcile tick (5 min). Only
+ * acts when today's canary is waiting for a job slot: one ledger read
+ * otherwise. Same UTC day only — a day that never got a slot stays
+ * 'slot-wait' (a warn row) and tomorrow's digest files fresh. Stops after a
+ * card-file-failed so a Linear outage is not retried every 5 minutes.
+ * The tasks-mirror (existingTask) branch is legacy-numeric only; Linear
+ * canaries never reach it, so the retry passes no task list.
+ */
+function retryWaitingCanary({ now = new Date(), log = () => {}, dryRun = false, deps = {} } = {}) {
+  const ledgerPath = deps.ledgerPath || CANARY_LEDGER_PATH;
+  const today = canaryDateStr(now);
+  const ledgerEntries = readJsonlLedger(ledgerPath);
+  const onToday = (ev) => ledgerEntries.some((e) => e && e.event === ev && e.date === today);
+  if (!onToday(SLOT_WAIT_EVENT)) return { acted: false, reason: 'nothing waiting' };
+  if (!planCanaryDispatch({ ledgerEntries, dateStr: today }).shouldFile) return { acted: false, reason: 'already filed today' };
+  if (onToday('card-file-failed')) return { acted: false, reason: 'filing failed today' };
+  if (dryRun) return { acted: false, reason: 'dry-run' };
+  const r = fileAndDispatchCanary({ today, ledgerEntries, log, deps });
+  return { acted: !!r.filed, ...r };
 }
 
 module.exports = {
@@ -699,6 +776,9 @@ module.exports = {
   assessCanaryRow,
   assessThroughputRow,
   runAutofixCanary,
+  fileAndDispatchCanary,
+  retryWaitingCanary,
+  SLOT_WAIT_EVENT,
   isPathAbsentFromTreeError,
   readJsonlLedger,
   appendJsonlLedger,

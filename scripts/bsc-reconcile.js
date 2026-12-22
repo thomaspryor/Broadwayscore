@@ -1805,6 +1805,20 @@ async function main() {
     console.error(`[bsc-reconcile] card-drift sweep crashed (non-fatal): ${e.message}`);
   }
 
+  // BRO-9725: the daily autofix canary waits for a free Mac job slot instead
+  // of being refused by the one-job limit (BRO-9649). Last on purpose: real
+  // work above claims a freed slot first. One ledger read when nothing waits.
+  // Lazy require: autofix-canary pulls in digest-autofix.
+  if (!DRY) {
+    try {
+      const { retryWaitingCanary } = require('./lib/autofix-canary.js');
+      const r = retryWaitingCanary({ log: (m) => console.log(m) });
+      if (r.acted) console.log(`[bsc-reconcile] waiting autofix canary filed${r.dispatched ? ' + dispatched' : ''} (${r.taskId || 'no id'})`);
+    } catch (e) {
+      console.error(`[bsc-reconcile] canary slot-retry crashed (non-fatal): ${e.message}`);
+    }
+  }
+
   await escalateCmuxAuthFailures();
 }
 
