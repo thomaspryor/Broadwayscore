@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-21T23:01:25.823Z",
+  "generatedAt": "2026-12-22T00:23:02.485Z",
   "windowDays": 1095,
-  "targets": 17,
-  "auditedThisRun": 17,
-  "carriedForward": 3233,
+  "targets": 18,
+  "auditedThisRun": 18,
+  "carriedForward": 3232,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 720,
-    "missingCurrentRun": 1862,
+    "withGap": 721,
+    "missingCurrentRun": 1863,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 885,
+    "totalFlaggedMisses": 882,
     "totalRecoverable": 42,
     "totalRecovered": 120,
-    "humanExcluded": 62,
-    "automatedExcluded": 930,
-    "automatedExcludedListed": 718,
-    "priorProductionCitations": 9814
+    "humanExcluded": 61,
+    "automatedExcluded": 928,
+    "automatedExcludedListed": 717,
+    "priorProductionCitations": 9816
   },
   "results": [
     {
@@ -128173,12 +128173,83 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Creation Story\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Creation Story\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Creation Story\" review teatro",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Creation Story\" Chavez-Richmond review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Creation Story Teatro Círculo review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Creation Story Teatro Círculo review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Creation Story Teatro Círculo review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 4,
+          "non-stage-review": 1,
+          "show-hub": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -128212,7 +128283,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "crime-and-punishment-regional-2026",
@@ -154150,14 +154221,11 @@
       "status": "open",
       "category": "off-broadway",
       "previewsStartDate": "2026-12-03",
-      "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-Eureka-OHara-Stars-in-DIVINE-BEYOND-THE-FLAMINGOS-20261218"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://joshatthemovies.com/2026/12/08/theater-review-divine-beyond-the-flamingos/",
         "https://www.theaterscene.net/plays/solo-plays/divine-beyond-the-flamingos/victor-gluck/",
+        "https://joshatthemovies.com/2026/12/08/theater-review-divine-beyond-the-flamingos/",
         "https://www.theatermania.com/news/review-eureka-ohara-stars-in-divine-beyond-the-flamingos_1861550/",
-        "http://www.lightingandsoundamerica.com/news/story.asp?ID=TQ5MQH",
         "https://theaterscene.com/reviews/divine-beyond-the-flamingos/",
         "https://theaterscene.com/reviews/divine-beyond-the-flamingos",
         "https://queerguru.com/eureka-ohara-stars-in-divine-beyond-the-flamingos"
@@ -154181,6 +154249,10 @@
       ],
       "dirOnly": [
         {
+          "host": "lightingandsoundamerica.com",
+          "count": 1
+        },
+        {
           "host": "1minutecritic.com",
           "count": 1
         },
@@ -154201,74 +154273,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Divine Beyond The Flamingos\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Divine Beyond The Flamingos\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Divine Beyond The Flamingos\" review marjorie",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Divine Beyond The Flamingos The Marjorie S. Deane Little Theater at The West Side YMCA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Divine Beyond The Flamingos The Marjorie S. Deane Little Theater at The West Side YMCA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Divine Beyond The Flamingos The Marjorie S. Deane Little Theater at The West Side YMCA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 295,
-        "byReason": {
-          "non-review-host": 34,
-          "not-http-url": 49,
-          "aggregator-internal-nav": 208,
-          "aggregator-section-root": 4
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -154298,28 +154308,22 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://joshatthemovies.com/2026/12/08/theater-review-divine-beyond-the-flamingos/",
-            "outletId": "joshatthemovies.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-09T12:45:09.007Z"
-          },
-          {
             "url": "https://www.theaterscene.net/plays/solo-plays/divine-beyond-the-flamingos/victor-gluck/",
             "outletId": "theaterscene.net",
             "state": "live",
             "firstSeenAt": "2026-12-21T12:09:29.786Z"
           },
           {
-            "url": "https://www.theatermania.com/news/review-eureka-ohara-stars-in-divine-beyond-the-flamingos_1861550/",
-            "outletId": "theatermania.com",
+            "url": "https://joshatthemovies.com/2026/12/08/theater-review-divine-beyond-the-flamingos/",
+            "outletId": "joshatthemovies.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T12:45:09.007Z"
           },
           {
-            "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TQ5MQH",
-            "outletId": "lightingandsoundamerica.com",
+            "url": "https://www.theatermania.com/news/review-eureka-ohara-stars-in-divine-beyond-the-flamingos_1861550/",
+            "outletId": "theatermania.com",
             "state": "live",
-            "firstSeenAt": "2026-12-21T12:09:29.786Z"
+            "firstSeenAt": "2026-12-09T12:45:09.007Z"
           },
           {
             "url": "https://theaterscene.com/reviews/divine-beyond-the-flamingos/",
@@ -154343,10 +154347,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 5,
-        "candidateCount": 6
+        "liveCount": 4,
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "dizzy-sheffield-regional-2024",
@@ -192373,7 +192377,7 @@
         "liveCount": 2,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "frieze-new-york-off-broadway-2026",
@@ -205469,17 +205473,17 @@
         "https://everything-theatre.co.uk/2026/12/review-global-majority-bush-theatre/",
         "https://redbuslondinium.uk/2026/12/04/review-global-majority-bush-theatre",
         "https://www.allthatdazzles.co.uk/post/review-global-majority-bush-theatre",
+        "https://www.theartsdispatch.com/global-majority-review-bush-theatre",
+        "https://www.timeout.com/london/theatre/global-majority",
+        "https://onceaweektheatre.com/global-majority-at-the-bush-theatre",
+        "https://chiswickcalendar.co.uk/global-majority-bush-theatre-review",
         "https://www.theguardian.com/stage/dec/global-majority-bush-theatre-london",
         "https://www.theguardian.com/2026/dec/global-majority-bush-theatre-london",
         "https://theatreandtonic.co.uk/blog/global-majority-bush-theatre-review",
         "https://ayoungishperspective.co.uk/2026/12/12/review-global-majority",
         "https://www.thereviewshub.com/global-majority-bush-theatre-london/",
-        "https://www.timeout.com/london/theatre/global-majority",
         "https://liamodell.com/2026/12/07/global-majority-review-bush-theatre-london-chris-fung/",
-        "https://onceaweektheatre.com/global-majority-at-the-bush-theatre",
         "https://chiswickcalendar.co.uk/global-majority-bush-theatre-review/",
-        "https://www.theartsdispatch.com/global-majority-review-bush-theatre",
-        "https://chiswickcalendar.co.uk/global-majority-bush-theatre-review",
         "https://www.soundbehindcurtain.com/review-global-majority",
         "https://viewfromthegods.co.uk/2026/12/04/global-majority-bush-theatre/",
         "https://www.broadwayworld.com/westend/article/Review-GLOBAL-MAJORITY-Bush-Theatre-20261206",
@@ -205589,8 +205593,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -205650,7 +205653,7 @@
             "geo": "gb",
             "ok": true,
             "results": 4,
-            "accepted": 1,
+            "accepted": 2,
             "error": null
           },
           {
@@ -205659,7 +205662,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -205669,7 +205672,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 2,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -205679,22 +205682,22 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 0,
+            "results": 6,
+            "accepted": 3,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 6,
+        "resultCount": 10,
         "error": null
       },
       "candidatesRejected": {
-        "count": 3,
+        "count": 7,
         "byReason": {
-          "non-review-host": 1,
+          "non-review-host": 4,
           "census-junk-host": 1,
-          "no-review-evidence": 1
+          "ticketing-listing": 2
         }
       },
       "dedupedVariants": [],
@@ -205744,7 +205747,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -205838,6 +205841,30 @@
             "firstSeenAt": "2026-12-05T08:55:14.441Z"
           },
           {
+            "url": "https://www.theartsdispatch.com/global-majority-review-bush-theatre",
+            "outletId": "theartsdispatch.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T01:24:01.530Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/global-majority",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T19:33:31.694Z"
+          },
+          {
+            "url": "https://onceaweektheatre.com/global-majority-at-the-bush-theatre",
+            "outletId": "onceaweektheatre.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T19:33:31.694Z"
+          },
+          {
+            "url": "https://chiswickcalendar.co.uk/global-majority-bush-theatre-review",
+            "outletId": "chiswickcalendar.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T01:24:01.530Z"
+          },
+          {
             "url": "https://www.theguardian.com/stage/dec/global-majority-bush-theatre-london",
             "outletId": "theguardian.com",
             "state": "live",
@@ -205868,40 +205895,16 @@
             "firstSeenAt": "2026-12-04T09:46:07.315Z"
           },
           {
-            "url": "https://www.timeout.com/london/theatre/global-majority",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T19:33:31.694Z"
-          },
-          {
             "url": "https://liamodell.com/2026/12/07/global-majority-review-bush-theatre-london-chris-fung/",
             "outletId": "liamodell.com",
             "state": "live",
             "firstSeenAt": "2026-12-07T12:46:33.579Z"
           },
           {
-            "url": "https://onceaweektheatre.com/global-majority-at-the-bush-theatre",
-            "outletId": "onceaweektheatre.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T19:33:31.694Z"
-          },
-          {
             "url": "https://chiswickcalendar.co.uk/global-majority-bush-theatre-review/",
             "outletId": "chiswickcalendar.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T03:59:47.427Z"
-          },
-          {
-            "url": "https://www.theartsdispatch.com/global-majority-review-bush-theatre",
-            "outletId": "theartsdispatch.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T01:24:01.530Z"
-          },
-          {
-            "url": "https://chiswickcalendar.co.uk/global-majority-bush-theatre-review",
-            "outletId": "chiswickcalendar.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T01:24:01.530Z"
           },
           {
             "url": "https://www.soundbehindcurtain.com/review-global-majority",
@@ -206010,7 +206013,7 @@
         "liveCount": 24,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "glorious-hope-mill-regional-2025",
@@ -261312,7 +261315,7 @@
         "liveCount": 28,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-14T23:28:27.007Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "into-the-woods-off-west-end-2025",
@@ -266767,26 +266770,25 @@
       "previewsStartDate": "2026-11-21",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://innewcastle.co.uk/review-jack-and-the-beanstalk-at-newcastle-theatre-royal/",
         "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-hackney-empire-review",
-        "https://loureviews.blog/2026/12/04/panto-review-jack-and-the-beanstalk-at-hackney-empire/",
-        "https://www.pinkprincetheatre.com/post/review-jack-and-the-beanstalk-hackney-empire",
         "https://www.jonathanbaz.com/2026/12/jack-and-beanstalk-review",
-        "https://www.whatsonstage.com/news/jack-and-the-beanstalk-at-hackney-empire-review-an-excellent-community-affair-of-a-production_55464/",
+        "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4",
         "https://www.thisisallthings.com/reviews/jack-and-the-beanstalk",
+        "https://www.allthatdazzles.co.uk/post/panto-review-jack-and-the-beanstalk-hackney-empire",
+        "https://www.pinkprincetheatre.com/post/review-jack-and-the-beanstalk-hackney-empire",
+        "https://www.westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-hackney-empire",
+        "https://www.timeout.com/london/theatre/jack-and-the-beanstalk-32-review",
+        "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2",
+        "https://loureviews.blog/2026/12/04/panto-review-jack-and-the-beanstalk-at-hackney-empire/",
         "http://www.jonathanbaz.com/2026/12/jack-and-beanstalk-review.html",
         "https://www.thereviewshub.com/26-jack-and-the-beanstalk-hackney-empire-london-2/",
-        "https://www.timeout.com/london/theatre/jack-and-the-beanstalk-32-review",
         "https://southlondon.co.uk/lifestyle/review-jack-and-the-beanstalk-at-hackney-empire/",
-        "https://www.westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-hackney-empire",
         "https://www.londontheatre1.com/reviews/jack-and-the-beanstalk-hackney-empire/",
-        "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4",
         "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
         "https://musicaltheatremusings.co.uk/jack-and-the-beanstalk-hackney-empire",
         "https://westendwilma.com/review-jack-and-the-beanstalk-hackney-empire/",
         "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4/",
         "https://www.londontheatre1.com/reviews/jack-and-the-beanstalk-at-hackney-empire-review/",
-        "https://www.allthatdazzles.co.uk/post/panto-review-jack-and-the-beanstalk-hackney-empire",
         "https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-hackney-empire-2026-clive-rowe-kat-b",
         "https://www.londonpubtheatres.com/review-jack-and-the-beanstalk-by-will-brenton-at-the-hackney-empire-until-31-dec-2026",
         "https://www.whatsonstage.com/news/jack-and-the-beanstalk-pantomime-at-hackney-empire-review_1738871/",
@@ -266794,6 +266796,7 @@
         "https://www.thereviewshub.com/jack-and-the-beanstalk-hackney-empire-london-2/",
         "https://hackneycitizen.co.uk/2026/12/07/jack-and-the-beanstalk-review-hackney-empire-2026",
         "https://www.timeout.com/london/theatre/jack-and-the-beanstalk-review-4",
+        "https://innewcastle.co.uk/review-jack-and-the-beanstalk-at-newcastle-theatre-royal/",
         "https://www.thefamilystage.co.uk/2026/12/10/review-jack-and-the-beanstalk-greenwich-theatre/",
         "https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-greenwich-theatre-anthony-spargo",
         "https://leftlion.co.uk/features/2026/11/theatre-review-jack-and-the-beanstalk-pantomime-at-the-theatre-royal/",
@@ -266811,22 +266814,10 @@
         "https://www.telegraph.co.uk/theatre/what-to-see/jack-beanstalk-london-palladium-review-panto-formula-has-grown/",
         "https://www.dailymail.co.uk/tvshowbiz/article-11544195/I-say-bean-sauced-panto-right-treat-VERONICA-LEE-reviews-Jack-Beanstalk.html"
       ],
-      "dirFiles": 76,
+      "dirFiles": 77,
       "dirClean": 20,
       "inReviewsJson": 18,
       "missing": [
-        {
-          "url": "https://innewcastle.co.uk/review-jack-and-the-beanstalk-at-newcastle-theatre-royal/",
-          "host": "innewcastle.co.uk",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.thisisallthings.com/reviews/jack-and-the-beanstalk",
           "host": "thisisallthings.com",
@@ -266846,6 +266837,18 @@
           "weRef": true,
           "weRefSources": [
             "bestoftheatre"
+          ]
+        },
+        {
+          "url": "https://innewcastle.co.uk/review-jack-and-the-beanstalk-at-newcastle-theatre-royal/",
+          "host": "innewcastle.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
           ]
         },
         {
@@ -267116,8 +267119,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -267162,8 +267164,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
+            "results": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -267172,8 +267174,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 4,
+            "results": 3,
+            "accepted": 3,
             "error": null
           },
           {
@@ -267182,8 +267184,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 2,
+            "results": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -267192,8 +267194,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 3,
+            "results": 4,
+            "accepted": 2,
             "error": null
           },
           {
@@ -267202,32 +267204,32 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 2,
+            "results": 3,
+            "accepted": 3,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 12,
+        "resultCount": 9,
         "error": null
       },
       "candidatesRejected": {
         "count": 3,
         "byReason": {
-          "write-path-blocked": 1,
-          "non-review-host": 2
+          "non-review-host": 2,
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
       "nonReviewCandidates": [
         {
-          "url": "https://www.whatsonstage.com/news/jack-and-the-beanstalk-at-hackney-empire-review-an-excellent-community-affair-of-a-production_55464/",
-          "host": "whatsonstage.com",
-          "knownOutletId": "whatsonstage",
+          "url": "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2",
+          "host": "susanelkin.co.uk",
+          "knownOutletId": "susanelkin",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-12-03"
+          "nonReviewDetail": "2021-12-06"
         }
       ],
       "automatedExcludedListed": 2,
@@ -267347,7 +267349,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 6 cookies for thestage.co.uk from bundle\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/jack-and-the-beanstalk-off-west-end-2026/thestage--paul-vale.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 6 cookies for thestage.co.uk from bundle\n⚠️  Cookie-plain fetch failed: HTTP 429\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/jack-and-the-beanstalk-off-west-end-2026/thestage--paul-vale.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         },
         {
           "url": "https://www.theguardian.com/stage/dec/jack-beanstalk-hackney-empire-review",
@@ -267385,18 +267387,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "innewcastle.co.uk",
-            "outlet": "innewcastle.co.uk",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://innewcastle.co.uk/review-jack-and-the-beanstalk-at-newcastle-theatre-royal/"
-          },
-          {
             "outletId": "thisisallthings",
             "outlet": "thisisallthings",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.thisisallthings.com/reviews/jack-and-the-beanstalk"
+          },
+          {
+            "outletId": "innewcastle.co.uk",
+            "outlet": "innewcastle.co.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://innewcastle.co.uk/review-jack-and-the-beanstalk-at-newcastle-theatre-royal/"
           },
           {
             "outletId": "thefamilystage.co.uk",
@@ -267478,8 +267480,20 @@
             "firstSeenAt": "2026-12-04T22:15:51.761Z"
           },
           {
-            "url": "https://loureviews.blog/2026/12/04/panto-review-jack-and-the-beanstalk-at-hackney-empire/",
-            "outletId": "loureviews.blog",
+            "url": "https://www.jonathanbaz.com/2026/12/jack-and-beanstalk-review",
+            "outletId": "jonathanbaz.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T12:50:35.256Z"
+          },
+          {
+            "url": "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4",
+            "outletId": "thespyinthestalls.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-04T22:15:51.761Z"
+          },
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/panto-review-jack-and-the-beanstalk-hackney-empire",
+            "outletId": "allthatdazzles.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-04T22:15:51.761Z"
           },
@@ -267490,10 +267504,22 @@
             "firstSeenAt": "2026-12-12T10:50:22.554Z"
           },
           {
-            "url": "https://www.jonathanbaz.com/2026/12/jack-and-beanstalk-review",
-            "outletId": "jonathanbaz.com",
+            "url": "https://www.westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-hackney-empire",
+            "outletId": "westendbestfriend.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-05T12:50:35.256Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/jack-and-the-beanstalk-32-review",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T22:12:11.035Z"
+          },
+          {
+            "url": "https://loureviews.blog/2026/12/04/panto-review-jack-and-the-beanstalk-at-hackney-empire/",
+            "outletId": "loureviews.blog",
+            "state": "live",
+            "firstSeenAt": "2026-12-04T22:15:51.761Z"
           },
           {
             "url": "http://www.jonathanbaz.com/2026/12/jack-and-beanstalk-review.html",
@@ -267508,34 +267534,16 @@
             "firstSeenAt": "2026-12-07T04:54:34.293Z"
           },
           {
-            "url": "https://www.timeout.com/london/theatre/jack-and-the-beanstalk-32-review",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T22:12:11.035Z"
-          },
-          {
             "url": "https://southlondon.co.uk/lifestyle/review-jack-and-the-beanstalk-at-hackney-empire/",
             "outletId": "southlondon.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-21T12:09:29.786Z"
           },
           {
-            "url": "https://www.westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-hackney-empire",
-            "outletId": "westendbestfriend.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T12:50:35.256Z"
-          },
-          {
             "url": "https://www.londontheatre1.com/reviews/jack-and-the-beanstalk-hackney-empire/",
             "outletId": "londontheatre1.com",
             "state": "live",
             "firstSeenAt": "2026-12-05T12:50:35.256Z"
-          },
-          {
-            "url": "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4",
-            "outletId": "thespyinthestalls.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-04T22:15:51.761Z"
           },
           {
             "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
@@ -267566,12 +267574,6 @@
             "outletId": "londontheatre1.com",
             "state": "live",
             "firstSeenAt": "2026-12-12T10:50:22.554Z"
-          },
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/panto-review-jack-and-the-beanstalk-hackney-empire",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-04T22:15:51.761Z"
           },
           {
             "url": "https://www.thestage.co.uk/reviews/jack-and-the-beanstalk-review-hackney-empire-2026-clive-rowe-kat-b",
@@ -267616,18 +267618,18 @@
             "firstSeenAt": "2026-12-11T05:35:44.682Z"
           },
           {
-            "url": "https://innewcastle.co.uk/review-jack-and-the-beanstalk-at-newcastle-theatre-royal/",
-            "outletId": "innewcastle.co.uk",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-21T12:09:29.786Z"
-          },
-          {
             "url": "https://www.thisisallthings.com/reviews/jack-and-the-beanstalk",
             "outletId": "thisisallthings",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-09T10:46:08.901Z"
+          },
+          {
+            "url": "https://innewcastle.co.uk/review-jack-and-the-beanstalk-at-newcastle-theatre-royal/",
+            "outletId": "innewcastle.co.uk",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-21T12:09:29.786Z"
           },
           {
             "url": "https://www.thefamilystage.co.uk/2026/12/10/review-jack-and-the-beanstalk-greenwich-theatre/",
@@ -267703,15 +267705,15 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.whatsonstage.com/news/jack-and-the-beanstalk-at-hackney-empire-review-an-excellent-community-affair-of-a-production_55464/",
-            "host": "whatsonstage.com",
+            "url": "https://susanelkin.co.uk/articles/jack-beanstalk-susan-elkin-reviews-2",
+            "host": "susanelkin.co.uk",
             "reason": "page-date-before-run"
           }
         ],
         "liveCount": 17,
         "candidateCount": 27
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "jack-and-the-beanstalk-theatre-on-kew-off-west-end-2026",
@@ -330744,9 +330746,6 @@
       "previewsStartDate": "2026-12-01",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/",
-        "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
-        "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
         "https://www.theguardian.com/stage/2026/dec/11/matthew-bourne-cinderella-blitz-hollywood-glamour-foot-fetish-sadlers-wells-london",
         "https://bachtrack.com/review-cinderella-matthew-bourne-new-adventures-first-cast-sadlers-wells-london-december-2026",
         "https://www.thetimes.com/culture/theatre-dance/article/cinderella-review-matthew-bourne-3bm383sln",
@@ -330760,6 +330759,7 @@
         "https://www.allthatdazzles.co.uk/post/review-matthew-bournes-cinderella-sadlers-wells",
         "https://www.londonboxoffice.co.uk/news/post/cinderella-sadlers-wells-review",
         "https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/",
+        "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
         "https://www.gramilano.com/2026/12/review-matthew-bournes-cinderella/",
         "https://www.timeout.com/london/dance/matthew-bournes-cinderella-review-1",
         "https://www.theupcoming.co.uk/2026/12/11/cinderella-at-sadlers-wells-theatre-review/",
@@ -330837,64 +330837,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/",
-          "host": "ayoungishperspective.co.uk",
-          "knownOutletId": "a-youngish-perspective",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "a-youngish-perspective--lucy-c.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        },
-        {
-          "url": "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
-          "host": "jadar.uk",
-          "knownOutletId": "jadar",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "jadar--jay-darcy.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella"
-            }
-          ],
-          "exclusion": "humanExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://www.pinkprincetheatre.com/post/review-matthew-bourne-s-cinderella-theatre-royal-plymouth",
           "host": "pinkprincetheatre.com",
           "knownOutletId": "pinkprincetheatre",
@@ -330969,7 +330911,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -331004,85 +330947,15 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Matthew Bourne's Cinderella\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Matthew Bourne's Cinderella\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Matthew Bourne's Cinderella\" review sadler",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Matthew Bourne's Cinderella\" Bourne review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 7,
-          "roundup-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 3,
+      "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -331107,7 +330980,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://theartsdesk.com/dance/cinderella-sadlers-wells-review-matthew-bourne-puts-cinderella-through-blitz",
@@ -331151,13 +331024,6 @@
             "url": "https://theartsdesk.com/dance/cinderella-sadlers-wells-review-matthew-bourne-puts-cinderella-through-blitz"
           },
           {
-            "outletId": "a-youngish-perspective",
-            "outlet": "a-youngish-perspective",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/"
-          },
-          {
             "outletId": "pinkprincetheatre",
             "outlet": "pinkprincetheatre",
             "critic": "Unknown",
@@ -331174,12 +331040,6 @@
         ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
-            "outletId": "londontheatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T11:06:19.644Z"
-          },
           {
             "url": "https://www.theguardian.com/stage/2026/dec/11/matthew-bourne-cinderella-blitz-hollywood-glamour-foot-fetish-sadlers-wells-london",
             "outletId": "theguardian.com",
@@ -331225,6 +331085,12 @@
           {
             "url": "https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/",
             "outletId": "whatsonstage.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T11:06:19.644Z"
+          },
+          {
+            "url": "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
+            "outletId": "londontheatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-11T11:06:19.644Z"
           },
@@ -331340,13 +331206,6 @@
             "firstSeenAt": "2026-12-06T18:40:25.196Z"
           },
           {
-            "url": "https://ayoungishperspective.co.uk/2026/11/26/review-matthew-bournes-cinderella/",
-            "outletId": "a-youngish-perspective",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-21T12:09:29.786Z"
-          },
-          {
             "url": "https://www.pinkprincetheatre.com/post/review-matthew-bourne-s-cinderella-theatre-royal-plymouth",
             "outletId": "pinkprincetheatre",
             "state": "GAP",
@@ -331362,17 +331221,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
-            "host": "jadar.uk",
-            "reason": "collected-and-excluded"
-          }
-        ],
+        "excluded": [],
         "liveCount": 24,
-        "candidateCount": 30
+        "candidateCount": 29
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "maybe-happy-ending-2024",
@@ -343698,72 +343551,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Minor Music at the End of the World\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Minor Music at the End of the World\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Minor Music at the End of the World\" review harvey",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Minor Music at the End of the World Harvey Theater at BAM Strong review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Minor Music at the End of the World Harvey Theater at BAM Strong review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Minor Music at the End of the World Harvey Theater at BAM Strong review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "census-junk-host": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -343794,7 +343587,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-21T03:03:48.102Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "miracle-on-south-division-street-off-broadway-2026",
@@ -374491,10 +374284,25 @@
       "venue": "North American Tour",
       "market": "tour",
       "aggregatorArticles": [
+        "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary",
         "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711",
         "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-National-Tour-20261007"
       ],
       "aggregatorListedUrls": [
+        "https://cititour.com/NYC_News/REVIEW-OH-MARY-IS-OH-SO-HILARIOUS/8065",
+        "https://culturesauce.com/2024/02/08/cole-escola-oh-mary-off-broadway-review/",
+        "https://thefrontrowcenter.com/2024/02/oh-mary/",
+        "https://www.vulture.com/article/theater-review-cole-escola-oh-mary-lincoln.html",
+        "https://nypost.com/2024/02/08/entertainment/oh-mary-review-wild-west-wing-comedy-about-mary-todd-lincoln-is-funniest-show-in-town/",
+        "https://nystagereview.com/2024/02/08/oh-mary-cole-escola-as-the-ludicrously-marvelous-mrs-lincoln/",
+        "https://nystagereview.com/2024/02/08/oh-mary-first-lady-mary-todd-lincoln-on-a-sometimes-funny-rampage/",
+        "https://www.newyorktheatreguide.com/reviews/oh-mary-off-broadway-review-cole-escola",
+        "https://www.nytimes.com/2024/02/27/theater/oh-mary-cole-escola-review.html",
+        "https://www.theatermania.com/news/review-cole-escola-drags-mary-todd-lincoln-in-oh-mary_1729241/",
+        "https://www.theatrely.com/post/oh-mary-a-first-rate-first-lady-campsterpiece-review",
+        "https://www.timeout.com/newyork/theater/oh-mary-review-comedy-cole-escola-mary-todd-lincoln",
+        "https://www.queerty.com/in-oh-mary-cole-escola-conrad-ricamora-deliver-a-raucous-romp-through-history-20240208",
+        "https://www.thewrap.com/oh-mary-off-broadway-review-cole-escola/",
         "https://www.nytimes.com/2024/07/11/theater/oh-mary-review-cole-escola.html",
         "https://www.vulture.com/article/theater-review-oh-mary-cole-escola-broadway-transfer.html",
         "https://www.wsj.com/articles/oh-mary-review-cole-escola-mary-todd-lincoln-broadway-9a0803c1",
@@ -374524,6 +374332,110 @@
       "dirClean": 29,
       "inReviewsJson": 29,
       "missing": [
+        {
+          "url": "https://cititour.com/NYC_News/REVIEW-OH-MARY-IS-OH-SO-HILARIOUS/8065",
+          "host": "cititour.com",
+          "knownOutletId": "cititour",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ]
+        },
+        {
+          "url": "https://culturesauce.com/2024/02/08/cole-escola-oh-mary-off-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ]
+        },
+        {
+          "url": "https://thefrontrowcenter.com/2024/02/oh-mary/",
+          "host": "thefrontrowcenter.com",
+          "knownOutletId": "front-row-center",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vulture.com/article/theater-review-cole-escola-oh-mary-lincoln.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2024/02/08/oh-mary-first-lady-mary-todd-lincoln-on-a-sometimes-funny-rampage/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ]
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/oh-mary-off-broadway-review-cole-escola",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-cole-escola-drags-mary-todd-lincoln-in-oh-mary_1729241/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ]
+        },
+        {
+          "url": "https://www.queerty.com/in-oh-mary-cole-escola-conrad-ricamora-deliver-a-raucous-romp-through-history-20240208",
+          "host": "queerty.com",
+          "knownOutletId": "queerty",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ]
+        },
         {
           "url": "https://www.nytimes.com/2024/07/11/theater/oh-mary-review-cole-escola.html",
           "host": "nytimes.com",
@@ -374814,13 +374726,194 @@
         {
           "host": "stagescenela.com",
           "count": 1
-        },
-        {
-          "host": "theatermania.com",
-          "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://nypost.com/2024/02/08/entertainment/oh-mary-review-wild-west-wing-comedy-about-mary-todd-lincoln-is-funniest-show-in-town/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nypost--johnny-oleksinski.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://nypost.com/2024/02/08/entertainment/oh-mary-review-wild-west-wing-comedy-about-mary-todd-lincoln-is-funniest-show-in-town/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://nystagereview.com/2024/02/08/oh-mary-cole-escola-as-the-ludicrously-marvelous-mrs-lincoln/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nysr--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://nystagereview.com/2024/02/08/oh-mary-cole-escola-as-the-ludicrously-marvelous-mrs-lincoln/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://www.nytimes.com/2024/02/27/theater/oh-mary-cole-escola-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nytimes--joshua-barone.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.nytimes.com/2024/02/27/theater/oh-mary-cole-escola-review.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://www.theatrely.com/post/oh-mary-a-first-rate-first-lady-campsterpiece-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "theatrely--emily-wyrwa.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.theatrely.com/post/oh-mary-a-first-rate-first-lady-campsterpiece-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "ensemble-3-agree"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/oh-mary-review-comedy-cole-escola-mary-todd-lincoln",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "timeout--adam-feldman.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.timeout.com/newyork/theater/oh-mary-review-comedy-cole-escola-mary-todd-lincoln"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://www.thewrap.com/oh-mary-off-broadway-review-cole-escola/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "thewrap--robert-hofler.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.thewrap.com/oh-mary-off-broadway-review-cole-escola/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary"
+            }
+          ],
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -374828,14 +374921,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 629,
+        "count": 731,
         "byReason": {
-          "aggregator-internal-nav": 401,
-          "non-review-host": 59,
-          "not-http-url": 132,
-          "aggregator-section-root": 8,
-          "podcast-episode": 24,
-          "roundup-page": 5
+          "aggregator-internal-nav": 487,
+          "non-review-host": 77,
+          "non-stage-review": 4,
+          "not-http-url": 139,
+          "production-database-listing": 11,
+          "aggregator-section-root": 12,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [
@@ -374849,6 +374943,10 @@
       ],
       "priorRunArticles": [
         {
+          "url": "https://playbill.com/article/reviews-heres-what-critics-are-saying-about-oh-mary",
+          "publishDate": "2024-02-09"
+        },
+        {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-OH-MARY-Opens-On-Broadway-20240711",
           "publishDate": "2024-07-11"
         }
@@ -374856,6 +374954,62 @@
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://cititour.com/NYC_News/REVIEW-OH-MARY-IS-OH-SO-HILARIOUS/8065",
+          "host": "cititour.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://culturesauce.com/2024/02/08/cole-escola-oh-mary-off-broadway-review/",
+          "host": "culturesauce.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://thefrontrowcenter.com/2024/02/oh-mary/",
+          "host": "thefrontrowcenter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/article/theater-review-cole-escola-oh-mary-lincoln.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2024/02/08/oh-mary-first-lady-mary-todd-lincoln-on-a-sometimes-funny-rampage/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/oh-mary-off-broadway-review-cole-escola",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-cole-escola-drags-mary-todd-lincoln-in-oh-mary_1729241/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.queerty.com/in-oh-mary-cole-escola-conrad-ricamora-deliver-a-raucous-romp-through-history-20240208",
+          "host": "queerty.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.nytimes.com/2024/07/11/theater/oh-mary-review-cole-escola.html",
           "host": "nytimes.com",
@@ -375031,7 +375185,7 @@
         "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-14T23:28:27.007Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "oh-mary-west-end-2025",
@@ -403969,7 +404123,6 @@
       "aggregatorListedUrls": [
         "https://www.allthatdazzles.co.uk/post/review-potted-panto-apollo-theatre",
         "https://thespyinthestalls.com/2026/12/potted-panto-7",
-        "https://whatsgoodtodo.com/potted-panto-at-wiltons-music-hall-review/",
         "https://www.londonbornandbred.co.uk/post/review-of-potted-panto",
         "https://number9reviews.blogspot.com/2026/12/theatre-review-potted-panto-at-apollo.html",
         "https://www.theupcoming.co.uk/2026/12/08/potted-panto-at-apollo-theatre-theatre-review/",
@@ -404096,7 +404249,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -404131,98 +404285,14 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Potted Panto\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Potted Panto\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Potted Panto\" review apollo",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Potted Panto\" Clarkson review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Potted Panto Apollo Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Potted Panto Apollo Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Potted Panto Apollo Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 12,
-        "byReason": {
-          "write-path-blocked": 2,
-          "non-review-host": 4,
-          "roundup-page": 2,
-          "bare-host": 1,
-          "non-review-path": 1,
-          "ticketing-listing": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://whatsgoodtodo.com/potted-panto-at-wiltons-music-hall-review/",
-          "host": "whatsgoodtodo.com",
-          "knownOutletId": "whatsgoodtodo",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2024-12-08"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
@@ -404254,7 +404324,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         }
       ],
       "ingestSkippedByCap": [],
@@ -404374,17 +404444,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://whatsgoodtodo.com/potted-panto-at-wiltons-music-hall-review/",
-            "host": "whatsgoodtodo.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 8,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -452881,17 +452945,31 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://aroundthetownchicago.com/theatre-reviews/souvenir-reviewed-by-al-bresloff-curtain-call-chicagoand-a-second-review-by-paul-lisnek/",
-        "https://chicago.suntimes.com/theater/2026/12/08/review-souvenir-theo-ubique",
         "https://www.broadwayworld.com/chicago/article/Review-SOUVENIR-at-Theo-Ubique-Cabaret-Theatre-20261207",
-        "https://evanstonroundtable.com/2026/12/11/off-key-and-unforgettable-theos-souvenir-honors-florence-foster-jenkins/",
+        "https://www.chicagotribune.com/2026/12/08",
+        "https://chicago.suntimes.com/theater/2026/12/08/review-souvenir-theo-ubique",
+        "https://aroundthetownchicago.com/theatre-reviews/souvenir-reviewed-by-al-bresloff-curtain-call-chicagoand-a-second-review-by-paul-lisnek/",
         "https://www.chicagotribune.com/2026/12/08/review-souvenir-florence-foster-jenkins-theo/",
+        "https://evanstonroundtable.com/2026/12/11/off-key-and-unforgettable-theos-souvenir-honors-florence-foster-jenkins/",
         "https://chicagoreader.com/performing-arts/theater/theater-review/souvenir-theo-florence-foster-jenkins/"
       ],
       "dirFiles": 10,
       "dirClean": 9,
       "inReviewsJson": 9,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://www.chicagotribune.com/2026/12/08",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [
         {
           "host": "chicagotheatrereview.com",
@@ -452910,26 +452988,114 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Souvenir\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Souvenir\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Souvenir\" review fred",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Souvenir The Fred Anzevino Theatre, Evanston, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Souvenir The Fred Anzevino Theatre, Evanston, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Souvenir The Fred Anzevino Theatre, Evanston, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 2,
+          "census-junk-host": 2,
+          "non-review-path": 2,
+          "bare-host": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.chicagotribune.com/2026/12/08",
+          "host": "chicagotribune.com",
+          "outletId": "chicagotribune",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "chicagotribune",
+            "outlet": "chicagotribune",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.chicagotribune.com/2026/12/08"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://aroundthetownchicago.com/theatre-reviews/souvenir-reviewed-by-al-bresloff-curtain-call-chicagoand-a-second-review-by-paul-lisnek/",
-            "outletId": "aroundthetownchicago.com",
+            "url": "https://www.broadwayworld.com/chicago/article/Review-SOUVENIR-at-Theo-Ubique-Cabaret-Theatre-20261207",
+            "outletId": "broadwayworld.com",
             "state": "live",
-            "firstSeenAt": "2026-12-11T13:30:41.403Z"
+            "firstSeenAt": "2026-12-13T16:01:58.800Z"
           },
           {
             "url": "https://chicago.suntimes.com/theater/2026/12/08/review-souvenir-theo-ubique",
@@ -452938,16 +453104,10 @@
             "firstSeenAt": "2026-12-11T13:30:41.403Z"
           },
           {
-            "url": "https://www.broadwayworld.com/chicago/article/Review-SOUVENIR-at-Theo-Ubique-Cabaret-Theatre-20261207",
-            "outletId": "broadwayworld.com",
+            "url": "https://aroundthetownchicago.com/theatre-reviews/souvenir-reviewed-by-al-bresloff-curtain-call-chicagoand-a-second-review-by-paul-lisnek/",
+            "outletId": "aroundthetownchicago.com",
             "state": "live",
-            "firstSeenAt": "2026-12-13T16:01:58.800Z"
-          },
-          {
-            "url": "https://evanstonroundtable.com/2026/12/11/off-key-and-unforgettable-theos-souvenir-honors-florence-foster-jenkins/",
-            "outletId": "evanstonroundtable.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T04:12:04.686Z"
+            "firstSeenAt": "2026-12-11T13:30:41.403Z"
           },
           {
             "url": "https://www.chicagotribune.com/2026/12/08/review-souvenir-florence-foster-jenkins-theo/",
@@ -452956,18 +453116,31 @@
             "firstSeenAt": "2026-12-17T10:04:20.110Z"
           },
           {
+            "url": "https://evanstonroundtable.com/2026/12/11/off-key-and-unforgettable-theos-souvenir-honors-florence-foster-jenkins/",
+            "outletId": "evanstonroundtable.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T04:12:04.686Z"
+          },
+          {
             "url": "https://chicagoreader.com/performing-arts/theater/theater-review/souvenir-theo-florence-foster-jenkins/",
             "outletId": "chicagoreader.com",
             "state": "live",
             "firstSeenAt": "2026-12-16T06:19:10.399Z"
+          },
+          {
+            "url": "https://www.chicagotribune.com/2026/12/08",
+            "outletId": "chicagotribune",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-22T00:23:02.485Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 6,
-        "candidateCount": 6
+        "candidateCount": 7
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "space-dogs-off-west-end-2026",
@@ -504468,73 +504641,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Extraordinary Nutcracker\" review arlekin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 6,
-          "non-review-path": 1,
-          "tag-index-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -504548,7 +504660,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-21T03:03:48.102Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "the-f-ck-house-regional-2025",
@@ -511055,54 +511167,23 @@
       "category": "broadway",
       "previewsStartDate": "2024-03-29",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Opens-On-Broadway-Starring-Jeremy-Jordan-and-Eva-Noblezda-20240425",
-        "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211",
-        "https://www.broadwayworld.com/article/Review-Roundup-Immersive-THE-GREAT-GATSBY-Opens-in-NYC-20230627"
+        "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
       ],
       "aggregatorListedUrls": [
+        "https://www.broadwayworld.com/new-jersey/article/Review-THE-GREAT-GATSBY-at-Paper-Mill-Playhouse-The-Exceptional-World-Premiere-20231024",
+        "https://nystagereview.com/2023/10/24/the-great-gatsby-fitzergeralds-classic-impressively-staged-once-again-defies-translation/",
+        "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html",
+        "https://www.theatermania.com/news/review-the-great-gatsby-reflects-the-excesses-of-the-roaring-twenties-in-all-the-wrong-ways_1719309/",
+        "https://www.theaterpizzazz.com/the-great-gatsby-at-paper-mill-playhouse/",
         "https://www.nytimes.com/2024/04/25/theater/the-great-gatsby-review-noblezada-jordan.html",
-        "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/",
-        "https://www.theatrely.com/post/big-ol-fashioned-broadway-fun-at-the-great-gatsby-review",
-        "https://www.vulture.com/article/theater-review-great-gatsby-musical-broadway.html",
-        "https://www.timeout.com/newyork/theater/the-great-gatsby-musical-broadway-review-jeremy-jordan-eva-noblezada",
-        "https://www.washingtonpost.com/entertainment/theater/2024/04/25/great-gatsby-musical-broadway-review/",
-        "https://www.nydailynews.com/2024/04/25/broadway-review-the-great-gatsby-brings-back-big-broadway-lacks-heart/",
-        "https://ew.com/the-great-gatsby-review-musical-broadway-8637932",
-        "https://nystagereview.com/2024/04/25/the-great-gatsby-all-that-glitters-but-short-on-depth/",
-        "https://nystagereview.com/2024/04/25/the-great-gatsby-fitzgeralds-roaring-20s-classic-musicalized-as-a-loud-whimper/",
         "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-broadway-review-jeremy-jordan-eva-noblezada",
-        "https://www.theguardian.com/stage/2024/apr/25/great-gatsby-broadway-review",
-        "https://cititour.com/NYC_Broadway/The-Great-Gatsby/1231",
+        "https://www.timeout.com/newyork/theater/the-great-gatsby-musical-broadway-review-jeremy-jordan-eva-noblezada",
+        "https://www.vulture.com/article/theater-review-great-gatsby-musical-broadway.html",
+        "https://www.nydailynews.com/2024/04/25/broadway-review-the-great-gatsby-brings-back-big-broadway-lacks-heart/",
+        "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/",
+        "https://www.washingtonpost.com/entertainment/theater/2024/04/25/great-gatsby-musical-broadway-review/",
         "https://nypost.com/2024/04/25/entertainment/great-gatsby-review-broadway-musical-messes-up-beloved-novel/",
-        "https://www.thewrap.com/the-great-gatsby-broadway-review/",
-        "https://observer.com/2024/04/review-flashy-and-fake-great-gatsby-caps-a-weak-season/",
-        "https://mdtheatreguide.com/2026/02/theatre-review-the-great-gatsby-a-new-musical-at-the-hippodrome/",
-        "https://www.baltimoresun.com/2026/02/06/great-gatsby-hippodrome-review/",
-        "https://dallasvoice.com/stage-notes-kdt-partners-with-art-galleries-review-of-bds-the-great-gatsby/",
-        "https://www.houstonchronicle.com/entertainment/theater/article/the-great-gatsby-hobby-center-21955604.php",
-        "https://www.statesman.com/entertainment/arts/article/austin-great-gatsby-musical-broadway-tour-22071169.php",
-        "https://chicagoreader.com/performing-arts/theater/theater-review/great-gatsby-broadway-in-chicago/",
-        "https://chicago.suntimes.com/theater/2026/04/24/review-great-gatsby-musical-broadway-chicago-theater-things-to-do",
-        "https://mdtheatreguide.com/2026/05/theatre-review-the-great-gatsby-a-new-musical-at-the-national-theatre/",
-        "https://triblive.com/aande/theater-arts/review-musical-adaptation-of-the-great-gatsby-at-the-benedum-center-is-heavy-on-style/",
-        "https://www.startribune.com/review-this-gatsby-aint-so-great-after-all/601852668",
-        "https://www.twincities.com/2026/06/03/theater-review-great-gatsby-turns-st-paul-native-f-scott-fitzgeralds-novel-into-a-romcom/",
-        "https://www.news-herald.com/2026/06/11/the-great-gatsby-at-playhouse-square-review-pretty-close-to-great-yes/",
-        "https://www.cleveland.com/entertainment/2026/06/the-great-gatsby-review-lavish-musical-delivers-the-full-broadway-experience-at-playhouse-square.html",
-        "https://stageandcinema.com/2026/07/12/the-great-gatsby-review-tour/",
-        "https://revuewm.com/arts/review-spectacle-steals-the-show-in-the-great-gatsby",
-        "https://captimes.com/entertainment/arts-and-theatre/the-party-drags-on-at-the-great-gatsby-in-overture-hall/article_2247e0bb-0560-4952-9ecf-7ad7573be9a4.html",
-        "https://ourtheatrevoice.com/a-dazzling-great-gatsby/",
-        "https://www.thestar.com/entertainment/stage/the-great-gatsby-musical-at-mirvish-is-a-sparkly-but-soulless-broadway-tour/article_88994544-e44d-4fef-ac44-bcd9f7be019b.html",
-        "https://apt613.ca/review-the-great-gatsby-roars-into-the-nac-until-sept-13/",
-        "https://www.leagueofcincytheatres.info/review-green-light-means-go-see-the-great-gatsby/",
-        "https://www.leagueofcincytheatres.info/review-the-great-gatsby-roars-into-the-aronoff-center-in-grand-style/",
-        "https://www.courant.com/2026/10/01/theater-review-opulent-great-gatsby-brings-luxury-and-razzle-dazzle-to-the-bushnell/",
-        "https://www.broadwayworld.com/indianapolis/article/Review-Extravagant-and-Tragic-THE-GREAT-GATSBY-at-Murat-Theatre-20261210",
-        "https://www.nytimes.com/2023/06/29/theater/the-great-gatsby-review.html",
-        "https://www.thedailybeast.com/the-great-gatsby-is-now-an-immersive-playor-is-it-a-party",
-        "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-the-immersive-show-off-broadway-review",
-        "https://www.theatrely.com/post/immersive-great-gatsby-brings-the-roarin-20s-to-midtown-review",
+        "https://ew.com/the-great-gatsby-review-musical-broadway-8637932",
         "https://www.theatermania.com/news/review-a-no-expense-spared-great-gatsby-on-broadway-with-jeremy-jordan-belting-to-the-rafters_1738140/",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=-XJETYF",
         "https://www.talkinbroadway.com/page/world/TheGreatGatsby.html",
@@ -511112,323 +511193,31 @@
         "https://culturesauce.com/2024/04/28/great-gatsby-broadway-review/",
         "https://pagesonstages.wordpress.com/2024/05/05/the-great-gatsby/",
         "https://theaterscene.com/Gatsby-BWY-DD.html",
+        "https://www.theatrely.com/post/big-ol-fashioned-broadway-fun-at-the-great-gatsby-review",
+        "https://nystagereview.com/2024/04/25/the-great-gatsby-all-that-glitters-but-short-on-depth/",
+        "https://nystagereview.com/2024/04/25/the-great-gatsby-fitzgeralds-roaring-20s-classic-musicalized-as-a-loud-whimper/",
+        "https://www.theguardian.com/stage/2024/apr/25/great-gatsby-broadway-review",
+        "https://cititour.com/NYC_Broadway/The-Great-Gatsby/1231",
+        "https://www.thewrap.com/the-great-gatsby-broadway-review/",
+        "https://observer.com/2024/04/review-flashy-and-fake-great-gatsby-caps-a-weak-season/",
         "https://www.broadwaynews.com/the-broadway-review-with-the-great-gatsby-a-production-thats-more-pyrite-than-treasure/",
         "https://www.digitaljournal.com/entertainment/review-jeremy-jordan-and-eva-noblezada-star-in-the-great-gatsby-musical-on-broadway/article",
         "https://www.slantmagazine.com/theater/the-great-gatsby-review-broadway-musical/",
         "https://www.thestage.co.uk/reviews/the-great-gatsby-review-at-broadway-theatre-new-york-by-f-scott-fitzgerald",
         "https://www.theaterpizzazz.com/the-great-gatsby-a-hundred-years-later/"
       ],
-      "dirFiles": 78,
-      "dirClean": 36,
+      "dirFiles": 79,
+      "dirClean": 37,
       "inReviewsJson": 37,
       "missing": [
         {
-          "url": "https://mdtheatreguide.com/2026/02/theatre-review-the-great-gatsby-a-new-musical-at-the-hippodrome/",
-          "host": "mdtheatreguide.com",
-          "knownOutletId": "maryland-theatre-guide",
+          "url": "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.baltimoresun.com/2026/02/06/great-gatsby-hippodrome-review/",
-          "host": "baltimoresun.com",
-          "knownOutletId": "baltimoresun",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://dallasvoice.com/stage-notes-kdt-partners-with-art-galleries-review-of-bds-the-great-gatsby/",
-          "host": "dallasvoice.com",
-          "knownOutletId": "dallasvoice",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.houstonchronicle.com/entertainment/theater/article/the-great-gatsby-hobby-center-21955604.php",
-          "host": "houstonchronicle.com",
-          "knownOutletId": "houston-chronicle",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.statesman.com/entertainment/arts/article/austin-great-gatsby-musical-broadway-tour-22071169.php",
-          "host": "statesman.com",
-          "knownOutletId": "austin-american-statesman",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://chicagoreader.com/performing-arts/theater/theater-review/great-gatsby-broadway-in-chicago/",
-          "host": "chicagoreader.com",
-          "knownOutletId": "chicago-reader",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://chicago.suntimes.com/theater/2026/04/24/review-great-gatsby-musical-broadway-chicago-theater-things-to-do",
-          "host": "suntimes.com",
-          "knownOutletId": "chicago-sun-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://mdtheatreguide.com/2026/05/theatre-review-the-great-gatsby-a-new-musical-at-the-national-theatre/",
-          "host": "mdtheatreguide.com",
-          "knownOutletId": "maryland-theatre-guide",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://triblive.com/aande/theater-arts/review-musical-adaptation-of-the-great-gatsby-at-the-benedum-center-is-heavy-on-style/",
-          "host": "triblive.com",
-          "knownOutletId": "trib-live",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.startribune.com/review-this-gatsby-aint-so-great-after-all/601852668",
-          "host": "startribune.com",
-          "knownOutletId": "minneapolis-star-tribune",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.twincities.com/2026/06/03/theater-review-great-gatsby-turns-st-paul-native-f-scott-fitzgeralds-novel-into-a-romcom/",
-          "host": "twincities.com",
-          "knownOutletId": "pioneer-press",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.news-herald.com/2026/06/11/the-great-gatsby-at-playhouse-square-review-pretty-close-to-great-yes/",
-          "host": "news-herald.com",
-          "knownOutletId": "the-news-herald",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.cleveland.com/entertainment/2026/06/the-great-gatsby-review-lavish-musical-delivers-the-full-broadway-experience-at-playhouse-square.html",
-          "host": "cleveland.com",
-          "knownOutletId": "cleveland-plain-dealer",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://stageandcinema.com/2026/07/12/the-great-gatsby-review-tour/",
-          "host": "stageandcinema.com",
-          "knownOutletId": "stageandcinema",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://revuewm.com/arts/review-spectacle-steals-the-show-in-the-great-gatsby",
-          "host": "revuewm.com",
-          "knownOutletId": "revue",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://captimes.com/entertainment/arts-and-theatre/the-party-drags-on-at-the-great-gatsby-in-overture-hall/article_2247e0bb-0560-4952-9ecf-7ad7573be9a4.html",
-          "host": "captimes.com",
-          "knownOutletId": "the-cap-times",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://ourtheatrevoice.com/a-dazzling-great-gatsby/",
-          "host": "ourtheatrevoice.com",
-          "knownOutletId": "ourtheatrevoice",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thestar.com/entertainment/stage/the-great-gatsby-musical-at-mirvish-is-a-sparkly-but-soulless-broadway-tour/article_88994544-e44d-4fef-ac44-bcd9f7be019b.html",
-          "host": "thestar.com",
-          "knownOutletId": "toronto-star",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://apt613.ca/review-the-great-gatsby-roars-into-the-nac-until-sept-13/",
-          "host": "apt613.ca",
-          "knownOutletId": "apt-613",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.leagueofcincytheatres.info/review-green-light-means-go-see-the-great-gatsby/",
-          "host": "leagueofcincytheatres.info",
-          "knownOutletId": "leagueofcincytheatres",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.leagueofcincytheatres.info/review-the-great-gatsby-roars-into-the-aronoff-center-in-grand-style/",
-          "host": "leagueofcincytheatres.info",
-          "knownOutletId": "leagueofcincytheatres",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.courant.com/2026/10/01/theater-review-opulent-great-gatsby-brings-luxury-and-razzle-dazzle-to-the-bushnell/",
-          "host": "courant.com",
-          "knownOutletId": "hartford-courant",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.broadwayworld.com/indianapolis/article/Review-Extravagant-and-Tragic-THE-GREAT-GATSBY-at-Murat-Theatre-20261210",
-          "host": "broadwayworld.com",
-          "knownOutletId": "broadwayworld",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatrely.com/post/immersive-great-gatsby-brings-the-roarin-20s-to-midtown-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Immersive-THE-GREAT-GATSBY-Opens-in-NYC-20230627"
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
             }
           ],
           "priorRun": true,
@@ -511463,9 +511252,9 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
+          "url": "https://www.broadwayworld.com/new-jersey/article/Review-THE-GREAT-GATSBY-at-Paper-Mill-Playhouse-The-Exceptional-World-Premiere-20231024",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -511473,46 +511262,29 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "variety--christian-lewis.json",
-              "flag": "duplicate",
-              "urlInDir": "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/"
-            },
-            {
-              "file": "variety--dan-rubins.json",
-              "flag": "duplicate",
-              "urlInDir": "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/"
-            },
-            {
-              "file": "variety--peter-marks.json",
-              "flag": "clean",
-              "urlInDir": "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/"
+              "file": "broadwayworld--marina-kennedy.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.broadwayworld.com/new-jersey/article/Review-THE-GREAT-GATSBY-at-Paper-Mill-Playhouse-The-Exceptional-World-Premiere-20231024"
             }
           ],
-          "exclusion": "automatedExcluded",
+          "exclusion": "humanExcluded",
           "basis": [
-            "duplicateOf",
-            "wrongAttribution"
+            "wrongProduction"
           ],
-          "copyOfLiveReview": true,
-          "liveInReviews": true,
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Opens-On-Broadway-Starring-Jeremy-Jordan-and-Eva-Noblezda-20240425"
-            },
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/broadway-shows/the-great-gatsby-broadway"
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
             }
           ],
-          "listingDate": "2024-04-25",
-          "listingSource": "show-score",
           "reverify": false
         },
         {
-          "url": "https://www.thedailybeast.com/the-great-gatsby-is-now-an-immersive-playor-is-it-a-party",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
+          "url": "https://nystagereview.com/2023/10/24/the-great-gatsby-fitzergeralds-classic-impressively-staged-once-again-defies-translation/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -511520,9 +511292,9 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "dailybeast--tim-teeman.json",
+              "file": "nysr--roma-torre.json",
               "flag": "wrongProduction",
-              "urlInDir": "https://www.thedailybeast.com/the-great-gatsby-is-now-an-immersive-playor-is-it-a-party"
+              "urlInDir": "https://nystagereview.com/2023/10/24/the-great-gatsby-fitzergeralds-classic-impressively-staged-once-again-defies-translation/"
             }
           ],
           "exclusion": "automatedExcluded",
@@ -511534,15 +511306,15 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Immersive-THE-GREAT-GATSBY-Opens-in-NYC-20230627"
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
             }
           ],
           "reverify": false
         },
         {
-          "url": "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-the-immersive-show-off-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
+          "url": "https://www.theatermania.com/news/review-the-great-gatsby-reflects-the-excesses-of-the-roaring-twenties-in-all-the-wrong-ways_1719309/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -511550,9 +511322,9 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "nytg--gillian-russo.json",
+              "file": "theatermania--cameron-kelsall.json",
               "flag": "wrongProduction",
-              "urlInDir": "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-the-immersive-show-off-broadway-review"
+              "urlInDir": "https://www.theatermania.com/news/review-the-great-gatsby-reflects-the-excesses-of-the-roaring-twenties-in-all-the-wrong-ways_1719309/"
             }
           ],
           "exclusion": "automatedExcluded",
@@ -511564,7 +511336,37 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Immersive-THE-GREAT-GATSBY-Opens-in-NYC-20230627"
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://www.theaterpizzazz.com/the-great-gatsby-at-paper-mill-playhouse/",
+          "host": "theaterpizzazz.com",
+          "knownOutletId": "theater-pizzazz",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "theater-pizzazz--jk-clarke.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.theaterpizzazz.com/the-great-gatsby-at-paper-mill-playhouse/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby"
             }
           ],
           "reverify": false
@@ -511577,194 +511379,29 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 919,
+        "count": 116,
         "byReason": {
-          "aggregator-internal-nav": 606,
-          "non-review-host": 85,
-          "not-http-url": 199,
-          "aggregator-section-root": 12,
-          "podcast-episode": 14,
-          "roundup-page": 3
+          "aggregator-internal-nav": 67,
+          "non-review-host": 24,
+          "non-stage-review": 4,
+          "not-http-url": 6,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-GREAT-GATSBY-Embarks-on-Tour-20260211",
-          "publishDate": "2026-02-11"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Immersive-THE-GREAT-GATSBY-Opens-in-NYC-20230627",
-          "publishDate": "2023-06-27"
+          "url": "https://playbill.com/article/reviews-critics-sound-off-on-paper-mill-playhouses-the-great-gatsby",
+          "publishDate": "2023-10-26"
         }
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://mdtheatreguide.com/2026/02/theatre-review-the-great-gatsby-a-new-musical-at-the-hippodrome/",
-          "host": "mdtheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.baltimoresun.com/2026/02/06/great-gatsby-hippodrome-review/",
-          "host": "baltimoresun.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://dallasvoice.com/stage-notes-kdt-partners-with-art-galleries-review-of-bds-the-great-gatsby/",
-          "host": "dallasvoice.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.houstonchronicle.com/entertainment/theater/article/the-great-gatsby-hobby-center-21955604.php",
-          "host": "houstonchronicle.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.statesman.com/entertainment/arts/article/austin-great-gatsby-musical-broadway-tour-22071169.php",
-          "host": "statesman.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://chicagoreader.com/performing-arts/theater/theater-review/great-gatsby-broadway-in-chicago/",
-          "host": "chicagoreader.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://chicago.suntimes.com/theater/2026/04/24/review-great-gatsby-musical-broadway-chicago-theater-things-to-do",
-          "host": "suntimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://mdtheatreguide.com/2026/05/theatre-review-the-great-gatsby-a-new-musical-at-the-national-theatre/",
-          "host": "mdtheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://triblive.com/aande/theater-arts/review-musical-adaptation-of-the-great-gatsby-at-the-benedum-center-is-heavy-on-style/",
-          "host": "triblive.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.startribune.com/review-this-gatsby-aint-so-great-after-all/601852668",
-          "host": "startribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.twincities.com/2026/06/03/theater-review-great-gatsby-turns-st-paul-native-f-scott-fitzgeralds-novel-into-a-romcom/",
-          "host": "twincities.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.news-herald.com/2026/06/11/the-great-gatsby-at-playhouse-square-review-pretty-close-to-great-yes/",
-          "host": "news-herald.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.cleveland.com/entertainment/2026/06/the-great-gatsby-review-lavish-musical-delivers-the-full-broadway-experience-at-playhouse-square.html",
-          "host": "cleveland.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://stageandcinema.com/2026/07/12/the-great-gatsby-review-tour/",
-          "host": "stageandcinema.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://revuewm.com/arts/review-spectacle-steals-the-show-in-the-great-gatsby",
-          "host": "revuewm.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://captimes.com/entertainment/arts-and-theatre/the-party-drags-on-at-the-great-gatsby-in-overture-hall/article_2247e0bb-0560-4952-9ecf-7ad7573be9a4.html",
-          "host": "captimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ourtheatrevoice.com/a-dazzling-great-gatsby/",
-          "host": "ourtheatrevoice.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thestar.com/entertainment/stage/the-great-gatsby-musical-at-mirvish-is-a-sparkly-but-soulless-broadway-tour/article_88994544-e44d-4fef-ac44-bcd9f7be019b.html",
-          "host": "thestar.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://apt613.ca/review-the-great-gatsby-roars-into-the-nac-until-sept-13/",
-          "host": "apt613.ca",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.leagueofcincytheatres.info/review-green-light-means-go-see-the-great-gatsby/",
-          "host": "leagueofcincytheatres.info",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.leagueofcincytheatres.info/review-the-great-gatsby-roars-into-the-aronoff-center-in-grand-style/",
-          "host": "leagueofcincytheatres.info",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.courant.com/2026/10/01/theater-review-opulent-great-gatsby-brings-luxury-and-razzle-dazzle-to-the-bushnell/",
-          "host": "courant.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.broadwayworld.com/indianapolis/article/Review-Extravagant-and-Tragic-THE-GREAT-GATSBY-at-Murat-Theatre-20261210",
-          "host": "broadwayworld.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/immersive-great-gatsby-brings-the-roarin-20s-to-midtown-review",
-          "host": "theatrely.com",
+          "url": "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html",
+          "host": "nytimes.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -511784,16 +511421,10 @@
             "firstSeenAt": "2026-08-03T10:14:58.194Z"
           },
           {
-            "url": "https://www.theatrely.com/post/big-ol-fashioned-broadway-fun-at-the-great-gatsby-review",
-            "outletId": "theatrely.com",
+            "url": "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-broadway-review-jeremy-jordan-eva-noblezada",
+            "outletId": "newyorktheatreguide.com",
             "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.vulture.com/article/theater-review-great-gatsby-musical-broadway.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-07T14:18:07.998Z"
+            "firstSeenAt": "2026-08-03T10:14:58.194Z"
           },
           {
             "url": "https://www.timeout.com/newyork/theater/the-great-gatsby-musical-broadway-review-jeremy-jordan-eva-noblezada",
@@ -511802,10 +511433,10 @@
             "firstSeenAt": "2026-08-03T10:14:58.194Z"
           },
           {
-            "url": "https://www.washingtonpost.com/entertainment/theater/2024/04/25/great-gatsby-musical-broadway-review/",
-            "outletId": "washingtonpost.com",
+            "url": "https://www.vulture.com/article/theater-review-great-gatsby-musical-broadway.html",
+            "outletId": "vulture.com",
             "state": "live",
-            "firstSeenAt": "2026-08-03T10:14:58.194Z"
+            "firstSeenAt": "2026-08-07T14:18:07.998Z"
           },
           {
             "url": "https://www.nydailynews.com/2024/04/25/broadway-review-the-great-gatsby-brings-back-big-broadway-lacks-heart/",
@@ -511814,40 +511445,16 @@
             "firstSeenAt": "2026-11-27T03:41:31.184Z"
           },
           {
-            "url": "https://ew.com/the-great-gatsby-review-musical-broadway-8637932",
-            "outletId": "ew.com",
+            "url": "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/",
+            "outletId": "variety.com",
             "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+            "firstSeenAt": "2026-12-22T00:23:02.485Z"
           },
           {
-            "url": "https://nystagereview.com/2024/04/25/the-great-gatsby-all-that-glitters-but-short-on-depth/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://nystagereview.com/2024/04/25/the-great-gatsby-fitzgeralds-roaring-20s-classic-musicalized-as-a-loud-whimper/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/the-great-gatsby-broadway-review-jeremy-jordan-eva-noblezada",
-            "outletId": "newyorktheatreguide.com",
+            "url": "https://www.washingtonpost.com/entertainment/theater/2024/04/25/great-gatsby-musical-broadway-review/",
+            "outletId": "washingtonpost.com",
             "state": "live",
             "firstSeenAt": "2026-08-03T10:14:58.194Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/2024/apr/25/great-gatsby-broadway-review",
-            "outletId": "theguardian.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/The-Great-Gatsby/1231",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
           },
           {
             "url": "https://nypost.com/2024/04/25/entertainment/great-gatsby-review-broadway-musical-messes-up-beloved-novel/",
@@ -511856,14 +511463,8 @@
             "firstSeenAt": "2026-08-03T10:14:58.194Z"
           },
           {
-            "url": "https://www.thewrap.com/the-great-gatsby-broadway-review/",
-            "outletId": "thewrap.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-13T16:56:06.359Z"
-          },
-          {
-            "url": "https://observer.com/2024/04/review-flashy-and-fake-great-gatsby-caps-a-weak-season/",
-            "outletId": "observer.com",
+            "url": "https://ew.com/the-great-gatsby-review-musical-broadway-8637932",
+            "outletId": "ew.com",
             "state": "live",
             "firstSeenAt": "2026-08-13T16:56:06.359Z"
           },
@@ -511922,6 +511523,48 @@
             "firstSeenAt": "2026-11-01T07:08:50.714Z"
           },
           {
+            "url": "https://www.theatrely.com/post/big-ol-fashioned-broadway-fun-at-the-great-gatsby-review",
+            "outletId": "theatrely.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://nystagereview.com/2024/04/25/the-great-gatsby-all-that-glitters-but-short-on-depth/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://nystagereview.com/2024/04/25/the-great-gatsby-fitzgeralds-roaring-20s-classic-musicalized-as-a-loud-whimper/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2024/apr/25/great-gatsby-broadway-review",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/The-Great-Gatsby/1231",
+            "outletId": "cititour.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://www.thewrap.com/the-great-gatsby-broadway-review/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
+            "url": "https://observer.com/2024/04/review-flashy-and-fake-great-gatsby-caps-a-weak-season/",
+            "outletId": "observer.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-13T16:56:06.359Z"
+          },
+          {
             "url": "https://www.broadwaynews.com/the-broadway-review-with-the-great-gatsby-a-production-thats-more-pyrite-than-treasure/",
             "outletId": "broadwaynews.com",
             "state": "live",
@@ -511953,22 +511596,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.nytimes.com/2023/06/29/theater/the-great-gatsby-review.html",
-            "host": "nytimes.com",
-            "reason": "url-year-before-run"
-          },
-          {
-            "url": "https://variety.com/2024/legit/reviews/the-great-gatsby-review-broadway-musical-jeremy-jordan-1235981841/",
-            "host": "variety.com",
-            "reason": "copy-of-live-review"
-          }
-        ],
-        "liveCount": 28,
-        "candidateCount": 28
+        "excluded": [],
+        "liveCount": 29,
+        "candidateCount": 29
       },
-      "computedAt": "2026-12-14T23:28:27.007Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "the-great-gatsby-pitlochry-festival-regional-2025",
@@ -519761,7 +519393,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -519771,7 +519403,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 6,
             "accepted": 0,
             "error": null
           },
@@ -519791,7 +519423,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 5,
             "accepted": 0,
             "error": null
           }
@@ -519802,12 +519434,11 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 6,
+        "count": 7,
         "byReason": {
-          "non-review-host": 3,
-          "census-junk-host": 1,
-          "tag-index-page": 1,
-          "aggregator-internal-nav": 1
+          "aggregator-internal-nav": 2,
+          "non-review-host": 4,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
@@ -519827,7 +519458,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -519875,7 +519506,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "the-hulahoopin-queen-the-musical-off-broadway-2026",
@@ -528444,7 +528075,7 @@
         "liveCount": 2,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-07T23:36:03.558Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "the-legends-of-them-west-end-2024",
@@ -566306,14 +565937,159 @@
       "openingDate": "2026-12-11",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://mdtheatreguide.com/2026/12/theatre-review-the-secret-garden-at-signature-theatre/"
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
       ],
-      "dirFiles": 2,
-      "dirClean": 2,
-      "inReviewsJson": 2,
-      "missing": [],
+      "aggregatorListedUrls": [
+        "https://www.latimes.com/entertainment-arts/story/2023-02-28/review-a-reimagined-secret-garden-fails-to-flower-anew-at-the-ahmanson-theatre",
+        "https://www.broadwayworld.com/los-angeles/article/Review-THE-SECRET-GARDEN-at-Ahmanson-Theatre-20230227",
+        "https://laexcites.com/2023/02/28/review-the-secret-garden-the-musical-ahmanson-theatre/",
+        "https://www.queerty.com/before-heading-to-broadway-the-secret-garden-needs-fertilizer-20230227",
+        "https://losangeles.splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
+        "https://stagescenela.com/2023/02/the-secret-garden-2/",
+        "https://www.theatermania.com/los-angeles-theater/news/the-secret-garden-gets-a-bit-of-pruning-in-warren_94907.html",
+        "https://weliveentertainment.com/we-live-entertainment/theatre-review-secret-garden-blooms-wilts-equal-measure/",
+        "https://www.theatrely.com/post/center-theatre-groups-secret-garden-is-not-quite-in-bloom-review",
+        "https://mdtheatreguide.com/2026/12/theatre-review-the-secret-garden-at-signature-theatre/",
+        "https://www.theatermania.com/news/review-signature-theatres-the-secret-garden-nurtured-for-growth_1862455/",
+        "https://www.broadwayworld.com/washington-dc/article/Review-THE-SECRET-GARDEN-at-Signature-Theatre-20261220",
+        "https://www.londontheatre1.com/reviews/the-secret-garden-is-worth-gracing-with-your-presence/",
+        "https://offbookcincinnati.substack.com/review-the-secret-garden"
+      ],
+      "dirFiles": 3,
+      "dirClean": 3,
+      "inReviewsJson": 3,
+      "missing": [
+        {
+          "url": "https://www.latimes.com/entertainment-arts/story/2023-02-28/review-a-reimagined-secret-garden-fails-to-flower-anew-at-the-ahmanson-theatre",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.broadwayworld.com/los-angeles/article/Review-THE-SECRET-GARDEN-at-Ahmanson-Theatre-20230227",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://laexcites.com/2023/02/28/review-the-secret-garden-the-musical-ahmanson-theatre/",
+          "host": "laexcites.com",
+          "knownOutletId": "la-excites",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.queerty.com/before-heading-to-broadway-the-secret-garden-needs-fertilizer-20230227",
+          "host": "queerty.com",
+          "knownOutletId": "queerty",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://losangeles.splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
+          "host": "splashmags.com",
+          "knownOutletId": "splash-magazines",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://stagescenela.com/2023/02/the-secret-garden-2/",
+          "host": "stagescenela.com",
+          "knownOutletId": "stagescenela",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatermania.com/los-angeles-theater/news/the-secret-garden-gets-a-bit-of-pruning-in-warren_94907.html",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://weliveentertainment.com/we-live-entertainment/theatre-review-secret-garden-blooms-wilts-equal-measure/",
+          "host": "weliveentertainment.com",
+          "knownOutletId": "weliveentertainment",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatrely.com/post/center-theatre-groups-secret-garden-is-not-quite-in-bloom-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-SECRET-GARDEN-at-Signature-Theatre-20261220",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [
         {
           "host": "morristheatredc.com",
@@ -566324,19 +566100,199 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Secret Garden\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Secret Garden\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Secret Garden\" review signature",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Secret Garden Signature Theatre, Arlington, VA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Secret Garden Signature Theatre, Arlington, VA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Secret Garden Signature Theatre, Arlington, VA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 126,
+        "byReason": {
+          "aggregator-internal-nav": 68,
+          "non-review-host": 32,
+          "non-stage-review": 4,
+          "census-junk-host": 1,
+          "not-http-url": 6,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-are-critics-saying-about-los-angeles-broadway-aimed-the-secret-garden-revival",
+          "publishDate": "2023-02-28"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.londontheatre1.com/reviews/the-secret-garden-is-worth-gracing-with-your-presence/",
+          "host": "londontheatre1.com",
+          "knownOutletId": "londontheatre1",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2016-08-04"
+        },
+        {
+          "url": "https://offbookcincinnati.substack.com/review-the-secret-garden",
+          "host": "offbookcincinnati.substack.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2015-09-11"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.latimes.com/entertainment-arts/story/2023-02-28/review-a-reimagined-secret-garden-fails-to-flower-anew-at-the-ahmanson-theatre",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.broadwayworld.com/los-angeles/article/Review-THE-SECRET-GARDEN-at-Ahmanson-Theatre-20230227",
+          "host": "broadwayworld.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://laexcites.com/2023/02/28/review-the-secret-garden-the-musical-ahmanson-theatre/",
+          "host": "laexcites.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.queerty.com/before-heading-to-broadway-the-secret-garden-needs-fertilizer-20230227",
+          "host": "queerty.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://losangeles.splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
+          "host": "splashmags.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://stagescenela.com/2023/02/the-secret-garden-2/",
+          "host": "stagescenela.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/los-angeles-theater/news/the-secret-garden-gets-a-bit-of-pruning-in-warren_94907.html",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://weliveentertainment.com/we-live-entertainment/theatre-review-secret-garden-blooms-wilts-equal-measure/",
+          "host": "weliveentertainment.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/center-theatre-groups-secret-garden-is-not-quite-in-bloom-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [
+        {
+          "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-SECRET-GARDEN-at-Signature-Theatre-20261220",
+          "host": "broadwayworld.com",
+          "outletId": "broadwayworld",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "broadwayworld",
+            "outlet": "broadwayworld",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-SECRET-GARDEN-at-Signature-Theatre-20261220"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -566344,14 +566300,38 @@
             "outletId": "mdtheatreguide.com",
             "state": "live",
             "firstSeenAt": "2026-12-20T21:05:29.283Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-signature-theatres-the-secret-garden-nurtured-for-growth_1862455/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-22T00:23:02.485Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-SECRET-GARDEN-at-Signature-Theatre-20261220",
+            "outletId": "broadwayworld",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-22T00:23:02.485Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 1,
-        "candidateCount": 1
+        "excluded": [
+          {
+            "url": "https://www.londontheatre1.com/reviews/the-secret-garden-is-worth-gracing-with-your-presence/",
+            "host": "londontheatre1.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://offbookcincinnati.substack.com/review-the-secret-garden",
+            "host": "offbookcincinnati.substack.com",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 2,
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "the-secret-garden-royal-bath-regional-2026",
@@ -589180,12 +589160,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tilt! An '80s Circus Thrill Ride\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tilt! An '80s Circus Thrill Ride\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tilt! An '80s Circus Thrill Ride\" review victory",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 14,
+        "byReason": {
+          "aggregator-internal-nav": 1,
+          "non-review-host": 11,
+          "non-stage-review": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -589233,7 +589275,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-21T12:09:29.786Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "tim-and-scrooge-off-broadway-2026",
@@ -593450,20 +593492,18 @@
       "showId": "tituba-regional-2026-court-theatre",
       "title": "Tituba",
       "openingDate": "2026-12-11",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
-        "https://www.chicagotribune.com/2026/12/03",
-        "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
         "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
-        "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
         "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
         "https://www.newsbreak.com/broadwayworld-417742930/5068275921861-review-tituba-at-court-theatre",
         "https://peopleandplacesnewspaper.com/witness-the-salem-story-of-tituba",
         "https://chicagoreader.com/performing-arts/theater/theater-review/tituba-court-theatre-rockefeller-chapel/",
-        "https://aroundthetownchicago.com/theatre-reviews/tituba-reviewed-by-mark-reinecke/",
+        "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
+        "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
+        "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
         "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
         "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/"
       ],
@@ -593475,18 +593515,6 @@
           "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
           "host": "broadwayworld.com",
           "knownOutletId": "broadwayworld",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/12/03",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
           "serpCensus": true,
           "sources": [
             {
@@ -593584,104 +593612,17 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Tituba\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Tituba\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Tituba\" review court",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Tituba Court Theatre, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Tituba Court Theatre, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Tituba Court Theatre, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 4,
-          "bare-host": 1,
-          "aggregator-internal-nav": 1,
-          "no-review-evidence": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/tituba-reviewed-by-mark-reinecke/",
-          "host": "aroundthetownchicago.com",
-          "knownOutletId": "around-the-town-chicago",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-06-09"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
-        {
-          "url": "https://www.chicagotribune.com/2026/12/03",
-          "host": "chicagotribune.com",
-          "outletId": "chicagotribune",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
-        },
         {
           "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
           "host": "broadwayworld.com",
@@ -593755,13 +593696,6 @@
             "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213"
           },
           {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/03"
-          },
-          {
             "outletId": "chicago-sun-times",
             "outlet": "chicago-sun-times",
             "critic": "Unknown",
@@ -593830,13 +593764,6 @@
             "firstSeenAt": "2026-12-17T03:59:47.427Z"
           },
           {
-            "url": "https://www.chicagotribune.com/2026/12/03",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-21T03:03:48.102Z"
-          },
-          {
             "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
             "outletId": "chicago-sun-times",
             "state": "GAP",
@@ -593866,17 +593793,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://aroundthetownchicago.com/theatre-reviews/tituba-reviewed-by-mark-reinecke/",
-            "host": "aroundthetownchicago.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 4,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-21T03:03:48.102Z"
+      "computedAt": "2026-12-22T00:23:02.485Z"
     },
     {
       "showId": "titus-andronicus-off-broadway-2026",
@@ -638093,22 +638014,23 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-21T23:01:25.823Z",
+    "at": "2026-12-22T00:23:02.485Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-christmas-carol-regional-2026-south-coast-repertory",
-      "elf-the-musical-melbourne-regional-2026",
-      "maria-stuarda-off-broadway-2026"
+      "divine-beyond-the-flamingos-off-broadway-2026",
+      "frida-a-self-portrait-regional-2026",
+      "the-legend-of-sleepy-hollow-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "hospital-hour-off-broadway-2026"
+      "the-great-gatsby-2024",
+      "oh-mary-tour-2026"
     ],
-    "neverAuditedDueAtStart": 1,
+    "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "hospital-hour-off-broadway-2026",
-      "computedAt": "2026-12-14T22:11:44.390Z",
-      "ageHours": 168.5
+      "showId": "frida-a-self-portrait-regional-2026",
+      "computedAt": "2026-12-07T23:36:03.558Z",
+      "ageHours": 336.6
     },
     "oldestDueRowAfterRun": null
   }

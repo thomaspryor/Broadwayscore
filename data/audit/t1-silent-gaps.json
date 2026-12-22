@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-21T23:03:35.352Z",
+  "generatedAt": "2026-12-22T00:23:51.570Z",
   "windowDays": 45,
-  "showsScanned": 298,
+  "showsScanned": 296,
   "gaps": [
     {
       "showId": "msblackforpresident-off-broadway-2026",
@@ -18,34 +18,10 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 1024.0106116666666,
+      "fileAgeHours": 1025.3614347222222,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 1001.4752922222223,
+      "nonTerminalAgeHours": 1002.8131305555555,
       "needsManualRecovery": true
-    },
-    {
-      "showId": "a-view-from-the-bridge-regional-2026",
-      "title": "A View from the Bridge",
-      "openingDate": "2026-12-06",
-      "file": "wsj--unknown.json",
-      "outletId": "wsj",
-      "tier": 1,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.wsj.com/articles/a-view-from-the-bridge-review-sam-rockwell-stars-in-a-tragedy-16b50bcf?eafs_enabled=false",
-      "recovery": {
-        "attempted": true,
-        "ok": false,
-        "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 50 cookies for wsj.com from bundle\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-      },
-      "recoveryCount": 1,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=a-view-from-the-bridge-regional-2026 --url=https://www.wsj.com/articles/a-view-from-the-bridge-review-sam-rockwell-stars-in-a-tragedy-16b50bcf?eafs_enabled=false --outlet=wsj   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-12-21T20:11:38.792Z",
-      "fileAgeHours": 2.8656955555555554,
-      "gapSeenAt": "2026-12-21T21:48:04.452Z",
-      "nonTerminalAgeHours": 1.2585833333333334,
-      "needsManualRecovery": false
     }
   ],
   "contradictions": []
