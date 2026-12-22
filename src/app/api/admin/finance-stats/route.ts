@@ -18,7 +18,7 @@ const { computeFinanceStats, isAnthropicOverage } = require('../../../../../scri
 /**
  * Admin finance dashboard JSON API.
  *
- * GET /api/admin/finance-stats?months=12[&refresh=1]
+ * GET /api/admin/finance-stats?months=12[&refresh=1][&overage=include] (default leaves Anthropic overage out)
  *
  * - Auth-gated via admin_token cookie (isAdmin → plain 404, same as affiliate)
  * - Ledgers live in the PRIVATE repo thomaspryor/broadway-scorecard-data under
