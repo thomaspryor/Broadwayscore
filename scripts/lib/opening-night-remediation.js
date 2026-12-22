@@ -29,6 +29,10 @@
  *                     job never checks out review-texts and never pushes core
  *                     data, so running the recovery scripts in-process would
  *                     write files that die with the runner.
+ *                     Optional: `batchInput` names a comma-list input, so specs
+ *                     due in one run share one dispatch; `exhaustedAlert`
+ *                     ({conditionKey, title, description}) replaces the generic
+ *                     "gave up" alert once the attempts are spent (BRO-9542).
  *   kind:'alert'    — tell the owner, mutate nothing. For verdicts a heuristic
  *                     should not write into the scored corpus.
  *
@@ -296,6 +300,35 @@ function planRemediations(remediations, attemptsByKey, now, opts = {}) {
 }
 
 /**
+ * Group due workflow remediations that can share one run (BRO-9542): same
+ * workflow, same `batchInput`, same other inputs. Without this, three shows
+ * flagged together make three dispatches, and a target workflow with a
+ * concurrency group cancels all but the running and the newest one.
+ *
+ * @param {Array<Object>} planned - from planRemediations()
+ * @returns {Map<Object, Object>} remediation -> the merged `inputs` object;
+ *   members of one batch share the same object. Unbatched specs are absent.
+ */
+function batchDispatchInputs(planned) {
+  const groups = new Map();
+  for (const { remediation: r, action } of planned || []) {
+    if (action !== 'dispatch' || r.kind !== 'workflow' || !r.batchInput) continue;
+    const { [r.batchInput]: value, ...rest } = r.inputs || {};
+    const groupKey = JSON.stringify([r.workflow, r.batchInput, rest]);
+    if (!groups.has(groupKey)) groups.set(groupKey, { rest, batchInput: r.batchInput, values: [], members: [] });
+    const g = groups.get(groupKey);
+    g.values.push(value);
+    g.members.push(r);
+  }
+  const out = new Map();
+  for (const g of groups.values()) {
+    const inputs = { ...g.rest, [g.batchInput]: g.values.join(',') };
+    for (const r of g.members) out.set(r, inputs);
+  }
+  return out;
+}
+
+/**
  * Carry out a plan. All I/O is injected so this is testable without a network,
  * a GitHub token, or a writable audit dir.
  *
@@ -318,6 +351,8 @@ async function executeRemediations(planned, deps) {
   // scanned nothing.
   const stats = { considered: 0, dispatched: 0, waited: 0, escalated: 0, alerted: 0, suppressed: 0, failed: 0, killed: 0, gaveUp: 0, retired: 0 };
   const at = (now || new Date()).toISOString();
+  const batchInputs = batchDispatchInputs(planned);
+  const batchResults = new Map(); // merged inputs object -> dispatch result
 
   for (const { remediation, action, waitMs, attempts } of planned || []) {
     stats.considered++;
@@ -378,6 +413,7 @@ async function executeRemediations(planned, deps) {
           title: `Auto-remediation gave up on ${remediation.showId}`,
           description: `${remediation.checkName || 'check'} keeps failing after ${attempts} automatic attempt(s) in 24h. Remaining fix: ${remediation.workflow || remediation.kind} ${JSON.stringify(remediation.inputs || {})}`,
           severity: 'warning',
+          ...(remediation.exhaustedAlert || {}),
           disposition: 'digest',
         });
       } catch (err) {
@@ -437,19 +473,24 @@ async function executeRemediations(planned, deps) {
     }
 
     // kind === 'workflow'
-    let result;
-    try {
-      result = await dispatchWorkflow(remediation.workflow, remediation.inputs || {});
-    } catch (err) {
-      result = { ok: false, error: err?.message || String(err) };
+    // A batch dispatches once; every member gets its own ledger line.
+    const inputs = batchInputs.get(remediation) || remediation.inputs || {};
+    let result = batchResults.get(inputs);
+    if (!result) {
+      try {
+        result = await dispatchWorkflow(remediation.workflow, inputs);
+      } catch (err) {
+        result = { ok: false, error: err?.message || String(err) };
+      }
+      batchResults.set(inputs, result);
     }
     if (result && result.ok) {
       stats.dispatched++;
-      appendLedger({ ...base, action: 'dispatched', workflow: remediation.workflow, inputs: remediation.inputs || {} });
+      appendLedger({ ...base, action: 'dispatched', workflow: remediation.workflow, inputs });
     } else {
       stats.failed++;
       const why = result?.error || 'unknown dispatch failure';
-      appendLedger({ ...base, action: 'failed', workflow: remediation.workflow, inputs: remediation.inputs || {}, why });
+      appendLedger({ ...base, action: 'failed', workflow: remediation.workflow, inputs, why });
       // Surface in the Actions log. 'no-token' means the whole self-healing
       // layer is inert while detection keeps reporting normally (the
       // vacuous-gate shape, BRO-2872), so it is an ::error:: annotation; any
@@ -579,6 +620,7 @@ module.exports = {
   readAttempts,
   readGiveUps,
   planRemediations,
+  batchDispatchInputs,
   executeRemediations,
   findAbandonedRemediations,
   dispatchWorkflow,

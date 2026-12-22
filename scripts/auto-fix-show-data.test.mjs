@@ -663,3 +663,26 @@ test('BRO-7976: every workflow running auto-fix-show-data.js checks out the revi
     assert.ok(co < wf.search(/node scripts\/auto-fix-show-data\.js/), `${f} checks out review texts only after running auto-fix-show-data.js`);
   }
 });
+
+// BRO-9542: the show's own page, found by the venue search, reaches the writer
+// when its declared description is too thin to use as the synopsis itself.
+test('BRO-9542: fixSynopsis hands the found venue page to the writer, and the writer uses it', async () => {
+  const page = { url: 'https://example.org/show', text: 'OWNPAGETEXT Follow our heroine as she embarks on a magical adventure to save the love of her life.' };
+  const prevKey = process.env.ANTHROPIC_API_KEY;
+  process.env.ANTHROPIC_API_KEY = 'test-key';
+  try {
+    const { fixSynopsis } = loadWithMocks({ serpQueryImpl: async () => [], ibdbCreativeTeam: [] });
+    let got;
+    await fixSynopsis({ id: 'x-regional-2026', title: 'X', status: 'open', synopsis: null }, {}, {
+      fetchTodayTix: async () => ({ text: null, trusted: false }),
+      fetchVenue: async () => ({ text: null, texts: [], trusted: false, page }),
+      generate: async (_s, opts) => { got = opts; return null; },
+      venuePages: true,
+    });
+    assert.equal(got.foundPage, page);
+  } finally {
+    if (prevKey === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = prevKey;
+  }
+  const { prompts } = await runReplies(['UNKNOWN', 'UNKNOWN'], { foundPage: page });
+  assert.match(prompts[0], /OWNPAGETEXT/);
+});

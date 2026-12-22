@@ -11,6 +11,7 @@
 const { isValidSynopsis } = require('./synopsis-validation');
 const { decodeHtmlEntities } = require('./text-cleaning');
 const { foldDiacritics } = require('./title-match');
+const { extractProductionPageText } = require('./production-page-text');
 
 // Not the production's own page: resale, listing aggregators, social, reference databases, ticketing platforms that
 // serve many productions, and the press (a critic's lede is copyrighted review text, never a synopsis). Every
@@ -159,10 +160,28 @@ function extractVenueSynopsis(html, show, { exclude } = {}) {
   return null;
 }
 
+/**
+ * The page's own descriptive text (meta plus body paragraphs) as evidence for the synopsis writer, or null.
+ * BRO-9542: a venue page often declares a one-line description (80-119 chars, or a date line) and tells the
+ * story in the body. That line fails the 120-char synopsis floor, and the page was then thrown away: The
+ * Extraordinary Nutcracker opened with an empty synopsis while its page described the plot. Same identity
+ * bar as extractVenueSynopsis; the text is never saved as is, only given to the writer.
+ */
+const MIN_EVIDENCE_LENGTH = 120;
+function extractVenueEvidence(html, show, { exclude, maxChars = 750 } = {}) {
+  if (typeof html !== 'string' || !html || !show || !show.title) return null;
+  if (!pageNamesShow(html, show.title)) return null;
+  if (pageHeadings(html).some((h) => /\breviews?\b|\breviewed\b/.test(h))) return null;
+  const text = extractProductionPageText(html).split('\n')
+    .filter((l) => !CRITIC_VOICE.test(l) && !COMMERCE_VOICE.test(l) && !(exclude && exclude.has(norm(l))))
+    .join('\n').slice(0, maxChars).replace(/"{3,}/g, "'").trim();
+  return text.length >= MIN_EVIDENCE_LENGTH ? text : null;
+}
+
 /** Search query for a show's own production page when no link is on file. Null without a venue (too ambiguous). */
 function productionPageQuery(show) {
   if (!show || !show.title || !show.venue) return null;
   return `"${show.title}" "${show.venue}"`;
 }
 
-module.exports = { siteWideDescriptions, SKIP_HOSTS, isOwnPageUrl, productionPageQuery, venuePageUrls, pageNamesShow, extractVenueSynopsis };
+module.exports = { siteWideDescriptions, SKIP_HOSTS, isOwnPageUrl, productionPageQuery, venuePageUrls, pageNamesShow, extractVenueSynopsis, extractVenueEvidence };
