@@ -600,7 +600,7 @@
   {
     "conditionKey": "land-preexisting:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best#d40ab846b8",
     "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
-    "description": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9616. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51130237183",
+    "description": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9666-regression-guard. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51131958153",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -619,9 +619,9 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51130237183"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51131958153"
       }
     ],
-    "queuedAt": "2026-12-22T18:29:12.147Z"
+    "queuedAt": "2026-12-22T18:30:36.085Z"
   }
 ]
