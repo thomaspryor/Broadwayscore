@@ -217,10 +217,16 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // snapshots stored before that field existed fall back to the network's likes.
   const likesOnReach = (ws) => ws.reduce((s, w) => s + reachNets.reduce((t, n) => { const x = weekData[w].networks[n] || {}; return t + (x.likesOnReach ?? (x.reach ? x.likes || 0 : 0)); }, 0), 0);
   tiles.rate = { key: 'rate', value: reachSum([week]) > 0 ? likesOnReach([week]) / reachSum([week]) : null, usual: reachSum(judged) > 0 ? likesOnReach(judged) / reachSum(judged) : null };
-  // Beyond normal only when this week's rate is above (or below) every one of
-  // the 4+ earlier weeks: a rate has no count to run the weekly noise gate on.
+  // Beyond normal only when this week's rate sits more than 2.5 standard
+  // deviations from the earlier weeks' rates (6+ weeks; about 1 week in 80 by
+  // chance). Being merely the highest of 8 happens 2 weeks in 9.
   const weekRates = judged.filter((w) => reachSum([w]) > 0).map((w) => likesOnReach([w]) / reachSum([w]));
-  if (tiles.rate.value != null) tiles.rate.verdict = weekRates.length < 4 ? 'too-few' : tiles.rate.value > Math.max(...weekRates) ? 'up' : tiles.rate.value < Math.min(...weekRates) ? 'down' : 'normal';
+  if (tiles.rate.value != null) {
+    const mu = weekRates.reduce((a, b) => a + b, 0) / (weekRates.length || 1);
+    const sd = Math.sqrt(weekRates.reduce((a, b) => a + (b - mu) ** 2, 0) / Math.max(1, weekRates.length - 1));
+    const z = sd > 0 ? (tiles.rate.value - mu) / sd : 0;
+    tiles.rate.verdict = weekRates.length < 6 ? 'too-few' : z > 2.5 ? 'up' : z < -2.5 ? 'down' : 'normal';
+  }
   const posted = sum(week, 'posts');
   const postedNormal = median(judged.map((w) => sum(w, 'posts')));
 
@@ -312,8 +318,12 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
     }
     // Trend: the share of this type's posts that beat their network's other
     // posts (median), latest half of the weeks against the half before.
-    const restMedian = Object.fromEntries(NETWORKS.map((n) => [n, median(win8.filter((r) => r.service === n && r.lane !== lane && r.reach != null).map((r) => r.reach))]));
-    const beats = (ws) => { const ps = mine.filter((r) => ws.includes(r.week) && r.reach != null && restMedian[r.service] != null); return [ps.filter((r) => r.reach > restMedian[r.service]).length, ps.length]; };
+    // The bar is set inside each period, so posts are compared with posts of the same age.
+    const beats = (ws) => {
+      const bar = Object.fromEntries(NETWORKS.map((n) => [n, median(win8.filter((r) => ws.includes(r.week) && r.service === n && r.lane !== lane && r.reach != null).map((r) => r.reach))]));
+      const ps = mine.filter((r) => ws.includes(r.week) && r.reach != null && bar[r.service] != null);
+      return [ps.filter((r) => r.reach > bar[r.service]).length, ps.length];
+    };
     const [bA, nA] = beats(recentHalf); const [bB, nB] = beats(earlierHalf);
     const withReach = mine.filter((r) => r.reach != null);
     const reachSum = withReach.reduce((s, r) => s + r.reach, 0);
@@ -331,12 +341,15 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   // A failed query (funnel null) shows as unavailable, never as zeros.
   // Each source's people this week are judged against its own weeks; each
   // share carries a trend (latest half of the weeks against the half before).
+  // Reddit and Google don't depend on the autoposts, so they use all 8 weeks.
   const funnelRows = funnel && ['posts', 'reddit', 'search'].map((g) => {
+    const ws = g === 'posts' && judged.length ? judged : prior;
+    const h = Math.floor(ws.length / 2);
     const cur = funnelSum(g, [week]);
-    const r = funnelSum(g, recentHalf); const e = funnelSum(g, earlierHalf);
-    return { group: g, week: cur, eight: funnelSum(g, judged.length ? judged : prior),
-      usual: median(judged.map((w) => funnelSum(g, [w]).people)),
-      peopleJudge: judgeWeek(cur.people, judged.map((w) => funnelSum(g, [w]).people)),
+    const r = funnelSum(g, h >= 3 ? ws.slice(-h) : []); const e = funnelSum(g, h >= 3 ? ws.slice(-2 * h, -h) : []);
+    return { group: g, week: cur, eight: funnelSum(g, ws), weeks: ws.length,
+      usual: median(ws.map((w) => funnelSum(g, [w]).people)),
+      peopleJudge: judgeWeek(cur.people, ws.map((w) => funnelSum(g, [w]).people)),
       trend: Object.fromEntries(['multi', 'back', 'buyers'].map((k) => [k, shareTrend(r[k], r.people, e[k], e.people)])) };
   });
 

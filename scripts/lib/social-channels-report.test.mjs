@@ -362,6 +362,9 @@ test('engagement rate: above normal only when above every earlier week', () => {
   const posts = steadyPosts();
   const { report } = buildChannelsReport({ posts, people: steadyPeople(), now: NOW });
   assert.ok(['normal', 'up', 'down', 'too-few'].includes(report.tiles.rate.verdict));
+  // A week that is only the highest of 8 is not called above normal.
+  const mild = buildChannelsReport({ posts: [...posts, { id: 'mild', service: 'instagram', sentAt: '2026-12-16T17:00:00Z', lane: 'score', title: 'Mild', metrics: [{ type: 'views', value: 100 }, { type: 'reactions', value: 1 }] }], people: steadyPeople(), now: NOW }).report;
+  assert.notEqual(mild.tiles.rate.verdict, 'up');
   const r2 = buildChannelsReport({ posts: [...posts, { id: 'hot', service: 'instagram', sentAt: '2026-12-16T17:00:00Z', lane: 'score', title: 'Hot', metrics: [{ type: 'views', value: 100 }, { type: 'reactions', value: 90 }] }], people: steadyPeople(), now: NOW }).report;
   assert.equal(r2.tiles.rate.verdict, 'up');
   assert.match(buildHtml(r2), /Above normal \(usual [\d.]+%\)/);
