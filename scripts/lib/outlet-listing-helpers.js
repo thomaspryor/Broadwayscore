@@ -471,10 +471,13 @@ function atHousePhrase(rest) {
   if (words[0] === 'theatre' && words[1] === 'royal') return words.slice(0, Math.max(3, i + 1)).join(' ');
   return words.slice(0, i + 1).join(' ');
 }
+const RATING_GLYPHS_RE = /[\u2605\u2606\u2729-\u2730\u00bd\u2b50]+/g;
 function headlineNamesOtherHouse(show, headline) {
   if (!show || !headline || !require('./venue-classification').isLondonMarket(show.category) || !venuePhrase(show)) return false;
   // A spaced dash separates title and house like "at" does: The Reviews Hub's "<Show> – <House>, <Town>".
-  const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
+  // BRO-8820: a star rating glued between title and house ("PEMBERLEY★★★★Park Theatre", a WordPress RSS title
+  // with its markup stripped) is a word break, or the house's first word sticks to the title's last.
+  const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
   const mine = venueWordsOf(show);
   for (const f of titleForms(show)) {
     const at = hay.indexOf(` ${f} `);
@@ -1506,7 +1509,10 @@ function parseWpApiPosts(posts, cutoff) {
     // post.date is the site's local wall-clock stamp (no zone): its date part IS the calendar date.
     // Only the date_gmt fallback is UTC and needs converting (BRO-5499).
     const publishDate = post.date ? String(post.date).slice(0, 10) : publishedStampToLocalDate(`${String(post.date_gmt).slice(0, 19)}Z`, url);
-    items.push({ url, headline: decodeEntities(headline.replace(/<[^>]+>/g, '')).trim(), publishDate });
+    // BRO-8820: block tags become a space (anchorText, BRO-8189). The Spy in the Stalls' title.rendered is
+    // "MISS BENNET: CHRISTMAS AT PEMBERLEY</br></br><span>★★★★</span></br></br><font>Park Theatre</font>"; stripped
+    // bare it read "...PEMBERLEY★★★★Park Theatre", so the venue veto never saw "Park" and dropped the review.
+    items.push({ url, headline: anchorText(String(headline)), publishDate });
   }
   return items;
 }
