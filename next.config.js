@@ -137,6 +137,11 @@ const nextConfig = {
       'data/opening-night-monitor/**',
       'data/opening-night-timeline/**',
       'data/aggregator-archive/**',
+      // BRO-9730: weekly pipeline outputs, never read by src/. aeo crossed 1MB
+      // (aeo-visibility-tracker.js); the other two were next to cross it.
+      'data/aeo/**',
+      'data/seat-research-eval/**',
+      'data/audience-snapshots/**',
       // BRO-8155: Vercel functions run on glibc. The musl sharp/libvips build
       // (~19MB of libvips) is never loaded there; Next's trace pulls in both.
       'node_modules/@img/sharp-libvips-linuxmusl-*/**',
