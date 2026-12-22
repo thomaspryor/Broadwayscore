@@ -744,5 +744,63 @@
       }
     ],
     "queuedAt": "2026-12-22T00:10:16.274Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9736-bot-autodetect",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9736-bot-autodetect",
+    "description": "land.yml did not land land/bro-9736-bot-autodetect: the unit-tests-node gate went red at 020f2b92d2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50929469247",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9736-bot-autodetect"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "020f2b92d26ef6313df74202694eea6b05b6ed88"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50929469247"
+      }
+    ],
+    "queuedAt": "2026-12-22T00:21:04.353Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
+    "title": "Test red on main: BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
+    "description": "tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9736-bot-autodetect. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50929469247",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50929469247"
+      }
+    ],
+    "queuedAt": "2026-12-22T00:21:04.485Z"
   }
 ]
