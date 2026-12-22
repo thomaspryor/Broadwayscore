@@ -15,7 +15,7 @@ on:
       name:
         description: 'Repo variable to change'
         type: choice
-        options: ['DEPLOY_SHOW_REFRESH_SKIP_ENABLED', 'FREEZE_CLOCK_LIVE', 'LAND_PRESS_HOLD', 'EXPENSE_EMAIL_ENABLED', 'SCRAPER_COST_EMAIL_ENABLED']
+        options: ['DEPLOY_SHOW_REFRESH_SKIP_ENABLED', 'FREEZE_CLOCK_LIVE', 'LAND_PRESS_HOLD', 'EXPENSE_EMAIL_ENABLED', 'SCRAPER_COST_EMAIL_ENABLED', 'AFFILIATE_EMAIL_V2']
         required: true
       value:
         description: 'true/false, except enforce/off for LAND_PRESS_HOLD; read = print only'

@@ -19,10 +19,19 @@ test('traffic report owner email has no vars.* gate', () => {
   assert.match(s, /if: always\(\) && inputs\.send_email != 'false'/);
 });
 
-test('affiliate report email has no vars.* gate', () => {
-  const s = step(read('weekly-affiliate-report.yml'), 'Send email via Resend');
-  assert.doesNotMatch(s, /vars\./);
-  assert.doesNotMatch(s, /\n\s+if:/);
+// BRO-9749: the old affiliate report steps only stand aside for the redesigned email the owner
+// approves (AFFILIATE_EMAIL_V2), and still send whenever that email fails. No other gate.
+test('affiliate report email: no gate except the owner-approved new email, with fallback', () => {
+  const y = read('weekly-affiliate-report.yml');
+  const gate = "if: vars.AFFILIATE_EMAIL_V2 != 'true' || steps.v2.outcome == 'failure'";
+  for (const name of ['Generate affiliate report', 'Send email via Resend']) {
+    const s = step(y, name);
+    const ifs = s.match(/\n\s+if:.*/g) || [];
+    assert.deepEqual(ifs.map((l) => l.trim()), [gate], name);
+  }
+  const v2 = step(y, 'Send new affiliate email');
+  assert.match(v2, /continue-on-error: true/);
+  assert.match(v2, /id: v2/);
 });
 
 // BRO-9305: the growth brief was folded into the traffic email and retired (owner, 2026-12-14).
