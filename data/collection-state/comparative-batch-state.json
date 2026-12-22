@@ -2,27 +2,27 @@
   "openai": {
     "model": "gpt-5.6-luna",
     "answers": {
-      "a42b5da32ac4a72896be": {
-        "text": "[{\"id\":\"artsdesk--unknown.json\",\"score\":98,\"warmthRank\":1},{\"id\":\"london-box-office--eve-jawara.json\",\"score\":95,\"warmthRank\":2}]",
-        "at": "2026-12-21T20:08:35.679Z"
+      "3ebefbdbfc2faa951223": {
+        "text": "[{\"id\":\"theatreandtonic--unknown.json\",\"score\":61,\"warmthRank\":3},{\"id\":\"musical-theatre-review--libby-oconnell.json\",\"score\":62,\"warmthRank\":2},{\"id\":\"theatre-weekly--greg-stewart.json\",\"score\":64,\"warmthRank\":1},{\"id\":\"adventuresintheatreland--oviya-thirumalai.json\",\"score\":55,\"warmthRank\":5},{\"id\":\"whatsonstage--alun-hood.json\",\"score\":57,\"warmthRank\":4}]",
+        "at": "2026-12-22T03:33:23.127Z"
       }
     }
   },
   "gemini": {
     "model": "gemini-3.5-flash-lite",
     "answers": {
-      "a42b5da32ac4a72896be": {
-        "text": "[{\"id\":\"artsdesk--unknown.json\",\"score\":100,\"warmthRank\":1},{\"id\":\"london-box-office--eve-jawara.json\",\"score\":97,\"warmthRank\":2}]",
-        "at": "2026-12-21T20:10:37.256Z"
+      "3ebefbdbfc2faa951223": {
+        "text": "[{\"id\":\"musical-theatre-review--libby-oconnell.json\",\"score\":63,\"warmthRank\":1},{\"id\":\"theatre-weekly--greg-stewart.json\",\"score\":60,\"warmthRank\":2},{\"id\":\"theatreandtonic--unknown.json\",\"score\":58,\"warmthRank\":3},{\"id\":\"whatsonstage--alun-hood.json\",\"score\":55,\"warmthRank\":4},{\"id\":\"adventuresintheatreland--oviya-thirumalai.json\",\"score\":53,\"warmthRank\":5}]",
+        "at": "2026-12-22T03:34:24.562Z"
       }
     }
   },
   "claude": {
     "model": "claude-sonnet-4-6",
     "answers": {
-      "a42b5da32ac4a72896be": {
-        "text": "[{\"id\":\"london-box-office--eve-jawara.json\",\"score\":96,\"warmthRank\":1},{\"id\":\"artsdesk--unknown.json\",\"score\":93,\"warmthRank\":2}]",
-        "at": "2026-12-21T20:08:35.713Z"
+      "3ebefbdbfc2faa951223": {
+        "text": "[{\"id\":\"theatreandtonic--unknown.json\",\"score\":63,\"warmthRank\":2},{\"id\":\"musical-theatre-review--libby-oconnell.json\",\"score\":62,\"warmthRank\":3},{\"id\":\"theatre-weekly--greg-stewart.json\",\"score\":61,\"warmthRank\":4},{\"id\":\"adventuresintheatreland--oviya-thirumalai.json\",\"score\":57,\"warmthRank\":5},{\"id\":\"whatsonstage--alun-hood.json\",\"score\":65,\"warmthRank\":1}]",
+        "at": "2026-12-22T03:33:22.916Z"
       }
     }
   }
