@@ -59,7 +59,7 @@ function table(head, rows, { totalLast = false } = {}) {
   const body = rows.map((r, j) => { const tot = totalLast && j === rows.length - 1; return `<tr>${r.map((c, i) => `<td style="text-align:${align(i)};padding:7px 3px;border-top:${tot ? `2px solid ${C.ink}` : '1px solid #eef0f3'};font-size:14px;${tot ? 'font-weight:700;' : ''}${i ? 'white-space:nowrap;' : ''}">${c}</td>`).join('')}</tr>`; }).join('');
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:4px;">${th}${body}</table>`;
 }
-const cards = (xs) => `<table role="presentation" cellpadding="0" cellspacing="0" style="width:calc(100% + 12px);border-collapse:separate;border-spacing:6px 0;margin:6px -6px 0;"><tr>${xs.map(([v, l]) => `<td style="width:${Math.floor(100 / xs.length)}%;vertical-align:top;border:1px solid ${C.line};border-radius:8px;padding:8px 9px;font-size:14px;line-height:1.3;color:${C.muted};"><b style="display:block;font-size:21px;color:${C.ink};">${v}</b>${l}</td>`).join('')}</tr></table>`;
+const cards = (xs) => `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:separate;border-spacing:0;margin-top:6px;"><tr>${xs.map(([v, l]) => `<td style="width:${Math.floor(94 / xs.length)}%;vertical-align:top;border:1px solid ${C.line};border-radius:8px;padding:8px 9px;font-size:14px;line-height:1.3;color:${C.muted};"><b style="display:block;font-size:21px;color:${C.ink};">${v}</b>${l}</td>`).join('<td style="width:8px;font-size:0;">&nbsp;</td>')}</tr></table>`;
 const bars = (xs, color) => `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">${xs.map(([l, v]) => `<tr><td style="width:84px;font-size:14px;padding:4px 0;">${escapeHtml(l)}</td><td style="padding:4px 0;"><div style="width:${Math.max(1, Math.round(v * 100))}%;height:14px;background-color:${color};border-radius:0 4px 4px 0;font-size:0;">&nbsp;</div></td><td style="width:44px;text-align:right;font-size:14px;">${share(v)}</td></tr>`).join('')}</table>`;
 const swatch = (c) => `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background-color:${c};margin-right:7px;"></span>`;
 function heat(rate, lo, hi) {
@@ -77,7 +77,7 @@ function whatMoved({ site, tickets, search, accountsNew }) {
   const add = (name, series, fmt = n0) => {
     const j = judgeSeries(series);
     if (!UNUSUAL(j)) return;
-    names.push(`${name.toLowerCase()} ${j.verdict}`);
+    names.push(`${name.replace(/^(?!Google)./, (c) => c.toLowerCase())} ${j.verdict}`);
     const hist = j.history; const best = hist.length >= 8 && (j.verdict === 'up' ? j.current > Math.max(...hist) : j.current < Math.min(...hist));
     out.push(`<b>${name} ${j.verdict}:</b> ${fmt(j.current)} last week against a usual ${fmt(j.mean)}${best ? `, the ${j.verdict === 'up' ? 'highest' : 'lowest'} in ${hist.length + 1} weeks` : ''}.`);
   };
@@ -113,7 +113,7 @@ function buildMondayReport(x) {
   const under = ((search && search.under) || []).filter((r) => r.beyondChance)[0];
   let worth = null;
   if (under) worth = `rewrite the title Google shows for ${escapeHtml(x.pageName ? x.pageName(under.page.replace(/^https?:\/\/[^/]+/, '')) : under.page)}. It got ${n0(under.clicks)} clicks where our other pages at that position would get about ${n0(under.expected)}.`;
-  else if (co && co.n) worth = `winning a second visit. Only ${Math.round((co.b28 / co.n) * 100)} in 100 new visitors come back within 28 days; one more in 100 is about ${n0(Math.round(now.fresh / 1000) * 10)} more people a month.`;
+  else if (co && co.n && co.b28 / co.n < 0.2 && now.fresh >= 1000) worth = `winning a second visit. Only ${Math.round((co.b28 / co.n) * 100)} in 100 new visitors come back within 28 days; one more in 100 is about ${n0(Math.round(now.fresh / 1000) * 10)} more returning people a month.`;
 
   // Charts.
   const partial = addDays(week.end, 1).slice(0, 7) === week.end.slice(0, 7); // the month is not over
@@ -159,7 +159,7 @@ function buildMondayReport(x) {
   const html = (img) => {
     const pic = (k) => (img[k] ? `<img src="cid:${img[k]}" alt="${escapeHtml(charts[k].alt)}" width="420" style="display:block;width:100%;max-width:560px;height:auto;margin:6px 0 2px;">` : '');
     let h = `<div style="color:#4b5563;font-size:14px;">Broadway Scorecard · your Monday report</div><h1 style="font-size:20px;margin:0 0 10px;">Week of ${weekLabel}</h1>`;
-    h += say(`<b>What moved</b><br>${moved.lines.length ? moved.lines.join('<br>') : 'Nothing outside its normal weekly range.'}<br>${level}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
+    h += say(`<b>What moved</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in visitors, sources${T ? ', ticket sales' : ''} or new accounts.`}<br>${level}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, change(c, d)]));
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${escapeHtml(tickets.error)})` : ''}.`);
@@ -179,7 +179,7 @@ function buildMondayReport(x) {
     h += sec('Why returning visitors moved') + table(null, [['Returning before', n0(now.before)], [`${swatch(C.grey)}Lost: no visit this time`, `−${n0(now.before - now.stayed)}`], [`${swatch(C.blue)}Were new last time, came back`, `+${n0(now.wereNew)}`], [`${swatch(C.orange)}Back after a longer gap`, `+${n0(now.back)}`], ['Returning now', n0(ret(now))]], { totalLast: true });
     h += pic('returning') + say(`<b>${gained(now).toFixed(1)} gained for each 1 lost</b>, ${gained(prev).toFixed(1)} in the 28 days before. ${pct(stay(now))} stayed${Math.abs(stayDiff) <= 2 ? ', about the same as before' : `, from ${pct(stay(prev))}`}.`);
     h += sec('Do new visitors come back?', 'Share who returned, by when they first came') + table(['First visit', 'In 7 days', 'In 28 days', 'Days 29–56'], site.cohorts.map((c) => [range(c.from, c.to), heat((c.b7 / c.n) * 100, 3, 7), heat((c.b28 / c.n) * 100, 4, 10), heat(c.k > 1 ? (c.b56 / c.n) * 100 : null, 0, 4)]));
-    if (A) {
+    if (A && aw.length) {
       const lw = aw[aw.length - 1];
       h += sec('Accounts', x.accountTotal ? `${n0(x.accountTotal)} people have signed up` : '') + cards([[n0(A.perDay), 'active a day'], [n0(lw.fresh + lw.returning), 'last week'], [n0(A.now), 'in 28 days'], [pct(A.perDay / Math.max(1, A.now)), 'come on a typical day']]);
       h += sub('Active each week', 'margin-top:12px;') + pic('accounts') + say(`<b>${n0(A.kept)} of ${n0(A.before)}</b> accounts active in the 28 days before are still here (${pct(A.kept / Math.max(1, A.before))}). ${n0(A.fresh)} are new, ${n0(A.back)} came back, ${n0(A.before - A.kept)} were lost.`);
@@ -196,6 +196,13 @@ function buildMondayReport(x) {
   return { subject, weekLabel, moved: moved.lines, level, worth, charts, html, foot };
 }
 
+/** Final guard: a hole in the data must send the older layout, never "NaN visitors". */
+function assertClean(html) {
+  const text = html.replace(/<[^>]+>/g, ' ');
+  const bad = text.match(/\b(NaN|Infinity|undefined|null)\b/);
+  if (bad) throw new Error(`the email text contains "${bad[0]}"`);
+  return html;
+}
 const wrap = (inner) => `<div style="font-family:${FONT};font-size:15px;line-height:1.45;color:${C.ink};max-width:600px;">${inner}</div>`;
 
-module.exports = { buildMondayReport, whatMoved, change, countChange, wrap };
+module.exports = { buildMondayReport, whatMoved, change, countChange, assertClean, wrap };

@@ -23,11 +23,16 @@ function siteQueries(end, realWhere) {
   const LIM = `timestamp>='${EPOCH} 05:00:00' AND timestamp<'${addDays(end, 2)} 00:00:00' AND toDate(${TS})<=toDate('${end}') AND ${realWhere}`;
   const SEEN = `${LIM} AND ifNull(properties.$lib,'web') NOT IN ('posthog-react-native','posthog-node') AND ((event='$pageview' AND properties.$host='broadwayscorecard.com') OR (event NOT IN ('$pageview','$experiment_exposure','experiment_exposure','welcome_email_sent')))`;
   const RD = "ifNull(properties.$referring_domain,'')";
-  const SRC = `multiIf(lower(ifNull(properties.utm_medium,''))='email' OR lower(ifNull(properties.utm_source,'')) LIKE '%newsletter%' OR ${RD}='com.google.android.gm','Email', ${RD} LIKE '%google.%' AND ${RD} NOT LIKE '%gemini%','Google', match(${RD},'(reddit|facebook\\\\.com|instagram\\\\.com|^t\\\\.co$|threads\\\\.|tiktok\\\\.com|bsky|twitter\\\\.com|pinterest|youtube|linkedin)'),'Social', match(${RD},'(bing\\\\.|duckduckgo|yahoo|ecosia|brave\\\\.com|kagi|qwant|startpage)'),'Other search', match(${RD},'(chatgpt|openai|perplexity|claude\\\\.ai|gemini|copilot)'),'AI', ${RD} IN ('$direct','','broadwayscorecard.com'),'Direct','Other sites')`;
+  const SRC = `multiIf(lower(ifNull(properties.utm_medium,''))='email' OR lower(ifNull(properties.utm_source,'')) LIKE '%newsletter%' OR ${RD} IN ('com.google.android.gm','mail.google.com'),'Email', ${RD} LIKE '%google.%' AND ${RD} NOT LIKE '%gemini%','Google', match(${RD},'(reddit|facebook\\\\.com|instagram\\\\.com|^t\\\\.co$|threads\\\\.|tiktok\\\\.com|bsky|twitter\\\\.com|pinterest|youtube|linkedin)'),'Social', match(${RD},'(bing\\\\.|duckduckgo|yahoo|ecosia|brave\\\\.com|kagi|qwant|startpage)'),'Other search', match(${RD},'(chatgpt|openai|perplexity|claude\\\\.ai|gemini|copilot)'),'AI', ${RD} IN ('$direct','','broadwayscorecard.com'),'Direct','Other sites')`;
   // Per person: days with a pageview (ds), and q = the first day they showed a sign of life.
   const people = `SELECT person_id, ds, src, least(if(npv>1,pv2,9999), if(na>0,a1,9999)) q FROM (SELECT person_id, arraySort(groupUniqArrayIf(${D},event='$pageview')) ds, arraySort(groupArrayIf(200)(${D},event='$pageview'))[2] pv2, minIf(${D},event!='$pageview') a1, countIf(event!='$pageview') na, countIf(event='$pageview') npv, argMinIf(${SRC},timestamp,event='$pageview') src FROM events WHERE ${SEEN} GROUP BY person_id HAVING length(ds)>0)`;
   const PV = `event='$pageview' AND properties.$host='broadwayscorecard.com' AND ${LIM} AND person_id IN (SELECT person_id FROM (${people}) WHERE q<9999)`;
-  const visits = `SELECT any(person_id) p, min(${D}) d, count() pv, argMin(${SRC},timestamp) s, any(properties.$geoip_country_code) cc, any(properties.$device_type) dev FROM events WHERE ${PV} GROUP BY properties.$session_id`;
+  const oneVisit = `SELECT any(person_id) p, min(${D}) d, count() pv, argMin(${SRC},timestamp) s, any(properties.$geoip_country_code) cc, any(properties.$device_type) dev FROM events WHERE ${PV} GROUP BY properties.$session_id`;
+  // A visit counts when its person had shown a sign of life by the END OF THAT PERIOD. Judging
+  // older weeks with later evidence (a return next month) would make the newest week look low.
+  const visitsBy = (periodEnd) => `SELECT * FROM (SELECT v.p p, v.d d, v.pv pv, v.s s, v.cc cc, v.dev dev, w.q q FROM (${oneVisit}) v INNER JOIN (${people}) w ON v.p=w.person_id) WHERE q<=${periodEnd}`;
+  const visits = visitsBy(`${E}-7*intDiv(${E}-d,7)`);
+  const monthVisits = visitsBy(`dateDiff('day',toDate('${EPOCH}'),toLastDayOfMonth(toDate('${EPOCH}')+d))`);
   const signedIn = `SELECT toString(properties.user_id) u, groupUniqArray(${D}) ds FROM events WHERE ${LIM} AND timestamp>='2026-10-01 04:00:00' AND properties.user_id IS NOT NULL AND properties.user_id!='' AND properties.$lib IS NOT NULL GROUP BY u`;
   return {
     // Growth accounting on the RETURNING base (first seen before the window), 7 windows of 28 days.
@@ -36,7 +41,7 @@ function siteQueries(end, realWhere) {
     // New visitors who first came 28 to 83 days ago (so everyone has had 28 days to return), by first source.
     comeback: `SELECT src, count() n, countIf(arrayExists(x->x-ds[1] BETWEEN 1 AND 28,ds)) k FROM (${people}) WHERE q=ds[1] AND ds[1] BETWEEN ${E - 83} AND ${E - 28} GROUP BY src LIMIT 100`,
     weeks: `SELECT intDiv(${E}-d,7) k, uniq(p) visitors, count() visits, sum(pv) pages FROM (${visits}) WHERE d>${E - 63} GROUP BY k ORDER BY k LIMIT 100`,
-    months: `SELECT toString(toStartOfMonth(toDate('${EPOCH}')+d)) m, uniq(p) visitors FROM (${visits}) GROUP BY m ORDER BY m LIMIT 200`,
+    months: `SELECT toString(toStartOfMonth(toDate('${EPOCH}')+d)) m, uniq(p) visitors FROM (${monthVisits}) GROUP BY m ORDER BY m LIMIT 200`,
     sources: `SELECT intDiv(${E}-d,7) k, s, count() visits FROM (${visits}) WHERE d>${E - 182} GROUP BY k, s ORDER BY k LIMIT 1000`,
     countries: `SELECT ifNull(cc,'?') c, count() v FROM (${visits}) WHERE d>${E - 28} GROUP BY c ORDER BY v DESC LIMIT 300`,
     devices: `SELECT ifNull(dev,'?') c, count() v FROM (${visits}) WHERE d>${E - 28} GROUP BY c ORDER BY v DESC LIMIT 20`,
@@ -52,7 +57,7 @@ async function gatherSite(win, { phQuery = require('./posthog-query').phQueryFul
   try {
     const q = siteQueries(win.end, realWhere);
     const names = Object.keys(q); const r = {};
-    const worker = async () => { while (names.length) { const n = names.shift(); r[n] = (await phQuery(q[n])).results || []; } };
+    const worker = async () => { while (names.length) { const n = names.shift(); try { r[n] = (await phQuery(q[n])).results || []; } catch (e) { names.length = 0; throw e; } } };
     await Promise.all([worker(), worker(), worker()]);
     return shapeSite(r, win.end);
   } catch (e) { return { error: `website analytics did not load (${errText(e)})` }; }
@@ -61,7 +66,7 @@ async function gatherSite(win, { phQuery = require('./posthog-query').phQueryFul
 const N = Number;
 function shapeSite(r, end) {
   const E = dayIndex(end);
-  for (const k of ['roll', 'weeks', 'sources', 'pages', 'months']) if (!r[k] || !r[k].length) throw new Error(`no rows for ${k}`);
+  for (const k of ['roll', 'weeks', 'sources', 'pages', 'months', 'countries', 'devices', 'cohorts']) if (!r[k] || !r[k].length) throw new Error(`no rows for ${k}`);
   const endOf = (e) => addDays(EPOCH, N(e));
   const weekRow = (k) => r.weeks.find((x) => N(x[0]) === k);
   const weeks = [...Array(9)].map((_, i) => weekRow(8 - i)).map((x) => (x ? { visitors: N(x[1]), visits: N(x[2]), pages: N(x[3]) } : { visitors: 0, visits: 0, pages: 0 }));
