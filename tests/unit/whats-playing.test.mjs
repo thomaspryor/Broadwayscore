@@ -185,7 +185,7 @@ test('the page is reachable: menu link, sitemap entry and llms.txt line all poin
 test('the date picker stops at the last day a shared link can reopen', () => {
   const today = '2026-12-19';
   const last = W.lastPickableDay(today);
-  assert.equal(last, W.addDays(today, W.HORIZON_DAYS));
+  assert.equal(last, W.addDays(today, W.PICK_HORIZON_DAYS));
   // Every pickable day reopens from its ?day= link; the day after would have reopened as today.
   assert.deepEqual(W.parseDay(last, today, { allowIso: true }), { day: last, kind: 'date' });
   assert.equal(W.parseDay(W.addDays(last, 1), today, { allowIso: true }), null);
@@ -201,4 +201,34 @@ test('a "tonight" phrase starts on evening performances, from a page preset or a
   assert.equal(W.slotForParsed(null), 'any');
   const page = readFileSync(new URL('../../src/components/WhatsPlayingClient.tsx', import.meta.url), 'utf8');
   assert.match(page, /slotForParsed\(wanted\) === 'e'\) setSlot\('e'\)/, 'the page applies it to a ?day= link');
+});
+
+// BRO-9793: Tom picked a July 2027 date in December 2026 and the page stayed on today.
+test('a pick months past the posted schedules is kept, not dropped', () => {
+  const today = '2026-12-22';
+  assert.ok(W.PICK_HORIZON_DAYS >= 365, 'a visitor can pick at least a year ahead');
+  assert.equal(W.pickedDay('2027-07-10', today), '2027-07-10');
+  assert.deepEqual(W.parseDay('2027-07-10', today, { allowIso: true }), { day: '2027-07-10', kind: 'date' });
+  assert.deepEqual(W.parseDay('july 10', today), { day: '2027-07-10', kind: 'date' });
+  // Browsers that ignore min/max (iPhone Safari) land on the nearest allowed day, never nothing.
+  assert.equal(W.pickedDay('2026-12-01', today), today);
+  assert.equal(W.pickedDay('2035-01-01', today), W.lastPickableDay(today));
+  assert.equal(W.pickedDay('', today), null);
+  assert.equal(W.pickedDay('2027-02-30', today), null);
+  const page = readFileSync(new URL('../../src/components/WhatsPlayingClient.tsx', import.meta.url), 'utf8');
+  assert.match(page, /pickedDay\(e\.target\.value, today\)/, 'the picker routes every value through pickedDay');
+});
+
+test('a day past the posted schedules lists the shows scheduled to be running', () => {
+  const shows = [
+    { id: 'open-ended', status: 'open', openingDate: '2015-08-06' },
+    { id: 'closes-spring', status: 'open', openingDate: '2026-10-01', closingDate: '2027-03-01' },
+    { id: 'starts-june', status: 'upcoming', previewsStartDate: '2027-06-01' },
+    { id: 'starts-august', status: 'upcoming', previewsStartDate: '2027-08-15' },
+    { id: 'gone', status: 'closed', openingDate: '2020-01-01' },
+  ];
+  const index = W.buildIndex(shows, () => undefined, '2026-12-21');
+  assert.equal(W.playingOn(index, '2027-07-10').status, 'not-posted');
+  assert.deepEqual(W.scheduledOn(shows, '2027-07-10').map(s => s.id), ['open-ended', 'starts-june']);
+  assert.deepEqual(W.scheduledOn(shows, 'not a day'), []);
 });
