@@ -120,7 +120,7 @@ test('week 0 is the newest week, at the end of every series', () => {
 
 test('older weeks are not judged with evidence from later weeks', () => {
   const q = siteQueries('2026-12-20', '1=1');
-  for (const k of ['weeks', 'sources', 'countries', 'devices']) assert.match(q[k], /q<=353-7\*intDiv\(353-d,7\)/, k);
+  for (const k of ['weeks', 'sources', 'countries', 'devices', 'sections', 'pages']) assert.match(q[k], /q<=353-7\*intDiv\(353-d,7\)/, k);
   assert.match(q.months, /q<=dateDiff\('day',toDate\('2026-01-01'\),toLastDayOfMonth/);
 });
 
@@ -178,4 +178,36 @@ test('a hung PostHog costs the new layout, never the email: the gather gives up 
   const s = await gatherSite({ end: '2026-12-20' }, { phQuery: () => new Promise(() => {}), realWhere: '1=1', limitMs: 40 });
   assert.match(s.error, /took over/);
   assert.ok(Date.now() - t0 < 2000);
+});
+
+test('a source error that says "undefined" is named without losing the layout', () => {
+  const m = build({ app: { error: "Cannot read properties of undefined (reading 'x')" } });
+  assert.match(assertClean(m.html({})), /App numbers did not load/);
+});
+
+test('new accounts come from sign-ups, not from who PostHog first saw', () => {
+  const s = site(); const weeks = s.accountWeeks.map((w) => ({ week: new Date(Date.parse(w.end) - 6 * 864e5).toISOString().slice(0, 10), newAccounts: 5 }));
+  const signups = { weeks, daily: [{ date: '2026-12-20', newAccounts: 5 }, { date: '2026-11-22', newAccounts: 90 }] };
+  s.accountWeeks[s.accountWeeks.length - 1].fresh = 500; // old members seen for the first time
+  assert.ok(!build({ site: s, signups }).moved.some((l) => /New accounts/.test(l)));
+  assert.ok(!build({ site: s }).moved.some((l) => /New accounts/.test(l)), 'no sign-up data, no claim');
+  assert.match(build({ site: s, signups }).html({}), /and 5 people signed up/);
+});
+
+test('a real-looking move whose cause could not be checked stays out of the top box', () => {
+  const s = site(); s.why = {};
+  s.sources = { Google: Array(26).fill(3000), AI: [...Array(22).fill(5), ...Array(4).fill(300)] };
+  const m = build({ site: s });
+  assert.ok(!m.shifts.some((t) => /ChatGPT/.test(t)));
+  assert.match(m.trends.sources.find((t) => /ChatGPT/.test(t.name)).note, /could not check/);
+});
+
+test('ticket sales: every week end is fetched two days past Sunday, and a bad date is an error, not a missing sale', async () => {
+  for (const end of ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10', '2027-01-17']) {
+    let last = 0;
+    await gatherTicketWeeks({ start: new Date(Date.parse(end) - 6 * 864e5).toISOString().slice(0, 10), end }, { fetchRange: async (a, b) => { last = Math.max(last, +b); return []; } });
+    assert.equal((last - Date.parse(end)) / 864e5, 2, end);
+  }
+  const bad = await gatherTicketWeeks(week, { fetchRange: async () => [{ Id: '1', EventDate: '', Payout: '5' }] });
+  assert.match(bad.error, /unreadable date/);
 });

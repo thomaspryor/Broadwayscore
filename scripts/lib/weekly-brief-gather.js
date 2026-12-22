@@ -4,7 +4,7 @@
 // this file. Every gather returns {error} instead of throwing, so one source can never stop the email.
 const { execFileSync } = require('child_process');
 const { addDays, errText } = require('./weekly-extras');
-const { nyDay, TZ } = require('./monday-report-gather');
+const { nyDay, TZ, within } = require('./monday-report-gather');
 
 const DAY = 864e5;
 const isoDay = (d) => new Date(d).toISOString().slice(0, 10);
@@ -34,7 +34,7 @@ async function gatherTicketWeeks(win, { fetchRange = require('./affiliate-stats'
     const opts = { timeoutMs: require('./affiliate-stats').CI_FETCH_TIMEOUT_MS };
     const acts = [];
     // Impact caps one call at 45 days: walk the whole history in 35-day pieces.
-    for (let from = first; from <= win.end; from = addDays(from, 35)) {
+    for (let from = first; from < addDays(win.end, 2); from = addDays(from, 35)) {
       // Two days past Sunday: a Sunday-evening New York sale is already Monday in UTC.
       const to = addDays(from, 35) > addDays(win.end, 2) ? addDays(win.end, 2) : addDays(from, 35);
       acts.push(...await fetchRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`), opts));
@@ -157,10 +157,21 @@ async function gatherApp(win, { phQuery = require('./posthog-query').phQueryFull
   return out;
 }
 
-async function buildBriefData({ now = new Date(), win, gather = { gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, gatherSite: require('./monday-report-gather').gatherSite } } = {}) {
+/** A source that hangs is named in the email like any other failure; the job has 15 minutes for everything. */
+const MIN = 60000;
+const bounded = (ms, p, what) => within(ms, p, what).catch((e) => ({ error: errText(e) }));
+
+async function buildBriefData({ now = new Date(), win, bots = [], gather = { gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, gatherSite: require('./monday-report-gather').gatherSite } } = {}) {
   const today = isoDay(now);
-  const [tickets, search, app] = [await gather.gatherTicketWeeks(win), await gather.gatherSearchWeeks(today), await gather.gatherApp(win)];
-  const site = gather.gatherSite ? await gather.gatherSite(win) : null;
+  // Side by side, each with its own limit: about 8 minutes at the very worst, 30 seconds normally.
+  const [tickets, search, [app, site]] = await Promise.all([
+    bounded(3 * MIN, gather.gatherTicketWeeks(win), 'ticket sales'),
+    bounded(3 * MIN, gather.gatherSearchWeeks(today), 'Search Console'),
+    (async () => { // both use PostHog, so one after the other
+      const a = await bounded(2 * MIN, gather.gatherApp(win), 'app analytics');
+      return [a, gather.gatherSite ? await gather.gatherSite(win, { limitMs: 4 * MIN, whyMs: MIN, realWhere: require('./posthog-query').realUsersWhere(bots) }) : null];
+    })(),
+  ]);
   let demand = null;
   if (search && !search.error) {
     demand = await gather.gatherDemand(search.lastFinal, 17);
@@ -178,4 +189,4 @@ async function buildBriefData({ now = new Date(), win, gather = { gatherTicketWe
   return { tickets, search, app, site };
 }
 
-module.exports = { windowSums, gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, buildBriefData, TREND_TERMS };
+module.exports = { bounded, windowSums, gatherTicketWeeks, gatherSearchWeeks, gatherDemand, gatherApp, buildBriefData, TREND_TERMS };

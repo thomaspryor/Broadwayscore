@@ -27,7 +27,8 @@ function judgeShare(counts, totals, win) {
   if (!c || !t || !sum(t.r) || !sum(t.p) || t.p.some((x) => !x)) return null;
   const now = sum(c.r) / sum(t.r); const before = sum(c.p) / sum(t.p);
   const weekly = c.p.map((x, i) => x / t.p[i]);
-  const chance = Math.sqrt(before * (1 - before) * (1 / sum(t.r) + 1 / sum(t.p)));
+  const p0 = before || sum(c.r) / (sum(t.r) + sum(t.p)); // from zero: chance as if the two periods were the same
+  const chance = Math.sqrt(p0 * (1 - p0) * (1 / sum(t.r) + 1 / sum(t.p)));
   const noise = Math.max(sd(weekly) * Math.sqrt(1 / win[0] + 1 / win[1]), 1.5 * chance);
   const rel = Math.abs(now - before) / Math.max(1e-9, Math.min(before, 1 - before));
   const enough = Math.max(sum(c.r), before * sum(t.r)) >= MIN_COUNT;
@@ -43,7 +44,7 @@ function judgeLevel(series, win, { rate = false } = {}) {
   const floor = rate ? 0 : Math.sqrt(Math.max(before, 1));
   const noise = Math.max(sd(s.p), floor) * Math.sqrt(1 / win[0] + 1 / win[1]);
   const enough = rate || Math.max(sum(s.r), before * win[0]) >= MIN_COUNT;
-  const real = enough && noise > 0 && before > 0 && Math.abs(now - before) >= (win[1] <= 8 ? 4 : CUT) * noise && Math.abs(now / before - 1) >= MIN_REL;
+  const real = enough && (noise > 0 || (before === 0 && now > 0)) && Math.abs(now - before) >= (win[1] <= 8 ? 4 : CUT) * noise && (before === 0 || Math.abs(now / before - 1) >= MIN_REL);
   return { now, before, real: real ? (now > before ? 'up' : 'down') : null };
 }
 
@@ -59,12 +60,15 @@ const shareVerdict = (counts, totals) => verdict((w) => judgeShare(counts, total
 const levelVerdict = (series, opts) => verdict((w) => judgeLevel(series, w, opts));
 
 /**
- * Why a visits share rose, from {now, before, people, topPerson, pages:[[path, now, before]]}
- * where `before` is scaled to the same 28 days. Never guesses: returns the measured driver.
+ * Why a visits share moved `dir`, from {now, before, people, topPerson, topBefore, pages:[[path,
+ * now, before]]} where every `before` is scaled to the same 28 days. Never guesses: returns the
+ * measured driver, and 'total' when the count did not move with the share (the other rows did).
  */
-function driver(d) {
+function driver(d, dir) {
   if (!d) return null;
   const gain = d.now - d.before;
+  if ((dir === 'up' && gain <= 0) || (dir === 'down' && gain >= 0)) return { kind: 'total' };
+  if (gain < 0 && d.topBefore >= -0.4 * gain && d.topBefore >= 0.2 * d.before) return { kind: 'one-person', past: true, visits: d.topBefore, of: d.before };
   if (gain > 0 && d.topPerson >= 0.4 * gain && d.topPerson >= 0.2 * d.now) return { kind: 'one-person', visits: d.topPerson, of: d.now };
   const movers = (d.pages || []).map(([p, n, b]) => [p, n - b]).filter((x) => (gain > 0 ? x[1] > 0 : x[1] < 0)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   const lead = []; let got = 0;

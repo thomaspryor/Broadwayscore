@@ -19,8 +19,12 @@ const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith
 (async () => {
   const out = typeof args.out === 'string' ? args.out : 'traffic-analysis/weekly-extras.json';
   const now = typeof args.now === 'string' ? new Date(`${args.now}T12:00:00Z`) : new Date();
+  // The bot devices the traffic report left out (stored and found this run), so both halves of the
+  // email count the same visitors. Not there: the known list in posthog-query.js still applies.
+  let bots = [];
+  try { const raw = JSON.parse(fs.readFileSync(path.join(path.dirname(out), 'traffic-sources-raw.json'), 'utf8')); bots = [...((raw.history || {}).botFingerprints || []), ...(raw.detectedBots || [])]; } catch { console.error('[extras] no bot list from the traffic report; using the known list'); }
   let x;
-  try { x = await buildExtras({ now }); } catch (e) { x = { builtAt: new Date().toISOString(), search: { error: `the extras step crashed (${String(e.message).slice(0, 80)})` } }; }
+  try { x = await buildExtras({ now, bots }); } catch (e) { x = { builtAt: new Date().toISOString(), search: { error: `the extras step crashed (${String(e.message).slice(0, 80)})` } }; }
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(x, null, 2));
   // Exit now: a query that ran past its limit must not hold the step (and the email) open.

@@ -12,7 +12,12 @@ const { addDays, errText } = require('./weekly-extras');
 const TZ = 'America/New_York';
 const EPOCH = '2026-01-01'; // before PostHog tracking began (Mar 13 2026)
 const dayIndex = (iso) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${EPOCH}T00:00:00Z`)) / 864e5);
-const nyDay = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
+/** Throws on an unreadable date: "Invalid Date" sorts after every real day and would silently drop the row. */
+const nyDay = (d) => {
+  const t = new Date(d);
+  if (Number.isNaN(t.getTime())) throw new Error(`unreadable date "${d}"`);
+  return t.toLocaleDateString('en-CA', { timeZone: TZ });
+};
 const COHORTS = 4;
 
 /** Every query, keyed by name. `E` is the day index of the week's Sunday; day d is in the last 28 when d > E-28. */
@@ -35,19 +40,21 @@ function siteQueries(end, realWhere) {
   const visitsBy = (periodEnd) => `SELECT * FROM (SELECT v.p p, v.d d, v.pv pv, v.s s, v.cc cc, v.dev dev, v.land land, w.q q, w.ds[1] f FROM (${oneVisit}) v INNER JOIN (${people}) w ON v.p=w.person_id) WHERE q<=${periodEnd}`;
   const visits = visitsBy(`${E}-7*intDiv(${E}-d,7)`);
   const monthVisits = visitsBy(`dateDiff('day',toDate('${EPOCH}'),toLastDayOfMonth(toDate('${EPOCH}')+d))`);
+  // Page views, one row each, with the same end-of-week rule as visits.
+  const views = (since) => `SELECT * FROM (SELECT v.p p, v.d d, v.pg pg, v.c c, w.q q FROM (SELECT person_id p, ${D} d, properties.$pathname pg, ${SECTION} c FROM events WHERE ${PV} AND ${D}>${since}) v INNER JOIN (${people}) w ON v.p=w.person_id) WHERE q<=${E}-7*intDiv(${E}-d,7)`;
   const signedIn = `SELECT toString(properties.user_id) u, groupUniqArray(${D}) ds FROM events WHERE ${LIM} AND timestamp>='2026-10-01 04:00:00' AND properties.user_id IS NOT NULL AND properties.user_id!='' AND properties.$lib IS NOT NULL GROUP BY u`;
   // Why one row of a share table moved: what those visits landed on, and whether one person made them.
   const why = (dim, value) => {
     const v = `'${String(value).replace(/[\\']/g, '')}'`;
-    if (dim === 'sections') return `SELECT properties.$pathname x, countIf(${D}>${E - 28}) n, countIf(${D}<=${E - 28})/2 b, 0 t FROM events WHERE ${PV} AND ${D}>${E - 84} AND ${SECTION}=${v} GROUP BY x ORDER BY abs(n-b) DESC LIMIT 8`;
+    if (dim === 'sections') return `SELECT pg x, countIf(d>${E - 28}) n, countIf(d<=${E - 28})/2 b, 0 t FROM (${views(E - 84)}) WHERE c=${v} GROUP BY x ORDER BY abs(n-b) DESC LIMIT 8`;
     const col = { sources: 's', countries: 'cc', devices: 'dev' }[dim];
     return `SELECT land x, countIf(d>${E - 28}) n, countIf(d<=${E - 28})/2 b, 0 t FROM (${visits}) WHERE d>${E - 84} AND ${col}=${v} GROUP BY x ORDER BY abs(n-b) DESC LIMIT 8`;
   };
   const whyTotals = (dim, value) => {
     const v = `'${String(value).replace(/[\\']/g, '')}'`;
-    if (dim === 'sections') return `SELECT sum(n), sum(b)/2, countIf(n>0), max(n) FROM (SELECT person_id, countIf(${D}>${E - 28}) n, countIf(${D}<=${E - 28}) b FROM events WHERE ${PV} AND ${D}>${E - 84} AND ${SECTION}=${v} GROUP BY person_id)`;
+    if (dim === 'sections') return `SELECT sum(n), sum(b)/2, countIf(n>0), max(n), max(b)/2 FROM (SELECT p, countIf(d>${E - 28}) n, countIf(d<=${E - 28}) b FROM (${views(E - 84)}) WHERE c=${v} GROUP BY p)`;
     const col = { sources: 's', countries: 'cc', devices: 'dev' }[dim];
-    return `SELECT sum(n), sum(b)/2, countIf(n>0), max(n) FROM (SELECT p, countIf(d>${E - 28}) n, countIf(d<=${E - 28}) b FROM (${visits}) WHERE d>${E - 84} AND ${col}=${v} GROUP BY p)`;
+    return `SELECT sum(n), sum(b)/2, countIf(n>0), max(n), max(b)/2 FROM (SELECT p, countIf(d>${E - 28}) n, countIf(d<=${E - 28}) b FROM (${visits}) WHERE d>${E - 84} AND ${col}=${v} GROUP BY p)`;
   };
   const queries = {
     // Growth accounting on the RETURNING base (first seen before the window), 7 windows of 28 days.
@@ -60,8 +67,8 @@ function siteQueries(end, realWhere) {
     sources: `SELECT intDiv(${E}-d,7) k, s, count() visits FROM (${visits}) WHERE d>${E - 182} GROUP BY k, s ORDER BY k LIMIT 1000`,
     countries: `SELECT intDiv(${E}-d,7) k, ifNull(cc,'?') c, count() v FROM (${visits}) WHERE d>${E - 182} GROUP BY k, c LIMIT 10000`,
     devices: `SELECT intDiv(${E}-d,7) k, ifNull(dev,'?') c, count() v FROM (${visits}) WHERE d>${E - 182} GROUP BY k, c LIMIT 1000`,
-    sections: `SELECT intDiv(${E}-${D},7) k, ${SECTION} c, count() v FROM events WHERE ${PV} AND ${D}>${E - 182} GROUP BY k, c LIMIT 1000`,
-    pages: `SELECT properties.$pathname pg, countIf(${D}>${E - 28}) v, countIf(${D}<=${E - 28}) b, ${[...Array(12)].map((_, i) => `countIf(intDiv(${E}-${D},7)=${11 - i}) w${i}`).join(', ')} FROM events WHERE ${PV} AND ${D}>${E - 84} GROUP BY pg ORDER BY v DESC LIMIT 10`,
+    sections: `SELECT intDiv(${E}-d,7) k, c, count() v FROM (${views(E - 182)}) GROUP BY k, c LIMIT 1000`,
+    pages: `SELECT pg, countIf(d>${E - 28}) v, countIf(d<=${E - 28}) b, ${[...Array(12)].map((_, i) => `countIf(intDiv(${E}-d,7)=${11 - i}) w${i}`).join(', ')} FROM (${views(E - 84)}) GROUP BY pg ORDER BY v DESC LIMIT 10`,
     accountWeeks: `SELECT e, countIf(c AND NOT o) nw, countIf(c AND o) ret FROM (SELECT e, arrayExists(x->x>e-7 AND x<=e,ds) c, arrayMin(ds)<=e-7 o FROM (SELECT ds, arrayJoin(arrayMap(i->${E}-7*i,range(11))) e FROM (${signedIn}))) GROUP BY e ORDER BY e LIMIT 100`,
     account28: `SELECT countIf(a) prev, countIf(b) cur, countIf(a AND b) kept, countIf(b AND NOT a AND f>${E - 28}) nw, countIf(b AND NOT a AND f<=${E - 28}) back, sum(days)/28 perday FROM (SELECT arrayExists(x->x>${E - 56} AND x<=${E - 28},ds) a, arrayExists(x->x>${E - 28},ds) b, arrayMin(ds) f, arrayCount(x->x>${E - 28},ds) days FROM (${signedIn}))`,
   };
@@ -105,8 +112,8 @@ async function explain(site, q, phQuery, ms) {
       const [dim, name] = jobs.shift();
       try {
         const [a, b] = [await phQuery(q.why(dim, name)), await phQuery(q.whyTotals(dim, name))];
-        const [now, before, people, topPerson] = b.results[0].map(Number);
-        out[`${dim}:${name}`] = { now, before, people, topPerson, pages: a.results.map((x) => [x[0], N(x[1]), N(x[2])]) };
+        const [now, before, people, topPerson, topBefore] = b.results[0].map(Number);
+        out[`${dim}:${name}`] = { now, before, people, topPerson, topBefore, pages: a.results.map((x) => [x[0], N(x[1]), N(x[2])]) };
       } catch (e) { console.error(`[monday] no driver for ${dim} ${name}: ${errText(e)}`); }
     }
   };
@@ -145,4 +152,4 @@ function shapeSite(r, end) {
   };
 }
 
-module.exports = { SHOWN, totalsOf, ranked, siteQueries, gatherSite, shapeSite, dayIndex, nyDay, TZ };
+module.exports = { within, SHOWN, totalsOf, ranked, siteQueries, gatherSite, shapeSite, dayIndex, nyDay, TZ };
