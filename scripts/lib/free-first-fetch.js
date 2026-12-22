@@ -255,7 +255,8 @@ function dtliDirectOutcome(status, content, pathname) {
   // BRO-8920: the lane reads the homepage on every pass. It has show links,
   // not review blocks, so it needs its own positive content markers.
   if (pathname === '/') {
-    const title = /<title>\s*Did They Like It\?\s*[-–|]\s*Official Site\s*<\/title>/i;
+    // The exact homepage title is unverified (Cloudflare blocks cloud IPs), so accept any DTLI-branded title; challenge pages say 'Attention Required' / 'Just a moment'.
+    const title = /<title>[^<]*Did They Like It[^<]*<\/title>/i;
     const showLink = /href=["'](?:https:\/\/(?:www\.)?didtheylikeit\.com)?\/shows\/[^/"'?#]+\/?["']/i;
     return status === 200 && title.test(content) && showLink.test(content) ? 'page' : 'fallback';
   }

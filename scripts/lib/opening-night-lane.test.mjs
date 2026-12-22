@@ -102,7 +102,7 @@ for (const [name, makeResponse] of [
   ['forbidden', () => new Response('Forbidden', { status: 403 })],
   ['truncated', () => new Response(HOME_HTML.replace('</html>', ''))],
   ['missing show links', () => new Response(HOME_HTML.replace(SHOW_URL, '/about/'))],
-  ['wrong title', () => new Response(HOME_HTML.replace('Did They Like It? - Official Site', 'Login'))],
+  ['wrong title', () => new Response(HOME_HTML.replace('Did They Like It? - Official Site', 'Attention Required! | Cloudflare'))],
   ['network error', () => { throw new Error('fetch failed'); }],
   ['redirect to login', () => ({ status: 200, url: `${HOME}login/`, text: async () => HOME_HTML })],
   ['redirect to another host', () => ({ status: 200, url: 'https://example.com/', text: async () => HOME_HTML })],
