@@ -28,7 +28,7 @@ export default function SeenCount({ showIds, unmatched, topIds }: { showIds: str
   return (
     <section aria-labelledby="seen-title" className="card mt-3 flex items-center gap-3 sm:gap-5 px-3 py-2 sm:px-4 sm:py-3" data-testid="seen-count">
       <div className="shrink-0">
-        <h2 id="seen-title" className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted">Top {topN} seen</h2>
+        <h2 id="seen-title" className="text-xs font-bold uppercase tracking-wider text-fg-muted">Top {topN} seen</h2>
         <p className="text-4xl sm:text-5xl font-extrabold tabular-nums leading-none text-brand" aria-live="polite">
           {number}<span className="text-fg-muted">/{topN}</span>
         </p>
@@ -37,7 +37,7 @@ export default function SeenCount({ showIds, unmatched, topIds }: { showIds: str
         {!ready ? 'Counting your shows\u2026'
           : failed ? 'Couldn\u2019t load your shows. Reload to try again.'
           : askSignIn ? <>How many have you seen?<span className="hidden sm:inline">{unmatched > 0 ? ` ${unmatched} ${unmatched === 1 ? 'pick has' : 'picks have'} no show page yet.` : ''}</span></>
-          : <>{seenCount} of all {total} picks{seenCount === 0 ? '. Mark a show seen and it counts here.' : '.'}</>}
+          : <>{seenCount === 0 ? 'Mark a show seen and it counts here.' : <>{seenCount} of {total} shows seen overall.</>}</>}
       </p>
       {ready && !failed && !signedIn && (
         <button
@@ -45,7 +45,7 @@ export default function SeenCount({ showIds, unmatched, topIds }: { showIds: str
           onClick={signIn}
           className="shrink-0 min-h-[44px] rounded-lg bg-cta px-3 py-1.5 text-sm font-bold text-white text-shadow-cta hover:opacity-90 transition-opacity"
         >
-          {askSignIn ? 'Sign in to count' : 'Sign in to keep it'}
+          {askSignIn ? 'Sign in to count' : 'Sign in to save'}
         </button>
       )}
     </section>
