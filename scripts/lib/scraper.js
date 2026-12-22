@@ -5,7 +5,7 @@
  * Tries multiple scraping services with smart ordering:
  * - Public sites (IBDB, Broadway.com): Playwright first (free), then BD/SB
  * - BroadwayWorld: Playwright first (complex JS rendering)
- * - DTLI show pages: direct fetch (free), then the provider chain on failure
+ * - DTLI homepage and show pages: direct fetch (free), then the provider chain on failure
  * - All other sites: Scrapingdog → Bright Data → ScrapingBee → Playwright
  *
  * Usage:
@@ -1757,22 +1757,28 @@ async function fetchPage(url, options = {}) {
     return null;
   }
 
-  // BRO-4244: DTLI serves complete review HTML without a proxy. Keep this
-  // narrow: listings, sitemaps, and other hosts retain their existing routes.
+  // BRO-4244, BRO-8920: DTLI serves its homepage and complete review HTML
+  // without a proxy. Other listings, sitemaps and hosts keep their routes.
   // Cloudflare can still block runner IPs, so a failed or incomplete direct
   // response must fall through to the normal provider chain.
   if (!preferPlaywright && requestedUrl && requestedUrl.protocol === 'https:' &&
       ['didtheylikeit.com', 'www.didtheylikeit.com'].includes(requestedUrl.hostname) &&
-      /^\/shows\/[^/]+\/?$/.test(requestedUrl.pathname)) {
+      (requestedUrl.pathname === '/' || /^\/shows\/[^/]+\/?$/.test(requestedUrl.pathname))) {
     console.log('  → Trying direct DTLI fetch...');
     try {
       const response = await fetch(url, { headers: { 'User-Agent': DIRECT_USER_AGENT }, signal: AbortSignal.timeout(10000) });
       const content = response.status === 200 || response.status === 404 ? await response.text() : '';
+      // Homepage URL verification is normally skipped. A redirect to a login
+      // page or another host must not suppress the paid fallback.
+      const finalUrl = new URL(response.url || url);
+      const homepageRedirectOk = requestedUrl.pathname !== '/' ||
+        (finalUrl.protocol === 'https:' && finalUrl.pathname === '/' &&
+          ['didtheylikeit.com', 'www.didtheylikeit.com'].includes(finalUrl.hostname));
       // BRO-7532: a genuine DTLI "Page not found" (show page not created yet) is
       // the same document the paid chain would return as a success; answer with
       // it instead of paying. Every other non-page answer still falls through.
-      const outcome = _isChallengeOrGarbage(content) ? 'fallback'
-        : require('./free-first-fetch').dtliDirectOutcome(response.status, content);
+      const outcome = !homepageRedirectOk || _isChallengeOrGarbage(content) ? 'fallback'
+        : require('./free-first-fetch').dtliDirectOutcome(response.status, content, requestedUrl.pathname);
       if (outcome === 'page' || (outcome === 'not-found' && process.env.DTLI_DIRECT_404_PAID !== '1')) {
         if (outcome === 'not-found') console.log('  ℹ️  DTLI has no page for this show yet (direct 404), paid chain skipped');
         const checked = _checkAndReturn({ content, format: 'html', source: 'direct' }, 'Direct');
