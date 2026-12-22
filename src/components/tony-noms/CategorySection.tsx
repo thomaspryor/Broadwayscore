@@ -707,11 +707,11 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
         {sub && <div className="text-xs text-fg-muted mt-0.5 leading-snug">{sub}</div>}
       </div>
       <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-        {/* Our model's pick: arrives once every show has opened (owner, Dec 22). */}
+        {/* Our model's pick: arrives in May once every show has opened and nominations are out (owner, Dec 22). */}
         <div
           className="w-8 h-11 sm:w-11 lg:w-[68px] lg:h-[68px] rounded-lg border border-amber-400/20 text-amber-300/70 text-[9px] sm:text-xs lg:text-base font-bold flex items-center justify-center flex-shrink-0"
           style={{ background: 'rgba(245, 158, 11, 0.08)' }}
-          title="Our win pick arrives once every show has opened" aria-label="Our pick: arrives once every show has opened"
+          title="Our win pick arrives in May, after nominations" aria-label="Our pick: arrives in May, after nominations"
         >TBD</div>
         <ScoreBadge
           score={tbd ? null : show.compositeScore}
