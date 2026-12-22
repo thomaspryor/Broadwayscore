@@ -5,6 +5,7 @@ const path = require('path');
 
 const { buildMentionRegex } = require('./slug-mismatch.check.js');
 const { classifyUnmatchedReview } = require('./fulltext-mention-triage.js');
+const { shippedByAnotherFile } = require('./shipped-source.js');
 const { settledAsThisShow } = require('../unnamed-show-settlement');
 
 const name = 'fulltext-mentions-show';
@@ -41,14 +42,18 @@ function run(show, context) {
 
   const violations = [];
   const shortWarnings = [];
+  const saved = [];
   for (const filename of files) {
-    let data;
+    const filePath = path.join(showDir, filename);
     try {
-      data = JSON.parse(fs.readFileSync(path.join(showDir, filename), 'utf8'));
-    } catch {
-      continue;
-    }
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (data) saved.push({ filename, filePath, data });
+    } catch { /* unreadable file: skipped */ }
+  }
+  for (const { filename, data } of saved) {
     if (!data.url || !shippedByUrl.has(data.url)) continue;
+    // BRO-8697: an excluded copy that shares the live review's URL did not ship.
+    if (shippedByAnotherFile(filename, data, saved, show)) continue;
 
     // Concatenate signals that could carry a title mention
     const haystack = [

@@ -5,6 +5,8 @@ const path = require('path');
 
 const { urlMentionsAnySlug, buildAcceptSlugs, urlSearchSlug } = require('./slug-mismatch.check.js');
 
+const { shippedByAnotherFile } = require('./shipped-source.js');
+
 const name = 'roundup-url-mismatch';
 const description = 'Source review-text file has bwwRoundupUrl whose slug does not match this show (cross-show attribution)';
 
@@ -32,20 +34,23 @@ function run(show, context) {
   }
 
   const mismatches = [];
+  const saved = [];
   for (const filename of files) {
-    let data;
+    const filePath = path.join(showDir, filename);
     try {
-      data = JSON.parse(fs.readFileSync(path.join(showDir, filename), 'utf8'));
-    } catch {
-      continue;
-    }
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      if (data) saved.push({ filename, filePath, data });
+    } catch { /* unreadable file: skipped */ }
+  }
+  for (const { filename, data } of saved) {
     const roundupUrl = data.bwwRoundupUrl;
     if (!roundupUrl) continue;
 
     const urlSlug = urlSearchSlug(roundupUrl);
     if (urlMentionsAnySlug(urlSlug, acceptSlugs)) continue;
 
-    const shipped = data.url && shippedByUrl.has(data.url);
+    // BRO-8697: an excluded copy that shares the live review's URL did not ship.
+    const shipped = data.url && shippedByUrl.has(data.url) && !shippedByAnotherFile(filename, data, saved, show);
     mismatches.push({
       filename,
       bwwRoundupUrl: roundupUrl,

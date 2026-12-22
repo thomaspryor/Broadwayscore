@@ -1,5 +1,7 @@
 'use strict';
 
+const { wrongProductionStands, wrongShowStands } = require('./shipped-source.js');
+
 // BRO-3634: triage hints, never exclusion decisions. An absent title alone
 // cannot distinguish a legitimate excerpt from another production's article.
 // Keep evidence to field names/enums/counts so the public audit never copies
@@ -9,10 +11,15 @@ function classifyUnmatchedReview(record, haystackLength) {
   const evidence = [];
   const tier = record.contentTier;
   const quality = record.textQuality;
-  if (record.wrongProduction === true || record.wrongShow === true) {
+  // BRO-8697: the rebuild ignores a flag that was cleared (the review ships on
+  // purpose), so it is not evidence here either. An approved clear sets
+  // wrongProductionManualClear and leaves wrongProduction=true on disk.
+  const wrongProduction = wrongProductionStands(record);
+  const wrongShow = wrongShowStands(record);
+  if (wrongProduction || wrongShow) {
     bucket = 'wrong-production';
-    if (record.wrongProduction === true) evidence.push('wrongProduction=true');
-    if (record.wrongShow === true) evidence.push('wrongShow=true');
+    if (wrongProduction) evidence.push('wrongProduction=true');
+    if (wrongShow) evidence.push('wrongShow=true');
   } else if (record.isRoundupArticle === true) {
     bucket = 'roundup';
     evidence.push('isRoundupArticle=true');
@@ -50,7 +57,7 @@ function classifyUnmatchedReview(record, haystackLength) {
 }
 
 // BRO-7666: a hit is evidence of contamination only when the record is already
-// flagged wrongProduction/wrongShow. A bare excerpt/stub/unresolved review
+// flagged wrongProduction/wrongShow and nothing cleared the flag. A bare excerpt/stub/unresolved review
 // lacking the title is routine backlog (it stays in the snapshot + triage
 // plans) and must not trip the daily digest row on every new ingest. The
 // pipeline's "show title not found" textIssue is NOT evidence: it is the same
