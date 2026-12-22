@@ -864,5 +864,36 @@
       }
     ],
     "queuedAt": "2026-12-22T02:47:38.465Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9745-recheck-burst",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9745-recheck-burst",
+    "description": "land.yml did not land land/bro-9745-recheck-burst: the scripts-lib-tests gate went red at 5470f9dcdb. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/50963227520",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9745-recheck-burst"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "5470f9dcdb40e46e76bbe80b81d3668ef95c66f7"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50963227520"
+      }
+    ],
+    "queuedAt": "2026-12-22T03:34:19.285Z"
   }
 ]
