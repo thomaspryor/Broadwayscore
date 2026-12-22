@@ -74,7 +74,7 @@ function usable(expenses) {
  * costs WITHOUT it, so every cost figure leaves it out and it is reported on its own line.
  * The Claude Max plan itself (vendorKey anthropic-max) stays in costs.
  */
-const isAnthropicOverage = (r) => r.vendorKey === 'anthropic' && r.kind === 'usage-recharge';
+const { isAnthropicOverage } = require('./finance-stats'); // one definition, shared with the dashboard
 
 
 function inRange(rows, from, to) { // inclusive YYYY-MM-DD

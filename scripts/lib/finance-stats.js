@@ -54,10 +54,18 @@ function sumBy(rows, keyFn, valFn) {
  * @param {number} opts.monthsBack how many months of trend (default 12)
  * @param {number|null} opts.cashOnHand optional, enables runway
  */
-function computeFinanceStats({ expenses: rawExpenses = [], revenue = [], asOfMonth, monthsBack = 12, cashOnHand = null } = {}) {
+/**
+ * Anthropic overage (owner, Dec 22): Claude usage top-ups beyond the plan. The owner's
+ * preferred cost view leaves it out (dashboard toggle, owner cost emails). The Claude Max
+ * plan (vendorKey anthropic-max) is not overage and always counts.
+ */
+const isAnthropicOverage = (e) => !!e && e.vendorKey === 'anthropic' && e.kind === 'usage-recharge';
+
+function computeFinanceStats({ expenses: rawExpenses = [], revenue = [], asOfMonth, monthsBack = 12, cashOnHand = null, excludeOverage = false } = {}) {
   // Rows marked excluded (externally paid — see finance-vendors.json
   // externallyPaid) never count toward any total; surfaced separately below.
-  const expenses = rawExpenses.filter((e) => !e.excluded);
+  const overageRows = excludeOverage ? rawExpenses.filter((e) => !e.excluded && isAnthropicOverage(e)) : [];
+  const expenses = rawExpenses.filter((e) => !e.excluded && !(excludeOverage && isAnthropicOverage(e)));
   const excludedRows = rawExpenses.filter((e) => e.excluded);
 
   const allMonths = [
@@ -130,7 +138,11 @@ function computeFinanceStats({ expenses: rawExpenses = [], revenue = [], asOfMon
   const burnRate = last3.length ? round2(last3.reduce((s, t) => s + t.expense, 0) / last3.length) : 0;
   const runwayMonths = cashOnHand != null && burnRate > 0 ? round2(cashOnHand / burnRate) : null;
 
+  const val2 = (e) => (e.amountBusiness != null ? e.amountBusiness : e.amountUsd) || 0;
   return {
+    overageExcluded: excludeOverage
+      ? { count: overageRows.filter((e) => monthSet.has(monthKey(e.date))).length, totalUsd: round2(overageRows.filter((e) => monthSet.has(monthKey(e.date))).reduce((s, e) => s + val2(e), 0)) }
+      : null,
     asOfMonth: latest,
     current,
     previous: prev,
@@ -153,4 +165,4 @@ function computeFinanceStats({ expenses: rawExpenses = [], revenue = [], asOfMon
   };
 }
 
-module.exports = { computeFinanceStats, monthKey, recentMonths };
+module.exports = { computeFinanceStats, monthKey, recentMonths, isAnthropicOverage };
