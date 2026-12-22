@@ -9498,5 +9498,43 @@
       "incomingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-globe-theatre-shakespeares-globe-london",
       "incomingPublishDate": null
     }
+  },
+  {
+    "recordedAt": "2026-12-22T16:13:53.936Z",
+    "showId": "the-dead-1904-off-broadway-2026",
+    "newFile": "timeout--adam-feldman.json",
+    "ok": false,
+    "file": "timeout--unknown.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.timeout.com/newyork/theater/the-dead-1904",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2024-12-03",
+      "incomingUrl": "https://www.timeout.com/newyork/blog/theater-review-the-dead-1904-invites-audiences-to-a-joycean-party-120816",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-22T16:46:27.549Z",
+    "showId": "a-christmas-carol-off-broadway-2026",
+    "newFile": "guardian--unknown.json",
+    "ok": false,
+    "file": "guardian--unknown.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.theguardian.com/stage/2026/dec/04/a-christmas-carol-royal-lyceum-edinburgh",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-12-04",
+      "incomingUrl": "https://www.theguardian.com/stage/2026/dec/21/scrooge-the-musical-review-marti-pellow-wet-wet-wet-charles-dickens-christmas-carol",
+      "incomingPublishDate": null
+    }
   }
 ]
