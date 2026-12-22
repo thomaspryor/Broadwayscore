@@ -1017,7 +1017,11 @@ function itemReadsAsReview(item, show, { titleAtHouse = false } = {}) {
 function titleAtOwnHouse(bare, forms, show) {
   const houses = venueForms(show).filter((v) => v.split(/\s+/).length >= 2);
   if (!houses.length) return false;
-  return forms.some((f) => houses.some((v) => bare === `${f} at ${v}` || bare === `${f} at the ${v}`));
+  if (forms.some((f) => houses.some((v) => bare === `${f} at ${v}` || bare === `${f} at the ${v}`))) return true;
+  // The full stored title, normalized as one phrase: normalizeTitle drops a trailing "The Musical" from a bare title,
+  // not mid-phrase, so "Paddington The Musical at Savoy Theatre" only equals the whole phrase normalized together.
+  const title = String((show && show.title) || '').replace(/[_/]+/g, ' ');
+  return !!title && houses.some((v) => bare === hyphenSpaced(`${title} at ${v}`) || bare === hyphenSpaced(`${title} at the ${v}`));
 }
 
 // Both markets known and different (broadway | west-end | regional | tour); an unknown market stays a rival.

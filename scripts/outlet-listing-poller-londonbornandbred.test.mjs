@@ -67,6 +67,10 @@ test('bare-title and "<Title> at <own house>" headlines read as reviews; another
   assert.equal(read('Jack and the Beanstalk at Hackney Empire'), true);
   assert.equal(read('Jack and the Beanstalk at Hackney Empire extends run'), false);
   assert.equal(read('Jack and the Beanstalk at the Emerald Theatre'), false);
+  const padd = { id: 'paddington-the-musical-west-end-2025', title: 'Paddington The Musical', venue: 'Savoy Theatre', category: 'west-end' };
+  assert.equal(itemReadsAsReview({ url: base + 'x', headline: 'PADDINGTON THE MUSICAL AT THE SAVOY THEATRE', description: '' }, padd, { titleAtHouse: true }), true, 'full title with "The Musical"');
+  const kh = { id: 'god-is-a-woman-the-musical-off-west-end-2026', title: 'God Is A Woman The Musical', venue: "King's Head Theatre", category: 'off-west-end' };
+  assert.equal(itemReadsAsReview({ url: base + 'x', headline: 'God Is A Woman The Musical at the King’s Head Theatre', description: '' }, kh, { titleAtHouse: true }), true, 'curly apostrophe in house');
 });
 
 test('feed is title-led so promo, listicle and non-review posts are not filed as reviews', () => {
