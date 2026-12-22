@@ -370,6 +370,13 @@ function mergeByFiles(classes, filesById, { pinned = new Set() } = {}) {
 const SELF_TEST_TITLE_RE = /^\s*LIVE-API TEST \(ignore, auto-closes\)/i;
 const isSelfTestCard = (card) => SELF_TEST_TITLE_RE.test(String((card && card.title) || ''));
 
+// BRO-9754: app-parity-watch (BRO-9475) files one "App parity (BRO-N): bring ... to the iPhone app" card per
+// website change to a screen the app copies. That is the watch working as designed, so four of them in 30
+// days is four web changes, not a problem coming back. Each carries an APP-PARITY-WEB marker.
+const APP_PARITY_MARKER_RE = /APP-PARITY-WEB\s+\S+/;
+const APP_PARITY_TITLE_RE = /^\s*App parity \(/i;
+const isAppParityPortCard = (card) => APP_PARITY_TITLE_RE.test(String((card && card.title) || '')) && APP_PARITY_MARKER_RE.test(String((card && card.description) || ''));
+
 function detectClasses(cards, ledger, opts = {}) {
   const now = opts.now != null ? opts.now : Date.now();
   const windowDays = opts.windowDays || 30;
@@ -382,6 +389,7 @@ function detectClasses(cards, ledger, opts = {}) {
   for (const card of cards) {
     if (!card || !card.title || ms(card.createdAt) > now) continue;
     if (isSelfTestCard(card)) continue; // a test card is never a case, nor a root card
+    if (isAppParityPortCard(card)) { byId.set(card.identifier, card); continue; } // one port task per web change is the design, not a recurrence
     byId.set(card.identifier, card);
     const marker = rootCauseMarker(card.description);
     if (marker) {
@@ -780,6 +788,7 @@ function missClasses(misses, cards = [], opts = {}) {
 
 module.exports = {
   isSelfTestCard,
+  isAppParityPortCard,
   ALL_MARKETS,
   ALL_MARKETS_WINDOW_DAYS,
   MISS_KEY_RE,
