@@ -1,32 +1,32 @@
 {
  "city": "san-diego-ca",
- "today": "2026-12-16",
+ "today": "2026-12-22",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 23,
+  "shows": 28,
   "images": 0,
-  "publishedReviews": 131,
+  "publishedReviews": 153,
   "excludedFiles": 0,
   "reviewsWithoutText": 38,
   "tourStops": 0,
-  "coverageShows": 15,
+  "coverageShows": 18,
   "totalShows": 69,
-  "totalPublished": 171
+  "totalPublished": 170
  },
- "flaggedByGemini": 27,
- "flaggedByOpenAI": 27,
+ "flaggedByGemini": 30,
+ "flaggedByOpenAI": 34,
  "flaggedLocalChecks": 0,
- "flaggedAny": 34,
- "flaggedByBoth": 20,
- "triagedItems": 9,
- "confirmed": 3,
+ "flaggedAny": 41,
+ "flaggedByBoth": 23,
+ "triagedItems": 10,
+ "confirmed": 4,
  "falsePositives": 6,
- "fixed": 3,
+ "fixed": 4,
  "remaining": [],
- "untriaged": 34,
+ "untriaged": 41,
  "flags": [
   {
    "kind": "show",
@@ -389,6 +389,78 @@
    "detail": "page 2026-08-07, ours empty"
   },
   {
+   "kind": "show",
+   "id": "ni-mi-madre-regional-2026",
+   "label": "Ni Mi Madre",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-08-13, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "ni-mi-madre-regional-2026",
+   "label": "Ni Mi Madre",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-08-13, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "rock-of-ages-regional-2026",
+   "label": "Rock of Ages",
+   "model": "openai",
+   "code": "closing-date",
+   "detail": "ours 2026-09-13 / page 2026-09-20"
+  },
+  {
+   "kind": "show",
+   "id": "dear-evan-hansen-cygnet-regional-2026",
+   "label": "Dear Evan Hansen",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-09-09, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "a-black-billed-cuckoo-regional-2026",
+   "label": "A Black-billed Cuckoo",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-09-15, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "a-black-billed-cuckoo-regional-2026",
+   "label": "A Black-billed Cuckoo",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-09-15, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "a-black-billed-cuckoo-regional-2026",
+   "label": "A Black-billed Cuckoo",
+   "model": "openai",
+   "code": "venue",
+   "detail": "ours \"La Jolla Playhouse, La Jolla, CA\" / page \"Mandell Weiss Forum\""
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-carol-regional-2026|https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12|jad adams",
+   "label": "A Christmas Carol | Plays To See / Jad Adams",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "Venue: Jack Studio Theatre"
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-carol-regional-2026|https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12|jad adams",
+   "label": "A Christmas Carol | Plays To See / Jad Adams",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "Venue: Jack Studio Theatre"
+  },
+  {
    "kind": "review",
    "id": "boy-my-greatness-regional-2026|https://www.broadwayworld.com/san-diego/article/review-boy-my-greatness-at-loud-fridge-theatre-group-20260708|erinmarie reiter",
    "label": "Boy My Greatness | BroadwayWorld / ErinMarie Reiter",
@@ -427,22 +499,6 @@
    "model": "openai",
    "code": "score-vs-text",
    "detail": "text reads rave, score 79"
-  },
-  {
-   "kind": "review",
-   "id": "the-cottage-regional-2026|https://12thnight.ca/2026/11/15/care-for-a-cup-of-tea-a-romantic-getaway-interrupted-with-news-the-cottage-opens-the-teatro-live-season-a-review|liz nicholls",
-   "label": "The Cottage | 12thNight.ca / Liz Nicholls",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "The Cottage Theatre : Teatro Live!"
-  },
-  {
-   "kind": "review",
-   "id": "the-cottage-regional-2026|https://12thnight.ca/2026/11/15/care-for-a-cup-of-tea-a-romantic-getaway-interrupted-with-news-the-cottage-opens-the-teatro-live-season-a-review|liz nicholls",
-   "label": "The Cottage | 12thNight.ca / Liz Nicholls",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "Theatre : Teatro Live! ... Where : Varscona Theatre, 10329 83 Ave."
   },
   {
    "kind": "coverage",
@@ -699,6 +755,54 @@
    "model": "gemini",
    "code": "missing-review-candidate",
    "detail": "San Diego Union-Tribune / Pam Kragen 2026-09-14 https://sg.headtopics.com/news/review-cygnet-s-evan-hansen-finds-the-heart-in-dazzling-87707566"
+  },
+  {
+   "kind": "coverage",
+   "id": "a-black-billed-cuckoo-regional-2026",
+   "label": "A Black-billed Cuckoo",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "San Diego Jewish World / Sandi Masori 2026-09-28 https://www.sdjewishworld.com/2026/09/28/191064/"
+  },
+  {
+   "kind": "coverage",
+   "id": "a-black-billed-cuckoo-regional-2026",
+   "label": "A Black-billed Cuckoo",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Berkshire Fine Arts / Shaon Eubanks 2026-09-28 https://akamai.hymanhayes.com/09-28-2026_black-billed-cuckoo-at-la-jolla.htm"
+  },
+  {
+   "kind": "coverage",
+   "id": "a-black-billed-cuckoo-regional-2026",
+   "label": "A Black-billed Cuckoo",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "San Diego Jewish World / Sandi Masori 2026-09-28 https://www.sdjewishworld.com/2026/09/28/191064/"
+  },
+  {
+   "kind": "coverage",
+   "id": "good-night-oscar-regional-2026",
+   "label": "Good Night, Oscar",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Carol's Theatre Reviews / Carol Davis 2026-09-20 https://gilatwo.blogspot.com/2026/09/good-night-oscar-must-see-at-north.html"
+  },
+  {
+   "kind": "coverage",
+   "id": "good-night-oscar-regional-2026",
+   "label": "Good Night, Oscar",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "North County Daily Star / Tom Robertson 2026-09-22 https://northcountydailystar.com/north-coast-reps-good-night-oscar-a-touching-and-mesmerizing-production/"
+  },
+  {
+   "kind": "coverage",
+   "id": "ripcord-regional-2026",
+   "label": "Ripcord",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Carol's Theatre Reviews / Carol Davis 2026-10-13 https://gilatwo.blogspot.com/2026/10/ripcord-at-roustabouts-not-for-faint-of.html"
   }
  ]
 }

@@ -1,32 +1,37 @@
 {
  "city": "chicago-il",
- "today": "2026-12-16",
+ "today": "2026-12-22",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 22,
+  "shows": 27,
   "images": 0,
-  "publishedReviews": 115,
+  "publishedReviews": 138,
   "excludedFiles": 0,
-  "reviewsWithoutText": 157,
+  "reviewsWithoutText": 163,
   "tourStops": 0,
-  "coverageShows": 14,
+  "coverageShows": 17,
   "totalShows": 814,
-  "totalPublished": 5859
+  "totalPublished": 5879
  },
- "flaggedByGemini": 30,
- "flaggedByOpenAI": 37,
- "flaggedLocalChecks": 25,
- "flaggedAny": 73,
- "flaggedByBoth": 19,
- "triagedItems": 11,
- "confirmed": 2,
- "falsePositives": 9,
+ "flaggedByGemini": 37,
+ "flaggedByOpenAI": 47,
+ "flaggedLocalChecks": 20,
+ "flaggedAny": 80,
+ "flaggedByBoth": 24,
+ "triagedItems": 13,
+ "confirmed": 3,
+ "falsePositives": 10,
  "fixed": 2,
- "remaining": [],
- "untriaged": 73,
+ "remaining": [
+  {
+   "item": "show:little-shop-of-horrors-biograph-regional-2026:review-text-later-closing-unconfirmed",
+   "reason": "Porchlight theatre page says \"Show closes December 20\" (extended). status+closingDate fixed by pending-fix plan bro-9437. BRO-9437."
+  }
+ ],
+ "untriaged": 80,
  "flags": [
   {
    "kind": "show",
@@ -206,6 +211,62 @@
   },
   {
    "kind": "show",
+   "id": "agnes-of-god-regional-2023",
+   "label": "Agnes of God",
+   "model": "openai",
+   "code": "opening-date",
+   "detail": "ours 2023-06-07 / page 2023-06-04"
+  },
+  {
+   "kind": "show",
+   "id": "agnes-of-god-regional-2023",
+   "label": "Agnes of God",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2023-06-01, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "next-to-normal-regional-2023",
+   "label": "Next To Normal",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2023-07-26, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "next-to-normal-regional-2023",
+   "label": "Next To Normal",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2023-07-26, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "what-the-constitution-means-to-me-regional-2023",
+   "label": "What the Constitution Means to Me",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2023-10-04, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "a-streetcar-named-desire-regional-2024",
+   "label": "A Streetcar Named Desire",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2024-03-13, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "revolution-regional-2023",
+   "label": "Revolution",
+   "model": "openai",
+   "code": "opening-date",
+   "detail": "ours 2023-09-18 / page 2023-09-07"
+  },
+  {
+   "kind": "show",
    "id": "million-dollar-quartet-regional-2024",
    "label": "Million Dollar Quartet",
    "model": "local",
@@ -230,24 +291,8 @@
   },
   {
    "kind": "show",
-   "id": "all-the-world-regional-2026",
-   "label": "All the World",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
    "id": "its-a-wonderful-life-a-live-radio-play-regional-2025",
    "label": "It's a Wonderful Life - A Live Radio Play",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "home-im-darling-regional-2026",
-   "label": "Home, I'm Darling",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -334,24 +379,8 @@
   },
   {
    "kind": "show",
-   "id": "oh-buddy-regional-2026",
-   "label": "Oh, Buddy",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
    "id": "whos-holiday-regional-2026",
    "label": "Who's Holiday!",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "tituba-regional-2026-court-theatre",
-   "label": "Tituba",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -387,6 +416,14 @@
    "model": "openai",
    "code": "wrong-production",
    "detail": "1619: THE JOURNEY OF A PEOPLE plays at the Fleetwood-Jourdain Theatre on Saturday evenings and Sunday afternoons through June 30."
+  },
+  {
+   "kind": "review",
+   "id": "1776-regional-2024|https://chicagoreader.com/performing-arts/theater/theater-review/1776-marriott-theatre|jack helbig",
+   "label": "1776 | Chicago Reader / Jack Helbig",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2024-09-04 / article 2024-11-19"
   },
   {
    "kind": "review",
@@ -622,6 +659,54 @@
   },
   {
    "kind": "review",
+   "id": "a-christmas-carol-regional-2026-paramount-theatre|https://chicagoreader.com/performing-arts/theater/theater-review/christmas-carol-goodman-theatre-paramount-theatre-2026|kerry reid",
+   "label": "A Christmas Carol | Chicago Reader / Kerry Reid",
+   "model": "gemini",
+   "code": "non-review:roundup",
+   "detail": "This article is a roundup reviewing two different productions of A Christmas Carol, including the one at Paramount Theatre."
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-carol-regional-2026-paramount-theatre|https://chicagoreader.com/performing-arts/theater/theater-review/christmas-carol-goodman-theatre-paramount-theatre-2026|kerry reid",
+   "label": "A Christmas Carol | Chicago Reader / Kerry Reid",
+   "model": "openai",
+   "code": "non-review:roundup",
+   "detail": "The article compares and positively assesses A Christmas Carol productions at Goodman and Paramount."
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-story-regional-2022|https://www.chi-mt.com/reviews/marriott-christmas-story-nov-22|barry reszel",
+   "label": "A Christmas Story | Chi Mt / Barry Reszel",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2022-11-14 / article 2024-11-14"
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-story-regional-2022|https://www.chi-mt.com/reviews/marriott-christmas-story-nov-22|barry reszel",
+   "label": "A Christmas Story | Chi Mt / Barry Reszel",
+   "model": "gemini",
+   "code": "long-after-run",
+   "detail": "article dated 2024-11-14, run closed 2023-01-01"
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-story-regional-2022|https://chicagotheaterandarts.com/2022/11/11/a-delightful-christmas-story-works-well-on-marriott-stage|jodie jacobs",
+   "label": "A Christmas Story | Chicago Theater and Arts / Jodie Jacobs",
+   "model": "gemini",
+   "code": "star-band",
+   "detail": "article prints 3 Stars should score 51-70, scored 76"
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-story-regional-2022|https://chicagotheaterandarts.com/2022/11/11/a-delightful-christmas-story-works-well-on-marriott-stage|jodie jacobs",
+   "label": "A Christmas Story | Chicago Theater and Arts / Jodie Jacobs",
+   "model": "openai",
+   "code": "star-band",
+   "detail": "article prints 3 Stars Recommended should score 51-70, scored 76"
+  },
+  {
+   "kind": "review",
    "id": "paranormal-activity-chicago-regional-2025|https://stageandcinema.com/2025/10/18/paranormal-activity-chicago-shakespeare|emma s rund",
    "label": "paranormal-activity-chicago-regional-2025 | Stage and Cinema",
    "model": "local",
@@ -635,14 +720,6 @@
    "model": "local",
    "code": "no-review-text-file",
    "detail": "https://www.conversationswithedtracy.com/picksinsix/2025/10/19/picksinsix-review-paranormal-activity-chicago-shakespeare-theatre"
-  },
-  {
-   "kind": "show",
-   "id": "little-shop-of-horrors-biograph-regional-2026",
-   "label": "Little Shop of Horrors",
-   "model": "local",
-   "code": "review-text-later-closing-unconfirmed",
-   "detail": "ours 2026-12-13 / one site says review text \"through 2026-12-20\" (https://stageandcinema.com/2026/11/30/little-shop-of-horrors-porchlight-review/) (the writer needs a second host or the theatre listing)"
   },
   {
    "kind": "show",
@@ -1055,6 +1132,70 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "BroadwayWorld Chicago / Angela Lin 2026-08-23 https://www.broadwayworld.com/chicago/article/Review-I-LOVE-YOU-BECAUSE-at-Oil-Lamp-Theater-20260823"
+  },
+  {
+   "kind": "coverage",
+   "id": "dial-m-for-murder-regional-2026",
+   "label": "Dial M For Murder",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Buzz Center Stage / Ken Payne 2026-10-04 https://buzzcenterstage.buzznews.net/theatre/theatre-reviews/item/6738-dial-m-for-mastery-oil-lamp-s-thriller-tightens-the-screws.html"
+  },
+  {
+   "kind": "coverage",
+   "id": "west-side-story-regional-2026",
+   "label": "West Side Story",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Buzznews / Kimberly Katz 2026-08-16 https://www.buzznews.net/theatre/theatre-reviews/item/6623-bernstein-s-score-burns-bright-in-music-theater-works-west-side-story.html"
+  },
+  {
+   "kind": "coverage",
+   "id": "west-side-story-regional-2026",
+   "label": "West Side Story",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "PicksInSix / Ronald Keaton 2026-08-15 https://ed-tracy-m5sp.squarespace.com/picksinsix/2026/8/15/picksinsix-review-west-side-story-music-theatre-works"
+  },
+  {
+   "kind": "coverage",
+   "id": "west-side-story-regional-2026",
+   "label": "West Side Story",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Buzznews / Kimberly Katz 2026-08-16 https://buzznews.net/theatre/theatre-reviews/item/6623-bernstein-s-score-burns-bright-in-music-theater-works-west-side-story.html"
+  },
+  {
+   "kind": "coverage",
+   "id": "west-side-story-regional-2026",
+   "label": "West Side Story",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "The Epoch Times / Betty Mohr 2026-08-20 https://cmsapi.theepochtimes.com/bright/a-timeless-masterpiece-music-theater-works-delivers-an-electrifying-west-side-story-6077223"
+  },
+  {
+   "kind": "coverage",
+   "id": "west-side-story-regional-2026",
+   "label": "West Side Story",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "BroadwayWorld / Angela Lin 2026-08-22 https://www.broadwayworld.com/chicago/article/Review-Music-Theater-Works-WEST-SIDE-STORY-at-North-Shore-Center-For-The-Performing-Arts-20260822"
+  },
+  {
+   "kind": "coverage",
+   "id": "jimmy-buffets-escape-to-margaritaville-regional-2026",
+   "label": "Jimmy Buffet's Escape to Margaritaville",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "Chicago On Stage / Joe De Rosa 2026-10-16 https://chicagoonstage.com/drink-it-up-this-ones-for-you-jimmy-buffetts-escape-to-margaritaville-is-a-lovely-cruise/"
+  },
+  {
+   "kind": "coverage",
+   "id": "jimmy-buffets-escape-to-margaritaville-regional-2026",
+   "label": "Jimmy Buffet's Escape to Margaritaville",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Chicago On Stage / Joe De Rosa 2026-10-16 https://chicagoonstage.com/drink-it-up-this-ones-for-you-jimmy-buffetts-escape-to-margaritaville-is-a-lovely-cruise/"
   }
  ]
 }
