@@ -531,7 +531,10 @@ jobs:
             ids=$(jq -r .showIds <<<"$plan")
             next=$(jq -r .nextAttempt <<<"$plan")
             stop_epoch=$(date -u -d "$(jq -r .stopBefore <<<"$plan")" +%s)
-            since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            # The first edition's wait can use up the Sunday window.
+            if [ "$(date -u +%s)" -ge "$stop_epoch" ]; then echo "Past the Sunday deadline: no retry for ${edition}."; continue; fi
+            # 30s early so runner/API clock skew cannot hide the new run.
+            since=$(date -u -d '30 seconds ago' +%Y-%m-%dT%H:%M:%SZ)
             # Up to an hour from THIS dispatch, never past the Sunday deadline.
             wait_epoch=$(( $(date -u +%s) + 3600 ))
             [ "$wait_epoch" -lt "$stop_epoch" ] || wait_epoch=$stop_epoch
