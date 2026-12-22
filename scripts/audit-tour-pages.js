@@ -26,7 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
-if (hasHelpFlag(process.argv.slice(2))) {
+if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
   console.log('audit-tour-pages.js [--base=URL] [--mobile] [--warnings] [--json=FILE] [--summary] [--data-only] [--alert] [--today=YYYY-MM-DD]');
   process.exit(0);
 }
@@ -36,17 +36,13 @@ const A = require('./lib/tour-page-audit');
 // Error codes from the last --alert run (deploy-lag confirmation, see runAlerts).
 const LAST_CODES_FILE = path.join(__dirname, '..', 'data', 'audit', 'tour-audit-last-codes.json');
 
-const args = Object.fromEntries(process.argv.slice(2).map(a => {
+const args = Object.fromEntries((require.main === module ? process.argv.slice(2) : []).map(a => {
   const m = a.match(/^--([^=]+)(?:=(.*))?$/);
   return m ? [m[1], m[2] ?? true] : [a, true];
 }));
 const BASE = String(args.base || 'https://broadwayscorecard.com').replace(/\/$/, '');
 const ROOT = path.join(__dirname, '..');
 const today = args.today || new Date().toISOString().slice(0, 10);
-// A page built before midnight UTC is still the live one until the next
-// deploy, so yesterday's answer is accepted too.
-const todays = [A.addDays(today, -1), today];
-
 const readJson = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 
 async function fetchText(url, tries = 3) {
@@ -77,7 +73,10 @@ async function pool(items, n, fn) {
   return out;
 }
 
-async function sitemapUrls() {
+/** The audit could not run at all (exit 2), as opposed to finding errors. */
+class AuditUnrunnable extends Error {}
+
+async function sitemapUrls(fetchText, BASE) {
   const robots = await fetchText(`${BASE}/robots.txt`);
   let maps = (robots.text.match(/^Sitemap:\s*(\S+)/gim) || []).map(l => l.replace(/^Sitemap:\s*/i, ''));
   if (!maps.length) maps = [`${BASE}/sitemap.xml`];
@@ -133,23 +132,31 @@ async function mobileOverflow(paths) {
   return { results };
 }
 
-async function main() {
-  const showsFile = readJson('data/shows.json');
-  const shows = showsFile.shows || showsFile;
+/**
+ * Every check but the mobile probe, over injected data and page fetches, so
+ * tests/unit/tour-audit-real-pages.test.ts can run the whole audit against the
+ * pages the current source renders (BRO-7118). `data` is { shows, hubs,
+ * schedules, tickets, artAttempts }; `fetchText(url)` answers { status, text };
+ * `imageStatus(url)` answers an HTTP status. Throws AuditUnrunnable when the
+ * site cannot be read.
+ */
+async function auditTourPages({ data, fetchText, imageStatus, base: BASE, today, dataOnly = false, cityLinks = true }) {
+  // A page built before midnight UTC is still the live one until the next
+  // deploy, so yesterday's answer is accepted too.
+  const todays = [A.addDays(today, -1), today];
+  const { shows, artAttempts = {} } = data;
   const byId = new Map(shows.map(s => [s.id, s]));
   const tours = shows.filter(s => s.category === 'tour');
   // City hubs list each metro's own productions beside its tour stops (BRO-6728).
   const localShows = shows.filter(s => s.category === 'regional');
-  const hubs = Object.fromEntries(Object.entries(readJson('data/city-hubs.json').hubs || {}).filter(([, h]) => h.launched === true));
-  const schedules = readJson('data/tour-schedules.json').tours || {};
-  const tickets = readJson('data/tour-tickets.json').tours || {};
-  if (!tours.length) { console.error('No category:tour shows in data/shows.json (stub data?)'); process.exit(2); }
+  const hubs = Object.fromEntries(Object.entries(data.hubs || {}).filter(([, h]) => h.launched === true));
+  const { schedules, tickets } = data;
+  if (!tours.length) throw new AuditUnrunnable('No category:tour shows in data/shows.json (stub data?)');
 
   const findings = [];
   const add = fs_ => findings.push(...fs_);
 
   // 1. Data checks (no network).
-  const artAttempts = (() => { try { return readJson('data/tour-art-attempts.json'); } catch { return {}; } })();
   for (const t of tours) {
     add(A.checkTourData({ show: t, parent: byId.get(t.tourOf), schedule: schedules[t.id], tickets: tickets[t.id] || [], others: schedules, today, shows, artSearchedNone: (artAttempts[t.id] || {}).result === 'none' || !((schedules[t.id] || {}).stops || []).length }));
   }
@@ -162,13 +169,14 @@ async function main() {
 
   let pagesChecked = 0;
   let cityCount = 0;
-  if (!args['data-only']) {
+  let mobilePaths = [];
+  if (!dataOnly) {
     // 2. Tours list + sitemap.
-    const sitemap = await sitemapUrls();
-    if (!sitemap.size) { console.error(`Could not read the sitemap from ${BASE}`); process.exit(2); }
+    const sitemap = await sitemapUrls(fetchText, BASE);
+    if (!sitemap.size) throw new AuditUnrunnable(`Could not read the sitemap from ${BASE}`);
     const listUrl = '/browse/broadway-national-tours';
     const listRes = await fetchText(`${BASE}${listUrl}`);
-    if (listRes.status !== 200) { console.error(`${listUrl} returned ${listRes.status}`); process.exit(2); }
+    if (listRes.status !== 200) throw new AuditUnrunnable(`${listUrl} returned ${listRes.status}`);
     const list = A.parseListPage(listRes.text);
     pagesChecked++;
     const listed = new Map(list.shows.filter(s => byId.get(s.id)?.category === 'tour').map(s => [s.id, s]));
@@ -245,18 +253,14 @@ async function main() {
       add(A.checkShowPage({
         url, page, show: t, parent: byId.get(t.tourOf), schedule: schedules[t.id], tickets: tickets[t.id] || [], todays,
         listed: listed.has(t.id), inSitemap: sitemap.has(url), listReviewCount: listed.get(t.id)?.reviewCount ?? null, jsonReviewCount: jsonCount,
-        cityPages: args['city-links'] === 'off' ? null : showCityPages,
-        cityPagesPrev: args['city-links'] === 'off' ? null : showCityPagesPrev,
+        cityPages: cityLinks ? showCityPages : null,
+        cityPagesPrev: cityLinks ? showCityPagesPrev : null,
       }));
       for (const k of ['poster', 'thumbnail']) {
         const src = t.images && t.images[k];
         if (src && src.startsWith('/')) {
-          let ir = { status: 0 };
-          for (let n = 0; n < 3 && (ir.status === 0 || ir.status >= 500 || ir.status === 429); n++) {
-            if (n) await new Promise(r => setTimeout(r, 2000 * n));
-            ir = await fetch(`${BASE}${src}`, { signal: AbortSignal.timeout(60000), method: 'HEAD' }).catch(() => ({ status: 0 }));
-          }
-          if (ir.status !== 200) findings.push({ severity: 'error', code: 'image-broken', where: url, message: `${k} ${src} returns ${ir.status}` });
+          const st = await imageStatus(`${BASE}${src}`);
+          if (st !== 200) findings.push({ severity: 'error', code: 'image-broken', where: url, message: `${k} ${src} returns ${st}` });
         }
       }
     });
@@ -270,16 +274,43 @@ async function main() {
       add(A.checkCityPage({ url, page: A.parseCityPage(r.text), expected: c, tours, schedules, tickets, todays, inSitemap: sitemap.has(url), localShows }));
     });
 
-    // 6. Mobile overflow.
-    if (args.mobile) {
-      const paths = [listUrl, ...tours.map(t => `/show/${t.slug || t.id}`), ...Array.from(pagesToCheck.keys()).map(s => `/tours/${s}`)];
-      const mo = await mobileOverflow(paths);
-      if (mo.skipped) findings.push({ severity: 'error', code: 'mobile-skipped', where: 'mobile', message: mo.skipped });
-      for (const r of mo.results || []) {
-        findings.push(r.error
-          ? { severity: 'warn', code: 'mobile-load-failed', where: r.path, message: r.error.slice(0, 160) }
-          : { severity: 'error', code: 'mobile-overflow', where: r.path, message: `scrollWidth ${r.sw} > ${r.vw} at 390px: ${r.offenders.join('; ')}` });
-      }
+    mobilePaths = [listUrl, ...tours.map(t => `/show/${t.slug || t.id}`), ...Array.from(pagesToCheck.keys()).map(s => `/tours/${s}`)];
+  }
+  return { findings, pagesChecked, cityCount, mobilePaths, tourCount: tours.length };
+}
+
+async function imageStatus(url) {
+  let status = 0;
+  for (let n = 0; n < 3 && (status === 0 || status >= 500 || status === 429); n++) {
+    if (n) await new Promise(r => setTimeout(r, 2000 * n));
+    status = await fetch(url, { signal: AbortSignal.timeout(60000), method: 'HEAD' }).then(r => r.status, () => 0);
+  }
+  return status;
+}
+
+function loadData() {
+  const showsFile = readJson('data/shows.json');
+  return {
+    shows: showsFile.shows || showsFile,
+    hubs: readJson('data/city-hubs.json').hubs || {},
+    schedules: readJson('data/tour-schedules.json').tours || {},
+    tickets: readJson('data/tour-tickets.json').tours || {},
+    artAttempts: (() => { try { return readJson('data/tour-art-attempts.json'); } catch { return {}; } })(),
+  };
+}
+
+async function main() {
+  const { findings, pagesChecked, cityCount, mobilePaths, tourCount } = await auditTourPages({
+    data: loadData(), fetchText, imageStatus, base: BASE, today, dataOnly: !!args['data-only'], cityLinks: args['city-links'] !== 'off',
+  });
+  // 6. Mobile overflow.
+  if (args.mobile && mobilePaths.length) {
+    const mo = await mobileOverflow(mobilePaths);
+    if (mo.skipped) findings.push({ severity: 'error', code: 'mobile-skipped', where: 'mobile', message: mo.skipped });
+    for (const r of mo.results || []) {
+      findings.push(r.error
+        ? { severity: 'warn', code: 'mobile-load-failed', where: r.path, message: r.error.slice(0, 160) }
+        : { severity: 'error', code: 'mobile-overflow', where: r.path, message: `scrollWidth ${r.sw} > ${r.vw} at 390px: ${r.offenders.join('; ')}` });
     }
   }
 
@@ -287,9 +318,9 @@ async function main() {
   const warns = findings.filter(f => f.severity === 'warn');
   const byCode = {};
   for (const f of findings) byCode[`${f.severity}:${f.code}`] = (byCode[`${f.severity}:${f.code}`] || 0) + 1;
-  if (args.json) fs.writeFileSync(String(args.json), JSON.stringify({ base: BASE, today, pagesChecked, cityPages: cityCount, tours: tours.length, errors: errors.length, warnings: warns.length, byCode, findings }, null, 2));
+  if (args.json) fs.writeFileSync(String(args.json), JSON.stringify({ base: BASE, today, pagesChecked, cityPages: cityCount, tours: tourCount, errors: errors.length, warnings: warns.length, byCode, findings }, null, 2));
 
-  console.log(`Tour audit ${BASE} as of ${today}: ${tours.length} tours, ${cityCount} city pages, ${pagesChecked} pages fetched`);
+  console.log(`Tour audit ${BASE} as of ${today}: ${tourCount} tours, ${cityCount} city pages, ${pagesChecked} pages fetched`);
   console.log(`${errors.length} error(s), ${warns.length} warning(s)`);
   for (const [k, n] of Object.entries(byCode).sort()) console.log(`  ${k} ×${n}`);
   if (!args.summary) {
@@ -313,4 +344,6 @@ async function main() {
   process.exit(errors.length ? 1 : 0);
 }
 
-main().catch(e => { console.error(e.stack || e.message); process.exit(2); });
+if (require.main === module) main().catch(e => { console.error(e instanceof AuditUnrunnable ? e.message : e.stack || e.message); process.exit(2); });
+
+module.exports = { auditTourPages, AuditUnrunnable };

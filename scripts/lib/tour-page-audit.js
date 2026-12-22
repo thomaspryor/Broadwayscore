@@ -435,7 +435,8 @@ function checkShowPage({ url, page, show, parent, schedule, tickets = [], todays
     } else if (page.next) {
       const ok = expect.some(e => !e.now && e.next && e.next.city.startsWith(page.next.city.replace(/,.*$/, '')));
       if (!ok) err('next-stale', `page says "Next: ${page.next.city}, ${page.next.date}", schedule says ${expect[0].now ? `now in ${expect[0].now.city}` : expect[0].next ? `next ${expect[0].next.city} ${expect[0].next.start}` : 'no stops ahead'}`);
-    } else if (expect.some(e => e.now || e.next)) {
+    } else if (expect.every(e => e.now || e.next)) {
+      // every, not some: the day after the last stop, today's build has nothing to name (BRO-7118).
       err('now-next-missing', `schedule has ${expect[0].now ? `a stop playing now (${expect[0].now.city})` : `a next stop (${expect[0].next.city})`} but the hero shows "${page.venueLine}"`);
     }
   } else if (page.now || page.next) {
@@ -530,7 +531,8 @@ function checkShowPage({ url, page, show, parent, schedule, tickets = [], todays
     for (const se of subs) {
       const s = stops.find(x => x.start === se.startDate && x.end === se.endDate && x.venue === (se.location && se.location.name));
       if (!s) err('ld-subevent-unknown', `subEvent ${se.name} ${se.startDate}..${se.endDate} matches no schedule stop`);
-      else if (s.end < todays[todays.length - 1]) err('ld-subevent-past', `subEvent ${se.name} ended ${s.end}`);
+      // todays[0]: yesterday's build rightly lists a stop that ended yesterday (BRO-7118).
+      else if (s.end < todays[0]) err('ld-subevent-past', `subEvent ${se.name} ended ${s.end}`);
       if (se.offers && se.offers.url) {
         const t = tickets.find(x => x.url === unwrapTicketUrl(se.offers.url));
         if (!t || (s && (t.city !== s.city || t.start !== s.start))) err('ld-offer-wrong-stop', `subEvent ${se.name} offer ${se.offers.url} belongs to ${t ? `${t.city} ${t.start}` : 'no ticket row'}`);
@@ -696,7 +698,7 @@ function checkCityPage({ url, page, expected, tours, schedules, tickets, todays,
   for (const b of page.jsonLd) if (b.error) err('ld-parse', `JSON-LD block does not parse: ${b.error}`);
   eventsIn(page.jsonLd).forEach((e, i) => {
     out.push(...validateEvent(e, `${url} ld[${i}]`));
-    if (e.endDate && e.endDate < today) err('ld-city-past-event', `${e.name} ended ${e.endDate}`);
+    if (e.endDate && e.endDate < todays[0]) err('ld-city-past-event', `${e.name} ended ${e.endDate}`);
   });
   return out;
 }
