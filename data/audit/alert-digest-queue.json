@@ -584,20 +584,6 @@
     "queuedAt": "2026-12-22T16:57:11.236Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-22.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-22T18:18:19.372Z"
-  },
-  {
     "conditionKey": "land-preexisting:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best#d40ab846b8",
     "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
     "description": "scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9666-regression-guard. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51131958153",
@@ -623,6 +609,20 @@
       }
     ],
     "queuedAt": "2026-12-22T18:30:36.085Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 1 (Ms. Blakk for President (guardian)). Checked 2026-12-22.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-22T18:39:40.233Z"
   },
   {
     "conditionKey": "cron-health-failed:Deep Research Commercial (daily gaps)",

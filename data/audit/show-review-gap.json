@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-22T18:13:40.513Z",
+  "generatedAt": "2026-12-22T18:39:08.525Z",
   "windowDays": 1095,
-  "targets": 35,
-  "auditedThisRun": 35,
-  "carriedForward": 3215,
+  "targets": 0,
+  "auditedThisRun": 0,
+  "carriedForward": 3250,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 714,
-    "missingCurrentRun": 1855,
+    "missingCurrentRun": 1856,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 886,
+    "totalFlaggedMisses": 887,
     "totalRecoverable": 42,
     "totalRecovered": 121,
-    "humanExcluded": 60,
-    "automatedExcluded": 924,
+    "humanExcluded": 61,
+    "automatedExcluded": 925,
     "automatedExcludedListed": 723,
     "priorProductionCitations": 9836
   },
@@ -639567,28 +639567,13 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-22T18:13:40.513Z",
+    "at": "2026-12-22T18:39:08.525Z",
     "reserveEvery": 4,
-    "reservedAttempted": [
-      "a-wonderful-life-regional-2026",
-      "fourteen-again-off-west-end-2026",
-      "finn-off-broadway-2026",
-      "the-little-match-girl-off-west-end-2026",
-      "the-parlour-of-deceptions-off-broadway-2026",
-      "step-afrikas-magical-musical-holiday-step-show-regional-2026",
-      "alice-formerly-of-wonderland-regional-2026"
-    ],
+    "reservedAttempted": [],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "representasian-an-evening-of-asian-talent-west-end-2026",
-      "the-christmas-schooner-regional-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
-    "oldestDueRowAtStart": {
-      "showId": "representasian-an-evening-of-asian-talent-west-end-2026",
-      "computedAt": "2026-12-08T17:44:52.404Z",
-      "ageHours": 336.1
-    },
+    "oldestDueRowAtStart": null,
     "oldestDueRowAfterRun": null
   }
 }

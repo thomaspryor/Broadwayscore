@@ -1,46 +1,73 @@
 {
-  "generatedAt": "2026-12-22T18:23:05.160Z",
+  "generatedAt": "2026-12-22T18:40:42.693Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 369,
-  "clean": 367,
-  "defective": 2,
+  "clean": 366,
+  "defective": 3,
   "byType": {
-    "score-drift": 2
+    "missing-from-prod": 3,
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "the-conversation-off-broadway-2026",
-      "title": "The Conversation",
-      "openingDate": "2026-12-07",
+      "showId": "much-ado-about-nothing-2026",
+      "title": "Much Ado About Nothing",
+      "openingDate": "2026-11-19",
       "ok": false,
       "defects": [
         {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: new-york-notebook"
+        },
+        {
           "type": "score-drift",
-          "detail": "deployed cs 68.86 vs local 68.05 (Δ0.81)"
+          "detail": "deployed cs 77.64 vs local 77.2 (Δ0.44)"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 20,
-      "deployedCount": 20,
-      "firstDefectAt": "2026-12-22T18:22:59.688Z"
+      "missingFromProd": [
+        "new-york-notebook"
+      ],
+      "localCount": 39,
+      "deployedCount": 38,
+      "firstDefectAt": "2026-12-22T18:40:36.697Z"
     },
     {
-      "showId": "the-dead-1904-off-broadway-2026",
-      "title": "The Dead, 1904",
-      "openingDate": "2026-12-01",
+      "showId": "the-fantasticks-2026",
+      "title": "The Fantasticks",
+      "openingDate": "2026-11-16",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 89.26 vs local 89.36 (Δ0.1)"
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: la-voce-di-new-york"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 6,
-      "deployedCount": 6,
-      "firstDefectAt": "2026-12-22T18:22:59.688Z"
+      "missingFromProd": [
+        "la-voce-di-new-york"
+      ],
+      "localCount": 38,
+      "deployedCount": 37,
+      "firstDefectAt": "2026-12-22T18:40:36.697Z"
+    },
+    {
+      "showId": "downstate-2026",
+      "title": "Downstate",
+      "openingDate": "2026-11-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: new-york-notebook"
+        }
+      ],
+      "missingFromProd": [
+        "new-york-notebook"
+      ],
+      "localCount": 34,
+      "deployedCount": 33,
+      "firstDefectAt": "2026-12-22T18:40:36.697Z"
     }
   ],
   "persistentDefective": 0,
