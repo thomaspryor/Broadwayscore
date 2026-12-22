@@ -149,8 +149,9 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
   const [firstHalf, secondHalf] = [h1.rate, h2.rate];
   // Bars scale to at least 50% so a 25% month doesn't fill the chart.
   const barScale = Math.max(0.5, maxPct);
-  // Ten or more reviews: a 94 from three reviews is not "loved on opening".
-  const wellReviewed = (s: ReturnType<typeof getAllShows>[number]) => hasShownScore(s) && (s.criticScore!.reviewCount ?? 0) >= 10;
+  // A 94 from three reviews is not "loved on opening". Owner raised this from 10 to 15 (Dec 22).
+  const MIN_REVIEWS = 15;
+  const wellReviewed = (s: ReturnType<typeof getAllShows>[number]) => hasShownScore(s) && (s.criticScore!.reviewCount ?? 0) >= MIN_REVIEWS;
   // Every title on every list, so a show a list named without a show-page match never reads "On no list".
   const namedTitles = new Set(tally.rows.map(r => normalizeTitle(r.title)));
   const yearIds = new Set(yearShows.map(s => s.id));
@@ -389,7 +390,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
           {(snubbed.length > 0 || lateLove.length > 0) && (
             <section className="mt-10" aria-labelledby="reviews-vs-lists">
               <h2 id="reviews-vs-lists" className="text-lg font-bold text-white">Reviews vs. the year-end lists</h2>
-              <p className="mt-1 max-w-3xl text-sm text-gray-300">Where the critics&rsquo; year-end picks part ways with our Critic Score, built from every review we track. Only shows with 10 or more reviews.</p>
+              <p className="mt-1 max-w-3xl text-sm text-gray-300">Where the critics&rsquo; year-end picks part ways with our Critic Score, built from every review we track. Only shows with {MIN_REVIEWS} or more reviews.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {[
                   { key: 'snub', title: 'Loved on opening, left off every list', items: snubbed.map(s => ({ show: s, note: 'On no list' })) },
