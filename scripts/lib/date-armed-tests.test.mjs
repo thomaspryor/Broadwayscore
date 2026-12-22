@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: runs other live-lane tests (linear-done-gate, recurrence-classes, root-cause-close), which read data/shows.json and the audit ledgers (BRO-7101).
 // Several close-out rules are advisory until a hard-coded date, then block. A test that reads the real
 // clock passes until that date and then turns main red for every landing (2026-12-22, ROOT_CAUSE_CLOSE).
 // This runs those rules' tests with the clock past the LAST arming date in the code, so the break shows
@@ -27,8 +28,9 @@ function armedModules() {
 
 test('close-out rule tests still pass once every rule has armed', () => {
   const mods = armedModules();
-  const files = [...new Set([...mods.map((m) => m.test), ...EXTRA])].filter((f) => fs.existsSync(path.join(LIB, f)));
-  const now = Math.max(Date.now(), Date.parse(`${mods.map((m) => m.date).sort().at(-1)}T12:00:00Z`));
+  const files = [...new Set([...mods.map((m) => m.test), ...EXTRA])];
+  for (const f of files) assert.ok(fs.existsSync(path.join(LIB, f)), `${f} is missing: a module with an arming date needs its own test here`);
+  const now = Math.max(Date.now(), Date.parse(`${mods.map((m) => m.date).sort().at(-1)}T00:00:00Z`) + 36 * 3600e3); // past that whole day
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'armed-')); // own TMPDIR: the stop-hook tests clear their budget files there
   try {
     const clock = path.join(dir, 'clock.cjs');
