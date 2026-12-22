@@ -10,10 +10,11 @@ const { lintWorkflowsGateEnv } = require('../../scripts/lib/codex-runner.js');
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
 test('lint-workflows gate env sets the base and arms live-data-lane', () => {
-  const env = lintWorkflowsGateEnv('0133c4973abc');
+  const env = lintWorkflowsGateEnv('0133c4973abc', {});
   assert.equal(env.GAUNTLET_GATES, 'lint-workflows');
   assert.equal(env.LAND_BASE, '0133c4973abc');
   assert.equal(env.LAND_LIVE_DATA_LANE_ARMED, '1');
+  assert.equal(lintWorkflowsGateEnv('abc', { LAND_LIVE_DATA_LANE_ARMED: '0' }).LAND_LIVE_DATA_LANE_ARMED, '0', 'kill switch');
   assert.throws(() => lintWorkflowsGateEnv(''), /base commit required/);
   assert.throws(() => lintWorkflowsGateEnv(undefined), /base commit required/);
 });

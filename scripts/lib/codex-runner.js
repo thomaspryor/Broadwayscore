@@ -337,9 +337,12 @@ const DATA_DIRS = ['review-texts'];
  * pushed branches land.yml then refused (land/codex-bro-9452, land/codex-bro-9652, Dec 19-20).
  * `base` is the commit the card's branch started from.
  */
-function lintWorkflowsGateEnv(base) {
+function lintWorkflowsGateEnv(base, env = process.env) {
   if (typeof base !== 'string' || !base.trim()) throw new Error('lintWorkflowsGateEnv: base commit required');
-  return { GAUNTLET_GATES: 'lint-workflows', LAND_BASE: base, LAND_LIVE_DATA_LANE_ARMED: '1' };
+  // Kill switch, as in land-local-check.js: LAND_LIVE_DATA_LANE_ARMED=0 in the runner's env (the
+  // sandbox does not inherit it, so it is read here) drops the step back to advisory.
+  const armed = typeof env.LAND_LIVE_DATA_LANE_ARMED === 'string' ? env.LAND_LIVE_DATA_LANE_ARMED : '1';
+  return { GAUNTLET_GATES: 'lint-workflows', LAND_BASE: base, LAND_LIVE_DATA_LANE_ARMED: armed };
 }
 
 /**
