@@ -10,6 +10,7 @@ import { getMarketLabel, isUsRegionalShow } from '@/lib/market-utils';
 import { getBroadwayDuration, getRunLength } from '@/lib/date-utils';
 import { formatShowDate as formatDate } from '@/lib/show-date-line';
 import { hasEnoughReviews } from '@/config/score-buckets';
+import { showStatusLabel } from '@/lib/show-status-label';
 import { hasEnoughAudienceReviews } from '@/lib/audience-grade-utils';
 import VideoReviewsShelf from '@/components/VideoReviewsShelf';
 import AudienceBuzzCard from '@/components/AudienceBuzzCard';
@@ -478,16 +479,20 @@ export default function ShowPageBelowFold({
               <dd className="text-white mt-0.5 font-semibold">{Math.round(score)}/100 <span className="font-normal text-gray-400">({show.criticScore.reviewCount} {show.criticScore.reviewCount === 1 ? 'review' : 'reviews'})</span></dd>
             </div>
           )}
-          <div>
-            <dt className="text-fg-muted">Status</dt>
-            <dd className="text-white mt-0.5">
-              {show.status === 'open' ? 'Now Playing' : show.status === 'previews' ? 'In Previews' : show.status === 'upcoming' ? 'Upcoming' : 'Closed'}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-fg-muted">{show.status === 'previews' || show.status === 'upcoming' ? 'Opens' : 'Opened'}</dt>
-            <dd className="text-white mt-0.5">{formatDate(show.openingDate)}</dd>
-          </div>
+          {showStatusLabel(show.status) && (
+            <div>
+              <dt className="text-fg-muted">Status</dt>
+              <dd className="text-white mt-0.5">
+                {showStatusLabel(show.status)}
+              </dd>
+            </div>
+          )}
+          {formatDate(show.openingDate) && (
+            <div>
+              <dt className="text-fg-muted">{show.status === 'previews' || show.status === 'upcoming' || show.status === 'announced' ? 'Opens' : 'Opened'}</dt>
+              <dd className="text-white mt-0.5">{formatDate(show.openingDate)}</dd>
+            </div>
+          )}
           {show.previewsStartDate && (show.status === 'previews' || show.status === 'upcoming') && (
             <div>
               <dt className="text-fg-muted">Previews Start</dt>
