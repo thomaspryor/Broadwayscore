@@ -690,7 +690,7 @@ export function EarlyContenderRow({ show, rank, sub, tbd = false }: {
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <h3 className="text-sm font-bold text-white leading-snug line-clamp-2 group-hover:text-brand transition-colors">{show.title}</h3>
+        <h3 className="text-sm font-bold text-white leading-snug line-clamp-2 break-words group-hover:text-brand transition-colors">{show.title}</h3>
         {sub && <div className="text-xs text-fg-muted mt-0.5 leading-snug">{sub}</div>}
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
