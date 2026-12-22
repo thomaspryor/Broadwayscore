@@ -807,6 +807,11 @@ main {
   overflow-x: hidden;
   max-width: 100vw;
 }
+/* overflow: hidden makes <main> its own scroller, so nothing inside it can stick to the
+   screen. clip cuts off the same overflow without that. */
+main:has([data-sticky-nav]) {
+  overflow-x: clip;
+}
 
 /* Ensure all images are responsive */
 img {

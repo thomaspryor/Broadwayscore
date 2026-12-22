@@ -16,6 +16,7 @@ export default async function AdminPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <header className="mb-6">
           <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link href="/admin/dashboard" className="text-sm text-brand hover:underline font-bold">Dashboard</Link>
             <Link href="/admin/accounts" className="text-sm text-brand hover:underline">Accounts dashboard</Link>
             <Link href="/admin/critic-invites" className="text-sm text-brand hover:underline">Invite a critic</Link>
             <Link href="/admin/forecasts" className="text-sm text-brand hover:underline">Review forecasts</Link>
