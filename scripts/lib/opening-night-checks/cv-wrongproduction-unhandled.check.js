@@ -212,7 +212,7 @@ const AWAITING_VOTE_GRACE_HOURS = 36;
 
 /**
  * BRO-7894: the pipeline is still settling this review and its verdict is under
- * AWAITING_VOTE_GRACE_HOURS old (newest of cv.verifiedAt, firstSeenAt, textFetchedAt):
+ * AWAITING_VOTE_GRACE_HOURS old (cv.verifiedAt; firstSeenAt for a verdict with no stamp):
  * - 'awaiting-rebuild': the rebuild's own promotion gate (cvWrongProductionPromotion) excludes it
  *   on its next run; the reviews.json the sweep read predates the verdict.
  * - 'awaiting-live-vote': it is in the live vote's queue right now (the settler's own rowInScope
@@ -223,10 +223,14 @@ const AWAITING_VOTE_GRACE_HOURS = 36;
 function awaitingSettlement(data, show, now = Date.now()) {
   if (!show) return null;
   const cv = data.contentVerification || {};
-  const stamps = [cv.verifiedAt, data.firstSeenAt, data.textFetchedAt]
-    .map((t) => Date.parse(t || '')).filter(Number.isFinite);
-  if (stamps.length === 0) return null;
-  const ageMs = now - Math.max(...stamps);
+  // A stale verdict (text changed since it was checked: the url-swap path that reintroduced
+  // juan-a-ramirez) is never set aside. The age is the VERDICT's (cv.verifiedAt; firstSeenAt
+  // only for a verdict with no stamp), never textFetchedAt, which many scripts rewrite and would
+  // keep resetting the window (ship-check 2026-12-22).
+  if (computeCvIsStale(data)) return null;
+  const verdictAt = Date.parse(cv.verifiedAt || data.firstSeenAt || '');
+  if (!Number.isFinite(verdictAt)) return null;
+  const ageMs = now - verdictAt;
   if (ageMs < 0 || ageMs > AWAITING_VOTE_GRACE_HOURS * 3600000) return null;
   const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
   let laneHolds = false;
@@ -235,7 +239,7 @@ function awaitingSettlement(data, show, now = Date.now()) {
     laneHolds = laneBypasses(data, 'wrongProduction', show);
     promotion = cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds });
   } catch { return null; }
-  if (promotion && promotion.promote === true && !computeCvIsStale(data)) return 'awaiting-rebuild';
+  if (promotion && promotion.promote === true) return 'awaiting-rebuild';
   const S = require('../live-wrong-production-settlement');
   if (!S.rowInScope(show, data, { now })) return null;
   // live: true — the sweep only reaches here for a row that shipped in reviews.json.

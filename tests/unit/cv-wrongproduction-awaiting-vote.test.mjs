@@ -96,3 +96,13 @@ test('a fresh verdict the rebuild will act on is awaiting-rebuild; stale after t
   assert.equal(check.awaitingSettlement(d, show, NOW), 'awaiting-rebuild');
   assert.equal(check.awaitingSettlement(d, show, NOW + (check.AWAITING_VOTE_GRACE_HOURS + 4) * H), null);
 });
+
+test('the window is the verdict\'s age: a re-touched textFetchedAt does not reopen it, a stale verdict is never set aside', () => {
+  const old = new Date(NOW - 72 * H).toISOString();
+  const touched = rec({ firstSeenAt: old, textFetchedAt: new Date(NOW - 80 * H).toISOString(), contentVerification: { ...rec().contentVerification, verifiedAt: old } });
+  touched.textFetchedAt = new Date(NOW - 75 * H).toISOString();
+  assert.equal(check.awaitingSettlement(touched, show, NOW), null, 'verdict 72h old stays a violation');
+  // url swap: text refetched after the verdict -> computeCvIsStale -> not awaiting
+  const swapped = rec({ textFetchedAt: new Date(NOW - 1 * H).toISOString() });
+  assert.equal(check.awaitingSettlement(swapped, show, NOW), null);
+});
