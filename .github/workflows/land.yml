@@ -1322,7 +1322,7 @@ jobs:
           # --ledger: main's alert ledger at the base (the tip is rebased onto it).
           # Bundle Size Check already red there relaxes a refusal to big jumps.
           if [ -f scripts/lib/bundle-size-preland-verdict.js ]; then
-            git show "$BASE:data/audit/alert-ledger.json" > "$RUNNER_TEMP/main-alert-ledger.json" 2>/dev/null || true
+            git show "$BASE:data/audit/alert-ledger.json" > "$RUNNER_TEMP/main-alert-ledger.json" 2>/dev/null || rm -f "$RUNNER_TEMP/main-alert-ledger.json" # unreadable = not red
             node scripts/lib/bundle-size-preland-verdict.js --report "$REPORT" --ledger "$RUNNER_TEMP/main-alert-ledger.json" | tee -a "$GITHUB_OUTPUT" || echo "::warning::bundle-size verdict could not be written; not judged"
           fi
           if [ "$rc" -ne 0 ]; then
