@@ -193,7 +193,7 @@ test('new accounts come from sign-ups, not from who PostHog first saw', () => {
   s.accountWeeks[s.accountWeeks.length - 1].fresh = 500; // old members seen for the first time
   assert.ok(!build({ site: s, signups }).moved.some((l) => /New accounts/.test(l)));
   assert.ok(!build({ site: s }).moved.some((l) => /New accounts/.test(l)), 'no sign-up data, no claim');
-  assert.match(build({ site: s, signups }).html({}), /and 28 people signed up/);
+  assert.match(build({ site: s, signups }).html({}), /counting new sign-ups \(28 in that time\)/);
 });
 
 test('a real-looking move whose cause could not be checked stays out of the top box', () => {

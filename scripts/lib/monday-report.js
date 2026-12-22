@@ -322,7 +322,7 @@ function buildMondayReport(x) {
     if (A && aw.length) {
       const lw = site.accountWeeks[site.accountWeeks.length - 1];
       h += sec('Accounts', x.accountTotal ? `${n0(x.accountTotal)} people have signed up` : '') + cards([[n0(A.perDay), 'active a day'], [n0(lw.fresh + lw.returning), 'last week'], [n0(A.now), 'in 28 days'], [pct(A.perDay / Math.max(1, A.now)), 'come on a typical day']]);
-      h += sub('Active each week', 'margin-top:12px;') + pic('accounts') + say(`<b>${n0(A.kept)} of ${n0(A.before)}</b> accounts active in the 28 days before are still here (${pct(A.kept / Math.max(1, A.before))}). ${n0(A.before - A.kept)} were lost, ${n0(A.fresh + A.back)} others came in${signups28 == null ? '. Sign-up numbers did not load this week' : `, and ${n0(signups28)} people signed up`}.`);
+      h += sub('Active each week', 'margin-top:12px;') + pic('accounts') + say(`<b>${n0(A.kept)} of ${n0(A.before)}</b> accounts active in the 28 days before are still here (${pct(A.kept / Math.max(1, A.before))}). ${n0(A.before - A.kept)} were lost, ${n0(A.fresh + A.back)} others came in${signups28 == null ? '. Sign-up numbers did not load this week' : `, counting new sign-ups (${n0(signups28)} in that time)`}.`);
     }
     if (app) {
       h += sec('iPhone app', app.error ? '' : 'Last week');
