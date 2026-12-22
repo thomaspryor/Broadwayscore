@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: traces the real .github/workflows via findGaps, whose script traces load live core data (BRO-9759); runs in check-corpus-drift.yml, not test.yml.
 // BRO-9759: the transitive trace must never silently stop at its file cap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
