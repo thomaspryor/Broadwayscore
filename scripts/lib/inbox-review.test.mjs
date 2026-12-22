@@ -395,3 +395,16 @@ test('BRO-9642: a six-long-word key still gets an armed VERIFY line', async () =
   const card = R.issueCardFor({ issue: 'x', title: 't', key, email: { at: Date.UTC(2026, 11, 19), subject: 's' } });
   assert.equal(evaluateVerifiability(card.notes, []).cmd, `node scripts/lib/inbox-review-resolution.js --key=${key.slice(R.ISSUE_PREFIX.length)}`);
 });
+
+// BRO-9705: Hamilton shows 100.6% capacity (10,655 attendance / 10,592 seats offered, 8 perfs).
+// Standing room makes that normal (53 of Hamilton's last 60 weeks are over 100%), so the reviewer
+// must carry the rule into both stages that decide whether a report becomes a card.
+test('BRO-9705: both reviewer stages know capacity above 100% is standing room, not an error', () => {
+  const email = { at: now, subject: 'Weekly box office', body: 'Hamilton: 100.6% capacity (10,655 attendees, 10,592 seats offered)' };
+  const issuePrompt = R.buildIssuePrompt(email);
+  const verifyPrompt = R.buildVerifyPrompt({ issue: 'Hamilton at 100.6% capacity', quote: '100.6% capacity', email }, {});
+  for (const p of [issuePrompt, verifyPrompt]) {
+    assert.match(p, /attendance can exceed the number of seats offered because of standing room/);
+    assert.match(p, /Capacity above 100% alone is not evidence of an error/);
+  }
+});
