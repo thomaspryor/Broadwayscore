@@ -408,3 +408,13 @@ test('BRO-9705: both reviewer stages know capacity above 100% is standing room, 
     assert.match(p, /Capacity above 100% alone is not evidence of an error/);
   }
 });
+
+// BRO-9705 follow-up: the market and audience evidence rules reach both reviewer stages too.
+test('market and audience evidence rules are in both reviewer prompts', () => {
+  const email = { at: now, subject: 'Opening digest', body: 'Creation Story: no audience grade yet' };
+  const prompts = [R.buildIssuePrompt(email), R.buildVerifyPrompt({ issue: 'x', quote: 'y', email }, {})];
+  for (const p of prompts) {
+    assert.match(p, /Never infer show metadata \(market, category, title or dates\) from URLs or slugs/);
+    assert.match(p, /Critic review counts are independent of audience ratings/);
+  }
+});
