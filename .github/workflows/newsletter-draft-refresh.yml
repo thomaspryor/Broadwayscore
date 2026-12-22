@@ -465,7 +465,8 @@ jobs:
     needs: refresh
     if: always() && needs.refresh.result == 'failure'
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    # Two editions are handled one after the other, up to an hour each.
+    timeout-minutes: 130
     concurrency:
       group: newsletter-image-retry
       cancel-in-progress: false
@@ -503,25 +504,44 @@ jobs:
         if: steps.plan.outputs.has_plan == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # A retry of the cron run must still email the owner the preview the
-          # failed run never sent (the cron fallback only fires on schedule).
-          SEND_PREVIEW: ${{ (github.event_name == 'schedule' || github.event.inputs.sendPreview == '1') && '1' || '' }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SENDPREVIEW: ${{ github.event.inputs.sendPreview }}
           ALLOW_GAPS: ${{ github.event.inputs.allowGaps }}
+          # A wording run's words live only on its failed runner; carry them.
+          OWNER_WORDING_SUBJECT: ${{ github.event.inputs.subject }}
+          OWNER_WORDING_PREHEADER: ${{ github.event.inputs.preheader }}
+          OWNER_WORDING_LEDE: ${{ github.event.inputs.lede }}
         run: |
+          # Preview: a preview run's retry keeps sendPreview=1. A cron run's
+          # retry sends one only when no "(preview)" run of any status started
+          # in the last 12h (the cron fallback only fires on schedule, and the
+          # 9am run's own retry chain already carries the preview).
+          SEND_PREVIEW=""
+          if [ "${INPUT_SENDPREVIEW}" = "1" ]; then
+            SEND_PREVIEW=1
+          elif [ "${EVENT_NAME}" = "schedule" ]; then
+            cutoff=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            recent=$(gh run list --workflow=newsletter-draft-refresh.yml --limit 30 --json displayTitle,createdAt \
+              --jq "[.[] | select(.displayTitle | endswith(\"(preview)\")) | select(.createdAt > \"${cutoff}\")] | length" || echo 0)
+            [ "${recent}" = "0" ] && SEND_PREVIEW=1
+          fi
           while IFS= read -r plan; do
             edition=$(jq -r .edition <<<"$plan")
             week=$(jq -r .weekStart <<<"$plan")
             ids=$(jq -r .showIds <<<"$plan")
             next=$(jq -r .nextAttempt <<<"$plan")
-            wait_until=$(jq -r .waitUntil <<<"$plan")
+            stop_epoch=$(date -u -d "$(jq -r .stopBefore <<<"$plan")" +%s)
             since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            # Up to an hour from THIS dispatch, never past the Sunday deadline.
+            wait_epoch=$(( $(date -u +%s) + 3600 ))
+            [ "$wait_epoch" -lt "$stop_epoch" ] || wait_epoch=$stop_epoch
             echo "Fetching posters for ${ids} (${edition} ${week}, retry ${next})"
             gh workflow run fetch-all-image-formats.yml --ref main -f show_id="$ids" -f only_missing=true
             # Wait for that image run (earliest dispatch on main since now) to
-            # finish, at most until wait_until. A timeout still refreshes: the
+            # finish, at most until wait_epoch. A timeout still refreshes: the
             # refresh is cheap and the attempt cap stops a loop.
             run_id=""
-            while [ "$(date -u +%s)" -lt "$(date -u -d "$wait_until" +%s)" ]; do
+            while [ "$(date -u +%s)" -lt "$wait_epoch" ]; do
               sleep 60
               if [ -z "$run_id" ]; then
                 run_id=$(gh run list --workflow=fetch-all-image-formats.yml --event workflow_dispatch --branch main \
@@ -535,7 +555,8 @@ jobs:
             [ -n "$run_id" ] || echo "::warning::Could not find the image run; refreshing anyway."
             gh workflow run newsletter-draft-refresh.yml --ref main \
               -f weekStart="$week" -f edition="$edition" -f retryAttempt="$next" \
-              -f sendPreview="$SEND_PREVIEW" -f allowGaps="$ALLOW_GAPS"
+              -f sendPreview="$SEND_PREVIEW" -f allowGaps="$ALLOW_GAPS" \
+              -f subject="$OWNER_WORDING_SUBJECT" -f preheader="$OWNER_WORDING_PREHEADER" -f lede="$OWNER_WORDING_LEDE"
             echo "### Missing poster retry ${next}: ${edition} ${week} (${ids})" >> "$GITHUB_STEP_SUMMARY"
           done < "$RUNNER_TEMP/plans.jsonl"
 

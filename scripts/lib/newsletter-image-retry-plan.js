@@ -37,8 +37,9 @@ function planImageRetries({ reports, attempt, now = new Date(), maxAttempts = MA
     seen.add(edition);
     plans.push({
       edition, weekStart, showIds: ids.join(','), nextAttempt: String(current + 1),
-      // Never wait for the image run past the issue's deadline or an hour.
-      waitUntil: new Date(Math.min(stop, at + 60 * 60 * 1000)).toISOString(),
+      // The job waits for the image run at most an hour from ITS dispatch and
+      // never past this (two editions are handled one after the other).
+      stopBefore: new Date(stop).toISOString(),
     });
   }
   return plans;
