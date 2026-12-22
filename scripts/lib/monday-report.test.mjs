@@ -252,3 +252,22 @@ test('an outage week draws as an empty bar, not a broken one', () => {
   assert.doesNotMatch(h, /NaNpx/);
   assert.ok(Math.max(...[...h.matchAll(/border-bottom:(\d+)px/g)].map((x) => +x[1])) <= 24);
 });
+
+test('a week with nothing recorded still sends the new layout', () => {
+  const s = site(); s.weeks[25] = { visitors: 0, visits: 0, pages: 0, returning: 0 };
+  assert.match(assertClean(build({ site: s }).html({})), /Pages\/visit/);
+});
+
+test('few ticket sales get the old number, not a percentage, and Google clicks name their own dates', () => {
+  const h = build({ tickets: { ...tickets, weeks: [10, 12, 9, 11, 10, 14, 11, 10, 20] } }).html({});
+  assert.match(h, /Ticket sales<\/td>(?:(?!<\/tr>).)*was 44/);
+  const m = build({ search: { weeks: [...Array(8).fill(0).map((_, i) => 2600 + i * 10), 3900], lastFinal: '2026-12-18' } });
+  assert.ok(m.moved.some((l) => /3,900 in the 7 days to Dec 18/.test(l)));
+});
+
+test('the accounts chart adds up to everyone active that week', () => {
+  const s = site(); const i = s.accountWeeks.length - 1;
+  const signups = { weeks: s.accountWeeks.map((w) => ({ week: new Date(Date.parse(w.end) - 6 * 864e5).toISOString().slice(0, 10), newAccounts: 5 })), daily: [] };
+  const [ret, fresh] = build({ site: s, signups }).charts.accounts.config.data.datasets.map((d) => d.data[i]);
+  assert.equal(ret + fresh, s.accountWeeks[i].fresh + s.accountWeeks[i].returning);
+});

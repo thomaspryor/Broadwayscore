@@ -171,18 +171,18 @@ const UNUSUAL = (j) => j && (j.verdict === 'up' || j.verdict === 'down');
 /** Lines for "What moved": only series outside their normal weekly range. */
 function whatMoved({ site, tickets, search, accountsNew }) {
   const out = []; const names = []; const judged = []; const few = [];
-  const add = (name, series, fmt = n0) => {
+  const add = (name, series, fmt = n0, when = 'last week') => {
     const j = judgeSeries(series);
     (j && j.verdict !== 'too-few' ? judged : few).push(name.toLowerCase());
     if (!UNUSUAL(j)) return;
     names.push(`${name.replace(/^(?!Google)./, (c) => c.toLowerCase())} ${j.verdict}`);
     const hist = j.history; const best = hist.length >= 8 && (j.verdict === 'up' ? j.current > Math.max(...hist) : j.current < Math.min(...hist));
-    out.push(`<b>${name} ${j.verdict}:</b> ${fmt(j.current)} last week against a usual ${fmt(j.mean)}${best ? `, the ${j.verdict === 'up' ? 'highest' : 'lowest'} in ${hist.length + 1} weeks` : ''}.`);
+    out.push(`<b>${name} ${j.verdict}:</b> ${fmt(j.current)} ${when} against a usual ${fmt(j.mean)}${best ? `, the ${j.verdict === 'up' ? 'highest' : 'lowest'} in ${hist.length + 1} weeks` : ''}.`);
   };
   add('Visitors', site.weeks.slice(-9).map((w) => w.visitors));
   if (tickets && !tickets.error) add('Ticket sales', tickets.weeks);
   for (const [k, l] of SOURCES) if (site.sources[k]) add(`Visits from ${k === 'Direct' ? 'direct' : k === 'Email' ? 'our emails' : k === 'Other search' ? 'Bing and others' : l}`, site.sources[k].slice(-9));
-  if (search && !search.error && search.weeks) add('Google search clicks', search.weeks);
+  if (search && !search.error && search.weeks) add('Google search clicks', search.weeks, n0, search.lastFinal === site.end || !search.lastFinal ? 'last week' : `in the 7 days to ${day(search.lastFinal)}`);
   if (accountsNew) add('New accounts', accountsNew);
   return { lines: out, names, judged, few };
 }
@@ -224,7 +224,7 @@ function buildMondayReport(x) {
   const mLabels = months.map((m, i) => mon(m.month) + (partial && i === months.length - 1 ? '*' : ''));
   const mNote = partial ? ` (*${mon(thisMonth)} 1–${Number(week.end.slice(8))} only)` : '';
   const grp = (ks) => site.sourceEnds.map((_, i) => sum(ks.map((k) => (site.sources[k] || [])[i] || 0)));
-  const aw = site.accountWeeks.map((w, i) => (signups ? { ...w, signups: signups[i] } : w));
+  const aw = site.accountWeeks.map((w, i) => (signups ? { ...w, signups: signups[i], returning: Math.max(0, w.returning + w.fresh - signups[i]) } : w));
   const charts = {
     visitors: { height: 150, alt: 'Visitors by month', config: barChart(mLabels, months.map((m) => Math.round(m.visitors / 100) / 10), C.blue, '#9cc3f1', partial) },
     sources: { height: 210, alt: 'Visits each week by source', config: { type: 'bar', data: { labels: site.sourceEnds.map(day), datasets: [set('Google', grp(['Google']), C.blue), set('Direct', grp(['Direct']), C.orange), set('Other search', grp(['Other search']), C.green), set('Social, email, links', grp(['Social', 'Email', 'AI', 'Other sites']), C.amber)] }, options: { legend, scales: { xAxes: [flat({ ...axis(true, { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }), categoryPercentage: 0.95 })], yAxes: [axis(true, { maxTicksLimit: 5 })] } } } },
@@ -263,11 +263,12 @@ function buildMondayReport(x) {
     ['Visitors', last.visitors, avg('visitors'), now.visitors, prev.visitors, n0],
     ['Visits', last.visits, avg('visits'), v28, v28b, n0],
     ['Page views', last.pages, avg('pages'), p28, p28b, n0],
-    ['Pages/visit', last.pages / last.visits, avg('pages') / avg('visits'), p28 / v28, p28b / v28b, (v) => v.toFixed(1)],
+    ['Pages/visit', last.pages / last.visits, avg('pages') / avg('visits'), p28 / v28, p28b / v28b, (v) => (Number.isFinite(v) ? v.toFixed(1) : '–')],
   ];
   if (T) {
     const f = (a) => [a[8], sum(a.slice(0, 8)) / 8, sum(a.slice(5)), sum(a.slice(1, 5))];
-    kpi.push(['Ticket sales', ...f(T.weeks), n0], ['Commission', ...f(T.payWeeks), usd]);
+    const [, , c28, b28] = f(T.weeks); const small = Math.min(c28, b28) < MIN; // a few sales: the old number, not a percentage
+    kpi.push(['Ticket sales', ...f(T.weeks), n0, small], ['Commission', ...f(T.payWeeks), usd, small]);
   }
   const src = SOURCES.filter(([k]) => site.sources[k]).map(([k, l]) => {
     const a = sum(site.sources[k].slice(-4)); const b = sum(site.sources[k].slice(-8, -4)); const cb = site.comeback[k];
@@ -285,7 +286,7 @@ function buildMondayReport(x) {
     let h = `<div style="color:#4b5563;font-size:14px;">Broadway Scorecard · your Monday report</div><h1 style="font-size:20px;margin:0 0 10px;">Week of ${weekLabel}</h1>`;
     h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
     h += part('The website');
-    h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, change(c, d)]));
+    h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f, small]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, small ? `was ${f(d)}` : change(c, d)]));
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${why(tickets.error)})` : ''}.`);
     h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). The verdict also looks back 6 months.') + trendTable(tr.levels) + trackingNote(site, search);
     h += sub(`Visitors by month, in thousands${mNote}`, 'margin-top:14px;') + pic('visitors');
@@ -295,7 +296,8 @@ function buildMondayReport(x) {
     h += sub('Each source as a share of visits', 'margin-top:14px;') + trendTable(tr.sources) + notes(tr.sources);
     if (g) h += say(`<b>Clicks from Google search:</b> ${n0(g.current)} in the 7 days to ${day(search.lastFinal)}, usual about ${n0(g.mean)}.${gs && gs.verdict !== 'too-few' ? ` Set against how much people search for Broadway, that is ${gs.verdict === 'normal' ? 'about usual' : gs.verdict === 'down' ? 'below usual' : 'above usual'}.` : ''}`);
     else if (search && search.error) h += sub(`Google search clicks did not load this week (${why(search.error)}).`);
-    if (T) h += sec('Ticket commission', `By month, in dollars${mNote}`) + pic('commission') + say(`<b>${usd((sum(T.payWeeks.slice(5)) / v28) * 1000)} for every 1,000 visits</b> in the last 28 days, from ${usd((sum(T.payWeeks.slice(1, 5)) / v28b) * 1000)} in the 28 before.`);
+    if (T) h += sec('Ticket commission', `By month, in dollars${mNote}`) + pic('commission');
+    if (T && v28 && v28b) h += say(`<b>${usd((sum(T.payWeeks.slice(5)) / v28) * 1000)} for every 1,000 visits</b> in the last 28 days, from ${usd((sum(T.payWeeks.slice(1, 5)) / v28b) * 1000)} in the 28 before.`);
     h += sec('What they read', 'Each part of the site as a share of page views') + trendTable(tr.sections) + notes(tr.sections);
     h += sub('Top pages: views in 28 days, last 12 weeks in the bars', 'margin-top:14px;') + trendTable(site.pages.map((q) => ({ name: nameOf(q.path), series: q.weeks, fmt: n0, now: q.now, before: q.before })), ['', '12 weeks', 'Before → now']);
     h += sub('A show page jumping at its opening and settling after is normal, so these carry no verdict.', 'margin-top:6px;');
@@ -308,7 +310,7 @@ function buildMondayReport(x) {
     h += pic('returning') + say(`<b>${gained(now).toFixed(1)} gained for each 1 lost</b>, ${gained(prev).toFixed(1)} in the 28 days before. ${pct(stay(now))} stayed${Math.abs(stayDiff) <= 2 ? ', about the same as before' : `, from ${pct(stay(prev))}`}.`);
     h += sec('Do new visitors come back?', 'Share who returned, by when they first came') + table(['First visit', 'In 7 days', 'In 28 days', 'Days 29–56'], site.cohorts.map((c) => [range(c.from, c.to), heat((c.b7 / c.n) * 100, 3, 7), heat((c.b28 / c.n) * 100, 4, 10), heat(c.k > 1 ? (c.b56 / c.n) * 100 : null, 0, 4)])) + cohortNote(site.cohorts);
     if (A && aw.length) {
-      const lw = aw[aw.length - 1];
+      const lw = site.accountWeeks[site.accountWeeks.length - 1];
       h += sec('Accounts', x.accountTotal ? `${n0(x.accountTotal)} people have signed up` : '') + cards([[n0(A.perDay), 'active a day'], [n0(lw.fresh + lw.returning), 'last week'], [n0(A.now), 'in 28 days'], [pct(A.perDay / Math.max(1, A.now)), 'come on a typical day']]);
       h += sub('Active each week', 'margin-top:12px;') + pic('accounts') + say(`<b>${n0(A.kept)} of ${n0(A.before)}</b> accounts active in the 28 days before are still here (${pct(A.kept / Math.max(1, A.before))}). ${n0(A.before - A.kept)} were lost, ${n0(A.fresh + A.back)} others came in${signups28 == null ? '. Sign-up numbers did not load this week' : `, and ${n0(signups28)} people signed up`}.`);
     }
