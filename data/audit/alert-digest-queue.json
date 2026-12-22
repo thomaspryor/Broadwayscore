@@ -1101,5 +1101,36 @@
       }
     ],
     "queuedAt": "2026-12-22T08:02:48.682Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8697-sweep-shipped-source",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8697-sweep-shipped-source",
+    "description": "land.yml did not land land/bro-8697-sweep-shipped-source: the unit-tests-node gate went red at 13dcb068bf. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51007719262",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8697-sweep-shipped-source"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "13dcb068bfab0653785a2da99e163791b737126e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51007719262"
+      }
+    ],
+    "queuedAt": "2026-12-22T08:38:50.038Z"
   }
 ]
