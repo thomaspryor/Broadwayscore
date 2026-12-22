@@ -415,7 +415,7 @@ function detectClasses(cards, ledger, opts = {}) {
     const at = ms(r.reopenedAt);
     if (!(at >= since && at <= now)) continue;
     const card = r.card && byId.get(r.card);
-    const key = card && !rootCauseMarker(card.description) ? cardClassKey(card, { subjects: opts.subjects }) : null;
+    const key = card && !isAppParityPortCard(card) && !rootCauseMarker(card.description) ? cardClassKey(card, { subjects: opts.subjects }) : null;
     if (key && classes.has(key)) classes.get(key).reopens.push(r);
   }
 

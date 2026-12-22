@@ -35,3 +35,10 @@ test('three real cards with a similar title still recur (guard is not a blanket 
   const classes = rc.detectClasses(cards, [], { now: NOW, windowDays: 30 });
   assert.equal([...classes.values()].filter((c) => c.recurring).length, 1);
 });
+
+test('a ledger reopen on a parity card does not make a one-real-card class recurring', () => {
+  const cards = [parity(10, 'BRO10', 2), mk(11, 'App parity (BRO-11): bring "z" to the iPhone app', 'real defect', 3)];
+  const ledger = [{ card: 'BRO-10', reopenedAt: new Date(NOW - 864e5).toISOString() }];
+  const classes = rc.detectClasses(cards, ledger, { now: NOW, windowDays: 30 });
+  assert.deepEqual([...classes.values()].filter((c) => c.recurring), []);
+});
