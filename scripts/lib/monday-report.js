@@ -132,7 +132,7 @@ function cohortNote(cs) {
   const real = (x, y) => { const q = (x.b28 + y.b28) / (x.n + y.n); const z = (x.b28 / x.n - y.b28 / y.n) / Math.sqrt(q * (1 - q) * (1 / x.n + 1 / y.n)); return Math.abs(z) >= 3 ? (z > 0 ? 'up' : 'down') : null; };
   const f = (c) => `${((c.b28 / c.n) * 100).toFixed(1)}%`;
   const m = real(a, b); const o = old && old !== b && old.n ? real(a, old) : null;
-  return say(`${m ? `<b>The newest group comes back ${m === 'up' ? 'more' : 'less'}</b>: ${f(a)} within 28 days, from ${f(b)} for the group before.` : `<b>No real change on the group before</b> (${f(a)} against ${f(b)} within 28 days).`}${o ? ` Compared with ${range(old.from, old.to)} (${f(old)}) it is really ${o}.` : ''}`);
+  return say(`${m ? `<b>The newest group comes back ${m === 'up' ? 'more' : 'less'}</b>: ${f(a)} within 28 days, from ${f(b)} for the group before.` : `<b>No real change on the group before</b>: ${n0(a.b28)} of ${n0(a.n)} came back within 28 days (${f(a)}), against ${n0(b.b28)} of ${n0(b.n)} (${f(b)}).`}${o ? ` Compared with ${range(old.from, old.to)} (${f(old)}) it is really ${o}.` : ''}`);
 }
 
 /** A source's error, without the words assertClean looks for: a JavaScript error must not cost the whole layout. */
@@ -263,7 +263,7 @@ function buildMondayReport(x) {
 
   // "Level with the 28 before" next to a table of 6-month rises: say how both are true.
   const vis = tr.levels.find((t) => t.name === 'Visitors');
-  const climb = vis && !vis.recent && vis.dir ? ` The bigger picture: a typical week has gone from ${n0(vis.longBefore)} to ${n0(vis.now)} visitors over 6 months. The last 4 weeks are within the normal range of the 8 before.` : '';
+  const climb = vis && !vis.recent && vis.dir ? ` The bigger picture: a typical week has gone from ${n0(vis.longBefore)} to ${n0(vis.now)} visitors over 6 months. The last 4 weeks are within the normal range of the 8 before. We have no earlier year to compare with, so some of that may be the season.` : '';
 
   const unproven = ['sources', 'countries', 'devices', 'sections'].some((k) => tr[k].some((t) => t.recent));
 
@@ -296,6 +296,7 @@ function buildMondayReport(x) {
     h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}${climb}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f, small]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, small ? `was ${f(d)}` : change(c, d)]));
+    h += sub('These are plain differences. The next table says which ones are bigger than normal ups and downs.', 'margin-top:6px;');
     if (outs) h += say(`<b>Tracking was down for ${outs === 1 ? 'a week' : `${outs} weeks`}</b> in this period: left out of the 8-week average, but the 28-day totals are missing those visits.`);
     if (!T) h += sub(`Ticket sales did not load this week${tickets && tickets.error ? ` (${why(tickets.error)})` : ''}.`);
     h += sec('Trends, in a typical week', 'Before is the 8 weeks before, now is the last 4 (blue). ▲ or ▼ 6 months: a real move from the earlier level, 2 to 6 months ago.') + trendTable(tr.levels) + trackingNote(site, search);
@@ -321,7 +322,7 @@ function buildMondayReport(x) {
     h += sec('Do new visitors come back?', 'Share who returned, by when they first came') + table(['First visit', 'In 7 days', 'In 28 days', 'Days 29–56'], site.cohorts.map((c) => [range(c.from, c.to), heat((c.b7 / c.n) * 100, 3, 7), heat((c.b28 / c.n) * 100, 4, 10), heat(c.k > 1 ? (c.b56 / c.n) * 100 : null, 0, 4)])) + cohortNote(site.cohorts);
     if (A && aw.length) {
       const lw = site.accountWeeks[site.accountWeeks.length - 1];
-      h += sec('Accounts', x.accountTotal ? `${n0(x.accountTotal)} people have signed up` : '') + cards([[n0(A.perDay), 'active a day'], [n0(lw.fresh + lw.returning), 'last week'], [n0(A.now), 'in 28 days'], [pct(A.perDay / Math.max(1, A.now)), 'come on a typical day']]);
+      h += sec('Accounts', x.accountTotal ? `${n0(x.accountTotal)} people have signed up` : '') + cards([[n0(A.perDay), 'active a day'], [n0(lw.fresh + lw.returning), 'last week'], [n0(A.now), `in 28 days, from ${n0(A.before)}`], [pct(A.perDay / Math.max(1, A.now)), 'come on a typical day']]);
       h += sub('Active each week', 'margin-top:12px;') + pic('accounts') + say(`<b>${n0(A.kept)} of ${n0(A.before)}</b> accounts active in the 28 days before are still here (${pct(A.kept / Math.max(1, A.before))}). ${n0(A.before - A.kept)} were lost, ${n0(A.fresh + A.back)} others came in${signups28 == null ? '. Sign-up numbers did not load this week' : `, counting new sign-ups (${n0(signups28)} in that time)`}.`);
     }
     if (app) {

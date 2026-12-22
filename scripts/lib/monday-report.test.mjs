@@ -341,3 +341,10 @@ test('a level number with a 6-month move says both, and no page is shown as a ra
   for (const p of ['/my-shows', '/tony-awards/2026/predictions', '/rush']) assert.doesNotMatch(pageName(p), /\//);
   assert.equal(pageName('/my-shows'), 'the My Shows page');
 });
+
+test('plain differences point to the verdicts, and return rates show their counts', () => {
+  const html = build().html({});
+  assert.match(html, /plain differences\. The next table says/);
+  assert.match(html, /1,558 of 19,094 came back within 28 days/);
+  assert.match(html, /in 28 days, from 167/);
+});
