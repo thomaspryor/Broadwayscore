@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T14:32:30.021Z",
+  "generatedAt": "2026-12-22T16:03:11.195Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -102,36 +102,44 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
     {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
     },
     {
-      "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     },
     {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+      "outletId": "theatre-weekly",
+      "error": "fetchPage returned an unexpected page for https://theatreweekly.com/wp-json/wp/v2/posts?per_page=100&_fields=link,date,t"
+    },
+    {
+      "outletId": "chicagotribune",
+      "error": "fetchPage returned an unexpected page for https://www.chicagotribune.com/wp-json/wp/v2/posts?categories=135&per_page=20&"
     }
   ],
-  "itemsScanned": 1304,
-  "matchedGaps": 11,
+  "itemsScanned": 1327,
+  "matchedGaps": 10,
   "possibleGaps": 3,
   "gaps": [
     {
@@ -187,15 +195,6 @@
       "url": "https://www.pinkprincetheatre.com/post/review-fly-you-fools-southwark-playhouse-borough",
       "headline": "REVIEW: FLY, YOU FOOLS! @ SOUTHWARK PLAYHOUSE BOROUGH",
       "publishDate": "2026-12-22"
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "level": "matched",
-      "outletId": "theater-life",
-      "url": "https://theaterlife.com/new-american-youth-ballet-presents-nutcracker-gone-nuts-december-19-at-bmcc-tribeca-performing-arts-center/",
-      "headline": "New American Youth Ballet Presents Nutcracker Gone Nuts December 19 at BMCC Tribeca Performing Arts Center",
-      "publishDate": "2026-12-14"
     },
     {
       "showId": "nutcracker-west-end-2026",
