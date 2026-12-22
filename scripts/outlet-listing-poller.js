@@ -1680,7 +1680,7 @@ async function main() {
       // The shows it drops stay out of the page-confirm and venue-headline paths below too.
       // BRO-9541: an outlet's recurring misspelling of a title ("Miss Bennett") is rewritten for matching only (headlineAliases).
       const aliasFix = (t) => (outletCfg.headlineAliases || []).reduce((x, [re, to]) => x.replace(re, to), String(t || ''));
-      const titleMatched = preferOutletHomeMarket(preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug)), outletId, outletHomeMarkets, { text: `${headline || ''} ${urlSlug || ''}` });
+      const titleMatched = preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug));
       // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
       const slugOtherHouse = (show) => {
         if (!outletCfg.slugNamesVenue || !slugNamesOtherHouse(show, urlSlug, allShows)) return false;
@@ -1689,9 +1689,14 @@ async function main() {
       };
       // BRO-9286: after the named-house rule (an item naming the closed show's house keeps it), a closed show yields
       // to a running same-country production when the item names only the running title ("Lear", never "King Lear").
-      const venueKept = ow.yieldClosedToRunningRelated(
+      // BRO-8742: then, of same-titled productions in different markets that no house or city told apart, the ones in
+      // markets this outlet reviews. Runs after the house rules (a named house wins) so its drops join venueDropped and
+      // cannot come back through page-confirm or the venue-headline fallback.
+      const houseKept = ow.yieldClosedToRunningRelated(
         preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s)),
         { text: `${headline || ''} ${urlSlug || ''}`, log: console.log });
+      const venueKept = preferOutletHomeMarket(houseKept, outletId, outletHomeMarkets, { text: `${headline || ''} ${urlSlug || ''}` });
+      if (venueKept.length < houseKept.length) console.log(`  [home-market] ${outletId}: kept ${venueKept.map((s) => s.id).join(', ')}; dropped ${houseKept.filter((s) => !venueKept.includes(s)).map((s) => s.id).join(', ')} (${url})`);
       const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
       let feedMatched = venueKept.filter(censusOk);
       // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it

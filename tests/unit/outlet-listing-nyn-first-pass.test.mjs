@@ -90,3 +90,24 @@ test('preferOutletHomeMarket: an item naming the other production\'s city keeps 
   assert.equal(preferOutletHomeMarket([VIEW_NY, VIEW_CHI], 'new-york-notebook', counts, { text: 'A View from the Bridge in Chicago' }).length, 2);
   assert.deepEqual(preferOutletHomeMarket([VIEW_NY, VIEW_CHI], 'new-york-notebook', counts, { text: '*** A View from the Bridge /p/a-view-from-the-bridge' }).map((s) => s.id), [VIEW_NY.id]);
 });
+
+test('outletHomeMarketCounts keys regional reviews per city and Broadway/West End per market', () => {
+  const { outletHomeMarketCounts } = require('../../scripts/lib/outlet-listing-helpers.js');
+  const c = outletHomeMarketCounts(
+    [{ outletId: 'o', showId: VIEW_NY.id }, { outletId: 'o', showId: VIEW_CHI.id }, { outletId: 'o', showId: VIEW_CHI.id }, { outletId: 'p', showId: 'gone' }, { showId: VIEW_NY.id }],
+    [VIEW_NY, VIEW_CHI]);
+  assert.deepEqual(c.get('o'), { total: 3, broadway: 1, 'regional:chicago-il': 2 });
+  assert.deepEqual(c.get('p'), { total: 1, unknown: 1 });
+});
+
+test('"Broadway in Chicago" from a Chicago outlet does not count as naming the New York production', () => {
+  assert.deepEqual(preferOutletHomeMarket([VIEW_NY, VIEW_CHI], 'chicago-reader', counts, { text: 'Broadway in Chicago: A View from the Bridge' }).map((s) => s.id), [VIEW_CHI.id]);
+});
+
+test('poller wiring: the home-market tie-break runs after the house rules and its drops feed venueDropped', () => {
+  const src = require('node:fs').readFileSync(new URL('../../scripts/outlet-listing-poller.js', import.meta.url), 'utf8');
+  assert.match(src, /const venueKept = preferOutletHomeMarket\(houseKept, outletId, outletHomeMarkets,/);
+  assert.match(src, /const houseKept = ow\.yieldClosedToRunningRelated\(\s*preferNamedVenue\(titleMatched,/);
+  assert.match(src, /const venueDropped = new Set\(titleMatched\.filter\(\(s\) => !venueKept\.includes\(s\)\)/);
+  assert.match(src, /const outletHomeMarkets = outletHomeMarketCounts\(allReviews, allShows\)/);
+});

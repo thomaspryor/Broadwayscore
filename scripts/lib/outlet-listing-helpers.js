@@ -379,7 +379,7 @@ function outletHomeMarketCounts(reviews = [], shows = []) {
 function itemNamesPlaceOf(show, text) {
   const m = show && show.market;
   if (m === 'west-end') return /\b(london|west[\s-]+end)\b/i.test(text);
-  if (m === 'broadway') return /\b(new[\s-]+york|nyc|manhattan|broadway)\b/i.test(text);
+  if (m === 'broadway') return /\b(new[\s-]+york|nyc|manhattan|off[\s-]+broadway|on[\s-]+broadway|broadway[\s-]+review)\b/i.test(text); // not a bare "Broadway" ("Broadway in Chicago")
   const city = String((show && show.city) || '').replace(/-[a-z]{2}$/i, '').replace(/-/g, ' ').trim();
   return city.length >= 3 && new RegExp(`\\b${city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text.replace(/[-_/.]+/g, ' '));
 }
