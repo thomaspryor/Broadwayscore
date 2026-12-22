@@ -64171,7 +64171,7 @@
       "title": "main test.yml red: Unit Test Shard (3) / Run unit tests (node batch shard) — \"every tracked data/ dir over 1MB is excluded from function tracing or a declared runtime read\"",
       "firstSeen": "2026-12-21T21:21:36.358Z",
       "incidentOpenedAt": "2026-12-21T21:21:36.358Z",
-      "lastSeen": "2026-12-22T03:21:45.146Z",
+      "lastSeen": "2026-12-22T03:22:46.958Z",
       "lastNotifiedAt": "2026-12-21T21:21:36.358Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
@@ -64183,9 +64183,7 @@
         "runId": "50895796537",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/50895796537"
       },
-      "silentRefires": 11,
-      "escalatedAt": "2026-12-22T03:21:44.100Z",
-      "escalationLane": "cloud-start-now"
+      "silentRefires": 11
     },
     "land-preexisting:tests/unit/trace-excludes-bulk-data.test.mjs::every tracked data/ dir over 1MB is excluded from func#db8560fd13": {
       "status": "open",
@@ -64388,7 +64386,7 @@
       "title": "main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"main(): blocks within its budget, then lets go\"",
       "firstSeen": "2026-12-22T02:08:27.528Z",
       "incidentOpenedAt": "2026-12-22T02:08:27.528Z",
-      "lastSeen": "2026-12-22T03:21:45.097Z",
+      "lastSeen": "2026-12-22T03:22:46.919Z",
       "lastNotifiedAt": "2026-12-22T02:08:27.528Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
