@@ -39,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs.js');
-const { shouldWriteSnapshot, newViolationKeysSince, violationUrlsByKey } = require('./lib/cv-lifetime-snapshot-mode.js');
+const { shouldWriteSnapshot, newViolationKeysSince } = require('./lib/cv-lifetime-snapshot-mode.js');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard.js');
 const cvWrongProductionUnhandled = require('./lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
 
@@ -77,8 +77,8 @@ alert (see data/audit/alert-ledger.json), not a real-time page. This script
 runs it corpus-wide so that population is visible at all for older shows, but
 does not hard-fail CI on it (see data-health-check.yml step comment).
 
-BRO-7894: a hit counts as new only when neither its key nor its review url was in the
-last snapshot, and a review queued for the 6-hourly live wrong-production vote is
+BRO-7894: a hit counts as new only when its key was not in the last snapshot and its
+review url was not listed there under the same show or the same filename (a rename), and a review queued for the 6-hourly live wrong-production vote is
 set aside as awaiting-live-vote for 36h (the vote settles it inside that window).
 
 BRO-5437: the check now sets aside files already handled by a documented
@@ -222,7 +222,6 @@ function main() {
         handled,
         newViolationKeys: newViolationKeys.slice(0, 50),
         violationKeys: [...currentKeys],
-        violationUrls: [...new Set([...violationUrlsByKey(hits).values()].filter(Boolean))],
         hits,
       }, null, 2) + '\n');
     } catch (e) {

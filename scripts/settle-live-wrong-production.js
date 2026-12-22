@@ -90,12 +90,15 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = fa
     const dupVerdicts = duplicateCopyVerdicts(records);
     for (const [name, raw] of records) {
       const filePath = path.join(reviewDir, dir, name);
-      const venueOnly = !showScoped && !S.freshVerdict(raw, now);
-      if (venueOnly && !weVenue) continue;
       // BRO-9511: a kept copy never content-checked borrows the wrong-production verdict of its same-url duplicate
       // copy (a byline rename can leave the checked copy as the duplicate), so the vote judges the copy that ships.
-      const borrowed = !raw.contentVerification && showScoped ? dupVerdicts.get(name) : null;
-      const d = borrowed ? { ...raw, contentVerification: borrowed } : raw;
+      // Resolved BEFORE the scope test so a fresh duplicate verdict on an older show reaches its kept copy (BRO-7894).
+      const candidate = !raw.contentVerification ? dupVerdicts.get(name) : null;
+      const effective = candidate ? { ...raw, contentVerification: candidate } : raw;
+      const venueOnly = !showScoped && !S.rowInScope(show, effective, { recentDays, all, now });
+      if (venueOnly && !weVenue) continue;
+      const borrowed = candidate && !venueOnly ? candidate : null;
+      const d = borrowed ? effective : raw;
       let venueMismatch = false;
       try { venueMismatch = !!(d.url && isVenueMismatch(d.url, show.venue, show.category || 'broadway').isMismatch); } catch { venueMismatch = false; }
       const cvRow = !!(d.contentVerification && d.contentVerification.wrongProduction === true);
@@ -109,7 +112,7 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = fa
       const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
       let laneHolds = false;
       try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
-      try { promotion = cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds }); } catch { promotion = null; }
+      try { promotion = S.rebuildEffectivePromotion(d, cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds }), cvLowButStrong); } catch { promotion = null; }
       // The rebuild never sees a borrowed verdict (it reads the kept copy's own fields), so it stays advisory there.
       if (borrowed && promotion && promotion.promote) promotion = { promote: false, reason: 'cv-advisory' };
       const why = S.whyNotRow(d, { live, promotion, venueMismatch, laneHolds, now });

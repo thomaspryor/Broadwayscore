@@ -10,7 +10,7 @@ const { reconcileProtectedFields } = require('../../scripts/lib/restore-protecte
 
 const URL = 'https://playsinternational.org.uk/the-kings-ransom-donmar-warehouse/';
 const fullCv = () => ({
-  isValid: false, confidence: 'low', wrongArticle: false, wrongProduction: true, isFilmTv: false,
+  isValid: false, confidence: 'low', articleType: 'review', articleTypeConfidence: 'high', truncated: false, wrongArticle: false, wrongProduction: true, isFilmTv: false,
   issues: ['byline says in the West End'],
   reasoning: '[OVERRIDE: review within 5d of opening, likely correct production] West End staging',
   verifiedBy: 'llm:claude-haiku', reviewedVenue: 'the Donmar',
@@ -30,6 +30,7 @@ test('local with no verdict gets the flags AND their context from remote (not a 
   assert.equal(cv.verifiedAt, '2026-12-21T01:53:41.374Z');
   assert.equal(cv.contentHash, '516ea52ad6606360989b5c9b9403954a');
   assert.equal(cv.isValid, undefined, 'isValid never travels (judgedWrongPage would read it)');
+  assert.equal(cv.articleType, 'review', 'articleType travels with confidence (downstream safeguards read it)');
   assert.notEqual(cv.issues, remote.contentVerification.issues, 'deep copy');
 });
 

@@ -129,6 +129,23 @@ function inScope(show, { recentDays, all, now = Date.now() }) {
   return open >= now - recentDays * 864e5;
 }
 
+/**
+ * BRO-7894: the rebuild's CV pre-pass (rebuild-all-reviews.js) acts on a wrong-production verdict
+ * only at high/medium confidence, or low with strong different-show evidence (cvLowButStrong);
+ * cvWrongProductionPromotion leaves that gate to its callers. A low verdict it answers
+ * promote:true for (no confident ensemble score to make it 'cv-advisory') was therefore skipped
+ * by the rebuild AND by this settler ('rebuild-promotes'): nobody ruled on it, and the lifetime
+ * sweep re-fired on it (6 past daily-row cases). With the gate folded in it is advisory, so the
+ * vote takes it.
+ */
+function rebuildEffectivePromotion(d, promotion, cvLowButStrong = false) {
+  const conf = d && d.contentVerification && d.contentVerification.confidence;
+  if (promotion && promotion.promote === true && !(conf === 'high' || conf === 'medium' || cvLowButStrong)) {
+    return { promote: false, reason: 'cv-advisory' };
+  }
+  return promotion;
+}
+
 /** Default --recent-days of the settler run in enrich-reviews.yml (every 6h). */
 const DEFAULT_RECENT_DAYS = 90;
 
@@ -143,9 +160,15 @@ function freshVerdict(d, now = Date.now()) {
   return Number.isFinite(t) && t <= now && now - t <= FRESH_VERDICT_DAYS * 864e5;
 }
 
-/** One record's scope for the vote: its show is in scope, or its verdict is fresh. */
+/**
+ * One record's scope for the vote: its show is in scope, its verdict is fresh, or the vote already
+ * stamped it (a split or keep with a recheck date, or failed attempts): once admitted it stays in
+ * scope for its rechecks and the --stuck audit after the verdict ages past FRESH_VERDICT_DAYS
+ * (Codex ship-check 2026-12-22).
+ */
 function rowInScope(show, d, { recentDays = DEFAULT_RECENT_DAYS, all = false, now = Date.now() } = {}) {
-  return !!show && (inScope(show, { recentDays, all, now }) || freshVerdict(d, now));
+  return !!show && (inScope(show, { recentDays, all, now }) || freshVerdict(d, now)
+    || !!(d && d[STAMP] && typeof d[STAMP] === 'object'));
 }
 
 const recheck = (now, days) => new Date(now + days * 864e5).toISOString();
@@ -267,5 +290,5 @@ function buildPrompt(show, d, siblings, { venueMismatch = null } = {}) {
 
 module.exports = {
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SPLIT_RECHECK_DAYS, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
-  binding, liveSettlement, failureCount, whyNotRow, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
 };

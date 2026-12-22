@@ -76,17 +76,19 @@ test('the settler queues a freshly re-verified review of an older show (and stil
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-test('a show-id or byline rename of a known violation is not new; a new url is', () => {
-  const prev = { violationKeys: ['derren-west-end-2026::tw--greg.json'], violationUrls: ['https://a.example/derren'] };
+test('a show-id or byline rename of a known violation is not new; a new url, or the same url misfiled on another show, is', () => {
+  const prev = { violationKeys: ['derren-west-end-2026::tw--greg.json', 'kings-2026::pi--unknown.json'], hits: [
+    { showId: 'derren-west-end-2026', violations: [{ filename: 'tw--greg.json', url: 'https://a.example/derren' }] },
+    { showId: 'kings-2026', violations: [{ filename: 'pi--unknown.json', url: 'https://c.example/kings' }] },
+  ] };
   const hits = [
-    { showId: 'derren-off-west-end-2026', violations: [{ filename: 'tw--greg.json', url: 'https://a.example/derren' }] },
-    { showId: 'kings-2026', violations: [{ filename: 'pi--neil-dowden.json', url: 'https://b.example/kings' }] },
+    { showId: 'derren-off-west-end-2026', violations: [{ filename: 'tw--greg.json', url: 'https://a.example/derren' }] }, // show-id rename
+    { showId: 'kings-2026', violations: [{ filename: 'pi--neil-dowden.json', url: 'https://c.example/kings' }] }, // byline rename
+    { showId: 'new-2026', violations: [{ filename: 'x--y.json', url: 'https://b.example/new' }] }, // new
+    { showId: 'other-2026', violations: [{ filename: 'g--h.json', url: 'https://a.example/derren' }] }, // misfiled on a 2nd show
   ];
-  assert.deepEqual(newViolationKeysSince(hits, prev), ['kings-2026::pi--neil-dowden.json']);
-  // An older snapshot without violationUrls falls back to its hits.
-  const legacy = { violationKeys: [], hits: [{ showId: 'x', violations: [{ filename: 'f.json', url: 'https://a.example/derren' }] }] };
-  assert.deepEqual(newViolationKeysSince(hits, legacy), ['kings-2026::pi--neil-dowden.json']);
-  assert.equal(newViolationKeysSince(hits, null).length, 2, 'first run: everything is new');
+  assert.deepEqual(newViolationKeysSince(hits, prev), ['new-2026::x--y.json', 'other-2026::g--h.json']);
+  assert.equal(newViolationKeysSince(hits, null).length, 4, 'first run: everything is new');
 });
 
 test('a fresh verdict the rebuild will act on is awaiting-rebuild; stale after the window', () => {
@@ -105,4 +107,44 @@ test('the window is the verdict\'s age: a re-touched textFetchedAt does not reop
   // url swap: text refetched after the verdict -> computeCvIsStale -> not awaiting
   const swapped = rec({ textFetchedAt: new Date(NOW - 1 * H).toISOString() });
   assert.equal(check.awaitingSettlement(swapped, show, NOW), null);
+});
+
+test('a fresh low-confidence verdict the rebuild will NOT act on goes to the vote, not awaiting-rebuild', () => {
+  const { cvWrongProductionPromotion } = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+  // No confident ensemble score: the helper answers promote:true, the rebuild ignores a low verdict.
+  const d = rec({ llmScore: { score: 70, confidence: 'low' }, contentVerification: { ...rec().contentVerification, confidence: 'low', reviewedVenue: undefined, issues: ['minor doubt'] } });
+  assert.equal(cvWrongProductionPromotion(d, show, { cvLowButStrong: false, laneHolds: false }).promote, true, 'fixture: helper says promote');
+  assert.deepEqual(S.rebuildEffectivePromotion(d, { promote: true, reason: null }, false), { promote: false, reason: 'cv-advisory' });
+  assert.equal(check.awaitingSettlement(d, show, NOW), 'awaiting-live-vote');
+  const { collectRows } = require('../../scripts/settle-live-wrong-production.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7894-'));
+  fs.mkdirSync(path.join(tmp, 'rt', show.id), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'rt', show.id, 'south-london--michael-holland.json'), JSON.stringify(d));
+  fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify({ shows: [show] }));
+  assert.equal(collectRows({ reviewDir: path.join(tmp, 'rt'), showsPath: path.join(tmp, 'shows.json'), now: NOW }).rows.length, 1, 'the settler queues it');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('a row the vote already stamped stays in scope after its verdict ages (rechecks, --stuck)', () => {
+  const t = '2026-07-30T00:00:00Z';
+  const d = rec({ showId: oldShow.id, firstSeenAt: t, contentVerification: { ...rec().contentVerification, verifiedAt: t } });
+  assert.equal(S.rowInScope(oldShow, d, { now: NOW }), false);
+  d[S.STAMP] = { failures: 1, boundTo: S.binding(d) };
+  assert.equal(S.rowInScope(oldShow, d, { now: NOW }), true);
+});
+
+test('an older show\'s never-checked kept copy borrows a FRESH duplicate verdict and is queued', () => {
+  const { collectRows } = require('../../scripts/settle-live-wrong-production.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7894-'));
+  const rt = path.join(tmp, 'review-texts');
+  fs.mkdirSync(path.join(rt, oldShow.id), { recursive: true });
+  const kept = rec({ showId: oldShow.id });
+  delete kept.contentVerification;
+  fs.writeFileSync(path.join(rt, oldShow.id, 'south-london--michael-holland.json'), JSON.stringify(kept));
+  fs.writeFileSync(path.join(rt, oldShow.id, 'south-london--unknown.json'), JSON.stringify(rec({ showId: oldShow.id, criticName: 'Unknown', duplicateOf: 'south-london--michael-holland.json' })));
+  const showsPath = path.join(tmp, 'shows.json');
+  fs.writeFileSync(showsPath, JSON.stringify({ shows: [oldShow] }));
+  const { rows } = collectRows({ reviewDir: rt, showsPath, now: NOW });
+  assert.deepEqual(rows.map((r) => [r.file, r.verdictFrom]), [[`${oldShow.id}/south-london--michael-holland.json`, 'south-london--unknown.json']]);
+  fs.rmSync(tmp, { recursive: true, force: true });
 });

@@ -548,14 +548,16 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
   return { modified, notes };
 }
 
-// BRO-7894: the verdict's context, carried with the flags when local had no verdict. NOT isValid:
-// recovered-text-rules.judgedWrongPage reads it and would let a stale verdict unlock a text
-// downgrade (second-opinion 2026-12-22). contentHash + verifiedAt let computeCvIsStale call the
-// verdict stale against a different local body, which bare flags never could.
-const CV_CONTEXT_FIELDS = ['confidence', 'reasoning', 'issues', 'verifiedAt', 'verifiedBy', 'contentHash', 'reviewedVenue'];
+// BRO-7894: the rest of the verdict, carried with the flags when local had no verdict: every
+// field EXCEPT isValid (recovered-text-rules.judgedWrongPage reads it and would let a stale
+// verdict unlock a text downgrade, second-opinion 2026-12-22). The whole remainder, not a pick
+// list: confidence without articleType/truncated would arm rebuild promotions while dropping the
+// safeguards that read those fields (Codex ship-check 2026-12-22). contentHash + verifiedAt let
+// computeCvIsStale call the verdict stale against a different local body.
+const CV_CONTEXT_SKIP = new Set(['isValid', ...MANUAL_CV_FIELDS]);
 
 /**
- * Copy CV_CONTEXT_FIELDS onto local.contentVerification from the one source that supplied every
+ * Copy the source verdict's fields (all but CV_CONTEXT_SKIP) onto local.contentVerification from the one source that supplied every
  * restored flag, only when that source is about the same url and its flags equal the restored
  * ones (so the context explains these exact flags). Mutates local; returns a note or null.
  */
@@ -568,8 +570,8 @@ function restoreCvContext(local, sources) {
   const lcv = local.contentVerification;
   if (MANUAL_CV_FIELDS.some((k) => lcv[k] !== undefined && lcv[k] !== cv[k])) return null;
   const copied = [];
-  for (const f of CV_CONTEXT_FIELDS) {
-    if (cv[f] === undefined || lcv[f] !== undefined) continue;
+  for (const f of Object.keys(cv)) {
+    if (CV_CONTEXT_SKIP.has(f) || cv[f] === undefined || lcv[f] !== undefined) continue;
     lcv[f] = JSON.parse(JSON.stringify(cv[f]));
     copied.push(f);
   }

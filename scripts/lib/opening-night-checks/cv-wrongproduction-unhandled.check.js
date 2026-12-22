@@ -239,11 +239,16 @@ function awaitingSettlement(data, show, now = Date.now()) {
     laneHolds = laneBypasses(data, 'wrongProduction', show);
     promotion = cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds });
   } catch { return null; }
-  if (promotion && promotion.promote === true) return 'awaiting-rebuild';
+  // The rebuild's own confidence gate (rebuild-all-reviews.js CV pre-pass): it acts only on a
+  // high/medium verdict or a low one with strong different-show evidence.
+  const rebuildActs = cv.confidence === 'high' || cv.confidence === 'medium' || cvLowButStrong;
+  if (rebuildActs && promotion && promotion.promote === true) return 'awaiting-rebuild';
   const S = require('../live-wrong-production-settlement');
   if (!S.rowInScope(show, data, { now })) return null;
-  // live: true — the sweep only reaches here for a row that shipped in reviews.json.
-  if (S.whyNotRow(data, { live: true, promotion, laneHolds, now }) !== null) return null;
+  // live: true — the sweep only reaches here for a row that shipped in reviews.json. Same
+  // effective promotion the settler's collectRows hands whyNotRow.
+  const effective = S.rebuildEffectivePromotion(data, promotion, cvLowButStrong);
+  if (S.whyNotRow(data, { live: true, promotion: effective, laneHolds, now }) !== null) return null;
   return 'awaiting-live-vote';
 }
 

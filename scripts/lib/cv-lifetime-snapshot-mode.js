@@ -17,22 +17,33 @@ function violationUrlsByKey(hits) {
 }
 
 /**
- * BRO-7894: the violation keys that are NEW since the previous snapshot. A key is new only when
- * neither the key nor its review url was in the previous run. Before this, a show-id rename
- * (west-end -> off-west-end recategorisation) or a byline rename (critic--unknown.json ->
- * critic--name.json) re-listed an already-known violation as new and re-fired the daily
- * lifetime-sweep row: 20 of 106 past "new" hits, Oct 14 - Dec 21 2026, whole alarm days on
- * Nov 4 and Nov 5. Older snapshots without violationUrls fall back to their hits.
+ * BRO-7894: the violation keys that are NEW since the previous snapshot. A key is not new when it
+ * was in the previous run, or when the previous run listed the same review url under the same
+ * show (a byline rename: critic--unknown.json -> critic--name.json) or under the same filename (a
+ * show-id rename: west-end -> off-west-end recategorisation). Before this, those renames re-listed
+ * an already-known violation as new and re-fired the daily lifetime-sweep row: 20 of 106 past
+ * "new" hits, Oct 14 - Dec 21 2026, whole alarm days on Nov 4 and Nov 5. A known url under a
+ * different show AND a different filename stays new (the same article misfiled on a second show,
+ * Codex ship-check 2026-12-22). Read from the previous snapshot's hits (written in full each run).
  */
 function newViolationKeysSince(currentHits, prevSnapshot) {
   const current = violationUrlsByKey(currentHits);
   const prev = prevSnapshot && typeof prevSnapshot === 'object' ? prevSnapshot : {};
   const prevKeys = new Set(Array.isArray(prev.violationKeys) ? prev.violationKeys : []);
-  const prevUrls = new Set(Array.isArray(prev.violationUrls)
-    ? prev.violationUrls
-    : [...violationUrlsByKey(prev.hits).values()].filter(Boolean));
+  const seen = new Set();
+  for (const [key, url] of violationUrlsByKey(prev.hits)) {
+    if (!url) continue;
+    const [showId, filename] = key.split('::');
+    seen.add(`${url}|show:${showId}`);
+    seen.add(`${url}|file:${filename}`);
+  }
   return [...current.entries()]
-    .filter(([key, url]) => !prevKeys.has(key) && !(url && prevUrls.has(url)))
+    .filter(([key, url]) => {
+      if (prevKeys.has(key)) return false;
+      if (!url) return true;
+      const [showId, filename] = key.split('::');
+      return !seen.has(`${url}|show:${showId}`) && !seen.has(`${url}|file:${filename}`);
+    })
     .map(([key]) => key);
 }
 
