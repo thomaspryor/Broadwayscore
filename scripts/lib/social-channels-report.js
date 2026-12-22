@@ -253,7 +253,7 @@ function buildChannelsReport({ posts = [], people = {}, peopleTotal = {}, reddit
   const flagged = [tiles.reach, tiles.likes, tiles.people].filter((t) => t.verdict === 'up' || t.verdict === 'down');
   const tileFlags = flagged.map((t) => `${{ reach: 'Views and impressions', likes: 'Likes and comments', people: 'Site visits from posts' }[t.key]} ${t.verdict === 'up' ? 'above' : 'below'} normal`);
   // Name the post once; the numbers live in the breakout section, not here too.
-  const titles = [...new Set(standouts.map((s) => s.title))];
+  const titles = [...new Set(standouts.map((s) => s.title || 'A post'))];
   const nets = standouts.map((s) => networkName(s.service));
   const andList = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
   const standoutLine = !standouts.length ? null
@@ -292,7 +292,7 @@ function describeStandouts(standouts, rows, prior) {
   if (!standouts.length) return null;
   const lines = [];
   const byTitle = {};
-  for (const s of standouts) (byTitle[s.title] ||= []).push(s);
+  for (const s of standouts) if (s.title) (byTitle[s.title] ||= []).push(s);
   const shared = Object.entries(byTitle).find(([, list]) => list.length >= 2);
   if (shared) {
     const nets = [...new Set(shared[1].map((s) => networkName(s.service)))];

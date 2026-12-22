@@ -108,7 +108,10 @@ function writeAtomic(file, text) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const now = Date.now();
+  // --now=ISO replays an earlier week (dry runs only: a real send is always this week).
+  if (str(args.now) && !args['dry-run']) { console.error('::error::--now is for --dry-run previews only'); process.exit(1); }
+  const now = str(args.now) ? Date.parse(args.now) : Date.now();
+  if (!Number.isFinite(now)) { console.error(`::error::bad --now: ${args.now}`); process.exit(1); }
   const sinceIso = new Date(now - DAYS * 86400000).toISOString();
   const historyPath = str(args.history) || null;
   const preview = !!args['dry-run'] || !!str(args['subject-prefix']) || !!str(args['send-to']);
