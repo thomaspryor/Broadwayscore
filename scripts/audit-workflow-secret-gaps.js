@@ -61,7 +61,7 @@ const {
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_WORKFLOW_DIR = path.join(ROOT, '.github', 'workflows');
 
-function findGaps(workflowDir, { repoRoot = ROOT, scriptsDir = path.join(repoRoot, 'scripts'), truncations = null } = {}) {
+function findGaps(workflowDir, { repoRoot = ROOT, scriptsDir = path.join(repoRoot, 'scripts'), truncations = null, maxFiles } = {}) {
   const files = fs
     .readdirSync(workflowDir)
     .filter((f) => f.endsWith('.yml') || f.endsWith('.yaml'))
@@ -78,7 +78,7 @@ function findGaps(workflowDir, { repoRoot = ROOT, scriptsDir = path.join(repoRoo
   function secretReadsForScript(scriptAbsPath) {
     if (secretReadsCache.has(scriptAbsPath)) return secretReadsCache.get(scriptAbsPath);
     const report = {};
-    const source = collectTransitiveSource(scriptAbsPath, { requirerCounts, report });
+    const source = collectTransitiveSource(scriptAbsPath, { requirerCounts, report, ...(maxFiles ? { maxFiles } : {}) });
     if (report.truncated && truncations) {
       truncations.push({ script: path.relative(repoRoot, scriptAbsPath), unvisited: report.unvisited.length });
     }
@@ -144,7 +144,7 @@ function main() {
     }
 
     if (asJson) {
-      console.log(JSON.stringify({ gaps }, null, 2));
+      console.log(JSON.stringify({ gaps, truncated: truncations }, null, 2));
     } else if (gaps.length === 0) {
       console.log('audit-workflow-secret-gaps: no gaps found — every secret a workflow-invoked script reads is provided somewhere in that step\'s env chain.');
     } else {

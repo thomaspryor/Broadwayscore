@@ -24,3 +24,10 @@ test('no real workflow-invoked script trace (incl. BRO-67 shapes) is truncated',
   findGaps(path.resolve(import.meta.dirname, '../../.github/workflows'), { truncations });
   assert.deepEqual(truncations, []);
 });
+
+test('findGaps surfaces a truncated trace through the truncations out-array (tiny cap)', () => {
+  const truncations = [];
+  findGaps(path.resolve(import.meta.dirname, '../../.github/workflows'), { truncations, maxFiles: 2 });
+  assert.ok(truncations.length > 0, 'a 2-file cap must truncate real traces and report them');
+  assert.ok(truncations.every((t) => t.script && t.unvisited > 0));
+});
