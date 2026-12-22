@@ -39,7 +39,7 @@ test('a file stamped no-author by an older reader generation is retried once, no
 // 14-day cooldown (43 files at other outlets were, when this was written). Add the outlet here AND bump both numbers.
 test('adding an outlet reader requires bumping STORED_TEXT_VERSION', () => {
   const READERS_AT_VERSION = {
-    version: 3,
+    version: 4,
     outlets: [
       'a-youngish-perspective', 'all-that-dazzles-uk', 'artsdesk', 'chicagotheaterandarts', 'firstnightmagazine',
       'islingtontribune', 'markaspen', 'nytg', 'plays-international', 'sierz-co-uk', 'south-london', 'stage-raw',

@@ -142,10 +142,14 @@ function extractNewYorkTheatreGuideByline(text) {
 const TO_WRITTEN_BY_RE = new RegExp(String.raw`Written by\s+(${PRINTED_NAME}?)(?=\s*(?:Theat(?:er|re)|Associate|Senior|Chief|Deputy|Features?|Head|Global|Arts|Film|Travel|Editor|Critic|Contributing|Staff|Writer|Reporter|Advertising))`, "u");
 // The scraped text glues the role onto the name ("Andrzej LukowskiTheatre Editor"); cut it back off.
 const TO_GLUED_ROLE_RE = /(?<=\p{Ll})(?:Theat(?:er|re)|Associate|Senior|Chief|Deputy|Features?|Head|Global|Arts|Film|Travel|Editor|Critic|Contributing|Staff|Writer|Reporter|Advertising)$/u;
+// Older Time Out New York reviews sign off instead: "...his own worst enemy.—Adam Feldman" (BRO-9779).
+// Only its own critics count: reader comments and pull quotes on the same page can end the same way.
+const TO_SIGN_OFF_RE = /[.!?…][”"’')]?[ \t]*—[ \t]*(Adam Feldman|David Cote|Raven Snook|Helen Shaw|Regina Robbins|Melissa Rose Bernardo|Sandy MacDonald|Diane Snyder|Jenna Scherer)[ \t]*(?=\n|$)/u;
 function extractTimeOutByline(text) {
   if (!text) return null;
   const m = TO_WRITTEN_BY_RE.exec(String(text).slice(0, 1200));
-  const name = m && printedPerson(m[1].replace(TO_GLUED_ROLE_RE, ""));
+  const signed = m ? null : TO_SIGN_OFF_RE.exec(String(text));
+  const name = m ? printedPerson(m[1].replace(TO_GLUED_ROLE_RE, "")) : signed && printedPerson(signed[1]);
   return name ? { name, known: true } : null;
 }
 
