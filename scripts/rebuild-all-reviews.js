@@ -6800,10 +6800,13 @@ if (fs.existsSync(reviewsJsonPath)) {
                   || d.incompleteReason === 'wrong_content' || d.contentTier === 'invalid') {
                 scoredFlagged++;
               } else {
+                // BRO-9666: this run already logged why it skipped each file (syndicated,
+                // pre-opening, non-review, cross-outlet dupe, unverifiable row...). A file with
+                // a logged exclusion is explained; only predict the ones that left no record.
+                let wouldBeExcluded = (stats.byShow[showId]?.exclusions || []).some(e => e.file === f);
                 // Predict inline guard exclusions that don't persist flags to disk:
                 // 1. Reverse cross-market: London outlet on Broadway/off-Broadway show
-                let wouldBeExcluded = false;
-                if ((sCat === 'broadway' || sCat === 'off-broadway') && !d.allowCrossMarket) {
+                if (!wouldBeExcluded && (sCat === 'broadway' || sCat === 'off-broadway') && !d.allowCrossMarket) {
                   const outlet = normalizeOutletCanonical(d.outletId || d.outlet || '');
                   if (!DUAL_MARKET_OUTLETS.has(outlet)) {
                     const region = outletRegionMap[outlet];
