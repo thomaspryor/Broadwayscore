@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const { buildMondayReport, countChange, assertClean } = require('./monday-report.js');
 const { shapeSite, siteQueries, gatherSite, nyDay } = require('./monday-report-gather.js');
 const { gatherTicketWeeks } = require('./weekly-brief-gather.js');
