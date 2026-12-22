@@ -41,7 +41,9 @@ test('non-review headline filter: listicles, interviews and notices out, bare-ti
     'Jack OFF the Beanstalk: London’s ‘Filthiest Pantomime’ UPDATE - NOW CANCELLED', 'Interview: Simon Gross']) assert.equal(re.test(h), false, h);
   for (const h of ["Sherlock's Last Tape", 'Cinderella: Buttons Undone!', 'JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE', 'Review of Potted Panto',
     'Review of The Interview', 'Stick Man - The Review']) assert.equal(re.test(h), true, h);
-  // A show-titled interview with no exclusion word passes the filter; pageConfirmUnlabelled is what stops it (next test).
+  assert.equal(re.test('What’s On in London this Christmas'), false, 'curly apostrophe');
+  // A show-titled interview with no exclusion word passes the filter; pageConfirmUnlabelled stops it reaching a
+  // different same-titled production (next tests); content verification (isNonReview) excludes it as a non-review.
   assert.equal(re.test('Jack OFF the Beanstalk: London’s ‘Filthiest Pantomime’'), true);
 });
 

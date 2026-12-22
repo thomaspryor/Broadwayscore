@@ -204,7 +204,7 @@ const GUARDIAN_EXTRA_FEEDS = [
 // BRO-9215: londonbornandbred headlines that are never reviews ("Christmas Shows 2026: ...", "Adult Pantomime 2026: ...",
 // "... UPDATE - NOW CANCELLED", interviews). A headline carrying "review" is always kept ("Review of The Interview").
 // Exported for the class guard.
-const LBB_NOT_REVIEW_HEADLINE = /^(?=.*\breview)|^(?!.*(?:\b20\d\d:|\bupdate\b|\bcancell?ed\b|\binterview|\bin conversation\b|\bthings to do\b|\bbest\b.*\bshows\b|\bwhat'?s on\b))/i;
+const LBB_NOT_REVIEW_HEADLINE = /^(?=.*\breview)|^(?!.*(?:\b20\d\d:|\bupdate\b|\bcancell?ed\b|\binterview|\bin conversation\b|\bthings to do\b|\bbest\b.*\bshows\b|\bwhat['’]?s on\b))/i;
 
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
@@ -434,7 +434,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // fix). Instead drop only what is not a review (dated listicles, interviews, update/cancelled notices) and let
   // titleLedReviews + show matching decide: a headline must be the show title, lead with it, or carry "review".
   // pageConfirmUnlabelled: with no review word required, a bare "Cinderella" or a show-titled interview could reach a
-  // same-titled production, so an item with no review word is checked on the article page. Not pageConfirmAll: the
+  // same-titled production, so an item with no review word is checked on the article page (which production it is
+  // about). The page check does not prove review-ness (LBB pages carry no reliable marker: stars on some, none on the
+  // Hackney review); an interview about the real production is left to content verification (isNonReview, contamination-gate.js). Not pageConfirmAll: the
   // page check refuses labelled reviews (Miss Bennet, Potted Panto) that the review word already proves.
   // titleAtHouseReviews: "JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE" (exactly title + own house) reads as a review.
   londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleFilter: LBB_NOT_REVIEW_HEADLINE, titleLedReviews: true,
