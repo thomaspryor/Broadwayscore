@@ -506,5 +506,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-22T11:52:48.675Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8924",
+    "title": "Watchdog parked #linear:BRO-8924 — redispatch never produced a launch",
+    "description": "Watchdog: card \"BRO-7139 acceptance recheck 2026-12-22: land audit-fairness patch, rerun judge\" was claimed for redispatch at 2026-12-22T11:45:51.782Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8924), then re-arm with node scripts/linear-next.js --id BRO-8924 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-22T12:01:28.763Z"
   }
 ]
