@@ -119,8 +119,6 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
   // Competition rank by points: tied points share a number.
   const maxPoints = Math.max(1, ...tally.rows.map(r => r.points));
   const placeOf = (row: CollectionTallyRow) => tally.rows.filter(r => r.points > row.points).length + 1;
-  const leader = tally.rows[0];
-  const leaderShow = leader?.showId ? getShowById(leader.showId) : undefined;
   // "New" tag on lists added in the last three days (the site rebuilds at least every 3 hours).
   const newSince = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
 
@@ -183,7 +181,6 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             { label: collection.title },
           ]} />
 
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <header className="max-w-3xl">
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-none">{collection.title}</h1>
             {collection.kicker && (
@@ -201,45 +198,14 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
               </p>
             )}
           </header>
-          {leader && (
-            <aside aria-label="Top of the tally" className="card shrink-0 overflow-hidden flex sm:w-[23rem]">
-              <div className="relative w-28 sm:w-40 aspect-[2/3] shrink-0 bg-surface-overlay">
-                {(() => {
-                  const sources = leaderShow?.images
-                    ? [leaderShow.images.poster ? getOptimizedImageUrl(leaderShow.images.poster, 'poster') : null, leaderShow.images.thumbnail ? getOptimizedImageUrl(leaderShow.images.thumbnail, 'thumbnail') : null]
-                    : leader.image ? [leader.image] : [];
-                  return sources.some(Boolean)
-                    ? <ShowImage sizes="(max-width: 640px) 112px, 160px" sources={sources} alt={`${leader.title} poster`} className="absolute inset-0 w-full h-full object-cover" fallback={<PosterPlaceholder className="bg-surface-overlay" />} />
-                    : <PosterPlaceholder className="bg-surface-overlay" />;
-                })()}
-                <span className="absolute left-0 top-0 bg-brand px-2 py-1 text-sm font-extrabold text-surface">No. 1</span>
-              </div>
-              <div className="p-3 sm:p-4 min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">{tally.tiedAtTop > 1 ? 'Tied at the top' : 'Top of the tally'}</p>
-                {leaderShow ? (
-                  <Link href={`/show/${leaderShow.slug}`} className="mt-1 block text-lg font-extrabold leading-tight text-white hover:text-brand transition-colors">{leader.title}</Link>
-                ) : (
-                  <p className="mt-1 text-lg font-extrabold leading-tight text-white">{leader.title}</p>
-                )}
-                <p className="mt-2 text-sm text-gray-300">
-                  <span className="text-2xl font-extrabold tabular-nums text-brand">{fmtPoints(leader.points)}</span> pts
-                </p>
-                <p className="text-xs text-fg-muted">on {leader.count} of {tally.listCount} lists</p>
-                {tally.tiedAtTop > 1 && (
-                  <p className="mt-1 text-xs text-fg-muted">Level with {tally.rows.slice(1, tally.tiedAtTop).map(r => r.title).join(', ')}.</p>
-                )}
-              </div>
-            </aside>
-          )}
-          </div>
 
-          <nav aria-label="The lists in this tally" className="mt-4 -mx-4 px-4 pt-2 pb-1 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
+          <nav aria-label="The lists in this tally" className="mt-2 sm:mt-4 -mx-4 px-4 pt-2 pb-1 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
             <ul className="flex gap-2 sm:grid sm:grid-cols-3 lg:grid-cols-4 sm:gap-3 w-max sm:w-auto">
               {lists.map(l => {
                 const isNew = !!l.addedAt && l.addedAt >= newSince;
                 return (
                   <li key={l.id} className="relative w-52 sm:w-auto">
-                    <a href={l.url} target="_blank" rel="noopener noreferrer" className="card-interactive flex h-full items-center gap-2.5 p-2.5">
+                    <a href={l.url} target="_blank" rel="noopener noreferrer" className="card-interactive flex h-full items-center gap-2.5 p-2 sm:p-2.5">
                       <OutletMark outlet={l.outlet} short={l.outletShort} large />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-bold text-white">{l.staff ? `${l.outlet} staff` : l.critic}</span>
@@ -258,10 +224,10 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
           <SeenCount
             showIds={[...namedIds]}
             unmatched={tally.rows.filter(r => !r.showId).length}
-            topIds={tally.rows.filter(r => r.showId && placeOf(r) <= 10).map(r => r.showId as string)}
+            topIds={tally.rows.slice(0, 10).filter(r => r.showId).map(r => r.showId as string)}
           />
 
-          <section aria-labelledby="grid-title" className="mt-8">
+          <section aria-labelledby="grid-title" className="mt-6 sm:mt-8">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="grid-title" className="text-lg font-bold text-white">Every show, every list</h2>
               <p className="text-xs text-fg-muted">

@@ -18,56 +18,36 @@ export default function SeenCount({ showIds, unmatched, topIds }: { showIds: str
 
   const seenCount = showIds.filter(id => seen.has(id)).length;
   const seenTop = topIds.filter(id => seen.has(id)).length;
-  const pct = total ? Math.round((seenCount / total) * 100) : 0;
   const askSignIn = ready && !signedIn && seenCount === 0;
 
+  // The hero number is the top 10 in table order (ties at 10th broken by more lists, as the table
+  // shows them), so it is always out of 10 (owner, Dec 22: "X/10 as the big hero number").
+  const topN = topIds.length;
+  const number = ready && !askSignIn && !failed ? seenTop : '?';
+  const signIn = () => showSignIn('generic', 'collection_seen_count');
   return (
-    <section aria-labelledby="seen-title" className="card mt-6 p-4 sm:p-5" data-testid="seen-count">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="min-w-[7rem]">
-          <h2 id="seen-title" className="text-xs font-bold uppercase tracking-wider text-fg-muted">You&rsquo;ve seen</h2>
-          <p className="mt-1 text-4xl sm:text-5xl font-extrabold tabular-nums leading-none text-brand" aria-live="polite">
-            {ready && !askSignIn && !failed ? seenCount : '?'}<span className="text-fg-muted">/{total}</span>
-          </p>
-        </div>
-        <div className="flex-1 min-w-[14rem]">
-          {!ready ? (
-            <p className="text-sm text-fg-muted">Counting your shows&hellip;</p>
-          ) : failed ? (
-            <p className="text-sm text-gray-300">We couldn&rsquo;t load your shows just now. Reload the page to try again.</p>
-          ) : askSignIn ? (
-            <>
-              <p className="text-base font-bold text-white">How many of these {total} shows have you seen?</p>
-              <p className="mt-1 text-sm text-gray-300">Sign in and we&rsquo;ll count them from the shows you&rsquo;ve marked seen.</p>
-              {unmatched > 0 && <p className="mt-1 text-xs text-fg-muted">{unmatched} {unmatched === 1 ? 'pick has' : 'picks have'} no show page yet, so {unmatched === 1 ? 'it isn’t' : 'they aren’t'} counted.</p>}
-              <button
-                type="button"
-                onClick={() => showSignIn('generic', 'collection_seen_count')}
-                className="mt-3 min-h-[44px] rounded-lg bg-cta px-4 py-2 text-sm font-bold text-white text-shadow-cta hover:opacity-90 transition-opacity"
-              >
-                Sign in to count
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="h-2 rounded-full bg-surface-overlay overflow-hidden" aria-hidden="true">
-                <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
-              </div>
-              <p className="mt-2 text-sm text-gray-300">
-                {seenCount === 0
-                  ? 'None yet. Mark a show seen on its page and it counts here.'
-                  : <>That&rsquo;s {pct}% of the shows the critics named{topIds.length ? <>, including <span className="font-bold text-white">{seenTop} of the top {topIds.length}</span></> : null}.</>}
-              </p>
-              {!signedIn && (
-                <p className="mt-1 text-xs text-fg-muted">
-                  Counted from this device.{' '}
-                  <button type="button" onClick={() => showSignIn('generic', 'collection_seen_count')} className="inline-flex min-h-[44px] items-center text-brand underline underline-offset-2">Sign in</button> to keep it.
-                </p>
-              )}
-            </>
-          )}
-        </div>
+    <section aria-labelledby="seen-title" className="card mt-3 flex items-center gap-3 sm:gap-5 px-3 py-2 sm:px-4 sm:py-3" data-testid="seen-count">
+      <div className="shrink-0">
+        <h2 id="seen-title" className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-fg-muted">Top {topN} seen</h2>
+        <p className="text-4xl sm:text-5xl font-extrabold tabular-nums leading-none text-brand" aria-live="polite">
+          {number}<span className="text-fg-muted">/{topN}</span>
+        </p>
       </div>
+      <p className="min-w-0 flex-1 text-xs sm:text-sm text-gray-300">
+        {!ready ? 'Counting your shows\u2026'
+          : failed ? 'Couldn\u2019t load your shows. Reload to try again.'
+          : askSignIn ? <>How many have you seen?<span className="hidden sm:inline">{unmatched > 0 ? ` ${unmatched} ${unmatched === 1 ? 'pick has' : 'picks have'} no show page yet.` : ''}</span></>
+          : <>{seenCount} of all {total} picks{seenCount === 0 ? '. Mark a show seen and it counts here.' : '.'}</>}
+      </p>
+      {ready && !failed && !signedIn && (
+        <button
+          type="button"
+          onClick={signIn}
+          className="shrink-0 min-h-[44px] rounded-lg bg-cta px-3 py-1.5 text-sm font-bold text-white text-shadow-cta hover:opacity-90 transition-opacity"
+        >
+          {askSignIn ? 'Sign in to count' : 'Sign in to keep it'}
+        </button>
+      )}
     </section>
   );
 }
