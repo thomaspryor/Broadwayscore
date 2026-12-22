@@ -393,5 +393,36 @@
       }
     ],
     "queuedAt": "2026-12-22T09:50:10.576Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-8820-mxyg9otw",
+    "title": "Landing blocked: rebase red on land/job/linear-BRO-8820-mxyg9otw",
+    "description": "land.yml did not land land/job/linear-BRO-8820-mxyg9otw: the rebase gate went red at 90b414aaf9. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-8820-mxyg9otw @ 90b414aaf9 (origin/land/job/linear-BRO-8820-mxyg9otw) → origin/main @ 4d053d566b REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 4d053d566b: Rebasing (1/6) Rebasing (2/6) Rebasing (3/6) Rebasing (4/6) Rebasing (5/6) error: could not apply e7b566adcec... test: linear-done-gate EFFECT fixture carries a root-cause answer (main was red) hi Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51021459724",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-8820-mxyg9otw"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "90b414aaf9688ff90f958753f313ffdac8b48821"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51021459724"
+      }
+    ],
+    "queuedAt": "2026-12-22T09:54:36.726Z"
   }
 ]

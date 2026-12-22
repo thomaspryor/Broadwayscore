@@ -63588,13 +63588,13 @@
       "title": "Test red on main: the matcher agrees with every hand-checked match in best-of-2026 [testCodeFailure]",
       "firstSeen": "2026-12-20T14:32:09.081Z",
       "incidentOpenedAt": "2026-12-21T18:20:40.405Z",
-      "lastSeen": "2026-12-22T09:49:26.672Z",
+      "lastSeen": "2026-12-22T09:54:36.859Z",
       "lastNotifiedAt": "2026-12-21T18:20:40.405Z",
       "lastSurfacedAt": "2026-12-21T18:20:40.405Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 50
+      "silentRefires": 51
     },
     "live-data-test:scripts/discover-collection-lists.test.mjs::the matcher agrees with every hand-checked match in best-of-2026": {
       "status": "open",
@@ -64358,13 +64358,13 @@
       "title": "Test red on main: main(): blocks within its budget, then lets go [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.256Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.256Z",
-      "lastSeen": "2026-12-22T09:49:26.789Z",
+      "lastSeen": "2026-12-22T09:54:36.935Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.256Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.256Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 38
+      "silentRefires": 39
     },
     "land-preexisting:scripts/lib/root-cause-stop.test.mjs::BRO-7349: main() gives each chunk its own block budget [testCodeFailure]": {
       "status": "open",
@@ -64372,13 +64372,13 @@
       "title": "Test red on main: BRO-7349: main() gives each chunk its own block budget [testCodeFailure]",
       "firstSeen": "2026-12-22T00:10:16.274Z",
       "incidentOpenedAt": "2026-12-22T00:10:16.274Z",
-      "lastSeen": "2026-12-22T09:49:26.820Z",
+      "lastSeen": "2026-12-22T09:54:36.970Z",
       "lastNotifiedAt": "2026-12-22T00:10:16.274Z",
       "lastSurfacedAt": "2026-12-22T00:10:16.274Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 38
+      "silentRefires": 39
     },
     "land:land/bro-9736-bot-autodetect": {
       "status": "resolved",
@@ -64400,13 +64400,13 @@
       "title": "Test red on main: BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
       "firstSeen": "2026-12-22T00:21:04.484Z",
       "incidentOpenedAt": "2026-12-22T00:21:04.484Z",
-      "lastSeen": "2026-12-22T09:49:26.715Z",
+      "lastSeen": "2026-12-22T09:54:36.898Z",
       "lastNotifiedAt": "2026-12-22T00:21:04.484Z",
       "lastSurfacedAt": "2026-12-22T00:21:04.484Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 39
+      "silentRefires": 40
     },
     "land:land/bro-9735-tony-early-contenders": {
       "status": "resolved",
@@ -64607,6 +64607,19 @@
       "lastSeen": "2026-12-22T09:50:10.575Z",
       "lastNotifiedAt": "2026-12-22T09:50:10.575Z",
       "lastSurfacedAt": "2026-12-22T09:50:10.575Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/job/linear-BRO-8820-mxyg9otw": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: rebase red on land/job/linear-BRO-8820-mxyg9otw",
+      "firstSeen": "2026-12-22T09:54:36.725Z",
+      "incidentOpenedAt": "2026-12-22T09:54:36.725Z",
+      "lastSeen": "2026-12-22T09:54:36.725Z",
+      "lastNotifiedAt": "2026-12-22T09:54:36.725Z",
+      "lastSurfacedAt": "2026-12-22T09:54:36.725Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
