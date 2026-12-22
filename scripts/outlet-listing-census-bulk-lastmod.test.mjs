@@ -74,9 +74,9 @@ test('feedMatchCandidates: an undated title match needs the page date', () => {
 });
 
 test('poller: an item whose sitemap date was dropped is page-confirmed, never filed on the title', () => {
-  const src = fs.readFileSync(new URL('./outlet-listing-poller.js', import.meta.url), 'utf8');
-  assert.match(src, /const confirmAll = outletCfg\.pageConfirmAll \|\| viaCensus \|\| !!dateUntrusted;/);
-  assert.match(src, /notReviewsOnly, dateUntrusted \} of articles\)/);
+  const src = fs.readFileSync(new URL('./lib/outlet-item-filing.js', import.meta.url), 'utf8');
+  assert.match(src, /const confirmAll = outletCfg\.pageConfirmAll \|\| viaCensus \|\| !!dateUntrusted \|\| /);
+  assert.match(src, /notReviewsOnly, dateUntrusted \} = item;/);
   assert.deepEqual(helpers.undateItems([{ url: 'a', publishDate: '2026-12-01' }]), [{ url: 'a', publishDate: null, dateUntrusted: true }]);
 });
 

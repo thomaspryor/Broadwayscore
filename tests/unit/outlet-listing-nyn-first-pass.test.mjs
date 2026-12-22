@@ -105,7 +105,9 @@ test('"Broadway in Chicago" from a Chicago outlet does not count as naming the N
 });
 
 test('poller wiring: the home-market tie-break runs after the house rules and its drops feed venueDropped', () => {
-  const src = require('node:fs').readFileSync(new URL('../../scripts/outlet-listing-poller.js', import.meta.url), 'utf8');
+  const [poller, filing] = ['outlet-listing-poller.js', 'lib/outlet-item-filing.js'].map((f) => require('node:fs').readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8'));
+  assert.match(poller, /await decideFiling\(article, \{[^}]*outletHomeMarkets,/, 'the counts reach the decision');
+  const src = poller + filing;
   assert.match(src, /const venueKept = preferOutletHomeMarket\(houseKept, outletId, outletHomeMarkets,/);
   assert.match(src, /const houseKept = ow\.yieldClosedToRunningRelated\(\s*preferNamedVenue\(titleMatched,/);
   assert.match(src, /const venueDropped = new Set\(titleMatched\.filter\(\(s\) => !venueKept\.includes\(s\)\)/);
