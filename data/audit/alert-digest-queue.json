@@ -362,5 +362,36 @@
       }
     ],
     "queuedAt": "2026-12-22T09:05:54.496Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8828-west-end-window",
+    "title": "Landing blocked: rebase red on land/bro-8828-west-end-window",
+    "description": "land.yml did not land land/bro-8828-west-end-window: the rebase gate went red at efaf9bf0c2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51025955115",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8828-west-end-window"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "efaf9bf0c243917761fd6fb39faf76701766976d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51025955115"
+      }
+    ],
+    "queuedAt": "2026-12-22T09:50:10.576Z"
   }
 ]
