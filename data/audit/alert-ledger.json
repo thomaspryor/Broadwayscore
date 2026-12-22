@@ -1373,13 +1373,13 @@
       "title": "New York Post (reviews collected) has stopped updating (6 days)",
       "firstSeen": "2026-08-15T13:04:25.661Z",
       "incidentOpenedAt": "2026-12-19T17:15:49.773Z",
-      "lastSeen": "2026-12-21T21:14:09.486Z",
+      "lastSeen": "2026-12-22T19:32:22.681Z",
       "lastNotifiedAt": "2026-12-19T17:15:49.773Z",
       "lastSurfacedAt": "2026-12-19T17:15:49.773Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "tier-skip-drift": {
       "status": "resolved",
@@ -48281,12 +48281,13 @@
       "title": "scrape-new-aggregators.yml: 5 of its 15 runs were cancelled",
       "firstSeen": "2026-11-21T19:35:58.734Z",
       "incidentOpenedAt": "2026-12-16T06:05:04.529Z",
-      "lastSeen": "2026-12-21T21:15:35.469Z",
+      "lastSeen": "2026-12-22T19:33:31.177Z",
       "lastNotifiedAt": "2026-12-21T21:15:35.469Z",
       "lastSurfacedAt": "2026-12-21T21:15:35.469Z",
       "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "cron-cancelled:opening-night-orchestrator.yml": {
       "status": "resolved",
@@ -59746,13 +59747,13 @@
       "title": "fetch-guardian-reviews has stopped updating (16 days)",
       "firstSeen": "2026-12-12T06:00:40.200Z",
       "incidentOpenedAt": "2026-12-12T06:00:40.200Z",
-      "lastSeen": "2026-12-21T21:14:09.526Z",
+      "lastSeen": "2026-12-22T19:32:22.716Z",
       "lastNotifiedAt": "2026-12-19T17:15:51.987Z",
       "lastSurfacedAt": "2026-12-19T17:15:51.987Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-9630",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "cron-fire-rate:discover-collection-lists.yml": {
       "status": "resolved",
@@ -60307,12 +60308,13 @@
       "title": "scrape-wp-blogs has stopped updating (15 days)",
       "firstSeen": "2026-12-14T03:55:07.267Z",
       "incidentOpenedAt": "2026-12-14T03:55:07.267Z",
-      "lastSeen": "2026-12-21T21:14:09.596Z",
+      "lastSeen": "2026-12-22T19:32:22.770Z",
       "lastNotifiedAt": "2026-12-21T21:14:09.596Z",
       "lastSurfacedAt": "2026-12-21T21:14:09.596Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": "BRO-9729"
+      "linearIdentifier": "BRO-9729",
+      "silentRefires": 1
     },
     "live-data-test:scripts/lib/build-aggregator-truth.live.test.mjs::scripts/lib/build-aggregator-truth.live.test.mjs": {
       "status": "resolved",
@@ -62489,13 +62491,13 @@
       "title": "scrape-thestage-roundups has stopped updating (15 days)",
       "firstSeen": "2026-12-17T18:01:27.078Z",
       "incidentOpenedAt": "2026-12-17T18:01:27.078Z",
-      "lastSeen": "2026-12-21T21:14:09.562Z",
+      "lastSeen": "2026-12-22T19:32:22.745Z",
       "lastNotifiedAt": "2026-12-17T18:01:27.078Z",
       "lastSurfacedAt": "2026-12-17T18:01:27.078Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "opening-night-cv-wrongproduction-unhandled-bill-bailey-vaudevillean-off-west-end-2026": {
       "status": "open",
