@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { findCapBreaches, decidePrelandVerdict, MAIN_RED_GRACE_KB } = require('./bundle-size-preland-verdict.js');
+const { findCapBreaches, decidePrelandVerdict, isMainBundleRed, MAIN_RED_GRACE_KB } = require('./bundle-size-preland-verdict.js');
 const EXEMPT = /^\/(studio|admin|test|dev)(\/|$)/;
 const report = (pages, cap) => JSON.stringify({ cap, capBreaches: findCapBreaches(pages, cap, EXEMPT), pages });
 
@@ -63,4 +63,14 @@ test(`main already red: a jump of more than ${MAIN_RED_GRACE_KB}kB over the cap 
 test('main already red does not change pass or fail-open', () => {
   assert.equal(decidePrelandVerdict(report({ '/': 300 }, 340), { mainRed: true }).verdict, 'pass');
   assert.equal(decidePrelandVerdict(null, { mainRed: true }).verdict, 'allow');
+});
+
+test('isMainBundleRed reads the alert ledger entry check-performance.yml writes', () => {
+  const now = Date.parse('2026-12-22T12:00:00Z');
+  const led = (e) => JSON.stringify({ conditions: { 'workflow-alert:bundle-size-red-on-main': e, other: { status: 'open' } } });
+  assert.equal(isMainBundleRed(led({ status: 'open', lastSeen: '2026-12-22T10:00:00Z' }), now), true);
+  assert.equal(isMainBundleRed(led({ status: 'resolved', lastSeen: '2026-12-22T10:00:00Z' }), now), false);
+  assert.equal(isMainBundleRed(led({ status: 'open', lastSeen: '2026-12-01T10:00:00Z' }), now), false, 'stale open entry is not evidence');
+  assert.equal(isMainBundleRed(led({ status: 'open' }), now), false);
+  for (const bad of ['', '{', 'null', '{}', JSON.stringify({ conditions: {} })]) assert.equal(isMainBundleRed(bad, now), false);
 });

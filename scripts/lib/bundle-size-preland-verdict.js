@@ -28,6 +28,23 @@ function findCapBreaches(pages, cap, exemptRe) {
     .sort((a, b) => b.size - a.size);
 }
 
+// check-performance.yml routes `bundle-size-red` on every red main run and
+// resolves it on every green one, so an open entry seen this week means main
+// is red now. Read directly (not check-alert-condition-absent.js: its
+// dependency graph reads owner-alert secrets the land step does not carry).
+const MAIN_RED_CONDITION = 'workflow-alert:bundle-size-red-on-main';
+const MAIN_RED_MAX_AGE_H = 168;
+
+/** @returns {boolean} true only when the ledger says Bundle Size Check is red on main now. */
+function isMainBundleRed(ledgerText, now = Date.now()) {
+  let ledger;
+  try { ledger = JSON.parse(ledgerText); } catch { return false; }
+  const e = ledger && ledger.conditions && ledger.conditions[MAIN_RED_CONDITION];
+  if (!e || e.status === 'resolved') return false;
+  const seen = Date.parse(e.lastSeen);
+  return Number.isFinite(seen) && now - seen <= MAIN_RED_MAX_AGE_H * 3600e3;
+}
+
 /**
  * @param {string|null} reportText contents of check-bundle-size.js --report-json, or null if absent
  * @param {{mainRed?: boolean}} [opts] mainRed: Bundle Size Check is already red on main
@@ -63,10 +80,14 @@ if (require.main === module) {
   const file = i > -1 ? process.argv[i + 1] : null;
   let text = null;
   if (file) { try { text = fs.readFileSync(file, 'utf8'); } catch { text = null; } }
-  const { verdict, reason } = decidePrelandVerdict(text, { mainRed: process.argv.includes('--main-red') });
+  const j = process.argv.indexOf('--ledger');
+  let mainRed = false;
+  if (j > -1) { try { mainRed = isMainBundleRed(fs.readFileSync(process.argv[j + 1], 'utf8')); } catch { mainRed = false; } }
+  if (mainRed) console.error('Bundle Size Check is already red on main (alert ledger)');
+  const { verdict, reason } = decidePrelandVerdict(text, { mainRed });
   // One line each, safe for $GITHUB_OUTPUT.
   console.log(`verdict=${verdict}`);
   console.log(`reason=${reason.replace(/[\r\n]+/g, ' ')}`);
 }
 
-module.exports = { findCapBreaches, decidePrelandVerdict, MAIN_RED_GRACE_KB };
+module.exports = { findCapBreaches, decidePrelandVerdict, isMainBundleRed, MAIN_RED_GRACE_KB };

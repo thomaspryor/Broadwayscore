@@ -34,12 +34,11 @@ test('land.yml measures bundle size before landing', () => {
   // A branch whose E2E is red still gets measured: the tip is restored, not skipped.
   assert.match(block, /git checkout --force --detach "\$TIP"/);
   assert.doesNotMatch(block, /HEAD is not the rebased tip[^\n]*skipping/);
-  // Main already red (alert ledger firing, exit 1) relaxes to inherited breaches.
-  assert.match(block, /check-alert-condition-absent\.js --key-b64 d29ya2Zsb3ctYWxlcnQ6YnVuZGxlLXNpemUtcmVkLW9uLW1haW4/);
-  assert.match(block, /\[ "\$lrc" = 1 \] && MAIN_RED="--main-red"/);
+  // Main already red (its alert ledger at the base) relaxes to big jumps only.
+  assert.match(block, /git show "\$BASE:data\/audit\/alert-ledger\.json"/);
   // BRO-9137 armed: the step reports a verdict the Land job acts on.
   assert.match(block, /--report-json "\$REPORT"/);
-  assert.match(block, /bundle-size-preland-verdict\.js --report "\$REPORT" \$MAIN_RED \| tee -a "\$GITHUB_OUTPUT" \|\|/);
+  assert.match(block, /bundle-size-preland-verdict\.js --report "\$REPORT" --ledger "\$RUNNER_TEMP\/main-alert-ledger\.json" \| tee -a "\$GITHUB_OUTPUT" \|\|/);
 });
 
 test('Land job refuses a bundle-size breach (armed, BRO-9137)', () => {
