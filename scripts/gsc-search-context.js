@@ -10,6 +10,7 @@
  *     which pages get fewer clicks than that norm by more than chance
  * Needs GOOGLE_INDEXING_KEY (CI secret): run from a cloud session with
  *   node scripts/cloud-run-script.js scripts/gsc-search-context.js [--weeks=12]
+ *   --pages=/a,/b  only: the searches and result types behind those pages (last 28 days)
  * Read only.
  */
 'use strict';
@@ -21,6 +22,7 @@ const URL = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent
 const pct = (a, b) => (b ? `${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)}%` : 'n/a');
 
 async function main() {
+  const pagesArg = (process.argv.find((a) => a.startsWith('--pages=')) || '').slice(8).split(',').filter(Boolean);
   const weeksArg = Number((process.argv.find((a) => a.startsWith('--weeks=')) || '').split('=')[1]) || 12;
   const token = await getAccessToken(loadServiceAccount(), SCOPE_WEBMASTERS);
   const q = async (body) => {
@@ -29,6 +31,21 @@ async function main() {
     return (await res.json()).rows || [];
   };
   const today = new Date().toISOString().slice(0, 10);
+  if (pagesArg.length) {
+    // --pages=/a,/b: which searches each page shows for, and in what kind of result, last 28 days.
+    const end = addDays(today, -3), start = addDays(end, -27);
+    for (const path of pagesArg) {
+      const filters = [{ dimensionFilterGroups: [{ filters: [{ dimension: 'page', operator: 'equals', expression: `https://broadwayscorecard.com${path}` }] }] }][0];
+      const rows = await q({ startDate: start, endDate: end, dimensions: ['query'], rowLimit: 25, ...filters });
+      const app = await q({ startDate: start, endDate: end, dimensions: ['searchAppearance'], ...filters }).catch(() => []);
+      const dev = await q({ startDate: start, endDate: end, dimensions: ['device'], ...filters });
+      console.log(`\n${path} ${start}..${end}`);
+      console.log('  by device: ' + dev.map((r) => `${r.keys[0]} ${r.clicks}/${r.impressions} pos ${r.position.toFixed(1)}`).join('; '));
+      console.log('  result types: ' + (app.map((r) => `${r.keys[0]} ${r.clicks}/${r.impressions}`).join('; ') || 'plain only'));
+      rows.forEach((r) => console.log(`  "${r.keys[0]}"  clicks ${r.clicks}  impr ${r.impressions}  pos ${r.position.toFixed(1)}`));
+    }
+    return;
+  }
   const start = addDays(today, -460);
   const daily = (await q({ startDate: start, endDate: today, dimensions: ['date'], rowLimit: 1000 })).map((r) => ({ date: r.keys[0], clicks: r.clicks, impressions: r.impressions, position: r.position }));
   const fresh = (await q({ startDate: addDays(today, -10), endDate: today, dimensions: ['date'], dataState: 'all', rowLimit: 50 })).map((r) => ({ date: r.keys[0], clicks: r.clicks, impressions: r.impressions }));
