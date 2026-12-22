@@ -1,0 +1,384 @@
+'use strict';
+/**
+ * expense-report.js (BRO-9749): the numbers behind the owner's two cost emails.
+ *
+ *   buildWeeklyCheck  — Monday check: is spending normal, anything off, what renews this week.
+ *   buildMonthlyReport — first business day: profit and loss for the month just ended.
+ *
+ * Pure: takes already-loaded ledgers (the same files the /admin/finances dashboard reads)
+ * and returns plain objects. Rendering lives in expense-report-email.js; loading and sending
+ * in scripts/send-expense-report.js.
+ *
+ * Money rule: business share only (amountBusiness, else amountUsd); rows marked excluded never
+ * count. Receipts are dated when a card was charged, so prepaid top-ups (Claude API) land in
+ * the month they were bought, not used; the emails say so.
+ */
+
+const DAY = 86400000;
+const round2 = (n) => Math.round(n * 100) / 100;
+const ymd = (d) => new Date(d).toISOString().slice(0, 10);
+const addDays = (s, n) => ymd(Date.parse(`${s}T00:00:00Z`) + n * DAY);
+const monthOf = (s) => String(s).slice(0, 7);
+const dayOf = (s) => Number(String(s).slice(8, 10));
+const daysInMonth = (m) => new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).getUTCDate();
+function shiftMonth(m, n) {
+  const d = new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+const amount = (r) => Number(r.amountBusiness != null ? r.amountBusiness : r.amountUsd) || 0;
+const median = (xs) => {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+const sum = (xs) => round2(xs.reduce((a, b) => a + b, 0));
+
+/** The groups the owner reads, built from the ledger's category field. */
+const GROUPS = {
+  llm: 'AI models',
+  hosting: 'Hosting and apps',
+  scraping: 'Review gathering (scraping)',
+  'data-subscription': 'News and data subscriptions',
+  email: 'Email',
+  analytics: 'Analytics',
+  other: 'Other tools',
+};
+const groupOf = (r) => GROUPS[r.category] || GROUPS.other;
+
+/**
+ * Senders whose unbooked receipts are probably business costs. The review queue also holds
+ * the owner's personal mail (bills, travel, health), which must never reach an email, so only
+ * these named services are ever shown, and only by service name.
+ */
+const BUSINESS_HINTS = [
+  { re: /buffer\.com/i, name: 'Buffer' },
+  { re: /dailymail|mailsubscriptions|mail\+|mailplus/i, name: 'Daily Mail (Mail+)' },
+  { re: /developer\.apple|apple developer/i, name: 'Apple Developer' },
+  { re: /namecheap|cloudflare|godaddy|porkbun/i, name: 'Domains' },
+  { re: /linear\.app/i, name: 'Linear' },
+  { re: /notion\.so/i, name: 'Notion' },
+  { re: /sentry\.io/i, name: 'Sentry' },
+  { re: /posthog/i, name: 'PostHog' },
+  { re: /figma\.com/i, name: 'Figma' },
+  { re: /openrouter/i, name: 'OpenRouter' },
+  { re: /chatgpt|openai/i, name: 'OpenAI' },
+  { re: /theatermania|playbill|broadwayworld/i, name: 'Theater trade subscription' },
+];
+
+function usable(expenses) {
+  return (expenses || []).filter((r) => r && !r.excluded && r.date && r.kind !== 'ignore');
+}
+
+function inRange(rows, from, to) { // inclusive YYYY-MM-DD
+  return rows.filter((r) => r.date >= from && r.date <= to);
+}
+
+/** Mean and spread of a list, the same "normal range" rule the traffic email uses. */
+function judge(value, history) {
+  const xs = history.filter((x) => Number.isFinite(x));
+  if (xs.length < 4) return { verdict: 'too-few', mean: xs.length ? sum(xs) / xs.length : null };
+  const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const sd = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / (xs.length - 1));
+  const band = Math.max(2 * sd, 2 * Math.sqrt(Math.max(mean, 0)));
+  const verdict = value > mean + band ? 'up' : value < mean - band ? 'down' : 'normal';
+  return { verdict, mean: round2(mean), low: round2(Math.max(0, mean - band)), high: round2(mean + band) };
+}
+
+/** Recurring subscriptions: vendors charged in at least 2 of the last 3 full months. */
+function recurringVendors(rows, asOf) {
+  const thisMonth = monthOf(asOf);
+  const months = [1, 2, 3].map((n) => shiftMonth(thisMonth, -n));
+  const byVendor = new Map();
+  for (const r of rows) {
+    if (r.kind !== 'subscription' || !months.includes(monthOf(r.date))) continue;
+    if (!byVendor.has(r.vendorKey)) byVendor.set(r.vendorKey, []);
+    byVendor.get(r.vendorKey).push(r);
+  }
+  const out = [];
+  for (const [vendorKey, rs] of byVendor) {
+    const monthsHit = new Set(rs.map((r) => monthOf(r.date)));
+    if (monthsHit.size < 2) continue;
+    out.push({
+      vendorKey,
+      vendor: rs[rs.length - 1].vendor,
+      usualDay: Math.round(median(rs.map((r) => dayOf(r.date)))),
+      usualAmount: round2(median(rs.map(amount))),
+      lastDate: rs.map((r) => r.date).sort().pop(),
+    });
+  }
+  return out.sort((a, b) => a.usualDay - b.usualDay);
+}
+
+/**
+ * Monday check. asOf = the Monday it is sent; the week is the 7 days before it.
+ * @returns {object} report
+ */
+function buildWeeklyCheck({ expenses, providerDaily = [], reviewQueue = [], asOf }) {
+  const rows = usable(expenses);
+  const weekEnd = addDays(asOf, -1);
+  const weekStart = addDays(asOf, -7);
+  const week = inRange(rows, weekStart, weekEnd);
+  const weekTotal = sum(week.map(amount));
+
+  // Normal range: the 8 weeks before this one.
+  const history = [];
+  for (let i = 1; i <= 8; i++) history.push(sum(inRange(rows, addDays(weekStart, -7 * i), addDays(weekEnd, -7 * i)).map(amount)));
+  const weekJudge = judge(weekTotal, history);
+
+  // Month so far vs the same days last month (by the last day of the week).
+  const m = monthOf(weekEnd);
+  const d = dayOf(weekEnd);
+  const pm = shiftMonth(m, -1);
+  const mtd = sum(inRange(rows, `${m}-01`, weekEnd).map(amount));
+  const prevMtd = sum(inRange(rows, `${pm}-01`, `${pm}-${String(Math.min(d, daysInMonth(pm))).padStart(2, '0')}`).map(amount));
+  const prevMonthTotal = sum(rows.filter((r) => monthOf(r.date) === pm).map(amount));
+
+  const flags = [];
+
+  // 1. A charge well above that vendor's usual charge.
+  for (const r of week) {
+    if (r.kind === 'refund') continue;
+    const prior = rows.filter((x) => x.vendorKey === r.vendorKey && x.kind === r.kind && x.date < weekStart && x.date >= addDays(weekStart, -180));
+    if (prior.length < 3) continue;
+    const usual = median(prior.map(amount));
+    if (amount(r) > usual * 1.5 && amount(r) - usual >= 25) {
+      flags.push({ kind: 'big-charge', vendor: r.vendor, text: `${r.vendor} charged ${money(amount(r))} on ${shortDate(r.date)}, more than its usual ${money(usual)}.` });
+    }
+  }
+
+  // 2. New vendors (never charged before this week).
+  const seen = new Set(rows.filter((r) => r.date < weekStart).map((r) => r.vendorKey));
+  const newOnes = new Map();
+  for (const r of week) if (!seen.has(r.vendorKey)) newOnes.set(r.vendorKey, (newOnes.get(r.vendorKey) || 0) + amount(r));
+  for (const [k, amt] of newOnes) {
+    const v = week.find((r) => r.vendorKey === k).vendor;
+    flags.push({ kind: 'new-vendor', vendor: v, text: `New: first charge from ${v} (${money(amt)}).` });
+  }
+
+  // 3. Refunds are good news, still worth a line.
+  for (const r of week.filter((x) => x.kind === 'refund')) {
+    flags.push({ kind: 'refund', vendor: r.vendor, text: `Refund from ${r.vendor}: ${money(Math.abs(amount(r)))}.`, good: true });
+  }
+
+  // 4. Usage bills running ahead of their usual month (only once a week of the month is in).
+  if (d >= 7) {
+    // Usage-type charges only: a flat monthly plan billed early in the month is not a pace.
+    const isUsage = (r) => /usage|recharge|topup/.test(r.kind);
+    const usageVendors = new Set(rows.filter(isUsage).map((r) => r.vendorKey));
+    for (const k of usageVendors) {
+      const vMtd = sum(inRange(rows, `${m}-01`, weekEnd).filter((r) => r.vendorKey === k && isUsage(r)).map(amount));
+      const past = [1, 2, 3].map((n) => sum(rows.filter((r) => r.vendorKey === k && isUsage(r) && monthOf(r.date) === shiftMonth(m, -n)).map(amount)));
+      const avg = sum(past) / 3;
+      const pace = vMtd / d * daysInMonth(m);
+      if (avg > 0 && pace > avg * 1.3 && pace - avg >= 200) {
+        const v = rows.find((r) => r.vendorKey === k).vendor;
+        flags.push({ kind: 'pace', vendor: v, text: `${v} is on pace for about ${money(pace)} this month, above its usual ${money(avg)} (3-month average).` });
+      }
+    }
+  }
+
+  // 5. A monthly subscription that hasn't billed yet, days after its usual date.
+  const recurring = recurringVendors(rows, asOf);
+  for (const s of recurring) {
+    const charged = rows.some((r) => r.vendorKey === s.vendorKey && monthOf(r.date) === m);
+    if (!charged && d > s.usualDay + 5) {
+      flags.push({ kind: 'missing', vendor: s.vendor, text: `No ${s.vendor} receipt yet this month (usually around the ${ordinal(s.usualDay)}, ${money(s.usualAmount)}). Either it was cancelled or the receipt was missed.` });
+    }
+  }
+
+  // 6. Receipts not booked, from named business services only (never personal mail).
+  const unbooked = new Map();
+  for (const q of reviewQueue || []) {
+    const qd = String(q.date || '').slice(0, 10);
+    if (qd < weekStart || qd > weekEnd) continue;
+    const hay = `${q.from || ''} ${q.subject || ''}`;
+    const hit = BUSINESS_HINTS.find((h) => h.re.test(hay));
+    if (hit && !rows.some((r) => (r.vendor || '').toLowerCase().includes(hit.name.toLowerCase().split(' ')[0]))) unbooked.set(hit.name, true);
+  }
+  for (const name of unbooked.keys()) {
+    flags.push({ kind: 'unbooked', vendor: name, text: `A ${name} billing email arrived, but ${name} isn't in the cost ledger, so its cost isn't counted.` });
+  }
+
+  // 7. The receipt reader itself: no new receipt for a week means it may have stopped.
+  const newest = rows.map((r) => r.date).sort().pop() || null;
+  const staleDays = newest ? Math.round((Date.parse(`${weekEnd}T00:00:00Z`) - Date.parse(`${newest}T00:00:00Z`)) / DAY) : null;
+  const readerOk = staleDays != null && staleDays <= 6;
+  if (!readerOk) flags.push({ kind: 'reader', text: newest ? `No new receipts booked since ${shortDate(newest)}. The daily receipt reader may have stopped, so costs could be missing.` : 'No receipts in the ledger at all.' });
+
+  // Coming up in the next 7 days.
+  const upcoming = [];
+  for (const s of recurring) {
+    const charged = rows.some((r) => r.vendorKey === s.vendorKey && monthOf(r.date) === monthOf(asOf) && r.date >= `${monthOf(asOf)}-01`);
+    for (let i = 0; i < 7; i++) {
+      const day = addDays(asOf, i);
+      if (dayOf(day) === Math.min(s.usualDay, daysInMonth(monthOf(day))) && !(charged && monthOf(day) === monthOf(asOf))) {
+        upcoming.push({ date: day, vendor: s.vendor, amount: s.usualAmount, note: 'monthly' });
+      }
+    }
+  }
+  const latestProv = [...providerDaily].sort((a, b) => (a.day < b.day ? -1 : 1)).pop();
+  for (const [key, name] of [['scrapingbee', 'ScrapingBee'], ['scrapingdog', 'Scrapingdog']]) {
+    const rd = latestProv && latestProv.providers && latestProv.providers[key] && latestProv.providers[key].renewalDate;
+    if (rd && rd >= asOf && rd <= addDays(asOf, 6) && !upcoming.some((u) => u.vendor === name)) upcoming.push({ date: rd, vendor: name, amount: null, note: 'plan cycle ends' });
+  }
+  upcoming.sort((a, b) => (a.date < b.date ? -1 : 1));
+
+  // Scraping, billed daily by the providers (the old Monday scraper email's one useful line).
+  const scrape = (from, to) => {
+    let t = 0; let days = 0;
+    for (const r of providerDaily) {
+      if (r.day < from || r.day > to) continue;
+      days++;
+      const p = r.providers || {};
+      t += (p.brightdata && p.brightdata.cost) || 0;
+      t += (p.browserbase && p.browserbase.cost) || 0;
+    }
+    return { total: round2(t), days };
+  };
+  const scrapingWeek = scrape(weekStart, weekEnd);
+  const scrapingPrev = scrape(addDays(weekStart, -7), addDays(weekEnd, -7));
+
+  const topVendors = [...week.reduce((acc, r) => acc.set(r.vendor, round2((acc.get(r.vendor) || 0) + amount(r))), new Map())]
+    .sort((a, b) => b[1] - a[1]).map(([vendor, amt]) => ({ vendor, amount: amt, count: week.filter((r) => r.vendor === vendor).length }));
+
+  return {
+    kind: 'weekly',
+    asOf, weekStart, weekEnd,
+    weekTotal, weekJudge, history,
+    month: m, mtd, prevMtd, prevMonthTotal, monthDay: d,
+    charges: week.length, topVendors,
+    flags, upcoming,
+    scrapingWeek, scrapingPrev,
+    newestReceipt: newest, readerOk,
+  };
+}
+
+/**
+ * Monthly report for `month` (YYYY-MM, the month just ended).
+ * visitsDaily: [{date, sessions}] for cost per 1,000 visits. sessionCost: Claude worker-session
+ * estimates [{date, costUsd, origin}] to say where Claude spend went.
+ */
+function buildMonthlyReport({ expenses, revenue = [], visitsDaily = [], sessionCost = [], month }) {
+  const rows = usable(expenses);
+  const months = [];
+  for (let i = 11; i >= 0; i--) months.push(shiftMonth(month, -i));
+  const costOf = (m, filter = () => true) => sum(rows.filter((r) => monthOf(r.date) === m && filter(r)).map(amount));
+  const revOf = (m) => {
+    const rs = (revenue || []).filter((r) => (r.month || monthOf(r.date)) === m);
+    return {
+      realized: sum(rs.filter((r) => (r.status || 'realized') === 'realized').map((r) => Number(r.amountUsd) || 0)),
+      pending: sum(rs.filter((r) => r.status === 'pending').map((r) => Number(r.amountUsd) || 0)),
+      bySource: rs.map((r) => ({ source: r.source, amount: round2(Number(r.amountUsd) || 0), status: r.status || 'realized' })),
+    };
+  };
+  const visitsOf = (m) => (visitsDaily || []).filter((v) => monthOf(v.date) === m).reduce((a, v) => a + (Number(v.sessions) || 0), 0);
+
+  const trend = months.map((m) => {
+    const byGroup = {};
+    for (const g of Object.values(GROUPS)) byGroup[g] = costOf(m, (r) => groupOf(r) === g);
+    const rev = revOf(m);
+    return { month: m, cost: costOf(m), byGroup, revenue: round2(rev.realized + rev.pending), revenueRealized: rev.realized, visits: visitsOf(m) };
+  });
+  const cur = trend[trend.length - 1];
+  const prev = trend[trend.length - 2];
+  const last3 = trend.slice(-4, -1);
+  const avg3 = (k) => round2(last3.reduce((a, t) => a + t[k], 0) / last3.length);
+
+  const rev = revOf(month);
+  const revenueTotal = round2(rev.realized + rev.pending);
+  const net = round2(revenueTotal - cur.cost);
+
+  // Bridge: what moved total cost from last month to this month, by group.
+  const bridge = Object.values(GROUPS)
+    .map((g) => ({ group: g, change: round2(cur.byGroup[g] - prev.byGroup[g]) }))
+    .filter((b) => Math.abs(b.change) >= 1)
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+
+  // Vendors that moved most, with the count of charges (top-ups explain most Claude swings).
+  const vendorsIn = (m) => rows.filter((r) => monthOf(r.date) === m);
+  const vendorKeys = new Set([...vendorsIn(month), ...vendorsIn(prev.month)].map((r) => r.vendorKey));
+  const movers = [...vendorKeys].map((k) => {
+    const now = vendorsIn(month).filter((r) => r.vendorKey === k);
+    const was = vendorsIn(prev.month).filter((r) => r.vendorKey === k);
+    const vendor = (now[0] || was[0]).vendor;
+    return { vendor, now: sum(now.map(amount)), was: sum(was.map(amount)), chargesNow: now.length, chargesWas: was.length, change: round2(sum(now.map(amount)) - sum(was.map(amount))) };
+  }).filter((v) => Math.abs(v.change) >= 10).sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 6);
+
+  // Subscriptions: every vendor billed as a subscription in the last 3 months.
+  const recentSubs = rows.filter((r) => r.kind === 'subscription' && r.date >= `${shiftMonth(month, -2)}-01` && monthOf(r.date) <= month);
+  const subs = [...new Set(recentSubs.map((r) => r.vendorKey))].map((k) => {
+    const rs = recentSubs.filter((r) => r.vendorKey === k).sort((a, b) => (a.date < b.date ? -1 : 1));
+    const last = rs[rs.length - 1];
+    const usualDay = Math.round(median(rs.map((r) => dayOf(r.date))));
+    const nextMonth = shiftMonth(month, 1);
+    const billedThisMonth = monthOf(last.date) === month;
+    return {
+      vendor: last.vendor, group: groupOf(last), amount: round2(amount(last)),
+      lastDate: last.date, monthsBilled: new Set(rs.map((r) => monthOf(r.date))).size,
+      nextDate: billedThisMonth ? `${nextMonth}-${String(Math.min(usualDay, daysInMonth(nextMonth))).padStart(2, '0')}` : null,
+      stillActive: billedThisMonth,
+    };
+  }).sort((a, b) => b.amount - a.amount);
+  const subsMonthly = sum(subs.filter((s) => s.stillActive).map((s) => s.amount));
+
+  // Next month: known subscriptions + usage vendors' low-high over the last 3 months.
+  const usageKeys = new Set(rows.filter((r) => r.kind !== 'subscription').map((r) => r.vendorKey));
+  let lowUse = 0; let highUse = 0;
+  // Range = lowest and highest of the three most recent months, this one included.
+  const recent3 = trend.slice(-3).map((t) => t.month);
+  for (const k of usageKeys) {
+    const vals = recent3.map((mm) => costOf(mm, (r) => r.vendorKey === k && r.kind !== 'subscription'));
+    lowUse += Math.min(...vals); highUse += Math.max(...vals);
+  }
+  const forecast = { low: round2(subsMonthly + lowUse), high: round2(subsMonthly + highUse), subscriptions: subsMonthly };
+
+  // Where Claude spend went (estimates from worker-session cost records).
+  const sess = (sessionCost || []).filter((s) => monthOf(s.date) === month);
+  const sessTotal = sum(sess.map((s) => Number(s.costUsd) || 0));
+  const claudeReceipts = costOf(month, (r) => r.vendorKey === 'anthropic');
+  const topSessions = [...sess.reduce((acc, s) => acc.set(s.origin || 'Unnamed', (acc.get(s.origin || 'Unnamed') || 0) + (Number(s.costUsd) || 0)), new Map())]
+    .sort((a, b) => b[1] - a[1]).slice(0, 5).map(([origin, cost]) => ({ origin, cost: round2(cost) }));
+
+  const per1k = (v, visits) => (visits > 0 ? round2(v / visits * 1000) : null);
+
+  return {
+    kind: 'monthly',
+    month,
+    cost: cur.cost, prevCost: prev.cost, avg3Cost: avg3('cost'),
+    revenue: revenueTotal, revenueRealized: rev.realized, revenuePending: rev.pending, revenueBySource: rev.bySource,
+    prevRevenue: prev.revenue,
+    net, coverage: cur.cost > 0 ? round2(revenueTotal / cur.cost * 100) : null,
+    visits: cur.visits,
+    costPer1k: per1k(cur.cost, cur.visits), revenuePer1k: per1k(revenueTotal, cur.visits),
+    trend, bridge, movers, subs, subsMonthly, forecast,
+    claude: { receipts: claudeReceipts, sessions: sessTotal, sessionCount: sess.length, topSessions },
+    groups: Object.values(GROUPS),
+  };
+}
+
+function money(n) {
+  const v = Number(n) || 0;
+  const abs = Math.abs(v);
+  const s = abs >= 1000 ? `$${(abs / 1000).toFixed(abs >= 10000 ? 0 : 1)}K` : `$${abs >= 100 ? Math.round(abs) : abs.toFixed(abs % 1 ? 2 : 0)}`;
+  return v < 0 ? `-${s}` : s;
+}
+function ordinal(n) { const s = ['th', 'st', 'nd', 'rd']; const v = n % 100; return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`; }
+function shortDate(s) { return new Date(`${s}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+function monthName(m) { return new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+
+/** First business day (Mon-Fri) of the month that `date` falls in. */
+function firstBusinessDay(date) {
+  const m = monthOf(date);
+  for (let i = 1; i <= 7; i++) {
+    const d = `${m}-0${i}`;
+    const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
+    if (wd !== 0 && wd !== 6) return d;
+  }
+  return `${m}-01`;
+}
+
+module.exports = {
+  buildWeeklyCheck, buildMonthlyReport, judge, recurringVendors, firstBusinessDay,
+  money, ordinal, shortDate, monthName, shiftMonth, addDays, GROUPS, BUSINESS_HINTS,
+};
