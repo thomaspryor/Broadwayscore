@@ -48,6 +48,8 @@ const nyDay = (ts) => new Date(ts).toLocaleDateString('en-CA', { timeZone: TZ })
 const mondayOf = (iso) => addDays(iso, -((new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7));
 /** Monday of the last full week before `today` (a New York YYYY-MM-DD). */
 const lastFullWeek = (today) => addDays(mondayOf(today), -7);
+// Impact dates without an offset are UTC (affiliate-surfaces.js instant()).
+const instant = (v) => { const t = String(v || ''); return t ? Date.parse(/Z|[+-]\d\d:?\d\d$/.test(t) ? t : `${t}Z`) : NaN; };
 const sqlStr = (v) => `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
 async function posthogQuery(hogql, { timeoutMs, fetchImpl = fetch } = {}) {
@@ -59,7 +61,8 @@ async function posthogQuery(hogql, { timeoutMs, fetchImpl = fetch } = {}) {
   });
   if (!res.ok) throw new Error(`PostHog HTTP ${res.status}`);
   const data = await res.json();
-  if (!Array.isArray(data.results) || data.error) throw new Error('PostHog returned no result');
+  // An incomplete result must not pass as a complete week (affiliate-surfaces.js does the same).
+  if (!Array.isArray(data.results) || data.error || (data.query_status && data.query_status.complete === false)) throw new Error('PostHog returned an incomplete result');
   return data.results;
 }
 
@@ -81,7 +84,8 @@ async function gatherWeek(weekStart, { fetchRange = require('./affiliate-stats')
   const actions = []; const seen = new Set();
   for (let i = 0; i < pieces.length; i += 3) {
     const got = await Promise.all(pieces.slice(i, i + 3).map(([a, b]) => retry(() => fetchRange(new Date(`${a}T00:00:00Z`), new Date(`${b}T00:00:00Z`), { timeoutMs }), 'impact', { logPrefix: '[affiliate-email]' })));
-    for (const rows of got) for (const a of rows) { if (a.Id && seen.has(a.Id)) continue; if (a.Id) seen.add(a.Id); actions.push(a); }
+    // Reversed (cancelled) orders are left out, as in affiliate-surfaces.js activeActions().
+    for (const rows of got) for (const a of rows) { if (a.Id && seen.has(a.Id)) continue; if (a.Id) seen.add(a.Id); if (String(a.State || '').toUpperCase() === 'REVERSED') continue; actions.push(a); }
   }
   const errors = [];
   const { REAL_USERS_WHERE } = require('./posthog-query');
@@ -108,13 +112,13 @@ async function gatherWeek(weekStart, { fetchRange = require('./affiliate-stats')
   if (ids.length) {
     try {
       const rows = await retry(() => query(`
-        SELECT distinct_id, properties.platform, toString(timestamp), properties.page_type, properties.show_name
+        SELECT distinct_id, properties.platform, toUnixTimestamp64Milli(timestamp), properties.page_type, properties.show_name
         FROM events
         WHERE event = 'ticket_click' AND distinct_id IN (${ids.map(sqlStr).join(',')})
           AND timestamp <= toDateTime(${sqlStr(`${addDays(weekEnd, 2)} 00:00:00`)}, '${TZ}')
         ORDER BY timestamp DESC LIMIT 20000`, { timeoutMs }), 'posthog', { logPrefix: '[affiliate-email]' });
       if (rows.length >= 20000) throw new Error('too many clicks to match');
-      saleClicks = rows.map(([id, platform, ts, pageType, show]) => ({ id: String(id), platform: String(platform || ''), time: Date.parse(/Z|[+-]\d\d:?\d\d$/.test(ts) ? ts : `${ts}Z`), pageType: String(pageType || ''), show: show ? String(show) : null }));
+      saleClicks = rows.map(([id, platform, ts, pageType, show]) => ({ id: String(id), platform: String(platform || ''), time: Number(ts), pageType: String(pageType || ''), show: show ? String(show) : null }));
     } catch (e) { errors.push(`which page and show each sale came from (${e.message})`); }
   } else saleClicks = [];
   return { weekStart, actions, clickRows, saleClicks, errors };
@@ -133,7 +137,7 @@ function attributeSales(week, saleClicks) {
   return week.map((a) => {
     const payout = parseFloat(a.Payout) || 0;
     if (isAppAction(a)) return { page: 'iPhone app', show: null, payout };
-    const ref = Date.parse(a.ReferringDate);
+    const ref = instant(a.ReferringDate);
     const click = saleClicks && (byVisitor.get(String(a.SubId1 || '').trim()) || []).find((c) =>
       c.platform.toLowerCase() === String(a.CampaignName || '').toLowerCase() && Number.isFinite(ref) && c.time <= ref + 999);
     if (!click) return { page: 'Page not known', show: null, payout };
@@ -345,7 +349,7 @@ function buildAffiliateHtml(r, { images = {} } = {}) {
     if (d.kind === 'repeat') items.push(`<strong>${d.buyers} buyer${d.buyers === 1 ? '' : 's'} placed 3 or more orders</strong> (${n0(d.orders)} orders, ${money(d.payout)} commission). The busiest placed ${d.top.orders} orders worth ${money(d.top.sales)}. A few big buyers can make one week jump, so read the trend, not the week.`);
   }
   if (r.clickInfo && r.clickInfo.orderRate != null && r.clickInfo.orderRateUsual != null) {
-    items.push(`Of every 100 clicks to TodayTix, <strong>${Math.round(r.clickInfo.orderRate * 100)} became an order</strong> (usual ${Math.round(r.clickInfo.orderRateUsual * 100)}).`);
+    items.push(`There were <strong>${Math.round(r.clickInfo.orderRate * 100)} orders for every 100 clicks to TodayTix</strong> (usual ${Math.round(r.clickInfo.orderRateUsual * 100)}). Some orders come from clicks in earlier weeks, so this is a rough guide.`);
   }
   parts.push(items.length ? `<ul style="margin:0;padding-left:20px;">${items.map((i) => `<li style="margin:0 0 6px;">${i}</li>`).join('')}</ul>` : '<p style="margin:0;">No sales last week.</p>');
 
@@ -377,7 +381,7 @@ function buildAffiliateHtml(r, { images = {} } = {}) {
     parts.push(`<p style="margin:0;">${n0(r.unpaidClicks)} of the ${n0(r.allClicks)} ticket clicks (${Math.round(r.unpaidClicks / r.allClicks * 100)}%) went to places we earn nothing from: ${escapeHtml(list.join(', '))}.</p>`);
   }
 
-  const notes = [`Sales and commission come from Impact, the service that tracks our TodayTix sales; weeks run Monday to Sunday, New York time, the same as the Monday traffic email. Orders count when placed, and TodayTix can still cancel a few. Earned per click includes iPhone app sales. Usual ranges come from the ${r.weeksOfHistory} weeks before, and a number only counts as unusual when it is well outside them.`];
+  const notes = [`Sales and commission come from Impact, the service that tracks our TodayTix sales (cancelled orders left out; SeatPlan sales are not included); weeks run Monday to Sunday, New York time, the same as the Monday traffic email. Orders count when placed, and TodayTix can still cancel a few. Earned per click includes iPhone app sales. Usual ranges come from the ${r.weeksOfHistory} weeks before, and a number only counts as unusual when it is well outside them.`];
   if (r.clickInfo) notes.push('Ticket clicks count real visitors only (your own visits and known bot countries are left out).');
   if (r.missing.length) notes.push(`Did not load this week: ${r.missing.join('; ')}.`);
   parts.push(`<p style="margin:16px 0 0;font-size:14px;color:${GREY};">${escapeHtml(notes.join(' '))}</p>`);
@@ -448,7 +452,7 @@ function chartSource(cfg) {
 }
 
 /** Render, then send to the owner (or `to`). dryRun returns the html and chart PNGs. */
-async function sendAffiliateEmail(r, { to, subjectPrefix = '', dryRun = false, fetchImpl, idempotent = true, findEarlier } = {}) {
+async function sendAffiliateEmail(r, { to, subjectPrefix = '', dryRun = false, fetchImpl, idempotent = true, findEarlier, onAttempt } = {}) {
   const attachments = []; const images = {}; const pngs = {};
   const charts = [['trend', trendChart(r), 260]];
   if (r.months && r.months.length) charts.push(['months', monthsChart(r), 220]);
@@ -467,6 +471,9 @@ async function sendAffiliateEmail(r, { to, subjectPrefix = '', dryRun = false, f
     const earlier = await (findEarlier || findEarlierSend)({ subjectNeedle: needle, to: owner, sinceMs: Date.parse(`${r.weekStart}T00:00:00Z`), startsWith: true });
     if (earlier) return { sent: false, alreadySent: true, reason: `already sent (${earlier.id})`, subject, html, pngs };
   }
+  // Tell the workflow a send was attempted: a failure from here on may still have delivered,
+  // so the old report must not go out as well (double email).
+  if (onAttempt) onAttempt();
   const { id } = await sendOwnerEmail({ fromName: FROM_NAME, subject, html, attachments, to: owner, keyPrefix: 'affiliate-weekly', weekKey: r.weekStart, payloadHash: idempotent ? '' : String(Date.now()) });
   return { sent: true, id, subject, to: owner, html, pngs };
 }

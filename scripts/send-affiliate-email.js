@@ -39,6 +39,7 @@ async function main() {
   const res = await aff.sendAffiliateEmail(report, {
     dryRun: !!args['dry-run'], to: preview ? args['send-to'] : undefined,
     subjectPrefix: preview ? '[Preview] ' : '', idempotent: !preview,
+    onAttempt: () => { if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'attempted=true\n'); },
   });
   if (args['dry-run']) console.log(`subject: ${res.subject}`);
   if (args['dry-run'] && args['html-out']) {

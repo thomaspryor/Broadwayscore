@@ -23,7 +23,7 @@ test('traffic report owner email has no vars.* gate', () => {
 // approves (AFFILIATE_EMAIL_V2), and still send whenever that email fails. No other gate.
 test('affiliate report email: no gate except the owner-approved new email, with fallback', () => {
   const y = read('weekly-affiliate-report.yml');
-  const gate = "if: vars.AFFILIATE_EMAIL_V2 != 'true' || steps.v2.outcome == 'failure'";
+  const gate = "if: vars.AFFILIATE_EMAIL_V2 != 'true' || (steps.v2.outcome == 'failure' && steps.v2.outputs.attempted != 'true')";
   for (const name of ['Generate affiliate report', 'Send email via Resend']) {
     const s = step(y, name);
     const ifs = s.match(/\n\s+if:.*/g) || [];

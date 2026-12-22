@@ -56,7 +56,7 @@ jobs:
 
       - name: Generate affiliate report
         id: report
-        if: vars.AFFILIATE_EMAIL_V2 != 'true' || steps.v2.outcome == 'failure'
+        if: vars.AFFILIATE_EMAIL_V2 != 'true' || (steps.v2.outcome == 'failure' && steps.v2.outputs.attempted != 'true')
         env:
           IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
           IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
@@ -78,7 +78,7 @@ jobs:
           cat /tmp/report-stderr.txt
 
       - name: Send email via Resend
-        if: vars.AFFILIATE_EMAIL_V2 != 'true' || steps.v2.outcome == 'failure'
+        if: vars.AFFILIATE_EMAIL_V2 != 'true' || (steps.v2.outcome == 'failure' && steps.v2.outputs.attempted != 'true')
         # BRO-8715: this email keeps sending; only the owner decides if it is ever folded into the Monday traffic email.
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -104,6 +104,22 @@ jobs:
             echo "::error::Resend did not return an email id — report was NOT delivered"
             exit 1
           fi
+
+      # The old report covered for a failed new email: say so, or the switch looks like it works.
+      - name: Notify that the new affiliate email failed
+        if: steps.v2.outcome == 'failure'
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'New affiliate email failed'
+          severity: 'warning'
+          description: 'The redesigned weekly affiliate email (scripts/send-affiliate-email.js) failed. If it failed before trying to send, the old report went out instead; if it failed while sending, nothing more was sent in case it was delivered. Read the "Send new affiliate email" step log.'
+
+      # Failed mid-send: the old report was held back to avoid a double email, so the run must go red.
+      - name: Fail when the new email failed while sending
+        if: steps.v2.outcome == 'failure' && steps.v2.outputs.attempted == 'true'
+        run: |
+          echo "::error::The new affiliate email failed after trying to send; check the owner's inbox before re-running."
+          exit 1
 
       - name: Notify on failure
         if: failure()
