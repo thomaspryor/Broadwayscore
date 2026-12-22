@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-22T12:13:37.042Z",
+  "generatedAt": "2026-12-22T13:24:11.047Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 369,
-  "clean": 369,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 368,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "sophies-surprise-christmas-party-off-west-end-2026",
+      "title": "Sophie's Surprise Christmas Party",
+      "openingDate": "2026-11-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.61 vs local 85.51 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 16,
+      "deployedCount": 16,
+      "firstDefectAt": "2026-12-22T13:24:07.069Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

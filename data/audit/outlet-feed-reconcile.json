@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T12:13:56.363Z",
+  "generatedAt": "2026-12-22T13:24:30.791Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -106,12 +106,12 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "british-theatre",
-      "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "viewfromthegods",
+      "error": "Timeout fetching https://viewfromthegods.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -130,9 +130,9 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1333,
+  "itemsScanned": 1348,
   "matchedGaps": 8,
-  "possibleGaps": 4,
+  "possibleGaps": 3,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -171,6 +171,15 @@
       "publishDate": "2026-12-18"
     },
     {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
+      "outletId": "british-theatre",
+      "url": "https://www.britishtheatreguide.info/reviews/cinderella-the-broadway-th-26336",
+      "headline": "Cinderella",
+      "publishDate": "2026-12-22"
+    },
+    {
       "showId": "nutcracker-west-end-2026",
       "title": "Nutcracker",
       "level": "matched",
@@ -189,15 +198,6 @@
       "publishDate": "2026-12-17"
     },
     {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "level": "matched",
-      "outletId": "viewfromthegods",
-      "url": "https://viewfromthegods.co.uk/2026/12/19/sherlocks-last-tape-southwark-playhouse-borough/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=sherlocks-last-tape-southwark-playhouse-borough",
-      "headline": "“Sherlock’s Last  Tape” Southwark Playhouse Borough",
-      "publishDate": "2026-12-19"
-    },
-    {
       "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
       "title": "The Choir of Man",
       "level": "matched",
@@ -205,15 +205,6 @@
       "url": "https://www.allthatdazzles.co.uk/post/daz-gale-to-host-the-choir-of-man-post-show-q-a-on-january-7th",
       "headline": "Daz Gale To Host 'The Choir Of Man' Post-Show Q&A On January 7th",
       "publishDate": "2026-12-22"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "possible",
-      "outletId": "london-theatre",
-      "url": "https://londontheatre.co.uk/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto",
-      "headline": "'Cinderella' review — French and Saunders are a glass act in the Palladium panto",
-      "publishDate": null
     },
     {
       "showId": "cinderella-west-end-2026",
