@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { hasLoggedExclusion, hasErrorExclusion } = require('./lib/rebuild-drop-explain');
+const { hasLoggedExclusion, hasErrorExclusion } = require('./rebuild-drop-explain');
 
 // hells-kitchen-2024, 2026-12-21: 4 unflagged scored files skipped for logged reasons.
 const byShow = { 'hells-kitchen-2024': { exclusions: [
@@ -36,7 +36,7 @@ test('hasErrorExclusion flags crash/vanished-score files', () => {
   assert.strictEqual(hasErrorExclusion(b, 's', 'b.json'), false);
 });
 test('the rebuild guard is wired through the lib (reverting the call fails this)', () => {
-  const src = fs.readFileSync(path.join(__dirname, 'rebuild-all-reviews.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'rebuild-all-reviews.js'), 'utf8');
   assert.match(src, /let wouldBeExcluded = hasLoggedExclusion\(stats\.byShow, showId, f\)/);
   assert.match(src, /if \(hasErrorExclusion\(stats\.byShow, showId, f\)\) wouldBeExcluded = false/);
 });
