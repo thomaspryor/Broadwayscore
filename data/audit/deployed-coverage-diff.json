@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-22T00:24:43.110Z",
+  "generatedAt": "2026-12-22T02:23:29.793Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 367,
-  "clean": 367,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 366,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "a-christmas-carol-regional-2026-south-coast-repertory",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-12-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 85.94)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 2,
+      "deployedCount": 2,
+      "firstDefectAt": "2026-12-22T02:23:20.433Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T00:24:58.454Z",
+  "generatedAt": "2026-12-22T02:23:45.126Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -140,12 +140,8 @@
       "error": "HTTP 403 for https://fringereview.co.uk/feed/"
     },
     {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
-    },
-    {
       "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+      "error": "All scraping methods failed"
     },
     {
       "outletId": "londontheatre1",
@@ -160,7 +156,7 @@
       "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1099,
+  "itemsScanned": 1107,
   "matchedGaps": 6,
   "possibleGaps": 2,
   "gaps": [
