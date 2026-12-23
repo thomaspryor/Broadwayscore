@@ -5,12 +5,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { Readable } from 'node:stream';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { extractShowScoreCriticTiles } = require('./show-score-discover.js');
-const { extractShowScoreReviews, showScoreTileOutlet } = require('../gather-reviews.js');
+const { extractShowScoreReviews, fetchShowScorePaginatedReviews, showScoreTileOutlet } = require('../gather-reviews.js');
 const { extractShowScoreReviews: extractExcerpts } = require('../merge-aggregator-excerpts.js');
 const scriptsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -47,6 +48,28 @@ test('first-page extraction uses the tile, not the text around the link', () => 
   assert.deepEqual(reviews.map((r) => r.criticName), EXPECTED.map((e) => e[1] || 'Unknown'));
   assert.ok(!reviews.some((r) => r.outletId === 'thestage'), '"the stage" in an excerpt is not the outlet The Stage');
   assert.ok(reviews.every((r) => r.publishDate === '2018-11-08'));
+});
+
+test('an unlabelled logo on the last tile does not borrow an image from the rest of the page', () => {
+  const [t] = extractShowScoreCriticTiles(`${tile({ critics: ['Clive Paget'], url: 'https://www.limelightmagazine.com.au/k' })}<footer><img alt="Hamilton" src="h.png"></footer>`);
+  assert.equal(t.outlet, null);
+});
+
+test('one link listed twice is one review, and a page of unusable tiles does not end pagination', async () => {
+  const t = tile({ outlet: 'WAMC', critics: ['Bob Goepfert'], url: 'https://www.wamc.org/arts/zzz' });
+  assert.equal(extractShowScoreReviews(t + t, 'king-kong-2018', 'King Kong').length, 1);
+  const https = require('node:https');
+  const realGet = https.get;
+  const pages = { 2: "<div class='review-tile-v2 -critic'>no link</div>", 3: tile({ outlet: 'WAMC', critics: ['Bob Goepfert'], url: 'https://www.wamc.org/king-kong' }), 4: ' ' };
+  https.get = (u, opts, cb) => {
+    cb(Object.assign(Readable.from([JSON.stringify({ html: pages[new URL(u).searchParams.get('page')], pad: 'x'.repeat(2000) })]), { statusCode: 200, headers: {} }));
+    return { on() {}, destroy() {} };
+  };
+  try {
+    const first = "<div class='js-show-page-v2__critic-reviews' data-next-page-path='/shows/king-kong/paginate_critic_reviews' data-total-count='24'></div>";
+    const got = await fetchShowScorePaginatedReviews('https://www.show-score.com/broadway-shows/king-kong', first, 'king-kong-2018', 'King Kong');
+    assert.deepEqual(got.map((r) => r.criticName), ['Bob Goepfert']);
+  } finally { https.get = realGet; }
 });
 
 test('a Google-wrapped Read more link still takes its own tile', () => {

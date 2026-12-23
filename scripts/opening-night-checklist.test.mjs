@@ -554,7 +554,7 @@ describe('catch 7d: a missing T1 review is retried everywhere, reported only whe
       const planned = planRemediations([spec], new Map([[spec.key, [{ at: at(20), ok }, { at: at(10), ok }]]]), now);
       assert.equal(planned[0].action, 'escalate');
       let n = 0;
-      await executeRemediations(planned, { now, dispatchWorkflow: async () => ({ ok: true }), routeAlert: async () => { n++; return { action: 'digest' }; }, appendLedger: () => {} });
+      await executeRemediations(planned, { now, dispatchWorkflow: async () => ({ ok: true }), routeAlert: async (o) => { n++; assert.equal(o.conditionKey, 'opening-night-remediation-undispatched-t1-missing:x'); return { action: 'digest' }; }, appendLedger: () => {} });
       assert.equal(n, alerts, `dispatch ok=${ok}`);
     }
   });

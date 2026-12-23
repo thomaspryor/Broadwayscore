@@ -17,9 +17,11 @@ const path = require('path');
 const { makeArchiveShowChecker } = require('./lib/archive-cache-guard');
 const https = require('https');
 const { extractShowScoreCriticTiles, parseShowScorePagination } = require('./lib/show-score-discover');
+const { partitionShowScoreReviews } = require('./lib/gap-ingest-policy');
 const { resolveUnlabelledShowScoreOutlet } = require('./lib/show-score-outlet-identity');
 const {
   normalizeOutlet,
+  isJunkOutlet,
   normalizePublishDate,
   generateReviewFilename,
   getOutletDisplayName,
@@ -373,7 +375,7 @@ async function reExtractShowScore() {
           if (result.action === 'merged') merged++;
         }
 
-        if (reviews.length === 0) break;
+        if (!/review-tile-v2/.test(tileHtml)) break;
         await sleep(500);
       } catch (e) {
         console.log(`    Page ${page} error: ${e.message}`);
@@ -386,8 +388,11 @@ async function reExtractShowScore() {
 }
 
 function extractShowScoreFromHtml(html, showId) {
-  return extractShowScoreCriticTiles(html).map((tile) => {
-    const outletId = tile.outlet ? normalizeOutlet(tile.outlet) : resolveUnlabelledShowScoreOutlet(tile.url).outletId;
+  // One page per title: a revival's page also lists earlier runs' reviews, so gate each tile as gather-reviews does.
+  const show = (showsData.shows || showsData).find(s => s.id === showId);
+  const tiles = extractShowScoreCriticTiles(html);
+  return (show ? partitionShowScoreReviews(tiles, show).kept : tiles).map((tile) => {
+    const outletId = tile.outlet && !isJunkOutlet(tile.outlet) ? normalizeOutlet(tile.outlet) : resolveUnlabelledShowScoreOutlet(tile.url).outletId;
     return {
       showId,
       outlet: getOutletDisplayName(outletId),

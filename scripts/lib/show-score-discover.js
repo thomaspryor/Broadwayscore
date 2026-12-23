@@ -277,16 +277,18 @@ function extractShowScoreCriticTiles(html) {
     if (seen.has(url)) continue;
     seen.add(url);
     const dateM = part.match(/review-tile-v2__date["'][^>]*>([^<]*)</);
-    const alt = part.match(/<img[^>]*\balt=(?:"([^"]*)"|'([^']*)')/);
-    if (alt) alt[1] = alt[1] ?? alt[2];
+    // Header only: the last part runs on to the end of the page, so an unlabelled logo would borrow a later image's alt.
+    const [header, body = ''] = part.split(/review-tile-v2__body/);
+    const alt = [...header.matchAll(/<img[^>]*\balt=(?:"([^"]*)"|'([^']*)')/g)]
+      .map((a) => decodeTileText(a[1] ?? a[2])).find((a) => a && !/^(?:white-pixel|user-avatar)/i.test(a));
     // A joint notice lists several members; the first is the byline we keep.
-    const critic = part.split(/review-tile-v2__body/)[0].match(/href=["']\/member\/[^"']*["'][^>]*>\s*([^<]+?)\s*<\/a>/);
-    const quote = (part.split(/review-tile-v2__body/)[1] || '').match(/<p[^>]*>\s*([^<]+)/);
+    const critic = header.match(/href=["']\/member\/[^"']*["'][^>]*>\s*([^<]+?)\s*<\/a>/);
+    const quote = body.match(/<p[^>]*>\s*([^<]+)/);
     out.push({
       url,
       date: dateM ? parseShowScoreTileDate(dateM[1]) : null,
-      previousProduction: /For a previous production/i.test(part.split(/review-tile-v2__body/)[0] || ''),
-      outlet: alt && !/^(?:white-pixel|user-avatar)/i.test(alt[1].trim()) ? decodeTileText(alt[1]) : null,
+      previousProduction: /For a previous production/i.test(header),
+      outlet: alt || null,
       critic: critic ? decodeTileText(critic[1]) : null,
       excerpt: quote ? decodeTileText(quote[1])?.replace(/^"\s*|\s*"$/g, '') || null : null,
     });

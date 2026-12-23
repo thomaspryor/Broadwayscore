@@ -846,10 +846,8 @@ function showScoreTileOutlet(tile) {
     const outletId = normalizeOutlet(tile.outlet);
     return { outletId, outletName: getOutletDisplayName(outletId) };
   }
-  const resolved = resolveOutletFromUrl(tile.url);
-  if (resolved) return { outletId: resolved.outletId, outletName: resolved.displayName };
-  const outletId = fallbackOutletIdFromHost(new URL(tile.url).hostname.replace(/^www\./, '').toLowerCase());
-  return { outletId, outletName: outletId };
+  const { outletId, displayName } = resolveUnlabelledShowScoreOutlet(tile.url);
+  return { outletId, outletName: displayName || outletId };
 }
 
 async function fetchShowScorePaginatedReviews(showPageUrl, initialHtml, showId, showTitle) {
@@ -916,7 +914,7 @@ async function fetchShowScorePaginatedReviews(showPageUrl, initialHtml, showId, 
         }
       }
 
-      if (tiles.length === 0) break; // No more reviews
+      if (!/review-tile-v2/.test(tileHtml)) break; // No more reviews (a page whose tiles have no usable link is not the end)
       await sleep(300); // Rate limit
     } catch (e) {
       console.log(`    Pagination page ${page} error: ${e.message}`);
@@ -1691,7 +1689,7 @@ function extractShowScoreReviews(html, showId, showTitle) {
   // A link inside a critic tile takes that tile's own outlet, critic and date; the text-window guess below is
   // only for markup without tiles (it read "the stage" in an excerpt as the outlet The Stage, BRO-9828).
   const tilesByUrl = new Map(extractShowScoreCriticTiles(html).map(t => [t.url, t]));
-  const outletUrlPattern = /<a[^>]*href="(https?:\/\/[^"]+)"[^>]*>.*?Read\s*(?:more|full\s*review)/gi;
+  const outletUrlPattern = /<a[^>]*href=["'](https?:\/\/[^"']+)["'][^>]*>\s*.*?Read\s*(?:more|full\s*review)/gi;
   let match;
   while ((match = outletUrlPattern.exec(html)) !== null) {
     const tile = tilesByUrl.get(unwrapRedirectUrl(match[1].replace(/&amp;/g, '&')).split('#')[0]);
@@ -1722,7 +1720,7 @@ function extractShowScoreReviews(html, showId, showTitle) {
     } catch { /* malformed URL — let through for downstream handling */ }
 
     if (tile) {
-      if (!reviews.some(r => r.url === url)) {
+      if (!reviews.some(r => r.url === url || r[SS_RAW_URL] === url)) {
         const { outletId, outletName } = showScoreTileOutlet(tile);
         reviews.push({
           showId,

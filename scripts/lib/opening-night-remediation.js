@@ -420,7 +420,9 @@ async function executeRemediations(planned, deps) {
     let routed = null;
     try {
       routed = await routeAlert({
-        conditionKey: `opening-night-remediation-exhausted-${remediation.key}`,
+        // A quiet spec only gets here when no retry could start. That is a different condition with its own key:
+        // check-alert-condition-absent.js replays the exhausted key and would call this one fixed.
+        conditionKey: `opening-night-remediation-${remediation.quietWhenExhausted ? 'undispatched' : 'exhausted'}-${remediation.key}`,
         title: `Auto-remediation gave up on ${remediation.showId}`,
         description: `${remediation.checkName || 'check'} keeps failing after ${attempts} automatic attempt(s) in 24h. Remaining fix: ${remediation.workflow || remediation.kind} ${JSON.stringify(remediation.inputs || {})}`,
         severity: 'warning',
