@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T18:21:21.891Z",
+  "generatedAt": "2026-12-23T20:17:26.388Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -78,12 +78,12 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "viewfromthegods",
+      "error": "Timeout fetching https://viewfromthegods.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -102,10 +102,19 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1344,
-  "matchedGaps": 9,
+  "itemsScanned": 1328,
+  "matchedGaps": 12,
   "possibleGaps": 5,
   "gaps": [
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/23/review-cinderella-6/",
+      "headline": "REVIEW: Cinderella",
+      "publishDate": "2026-12-23"
+    },
     {
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",
@@ -114,6 +123,15 @@
       "url": "https://musicaltheatremusings.co.uk/cinderella-orchard-theatre-2/",
       "headline": "Cinderella at The Orchard Theatre",
       "publishDate": "2026-12-17"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "matched",
+      "outletId": "plays-international",
+      "url": "https://playsinternational.org.uk/cinderella-citizens-theatre-glasgow/",
+      "headline": "“Cinderella”, Citizens Theatre, Glasgow",
+      "publishDate": "2026-12-23"
     },
     {
       "showId": "cinderella-west-end-2026",
@@ -159,6 +177,15 @@
       "url": "https://www.pinkprincetheatre.com/post/review-fly-you-fools-southwark-playhouse-borough",
       "headline": "REVIEW: FLY, YOU FOOLS! @ SOUTHWARK PLAYHOUSE BOROUGH",
       "publishDate": "2026-12-22"
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "level": "matched",
+      "outletId": "theater-life",
+      "url": "https://theaterlife.com/new-american-youth-ballet-presents-nutcracker-gone-nuts-december-19-at-bmcc-tribeca-performing-arts-center/",
+      "headline": "New American Youth Ballet Presents Nutcracker Gone Nuts December 19 at BMCC Tribeca Performing Arts Center",
+      "publishDate": "2026-12-14"
     },
     {
       "showId": "nutcracker-west-end-2026",

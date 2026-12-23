@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-23T18:18:31.396Z",
+  "generatedAt": "2026-12-23T20:14:58.808Z",
   "windowDays": 1095,
-  "targets": 2,
-  "auditedThisRun": 2,
-  "carriedForward": 3249,
+  "targets": 12,
+  "auditedThisRun": 12,
+  "carriedForward": 3239,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 716,
-    "missingCurrentRun": 1852,
+    "missingCurrentRun": 1851,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 893,
     "totalRecoverable": 42,
     "totalRecovered": 121,
     "humanExcluded": 60,
-    "automatedExcluded": 931,
+    "automatedExcluded": 930,
     "automatedExcludedListed": 730,
-    "priorProductionCitations": 9867
+    "priorProductionCitations": 9868
   },
   "results": [
     {
@@ -10177,25 +10177,26 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-20",
       "aggregatorArticles": [
-        "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
-        "https://playbill.com/article/what-are-the-reviews-for-andy-karl-in-a-christmas-carol-off-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
+        "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays",
+        "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
+        "https://playbill.com/article/what-are-the-reviews-for-andy-karl-in-a-christmas-carol-off-broadway"
       ],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
-        "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
+        "https://dcmetrotheaterarts.com/2020/11/28/jefferson-mays-in-a-christmas-carol-live-is-the-perfect-christmas-present/",
+        "https://www.nytimes.com/2020/11/30/theater/a-christmas-carol-review.html",
+        "https://observer.com/2020/12/jefferson-mays-a-christmas-carol-streaming-review/",
+        "https://www.theatretalkboston.com/post/christmas-carol-streaming",
+        "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
         "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
         "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
+        "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
         "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
-        "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
-        "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
-        "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
         "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
         "https://www.timeout.com/newyork/theater/a-christmas-carol-30",
+        "https://www.thomascaruso.com/a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture-2/",
         "https://theknockturnal.com/magic-is-found-in-a-christmas-carol-at-pac-nyc",
-        "https://airmail.news/arts-intel/events/a-christmas-carol-2",
         "https://theknockturnal.com/magic-is-found-in-a-christmas-carol-at-pac-nyc/",
-        "https://www.jonathanbaz.com/2026/11/a-christmas-carol-review",
+        "https://airmail.news/arts-intel/events/a-christmas-carol-2",
         "https://www.thomascaruso.com/category/reviews/a-christmas-carol",
         "https://upperwestside.macaronikid.com/events/a-christmas-carol-at-pac-nyc",
         "https://upperwestside.macaronikid.com/events/6902599fe71916a0011559d2/a-christmas-carol-at-pac-nyc",
@@ -10206,27 +10207,75 @@
       "inReviewsJson": 6,
       "missing": [
         {
-          "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
+          "url": "https://dcmetrotheaterarts.com/2020/11/28/jefferson-mays-in-a-christmas-carol-live-is-the-perfect-christmas-present/",
+          "host": "dcmetrotheaterarts.com",
+          "knownOutletId": "dc-theater-arts",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
+          "url": "https://www.nytimes.com/2020/11/30/theater/a-christmas-carol-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://observer.com/2020/12/jefferson-mays-a-christmas-carol-streaming-review/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatretalkboston.com/post/christmas-carol-streaming",
+          "host": "theatretalkboston.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
+            }
+          ]
+        },
+        {
           "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
           "host": "nystagereview.com",
           "knownOutletId": "nysr",
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
@@ -10245,10 +10294,6 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
             }
           ]
@@ -10260,50 +10305,28 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
-          "host": "therecs.co.uk",
-          "knownOutletId": "the-recs",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
-            }
-          ]
         },
         {
           "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-30",
           "host": "timeout.com",
           "knownOutletId": "timeout",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.thomascaruso.com/a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture-2/",
+          "host": "thomascaruso.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -10405,41 +10428,7 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
-            }
-          ],
-          "reverify": false
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatermania--hayley-levitt.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
             }
           ],
           "reverify": false
@@ -10487,7 +10476,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -10507,7 +10496,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 1,
             "accepted": 1,
             "error": null
           },
@@ -10517,8 +10506,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -10527,36 +10516,35 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
-        "count": 514,
+        "count": 556,
         "byReason": {
-          "not-http-url": 93,
+          "non-review-host": 71,
+          "no-review-evidence": 2,
+          "not-http-url": 95,
           "production-database-listing": 19,
           "aggregator-section-root": 13,
-          "aggregator-internal-nav": 308,
-          "non-review-host": 73,
+          "aggregator-internal-nav": 301,
           "non-stage-review": 4,
-          "write-path-blocked": 1,
-          "other-place": 1,
-          "no-review-evidence": 1,
-          "ticketing-reseller": 1
+          "roundup-page": 50,
+          "show-listing-page": 1
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
-          "url": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
-          "publishDate": "2025-12-05"
+          "url": "https://playbill.com/article/read-reviews-for-the-streaming-adaptation-of-a-christmas-carol-starring-jefferson-mays",
+          "publishDate": "2020-11-30"
         },
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
@@ -10564,25 +10552,39 @@
         }
       ],
       "automatedExcludedListed": 1,
-      "unextractable": [
-        {
-          "url": "https://www.jonathanbaz.com/2026/11/a-christmas-carol-review",
-          "host": "jonathanbaz.com",
-          "knownOutletId": "jonathan-baz",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "zeroCharAttempts": 3
-        }
-      ],
+      "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
-          "host": "culturesauce.com",
+          "url": "https://dcmetrotheaterarts.com/2020/11/28/jefferson-mays-in-a-christmas-carol-live-is-the-perfect-christmas-present/",
+          "host": "dcmetrotheaterarts.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2020/11/30/theater/a-christmas-carol-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2020/12/jefferson-mays-a-christmas-carol-streaming-review/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatretalkboston.com/post/christmas-carol-streaming",
+          "host": "theatretalkboston.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
+          "host": "vulture.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -10609,17 +10611,10 @@
           "censusGateOn": true
         },
         {
-          "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
-          "host": "therecs.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
+          "url": "https://www.thomascaruso.com/a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture-2/",
+          "host": "thomascaruso.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
@@ -10674,21 +10669,6 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "a-christmas-carol-off-broadway-2026: https://airmail.news/arts-intel/events/a-christmas-carol-2 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://www.jonathanbaz.com/2026/11/a-christmas-carol-review",
-          "host": "jonathanbaz.com",
-          "outletId": "jonathan-baz",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": true,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=jonathanbaz.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
         }
       ],
       "ingestSkippedByCap": [],
@@ -10701,6 +10681,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.timeout.com/newyork/theater/a-christmas-carol-30"
+          },
+          {
+            "outletId": "thomascaruso.com",
+            "outlet": "thomascaruso.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thomascaruso.com/a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture-2/"
           },
           {
             "outletId": "airmail",
@@ -10766,6 +10753,13 @@
             "firstSeenAt": "2026-12-15T04:12:04.686Z"
           },
           {
+            "url": "https://www.thomascaruso.com/a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture-2/",
+            "outletId": "thomascaruso.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
+          },
+          {
             "url": "https://airmail.news/arts-intel/events/a-christmas-carol-2",
             "outletId": "airmail",
             "state": "GAP",
@@ -10806,7 +10800,7 @@
         "liveCount": 2,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "a-christmas-carol-regional-2025",
@@ -148983,13 +148977,71 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Degenerates\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Degenerates\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Degenerates\" review playwrights",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Degenerates Playwrights Horizons review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Degenerates Playwrights Horizons review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Degenerates Playwrights Horizons review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 1,
+        "count": 8,
         "byReason": {
-          "stored-date-before-production": 1
+          "non-review-host": 7,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -149004,7 +149056,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T00:04:59.127Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "degenerates-off-broadway-2026",
@@ -282975,7 +283027,6 @@
         "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
         "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
         "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
-        "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
         "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin",
         "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin.html",
         "https://www.timeout.com/newyork/theater/kevin",
@@ -283106,126 +283157,23 @@
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "reverify": false
-        },
-        {
-          "url": "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
-          "host": "soundsandstage.com",
-          "knownOutletId": "soundsandstage",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "soundsandstage--tim-todd.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
         }
       ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"KEVIN!!!!!\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"KEVIN!!!!!\" review soho",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"KEVIN!!!!!\" Cutbacks review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "KEVIN!!!!! SoHo Playhouse review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "KEVIN!!!!! SoHo Playhouse review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "KEVIN!!!!! SoHo Playhouse review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 120,
+        "count": 110,
         "byReason": {
+          "non-review-host": 20,
           "not-http-url": 6,
           "production-database-listing": 11,
           "aggregator-section-root": 4,
           "aggregator-internal-nav": 67,
-          "non-review-host": 27,
-          "non-stage-review": 2,
-          "write-path-blocked": 1,
-          "event-listing": 1,
-          "news-roundup-site": 1
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
@@ -283377,17 +283325,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
-            "host": "soundsandstage.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-23T07:18:20.710Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -344639,8 +344581,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 1,
             "error": null
           },
           {
@@ -344649,7 +344591,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -344659,7 +344601,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 6,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -344669,7 +344611,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -344686,16 +344628,16 @@
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 0,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
         "count": 9,
         "byReason": {
-          "aggregator-internal-nav": 2,
-          "non-review-host": 5,
-          "no-review-evidence": 1,
-          "census-junk-host": 1
+          "non-review-host": 4,
+          "no-review-evidence": 2,
+          "aggregator-internal-nav": 1,
+          "census-junk-host": 2
         }
       },
       "dedupedVariants": [],
@@ -344727,7 +344669,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-23T00:04:59.127Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "miracle-on-south-division-street-off-broadway-2026",
@@ -434766,13 +434708,27 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
+        "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
+        "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
         "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
-        "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review"
+        "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/"
       ],
       "dirFiles": 3,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
+        {
+          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+          "host": "number9reviews.blogspot.com",
+          "knownOutletId": "number9reviews",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
           "host": "timeout.com",
@@ -434834,8 +434790,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -434865,17 +434820,104 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Scrooge: Cirque Extravaganza\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Scrooge: Cirque Extravaganza\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Scrooge: Cirque Extravaganza\" review excel",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 6,
+          "ticket-seller-product-page": 1,
+          "no-review-evidence": 2,
+          "show-hub": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/",
+          "host": "theatrevillage.co.uk",
+          "knownOutletId": "theatre-village",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-10-08"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
+        {
+          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+          "host": "number9reviews.blogspot.com",
+          "outletId": "number9reviews",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=number9reviews.blogspot.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        },
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
           "host": "timeout.com",
@@ -434896,6 +434938,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "number9reviews",
+            "outlet": "number9reviews",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque"
+          },
           {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
@@ -434920,6 +434969,13 @@
             "firstSeenAt": "2026-12-23T07:18:20.710Z"
           },
           {
+            "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+            "outletId": "number9reviews",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
+          },
+          {
             "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
             "outletId": "timeout-london",
             "state": "IN_FLIGHT",
@@ -434935,11 +434991,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/",
+            "host": "theatrevillage.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 1,
-        "candidateCount": 3
+        "candidateCount": 4
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -440236,19 +440298,26 @@
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://loureviews.blog/2026/12/20/play-review-sherlocks-last-tape-at-southwark-playhouse-borough/",
         "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+        "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
+        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
+        "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
         "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
+        "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
         "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
         "https://oazis.app/en/event/sherlock-s-last-tape",
         "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
         "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
         "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
-        "https://loureviews.blog/2026/12/20/play-review-sherlocks-last-tape-at-southwark-playhouse-borough/",
         "https://viewfromthegods.co.uk/2026/12/19/the-last-sherlock-tapes-southwark-playhouse-borough/",
         "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
         "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
         "https://www.londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough/",
         "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape/",
+        "https://playstosee.com/reviews/uk-reviews/london/sherlocks-last-tape/",
+        "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
+        "https://www.theupcoming.co.uk/2026/12/17/sherlocks-last-tape-at-southwark-playhouse-theatre-review/",
         "https://theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough/",
         "https://www.londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
         "https://www.beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
@@ -440257,25 +440326,27 @@
         "https://firstnightmagazine.com/2026/12/17/review-of-sherlocks-last-tape-b-side-police-detective-thriller-doesnt-have-a-clue-what-its-doing/",
         "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
         "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
-        "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/"
+        "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
+        "https://www.londontheatrereviews.co.uk/post.cfm?p=30105"
       ],
-      "dirFiles": 34,
-      "dirClean": 29,
-      "inReviewsJson": 28,
-      "missing": [],
-      "dirOnly": [
+      "dirFiles": 36,
+      "dirClean": 31,
+      "inReviewsJson": 30,
+      "missing": [
         {
+          "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
           "host": "fringereview.co.uk",
-          "count": 1
-        },
-        {
-          "host": "londontheatrereviews.co.uk",
-          "count": 1
-        },
-        {
-          "host": "londongrip.co.uk",
-          "count": 1
-        },
+          "knownOutletId": "fringereview",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
         {
           "host": "musicaltheatremusings.co.uk",
           "count": 1
@@ -440287,14 +440358,6 @@
         {
           "host": "theatresoutheast.com",
           "count": 2
-        },
-        {
-          "host": "theatreandtonic.co.uk",
-          "count": 1
-        },
-        {
-          "host": "theupcoming.co.uk",
-          "count": 1
         }
       ],
       "flaggedMisses": [
@@ -440371,7 +440434,7 @@
       ],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 22,
+        "rowCount": 27,
         "sources": {
           "westendtheatre": {
             "found": false,
@@ -440385,7 +440448,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -440396,7 +440460,7 @@
           },
           "bestoftheatre": {
             "found": true,
-            "rows": 21,
+            "rows": 26,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -440410,35 +440474,120 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 22,
-        "corroborated": 19,
+        "currentRunRows": 27,
+        "corroborated": 24,
         "perSource": {
           "lbo-roundup": {
             "cited": 1,
             "corroborated": 1
           },
           "bestoftheatre": {
-            "cited": 20,
-            "corroborated": 19
+            "cited": 25,
+            "corroborated": 24
           }
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Sherlock's Last Tape\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Sherlock's Last Tape\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Sherlock's Last Tape\" review southwark",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 9,
         "byReason": {
-          "write-path-blocked": 2
+          "non-review-host": 2,
+          "write-path-blocked": 4,
+          "census-junk-host": 2,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
+          "host": "fringereview.co.uk",
+          "outletId": "fringereview",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "fringereview",
+            "outlet": "fringereview",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes"
+          },
           {
             "outletId": "oazis",
             "outlet": "oazis",
@@ -440450,16 +440599,40 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://loureviews.blog/2026/12/20/play-review-sherlocks-last-tape-at-southwark-playhouse-borough/",
+            "outletId": "loureviews.blog",
+            "state": "live",
+            "firstSeenAt": "2026-12-21T12:09:29.786Z"
+          },
+          {
             "url": "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
             "outletId": "harrytheatrelife.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T20:23:19.092Z"
           },
           {
+            "url": "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
+          },
+          {
+            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
+            "outletId": "londongrip.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
+          },
+          {
             "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
             "outletId": "londonbornandbred.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T12:51:15.400Z"
+          },
+          {
+            "url": "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
+            "outletId": "ayoungishperspective.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
           },
           {
             "url": "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
@@ -440486,12 +440659,6 @@
             "firstSeenAt": "2026-12-19T12:24:06.383Z"
           },
           {
-            "url": "https://loureviews.blog/2026/12/20/play-review-sherlocks-last-tape-at-southwark-playhouse-borough/",
-            "outletId": "loureviews.blog",
-            "state": "live",
-            "firstSeenAt": "2026-12-21T12:09:29.786Z"
-          },
-          {
             "url": "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
             "outletId": "thereviewshub.com",
             "state": "live",
@@ -440514,6 +440681,24 @@
             "outletId": "ayoungishperspective.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-20T11:17:49.786Z"
+          },
+          {
+            "url": "https://playstosee.com/reviews/uk-reviews/london/sherlocks-last-tape/",
+            "outletId": "playstosee.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
+            "outletId": "theatreandtonic.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
+          },
+          {
+            "url": "https://www.theupcoming.co.uk/2026/12/17/sherlocks-last-tape-at-southwark-playhouse-theatre-review/",
+            "outletId": "theupcoming.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
           },
           {
             "url": "https://theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough/",
@@ -440570,6 +440755,19 @@
             "firstSeenAt": "2026-12-21T12:09:29.786Z"
           },
           {
+            "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30105",
+            "outletId": "londontheatrereviews.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
+          },
+          {
+            "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
+            "outletId": "fringereview",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
+          },
+          {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
             "outletId": "oazis",
             "state": "GAP",
@@ -440585,10 +440783,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 20,
-        "candidateCount": 21
+        "liveCount": 26,
+        "candidateCount": 28
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -457241,7 +457439,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -457261,7 +457459,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -457271,7 +457469,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 7,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -457292,12 +457490,14 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 11,
+        "count": 10,
         "byReason": {
+          "non-review-host": 4,
           "aggregator-internal-nav": 1,
-          "non-review-host": 8,
           "non-stage-review": 1,
-          "show-listing-page": 1
+          "news-roundup-site": 1,
+          "tag-index-page": 2,
+          "static-asset": 1
         }
       },
       "dedupedVariants": [],
@@ -457354,7 +457554,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-23T00:04:59.127Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "stargazers-off-broadway-2024",
@@ -505425,75 +505625,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Extraordinary Nutcracker\" review arlekin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 6,
-          "no-review-evidence": 1,
-          "bare-host": 1,
-          "non-review-path": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -505507,7 +505644,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T00:04:59.127Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "the-f-ck-house-regional-2025",
@@ -526219,9 +526356,9 @@
         "https://revstanstheatreblog.co.uk/2026/12/19/review-the-kings-ransom-donmar-warehouse/",
         "https://www.telegraph.co.uk/theatre/what-to-see/the-kings-ransom-donmar-warehouse-review-elvis-presley/"
       ],
-      "dirFiles": 28,
+      "dirFiles": 30,
       "dirClean": 21,
-      "inReviewsJson": 21,
+      "inReviewsJson": 22,
       "missing": [],
       "dirOnly": [
         {
@@ -526250,7 +526387,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -526289,12 +526427,82 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The King’s Ransom\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The King’s Ransom\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The King’s Ransom\" review donmar",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The King’s Ransom\" Dunster review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The King’s Ransom Donmar Warehouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 4,
+          "roundup-page": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -526424,7 +526632,7 @@
         "liveCount": 19,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "the-knight-of-the-burning-pestle-off-broadway-2023",
@@ -548187,12 +548395,73 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Nutcracker And The Mouse King\" review soho",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 6,
+          "venue-production-page": 1,
+          "event-listing": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -548214,7 +548483,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -548262,12 +548531,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Nutcracker Suite: Dorrance Dance\" review skirball",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 5,
+          "aggregator-internal-nav": 2,
+          "ticketing-listing": 1,
+          "news-roundup-site": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -548345,7 +548676,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -596732,15 +597063,13 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
-        "https://www.chicagotribune.com/2026/12/14",
-        "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
         "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
-        "https://www.chicagotribune.com/2026/12/03",
         "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
         "https://www.newsbreak.com/broadwayworld-417742930/5068275921861-review-tituba-at-court-theatre",
         "https://peopleandplacesnewspaper.com/witness-the-salem-story-of-tituba",
         "https://chicagoreader.com/performing-arts/theater/theater-review/tituba-court-theatre-rockefeller-chapel/",
+        "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
+        "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
         "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
         "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
         "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/"
@@ -596750,21 +597079,9 @@
       "inReviewsJson": 8,
       "missing": [
         {
-          "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
-          "host": "suntimes.com",
-          "knownOutletId": "chicago-sun-times",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/12/14",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
+          "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
           "serpCensus": true,
           "sources": [
             {
@@ -596777,18 +597094,6 @@
           "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
           "host": "suntimes.com",
           "knownOutletId": "chicago-sun-times",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/12/03",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
           "serpCensus": true,
           "sources": [
             {
@@ -596801,30 +597106,6 @@
           "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
           "host": "chicagotribune.com",
           "knownOutletId": "chicagotribune",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/12/14",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
-          "host": "broadwayworld.com",
-          "knownOutletId": "broadwayworld",
           "serpCensus": true,
           "sources": [
             {
@@ -596898,82 +597179,21 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Tituba\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Tituba\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Tituba\" review court",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Tituba Court Theatre, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Tituba Court Theatre, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Tituba Court Theatre, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "no-review-evidence": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
         {
-          "url": "https://www.chicagotribune.com/2026/12/14",
-          "host": "chicagotribune.com",
-          "outletId": "chicagotribune",
+          "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
+          "host": "suntimes.com",
+          "outletId": "chicago-sun-times",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -596983,22 +597203,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/12/03",
-          "host": "chicagotribune.com",
-          "outletId": "chicagotribune",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=chicago.suntimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
@@ -597006,29 +597211,14 @@
           "outletId": "broadwayworld",
           "provisional": false,
           "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://www.chicagotribune.com/2026/12/14",
-          "host": "chicagotribune.com",
-          "outletId": "chicagotribune",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "tituba-regional-2026-court-theatre: https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213 is already owned by tituba-regional-2026 — one of the two is contaminated. Inspect data/review-texts/tituba-regional-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
@@ -597061,13 +597251,7 @@
           "reason": "tituba-regional-2026-court-theatre: https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/ is already owned by tituba-regional-2026 — one of the two is contaminated. Inspect data/review-texts/tituba-regional-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         }
       ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
-          "host": "suntimes.com",
-          "outletId": "chicago-sun-times"
-        }
-      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -597077,13 +597261,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213"
-          },
-          {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/14"
           },
           {
             "outletId": "chicago-sun-times",
@@ -597097,35 +597274,7 @@
             "outlet": "chicagotribune",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/03"
-          },
-          {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
             "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/"
-          },
-          {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/03"
-          },
-          {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/14"
-          },
-          {
-            "outletId": "broadwayworld",
-            "outlet": "broadwayworld",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213"
           },
           {
             "outletId": "chicago-sun-times",
@@ -597182,13 +597331,6 @@
             "firstSeenAt": "2026-12-17T03:59:47.427Z"
           },
           {
-            "url": "https://www.chicagotribune.com/2026/12/14",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-22T23:02:15.779Z"
-          },
-          {
             "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
             "outletId": "chicago-sun-times",
             "state": "GAP",
@@ -597196,39 +597338,11 @@
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
           },
           {
-            "url": "https://www.chicagotribune.com/2026/12/03",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-22T23:02:15.779Z"
-          },
-          {
             "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
             "outletId": "chicagotribune",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-16T00:29:08.037Z"
-          },
-          {
-            "url": "https://www.chicagotribune.com/2026/12/03",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-22T22:23:45.040Z"
-          },
-          {
-            "url": "https://www.chicagotribune.com/2026/12/14",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-22T22:23:45.040Z"
-          },
-          {
-            "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
-            "outletId": "broadwayworld",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-17T03:59:47.427Z"
           },
           {
             "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
@@ -597250,7 +597364,7 @@
         "liveCount": 4,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T20:14:58.808Z"
     },
     {
       "showId": "titus-andronicus-off-broadway-2026",
@@ -639568,18 +639682,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-23T18:18:31.396Z",
+    "at": "2026-12-23T20:14:58.808Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "les-miserables-west-end-2021"
+      "kevin-off-broadway-2026",
+      "sherlocks-last-tape-off-west-end-2026",
+      "the-extraordinary-nutcracker-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "les-miserables-west-end-2021",
-      "computedAt": "2026-12-16T18:05:09.136Z",
-      "ageHours": 168.2
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "computedAt": "2026-12-22T23:02:15.779Z",
+      "ageHours": 21.1
     },
     "oldestDueRowAfterRun": null
   }
