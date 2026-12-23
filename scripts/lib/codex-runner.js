@@ -1168,6 +1168,9 @@ function macStepCommand(item) {
   const m = MAC_SHELL_CMD_RE.exec(t);
   const cmd = m && (m[1] || m[2]).trim();
   if (!cmd || !/^(?:node|npm|npx|bash|sh)\s/.test(cmd)) return null;
+  // Whitelist, not denylist: what is left around the command may only be filler like "On the Mac, run ... to confirm it passes".
+  const rest = t.replace(m[0], ' ').replace(/`/g, ' ');
+  if (!/^(?:[\s.,:;()-]|\b(?:on|from|the|owner'?s?|mac|studio|run|then|and|to|confirm|check|verify|that|it|they|passes|pass|again|also|once|with|in|a|terminal|shell|script)\b)*$/i.test(rest)) return null;
   const ok = require('./verify-gate.js').evaluateVerifiability(`VERIFY: ${cmd}`, []).cmd;
   return ok ? cmd : null;
 }

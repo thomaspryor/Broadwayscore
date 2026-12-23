@@ -2032,7 +2032,7 @@ test('ownerStepCardArgs: plain Mac shell steps go to the Mac lane, owner hands s
   // The Mac lane refuses a card with no safe VERIFY line, so the notes carry one the real gate accepts.
   assert.ok(require('../../scripts/lib/verify-gate.js').evaluateVerifiability(a[a.indexOf('--notes') + 1], []).cmd);
   assert.equal(r.splitOwnerSteps(plain).owner.length, 2);
-  for (const keep of ['On the Mac, run the gc script', 'On the Mac, sign in to Xcode', 'On the Mac, log in to App Store Connect', 'Visual approval on the Mac', 'On the Mac, paste the API key', 'On the Mac, enter your password']) {
+  for (const keep of ['On the Mac, enter the one-time code, run node scripts/validate-data.js --strict', 'On the Mac, run node scripts/validate-data.js --strict and decide whether to publish', 'On the Mac, run node scripts/validate-data.js --strict then eas submit', 'On the Mac, run the gc script', 'On the Mac, sign in to Xcode', 'On the Mac, log in to App Store Connect', 'Visual approval on the Mac', 'On the Mac, paste the API key', 'On the Mac, enter your password']) {
     assert.equal(r.isPlainMacStep(keep), false, keep);
     assert.ok(r.ownerStepCardArgs('BRO-1', 't', [keep]).includes('--park'), keep);
   }
