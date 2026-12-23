@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T17:55:46.027Z",
+  "generatedAt": "2026-12-23T18:20:55.766Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,7 +7,8 @@
   "clean": 367,
   "defective": 3,
   "byType": {
-    "missing-from-prod": 3
+    "missing-from-prod": 3,
+    "score-drift": 3
   },
   "shows": [
     {
@@ -19,6 +20,10 @@
         {
           "type": "missing-from-prod",
           "detail": "1 scored outlet(s) absent from the deployed payload: telegraph"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 72.74 vs local 70.27 (Δ2.47)"
         }
       ],
       "missingFromProd": [
@@ -37,6 +42,10 @@
         {
           "type": "missing-from-prod",
           "detail": "1 scored outlet(s) absent from the deployed payload: orlando-sentinel"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.46 vs local 85.07 (Δ0.39)"
         }
       ],
       "missingFromProd": [
@@ -55,6 +64,10 @@
         {
           "type": "missing-from-prod",
           "detail": "1 scored outlet(s) absent from the deployed payload: nuvo"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 67.31 vs local 67.78 (Δ0.47)"
         }
       ],
       "missingFromProd": [

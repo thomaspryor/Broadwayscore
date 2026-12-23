@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-23T17:53:52.127Z",
+  "generatedAt": "2026-12-23T18:18:31.396Z",
   "windowDays": 1095,
-  "targets": 15,
-  "auditedThisRun": 15,
-  "carriedForward": 3236,
+  "targets": 2,
+  "auditedThisRun": 2,
+  "carriedForward": 3249,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -16,7 +16,7 @@
     "humanExcluded": 60,
     "automatedExcluded": 931,
     "automatedExcludedListed": 730,
-    "priorProductionCitations": 9877
+    "priorProductionCitations": 9867
   },
   "results": [
     {
@@ -33295,16 +33295,16 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
-        "https://alangodwin.substack.com/a-wonderful-life",
         "https://stageraw.com/stage-raw-review-a-wonderful-life",
         "https://stageraw.com/stage-raw-review-a-wonderful-life/",
+        "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
+        "https://alangodwin.substack.com/a-wonderful-life",
         "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://mickeyjotheatre.substack.com/p/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://www.marinij.com/2026/11/28/theater-review-ross-valley-players-its-a-wonderful-life-is-simply-wonderful/",
         "https://www.theatreinla.com/a-wonderful-life"
       ],
-      "dirFiles": 7,
+      "dirFiles": 8,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
@@ -33438,73 +33438,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Wonderful Life\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Wonderful Life\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Wonderful Life\" review ruskin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "non-review-host": 6,
-          "roundup-page": 2,
-          "live-under-other-show": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 3,
@@ -33659,7 +33598,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-23T06:21:18.968Z"
+      "computedAt": "2026-12-23T18:18:31.396Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -302552,21 +302491,8 @@
       "status": "open",
       "category": "west-end",
       "previewsStartDate": "1985-10-08",
-      "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "http://www.nytimes.com/2014/03/24/theater/les-miserables-returns-to-broadway.html",
-        "http://www.nytimes.com/2014/03/02/theater/ramin-karimloo-brings-brawn-to-broadways-les-miserables.html",
-        "http://www.nydailynews.com/entertainment/music-arts/les-miserables-theater-review-article-1.1729631",
-        "http://www.vulture.com/2014/03/theater-review-the-return-of-les-miserables.html",
-        "http://nypost.com/2014/03/24/tterrific-performances-speedy-pace-lift-les-miserables/",
-        "http://variety.com/2014/legit/reviews/broadway-review-les-miserables-1201143947/",
-        "http://www.timeout.com/newyork/theater/les-miserables",
-        "http://www.usatoday.com/story/life/theater/2014/03/23/broadway-review-les-miserables/6686143/",
-        "http://www.newsday.com/entertainment/theater/les-miserables-review-smartly-cast-1.7479430",
-        "http://www.hollywoodreporter.com/review/les-miserables-theater-review-690474",
-        "http://www.amny.com/entertainment/theater-review-les-miserables-2-stars-1.7479133",
         "https://www.timeout.com/london/theatre/les-miserables-review-1",
         "https://www.londontheatre.co.uk/reviews/review-les-miserables-at-the-sondheim-theatre",
         "https://www.standard.co.uk/culture/theatre/les-miserables-review-revamped-musical-opens-at-londons-sondheim-theatre-with-added-grit-a4336836.html",
@@ -302579,141 +302505,10 @@
         "https://www.dailymail.co.uk/tvshowbiz/article-7897433/The-mighty-Mis-revolutionary-PATRICK-MARMION-reviews-Les-Miserables.html",
         "https://www.thesun.co.uk/tvandshowbiz/10758678/les-miserables-theatre-review-returns-sondheim-mesmerising/"
       ],
-      "dirFiles": 43,
+      "dirFiles": 44,
       "dirClean": 10,
       "inReviewsJson": 14,
-      "missing": [
-        {
-          "url": "http://www.nytimes.com/2014/03/24/theater/les-miserables-returns-to-broadway.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ]
-        },
-        {
-          "url": "http://www.nytimes.com/2014/03/02/theater/ramin-karimloo-brings-brawn-to-broadways-les-miserables.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.nydailynews.com/entertainment/music-arts/les-miserables-theater-review-article-1.1729631",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.vulture.com/2014/03/theater-review-the-return-of-les-miserables.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ]
-        },
-        {
-          "url": "http://nypost.com/2014/03/24/tterrific-performances-speedy-pace-lift-les-miserables/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ]
-        },
-        {
-          "url": "http://variety.com/2014/legit/reviews/broadway-review-les-miserables-1201143947/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ]
-        },
-        {
-          "url": "http://www.usatoday.com/story/life/theater/2014/03/23/broadway-review-les-miserables/6686143/",
-          "host": "usatoday.com",
-          "knownOutletId": "usatoday",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ]
-        },
-        {
-          "url": "http://www.newsday.com/entertainment/theater/les-miserables-review-smartly-cast-1.7479430",
-          "host": "newsday.com",
-          "knownOutletId": "newsday",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/les-miserables-theater-review-690474",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ]
-        },
-        {
-          "url": "http://www.amny.com/entertainment/theater-review-les-miserables-2-stars-1.7479133",
-          "host": "amny.com",
-          "knownOutletId": "amny",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "broadwayworld.com",
@@ -302862,99 +302657,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 296,
-        "byReason": {
-          "not-http-url": 58,
-          "aggregator-internal-nav": 190,
-          "aggregator-section-root": 4,
-          "non-review-host": 28,
-          "roundup-page": 4,
-          "podcast-episode": 12
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "priorRunArticles": [
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323",
-          "publishDate": "2014-03-23"
-        }
-      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "http://www.nytimes.com/2014/03/24/theater/les-miserables-returns-to-broadway.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.nytimes.com/2014/03/02/theater/ramin-karimloo-brings-brawn-to-broadways-les-miserables.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.nydailynews.com/entertainment/music-arts/les-miserables-theater-review-article-1.1729631",
-          "host": "nydailynews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.vulture.com/2014/03/theater-review-the-return-of-les-miserables.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://nypost.com/2014/03/24/tterrific-performances-speedy-pace-lift-les-miserables/",
-          "host": "nypost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://variety.com/2014/legit/reviews/broadway-review-les-miserables-1201143947/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.usatoday.com/story/life/theater/2014/03/23/broadway-review-les-miserables/6686143/",
-          "host": "usatoday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.newsday.com/entertainment/theater/les-miserables-review-smartly-cast-1.7479430",
-          "host": "newsday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/les-miserables-theater-review-690474",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.amny.com/entertainment/theater-review-les-miserables-2-stars-1.7479133",
-          "host": "amny.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -302982,12 +302690,6 @@
         ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "http://www.timeout.com/newyork/theater/les-miserables",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-16T18:05:09.136Z"
-          },
           {
             "url": "https://www.timeout.com/london/theatre/les-miserables-review-1",
             "outletId": "timeout.com",
@@ -303063,7 +302765,7 @@
         "liveCount": 7,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-16T18:05:09.136Z"
+      "computedAt": "2026-12-23T18:18:31.396Z"
     },
     {
       "showId": "let-the-good-times-roll-2026",
@@ -639866,21 +639568,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-23T17:53:52.127Z",
+    "at": "2026-12-23T18:18:31.396Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "taylor-mac-holiday-sauce-off-west-end-2026",
-      "nutcracker-west-end-2026",
-      "cinderella-west-end-2026",
-      "the-nutcracker-suite-dorrance-dance-off-broadway-2026"
+      "les-miserables-west-end-2021"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-secret-diary-of-mrs-santa-off-broadway-2026",
-      "computedAt": "2026-12-23T14:20:40.415Z",
-      "ageHours": 3.4
+      "showId": "les-miserables-west-end-2021",
+      "computedAt": "2026-12-16T18:05:09.136Z",
+      "ageHours": 168.2
     },
     "oldestDueRowAfterRun": null
   }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T17:56:05.360Z",
+  "generatedAt": "2026-12-23T18:21:21.891Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -78,52 +78,12 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "thereviewshub",
-      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
-    },
-    {
       "outletId": "theater-life",
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
-    },
-    {
-      "outletId": "london-theatre-reviews",
-      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "london-unattached",
-      "error": "HTTP 403 for https://www.london-unattached.com/feed/"
-    },
-    {
-      "outletId": "plays-international",
-      "error": "Timeout fetching https://playsinternational.org.uk/feed/"
-    },
-    {
-      "outletId": "seeing-dance",
-      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
-    },
-    {
-      "outletId": "musical-theatre-review",
-      "error": "HTTP 403 for https://musicaltheatrereview.com/feed/"
-    },
-    {
-      "outletId": "south-london",
-      "error": "Timeout fetching https://southlondon.co.uk/feed/"
-    },
-    {
-      "outletId": "theatre-vibe",
-      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
-    },
-    {
-      "outletId": "viewfromthegods",
-      "error": "Timeout fetching https://viewfromthegods.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -140,27 +100,11 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "exeunt-magazine",
-      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "HTTP 403 for https://fringereview.co.uk/review/feed/"
-    },
-    {
-      "outletId": "everything-theatre",
-      "error": "All scraping methods failed"
-    },
-    {
-      "outletId": "theatre-weekly",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1097,
-  "matchedGaps": 6,
-  "possibleGaps": 2,
+  "itemsScanned": 1344,
+  "matchedGaps": 9,
+  "possibleGaps": 5,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -219,11 +163,65 @@
     {
       "showId": "nutcracker-west-end-2026",
       "title": "Nutcracker",
+      "level": "matched",
+      "outletId": "seeing-dance",
+      "url": "https://www.seeingdance.com/bayerisches-staatsballett-the-nutcracker-261222/",
+      "headline": "Bayerisches Staatsballett in John Neumeier’s The Nutcracker",
+      "publishDate": "2026-12-22"
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "level": "matched",
+      "outletId": "seeing-dance",
+      "url": "https://www.seeingdance.com/clara-the-nutcracker-261221/",
+      "headline": "Clara & The Nutcracker: An Immersive Experience",
+      "publishDate": "2026-12-21"
+    },
+    {
+      "showId": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "level": "matched",
+      "outletId": "musical-theatre-review",
+      "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
+      "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
+      "publishDate": "2026-12-17"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
+      "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
+      "publishDate": "2026-12-16"
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "level": "possible",
+      "outletId": "everything-theatre",
+      "url": "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/",
+      "headline": "Review: The Nutcracker and the Mouse King, Soho Theatre",
+      "publishDate": "2026-12-23"
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
       "level": "possible",
       "outletId": "artsdesk",
       "url": "https://theartsdesk.com/dance/nutcracker-royal-ballet-review-still-cracking-production-more-40-years",
       "headline": "The Nutcracker, Royal Ballet review - still a cracking production, more than 40 years on",
       "publishDate": null
+    },
+    {
+      "showId": "nutcracker-west-end-2026",
+      "title": "Nutcracker",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/",
+      "headline": "The Nutcracker and the Mouse King – Soho Theatre Walthamstow, London",
+      "publishDate": "2026-12-23"
     },
     {
       "showId": "odyssey-regional-2026",
