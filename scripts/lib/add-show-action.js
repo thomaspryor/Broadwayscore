@@ -60,6 +60,7 @@ function marketShapeProblem(shows, show) {
   // (BRO-9069: cirque-alice-west-end-2026 at the Royal Festival Hall became off-west-end and broke
   // main). Refuse a row whose category would be rewritten, so the id matches where it ends up.
   const settled = settledLondonCategory(show);
+  if (settled.held) return `add-show: "${show.title}" is closed at a West End venue with no closingDate; add the date and category "${settled.held}" with a matching id`;
   if (settled.category !== show.category) return `add-show: category "${show.category}" would be rewritten to "${settled.category}" by validate-data (${settled.reason}); add it as "${settled.category}" with a matching id`;
   if (show.category !== 'tour' && TOUR_ONLY.some(f => show[f] !== undefined)) {
     return `add-show: ${TOUR_ONLY.join('/')} only belong on category "tour"`;

@@ -1351,7 +1351,8 @@ function validateVenueCategory(shows) {
   for (const show of shows) {
     // The venue decides, whatever the genre (owner, 2026-12-21). The rule lives in scripts/lib/london-category.js so
     // add-show-action.js mints ids for the category this pass settles on (BRO-9069).
-    const { category: fixed, reason } = settledLondonCategory(show);
+    const { category: fixed, reason, held } = settledLondonCategory(show);
+    if (held) warn(`Show "${show.title}" (${show.id}) stays ${show.category} until it has a closingDate, then moves to ${held}`);
     if (fixed !== show.category) {
       info(`Auto-fixed "${show.title}" (${show.id}): ${show.category} → ${fixed} (${reason})`);
       show.category = fixed;
