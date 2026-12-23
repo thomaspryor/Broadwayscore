@@ -11,6 +11,7 @@ const path = require('path');
 const core = require('./guard-audit-core');
 const { readLedger } = require('./breaker-transitions');
 const { checkDailyBreakerPattern } = require('./check-daily-breaker-pattern');
+const { isScrapingBeeOff } = require('./sb-switch');
 
 const AUDIT = path.join(__dirname, '..', '..', 'data', 'audit');
 const DEFAULT_SNAPSHOT_PATH = path.join(AUDIT, 'guard-audit-snapshot.json');
@@ -46,6 +47,7 @@ function runGuardAuditFromFiles({ env = process.env, now = new Date(), snapshotP
     prevSnapshot: readJson(snapshotPath),
     nowIso: now.toISOString(),
     bdZone,
+    scrapingBeeOff: isScrapingBeeOff(env),
   });
   snapshot.dailyBreakerPattern = checkDailyBreakerPattern(ledger, {
     untilDay: now.toISOString().slice(0, 10), bdZone,

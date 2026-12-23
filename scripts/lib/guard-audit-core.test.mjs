@@ -18,6 +18,21 @@ function chain(key, days) {
 }
 const guard = (snap, key) => snap.guards.find((g) => g.key === key);
 
+test('disabled ScrapingBee reports both breaker histories as inactive without hiding other missing data', () => {
+  const rows = [...chain('sb-circuit-breaker', [day(1), day(2), day(3)]), ...chain('sb-circuit-breaker-shadow', [day(1)])];
+  const snap = core.runGuardAudit({ ledger: ledger(rows), spendRows: [], dailyRows: [], nowIso: NOW, scrapingBeeOff: true });
+  for (const key of ['sb-circuit-breaker', 'sb-circuit-breaker-shadow']) {
+    const g = guard(snap, key);
+    assert.equal(g.verdict, 'DISABLED');
+    assert.match(snap.items.find((i) => i.title === key).detail, /ScrapingBee permanently off/);
+    assert.notEqual(core.guardAlertAction(g), 'alert');
+  }
+  assert.equal(guard(snap, 'sd-circuit-breaker').verdict, 'NO DATA');
+  assert.deepEqual(snap.defects, []);
+  const enabled = core.runGuardAudit({ ledger: ledger([]), spendRows: [], dailyRows: [], nowIso: NOW, scrapingBeeOff: false });
+  assert.equal(guard(enabled, 'sb-circuit-breaker').verdict, 'NO DATA');
+});
+
 test('> 2 trip days in 7 → DEFECT; Bright Data with acceptedDailyTrip → ACCEPTED', () => {
   const rows = [...chain('sd-circuit-breaker', [day(1), day(2), day(3)]), ...chain('bd-circuit-breaker-web_unlocker2', [day(1), day(2), day(3)])];
   const snap = core.runGuardAudit({ ledger: ledger(rows), spendRows: [], dailyRows: [], thresholds: { acceptedDailyTrip: { brightdata: true } }, nowIso: NOW });

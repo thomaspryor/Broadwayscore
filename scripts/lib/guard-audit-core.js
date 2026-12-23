@@ -224,6 +224,7 @@ function verdictFor({ shadow, hasHistory, ledgerOk, days, lowerBound, accepted }
 // An owner-accepted pattern includes the low ceiling that causes those trips.
 // Keep the measured drift visible, but do not re-alert on the accepted pattern.
 function guardAlertAction(g) {
+  if (g.verdict === 'DISABLED') return 'resolve';
   if (g.shadow) return 'none';
   if (g.verdict === 'ACCEPTED') return 'resolve';
   if (g.verdict === 'DEFECT' || g.drift.drift) return 'alert';
@@ -242,7 +243,7 @@ function guardAlertAction(g) {
  * @param {object|null} p.prevSnapshot  last guard-audit-snapshot.json
  * @param {string} p.nowIso
  */
-function runGuardAudit({ ledger, spendRows, dailyRows, states = {}, thresholds = {}, prevSnapshot = null, nowIso, bdZone = 'web_unlocker2', pricing } = {}) {
+function runGuardAudit({ ledger, spendRows, dailyRows, states = {}, thresholds = {}, prevSnapshot = null, nowIso, bdZone = 'web_unlocker2', pricing, scrapingBeeOff = false } = {}) {
   const untilDay = String(nowIso).slice(0, 10);
   const sinceDay = dayAdd(untilDay, -(WINDOW_DAYS - 1));
   const rows = (ledger && ledger.rows) || [];
@@ -277,8 +278,10 @@ function runGuardAudit({ ledger, spendRows, dailyRows, states = {}, thresholds =
       spend = { usd: Math.round(usd * 100) / 100, rows: rowsN, unpriced, label, partialSince,
         caveat: label === 'bd-budget' ? "'bd-budget' also marks per-run budget skips" : null };
     }
-    const drift = capDrift(key, { transitionRows: rows, state: states[key] || null, dailyRows, untilDay });
-    const verdict = verdictFor({ shadow: g.shadow, hasHistory, ledgerOk, days: audit.days, lowerBound, accepted: accepted[g.provider] === true });
+    const disabled = scrapingBeeOff && g.provider === 'scrapingbee';
+    const drift = disabled ? { ceiling: null, source: null, from: null, currentZero: false, median14d: null, drift: false, note: 'provider disabled' }
+      : capDrift(key, { transitionRows: rows, state: states[key] || null, dailyRows, untilDay });
+    const verdict = disabled ? 'DISABLED' : verdictFor({ shadow: g.shadow, hasHistory, ledgerOk, days: audit.days, lowerBound, accepted: accepted[g.provider] === true });
     return {
       key, alertKey: g.alertKey, provider: g.provider, shadow: g.shadow,
       verdict, days: audit.days, dayList: audit.dayList, lowerBound, spend, drift,
@@ -289,6 +292,7 @@ function runGuardAudit({ ledger, spendRows, dailyRows, states = {}, thresholds =
 }
 
 function describeLine(r) {
+  if (r.verdict === 'DISABLED') return 'DISABLED: ScrapingBee permanently off (plan cancelled); breaker inactive';
   const daysTxt = r.verdict === 'NO DATA' ? 'no data' : `${r.lowerBound ? 'at least ' : ''}${r.days} trip day(s)`;
   const spend = r.spend.note ? `spend ${r.spend.note}`
     : `rerouted spend on trip days $${r.spend.usd.toFixed(2)} (${r.spend.rows} rows${r.spend.partialSince ? `, data since ${r.spend.partialSince}` : ''}${r.spend.unpriced ? `, ${r.spend.unpriced} unpriced` : ''})${r.spend.caveat ? ` — ${r.spend.caveat}` : ''}`;
