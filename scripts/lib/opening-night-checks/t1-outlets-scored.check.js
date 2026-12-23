@@ -1,5 +1,6 @@
 'use strict';
 
+const { isBroadwayCategory } = require('../venue-classification');
 const { editionGroupKey } = require('../review-normalization');
 
 const name = 't1-outlets-scored';
@@ -38,7 +39,7 @@ function coreT1ForShow(show) {
  */
 function absenceIsAbnormal(show, missing, coreT1) {
   return coreT1.length > 0 && missing.length === coreT1.length
-    && (!show.category || show.category === 'broadway' || show.category === 'west-end');
+    && (isBroadwayCategory(show) || show.category === 'west-end');
 }
 
 // An edition split (The Sunday Times out of times-uk, BRO-5137) fills its
