@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "conditionKey": "guard-audit:bd-web_unlocker2",
+    "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift (still open — BRO-8305)",
+    "description": "Still firing after 11 notifications since it was filed. Tracked at BRO-8305.\n\nbd-circuit-breaker-web_unlocker2 ceiling 2450 (opening-window-reserve) is below 1.5x the 14-day median demand 2062. A guard that trips more than 2 days a week is mis-sized (or its provider needs an owner-accepted exemption in scripts/config/provider-spend-thresholds.json acceptedDailyTrip). Rerouted spend on trip days: $0.00.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8305",
+    "fields": [],
+    "queuedAt": "2026-12-23T17:26:11.900Z"
+  }
+]
