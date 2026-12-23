@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   buildFollowMembership, membershipPairs, planFollowEvents, isFollowKey,
-  MAX_ALERTS_PER_KEY, MAX_CAST_PER_FRESH_SHOW, MAX_ALERTS_PER_RUN, FRESH_DAYS, GOLD_MIN_REVIEWS, BASELINE_SHOW,
+  MAX_ALERTS_BY_KEY, MAX_CAST_PER_FRESH_SHOW, MAX_ALERTS_PER_RUN, FRESH_DAYS, GOLD_MIN_REVIEWS, BASELINE_SHOW,
   validateMembership,
 } = require('./follow-membership.js');
 
@@ -29,8 +29,9 @@ const base = () => ({
   },
   generatedAt: '2026-12-20T00:00:00Z',
 });
-/** follow_events after a completed run over m (baseline marker included). */
-const pairsOf = m => new Set([...membershipPairs(m).map(p => `${p.key}|${p.showId}`), `site|${BASELINE_SHOW}`]);
+const MARKERS = ['', ':tag:critical-gold', ':tag:new-broadway'].map(s => `site|${BASELINE_SHOW}${s}`);
+/** follow_events after a completed run over m (markers included). */
+const pairsOf = m => new Set([...membershipPairs(m).map(p => `${p.key}|${p.showId}`), ...MARKERS]);
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.parse('2026-12-20T12:00:00Z');
 const news = plan => plan.rows.filter(r => !r.seeded).map(r => `${r.key}|${r.show_id}`).sort();
@@ -62,7 +63,7 @@ test('planFollowEvents: first run seeds everything', () => {
   assert.equal(plan.firstRun, true);
   assert.equal(plan.alerting, 0);
   assert.ok(plan.rows.length > 5 && plan.rows.every(r => r.seeded));
-  assert.deepEqual(plan.rows.at(-1), { key: 'site', show_id: BASELINE_SHOW, label: null, show_title: null, credit: null, seeded: true });
+  assert.deepEqual(plan.rows.slice(-3).map(r => `${r.key}|${r.show_id}`), MARKERS);
 });
 
 test('planFollowEvents: a brand-new show alerts its theater, its cast and the NYT tag; nothing old re-alerts', () => {
@@ -114,7 +115,7 @@ test('planFollowEvents: data catching up on a long-running show is never news, w
 test('planFollowEvents: per-key, per-show and per-run brakes record as seeded with a warning', () => {
   const before = buildFollowMembership(base());
   const input = base();
-  const many = Array.from({ length: MAX_ALERTS_PER_KEY + 1 }, (_, i) => `brand-new-${i}`);
+  const many = Array.from({ length: MAX_ALERTS_BY_KEY['tag:new-broadway'] + 1 }, (_, i) => `brand-new-${i}`);
   for (const id of many) input.feedShows.push(feedShow(id, { st: 'announced' }));
   input.people['busy-actor'] = { n: 'Busy Actor', c: many.map(i => ({ i, k: 'o' })) };
   input.feedShows.push(feedShow('big-cast', { st: 'previews' }));
@@ -135,7 +136,7 @@ test('planFollowEvents: per-key, per-show and per-run brakes record as seeded wi
 
 test('planFollowEvents: a first run that died midway (even inside its site rows) seeds again on the retry', () => {
   const m = buildFollowMembership(base());
-  const all = [...pairsOf(m)].filter(p => p !== `site|${BASELINE_SHOW}`);
+  const all = [...pairsOf(m)].filter(p => !MARKERS.includes(p));
   const partial = new Set([...all.filter(p => !p.startsWith('site|')), ...all.filter(p => p.startsWith('site|')).slice(0, 2)]);
   const input = base();
   input.people['jane-star'].c.push({ i: 'running-2025', k: 'c' });
@@ -218,12 +219,29 @@ test('tag:new-broadway: a newly announced Broadway show alerts once; Off-Broadwa
   assert.equal(planFollowEvents({ existingPairs: before, membership: m, now: NOW }).rows.length, 0);
 });
 
-test('a tag added to the app later is seeded on its first run', () => {
+test('a tag added to the app later is seeded until its marker is written, even after a run that died midway or found it empty', () => {
   const input = base();
-  input.feedShows.push(feedShow('soon-2027', { st: 'upcoming', ...gold() }));
+  const m0 = buildFollowMembership(input);
+  assert.deepEqual(m0.members['tag:critical-gold'], []);
+  const launched = new Set([...pairsOf(m0)].filter(p => !/tag:(critical-gold|new-broadway)/.test(p)));
+  const first = planFollowEvents({ existingPairs: launched, membership: m0, now: NOW });
+  assert.equal(first.firstRun, false);
+  assert.equal(first.alerting, 0);
+  assert.ok(first.rows.some(r => r.show_id === `${BASELINE_SHOW}:tag:critical-gold`), 'an empty tag still gets its marker');
+
+  input.feedShows.push(feedShow('soon-2027', { st: 'upcoming', ...gold() }), feedShow('soon-2-2027', { st: 'upcoming', ...gold() }));
   const m = buildFollowMembership(input);
-  const before = new Set([...pairsOf(m)].filter(p => !/^tag:(critical-gold|new-broadway)/.test(p)));
-  const plan = planFollowEvents({ existingPairs: before, membership: m, now: NOW });
-  assert.equal(plan.alerting, 0);
-  assert.ok(plan.rows.some(r => r.key === 'tag:new-broadway' && r.show_id === 'soon-2027'));
+  // Died after one of the tag's rows: no marker, so the rest is still seeded.
+  const half = planFollowEvents({ existingPairs: new Set([...launched, 'tag:critical-gold|soon-2027']), membership: m, now: NOW });
+  assert.equal(half.alerting, 0);
+  // Marker on file: the same show is news.
+  const done = planFollowEvents({ existingPairs: new Set([...launched, ...MARKERS]), membership: m, now: NOW });
+  assert.ok(news(done).includes('tag:critical-gold|soon-2027'));
+});
+
+test('tag:new-broadway: a revival years after a show that left the site is still new', () => {
+  const input = base();
+  input.feedShows.push(feedShow('chicago-2027', { st: 'announced' }));
+  const plan = planFollowEvents({ existingPairs: new Set([...pairsOf(buildFollowMembership(base())), 'site|chicago-1996']), membership: buildFollowMembership(input), now: NOW });
+  assert.deepEqual(news(plan), ['tag:new-broadway|chicago-2027']);
 });

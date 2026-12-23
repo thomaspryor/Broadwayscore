@@ -20,7 +20,7 @@
 
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
-const { planFollowEvents, validateMembership, SCHEMA_VERSION, BASELINE_SHOW } = require('./lib/follow-membership');
+const { planFollowEvents, validateMembership, SCHEMA_VERSION, BASELINE_SHOW, isMarkerShow } = require('./lib/follow-membership');
 
 const PAGE = 1000;
 const INSERT_BATCH = 1000;
@@ -111,7 +111,7 @@ async function main() {
   const existing = await db.existing();
   const baselineDone = existing.has(`site|${BASELINE_SHOW}`);
   const membership = await loadMembership(baselineDone);
-  const existingSiteShows = [...existing].filter(p => p.startsWith('site|') && p !== `site|${BASELINE_SHOW}`).length;
+  const existingSiteShows = [...existing].filter(p => p.startsWith('site|') && !isMarkerShow(p.slice('site|'.length))).length;
   const invalid = validateMembership(membership, { existingSiteShows });
   if (invalid) throw new Error(`follow-membership.json looks incomplete: ${invalid}; not recording events`);
   const plan = planFollowEvents({ existingPairs: existing, membership });
@@ -120,7 +120,7 @@ async function main() {
   // midway never marks a show "seen" before its followable rows are written, and a first
   // run is not finished until its marker is.
   const isSite = r => r.key === 'site';
-  const isMarker = r => isSite(r) && r.show_id === BASELINE_SHOW;
+  const isMarker = r => isSite(r) && isMarkerShow(r.show_id);
   const rows = [...plan.rows.filter(r => !isSite(r)), ...plan.rows.filter(r => isSite(r) && !isMarker(r)), ...plan.rows.filter(isMarker)];
   const kinds = ['tag:', 'theater:', 'person:'].map(p => `${p.slice(0, -1)} ${plan.rows.filter(r => !r.seeded && r.key.startsWith(p)).length}`);
   const line = `follow_events: ${existing.size} on file, ${rows.length} new, ${plan.alerting} alerting (${kinds.join(', ')})` +

@@ -116,6 +116,8 @@ function membershipPairs(membership) {
 
 /** More alerting rows than this for one key in one run reads as a slug change or a backfill, not news. */
 const MAX_ALERTS_PER_KEY = 5;
+/** Several companies can announce a season on one day; the app bundles three or more into one push. */
+const MAX_ALERTS_BY_KEY = { 'tag:new-broadway': 12 };
 /** More alerting rows than this in one run reads as a data glitch. */
 const MAX_ALERTS_PER_RUN = 300;
 /** A fresh show getting its full cast list at once is normal; more than this is a backfill. */
@@ -134,6 +136,14 @@ const PRE_OPENING = new Set(['announced', 'upcoming', 'previews']);
  * rows) seeds everything again instead of reading the past as news.
  */
 const BASELINE_SHOW = '__baseline__';
+/**
+ * A tag added after launch gets its own marker, written last like the baseline, so a
+ * first run that died midway (or found the tag empty) seeds again. nyt-pick launched
+ * with the table: the baseline is its marker.
+ */
+const tagMarker = key => `${BASELINE_SHOW}:${key}`;
+const LAUNCH_TAGS = new Set(['tag:nyt-pick']);
+const isMarkerShow = showId => typeof showId === 'string' && showId.startsWith(BASELINE_SHOW);
 /** Floors for a complete membership file; below them a build lost data. */
 const MIN_SITE_SHOWS = 100;
 const MIN_THEATERS = 50;
@@ -178,13 +188,13 @@ function validateMembership(membership, { existingSiteShows = 0 } = {}) {
  *   FRESH_DAYS ago. A running show with no known date is not fresh. So a pick tagged late,
  *   a venue correction, a renamed slug and a late-listed old show all stay quiet.
  * - theater: only before opening, because the alert says "Just announced at".
- * - A tag with no rows yet is new to the app: its first run is seeded, like the first run.
+ * - A tag with no marker yet is new to the app: seeded, like the first run (tagMarker).
  * - tag:new-broadway: only before opening, and only a show the site has never listed. One
  *   seen before (a corrected category) or renamed (its old id gone from the site) is not new.
  * - Someone joining a long-running show is NOT news: neither cast source (IBDB, Playbill)
  *   gives us a start date, and both lag. Eric Parra joined Buena Vista Social Club Oct 6
  *   2026 and first showed up here Dec 23 (BRO-9678). Needs a dated source to bring back.
- * - Brakes: a key gaining more than MAX_ALERTS_PER_KEY alerting rows, a show gaining more
+ * - Brakes: a key gaining more than MAX_ALERTS_PER_KEY alerting rows (12 for new-broadway), a show gaining more
  *   than MAX_CAST_PER_FRESH_SHOW cast, or a run with more than MAX_ALERTS_PER_RUN, is
  *   recorded seeded with a warning.
  */
@@ -200,15 +210,19 @@ function planFollowEvents({ existingPairs, membership, now = Date.now() }) {
     return d ? Date.parse(d) >= cutoff : PRE_OPENING.has(st);
   };
 
-  const startedTags = new Set([...existing].filter(p => p.startsWith('tag:')).map(p => p.slice(0, p.indexOf('|'))));
+  const tagStarted = key => LAUNCH_TAGS.has(key) || existing.has(`site|${tagMarker(key)}`);
   const siteSeen = new Set([...existing].filter(p => p.startsWith('site|')).map(p => p.slice('site|'.length)));
-  const baseSlug = id => id.replace(/-\d{4}$/, '');
-  const goneSlugs = new Set([...siteSeen].filter(id => !shows[id]).map(baseSlug));
+  const gone = [...siteSeen].filter(id => !shows[id] && !isMarkerShow(id));
+  /** The same show under a corrected year: "x-2027" now, "x-2026" gone. A revival decades on is not. */
+  const renamed = id => {
+    const [, stem, year] = /^(.*)-(\d{4})$/.exec(id) || [];
+    return !!stem && gone.some(old => { const m = /^(.*)-(\d{4})$/.exec(old); return !!m && m[1] === stem && Math.abs(m[2] - year) <= 2; });
+  };
   /** Limits beyond freshness, by kind of follow. */
   const allowed = (key, showId, show) => {
-    if (key.startsWith('tag:') && !startedTags.has(key)) return false;
+    if (key.startsWith('tag:') && !tagStarted(key)) return false;
     if (key.startsWith('theater:')) return PRE_OPENING.has(show.st);
-    if (key === 'tag:new-broadway') return PRE_OPENING.has(show.st) && !siteSeen.has(showId) && !goneSlugs.has(baseSlug(showId));
+    if (key === 'tag:new-broadway') return PRE_OPENING.has(show.st) && !siteSeen.has(showId) && !renamed(showId);
     return true;
   };
 
@@ -229,11 +243,15 @@ function planFollowEvents({ existingPairs, membership, now = Date.now() }) {
   if (firstRun) {
     rows.push({ key: 'site', show_id: BASELINE_SHOW, label: null, show_title: null, credit: null, seeded: true });
   }
+  for (const key of Object.keys(membership.members || {})) {
+    if (!key.startsWith('tag:') || tagStarted(key)) continue;
+    rows.push({ key: 'site', show_id: tagMarker(key), label: null, show_title: null, credit: null, seeded: true });
+  }
 
   const perKey = new Map();
   for (const r of rows) if (!r.seeded) perKey.set(r.key, (perKey.get(r.key) || 0) + 1);
   for (const [key, n] of perKey) {
-    if (n <= MAX_ALERTS_PER_KEY) continue;
+    if (n <= (MAX_ALERTS_BY_KEY[key] ?? MAX_ALERTS_PER_KEY)) continue;
     warnings.push(`${key} gained ${n} shows in one run; recorded as seeded (slug change or backfill?)`);
     for (const r of rows) if (r.key === key) r.seeded = true;
   }
@@ -262,7 +280,9 @@ module.exports = {
   MAX_CAST_PER_FRESH_SHOW,
   FRESH_DAYS,
   GOLD_MIN_REVIEWS,
+  MAX_ALERTS_BY_KEY,
   BASELINE_SHOW,
+  isMarkerShow,
   isFollowKey,
   validateMembership,
   buildFollowMembership,
