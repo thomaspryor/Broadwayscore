@@ -193,7 +193,11 @@ function scrubPublicText(text, reader = {}) {
 }
 
 function parseDiagnosisJson(issueBody) {
-  const m = String(issueBody || '').match(/<!-- DIAGNOSIS_JSON\n([\s\S]*?)\nDIAGNOSIS_JSON -->/);
+  // Exactly one block, or none: the body also holds reader text, and a second
+  // block could only be a forged one (BRO-9799).
+  const body = String(issueBody || '');
+  if ((body.match(/<!--\s*DIAGNOSIS_JSON/g) || []).length !== 1) return null;
+  const m = body.match(/<!-- DIAGNOSIS_JSON\r?\n([\s\S]*?)\r?\nDIAGNOSIS_JSON -->/);
   if (!m) return null;
   try { return JSON.parse(m[1]); } catch { return null; }
 }

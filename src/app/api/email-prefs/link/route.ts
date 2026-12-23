@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { client, json, token, topics } from '@/lib/email-prefs-server';
+import { isEmailFormat } from '@/lib/email-format';
 
 // BRO-9315: "Email me a link to my settings". The answer is the same whether
 // or not the address is on a list (no way to probe who subscribes), and a link
@@ -28,7 +29,7 @@ async function handle(req: NextRequest) {
   try { body = await req.json(); } catch { return json({ ok: false, reason: 'bad-request' }, 400); }
   const email = token.normalizeEmail(body.email || '');
   const done = json({ ok: true });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return done;
+  if (!isEmailFormat(email)) return done;
   const c = client();
   const key = token.signingKey();
   if (!c || !key) return json({ ok: false, reason: 'not-configured' }, 503);

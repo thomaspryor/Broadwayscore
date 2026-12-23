@@ -1,4 +1,5 @@
 import 'server-only';
+import crypto from 'crypto';
 import { cookies } from 'next/headers';
 
 /**
@@ -11,13 +12,22 @@ import { cookies } from 'next/headers';
  * Setup flow:
  *   1. User visits /api/admin/login?token=XXX once
  *   2. Route handler validates token against ADMIN_TOKEN env var and sets
- *      the `admin_token` cookie (httpOnly, secure, sameSite: lax)
+ *      the `admin_token` cookie (httpOnly, secure, sameSite: lax), scoped to
+ *      ADMIN_COOKIE_PATHS so it never rides the /ingest analytics proxy,
+ *      holding a value derived from the token, never the token itself
  *   3. Subsequent visits to /admin/* read the cookie and allow access
  *
  * Rotate by changing ADMIN_TOKEN in Vercel env vars.
  */
 
 export const ADMIN_COOKIE_NAME = 'admin_token';
+
+/** The only paths that read the cookie. Not '/': every other request, proxied ones included, would carry it. */
+export const ADMIN_COOKIE_PATHS = ['/admin', '/api/admin', '/api/health'];
+
+export function adminCookieValue(token: string): string {
+  return crypto.createHmac('sha256', token).update('admin-cookie-v1').digest('hex');
+}
 
 /**
  * Returns true if the current request carries a valid admin_token cookie.
@@ -29,7 +39,8 @@ export async function isAdmin(): Promise<boolean> {
   const cookieStore = await cookies();
   const actual = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   if (!actual) return false;
-  return constantTimeEqual(actual, expected);
+  // Cookies set before 2026-12-23 hold the raw token; they expire within 30 days.
+  return constantTimeEqual(actual, adminCookieValue(expected)) || constantTimeEqual(actual, expected);
 }
 
 /**

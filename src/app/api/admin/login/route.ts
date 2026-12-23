@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ADMIN_COOKIE_NAME } from '@/lib/admin-auth';
+import { ADMIN_COOKIE_NAME, ADMIN_COOKIE_PATHS, adminCookieValue } from '@/lib/admin-auth';
 
 /**
  * Admin login: sets the admin_token cookie and redirects.
@@ -27,12 +27,13 @@ export async function GET(request: NextRequest) {
   const safeRedirect = requestedRedirect.startsWith('/admin/') ? requestedRedirect : '/admin/affiliate';
 
   const response = NextResponse.redirect(new URL(safeRedirect, request.url), 302);
-  response.cookies.set(ADMIN_COOKIE_NAME, expected, {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 30, // 30 days
-  });
+  // Appended by hand: cookies.set() keeps one cookie per name, and this needs one per path.
+  const attrs = 'HttpOnly; Secure; SameSite=Lax';
+  const maxAge = 60 * 60 * 24 * 30; // 30 days
+  for (const path of ADMIN_COOKIE_PATHS) {
+    response.headers.append('Set-Cookie', `${ADMIN_COOKIE_NAME}=${adminCookieValue(expected)}; Path=${path}; Max-Age=${maxAge}; ${attrs}`);
+  }
+  // Remove the site-wide cookie older logins set.
+  response.headers.append('Set-Cookie', `${ADMIN_COOKIE_NAME}=; Path=/; Max-Age=0; ${attrs}`);
   return response;
 }

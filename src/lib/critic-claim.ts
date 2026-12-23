@@ -2,6 +2,7 @@
 // imports, so tests require() the real functions (CLAUDE.md §15).
 import crypto from 'crypto';
 import { BIO_MAX, TITLE_MAX, MAX_LINKS, PICK_MAX, FLAG_NOTE_MAX, FLAG_REASONS, type FlagReason } from './critic-claim-constants';
+import { isEmailFormat } from './email-format';
 
 export { BIO_MAX, TITLE_MAX, MAX_LINKS, PICK_MAX, FLAG_NOTE_MAX, FLAG_REASONS };
 export type { FlagReason };
@@ -160,7 +161,7 @@ export function sanitizeClaimInput(body: unknown): ClaimInput | { error: string 
   const slug = typeof b.slug === 'string' ? b.slug : '';
   if (!SLUG_RE.test(slug)) return { error: 'Unknown critic page.' };
   const email = typeof b.contactEmail === 'string' ? b.contactEmail.trim() : '';
-  if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return { error: 'Please enter an email address we can reach you at.' };
+  if (!isEmailFormat(email)) return { error: 'Please enter an email address we can reach you at.' };
   const socials: SocialLink[] = [];
   const raw = Array.isArray(b.socials) ? b.socials.slice(0, MAX_SOCIALS) : [];
   for (const item of raw) {

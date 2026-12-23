@@ -115,7 +115,32 @@ function dispatchableActions(entry) {
   return readContentActions(entry).filter((a) => a && a.workflow);
 }
 
+// Real use (Dec 2026 ledger): at most 2 per message and 5 a day.
+const MAX_DISPATCHES_PER_MESSAGE = 6;
+const MAX_DISPATCHES_PER_DAY = 20;
+
+/** Runs started for reader messages in the last 24 hours (ledger rows with no workflow started nothing). */
+function countRecentEntries(ledger, now = Date.now()) {
+  const entries = (ledger && ledger.entries) || [];
+  return (Array.isArray(entries) ? entries : Object.values(entries))
+    .filter((e) => e && e.workflow && now - Date.parse(e.requestedAt) < 24 * 3600 * 1000).length;
+}
+
+/**
+ * A message past either limit starts nothing and parks whole: a parked issue becomes a worker card,
+ * while an issue with one started action is labelled auto-dispatched and its other asks are never read again.
+ */
+function capFeedbackDispatches(actions, { startedToday = 0 } = {}) {
+  const wanted = (actions || []).filter((a) => a && a.workflow).length;
+  if (wanted <= Math.min(MAX_DISPATCHES_PER_MESSAGE, MAX_DISPATCHES_PER_DAY - startedToday)) return actions || [];
+  return (actions || []).map((a) => (a && a.workflow
+    ? { kind: 'unroutable', reason: `${a.kind} ask for "${a.showTitle || a.title || a.showId || 'a show'}" is past the automatic limit (${MAX_DISPATCHES_PER_MESSAGE} per message, ${MAX_DISPATCHES_PER_DAY} a day); not auto-dispatched` }
+    : a));
+}
+
 module.exports = {
+  countRecentEntries,
+  capFeedbackDispatches,
   submissionId,
   findReportItem,
   recordIssue,

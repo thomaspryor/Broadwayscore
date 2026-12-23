@@ -33,6 +33,7 @@ export default defineConfig({
       : [
           '**/my-shows-mock*',
           '**/edge-case-explorer*',
+          '**/oauth-return*',
           '**/scroll-row-arrow*',
           '**/my-shows-functional*',
           '**/rating-editor*',

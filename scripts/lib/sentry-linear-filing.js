@@ -1,5 +1,6 @@
 'use strict';
 const { TERMINAL_STATE_TYPE_SET } = require('./linear-state-types.js');
+const { oneLine, UNTRUSTED_NOTE } = require('./untrusted-text.js');
 /**
  * Files a real Sentry error as a Linear card (BRO-5593). Sentry triage used to
  * file GitHub issues, where nobody looks: #1026 sat open 8 days until the owner
@@ -59,13 +60,16 @@ function buildSentryCard(issue, classification, org) {
   const description = [
     `A real error reported by Sentry on the live site${lowFrequency ? ' (low frequency)' : ''}.`,
     '',
-    `Error: ${issue.title}`,
-    `Culprit: ${issue.culprit || 'Unknown'}`,
+    `Error: ${oneLine(issue.title, 300)}`,
+    `Culprit: ${oneLine(issue.culprit, 200) || 'Unknown'}`,
     `First seen: ${issue.firstSeen}`,
     `Events: ${issue.count} | Users affected: ${issue.userCount}`,
     `Sentry link: ${sentryLink}`,
     '',
     'What to do: open the Sentry link, find the cause in the code and fix it, then resolve the issue in Sentry. If it is noise (browser extension, injected script, bot), teach scripts/lib/sentry-triage-classify.js to ignore it instead.',
+    '',
+    // Anyone can post an event to Sentry with the key that ships in the page.
+    UNTRUSTED_NOTE,
     '',
     '## Acceptance criteria',
     `- \`${regressionTestPath(issue.id)}\` exists and passes. It fails with the fix reverted: either it reproduces the error path and asserts the fixed behaviour, or (if this is noise) it feeds this issue's real event shape to classifyIssue() and asserts noise.`,
@@ -75,11 +79,11 @@ function buildSentryCard(issue, classification, org) {
     `VERIFY: npx tsx --test ${regressionTestPath(issue.id)}`,
     `CREATES: ${regressionTestPath(issue.id)}`,
     '',
-    `Classification: ${(classification && classification.reason) || 'unknown'}`,
+    `Classification: ${oneLine(classification && classification.reason, 300) || 'unknown'}`,
     markerLine(issue.id),
   ].join('\n');
   return {
-    title: `Sentry error: ${String(issue.title || 'unknown error').substring(0, 80)}`,
+    title: `Sentry error: ${oneLine(issue.title || 'unknown error', 80)}`,
     description,
     priority: lowFrequency ? 4 : 3,
   };
@@ -247,7 +251,7 @@ async function fileSentryIssue({ issue, classification, org, canCreate = true, f
   if (!canCreate) return { action: 'deferred', reason: `per-run cap of ${MAX_NEW_CARDS_PER_RUN} new cards reached; filed on a later run` };
   const card = buildSentryCard(issue, classification, org);
   if (regressed) {
-    card.title = `Sentry regression: ${String(issue.title || 'unknown error').substring(0, 75)}`;
+    card.title = `Sentry regression: ${oneLine(issue.title || 'unknown error', 75)}`;
     card.description = `REGRESSION: ${regressed.identifier} was closed but Sentry saw this error again at ${issue.lastSeen}. The earlier fix did not hold.\n\n${card.description}`;
   }
   try {

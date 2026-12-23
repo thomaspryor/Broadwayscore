@@ -23,6 +23,7 @@
 const { AUTOMATED_CLOSE_LINE: AUTO_FU } = require('./follow-ups-line.js'); // BRO-9330
 
 const { redactEmails } = require('./pii-scan.js');
+const { oneLine, UNTRUSTED_NOTE } = require('./untrusted-text.js');
 const { startFixConditionKey } = require('./feedback-proposal.js');
 
 function truncate(str, max) {
@@ -43,13 +44,13 @@ function buildEscalationCard({ diagnosis = {}, planReason = '', planState = 'ref
 
   // The repo is public and so are Actions logs: never put the reader's name,
   // email or message on the card (BRO-7600; BRO-4453 keeps them private).
-  const showRef = diagnosis.submitterShow ? ` about ${diagnosis.submitterShow}` : '';
-  const titleShow = diagnosis.submitterShow ? truncate(diagnosis.submitterShow, 60) : 'unscoped feedback';
+  const showRef = oneLine(diagnosis.submitterShow, 120) ? ` about "${oneLine(diagnosis.submitterShow, 120)}"` : '';
+  const titleShow = oneLine(diagnosis.submitterShow, 60) || 'unscoped feedback';
   // One title shape for every path, so linear-brain's exact-title reuse covers re-runs.
   const title = `${feedbackTitlePrefix(issueNumber)} ${titleShow}`;
 
   const stateLine = {
-    refused: `auto-fix could not resolve it, and the plan generator declined to scope a fix: "${truncate(planReason || 'no reason given', 400)}"`,
+    refused: `auto-fix could not resolve it, and the plan generator declined to scope a fix: "${oneLine(planReason || 'no reason given', 400)}"`,
     created: `auto-fix could not resolve it. The plan generator wrote a pending plan (data/pending-fixes/ for this issue) and emailed the owner an approve/reject link. Nobody is guaranteed to click it.`,
     none: `auto-fix could not resolve it (skipped, validation failed, or errored) and no plan was written.`,
   }[planState] || '';
@@ -57,7 +58,7 @@ function buildEscalationCard({ diagnosis = {}, planReason = '', planState = 'ref
     `A reader reported a bug${showRef} (GitHub issue #${issueNumber}${issueUrl ? `, ${issueUrl}` : ''}).`,
     stateLine,
   ];
-  if (diagnosis.summary) problemLines.push(`Diagnosis: ${truncate(redactEmails(diagnosis.summary), 400)}`);
+  if (diagnosis.summary) problemLines.push(`Diagnosis (written by a model from the reader's message): ${oneLine(redactEmails(diagnosis.summary), 400)}`);
 
   const approach = planState === 'created'
     ? `Read the issue and its diagnosis, check it against live data, then fix it. If a pending plan for this issue exists and is right, apply it (execute-approved-fix.yml) or mark it superseded first; never edit the same data twice. Data fixes go through scripts/new-fix-plan.js (.claude/CLOUD.md "Fixing private data"). If the report is already fixed or not a bug, close the issue with a reason.`
@@ -69,6 +70,7 @@ function buildEscalationCard({ diagnosis = {}, planReason = '', planState = 'ref
     '',
     '## Suggested approach',
     approach,
+    UNTRUSTED_NOTE,
     '',
     '## Acceptance criteria',
     `GitHub issue #${issueNumber} is closed with a comment describing what was fixed or why it was closed.`,
@@ -161,9 +163,9 @@ function buildReviewSubmissionCard({ issueNumber, issueUrl, showId = '', reviewU
   const title = `${reviewSubmissionTitlePrefix(issueNumber)} needs a manual check`;
   const problem = [
     `A reader submitted a review (GitHub issue #${issueNumber}${issueUrl ? `, ${issueUrl}` : ''}) and process-review-submission.yml could not add it on its own, so it is labelled needs-manual-review.`,
-    `Why: ${truncate(redactEmails(reason || 'not recorded; read the bot comments on the issue'), 400)}`,
-    reviewUrl ? `Review URL: ${truncate(reviewUrl, 300)}` : '',
-    showId ? `Matched show: ${showId}` : 'Matched show: none',
+    `Why: ${oneLine(redactEmails(reason || 'not recorded; read the bot comments on the issue'), 400)}`,
+    reviewUrl ? `Review URL: ${oneLine(reviewUrl, 300)}` : '',
+    showId ? `Matched show: ${oneLine(showId, 120)}` : 'Matched show: none',
   ].filter(Boolean).join('\n');
   const approach = [
     'Read the issue and its bot comments. Typical causes and fixes:',
@@ -171,6 +173,7 @@ function buildReviewSubmissionCard({ issueNumber, issueUrl, showId = '', reviewU
     '- Outlet not in data/outlet-registry.json: register it.',
     '- URL slug gives no show title, or validation erred: identify the show from the article text.',
     'Then ingest the review (ingest-urls / re-dispatch process-review-submission.yml with issue_number and notify=false) and confirm it is live; scripts/sweep-awaiting-score-submissions.js closes the issue once it is. If the submission is not a valid review, close the issue with a reason.',
+    UNTRUSTED_NOTE,
   ].join('\n');
   const notes = [
     '## Problem', problem, '',

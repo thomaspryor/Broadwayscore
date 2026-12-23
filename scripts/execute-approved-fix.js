@@ -429,14 +429,14 @@ function executeRunScript(action) {
   const safeArgs = parsed.args;
 
   try {
-    const cmd = `node scripts/${script} ${safeArgs}`.trim();
-    console.log(`Running: ${cmd}`);
+    console.log(`Running: node scripts/${script} ${safeArgs}`.trim());
     const outcome = require('./lib/ingest-outcome');
     const outcomeFile = outcome.newOutcomeFile();
     let heldOutNote = '';
     let heldOut = null;
     try {
-      execSync(cmd, { cwd: ROOT, stdio: 'inherit', timeout: 300000, env: { ...process.env, [outcome.ENV]: outcomeFile } }); // 5 min timeout
+      // No shell: the arguments come from a planner that read a stranger's message.
+      execFileSync('node', [`scripts/${script}`, ...parsed.argv], { cwd: ROOT, stdio: 'inherit', timeout: 300000, env: { ...process.env, [outcome.ENV]: outcomeFile } }); // 5 min timeout
       // BRO-6872: an ingest that only filed a retry stub exits 0, but no review reached the site.
       const reported = outcome.readIngestOutcome(outcomeFile);
       const stubbed = outcome.stubProblem(reported, script);

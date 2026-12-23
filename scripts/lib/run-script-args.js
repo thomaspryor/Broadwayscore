@@ -41,8 +41,32 @@ function starsOnlyProblem(script, argString) {
 }
 
 /**
+ * Split an argument string the way a shell would (spaces, quotes, backslash) with nothing else a
+ * shell does: no expansion, redirect or second command. The executor passes the result to
+ * execFileSync, so a line break is only a space. null = a quote is not closed.
+ */
+function splitArgs(s) {
+  const out = [];
+  let cur = null; let quote = null;
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      else if (c === '\\' && quote === '"' && /["\\]/.test(s[i + 1] || '')) cur += s[++i];
+      else cur += c;
+    } else if (c === '"' || c === "'") { quote = c; cur = cur ?? ''; }
+    else if (c === '\\' && i + 1 < s.length) cur = (cur ?? '') + s[++i];
+    else if (/\s/.test(c)) { if (cur !== null) out.push(cur); cur = null; }
+    else cur = (cur ?? '') + c;
+  }
+  if (quote) return null;
+  if (cur !== null) out.push(cur);
+  return out;
+}
+
+/**
  * @param {{args?: string|string[], arguments?: string[]}} action
- * @returns {{ok: true, args: string} | {ok: false, reason: string}}
+ * @returns {{ok: true, args: string, argv: string[]} | {ok: false, reason: string}}
  */
 function runScriptArgs(action) {
   const present = (v) => v !== undefined && v !== null && v !== '';
@@ -50,7 +74,7 @@ function runScriptArgs(action) {
   // the silent dry run this exists to stop.
   if (present(action.args) && present(action.arguments)) return { ok: false, reason: 'run-script action sets both args and arguments; use args' };
   const given = present(action.args) ? action.args : action.arguments;
-  if (!present(given)) return { ok: true, args: '' };
+  if (!present(given)) return { ok: true, args: '', argv: [] };
   let list;
   if (typeof given === 'string') list = [given];
   else if (Array.isArray(given) && given.every((a) => typeof a === 'string')) list = given;
@@ -63,7 +87,9 @@ function runScriptArgs(action) {
     const problem = starsOnlyProblem(bareScriptName(action.script), args);
     if (problem) return { ok: false, reason: problem };
   }
-  return { ok: true, args };
+  const argv = splitArgs(args);
+  if (!argv) return { ok: false, reason: 'run-script args have a quote that is never closed' };
+  return { ok: true, args, argv };
 }
 
-module.exports = { runScriptArgs };
+module.exports = { runScriptArgs, splitArgs };
