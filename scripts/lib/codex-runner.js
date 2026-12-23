@@ -23,6 +23,7 @@ const { dataFixesEnabled, canDispatchWorkflows } = require('./codex-data-fixes.j
 // file Codex can never land an edit to (codex-trust-ladder.js isProtectedPath).
 const { LANES, summaryHeading, parseSummaryHeading, laneOfSummary, runnerSummaryFacts, runnerSummaryText } = require('./codex-runner-grading.js');
 const TL = require('./codex-trust-ladder.js');
+const MOM = require('./mac-only-marker.js');
 
 const AUTH_MARKER = '<!-- codex-auth-v1 -->';
 // Opens every comment the runner posts when Codex could not finish a card, so
@@ -1157,8 +1158,24 @@ function filedCardId(out) {
 }
 
 /** linear-brain create args for the parked card that carries a partial landing's owner steps. */
+// BRO-9691: an item that only needs the Mac (a shell check, a script run) has its own lane; the owner's
+// logins, money, keys and visual approvals stay the owner's. One such item among the rest keeps the park.
+const OWNER_HANDS_RE = /\bvisual approval\b|\bapprove\b|\bowner (?:must|needs? to|has to)\b/i;
+function isPlainMacStep(item) {
+  const t = String(item || '');
+  return MOM.MAC_WORK_RE.test(t) && !MOM.REAL_BLOCK_RE.test(t) && !MOM.EXTRA_OWNER_BLOCK_RE.test(t) && !OWNER_HANDS_RE.test(t);
+}
+
 function ownerStepCardArgs(id, title, owner) {
   const short = String(title || '').replace(/\s+/g, ' ').slice(0, 70);
+  const list = Array.isArray(owner) ? owner : [];
+  if (list.length && list.every(isPlainMacStep)) {
+    return ['create', `Mac step from ${id}: ${short}`,
+      '--dispatch', '--mac-only', `plain shell step on the owner's Mac: ${String(list[0]).replace(/\s+/g, ' ').slice(0, 120)}`,
+      '--source', 'codex-runner',
+      '--notes', [`Split from ${id} by the Codex runner (BRO-9691): Codex landed the code part; these steps only need the Mac, so the Mac lane runs them.`, '', ...list.map((x) => `- ${x}`), ''].join('\n'),
+      '--no-verify', 'the step is a Mac shell command named in the notes; its own output is the check'];
+  }
   return ['create', `Owner step from ${id}: ${short}`,
     '--park', `needs the owner's own hands: ${String(owner[0]).replace(/\s+/g, ' ').slice(0, 120)}`,
     '--source', 'codex-runner',
@@ -2499,6 +2516,7 @@ module.exports = {
   blockedParkBody,
   splitOwnerSteps,
   ownerStepCardArgs,
+  isPlainMacStep,
   filedCardId,
   parkOnNoChange,
   encryptAuth,

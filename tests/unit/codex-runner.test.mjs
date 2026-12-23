@@ -2025,6 +2025,19 @@ test('blockedParkNote: Codex\'s verdict line is the reason and a later date beco
   assert.equal(parseRecheckAfter(body), Date.parse('2026-11-09T00:00:00Z'), 'the pick\'s recheck-pending hold reads the stamp');
 });
 
+test('ownerStepCardArgs: plain Mac shell steps go to the Mac lane, owner hands stay parked (BRO-9691)', () => {
+  const plain = ['On the Mac, run node scripts/x.js to confirm it passes', 'Then run gc-merged-worktrees.sh on the Mac'];
+  const a = r.ownerStepCardArgs('BRO-9690', 'Worktree gc', plain);
+  assert.ok(a.includes('--dispatch') && a.includes('--mac-only') && !a.includes('--park'));
+  assert.equal(r.splitOwnerSteps(plain).owner.length, 2);
+  for (const keep of ['On the Mac, log in to App Store Connect', 'Visual approval on the Mac', 'On the Mac, paste the API key', 'On the Mac, enter your password']) {
+    assert.equal(r.isPlainMacStep(keep), false, keep);
+    assert.ok(r.ownerStepCardArgs('BRO-1', 't', [keep]).includes('--park'), keep);
+  }
+  // One real owner item among Mac items keeps the whole card parked.
+  assert.ok(r.ownerStepCardArgs('BRO-1', 't', [plain[0], 'Visual approval on the Mac']).includes('--park'));
+});
+
 test('splitOwnerSteps: owner/Mac items split to their own parked card, code items stay (BRO-7133)', () => {
   const s = r.splitOwnerSteps(['On the owner\'s Mac, run node --test scripts/lib/x.test.mjs', 'Approve the money-card visuals', 'Add the missing unit test for parseFoo', 'Needs an owner decision on the threshold', 'On the owner\'s Mac, run the smoke test and implement the missing error handling']);
   assert.deepEqual(s.owner, ['On the owner\'s Mac, run node --test scripts/lib/x.test.mjs', 'Approve the money-card visuals']);

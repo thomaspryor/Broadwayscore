@@ -91,4 +91,4 @@ function orderMacQueue(issues) {
   return [...(issues || [])].sort((a, b) => rank(a.priority) - rank(b.priority) || (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0) || String(a.identifier).localeCompare(String(b.identifier)));
 }
 
-module.exports = { MAC_ONLY_LINE_RE, hasMacOnlyLine, isMacOnlyCard, MAC_WORK_RE, REAL_BLOCK_RE, macParkRefused, MAC_PARK_REFUSAL, MAC_SPECIFIC_RE, macOnlyReason, macLaneVerdict, orderMacQueue };
+module.exports = { MAC_ONLY_LINE_RE, hasMacOnlyLine, isMacOnlyCard, MAC_WORK_RE, REAL_BLOCK_RE, EXTRA_OWNER_BLOCK_RE, macParkRefused, MAC_PARK_REFUSAL, MAC_SPECIFIC_RE, macOnlyReason, macLaneVerdict, orderMacQueue };
