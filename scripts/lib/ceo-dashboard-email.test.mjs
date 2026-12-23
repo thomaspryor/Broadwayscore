@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { buildOwnerEmail, chartSource } = require('./email'); const { sendDashboardEmail } = require('./send-email');
+const { buildOwnerEmail, chartSource } = require('./ceo-dashboard/email'); const { sendDashboardEmail } = require('./ceo-dashboard/send-email');
 
 const kpi = (id, label, value) => ({ id, title: null, blocks: [{ type: 'kpi', label, value, pills: [{ t: 'Normal week', tone: 'flat' }], lines: ['Usual 5'] }] });
 const t = (id, title, rows, head = ['', 'Last week', 'Usual']) => ({ id, title, sub: '', blocks: [{ type: 'table', head, rows }] });

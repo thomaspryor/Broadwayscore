@@ -10,7 +10,8 @@ async function sendDashboardEmail(kind, view, { to, dryRun = false, now = Date.n
   if (view.end !== want) throw new Error(`the saved page covers the week to ${view.end}, not ${want}`);
   const attachments = []; const images = {};
   await Promise.all(buildOwnerEmail(kind, view).charts.map(async ([id, b]) => {
-    const png = await render(chartSource(b), { width: 360, height: 220 });
+    const draw = () => render(chartSource(b), { width: 360, height: 220 });
+    const png = await draw() || await draw(); // one more try; the numbers go out either way
     if (png) { images[id] = `cid:${id}`; attachments.push({ filename: `${id}.png`, content: png.toString('base64'), content_id: id }); }
   }));
   const mail = buildOwnerEmail(kind, view, { images }); const subject = `${to ? '[Preview] ' : ''}${mail.subject}`;

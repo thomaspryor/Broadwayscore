@@ -25,9 +25,9 @@ const para = (html, style = '') => `<p style="margin:0 0 10px;font-size:15px;lin
 const h2 = (t) => `<h2 style="font-size:19px;line-height:1.3;margin:30px 0 4px;padding-top:14px;border-top:2px solid ${LINE};">${esc(t)}</h2>`;
 const h3 = (t, sub) => `<h3 style="font-size:16px;margin:16px 0 ${sub ? 0 : 4}px;">${esc(t)}</h3>${sub ? `<p style="margin:0 0 4px;font-size:14px;color:${GREY};">${esc(sub)}</p>` : ''}`;
 
-function tile(card) {
+function tile(card, i, all) {
   const b = card.blocks[0];
-  return `<div style="display:inline-block;box-sizing:border-box;width:48.5%;margin:0 1.5% 8px 0;padding:10px;border:1px solid ${LINE};border-radius:6px;background:#f9fafb;vertical-align:top;font-size:14px;line-height:1.35;min-height:128px;">`
+  return `<div style="display:inline-block;box-sizing:border-box;width:${all.length === 3 ? 31.8 : 48.5}%;margin:0 1.5% 8px 0;padding:10px;border:1px solid ${LINE};border-radius:6px;background:#f9fafb;vertical-align:top;font-size:14px;line-height:1.35;min-height:${all.length === 3 ? 134 : 128}px;">`
     + `<div style="color:${GREY};">${esc(b.label)}</div><div style="font-size:24px;font-weight:700;color:${INK};margin:2px 0;">${esc(b.value)}</div>`
     + `${b.pills[0] ? `<div>${pillText(b.pills[0])}</div>` : ''}${b.lines[0] ? `<div style="color:${GREY};">${esc(b.lines[0])}</div>` : ''}</div>`;
 }
@@ -114,18 +114,20 @@ const REVENUE = {
   subject: (c, end) => `Ticket revenue, week of ${monday(end)}: ${c.get('kpi-commission').blocks[0].value} from ${c.get('kpi-orders').blocks[0].value} orders`,
   body(c, view, images) {
     const g = (id) => c.get(id); const said = pick(g('happened'), ['week', 'month', 'funnel']); const lead = said.find((i) => i.id === 'week');
+    const waiting = g('money-pending') && g('money-pending').blocks[0].rows.find((r) => r[2] === 'Pending');
     const next = pick(g('next'), ['market', 'strong-shows', 'weak-shows']);
     return [
       `<h1 style="font-size:22px;line-height:1.25;margin:0 0 8px;">Ticket revenue, week of ${esc(monday(view.end))}</h1>`,
       lead && para(`<strong>${esc(lead.title)}</strong> ${esc(lead.text)}`, 'font-size:16px;'),
       tiles(['kpi-commission', 'kpi-orders', 'kpi-new-customers', 'kpi-per-1000'].map(g).filter(Boolean)),
-      h2('New and existing TodayTix customers'),
+      waiting && para(esc(`${waiting[1]} of commission from ${waiting[0]} is still pending. TodayTix can still change it.`)),
+      h2('New and existing TodayTix customers'), para(esc(view.sections.find((s) => s.id === 'cust').sub || '')),
       draw(g('new-existing-week')),
       draw(g('new-existing'), { title: 'Last 28 days, against the 28 before' }),
       draw(g('commission-by-type'), { images }), draw(g('orders-by-type'), { images }),
       h2('From visitor to paid ticket'),
       draw(g('funnel-week')),
-      h3('Last 28 days, against the 28 before'), draw(g('funnel-steps')),
+      h3('Last 28 days, against the 28 before', 'Website only. Orders from the iPhone app are not in it.'), draw(g('funnel-steps')),
       draw(g('funnel-source')),
       h2('What changed over 28 days'), list(said.filter((i) => i !== lead)),
       next.length ? h2('What I would do next') + list(next) : '',
@@ -152,12 +154,12 @@ const APP = {
       `<h1 style="font-size:22px;line-height:1.25;margin:0 0 8px;">iPhone app, week of ${esc(monday(view.end))}</h1>`,
       para(`<strong>${esc(g('app-daily').sub)}</strong>${g('app-downloads') ? ` ${esc(g('app-downloads').sub.split('. ')[0])}.` : ''}`, 'font-size:16px;'),
       back && tap && para(esc(`Of the ${people} people, ${v(back[1]).v} came back on another day and ${v(tap[1]).v} tapped a ticket link.${Number(String(people).replace(/,/g, '')) < 50 ? ' Numbers this small swing a lot from week to week, so watch the direction, not the size.' : ''}`)),
-      tiles([box('Daily active (DAU)', app[1], 'Average day last week'), box('Weekly active (WAU)', app[2], 'Different people in the week'), box('Monthly active (MAU)', app[3], 'Last 28 days')]),
+      tiles([box('Daily (DAU)', app[1], 'Average day last week'), box('Weekly (WAU)', app[2], 'Different people, 7 days'), box('Monthly (MAU)', app[3], 'Different people, 28 days')]),
       draw(g('app-daily'), { images, sub: 'First day means the first time that person used it.' }),
       draw(g('app-downloads'), { images }),
       draw(g('app-stayed')),
-      h2('Beside the website'), draw({ ...g('dau-wau-mau'), title: 'Daily, weekly and monthly active people' }),
-      h2('What people did in it'), draw(g('app-actions')), draw(g('app-quality')),
+      h2('Active people: app, accounts and website'), draw(g('dau-wau-mau')),
+      h2(g('app-actions').title), draw(g('app-actions'), { title: null }), h2('Quality'), draw(g('app-quality'), { title: null }),
       button('app'),
       footer(`${view.sections.find((s) => s.id === 'app').sub} ${view.sections.find((s) => s.id === 'active').sub}`),
     ];
