@@ -232,3 +232,13 @@ test('a day past the posted schedules lists the shows scheduled to be running', 
   assert.deepEqual(W.scheduledOn(shows, '2027-07-10').map(s => s.id), ['open-ended', 'starts-june']);
   assert.deepEqual(W.scheduledOn(shows, 'not a day'), []);
 });
+
+test('performances posted a year or more ahead are in the index, up to the last pickable day', () => {
+  const today = '2026-12-22';
+  const last = W.lastPickableDay(today);
+  const shows = [{ id: 'sells-far', status: 'open', openingDate: '2015-08-06' }];
+  const listings = { '2026-12-22': { e: 1 }, '2027-07-10': { m: 1, e: 1 }, [last]: { e: 1 } };
+  const index = W.buildIndex(shows, () => undefined, W.addDays(today, -1), () => listings);
+  assert.deepEqual(W.playingOn(index, '2027-07-10').playing, [{ id: 'sells-far', m: W.NO_TIME, e: W.NO_TIME }]);
+  assert.equal(W.playingOn(index, last).playing.length, 1);
+});

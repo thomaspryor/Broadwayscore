@@ -83,7 +83,11 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
   const byId = useMemo(() => new Map(shows.map(s => [s.id, s])), [shows]);
   const inMarket = (s: BrowseShow | undefined): s is BrowseShow => !!s && (s.category ?? 'broadway') === market;
 
-  const { listed, metaSlots, unposted } = useMemo(() => {
+  const strip = today ? stripDays(today) : [];
+  // A date picked beyond the strip lights the "Later" tile instead.
+  const later = !!day && strip.length > 0 && !strip.includes(day);
+
+  const { listed, metaSlots, unposted, noTimes } = useMemo(() => {
     const out: BrowseShow[] = [];
     const meta: Record<string, React.ReactNode> = {};
     // Times not posted for this day (far ahead, BRO-9793): list the shows scheduled to be running then.
@@ -92,7 +96,7 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
         out.push(show);
         meta[show.id] = <span className="text-fg-muted">Times not posted yet</span>;
       }
-      return { listed: out, metaSlots: meta, unposted: [] as BrowseShow[] };
+      return { listed: out, metaSlots: meta, unposted: [] as BrowseShow[], noTimes: out.length };
     }
     for (const row of result?.playing ?? []) {
       const show = byId.get(row.id);
@@ -103,13 +107,18 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
       );
     }
     const un = (result?.unposted ?? []).map(id => byId.get(id)).filter(inMarket);
-    return { listed: out, metaSlots: meta, unposted: un };
+    // Far ahead only some shows have posted times: list the other running shows as cards too, each marked.
+    if (later && slot === 'any') {
+      for (const show of un) {
+        out.push(show);
+        meta[show.id] = <span className="text-fg-muted">Times not posted yet</span>;
+      }
+      return { listed: out, metaSlots: meta, unposted: [] as BrowseShow[], noTimes: un.length };
+    }
+    return { listed: out, metaSlots: meta, unposted: un, noTimes: 0 };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result, byId, market, slot, shows, day]);
+  }, [result, byId, market, slot, shows, day, later]);
 
-  const strip = today ? stripDays(today) : [];
-  // A date picked beyond the strip lights the "Later" tile instead.
-  const later = !!day && strip.length > 0 && !strip.includes(day);
   const notPosted = result?.status === 'not-posted';
   // A far-off pick lights the "Later" tile at the end of the strip: scroll it into view so a phone shows the picked day.
   const stripRef = useRef<HTMLDivElement>(null);
@@ -175,8 +184,13 @@ export default function WhatsPlayingClient({ shows, indexes, preset }: { shows: 
             Times for {longDay(day, today)} are not posted yet. <span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show is' : 'shows are'}</span> scheduled to be running.
           </p>
         )}
-        <p className={`sr-only text-sm text-gray-300 mt-3 ${notPosted ? '' : 'sm:not-sr-only sm:min-h-[1.25rem]'}`} aria-live="polite">
-          {day && !notPosted && (
+        {day && !notPosted && noTimes > 0 && (
+          <p className="text-sm text-gray-300 mt-3" aria-live="polite">
+            <span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show is' : 'shows are'}</span> scheduled to be running on {longDay(day, today)}. {listed.length - noTimes} {listed.length - noTimes === 1 ? 'has' : 'have'} performances posted so far.
+          </p>
+        )}
+        <p className={`sr-only text-sm text-gray-300 mt-3 ${notPosted || noTimes > 0 ? '' : 'sm:not-sr-only sm:min-h-[1.25rem]'}`} aria-live="polite">
+          {day && !notPosted && noTimes === 0 && (
             <>
               <span className="font-semibold text-white">{listed.length} {listed.length === 1 ? 'show' : 'shows'}</span>
               {slot === 'm' ? ' with a matinee' : slot === 'e' ? ' with an evening performance' : unposted.length > 0 ? ' with posted times' : ''} on {longDay(day, today)}
