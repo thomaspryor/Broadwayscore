@@ -284,7 +284,7 @@ jobs:
             PINNED_BASE=""
           fi
           if [ -n "$PINNED_BASE" ]; then
-            git cat-file -e "${PINNED_BASE}^{commit}" 2>/dev/null || git_net 180 fetch origin "$PINNED_BASE"
+            GIT_NO_LAZY_FETCH=1 git cat-file -e "${PINNED_BASE}^{commit}" 2>/dev/null || git_net 180 fetch origin "$PINNED_BASE"
             BASE=$(git rev-parse --verify "${PINNED_BASE}^{commit}") || { echo "::error::pinned base ${PINNED_BASE:0:10} not fetchable"; exit 1; }
             echo "node shard: rebasing onto the pinned base ${BASE:0:10} (origin/main now @ $(git rev-parse --short origin/main))"
           else
@@ -2190,7 +2190,7 @@ jobs:
           TIP=$(git rev-parse HEAD)
           git_net 180 fetch origin main
           if [ -n "$PINNED_BASE" ]; then
-            git cat-file -e "${PINNED_BASE}^{commit}" 2>/dev/null || git_net 180 fetch origin "$PINNED_BASE"
+            GIT_NO_LAZY_FETCH=1 git cat-file -e "${PINNED_BASE}^{commit}" 2>/dev/null || git_net 180 fetch origin "$PINNED_BASE"
             BASE=$(git rev-parse --verify "${PINNED_BASE}^{commit}") || { echo "::error::pinned base ${PINNED_BASE:0:10} not fetchable"; exit 1; }
             echo "node shard: rebasing onto the pinned base ${BASE:0:10} (origin/main now @ $(git rev-parse --short origin/main))"
           else

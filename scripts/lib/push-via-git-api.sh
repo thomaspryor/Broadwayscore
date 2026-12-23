@@ -931,7 +931,13 @@ for i in $(seq 1 "$MAX_RETRIES"); do
   # full. unbounded-fetch-ok: gated on is-shallow-repository=false, git's own
   # negotiation against existing haves keeps this cheap — audited by
   # scripts/audit-unbounded-fetch.js.
-  if ! git cat-file -e "${CURRENT_TIP}^{commit}" 2>/dev/null; then
+  # GIT_NO_LAZY_FETCH=1 (BRO-4688): CI checkouts are blob:none partial clones,
+  # where a bare `cat-file -e` of a missing tip lazy-fetches it with no
+  # negotiation, i.e. re-downloads ALL commits and trees (72s / 296MB on this
+  # repo, against 0.7s for the fetch below). That made every attempt ~52s, so
+  # main kept moving first. A git too old to know the variable ignores it
+  # (slow, still correct).
+  if ! GIT_NO_LAZY_FETCH=1 git cat-file -e "${CURRENT_TIP}^{commit}" 2>/dev/null; then
     if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
       _git_net fetch -q --depth=1 "$REMOTE" "$CURRENT_TIP" 2>/dev/null \
         || _git_net fetch -q --depth=1 "$REMOTE" "refs/heads/$BRANCH" 2>/dev/null \
@@ -943,7 +949,7 @@ for i in $(seq 1 "$MAX_RETRIES"); do
     fi
   fi
   _ph_fetch=$((SECONDS - _ph_start - _ph_ls))
-  if ! git cat-file -e "${CURRENT_TIP}^{commit}" 2>/dev/null; then
+  if ! GIT_NO_LAZY_FETCH=1 git cat-file -e "${CURRENT_TIP}^{commit}" 2>/dev/null; then
     echo "  push-via-git-api: failed to fetch remote tip $CURRENT_TIP (attempt $i/$MAX_RETRIES)" >&2
     FAIL_OTHER=$((FAIL_OTHER + 1))
     _api_sleep $((1 + i))

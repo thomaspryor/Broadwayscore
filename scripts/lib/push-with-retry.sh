@@ -1494,7 +1494,9 @@ refine_entry_base_from_remote_tip() {
   [ "$_LAST_NET_TIMEOUT" -lt "$ls_timeout" ] && ls_timeout="$_LAST_NET_TIMEOUT"
   tip="$(_timeout "$ls_timeout" git -c http.lowSpeedLimit=1000 -c "http.lowSpeedTime=${GIT_LOW_SPEED_TIME}" \
     ls-remote origin "refs/heads/$PULL_BRANCH" 2>/dev/null | awk 'NR==1{print $1}')" || tip=""
-  [ -n "$tip" ] && git cat-file -e "${tip}^{commit}" 2>/dev/null || return 0
+  # GIT_NO_LAZY_FETCH=1 (BRO-4688): in a blob:none CI clone a bare probe of an
+  # unknown tip re-downloads the whole history (~52s), losing attempt 1's race.
+  [ -n "$tip" ] && GIT_NO_LAZY_FETCH=1 git cat-file -e "${tip}^{commit}" 2>/dev/null || return 0
   refine_entry_base "$tip"
 }
 
