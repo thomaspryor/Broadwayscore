@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-23T16:24:42.621Z",
-  "processed": 144,
-  "failed": 71,
-  "successRate": "67.0%",
+  "updatedAt": "2026-12-23T16:37:52.083Z",
+  "processed": 162,
+  "failed": 78,
+  "successRate": "67.5%",
   "tierBreakdown": {
-    "playwright": 103,
+    "playwright": 119,
     "amp": 0,
-    "browserbase": 12,
+    "browserbase": 14,
     "directCookies": 0,
     "scrapingdog": 27,
     "scrapingbee": 0,
     "brightdata": 18,
-    "archiveToday": 12,
-    "archive": 16
+    "archiveToday": 15,
+    "archive": 17
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-23T15:29:16.087Z",
@@ -44,6 +44,17 @@
       "t": "2026-12-23T15:52:50.529Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-23T16:29:38.079Z",
+      "event": "bb-session",
+      "session": "fe4eb4eb",
+      "url": "https://www.ft.com/content/c040ed99-9417-4ace-8f52-666ca5e7d127?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2026-12-23T16:29:38.941Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
     }
   ]
 }
