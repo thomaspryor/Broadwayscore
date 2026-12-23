@@ -52,12 +52,14 @@ const ASK_AGAIN_IDIOM_RE = /\b(?:don'?t|do not|dont)\s+(?:ever\s+)?ask\s+me\s+(?
 // BRO-9170: "make them go live" is a yes, not a change request. Rewritten per clause, before every check, so
 // the change verb "make" does not fire; "go live" itself is not a yes word ("can we go live" is a question).
 const GO_LIVE_IDIOM_RE = /\b(?:make|let)\s+(?:it|them|this|these|those|the\s+pages?|the\s+site)\s+go\s+live\b/gi;
+// BRO-9818: this exact card label is a shipping instruction, not a request to change the design.
+const MAKE_IT_LIVE_RE = /^make\s+it\s+live$/i;
 const ACTION_RE = /^(?:ship|push|deploy|land|merge|send|publish|release|it|this|that|them|yet|do)$/i;
 
 function splitClauses(text) {
   return String(text)
     .split(/[\n\r.!?;,]+|\b(?:but|however|then)\b/i)
-    .map(c => c.replace(/^[\s"'“”()-]+|[\s"'“”()-]+$/g, '').replace(GO_LIVE_IDIOM_RE, 'go live'))
+    .map(c => c.replace(/^[\s"'“”()-]+|[\s"'“”()-]+$/g, '').replace(GO_LIVE_IDIOM_RE, 'go live').replace(MAKE_IT_LIVE_RE, 'ship it'))
     .filter(Boolean);
 }
 

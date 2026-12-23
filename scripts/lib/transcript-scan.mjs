@@ -219,7 +219,7 @@ function attrOf(attrs, name) {
 const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|design|layout|page|go live|ship (?:it|this)|put (?:it|this|them|these) live|work(?:s)? well on mobile)\b/i;
 // "Put X live?" / "Ship X?" count only when X names something on screen.
 const GO_LIVE_RE = /\b(?:(?:put|ship|take|make)\b[^?.!]{0,60}?\blive|goes live|ship\b)/i;
-const VISUAL_NOUN_RE = /\b(?:blocks?|sections?|cards?|pages?|layouts?|designs?|screens?|footers?|headers?|banners?|buttons?|badges?|tweaks?|fix(?:es)?|mobile|redesign|look|styles?|colou?rs?|fonts?|icons?|posters?|hero|menus?|tabs?|lists?|moves?|moved|scorecard)\b/i;
+const VISUAL_NOUN_RE = /\b(?:blocks?|sections?|cards?|pages?|layouts?|designs?|screens?|footers?|headers?|banners?|buttons?|badges?|tweaks?|fix(?:es)?|mobile|redesign|look|styles?|colou?rs?|fonts?|icons?|posters?|hero|menus?|tabs?|lists?|moves?|moved|scorecard|wording|text|answers?|copy)\b/i;
 // A card about something other than how a change looks keeps its question even if it says "put ... live".
 const NON_VISUAL_CARD_RE = /\b(?:migrations?|backfill|scripts?|cron|workflows?|broadcasts?|secrets?|database|spend|budget|pric(?:e|es|ing)|payments?|stripe|delete|data fix)\b|\$\d/i;
 const CARD_PICK_RE = /^Chose "([^"]+)" on the decision card asking "([\s\S]*)"\s*$/;
@@ -243,7 +243,10 @@ export function ownerWakeText(r, text) {
     // the owner's answer (the platform verifies the tap came from the owner's own client), so it is what gets judged.
     const pick = CARD_PICK_RE.exec(body);
     const q = pick && pick[2];
-    const visual = q && !NON_VISUAL_CARD_RE.test(q) && (VISUAL_CARD_QUESTION_RE.test(q) || (GO_LIVE_RE.test(q) && VISUAL_NOUN_RE.test(q)));
+    // BRO-9818: punctuation inside quoted copy ("Was it worth seeing?") must not end the shipping request.
+    // Keep topic and exclusion checks on the whole question, including quoted UI names.
+    const request = q && q.replace(/"[^"]*"|“[^”]*”/g, ' ');
+    const visual = q && !NON_VISUAL_CARD_RE.test(q) && (VISUAL_CARD_QUESTION_RE.test(q) || (GO_LIVE_RE.test(request) && VISUAL_NOUN_RE.test(q)));
     parts.push(visual ? pick[1] : body);
   }
   const out = parts.filter(Boolean).join('\n');
