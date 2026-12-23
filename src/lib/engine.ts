@@ -350,6 +350,14 @@ export type ComputedShowWithReviews<R> = Omit<ComputedShow, 'criticScore'> & {
 // HELPER: GET OUTLET CONFIG
 // ===========================================
 
+// Lowercased display name -> first OUTLET_TIERS entry carrying it. Built once: the
+// loop it replaces ran for every review whose id is not a tier key (BRO-9804).
+const OUTLET_TIER_BY_NAME = new Map<string, [string, (typeof OUTLET_TIERS)[string]]>();
+for (const [id, config] of Object.entries(OUTLET_TIERS)) {
+  const key = config.name.toLowerCase();
+  if (!OUTLET_TIER_BY_NAME.has(key)) OUTLET_TIER_BY_NAME.set(key, [id, config]);
+}
+
 export function getOutletConfig(outletId?: string, outletName?: string, showCategory?: string, opts: { skipRegistry?: boolean } = {}) {
   // Per-region tier resolver: when showCategory is provided and the entry has
   // `tiers: { nyc, london }`, return the regional tier. Otherwise return the
@@ -374,11 +382,8 @@ export function getOutletConfig(outletId?: string, outletName?: string, showCate
 
   // Fallback to name lookup (rare, legacy)
   if (outletName) {
-    for (const [id, config] of Object.entries(OUTLET_TIERS)) {
-      if (config.name.toLowerCase() === outletName.toLowerCase()) {
-        return { ...config, tier: resolveTier(config), id };
-      }
-    }
+    const hit = OUTLET_TIER_BY_NAME.get(outletName.toLowerCase());
+    if (hit) return { ...hit[1], tier: resolveTier(hit[1]), id: hit[0] };
   }
 
   // Fallback to outlet-registry.json tier (covers ~775 outlets not in OUTLET_TIERS)

@@ -972,11 +972,8 @@ jobs:
         run: node scripts/lib/check-coverage-floor-trace.js .next
 
       - name: Guard — no route fs-reads a data file its trace dropped (advisory)
-        # BRO-8155: next.config.js drops the inlined copies of reviews.json,
-        # grosses-history.json and cast-manifest.json from every route that does
-        # not fs-read them (scripts/lib/trace-route-excludes.js). A route that
-        # starts reading one by path would lose it at runtime; this fails then.
-        # Advisory first (§19).
+        # BRO-9804: the build's own postbuild step runs this check first and blocks
+        # on it. This is a second look at the output that shipped. Advisory (§19).
         continue-on-error: true
         if: ${{ steps.deploy.outcome == 'success' && steps.deploy.outputs.superseded != 'true' }}
         timeout-minutes: 5

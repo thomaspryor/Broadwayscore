@@ -20,11 +20,7 @@ require('./scripts/lib/site-image-versions').writeSiteImageVersions();
 const builtFeatures = (process.env.NEXT_PUBLIC_FEATURES || '').split(',').map((s) => s.trim());
 const heldBoxOfficeBuild = builtFeatures.includes('boxOfficeV2');
 
-// BRO-8155: reviews.json is inlined into the server chunk by webpack; its file copy is
-// only needed by routes that fs-read it (scripts/lib/trace-route-excludes.js).
-const redundantJsonExcludes = require('./scripts/lib/trace-route-excludes').redundantInlinedJsonExcludes({
-  appDir: require('node:path').join(__dirname, 'src', 'app'),
-});
+const { swapRuntimeJson } = require('./scripts/lib/runtime-json');
 
 const nextConfig = {
   reactStrictMode: true,
@@ -73,6 +69,12 @@ const nextConfig = {
     // above by scoping remote input to our own Contentful space (plus
     // same-origin /images/**, which contains zero .avif files).
     formats: ['image/webp'],
+  },
+  // BRO-9804: server code reads the biggest data files from disk instead of
+  // carrying them inside its JavaScript (~5 s of a cold server's first page).
+  webpack(config, { dev, isServer, nextRuntime }) {
+    if (!dev && isServer && nextRuntime === 'nodejs') swapRuntimeJson(config);
+    return config;
   },
   experimental: {
     // BRO-9170: `next dev` otherwise appends an "agent upgrade" block to the
@@ -156,7 +158,6 @@ const nextConfig = {
       'node_modules/playwright/**',
       'node_modules/playwright-core/**',
     ],
-    ...redundantJsonExcludes,
   },
 }
 

@@ -266,6 +266,9 @@ data/audit/digest-autofix-logs/
 data/newsletter-drafts/*.log
 data/newsletter-drafts/sunday-review-lock.json
 
+# Build-time copies the server reads (scripts/lib/runtime-json)
+data/runtime/
+
 # SQLite database (ephemeral query layer, rebuilt from JSON)
 data/broadway.db
 data/broadway.db.tmp

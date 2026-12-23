@@ -1,6 +1,6 @@
-// BRO-8155: the reviews.json trace exclude must hit every route except the
-// ones that fs-read it, under Next's own matcher options (substring match,
-// `^`/`$` literal). Requires the real helper and Next's real picomatch.
+// BRO-8155: the routes that read data/reviews.json with their own fs call stay in a
+// Vercel function of their own (maxDuration), and the post-build check recognises
+// compiled reads. BRO-9804 removed the trace excludes this file used to test.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -10,41 +10,14 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const picomatch = require('next/dist/compiled/picomatch');
-const {
-  NEXT_MATCH_OPTS, READER_MAX_DURATION, REVIEWS_JSON_FS_READERS, listAppRoutes, redundantInlinedJsonExcludes, escapeGlob,
-} = require('../../scripts/lib/trace-route-excludes.js');
+const { READER_MAX_DURATION, REVIEWS_JSON_FS_READERS, listAppRoutes } = require('../../scripts/lib/trace-route-excludes.js');
 const { READS_FILE } = require('../../scripts/lib/check-trace-runtime-reads.js');
 
 const appDir = join(ROOT, 'src', 'app');
-const excludes = redundantInlinedJsonExcludes({ appDir });
-const matchers = Object.keys(excludes).map((k) => picomatch(k, NEXT_MATCH_OPTS));
-const excluded = (route) => matchers.some((m) => m(route));
 const routes = listAppRoutes(appDir);
 
-test('no fs-reader route is excluded', () => {
-  for (const r of REVIEWS_JSON_FS_READERS) {
-    assert.ok(routes.includes(r), `reader ${r} is not an app route any more: update REVIEWS_JSON_FS_READERS`);
-    assert.equal(excluded(r), false, `${r} reads reviews.json with fs and must keep it`);
-  }
-});
-
-test('the heavy data routes are excluded', () => {
-  for (const r of ['/show/[slug]', '/opera/[slug]', '/biz', '/api/admin/account-stats', '/admin/accounts', '/ads.txt']) {
-    assert.ok(routes.includes(r), `${r} missing from listAppRoutes`);
-    assert.equal(excluded(r), true, `${r} should drop the redundant reviews.json copy`);
-  }
-});
-
-test('only substring-of-a-reader routes keep the file (explicit, small)', () => {
-  const kept = routes.filter((r) => !REVIEWS_JSON_FS_READERS.includes(r) && !excluded(r));
-  assert.deepEqual(kept.sort(), ['/', '/admin', '/admin/ingest']);
-});
-
-test('escapeGlob escapes dynamic segments', () => {
-  assert.equal(escapeGlob('/show/[slug]'), '/show/\\[slug\\]');
-  assert.ok(picomatch(escapeGlob('/show/[slug]'), NEXT_MATCH_OPTS)('/show/[slug]'));
-  assert.equal(picomatch(escapeGlob('/show/[slug]'), NEXT_MATCH_OPTS)('/show/s'), false);
+test('every declared fs-reader is still a route', () => {
+  for (const r of REVIEWS_JSON_FS_READERS) assert.ok(routes.includes(r), `reader ${r} is not an app route any more: update REVIEWS_JSON_FS_READERS`);
 });
 
 test('the post-build reader regex matches compiled path.join forms', () => {
@@ -53,6 +26,8 @@ test('the post-build reader regex matches compiled path.join forms', () => {
   assert.ok(READS_FILE.test("path.join(process.cwd(), 'data/reviews.json')"));
   assert.ok(READS_FILE.test("process.cwd() + '/data/reviews.json'"));
   assert.ok(READS_FILE.test("path.join(dataDir, 'reviews.json')"));
+  assert.ok(READS_FILE.test('let a="reviews.json";c.readFileSync(b.join(d,a))'));
+  assert.equal(READS_FILE.test('let m=["shows.json","reviews.json"]'), false); // a list of names is no read
   assert.equal(READS_FILE.test('url:`/show/${a.slug}/reviews.json`'), false);
 });
 
@@ -74,7 +49,6 @@ test('reader routes alone declare the isolating maxDuration', () => {
   }
 });
 
-test('a tree without src/app yields no routes instead of throwing (next.config.js loads in scratch trees)', () => {
+test('a tree without src/app yields no routes instead of throwing', () => {
   assert.deepEqual(listAppRoutes(join(ROOT, 'no-such-dir', 'app')), []);
-  assert.deepEqual(redundantInlinedJsonExcludes({ appDir: join(ROOT, 'no-such-dir', 'app') }), {});
 });
