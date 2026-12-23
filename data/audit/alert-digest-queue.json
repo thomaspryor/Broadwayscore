@@ -157,5 +157,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-23T16:02:48.681Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"king-kong-2018/wamc--clive-paget.json\",\n\"criticName\": \"Clive Paget\",\n\"defaultCriticOf\": [\n\"limelight-magazine-au\"\n],\n\"source\": \"show-score\",\n\"url\": \"https://www.wamc.org/post/bob-goepfert-reviews-king-kong-broadway\"\n}\n]\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "fields": [],
+    "queuedAt": "2026-12-23T16:18:07.071Z"
   }
 ]
