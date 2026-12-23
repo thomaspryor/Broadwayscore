@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9826-2",
   "planId": "eb5fdf3e-7d6a-49a6-bc03-08027352feb6",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-23T16:47:40.334Z",
   "submitter": {
     "name": null,
@@ -195,5 +195,24 @@
         "description": "shows.json: the-listening-off-broadway-2026.cast"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-23T17:00:46.139Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for im-almost-there-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for les-liaisons-dangereuses-1987"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-listening-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
