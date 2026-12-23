@@ -127,6 +127,24 @@ test('Affluenza Want to See and poster bookmark visibly toggle the same local sa
   assert.equal(localStorage.getItem(LIST_KEY), null);
 });
 
+test('a closed limited run offers "Wish I’d seen it" and drops the Limited Run pill (BRO-9795)', async t => {
+  const closed = { ...show, status: 'closed', limitedRun: true, openingDate: '2026-03-23', closingDate: '2026-06-28', ticketLinks: [] };
+  const doc = await mount(t, React.createElement(Hero, {
+    show: closed, consensusText: null, audienceGrade: null, audienceCount: 0,
+    hasAudience: false, hasEnoughCriticReviews: false,
+    sortedTicketLinks: [], lotteryRush: null,
+    isWestEnd: true, isOffBroadway: false, ranks: null,
+  }));
+  const labels = [...doc.querySelectorAll('button')].map(b => b.textContent);
+  assert.ok(labels.includes('Wish I’d seen it'), labels.join(' | '));
+  assert.ok(!labels.includes('Want to See'));
+  const pills = doc.querySelector('[data-testid="hero-pill-row"]').textContent;
+  assert.match(pills, /CLOSED/);
+  assert.doesNotMatch(pills, /LIMITED RUN/);
+  // The date line still reads "A · B · C" to a screen reader or a copy-paste.
+  assert.match(doc.querySelector('[data-testid="show-meta-line"]').textContent, /Opened Mar 23, 2026 · Closed Jun 28, 2026 · Ran for 3 months/);
+});
+
 test('Affluenza Rate it opens the real rating editor and Cancel closes it', async t => {
   const doc = await mount(t, React.createElement(Hero, {
     show, consensusText: null, audienceGrade: null, audienceCount: 0,

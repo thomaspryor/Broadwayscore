@@ -31,7 +31,7 @@ test('the FAQ never prints "null" or calls an announced show closed', () => {
   const text = JSON.stringify(generateShowFAQSchema(announced));
   assert.ok(!text.includes('null'), text);
   assert.ok(!/has closed/.test(text), text);
-  assert.match(text, /has been announced\. Dates have not been set yet\./);
+  assert.match(text, /has been announced\. Dates have not been set\./);
 });
 
 test('shows with a theater keep their FAQ wording and real location', () => {
