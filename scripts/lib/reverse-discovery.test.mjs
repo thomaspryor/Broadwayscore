@@ -434,6 +434,11 @@ test('BWW roundup: bare Off-Broadway / on Broadway market tail is split off', ()
   assert.equal(extractShowTitleFromBwwRoundup('Review Roundup: MIDNIGHT AT THE NEVER GET'), 'MIDNIGHT AT THE NEVER GET');
 });
 
+test('BWW roundup: "Opens ... Anniversary Tour" is non-NYC (BRO-9841)', () => {
+  assert.equal(extractShowTitleFromBwwRoundup('Review Roundup: WAITRESS Opens 10th Anniversary Tour'), null);
+  assert.equal(extractShowTitleFromBwwRoundup('Review Roundup: SOME SHOW Kicks Off National Tour'), null);
+});
+
 test('BWW roundup: North American Tour is non-NYC', () => {
   assert.equal(extractShowTitleFromBwwRoundup('Review Roundup: DIRTY DANCING Launches North American Tour'), null);
 });
