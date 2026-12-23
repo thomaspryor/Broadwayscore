@@ -24,15 +24,16 @@ test('a gap is retried weekly, not monthly, and never over a hand-checked file',
   assert.equal(shouldRetryCastPageGap(show('a'), empty('2026-12-21T06:00:00Z'), NOW), false);
   assert.equal(shouldRetryCastPageGap(show('a'), { ...empty('2026-08-05'), lastAttemptAt: '2026-12-21T06:00:00Z' }, NOW), false);
   assert.equal(shouldRetryCastPageGap(show('a'), empty('2026-08-05', 'manual-verified'), NOW), false);
+  assert.equal(shouldRetryCastPageGap(show('a'), { ...empty('2026-08-05'), notes: 'x' }, NOW), false, 'the job could never save over this file');
 });
 
 test('gap shows of any market go first, capped, and the rest of the queue keeps its slots', () => {
-  const gaps = Array.from({ length: 30 }, (_, i) => show(`g${i}`, { category: i % 2 ? 'regional' : 'off-west-end' }));
+  const gaps = Array.from({ length: 30 }, (_, i) => show(`g${i}`, { category: i % 2 ? 'off-broadway' : 'off-west-end' }));
   const queue = [gaps[0], show('q1', { cast: [] }), show('q2', { cast: [] })];
-  const out = gapShowsFirst(queue, [...gaps, show('bw', { category: 'broadway' })], () => null, { now: NOW });
+  const out = gapShowsFirst(queue, [...gaps.slice(0, 20), show('bw', { category: 'broadway' }), show('reg', { category: 'regional' })], () => null, { now: NOW });
   assert.equal(out.filter((s) => s.id.startsWith('g')).length, GAP_SLOTS);
   assert.deepEqual(out.slice(GAP_SLOTS).map((s) => s.id), ['q1', 'q2']);
-  assert.ok(!out.some((s) => s.id === 'bw'), 'Broadway is repaired by the IBDB job');
+  assert.ok(!gapShowsFirst([], [show('bw', { category: 'broadway' }), show('reg', { category: 'regional' })], () => null, { now: NOW }).length, 'Broadway has the IBDB job; regional gaps go to the health row');
   const seen = new Set([0, 1].flatMap((step) => gapShowsFirst([], gaps, () => null, { now: NOW, step }).map((s) => s.id)));
   assert.equal(seen.size, 30, 'two runs cover all 30');
 });
