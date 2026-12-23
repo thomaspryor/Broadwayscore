@@ -1,19 +1,43 @@
 {
-  "updatedAt": "2026-12-23T16:49:01.969Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-23T16:52:06.338Z",
+  "processed": 103,
+  "failed": 47,
+  "successRate": "68.7%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 67,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 20,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 9,
+    "archiveToday": 3,
+    "archive": 5
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 3,
+  "recentActivity": [
+    {
+      "t": "2026-12-23T16:16:00.353Z",
+      "event": "bb-session",
+      "session": "1b8d3110",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-23T16:18:02.341Z",
+      "event": "bb-session",
+      "session": "8fbe97bc",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-23T16:43:26.065Z",
+      "event": "bb-session",
+      "session": "a3a4f6c5",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-23T16:43:26.803Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
