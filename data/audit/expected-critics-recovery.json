@@ -1627,8 +1627,16 @@
         {
           "at": "2026-12-16T04:32:55.916Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-23T16:54:19.539Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-23T16:54:19.539Z",
+        "note": "auto (BRO-7312): 3 targeted searches of broadwayworld for potted-panto-west-end-2026 found no review (2026-12-12, 2026-12-16, 2026-12-23)"
+      }
     },
     "potted-panto-west-end-2026::london-theatre": {
       "showId": "potted-panto-west-end-2026",
@@ -1643,8 +1651,16 @@
         {
           "at": "2026-12-16T04:32:55.916Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-23T16:54:19.539Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-23T16:54:19.539Z",
+        "note": "auto (BRO-7312): 3 targeted searches of london-theatre for potted-panto-west-end-2026 found no review (2026-12-12, 2026-12-16, 2026-12-23)"
+      }
     },
     "potted-panto-west-end-2026::thestage": {
       "showId": "potted-panto-west-end-2026",
@@ -1659,8 +1675,16 @@
         {
           "at": "2026-12-16T04:32:55.916Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-23T16:54:19.539Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-23T16:54:19.539Z",
+        "note": "auto (BRO-7312): 3 targeted searches of thestage for potted-panto-west-end-2026 found no review (2026-12-12, 2026-12-16, 2026-12-23)"
+      }
     },
     "potted-panto-west-end-2026::timeout-london": {
       "showId": "potted-panto-west-end-2026",
@@ -1675,8 +1699,16 @@
         {
           "at": "2026-12-16T04:32:55.916Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-23T16:54:19.539Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-23T16:54:19.539Z",
+        "note": "auto (BRO-7312): 3 targeted searches of timeout-london for potted-panto-west-end-2026 found no review (2026-12-12, 2026-12-16, 2026-12-23)"
+      }
     },
     "potted-panto-west-end-2026::times-uk": {
       "showId": "potted-panto-west-end-2026",
@@ -1691,8 +1723,16 @@
         {
           "at": "2026-12-16T04:32:55.916Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-23T16:54:19.539Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-23T16:54:19.539Z",
+        "note": "auto (BRO-7312): 3 targeted searches of times-uk for potted-panto-west-end-2026 found no review (2026-12-12, 2026-12-16, 2026-12-23)"
+      }
     },
     "potted-panto-west-end-2026::whatsonstage": {
       "showId": "potted-panto-west-end-2026",
@@ -1707,8 +1747,16 @@
         {
           "at": "2026-12-16T04:32:55.916Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-23T16:54:19.539Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-23T16:54:19.539Z",
+        "note": "auto (BRO-7312): 3 targeted searches of whatsonstage for potted-panto-west-end-2026 found no review (2026-12-12, 2026-12-16, 2026-12-23)"
+      }
     },
     "traitorz-the-unauthorized-musical-parody-off-broadway-2026::theatermania": {
       "showId": "traitorz-the-unauthorized-musical-parody-off-broadway-2026",
@@ -1810,20 +1858,6 @@
         }
       ]
     },
-    "cinderella-west-end-2026::thestage": {
-      "showId": "cinderella-west-end-2026",
-      "outletId": "thestage",
-      "openingDate": "2026-12-17",
-      "firstSeenMissingAt": "2026-12-22T17:16:45.569Z",
-      "attempts": [
-        {
-          "at": "2026-12-22T17:17:01.381Z",
-          "outcome": "rejected",
-          "reason": "flagged-file-collision",
-          "url": "https://www.thestage.co.uk/reviews/cinderella-review-2026-michael-harrison-london-palladium-dawn-french-jennifer-saunders"
-        }
-      ]
-    },
     "cinderella-west-end-2026::times-uk": {
       "showId": "cinderella-west-end-2026",
       "outletId": "times-uk",
@@ -1897,5 +1931,5 @@
       ]
     }
   },
-  "lastSyncAt": "2026-12-22T17:16:45.569Z"
+  "lastSyncAt": "2026-12-23T16:54:01.717Z"
 }
