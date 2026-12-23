@@ -24,6 +24,7 @@ import { getBrowseSlug } from '@/lib/browse-slugs';
 import { getCriticsTakeDisplayMode } from '../../../../scripts/lib/critics-take-display';
 import { scoreGateArg } from '@/config/scoring';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateStaticParams() {
   return getAllComparisonSlugs().map((shows) => ({ shows }));
@@ -330,7 +331,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, comparisonSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, comparisonSchema]) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">

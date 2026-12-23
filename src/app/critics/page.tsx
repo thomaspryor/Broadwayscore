@@ -3,6 +3,7 @@ import { getAllCritics } from '@/lib/data-reviews';
 import { generateBreadcrumbSchema, generateCriticItemListSchema, BASE_URL } from '@/lib/seo';
 import CriticIndexClient from './CriticIndexClient';
 import { getVerifiedCriticSlugs } from '@/lib/critic-server';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateMetadata(): Metadata {
   const allCritics = getAllCritics();
@@ -55,7 +56,7 @@ export default async function CriticIndexPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, itemListSchema]) }}
       />
       <CriticIndexClient critics={criticSummaries} totalReviews={totalReviews} verifiedSlugs={verifiedSlugs} />
     </>

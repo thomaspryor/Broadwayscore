@@ -24,6 +24,7 @@ import { stopDateRange } from '@/lib/tour-cities';
 import { ukHubForCity, ukHubFilterOptions } from '@/lib/uk-hubs';
 import { calendarDay } from '@/lib/upcoming-day-headings';
 import { isUpcomingListSlug, compareUpcoming } from '@/lib/upcoming-date-tile';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // "How This Works" default per market. The Broadway outlets (NYT, Vulture,
 // Variety) also review Off-Broadway; London and regional runs are reviewed by
@@ -341,7 +342,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }}
       />
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-8 sm:py-8">

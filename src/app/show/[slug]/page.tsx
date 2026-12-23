@@ -95,6 +95,7 @@ import { ShowPageWatchlistButton, ShowPageAddToListButton } from '@/components/u
 import { isPreOpeningStatus } from '@/lib/pre-opening';
 import { getCreditSentences, getCreativePrincipals } from '@/lib/show-credits';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 86400;
 
@@ -584,7 +585,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
     <LiveScoreProvider showId={show.id} staticRev={liveStaticRev} staticReviewCount={reviewCount} eligible={liveEligible}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml({
           '@context': 'https://schema.org',
           // Strip per-schema @context keys — they're invalid inside @graph (spec requires
           // @context only at the document root, not on member objects).

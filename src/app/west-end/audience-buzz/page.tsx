@@ -9,6 +9,7 @@ import { AudienceGradeTile } from '@/components/show-cards';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { featureFlags } from '@/config/feature-flags';
 import { getSourcesForMarket, getSourceNames, SOURCE_DESCRIPTIONS } from '@/config/audience-sources';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const weSourceNames = getSourceNames('west-end');
 
@@ -67,7 +68,7 @@ export default function WestEndAudienceBuzzPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema]) }}
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col">

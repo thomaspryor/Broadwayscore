@@ -1,4 +1,4 @@
-// BRO-9799 class guards over src/: email checks, the admin cookie,
+// BRO-9799 class guards over src/: page JSON-LD, email checks, the preview-image route, the admin cookie,
 // the login return and the public review form.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,6 +9,28 @@ const require = createRequire(import.meta.url);
 const ROOT = new URL('../..', import.meta.url).pathname;
 const files = fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }).map(String)
   .filter((f) => /\.(tsx?|js)$/.test(f) && !/__tests__|\.test\./.test(f)).map((f) => [f, fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')]);
+
+test('every JSON-LD block goes through jsonLdHtml()', () => {
+  const bad = []; let seen = 0;
+  for (const [f, s] of files) {
+    if (f === 'lib/json-ld.ts') continue;
+    for (const part of s.split('application/ld+json').slice(1)) {
+      const html = part.slice(0, 500).match(/__html:\s*([\w.]+)/);
+      if (!html) continue;
+      seen += 1;
+      if (html[1] !== 'jsonLdHtml') bad.push(f);
+    }
+  }
+  assert.ok(seen > 70, `only ${seen} blocks found; the pattern stopped matching`);
+  assert.deepEqual(bad, []);
+});
+
+test('jsonLdHtml cannot close its script tag and stays valid JSON', async () => {
+  const { jsonLdHtml } = await import('../../src/lib/json-ld.ts');
+  const v = { name: '</script><script>alert(1)</script>\u2028' };
+  assert.doesNotMatch(jsonLdHtml(v), /<|\u2028/);
+  assert.deepEqual(JSON.parse(jsonLdHtml(v)), v);
+});
 
 test('server code has no email pattern of its own', () => {
   const bad = files.filter(([f, s]) => /^(app\/api|lib)\//.test(f) && f !== 'lib/email-format.js' && /\[\^\\s@\][^\n]*@\[\^\\s@\]\+\\\./.test(s)).map(([f]) => f);
@@ -23,6 +45,23 @@ test('isEmailFormat is right on real shapes and fast on hostile ones', () => {
   isEmailFormat(`a@${'.'.repeat(500000)}@`);
   isEmailFormat(`a@${'.b'.repeat(125)}@`);
   assert.ok(Number(process.hrtime.bigint() - t) / 1e6 < 50);
+});
+
+test('/api/og never fetches an address from the query string', async () => {
+  globalThis.React = (await import('react')).default;
+  const { GET } = await import('../../src/app/api/og/route.tsx');
+  const { NextRequest } = await import('next/server');
+  const real = globalThis.fetch; const asked = [];
+  globalThis.fetch = async (u) => { asked.push(String(u?.url || u)); return new Response('', { status: 404 }); };
+  try {
+    for (const qs of ['type=show&title=W&poster=', 'type=browse&title=W&posters=', 'type=home&posters=']) {
+      for (const p of ['https://internal.test/x.png', '//internal.test/x', '/images/../api/x', '/images//internal.test']) {
+        const res = await GET(new NextRequest(`https://broadwayscorecard.com/api/og?${qs}${encodeURIComponent(p)}`));
+        await res.arrayBuffer().catch(() => {});
+      }
+    }
+  } finally { globalThis.fetch = real; }
+  assert.deepEqual(asked.filter((u) => /internal\.test|\/api\//.test(u)), []);
 });
 
 test('the admin cookie is path-scoped and never holds the token', async () => {
@@ -59,6 +98,8 @@ test('tokens in a link sign nobody in unless this browser started a Google sign-
   } finally { Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: had }); }
   const src = fs.readFileSync(path.join(ROOT, 'src/lib/supabase.ts'), 'utf8');
   assert.match(src, /detectSessionInUrl: \(_url, params\)[\s\S]{0,300}startedOAuthSignIn\(\)/);
+  // Without this call every Google sign-in would be ignored on return.
+  assert.match(fs.readFileSync(path.join(ROOT, 'src/contexts/AuthContext.tsx'), 'utf8'), /markOAuthRedirect\(\);\s+const \{ error \} = await client\.auth\.signInWithOAuth/);
 });
 
 test('the review form writes one clean line per field and holds back a flood', async () => {

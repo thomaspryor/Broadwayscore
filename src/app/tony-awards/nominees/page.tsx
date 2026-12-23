@@ -8,6 +8,7 @@ import { getNomineesByCategory } from '@/lib/data-tony-nominees';
 import { CeremonyCountdown } from '@/components/tony/CeremonyCountdown';
 import { featureFlags } from '@/config/feature-flags';
 import { CategorySection, SHOW_LEVEL_CATEGORIES } from '@/components/tony-noms/CategorySection';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const SHOW_OUR_PICK = featureFlags.tonyPredictionsOurPick;
 
@@ -83,7 +84,7 @@ export default function TonyNomineesPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">

@@ -11,6 +11,7 @@ import OffWestEndPageClient from '@/components/OffWestEndPageClient';
 import type { OffWestEndShow } from '@/components/OffWestEndPageClient';
 import { featureFlags } from '@/config/feature-flags';
 import { displaysCriticScore } from '@/lib/critic-score-display';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const currentYear = new Date().getFullYear();
 
@@ -75,7 +76,7 @@ export default function OffWestEndPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }}
       />
 
       <Suspense>

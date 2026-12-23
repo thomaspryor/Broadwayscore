@@ -21,6 +21,7 @@ import FeaturedRowServer from '@/components/FeaturedRowServer';
 import { featureFlags } from '@/config/feature-flags';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import type { ComputedShow } from '@/lib/data-types';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: {
@@ -221,7 +222,7 @@ export default function WestEndPage() {
       <PosterPreload shows={topMusicals.slice(0, 4)} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }}
       />
 
       {/* Server-rendered hero + Top Musicals shelf — LCP image appears in the

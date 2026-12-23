@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const currentYear = new Date().getFullYear();
 
@@ -68,7 +69,7 @@ export default function WhatToWearToBroadwayGuide() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, faqSchema, {
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, faqSchema, {
           '@context': 'https://schema.org',
           '@type': 'HowTo',
           name: `How to Dress for a Broadway Show (${currentYear})`,

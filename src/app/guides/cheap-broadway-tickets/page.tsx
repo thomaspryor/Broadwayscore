@@ -9,6 +9,7 @@ import ShowImage from '@/components/ShowImage';
 import { featureFlags } from '@/config/feature-flags';
 import Breadcrumb from '@/components/Breadcrumb';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const currentYear = new Date().getFullYear();
 
@@ -138,7 +139,7 @@ export default function CheapBroadwayTicketsGuide() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, faqSchema, howToSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, faqSchema, howToSchema]) }}
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">

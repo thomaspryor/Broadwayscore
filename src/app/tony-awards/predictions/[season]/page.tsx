@@ -38,6 +38,7 @@ import {
   type SerializedTonyShow,
 } from '@/lib/data-tony-predictions';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const allSeasons = getAllPredictionSeasons();
 const allSeasonLabels = allSeasons.map(s => s.label);
@@ -541,7 +542,7 @@ export default async function TonySeasonPredictionsPage(props: { params: Promise
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema, ...categoryItemLists]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([faqSchema, breadcrumbSchema, ...categoryItemLists]) }}
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">

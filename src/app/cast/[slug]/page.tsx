@@ -5,6 +5,7 @@ import { getPersonTonyStats, getShowTonyMap } from '@/lib/data-tony-noms';
 import { generateBreadcrumbSchema, generateActorPersonSchema, generateActorFAQSchema, BASE_URL } from '@/lib/seo';
 import { isThinActor } from '@/lib/actor-indexability';
 import ActorDetailClient from './ActorDetailClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 43200;
 
@@ -65,7 +66,7 @@ export default async function ActorDetailPage(props: { params: Promise<{ slug: s
     <div className="min-h-screen bg-surface">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, personSchema, faqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, personSchema, faqSchema]) }}
       />
       <ActorDetailClient
         profile={profile}

@@ -9,6 +9,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import CompareShowPicker from '@/components/CompareShowPicker';
 import { showFormatTitle } from '@/lib/show-format';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Broadway Show Comparisons - Which Show Should You See?',
@@ -127,7 +128,7 @@ export default function ComparePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, {
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, {
           '@context': 'https://schema.org',
           '@type': 'ItemList',
           name: 'Broadway Show Comparisons',

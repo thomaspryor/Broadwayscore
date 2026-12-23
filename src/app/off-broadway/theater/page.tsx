@@ -3,6 +3,7 @@ import { getAllOffBroadwayTheaters, getAllOffBroadwayComplexes } from '@/lib/dat
 import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { getTheaterAvgScore } from '@/lib/theater-avg-score';
 import OffBroadwayTheaterIndexClient from './OffBroadwayTheaterIndexClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 
 export const metadata: Metadata = {
@@ -58,7 +59,7 @@ export default function OffBroadwayTheaterIndexPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }}
       />
       <OffBroadwayTheaterIndexClient theaters={theaterSummaries} />
     </>
