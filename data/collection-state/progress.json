@@ -511,7 +511,8 @@
     "show-and-tell-stephen-joseph-regional-2024/guardian--mark-fisher.json",
     "the-roommate-2024/broadwaynews--brittani-samuel.json",
     "our-countrys-good-off-west-end-2024/london-box-office--stuart-king.json",
-    "death-of-england-closing-time-west-end-2024/broadwayworld--alexander-cohen.json"
+    "death-of-england-closing-time-west-end-2024/broadwayworld--alexander-cohen.json",
+    "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json"
   ],
   "failed": [
     "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
@@ -1183,7 +1184,8 @@
       "a-beautiful-noise-the-neil-diamond-musical-tour-2024/san-diego-union-tribune--pam-kragen.json",
       "a-beautiful-noise-the-neil-diamond-musical-tour-2024/south-florida-sun-sentinel--rod-stafford-hagwood.json",
       "some-like-it-hot-tour-2024/orlando-sentinel--matthew-j-palm.json",
-      "the-roommate-2024/broadwaynews--brittani-samuel.json"
+      "the-roommate-2024/broadwaynews--brittani-samuel.json",
+      "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json"
     ],
     "amp": [
       "data/review-texts/the-outsiders-2024/hollywood-reporter--david-rooney.json"
@@ -1206,7 +1208,8 @@
       "every-brilliant-thing-2026/hollywood-reporter--caitlin-huston.json",
       "data/review-texts/all-out-2025/deadline--greg-evans.json",
       "all-out-2025/deadline--greg-evans.json",
-      "data/review-texts/rent-west-end-2026/financialtimes--sarah-hemming.json"
+      "data/review-texts/rent-west-end-2026/financialtimes--sarah-hemming.json",
+      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json"
     ],
     "directCookies": [
       "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json",
@@ -1361,7 +1364,8 @@
       "data/review-texts/left-on-tenth-2024/variety--aramide-tinubu.json",
       "data/review-texts/left-on-tenth-2024/washpost--peter-marks.json",
       "data/review-texts/g-west-end-2024/thestage--dave-fargnoli.json",
-      "data/review-texts/death-of-england-closing-time-west-end-2024/thestage--sam-marlowe.json"
+      "data/review-texts/death-of-england-closing-time-west-end-2024/thestage--sam-marlowe.json",
+      "data/review-texts/cinderella-west-end-2026/thestage--paul-vale.json"
     ],
     "archive": [
       "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
@@ -1433,7 +1437,7 @@
     ]
   },
   "startTime": "2026-12-22T18:47:03.590Z",
-  "lastProcessed": "death-of-england-closing-time-west-end-2024/thestage--sam-marlowe.json",
+  "lastProcessed": "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
   "log": [
     {
       "t": "2026-12-22T18:47:52.305Z",
@@ -1659,6 +1663,23 @@
       "t": "2026-12-23T01:36:11.840Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-23T05:07:09.085Z",
+      "event": "bb-session",
+      "session": "654edc30",
+      "url": "https://www.thestage.co.uk/reviews/cinderella-review-2026-michael-harrison-londo"
+    },
+    {
+      "t": "2026-12-23T05:07:09.694Z",
+      "event": "bb-cookie-inject",
+      "domain": "thestage.co.uk"
+    },
+    {
+      "t": "2026-12-23T05:08:16.321Z",
+      "event": "bb-session",
+      "session": "3c4037dc",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ],
   "recoveredAfterFailure": [

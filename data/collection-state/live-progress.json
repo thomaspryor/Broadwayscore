@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-23T04:10:03.440Z",
-  "processed": 512,
-  "failed": 317,
-  "successRate": "61.8%",
+  "updatedAt": "2026-12-23T05:08:53.187Z",
+  "processed": 513,
+  "failed": 316,
+  "successRate": "61.9%",
   "tierBreakdown": {
-    "playwright": 350,
+    "playwright": 351,
     "amp": 1,
-    "browserbase": 18,
+    "browserbase": 19,
     "directCookies": 5,
     "scrapingdog": 69,
     "scrapingbee": 0,
     "brightdata": 37,
-    "archiveToday": 35,
+    "archiveToday": 36,
     "archive": 66
   },
   "browserbaseSessions": 2,
@@ -115,22 +115,21 @@
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-23T03:15:07.362Z",
+      "t": "2026-12-23T05:07:09.085Z",
       "event": "bb-session",
-      "session": "fe662858",
+      "session": "654edc30",
+      "url": "https://www.thestage.co.uk/reviews/cinderella-review-2026-michael-harrison-londo"
+    },
+    {
+      "t": "2026-12-23T05:07:09.694Z",
+      "event": "bb-cookie-inject",
+      "domain": "thestage.co.uk"
+    },
+    {
+      "t": "2026-12-23T05:08:16.321Z",
+      "event": "bb-session",
+      "session": "3c4037dc",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
-    },
-    {
-      "t": "2026-12-23T04:05:15.554Z",
-      "event": "bb-session",
-      "session": "4a2978fd",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-23T04:08:29.473Z",
-      "event": "bb-session",
-      "session": "b1906fce",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
