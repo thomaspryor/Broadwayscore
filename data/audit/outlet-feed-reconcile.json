@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T04:07:29.220Z",
+  "generatedAt": "2026-12-23T06:24:01.131Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -77,16 +77,8 @@
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "sierz-co-uk",
-      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -103,17 +95,9 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "times-square-chronicles",
-      "error": "All scraping methods failed"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1278,
+  "itemsScanned": 1349,
   "matchedGaps": 9,
   "possibleGaps": 3,
   "gaps": [
