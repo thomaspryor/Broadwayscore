@@ -1208,7 +1208,12 @@ function ownerStepCardPlans(id, title, owner) {
     const cmd = macStepCommand(item);
     if (cmd) { if (!byCmd.has(cmd)) byCmd.set(cmd, []); byCmd.get(cmd).push(item); } else rest.push(item);
   }
-  const plans = [...byCmd.values()].map((items) => ({ items, args: ownerStepCardArgs(id, title, items) }));
+  // Distinct commands need distinct titles: linear-brain reuses an open card with the same title, which would drop the second command.
+  const plans = [...byCmd.entries()].map(([cmd, items]) => {
+    const args = ownerStepCardArgs(id, title, items);
+    if (byCmd.size > 1) args[1] = `${args[1]} [${cmd.slice(0, 60)}]`;
+    return { items, args };
+  });
   if (rest.length) plans.push({ items: rest, args: ownerStepCardArgs(id, title, rest) });
   return plans;
 }

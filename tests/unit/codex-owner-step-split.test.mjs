@@ -22,6 +22,9 @@ test('a distinct safe command gets its own Mac card; same command shares one', (
   assert.equal(plans.length, 2);
   assert.ok(plans.every((p) => p.args.includes('--mac-only')));
   assert.equal(plans.find((p) => p.items.length === 2).items.length, 2);
+  // linear-brain reuses an open card with the same title, so distinct commands must not share one.
+  assert.equal(new Set(plans.map((p) => p.args[1])).size, 2);
+  assert.equal(new Set(plans.map((p) => p.args[p.args.indexOf('--notes') + 1].match(/VERIFY: .*/)[0])).size, 2);
 });
 
 test('all-hands list is one park card; all-plain same-command list is one Mac card', () => {
