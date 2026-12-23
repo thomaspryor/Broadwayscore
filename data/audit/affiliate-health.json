@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-20",
+  "asOf": "2026-12-21",
   "shadow": false,
   "checks": [
     {
@@ -42,39 +42,39 @@
       "key": "affiliate:zero-conversions",
       "label": "7-day zero-conversion ceiling",
       "verdict": "pass",
-      "reason": "57 conversions in trailing 7d"
+      "reason": "60 conversions in trailing 7d"
     },
     {
       "key": "affiliate:click-flow-collapse",
       "label": "Site ticket-click flow",
       "verdict": "pass",
-      "reason": "982/984 = 100% of peak, above the 20% floor"
+      "reason": "966/984 = 98% of peak, above the 20% floor"
     },
     {
       "key": "affiliate:impact-click-collapse",
       "label": "Impact click ingestion",
       "verdict": "pass",
-      "reason": "1826/1826 = 100% of peak, above the 20% floor"
+      "reason": "1844/1844 = 100% of peak, above the 20% floor"
     },
     {
       "key": "affiliate:handoff-break",
       "label": "Click → Impact handoff",
       "verdict": "pass",
-      "reason": "Impact/PostHog click ratio 355% over 3d"
+      "reason": "Impact/PostHog click ratio 321% over 3d"
     },
     {
       "key": "affiliate:bot-divergence",
       "label": "Bot click divergence",
-      "verdict": "warn",
-      "reason": "Impact recorded 696 clicks vs only 196 real PostHog TodayTix clicks over 3d (3.6x, ceiling 2.5x) — likely bots hitting the pxf.io tracking links; dilutes EPC and risks Impact compliance review if sustained"
+      "verdict": "pass",
+      "reason": "Earlier burst over: Impact 645 vs PostHog 201 over 3d (3.2x), but 2026-12-21 is back to 134 vs 80 (within 2.5x)"
     },
     {
       "key": "affiliate:payout-anomaly",
       "label": "Payout economics",
       "verdict": "pass",
-      "reason": "take-rate 2.44%, 0 zero-payout; 3 promo-code order(s) at $0 by contract, not counted"
+      "reason": "take-rate 2.40%, 0 zero-payout; 2 promo-code order(s) at $0 by contract, not counted"
     }
   ],
-  "failingCount": 1,
-  "updatedAt": "2026-12-22T08:52:59.710Z"
+  "failingCount": 0,
+  "updatedAt": "2026-12-23T08:47:25.970Z"
 }
