@@ -4,6 +4,7 @@ import { ComputedShow } from './engine';
 import { isLondonMarket, getMarketCountry, getMarketCurrency, getMarketMinReviews, getMarketLabel } from './venue-classification';
 import { isOperaShow, getOperaHouseSuffix } from './show-market';
 import { getGoldThreshold } from '@/config/score-buckets';
+import { RECOMMENDED_MIN, WORTH_SEEING_MIN, MIXED_MIN } from '../../scripts/lib/score-tiers';
 import { getVisibleTicketLinks } from './ticket-utils';
 import { SOCIAL_ACCOUNTS, type SocialPlatform } from '@/config/branding';
 import { AUTHOR } from '@/config/author';
@@ -341,8 +342,9 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
   // Individual reviews were causing "Invalid object type for field '<parent_node>'"
   // errors in Google Search Console.
 
-  // Add ticket offers (excluding hidden platforms — stale/non-converting affiliates)
-  if (show.ticketLinks && show.ticketLinks.length > 0) {
+  // Add ticket offers (excluding hidden platforms — stale/non-converting affiliates).
+  // A closed show can keep old ticket links; nothing is in stock (BRO-9814).
+  if (show.status !== 'closed' && show.ticketLinks && show.ticketLinks.length > 0) {
     const visibleLinks = getVisibleTicketLinks(show.ticketLinks);
     // We don't track on-sale dates; by previews start tickets are certainly on
     // sale, so previewsStartDate is the latest-safe validFrom (GSC warns
@@ -644,6 +646,42 @@ export function describeDiscountTickets(title: string, lr: ShowLotteryRush, curr
 }
 
 /**
+ * "Was it worth seeing?" for a closed show: past tense, no advice to go or stay
+ * away, and it says the run is over (BRO-9814). "This production" because the
+ * same title can have another production open now.
+ */
+function closedWorthSeeingAnswer(show: ComputedShow, score: number, reviewCount: number, goldMin: number): string {
+  const title = show.title;
+  const reviews = `${reviewCount} ${reviewCount === 1 ? 'review' : 'reviews'}`;
+  const closedOn = formatFAQDate(show.closingDate);
+  const ended = `This ${show.category === 'tour' ? 'tour' : 'production'} ${closedOn ? `closed on ${closedOn}` : 'has closed'}.`;
+  const verdict =
+    score >= goldMin
+      ? `Absolutely, according to critics. ${title} earned rave reviews (${score}/100 from ${reviews}).`
+      : score >= RECOMMENDED_MIN
+      ? `Yes, according to critics. ${title} earned strong reviews (${score}/100 from ${reviews}).`
+      : score >= WORTH_SEEING_MIN
+      ? `Mostly yes, according to critics. ${title} earned good reviews with some caveats (${score}/100 from ${reviews}).`
+      : score >= MIXED_MIN
+      ? `Critics were mixed on ${title} (${score}/100 from ${reviews}).`
+      : `Mostly no, according to critics. ${title} got poor reviews (${score}/100 from ${reviews}).`;
+  return `${verdict} ${ended}`;
+}
+
+/** Verdict sentence that leads the show page's meta description, by tier label. Null for an unknown tier. */
+export function metaVerdictSentence(tierLabel: string, title: string, score: number, reviewCount: number, closed: boolean): string | null {
+  const reviews = `${reviewCount} ${reviewCount === 1 ? 'review' : 'reviews'}`;
+  switch (tierLabel) {
+    case 'Critical Gold': return `Critics ${closed ? 'raved' : 'rave'} about ${title}: ${score}/100 from ${reviews}.`;
+    case 'Recommended': return `${title} ${closed ? 'earned' : 'earns'} positive reviews: ${score}/100 from ${reviewCount} ${reviewCount === 1 ? 'critic' : 'critics'}.`;
+    case 'Worth Seeing': return `Critics ${closed ? 'said' : 'say'} ${title} ${closed ? 'was' : 'is'} worth seeing: ${score}/100 from ${reviews}.`;
+    case 'Mixed': return `Critics ${closed ? 'were' : 'are'} mixed on ${title}: ${score}/100 from ${reviews}.`;
+    case 'Critical Miss': return `${title} ${closed ? 'got' : 'gets'} poor reviews from critics: ${score}/100 from ${reviews}.`;
+    default: return null;
+  }
+}
+
+/**
  * `tour` is the national tour's current and next engagement (data passed in,
  * this module imports no data files). ShowFAQSection and the FAQ schema must
  * get the same value so the two stay 1:1.
@@ -655,6 +693,7 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   const isOffBroadway = show.category === 'off-broadway';
   const isRegional = show.category === 'regional';
   const isTour = show.category === 'tour';
+  const isClosed = show.status === 'closed';
   const isOpera = isOperaShow(show);
   const regionalCityLabel = getRegionalCityLabel(show);
   const regionalLabel = regionalCityLabel ? `in ${regionalCityLabel}` : isAuRegionalShow(show) ? 'in Australia' : 'in a regional production';
@@ -681,8 +720,9 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   // Q: Is it worth seeing? (highest-intent query — placed first for AI Overview targeting)
   if (score && scoreDisplayed) {
     const goldMin = getGoldThreshold(getTierMarket(show));
-    const worthSeeingAnswer =
-      score >= goldMin
+    const worthSeeingAnswer = isClosed
+      ? closedWorthSeeingAnswer(show, score, reviewCount, goldMin)
+      : score >= goldMin
         ? isTour
           ? `Absolutely: the ${show.title} national tour is one of the best-reviewed tours on the road, earning ${score}/100 from ${reviewCount} critics in the cities it has played.`
           : `Absolutely: ${show.title} is one of the season's most acclaimed shows, earning a rare ${score}/100 from ${reviewCount} critics. Don't miss it.`
@@ -694,7 +734,7 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
         ? `Only if you're a devoted fan. Critics are mixed on ${show.title} (${score}/100 from ${reviewCount} reviews). Most suggest you could skip it.`
         : `Probably not. Critics generally don't recommend ${show.title} (${score}/100 from ${reviewCount} reviews). Save your time and money unless you have a specific reason to go.`;
     faqs.push({
-      question: `Is ${show.title} worth seeing?`,
+      question: `${isClosed ? 'Was' : 'Is'} ${show.title} worth seeing?`,
       answer: worthSeeingAnswer,
     });
   }

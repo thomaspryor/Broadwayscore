@@ -34,7 +34,7 @@ import { getOutletSlugById, getCriticSlugByName } from '@/lib/data-reviews';
 import { getOutletBadge } from '@/config/outlet-logos';
 import { getBlogReviewByShowSlug } from '@/lib/data-reviews-blog';
 import { featureFlags } from '@/config/feature-flags';
-import { generateShowSchema, generateBreadcrumbSchema, generateShowFAQSchema, getShowFAQs, getShowFAQExtras, BASE_URL } from '@/lib/seo';
+import { generateShowSchema, generateBreadcrumbSchema, generateShowFAQSchema, getShowFAQs, getShowFAQExtras, metaVerdictSentence, BASE_URL } from '@/lib/seo';
 import { isLondonMarket } from '@/lib/venue-classification';
 import { getCurrencySymbol, getRegionalCityLabel, getRegionalTitleCity, getTierMarket, isAuRegionalShow, isUkRegionalShow, londonTitleNeedsSuffix } from '@/lib/market-utils';
 import { isOperaShow, getOperaHouseSuffix, getOperaMarketLabel } from '@/lib/show-market';
@@ -233,15 +233,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   // A regional production's description names its city too ("My Fair Lady in Melbourne, Australia").
   const descTitle = isBroadwayTryout ? `${show.title}'s ${cityLabel ?? 'pre-Broadway'} tryout` : cityLabel ? `${show.title} in ${cityLabel}` : show.title;
   const descNamesPlace = !!cityLabel || isBroadwayTryout;
-  const SENTIMENT_PHRASES: Record<string, string> = {
-    'Critical Gold': `Critics rave about ${descTitle}: ${roundedScore}/100 from ${reviewCount} reviews.`,
-    'Recommended': `${descTitle} earns positive reviews: ${roundedScore}/100 from ${reviewCount} critics.`,
-    'Worth Seeing': `Critics say ${descTitle} is worth seeing: ${roundedScore}/100 from ${reviewCount} reviews.`,
-    'Mixed': `Critics are mixed on ${descTitle}: ${roundedScore}/100 from ${reviewCount} reviews.`,
-    'Critical Miss': `${descTitle} gets poor reviews from critics: ${roundedScore}/100 from ${reviewCount} reviews.`,
-  };
   const descriptionLead = (score && roundedScore && tier
-    ? SENTIMENT_PHRASES[tier.label] ?? `${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`} scores ${roundedScore}/100 from ${reviewCount} critic reviews.`
+    ? metaVerdictSentence(tier.label, descTitle, roundedScore, reviewCount, show.status === 'closed') ?? `${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`} scores ${roundedScore}/100 from ${reviewCount} critic reviews.`
     : `${noCriticReviewsExpected(show, reviewCount)
       ? `${descTitle}${descNamesPlace ? '' : ` ${marketLabel}`}: no critic reviews were found for this ${show.type === 'special' || show.type === 'opera' ? 'event' : 'production'}.`
       : isLiveTour(show) && reviewCount === 0

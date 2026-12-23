@@ -85,7 +85,9 @@ test('show/[slug] sentiment maps keyed by the display label resolve for the Mixe
   const pg = read('src/app/show/[slug]/page.tsx');
   // Keyed by getScoreTier().label === "Mixed"; a stale "Skippable" key would silently drop the phrase.
   assert.match(pg, /'Mixed': 'Mixed Reviews'/);
-  assert.match(pg, /'Mixed': `Critics are mixed on/);
+  // The meta description's verdict sentence lives in seo.ts, switched on the same label (BRO-9814).
+  assert.match(pg, /metaVerdictSentence\(tier\.label,/);
+  assert.match(read('src/lib/seo.ts'), /case 'Mixed': return `Critics/);
 });
 
 test('no user-facing "Skippable" remains in display surfaces', () => {
