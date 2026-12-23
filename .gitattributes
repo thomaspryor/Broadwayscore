@@ -36,6 +36,9 @@ data/audit/pending-growth-ledger.jsonl merge=union
 data/audit/alert-router-attempts.jsonl merge=union
 # BRO-7160: append-only lane switch audit (scripts/lane-switch.js, opening-night-lane-switch.yml); added 2026-11-08 without an entry.
 data/audit/lane-switch.jsonl merge=union
+# BRO-9765: append-only paid-redo claim/record ledger (scripts/test-bench-redo-pace.js). Its reader keeps one row per claim id
+# (a record row beats a started row, duplicates and order are harmless), so union merge is safe. Landed 2026-12-23 without an entry and turned main red.
+data/audit/test-bench/redo-ledger.jsonl merge=union
 # Bot-only append log (BRO-3022), written by scripts/lib/breaker-transitions.js
 # from the three hourly spend-breaker checkers (check-sd-breaker.js,
 # check-bd-breaker.js, check-sb-breaker.js) — one row per trip/recovery TRANSITION, so Sprint 3 can
