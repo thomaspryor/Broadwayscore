@@ -253,7 +253,7 @@ function ledeTitleMismatch(show) {
   const m = show && show.synopsis && show.synopsis.match(WIKI_LEDE_RE);
   if (!m) return null;
   // "It is a two-act play..." (The Woolgatherer): a pronoun subject names no other work.
-  if (/^(?:it|this|that|he|she|they)$/i.test(m[1].trim())) return null;
+  if (/^(?:it|this|that)$/i.test(m[1].trim())) return null;
   const key = (t) => foldDiacritics(String(t || '')).toLowerCase().replace(/&/g, 'and').replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
   const subject = key(m[1].replace(/\([^)]*\)/g, ''));
   const title = key(show.title);

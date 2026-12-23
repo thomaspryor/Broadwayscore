@@ -44,9 +44,16 @@ for (const [name, bad] of [
 test('good synopsis produces no synopsis ERROR', () => {
   const r = run('A young woman leaves her village and discovers a hidden city beneath the sea, where she must choose between loyalty and freedom.');
   assert.equal(synopsisErrors(r.out).length, 0, r.out.slice(-1500));
+  // validate-data exits non-zero on a 1-show fixture for unrelated reasons
+  // (minimum counts), so the contrast is the synopsis ERROR line, not the exit code.
 });
 
 test('pronoun-led Wikipedia lede ("It is a two-act play") is not a title mismatch', () => {
   const { ledeTitleMismatch } = require('./synopsis-fact-check.js');
   assert.equal(ledeTitleMismatch({ title: 'The Woolgatherer', synopsis: 'It is a two-act play, set entirely in a small apartment.' }), null);
+});
+
+test('a person-biography lede ("He is an American playwright") is still flagged', () => {
+  const { ledeTitleMismatch } = require('./synopsis-fact-check.js');
+  assert.ok(ledeTitleMismatch({ title: 'Cats', synopsis: 'He is an American playwright born in 1958.' }));
 });
