@@ -388,3 +388,25 @@ test('BRO-7138: a tsx-manifest test runs under tsx, and a real failure there sta
     fs.rmSync(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+// BRO-9646: a disk-free check run inside the checkout must be told how much the
+// checkout itself took, or a low-disk card near its floor can never close.
+test('BRO-9646: runVerify hands the checkout footprint to the child, and only when known', () => {
+  const cwd = tmpCheckout();
+  const write = (expected) => fs.writeFileSync(
+    path.join(cwd, 'tests/unit/footprint.test.mjs'),
+    "import test from 'node:test';\nimport assert from 'node:assert/strict';\n" +
+    `test('env', () => { assert.equal(process.env.BSC_CHECKOUT_FOOTPRINT_GIB, ${JSON.stringify(expected)}); });\n`,
+  );
+  const cmd = 'node --test tests/unit/footprint.test.mjs';
+  try {
+    fs.mkdirSync(path.join(cwd, 'tests/unit'), { recursive: true });
+    write(undefined); // not a registered checkout: the variable is absent
+    assert.equal(runVerify(cwd, cmd, { attempts: 1 }).status, 'pass');
+    write('2.40');
+    assert.equal(runVerify(cwd, cmd, { attempts: 1, footprintGiB: 2.4 }).status, 'pass');
+    assert.equal(runVerify(cwd, cmd, { attempts: 1 }).status, 'fail');
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});

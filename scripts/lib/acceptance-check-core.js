@@ -142,6 +142,33 @@ function reapDeadSiblings(prefix) {
   try { require('./reap-temp-checkouts.js').reapTempCheckouts({ roots: [os.tmpdir()], prefix, deadOnly: true, budgetMs: 60000, measure: false }); } catch { /* best-effort */ }
 }
 
+// BRO-9646: a host-state check (scripts/check-mac-disk-free.js) run inside this
+// checkout measures the disk AFTER the checkout took its own ~2.4 GiB, so a
+// low-disk card at 42 GiB free read 39.8 against a 41 floor and could never
+// close. Measure what the checkout itself consumed (free just before it, after
+// the sibling reap, minus free once prepared) and hand that footprint to the
+// child as BSC_CHECKOUT_FOOTPRINT_GIB. A delta, not an absolute reading, so a
+// checkout reused for minutes cannot pass a check on stale free space.
+const CHECKOUT_FOOTPRINT_ENV = 'BSC_CHECKOUT_FOOTPRINT_GIB';
+function tmpFreeGiB() {
+  try { const s = fs.statfsSync(os.tmpdir()); return (s.bavail * s.bsize) / 1024 ** 3; } catch { return null; }
+}
+function footprintSince(freeBefore) {
+  const after = tmpFreeGiB();
+  if (freeBefore == null || after == null) return null;
+  return Math.max(0, freeBefore - after);
+}
+function checkoutFootprintFor(cwd) {
+  let real;
+  try { real = fs.realpathSync(cwd); } catch { return null; }
+  for (const co of ownedCheckouts.values()) {
+    let wt;
+    try { wt = fs.realpathSync(co.wt); } catch { continue; }
+    if (wt === real) return Number.isFinite(co.footprintGiB) ? co.footprintGiB : null;
+  }
+  return null;
+}
+
 function makeFreshCheckout(options = {}) {
   const release = acquireStorage({ directory: os.tmpdir(), sizeGiB: 5, floorGiB: 15 });
   try {
@@ -191,6 +218,7 @@ function provisionFreshCheckout({ repo = DEFAULT_REPO, prefix = 'acceptance-chec
   // is guaranteed reachable even if it only just landed on origin.
   const sha = pinnedSha || execFileSync('git', ['rev-parse', 'origin/main'], { cwd: repo, timeout: GIT_TIMEOUT_MS, encoding: 'utf8' }).trim();
   reapDeadSiblings(prefix);
+  const freeBefore = tmpFreeGiB();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   const wt = path.join(dir, 'main');
   let dataClone = { status: 'skipped' };
@@ -225,7 +253,7 @@ function provisionFreshCheckout({ repo = DEFAULT_REPO, prefix = 'acceptance-chec
   // BRO-4830: a stale-but-dirty/diverged data clone was copied above; its
   // results would measure old data, not the card, so report unprepared.
   const prepared = fs.existsSync(path.join(wt, 'node_modules')) && dataClone.status !== 'unsafe';
-  return { dir, wt, repo, sha, prepared, unpreparedReason: unpreparedReason(wt, dataClone), dataClone };
+  return { dir, wt, repo, sha, prepared, unpreparedReason: unpreparedReason(wt, dataClone), dataClone, footprintGiB: footprintSince(freeBefore) };
 }
 
 /**
@@ -254,6 +282,7 @@ function shouldCloneAfterFetchFailure(err, pinnedSha) {
 function makeStandaloneCheckout({ repo = DEFAULT_REPO, prefix = 'acceptance-check-' } = {}) {
   const url = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: repo, encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).trim();
   reapDeadSiblings(prefix);
+  const freeBefore = tmpFreeGiB();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   const wt = path.join(dir, 'main');
   let dataClone = { status: 'skipped' };
@@ -268,7 +297,7 @@ function makeStandaloneCheckout({ repo = DEFAULT_REPO, prefix = 'acceptance-chec
   }
   const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: wt, encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).trim();
   const prepared = fs.existsSync(path.join(wt, 'node_modules')) && dataClone.status !== 'unsafe';
-  return { dir, wt, repo, sha, prepared, unpreparedReason: unpreparedReason(wt, dataClone), dataClone, standalone: true };
+  return { dir, wt, repo, sha, prepared, unpreparedReason: unpreparedReason(wt, dataClone), dataClone, standalone: true, footprintGiB: footprintSince(freeBefore) };
 }
 
 /**
@@ -337,10 +366,11 @@ function zeroPassingTests(output) {
  * Run one card's acceptance command in `cwd`.
  * @param {string} cwd - the fresh checkout (or any directory, for tests)
  * @param {string} cmd - the card's safe-form command, UNTRUSTED
- * @param {{attempts?:number, timeoutMs?:number}} o
+ * @param {{attempts?:number, timeoutMs?:number, footprintGiB?:number|null}} o - footprintGiB defaults to
+ *   the measured size of the makeFreshCheckout checkout at `cwd` (BRO-9646), null elsewhere
  * @returns {{status:'pass'|'fail'|'unverifiable', detail:string|null, envCause?:string, missingPath?:boolean}}
  */
-function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepared = true, unpreparedReason = null } = {}) {
+function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepared = true, unpreparedReason = null, footprintGiB = checkoutFootprintFor(cwd) } = {}) {
   const argv = cardCheckArgv(cmd, isSafeCheckCommand);
   if (!argv) return { status: 'unverifiable', detail: `command failed safe-form re-validation at run time: ${String(cmd).slice(0, 120)}` };
   if (!prepared) {
@@ -386,6 +416,7 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
   if (!wrapped.argv) return { status: 'unverifiable', detail: wrapped.error };
   const runArgv = wrapped.argv;
   const env = checksEnv();
+  if (Number.isFinite(footprintGiB)) env[CHECKOUT_FOOTPRINT_ENV] = footprintGiB.toFixed(2);
   const maxAttempts = Math.max(1, attempts);
   let last = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -442,4 +473,4 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
   return { status: 'fail', detail: last };
 }
 
-module.exports = { makeFreshCheckout, removeCheckout, runVerify, zeroPassingTests, shouldCloneAfterFetchFailure, isLockContention, DEFAULT_REPO, CHECK_TIMEOUT_MS };
+module.exports = { CHECKOUT_FOOTPRINT_ENV, makeFreshCheckout, removeCheckout, runVerify, zeroPassingTests, shouldCloneAfterFetchFailure, isLockContention, DEFAULT_REPO, CHECK_TIMEOUT_MS };
