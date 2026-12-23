@@ -108,7 +108,7 @@ const { LETTER_GRADES, extractScore } = require('./lib/score-extractors');
 const { shouldTriggerRebuild } = require('./lib/gather-reviews-rebuild-trigger');
 const { discoverCorrectUrl, serpQuery, OUTLET_DOMAINS } = require('./lib/url-discovery');
 const { partitionShowScoreReviews } = require('./lib/gap-ingest-policy');
-const { showScoreSlugGuessBlockReason, showScoreLandingBlockReason } = require('./lib/show-score-discover');
+const { showScoreSlugGuessBlockReason, showScoreLandingBlockReason, extractShowScoreCriticTiles } = require('./lib/show-score-discover');
 const { withSpendShow } = require('./lib/provider-telemetry');
 const { isSerpUrlWrongProductionForOpeningNight, computeSerpShare, exceedsOpeningNightSerpBudget, parseGatherReviewsFlags } = require('./lib/opening-night-discovery');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -163,7 +163,7 @@ function saveAggregatorStub(filePath, stub) {
   safeWriteReview(filePath, preserveFlaggedFields(filePath, stub));
   return true;
 }
-const { domainMatchesExpected, fetchPage, fetchJSON, verifyFetchedUrl } = require('./lib/scraper');
+const { domainMatchesExpected, fetchPage, fetchJSON, verifyFetchedUrl, unwrapRedirectUrl } = require('./lib/scraper');
 const { validatePageMatchesShow } = require('./lib/page-validator');
 const { showScoreValidationTitle, jsonLdShowName } = require('./lib/show-score-page-check'); // BRO-9172
 const { titleWordsMatchWithConfidence, buildSiblingCategoriesFromShows, pageTitleConfirmsShow } = require('./lib/show-matching');
@@ -840,6 +840,18 @@ async function searchAggregator(aggregatorName, searchUrl, maxRedirects = 3) {
  * The remaining reviews are fetched via AJAX at /shows/{slug}/paginate_critic_reviews?page=N.
  * Each page returns JSON: {"html": "<review tile HTML>"} with ~8 review tiles per page.
  */
+// Outlet of one Show Score tile: its own logo label first, then its own link.
+function showScoreTileOutlet(tile) {
+  if (tile.outlet && tile.outlet.length > 2 && !isJunkOutlet(tile.outlet)) {
+    const outletId = normalizeOutlet(tile.outlet);
+    return { outletId, outletName: getOutletDisplayName(outletId) };
+  }
+  const resolved = resolveOutletFromUrl(tile.url);
+  if (resolved) return { outletId: resolved.outletId, outletName: resolved.displayName };
+  const outletId = fallbackOutletIdFromHost(new URL(tile.url).hostname.replace(/^www\./, '').toLowerCase());
+  return { outletId, outletName: outletId };
+}
+
 async function fetchShowScorePaginatedReviews(showPageUrl, initialHtml, showId, showTitle) {
   const additionalReviews = [];
 
@@ -881,67 +893,12 @@ async function fetchShowScorePaginatedReviews(showPageUrl, initialHtml, showId, 
 
       if (!tileHtml || tileHtml.length < 10) break; // Empty page = no more reviews
 
-      // Extract reviews from the tile HTML fragments
-      // Pattern: outlet from img alt, critic from member link, URL from "Read more" link
-      const tileRegex = /review-tile-v2 -critic[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*<\/div>/gi;
-      const tiles = tileHtml.match(tileRegex) || [];
-
-      // Simpler approach: extract each review's data from the flat HTML
-      const outletRegex = /alt="([^"]+)"/g;
-      const criticRegex = /href="\/member\/[^"]*">([^<]+)<\/a>/g;
-      const urlRegex = /href="(https?:\/\/[^"]+)"[^>]*>Read more/gi;
-      const dateRegex = /review-tile-v2__date[^>]*>\s*([^<]+)/g;
-      const excerptRegex = /&quot;([^&]+)&quot;/g;
-
-      const outlets = [];
-      const critics = [];
-      const urls = [];
-      const dates = [];
-      let m;
-
-      while ((m = outletRegex.exec(tileHtml)) !== null) {
-        // Filter out non-outlet images (avatars, pixel images, ads, etc.)
-        if (!m[1].includes('white-pixel') && !m[1].includes('user-avatar') && m[1].length > 2 && !isJunkOutlet(m[1])) {
-          outlets.push(m[1]);
-        }
-      }
-      while ((m = criticRegex.exec(tileHtml)) !== null) critics.push(m[1].trim());
-      while ((m = urlRegex.exec(tileHtml)) !== null) urls.push(m[1]);
-      while ((m = dateRegex.exec(tileHtml)) !== null) dates.push(m[1].trim());
-
-      const pageReviewCount = Math.max(outlets.length, urls.length);
-      for (let i = 0; i < pageReviewCount; i++) {
-        const outletRaw = outlets[i] || null;
-        const critic = sanitizeCriticName(critics[i]) || 'Unknown';
-        const url = urls[i] || null;
-        const date = dates[i] || null;
-
-        // Resolve outlet: try extracted name first, then URL lookup, then domain fallback
-        let outletId, outletName;
-        if (outletRaw) {
-          outletId = normalizeOutlet(outletRaw);
-          outletName = getOutletDisplayName(outletId);
-        } else if (url) {
-          // No outlet extracted from HTML - try resolving from URL
-          const resolved = resolveOutletFromUrl(url);
-          if (resolved) {
-            outletId = resolved.outletId;
-            outletName = resolved.displayName;
-          } else {
-            // Fallback: use domain base as both ID and name
-            try {
-              const hostname = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
-              outletId = fallbackOutletIdFromHost(hostname);
-              outletName = outletId;
-            } catch {
-              outletId = 'unknown';
-              outletName = 'Unknown';
-            }
-          }
-        } else {
-          outletId = 'unknown';
-          outletName = 'Unknown';
-        }
+      const tiles = extractShowScoreCriticTiles(tileHtml);
+      for (const tile of tiles) {
+        const url = tile.url;
+        const { outletId, outletName } = showScoreTileOutlet(tile);
+        const critic = sanitizeCriticName(tile.critic) || 'Unknown';
+        const date = tile.date;
 
         if (url && !additionalReviews.some(r => r.url === url)) {
           const validatedUrl = (showTitle && !urlLooksLikeReview(url, showTitle)) ? null : url;
@@ -959,7 +916,7 @@ async function fetchShowScorePaginatedReviews(showPageUrl, initialHtml, showId, 
         }
       }
 
-      if (pageReviewCount === 0) break; // No more reviews
+      if (tiles.length === 0) break; // No more reviews
       await sleep(300); // Rate limit
     } catch (e) {
       console.log(`    Pagination page ${page} error: ${e.message}`);
@@ -1731,10 +1688,14 @@ function extractShowScoreReviews(html, showId, showTitle) {
 
   // Also try to extract from HTML structure
   // Look for review URLs with outlet context
+  // A link inside a critic tile takes that tile's own outlet, critic and date; the text-window guess below is
+  // only for markup without tiles (it read "the stage" in an excerpt as the outlet The Stage, BRO-9828).
+  const tilesByUrl = new Map(extractShowScoreCriticTiles(html).map(t => [t.url, t]));
   const outletUrlPattern = /<a[^>]*href="(https?:\/\/[^"]+)"[^>]*>.*?Read\s*(?:more|full\s*review)/gi;
   let match;
   while ((match = outletUrlPattern.exec(html)) !== null) {
-    const url = match[1];
+    const tile = tilesByUrl.get(unwrapRedirectUrl(match[1].replace(/&amp;/g, '&')).split('#')[0]);
+    const url = tile ? tile.url : match[1];
 
     // Skip non-review URLs (social media, ticket sites, aggregators, etc.)
     const { isBlockedReviewUrl } = require('./lib/domain-filters');
@@ -1759,6 +1720,23 @@ function extractShowScoreReviews(html, showId, showTitle) {
         continue;
       }
     } catch { /* malformed URL — let through for downstream handling */ }
+
+    if (tile) {
+      if (!reviews.some(r => r.url === url)) {
+        const { outletId, outletName } = showScoreTileOutlet(tile);
+        reviews.push({
+          showId,
+          outlet: outletName,
+          outletId,
+          criticName: sanitizeCriticName(tile.critic) || 'Unknown',
+          url: validateUrl(url),
+          [SS_RAW_URL]: url,
+          publishDate: normalizePublishDate(tile.date) || null,
+          source: 'show-score'
+        });
+      }
+      continue;
+    }
 
     // Try to find outlet context nearby
     const contextStart = Math.max(0, match.index - 500);
@@ -6632,6 +6610,8 @@ module.exports = {
   searchBWWRoundup,
   extractDTLIReviews,
   extractShowScoreReviews,
+  fetchShowScorePaginatedReviews,
+  showScoreTileOutlet,
   extractBWWRoundupReviews,
   sanitizeBwwJsonLd,
   validateBWWRoundupYear,

@@ -236,7 +236,7 @@ function extractReadMoreUrls(html) {
 
 /**
  * Parse each critic tile on a Show Score page (or a pagination JSON's html):
- * [{ url, date, previousProduction, outlet }]. `date` is the tile's own review
+ * [{ url, date, previousProduction, outlet, critic, excerpt }]. `date` is the tile's own review
  * date as YYYY-MM-DD ("January 28th, 2019"), or null. `previousProduction` is
  * Show Score's own "For a previous production" label (BRO-6629). Show Score
  * keeps one page per title, so the page for a 2024 revival also lists the 2019
@@ -255,6 +255,12 @@ function parseShowScoreTileDate(text) {
   if (d < 1 || d > 31) return null;
   return `${m[3]}-${String(mi + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
+function decodeTileText(text) {
+  const t = String(text || '').replace(/&#39;|&apos;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+  return t || null;
+}
+// Read each tile on its own. Never collect outlets, critics and links into separate page-wide lists and pair them
+// by position: a joint review (two critics) or a logo with no alt text shifts every later tile (BRO-9828).
 function extractShowScoreCriticTiles(html) {
   if (!html || typeof html !== 'string') return [];
   const parts = html.split(/class=["']review-tile-v2 -critic["']/).slice(1);
@@ -271,12 +277,18 @@ function extractShowScoreCriticTiles(html) {
     if (seen.has(url)) continue;
     seen.add(url);
     const dateM = part.match(/review-tile-v2__date["'][^>]*>([^<]*)</);
-    const alt = part.match(/<img[^>]*\balt=["']([^"']*)["']/);
+    const alt = part.match(/<img[^>]*\balt=(?:"([^"]*)"|'([^']*)')/);
+    if (alt) alt[1] = alt[1] ?? alt[2];
+    // A joint notice lists several members; the first is the byline we keep.
+    const critic = part.split(/review-tile-v2__body/)[0].match(/href=["']\/member\/[^"']*["'][^>]*>\s*([^<]+?)\s*<\/a>/);
+    const quote = (part.split(/review-tile-v2__body/)[1] || '').match(/<p[^>]*>\s*([^<]+)/);
     out.push({
       url,
       date: dateM ? parseShowScoreTileDate(dateM[1]) : null,
       previousProduction: /For a previous production/i.test(part.split(/review-tile-v2__body/)[0] || ''),
-      outlet: alt ? alt[1].trim() : null,
+      outlet: alt && !/^(?:white-pixel|user-avatar)/i.test(alt[1].trim()) ? decodeTileText(alt[1]) : null,
+      critic: critic ? decodeTileText(critic[1]) : null,
+      excerpt: quote ? decodeTileText(quote[1])?.replace(/^"\s*|\s*"$/g, '') || null : null,
     });
   }
   return out;

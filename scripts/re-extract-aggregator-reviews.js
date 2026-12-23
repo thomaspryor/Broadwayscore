@@ -16,6 +16,8 @@ const { roundupBlogPostings } = require('./lib/bww-roundup-jsonld');
 const path = require('path');
 const { makeArchiveShowChecker } = require('./lib/archive-cache-guard');
 const https = require('https');
+const { extractShowScoreCriticTiles, parseShowScorePagination } = require('./lib/show-score-discover');
+const { resolveUnlabelledShowScoreOutlet } = require('./lib/show-score-outlet-identity');
 const {
   normalizeOutlet,
   normalizePublishDate,
@@ -329,13 +331,8 @@ async function reExtractShowScore() {
     }
 
     // Parse pagination attributes
-    const nextPagePathMatch = html.match(/data-next-page-path="([^"]+)"/);
-    const totalCountMatch = html.match(/js-show-page-v2__critic-reviews[^>]*data-total-count="(\d+)"/);
-
-    if (!nextPagePathMatch || !totalCountMatch) continue;
-
-    const nextPagePath = nextPagePathMatch[1];
-    const totalCount = parseInt(totalCountMatch[1]);
+    const { nextPagePath, totalCount } = parseShowScorePagination(html);
+    if (!nextPagePath) continue;
 
     if (totalCount <= 8) continue; // No pagination needed
 
@@ -389,49 +386,18 @@ async function reExtractShowScore() {
 }
 
 function extractShowScoreFromHtml(html, showId) {
-  const reviews = [];
-
-  const outletRegex = /alt="([^"]+)"/g;
-  const criticRegex = /href="\/member\/[^"]*">([^<]+)<\/a>/g;
-  const urlRegex = /href="(https?:\/\/[^"]+)"[^>]*>Read more/gi;
-  const dateRegex = /review-tile-v2__date[^>]*>\s*([^<]+)/g;
-
-  const outlets = [];
-  const critics = [];
-  const urls = [];
-  const dates = [];
-  let m;
-
-  while ((m = outletRegex.exec(html)) !== null) {
-    if (!m[1].includes('white-pixel') && !m[1].includes('user-avatar') && m[1].length > 2) {
-      outlets.push(m[1]);
-    }
-  }
-  while ((m = criticRegex.exec(html)) !== null) critics.push(m[1].trim());
-  while ((m = urlRegex.exec(html)) !== null) urls.push(m[1]);
-  while ((m = dateRegex.exec(html)) !== null) dates.push(m[1].trim());
-
-  const count = Math.max(outlets.length, urls.length);
-  for (let i = 0; i < count; i++) {
-    const outletRaw = outlets[i] || 'Unknown';
-    const outletId = normalizeOutlet(outletRaw);
-    const outletName = getOutletDisplayName(outletId);
-    const url = urls[i] || null;
-
-    if (url) {
-      reviews.push({
-        showId,
-        outlet: outletName,
-        outletId,
-        criticName: critics[i] || 'Unknown',
-        url,
-        publishDate: normalizePublishDate(dates[i]) || null,
-        source: 'show-score',
-      });
-    }
-  }
-
-  return reviews;
+  return extractShowScoreCriticTiles(html).map((tile) => {
+    const outletId = tile.outlet ? normalizeOutlet(tile.outlet) : resolveUnlabelledShowScoreOutlet(tile.url).outletId;
+    return {
+      showId,
+      outlet: getOutletDisplayName(outletId),
+      outletId,
+      criticName: tile.critic || 'Unknown',
+      url: tile.url,
+      publishDate: normalizePublishDate(tile.date) || null,
+      source: 'show-score',
+    };
+  });
 }
 
 function fetchUrl(url) {

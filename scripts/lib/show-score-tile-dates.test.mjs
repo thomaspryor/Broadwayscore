@@ -41,7 +41,8 @@ test('parseShowScoreTileDate reads ordinal dates and rejects junk', () => {
 test('extractShowScoreCriticTiles returns url, date, outlet and the previous-production label', () => {
   const tiles = extractShowScoreCriticTiles(page);
   assert.equal(tiles.length, 2, 'show-score self links and duplicate urls are dropped');
-  assert.deepStrictEqual(tiles[0], { url: 'https://www.theatermania.com/news/gatz-review_1', date: '2024-11-03', previousProduction: false, outlet: 'TheaterMania' });
+  const { url, date, previousProduction, outlet } = tiles[0];
+  assert.deepStrictEqual({ url, date, previousProduction, outlet }, { url: 'https://www.theatermania.com/news/gatz-review_1', date: '2024-11-03', previousProduction: false, outlet: 'TheaterMania' });
   assert.equal(tiles[1].date, '2019-01-29');
   assert.equal(tiles[1].previousProduction, true);
 });

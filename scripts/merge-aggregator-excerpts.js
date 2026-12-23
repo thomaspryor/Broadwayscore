@@ -17,6 +17,7 @@ const { normalizeOutlet, normalizeCritic, areCriticsSimilar } = require('./lib/r
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { parseArticleBodyReviews, roundupLabelOverride } = require('./lib/bww-roundup-parser');
 const { isFlaggedForRoundupMerge } = require('./lib/review-file-match');
+const { extractShowScoreCriticTiles } = require('./lib/show-score-discover');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 // Archive files are named by show id, but the page inside can be another
@@ -138,21 +139,12 @@ function extractShowScoreReviews(html, showId) {
     }
   }
 
-  // Also try HTML parsing for review cards
-  const cardPattern = /<div[^>]*class="[^"]*review[^"]*"[^>]*>[\s\S]*?<img[^>]*alt="([^"]+)"[\s\S]*?<a[^>]*href="\/member\/[^"]*">([^<]+)<\/a>[\s\S]*?<p[^>]*>([^<]+)/gi;
-
-  let match;
-  while ((match = cardPattern.exec(html)) !== null) {
-    const outletName = match[1].trim();
-    const criticName = match[2].trim();
-    const excerpt = match[3].replace(/Read more.*$/i, '').trim();
-
-    if (outletName && excerpt.length > 50) {
-      const outletId = normalizeOutlet(outletName);
-      // Avoid duplicates
-      if (!reviews.some(r => r.outletId === outletId && r.criticName === criticName)) {
-        reviews.push({ outletId, criticName, excerpt });
-      }
+  // Then each critic tile, read on its own so one tile's outlet never meets the next tile's critic (BRO-9828)
+  for (const { outlet, critic, excerpt } of extractShowScoreCriticTiles(html)) {
+    if (!outlet || !critic || !excerpt || excerpt.length <= 50) continue;
+    const outletId = normalizeOutlet(outlet);
+    if (!reviews.some(r => r.outletId === outletId && r.criticName === critic)) {
+      reviews.push({ outletId, criticName: critic, excerpt });
     }
   }
 
@@ -297,7 +289,7 @@ function processShowScoreArchives() {
   }
 }
 
-module.exports = { findMatchingReviewFile };
+module.exports = { findMatchingReviewFile, extractShowScoreReviews };
 
 function main() {
   const audit = process.argv.includes('--audit-bww-digit-outlets');
