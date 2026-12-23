@@ -125,7 +125,7 @@ function looseUrlKey(u) {
   const m = base.match(/^(?:https?:\/\/)?(?:www\.)?([^?]*)(?:\?(.*))?$/);
   if (!m) return base;
   const kept = (m[2] || '').split('&').filter(p => p && !/^(?:utm_[^=]*|fbclid|gclid)(?:=|$)/.test(p));
-  return (m[1].replace(/\/+$/, '')) + (kept.length ? `?${kept.join('&')}` : '');
+  return (m[1].replace(/\/+$/, '')) + (kept.length ? `?${kept.sort().join('&')}` : '');
 }
 
 /**
@@ -148,11 +148,11 @@ function wasFetched(r) {
 // Only assessShow/findAgedStubs call this, never hasTerminalVerdict: the opening-night
 // poller (poller-needs-collection.js) also uses hasTerminalVerdict on already-attempted files.
 function urlAlreadyHandledBySibling(review, siblings) {
-  const key = looseUrlKey(review.url);
+  const key = normUrl(review.url);
   if (!key || !siblings) return false;
   for (const other of siblings.values()) {
     if (!other || other === review || !other.url) continue;
-    if (looseUrlKey(other.url) !== key) continue;
+    if (normUrl(other.url) !== key) continue;
     if (wasFetched(other)) return true;
   }
   return false;

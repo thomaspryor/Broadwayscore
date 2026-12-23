@@ -28,3 +28,10 @@ test('two genuinely different articles still count as two', () => {
   const files = ['https://x.com/a', 'https://x.com/b'].map((u, i) => ({ file: `o--${i}.json`, review: stub(u) }));
   assert.equal(assessShow(show, files, { nowMs }).discovered, 2);
 });
+
+test('reordered query params are one key; the sibling-fetched check stays exact (scope of BRO-9778 is the count)', () => {
+  assert.equal(looseUrlKey('https://x.com/?p=1&lang=en'), looseUrlKey('https://x.com/?lang=en&p=1'));
+  const fetched = { ...stub('https://x.com/a'), fullText: 'x'.repeat(300) };
+  const files = [{ file: 'o--1.json', review: fetched }, { file: 'o--2.json', review: stub('http://www.x.com/a') }];
+  assert.equal(assessShow(show, files, { nowMs }).discovered, 1);
+});
