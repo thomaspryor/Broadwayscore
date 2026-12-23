@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "pass",
-  "lastChecked": "2026-12-23T08:53:35.490Z",
+  "lastChecked": "2026-12-23T17:15:33.497Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -24,7 +24,7 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.1% scored (57896/58405)"
+      "message": "99.0% scored (57901/58483)"
     },
     {
       "name": "Quality: corpus drift",
@@ -44,7 +44,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 560 unregistered host(s)"
+      "message": "No probable domain moves in 564 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -54,17 +54,17 @@
     {
       "name": "Quality: Show Score unmapped",
       "status": "pass",
-      "message": "No Show Score era Broadway show is stalled (8 closed Broadway show(s) have no page yet but the monthly retry is working them; 597 off-Broadway still unmapped and 146 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
+      "message": "No Show Score era Broadway show is stalled (8 closed Broadway show(s) have no page yet but the monthly retry is working them; 596 off-Broadway still unmapped and 146 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
     },
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1950 outlet(s), 91202 review(s)"
+      "message": "No broken-extractor signature in 1950 outlet(s), 91302 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1950 outlet(s), 91202 review(s)"
+      "message": "No broken-extractor signature in 1950 outlet(s), 91302 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -74,7 +74,7 @@
     {
       "name": "Quality: expected critics missing",
       "status": "pass",
-      "message": "Every usual critic has reviewed (or is acked) for openings 4-42 days old (14 more still being searched for automatically)"
+      "message": "Every usual critic has reviewed (or is acked) for openings 4-42 days old (8 more still being searched for automatically)"
     },
     {
       "name": "Quality: coverageExpectation drift",
