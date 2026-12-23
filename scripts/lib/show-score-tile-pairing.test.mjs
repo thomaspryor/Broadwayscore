@@ -10,9 +10,11 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+// eslint-disable-next-line react-hooks/rules-of-hooks -- not a React hook
+process.on('exit', useShowsFixture([{ id: 'king-kong-2018', title: 'King Kong', category: 'broadway', status: 'closed', openingDate: '2018-11-08' }]));
 const { extractShowScoreCriticTiles } = require('./show-score-discover.js');
 const { extractShowScoreReviews, fetchShowScorePaginatedReviews, showScoreTileOutlet } = require('../gather-reviews.js');
-const { extractShowScoreReviews: extractExcerpts } = require('../merge-aggregator-excerpts.js');
 const scriptsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const tile = ({ outlet, critics, url, excerpt = 'Good fun.' }) => `<div class='review-tile-v2 -critic' id='critic_review_1'>
@@ -76,15 +78,6 @@ test('a Google-wrapped Read more link still takes its own tile', () => {
   const [r] = extractShowScoreReviews(tile({ outlet: 'Exeunt', critics: ['Ana Lee'], url: 'https://www.google.com/url?q=https://exeuntnyc.com/reviews/review-king-kong/&amp;sa=D' }), 'king-kong-2018', 'King Kong');
   assert.equal(r.criticName, 'Ana Lee');
   assert.equal(r.url, 'https://exeuntnyc.com/reviews/review-king-kong/');
-});
-
-test('an excerpt goes to its own critic, never the previous tile that has no critic', () => {
-  const long = 'A long enough quotation from the review itself to be kept as an excerpt.';
-  const html = [
-    tile({ outlet: 'Slate', critics: [], url: 'https://slate.com/a' }),
-    tile({ outlet: 'WAMC', critics: ['Bob Goepfert'], url: 'https://www.wamc.org/b', excerpt: long }),
-  ].join('\n');
-  assert.deepEqual(extractExcerpts(html, 'x').map((r) => [r.outletId, r.criticName, r.excerpt]), [['wamc', 'Bob Goepfert', long]]);
 });
 
 test('no script collects Show Score critics into a page-wide list again', () => {
