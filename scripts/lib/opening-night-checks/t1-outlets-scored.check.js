@@ -33,12 +33,12 @@ function coreT1ForShow(show) {
 /**
  * Is finding none of the core T1s a sign our pipeline failed (BRO-9822)?
  * On Broadway (1 of 34 shows) and in the West End (11 of 87) it is rare. Off-Broadway
- * 115 of 252 shows have none, and a US regional run is not the nationals' beat, so
- * there absence is normal: keep searching, but never report it as a failure.
+ * 115 of 252 shows have none, and a regional run or a tour is not the nationals' beat,
+ * so there absence is normal: keep searching, but never report it as a failure.
  */
 function absenceIsAbnormal(show, missing, coreT1) {
   return coreT1.length > 0 && missing.length === coreT1.length
-    && show.category !== 'off-broadway' && show.category !== 'regional';
+    && (!show.category || show.category === 'broadway' || show.category === 'west-end');
 }
 
 // An edition split (The Sunday Times out of times-uk, BRO-5137) fills its
@@ -82,7 +82,8 @@ function run(show, context) {
   const presentOutlets = new Set(reviews.map(r => coreSlot(r.outletId)));
   const missing = coreT1.filter(id => !presentOutlets.has(id));
   // No expectation (off-west-end/regional UK) still flags T1 reviews that exist but are unscored.
-  const watchT1 = coreT1.length === 0 ? WEST_END_CORE_T1 : coreT1;
+  // Off-Broadway expects no Variety review, but one that exists must still be scored.
+  const watchT1 = coreT1.length === 0 ? WEST_END_CORE_T1 : coreT1 === OFF_BROADWAY_CORE_T1 ? BROADWAY_CORE_T1 : coreT1;
 
   // Find T1 reviews that exist but have no valid score
   const unscoredT1 = reviews.filter(r => {

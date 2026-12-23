@@ -535,6 +535,29 @@ describe('catch 7d: a missing T1 review is retried everywhere, reported only whe
     assert.equal(missingSpec(none).workflow, 'gather-reviews.yml');
     assert.equal(missingSpec(none).quietWhenExhausted, true);
   });
+  it('Off-Broadway: a Variety review that exists without a score is still flagged', () => {
+    const s = show('off-broadway');
+    const r = t1OutletsScored.run(s, makeContext({ reviewsDoc: { [s.id]: [{ outletId: 'nytimes', compositeScore: 70 }, { outletId: 'vulture', compositeScore: 70 }, { outletId: 'variety' }] } }));
+    assert.deepEqual(r.details.unscoredT1.map((x) => x.outletId), ['variety']);
+  });
+  it('a tour with no national reviews is quiet and only a warning', () => {
+    const s = show('tour', 'tour');
+    const r = t1OutletsScored.run(s, have(s.id, ['other']));
+    assert.equal(r.severity, 'warning');
+    assert.equal(missingSpec(r).quietWhenExhausted, true);
+  });
+  it('a quiet spec whose dispatches all failed still alerts', async () => {
+    const now = new Date('2026-04-15T12:00:00Z');
+    const at = (h) => new Date(now - h * 36e5).toISOString();
+    const spec = { kind: 'workflow', key: 't1-missing:x', workflow: 'gather-reviews.yml', showId: 'x', quietWhenExhausted: true };
+    for (const [ok, alerts] of [[false, 1], [true, 0]]) {
+      const planned = planRemediations([spec], new Map([[spec.key, [{ at: at(20), ok }, { at: at(10), ok }]]]), now);
+      assert.equal(planned[0].action, 'escalate');
+      let n = 0;
+      await executeRemediations(planned, { now, dispatchWorkflow: async () => ({ ok: true }), routeAlert: async () => { n++; return { action: 'digest' }; }, appendLedger: () => {} });
+      assert.equal(n, alerts, `dispatch ok=${ok}`);
+    }
+  });
   it('Broadway and West End: loud with no core T1 at all, quiet when only some are missing', () => {
     for (const [s, one] of [[show('broadway'), 'nytimes'], [show('west-end', 'west-end'), 'guardian']]) {
       const none = t1OutletsScored.run(s, have(s.id, ['other']));

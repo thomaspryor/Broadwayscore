@@ -332,7 +332,7 @@ test('replay: remediation-exhausted-t1-missing answers from the real t1-outlets-
   assert.match(firing.stderr + firing.stdout, /re-ran the t1-missing check/);
   const partial = run(west, [scored('guardian'), scored('telegraph'), scored('thestage')]);
   assert.equal(partial.status, 0, 'one national skipping the show is not a give-up: ' + partial.stderr);
-  const offBroadway = run(ugly({ category: 'off-broadway' }), [scored('theatermania'), scored('theater-scene'), scored('front-row-center')]);
+  const offBroadway = run(ugly({ category: 'off-broadway', market: 'broadway' }), [scored('theatermania'), scored('theater-scene'), scored('front-row-center')]);
   assert.equal(offBroadway.status, 0, 'Off-Broadway with no NYT/Vulture is normal: ' + offBroadway.stderr);
   const noScore = run(west, [{ ...OTHER_REVIEW, showId: 'other-2026' }]);
   assert.equal(noScore.status, 1, 'no score yet: the check cannot answer, so the open ledger row does');

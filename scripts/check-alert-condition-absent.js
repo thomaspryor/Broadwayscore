@@ -182,7 +182,7 @@ function replayOpeningNightCheck(key, env = process.env) {
   let result;
   try {
     const mod = target.load();
-    const scored = withCompositeScore(show, reviewsDoc[show.id] || []);
+    const scored = target.needsScore ? withCompositeScore(show, reviewsDoc[show.id] || []) : show;
     // Deferred is not fixed: with no score yet the check cannot answer, so the ledger does.
     if (target.needsScore && scored.compositeScore == null) return null;
     result = mod.run(scored, { shows, reviewsDoc, reviewTextsRoot, now: new Date() });

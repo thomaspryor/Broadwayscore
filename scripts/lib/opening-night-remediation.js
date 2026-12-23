@@ -334,6 +334,7 @@ function planRemediations(remediations, attemptsByKey, now, opts = {}) {
       action: decision.action === 'alert' ? 'escalate' : decision.action,
       ...(decision.waitMs != null ? { waitMs: decision.waitMs } : {}),
       attempts: decision.recentAttempts.length,
+      ...(remediation.quietWhenExhausted ? { reached: decision.recentAttempts.filter(a => a.ok).length } : {}),
     };
   });
 }
@@ -409,8 +410,9 @@ async function executeRemediations(planned, deps) {
   // Tell the owner ONCE (routeAlert dedups on conditionKey) that auto-
   // remediation did not fix this, rather than silently retrying forever or
   // silently stopping — the "write-only" failure mode of #689/#690.
-  const escalate = async (remediation, base, attempts) => {
-    if (remediation.quietWhenExhausted) {
+  const escalate = async (remediation, base, attempts, reached = attempts) => {
+    // Quiet only once a retry really ran: attempts that all failed to dispatch are our fault, so they still alert.
+    if (remediation.quietWhenExhausted && reached > 0) {
       stats.suppressed++;
       appendLedger({ ...base, action: 'suppressed', why: 'quietWhenExhausted: this check can fail normally, nothing to report', attempts });
       return;
@@ -446,7 +448,7 @@ async function executeRemediations(planned, deps) {
     }
   };
 
-  for (const { remediation, action, waitMs, attempts, alertNow } of planned || []) {
+  for (const { remediation, action, waitMs, attempts, reached, alertNow } of planned || []) {
     stats.considered++;
     const base = {
       at,
@@ -496,7 +498,7 @@ async function executeRemediations(planned, deps) {
     }
 
     if (action === 'escalate') {
-      await escalate(remediation, base, attempts);
+      await escalate(remediation, base, attempts, reached);
       continue;
     }
 
