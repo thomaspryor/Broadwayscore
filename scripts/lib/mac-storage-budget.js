@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
+const { DEFAULT_DISPATCH_DISK_FLOOR_GB, parseDispatchFloorGB } = require('./dispatch-disk-floor.js');
 
 // BRO-9649: the admission numbers, in one place. mac-storage-budget.py admits a
 // job when free >= size + highest floor held + sum of live leases. Every caller
@@ -14,13 +14,17 @@ const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
 // gc-merged-worktrees.sh and (when checked out) the app repo.
 const APP_BUILD_GIB = 18; // app repo scripts/mac-runner-storage.py BUILD_BUDGET
 const APP_FLOOR_GIB = 5; // app repo scripts/mac-runner-storage.py RESERVE
-const WORKER_FLOOR_GIB = DEFAULT_DISPATCH_DISK_FLOOR_GB; // bsc-runner.js dispatchFloorGB
+const WORKER_FLOOR_GIB = DEFAULT_DISPATCH_DISK_FLOOR_GB; // bsc-runner.js dispatchFloorGB default
+// The floor workers actually lease with: bsc-runner.js honours BSC_DISPATCH_DISK_FLOOR_GB.
+const workerFloorGiB = (env = process.env) => parseDispatchFloorGB(env.BSC_DISPATCH_DISK_FLOOR_GB, () => {});
 const WORKER_LEASE_GIB = Object.freeze({ slim: 3, full: 4 }); // bsc-runner.js acquireStorage sizeGiB
 // The hourly keeper (gc-merged-worktrees.sh WORKTREE_GC_HEADROOM_FLOOR_GB) clears
 // space until free reaches this. It must sit above the app-test bar with two web
 // workers holding full leases, plus one more full lease of slack: measured free
 // already counts bytes a running job has written while its lease still reserves
-// them, so the keeper has to act before the bar, not on it.
+// them, so the keeper has to act before the bar, not on it. Capacity target, not
+// a guarantee: two workers plus a 5 GiB acceptance-check lease need 46. Today
+// mac-job-limit.js runs one web job at a time, so the real bar is lower.
 const KEEPER_WORKERS = 2;
 const keeperFloorGiB = (workers = KEEPER_WORKERS) =>
   appTestNeedGiB(workers + 1);
@@ -34,7 +38,7 @@ function neededGiB({ sizeGiB, floorGiB, leases = [] }) {
 }
 
 const workerLeases = (workers, mode = 'full') =>
-  Array.from({ length: workers }, () => ({ sizeGiB: WORKER_LEASE_GIB[mode], floorGiB: WORKER_FLOOR_GIB }));
+  Array.from({ length: workers }, () => ({ sizeGiB: WORKER_LEASE_GIB[mode], floorGiB: workerFloorGiB() }));
 
 /** GiB free an app simulator test needs while `workers` web jobs hold leases. */
 function appTestNeedGiB(workers = KEEPER_WORKERS, mode = 'full') {
@@ -45,7 +49,7 @@ function appTestNeedGiB(workers = KEEPER_WORKERS, mode = 'full') {
 function workerNeedGiB({ workers = 0, appTest = false, mode = 'full' } = {}) {
   const leases = workerLeases(workers, mode);
   if (appTest) leases.push({ sizeGiB: APP_BUILD_GIB, floorGiB: APP_FLOOR_GIB });
-  return neededGiB({ sizeGiB: WORKER_LEASE_GIB[mode], floorGiB: WORKER_FLOOR_GIB, leases });
+  return neededGiB({ sizeGiB: WORKER_LEASE_GIB[mode], floorGiB: workerFloorGiB(), leases });
 }
 
 /** The free-space line under which "Disk ready for a build" can be skipped:
@@ -86,5 +90,5 @@ function acquireStorage({ directory, sizeGiB, floorGiB }) {
 
 module.exports = {
   acquireStorage, neededGiB, appTestNeedGiB, workerNeedGiB, readyThresholdGiB, keeperFloorGiB,
-  APP_BUILD_GIB, APP_FLOOR_GIB, WORKER_FLOOR_GIB, WORKER_LEASE_GIB, KEEPER_WORKERS,
+  workerFloorGiB, APP_BUILD_GIB, APP_FLOOR_GIB, WORKER_FLOOR_GIB, WORKER_LEASE_GIB, KEEPER_WORKERS,
 };

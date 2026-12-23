@@ -130,6 +130,26 @@ test('low-disk alerts fire at the two-worker bar, not a fixed 30 or 40', () => {
   assert.match(fs.readFileSync(path.join(root, 'scripts', 'check-mac-disk-free.js'), 'utf8'), /: require\('\.\/lib\/mac-storage-budget\.js'\)\.readyThresholdGiB\(\);/);
 });
 
+test('worker floor follows BSC_DISPATCH_DISK_FLOOR_GB like bsc-runner.js does', () => {
+  const old = process.env.BSC_DISPATCH_DISK_FLOOR_GB;
+  try {
+    process.env.BSC_DISPATCH_DISK_FLOOR_GB = '25';
+    assert.equal(budget.workerFloorGiB(), 25);
+    assert.equal(appTestNeedGiB(2), 18 + 8 + 25);
+    assert.equal(workerNeedGiB({ workers: 1 }), 8 + 25);
+    process.env.BSC_DISPATCH_DISK_FLOOR_GB = 'junk';
+    assert.equal(budget.workerFloorGiB(), DEFAULT_DISPATCH_DISK_FLOOR_GB);
+  } finally {
+    if (old === undefined) delete process.env.BSC_DISPATCH_DISK_FLOOR_GB; else process.env.BSC_DISPATCH_DISK_FLOOR_GB = old;
+  }
+});
+
+test('a default-floor low-disk card verifies against the live formula, not a frozen number', () => {
+  const verify = (floorGb) => lowDisk.cardArgs({ free: 20, floorGb }).find((a) => a.includes('VERIFY:')).split('\n').find((l) => l.startsWith('VERIFY:'));
+  assert.equal(verify(readyThresholdGiB()), 'VERIFY: node scripts/check-mac-disk-free.js');
+  assert.equal(verify(30), 'VERIFY: node scripts/check-mac-disk-free.js --min-gb=30');
+});
+
 test('alerts when "Disk ready for a build" stays skipped for 60 minutes', () => {
   assert.equal(READY_STEP, 'Disk ready for a build');
   assert.equal(BLOCKED_MS, 60 * 60e3);

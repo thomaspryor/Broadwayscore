@@ -77,7 +77,8 @@ function cardArgs({ free, floorGb }) {
     'Background and past causes: BRO-9627, BRO-8526, BRO-8178.',
     '',
     '## Acceptance criteria',
-    `VERIFY: node scripts/check-mac-disk-free.js --min-gb=${floorGb}`,
+    // The default floor stays implicit, so the card follows the shared formula if it moves.
+    `VERIFY: node scripts/check-mac-disk-free.js${floorGb === readyThresholdGiB() ? '' : ` --min-gb=${floorGb}`}`,
   ].join('\n');
   return ['create', 'Mac Studio is low on disk after the hourly cleanup', '--priority', '2', '--dispatch',
     '--mac-only', 'worktrees and disk on the Mac Studio: only a session there can see or free them',
