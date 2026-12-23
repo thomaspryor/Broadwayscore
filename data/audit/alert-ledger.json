@@ -38239,13 +38239,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T11:35:39.194Z",
+      "lastSeen": "2026-12-23T12:11:53.861Z",
       "lastNotifiedAt": "2026-12-23T01:50:03.487Z",
       "lastSurfacedAt": "2026-12-23T01:50:03.487Z",
       "notifyCount": 30,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -47204,13 +47204,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T11:35:38.900Z",
+      "lastSeen": "2026-12-23T12:11:53.577Z",
       "lastNotifiedAt": "2026-12-23T01:50:03.156Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 15,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -63436,7 +63436,7 @@
       "resolvedAt": "2026-12-20T01:10:17.596Z"
     },
     "live-data-test:scripts/lib/landed-change-proof-cli.live.test.mjs::CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: CLI smoke: a dry run over no matching commits reads git, writes nothing, exits 0 (scripts/lib/landed-change-proof-cli.live.test.mjs)",
       "firstSeen": "2026-12-19T23:59:06.354Z",
@@ -63447,7 +63447,9 @@
       "lastSurfacedAt": "2026-12-23T11:35:38.836Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-23T12:11:54.255Z",
+      "resolveReason": "live-data test green"
     },
     "test-yml:red:Unit Test Shard:04c4afcc": {
       "status": "resolved",
@@ -64861,16 +64863,16 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T11:35:39.402Z",
+      "lastSeen": "2026-12-23T12:11:54.233Z",
       "lastNotifiedAt": "2026-12-23T07:35:52.206Z",
       "lastSurfacedAt": "2026-12-23T07:35:52.206Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: scripts/lib/synopsis-gate-armed.test.mjs (scripts/lib/synopsis-gate-armed.test.mjs)",
       "firstSeen": "2026-12-23T08:19:16.295Z",
@@ -64882,7 +64884,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-23T12:11:54.276Z",
+      "resolveReason": "live-data test green"
     },
     "review-gap:opening-window:christmas-carol-goes-wrong-west-end-2026": {
       "status": "open",
