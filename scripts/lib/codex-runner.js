@@ -1157,7 +1157,6 @@ function filedCardId(out) {
   return m ? m[1] : null;
 }
 
-/** linear-brain create args for the parked card that carries a partial landing's owner steps. */
 // BRO-9691: an item that only needs the Mac (a shell check, a script run) has its own lane; the owner's
 // logins, money, keys, 2FA and visual approvals stay the owner's. The Mac lane takes only a card with a safe
 // VERIFY command, so an item needs a concrete command in it, or it stays an owner park.
