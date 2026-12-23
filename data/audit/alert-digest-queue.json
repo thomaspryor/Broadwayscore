@@ -1,5 +1,19 @@
 [
   {
+    "conditionKey": "opening-night-cv-wrongproduction-unhandled-the-nutcracker-and-the-mouse-king-off-west-end-2026",
+    "title": "Unhandled CV.wrongProduction on The Nutcracker And The Mouse King",
+    "description": "thereviewshub/Susan Elkin (thereviewshub--susan-elkin.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a valid theater review with critical assessment, but it evaluates a production at a different venue than specifi — https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-23T17:27:20.236Z"
+  },
+  {
     "conditionKey": "land:land/bro-9822-9828-review-critics",
     "title": "Landing blocked: unit-tests-node red on land/bro-9822-9828-review-critics",
     "description": "land.yml did not land land/bro-9822-9828-review-critics: the unit-tests-node gate went red at e23674d9df. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51392360643",
