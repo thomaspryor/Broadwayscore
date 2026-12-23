@@ -1,15 +1,16 @@
 // BRO-9837: the watcher's runs end to end with a fake network: one alert files
 // one card and one wake even when the email fails, and the answer is emailed once.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('./app-health-watch.js', import.meta.url));
-const dir = mkdtempSync(join(tmpdir(), 'app-watch-'));
+const { makeTmpDir } = createRequire(import.meta.url)('./lib/tmpdir-for-tests.js');
+const dir = makeTmpDir(after, 'app-watch-');
 const world = join(dir, 'world.json');
 const statePath = join(dir, 'state.json');
 const fake = join(dir, 'fake.cjs');

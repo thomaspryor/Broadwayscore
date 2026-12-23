@@ -275,6 +275,8 @@ test('open investigations: answered ones are emailed, untouched ones wake a work
   assert.deepEqual(act.rewake.map((i) => i.id), ['BRO-2', 'BRO-6']);
   assert.deepEqual(act.late.map((i) => i.id), ['BRO-4']);
   assert.equal(act.open.length, 6); // an unreadable card (BRO-3) is kept, not forgotten
+  // A card merged into another one is over too, and says so.
+  assert.match(L.investigationActions([inv('BRO-8')], { 'BRO-8': { stateType: 'duplicate' } }, now).answered[0].resolution, /repeat of a problem/);
   assert.equal(L.buildAnswerEmail({}), null);
   const mail = L.buildAnswerEmail({ answered: [{ ...list[0], resolution: 'A <b>photo</b> bug. Fixed.' }] });
   assert.match(mail.html, /A &lt;b&gt;photo&lt;\/b&gt; bug\. Fixed\./);

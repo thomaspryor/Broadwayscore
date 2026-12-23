@@ -174,13 +174,14 @@ async function followUp(state, nowIso) {
   const list = state.investigations || [];
   if (!list.length || !process.env.LINEAR_API_KEY) return;
   const linear = require('./lib/linear-client.js');
+  const { isTerminalStateType } = require('./lib/linear-state-types.js');
   const cards = {};
   for (const inv of list) {
     try {
       const issue = await linear.getIssue(inv.id);
       if (!issue || !issue.state) continue;
       const stateType = issue.state.type;
-      const resolution = stateType === 'completed' || stateType === 'canceled' ? L.resolutionText((await linear.listIssueComments([inv.id])).get(inv.id)) : '';
+      const resolution = isTerminalStateType(stateType) ? L.resolutionText((await linear.listIssueComments([inv.id])).get(inv.id)) : '';
       cards[inv.id] = { stateType, resolution };
     } catch (e) { log(`investigation ${inv.id}: could not read (${e.message})`); }
   }

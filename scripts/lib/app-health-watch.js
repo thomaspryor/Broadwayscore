@@ -29,6 +29,8 @@
  * investigationActions).
  */
 
+const { isTerminalStateType } = require('./linear-state-types.js');
+
 const NORMAL_BEFORE_OPEN = new Set([
   'Application Backgrounded',
   'Application Installed',
@@ -473,7 +475,7 @@ function investigationActions(list, cards, nowMs) {
   const out = { answered: [], rewake: [], late: [], open: [] };
   for (const inv of list || []) {
     const card = (cards || {})[inv.id];
-    if (card && (card.stateType === 'completed' || card.stateType === 'canceled')) { out.answered.push({ ...inv, resolution: card.resolution || '' }); continue; }
+    if (card && isTerminalStateType(card.stateType)) { out.answered.push({ ...inv, resolution: card.resolution || (card.stateType === 'duplicate' ? 'This is a repeat of a problem already being worked on.' : '') }); continue; }
     out.open.push(inv);
     if (!card) continue;
     if (card.stateType === 'unstarted' && (inv.wakes || 0) < MAX_WAKES && !(nowMs - Date.parse(inv.wokenAt) < REWAKE_AFTER_MS)) out.rewake.push(inv);
