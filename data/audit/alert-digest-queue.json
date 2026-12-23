@@ -222,5 +222,19 @@
       }
     ],
     "queuedAt": "2026-12-23T22:53:04.025Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-9732",
+    "title": "Watchdog parked #linear:BRO-9732 — dispatch guard refuses by construction",
+    "description": "Watchdog: card \"App: simulator journeys for the six untested screens (buzz, collections, explore, gold lists, lottery, notification settings)\" cannot be redispatched by the watchdog's own argv — its dispatcher refuses: \"[linear-next] BRO-9732 is already in a terminal state (\"Done\") — refusing to re-dispatch. Re-run with --force if this is a deliberate re-open.\". This will NOT clear on retry. Re-arm with node scripts/linear-next.js --id BRO-9732 --force once you've confirmed it's safe (or fix the underlying cause).",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-23T23:17:07.066Z"
   }
 ]
