@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7976-b",
   "planId": "4e02ba87-c70b-4a3a-88ec-3291b69eaf08",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-23T13:03:16.258Z",
   "submitter": {
     "name": null,
@@ -124,5 +124,64 @@
         "description": "shows.json: creation-story-off-broadway-2026.officialUrl"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-23T13:44:21.716Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for contact-oran-mor-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for contact-oran-mor-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for whaurs-yer-wullie-shakespeare-noo-oran-mor-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for wilderness-generation-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for cygnets-a-magical-holiday-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for a-christmas-carol-a-musical-ghost-story-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for waiting-in-the-wings-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for summer-1976-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for creation-story-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
