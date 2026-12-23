@@ -18,6 +18,7 @@ import VenueInfoCard from '@/components/VenueInfoCard';
 import SeatingGuidanceCard from '@/components/SeatingGuidanceCard';
 import Breadcrumb from '@/components/Breadcrumb';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateStaticParams() {
   return getAllTheaterSlugs().map((slug) => ({ slug }));
@@ -164,7 +165,7 @@ export default async function TheaterPage(props: { params: Promise<{ slug: strin
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, theaterSchema, ...(theaterFaqSchema ? [theaterFaqSchema] : [])]).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, theaterSchema, ...(theaterFaqSchema ? [theaterFaqSchema] : [])]) }}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         {/* Breadcrumb */}

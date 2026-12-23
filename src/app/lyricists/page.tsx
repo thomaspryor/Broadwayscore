@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getCreativeProfiles, getUnifiedSlugForName, CREATIVE_CATEGORY_CONFIG } from '@/lib/data-creative';
 import { generateBreadcrumbSchema, generateItemListSchema, BASE_URL } from '@/lib/seo';
 import CreativeIndexClient from '@/components/creative/CreativeIndexClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const CAT = 'lyricist' as const;
 const config = CREATIVE_CATEGORY_CONFIG[CAT];
@@ -43,7 +44,7 @@ export default function LyricistsIndexPage() {
     <div className="min-h-screen bg-surface">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, itemListSchema]) }}
       />
       <CreativeIndexClient
         profiles={summaries}

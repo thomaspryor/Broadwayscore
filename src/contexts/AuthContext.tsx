@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { getSupabaseClient, hasStoredSupabaseSession, isSupabaseConfigured, onSupabaseClientReady, SUPABASE_STORAGE_KEY, urlHasAuthResult } from '@/lib/supabase';
+import { getSupabaseClient, hasStoredSupabaseSession, isSupabaseConfigured, markOAuthRedirect, onSupabaseClientReady, SUPABASE_STORAGE_KEY, urlHasAuthResult } from '@/lib/supabase';
 import { isAuthCallbackPath } from '@/lib/analytics/redact-url';
 import { saveReturnUrl, clearReturnUrl, clearPendingAction, safeReturnPath, takeSignInParam } from '@/lib/deferred-auth';
 import { recordSignInIntent, clearMidFlowSignIn } from '@/lib/signin-intent';
@@ -344,6 +344,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       markSignInFailed('google', source, 'client_unavailable');
       return;
     }
+    markOAuthRedirect();
     const { error } = await client.auth.signInWithOAuth({
       provider,
       options: {

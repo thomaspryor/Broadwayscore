@@ -18,6 +18,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import HowThisWorks from '@/components/HowThisWorks';
 import TicketLink from '@/components/TicketLink';
 import { ShowListCard } from '@/components/show-cards';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // National-tour city pages (BRO-4601 phase 5). One page per city with enough
 // listed tours (src/lib/data-tour-cities.ts); the cards are the browse list's
@@ -210,7 +211,7 @@ export default async function TourCityPage(props: { params: Promise<{ city: stri
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }} />
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
         <Breadcrumb items={[
           { label: 'Home', href: '/' },

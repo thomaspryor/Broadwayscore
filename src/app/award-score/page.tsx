@@ -9,6 +9,7 @@ import { toSlimAwardScore } from '@/lib/award-notable-win';
 import { SortableAwardScoreTable } from '@/components/SortableAwardScoreTable';
 import { featureFlags } from '@/config/feature-flags';
 import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Broadway Award Scorecard - Prestige Scores for Every Show',
@@ -101,7 +102,7 @@ export default function AwardScorePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([faqSchema, breadcrumbSchema]) }}
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col">

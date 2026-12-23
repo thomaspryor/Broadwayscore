@@ -7,6 +7,7 @@ import { getLegendEntries } from '@/config/commercial';
 import { FIZZLE_MIN_RETURNED_PCT, WAIT_AND_SEE_MIN_RETURNED_PCT } from '../../../scripts/lib/commercial-designations';
 import { methodologyOutletList } from '@/lib/methodology-tiers';
 import TicketGlyph from '@/components/TicketGlyph';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // Static OG image (API routes don't work with static export)
 const ogImageUrl = `${BASE_URL}/og/home.png`;
@@ -143,7 +144,7 @@ export default function MethodologyPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleSchema, faqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([articleSchema, faqSchema]) }}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
       <div className="mb-8">

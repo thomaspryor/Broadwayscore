@@ -40,6 +40,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import TicketGlyph from '@/components/TicketGlyph';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateStaticParams() {
   return getAllGuideSlugs().map((slug) => ({ slug }));
@@ -225,7 +226,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }}
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">

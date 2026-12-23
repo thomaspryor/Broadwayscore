@@ -43,7 +43,7 @@ async function setup(t) {
   const originalLoad = Module._load;
   const loader = t.mock.method(Module, '_load', function (name, ...args) {
     if (name === '@/lib/supabase') return {
-      getSupabaseClient: async () => client, isSupabaseConfigured: () => true,
+      markOAuthRedirect: () => { calls.marked = (calls.marked || 0) + 1; }, getSupabaseClient: async () => client, isSupabaseConfigured: () => true,
       hasStoredSupabaseSession: () => false, urlHasAuthResult: () => false, onSupabaseClientReady: () => () => {},
     };
     if (name === '@/lib/ugc-analytics' || name === './ugc-analytics') return analytics;
@@ -190,6 +190,6 @@ test('an early direct My Shows tap opens recovery instead of a late popup', asyn
   await h.loadSDK();
   assert.equal(h.apple().disabled, false);
   await act(async () => h.google().click());
-  assert.equal(h.calls.google, 1);
+  assert.equal(h.calls.google, 1); assert.equal(h.calls.marked, 1, "the Google button leaves the mark its return needs");
   assert.equal(document.querySelector('[role="alert"]'), null);
 });

@@ -13,6 +13,7 @@ import {
   getHistoricalWinners,
   hasNominationsBeenAnnounced,
 } from '@/lib/data-tony-predictions';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // --- SEO ---
 
@@ -104,7 +105,7 @@ export default function TonyAwardsHubPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([faqSchema, breadcrumbSchema]) }}
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">

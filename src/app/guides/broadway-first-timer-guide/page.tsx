@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
 import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import Breadcrumb from '@/components/Breadcrumb';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const currentYear = new Date().getFullYear();
 
@@ -72,7 +73,7 @@ export default function BroadwayFirstTimerGuide() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, faqSchema, {
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, faqSchema, {
           '@context': 'https://schema.org',
           '@type': 'HowTo',
           name: `How to Plan Your First Broadway Show (${currentYear})`,

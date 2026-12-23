@@ -20,6 +20,7 @@ import ShareButton from '@/components/biz/ShareButton';
 import { generateBreadcrumbSchema, generateItemListSchema } from '@/lib/seo';
 import { selectYearBestLists, audienceWithoutReddit, bestOfCutoffIso, BEST_OF_RULES } from '../../../scripts/lib/year-top-ten';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 const YEAR = 2026;
@@ -215,7 +216,7 @@ export function BestOfYear({ market, only }: { market: BestOfMarket; only?: Best
 
   return (
     <div className="min-h-screen bg-surface">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, itemListSchema]) }} />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <Breadcrumb className="mb-4" items={[
           { label: 'Home', href: '/' },

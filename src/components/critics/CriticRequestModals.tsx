@@ -118,14 +118,20 @@ export function MissingReviewModal({ open, onClose, slug, criticName, outlet }: 
   async function send(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setError('');
-    const err = await postCorrection({ kind: 'missing', slug, reviewUrl: url, note });
-    if (err) { setBusy(false); setError(err); return; }
+    // Queue first: it answers a repeat with ok, so a retry after a failed second step is safe.
     try {
       const fd = new FormData();
       fd.set('review_url', url); fd.set('show_name', ''); fd.set('outlet_name', outlet); fd.set('critic_name', criticName);
-      fd.set('notes', `Submitted by the critic from their claimed page.${note.trim() ? ` Note: ${note.trim()}` : ''}`);
-      await fetch('/api/submit-review', { method: 'POST', body: fd });
-    } catch { /* the owner already has it */ }
+      // This queue is public. The note goes to the owner below and stays private.
+      fd.set('notes', 'Submitted by the critic from their claimed page.');
+      const res = await fetch('/api/submit-review', { method: 'POST', body: fd });
+      if (res.status === 400 || res.status === 429) {
+        const data = await res.json().catch(() => null);
+        setBusy(false); setError(data?.errors?.[0]?.message || 'That did not go through. Please try again.'); return;
+      }
+    } catch { /* the owner still gets it below */ }
+    const err = await postCorrection({ kind: 'missing', slug, reviewUrl: url, note });
+    if (err) { setBusy(false); setError(err); return; }
     setBusy(false); setDone(true);
   }
 

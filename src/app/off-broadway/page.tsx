@@ -18,6 +18,7 @@ import FeaturedRowServer from '@/components/FeaturedRowServer';
 import { featureFlags } from '@/config/feature-flags';
 import { formatShowDate } from '@/lib/date-utils';
 import { displaysCriticScore } from '@/lib/critic-score-display';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const currentYear = new Date().getFullYear();
 
@@ -155,7 +156,7 @@ export default function OffBroadwayPage() {
       {showServerShelf && <PosterPreload shows={topRecentShows.slice(0, 4)} />}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(schemas) }}
       />
 
       {/* Server-rendered hero + Top Recent Shows shelf — LCP image
