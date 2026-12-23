@@ -104,4 +104,28 @@ function multiShowColumnReason(row, otherTitles = []) {
   return `multi-show column (also names ${named.join(', ')}); held for the regular pipeline`;
 }
 
-module.exports = { laneNonReviewReason, multiShowColumnReason, nearbyShowTitles, COLUMN_POST_HOSTS };
+// BRO-9831: New Yorker "Goings On" pages are 1,000-char blurbs and also long columns on other subjects (a music column
+// on Oneohtrix Point Never was scored 80 as The Balusters, admitted through a DTLI link). Measured on the 79 stored
+// New Yorker /goings-on/ review files: 78 have a URL slug naming a word of the show's title; the one that does not is
+// held here too (unscored, for the regular pipeline), as is any page whose slug names none of the title's words while
+// the body names the title at most twice. Scoped to this host path: other outlets' slugs do not follow the headline.
+const SLUG_SUBJECT_PATHS = [/(^|\.)newyorker\.com$/i];
+const TITLE_STOP = new Set(['the', 'and', 'for', 'with', 'of', 'a', 'an', 'in', 'on', 'at', 'to']);
+const MAX_BODY_MENTIONS = 2;
+
+function wrongSubjectReason(row, show) {
+  if (!row || !row.url || !show || !show.title) return null;
+  let u; try { u = new URL(row.url); } catch { return null; }
+  if (!SLUG_SUBJECT_PATHS.some((re) => re.test(u.hostname)) || !/\/goings-on\//i.test(u.pathname)) return null;
+  const slug = ` ${decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const words = normTitle(String(show.title).replace(/\([^)]*\)/g, ' ')).trim().split(' ').filter((w) => w.length > 2 && !TITLE_STOP.has(w));
+  if (!words.length || words.some((w) => slug.includes(` ${w} `))) return null;
+  const title = columnTitle(show.title);
+  const text = caseText(row.fullText);
+  let n = 0; let at = -1;
+  while (title && (at = text.indexOf(` ${title} `, at + 1)) >= 0) n++;
+  if (n > MAX_BODY_MENTIONS) return null;
+  return `wrong subject (URL slug names none of "${show.title}" and the page names it ${n}x); held for the regular pipeline`;
+}
+
+module.exports = { laneNonReviewReason, multiShowColumnReason, wrongSubjectReason, nearbyShowTitles, COLUMN_POST_HOSTS };
