@@ -1,13 +1,31 @@
 {
-  "generatedAt": "2026-12-23T15:34:55.184Z",
+  "generatedAt": "2026-12-23T16:57:09.246Z",
   "maxAgeHours": 12,
   "showsAffected": 0,
   "strandedFiles": 0,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 16,
-  "agedStubShows": 15,
+  "agedStubFiles": 26,
+  "agedStubShows": 23,
   "agedStubs": [
+    {
+      "showId": "king-charles-iii-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "epoch-times--judd-hollander.json",
+          "url": "http://www.theepochtimes.com/n3/1893678-theater-review-king-charles-iii/",
+          "outlet": "The Epoch Times",
+          "ageHours": 48.152720555555554
+        },
+        {
+          "file": "nytg--jeff-myhre.json",
+          "url": "http://nytheatreguide.com/2015/11/broadway-review-king-charles-iii-at-the-music-box-theater/",
+          "outlet": "New York Theatre Guide",
+          "ageHours": 48.152235
+        }
+      ]
+    },
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
       "status": "closed",
@@ -23,6 +41,24 @@
           "url": "https://www.vulture.com/2013/03/theater-review-rodgers-hammersteins-cinderella.html",
           "outlet": "Vulture",
           "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-color-purple-2005",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "npr--unknown.json",
+          "url": "https://www.npr.org/2005/12/01/walkers-the-color-purple-opens-on-broadway",
+          "outlet": "NPR",
+          "ageHours": 48.02198111111111
+        },
+        {
+          "file": "theater-scene--elliot-rush.json",
+          "url": "https://www.theaterscene.net/musicals/broadway/the-color-purple/elliot-rush/",
+          "outlet": "Theater Scene",
+          "ageHours": 48.022235277777774
         }
       ]
     },
@@ -99,6 +135,18 @@
       ]
     },
     {
+      "showId": "king-kong-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--jesse-green-and-ben-brantley.json",
+          "url": "https://www.nytimes.com/2018/11/08/theater/king-kong-review.html?action=click&contentCollection=undefined&region=stream&module=stream_unit&version=latest-stories&contentPlacement=1&pgtype=collection",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "the-nap-2018",
       "status": "closed",
       "stubs": [
@@ -123,6 +171,18 @@
       ]
     },
     {
+      "showId": "a-view-from-the-bridge-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "frontmezzjunkies--unknown.json",
+          "url": "https://frontmezzjunkies.com/a-spectacular-and-intense-view-from-the-bridge",
+          "outlet": "Front Mezz Junkies",
+          "ageHours": 48.09517888888889
+        }
+      ]
+    },
+    {
       "showId": "jesus-christ-superstar-2012",
       "status": "closed",
       "stubs": [
@@ -130,6 +190,18 @@
           "file": "stageandcinema--jonas-schwartz.json",
           "url": "https://stageandcinema.com/2012/04/09/jesus-christ-superstar-broadway/",
           "outlet": "Stage and Cinema",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "a-life-in-the-theatre-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--unknown.json",
+          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-life-in-the-theatre-1004120506.story",
+          "outlet": "Backstage",
           "ageHours": null
         }
       ]
@@ -171,6 +243,18 @@
       ]
     },
     {
+      "showId": "a-bronx-tale-2007",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--unknown.json",
+          "url": "https://www.backstage.com/forums/callback-corner/broadway-palm-bronx-tale-10640/",
+          "outlet": "Backstage",
+          "ageHours": 48.2238725
+        }
+      ]
+    },
+    {
       "showId": "inherit-the-wind-2007",
       "status": "closed",
       "stubs": [
@@ -193,10 +277,38 @@
           "ageHours": null
         }
       ]
+    },
+    {
+      "showId": "jersey-boys-2005",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--unknown.json",
+          "url": "http://theater2.nytimes.com/2005/11/07/theater/reviews/07jers.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "present-laughter-west-end-2019",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "times-uk--unknown.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-present-laughter-old-vic-se1-5dk8frvh3",
+          "outlet": "The Times (UK)",
+          "ageHours": 48.24873138888889
+        }
+      ]
     }
   ],
   "siteCountsLoaded": true,
   "diskNotOnSiteShows": [
+    {
+      "showId": "los-soles-truncos-off-broadway-2025",
+      "usable": 2
+    },
     {
       "showId": "drunk-romeo-and-juliet-off-broadway-2025",
       "usable": 1
