@@ -521,6 +521,39 @@ describe('catch 7b: no core T1 expectation outside the main markets (BRO-8447)',
   });
 });
 
+// BRO-9822: 120 "Auto-remediation gave up" alerts, most of them for shows the nationals simply did not review.
+describe('catch 7d: a missing T1 review is retried everywhere, reported only where it is abnormal', () => {
+  const show = (category, market) => ({ id: `x-${category}-2026`, title: 'X', category, market, compositeScore: 70, openingDate: '2026-04-10' });
+  const have = (id, outlets) => makeContext({ reviewsDoc: { [id]: outlets.map((outletId) => ({ outletId, compositeScore: 70 })) } });
+  const missingSpec = (r) => r.details.remediation.find((x) => x.key.startsWith('t1-missing:'));
+  it('Off-Broadway: no Variety expectation, still searches, quiet and only a warning', () => {
+    const s = show('off-broadway');
+    assert.equal(t1OutletsScored.run(s, have(s.id, ['nytimes', 'vulture'])).ok, true);
+    const none = t1OutletsScored.run(s, have(s.id, ['theatermania']));
+    assert.deepEqual(none.details.missing, ['nytimes', 'vulture']);
+    assert.equal(none.severity, 'warning');
+    assert.equal(missingSpec(none).workflow, 'gather-reviews.yml');
+    assert.equal(missingSpec(none).quietWhenExhausted, true);
+  });
+  it('Broadway and West End: loud with no core T1 at all, quiet when only some are missing', () => {
+    for (const [s, one] of [[show('broadway'), 'nytimes'], [show('west-end', 'west-end'), 'guardian']]) {
+      const none = t1OutletsScored.run(s, have(s.id, ['other']));
+      assert.equal(none.severity, 'error');
+      assert.equal(missingSpec(none).quietWhenExhausted, false);
+      assert.equal(missingSpec(t1OutletsScored.run(s, have(s.id, [one]))).quietWhenExhausted, true);
+    }
+  });
+  it('a quiet spec raises no alert once its attempts are spent; a loud one still does', async () => {
+    const calls = []; const ledger = [];
+    const deps = { now: new Date('2026-04-15T12:00:00Z'), dispatchWorkflow: async () => ({ ok: true }), routeAlert: async (o) => { calls.push(o); return { action: 'digest' }; }, appendLedger: (e) => ledger.push(e) };
+    const spec = (key, quietWhenExhausted) => ({ remediation: { kind: 'workflow', key, workflow: 'gather-reviews.yml', showId: 'x', quietWhenExhausted }, action: 'escalate', attempts: 2 });
+    const stats = await executeRemediations([spec('t1-missing:quiet', true), spec('t1-missing:loud', false)], deps);
+    assert.deepEqual(calls.map((c) => c.conditionKey), ['opening-night-remediation-exhausted-t1-missing:loud']);
+    assert.deepEqual([stats.escalated, stats.suppressed], [1, 1]);
+    assert.deepEqual(ledger.map((e) => e.action), ['suppressed', 'escalated']);
+  });
+});
+
 describe('catch 8: empty cast at opening', () => {
   const show = { id: SHOW_ID, title: 'The 2026-04-15 Show', status: 'open', cast: [] };
 

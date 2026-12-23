@@ -32,7 +32,9 @@
  *                     Optional: `batchInput` names a comma-list input, so specs
  *                     due in one run share one dispatch; `exhaustedAlert`
  *                     ({conditionKey, title, description}) replaces the generic
- *                     "gave up" alert once the attempts are spent (BRO-9542).
+ *                     "gave up" alert once the attempts are spent (BRO-9542);
+ *                     `quietWhenExhausted: true` skips that alert, for a retry worth
+ *                     making whose failure is a normal outcome (BRO-9822).
  *   kind:'alert'    — tell the owner, mutate nothing. For verdicts a heuristic
  *                     should not write into the scored corpus.
  *
@@ -408,6 +410,11 @@ async function executeRemediations(planned, deps) {
   // remediation did not fix this, rather than silently retrying forever or
   // silently stopping — the "write-only" failure mode of #689/#690.
   const escalate = async (remediation, base, attempts) => {
+    if (remediation.quietWhenExhausted) {
+      stats.suppressed++;
+      appendLedger({ ...base, action: 'suppressed', why: 'quietWhenExhausted: this check can fail normally, nothing to report', attempts });
+      return;
+    }
     let routed = null;
     try {
       routed = await routeAlert({

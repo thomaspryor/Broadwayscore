@@ -88,14 +88,23 @@ const REPLAYABLE_OPENING_NIGHT_CHECKS = [
 // fails AND still declares that remediation key for this show (BRO-9068, again for t1-missing).
 const EXHAUSTED_REPLAYS = [
   { name: 'empty-cast', load: () => require('./lib/opening-night-checks/empty-cast.check.js') },
-  { name: 't1-missing', load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
-  { name: 't1-unscored', load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
+  { name: 't1-missing', needsScore: true, load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
+  { name: 't1-unscored', needsScore: true, load: () => require('./lib/opening-night-checks/t1-outlets-scored.check.js') },
 ];
 
 function declaresRemediation(result, remediationKey) {
   const raw = result && result.details && result.details.remediation;
   const specs = Array.isArray(raw) ? raw : raw ? [raw] : [];
-  return specs.some(sp => sp && sp.key === remediationKey);
+  // A quietWhenExhausted spec keeps retrying but never raises the "gave up" alert, so it is not that condition (BRO-9822).
+  return specs.some(sp => sp && sp.key === remediationKey && !sp.quietWhenExhausted);
+}
+
+// shows.json carries no compositeScore: the checklist computes it (opening-night-checklist.js resolveTargetShows).
+// Replaying on the raw row made every score-gated check answer "No compositeScore yet" = ok, a pass for any show (BRO-9822).
+function withCompositeScore(show, showReviews) {
+  const outlets = require('../data/outlet-registry.json').outlets;
+  const r = require('./lib/compute-critic-score.js').computeCriticScore(showReviews, outlets, show.category, show.type);
+  return { ...show, compositeScore: r ? Math.round(r.s) : null, reviewCount: showReviews.length };
 }
 
 function replayTarget(key) {
@@ -173,7 +182,10 @@ function replayOpeningNightCheck(key, env = process.env) {
   let result;
   try {
     const mod = target.load();
-    result = mod.run(show, { shows, reviewsDoc, reviewTextsRoot, now: new Date() });
+    const scored = withCompositeScore(show, reviewsDoc[show.id] || []);
+    // Deferred is not fixed: with no score yet the check cannot answer, so the ledger does.
+    if (target.needsScore && scored.compositeScore == null) return null;
+    result = mod.run(scored, { shows, reviewsDoc, reviewTextsRoot, now: new Date() });
   } catch {
     return null;
   }

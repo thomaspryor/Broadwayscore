@@ -323,13 +323,20 @@ test('replay: remediation-exhausted-t1-missing answers from the real t1-outlets-
     const argv = alertAbsentCheckCmd(key).split(' ').slice(2);
     return spawnSync(process.execPath, [SCRIPT, ...argv], { env: { ...process.env, ALERT_LEDGER_PATH: ledger, ALERT_REPLAY_SHOWS_PATH: showsPath, ALERT_REPLAY_REVIEWS_PATH: reviewsPath, ALERT_REPLAY_REVIEW_TEXTS_DIR: dir }, encoding: 'utf8' });
   };
-  const west = ugly({ category: 'west-end', compositeScore: 70 });
-  const firing = run(west, [OTHER_REVIEW]);
-  assert.equal(firing.status, 1, 'scored show with no guardian/telegraph/times review: firing');
+  // BRO-9822: real shows.json rows carry no compositeScore. The replay computes it, as the checklist does;
+  // reading the raw row made every show pass as "No compositeScore yet".
+  const scored = (outletId) => ({ showId: 'ugly-2026', outletId, criticName: 'A', assignedScore: 70, url: `https://x/${outletId}` });
+  const west = ugly({ category: 'west-end' });
+  const firing = run(west, [scored('whatsonstage'), scored('thestage'), scored('timeout-london')]);
+  assert.equal(firing.status, 1, 'scored West End show with none of guardian/telegraph/times: firing\n' + firing.stdout);
   assert.match(firing.stderr + firing.stdout, /re-ran the t1-missing check/);
-  const deferred = run(ugly({ category: 'west-end' }), [OTHER_REVIEW]);
-  assert.equal(deferred.status, 0, deferred.stdout + deferred.stderr);
-  assert.match(deferred.stdout, /re-ran the t1-missing check/);
+  const partial = run(west, [scored('guardian'), scored('telegraph'), scored('thestage')]);
+  assert.equal(partial.status, 0, 'one national skipping the show is not a give-up: ' + partial.stderr);
+  const offBroadway = run(ugly({ category: 'off-broadway' }), [scored('theatermania'), scored('theater-scene'), scored('front-row-center')]);
+  assert.equal(offBroadway.status, 0, 'Off-Broadway with no NYT/Vulture is normal: ' + offBroadway.stderr);
+  const noScore = run(west, [{ ...OTHER_REVIEW, showId: 'other-2026' }]);
+  assert.equal(noScore.status, 1, 'no score yet: the check cannot answer, so the open ledger row does');
+  assert.doesNotMatch(noScore.stderr + noScore.stdout, /re-ran the/);
 });
 
 test('replay: every exhausted replay name is a remediation key its check declares', () => {

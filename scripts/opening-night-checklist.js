@@ -148,7 +148,7 @@ function resolveTargetShows(shows, reviewsDoc, now) {
     .filter(s => isOpeningNightTarget(s, now))
     .map(s => ({
       ...s,
-      compositeScore: computeCompositeForShow(reviewsDoc[s.id] || [], s.category),
+      compositeScore: computeCompositeForShow(reviewsDoc[s.id] || [], s.category, s.type),
       reviewCount: (reviewsDoc[s.id] || []).length,
     }));
 }
