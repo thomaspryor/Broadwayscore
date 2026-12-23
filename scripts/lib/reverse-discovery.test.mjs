@@ -437,6 +437,9 @@ test('BWW roundup: bare Off-Broadway / on Broadway market tail is split off', ()
 test('BWW roundup: "Opens ... Anniversary Tour" is non-NYC (BRO-9841)', () => {
   assert.equal(extractShowTitleFromBwwRoundup('Review Roundup: WAITRESS Opens 10th Anniversary Tour'), null);
   assert.equal(extractShowTitleFromBwwRoundup('Review Roundup: SOME SHOW Kicks Off National Tour'), null);
+  // negatives: "tour" as part of a venue/phrase after the verb stays NYC
+  assert.notEqual(extractShowTitleFromBwwRoundup('Review Roundup: BRIGHT STAR Opens At Tour Theatre'), null);
+  assert.notEqual(extractShowTitleFromBwwRoundup('Review Roundup: SIX Opens Off-Broadway Tour de Force'), null);
 });
 
 test('BWW roundup: North American Tour is non-NYC', () => {

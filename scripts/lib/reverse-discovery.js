@@ -154,7 +154,7 @@ function isBwwNonStageTieIn(rawTitle) {
 // 263 W 86th St, and dropping it would silently lose a genuine NYC miss.
 // "London" is only a signal after a preposition ("at/in/to London") — a bare
 // \blondon\b would swallow real titles such as LONDON ROAD.
-const BWW_NON_NYC_RE = /\b(?:west end(?!\s+theat(?:re|er))|(?:in|at|to|from)\s+london|national tour|north american tour|on tour|touring production|the muny|us tour|(?:launches|opens|kicks\s+off|begins|embarks\s+on|starts)\b.{0,60}\b(?:tour|leg)|anniversary\s+tour)\b/i;
+const BWW_NON_NYC_RE = /\b(?:west end(?!\s+theat(?:re|er))|(?:in|at|to|from)\s+london|national tour|north american tour|on tour|touring production|the muny|us tour|(?:launches|opens|kicks\s+off|begins|embarks\s+on|starts)\b.{0,60}\b(?:tour|leg)\b(?!\s+(?:de\s+force|theat|hall))|anniversary\s+tour)\b/i;
 function isBwwNonNycRoundup(rawTitle) {
   return BWW_NON_NYC_RE.test(rawTitle);
 }
