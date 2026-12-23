@@ -137,3 +137,4 @@
 {"at":"2026-12-18T12:42:08.387Z","identifier":"BRO-9557","gate":"done","mechanism":"force","reason":"gate env blocked: data clone has another session's uncommitted shows.json; check passed manually on origin/main","targetState":"Done"}
 {"at":"2026-12-19T20:47:56.494Z","identifier":"BRO-9631","gate":"done","mechanism":"force","reason":"already fixed on main by ef06b5076c0; VERIFY passes on main (8/8), main test.yml green for 4 runs","targetState":"Done"}
 {"at":"2026-12-21T13:33:30.792Z","identifier":"BRO-9663","gate":"done","mechanism":"force","reason":"gate deferred on disk pressure; VERIFY ran green on fresh origin/main 57877b5 + test.yml 50810206363 PII step success","targetState":"Done"}
+{"at":"2026-12-23T00:33:11.841Z","identifier":"BRO-9771","gate":"done","mechanism":"force","reason":"acceptance check deferred only by disk pressure; I ran it myself on tree identical to landed main (diff empty), exit 0, 0 new","targetState":"Done"}
