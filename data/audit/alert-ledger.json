@@ -57875,7 +57875,7 @@
       "resolveReason": "absent"
     },
     "404-watch:route-flood": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "A burst of missing pages in one section of the site",
       "firstSeen": "2026-12-08T20:09:41.703Z",
@@ -57885,7 +57885,9 @@
       "lastSurfacedAt": "2026-12-17T09:13:43.487Z",
       "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": "BRO-9498"
+      "linearIdentifier": "BRO-9498",
+      "resolvedAt": "2026-12-23T00:48:58.014Z",
+      "resolveReason": "404 watch saw no route floods"
     },
     "opening-readiness:failed:anthony-devito-jersey-boy-off-broadway-2026": {
       "status": "resolved",
