@@ -62,6 +62,7 @@ import { getBroadwayDuration, formatShowDate } from '@/lib/date-utils';
 import { getShowDateLineSegments, getHeroDurationSuffix, getReviewAgeNote, formatShowDate as formatDate } from '@/lib/show-date-line';
 import TicketLink from '@/components/TicketLink';
 import ShowPageTicketCTA from '@/components/ShowPageTicketCTA';
+import StickyTicketButton from '@/components/show-page/StickyTicketButton';
 import { sortTicketLinks } from '@/lib/ticket-utils';
 import { getComparisonsForShow } from '@/config/comparisons';
 import { createShowSerializer } from '@/lib/serialize-show';
@@ -594,7 +595,20 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
       />
 
       {/* Sticky Score Header */}
-      <LiveStickyScoreHeader title={show.title} score={score} category={getTierMarket(show)} backHref={homeHref} />
+      <LiveStickyScoreHeader title={show.title} score={score} category={getTierMarket(show)} backHref={homeHref}
+        ticketCta={(
+          <StickyTicketButton
+            showName={show.title}
+            showId={show.id}
+            showSlug={show.slug}
+            showStatus={show.status}
+            showCategory={show.category}
+            showVenue={show.venue}
+            showScore={score ?? null}
+            ticketLinks={sortedTicketLinks}
+          />
+        )}
+      />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
         <Breadcrumb items={isOpera ? [

@@ -111,6 +111,8 @@ export interface TicketClickEvent {
   linkPosition?: number;
   totalLinks?: number;
   abVariant?: string;
+  /** Which button on the page was tapped, when a page has more than one. */
+  placement?: string;
 }
 
 /**
@@ -138,6 +140,7 @@ export function trackTicketClick(event: TicketClickEvent): void {
         page_type: event.pageType, is_affiliate: event.isAffiliate,
         link_position: event.linkPosition ?? 0, total_links: event.totalLinks ?? 1,
         ab_variant: event.abVariant ?? null,
+        placement: event.placement ?? null,
       },
       timestamp: new Date().toISOString(),
     }));

@@ -14,7 +14,7 @@ const loader = require('ts-node').register({
   },
 });
 const resolveFilename = Module._resolveFilename;
-let ShowPageTicketCTA, sortTicketLinks;
+let ShowPageTicketCTA, StickyTicketButton, sortTicketLinks;
 try {
   Module._resolveFilename = function (id, ...args) {
     return resolveFilename.call(this, id.startsWith('@/')
@@ -22,6 +22,7 @@ try {
       : id, ...args);
   };
   ShowPageTicketCTA = require('../../src/components/ShowPageTicketCTA.jsx').default;
+  StickyTicketButton = require('../../src/components/show-page/StickyTicketButton.tsx').default;
   ({ sortTicketLinks } = require('../../src/lib/ticket-utils'));
 } finally {
   Module._resolveFilename = resolveFilename;
@@ -100,4 +101,56 @@ test('standalone lottery content and layout-specific status styling survive cons
   assert.equal(doc.body.children[0].textContent, 'Lottery');
   assert.equal(doc.body.children[1].className, 'text-xs text-gray-500');
   assert.match(doc.body.children[1].textContent, /Tickets aren't on sale yet/);
+});
+
+// BRO-9722: the Tickets button in the bar that follows you down the page.
+const sticky = (overrides = {}) => {
+  const { rawTicketLinks: _raw, officialUrl: _o, pageType: _p, ...props } = { ...baseProps, ...overrides };
+  return new JSDOM(renderToStaticMarkup(React.createElement(StickyTicketButton, props))).window.document;
+};
+
+test('sticky button opens the same seller link as the main button', () => {
+  const link = sticky().querySelector('a');
+  assert.equal(link.textContent, 'Tickets for Example');
+  assert.equal(link.querySelector('.sr-only').textContent, ' for Example', 'the show name is for screen readers only');
+  const main = new JSDOM(renderToStaticMarkup(React.createElement(ShowPageTicketCTA, baseProps))).window.document.querySelector('a');
+  assert.equal(link.href, main.href);
+});
+
+test('sticky button stays away when there is nothing to buy', () => {
+  assert.equal(sticky({ showStatus: 'closed' }).querySelector('a'), null, 'closed');
+  assert.equal(StickyTicketButton({ ...baseProps, showStatus: 'closed' }), null, 'closed shows must not mount the A/B flag read (it records exposure)');
+  assert.equal(sticky({ ticketLinks: [] }).querySelector('a'), null, 'no ticket link, even with an official site');
+  assert.equal(sticky({ showStatus: 'announced', ticketLinks: [{ ...todayTix, priceFrom: undefined }] }).querySelector('a'), null, 'not on sale yet');
+});
+
+test('sticky pill is badge height inside a full-size tap area (owner 2026-12-23)', () => {
+  const link = sticky().querySelector('a');
+  assert.match(link.className, /(^|\s)h-11(\s|$)/, '44px tap area');
+  assert.match(link.querySelector('span').className, /(^|\s)h-8(\s|$)/, '32px pill, same as the score badge');
+});
+
+test('a tap on each button reports which one it was', async () => {
+  const { createRoot } = require('react-dom/client');
+  const { act } = React;
+  const dom = new JSDOM('<div id="a"></div><div id="b"></div>', { url: 'https://broadwayscorecard.com/show/example' });
+  const saved = ['window', 'document', 'navigator', 'IS_REACT_ACT_ENVIRONMENT'].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  const beacons = [];
+  const set = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  set('window', dom.window); set('document', dom.window.document); set('IS_REACT_ACT_ENVIRONMENT', true);
+  set('navigator', { userAgent: 'test', sendBeacon: (_u, body) => beacons.push(JSON.parse(body)) });
+  dom.window.document.addEventListener('click', e => e.preventDefault());
+  const { rawTicketLinks: _r, pageType: _p, ...stickyProps } = baseProps;
+  const roots = [];
+  try {
+    for (const [id, el] of [['a', React.createElement(StickyTicketButton, stickyProps)], ['b', React.createElement(ShowPageTicketCTA, baseProps)]]) {
+      const root = createRoot(dom.window.document.getElementById(id)); roots.push(root);
+      await act(async () => root.render(el));
+      dom.window.document.querySelector(`#${id} a`).click();
+    }
+    assert.deepEqual(beacons.filter(b => b.event === 'ticket_click').map(b => b.properties.placement), ['sticky_header', null]);
+  } finally {
+    await act(async () => roots.forEach(r => r.unmount()));
+    for (const [k, d] of saved) d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k];
+  }
 });

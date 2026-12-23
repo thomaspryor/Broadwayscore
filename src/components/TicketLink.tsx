@@ -33,6 +33,8 @@ interface TicketLinkProps {
   totalLinks?: number;
   /** A/B test variant — tracked in analytics events */
   abVariant?: string;
+  /** Which button on the page this is (analytics only), e.g. 'sticky_header' */
+  placement?: string;
   className?: string;
   children: ReactNode;
 }
@@ -41,7 +43,7 @@ export default function TicketLink({
   showName, showId, showSlug, showStatus, showCategory, showScore,
   platform, url, pageType,
   linkPosition = 0, totalLinks = 1,
-  abVariant,
+  abVariant, placement,
   className, children,
 }: TicketLinkProps) {
   // Read PostHog distinct_id so the rendered href carries it (Impact
@@ -99,7 +101,7 @@ export default function TicketLink({
     // survives tab focus changes.
     trackTicketClick({
       showId, showName, platform, pageType, showStatus, isAffiliate,
-      linkPosition, totalLinks, abVariant,
+      linkPosition, totalLinks, abVariant, placement,
     });
 
     if (typeof window.gtag !== 'function') return;
@@ -119,6 +121,7 @@ export default function TicketLink({
       page_type: pageType,
       link_position: linkPosition,
       total_links: totalLinks,
+      placement: placement ?? null,
     });
 
     // Separate affiliate-specific event for easy GA4 filtering / conversion setup
@@ -129,6 +132,7 @@ export default function TicketLink({
         platform,
         affiliate_url: affiliateUrl,
         page_type: pageType,
+        placement: placement ?? null,
       });
     }
   };

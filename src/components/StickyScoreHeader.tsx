@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { getScoreColorClass, getScoreTier } from '@/components/show-cards';
 import { getGoldThreshold } from '@/config/score-buckets';
@@ -11,9 +12,11 @@ interface StickyScoreHeaderProps {
   showAfterPx?: number;
   category?: string;
   backHref?: string;
+  /** Ticket button for the right side of the bar. Its own component decides whether anything is on sale. */
+  ticketCta?: ReactNode;
 }
 
-export default function StickyScoreHeader({ title, score, showAfterPx = 200, category, backHref = '/' }: StickyScoreHeaderProps) {
+export default function StickyScoreHeader({ title, score, showAfterPx = 200, category, backHref = '/', ticketCta }: StickyScoreHeaderProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   // Throttled scroll handler for better performance
@@ -82,6 +85,7 @@ export default function StickyScoreHeader({ title, score, showAfterPx = 200, cat
           )}
           <h2 className="text-sm font-semibold text-white truncate">{title}</h2>
         </div>
+        {ticketCta}
       </div>
     </div>
   );
