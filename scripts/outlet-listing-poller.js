@@ -490,7 +490,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // 3-hourly opening-window run (feed + listing only, no SERP) could not see them.
   // Feeds probed 200 with items on 2026-11-06 (probe-outlet-feeds.js). Mixed feeds page-confirm.
   londonpubtheatres:         { strategy: 'rss', url: 'https://www.londonpubtheatres.com/feed/rss2' },
-  fringereview:              { strategy: 'rss', url: 'https://fringereview.co.uk/feed/' },
+  // BRO-9810: /feed/ carries only interviews/news (newest item 5+ weeks stale); reviews live on the custom
+  // post type feed /review/feed/ (100 items, ~3 months deep). Relative Motion, Attention and Sherlock's
+  // Last Tape were all found days late by audit-aggregator-gap because of the wrong feed.
+  fringereview:              { strategy: 'rss', url: 'https://fringereview.co.uk/review/feed/' },
   // BRO-8610: reviewsgate had no listing strategy, so The Moth, Dogstar and Relative Motion were all
   // found days late by audit-aggregator-gap. The site (now Squarespace; reviewsgate.com is a different,
   // unrelated site and /feed/ 404s) serves its reviews as RSS at /all-reviews?format=rss.
