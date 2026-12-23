@@ -839,5 +839,36 @@
       }
     ],
     "queuedAt": "2026-12-23T03:39:06.985Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9800-speed",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9800-speed",
+    "description": "land.yml did not land land/bro-9800-speed: the unit-tests-node gate went red at 2bb8054c38. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51238375144",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9800-speed"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "2bb8054c384e9328ee3a31c9cb75df331000d248"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51238375144"
+      }
+    ],
+    "queuedAt": "2026-12-23T03:57:21.805Z"
   }
 ]

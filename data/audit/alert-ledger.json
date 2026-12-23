@@ -64412,13 +64412,13 @@
       "title": "Test red on main: BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
       "firstSeen": "2026-12-22T00:21:04.484Z",
       "incidentOpenedAt": "2026-12-22T00:21:04.484Z",
-      "lastSeen": "2026-12-23T03:39:06.941Z",
+      "lastSeen": "2026-12-23T03:57:21.902Z",
       "lastNotifiedAt": "2026-12-23T00:21:10.677Z",
       "lastSurfacedAt": "2026-12-23T00:21:10.677Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "land:land/bro-9735-tony-early-contenders": {
       "status": "resolved",
@@ -64776,9 +64776,23 @@
       "title": "Test red on main: REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure]",
       "firstSeen": "2026-12-23T03:39:06.984Z",
       "incidentOpenedAt": "2026-12-23T03:39:06.984Z",
-      "lastSeen": "2026-12-23T03:39:06.984Z",
+      "lastSeen": "2026-12-23T03:57:21.930Z",
       "lastNotifiedAt": "2026-12-23T03:39:06.984Z",
       "lastSurfacedAt": "2026-12-23T03:39:06.984Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "silentRefires": 1
+    },
+    "land:land/bro-9800-speed": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9800-speed",
+      "firstSeen": "2026-12-23T03:57:21.804Z",
+      "incidentOpenedAt": "2026-12-23T03:57:21.804Z",
+      "lastSeen": "2026-12-23T03:57:21.804Z",
+      "lastNotifiedAt": "2026-12-23T03:57:21.804Z",
+      "lastSurfacedAt": "2026-12-23T03:57:21.804Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
