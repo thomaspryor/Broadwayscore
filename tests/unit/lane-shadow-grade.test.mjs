@@ -377,3 +377,12 @@ test('a score gap says when the lane was anchored to a rating it read off the pa
   const plain = grade.gradeShadowReport({ ...REPORT, reviews: [rev('both', { url, outlet: 'theater-scene', laneScore: 41, siteScore: 78 })] }, { replayAnchorAt: '2026-10-30T02:00:00Z' });
   assert.doesNotMatch(grade.gradeMarkdown(plain), /read a printed/);
 });
+
+test('one Variety article under two sections is a duplicate even with no byline (BRO-9802)', () => {
+  const slug = 'balusters-broadway-review-anika-noni-rose-richard-thomas-brilliant-comedy-1236726809';
+  const rep = { show: 'x', night: '2026-04-21', reviews: [
+    rev('both', { url: `https://variety.com/2026/legit/news/${slug}`, outlet: 'variety', critic: null, laneScore: 94, siteScore: 94 }),
+    rev('lane-only', { url: `https://variety.com/2026/legit/reviews/${slug}`, outlet: 'variety', critic: null, laneScore: 94 }),
+  ] };
+  assert.equal(grade.gradeShadowReport(rep).duplicates.length, 1);
+});

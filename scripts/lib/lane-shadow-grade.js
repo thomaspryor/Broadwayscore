@@ -155,7 +155,9 @@ function gradeShadowReport(rep, opts = {}) {
   // Two lane rows are one review when they share an outlet and either the same critic or the same article path (one
   // review on two hosts: independent.co.uk and the-independent.com). A missing byline alone is not enough: an outlet
   // with two critics (NYSR) where one row lacks a byline would otherwise fail every replay.
-  const pathOf = (u) => { try { return new URL(u).pathname.replace(/\/+$/, '').toLowerCase(); } catch { return null; } };
+  // The lane's article key's path, so one article's section spellings (Variety /news/ and /reviews/, BRO-9802) match too.
+  const { canonicalUrl } = require('./opening-night-lane/discovery');
+  const pathOf = (u) => { try { return new URL(canonicalUrl(u) || u).pathname.replace(/\/+$/, '').toLowerCase(); } catch { return null; } };
   const same = (a, b) => {
     const ca = criticKey(a.critic); const cb = criticKey(b.critic);
     return (ca && cb && ca === cb) || Boolean(pathOf(a.url) && pathOf(a.url) === pathOf(b.url));

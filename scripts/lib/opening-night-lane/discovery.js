@@ -155,7 +155,13 @@ const hostMatches = (host, list) => !!host && list.some((h) => host === h || hos
  * fragment, no trailing slash, no AMP suffix. Returns null for redirect wrappers and anything unparseable: the real
  * article behind a wrapper is unknown, and guessing would split one review across two keys.
  */
-function canonicalUrl(url) {
+function canonicalUrl(url) { return canonicalForm(url, true); }
+
+/** canonicalUrl without folding outlet section variants: the URL's real path, for path classifiers (nonReviewReason,
+ *  hasReviewSignal) that must still see /news/ or /features/ (BRO-9802 review: a folded /reviews/ key let news through). */
+function canonicalPath(url) { return canonicalForm(url, false); }
+
+function canonicalForm(url, foldSections) {
   let u;
   try { u = new URL(String(url).replace(/&amp;/g, '&').trim()); } catch { return null; }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
@@ -172,7 +178,9 @@ function canonicalUrl(url) {
   // Variety serves one article under every section (/2026/legit/news/<slug>-<id> 301s to /2026/legit/reviews/<slug>-<id>):
   // the trailing id is the article, the section is not. Fold the section so both spellings are one key (BRO-9802: the
   // Balusters replay scored Brent Lang twice, once per section, counted as a duplicate AND a false positive).
-  if (host === 'variety.com') p = p.replace(/^\/(\d{4})\/([a-z0-9-]+)\/[a-z0-9-]+\/([^/]*-\d{6,})$/i, '/$1/$2/reviews/$3');
+  // Key only: the folded path is never classified or fetched (collect classifies canonicalPath of the raw URL).
+  // 9+ digits, the id rule review-normalization.js canonicalArticleKey uses for Variety.
+  if (foldSections && host === 'variety.com') p = p.replace(/^\/(\d{4})\/([a-z0-9-]+)\/[a-z0-9-]+\/([^/]*-\d{9,})$/i, '/$1/$2/reviews/$3');
   u.pathname = p === '' ? '/' : p;
   return u.toString().replace(/\/$/, '');
 }
@@ -1655,7 +1663,11 @@ async function runDiscoveryPass({
         continue;
       }
       const prior = byKey.get(key);
-      const next = { ...c, url: key, fetchUrl: c.fetchUrl || c.url, adapter: adapterName }; // fetch the URL as the outlet published it; dedupe on the canonical form
+      // fetch the URL as the outlet published it; dedupe on the canonical key; classify on the real path (canonicalPath keeps
+      // the section the key may fold, so a Variety /news/ story is still judged as /news/, BRO-9802).
+      // Only a form of this same article counts (its own key is key): elsewhere url stays the key, exactly as before.
+      const realPath = [c.fetchUrl, c.url].map(canonicalPath).find((p) => p && canonicalUrl(p) === key) || key;
+      const next = { ...c, url: realPath, fetchUrl: c.fetchUrl || c.url, adapter: adapterName };
       // The same article from several sources keeps the strongest claim: an aggregator citation beats an index sighting.
       // Every source's excerpt is kept, whichever claim wins: each is one more quote the scorer can read.
       const excerpts = (prior && (prior.excerpts || c.excerpts)) ? { ...(prior.excerpts || {}), ...(c.excerpts || {}) } : undefined;
@@ -1672,6 +1684,9 @@ async function runDiscoveryPass({
         if (!kept.outletId && other.outletId) kept.outletId = other.outletId;
         if (!kept.aggregatorDate && other.aggregatorDate) kept.aggregatorDate = other.aggregatorDate;
         if (!kept[PREFETCHED_PAGE] && other[PREFETCHED_PAGE]) kept[PREFETCHED_PAGE] = other[PREFETCHED_PAGE];
+        // Two paths of one article (a Variety /news/ and /reviews/ spelling, BRO-9802): judge it by the one that reads as
+        // a review, so an uncited /news/ sighting seen first does not reject the article.
+        if (other.url !== kept.url && nonReviewReason(kept.url) && !nonReviewReason(other.url)) { kept.url = other.url; kept.fetchUrl = other.fetchUrl; }
       }
       byKey.set(key, kept);
     }
@@ -1766,7 +1781,10 @@ async function runDiscoveryPass({
       // verdict is 'page-not-tagged-review', which is final, so a news story is fetched once a night, not every pass.
       const reviewLikeNow = memoed && c.source !== 'aggregator' && ((memoed.reason === 'not-review-like' && (looksReviewLike(c, show) || pageTagDecides(c)))
         || (memoed.reason === 'page-not-tagged-review' && looksReviewLike(c, show)));
-      const rejudge = citedNow || vettedNow || reviewLikeNow;
+      // And a path rejection made for another spelling of this article (Variety's /news/ path, BRO-9802) when this
+      // sighting's own path reads as a review. One spelling per key everywhere else, so this cannot fire there.
+      const pathNow = memoed && memoed.reason === 'non-review-path' && !nonReviewReason(c.url);
+      const rejudge = citedNow || vettedNow || reviewLikeNow || pathNow;
       const stands = memoed && !rejudge && (c.aggregatorCited ? AGGREGATOR_FINAL.has(memoed.reason) : FINAL_REASONS.has(memoed.reason));
       const tries = memoed && (memoed.reason === 'date-check-failed' ? dateFailsOf(memoed) : memoed.attempts);
       if (stands || (memoed && tries >= MAX_DATE_CHECK_ATTEMPTS && !c.aggregatorCited && !rejudge)) { pending.delete(key); continue; } // decided before
