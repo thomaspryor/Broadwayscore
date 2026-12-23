@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, type ReactNode } from 'react';
+import { clampDateInput } from '@/lib/clamp-date-input';
 
 interface DatePickerButtonProps {
   /** YYYY-MM-DD (type='date') or HH:MM (type='time'), or '' when unset. */
@@ -82,12 +83,14 @@ export default function DatePickerButton({
         onChange={e => {
           e.stopPropagation();
           if (isCoarse()) { staged.current = e.target.value; return; }
-          onChange(e.target.value);
+          onChange(clampDateInput(e.target.value, min, max));
         }}
         onBlur={() => {
           if (staged.current === null) return;
-          const v = staged.current;
+          const v = clampDateInput(staged.current, min, max); // iPhone Safari ignores min/max
           staged.current = null;
+          // No re-render follows when the bounded date equals the saved one, so put it back in the field here.
+          if (inputRef.current && inputRef.current.value !== v) inputRef.current.value = v;
           if (v !== value) onChange(v);
         }}
         onClick={e => e.stopPropagation()}
