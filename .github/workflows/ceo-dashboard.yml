@@ -78,17 +78,23 @@ jobs:
             fi
           done
 
-      # The Monday iPhone app email, drawn from the page just saved. Off until the owner says yes
-      # (repo variable APP_EMAIL_ENABLED). It goes once a week: the backup run sends it only when
-      # the first did not, and it refuses a page that is not last week's.
-      - name: Send the Monday app email
-        if: vars.APP_EMAIL_ENABLED == 'true'
+      # The Monday owner emails, drawn from the page just saved. Each has its own switch (repo
+      # variables AFFILIATE_EMAIL_V2 and APP_EMAIL_ENABLED). Each goes once a week: the backup run
+      # sends only what the first did not. They refuse a page, or app numbers, that are not last week's.
+      - name: Send the Monday emails
+        if: vars.AFFILIATE_EMAIL_V2 == 'true' || vars.APP_EMAIL_ENABLED == 'true'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          REVENUE: ${{ vars.AFFILIATE_EMAIL_V2 }}
+          APP: ${{ vars.APP_EMAIL_ENABLED }}
         run: |
           if [ "$(TZ=America/New_York date +%u)" != "1" ]; then echo "Not Monday."; exit 0; fi
-          node scripts/send-owner-dashboard-email.js --kind=app --page=/tmp/core-data-checkout/analytics/ceo-dashboard.json
+          FAILED=0
+          send() { node scripts/send-owner-dashboard-email.js --kind="$1" --page=/tmp/core-data-checkout/analytics/ceo-dashboard.json || FAILED=1; }
+          if [ "$REVENUE" = "true" ]; then send revenue; fi
+          if [ "$APP" = "true" ]; then send app; fi
+          exit $FAILED
 
       - name: Fail when a source has been down for 3 days
         if: ${{ !cancelled() }}

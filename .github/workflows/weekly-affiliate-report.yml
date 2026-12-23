@@ -6,7 +6,7 @@ on:
     - cron: '0 13 * * 1'
   workflow_dispatch: {}
 
-# One job only: this run's conclusion means "the email was delivered" (the
+# One job only: while the old report is on, this run's conclusion means "the email was delivered" (the
 # send step exits 1 when Resend returns no email id), so check-cron-health's
 # CRITICAL_CRONS can watch it. The link-integrity probe that used to be a
 # second job here lives in affiliate-link-integrity.yml (BRO-4951): its push
@@ -29,31 +29,12 @@ jobs:
         with:
           node-version: '22'
 
-      # BRO-9749: the ticket revenue email drawn from the owner dashboard sends instead of the old
-      # report once the owner says yes and repo variable AFFILIATE_EMAIL_V2 is 'true'. It refuses a
-      # saved page that is not last week's. If it fails before sending, the old report below still
-      # goes out, so a bad week never leaves the owner with nothing.
-      - name: Fetch the saved dashboard page
-        if: vars.AFFILIATE_EMAIL_V2 == 'true'
-        continue-on-error: true
-        env:
-          TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
-        run: |
-          . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
-          git_net 150 clone --depth 1 "https://x-access-token:${TOKEN}@github.com/thomaspryor/broadway-scorecard-data.git" /tmp/finance-data
-
-      - name: Send new affiliate email
-        id: v2
-        if: vars.AFFILIATE_EMAIL_V2 == 'true'
-        continue-on-error: true
-        env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-        run: node scripts/send-owner-dashboard-email.js --kind=revenue --page=/tmp/finance-data/analytics/ceo-dashboard.json
-
+      # BRO-9749: with repo variable AFFILIATE_EMAIL_V2 'true' this old report stands aside for the
+      # ticket revenue email, which ceo-dashboard.yml sends from the page it has just built (so the
+      # email can never miss a late page). That job goes red when the email does not go out.
       - name: Generate affiliate report
         id: report
-        if: vars.AFFILIATE_EMAIL_V2 != 'true' || (steps.v2.outcome == 'failure' && steps.v2.outputs.attempted != 'true')
+        if: vars.AFFILIATE_EMAIL_V2 != 'true'
         env:
           IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
           IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
@@ -71,11 +52,10 @@ jobs:
           # stderr must not land in the email (BRO-8220). Shown in the log.
           node scripts/affiliate-report.js --days 7 > /tmp/report.txt 2>>/tmp/report-stderr.txt \
             || { cat /tmp/report-stderr.txt; exit 1; }
-          cat /tmp/report.txt
           cat /tmp/report-stderr.txt
 
       - name: Send email via Resend
-        if: vars.AFFILIATE_EMAIL_V2 != 'true' || (steps.v2.outcome == 'failure' && steps.v2.outputs.attempted != 'true')
+        if: vars.AFFILIATE_EMAIL_V2 != 'true'
         # BRO-8715: this email keeps sending; only the owner decides if it is ever folded into the Monday traffic email.
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -101,22 +81,6 @@ jobs:
             echo "::error::Resend did not return an email id — report was NOT delivered"
             exit 1
           fi
-
-      # The old report covered for a failed new email: say so, or the switch looks like it works.
-      - name: Notify that the new affiliate email failed
-        if: steps.v2.outcome == 'failure'
-        uses: ./.github/actions/notify-failure
-        with:
-          title: 'New affiliate email failed'
-          severity: 'warning'
-          description: 'The ticket revenue email (scripts/send-owner-dashboard-email.js) failed. If it failed before trying to send, the old report went out instead; if it failed while sending, nothing more was sent in case it was delivered. Read the "Send new affiliate email" step log.'
-
-      # Failed mid-send: the old report was held back to avoid a double email, so the run must go red.
-      - name: Fail when the new email failed while sending
-        if: steps.v2.outcome == 'failure' && steps.v2.outputs.attempted == 'true'
-        run: |
-          echo "::error::The new affiliate email failed after trying to send; check the owner's inbox before re-running."
-          exit 1
 
       - name: Notify on failure
         if: failure()

@@ -24,8 +24,6 @@ async function main() {
   const { view } = JSON.parse(fs.readFileSync(args.page, 'utf8'));
   const res = await sendDashboardEmail(args.kind, view, {
     dryRun: !!args['dry-run'], to: typeof args['send-to'] === 'string' ? args['send-to'] : undefined,
-    // Read by the workflow: a failure after this point may still have delivered.
-    onAttempt: () => { if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'attempted=true\n'); },
   });
   if (args['dry-run'] && typeof args['html-out'] === 'string') fs.writeFileSync(args['html-out'], res.html);
   console.log(res.sent ? `sent (${res.id})` : `not sent: ${res.reason}`);

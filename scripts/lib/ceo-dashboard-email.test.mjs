@@ -37,6 +37,14 @@ test('without the customer split or the funnel there is no revenue email', () =>
   for (const id of ['new-existing', 'funnel-steps']) { const v = make(); for (const s of v.sections) s.cards = s.cards.filter((x) => x.id !== id); assert.throws(() => buildOwnerEmail('revenue', v), new RegExp(id)); }
 });
 
+test('the app email never goes out on old, missing or half-answered app numbers', async () => {
+  const card = (v, id) => v.sections.flatMap((s) => s.cards).find((x) => x.id === id);
+  const old = make(); card(old, 'app-daily').stale = 'App numbers are from December 13.'; assert.throws(() => buildOwnerEmail('app', old), /not last week/);
+  const none = make(); card(none, 'dau-wau-mau').blocks[0].rows.pop(); assert.throws(() => buildOwnerEmail('app', none), /no iPhone app counts/);
+  const wait = make(); wait.sections[4].cards.push({ id: 'app-downloads', title: 'Downloads each day', sub: '', blocks: [{ type: 'note', text: 'This source has not answered yet.' }] });
+  const m = buildOwnerEmail('app', wait); assert.ok(!m.html.includes('Downloads each day') && !m.html.includes('</strong> .'));
+});
+
 test('an old page is never sent as this week, and a week goes out once', async () => {
   process.env.OWNER_EMAIL = 'owner@example.com';
   await assert.rejects(run({ now: MON + 7 * 864e5 }), /not 2026-12-27/);

@@ -19,19 +19,15 @@ test('traffic report owner email has no vars.* gate', () => {
   assert.match(s, /if: always\(\) && inputs\.send_email != 'false'/);
 });
 
-// BRO-9749: the old affiliate report steps only stand aside for the redesigned email the owner
-// approves (AFFILIATE_EMAIL_V2), and still send whenever that email fails. No other gate.
-test('affiliate report email: no gate except the owner-approved new email, with fallback', () => {
+// BRO-9749: the old affiliate report only stands aside for the ticket revenue email the owner
+// approved (AFFILIATE_EMAIL_V2, Dec 23 2026), which the dashboard job then sends. No other gate.
+test('affiliate report email: no gate except the owner-approved new email', () => {
   const y = read('weekly-affiliate-report.yml');
-  const gate = "if: vars.AFFILIATE_EMAIL_V2 != 'true' || (steps.v2.outcome == 'failure' && steps.v2.outputs.attempted != 'true')";
   for (const name of ['Generate affiliate report', 'Send email via Resend']) {
-    const s = step(y, name);
-    const ifs = s.match(/\n\s+if:.*/g) || [];
-    assert.deepEqual(ifs.map((l) => l.trim()), [gate], name);
+    const ifs = step(y, name).match(/\n\s+if:.*/g) || [];
+    assert.deepEqual(ifs.map((l) => l.trim()), ["if: vars.AFFILIATE_EMAIL_V2 != 'true'"], name);
   }
-  const v2 = step(y, 'Send new affiliate email');
-  assert.match(v2, /continue-on-error: true/);
-  assert.match(v2, /id: v2/);
+  assert.doesNotMatch(y, /^\s*cat \/tmp\/report\.txt/m, 'the public log must not print the figures');
 });
 
 // BRO-9305: the growth brief was folded into the traffic email and retired (owner, 2026-12-14).
@@ -40,12 +36,14 @@ test('the retired growth brief stays retired: one Monday owner email', () => {
   assert.ok(!fs.existsSync(new URL('../../scripts/weekly-growth-brief.js', import.meta.url)));
 });
 
-// BRO-9749: the app email rides the dashboard job, after the page is saved, so it never mails an old page.
-test('Monday app email: off until approved, Monday only, after the page is saved, failure is red', () => {
+// BRO-9749: both ride the dashboard job, after the page is saved, so a late page never costs a week.
+test('Monday emails: New York Monday only, after the page is saved, one failing does not stop the other, failure is red', () => {
   const y = read('ceo-dashboard.yml');
-  const s = step(y, 'Send the Monday app email');
-  assert.match(s, /if: vars\.APP_EMAIL_ENABLED == 'true'/);
+  const s = step(y, 'Send the Monday emails');
   assert.match(s, /TZ=America\/New_York date \+%u\)" != "1"/);
+  assert.match(s, /"\$REVENUE" = "true" \]; then send revenue/);
+  assert.match(s, /"\$APP" = "true" \]; then send app/);
+  assert.match(s, /\|\| FAILED=1/); assert.match(s, /exit \$FAILED/);
   assert.doesNotMatch(s, /continue-on-error/);
-  assert.ok(y.indexOf('- name: Save the page') < y.indexOf('- name: Send the Monday app email'));
+  assert.ok(y.indexOf('- name: Save the page') < y.indexOf('- name: Send the Monday emails'));
 });

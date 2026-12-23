@@ -144,19 +144,20 @@ const APP = {
   key: 'app', from: 'BWSC App', hash: 'app',
   must: ['dau-wau-mau', 'app-daily', 'app-actions', 'app-quality'],
   charts: ['app-daily', 'app-downloads'],
-  subject: (c, end) => { const r = c.get('dau-wau-mau').blocks[0].rows.find((x) => /app/i.test(x[0].v)); return `iPhone app, week of ${monday(end)}: ${r[2].v} people, ${r[1].v} a day`; },
+  subject: (c, end) => { const r = c.get('dau-wau-mau').blocks[0].rows.find((x) => /app/i.test(x[0].v)); if (!r) throw new Error('the saved dashboard has no iPhone app counts'); if (c.get('app-daily').stale) throw new Error('the iPhone app numbers are not last week’s'); return `iPhone app, week of ${monday(end)}: ${r[2].v} people, ${r[1].v} a day`; },
   body(c, view, images) {
     const g = (id) => c.get(id); const dwm = g('dau-wau-mau').blocks[0];
     const app = dwm.rows.find((x) => /app/i.test(x[0].v));
     const v = (x) => (x && typeof x === 'object' ? x : { v: x }); const people = v(app[2]).v; const did = (l) => g('app-actions').blocks[0].rows.find((r) => r[0] === l); const back = did('Came back another day'); const tap = did('Tapped a ticket link');
+    const dl = g('app-downloads') && g('app-downloads').blocks.some((b) => b.type === 'chart') ? g('app-downloads') : null; // no chart = Apple has not answered
     const box = (label, x, line) => ({ blocks: [{ label, value: v(x).v, pills: [], lines: [v(x).s || line] }] });
     return [
       `<h1 style="font-size:22px;line-height:1.25;margin:0 0 8px;">iPhone app, week of ${esc(monday(view.end))}</h1>`,
-      para(`<strong>${esc(g('app-daily').sub)}</strong>${g('app-downloads') ? ` ${esc(g('app-downloads').sub.split('. ')[0])}.` : ''}`, 'font-size:16px;'),
-      back && tap && para(esc(`Of the ${people} people, ${v(back[1]).v} came back on another day and ${v(tap[1]).v} tapped a ticket link.${Number(String(people).replace(/,/g, '')) < 50 ? ' Numbers this small swing a lot from week to week, so watch the direction, not the size.' : ''}`)),
+      para(`<strong>${esc(g('app-daily').sub)}</strong>${dl ? ` ${esc(dl.sub.split('. ')[0])}.` : ''}`, 'font-size:16px;'),
+      back && tap && people !== '0' && para(esc(`Of the ${people} people, ${v(back[1]).v} came back on another day and ${v(tap[1]).v} tapped a ticket link.${Number(String(people).replace(/,/g, '')) < 50 ? ' Numbers this small swing a lot from week to week, so watch the direction, not the size.' : ''}`)),
       tiles([box('DAU, daily', app[1], 'people on an average day'), box('WAU, weekly', app[2], 'people last week'), box('MAU, monthly', app[3], 'people in 28 days')]),
       draw(g('app-daily'), { images, sub: 'First day means the first time that person used it.' }),
-      draw(g('app-downloads'), { images }),
+      draw(dl, { images }),
       draw(g('app-stayed')),
       h2('Active people: app, accounts and website'), draw(g('dau-wau-mau')),
       h2(g('app-actions').title), draw(g('app-actions'), { title: null }), h2('Quality'), draw(g('app-quality'), { title: null }),

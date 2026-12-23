@@ -5,7 +5,7 @@ const { sendOwnerEmail, findEarlierSend } = require('../owner-email-send');
 const { buildOwnerEmail, chartSource } = require('./email');
 const { windowFor } = require('./dates');
 
-async function sendDashboardEmail(kind, view, { to, dryRun = false, now = Date.now(), onAttempt, render = renderChartPng, findEarlier = findEarlierSend, send = sendOwnerEmail } = {}) {
+async function sendDashboardEmail(kind, view, { to, dryRun = false, now = Date.now(), render = renderChartPng, findEarlier = findEarlierSend, send = sendOwnerEmail } = {}) {
   const want = windowFor(new Date(now)).end;
   if (view.end !== want) throw new Error(`the saved page covers the week to ${view.end}, not ${want}`);
   const attachments = []; const images = {};
@@ -23,7 +23,6 @@ async function sendDashboardEmail(kind, view, { to, dryRun = false, now = Date.n
     const earlier = await findEarlier({ subjectNeedle: mail.subject.split(':')[0], to: owner, sinceMs: Date.parse(`${view.end}T00:00:00Z`), startsWith: true });
     if (earlier) return { sent: false, alreadySent: true, reason: `already sent (${earlier.id})`, subject, html: mail.html };
   }
-  if (onAttempt) onAttempt();
   const { id } = await send({ fromName: mail.from, subject, html: mail.html, attachments, to: owner, keyPrefix: `dashboard-${mail.key}`, weekKey: view.end, payloadHash: to ? String(now) : '' });
   return { sent: true, id, subject, html: mail.html };
 }
