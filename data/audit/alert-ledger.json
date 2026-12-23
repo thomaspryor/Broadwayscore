@@ -182,20 +182,18 @@
       "silentRefires": 4
     },
     "health-check:Sync: baseline drift": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "BSC Daily: Sync: baseline drift",
       "firstSeen": "2026-07-24T07:50:35.775Z",
-      "incidentOpenedAt": "2026-12-19T08:00:05.433Z",
+      "incidentOpenedAt": "2026-12-23T17:15:35.209Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-19T08:00:05.433Z",
-      "lastNotifiedAt": "2026-12-19T08:00:05.433Z",
-      "lastSurfacedAt": "2026-12-19T08:00:05.433Z",
-      "notifyCount": 16,
+      "lastSeen": "2026-12-23T17:15:35.209Z",
+      "lastNotifiedAt": "2026-12-23T17:15:35.209Z",
+      "lastSurfacedAt": "2026-12-23T17:15:35.209Z",
+      "notifyCount": 17,
       "cardId": null,
-      "linearIdentifier": "BRO-9607",
-      "resolvedAt": "2026-12-23T08:53:37.126Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": "BRO-9829"
     },
     "health-check:Quality: corpus drift": {
       "status": "resolved",
@@ -17275,12 +17273,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T08:53:43.258Z",
+      "lastSeen": "2026-12-23T17:15:39.048Z",
       "lastNotifiedAt": "2026-12-23T08:53:43.258Z",
       "lastSurfacedAt": "2026-12-23T08:53:43.258Z",
       "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": "BRO-7976"
+      "linearIdentifier": "BRO-7976",
+      "silentRefires": 1
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "resolved",
@@ -17851,14 +17850,15 @@
       "firstSeen": "2026-10-14T02:45:34.242Z",
       "incidentOpenedAt": "2026-12-23T08:53:40.746Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T08:53:40.746Z",
+      "lastSeen": "2026-12-23T17:15:39.028Z",
       "lastNotifiedAt": "2026-12-23T08:53:40.746Z",
       "lastSurfacedAt": "2026-12-23T08:53:40.746Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-9811",
       "notifyCountAtRelease": 8,
-      "sweptTracker": "BRO-8038"
+      "sweptTracker": "BRO-8038",
+      "silentRefires": 1
     },
     "guard-audit:bd-serp_api1": {
       "status": "resolved",
@@ -35386,14 +35386,15 @@
       "firstSeen": "2026-11-01T14:12:22.241Z",
       "incidentOpenedAt": "2026-12-23T08:53:37.334Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T08:53:37.334Z",
+      "lastSeen": "2026-12-23T17:15:39.005Z",
       "lastNotifiedAt": "2026-12-23T08:53:37.334Z",
       "lastSurfacedAt": "2026-12-23T08:53:37.334Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-9544",
       "notifyCountAtRelease": 2,
-      "sweptTracker": "BRO-6969"
+      "sweptTracker": "BRO-6969",
+      "silentRefires": 1
     },
     "coverage-holes:tosca-off-broadway-2026": {
       "status": "resolved",
@@ -52022,13 +52023,13 @@
       "firstSeen": "2026-11-26T11:05:47.950Z",
       "incidentOpenedAt": "2026-11-26T11:05:47.950Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T08:53:37.174Z",
+      "lastSeen": "2026-12-23T17:15:38.798Z",
       "lastNotifiedAt": "2026-12-21T08:57:30.797Z",
       "lastSurfacedAt": "2026-12-21T08:57:30.797Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-8432",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "express-retry-still-thin:hole-off-broadway-2026": {
       "status": "resolved",
@@ -53655,12 +53656,13 @@
       "title": "7 included reviews whose url names another place need a person's look",
       "firstSeen": "2026-11-30T11:45:11.173Z",
       "incidentOpenedAt": "2026-12-19T07:55:50.792Z",
-      "lastSeen": "2026-12-23T08:49:36.180Z",
+      "lastSeen": "2026-12-23T17:11:59.450Z",
       "lastNotifiedAt": "2026-12-23T08:49:36.180Z",
       "lastSurfacedAt": null,
       "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": "BRO-9606"
+      "linearIdentifier": "BRO-9606",
+      "silentRefires": 1
     },
     "land:land/bro-8561-newsletter-owner-edits": {
       "status": "resolved",
