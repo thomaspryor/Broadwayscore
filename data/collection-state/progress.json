@@ -139,7 +139,11 @@
     "irishtown-off-broadway-2025/front-row-center--david-walters.json",
     "stephen-sondheims-old-friends-2025/one-minute-critic--matthew-wexler.json",
     "the-last-five-years-2025/broadwaynews--brittani-samuel.json",
-    "the-last-five-years-2025/new-york-city-theatre--unknown.json"
+    "the-last-five-years-2025/new-york-city-theatre--unknown.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "galileo-2026/the-interested-bystander--cary-wong.json"
   ],
   "failed": [
     "medea-off-broadway-2026/express-uk--neil-norman.json",
@@ -188,11 +192,8 @@
     "youre-a-good-man-charlie-brown-off-broadway-2026/theater-pizzazz--sandi-durell.json",
     "silver-manhattan-off-broadway-2026/theatermania--unknown.json",
     "spread-off-broadway-2026/whatsonstage--michael-coveney.json",
-    "bigfoot-off-broadway-2026/theater-life--paulanne-simmons.json",
     "bigfoot-off-broadway-2026/whatsonstage--unknown.json",
-    "the-little-mermaid-the-musical-off-broadway-2026/broadwayworld--kaitlin-milligan.json",
     "dracula-west-end-2025/talkinbroadway--unknown.json",
-    "the-dinosaurs-off-broadway-2026/theater-life--david-sheward.json",
     "arcadia-west-end-2026/backstage--erik-haagensen.json",
     "end-west-end-2025/camdennewjournal--lucy-popescu.json",
     "two-strangers-bway-2025/theater-life--patrick-christiano.json",
@@ -209,9 +210,7 @@
     "murdoch-the-final-interview-off-broadway-2025/theater-life--paulanne-simmons.json",
     "art-2025/broadwaynews--michael-abourizk.json",
     "the-white-chip-off-west-end-2025/whatsonstage--miriam-sallon.json",
-    "heathers-the-musical-off-broadway-2025/thereviewshub--clare-doyle.json",
     "heathers-the-musical-off-broadway-2025/the-interested-bystander--cary-wong.json",
-    "heathers-the-musical-off-broadway-2025/west-end-best-friend--unknown.json",
     "stereophonic-west-end-2025/nytimes--unknown.json",
     "dead-outlaw-2025/vulture--jackson-mchenry.json",
     "real-women-have-curves-2025/talkinbroadway--kimberly-ramirez.json",
@@ -321,11 +320,10 @@
       "irishtown-off-broadway-2025/front-row-center--david-walters.json",
       "stephen-sondheims-old-friends-2025/one-minute-critic--matthew-wexler.json",
       "the-last-five-years-2025/broadwaynews--brittani-samuel.json",
-      "the-last-five-years-2025/new-york-city-theatre--unknown.json"
-    ],
-    "amp": [
-      "data/review-texts/the-outsiders-2024/hollywood-reporter--angie-han.json",
-      "data/review-texts/the-outsiders-2024/hollywood-reporter--david-rooney.json"
+      "the-last-five-years-2025/new-york-city-theatre--unknown.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json",
+      "galileo-2026/the-interested-bystander--cary-wong.json"
     ],
     "amp": [],
     "browserbase": [
@@ -341,13 +339,6 @@
       "hamilton-2015/nytimes--maya-phillips.json",
       "data/review-texts/rent-west-end-2026/financialtimes--sarah-hemming.json",
       "data/review-texts/ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json"
-    ],
-    "directCookies": [
-      "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json",
-      "operation-mincemeat-west-end-2024/mail-on-sunday--neil-armstrong.json",
-      "the-phantom-of-the-opera-west-end-1986/daily-mail--emma-powell.json",
-      "martin-guerre-west-end-2026/daily-mail--unknown.json",
-      "liberation-royal-exchange-regional-2025/daily-mail--unknown.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -429,11 +420,12 @@
       "the-bathroom-attendant-off-broadway-2026/stagebuddy--unknown.json",
       "giant-2026/hollywood-reporter--caitlin-huston.json",
       "mexodus-off-broadway-2026/dailybeast--tim-teeman.json",
-      "our-brother-oran-mor-regional-2025/broadwayworld--natalie-odonoghue.json"
+      "our-brother-oran-mor-regional-2025/broadwayworld--natalie-odonoghue.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json"
     ]
   },
   "startTime": "2026-12-23T11:12:25.100Z",
-  "lastProcessed": "the-last-five-years-2025/new-york-city-theatre--unknown.json",
+  "lastProcessed": "galileo-2026/the-interested-bystander--cary-wong.json",
   "log": [
     {
       "t": "2026-12-23T15:29:16.087Z",
@@ -464,5 +456,9 @@
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
+  ],
+  "recoveredAfterFailure": [
+    "bigfoot-off-broadway-2026/theater-life--paulanne-simmons.json",
+    "the-dinosaurs-off-broadway-2026/theater-life--david-sheward.json"
   ]
 }
