@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9828",
   "planId": "96899608-eaf2-41aa-b9e9-46cedf11af01",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-23T17:07:23.115Z",
   "submitter": {
     "name": null,
@@ -175,5 +175,114 @@
         "description": "BRO-9828: live page is titled Review, dated Nov 9 2018, of the Nov 7 2018 performance at the Broadway Theatre; the old verdict called it a preview"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-23T18:50:11.204Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted king-charles-iii-2015/variety--marilyn-stasio.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "king-charles-iii-2015/variety--david-benedict.json criticName: \"David Benedict\" -> \"Marilyn Stasio\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved king-charles-iii-2015/variety--david-benedict.json → king-charles-iii-2015/variety--marilyn-stasio.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-visit-2015/variety--marilyn-stasio.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-visit-2015/variety--frank-rizzo.json criticName: \"Frank Rizzo\" -> \"Marilyn Stasio\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-visit-2015/variety--frank-rizzo.json → the-visit-2015/variety--marilyn-stasio.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted is-this-a-room-2021/nytimes--jesse-green.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "is-this-a-room-2021/nytimes--ben-brantley.json criticName: \"Ben Brantley\" -> \"Jesse Green\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved is-this-a-room-2021/nytimes--ben-brantley.json → is-this-a-room-2021/nytimes--jesse-green.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted living-on-love-2015/nytimes--charles-isherwood.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted living-on-love-2015/nytimes--ben-brantley.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "living-on-love-2015/nytimes--alexis-soloski.json criticName: \"Alexis Soloski\" -> \"Ben Brantley\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved living-on-love-2015/nytimes--alexis-soloski.json → living-on-love-2015/nytimes--ben-brantley.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-glass-menagerie-2017/onstage-blog--asya-gorovits.json criticName: \"Asya Gorovits\" -> \"David Vincent Kimel\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-glass-menagerie-2017/onstage-blog--asya-gorovits.json → the-glass-menagerie-2017/onstage-blog--david-vincent-kimel.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted king-kong-2018/limelight-magazine-au--kathryn-osenlund.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted king-kong-2018/wamc--clive-paget.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "king-kong-2018/limelight-magazine-au--clive-paget.json nonReviewManualClear: null -> \"BRO-9828: live page is titled Review, dated Nov 9 2018, of the Nov 7 2018 performance at the Broadway Theatre; the old verdict called it a preview\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "king-kong-2018/limelight-magazine-au--clive-paget.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "king-kong-2018/limelight-magazine-au--clive-paget.json rejectionReason: \"not_a_review\" -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
