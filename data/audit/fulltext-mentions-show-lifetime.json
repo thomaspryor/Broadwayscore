@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-12-23T09:13:29.558Z",
+  "updatedAt": "2026-12-23T17:36:02.805Z",
   "scanned": 5280,
-  "showsWithViolations": 507,
-  "totalViolations": 692,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "showsWithViolations": 508,
+  "totalViolations": 694,
+  "newSinceLastRun": 2,
+  "newViolationKeys": [
+    "stereophonic-2024::nyt-theater--jonathan-mandell.json",
+    "a-view-from-the-bridge-2010::abc-news--michael-kuchwara.json"
+  ],
   "actionableViolations": 6,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -27,6 +30,7 @@
     "stranger-things-2024::nytimes--houman-barekat.json",
     "illinoise-2024::nyt-theater--jonathan-mandell.json",
     "illinoise-2024::talkinbroadway--matthew-murray.json",
+    "stereophonic-2024::nyt-theater--jonathan-mandell.json",
     "the-wiz-2024::thestage--lane-williamson.json",
     "water-for-elephants-2024::thestage--lane-williamson.json",
     "an-enemy-of-the-people-2024::thestage--lane-williamson.json",
@@ -160,6 +164,7 @@
     "red-2010::nydailynews--joe-dziemianowicz.json",
     "looped-2010::wsj--terry-teachout.json",
     "a-behanding-in-spokane-2010::ap--michael-kuchwara.json",
+    "a-view-from-the-bridge-2010::abc-news--michael-kuchwara.json",
     "a-view-from-the-bridge-2010::hollywood-reporter--frank-scheck.json",
     "a-steady-rain-2009::ap--michael-kuchwara.json",
     "burn-the-floor-2009::ew--jennifer-armstrong.json",
@@ -892,6 +897,30 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "stereophonic-2024",
+      "title": "Stereophonic",
+      "openingDate": "2024-04-19",
+      "message": "nyt-theater/Jonathan Mandell (nyt-theater--jonathan-mandell.json) SHIPPED but fullText never mentions 'Stereophonic' (303 chars): https://newyorktheater.me/2024/04/19/stereophonic-opens-on-broadway/",
+      "violations": [
+        {
+          "filename": "nyt-theater--jonathan-mandell.json",
+          "url": "https://newyorktheater.me/2024/04/19/stereophonic-opens-on-broadway/",
+          "outletId": "nyt-theater",
+          "criticName": "Jonathan Mandell",
+          "haystackLength": 303,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -3909,8 +3938,24 @@
       "showId": "a-view-from-the-bridge-2010",
       "title": "A View From the Bridge",
       "openingDate": "2010-01-24",
-      "message": "hollywood-reporter/Frank Scheck (hollywood-reporter--frank-scheck.json) SHIPPED but fullText never mentions 'A View From the Bridge' (159 chars): http://www.hollywoodreporter.com/hr/film-reviews/a-view-from-the-bridge-theater-review-1004061445.story\n⚠️  abc-news/Michael Kuchwara (abc-news--michael-kuchwara.json) also too short to assess (0 chars): http://abcnews.go.com/Entertainment/wirestory?id=9650555&page=1\n⚠️  guardian/Charles Isherwood (guardian--charles-isherwood.json) also too short to assess (0 chars): https://www.theguardian.com/stage/2010/jan/25/a-view-from-the-bridge-review",
+      "message": "abc-news/Michael Kuchwara (abc-news--michael-kuchwara.json) SHIPPED but fullText never mentions 'A View From the Bridge' (181 chars): http://abcnews.go.com/Entertainment/wirestory?id=9650555&page=1\nhollywood-reporter/Frank Scheck (hollywood-reporter--frank-scheck.json) SHIPPED but fullText never mentions 'A View From the Bridge' (159 chars): http://www.hollywoodreporter.com/hr/film-reviews/a-view-from-the-bridge-theater-review-1004061445.story\n⚠️  guardian/Charles Isherwood (guardian--charles-isherwood.json) also too short to assess (0 chars): https://www.theguardian.com/stage/2010/jan/25/a-view-from-the-bridge-review",
       "violations": [
+        {
+          "filename": "abc-news--michael-kuchwara.json",
+          "url": "http://abcnews.go.com/Entertainment/wirestory?id=9650555&page=1",
+          "outletId": "abc-news",
+          "criticName": "Michael Kuchwara",
+          "haystackLength": 181,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        },
         {
           "filename": "hollywood-reporter--frank-scheck.json",
           "url": "http://www.hollywoodreporter.com/hr/film-reviews/a-view-from-the-bridge-theater-review-1004061445.story",
@@ -6685,14 +6730,14 @@
       "showId": "what-the-animals-say-off-west-end-2026",
       "title": "What The Animals Say",
       "openingDate": "2026-10-02",
-      "message": "reviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'What The Animals Say' (2061 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/what-the-animals-say-by-david-ireland-the-finborough-theatre-118-finborough-road-london-sw10-until-24-october-2026",
+      "message": "reviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'What The Animals Say' (2056 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/what-the-animals-say-by-david-ireland-the-finborough-theatre-118-finborough-road-london-sw10-until-24-october-2026",
       "violations": [
         {
           "filename": "reviewsgate--william-russell.json",
           "url": "https://www.reviewsgate.co.uk/all-reviews/what-the-animals-say-by-david-ireland-the-finborough-theatre-118-finborough-road-london-sw10-until-24-october-2026",
           "outletId": "reviewsgate",
           "criticName": "William Russell",
-          "haystackLength": 2061,
+          "haystackLength": 2056,
           "textIssuesFlag": true,
           "triage": {
             "bucket": "truncated",
@@ -15843,14 +15888,33 @@
     }
   ],
   "triage": {
-    "total": 692,
+    "total": 694,
     "counts": {
-      "excerpt": 114,
+      "excerpt": 116,
       "wrong-production": 6,
       "unresolved": 540,
       "truncated": 32
     },
     "outletPlans": [
+      {
+        "outletId": "abc-news",
+        "total": 1,
+        "counts": {
+          "excerpt": 1
+        },
+        "requiresArticleReview": true,
+        "candidates": [
+          {
+            "file": "a-view-from-the-bridge-2010/abc-news--michael-kuchwara.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        ]
+      },
       {
         "outletId": "act-three-the-reviews",
         "total": 5,
@@ -19624,9 +19688,9 @@
       },
       {
         "outletId": "nyt-theater",
-        "total": 2,
+        "total": 3,
         "counts": {
-          "excerpt": 1,
+          "excerpt": 2,
           "unresolved": 1
         },
         "requiresArticleReview": true,
@@ -19642,6 +19706,15 @@
           },
           {
             "file": "illinoise-2024/nyt-theater--jonathan-mandell.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "stereophonic-2024/nyt-theater--jonathan-mandell.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
