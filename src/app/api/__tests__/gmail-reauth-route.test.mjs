@@ -67,7 +67,7 @@ test('a signed link 302s to Google consent and sets a scoped HttpOnly state cook
     assert.ok(cookie.includes(part), `cookie lacks ${part}`);
   }
   const value = cookie.split(';')[0].split('=').slice(1).join('=');
-  assert.equal(g.parseCookieValue(value).state, loc.searchParams.get('state'));
+  assert.equal(g.parseCookieValue(value, SECRET).state, loc.searchParams.get('state'));
 });
 
 test('unsigned, tampered and expired links never reach Google', async () => {
@@ -122,7 +122,7 @@ test('the kill switch hides both routes', async () => {
 async function startedFlow() {
   const res = await start(signedQuery());
   const cookie = res.headers.get('set-cookie').split(';')[0].split('=').slice(1).join('=');
-  return { cookie, ...g.parseCookieValue(cookie) };
+  return { cookie, ...g.parseCookieValue(cookie, SECRET) };
 }
 
 test('callback with a matching state dispatches gmail-reauth.yml with a sealed grant only', async () => {

@@ -4,6 +4,7 @@ import { computeLeaderboard } from '@/lib/data-fantasy';
 import { FANTASY_SEASON, canonicalFantasyEmail } from '@/config/fantasy';
 import type { FantasyEntry } from '@/config/fantasy';
 import { rostersPublic, hiddenStandings } from '@/lib/fantasy-roster-privacy';
+import { isEmailFormat } from '@/lib/email-format';
 
 // Email search confirms "does this exact email have an entry" — an
 // existence oracle an attacker could otherwise run at unlimited scale
@@ -30,7 +31,6 @@ function checkEmailSearchRateLimit(ip: string): boolean {
   return true;
 }
 
-const EMAIL_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // PostgREST returns at most 1000 rows per request; read every page so entry
 // #1001 still ranks (and can win).
@@ -112,7 +112,7 @@ export async function GET(request: NextRequest) {
     const leagueName = request.nextUrl.searchParams.get('league')?.toLowerCase().trim() || null;
 
     if (emailQuery) {
-      if (!EMAIL_FORMAT_RE.test(emailQuery)) {
+      if (!isEmailFormat(emailQuery)) {
         return NextResponse.json({ entries: [], meta: { totalEntries: 0, season: FANTASY_SEASON, notFound: true } });
       }
 

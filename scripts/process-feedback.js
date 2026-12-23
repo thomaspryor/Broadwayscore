@@ -22,6 +22,7 @@ const { CLAUDE_SONNET } = require('./lib/models');
 const { loadPendingDiagnoses, mergePendingDiagnoses } = require('./lib/pending-diagnoses.js');
 const { buildCategorizationPrompt, parseCategorizedResponse } = require('./lib/feedback-categorize.js');
 const { planContentRequestActions } = require('./lib/content-request-routing.js');
+const { countRecentEntries, capFeedbackDispatches } = require('./lib/feedback-run-report.js');
 const { buildEntry: buildLedgerEntry, mergeEntries: mergeLedgerEntries } = require('./lib/feedback-request-ledger.js');
 const { listShowIdsWithImages } = require('./lib/show-images.js');
 const { mergeCorrectionSubmissions } = require('./lib/feedback-digest-correction-merge.js');
@@ -444,6 +445,8 @@ async function main() {
     // bug in the batch into silent oblivion).
     const bugDiagnoses = [];
     const newLedgerEntries = [];
+    let dispatchesToday = 0;
+    try { dispatchesToday = countRecentEntries(JSON.parse(fs.readFileSync(REQUEST_LEDGER_FILE, 'utf8'))); } catch { /* no ledger yet */ }
     let diagnosisAttempts = 0;
 
     // Catalog + on-disk image evidence for content-request routing. Loaded
@@ -566,6 +569,8 @@ async function main() {
           console.error(`  Routing failed, parking instead: ${err.message}`);
           contentActions = [{ kind: 'unroutable', reason: `router error: ${err.message}` }];
         }
+        // The form is anonymous and each action starts a paid run (BRO-9799).
+        contentActions = capFeedbackDispatches(contentActions, { startedToday: dispatchesToday + newLedgerEntries.length });
         const dispatchable = contentActions.filter((a) => a.workflow);
         // The workflow step in process-feedback.yml drains `contentActions`
         // from data/audit/pending-bug-diagnoses.json and calls

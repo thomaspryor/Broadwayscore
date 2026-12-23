@@ -33,6 +33,7 @@ if (require('./lib/cli-help').hasHelpFlag(process.argv.slice(2))) {
 }
 const { buildFixApprovalEmail, formatFieldValue } = require('./lib/email-templates.js');
 const { GPT54_MINI, CLAUDE_SONNET } = require('./lib/models');
+const { sourceFileProblem, oneLine } = require('./lib/untrusted-text.js');
 const { buildVerifierPrompt } = require('./lib/remediation-verifier');
 const { buildPlannerPrompt, buildReviewRecordContext } = require('./lib/remediation-planner-prompt');
 const { detectSystematicIssue } = require('./lib/systematic-fix-detection.js');
@@ -424,7 +425,9 @@ async function main() {
 
   // Relevant source code based on fix type
   if (diagnosis.fixType === 'code' || diagnosis.fixType === 'config') {
-    for (const f of (diagnosis.relevantFiles || []).slice(0, 3)) {
+    // The names come from a model that read a stranger's message, and the plan is public.
+    for (const f of (Array.isArray(diagnosis.relevantFiles) ? diagnosis.relevantFiles : []).slice(0, 3)) {
+      if (sourceFileProblem(ROOT, f)) continue;
       const content = loadFile(f, 30000);
       if (content) contextParts.push(`## ${f}\n\`\`\`\n${content}\n\`\`\``);
     }
@@ -508,8 +511,9 @@ async function main() {
         console.error('Proposal email failed:', err.message);
       }
     } else if (ownerEmail && !diagnosis.needsReview) {
-      const who = diagnosis.submitterName && diagnosis.submitterName !== 'Anonymous' ? diagnosis.submitterName : 'Someone';
-      const showRef = diagnosis.submitterShow ? ` about <strong>${diagnosis.submitterShow}</strong>` : '';
+      const readerText = (v, max) => oneLine(v, max).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const who = diagnosis.submitterName && diagnosis.submitterName !== 'Anonymous' ? readerText(diagnosis.submitterName, 80) : 'Someone';
+      const showRef = diagnosis.submitterShow ? ` about <strong>${readerText(diagnosis.submitterShow, 120)}</strong>` : '';
 
       const banner = escalation.filed
         ? `<p style="margin:0 0 12px;padding:10px 14px;background-color:#dbeafe;border:1px solid #3b82f6;border-radius:6px;color:#1e40af;font-size:14px;">&#129302; <strong>Card being filed</strong> &mdash; auto-fix and the plan generator both couldn't scope this one, so the next workflow step files a P1 card for a Claude session to investigate. No action needed.</p>`

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSupabaseClient } from '@/lib/supabase-server';
 import { canonicalFantasyEmail } from '@/config/fantasy';
+import { isEmailFormat } from '@/lib/email-format';
 
 // Per-IP cap on top of the per-email one below: the email is unverified, so
 // random addresses would otherwise create leagues without limit (BRO-5548
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
     }
     const cleanName = name.trim().slice(0, 60);
 
-    if (typeof created_by_email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(created_by_email.trim())) {
+    if (typeof created_by_email !== 'string' || !isEmailFormat(created_by_email.trim())) {
       return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
     }
     // Same canonical form as draft entries, so name+1@gmail.com cannot dodge

@@ -19,6 +19,7 @@ import {
   scoringFromDate,
   validatePicks,
 } from '@/config/fantasy';
+import { isEmailFormat } from '@/lib/email-format';
 
 // In-memory rate limiting — resets per Vercel serverless instance.
 // Effective for burst protection but not persistent across deploys.
@@ -193,7 +194,7 @@ export async function POST(request: NextRequest) {
     if (!email || typeof email !== 'string') {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.toLowerCase().trim())) {
+    if (!isEmailFormat(email.toLowerCase().trim())) {
       return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
     }
     // One entry per person: name+tag@gmail.com and n.a.m.e@gmail.com are the

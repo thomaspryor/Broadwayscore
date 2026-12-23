@@ -14,7 +14,7 @@ const reauth = cjsRequire('../../../../../scripts/lib/gmail-reauth') as {
   probeConsent: (clientId: string) => Promise<{ ok: boolean; error: string | null }>;
   verifyStartLink: (e: string | null, s: string | null, secret: string | undefined) => { ok: boolean; reason?: string };
   makeAuthRequest: () => { state: string; verifier: string; challenge: string };
-  cookieValue: (r: { state: string; verifier: string }) => string;
+  cookieValue: (r: { state: string; verifier: string }, secret: string | undefined) => string;
   buildConsentUrl: (r: { clientId: string; state: string; challenge: string }) => string;
 };
 
@@ -74,7 +74,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   });
   // lax, not strict: the cookie must ride Google's top-level redirect back.
   res.headers.append('Set-Cookie', [
-    `${reauth.COOKIE_NAME}=${reauth.cookieValue(request)}`,
+    `${reauth.COOKIE_NAME}=${reauth.cookieValue(request, process.env.APPROVAL_HMAC_SECRET)}`,
     `Path=${reauth.START_PATH}`,
     `Max-Age=${reauth.COOKIE_MAX_AGE_S}`,
     'HttpOnly',

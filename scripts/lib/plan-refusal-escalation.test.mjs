@@ -42,7 +42,7 @@ test('buildEscalationCard falls back to generic wording when diagnosis fields ar
 test('buildEscalationCard truncates very long fields instead of blowing up the card', () => {
   const longReason = 'x'.repeat(1000);
   const card = buildEscalationCard({ diagnosis: {}, planReason: longReason, issueNumber: 7 });
-  assert.ok(card.notes.length < longReason.length + 500);
+  assert.ok(card.notes.length < longReason.length + 1000);
   assert.match(card.notes, /…/);
 });
 

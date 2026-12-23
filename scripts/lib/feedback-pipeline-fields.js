@@ -440,7 +440,33 @@ function isIsoDay(v) {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
 
+/**
+ * Why the unattended auto-fix may not write `next` over `current`, or null. The value comes from a
+ * model that read a stranger's message, so it must keep the field's type and cannot bring in markup,
+ * a web address or control characters the current value does not have.
+ */
+function unsafeNewValue(next, current) {
+  if (next === null || next === undefined || typeof next === 'object') return 'a new value must be plain text, a number or true/false';
+  if (current !== null && current !== undefined && typeof next !== typeof current) return `the new value is a ${typeof next}, the current one a ${typeof current}`;
+  if (typeof next !== 'string') return null;
+  const had = typeof current === 'string' ? current : '';
+  if (/[<>]/.test(next) && !/[<>]/.test(had)) return 'the new value contains markup';
+  if (/(?:(?:java|vb)script:|data:\S)/i.test(next)) return 'the new value contains a script address';
+  if (/(?:https?:|www\.)/i.test(next) && !/(?:https?:|www\.)/i.test(had)) return 'the new value contains a web address';
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(next)) return 'the new value contains control characters';
+  if (next.length > Math.max(3000, had.length * 2)) return 'the new value is far longer than the field';
+  return null;
+}
+
+/** Why a string cannot be a person's name in awards data, or null. */
+function personNameProblem(name) {
+  return typeof name === 'string' && /^\p{L}[\p{L}\p{M} .,'’()&-]{1,79}$/u.test(name) ? null : 'not a person name';
+}
+
 module.exports = {
+  unsafeNewValue,
+  personNameProblem,
   FEEDBACK_EDITABLE_FIELDS,
   AUTO_FIX_EDITABLE_FIELDS,
   SHOW_IDENTITY_FIELDS,

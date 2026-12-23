@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isEmailFormat } from '@/lib/email-format';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const REVIEW_TEXTS_TOKEN = process.env.REVIEW_TEXTS_TOKEN || '';
@@ -196,7 +197,7 @@ export async function POST(req: NextRequest) {
       ceremonyYear: number;
     };
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    if (!email || !isEmailFormat(email)) {
       return NextResponse.json({ error: 'Invalid email' }, { status: 400 });
     }
 

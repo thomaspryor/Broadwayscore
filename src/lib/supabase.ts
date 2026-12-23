@@ -79,6 +79,28 @@ export function urlHasAuthResult(): boolean {
 }
 
 /**
+ * Set only by the Google redirect button, so an email, Apple or One Tap attempt in between can neither
+ * overwrite it nor stand in for it. Left to expire: a second tab may still be waiting on its return.
+ */
+const OAUTH_STARTED_KEY = 'bsc_oauth_started';
+const OAUTH_RETURN_WINDOW_MS = 60 * 60 * 1000;
+export function markOAuthRedirect(now: number = Date.now()): void {
+  try { localStorage.setItem(OAUTH_STARTED_KEY, String(now)); } catch { /* no storage: no session either */ }
+}
+export function startedOAuthSignIn(now: number = Date.now()): boolean {
+  try {
+    const age = now - Number(localStorage.getItem(OAUTH_STARTED_KEY) || NaN);
+    if (age >= 0 && age < OAUTH_RETURN_WINDOW_MS) return true;
+    // A tab still running the build before this one wrote only the analytics marker.
+    const p = JSON.parse(localStorage.getItem('bsc_signin_pending') || 'null') as { provider?: string; ts?: number } | null;
+    const oldAge = p?.provider === 'google' ? now - Number(p.ts) : NaN;
+    return oldAge >= 0 && oldAge < OAUTH_RETURN_WINDOW_MS;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Run `cb` once the client exists, without loading it. Fires at once when it
  * is already loaded. Returns an unsubscribe.
  */
@@ -102,7 +124,11 @@ export function getSupabaseClient(): Promise<SupabaseClient | null> {
             persistSession: true,
             storageKey: SUPABASE_STORAGE_KEY,
             autoRefreshToken: true,
-            detectSessionInUrl: true,
+            // Implicit flow has no state check, so a link carrying someone else's tokens would sign the
+            // visitor into that account. Take tokens only when this browser started a Google sign-in.
+            detectSessionInUrl: (_url, params) =>
+              Boolean(params.error || params.error_description || params.error_code)
+              || (Boolean(params.access_token) && startedOAuthSignIn()),
             lock: simpleLock,
           },
           // Every REST/auth/functions call reports its failures (ugc-analytics.ts),
