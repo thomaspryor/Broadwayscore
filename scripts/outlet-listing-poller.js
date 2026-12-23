@@ -395,8 +395,9 @@ const OUTLET_STRATEGY_CONFIG = {
   'firstnightmagazine':      { strategy: 'rss', url: 'https://firstnightmagazine.com/feed/' },
   'london-unattached':       { strategy: 'rss', url: 'https://www.london-unattached.com/feed/' },
   // Squarespace: /news is the review collection (the probe's first hit was /shop)
-  // BRO-8828: the Squarespace feed holds only the latest 20 posts (~3 days at ~7 posts/day), so The Lives of
-  // Others, Cranford and Lear scrolled off before a poll saw them (all arrived days later via audit-aggregator-gap).
+  // BRO-8828: the Squarespace feed holds only the latest 20 posts (~3 days at ~7 posts/day). Lear (posted 12-02) had
+  // scrolled off page 1 by the first window run after the show was added to shows.json (2026-12-05). Day-4+ West End
+  // reviews were a separate gap (WINDOW_DAYS_BY_CATEGORY in lib/outlet-opening-window.js).
   // ?page=2..4 reach back ~11 days; extraUrls dedupes by url and a dead page never fails the primary read.
   'west-end-best-friend':    { strategy: 'rss', url: 'https://www.westendbestfriend.co.uk/news?format=rss', extraUrls: WEBF_DEEP_PAGES, urlFilter: /review/i },
   'all-that-dazzles-uk':     { strategy: 'rss', url: 'https://www.allthatdazzles.co.uk/blog-feed.xml' },
@@ -641,7 +642,7 @@ function parseArgs(args = process.argv.slice(2)) {
     outlets: null,
     market: null,
     minShowCount: 5,
-    openingWindow: false, // BRO-7051: 0-3 days past opening (Off-West End 0-7, BRO-7401), free feeds/listings only, capped paid fetches
+    openingWindow: false, // BRO-7051: 0-3 days past opening (West End and Off-West End 0-7, BRO-7401/8828), free feeds/listings only, capped paid fetches
     maxPaid: ow.DEFAULT_MAX_PAID,
   };
   for (let i = 0; i < args.length; i++) {
@@ -1465,11 +1466,11 @@ async function main() {
   const liveShows = activeShows;
   let lateShows = [];
   if (win) {
-    // Match only against shows 0-3 days past opening (Off-West End 0-7); nothing in the window means no fetches at all.
+    // Match only against shows 0-3 days past opening (West End and Off-West End 0-7); nothing in the window means no fetches at all.
     activeShows = ow.selectWindowShows(allShows);
     lateShows = ow.selectLateWindowShows(allShows); // BRO-7574: late publishers (LATE_PUBLISHER_WINDOW_DAYS) match a longer window
     if (activeShows.length === 0 && lateShows.length === 0) {
-      console.log('No shows in the opening window (0-3 days, Off-West End 0-7, or 0-${ow.LATE_WINDOW_MAX_DAYS} for late publishers): nothing to fetch.');
+      console.log(`No shows in the opening window (0-3 days, West End and Off-West End 0-7, or 0-${ow.LATE_WINDOW_MAX_DAYS} for late publishers): nothing to fetch.`);
       console.log('OPENING_WINDOW_STATS fetches=0 paid=0');
       if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'new_stubs=0\n');
       return;

@@ -28,7 +28,7 @@ async function decideFiling(item, ctx) {
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, confirm } = ctx;
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
   const showPool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool);
-  const lateOnly = win ? ow.lateOnlyShowIds(outletId, activeShows, showPool) : new Set();
+  const lateOnly = win ? ow.lateOnlyShowIds(outletId, activeShows, showPool, now) : new Set();
   // BRO-7402: a closed show in the pool (daily: recently closed; window: by days past opening) needs a dated
   // item and yields to a running same-market show of the same title. Closed pool shows are page-confirm rivals too.
   const closedOk = (show) => ow.closedShowMatchOk(show, { liveShows, publishDate });

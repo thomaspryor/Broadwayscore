@@ -61,7 +61,7 @@ test('a West End show stays in the Spy window 5 days after press night (Little V
   const pool = ow.poolForOutlet('the-spy-in-the-stalls', ow.selectWindowShows([show], NOW), late, NOW);
   assert.ok(pool.some((s) => s.id === show.id), 'Little Voice must be in the Spy pool at +5d');
   // BRO-8125 made this general (FEED_LATE_DAYS): days 4-7 are page-checked on their own budget.
-  assert.ok(ow.lateOnlyShowIds('the-spy-in-the-stalls', ow.selectWindowShows([show], NOW), pool).has(show.id));
+  assert.ok(ow.lateOnlyShowIds('the-spy-in-the-stalls', ow.selectWindowShows([show], NOW), pool, NOW).has(show.id));
 });
 
 // BRO-8820: past the veto, the page check still refused Miss Bennet. It has no credits on file, so only its venue can
