@@ -28,6 +28,14 @@ test('lighthouse body file is included; missing file falls back', () => {
   assert.match(buildAlert('lighthouse-regression', { LIGHTHOUSE_BODY_FILE: '/x' }, () => { throw new Error('enoent'); }).description, /below thresholds/);
 });
 
+test('BRO-9805: picture weight report is included and files a dispatched card', () => {
+  const a = buildAlert('phone-picture-weight', { ...env, PICTURE_WEIGHT_BODY_FILE: '/x' }, () => '| / | 1353 KB |');
+  assert.match(a.description, /1353 KB/);
+  assert.strictEqual(a.disposition, 'auto');
+  assert.strictEqual(a.dispatchAtFiling, true);
+  assert.match(buildAlert('phone-picture-weight', { PICTURE_WEIGHT_BODY_FILE: '/x' }, () => { throw new Error('enoent'); }).description, /picture limit/);
+});
+
 test('run: auto needs a card, dispatchAtFiling carries the run id', async () => {
   const good = fakeRouter({ action: 'filed', linearIdentifier: 'BRO-1', dispatchOk: true });
   assert.strictEqual((await run({ mode: 'route', kind: 'opening-night-stage', env, router: good, log() {} })).ok, true);

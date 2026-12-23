@@ -8,6 +8,7 @@
  * resolves it (same pattern as route-cost-report-alerts.js, BRO-6391).
  *
  *   lighthouse-regression   auto + dispatchAtFiling (technical regression)
+ *   phone-picture-weight    auto + dispatchAtFiling (BRO-9805: sharp-screen phones sent too many KB of pictures)
  *   opening-night-stage     auto + dispatchAtFiling (data-flow race)
  *   tony-ibdb-scraper       digest (needs a headed browser on the owner's Mac)
  *   gitlab-token-failed     auto + dispatchAtFiling (rotation step broke)
@@ -17,7 +18,7 @@
  *
  * Usage: node scripts/route-workflow-alerts.js route|resolve <kind>
  * Env: GITHUB_RUN_ID, GITHUB_SERVER_URL, GITHUB_REPOSITORY, plus per kind
- *   LIGHTHOUSE_BODY_FILE, INPUT_YEAR.
+ *   LIGHTHOUSE_BODY_FILE, PICTURE_WEIGHT_BODY_FILE, INPUT_YEAR.
  * Exit: 0 ok · 2 usage · 3 no card was filed (check LINEAR_API_KEY).
  */
 'use strict';
@@ -26,6 +27,7 @@ const fs = require('fs');
 
 const KINDS = Object.freeze({
   'lighthouse-regression': 'workflow-alert:lighthouse-regression',
+  'phone-picture-weight': 'workflow-alert:phone-picture-weight',
   'opening-night-stage': 'workflow-alert:opening-night-stage-latency',
   'tony-ibdb-scraper': 'workflow-alert:tony-ibdb-scraper',
   'gitlab-token-failed': 'workflow-alert:gitlab-token-rotation-failed',
@@ -58,6 +60,19 @@ function buildAlert(kind, env = {}, readFile = (f) => fs.readFileSync(f, 'utf8')
         title: 'Lighthouse regression detected on broadwayscorecard.com',
         description: `${body.trim() || 'Lighthouse scores fell below thresholds (Perf 70, A11y 90, BP 80, SEO 90).'}${runLine}`,
         hint: 'Find the page and category below threshold in the table, then the change that caused it.',
+        disposition: 'auto',
+        cardAction: 'Investigate',
+        dispatchAtFiling: true,
+      };
+    }
+    case 'phone-picture-weight': {
+      let body = '';
+      try { body = env.PICTURE_WEIGHT_BODY_FILE ? readFile(env.PICTURE_WEIGHT_BODY_FILE) : ''; } catch { body = ''; }
+      return {
+        ...base,
+        title: 'Pages send too many KB of pictures to sharp-screen phones',
+        description: `${body.trim() || 'scripts/lib/phone-picture-weight.js found a page over its picture limit.'}${runLine}`,
+        hint: 'The Heaviest column names the pictures. A path without /sm/ means that slot is sending the full-size file.',
         disposition: 'auto',
         cardAction: 'Investigate',
         dispatchAtFiling: true,

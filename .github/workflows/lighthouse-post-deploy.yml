@@ -21,9 +21,10 @@ permissions:
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
-    # BRO-9253: 25 (was 15) leaves room for the confirmation attempts below;
-    # a cancelled job skips the alert step, so it must never hit this limit.
-    timeout-minutes: 25
+    # BRO-9253: leaves room for the confirmation attempts below; a cancelled job
+    # skips the alert step, so it must never hit this limit. Worst case ~1180s for
+    # the audits + ~540s for the picture check (BRO-9805).
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -161,6 +162,39 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         run: node scripts/route-workflow-alerts.js resolve lighthouse-regression
+
+      # BRO-9805: the audits above emulate a 1.75x screen, which gets the small
+      # posters, and skip /off-broadway. Once a day, not on pushes. Advisory: it
+      # files a card and blocks nothing.
+      - name: Check picture weight on a sharp-screen phone
+        id: pictures
+        if: github.event_name != 'push'
+        run: |
+          status=0
+          node scripts/lib/phone-picture-weight.js --report=/tmp/picture-weight.md || status=$?
+          [ -f /tmp/picture-weight.md ] && cat /tmp/picture-weight.md >> "$GITHUB_STEP_SUMMARY"
+          case "$status" in
+            0) echo "verdict=ok" >> "$GITHUB_OUTPUT" ;;
+            10) echo "verdict=over" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::picture weight could not be measured (exit $status)"; exit 1 ;;
+          esac
+
+      - name: Route alert on heavy pictures
+        if: steps.pictures.outputs.verdict == 'over'
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          PICTURE_WEIGHT_BODY_FILE: /tmp/picture-weight.md
+        run: node scripts/route-workflow-alerts.js route phone-picture-weight
+
+      - name: Resolve picture alert when clean
+        if: steps.pictures.outputs.verdict == 'ok'
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: node scripts/route-workflow-alerts.js resolve phone-picture-weight
 
       # BRO-6397: the ledger remembers which card each condition filed so a
       # repeat is silent and a clear run resolves it.
