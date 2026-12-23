@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "showId": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+  "night": "2026-12-23",
+  "market": "off-west-end",
+  "embargoAt": "2026-12-23T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-23T20:30:06.445Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-23T22:55:42.240Z",
+    "lastOkSampleAt": "2026-12-23T22:55:42.240Z"
+  },
+  "firstLiveAt": "2026-12-23T20:30:06.445Z",
+  "firstLiveBaseline": true,
+  "lastLiveAt": "2026-12-23T20:30:06.445Z",
+  "liveCount": 2,
+  "liveCountAt": {
+    "1h": 2,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-23T22:00:28.242Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": "2026-12-23",
+    "precision": "approx",
+    "source": "prod-rv-publishDate",
+    "tierScope": "T1-T2"
+  },
+  "perReview": [
+    {
+      "key": "the reviews hub|susan elkin",
+      "outlet": "The Reviews Hub",
+      "critic": "Susan Elkin",
+      "url": "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/",
+      "tier": 2,
+      "publishAt": "2026-12-23",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-23T20:30:06.445Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "everything theatre|grace ward",
+      "outlet": "Everything Theatre",
+      "critic": "Grace Ward",
+      "url": "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/",
+      "tier": 3,
+      "publishAt": "2026-12-23",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-23T20:30:06.445Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 2,
+      "fetchedAt": "2026-12-23T23:00:33.488Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-23T23:00:33.577Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-23T23:00:34.247Z",
+    "files": [
+      {
+        "file": "everything-theatre--grace-ward.json",
+        "outletId": "everything-theatre",
+        "outlet": "Everything Theatre",
+        "critic": "Grace Ward",
+        "firstSeenAt": "2026-12-23T13:54:24.964Z",
+        "scoredAt": "2026-12-23T14:25:08.760Z",
+        "publishDate": "2026-12-23",
+        "url": "everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "thereviewshub--susan-elkin.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "Susan Elkin",
+        "firstSeenAt": "2026-12-23T09:53:45.603Z",
+        "scoredAt": "2026-12-23T10:23:17.641Z",
+        "publishDate": "2026-12-23",
+        "url": "thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "timeout-london--unknown.json",
+        "outletId": "timeout-london",
+        "outlet": "Time Out London",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-22T13:15:45.474Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "timeout.com/london/the-nutcracker-and-the-mouse-king-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
