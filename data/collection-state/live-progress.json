@@ -1,19 +1,44 @@
 {
-  "updatedAt": "2026-12-23T11:13:06.966Z",
-  "processed": 3,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-23T12:20:02.570Z",
+  "processed": 84,
+  "failed": 39,
+  "successRate": "68.3%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 63,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 6,
+    "directCookies": 1,
+    "scrapingdog": 12,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 3,
+    "archiveToday": 2,
+    "archive": 4
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 4,
+  "recentActivity": [
+    {
+      "t": "2026-12-23T11:55:00.357Z",
+      "event": "bb-session",
+      "session": "d41470ac",
+      "url": "https://oazis.app/en/event/rent-san-francisco"
+    },
+    {
+      "t": "2026-12-23T11:58:22.538Z",
+      "event": "bb-session",
+      "session": "17c5732a",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-23T12:01:39.612Z",
+      "event": "bb-session",
+      "session": "5540a454",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-23T12:13:26.531Z",
+      "event": "bb-session",
+      "session": "13da01d0",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    }
+  ]
 }
