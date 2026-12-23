@@ -109,7 +109,7 @@ const lookupEntries = diaryShows.map(show => {
   if (show.city) entry.ci = show.city;
   if (show.country) entry.co = show.country;
   if (show.posterUrl) entry.p = show.posterUrl;
-  Object.assign(entry, statsFieldsFor(show));
+  Object.assign(entry, statsFieldsFor({ ...show, venue: cleanDiaryVenue(show.venue) }));
   return entry;
 });
 for (const show of gapShows) lookupEntries.push(toLookupEntry(show));

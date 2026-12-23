@@ -30,3 +30,12 @@ for (const [file, key] of [['public/data/diary-search.json', 'venue'], ['public/
     assert.deepEqual(bad, []);
   });
 }
+
+test('diary-lookup.json: the venue match key vk never outlives a dropped or repaired v', (t) => {
+  const file = 'public/data/diary-lookup.json';
+  if (!fs.existsSync(path.join(root, file))) return t.skip(`${file} is generated, absent in this checkout`);
+  const rows = rowsOf(load(file));
+  // short vk values like 'wp' are normalized real venues; the invariant is vk follows the cleaned v
+  const bad = rows.filter((r) => r && typeof r.vk === 'string' && (r.vk === '02' || !r.v)).map((r) => `${r.id}:v=${r.v}:vk=${r.vk}`);
+  assert.deepEqual(bad, []);
+});

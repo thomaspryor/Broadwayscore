@@ -9,6 +9,7 @@
  * diary-lookup rows (dy marks them as the app's diary-only path).
  */
 const { statsFieldsFor } = require('./diary-lookup-entry');
+const { cleanDiaryVenue } = require('./diary-venue');
 const { foldDiacritics } = require('./title-match');
 
 // venue-write-guard-ok: copies a venue already sanitized in shows.json into a read-only search row
@@ -48,19 +49,20 @@ function toSearchEntry(show) {
     status: show.status || 'closed',
     dy: true,
   };
-  if (show.venue) entry.venue = show.venue;
+  const venue = cleanDiaryVenue(show.venue);
+  if (venue) entry.venue = venue;
   if (show.openingDate) entry.od = show.openingDate;
   if (show.category && show.category !== 'broadway') entry.category = show.category;
   return entry;
 }
 
 function toLookupEntry(show) {
-  const entry = { id: show.id, t: show.title, s: show.slug || show.id, v: show.venue || '', dy: 1 };
+  const entry = { id: show.id, t: show.title, s: show.slug || show.id, v: cleanDiaryVenue(show.venue), dy: 1 };
   if (show.category) entry.c = show.category;
   if (show.openingDate) entry.od = show.openingDate;
   const p = posterOf(show);
   if (p) entry.p = p;
-  Object.assign(entry, statsFieldsFor(show));
+  Object.assign(entry, statsFieldsFor({ ...show, venue: cleanDiaryVenue(show.venue) }));
   return entry;
 }
 

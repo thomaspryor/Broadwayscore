@@ -6,13 +6,14 @@
  */
 const REAL_SHORT_VENUES = new Set(['O2']);
 
-/** -> the venue to publish: '' for junk, 'O2' for the zero-typo, else the input unchanged. */
+/** -> the venue to publish (trimmed): '' for junk or blank, 'O2' for the zero-typo. */
 function cleanDiaryVenue(venue) {
   if (typeof venue !== 'string') return '';
   const t = venue.trim();
+  if (!t) return '';
   if (t === '02') return 'O2';
-  if (t.length > 0 && t.length <= 2 && !REAL_SHORT_VENUES.has(t)) return '';
-  return venue;
+  if (t.length <= 2 && !REAL_SHORT_VENUES.has(t)) return '';
+  return t;
 }
 
 module.exports = { cleanDiaryVenue, REAL_SHORT_VENUES };
