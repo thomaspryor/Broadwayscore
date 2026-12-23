@@ -12,8 +12,8 @@ test('scope:html entry skips for pages but not for json', () => {
   assert.deepEqual([...getSkippedTiers(cfg, 'x.com', 'json')], ['brightdata']);
 });
 
-test('theatre.reviews: SD stays skipped for HTML round-ups, tried for wp-json', () => {
-  assert.ok(getSkippedTiers(config, 'theatre.reviews').has('scrapingdog'));
+test('theatre.reviews: SD is tried for pages and wp-json (BRO-9801: its round-up 404 now stops the chain)', () => {
+  assert.ok(!getSkippedTiers(config, 'theatre.reviews').has('scrapingdog'));
   assert.ok(!getSkippedTiers(config, 'theatre.reviews', 'json').has('scrapingdog'));
 });
 
@@ -26,10 +26,11 @@ test('class guard: every hand-written SD skip whose reason talks about guessed p
 
 test('regeneration keeps a hand-set scope when fresh stats collide with the entry', () => {
   const { buildSkipConfig } = require('./domain-tier-skip.js');
-  const out = buildSkipConfig({ 'theatre.reviews': { scrapingdog: { successes: 0, failures: 5 } } }, config, { skipThreshold: 3, now: '2026-11-25' });
-  assert.equal(out['theatre.reviews'].scrapingdog.scope, 'html');
-  const out2 = buildSkipConfig({}, config, { skipThreshold: 3, now: '2026-11-25' });
-  assert.equal(out2['theatre.reviews'].scrapingdog.scope, 'html');
+  const existing = { 'guess.example': { scrapingdog: { skip: true, reason: 'hand-set', addedAt: '2026-08-03', scope: 'html' } } };
+  const out = buildSkipConfig({ 'guess.example': { scrapingdog: { successes: 0, failures: 5 } } }, existing, { skipThreshold: 3, now: '2026-11-25' });
+  assert.equal(out['guess.example'].scrapingdog.scope, 'html');
+  const out2 = buildSkipConfig({}, existing, { skipThreshold: 3, now: '2026-11-25' });
+  assert.equal(out2['guess.example'].scrapingdog.scope, 'html');
 });
 
 test('fetchJSON asks for the json view of the tier skips (scraper.js)', async () => {

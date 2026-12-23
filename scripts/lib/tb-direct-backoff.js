@@ -39,9 +39,26 @@ function minGapMs(misses, inOpeningWindow, slowTrickle = false) {
   return gap * 60000;
 }
 
+// BRO-9801: Off-Broadway TB reviews live at dated pages (/page/ob/M_D_YY[a-d].html) and the poller only guesses the
+// pages for openingDate-1..+1 (tb-direct-url.js buildTbObOpeningCandidates). A page for those dates goes up within a
+// day or two of them; a week on, the same 7 guesses can only miss. Dec 20-23 ledger: 693 of the poller's 1,015
+// Bright Data calls on TB were these guesses for Off-Broadway shows more than 7 days past opening.
+const OB_CANDIDATE_WINDOW_DAYS = 7;
+
+/** True when an Off-Broadway show's dated TB candidate pages are past the point a review can still appear on them.
+ *  A missing or unparseable openingDate is never past (the poller cannot build OB candidates without it anyway). */
+function tbObCandidatesExpired(show, offBroadway, nowMs = Date.now()) {
+  if (!offBroadway || !show || !show.openingDate) return false;
+  const opening = Date.parse(String(show.openingDate).slice(0, 10) + 'T00:00:00Z');
+  if (!Number.isFinite(opening)) return false;
+  return nowMs > opening + (OB_CANDIDATE_WINDOW_DAYS + 1) * 86400000;
+}
+
 /** Whether this pass should attempt TB discovery. `force` (--force-serp, an explicit URL) always attempts. */
-function shouldAttemptTb(state, { nowMs = Date.now(), inOpeningWindow = false, force = false, slowTrickle = false } = {}) {
+function shouldAttemptTb(state, { nowMs = Date.now(), inOpeningWindow = false, force = false, slowTrickle = false, obCandidatesExpired = false } = {}) {
   if (force) return { attempt: true, waitMs: 0 };
+  // Hard cap, not a back-off: these exact URLs will not start answering later.
+  if (obCandidatesExpired) return { attempt: false, waitMs: Infinity, capped: true };
   const misses = (state && state.misses) || 0;
   if (misses < TB_FREE_ATTEMPTS) return { attempt: true, waitMs: 0 };
   const last = Date.parse(state && state.lastAttemptAt);
@@ -61,4 +78,4 @@ function nextTbState(state, result, nowMs = Date.now()) {
   return { misses: ((state && state.misses) || 0) + (budgetStop ? 0 : 1), lastAttemptAt: stamp };
 }
 
-module.exports = { shouldAttemptTb, nextTbState, minGapMs, tbInOpeningWindow, tbSlowTrickle, TB_FREE_ATTEMPTS };
+module.exports = { shouldAttemptTb, nextTbState, minGapMs, tbInOpeningWindow, tbSlowTrickle, tbObCandidatesExpired, TB_FREE_ATTEMPTS, OB_CANDIDATE_WINDOW_DAYS };

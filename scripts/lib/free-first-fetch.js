@@ -284,6 +284,30 @@ function isTheatreReviewsHost(hostname) {
 function hasTheatreReviewsStarMarker(content) {
   return typeof content === 'string' && /[⭑★]/.test(content);
 }
+const TR_404_TITLE = /<title>\s*Page not found\s*[-–|]\s*Theatre Reviews[^<]*<\/title>/i;
+const SD_URL_NOT_FOUND = /Scrapingdog HTTP 404\b[\s\S]*does not exist/i;
+/** BRO-9801: is this a theatre.reviews round-up URL (the guessed-slug discovery path)? */
+function isTheatreReviewsRoundup(hostname, pathname) {
+  return isTheatreReviewsHost(hostname) && /^\/reviews-roundup\//.test(pathname || '');
+}
+/**
+ * BRO-9801: the site's own WordPress 404 for a guessed round-up slug. Same document Bright Data returned as a
+ * "success" on every miss (29 of 29 CI-guessed slugs, 2026-12-23), so answering with it instead of paying is the
+ * DTLI not-found pattern above. A 403/challenge never matches (status + title + closed document).
+ */
+function theatreReviewsDirectNotFound(pathname, status, content) {
+  return status === 404 && /^\/reviews-roundup\//.test(pathname || '') && typeof content === 'string' &&
+    TR_404_TITLE.test(content) && /<\/html\s*>/i.test(content) && !hasTheatreReviewsStarMarker(content);
+}
+/**
+ * BRO-9801: Scrapingdog relays the origin's 404 as HTTP 404 "This URL does not exist or the url is wrong." For a
+ * theatre.reviews round-up slug that is a genuine miss (29 of 29 agreed with Bright Data's "Page not found" page on
+ * CI-guessed slugs, 2026-12-23; the 3 real round-ups in the sample came back 200 with ratings), so the chain stops
+ * there instead of paying Bright Data for the same 404. Other hosts keep falling through.
+ */
+function scrapingdogRoundupNotFound(hostname, pathname, sdErrorMessage) {
+  return isTheatreReviewsRoundup(hostname, pathname) && SD_URL_NOT_FOUND.test(String(sdErrorMessage || ''));
+}
 function theatreReviewsDirectAcceptable(pathname, status, content) {
   if (status !== 200 || typeof content !== 'string' || !/<\/html\s*>/i.test(content)) return false;
   if (/^\/reviews-roundup\//.test(pathname)) return hasTheatreReviewsStarMarker(content);
@@ -371,4 +395,7 @@ module.exports = {
   isTheatreReviewsHost,
   theatreReviewsDirectAcceptable,
   hasTheatreReviewsStarMarker,
+  isTheatreReviewsRoundup,
+  theatreReviewsDirectNotFound,
+  scrapingdogRoundupNotFound,
 };

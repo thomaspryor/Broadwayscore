@@ -890,6 +890,17 @@ async function fetchWithScrapingdog(url, options = {}) {
   }
 
   const hostname = (() => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'unknown'; } })();
+  // BRO-9801: a theatre.reviews round-up slug that does not exist is an answer, not a failure: return it like
+  // ScrapingBee's transparent 404 (below) so the chain stops instead of paying Bright Data for the same 404.
+  {
+    let sdPath = '';
+    try { sdPath = new URL(url).pathname; } catch { /* malformed: no special case */ }
+    if (require('./free-first-fetch').scrapingdogRoundupNotFound(hostname, sdPath, lastError && lastError.message)) {
+      recordSdCall({ host: hostname, fn: sdMode, success: true, status: 404, credits: sdBilledCredits(false, creditCost * attemptsMade), fallbackFrom: options.fallbackFrom || null, elapsed_ms: Date.now() - callStartedAt });
+      console.log(`  ℹ️  theatre.reviews has no round-up at this slug (Scrapingdog 404), paid fallback skipped`);
+      return { content: '', status: 404, notFound: true, format: 'html', source: 'scrapingdog' };
+    }
+  }
   // SD bills only successful requests (A0 billing probe; BRO-3325).
   recordSdCall({ host: hostname, fn: sdMode, success: false, status: lastError.message?.slice(0, 80) || 'error', credits: sdBilledCredits(false, creditCost * attemptsMade), fallbackFrom: options.fallbackFrom || null, elapsed_ms: Date.now() - callStartedAt });
   console.error(`⚠️  Scrapingdog failed (dynamic=${renderJs}${premium ? ', premium' : ''}${stealthMode ? ', stealth_mode' : ''}, domain=${hostname}): ${lastError.message}`);
@@ -1809,6 +1820,11 @@ async function fetchPage(url, options = {}) {
           require('./free-first-fetch').theatreReviewsDirectAcceptable(requestedUrl.pathname, response.status, content)) {
         const checked = _checkAndReturn({ content, format: 'html', source: 'direct' }, 'Direct');
         if (checked) return checked;
+      } else if (finalOk && process.env.TR_DIRECT_404_PAID !== '1' &&
+          require('./free-first-fetch').theatreReviewsDirectNotFound(requestedUrl.pathname, response.status, content)) {
+        // BRO-9801: the site's own 404 for a guessed slug is the answer; the paid chain returned the same page.
+        console.log('  ℹ️  theatre.reviews has no round-up at this slug (direct 404), paid chain skipped');
+        return { content, status: 404, notFound: true, format: 'html', source: 'direct' };
       } else {
         console.log(`  ⚠️  Direct theatre.reviews fetch not usable (HTTP ${response.status}), trying provider chain...`);
       }
@@ -1960,6 +1976,7 @@ async function fetchPage(url, options = {}) {
       }
       console.log('  → Trying Scrapingdog...');
       const raw = await fetchWithScrapingdog(url, { ...options, fallbackFrom, onSkip });
+      if (raw && raw.notFound) return raw; // BRO-9801: genuine theatre.reviews round-up 404, no paid fallback
       if (raw && raw.content && raw.content.length > 0) {
         if (challengeSeen(raw.content)) {
           console.log(`  ⚠️  Scrapingdog returned challenge/garbage (${raw.content.length} bytes), trying next provider...`);

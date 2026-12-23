@@ -197,8 +197,11 @@ function stubhubSearchUrl(title) {
 // 45s + 45s + ~90s) let one bad page eat the whole 4-minute budget, so the
 // script stopped starting shows with 2.5 min left and reached 5-7 shows a
 // night. Bright Data served 26 of 28 StubHub pages in 1-40s in the
-// 2026-12-03 dry run; ScrapingBee is the one backup (BRO-8716).
-const STUBHUB_FETCH_TIERS = ['brightdata', 'scrapingbee'];
+// 2026-12-03 dry run; ScrapingBee was the one backup (BRO-8716).
+// BRO-9801: prepaid Scrapingdog first, Bright Data the one backup. Live check 2026-12-23: Scrapingdog served the
+// Lost Boys event page in 1.8s and extractShowPrice read $65 (5 matched events) from it. Still two tiers, so the
+// per-show deadline and start threshold are unchanged.
+const STUBHUB_FETCH_TIERS = ['scrapingdog', 'brightdata'];
 const TIER_TIMEOUT_MS = 45_000;
 // Start a show only with this much budget left: the worst case of
 // STUBHUB_FETCH_TIERS plus 15s for parsing and the 2s spacing.

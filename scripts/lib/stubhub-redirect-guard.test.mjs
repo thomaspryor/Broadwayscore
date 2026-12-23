@@ -165,8 +165,8 @@ test('a recycled performer id serving another act is refused even with the same 
 // ── Budget reach + redirect write-back (BRO-8716 follow-up) ──
 const guard = require('./stubhub-redirect-guard.js');
 
-test('the nightly fetch never falls through to Playwright or Scrapingdog, and its worst case fits the start threshold', () => {
-  assert.deepEqual(guard.STUBHUB_FETCH_TIERS, ['brightdata', 'scrapingbee']);
+test('the nightly fetch uses two tiers (Scrapingdog, then Bright Data), never Playwright, and its worst case fits the start threshold', () => {
+  assert.deepEqual(guard.STUBHUB_FETCH_TIERS, ['scrapingdog', 'brightdata']); // BRO-9801: prepaid first
   // A 4-min budget must leave real time for starting shows, not 1.5 min.
   assert.ok(guard.MIN_REMAINING_MS_TO_START <= 120_000, `threshold ${guard.MIN_REMAINING_MS_TO_START}ms`);
   const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
