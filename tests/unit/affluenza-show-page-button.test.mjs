@@ -145,6 +145,28 @@ test('a closed limited run offers "Wish I’d seen it" and drops the Limited Run
   assert.match(doc.querySelector('[data-testid="show-meta-line"]').textContent, /Opened Mar 23, 2026 · Closed Jun 28, 2026 · Ran for 3 months/);
 });
 
+test('a closed show: rated has no watchlist button, unless it is still saved (BRO-9795)', async t => {
+  const { saveLocalRating, removeLocalRating } = require('../../src/lib/local-ratings');
+  const { addLocalShow, removeLocalShow } = require('../../src/lib/local-watchlist');
+  const doc = await mount(t, React.createElement(Hero, {
+    show: { ...show, status: 'closed', ticketLinks: [] }, consensusText: null, audienceGrade: null, audienceCount: 0,
+    hasAudience: false, hasEnoughCriticReviews: false,
+    sortedTicketLinks: [], lotteryRush: null,
+    isWestEnd: true, isOffBroadway: false, ranks: null,
+  }));
+  const watchlist = () => [...doc.querySelectorAll('button')].map(b => b.textContent)
+    .filter(l => /^(Want to See|Wish I’d seen it|See it again|On your list)$/.test(l));
+  assert.deepEqual(watchlist(), ['Wish I’d seen it']);
+  await act(async () => saveLocalRating({ showId: show.id, rating: 4 }));
+  assert.deepEqual(watchlist(), []);
+  await act(async () => addLocalShow(show.id));
+  assert.deepEqual(watchlist(), ['On your list']);
+  await act(async () => removeLocalShow(show.id));
+  assert.deepEqual(watchlist(), []);
+  await act(async () => removeLocalRating(show.id));
+  assert.deepEqual(watchlist(), ['Wish I’d seen it']);
+});
+
 test('Affluenza Rate it opens the real rating editor and Cancel closes it', async t => {
   const doc = await mount(t, React.createElement(Hero, {
     show, consensusText: null, audienceGrade: null, audienceCount: 0,
