@@ -161,7 +161,10 @@ test('planFollowEvents: news on a show stays news until FRESH_DAYS after it open
   for (const s of input.feedShows.slice(5)) s.tg = ['nyt-pick'];
   const plan = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(input), now: NOW });
   const want = ids.filter(id => id !== 'opened-a-while-ago');
-  assert.deepEqual(news(plan), ['person:new-face', 'tag:nyt-pick', 'theater:b-palace'].flatMap(k => want.map(id => `${k}|${id}`)).sort());
+  assert.deepEqual(news(plan), [
+    ...['person:new-face', 'tag:nyt-pick'].flatMap(k => want.map(id => `${k}|${id}`)),
+    'theater:b-palace|listed-2027', 'theater:b-palace|long-previews', // "Just announced at" is only true before opening
+  ].sort());
 });
 
 test('validateMembership: rejects thin or shrunken files', () => {

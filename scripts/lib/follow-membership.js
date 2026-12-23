@@ -160,6 +160,7 @@ function validateMembership(membership, { existingSiteShows = 0 } = {}) {
  * - Only a fresh show is news, for every kind of follow: not opened yet, or opened under
  *   FRESH_DAYS ago. A running show with no known date is not fresh. So a pick tagged late,
  *   a venue correction, a renamed slug and a late-listed old show all stay quiet.
+ * - theater: only before opening, because the alert says "Just announced at".
  * - Someone joining a long-running show is NOT news: neither cast source (IBDB, Playbill)
  *   gives us a start date, and both lag. Eric Parra joined Buena Vista Social Club Oct 6
  *   2026 and first showed up here Dec 23 (BRO-9678). Needs a dated source to bring back.
@@ -183,7 +184,7 @@ function planFollowEvents({ existingPairs, membership, now = Date.now() }) {
   for (const { key, showId, credit } of membershipPairs(membership)) {
     if (existing.has(`${key}|${showId}`)) continue;
     const show = shows[showId];
-    const news = !firstRun && key !== 'site' && !!show && fresh(show);
+    const news = !firstRun && key !== 'site' && !!show && fresh(show) && (!key.startsWith('theater:') || PRE_OPENING.has(show.st));
     rows.push({
       key,
       show_id: showId,
