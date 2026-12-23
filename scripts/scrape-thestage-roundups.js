@@ -216,9 +216,11 @@ function targetsTitle(targetIds, show, shows) {
 
 // One fetchPage() chain can take ~2.5 min (see run-budget.js), so a page is not started with less left.
 const MIN_REMAINING_MS_TO_START = 150_000;
+const MAX_PAID_GATES = 3;
 
 async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null, budget = null } = {}) {
   const matched = [];
+  let paidGates = 0;
   const siblingIndex = () => siblings || siblingCategoriesByShowId();
 
   for (const url of urls) {
@@ -378,6 +380,12 @@ async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null, budge
       if (err.loginExpired) throw err; // dead cookies: stop, every later page would be gated too
       console.log(`    ✗ Error: ${err.message}`);
       stats.errors++;
+      // Every page is served the same gate, so do not pay for it page after page.
+      paidGates = err.paidGated ? paidGates + 1 : 0;
+      if (paidGates >= MAX_PAID_GATES) {
+        console.log(`  ${paidGates} gated pages in a row over the paid route: stopping this run`);
+        break;
+      }
     }
   }
 
@@ -579,7 +587,7 @@ function zeroDataFailure({ pagesChecked, cached, reviewsExtracted, targetShows, 
 module.exports = { extractReviews, writeReviewFiles, zeroDataFailure, scrapeRoundups, targetsTitle };
 
 if (require.main === module) {
-  main().catch(err => {
+  main().finally(() => require('./lib/scraper').cleanup()).catch(err => {
     console.error('Fatal error:', err);
     process.exit(1);
   });

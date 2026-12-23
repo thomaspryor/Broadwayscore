@@ -103,3 +103,21 @@ test('a brand-new file still gets created when nothing exists at the path', () =
     assert.equal(after.bwwExcerpt, 'a brand new excerpt');
   });
 });
+
+// BRO-9840: Show Score cited WAMC's old address under another critic (king-kong-2018).
+test('createReviewFile keeps one review, and its byline, when an aggregator cites an address the outlet moved', () => {
+  withTempShowDir(() => {
+    const held = path.join(showDir, 'wamc--bob-goepfert.json');
+    fs.writeFileSync(held, JSON.stringify({
+      showId: SHOW_ID, outletId: 'wamc', outlet: 'WAMC', criticName: 'Bob Goepfert', source: 'bww-roundup', sources: ['bww-roundup'],
+      url: 'https://www.wamc.org/arts-culture/2018-11-20/bob-goepfert-reviews-bro-9840-on-broadway',
+      previousUrl: 'https://www.wamc.org/post/bob-goepfert-reviews-bro-9840-broadway', urlDiscoveryMethod: 'http-redirect',
+    }));
+    createReviewFile(SHOW_ID, {
+      outletId: 'wamc', outlet: 'WAMC', criticName: 'Clive Paget', source: 'serp-discovery',
+      url: 'https://www.wamc.org/post/bob-goepfert-reviews-bro-9840-broadway',
+    });
+    assert.deepEqual(fs.readdirSync(showDir).filter(f => f.startsWith('wamc--')), ['wamc--bob-goepfert.json']);
+    assert.equal(JSON.parse(fs.readFileSync(held, 'utf8')).criticName, 'Bob Goepfert');
+  });
+});

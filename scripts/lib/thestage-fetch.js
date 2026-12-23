@@ -123,7 +123,9 @@ async function fetchRoundupHtml(url, { plain, paid }) {
   const html = alt && alt.format === 'html' && typeof alt.content === 'string' ? alt.content : null;
   if (!html) throw new Error('plain fetch failed; the paid route returned no html');
   const kind = classifyRoundupPage(html, require('./thestage-extract').extractReviews(html, '').length);
-  if (kind === 'gated' || kind === 'challenge') throw new Error(`plain fetch failed; the paid route was served a ${kind} page`);
+  if (kind === 'gated' || kind === 'challenge') {
+    throw Object.assign(new Error(`plain fetch failed; the paid route was served a ${kind} page`), { paidGated: true });
+  }
   return html;
 }
 

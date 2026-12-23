@@ -3221,13 +3221,6 @@ function createReviewFile(showId, reviewData, options = {}) {
       console.log(`    ✗ Skipping ${reviewData.url}: blocklisted (${blocked.reason})`);
       return 'blocklisted';
     }
-    // BRO-9840: see currentUrlOfMovedReview. With the current address, the write
-    // guard's url-collision check sees the copy we already hold.
-    const moved = currentUrlOfMovedReview({ showDir, url: reviewData.url, outlet: reviewData.outletId || reviewData.outlet });
-    if (moved) {
-      console.log(`    ↪ ${reviewData.url} moved to ${moved.url} (already held by ${moved.filename})`);
-      reviewData = { ...reviewData, url: moved.url };
-    }
   }
 
   // Use centralized normalization for consistent file naming
@@ -3272,6 +3265,23 @@ function createReviewFile(showId, reviewData, options = {}) {
   }
   applyGuardianPublication(reviewData);
   const normalizedOutletId = reviewData.outletId;
+
+  // BRO-9840: see currentUrlOfMovedReview. After the outlet is settled (Time Out and
+  // Guardian editions are matched under their own id). With the current address, the
+  // write guard's url-collision check sees the copy we already hold.
+  const moved = reviewData.url
+    ? currentUrlOfMovedReview({ showDir, url: reviewData.url, outlet: normalizedOutletId })
+    : null;
+  if (moved) {
+    console.log(`    ↪ ${reviewData.url} moved to ${moved.url} (already held by ${moved.filename})`);
+    const blocked = findBlockedEntry(loadBlocklist(showDir), moved.url);
+    if (blocked) {
+      console.log(`    ✗ Skipping ${moved.url}: blocklisted (${blocked.reason})`);
+      return 'blocklisted';
+    }
+    // In place, like the outlet fixes above.
+    reviewData.url = moved.url;
+  }
 
   // Session 3 #14 — promote Unknown critic to the outlet's defaultCritic at gather time.
   // Without this, single-author outlets (Cote Notices / Substack criticsfeeds, newyorktheater.me,
@@ -4111,7 +4121,9 @@ function createReviewFile(showId, reviewData, options = {}) {
           // filename — renaming onto it would silently overwrite unrelated content depending
           // on readdirSync() iteration order.
           const targetPathClear = existingFile === filename || !fs.existsSync(filepath);
-          if (existingIsRoundupOnly && incomingIsVerified && !existingReview.criticNameManual
+          // !moved: a source still citing a dead address is no authority on the byline
+          // (Show Score had WAMC's Bob Goepfert review under Clive Paget, BRO-9840).
+          if (!moved && existingIsRoundupOnly && incomingIsVerified && !existingReview.criticNameManual
               && !existingBlocksCorrection && targetPathClear) {
             const corrected = mergeReviews(existingReview, {
               ...reviewData,

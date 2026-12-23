@@ -151,6 +151,33 @@ function findSiblingUrlOwner({ showDir, url, selfOutletId, selfCriticName, selfF
 // it never proves two addresses are one review.
 const pathOf = (u) => { try { return new URL(u).pathname.replace(/\/$/, ''); } catch { return null; } };
 
+// Words an address gains or loses in a site move without naming another article.
+const FILLER_WORDS = new Set(['the', 'a', 'an', 'and', 'of', 'on', 'at', 'in', 'html', 'htm', 'php']);
+const lastPart = (u) => decodeURIComponent(pathOf(u) || '').split('/').filter(Boolean).pop() || '';
+const slugWords = (u) => lastPart(u).toLowerCase().split(/[^a-z0-9]+/).filter(t => t && !FILLER_WORDS.has(t)).sort().join(' ');
+const longIds = (u) => lastPart(u).match(/(?<![a-z0-9])[a-z]?\d{6,}(?![a-z0-9])/gi) || [];
+const dayIn = (u) => {
+  const m = (pathOf(u) || '').match(/(?<!\d)(20\d\d)[/-]?(\d\d)[/-]?(\d\d)(?!\d)/);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
+};
+
+/**
+ * Do the two addresses themselves say "same article"? A shared show title is not
+ * enough: funny-girl-2022 holds a TheaterMania file whose stored pair runs from the
+ * Beanie Feldstein review to the Lea Michele one. Needs the same slug words, the same
+ * article id, or (Tribune papers, whose move rewrote every slug) the same day.
+ */
+function addressesNameOneArticle(oldUrl, newUrl) {
+  try {
+    if (slugWords(oldUrl) && slugWords(oldUrl) === slugWords(newUrl)) return true;
+    const isDate = (id) => /^20\d{6}$/.test(id);
+    const ids = new Set(longIds(newUrl).filter(id => !isDate(id)).map(id => id.toLowerCase()));
+    if (longIds(oldUrl).some(id => ids.has(id.toLowerCase()))) return true;
+    if (!/-story\.html$/.test(pathOf(oldUrl) || '')) return false;
+    return Math.abs(dayIn(oldUrl) - dayIn(newUrl)) <= 86400000;
+  } catch { return false; }
+}
+
 const REDIRECT_METHODS = new Set(['http-redirect', 'domain-redirect']);
 
 /**
@@ -195,6 +222,7 @@ function currentUrlOfMovedReview({ showDir, url, outlet } = {}) {
     // still look like one move: huffpost--danny-groner (the-snow-geese-2013) carries
     // Steven Suskin's address as previousUrl and holds a different review.
     if (!isPlausibleArticleRedirect(data.previousUrl, data.url).ok) continue;
+    if (!addressesNameOneArticle(data.previousUrl, data.url)) continue;
     if (data.urlDiscoveryMethod === 'domain-redirect' && pathOf(data.previousUrl) !== pathOf(data.url)) continue;
     if (sameArticleUrl(data.previousUrl, url)) moved.push({ url: data.url, filename });
   }

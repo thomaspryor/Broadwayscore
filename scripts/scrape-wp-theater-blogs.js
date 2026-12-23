@@ -603,7 +603,7 @@ async function main() {
 }
 
 if (require.main === module) {
-  main().catch(err => {
+  main().finally(() => require('./lib/scraper').cleanup()).catch(err => {
     console.error('Fatal error:', err);
     process.exit(1);
   });

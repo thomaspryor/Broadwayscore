@@ -478,7 +478,7 @@ module.exports = { saveReviewFile };
 
 if (require.main === module) {
   // Run
-  scrapeNYSRReviews().catch(err => {
+  scrapeNYSRReviews().finally(() => require('./lib/scraper').cleanup()).catch(err => {
     console.error('Fatal error:', err);
     process.exit(1);
   });

@@ -350,7 +350,21 @@ test('currentUrlOfMovedReview: only a real redirect of the same outlet counts', 
   assert.equal(movedIn({ [name]: movedFile({ wrongProduction: true }) }), null);
   assert.equal(movedIn({ [name]: movedFile() }, 'wamc', 'https://www.wamc.org/post/other'), null);
   assert.equal(movedIn({ [name]: movedFile(), 'wamc--x.json': { outletId: 'wamc', criticName: 'X', url: OLD_WAMC } }), null, 'a file still holding the address wins');
-  assert.equal(movedIn({ [name]: movedFile(), 'wamc--y.json': movedFile({ criticName: 'Y', url: NEW_WAMC + '-2' }) }), null, 'two candidates prove nothing');
+  assert.equal(movedIn({ [name]: movedFile(), 'wamc--y.json': movedFile({ criticName: 'Y', url: NEW_WAMC.replace('arts-culture', 'news') }) }), null, 'two candidates prove nothing');
+});
+
+test('currentUrlOfMovedReview: the two addresses must name one article', () => {
+  const at = (outletId, previousUrl, url) => movedIn({ [`${outletId}--c.json`]: movedFile({ outletId, previousUrl, url }) }, outletId, previousUrl);
+  const TM = 'https://www.theatermania.com/broadway/reviews/';
+  // Same show, two reviews.
+  assert.equal(at('theatermania', TM + 'review-beanie-feldstein-funny-girl_93691.html', TM + 'review-lea-michele-funny-girl-broadway_94440.html'), null);
+  assert.equal(at('variety', 'https://variety.com/2008/legit/reviews/gypsy-1200472042/', 'https://variety.com/2008/legit/reviews/gypsy-7-1200535549/'), null);
+  // Same review: same words, same article id, or a Tribune paper's rewritten slug on the same day.
+  assert.ok(at('bww', 'https://www.broadwayworld.com/article/Mary_Poppins_A_Lark_20061124', 'https://www.broadwayworld.com/article/Mary-Poppins-A-Lark-20061124'));
+  assert.ok(at('evening-standard', 'https://www.standard.co.uk/go/london/theatre/9-to-5-the-musical-review-savoy-theatre-a4069251.html', 'https://www.standard.co.uk/culture/theatre/9-to-5-the-musical-review-its-enough-a4069251.html'));
+  const tribune = 'https://www.chicagotribune.com/entertainment/theater/broadway/ct-ent-kpop-broadway-review-20221128-vutthyvb4fetpln7ep564fec2u-story.html';
+  assert.ok(at('chicagotribune', tribune, 'https://www.chicagotribune.com/2022/11/27/review-new-musical-kpop-doesnt-fully-pop-on-broadway/'));
+  assert.equal(at('chicagotribune', tribune, 'https://www.chicagotribune.com/2023/11/27/review-new-musical-kpop-doesnt-fully-pop-on-broadway/'), null);
 });
 
 test('currentUrlOfMovedReview: a leftover previousUrl from another critic is not a move (the-snow-geese-2013)', () => {
@@ -360,7 +374,7 @@ test('currentUrlOfMovedReview: a leftover previousUrl from another critic is not
   assert.equal(movedIn({ 'huffpost--danny-groner.json': groner }, 'huffpost', suskin), null);
 });
 
-test('both review writers keep one review when an aggregator cites the old address', () => {
+test('the shared review writer keeps one review when an aggregator cites the old address', () => {
   const { createOrMergeReviewFile } = require(path.join(REPO, 'scripts/lib/review-file-writer.js'));
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9840-'));
   try {
@@ -372,8 +386,5 @@ test('both review writers keep one review when an aggregator cites the old addre
     }, { reviewTextsDir: root });
     assert.deepEqual(fs.readdirSync(dir).filter(f => f.startsWith('wamc--')), ['wamc--bob-goepfert.json']);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
-  // gather-reviews has its own write path; it must make the same call.
-  const src = fs.readFileSync(path.join(REPO, 'scripts/gather-reviews.js'), 'utf8');
-  const body = src.slice(src.indexOf('function createReviewFile('));
-  assert.match(body.slice(0, 4000), /currentUrlOfMovedReview\(\{ showDir, url: reviewData\.url/);
+  // gather-reviews' own write path: gather-reviews-createreviewfile-preserves-exclusion-flags.test.mjs.
 });

@@ -46,6 +46,23 @@ test('the fallback stops on a short page and at the page cap', async () => {
   assert.equal((await fetchWpList(url(6), opts(2))).totalPages, 6);
 });
 
+test('past the last page over the paid route is the end, not a failed site', async () => {
+  const over = { code: 'rest_post_invalid_page_number' };
+  for (const fallback of [async () => over, async () => { throw new Error('HTTP 400: ' + JSON.stringify(over)); }]) {
+    const r = await fetchWpList(url(3), { direct: captcha, fallback, blocked: new Set(), log: quiet });
+    assert.deepEqual([r.data.length, r.totalPages], [0, 2]);
+  }
+});
+
+test('a closed author list or a passing server error does not send later pages to the paid route', async () => {
+  const blocked = new Set();
+  const users = 'https://blog.example/wp-json/wp/v2/users?per_page=2&page=1';
+  await fetchWpList(users, { direct: async () => ({ status: 403, headers: {}, body: '' }), fallback: async () => [], blocked, log: quiet });
+  await fetchWpList(url(1), { direct: async () => ({ status: 502, headers: {}, body: '' }), fallback: async () => rows(2), blocked, log: quiet });
+  const r = await fetchWpList(url(2), { direct: async () => ({ status: 200, headers: {}, body: '[]' }), fallback: () => assert.fail('paid'), blocked, log: quiet });
+  assert.equal(r.via, 'direct');
+});
+
 test('both routes failing, or an error object instead of a list, still throws', async () => {
   const base = { direct: captcha, blocked: new Set(), log: quiet };
   await assert.rejects(fetchWpList(url(1), { ...base, fallback: async () => { throw new Error('no key'); } }), /HTTP 202.*no key/s);
@@ -60,6 +77,7 @@ test('The Stage: a blocked plain fetch uses the paid route; a gate there is a fa
   const err = await fetchRoundupHtml('u', { plain: async () => null, paid: async () => ({ format: 'html', content: gate }) }).catch(e => e);
   assert.match(err.message, /gated page/);
   assert.equal(err.loginExpired, undefined);
+  assert.equal(err.paidGated, true);
 });
 
 test('the weekly jobs that use a paid route are given its keys', () => {
