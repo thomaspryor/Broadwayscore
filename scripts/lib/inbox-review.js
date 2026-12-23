@@ -20,6 +20,7 @@ const { classifySubject } = require('./scheduled-email-count-rules');
 const { foldDiacritics } = require('./title-match');
 const { isTerminalStateType } = require('./linear-state-types');
 const { minReviews: minAudienceReviews } = require('../../src/config/audience-grade.json');
+const { predictionExplanation } = require('./opening-digest-predictions');
 
 const KEY_PREFIX = 'inbox-review';
 
@@ -630,6 +631,16 @@ const AUDIENCE_EVIDENCE = [
   'Still flag evidence of failed collection, a previously available score or ratings being lost, known unlinked source ratings, or a missing grade despite enough verified eligible ratings. Do not dismiss those problems as a small sample.',
 ].join('\n');
 
+// RULE21 BRO-9815: BRO-9529 explained waiting in the digest footer. Both
+// active reviewer stages also need explicit instructions for judging it.
+const OPENING_DIGEST_EVIDENCE = [
+  'In the opening digest, Needs help counts actionable interventions, not every review shortfall. Expected review counts are cohort estimates, not proof that those reviews exist.',
+  predictionExplanation,
+  'When a row explicitly says "waiting on critics" with a recent check, a low review count or T1 shortfall in Other recent is not by itself a contradiction of "0 needs help". T1 2/3 is a broadcast qualification gap, not the needs-help trigger of fewer than 2 T1.',
+  'Do not assume a show is waiting when that diagnosis is missing or when checking evidence is stale or unknown. Thresholds alone do not prove a pipeline failure or prove that the pipeline is healthy.',
+  'Still flag found-but-unscored reviews, found reviews with no text, a stale or missing checker, failed collection, an overdue qualifying broadcast, or an explicit actionable gap omitted from Needs help. A waiting label must not override contradictory failure evidence in the report.',
+].join('\n');
+
 /** True for an email that reports on the site, data, jobs or business (not a draft or preview). PURE. */
 function isReport(email) {
   if (email.kind === 'reader-draft') return false;
@@ -651,6 +662,7 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     BOX_OFFICE_EVIDENCE,
     AUDIENCE_EVIDENCE,
     REVIEW_TIMING_EVIDENCE,
+    OPENING_DIGEST_EVIDENCE,
     factsNote ? `Live facts as of now:\n${factsNote}` : '',
     '',
     `REPORT (${new Date(email.at || 0).toISOString().slice(0, 16)}Z)`,
@@ -695,6 +707,7 @@ function buildVerifyPrompt(candidate, { subject = '', openWork = [], found = [],
     BOX_OFFICE_EVIDENCE,
     AUDIENCE_EVIDENCE,
     REVIEW_TIMING_EVIDENCE,
+    OPENING_DIGEST_EVIDENCE,
     '1. real: should someone look into this? Never for: a reader reply draft waiting for Tom to send, a Reddit post or Resend draft waiting for him, a decision the email asks him to make, or something a report merely does not mention. Tom wants a fix card for anything he would otherwise have to notice and ask about himself. "yes" for: a drop or jump of 25% or more in money, sales, conversions, sign-ups or traffic (the card finds the cause; it may turn out to be fine); anything failed, broken, missing, late, stale or partial; numbers that disagree; work stuck for a long time. "no" only for: visits during previews before an official opening, the normal falloff of a show page in the weeks after its opening, wording or layout complaints, a small wobble under 25%, or a claim the report does not support.',
     '2. handledBy: is one of these open work items already about this same problem? Give its id, or null.',
     openWork.length ? openWork.slice(0, 250).map((w) => `- ${w.id}: ${scrubForModels(w.title)}`).join('\n') : '(no open work listed)',
