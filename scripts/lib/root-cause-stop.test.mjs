@@ -94,14 +94,17 @@ test('helpers: titles from CLI and connector creates; answer texts include Linea
   assert.equal(blockBudget(new Date('2026-12-22T00:00:00Z')), 2);
 });
 
-test('main(): blocks within its budget, then lets go', () => {
+test('main(): blocks within its budget, then lets go', (t) => {
+  const sentinel = path.join(os.tmpdir(), `root-cause-stop-sentinel-${process.pid}`);
+  fs.writeFileSync(sentinel, 'another session');
+  t.after(() => fs.rmSync(sentinel, { force: true }));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcs-'));
   const tp = path.join(dir, 't.jsonl');
   const row = (type, content) => JSON.stringify({ type, message: { content } }) + '\n';
   fs.writeFileSync(tp, row('assistant', [{ type: 'tool_use', name: 'Bash', id: 'p', input: { command: 'git push origin HEAD:refs/heads/land/z' } }]) + row('user', [{ type: 'tool_result', tool_use_id: 'p', content: 'ok' }]));
   const run = () => spawnSync(process.execPath, [path.join(ROOT, 'scripts/lib/root-cause-stop.mjs'), '--stop-hook'], {
     input: JSON.stringify({ transcript_path: tp, session_id: 't', last_assistant_message: SAFE }),
-    encoding: 'utf8', env: { ...process.env, ...CLOUD, ROOT_CAUSE_STOP_DISABLE: '' },
+    encoding: 'utf8', env: { ...process.env, ...CLOUD, TMPDIR: dir, ROOT_CAUSE_STOP_DISABLE: '' },
   });
   // The budget is 1 or 2 depending on today's date, so ask for it: a literal 1 turned main red on the arming date.
   for (let i = 0; i < blockBudget(); i++) {
@@ -112,7 +115,7 @@ test('main(): blocks within its budget, then lets go', () => {
   assert.equal(run().status, 0, 'budget spent, then it lets go');
   assert.equal(main(['--other']), 0);
   fs.rmSync(dir, { recursive: true, force: true });
-  for (const f of fs.readdirSync(os.tmpdir())) if (f.startsWith('root-cause-stop-')) fs.rmSync(path.join(os.tmpdir(), f), { force: true });
+  assert.equal(fs.readFileSync(sentinel, 'utf8'), 'another session');
 });
 
 test('verify-edits.sh keeps the root-cause-stop call (a Mac-master sync must not silently drop it)', () => {
@@ -259,7 +262,7 @@ test('BRO-7349: main() gives each chunk its own block budget', () => {
     + row('assistant', [{ type: 'tool_use', name: 'Bash', id: `p${n}`, input: { command: `git push origin HEAD:refs/heads/land/z${n}` } }]) + row('user', [{ type: 'tool_result', tool_use_id: `p${n}`, content: 'ok' }]);
   const run = () => spawnSync(process.execPath, [path.join(ROOT, 'scripts/lib/root-cause-stop.mjs'), '--stop-hook'], {
     input: JSON.stringify({ transcript_path: tp, session_id: 't', last_assistant_message: SAFE }),
-    encoding: 'utf8', env: { ...process.env, ...CLOUD, ROOT_CAUSE_STOP_DISABLE: '' },
+    encoding: 'utf8', env: { ...process.env, ...CLOUD, TMPDIR: dir, ROOT_CAUSE_STOP_DISABLE: '' },
   });
   fs.writeFileSync(tp, landRows(1, 'fix: a'));
   for (let i = 0; i < blockBudget(); i++) assert.equal(run().status, 2, `chunk 1 block ${i + 1}`);
@@ -269,7 +272,6 @@ test('BRO-7349: main() gives each chunk its own block budget', () => {
   assert.equal(b.status, 2, 'a new fix after an accepted claim gets its own reminder');
   assert.match(b.stderr, /BRO-7316/);
   fs.rmSync(dir, { recursive: true, force: true });
-  for (const f of fs.readdirSync(os.tmpdir())) if (f.startsWith('root-cause-stop-')) fs.rmSync(path.join(os.tmpdir(), f), { force: true });
 });
 
 test('BRO-7349: a land push mentioned in a heredoc, a node -e test or a sed expression is not a landing', () => {
