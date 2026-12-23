@@ -1,19 +1,133 @@
 {
-  "updatedAt": "2026-12-23T14:03:18.065Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-23T14:31:01.560Z",
+  "processed": 329,
+  "failed": 160,
+  "successRate": "67.3%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "playwright": 250,
+    "amp": 2,
+    "browserbase": 12,
+    "directCookies": 4,
+    "scrapingdog": 41,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 27,
+    "archiveToday": 18,
+    "archive": 11
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 9,
+  "recentActivity": [
+    {
+      "t": "2026-12-23T12:44:18.442Z",
+      "event": "bb-session",
+      "session": "ed485392",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-23T12:48:37.524Z",
+      "event": "bb-session",
+      "session": "92adf28b",
+      "url": "https://www.nytimes.com/2015/08/30/theater/exploring-hamilton-and-hip-hop-steepe"
+    },
+    {
+      "t": "2026-12-23T12:48:38.454Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-23T12:49:52.565Z",
+      "event": "bb-session",
+      "session": "057119b9",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-23T12:49:53.479Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-23T12:50:10.418Z",
+      "event": "bb-session",
+      "session": "211b9388",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-23T12:50:11.288Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-23T13:29:34.040Z",
+      "event": "bb-session",
+      "session": "00e0e31c",
+      "url": "https://www.ft.com/content/793deb01-35f9-40f5-9ac4-36bcd4354dfa?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2026-12-23T13:29:34.453Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    },
+    {
+      "t": "2026-12-23T13:31:44.089Z",
+      "event": "bb-session",
+      "session": "d2e5b4a2",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-23T13:31:44.454Z",
+      "event": "bb-session",
+      "session": "a7421ed4",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-23T13:31:44.521Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-23T13:32:02.141Z",
+      "event": "bb-session",
+      "session": "95c0937d",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-23T13:32:57.528Z",
+      "event": "bb-session",
+      "session": "e86303e4",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-23T13:34:34.071Z",
+      "event": "bb-session",
+      "session": "9274a328",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-23T13:34:34.505Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-23T14:13:07.225Z",
+      "event": "bb-session",
+      "session": "eae06b3a",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-23T14:17:22.484Z",
+      "event": "bb-session",
+      "session": "e438f4f0",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-23T14:17:22.894Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-23T14:24:36.196Z",
+      "event": "bb-session",
+      "session": "6b8bcb07",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    }
+  ]
 }
