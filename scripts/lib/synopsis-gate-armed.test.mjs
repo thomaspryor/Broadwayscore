@@ -11,15 +11,17 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, '..', '..');
-const real = JSON.parse(fs.readFileSync(path.join(root, 'data', 'shows.json'), 'utf8'));
-const realShows = Array.isArray(real) ? real : real.shows;
-const base = realShows.find((s) => s.synopsis && s.status !== 'closed') || realShows[0];
+// Synthetic fixture (no live data read): only the synopsis ERROR line matters here.
+const base = {
+  id: 'fixture-show-2026', title: 'Fixture Show', slug: 'fixture-show', status: 'open',
+  venue: 'Fixture Theatre', category: 'musical', openingDate: '2026-01-01',
+};
 
 function run(synopsis) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'syn-gate-'));
   const file = path.join(dir, 'shows.json');
   const show = { ...base, synopsis };
-  fs.writeFileSync(file, JSON.stringify(Array.isArray(real) ? [show] : { ...real, shows: [show] }));
+  fs.writeFileSync(file, JSON.stringify({ shows: [show] }));
   const r = spawnSync('node', ['scripts/validate-data.js'], {
     cwd: root, encoding: 'utf8', env: { ...process.env, VALIDATE_DATA_SHOWS_JSON: file },
   });
