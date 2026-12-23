@@ -58,6 +58,11 @@ function planShapeProblems(name, plan) {
   // 'partial' (BRO-5843).
   const stamped = new Map(); // `${showId}|${sourceField}` -> stamped value
   for (const a of actions) {
+    if (a && a.type === 'data-edit') {
+      const { dataEditAllowProblem } = require('./data-edit-action.js');
+      const notAllowed = dataEditAllowProblem(a);
+      if (notAllowed) problems.push(`${name}: data-edit ${notAllowed}`);
+    }
     // The executor refuses a run-script it does not allowlist by bare name; a
     // "scripts/x.js" name landed and was refused only at apply time (BRO-6744).
     if (a && a.type === 'run-script') {

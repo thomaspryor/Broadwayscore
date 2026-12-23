@@ -727,7 +727,7 @@ test('pending plans: a branch adding a pending bro-* plan over the cap blocks; w
   const { MAX_PLAN_ACTIONS } = (await import('../../scripts/lib/pending-fix-limits.js')).default;
   const planJson = (n, status = 'pending') => JSON.stringify({
     issueNumber: 'bro-1', planId: 'p-1', status,
-    plan: { actions: Array.from({ length: n }, () => ({ type: 'data-edit', file: 'shows.json', showSlug: 's', field: 'title', oldValue: null, newValue: 'x' })) },
+    plan: { actions: Array.from({ length: n }, () => ({ type: 'data-edit', file: 'shows.json', showId: 's', field: 'closingDate', oldValue: null, newValue: '2026-01-01' })) },
   }, null, 2) + '\n';
   const check = (extra = {}) => checkPendingPlans({ base: 'main', tip: 'HEAD', cwd: d, ...extra });
   const d = baseRepo();
@@ -795,7 +795,7 @@ test('pending plans: a branch moving a bro-* plan off pending blocks; editing on
   const { checkPendingPlans } = await import('../../scripts/lib/land-preflight.mjs');
   const planJson = (status, summary = 's') => JSON.stringify({
     issueNumber: 'bro-7', planId: 'p-7', status,
-    plan: { summary, actions: [{ type: 'data-edit', file: 'shows.json', showSlug: 's', field: 'title', oldValue: null, newValue: 'x' }] },
+    plan: { summary, actions: [{ type: 'data-edit', file: 'shows.json', showId: 's', field: 'closingDate', oldValue: null, newValue: '2026-01-01' }] },
   }, null, 2) + '\n';
   const check = () => checkPendingPlans({ base: 'main', tip: 'HEAD', cwd: d });
   const d = baseRepo();
