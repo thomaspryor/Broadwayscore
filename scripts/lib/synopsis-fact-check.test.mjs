@@ -192,3 +192,12 @@ test('wiki markup and disambiguation scraps are not valid synopses', () => {
 test('gateScrapedSynopsis rejects a cookie banner', () => {
   assert.equal(gateScrapedSynopsis({ id: 'x', status: 'open' }, COOKIE_BANNER, { awardsByShow, showsById }).ok, false);
 });
+
+// BRO-9464: pronoun-subject ledes ("It is a two-act play") name no other work.
+test('ledeTitleMismatch: it/this/that-led ledes pass, he/she-led bios and other-work ledes still flag', async () => {
+  const { ledeTitleMismatch } = await import('./synopsis-fact-check.js').then((m) => m.default || m);
+  assert.equal(ledeTitleMismatch({ title: 'The Woolgatherer', synopsis: 'It is a two-act play set in an apartment.' }), null);
+  assert.equal(ledeTitleMismatch({ title: 'Cats', synopsis: 'This is a musical about cats.' }), null);
+  assert.ok(ledeTitleMismatch({ title: 'Cats', synopsis: 'She is an American actress born in 1950.' }));
+  assert.ok(ledeTitleMismatch({ title: 'Linda Vista', synopsis: 'Buena Vista Social Club is a musical about Cuban musicians.' }));
+});
