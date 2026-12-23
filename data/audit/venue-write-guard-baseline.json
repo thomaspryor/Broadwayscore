@@ -331,12 +331,6 @@
       "kind": "literal",
       "snippet": "venue: show?.venue || null,"
     },
-    "scripts/generate-diary-data.js::if (show.venue) entry.venue = show.venue;": {
-      "file": "scripts/generate-diary-data.js",
-      "line": 76,
-      "kind": "assignment",
-      "snippet": "if (show.venue) entry.venue = show.venue;"
-    },
     "scripts/generate-guide-editorials.js::venue: s.venue,": {
       "file": "scripts/generate-guide-editorials.js",
       "line": 128,

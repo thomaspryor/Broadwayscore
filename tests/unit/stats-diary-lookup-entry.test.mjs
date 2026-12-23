@@ -129,5 +129,5 @@ test('ADDITIVE ONLY: the generator keeps every pre-existing diary-lookup field',
 test('the generator actually wires the helper in', () => {
   const src = readFileSync(join(ROOT, 'scripts/generate-diary-data.js'), 'utf8');
   assert.match(src, /require\(['"]\.\/lib\/diary-lookup-entry['"]\)/);
-  assert.match(src, /Object\.assign\(entry, statsFieldsFor\(show\)\)/);
+  assert.match(src, /Object\.assign\(entry, statsFieldsFor\(\{ \.\.\.show, venue: cleanDiaryVenue\(show\.venue\) \}\)\)/);
 });

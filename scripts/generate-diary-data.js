@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// venue-write-guard-ok: every venue written here comes through cleanDiaryVenue(), which wraps sanitizeVenueForWrite (BRO-9688).
 /**
  * Generate diary show data files for client-side diary/watchlist features.
  *

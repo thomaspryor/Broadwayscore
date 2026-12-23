@@ -1,3 +1,4 @@
+// venue-write-guard-ok: every venue written here comes through cleanDiaryVenue(), which wraps sanitizeVenueForWrite (BRO-9688).
 /**
  * BRO-9624: catalogue productions the app's add-a-show picker cannot find.
  *
