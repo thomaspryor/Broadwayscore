@@ -16,7 +16,8 @@
  * (mac-storage-budget.py: build + leases + highest floor), so free space can sit
  * above --floor-gb while every app test is refused. It files its own urgent card.
  *
- * CLI: low-disk-card.js --repo=<main checkout> --state=<file> [--floor-gb=30] [--dry-run]
+ * CLI: low-disk-card.js --repo=<main checkout> --state=<file> [--floor-gb=N] [--dry-run]
+ * (default floor: readyThresholdGiB() in mac-storage-budget.js, the app-test bar beside two web workers)
  */
 const fs = require('fs');
 const path = require('path');
@@ -29,7 +30,7 @@ const MIN_LOW_MS = 45 * 60e3; // one hourly run to the next, with slack
 const REFILE_MS = 24 * 3600e3;
 // The admission sum with two web workers running comes from the one shared
 // formula (mac-storage-budget.js, mirrored from mac-storage-budget.py; BRO-9649).
-const { appTestNeedGiB, APP_BUILD_GIB: APP_BUILD_GB, APP_FLOOR_GIB, WORKER_LEASE_GIB } = require('./mac-storage-budget.js');
+const { appTestNeedGiB, readyThresholdGiB, APP_BUILD_GIB: APP_BUILD_GB, APP_FLOOR_GIB, WORKER_LEASE_GIB } = require('./mac-storage-budget.js');
 const WORKER_LEASE_GB = WORKER_LEASE_GIB.full;
 const appTestNeedGb = (workers = 2) => appTestNeedGiB(workers);
 
@@ -113,8 +114,8 @@ function main(argv) {
   const get = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
   const repo = get('repo');
   const stateFile = get('state');
-  const floorGb = Number(get('floor-gb') || 30);
-  if (!repo || !stateFile || !(floorGb > 0)) { console.error('usage: low-disk-card.js --repo=<path> --state=<file> [--floor-gb=30] [--dry-run]'); return 2; }
+  const floorGb = Number(get('floor-gb') || readyThresholdGiB());
+  if (!repo || !stateFile || !(floorGb > 0)) { console.error('usage: low-disk-card.js --repo=<path> --state=<file> [--floor-gb=N, default readyThresholdGiB()] [--dry-run]'); return 2; }
   let state = null;
   try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* first run */ }
   const free = freeGb(repo);

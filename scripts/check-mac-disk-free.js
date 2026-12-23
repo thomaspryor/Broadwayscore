@@ -2,7 +2,7 @@
 'use strict';
 /**
  * check-mac-disk-free.js (BRO-9627): exit 0 when this machine has at least
- * --min-gb free (default 30), 1 when it has less. Read-only and spawn-free, so
+ * --min-gb free (default readyThresholdGiB(), 41), 1 when it has less. Read-only and spawn-free, so
  * it can be the VERIFY line of the low-disk card (scripts/lib/low-disk-card.js).
  * Anywhere but a Mac it exits 3, which the nightly acceptance re-check reads as
  * "cannot verify here" (acceptance-check-core.js), not as a failed card.
@@ -29,7 +29,7 @@ function checkAppTests() {
 function main(argv, platform = process.platform) {
   if (argv.includes('--app-tests')) return checkAppTests();
   const arg = argv.find((a) => a.startsWith('--min-gb='));
-  const min = arg ? Number(arg.slice('--min-gb='.length)) : 30;
+  const min = arg ? Number(arg.slice('--min-gb='.length)) : require('./lib/mac-storage-budget.js').readyThresholdGiB();
   if (!Number.isFinite(min) || min <= 0) { console.error('usage: check-mac-disk-free.js [--min-gb=N]'); return 2; }
   if (platform !== 'darwin') { console.error('not a Mac: this check only means something on the Mac Studio'); return 3; }
   const free = freeGb(path.resolve(__dirname, '..'));

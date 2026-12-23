@@ -118,6 +118,18 @@ test('the hourly keeper acts before free space crosses the line', () => {
   assert.match(tiers, /Number\(arg\('floor-gb'\) \|\| require\('\.\/mac-storage-budget\.js'\)\.keeperFloorGiB\(\)\)/);
 });
 
+test('low-disk alerts fire at the two-worker bar, not a fixed 30 or 40', () => {
+  const bar = readyThresholdGiB({ workers: 2 });
+  const gc = fs.readFileSync(path.join(root, 'scripts', 'gc-merged-worktrees.sh'), 'utf8');
+  const reports = [...gc.matchAll(/WORKTREE_GC_DISK_REPORT_FLOOR_GB:-(\d+)\}/g)].map((m) => Number(m[1]));
+  assert.ok(reports.length >= 2, 'mac/disk report floor default not found');
+  for (const r of reports) assert.equal(r, bar, 'gc-merged-worktrees.sh DISK_REPORT_FLOOR default must equal readyThresholdGiB()');
+  // the low-disk card gets no fixed --floor-gb unless the env sets one
+  assert.match(gc, /low-disk-card\.js" [^\n]*\$\{WORKTREE_GC_LOW_DISK_CARD_GB:\+--floor-gb=/);
+  assert.match(fs.readFileSync(path.join(here, 'low-disk-card.js'), 'utf8'), /Number\(get\('floor-gb'\) \|\| readyThresholdGiB\(\)\)/);
+  assert.match(fs.readFileSync(path.join(root, 'scripts', 'check-mac-disk-free.js'), 'utf8'), /: require\('\.\/lib\/mac-storage-budget\.js'\)\.readyThresholdGiB\(\);/);
+});
+
 test('alerts when "Disk ready for a build" stays skipped for 60 minutes', () => {
   assert.equal(READY_STEP, 'Disk ready for a build');
   assert.equal(BLOCKED_MS, 60 * 60e3);
