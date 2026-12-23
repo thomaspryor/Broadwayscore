@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const {
   buildFollowMembership, membershipPairs, planFollowEvents, isFollowKey,
   MAX_ALERTS_BY_KEY, MAX_CAST_PER_FRESH_SHOW, MAX_ALERTS_PER_RUN, FRESH_DAYS, GOLD_MIN_REVIEWS, BASELINE_SHOW,
-  validateMembership,
+  validateMembership, buildFollowPeople,
 } = require('./follow-membership.js');
 
 const feedShow = (id, o = {}) => ({ id, t: id.toUpperCase(), st: 'open', ...o });
@@ -244,4 +244,30 @@ test('tag:new-broadway: a revival years after a show that left the site is still
   input.feedShows.push(feedShow('chicago-2027', { st: 'announced' }));
   const plan = planFollowEvents({ existingPairs: new Set([...pairsOf(buildFollowMembership(base())), 'site|chicago-1996']), membership: buildFollowMembership(input), now: NOW });
   assert.deepEqual(news(plan), ['tag:new-broadway|chicago-2027']);
+});
+
+test('follow people: every performer is listed; only an opening credit on a new show is a suggestion', () => {
+  const now = Date.parse('2026-12-23T12:00:00Z');
+  const membership = {
+    labels: { 'person:star': 'Star', 'person:old-hand': 'Old Hand', 'person:replacement': 'Replacement', 'person:one-credit': 'One Credit', 'person:retired': 'Retired', 'theater:b-x': 'X' },
+    shows: {
+      'soon-2027': { t: 'Soon', st: 'announced' },
+      'fresh-2026': { t: 'Fresh', st: 'open', d: '2026-11-20' },
+      'long-runner-2003': { t: 'Long Runner', st: 'open', d: '2003-10-30' },
+      'gone-2026': { t: 'Gone', st: 'closed', d: '2026-11-20' },
+      ...Object.fromEntries(['2025', '2024', '2023'].map(y => [`gone-${y}`, { t: 'Gone', st: 'closed', d: `${y}-01-01` }])),
+    },
+    members: {
+      site: ['soon-2027'],
+      'theater:b-x': ['soon-2027'],
+      'person:star': [['gone-2026', 'o'], ['soon-2027', 'o']],
+      'person:old-hand': [['long-runner-2003', 'o'], ['gone-2026', 'o'], 'fresh-2026'],
+      'person:replacement': [['fresh-2026', 'r']],
+      'person:one-credit': [['fresh-2026', 'o']],
+      'person:retired': [['gone-2026', 'o'], ['gone-2025', 'o'], ['gone-2024', 'o'], ['gone-2023', 'o']],
+    },
+  };
+  const { all, suggested } = buildFollowPeople(membership, now);
+  assert.deepEqual(all, [['old-hand', 'Old Hand', 3], ['star', 'Star', 2], ['one-credit', 'One Credit', 1], ['replacement', 'Replacement', 1], ['retired', 'Retired', 4]]);
+  assert.deepEqual(suggested, [['star', 'Star', 'Soon'], ['one-credit', 'One Credit', 'Fresh']]);
 });

@@ -2,7 +2,9 @@
 /**
  * generate-follow-membership.js (BRO-9678): writes public/data/follow-membership.json,
  * who is in each followable thing (NYT Critic's Pick, each New York theater, each
- * performer), for scripts/write-follow-events.js to diff once a day.
+ * performer), for scripts/write-follow-events.js to diff once a day. Also writes the app
+ * Follow page's performers beside it: follow-people/index.json (suggestions, first load)
+ * and follow-people/all.json (every name, loaded when someone searches).
  *
  * Reads only files this build already wrote, so it runs after them in prebuild:
  *   public/data/mobile-shows.json      (generate-mobile-data.js; committed copy on the fast path)
@@ -21,7 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { buildFollowMembership, membershipPairs, validateMembership } = require('./lib/follow-membership');
+const { buildFollowMembership, buildFollowPeople, membershipPairs, validateMembership } = require('./lib/follow-membership');
 
 function arg(name) {
   const hit = process.argv.slice(2).find(a => a.startsWith(`--${name}=`));
@@ -64,9 +66,14 @@ function main() {
   }
   const json = JSON.stringify(membership);
   fs.writeFileSync(OUT, json);
+  const performers = buildFollowPeople(membership);
+  const peopleDir = path.join(path.dirname(OUT), 'follow-people');
+  fs.mkdirSync(peopleDir, { recursive: true });
+  fs.writeFileSync(path.join(peopleDir, 'index.json'), JSON.stringify({ v: 1, rows: performers.suggested }));
+  fs.writeFileSync(path.join(peopleDir, 'all.json'), JSON.stringify({ v: 1, rows: performers.all }));
   const keys = Object.keys(membership.members);
   const count = p => keys.filter(k => k.startsWith(p)).length;
-  console.log(`[follow-membership] v${membership.v}: ${pairs} pairs, ${count('theater:')} theaters, ${count('person:')} people, ${membership.members['tag:nyt-pick'].length} NYT picks, ${membership.members['tag:critical-gold'].length} Critical Gold, ${membership.members['tag:new-broadway'].length} Broadway shows (${(json.length / 1024).toFixed(0)}KB)`);
+  console.log(`[follow-membership] v${membership.v}: ${pairs} pairs, ${count('theater:')} theaters, ${count('person:')} people, ${membership.members['tag:nyt-pick'].length} NYT picks, ${membership.members['tag:critical-gold'].length} Critical Gold, ${membership.members['tag:new-broadway'].length} Broadway shows, ${performers.suggested.length} suggested performers (${(json.length / 1024).toFixed(0)}KB)`);
 }
 
 if (require('./lib/cli-help.js').hasHelpFlag(process.argv.slice(2))) {

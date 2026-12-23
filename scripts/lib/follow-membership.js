@@ -273,6 +273,52 @@ function planFollowEvents({ existingPairs, membership, now = Date.now() }) {
   return { rows, alerting, firstRun, warnings };
 }
 
+/** Performers suggested on the app's Follow page before anything is typed. */
+const SUGGESTED_PEOPLE = 20;
+/** A show opened this recently still counts as new for the suggestions. */
+const SUGGEST_OPENED_DAYS = 90;
+
+/**
+ * The app Follow page's performers, from a finished membership set: `all` is every
+ * followable performer (the /cast index lists only those with enough scored shows, so a
+ * search over it misses stars like Rosamund Pike); `suggested` is who is in new shows.
+ * Only an opening credit on a show not yet open, or open under SUGGEST_OPENED_DAYS, counts:
+ * a long-running show's list still holds its original cast.
+ *
+ * @param {object} membership  buildFollowMembership output
+ * @param {number} [now]  ms
+ * @returns {{all:Array<[string,string,number]>, suggested:Array<[string,string,string]>}}
+ *   all rows (performers in a running or coming show first) are [slug, name, New York shows], suggested rows [slug, name, show title]
+ */
+function buildFollowPeople(membership, now = Date.now()) {
+  const { members, labels, shows } = membership;
+  const all = [];
+  const cands = [];
+  for (const key of Object.keys(members)) {
+    if (!key.startsWith('person:')) continue;
+    const slug = key.slice('person:'.length);
+    const list = members[key];
+    // In something running or coming: first in a search, ahead of longer but finished careers.
+    const active = list.some(e => (shows[Array.isArray(e) ? e[0] : e] || {}).st !== 'closed');
+    all.push({ row: [slug, labels[key], list.length], active });
+    const inNew = list
+      .filter(e => Array.isArray(e) && e[1] === 'o' && isNewShow(shows[e[0]], now))
+      .map(e => shows[e[0]].t);
+    if (inNew.length) cands.push({ row: [slug, labels[key], inNew[0]], count: list.length });
+  }
+  const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  all.sort((a, b) => Number(b.active) - Number(a.active) || b.row[2] - a.row[2] || byName(a.row[1], b.row[1]));
+  cands.sort((a, b) => b.count - a.count || byName(a.row[1], b.row[1]));
+  return { all: all.map(x => x.row), suggested: cands.slice(0, SUGGESTED_PEOPLE).map(c => c.row) };
+}
+
+function isNewShow(show, now) {
+  if (!show) return false;
+  if (PRE_OPENING.has(show.st)) return true;
+  const age = show.st === 'open' && show.d ? now - Date.parse(show.d) : NaN;
+  return age <= SUGGEST_OPENED_DAYS * 86_400_000;
+}
+
 module.exports = {
   SCHEMA_VERSION,
   MAX_ALERTS_PER_KEY,
@@ -286,6 +332,7 @@ module.exports = {
   isFollowKey,
   validateMembership,
   buildFollowMembership,
+  buildFollowPeople,
   membershipPairs,
   planFollowEvents,
 };
