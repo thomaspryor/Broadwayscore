@@ -1096,11 +1096,12 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
     if (owner.length) {
       const card = await linear.getIssue(id).catch(() => null);
       // One try, not linearBrain's retries: create is not idempotent, and a failed split only leaves the items on this card.
-      const made = sh('node', ['scripts/linear-brain.js', ...R.ownerStepCardArgs(id, card && card.title, owner)], { timeoutMs: 600_000 });
+      const splitArgs = R.ownerStepCardArgs(id, card && card.title, owner);
+      const made = sh('node', ['scripts/linear-brain.js', ...splitArgs], { timeoutMs: 600_000 });
       const ref = R.filedCardId(made && made.out);
       if (made && made.code === 0 && ref) {
         log(`${id}: owner steps split to ${ref}`);
-        body = `${body}\n\n### Owner steps split off\n${ref} (filed as a ${owner.length && R.isPlainMacStep(owner[0]) ? 'Mac-lane card' : 'parked card'}) carries:\n${owner.map((x) => `- ${x}`).join('\n')}`;
+        body = `${body}\n\n### Owner steps split off\n${ref} (filed as a ${splitArgs.includes('--mac-only') ? 'Mac-lane card' : 'parked card'}) carries:\n${owner.map((x) => `- ${x}`).join('\n')}`;
         remaining = code;
         partial = code.length > 0;
       }

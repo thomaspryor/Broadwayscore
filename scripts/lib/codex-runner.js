@@ -1161,7 +1161,7 @@ function filedCardId(out) {
 // logins, money, keys, 2FA and visual approvals stay the owner's. The Mac lane takes only a card with a safe
 // VERIFY command, so an item needs a concrete command in it, or it stays an owner park.
 const OWNER_HANDS_RE = /\bvisual approval\b|\bapprove\b|\bowner (?:must|needs? to|has to)\b|\bsign[- ]?in\b|\b2fa\b|\bpasscode\b|\bkeychain\b|\bunlock\b|\b(?:tap|click|install)\b/i;
-const MAC_SHELL_CMD_RE = /`([^`]+)`|\b((?:node|npm|npx|bash|sh)\s+[\w./=:@-]+(?:\s+(?:-[\w=.:/@-]+|[\w@-]*[./=][\w./=:@-]*))*)/;
+const MAC_SHELL_CMD_RE = /`([^`\r\n]+)`|\b((?:node|npm|npx|bash|sh)\s+[\w./=:@-]+(?:\s+(?:-[\w=.:/@-]+|[\w@-]*[./=][\w./=:@-]*))*)/;
 function macStepCommand(item) {
   const t = String(item || '');
   // The Mac drain only takes a card whose reason names something only the Mac has (macLaneVerdict); a bare "Mac" is cloud-fit and no lane would take it.
@@ -1185,7 +1185,7 @@ function ownerStepCardArgs(id, title, owner) {
   if (list.length && list.every(isPlainMacStep) && new Set(list.map(macStepCommand)).size === 1) {
     const verifyCmd = macStepCommand(list[0]);
     return ['create', `Mac step from ${id}: ${short}`,
-      '--dispatch', '--mac-only', `plain shell step on the owner's Mac: ${String(list[0]).replace(/\s+/g, ' ').slice(0, 120)}`,
+      '--dispatch', '--mac-only', `plain shell step on the owner's Mac (${(MOM.MAC_SPECIFIC_RE.exec(list.join(' ')) || ['Mac'])[0]}): ${String(list[0]).replace(/\s+/g, ' ').slice(0, 120)}`,
       '--source', 'codex-runner',
       '--notes', [`Split from ${id} by the Codex runner (BRO-9691): Codex landed the code part; these steps only need the Mac, so the Mac lane runs them.`, '', ...list.map((x) => `- ${x}`), '', `VERIFY: ${verifyCmd}`].join('\n')];
   }

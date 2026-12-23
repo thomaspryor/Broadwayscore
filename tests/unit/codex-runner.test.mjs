@@ -2037,7 +2037,13 @@ test('ownerStepCardArgs: plain Mac shell steps go to the Mac lane, owner hands s
     assert.ok(r.ownerStepCardArgs('BRO-1', 't', [keep]).includes('--park'), keep);
   }
   // Two different commands share one VERIFY, so they stay parked; a step naming nothing Mac-only is cloud-fit and no lane would take it.
-  assert.ok(r.ownerStepCardArgs('BRO-1', 't', ['On the Mac, run node scripts/a.js for launchd', 'On the Mac, run node scripts/b.js for launchd']).includes('--park'));
+  assert.ok(r.ownerStepCardArgs('BRO-1', 't', ['On the Mac, run node scripts/validate-data.js on launchd', 'On the Mac, run node scripts/validate-data.js --strict on launchd']).includes('--park'));
+  assert.equal(r.isPlainMacStep('On the Mac, run node scripts/validate-data.js on launchd'), true);
+  assert.equal(r.isPlainMacStep('On the Mac, run node scripts/validate-data.js --strict on launchd'), true);
+  // The Mac-only word survives the reason truncation, or the Mac drain would call the card cloud-fit.
+  const long = 'On the Mac, run node scripts/validate-data.js ' + 'on the '.repeat(30) + 'launchd';
+  const la = r.ownerStepCardArgs('BRO-1', 't', [long]);
+  if (la.includes('--mac-only')) assert.match(la[la.indexOf('--mac-only') + 1], /launchd/);
   // One real owner item among Mac items keeps the whole card parked.
   assert.ok(r.ownerStepCardArgs('BRO-1', 't', [plain[0], 'Visual approval on the Mac']).includes('--park'));
 });
@@ -2076,7 +2082,7 @@ test('daily-runner parks a no-change bounce and splits owner steps off a partial
   const src = fs.readFileSync(new URL('../../scripts/codex/daily-runner.js', import.meta.url), 'utf8');
   assert.match(src, /lastHasDiff = c\.hasDiff;/);
   assert.match(src, /if \(R\.parkOnNoChange\(\{ hasDiff: lastHasDiff, landBlocked, refusedClose, bounceClass,[\s\S]{0,700}moveCard\(id, 'Paused', note\)[\s\S]{0,120}moveCard\(id, 'Backlog', note\)/);
-  assert.match(src, /R\.splitOwnerSteps\(remaining\)[\s\S]{0,500}sh\('node', \['scripts\/linear-brain\.js', \.\.\.R\.ownerStepCardArgs\(/);
+  assert.match(src, /R\.splitOwnerSteps\(remaining\)[\s\S]{0,500}R\.ownerStepCardArgs\([\s\S]{0,200}sh\('node', \['scripts\/linear-brain\.js', \.\.\.splitArgs/);
 });
 
 // BRO-7356: "Codex runner: landing cards" came back 3 times in 30 days. Each time the cloud lane's
