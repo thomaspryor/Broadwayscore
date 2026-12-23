@@ -16,6 +16,7 @@
  * Usage:
  *   node scripts/fetch-actor-images.js [--wikipedia-only] [--bww-only] [--limit N]
  */
+require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');
 const path = require('path');

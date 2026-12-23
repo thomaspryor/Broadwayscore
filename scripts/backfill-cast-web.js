@@ -20,6 +20,7 @@
  * Requires: a scraping provider key, ANTHROPIC_API_KEY (or GEMINI_API_KEY)
  */
 
+require('./lib/cli-help').exitOnHelp(module); // --help used to start a real run (BRO-9791)
 require('./lib/llm-usage-install'); // LLM spend meter: before any client is built (BRO-5043)
 const fs = require('fs');
 const path = require('path');
