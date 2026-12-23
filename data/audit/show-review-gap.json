@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-23T02:40:35.844Z",
+  "generatedAt": "2026-12-23T03:12:19.349Z",
   "windowDays": 1095,
-  "targets": 30,
-  "auditedThisRun": 30,
-  "carriedForward": 3220,
+  "targets": 14,
+  "auditedThisRun": 14,
+  "carriedForward": 3236,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 714,
-    "missingCurrentRun": 1859,
+    "withGap": 715,
+    "missingCurrentRun": 1860,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 887,
+    "totalFlaggedMisses": 888,
     "totalRecoverable": 44,
     "totalRecovered": 122,
     "humanExcluded": 57,
-    "automatedExcluded": 928,
-    "automatedExcludedListed": 727,
-    "priorProductionCitations": 9810
+    "automatedExcluded": 927,
+    "automatedExcludedListed": 728,
+    "priorProductionCitations": 9812
   },
   "results": [
     {
@@ -69184,7 +69184,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-22T14:30:55.008Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "babe-off-broadway-2024",
@@ -84864,22 +84864,22 @@
       ],
       "ingestResults": [
         {
-          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus",
+          "url": "https://stagebuddy.com/theater/review-big-apple-circus-grand-tour",
           "host": "stagebuddy.com",
           "outletId": "stagebuddy",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-big-apple-circus dated 2014-10-29, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
-          "url": "https://www.timeout.com/new-york-kids/things-to-do/big-apple-circus",
+          "url": "https://www.timeout.com/newyork/big-apple-circus-at-lincoln-center",
           "host": "timeout.com",
           "outletId": "timeout",
           "provisional": false,
@@ -84888,82 +84888,82 @@
           "conflict": false,
           "conflictReason": null,
           "expected": true,
-          "expectedReason": "old-production-review",
+          "expectedReason": "publish-date-unresolved",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://www.timeout.com/new-york-kids/things-to-do/big-apple-circus dated 2015-09-14, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://theaterscene.com/reviews/big-apple-circus",
-          "host": "theaterscene.com",
-          "outletId": "theater-scene",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://theaterscene.com/reviews/big-apple-circus dated 2017-11-09, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://patch.com/new-jersey/ridgewood/bp--big-apple-circus-review",
-          "host": "patch.com",
-          "outletId": "patch",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://patch.com/new-jersey/ridgewood/bp--big-apple-circus-review dated 2012-12-12, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour",
-          "host": "stagebuddy.com",
-          "outletId": "stagebuddy",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour dated 2015-10-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://stagebuddy.com/theater/review-big-apple-circus-grand-tour",
-          "host": "stagebuddy.com",
-          "outletId": "stagebuddy"
-        },
-        {
-          "url": "https://www.timeout.com/newyork/big-apple-circus-at-lincoln-center",
-          "host": "timeout.com",
-          "outletId": "timeout"
+          "reason": "big-apple-circus-off-broadway-2026: https://www.timeout.com/newyork/big-apple-circus-at-lincoln-center has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         },
         {
           "url": "https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/",
           "host": "motherhoodlater.com",
-          "outletId": "motherhood-later"
+          "outletId": "motherhood-later",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "big-apple-circus-off-broadway-2026: https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/ dated 2019-11-01, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some",
           "host": "picturethispost.com",
-          "outletId": "picture-this-post"
+          "outletId": "picture-this-post",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "big-apple-circus-off-broadway-2026: https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some dated 2025-01-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review",
           "host": "phindie.com",
-          "outletId": "phindie"
+          "outletId": "phindie",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "big-apple-circus-off-broadway-2026: https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review dated 2022-11-21, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus",
+          "host": "stagebuddy.com",
+          "outletId": "stagebuddy"
+        },
+        {
+          "url": "https://www.timeout.com/new-york-kids/things-to-do/big-apple-circus",
+          "host": "timeout.com",
+          "outletId": "timeout"
+        },
+        {
+          "url": "https://theaterscene.com/reviews/big-apple-circus",
+          "host": "theaterscene.com",
+          "outletId": "theater-scene"
+        },
+        {
+          "url": "https://patch.com/new-jersey/ridgewood/bp--big-apple-circus-review",
+          "host": "patch.com",
+          "outletId": "patch"
+        },
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour",
+          "host": "stagebuddy.com",
+          "outletId": "stagebuddy"
         }
       ],
       "censusVerdict": {
@@ -85390,7 +85390,7 @@
         "liveCount": 1,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-22T14:30:55.008Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "big-feelings-off-broadway-2026",
@@ -90691,123 +90691,36 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://stageraw.com/bobs-holiday-office-party-6/",
-        "https://larchmontbuzz.com/theater/a-crazy-rumpus-at-bobs-holiday-office-party/"
-      ],
-      "dirFiles": 1,
-      "dirClean": 1,
-      "inReviewsJson": 1,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
       "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Bob's Holiday Office Party\" review zephyr",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "non-review-host": 3,
-          "write-path-blocked": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://larchmontbuzz.com/theater/a-crazy-rumpus-at-bobs-holiday-office-party/",
-          "host": "larchmontbuzz.com",
-          "knownOutletId": "larchmont-buzz",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-12-11"
-        }
-      ],
-      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
-        "verdict": "complete",
+        "verdict": "no-census-yet",
         "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://stageraw.com/bobs-holiday-office-party-6/",
-            "outletId": "stageraw.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-22T06:39:10.098Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://larchmontbuzz.com/theater/a-crazy-rumpus-at-bobs-holiday-office-party/",
-            "host": "larchmontbuzz.com",
-            "reason": "page-date-before-run"
-          }
-        ],
-        "liveCount": 1,
-        "candidateCount": 1
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
       },
-      "computedAt": "2026-12-22T06:39:10.098Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "body-count-off-broadway-2026",
@@ -112673,11 +112586,9 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://everything-theatre.co.uk/2026/12/review-cinderella-buttons-undone-charring-cross-theatre/",
-        "https://www.londontheatrereviews.co.uk/post.cfm?p=29813",
         "https://thespyinthestalls.com/2026/12/cinderella-buttons-undone",
         "https://boxofficeradio.co.uk/review-cinderella-buttons-undone-charing-cross-theatre-london",
         "https://www.thereviewshub.com/cinderella-buttons-undone-charing-cross-theatre-london/",
-        "https://www.thisisallthings.com/reviews/cinderella-buttons-undone",
         "https://redbuslondinium.uk/2026/12/06/review-cinderella-buttons-undone-charing-cross-theatre/",
         "https://www.thestage.co.uk/reviews/cinderella-buttons-undone-review",
         "https://www.jonathanbaz.com/2026/12/cinderella-buttons-undone-review",
@@ -112702,14 +112613,16 @@
         "https://firstnightmagazine.com/2026/12/04/review-of-cinderella-buttons-undone-absurdly-camp-retelling-is-gigglingly-gaggily-good/",
         "https://www.jonathanbaz.com/2026/12/cinderella-buttons-undone-review.html",
         "https://www.jacktheladmag.com/theatre-reviews/cinderella-buttons-undone",
+        "https://theatrereviews.design/cinderella-buttons-undone/",
+        "https://www.thisisallthings.com/reviews/cinderella-buttons-undone",
         "https://www.theatremonkey.com/show/cinderella-buttons-undone",
         "https://liamrudden.substack.com/review-cinderella-buttons-undone",
         "https://www.thetheatreflyer.co.uk/review-cinderella-buttons-undone-at-charing-cross-theatre-december-2026",
         "https://mustseetheatre.com/cinderella-buttons-undone-review-classic-panto-given-filthy-fabulous-twist/",
         "https://liamrudden.substack.com/p/review-cinderella-buttons-undone",
-        "https://theatrereviews.design/cinderella-buttons-undone/",
         "https://1883magazine.com/cinderella-adult-panto-charing-cross-theatre-review/",
-        "https://www.britishtheatreguide.info/reviews/cinderella-but-charing-cross-t-26300"
+        "https://www.britishtheatreguide.info/reviews/cinderella-but-charing-cross-t-26300",
+        "https://www.londontheatrereviews.co.uk/post.cfm?p=29813"
       ],
       "dirFiles": 39,
       "dirClean": 29,
@@ -112822,7 +112735,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -112857,73 +112771,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Cinderella: Buttons Undone!\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Cinderella: Buttons Undone!\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Cinderella: Buttons Undone!\" review charing",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 8,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "write-path-blocked": 1,
-          "venue-production-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -113052,12 +112905,6 @@
             "outletId": "everything-theatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-06T13:00:03.429Z"
-          },
-          {
-            "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29813",
-            "outletId": "londontheatrereviews.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-16T11:00:42.634Z"
           },
           {
             "url": "https://thespyinthestalls.com/2026/12/cinderella-buttons-undone",
@@ -113240,6 +113087,12 @@
             "firstSeenAt": "2026-12-15T13:29:16.724Z"
           },
           {
+            "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29813",
+            "outletId": "londontheatrereviews.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T11:00:42.634Z"
+          },
+          {
             "url": "https://www.thisisallthings.com/reviews/cinderella-buttons-undone",
             "outletId": "thisisallthings",
             "state": "GAP",
@@ -113287,7 +113140,7 @@
         "liveCount": 27,
         "candidateCount": 32
       },
-      "computedAt": "2026-12-22T14:30:55.008Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "cinderella-chichester-festival-regional-2024",
@@ -153332,8 +153185,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -153543,7 +153395,7 @@
         "liveCount": 8,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-22T14:30:55.008Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "dickens-christmas-off-west-end-2026",
@@ -166108,8 +165960,13 @@
       "openingDate": "2026-12-01",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Opens-on-Broadway-Updating-Live-20241117",
+        "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Embarks-on-Holiday-Season-Tour-20251210"
+      ],
       "aggregatorListedUrls": [
+        "https://www.oklahoman.com/story/entertainment/2025/11/22/elf-the-musical-okc-oklahoma-city-review/87332223007/",
+        "https://www.chicagotribune.com/2025/12/05/review-elf-auditorium-theatre/",
         "https://simonparrismaninchair.com/2026/12/02/elf-the-musical-review-crown-live-melbourne-2026/",
         "https://lilithia.net/elf-the-musical-melbourne-2026",
         "https://theatrematters.com.au/Reviews/elf-the-musical-melbourne",
@@ -166120,9 +165977,9 @@
         "https://thescoop.au/review-elf-the-musical-brings-buddys-big-christmas-energy-to-melbourne/",
         "https://scenestr.com.au/arts/review-elf-the-musical-crown-live-melbourne-20261202",
         "https://www.itellyouwhatithink.com/post/elf-the-musical-at-crown-live",
-        "https://www.timeout.com/melbourne/theatre/elf-the-musical",
         "https://theblurb.com.au/elf-the-musical-at-crown-live-musical-theatre-review",
         "https://theblurb.com.au/wp/tag/elf-the-musical/",
+        "https://www.timeout.com/melbourne/theatre/elf-the-musical",
         "https://subculturemagazine.substack.com/elf-the-musical-crown-live",
         "https://encoremelbourne.com/show/elf-the-musical",
         "https://subculturemagazine.substack.com/p/elf-the-musical-crown-live",
@@ -166135,6 +165992,32 @@
       "dirClean": 10,
       "inReviewsJson": 10,
       "missing": [
+        {
+          "url": "https://www.oklahoman.com/story/entertainment/2025/11/22/elf-the-musical-okc-oklahoma-city-review/87332223007/",
+          "host": "oklahoman.com",
+          "knownOutletId": "oklahoman",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Embarks-on-Holiday-Season-Tour-20251210"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.chicagotribune.com/2025/12/05/review-elf-auditorium-theatre/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Embarks-on-Holiday-Season-Tour-20251210"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.timeout.com/melbourne/theatre/elf-the-musical",
           "host": "timeout.com",
@@ -166264,13 +166147,46 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 603,
+        "byReason": {
+          "non-review-host": 51,
+          "aggregator-internal-nav": 424,
+          "not-http-url": 120,
+          "aggregator-section-root": 8
+        }
       },
       "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Opens-on-Broadway-Updating-Live-20241117",
+          "ownerShowId": "elf-2024",
+          "owned": 8,
+          "total": 10
+        }
+      ],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-ELF-THE-MUSICAL-Embarks-on-Holiday-Season-Tour-20251210",
+          "publishDate": "2025-12-10"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.oklahoman.com/story/entertainment/2025/11/22/elf-the-musical-okc-oklahoma-city-review/87332223007/",
+          "host": "oklahoman.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/2025/12/05/review-elf-auditorium-theatre/",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://subculturemagazine.substack.com/elf-the-musical-crown-live",
           "host": "subculturemagazine.substack.com",
@@ -166528,7 +166444,7 @@
         "liveCount": 9,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-22T14:30:55.008Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "elfton-regional-2026",
@@ -267585,83 +267501,13 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-12-17",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://nitelifeexchange.com/justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room/",
-        "https://www.newsbreak.com/news/5074423666376-justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room"
-      ],
-      "dirFiles": 3,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [
-        {
-          "url": "https://nitelifeexchange.com/justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room/",
-          "host": "nitelifeexchange.com",
-          "knownOutletId": "nitelifeexchange-com",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nitelifeexchange-com--nitelife-exchange.json",
-              "flag": "clean",
-              "urlInDir": "https://nitelifeexchange.com/justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://www.newsbreak.com/news/5074423666376-justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room",
-          "host": "newsbreak.com",
-          "knownOutletId": "newsbreak",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "newsbreak--nitelife-exchange.json",
-              "flag": "clean",
-              "urlInDir": "https://www.newsbreak.com/news/5074423666376-justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -267675,7 +267521,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -267685,8 +267531,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -267705,7 +267551,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -267715,26 +267561,25 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 0,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 2,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 11,
+        "count": 9,
         "byReason": {
           "non-review-host": 7,
-          "aggregator-internal-nav": 2,
-          "show-hub": 2
+          "no-review-evidence": 1,
+          "static-asset": 1
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
@@ -267742,22 +267587,11 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://nitelifeexchange.com/justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room/",
-            "host": "nitelifeexchange.com",
-            "reason": "confirmed-non-review"
-          },
-          {
-            "url": "https://www.newsbreak.com/news/5074423666376-justin-shenkarow-performs-jacob-mosley-one-night-thursday-december-17-saturday-december-19-at-the-reverie-room",
-            "host": "newsbreak.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-22T06:39:10.098Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -298113,8 +297947,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -298610,7 +298443,7 @@
         "liveCount": 41,
         "candidateCount": 46
       },
-      "computedAt": "2026-12-22T14:30:55.008Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "lear-pitlochry-festival-regional-2026",
@@ -375349,7 +375182,9 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-12-04",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
+      "aggregatorListedUrls": [
+        "https://www.theatermania.com/news/kimber-elayne-sprawl-and-dylan-s-wallach-to-star-in-us-premiere-of-old-fools_1860728/"
+      ],
       "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
@@ -375379,7 +375214,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -375389,7 +375224,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -375399,7 +375234,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 6,
             "accepted": 0,
             "error": null
           },
@@ -375409,7 +375244,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -375419,25 +375254,41 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
+            "results": 6,
+            "accepted": 1,
             "error": null
           }
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 0,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
-        "count": 9,
+        "count": 12,
         "byReason": {
           "non-review-host": 7,
-          "aggregator-internal-nav": 2
+          "aggregator-internal-nav": 3,
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
-      "unextractable": [],
+      "automatedExcludedListed": 0,
+      "unextractable": [
+        {
+          "url": "https://www.theatermania.com/news/kimber-elayne-sprawl-and-dylan-s-wallach-to-star-in-us-premiere-of-old-fools_1860728/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "zeroCharAttempts": 3
+        }
+      ],
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -375448,7 +375299,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-22T06:39:10.098Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "old-friends-west-end-2023",
@@ -458432,13 +458283,8 @@
       "previewsStartDate": "2026-12-03",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
         "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
-        "https://hodgepodgedays.co.uk/theatre-entertainment/stick-man",
-        "https://minitravellers.co.uk/stick-man-live-on-stage",
         "https://www.londonbornandbred.co.uk/post/stick-man-the-review",
-        "https://jupiterhadley.com/stick-man-play-review",
-        "https://mummyof3diaries.co.uk/the-stick-man-live-at-birmingham-town",
         "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
         "https://mumsclub.co.uk/stick-man-theatre-review",
         "https://hpmcq.com/stick-man",
@@ -458446,6 +458292,7 @@
         "https://mumsclub.co.uk/stick-man-theatre-review/",
         "https://www.wandermum.co.uk/stick-man-theatre-review/",
         "https://www.acrossthearts.co.uk/news/artsblog/theatre-review-stick-man--live-on-stage-/",
+        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
         "https://www.timeout.com/london/theatre/stick-man-review",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/"
@@ -458693,121 +458540,16 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Stick Man\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Stick Man\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Stick Man\" review bloomsbury",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Stick Man\" Donaldson review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Stick Man Bloomsbury Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Stick Man Bloomsbury Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Stick Man Bloomsbury Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 7,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 14,
+        "count": 1,
         "byReason": {
-          "non-review-host": 7,
-          "bare-host": 1,
-          "write-path-blocked": 2,
-          "no-review-evidence": 3,
-          "stored-date-before-production": 1
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://hodgepodgedays.co.uk/theatre-entertainment/stick-man",
-          "host": "hodgepodgedays.co.uk",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2015-05-26"
-        },
-        {
-          "url": "https://minitravellers.co.uk/stick-man-live-on-stage",
-          "host": "minitravellers.co.uk",
-          "knownOutletId": "mini-travellers",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2018-12-03"
-        },
-        {
-          "url": "https://jupiterhadley.com/stick-man-play-review",
-          "host": "jupiterhadley.com",
-          "knownOutletId": "jupiterhadley",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2023-10-23"
-        },
-        {
-          "url": "https://mummyof3diaries.co.uk/the-stick-man-live-at-birmingham-town",
-          "host": "mummyof3diaries.co.uk",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2017-12-28"
-        }
-      ],
       "automatedExcludedListed": 4,
       "unextractable": [],
       "weIngestBlocked": [
@@ -459031,32 +458773,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://hodgepodgedays.co.uk/theatre-entertainment/stick-man",
-            "host": "hodgepodgedays.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://minitravellers.co.uk/stick-man-live-on-stage",
-            "host": "minitravellers.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://jupiterhadley.com/stick-man-play-review",
-            "host": "jupiterhadley.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://mummyof3diaries.co.uk/the-stick-man-live-at-birmingham-town",
-            "host": "mummyof3diaries.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-22T06:39:10.098Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "still-off-broadway-2024",
@@ -569795,8 +569516,8 @@
       "previewsStartDate": "2026-12-09",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-605378",
         "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
+        "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-605378",
         "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre",
         "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre/"
       ],
@@ -569954,12 +569675,76 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Smartest Giant in Town\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Smartest Giant in Town\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Smartest Giant in Town\" review martin",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Smartest Giant in Town St. Martin's Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Smartest Giant in Town St. Martin's Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Smartest Giant in Town St. Martin's Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 14,
+        "byReason": {
+          "non-review-host": 6,
+          "write-path-blocked": 1,
+          "no-review-evidence": 2,
+          "ticketing-listing": 3,
+          "ticket-seller-product-page": 1,
+          "non-review-path": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 3,
@@ -570050,7 +569835,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-22T06:39:10.098Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -574475,12 +574260,25 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/washington-dc/article/Review-THE-TALL-GIRLS-at-1st-Stage-20261208",
+        "https://www.fairfaxtimes.com/articles/the-tall-girls-finds-hope-beyond-the-basketball-court/article_e5d34986-ac8d-4ed3-af4c-bc8f53b9792d.html",
         "https://chicago.suntimes.com/jumping-through-hoops-in-heartbreaking-tall-girls"
       ],
       "dirFiles": 2,
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
+        {
+          "url": "https://www.fairfaxtimes.com/articles/the-tall-girls-finds-hope-beyond-the-basketball-court/article_e5d34986-ac8d-4ed3-af4c-bc8f53b9792d.html",
+          "host": "fairfaxtimes.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://chicago.suntimes.com/jumping-through-hoops-in-heartbreaking-tall-girls",
           "host": "suntimes.com",
@@ -574504,16 +574302,86 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Tall Girls\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Tall Girls\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Tall Girls\" review tysons",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Tall Girls 1st Stage Theatre, Tysons, VA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Tall Girls 1st Stage Theatre, Tysons, VA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Tall Girls 1st Stage Theatre, Tysons, VA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 4,
+          "census-junk-host": 2,
+          "non-stage-review": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.fairfaxtimes.com/articles/the-tall-girls-finds-hope-beyond-the-basketball-court/article_e5d34986-ac8d-4ed3-af4c-bc8f53b9792d.html",
+          "host": "fairfaxtimes.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        }
+      ],
       "ingestResults": [
         {
           "url": "https://chicago.suntimes.com/jumping-through-hoops-in-heartbreaking-tall-girls",
@@ -574528,13 +574396,20 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=chicago.suntimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=chicago.suntimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "fairfaxtimes.com",
+            "outlet": "fairfaxtimes.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.fairfaxtimes.com/articles/the-tall-girls-finds-hope-beyond-the-basketball-court/article_e5d34986-ac8d-4ed3-af4c-bc8f53b9792d.html"
+          },
           {
             "outletId": "chicago-sun-times",
             "outlet": "chicago-sun-times",
@@ -574552,6 +574427,13 @@
             "firstSeenAt": "2026-12-11T13:30:41.403Z"
           },
           {
+            "url": "https://www.fairfaxtimes.com/articles/the-tall-girls-finds-hope-beyond-the-basketball-court/article_e5d34986-ac8d-4ed3-af4c-bc8f53b9792d.html",
+            "outletId": "fairfaxtimes.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-23T03:12:19.349Z"
+          },
+          {
             "url": "https://chicago.suntimes.com/jumping-through-hoops-in-heartbreaking-tall-girls",
             "outletId": "chicago-sun-times",
             "state": "GAP",
@@ -574562,9 +574444,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 2
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-22T06:39:10.098Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "the-taming-of-the-shrew-off-broadway-2026",
@@ -611552,15 +611434,52 @@
       "previewsStartDate": "2026-11-28",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening",
         "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening/",
-        "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening"
+        "https://abc7ny.com/videoClip/20162262/"
       ],
       "dirFiles": 3,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://abc7ny.com/videoClip/20162262/",
+          "host": "abc7ny.com",
+          "knownOutletId": "abc-new-york",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "abc-new-york--sandra-bookman.json",
+              "flag": "wrongShow",
+              "urlInDir": "https://abc7ny.com/videoClip/20162262/"
+            },
+            {
+              "file": "abc-new-york--unknown.json",
+              "flag": "duplicate",
+              "urlInDir": "https://abc7ny.com/videoClip/20162262/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongShow",
+            "duplicateOf"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -611574,8 +611493,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
+            "results": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -611584,8 +611503,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -611604,7 +611523,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -611614,33 +611533,46 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 5,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 0,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 8,
         "byReason": {
-          "non-review-host": 1,
+          "non-review-host": 5,
           "aggregator-internal-nav": 2,
-          "write-path-blocked": 1,
           "show-hub": 1
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "abc-new-york",
+            "outlet": "abc-new-york",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://abc7ny.com/videoClip/20162262/"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening",
+            "outletId": "thefrontrowcenter.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T13:38:06.694Z"
+          },
           {
             "url": "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening/",
             "outletId": "thefrontrowcenter.com",
@@ -611648,18 +611580,19 @@
             "firstSeenAt": "2026-12-19T13:38:06.694Z"
           },
           {
-            "url": "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening",
-            "outletId": "thefrontrowcenter.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T13:38:06.694Z"
+            "url": "https://abc7ny.com/videoClip/20162262/",
+            "outletId": "abc-new-york",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-23T03:12:19.349Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 1
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-22T06:39:10.098Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "ugly-lies-the-bone-regional-2025",
@@ -622138,7 +622071,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -622158,7 +622091,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -622168,7 +622101,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 5,
             "accepted": 0,
             "error": null
           }
@@ -622179,13 +622112,13 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 12,
+        "count": 11,
         "byReason": {
-          "non-review-host": 5,
+          "non-review-host": 4,
           "venue-production-page": 2,
-          "bare-host": 2,
-          "aggregator-internal-nav": 2,
-          "show-listing-page": 1
+          "aggregator-internal-nav": 3,
+          "write-path-blocked": 1,
+          "roundup-page": 1
         }
       },
       "dedupedVariants": [],
@@ -622322,7 +622255,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-22T06:39:10.098Z"
+      "computedAt": "2026-12-23T03:12:19.349Z"
     },
     {
       "showId": "we-are-your-robots-off-broadway-2024",
@@ -638449,26 +638382,22 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-23T02:40:35.844Z",
+    "at": "2026-12-23T03:12:19.348Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "jack-and-the-beanstalk-off-west-end-2026",
-      "samson-et-dalila-off-broadway-2026",
-      "noel-cowards-sirocco-off-west-end-2026",
-      "a-christmas-carol-the-musical-off-broadway-2026",
-      "the-death-of-meyerhold-regional-2026"
+      "the-tall-girls-regional-2026",
+      "dick-whittington-and-his-cat-off-west-end-2026",
+      "lear-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "mrs-doubtfire-regional-2026",
-      "the-jungle-book-west-end-2026",
-      "dick-whittington-adults-only-off-west-end-2026"
+      "cinderella-buttons-undone-off-west-end-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "mrs-doubtfire-regional-2026",
-      "computedAt": "2026-12-22T12:11:44.895Z",
-      "ageHours": 14.1
+      "showId": "bobs-holiday-office-party-regional-2026",
+      "computedAt": "2026-12-22T06:39:10.098Z",
+      "ageHours": 20.3
     },
     "oldestDueRowAfterRun": null
   }
