@@ -42,6 +42,7 @@ try {
 // Broadway/West End runs, flag-hidden tours) ride along as diary-only rows so the
 // app's picker can find them. Read the feed from public/data (not outputDir).
 const { catalogueGapShows, toSearchEntry, toLookupEntry } = require('./lib/catalogue-search-gap');
+const { cleanDiaryVenue } = require('./lib/diary-venue');
 let gapShows = [];
 const showsJsonPath = path.join(dataDir, 'shows.json');
 if (fs.existsSync(showsJsonPath)) {
@@ -73,7 +74,8 @@ const searchEntries = diaryShows.map(show => {
     status: show.status || 'closed',
     dy: true,
   };
-  if (show.venue) entry.venue = show.venue;
+  const venue = cleanDiaryVenue(show.venue);
+  if (venue) entry.venue = venue;
   if (show.city) entry.city = show.city;
   if (show.openingDate) entry.od = show.openingDate;
   if (show.category && show.category !== 'broadway') entry.category = show.category;
@@ -101,7 +103,7 @@ const searchSizeKB = (fs.statSync(searchPath).size / 1024).toFixed(0);
 const { statsFieldsFor } = require('./lib/diary-lookup-entry');
 
 const lookupEntries = diaryShows.map(show => {
-  const entry = { id: show.id, t: show.title, s: show.slug, v: show.venue || '', dy: 1 };
+  const entry = { id: show.id, t: show.title, s: show.slug, v: cleanDiaryVenue(show.venue), dy: 1 };
   if (show.category) entry.c = show.category;
   if (show.openingDate) entry.od = show.openingDate;
   if (show.city) entry.ci = show.city;
