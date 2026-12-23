@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import LateLink from '@/components/LateLink';
 
 interface BreadcrumbItem {
   label: string;
@@ -16,7 +16,7 @@ export default function Breadcrumb({ items, className }: { items: BreadcrumbItem
             {...(!item.href ? { 'aria-current': 'page' as const } : {})}
           >
             {item.href ? (
-              <Link href={item.href} className="hover:text-brand transition-colors">{item.label}</Link>
+              <LateLink href={item.href} className="hover:text-brand transition-colors">{item.label}</LateLink>
             ) : (
               item.label
             )}

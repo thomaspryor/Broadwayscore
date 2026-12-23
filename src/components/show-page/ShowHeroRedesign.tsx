@@ -36,6 +36,7 @@ import { foldVenueName } from '@/lib/venue-fold';
 import { isPreOpeningStatus } from '@/lib/pre-opening';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import LateLink from '@/components/LateLink';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { FULL_CONFIDENCE_AUDIENCE_REVIEWS } from '@/lib/audience-grade-utils';
 import { isLiveTour } from '@/lib/tour-listing';
@@ -722,9 +723,9 @@ function Inner({
           <div className="text-sm text-gray-400 space-y-0.5 pt-0.5" data-testid="show-meta-line">
             <p>
               {venueLink ? (
-                <Link href={venueLink} className="text-gray-300 underline underline-offset-2 decoration-white/10 hover:text-brand transition-colors">
+                <LateLink href={venueLink} className="text-gray-300 underline underline-offset-2 decoration-white/10 hover:text-brand transition-colors">
                   {show.venue}
-                </Link>
+                </LateLink>
               ) : (
                 <span className="text-gray-300">{show.venue || 'Theater to be announced'}</span>
               )}

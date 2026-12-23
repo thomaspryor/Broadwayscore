@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import LateLink from '@/components/LateLink';
 
 type MarketKey = 'broadway' | 'off-broadway' | 'west-end' | 'off-west-end';
 type TypeValue = 'all' | 'musical' | 'play' | 'opera';
@@ -133,7 +133,7 @@ export default function MarketFilterBar({
           </button>
         </>
       ) : (
-        <Link
+        <LateLink
           href={primary.href}
           aria-current={primaryActive ? 'page' : undefined}
           className={`${pillBase} flex-shrink-0 ${primaryActive ? primaryActiveClass : primaryIdleClass}`}
@@ -142,13 +142,13 @@ export default function MarketFilterBar({
           <span className={`text-[10px] font-medium tabular-nums ${countClass(primaryActive, 'dark')}`}>
             {primaryCount}
           </span>
-        </Link>
+        </LateLink>
       )}
 
       {/* Secondary market pill — in split mode it joins the three-pill filter
           group, so the dot + count come off to keep the row inside its width
           budget (count stays available in the tooltip) */}
-      <Link
+      <LateLink
         href={secondary.href}
         aria-current={secondaryActive ? 'page' : undefined}
         title={isNyc && broadwayMode ? `${secondary.label} (${secondaryCount})` : undefined}
@@ -168,7 +168,7 @@ export default function MarketFilterBar({
             {secondaryCount}
           </span>
         )}
-      </Link>
+      </LateLink>
 
       {/* Off-Off-Bway toggle (Off-Broadway page only): same pill, purple when on */}
       {isNyc && offOffToggle && (
