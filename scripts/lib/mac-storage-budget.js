@@ -4,6 +4,55 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
+
+// BRO-9649: the admission numbers, in one place. mac-storage-budget.py admits a
+// job when free >= size + highest floor held + sum of live leases. Every caller
+// that needs to predict that bar (the low-disk card, the hourly keeper's floor)
+// uses these functions instead of its own fixed 23 or 30. Drift guards in
+// mac-storage-budget.test.mjs compare them with the Python budget, bsc-runner.js,
+// gc-merged-worktrees.sh and (when checked out) the app repo.
+const APP_BUILD_GIB = 18; // app repo scripts/mac-runner-storage.py BUILD_BUDGET
+const APP_FLOOR_GIB = 5; // app repo scripts/mac-runner-storage.py RESERVE
+const WORKER_FLOOR_GIB = DEFAULT_DISPATCH_DISK_FLOOR_GB; // bsc-runner.js dispatchFloorGB
+const WORKER_LEASE_GIB = Object.freeze({ slim: 3, full: 4 }); // bsc-runner.js acquireStorage sizeGiB
+// The hourly keeper (gc-merged-worktrees.sh WORKTREE_GC_HEADROOM_FLOOR_GB) clears
+// space until free reaches this. It must sit above the app-test bar with two web
+// workers holding full leases, plus one more full lease of slack: measured free
+// already counts bytes a running job has written while its lease still reserves
+// them, so the keeper has to act before the bar, not on it.
+const KEEPER_WORKERS = 2;
+const keeperFloorGiB = (workers = KEEPER_WORKERS) =>
+  appTestNeedGiB(workers + 1);
+
+/** Pure mirror of mac-storage-budget.py budget(): GiB a new job needs free.
+ *  leases = live reservations on the same disk, [{ sizeGiB, floorGiB }]. */
+function neededGiB({ sizeGiB, floorGiB, leases = [] }) {
+  const floor = Math.max(floorGiB, ...leases.map((l) => l.floorGiB));
+  const reserved = leases.reduce((sum, l) => sum + l.sizeGiB, 0);
+  return sizeGiB + floor + reserved;
+}
+
+const workerLeases = (workers, mode = 'full') =>
+  Array.from({ length: workers }, () => ({ sizeGiB: WORKER_LEASE_GIB[mode], floorGiB: WORKER_FLOOR_GIB }));
+
+/** GiB free an app simulator test needs while `workers` web jobs hold leases. */
+function appTestNeedGiB(workers = KEEPER_WORKERS, mode = 'full') {
+  return neededGiB({ sizeGiB: APP_BUILD_GIB, floorGiB: APP_FLOOR_GIB, leases: workerLeases(workers, mode) });
+}
+
+/** GiB free a new web worker needs beside `workers` running ones (and the app test, if running). */
+function workerNeedGiB({ workers = 0, appTest = false, mode = 'full' } = {}) {
+  const leases = workerLeases(workers, mode);
+  if (appTest) leases.push({ sizeGiB: APP_BUILD_GIB, floorGiB: APP_FLOOR_GIB });
+  return neededGiB({ sizeGiB: WORKER_LEASE_GIB[mode], floorGiB: WORKER_FLOOR_GIB, leases });
+}
+
+/** The free-space line under which "Disk ready for a build" can be skipped:
+ *  the larger of the app-test bar and the next-worker bar. */
+function readyThresholdGiB({ workers = KEEPER_WORKERS, mode = 'full' } = {}) {
+  return Math.max(appTestNeedGiB(workers, mode), workerNeedGiB({ workers, mode }));
+}
 
 // Only enrolled Macs share an on-disk budget. A Linux CI runner or an
 // unenrolled developer machine keeps its existing job-admission behavior.
@@ -35,4 +84,7 @@ function acquireStorage({ directory, sizeGiB, floorGiB }) {
   };
 }
 
-module.exports = { acquireStorage };
+module.exports = {
+  acquireStorage, neededGiB, appTestNeedGiB, workerNeedGiB, readyThresholdGiB, keeperFloorGiB,
+  APP_BUILD_GIB, APP_FLOOR_GIB, WORKER_FLOOR_GIB, WORKER_LEASE_GIB, KEEPER_WORKERS,
+};

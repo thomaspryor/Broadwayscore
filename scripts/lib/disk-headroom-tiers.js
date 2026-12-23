@@ -26,7 +26,7 @@
  * dirs under ~/Library/Caches are allowed; the Application Support profile
  * and every other browser-profiles path stay refused.
  *
- * CLI: disk-headroom-tiers.js --floor-gb=40 [--dry-run] [--free-gb=N]
+ * CLI: disk-headroom-tiers.js [--floor-gb=45, default keeperFloorGiB()] [--dry-run] [--free-gb=N]
  * (Playwright browsers are deliberately not a tier; see defaultTiers.)
  * stdout: log lines, then a final `RESULT freed_kb=<n> before_gb=<a> after_gb=<b> below_floor=<0|1>`.
  * --free-gb only fakes the starting measurement (tests); later re-measures use df.
@@ -222,7 +222,7 @@ module.exports = { defaultTiers, isSafeCacheTarget, selectTiers, busyProcess, ar
 
 if (require.main === module) {
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
-  const floorGb = Number(arg('floor-gb') || 40);
+  const floorGb = Number(arg('floor-gb') || require('./mac-storage-budget.js').keeperFloorGiB());
   const fg = arg('free-gb');
   // --home is a test seam: accepted only under a temp dir (same posture as
   // WORKTREE_GC_LOCK_DIR / WORKTREE_GC_SALVAGE_DIR), so no override can point

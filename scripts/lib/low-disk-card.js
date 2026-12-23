@@ -27,12 +27,11 @@ const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats } = require('./app-h
 
 const MIN_LOW_MS = 45 * 60e3; // one hourly run to the next, with slack
 const REFILE_MS = 24 * 3600e3;
-// The admission sum with two web workers running: the app build (BUILD_BUDGET in
-// the app repo's scripts/mac-runner-storage.py), their leases (bsc-runner.js
-// acquireStorage) and the worker floor, the highest floor held.
-const APP_BUILD_GB = 18;
-const WORKER_LEASE_GB = 4;
-const appTestNeedGb = (workers = 2) => APP_BUILD_GB + workers * WORKER_LEASE_GB + DEFAULT_DISPATCH_DISK_FLOOR_GB;
+// The admission sum with two web workers running comes from the one shared
+// formula (mac-storage-budget.js, mirrored from mac-storage-budget.py; BRO-9649).
+const { appTestNeedGiB, APP_BUILD_GIB: APP_BUILD_GB, APP_FLOOR_GIB, WORKER_LEASE_GIB } = require('./mac-storage-budget.js');
+const WORKER_LEASE_GB = WORKER_LEASE_GIB.full;
+const appTestNeedGb = (workers = 2) => appTestNeedGiB(workers);
 
 const filedRecently = (state, nowMs) => {
   const ms = Date.parse(state && state.filedAt);
@@ -67,7 +66,7 @@ function fileWhenUnsaved({ low, state, nowMs }) {
 
 function cardArgs({ free, floorGb }) {
   const notes = [
-    `The Mac Studio has ${free.toFixed(1)} GiB free, under ${floorGb} GiB, and was still short at least 45 minutes after the cleanup first found it low. App simulator builds are refused when free space is short (they need 23 GiB, or about ${appTestNeedGb()} with two web workers running).`,
+    `The Mac Studio has ${free.toFixed(1)} GiB free, under ${floorGb} GiB, and was still short at least 45 minutes after the cleanup first found it low. App simulator builds are refused when free space is short (they need ${APP_BUILD_GB + APP_FLOOR_GIB} GiB alone, or about ${appTestNeedGb()} with two web workers running).`,
     '',
     'Find what grew and fix the cause:',
     '1. `bash scripts/gc-merged-worktrees.sh --dry-run` lists every worktree it keeps and why.',
