@@ -45,5 +45,5 @@ test('poller saves the row cache only through the cold-run decision (BRO-9291)',
 
 test('fast_path rebuild step timeout survives a cold (row-cache miss) rebuild', () => {
   const rebuild = steps[idx('Rebuild reviews.json (fast_path)')];
-  assert.ok(rebuild['timeout-minutes'] >= 25, 'cold rebuild takes 14-15 min on CI; 15 timed out twice');
+  assert.ok(rebuild['timeout-minutes'] >= 35, 'cold rebuild took 21.1 min on CI (BRO-9251); 25 left 16% headroom, 15 timed out twice');
 });

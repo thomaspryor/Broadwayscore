@@ -1937,7 +1937,7 @@ jobs:
 
       - name: Notify on failure
         id: notify
-        # BRO-3707: a hang hitting the job's own timeout-minutes: 145 reports
+        # BRO-3707: a hang hitting the job's own timeout-minutes (210 now) reports
         # conclusion "cancelled", not "failure" — a bare failure() here would
         # silently drop this critical alert. Guarded against the Express-
         # takeover false positive by check_preemption above.
