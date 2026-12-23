@@ -59,6 +59,18 @@
       "status": "",
       "item": "review:a-christmas-for-the-birds-regional-2026|https://stageandcinema.com/2026/12/01/a-christmas-for-the-birds-gold-dust-orphans-review|gregory bernard:wrong-production",
       "reason": "Review is of A Christmas for the Birds by Gold Dust Orphans at Boston (title line: Review: A CHRISTMAS FOR THE BIRDS (The Gold Dust Orphans / Boston)). Correct production. BRO-9441."
+    },
+    "show:all-my-sons-regional-2026:opening-date": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "show:all-my-sons-regional-2026:opening-date",
+      "reason": "Page date Sep 30 cannot be press night: Boston Globe review is dated 2026-09-21 and BroadwayWorld 2026-09-28, both earlier. Ours 09-18 is census-earliest-review-date. Audit found no source URL (search, no-url). BRO-9772."
+    },
+    "show:all-my-sons-regional-2026:closing-date": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "show:all-my-sons-regional-2026:closing-date",
+      "reason": "humanCorrectedClosingDate true: Globe and Metro Mag reviews both say Through Oct. 18. Audit found no source URL (search, no-url), run-dates quote unsourced and contradicted by dated reviews. BRO-9772."
     }
   }
 }
