@@ -798,5 +798,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-23T01:27:44.939Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant",
+    "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs) (still open — BRO-9034)",
+    "description": "Still firing after 30 notifications since it was filed. Tracked at BRO-9034.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"reviews.json: no NEW critic page split by a byline spelling variant\" in tests/unit/critic-spelling-duplicates-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'review: Howard Gollop (1) -> Howard Gollop The Chronicle-Telegram (1) [extra words, both pages sizeable]',\n+   'review: Scott L. Miley For CNHI News Indiana (1) -> Scott L. Miley (1) [extra words, both pages sizeable]',\n+   'review: Scott L. Miley For The Herald Bulletin (1) -> Scott L. Miley (1) [extra words, both pages sizeable]'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9034",
+    "fields": [],
+    "queuedAt": "2026-12-23T01:50:03.711Z"
   }
 ]
