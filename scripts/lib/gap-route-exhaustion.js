@@ -207,10 +207,10 @@ function cleanAttempt(row, { exempt = [] } = {}) {
  * Is `strategy` exhausted for a review? Pure.
  * @param {object[]} liveRows the review's live ledger rows (gap-recovery-ledger liveRows)
  * @param {string} strategy
- * @param {{reviewUrl?: string|null}} [o]
- * @returns {{tracked:boolean, exhausted:boolean, clean:number, k:number|null, lastCleanTs:string|null, unanswered?:string[], evidence:string[]}}
+ * @param {{reviewUrl?: string|null, tally?: boolean}} [o] tally:false = the strict same-pass rule only (tests of its sub-rules)
+ * @returns {{tracked:boolean, exhausted:boolean, tally?:boolean, clean:number, k:number|null, lastCleanTs:string|null, unanswered?:string[], evidence:string[]}}
  */
-function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
+function routeExhaustion(liveRows, strategy, { reviewUrl = null, tally = true } = {}) {
   const cfg = ROUTE_EXHAUSTION[strategy];
   if (!cfg) return { tracked: false, exhausted: false, clean: 0, k: null, lastCleanTs: null, evidence: [] };
   const mine = (liveRows || []).filter((r) => r && r.strategy === strategy);
@@ -294,8 +294,68 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   }
   const unanswered = strategy === 'URL_FIND' ? urlFindLib().METHODS.filter((m) => !answered.has(m) && !unavailable.includes(m)) : [];
   const exhausted = clean >= cfg.k && current >= 1 && !unanswered.length;
+  if (!exhausted && tally && strategy === 'URL_FIND') {
+    const t = urlFindTriedTally(live, { k: cfg.k, since: cfg.since, unavailable });
+    if (t.exhausted) return { tracked: true, exhausted: true, tally: true, clean, k: cfg.k, lastCleanTs: t.lastTs, unanswered: [], unavailable, evidence: [...t.evidence, ...unavailableEvidence] };
+  }
   return { tracked: true, exhausted, clean, k: cfg.k, lastCleanTs, unanswered, unavailable, evidence: [...evidence.slice(-cfg.k), ...unavailableEvidence] };
 }
+
+// BRO-8949 (owner rule 2026-12-11: "2 to 3 real tries including archives, never wait on slow processes").
+// The clean-pass rule above needs the paid search AND both archives to answer in the SAME pass. On 2026-12-23 that
+// held 1,867 historic reviews open with 0 closable: the nightly runs the paid step only while its URL_FIND time slice
+// lasts (82 of 289 searches that night; the rest are recorded 'skipped_paid'), and Wayback errors or waits on its slow
+// lane on most passes, so the two rarely line up. This tally counts each method across passes instead:
+//   the paid search answered with nothing on K separate passes (>= 1 under today's search code), and
+//   every other method either answered once, or was really tried (any status but missing / skipped_paid) on
+//   TALLY_TRIED_PASSES passes over >= TALLY_TRIED_DAYS UTC days without answering.
+// A found link still restarts the count (routeExhaustion `start`). Replay over the ledger: 0 reviews found by a later
+// pass after this rule would have stopped (see the BRO-8949 close comment). Only adds exhaustions: no version bump.
+const TALLY_TRIED_PASSES = 3;
+const TALLY_TRIED_DAYS = 2;
+const SERP_NOTHING = new Set(['no_candidates', 'candidates_refused']);
+/** Per-method tally over a review's live URL_FIND rows (since the last gain / found link). Pure. */
+function urlFindTriedTally(live, { k, since, unavailable = [] }) {
+  const UF = urlFindLib();
+  const no = { exhausted: false, evidence: [], lastTs: null };
+  let serp = 0; let serpCurrent = 0; let lastTs = null;
+  const answeredM = new Set();
+  const tried = new Map(); // method -> {n, days:Set, last}
+  for (const r of live || []) {
+    if (!r || r.strategy !== 'URL_FIND' || !URL_FIND_EVIDENCE_OUTCOMES.has(r.outcome)) continue;
+    const d = r.detail || {};
+    if (d.policy !== UF.URL_FIND_POLICY) continue;
+    const m = UF.urlFindRowMethods(r);
+    if (Object.values(m).includes('candidates_refused') && !UF.refusalTrusted(r)) continue; // untrusted refusal: not evidence
+    // same outcome bar as cleanAttempt: a 'nothing found' row (or a found link read and refused as no gain)
+    const notFound = URL_FIND_NOT_FOUND.has(r.reason) || (r.reason === 'url_found_unreadable' && !Object.values(m).some((st) => URL_FIND_FOUND.has(st)));
+    if (r.outcome === 'no_evidence' && notFound && (SERP_NOTHING.has(m.SERP) || m.SERP === UF.FOUND_NO_GAIN)) {
+      serp++;
+      if (ms(r.ts) >= ms(since) && UF.serpEvidenceTrusted(r) && UF.METHODS.every((x) => x in m)) serpCurrent++;
+      if (!lastTs || ms(r.ts) > ms(lastTs)) lastTs = r.ts;
+    }
+    const day = ms(r.ts) ? new Date(ms(r.ts)).toISOString().slice(0, 10) : null;
+    for (const x of UF.METHODS) {
+      if (x === 'SERP') continue;
+      const st = m[x];
+      if (st == null || st === 'skipped_paid') continue;
+      const errs = d.methodErrors || {};
+      if (ARCHIVE_METHODS.includes(x) ? archiveAnswered(x, st, errs[x], d.waybackQueue) : UF.methodAnswered(st)) answeredM.add(x);
+      if (!tried.has(x)) tried.set(x, { n: 0, days: new Set(), last: null });
+      const e = tried.get(x); e.n++; if (day) e.days.add(day); e.last = st;
+    }
+  }
+  if (serp < k || serpCurrent < 1) return no;
+  const evidence = [`URL_FIND: the paid search answered with nothing on ${serp} passes (last ${String(lastTs || '').slice(0, 10)}); owner rule 2026-12-11, 2 to 3 real tries (BRO-8949)`];
+  for (const x of UF.METHODS) {
+    if (x === 'SERP' || answeredM.has(x) || unavailable.includes(x)) continue;
+    const e = tried.get(x);
+    if (!e || e.n < TALLY_TRIED_PASSES || e.days.size < TALLY_TRIED_DAYS) return no;
+    evidence.push(`${x}: tried on ${e.n} passes over ${e.days.size} days, never answered (last status ${e.last})`);
+  }
+  return { exhausted: true, evidence, lastTs };
+}
+const URL_FIND_EVIDENCE_OUTCOMES = new Set(['no_evidence', 'rejected']);
 
 /**
  * Planner gate. Historic shows: an exhausted route is never planned again
@@ -314,4 +374,4 @@ function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, 
   return { ok: false, reason: RECHECK_REASON };
 }
 
-module.exports = { ARCHIVE_REFUSED_RE, ARCHIVE_METHODS, ARCHIVE_ANSWERS, QUEUED_WAYBACK, waybackAllQueued, archiveAnswered, archivesAnswered, indexLookupFailed, ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
+module.exports = { urlFindTriedTally, TALLY_TRIED_PASSES, TALLY_TRIED_DAYS, ARCHIVE_REFUSED_RE, ARCHIVE_METHODS, ARCHIVE_ANSWERS, QUEUED_WAYBACK, waybackAllQueued, archiveAnswered, archivesAnswered, indexLookupFailed, ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
