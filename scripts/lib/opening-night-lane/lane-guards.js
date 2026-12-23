@@ -113,17 +113,24 @@ const SLUG_SUBJECT_PATHS = [/(^|\.)newyorker\.com$/i];
 const TITLE_STOP = new Set(['the', 'and', 'for', 'with', 'of', 'a', 'an', 'in', 'on', 'at', 'to']);
 const MAX_BODY_MENTIONS = 2;
 
+const fold = (s) => normTitle(String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''));
+
 function wrongSubjectReason(row, show) {
-  if (!row || !row.url || !show || !show.title) return null;
+  // No page text (a paywall excerpt or aggregator-thumb fallback): nothing to count, and the guard must not drop it.
+  if (!row || !row.url || !row.fullText || !show || !show.title) return null;
   let u; try { u = new URL(row.url); } catch { return null; }
   if (!SLUG_SUBJECT_PATHS.some((re) => re.test(u.hostname)) || !/\/goings-on\//i.test(u.pathname)) return null;
-  const slug = ` ${decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
-  const words = normTitle(String(show.title).replace(/\([^)]*\)/g, ' ')).trim().split(' ').filter((w) => w.length > 2 && !TITLE_STOP.has(w));
-  if (!words.length || words.some((w) => slug.includes(` ${w} `))) return null;
-  const title = columnTitle(show.title);
-  const text = caseText(row.fullText);
+  let last = u.pathname.split('/').filter(Boolean).pop() || '';
+  try { last = decodeURIComponent(last); } catch { /* malformed escape: match the raw segment */ }
+  const slugTokens = fold(last).trim().split(' ');
+  // A title word names the slug when a slug token starts with it, so "Balusters" is named by "baluster-night" and "Hamilton" by "hamiltons".
+  const stem = (w) => (w.length > 4 ? w.replace(/s$/, '') : w);
+  const words = fold(String(show.title).replace(/\([^)]*\)/g, ' ')).trim().split(' ').filter((w) => w.length > 2 && !TITLE_STOP.has(w));
+  if (!words.length || words.some((w) => slugTokens.some((t) => t.startsWith(stem(w))))) return null;
+  const title = fold(columnTitle(show.title));
+  const text = fold(row.fullText);
   let n = 0; let at = -1;
-  while (title && (at = text.indexOf(` ${title} `, at + 1)) >= 0) n++;
+  while (title.trim() && (at = text.indexOf(title, at + 1)) >= 0) n++;
   if (n > MAX_BODY_MENTIONS) return null;
   return `wrong subject (URL slug names none of "${show.title}" and the page names it ${n}x); held for the regular pipeline`;
 }

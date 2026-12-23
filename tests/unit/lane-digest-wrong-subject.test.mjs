@@ -29,6 +29,17 @@ test('a goings-on review is kept: slug names the show, or the body is about it',
   assert.equal(g.wrongSubjectReason({ url: MUSIC, fullText: about }, SHOW), null, 'three mentions: about the show');
 });
 
+test('no page text, malformed escapes, plural/possessive slugs and accents never hold a review', () => {
+  assert.equal(g.wrongSubjectReason({ url: MUSIC, fullText: '' }, SHOW), null, 'excerpt-only row has no text to judge');
+  assert.doesNotThrow(() => g.wrongSubjectReason({ url: 'https://www.newyorker.com/culture/goings-on/a%E0%A4%A', fullText: filler }, SHOW));
+  assert.equal(g.wrongSubjectReason({ url: 'https://www.newyorker.com/culture/goings-on/a-baluster-night', fullText: filler }, SHOW), null);
+  const HAM = { id: 'h', title: 'Hamilton' };
+  assert.equal(g.wrongSubjectReason({ url: 'https://www.newyorker.com/culture/goings-on/hamiltons-big-night', fullText: filler }, HAM), null);
+  const AM = { id: 'a', title: 'Am\u00e9lie' };
+  assert.equal(g.wrongSubjectReason({ url: 'https://www.newyorker.com/culture/goings-on/amelie-on-broadway', fullText: filler }, AM), null);
+  assert.equal(g.wrongSubjectReason({ url: MUSIC, fullText: `${filler} THE BALUSTERS. the balusters. The Balusters. ${filler}` }, SHOW), null, 'case-insensitive count');
+});
+
 test('scoped to New Yorker /goings-on/ only', () => {
   const t = { fullText: filler };
   assert.equal(g.wrongSubjectReason({ ...t, url: 'https://www.newyorker.com/magazine/2026/04/27/some-column' }, SHOW), null);
