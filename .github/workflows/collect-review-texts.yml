@@ -286,6 +286,19 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
 
+      # BRO-8932: persist the 24h SERP cache across runs. The ledger showed most of this
+      # script's SD searches were the same show+query repeated inside 24h from a cold /tmp.
+      - name: Restore SERP cache (BRO-8932)
+        # hygiene-cache-runid-ok: KB-sized payload (SERP json only, never core data); the run-id in
+        # the SAVE key is load-bearing, an exact key hit skips the save and would freeze the cache.
+        # Cross-run reuse comes from the restore-keys prefix. Same pattern as opening-night-poller.yml.
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: /tmp/bd-serp-cache
+          key: serp-cache-collect-single-${{ github.run_id }}
+          restore-keys: |
+            serp-cache-collect-single-
+
       - name: Run review collection
         if: steps.sched.outputs.skip != 'true'
         id: collect
@@ -365,6 +378,18 @@ jobs:
             ARGS="$ARGS --stealth-proxy"
           fi
           node scripts/collect-review-texts.js $ARGS
+
+      - name: Prune expired SERP cache files (BRO-8932)
+        if: always()
+        run: find /tmp/bd-serp-cache -type f -mmin +1440 -delete 2>/dev/null || true
+
+      - name: Save SERP cache (BRO-8932)
+        if: always()
+        # hygiene-cache-runid-ok: see the restore step above (KB-sized, run-id key is load-bearing).
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: /tmp/bd-serp-cache
+          key: serp-cache-collect-single-${{ github.run_id }}
 
       - name: Validate data before commit
         run: node scripts/validate-data.js
@@ -747,6 +772,19 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
 
+      # BRO-8932: persist the 24h SERP cache across runs. The ledger showed most of this
+      # script's SD searches were the same show+query repeated inside 24h from a cold /tmp.
+      - name: Restore SERP cache (BRO-8932)
+        # hygiene-cache-runid-ok: KB-sized payload (SERP json only, never core data); the run-id in
+        # the SAVE key is load-bearing, an exact key hit skips the save and would freeze the cache.
+        # Cross-run reuse comes from the restore-keys prefix. Same pattern as opening-night-poller.yml.
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: /tmp/bd-serp-cache
+          key: serp-cache-collect-parallel-${{ matrix.outlet_tier }}-${{ github.run_id }}
+          restore-keys: |
+            serp-cache-collect-parallel-${{ matrix.outlet_tier }}-
+
       - name: Run review collection for ${{ matrix.outlet_tier }}
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -824,6 +862,18 @@ jobs:
             ARGS="$ARGS --stealth-proxy"
           fi
           node scripts/collect-review-texts.js $ARGS
+
+      - name: Prune expired SERP cache files (BRO-8932)
+        if: always()
+        run: find /tmp/bd-serp-cache -type f -mmin +1440 -delete 2>/dev/null || true
+
+      - name: Save SERP cache (BRO-8932)
+        if: always()
+        # hygiene-cache-runid-ok: see the restore step above (KB-sized, run-id key is load-bearing).
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: /tmp/bd-serp-cache
+          key: serp-cache-collect-parallel-${{ matrix.outlet_tier }}-${{ github.run_id }}
 
       - name: Validate data before commit
         if: always()
