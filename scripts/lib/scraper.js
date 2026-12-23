@@ -834,7 +834,9 @@ async function fetchWithScrapingdog(url, options = {}) {
   // often clear on a second attempt. 4xx (e.g. DTLI's structural "URL does not
   // exist") is NOT transient — retrying just adds latency; domain-tier-skip
   // handles those domains instead (task #213 A2).
-  const MAX_ATTEMPTS = 2;
+  // options.sdMaxAttempts: 1 for a caller with a hard per-fetch deadline that must leave time for the next tier
+  // (StubHub, BRO-9801: two 45s attempts would spend its whole 90s window before Bright Data could start).
+  const MAX_ATTEMPTS = options.sdMaxAttempts === 1 ? 1 : 2;
   let lastError = null;
   let attemptsMade = 0;
   const callStartedAt = Date.now(); // elapsed_ms is end-to-end across retries, matching credits
@@ -890,9 +892,11 @@ async function fetchWithScrapingdog(url, options = {}) {
   }
 
   const hostname = (() => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'unknown'; } })();
-  // BRO-9801: a theatre.reviews round-up slug that does not exist is an answer, not a failure: return it like
-  // ScrapingBee's transparent 404 (below) so the chain stops instead of paying Bright Data for the same 404.
-  {
+  // BRO-9801: a GUESSED theatre.reviews round-up slug that does not exist is an answer, not a failure: return it like
+  // ScrapingBee's transparent 404 (below) so the chain stops instead of paying Bright Data for the same 404. Opt-in
+  // (options.trGuessedSlug, set only by tr-roundup-discover's slug guesses): a confirmed or stored round-up URL keeps
+  // its paid fallback in case Scrapingdog's 404 is wrong. TR_SD_404_PAID=1 turns this off.
+  if (options.trGuessedSlug === true && process.env.TR_SD_404_PAID !== '1') {
     let sdPath = '';
     try { sdPath = new URL(url).pathname; } catch { /* malformed: no special case */ }
     if (require('./free-first-fetch').scrapingdogRoundupNotFound(hostname, sdPath, lastError && lastError.message)) {

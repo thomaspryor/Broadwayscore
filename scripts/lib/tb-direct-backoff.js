@@ -57,8 +57,10 @@ function tbObCandidatesExpired(show, offBroadway, nowMs = Date.now()) {
 /** Whether this pass should attempt TB discovery. `force` (--force-serp, an explicit URL) always attempts. */
 function shouldAttemptTb(state, { nowMs = Date.now(), inOpeningWindow = false, force = false, slowTrickle = false, obCandidatesExpired = false } = {}) {
   if (force) return { attempt: true, waitMs: 0 };
-  // Hard cap, not a back-off: these exact URLs will not start answering later.
-  if (obCandidatesExpired) return { attempt: false, waitMs: Infinity, capped: true };
+  // Hard cap, not a back-off: these exact URLs will not start answering later. Only once they have actually been
+  // checked TB_FREE_ATTEMPTS times, so a show added late (or whose first week was all provider failures) still gets
+  // its guesses before the cap holds.
+  if (obCandidatesExpired && ((state && state.misses) || 0) >= TB_FREE_ATTEMPTS) return { attempt: false, waitMs: Infinity, capped: true };
   const misses = (state && state.misses) || 0;
   if (misses < TB_FREE_ATTEMPTS) return { attempt: true, waitMs: 0 };
   const last = Date.parse(state && state.lastAttemptAt);

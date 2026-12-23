@@ -74,7 +74,8 @@ async function discoverTrRoundupHtml(show, opts = {}) {
   // 1. Direct URL construction via proxy (avoids TLS fingerprint blocking in CI)
   for (const trUrl of trUrls) {
     try {
-      const result = await fetchPage(trUrl, { renderJs: false });
+      // trGuessedSlug (BRO-9801): a Scrapingdog 404 on a guessed slug ends the chain instead of paying Bright Data.
+      const result = await fetchPage(trUrl, { renderJs: false, trGuessedSlug: true });
       // Content must be the actual roundup page — star ratings (⭑ or ★; the
       // site uses both, BRO-7532) AND a key title word (not just site chrome)
       const titleWord = show.title.split(/\s+/).filter(w => w.length > 3)[0] || show.title;

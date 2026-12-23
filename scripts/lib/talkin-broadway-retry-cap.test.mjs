@@ -27,12 +27,15 @@ test('Off-Broadway candidates expire a week after opening; Broadway, undated and
   assert.equal(tbObCandidatesExpired({ openingDate: '2026-12-05T19:00:00-05:00' }, true, at('2026-12-13T00:01:00Z')), true, 'datetime openingDate');
 });
 
-test('an expired Off-Broadway show is capped even with zero misses; force (explicit url / --force-serp) still attempts', () => {
+test('an expired Off-Broadway show is capped once its guesses were tried 3 times; never-tried shows still get them; force attempts', () => {
   const fresh = { misses: 0, lastAttemptAt: null };
-  const capped = shouldAttemptTb(fresh, { obCandidatesExpired: true });
-  assert.equal(capped.attempt, false);
+  assert.equal(shouldAttemptTb(fresh, { obCandidatesExpired: true }).attempt, true, 'added late: still guessed');
+  assert.equal(shouldAttemptTb({ misses: 2, lastAttemptAt: new Date().toISOString() }, { obCandidatesExpired: true }).attempt, true);
+  const tried = { misses: 3, lastAttemptAt: '2026-11-01T00:00:00Z' };
+  const capped = shouldAttemptTb(tried, { obCandidatesExpired: true, nowMs: at('2026-12-20T00:00:00Z') });
+  assert.equal(capped.attempt, false, 'a long gap no longer re-opens the guesses');
   assert.equal(capped.capped, true);
-  assert.equal(shouldAttemptTb(fresh, { obCandidatesExpired: true, force: true }).attempt, true);
+  assert.equal(shouldAttemptTb(tried, { obCandidatesExpired: true, force: true }).attempt, true);
   // Not expired: the existing back-off schedule is unchanged.
   assert.equal(shouldAttemptTb(fresh, {}).attempt, true);
   const recent = { misses: 12, lastAttemptAt: new Date(at('2026-12-20T10:00:00Z')).toISOString() };
@@ -75,6 +78,14 @@ test('scraper.js returns the not-found answer instead of falling through to Brig
   assert.match(src, /scrapingdogRoundupNotFound\(hostname, sdPath, lastError && lastError\.message\)/);
   assert.match(src, /if \(raw && raw\.notFound\) return raw;/);
   assert.match(src, /theatreReviewsDirectNotFound\(requestedUrl\.pathname, response\.status, content\)/);
+  // The Scrapingdog 404 short-cut is opt-in: only tr-roundup-discover's slug guesses set it, so a confirmed or stored
+  // round-up URL keeps its Bright Data fallback.
+  assert.match(src, /if \(options\.trGuessedSlug === true && process\.env\.TR_SD_404_PAID !== '1'\)/);
+  const disc = readFileSync(new URL('./tr-roundup-discover.js', import.meta.url), 'utf8');
+  assert.equal((disc.match(/trGuessedSlug: true/g) || []).length, 1, 'only the guess loop opts in');
+  assert.match(disc, /fetchPage\(trUrl, \{ renderJs: false, trGuessedSlug: true \}\)/);
+  assert.match(disc, /fetchPage\(roundup\.link, \{ renderJs: false \}\)/, 'WP-API-confirmed link: no opt-in');
+  assert.match(src, /const MAX_ATTEMPTS = options\.sdMaxAttempts === 1 \? 1 : 2;/);
 });
 
 test('routing: Scrapingdog is no longer skipped on theatre.reviews; StubHub tries Scrapingdog before Bright Data', () => {

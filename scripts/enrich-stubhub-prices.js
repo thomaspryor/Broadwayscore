@@ -20,7 +20,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { rotateDaily } = require('./lib/run-rotation');
-const { classifyStubhubPage, slugMatchesTitle, extractShowPrice, stubhubSearchUrl, redirectRewrite, clearsStoredPrice, withDeadline, FETCH_DEADLINE_MS, STUBHUB_FETCH_TIERS, MIN_REMAINING_MS_TO_START } = require('./lib/stubhub-redirect-guard');
+const { classifyStubhubPage, slugMatchesTitle, extractShowPrice, stubhubSearchUrl, redirectRewrite, clearsStoredPrice, withDeadline, FETCH_DEADLINE_MS, STUBHUB_FETCH_OPTIONS, MIN_REMAINING_MS_TO_START } = require('./lib/stubhub-redirect-guard');
 
 // The 4-min nightly budget finishes as few as 4 shows (BRO-8698), so each day
 // starts ~4 shows further on: every show is near the front within about 11
@@ -45,7 +45,7 @@ const LIMIT = (() => {
 const timeBudget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
 // BRO-3340: update-show-status.yml caps this step at 5 min with
 // --time-budget-min=4 (1 min slack). Each show is one fetchPage() limited to
-// STUBHUB_FETCH_TIERS, so it ends within MIN_REMAINING_MS_TO_START (BRO-8716).
+// STUBHUB_FETCH_OPTIONS (two tiers, one Scrapingdog attempt), so it ends within MIN_REMAINING_MS_TO_START (BRO-8716).
 
 async function main() {
   // --help/-h checked before any real work (cousin of #260/#263/#264/#266 — see scripts/lib/cli-help.js).
@@ -128,7 +128,7 @@ async function main() {
       // guard refused each one and retried every paid provider for the same
       // deterministic redirect. Take the first page served and judge it with
       // the StubHub guard instead: no provider cascade (BRO-8716).
-      const result = await withDeadline(fetchPage(shLink.url, { skipVerify: true, tiers: STUBHUB_FETCH_TIERS }), FETCH_DEADLINE_MS, 'StubHub fetch');
+      const result = await withDeadline(fetchPage(shLink.url, { ...STUBHUB_FETCH_OPTIONS }), FETCH_DEADLINE_MS, 'StubHub fetch');
       const html = typeof result === 'string' ? result : result?.content || '';
       const verdict = classifyStubhubPage({ storedUrl: shLink.url, title: show.title, html, finalUrl: result?.finalUrl });
       if (!verdict.ok) {

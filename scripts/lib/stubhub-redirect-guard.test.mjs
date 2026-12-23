@@ -106,7 +106,8 @@ test('parseStubhubEventUrl rejects search pages and other hosts', () => {
 
 test('the price script fetches once and judges with this guard (no url_mismatch provider cascade)', () => {
   const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
-  assert.match(src, /fetchPage\(shLink\.url, \{ skipVerify: true[,}]/, 'fetch must skip the generic url_mismatch guard that cascades to paid providers');
+  assert.match(src, /fetchPage\(shLink\.url, \{ \.\.\.STUBHUB_FETCH_OPTIONS \}\)/);
+  assert.equal(require('./stubhub-redirect-guard.js').STUBHUB_FETCH_OPTIONS.skipVerify, true, 'fetch must skip the generic url_mismatch guard that cascades to paid providers');
   assert.match(src, /classifyStubhubPage\(/);
   assert.match(src, /extractShowPrice\(html, show\.market, show\.venue\)/);
   assert.doesNotMatch(src, /"lowPrice"\[:\\s\]/, 'the any-event minimum price rule must not come back');
@@ -170,7 +171,10 @@ test('the nightly fetch uses two tiers (Scrapingdog, then Bright Data), never Pl
   // A 4-min budget must leave real time for starting shows, not 1.5 min.
   assert.ok(guard.MIN_REMAINING_MS_TO_START <= 120_000, `threshold ${guard.MIN_REMAINING_MS_TO_START}ms`);
   const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
-  assert.match(src, /fetchPage\(shLink\.url, \{[^}]*skipVerify: true[^}]*tiers: STUBHUB_FETCH_TIERS/);
+  assert.match(src, /fetchPage\(shLink\.url, \{ \.\.\.STUBHUB_FETCH_OPTIONS \}\)/);
+  // BRO-9801: one Scrapingdog attempt (45s) + Bright Data (45s) fits the deadline; two SD attempts would not.
+  assert.deepEqual({ ...guard.STUBHUB_FETCH_OPTIONS }, { skipVerify: true, tiers: ['scrapingdog', 'brightdata'], sdMaxAttempts: 1 });
+  assert.ok(guard.FETCH_DEADLINE_MS >= 2 * 45_000);
   assert.doesNotMatch(src, /const MIN_REMAINING_MS_TO_START\s*=/, 'script must use the lib threshold');
   // One show at a time reached 5-7 shows when Bright Data took 20-40s a page.
   const conc = Number(src.match(/const CONCURRENCY = (\d+);/)?.[1]);
