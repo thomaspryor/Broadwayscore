@@ -927,7 +927,8 @@ async function fetchWithScrapingdog(url, options = {}) {
   // ~40 credits on one URL instead of the intended ~11. Returning null lets
   // fetchJSON's `if (raw && raw.content)` fall through without a throw, so
   // its manual escalation never redundantly re-fires.
-  if (!stealthMode && !premium && /stealth_mode\s*=\s*true/i.test(lastError.message || '')) {
+  // sdMaxAttempts: 1 (BRO-9801) means one Scrapingdog request in total, so no stealth retry either.
+  if (!stealthMode && !premium && options.sdMaxAttempts !== 1 && /stealth_mode\s*=\s*true/i.test(lastError.message || '')) {
     return fetchWithScrapingdog(url, { ...options, stealthMode: true, throwOn400: false });
   }
   // Reactive quota latch (mirrors _scrapingBeePageExhausted): the /account

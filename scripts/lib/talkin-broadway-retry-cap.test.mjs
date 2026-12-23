@@ -86,6 +86,7 @@ test('scraper.js returns the not-found answer instead of falling through to Brig
   assert.match(disc, /fetchPage\(trUrl, \{ renderJs: false, trGuessedSlug: true \}\)/);
   assert.match(disc, /fetchPage\(roundup\.link, \{ renderJs: false \}\)/, 'WP-API-confirmed link: no opt-in');
   assert.match(src, /const MAX_ATTEMPTS = options\.sdMaxAttempts === 1 \? 1 : 2;/);
+  assert.match(src, /if \(!stealthMode && !premium && options\.sdMaxAttempts !== 1 && \/stealth_mode/, 'one attempt means no stealth retry');
 });
 
 test('routing: Scrapingdog is no longer skipped on theatre.reviews; StubHub tries Scrapingdog before Bright Data', () => {
