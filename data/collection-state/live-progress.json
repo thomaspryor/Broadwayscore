@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-23T22:03:20.025Z",
-  "processed": 137,
-  "failed": 60,
-  "successRate": "69.5%",
+  "updatedAt": "2026-12-23T22:35:47.040Z",
+  "processed": 208,
+  "failed": 119,
+  "successRate": "63.6%",
   "tierBreakdown": {
-    "playwright": 90,
+    "playwright": 125,
     "amp": 0,
-    "browserbase": 7,
-    "directCookies": 1,
-    "scrapingdog": 10,
+    "browserbase": 9,
+    "directCookies": 3,
+    "scrapingdog": 16,
     "scrapingbee": 0,
-    "brightdata": 8,
-    "archiveToday": 10,
-    "archive": 28
+    "brightdata": 10,
+    "archiveToday": 16,
+    "archive": 51
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 16,
   "recentActivity": [
     {
       "t": "2026-12-23T21:04:44.025Z",
@@ -69,6 +69,58 @@
       "event": "bb-session",
       "session": "d8e8ac3d",
       "url": "https://parterre.com/broadcast/109261/la-boheme/"
+    },
+    {
+      "t": "2026-12-23T22:08:50.777Z",
+      "event": "bb-session",
+      "session": "90b177d3",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-23T22:08:51.418Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-23T22:09:02.673Z",
+      "event": "bb-session",
+      "session": "fb1b3a82",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-23T22:09:54.841Z",
+      "event": "bb-session",
+      "session": "b88ef915",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-23T22:10:50.921Z",
+      "event": "bb-session",
+      "session": "a3065bf2",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-23T22:13:40.257Z",
+      "event": "bb-session",
+      "session": "ac578619",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-23T22:19:43.058Z",
+      "event": "bb-session",
+      "session": "10308e3a",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-23T22:19:43.686Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-23T22:25:49.304Z",
+      "event": "bb-session",
+      "session": "b3cc2ee9",
+      "url": "https://www.uktw.co.uk/news/The-Silence-and-the-Noise-review/7634.html"
     }
   ]
 }
